@@ -25,7 +25,7 @@ import SwiftUI
                     MCUI.ContextMenuView<A>() // 0x1cdfecea8
                         .buttonStyle(PlainButtonStyle()) // 0x1d014af40
                 } else if id == MCUI.NowPlayingMiniPlayerAccessoryID(value: .standard("MCUI.LiveBadge")) { // 0x1ce13cd54
-                    MCUI.LiveBadge() // 0x1ce13d170
+                    MCUI.LiveBadge<A>() // 0x1ce13d170
                         .padding(.trailing, nil) // 0x1d014ba00
                 } else if case .lookup(let lookupID, _) = id.value { // 0x1ce13ce74
                     fn_1cdeea158(lookupID) // 0x1cdeea158
@@ -69,19 +69,42 @@ import SwiftUI
 
 extension MCUI {
 
-    // 0x1ce13d170
-    struct LiveBadge: View {
+    // 0x1ce13d170, 0x1ce2486a4
+    struct LiveBadge<A: NowPlayingController>: View {
         @Environment(\.colorSchemeContrast) var contrast
         @Environment(\.accessibilityReduceTransparency) var reduceTransparency
 
-        // UNREAD 0x1ce13d170
-        var body: some View { unread_1ce13d170() }
+        // 0x1ce13ded8, 0x1ce13d6fc
+        var body: some View {
+            Text(MCUI.global_1e63782f0)   // 0x1cdfe825c, 0x1cdeef1c8, 0x1d014ace0
+                .foregroundStyle(Color.black.blendMode(.destinationOut))   // 0x1d014bdf0, 0x1e010b508, 0x1d014ab70
+                .font(.caption2)   // 0x1d014a9e0, 0x1d014ac10
+                .dynamicTypeSize(.large)   // 0x1e01074b8, 0x1d014b250
+                .fixedSize()   // 0x1ce20fd58
+                .padding(.horizontal, 6)   // 0x1d014a760, 0x1d0147f80, 0x1ce20fd60
+                .padding(.vertical, 2)   // 0x1d014a7d0, 0x1d0147f80, 0x1ce20fd68
+                .background(alignment: .center) { fn_1ce13dc4c() }   // 0x1d014c730, 0x1ce20fd70, 0x1ce20fd78
+                .compositingGroup()   // 0x1ce20fd50
+                .fn_1cdee9428("liveBadge", attributes: [])   // 0x1ce20fd80, 0x1cdf179b4, 0x1ce20fda8, 0x1e0169448
+        }
 
-        // UNREAD 0x1ce13d170
-        func unread_1ce13d170() -> some View { fatalError("UNREAD 0x1ce13d170") }
+        // 0x1ce13dc4c
+        func fn_1ce13dc4c() -> some View {
+            let capsule = Capsule(style: .continuous)   // 0x1e01083b0, 0x1d014c410
+            let color: Color
+            if contrast == .standard && !reduceTransparency {   // 0x1cded828c, 0x1e0108590, 0x1d0177d20, 0x1cdedae08
+                color = Color.secondary   // 0x1d014beb0
+            } else {
+                color = MCUI.global_1e63782e8   // 0x1e6361f48, 0x1cdfe7fc8
+            }
+            return capsule.fill(color)   // 0x1ce13e120, 0x1ce20fdb0
+        }
     }
 
-    // 0x1ce13d0d0
+    // 0x1cdfe7fc8
+    static let global_1e63782e8 = Color(uiColor: UIColor.secondaryLabelColor)
+
+    // 0x1ce13d0d0, 0x1ce24875c
     struct BackwardsTransportButton<A: NowPlayingController>: View {
         @Environment(MCUI.NPVM.TransportControls.self) var transportControls
         @RootController<A> var controller
@@ -91,12 +114,21 @@ extension MCUI {
             _controller = RootController<A>()
         }
 
+        // 0x1ce13d6e4, 0x1cdec0c6c, 0x1ce13d2e4
+        @ViewBuilder
         var body: some View {
-            MCUI.unread_1ce13d0d0()
+            #if MCUI_APPLE_INTERNAL
+            if let leading = transportControls.leading {   // 0x1cdfff154, 0x1ce20fcf0, 0x1d0143930, 0x1cdec77fc
+                let controller = self.controller   // 0x1cded78c8
+                MCUI.MiniPlayerEdgeButton<A>(configuration: leading, action: { controller.performLeadingTransportAction($0) }, isPressed: false)   // 0x1ce03a448, 0x1cdee2c74, 0x1ce03a49c
+                    .fn_1cdee9428("leadingTransportControl", attributes: [])   // 0x1cdee9428, 0x1e0169448
+                    .disabled(!(transportControls.availabilityOverride ?? MCUI.NPVM.TransportControls.Availability(leading: transportControls.hasCurrentItem, center: true, trailing: transportControls.hasCurrentItem)).leading)   // 0x1cdfff154, 0x1ce034130, 0x1cdecf898, 0x1d016d030
+            }
+            #endif
         }
     }
 
-    // 0x1ce13d0d0
+    // 0x1ce13d0d0, 0x1ce248700
     struct ForwardsTransportButton<A: NowPlayingController>: View {
         @Environment(MCUI.NPVM.TransportControls.self) var transportControls
         @RootController<A> var controller
@@ -106,13 +138,19 @@ extension MCUI {
             _controller = RootController<A>()
         }
 
+        // 0x1cdec0c90, 0x1cdec0c6c, 0x1cdec73f8
+        @ViewBuilder
         var body: some View {
-            MCUI.unread_1ce13d0d0()
+            #if MCUI_APPLE_INTERNAL
+            if let trailing = transportControls.trailing {   // 0x1cdfff154, 0x1ce20fd20, 0x1d0143930, 0x1cdec77fc
+                let controller = self.controller   // 0x1cded78c8
+                MCUI.MiniPlayerEdgeButton<A>(configuration: trailing, action: { controller.performTrailingTransportAction($0) }, isPressed: false)   // 0x1cdeee5f8, 0x1cdee2c74, 0x1ce03a410
+                    .fn_1cdee9428("trailingTransportControl", attributes: [])   // 0x1cdee9428, 0x1e0169448
+                    .disabled(!(transportControls.availabilityOverride ?? MCUI.NPVM.TransportControls.Availability(leading: transportControls.hasCurrentItem, center: true, trailing: transportControls.hasCurrentItem)).trailing)   // 0x1cdfff154, 0x1ce034130, 0x1cdecf898, 0x1d016d030
+            }
+            #endif
         }
     }
-
-    // UNREAD 0x1ce13d0d0
-    static func unread_1ce13d0d0() -> EmptyView { fatalError("UNREAD 0x1ce13d0d0") }
 
     // 0x1cdfecea8
     struct ContextMenuView<A: NowPlayingController>: View {
@@ -129,4 +167,9 @@ extension MCUI {
         }
     }
 }
+
+// 0x1ce03a448, 0x1e790fff0
+extension MCUI.NPVM.LeadingTransportButtonConfiguration: MCUI.TransportButtonConfiguration {}
+// 0x1cdeee5f8, 0x1e79094c0
+extension MCUI.NPVM.TrailingTransportButtonConfiguration: MCUI.TransportButtonConfiguration {}
 #endif

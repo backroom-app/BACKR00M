@@ -193,7 +193,7 @@ extension MCUI {
                 configuration.label.animation(spring) { MCUI.fn_1ce1b2cac($0, configuration, self) } // 0x1ce1b296c
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center) // 0x1ce1b29fc
-            .onChange(of: configuration.isPressed, initial: true) { MCUI.fn_1ce1b3280() } // 0x1ce1b2b6c
+            .onChange(of: configuration.isPressed, initial: true) { MCUI.fn_1ce1b3280(self, configuration) } // 0x1ce1b2b6c
         }
     }
     // 0x1ce1b2ba0
@@ -207,23 +207,17 @@ extension MCUI {
         return content.scaleEffect(shown ? 0.9 : 1, anchor: .center)
     }
     // 0x1ce1b3280
-    static func fn_1ce1b3280() {
-        // 0x1ce1b2324
-        fn_1ce1b2d8c(unread_1ce1b3280_first(), unread_1ce1b3280_second())
+    static func fn_1ce1b3280(_ style: NowPlayingMiniPlayerMacButtonStyle, _ configuration: ButtonStyleConfiguration) {
+        // 0x1ce1b2324, 0x1d016e5f0
+        fn_1ce1b2d8c(style, configuration)
     }
-    // UNREAD 0x1ce1b3280
-    static func unread_1ce1b3280_first() -> ButtonStyleConfiguration { fatalError("UNREAD 0x1ce1b3280") }
-    // UNREAD 0x1ce1b3280
-    static func unread_1ce1b3280_second() -> Any { fatalError("UNREAD 0x1ce1b3280") }
     // 0x1ce1b2d8c
-    static func fn_1ce1b2d8c(_ configuration: ButtonStyleConfiguration, _ second: Any) {
+    static func fn_1ce1b2d8c(_ style: NowPlayingMiniPlayerMacButtonStyle, _ configuration: ButtonStyleConfiguration) {
         // 0x1d014a270
         let pressed = configuration.isPressed
         // 0x1cdeb0b54, 0x1d014c380
-        unread_1ce1b2d8c_setBinding(pressed, configuration)
+        style.$isPressed.wrappedValue = pressed
     }
-    // UNREAD 0x1ce1b2d8c
-    static func unread_1ce1b2d8c_setBinding(_ pressed: Bool, _ configuration: ButtonStyleConfiguration) { fatalError("UNREAD 0x1ce1b2d8c") }
     // 0x1ce23e640
     enum NowPlayingMiniPlayerAccessoryForegroundStyle {
         // 0x1ce23e65c
@@ -358,25 +352,17 @@ extension MCUI {
     }
 
     // 0x1ce001be8
-    static func fn_1ce001be8(_ keyPath: KeyPath<EnvironmentValues, Set<HorizontalEdge>>, _ isInstalled: Bool) -> Set<HorizontalEdge> {
-        if isInstalled {
-            return unread_1ce003bb8(keyPath, true) // 0x1ce001c90
-        }
-        // UNREAD 0x1ce001ca0
-        return EnvironmentValues()[keyPath: keyPath] // 0x1ce001d60..0x1ce001d74
+    static func fn_1ce001be8(_ environment: Environment<Set<HorizontalEdge>>) -> Set<HorizontalEdge> {
+        // 0x1ce001c90, 0x1ce003bb8
+        // 0x1ce001ca0, 0x1d014a720, 0x1d013f470
+        environment.wrappedValue // 0x1ce001d60..0x1ce001d74
     }
 
     // 0x1ce001fa8
-    static func fn_1ce001fa8(_ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ isInstalled: Bool) -> [HorizontalEdge: CGFloat] {
-        if isInstalled {
-            return unread_1ce003bb8(keyPath, true) // 0x1ce002050
-        }
+    static func fn_1ce001fa8(_ environment: Environment<[HorizontalEdge: CGFloat]>) -> [HorizontalEdge: CGFloat] {
+        // 0x1ce002050, 0x1ce003bb8
         // 0x1ce002060
-        return EnvironmentValues()[keyPath: keyPath] // 0x1ce002120..0x1ce002134
-    }
-    // 0x1ce003bb8
-    static func unread_1ce003bb8<T>(_ keyPath: KeyPath<EnvironmentValues, T>, _ isInstalled: Bool) -> T {
-        fatalError("UNREAD 0x1ce003bb8")
+        environment.wrappedValue // 0x1ce002120..0x1ce002134
     }
 
     // 0x1cdee07b4
@@ -404,7 +390,7 @@ extension MCUI {
 
     // 0x1cdec028c
     // 0x1cdec0244
-    // UNREAD 0x1cdec72b8
+    // 0x1cdec72b8
 
     // 0x1ce140f20
     static func fn_1ce140f20(_ edge: HorizontalEdge, _ edges: Set<HorizontalEdge>) -> Bool {
@@ -420,10 +406,8 @@ extension MCUI {
         guard let state else {   // 0x1ce1ddf50
             return LazyState(wrappedValue: false)   // 0x1cdeef2a8
         }
-        return unread_1ce1ddfac(state.wrappedValue)   // 0x1d014c0f0
+        return fn_lazyState(state.wrappedValue)   // 0x1ce1ddfac, 0x1d014c0f0, 0x1e010b5f8
     }
-    // UNREAD 0x1ce1ddfac
-    static func unread_1ce1ddfac(_ value: Bool) -> LazyState<Bool> { fatalError("UNREAD 0x1ce1ddfac") }
     #endif
 }
 
