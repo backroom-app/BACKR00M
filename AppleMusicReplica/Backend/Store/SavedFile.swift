@@ -173,7 +173,7 @@ final class SavedFile<Value>: @unchecked Sendable {
         if Work.io.isCurrent {
             writePending()
         } else {
-            Work.io.write { self.writePending() }
+            Work.io.write(label: "Saving \(url.lastPathComponent)") { self.writePending() }
         }
     }
 
