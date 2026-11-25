@@ -262,7 +262,7 @@ enum LyricsService {
         SavedMoveLog.log(overridePrefix + "*", "Lyric Overrides.json", ok: true)
         #endif
         file.update(default: [:]) { $0[track.id] = sheet }
-        Work.io.write { defaults.removeObject(forKey: key) }
+        defaults.removeObject(forKey: key)
         return sheet
     }
 

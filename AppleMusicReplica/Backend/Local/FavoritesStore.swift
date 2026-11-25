@@ -60,7 +60,7 @@ final class FavoritesStore: ObservableObject {
         SavedMoveLog.log(itemsKey, "Favorite Items.json", ok: true)
         #endif
         file.save(items)
-        Work.io.write { defaults.removeObject(forKey: itemsKey) }
+        defaults.removeObject(forKey: itemsKey)
         return items
     }
 
