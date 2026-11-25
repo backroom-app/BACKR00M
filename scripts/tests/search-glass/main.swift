@@ -70,6 +70,19 @@ i = screen; i.resultRows = 3; i.measuredContentHeight = 500
 check(listHeight(SearchGlassModel.phase(for: i)) == 10 + 3 * 76, "small size never shows more than 5 rows' worth")
 check(grabber(SearchGlassModel.phase(for: i)), "measured content taller than shown gets the drag bar")
 
+i = screen; i.suggestionRows = 1; i.resultRows = 3; i.resultRowHeight = 52; i.measuredContentHeight = 260
+check(!grabber(SearchGlassModel.phase(for: i)), "a short search history has no drag bar even if the measured list is a bit taller")
+i.resultRows = 30
+check(grabber(SearchGlassModel.phase(for: i)), "a long search history gets the drag bar")
+
+i = screen; i.resultRows = 5
+check(!scrolls(SearchGlassModel.phase(for: i)), "5 results with nothing covered do not scroll")
+i.keyboardOverlap = 120
+let covered = SearchGlassModel.phase(for: i)
+check(scrolls(covered), "results under the keyboard can be scrolled into view")
+check(listHeight(covered) == 10 + 5 * 76, "the keyboard does not shrink the glass")
+check(!grabber(covered), "the keyboard alone does not add a drag bar")
+
 let results = SearchGlassPhase.results(listHeight: 390, scrolls: true, grabber: true)
 expect(SearchGlassModel.nextStep(from: .bar, toward: results), .loadingCircle, "bar goes through the circle before results")
 expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results), results, "circle opens into results")

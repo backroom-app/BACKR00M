@@ -19,6 +19,11 @@ struct ModulesScreen: View {
     @State private var detail: ModuleInfo?
     @State private var showIcons = false
     @Environment(\.editMode) private var editMode
+    private let onContentHeight: ((Double) -> Void)?
+
+    init(onContentHeight: ((Double) -> Void)? = nil) {
+        self.onContentHeight = onContentHeight
+    }
 
     private var installedInOrder: [ModuleInfo] {
         var seen = Set<String>()
@@ -43,9 +48,8 @@ struct ModulesScreen: View {
                     .autocorrectionDisabled()
                     .submitLabel(.go)
                     .onSubmit { addCustom() }
-            } header: {
-                Text("Add by URL")
             }
+            .boxAboveAction()
             ListActionSection(footer: message, padded: true) {
                 Button("Add Module") { addCustom() }
                     .buttonStyle(.universal)
@@ -61,6 +65,10 @@ struct ModulesScreen: View {
                     libraryRow(entry)
                 }
             }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
+            onContentHeight?(height)
         }
         .navigationTitle("Modules")
         .navigationBarTitleDisplayMode(.inline)

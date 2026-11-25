@@ -50,7 +50,9 @@ struct SearchView: View {
     @State private var openAlbum: OnlineAlbum?
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var dissolving = true
-    @State private var poofedIn = false
+    @State private var glassBottom: Double = 0
+    @State private var modulesContentHeight: Double = 0
+    @State private var keyboardTop: Double = .infinity
     @State private var lyricIndex: [LyricIndexEntry]?
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
@@ -81,9 +83,9 @@ struct SearchView: View {
                         .padding(.bottom, 10)
                         .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
                     if scope == .modules {
-                        ModulesScreen()
+                        ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
                             .scrollContentBackground(.hidden)
-                            .frame(height: max(0, availableHeight - 52))
+                            .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
                             .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                             .glassCardSurface(cornerRadius: 34)
                             .padding(.horizontal, 12)
@@ -102,10 +104,6 @@ struct SearchView: View {
                 .onGeometryChange(for: CGSize.self) { $0.size } action: {
                     availableHeight = $0.height
                     availableWidth = $0.width
-                    if !poofedIn, $0.width > 0 {
-                        poofedIn = true
-                        withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
-                    }
                 }
             }
             .ignoresSafeArea(.keyboard)
@@ -116,6 +114,13 @@ struct SearchView: View {
                 apply(newValue)
             }
             .onChange(of: scope) { _, _ in listContentHeight = 0 }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+                guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+                keyboardTop = frame.minY
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                keyboardTop = .infinity
+            }
             .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil }
             .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
                 guard scope == .lyrics, lyricIndex == nil else { return }
@@ -182,6 +187,7 @@ struct SearchView: View {
         .onDisappear { TouchLog.log("search view disappear") }
         .onAppear {
             TouchLog.log("search view appear")
+            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             fieldActive = true
             searchFocused = true
             DispatchQueue.main.async {
@@ -292,8 +298,6 @@ struct SearchView: View {
 
     private var searchBar: some View {
         HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
             TextField("Search your library and online", text: $query)
                 .focused($searchFocused)
                 .submitLabel(.search)
@@ -301,7 +305,7 @@ struct SearchView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
         .frame(height: 52)
         .opacity(shownPhase == .loadingCircle ? 0 : 1)
     }
@@ -309,12 +313,14 @@ struct SearchView: View {
     private var glassInput: SearchGlassInput {
         let suggestions = scope == .appleMusic ? catalog.suggestions.count : 0
         return SearchGlassInput(
-            shown: availableWidth > 0,
+            shown: true,
             typing: !typingPaused,
             loading: !isLanding && (catalog.isSearching || moduleSearching),
             keyboardUp: searchFocused,
-            suggestionRows: isLanding ? (recentSearches.isEmpty ? 0 : recentSearches.count + 1) : suggestions,
-            resultRows: isLanding ? 0 : resultRowCount - suggestions,
+            suggestionRows: isLanding ? (recentSearches.isEmpty ? 0 : 1) : suggestions,
+            resultRows: isLanding ? recentSearches.count : resultRowCount - suggestions,
+            resultRowHeight: isLanding ? 52 : 76,
+            keyboardOverlap: keyboardOverlap,
             measuredContentHeight: listContentHeight,
             availableHeight: availableHeight - switcherHeight
         )
@@ -334,18 +340,21 @@ struct SearchView: View {
     }
 
     private var searchGlass: some View {
-        let full = max(52, availableWidth - 24)
-        let size: CGSize
+        let width: CGFloat?
+        let height: CGFloat
         let radius: CGFloat
         switch shownPhase {
         case .hidden, .bar:
-            size = CGSize(width: full, height: SearchGlassModel.barHeight)
+            width = nil
+            height = SearchGlassModel.barHeight
             radius = 26
         case .loadingCircle:
-            size = CGSize(width: 52, height: 52)
+            width = 52
+            height = 52
             radius = 26
         case .results(let list, _, let grabber):
-            size = CGSize(width: full, height: SearchGlassModel.barHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0))
+            width = nil
+            height = SearchGlassModel.barHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0)
             radius = 34
         }
         return ZStack(alignment: .top) {
@@ -358,27 +367,32 @@ struct SearchView: View {
                             .glassCardSurface(cornerRadius: 26, morphID: "searchGlass", in: glassMorph)
                     } else {
                         Color.clear
-                            .frame(width: size.width, height: size.height)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: height)
                             .glassCardSurface(cornerRadius: radius, morphID: "searchGlass", in: glassMorph)
                     }
                 }
-                .frame(width: full, alignment: .top)
+                .frame(maxWidth: .infinity, alignment: .top)
             }
-            .frame(width: full, alignment: .top)
             VStack(spacing: 0) {
                 searchBar
                 if case .results(let list, let scrolls, let grabber) = glassPhase {
                     resultsList(height: list, scrolls: scrolls, grabber: grabber)
                 }
             }
-            .frame(width: full, alignment: .top)
-            .frame(width: size.width, height: size.height, alignment: .top)
+            .frame(width: width, height: height, alignment: .top)
+            .frame(maxWidth: width == nil ? .infinity : nil)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
+        .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { glassBottom = $0 }
         .onChange(of: glassPhase, initial: true) { _, phase in
-            TouchLog.log("search glass \(phase) room \(Int(availableHeight - switcherHeight))")
+            TouchLog.log("search glass \(phase) room \(Int(availableHeight - switcherHeight)) keyboard over \(Int(keyboardOverlap))")
             morph(toward: phase)
         }
+    }
+
+    private var keyboardOverlap: Double {
+        searchFocused ? max(0, glassBottom - keyboardTop) : 0
     }
 
     private func resultsList(height: Double, scrolls: Bool, grabber: Bool) -> some View {
@@ -444,6 +458,7 @@ struct SearchView: View {
                     listContentHeight = height
                 }
                 .scrollDisabled(!scrolls)
+                .contentMargins(.bottom, keyboardOverlap, for: .scrollContent)
                 .frame(height: height)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if grabber {
