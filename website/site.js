@@ -40,26 +40,33 @@
       settling = step;
       requestAnimationFrame(step);
     };
-    var heroQuiet = null;
+    var gesture = null;
     var lastSize = 0;
     var prevSize = 0;
     window.addEventListener('wheel', function (event) {
-      var size = Math.abs(event.deltaY);
+      var size = Math.abs(event.deltaX) + Math.abs(event.deltaY);
       var rising = size > lastSize && lastSize > prevSize;
-      if (heroQuiet && !settling && (rising || size > lastSize * 1.5 + 4)) { clearTimeout(heroQuiet); heroQuiet = null; }
       prevSize = lastSize;
       lastSize = size;
+      if (!gesture || (!settling && gesture.axis && rising)) { gesture = { x: 0, y: 0, axis: null, acted: false, quiet: null }; }
+      var g = gesture;
+      clearTimeout(g.quiet);
+      g.quiet = setTimeout(function () { if (gesture === g) { gesture = null; } }, 140);
+      g.x += event.deltaX;
+      g.y += event.deltaY;
+      if (!g.axis && Math.abs(g.x) + Math.abs(g.y) > 10) { g.axis = Math.abs(g.y) > Math.abs(g.x) * 1.5 ? 'y' : 'x'; }
+      if (g.axis === 'x') { return; }
       var stop = screensStop();
       var y = window.scrollY;
-      var down = event.deltaY > 0;
+      var down = g.y > 0;
       var inZone = down ? y < stop - 2 : y <= stop + 2 && y > 0;
-      if (!settling && !heroQuiet && !inZone) { return; }
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) { return; }
+      if (g.acted || settling) { event.preventDefault(); return; }
+      if (!inZone) { return; }
       event.preventDefault();
-      var fresh = !heroQuiet;
-      clearTimeout(heroQuiet);
-      heroQuiet = setTimeout(function () { heroQuiet = null; }, 140);
-      if (fresh && inZone && !settling) { settleTo(down ? stop : 0); }
+      if (g.axis === 'y') {
+        g.acted = true;
+        settleTo(down ? stop : 0);
+      }
     }, { passive: false });
   }
 
