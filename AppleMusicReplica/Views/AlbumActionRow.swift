@@ -225,7 +225,7 @@ struct ActionWheel: View {
     static let flickPerTurn: CGFloat = 850
     static let maxExtraTurns = 5
     static let settle: Double = 1.4
-    static let ticks: Double = 3
+    static let ticks: Double = 1
     static let fastTicks: Double = 5
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
