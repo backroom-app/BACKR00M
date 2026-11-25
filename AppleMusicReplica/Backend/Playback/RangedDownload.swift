@@ -22,12 +22,13 @@ enum RangedDownload {
     /// Positional writer shared by the range tasks.
     private final class Sink: @unchecked Sendable {
         private let handle: FileHandle
-        private let lock = NSLock()
+        private let lock = Locked<Void>(())
         init(url: URL) throws { handle = try FileHandle(forWritingTo: url) }
         func write(_ data: Data, at offset: Int64) throws {
-            lock.lock(); defer { lock.unlock() }
-            try handle.seek(toOffset: UInt64(offset))
-            try handle.write(contentsOf: data)
+            try lock.withLock { _ in
+                try handle.seek(toOffset: UInt64(offset))
+                try handle.write(contentsOf: data)
+            }
         }
         func close() { try? handle.close() }
     }
