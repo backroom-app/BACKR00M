@@ -22,8 +22,7 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
 /// Uzi Vert"). The credit string stays on the track row; Library grouping uses
 /// `primary`.
 enum ArtistCredits {
-    private static let lock = NSLock()
-    private static nonisolated(unsafe) var known: Set<String> = []
+    private static let known = Locked<Set<String>>([])
 
     /// Remember every single-name artist/album-artist value in the library.
     static func learn(from tracks: [MediaItem]) {
@@ -34,7 +33,7 @@ enum ArtistCredits {
                 if !n.isEmpty, !n.contains(", ") { names.insert(n) }
             }
         }
-        lock.lock(); known.formUnion(names); lock.unlock()
+        known.withLock { $0.formUnion(names) }
     }
 
     /// Rule: split a ", " credit only after the longest leading part that is
@@ -44,7 +43,7 @@ enum ArtistCredits {
         let trimmed = credit.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = trimmed.components(separatedBy: ", ")
         guard parts.count > 1 else { return trimmed }
-        lock.lock(); let names = override ?? known; lock.unlock()
+        let names = override ?? known.current
         for n in stride(from: parts.count - 1, through: 1, by: -1) {
             let head = parts[..<n].joined(separator: ", ")
             if names.contains(fold(head)) { return head }

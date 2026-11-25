@@ -1,11 +1,4 @@
 AppleMusicReplica/Backend/Local/AppDataRegistry.swift	private static let lock = NSLock()
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	fileprivate static let dbWriteLock = NSLock()
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	private let jobsLock = NSLock()
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	private nonisolated static let cancelLock = NSLock()
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	private nonisolated(unsafe) static let remapCacheLock = NSLock()
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	private nonisolated(unsafe) static let remapLock = NSLock()
-AppleMusicReplica/Backend/Local/DatabaseStore.swift	private static let mirrorLock = NSLock()
-AppleMusicReplica/Backend/Local/MediaLibrary.swift	private static let lock = NSLock()
 AppleMusicReplica/BackroomApp.swift	Thread.detachNewThread {
 AppleMusicReplica/LaunchHooks.swift	Thread.detachNewThread {
 AppleMusicReplica/Views/ArtistCatalogRegroup.swift	Task.detached(priority: .userInitiated) { [weak self] in
