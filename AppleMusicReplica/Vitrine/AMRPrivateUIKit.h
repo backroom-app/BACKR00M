@@ -176,6 +176,7 @@ NS_SWIFT_SENDABLE
 
 /// AccessibilityUtilities private C function (stub tbd in Stubs/). MediaCoreUI uses it for time accessibility labels.
 FOUNDATION_EXTERN NSString * _Nullable AXDurationStringForDuration(double duration);
+FOUNDATION_EXTERN NSString * _Nullable AXDurationStringForDurationWithSeconds(double, BOOL);
 
 NS_ASSUME_NONNULL_END
 
