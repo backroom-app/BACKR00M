@@ -68,10 +68,11 @@ enum Work {
         }
     }
 
+    @discardableResult
     static func later(
         _ priority: TaskPriority = .utility,
         _ body: @escaping @Sendable () async -> Void
-    ) {
+    ) -> Task<Void, Never> {
         Task.detached(priority: priority) { await body() }
     }
 }
