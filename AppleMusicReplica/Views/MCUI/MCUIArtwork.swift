@@ -221,22 +221,23 @@ extension MCUI.Artwork: View {
     var body: some View {
         let specs = (layout == nil || layout == .compact || layout == .compactLandscape)   // 0x1cdede8f0
             ? MCUI.NowPlayingMiniPlayerSpecs.compactSpecs : MCUI.NowPlayingMiniPlayerSpecs.regularSpecs
-        let label = String(localized: String.LocalizationValue("Mini Player Artwork"), table: nil, bundle: nil, locale: .current,
+        let label = String(localized: String.LocalizationValue("Mini Player Artwork"), table: nil, bundle: .mediaCoreUI, locale: .current,
                            comment: "Accessibility label for Mini Player artwork")   // 0x1cdededc0
         let treatment = artworkTreatment                                               // 0x1cdedebbc, 0x1cded7934
         let stillAspectRatio = MCUI.miniPlayerStillAspectRatio(treatment)              // 0x1cdedebe0
         Color.clear                                                                    // 0x1cdedebac
-            .overlay(alignment: .center) {                                             // 0x1cdedec84
+            .aspectRatio(stillAspectRatio ?? 1, contentMode: .fit)                     // 0x1cdedec0c, 0x1cdedec68
+            .frame(maxHeight: specs.artworkMaxHeight, alignment: .center)              // 0x1cdedebf8, 0x1cdedec60
+            .overlay(alignment: .center) {                                             // 0x1cdedec84, 0x1cdedeccc
                 // 0x1cdff7624
                 fn_1cdff6934()                                                         // 0x1cdff6934
             }
-            .frame(maxHeight: specs.artworkMaxHeight, alignment: .center)              // 0x1cdedebf8
+            .fn_1cdee9428("artwork", attributes: [])                                   // 0x1cdeded24, 0x1cdeded48
             .accessibilityLabel(label)                                                 // 0x1cdedee48
             // 0x1cdeef1c8
-            .accessibilityInputLabels(unread_0x1cdeef1c8())                            // 0x1cdedef00
+            .accessibilityInputLabels([fn_1e7926868()])                                // 0x1cdedee9c, 0x1cdedef00
             .accessibilityAddTraits(.isButton)                                         // 0x1cdedef30
-            .accessibilityHint(fn_1e7926858())                                         // 0x1cdedefcc
-            .fn_1cdee9428(unread_0x1cdeded48_identifier(), attributes: unread_0x1cdeded48_attributes())  // UNREAD 0x1cdeded48
+            .accessibilityHint(controller.miniPlayerContextInteractionDelegate != nil ? fn_1e7926858() : "")   // 0x1cded78c8, 0x1cdedefb0, 0x1cdedefcc, 0x1cdedf01c
             // 0x1cdedf044
     }
 
@@ -250,29 +251,14 @@ extension MCUI.Artwork: View {
         }
     }
 
-    // UNREAD 0x1cdeded48
-    func unread_0x1cdeded48_identifier() -> String {
-        fatalError("UNREAD 0x1cdeded48")
-    }
-
-    // UNREAD 0x1cdeded48
-    func unread_0x1cdeded48_attributes() -> [String] {
-        fatalError("UNREAD 0x1cdeded48")
-    }
-
-    // 0x1e7926858
+    // 0x1e7926858, 0x1cdfe8a14
     func fn_1e7926858() -> String {
-        String(localized: String.LocalizationValue("Double-tap and hold to show more options"), table: nil, bundle: unread_1e7926858_bundle(), locale: .current, comment: "Accessibility hint informing the user they can long-press the mini player to reveal a context menu of more options.")
+        String(localized: String.LocalizationValue("Double-tap and hold to show more options"), table: nil, bundle: .mediaCoreUI, locale: .current, comment: "Accessibility hint informing the user they can long-press the mini player to reveal a context menu of more options.")
     }
 
-    // UNREAD 0x1e7926858
-    func unread_1e7926858_bundle() -> Bundle? {
-        fatalError("UNREAD 0x1e7926858")
-    }
-
-    // 0x1cdeef1c8
-    func unread_0x1cdeef1c8() -> [String] {
-        fatalError("UNREAD 0x1cdeef1c8")
+    // 0x1e7926868, 0x1cdfe88cc
+    func fn_1e7926868() -> String {
+        String(localized: String.LocalizationValue("Expand Now Playing"), table: nil, bundle: .mediaCoreUI, locale: .current, comment: "Presents the Now Playing sheet when clicked.")
     }
 
     // 0x1cdedfc50
@@ -538,10 +524,8 @@ func fn_1cdf47918() -> NowPlayingCustomArtworkBackgroundEffectConfiguration.Scri
 func fn_1cdf47710() -> Color {
     Color.black.opacity(0.4)
 }
-// UNREAD 0x1cdf47680
-func unread_1cdf47680() -> NowPlayingCustomArtworkBackgroundEffectConfiguration.Replica {
-    fatalError("UNREAD 0x1cdf47680")
-}
+// 0x1cdf47680, 0x1cdf48680, 0x1e635f098
+let global_1e635f098 = NowPlayingCustomArtworkBackgroundEffectConfiguration.Replica(horizontal: .init(minScale: 2.5), vertical: .init(minScale: 2.5))
 // 0x1ce0f7f5c
 func fn_1ce0f7f5c() -> CGFloat {
     51
@@ -739,7 +723,7 @@ func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt
             bottom: Configuration.Scrim.Edge(startInset: o.field56, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true),
             right: Configuration.Scrim.Edge(startInset: rightInset, length: .init(value: .length(100)), isHidden: false, usesLegibilityFilter: true)
         )
-        replica = unread_1cdf47680()
+        replica = global_1e635f098   // 0x1ce194bd8
     } else if payload.native.bitPattern == 0 {
         let r = fn_1ce09cfa4(0, width, height)
         let top = max(layout.field56 + layout.field24, 24)
@@ -796,7 +780,7 @@ func fn_1ce1940ac(_ layout: fn_1ce1940ac_Layout, _ payload: CGFloat, _ tag: UInt
             bottom: fn_1cdf47918(),
             right: region.maxX < width ? scrimEdge : fn_1cdf47918()
         )
-        replica = unread_1cdf47680()
+        replica = global_1e635f098   // 0x1ce195bcc
     }
     return fn_1ce1940ac_Result(
         layoutRegion: region,
@@ -831,15 +815,6 @@ final class BlurLayer: CALayer {}
 // 0x1ce243730
 final class ColorAdjustmentsLayer: CALayer {
     var artworkAspectRatio: UInt8 = 0
-}
-// 0x1e6365b38
-final class Holder_1e6365b38 {
-    var width: Double
-    var height: Double
-    var texture: MTLTexture?
-    var flag: Bool
-    // UNREAD 0x1e6365b38
-    init() { fatalError("UNREAD 0x1e6365b38") }
 }
 // 0x1ce09d75c
 func fn_1ce09d75c(_ layer: EffectLayer, _ fields: (Environment<Bool>, Environment<Bool>, UInt8)) {
@@ -1016,15 +991,13 @@ extension MCUI {
                 }
         }
 
-        private static let cornerAnimationFrameInterval = Double(Float(bitPattern: 0x3c088889) / UIAnimationDragCoefficient())   // 0x1cdfb49a8
-
         func animateCornerStyle(to placement: ArtworkPlacement) {                        // 0x1ce0aaae8
             let parameters = _UIPresentationControllerDefaultVisualStyleProvider.sharedInstance().defaultSheetMetrics()
                 .transitionSpringParametersHighSpeed(false)                              // 0x1ce0aac4c..0x1ce0aac84
             var transaction = Transaction(animation: .spring(response: parameters._response * 0.8,
                                                               dampingFraction: parameters._dampingRatio,
                                                               blendDuration: 0))         // 0x1ce0aac98..0x1ce0aacc8
-            transaction.animationFrameInterval = Self.cornerAnimationFrameInterval        // 0x1ce0aadbc
+            transaction.animationFrameInterval = MCUI.global_1e79089e8        // 0x1ce0aadbc
             transaction.animationReasons = 0x00290002   // 0x1ce0aadc4
             transaction.addAnimationCompletion(criteria: .logicallyComplete) {   // 0x1ce0aae14, 0x1ce0ab000
                 if placement == .background, Self.isMidTransition(lifecycle.transitionPhase) {
@@ -1212,10 +1185,6 @@ extension View {
 func fn_1cdfff504<Value>(_ value: Value, _ isInstalled: Bool) -> Value {
     MCUI.fn_1cdeb3038(value, isInstalled, "HostedContent")
 }
-// UNREAD 0x1ce014454
-func unread_1ce014454_value() -> MCUI.NPVM.HostedContent { fatalError("UNREAD 0x1ce014454") }
-// UNREAD 0x1ce014454
-func unread_1ce014454_isInstalled() -> Bool { fatalError("UNREAD 0x1ce014454") }
 extension MCUI {
     struct PrimaryArtworkView<A: NowPlayingController>: View {
         let artworkTreatment: any NPVM.NowPlayingArtworkTreatment   // 0x1cdece5d8
@@ -1229,15 +1198,15 @@ extension MCUI {
             Color.clear                                                                  // 0x1ce013688
                 .overlay(alignment: .center) {   // 0x1ce0136f0, 0x1ce0166b4, 0x1ce01399c
                     if let lookup = (artworkTreatment as? any NPVM.NowPlayingLookupArtworkTreatment)?.primaryArtwork,   // 0x1cdeed468..0x1ce013e6c
-                       let view = controller.viewProvider.view(for: lookup) {   // UNREAD 0x1cded78c8, 0x1cdeebf70, 0x1cdeea158
+                       let view = controller.viewProvider.view(for: lookup) {   // 0x1cded78c8, 0x1cdeebf70, 0x1cdeea158
                         view
                             .aspectRatio(MCUI.primaryArtworkAspectRatio(artworkTreatment), contentMode: .fit)   // 0x1ce013f7c
                             .modifier(ArtworkStyleModifier())   // 0x1cdec13f8
                             .onTapGesture(count: 1) {   // 0x1ce01408c, 0x1ce016714, 0x1ce01420c
                                 guard layout != .regularExtended else { return }   // 0x1ce0142ac
-                                guard fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled()).displayedContent != nil else { return }   // 0x1ce0142c4, 0x1ce1fd758, 0x1ce014344
+                                guard hostedContent.displayedContent != nil else { return }   // 0x1ce0142c4, 0x1ce1fd758, 0x1ce014344
                                 MCUI.nowPlayingLogger.log(level: .default, "Dismissing selected content because artwork was tapped")   // 0x1ce0143dc
-                                fn_1cdfff504(unread_1ce014454_value(), unread_1ce014454_isInstalled()).select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1ce014454, 0x1cdff8f38, 0x1ce01446c
+                                hostedContent.select(content: nil, reason: NPVM.HostedContentSelectionReason.explicit, flag: true)   // 0x1ce014454, 0x1cdfff504, 0x1cdff8f38, 0x1ce01446c
                             }
                             .modifier(AutomationModifier(identifier: "artwork", attributes: []))   // 0x1cdee9428, 0x1ce0140e0
                             .modifier(ArtworkCornerModifier(isVideo: false))   // 0x1cdee9044, 0x1ce014168
@@ -1288,7 +1257,7 @@ extension MCUI {
 //     .opacity(miniPlayerStillArtwork(artworkTreatment) == nil ? 1 : (playerStyle == .mini ? 0 : 1))  // 0x1ce013708..0x1ce013824
 // 0x1ce0138e0, 0x1ce0166c0, 0x1ce0144b0
 // 0x1ce014814, 0x1ce01481c
-// UNREAD 0x1cded78c8, 0x1cdeebf70
+// 0x1cded78c8, 0x1cdeebf70
 // 0x1ce014984
 //               .modifier(ArtworkStyleModifier())                        // 0x1cdec13f8
 // 0x1ce014a14, 0x1ce014a24
@@ -1380,14 +1349,6 @@ func fn_1cdebd834(_ owner: Any, _ result: Any, _ objectA: Any) -> Any {  // 0x1c
     // 0x1cdebd878
     return owner  // 0x1cdebd87c
 }
-
-// 0x1cdebd878
-func fn_1cdebd878(_ owner: Any, _ type_: Any) -> Any {
-    unread_1cdebd878_call(type_)
-    return owner  // 0x1cdebd87c
-}
-// UNREAD 0x1cdebd878
-func unread_1cdebd878_call(_ type_: Any) { fatalError("UNREAD 0x1cdebd878") }
 
 #if MCUI_UNREAD
 // 0x1cdece3d4
