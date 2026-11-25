@@ -25,7 +25,7 @@ struct SearchGlassInput: Equatable {
 }
 
 enum SearchGlassModel {
-    static let barHeight = 52.0
+    static let barHeight = 60.0
     static let grabberHeight = 22.0
     static let suggestionRowHeight = 52.0
     static let topMargin = 10.0
