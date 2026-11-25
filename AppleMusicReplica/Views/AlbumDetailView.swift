@@ -2697,51 +2697,49 @@ enum AlbumBackdropBlur {
     nonisolated private static let margin = 32
     nonisolated private static let sigma = 70.0 * Double(content) / 420.0
     static let canvasScale = CGFloat(content + 2 * margin) / CGFloat(content)
-    private static var cache: [URL: UIImage] = [:]
-    private static var pending: [URL: Task<UIImage?, Never>] = [:]
 
     private struct Bitmap: @unchecked Sendable {
         let image: CGImage?
     }
 
+    private static func key(_ url: URL) -> ImageKey {
+        ImageKey(source: ImageSource(url), pixels: content + 2 * margin, variant: .blurredBackdrop)
+    }
+
+    private static func shownTile(_ url: URL) -> Bitmap {
+        let shown = url.isFileURL ? ArtworkView.largestCachedFileImage(url) : ArtworkCache.shared.image(for: url)
+        return Bitmap(image: shown?.cgImage)
+    }
+
     static func cached(_ url: URL?) -> UIImage? {
         guard let url else { return nil }
-        return cache[url]
+        return ImageStore.shared.image(key(url))
     }
 
     static func prepare(_ url: URL?) {
-        guard let url, cache[url] == nil, pending[url] == nil else { return }
-        let shown = url.isFileURL ? ArtworkView.largestCachedFileImage(url) : ArtworkCache.shared.image(for: url)
-        let tile = Bitmap(image: shown?.cgImage)
-        pending[url] = Task {
-            let image = await render(url, tile: tile)
-            if let image { cache[url] = image }
-            pending[url] = nil
-            return image
-        }
+        guard let url, cached(url) == nil, !ImageStore.shared.isLoading(key(url)) else { return }
+        let tile = shownTile(url)
+        ImageStore.shared.start(key(url)) { await render(url, tile: tile) }
     }
 
     static func load(_ url: URL) async -> UIImage? {
-        if let hit = cache[url] { return hit }
-        prepare(url)
-        guard let job = pending[url] else { return cache[url] }
-        return await job.value
+        if let hit = cached(url) { return hit }
+        let tile = shownTile(url)
+        return await ImageStore.shared.load(key(url)) { await render(url, tile: tile) }?.image
     }
 
-    private static func render(_ url: URL, tile: Bitmap) async -> UIImage? {
+    nonisolated private static func render(_ url: URL, tile: Bitmap) async -> ImageResult? {
         var source = tile.image
         if source == nil {
             if url.isFileURL {
                 source = await ArtworkView.resolvedFileImage(url, maxPixel: CGFloat(content * 2))?.cgImage
             } else {
                 await ArtworkCache.shared.remember(url, pixels: content * 2)
-                source = ArtworkCache.shared.image(for: url)?.cgImage
+                source = await ArtworkCache.shared.image(for: url)?.cgImage
             }
         }
-        let input = Bitmap(image: source)
-        guard input.image != nil else { return nil }
-        let output = await Task.detached(priority: .userInitiated) { Bitmap(image: blur(input.image)) }.value
-        return output.image.map { UIImage(cgImage: $0) }
+        guard let blurred = blur(source) else { return nil }
+        return ImageResult(ImagePayload(UIImage(cgImage: blurred)), from: .decode)
     }
 
     nonisolated private static func blur(_ cgImage: CGImage?) -> CGImage? {

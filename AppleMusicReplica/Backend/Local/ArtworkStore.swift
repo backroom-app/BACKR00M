@@ -233,52 +233,26 @@ enum ArtworkStore {
     // disc — hundreds to hundreds-of-thousands of file reads + decodes on a
     // large library. Cache both in memory (guarded: main actor and the scan
     // pool both touch them) and keep the cache authoritative in the writers.
-    private static let prefsLock = NSLock()
-    private static nonisolated(unsafe) var registryCache: [String: ArtworkAlbumRecord]?
-    private static nonisolated(unsafe) var choicesCache: ArtworkChoices?
+    private static let registryFile = SavedFile<[String: ArtworkAlbumRecord]>(artworkRegistryURL.lastPathComponent, format: .json(
+        as: [ArtworkAlbumRecord].self,
+        save: { $0.values.sorted { $0.key < $1.key } },
+        load: { list in Dictionary(list.map { ($0.key, $0) }, uniquingKeysWith: { _, last in last }) }))
+    private static let choicesFile = SavedFile<ArtworkChoices>(artworkChoicesURL.lastPathComponent, format: .json)
 
     private static func loadRegistry() -> [String: ArtworkAlbumRecord] {
-        prefsLock.lock(); defer { prefsLock.unlock() }
-        if let registryCache { return registryCache }
-        guard let data = try? Data(contentsOf: artworkRegistryURL),
-              let list = try? JSONDecoder().decode([ArtworkAlbumRecord].self, from: data) else {
-            registryCache = [:]
-            return [:]
-        }
-        let keyed = Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
-        registryCache = keyed
-        return keyed
+        registryFile.value ?? [:]
     }
 
     private static func saveRegistry(_ albums: [String: ArtworkAlbumRecord]) {
-        prefsLock.lock()
-        registryCache = albums
-        prefsLock.unlock()
-        let list = albums.values.sorted { $0.key < $1.key }
-        if let data = try? JSONEncoder().encode(list) {
-            try? AppDataRegistry.write(data, to: artworkRegistryURL)
-        }
+        registryFile.save(albums)
     }
 
     private static func loadChoices() -> ArtworkChoices {
-        prefsLock.lock(); defer { prefsLock.unlock() }
-        if let choicesCache { return choicesCache }
-        guard let data = try? Data(contentsOf: artworkChoicesURL),
-              let choices = try? JSONDecoder().decode(ArtworkChoices.self, from: data) else {
-            choicesCache = ArtworkChoices()
-            return ArtworkChoices()
-        }
-        choicesCache = choices
-        return choices
+        choicesFile.value ?? ArtworkChoices()
     }
 
     private static func saveChoices(_ choices: ArtworkChoices) {
-        prefsLock.lock()
-        choicesCache = choices
-        prefsLock.unlock()
-        if let data = try? JSONEncoder().encode(choices) {
-            try? AppDataRegistry.write(data, to: artworkChoicesURL)
-        }
+        choicesFile.save(choices)
     }
 
     /// Single source of truth for how a track groups into an album — used by
@@ -700,9 +674,7 @@ enum ArtworkStore {
     /// the database so the next scan re-extracts from scratch.
     static func wipeExtractedFiles() {
         try? FileManager.default.removeItem(at: artworkFolder)
-        prefsLock.lock()
-        registryCache = nil
-        choicesCache = nil
-        prefsLock.unlock()
+        registryFile.reload()
+        choicesFile.reload()
     }
 }
