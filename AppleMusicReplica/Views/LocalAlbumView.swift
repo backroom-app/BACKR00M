@@ -389,7 +389,7 @@ struct LocalAlbumView: View {
         v
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .task(id: album) {
-            page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks)))
+            page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks), albumID: album.id))
         }
         .task(id: page.tracksRevision) {
             let revision = page.tracksRevision
