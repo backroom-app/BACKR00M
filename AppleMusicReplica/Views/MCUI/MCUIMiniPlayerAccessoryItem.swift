@@ -176,6 +176,19 @@ extension MCUI {
     }
 }
 
+extension MCUI.TransportButtonImage {
+    // 0x1ce15f18c, 0x1e6367bd8
+    static let global_1e6367bd8 = MCUI.TransportButtonImage.package(
+        "NowPlaying.ForwardBackward",   // 0x1ce15f258
+        axLabel: String(localized: String.LocalizationValue("Previous"), table: nil, bundle: .mediaCoreUI, locale: .current,
+                        comment: "Indicates the media player should change to the previous track."))   // 0x1ce15f240, 0x1ce15f29c
+    // 0x1ce15f7b8, 0x1e6367c08
+    static let global_1e6367c08 = MCUI.TransportButtonImage.package(
+        "NowPlaying.ForwardBackward",   // 0x1ce15f87c
+        axLabel: String(localized: String.LocalizationValue("Next"), table: nil, bundle: .mediaCoreUI, locale: .current,
+                        comment: "Indicates the media player should change to the next track."))   // 0x1ce15f8c0
+}
+
 // 0x1ce03a448, 0x1e790fff0
 extension MCUI.NPVM.LeadingTransportButtonConfiguration: MCUI.TransportButtonConfiguration {}
 // 0x1cdeee5f8, 0x1e79094c0
