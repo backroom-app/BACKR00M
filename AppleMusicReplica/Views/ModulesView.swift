@@ -77,7 +77,7 @@ struct ModulesScreen: View {
         .contentMargins(.top, onContentHeight == nil ? nil : GlassField.inset - GlassField.listFirstBoxTop, for: .scrollContent)
         .onChange(of: focusRequest) { _, _ in urlFocused = true }
         .scrollBounceBehavior(.basedOnSize)
-        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom } action: { _, height in
+        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height + GlassField.inset - GlassField.listFirstBoxTop + GlassField.inset } action: { _, height in
             onContentHeight?(height)
         }
         .navigationTitle("Modules")
