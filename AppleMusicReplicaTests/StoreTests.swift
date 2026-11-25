@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 @MainActor
 final class StoreTests: XCTestCase {

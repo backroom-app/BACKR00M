@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 final class SavedFileTests: XCTestCase {
     private func scratch() -> (url: URL, backup: URL) {
