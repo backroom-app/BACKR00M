@@ -108,7 +108,7 @@ enum NPVM {
     @ObservationIgnored var cancellables: Set<AnyCancellable> = []
 
     // 0x1cdf5ed04
-    init(artwork: Artwork, hostedContent: HostedContent, windowProperties: WindowProperties) {
+    @MainActor init(artwork: Artwork, hostedContent: HostedContent, windowProperties: WindowProperties) {
         _snapshotImage = nil   // 0x1cdf5edd4
         snapshotter = nil   // 0x1cdf5ede4
         snapshotTask = nil   // 0x1cdf5ede8

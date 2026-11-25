@@ -5609,7 +5609,7 @@ extension MCUI {
         // 0x1ce03eda8
         static func fn_1ce03eda8(_ continuation: CheckedContinuation<Void, Never>, _ controller: A) {
             nonisolated(unsafe) let controller = controller
-            Task.detached {   // 0x1ce03f054
+            Task.detached { @MainActor in   // 0x1ce03f054
                 try await Task.sleep(for: .seconds(2))   // 0x1ce03f1fc
                 await controller.viewModel.hostedContent.select(content: .queue, reason: .explicit, flag: true)   // 0x1ce03f604
                 try await Task.sleep(for: .seconds(2))   // 0x1ce03f6e8
