@@ -83,7 +83,7 @@ struct SearchView: View {
                     if scope == .modules {
                         ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
                             .scrollContentBackground(.hidden)
-                            .contentMargins(.top, 0, for: .scrollContent)
+                            .contentMargins(.top, 16, for: .scrollContent)
                             .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
                             .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                             .glassCardSurface(cornerRadius: 34)
@@ -304,10 +304,10 @@ struct SearchView: View {
         }
         .padding(.horizontal, 16)
         .frame(maxHeight: .infinity)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .frame(height: 52)
+        .background(.quaternary, in: Capsule())
+        .frame(height: 44)
+        .padding(.horizontal, 8)
+        .frame(height: SearchGlassModel.barHeight)
         .opacity(shownPhase == .loadingCircle ? 0 : 1)
     }
 
@@ -340,7 +340,7 @@ struct SearchView: View {
     }
 
     private var searchGlass: some View {
-        let full = max(52, availableWidth - 24)
+        let full = max(SearchGlassModel.barHeight, availableWidth - 24)
         let width: CGFloat
         let height: CGFloat
         let radius: CGFloat
@@ -348,11 +348,11 @@ struct SearchView: View {
         case .hidden, .bar:
             width = full
             height = SearchGlassModel.barHeight
-            radius = 26
+            radius = SearchGlassModel.barHeight / 2
         case .loadingCircle:
-            width = 52
-            height = 52
-            radius = 26
+            width = SearchGlassModel.barHeight
+            height = SearchGlassModel.barHeight
+            radius = SearchGlassModel.barHeight / 2
         case .results(let list, _, let grabber):
             width = full
             height = SearchGlassModel.barHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0)
