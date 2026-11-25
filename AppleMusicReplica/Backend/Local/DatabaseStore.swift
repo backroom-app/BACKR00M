@@ -1676,8 +1676,7 @@ final class OfflineDownloadManager: ObservableObject {
         // Success haptic hook: ContentView fires it only when the Library
         // tab is actually visible (Now Playing over Library doesn't count).
         if succeeded > 0 {
-            NotificationCenter.default.post(name: .AMRDownloadBatchCompleted,
-                                            object: ["label": label, "count": succeeded])
+            LibraryState.shared.apply(.downloadBatchFinished)
         }
     }
 
@@ -1829,16 +1828,6 @@ final class OfflineDownloadManager: ObservableObject {
 // MARK: - Batch-completion notification (success haptic hook)
 
 extension Notification.Name {
-    /// Posted by `OfflineDownloadManager.downloadBatch` after at least one
-    /// track lands. `object` is `["label": String, "count": Int]`.
-    /// ContentView observes it and fires the success haptic only when the
-    /// Library tab is actually visible.
-    static let AMRDownloadBatchCompleted = Notification.Name("AMRDownloadBatchCompleted")
-    /// Posted by `MediaLibrary.refresh` after albums republish (or a
-    /// no-change return). The player re-runs the missing-file check so a
-    /// file deleted/archived under the current track flips the bar +
-    /// Now Playing to the missing-song fallback immediately.
-    static let AMRLibraryDidRefresh = Notification.Name("AMRLibraryDidRefresh")
     /// Posted by every successful database write (`persist`, `addToLibrary`).
     /// MediaLibrary republishes on it, so writers never call refresh by hand.
     static let AMRDatabaseDidChange = Notification.Name("AMRDatabaseDidChange")
