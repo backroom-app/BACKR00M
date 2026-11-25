@@ -39,6 +39,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | No new code comments | pre-write hook |
+| Phone builds and tests queue on their own lock (`/tmp/amr-phone.lockfile` in `sign-install.sh` / `unit-tests.sh`): never wait with a `while pgrep` loop (the loops match each other and wait forever) | `scripts/no-build-wait-loops.sh` + test (gate) |
 | Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |
 | After a phone install, the owner gets "Build <time> is on your phone (latest change: ...)" plus a numbered check list | `scripts/hooks/after-install.py` + same test (gate) |
 | At about 80% context, one reminder to write `docs/HANDOFF-<date>-<topic>.md` (skip if the owner said to stay in this chat) | `scripts/hooks/handoff-when-full.py` + same test (gate) |
