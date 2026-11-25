@@ -7,6 +7,7 @@ if (( $# )); then ONLY=("$@"); else ONLY=(StoreTests SavedFileTests LibraryFirst
 args=()
 for t in $ONLY; do args+=(-only-testing:AppleMusicReplicaTests/$t); done
 scripts/ensure-metal-toolchain.sh || exit 1
+xcodegen generate --quiet || exit 1
 out=$(mktemp)
 xcodebuild test -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
   -destination "id=$DEVICE" -derivedDataPath build/unit-tests \
