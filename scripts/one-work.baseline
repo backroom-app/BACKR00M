@@ -2,8 +2,6 @@ AppleMusicReplica/Backend/Artwork/ArtworkCache.swift	private static let lock = N
 AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift	private let lock = NSLock()
 AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift	Task.detached(priority: .userInitiated) {
 AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift	Task.detached(priority: .utility) {
-AppleMusicReplica/Backend/Local/AlbumQuality.swift	let current = await Task.detached(priority: .userInitiated) { signature(tracks) }.value
-AppleMusicReplica/Backend/Local/AlbumQuality.swift	try await Task.detached(priority: .utility) {
 AppleMusicReplica/Backend/Local/AppDataRegistry.swift	private static let lock = NSLock()
 AppleMusicReplica/Backend/Local/DatabaseStore.swift	fileprivate static let dbWriteLock = NSLock()
 AppleMusicReplica/Backend/Local/DatabaseStore.swift	private let jobsLock = NSLock()
@@ -24,7 +22,6 @@ AppleMusicReplica/Backend/Local/SilenceTrimmer.swift	await Task.detached(priorit
 AppleMusicReplica/Backend/Playback/AudioEnvelope.swift	private static let cacheLock = NSLock()
 AppleMusicReplica/Backend/Playback/NetworkPath.swift	monitor.start(queue: DispatchQueue(label: "app.amr.network-path"))
 AppleMusicReplica/Backend/Playback/NetworkPath.swift	private static let lock = NSLock()
-AppleMusicReplica/Backend/Playback/PlaybackSessionStore.swift	private let writer = DispatchQueue(label: "backroom.playback-session", qos: .utility)
 AppleMusicReplica/Backend/Playback/RangedDownload.swift	private let lock = NSLock()
 AppleMusicReplica/Backend/Playback/StreamAssetLoader.swift	private let lock = NSLock()
 AppleMusicReplica/Backend/Playback/StreamAssetLoader.swift	static let queue = DispatchQueue(label: "app.amr.stream-asset-loader")

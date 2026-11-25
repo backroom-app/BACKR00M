@@ -4,7 +4,8 @@ Every cache in the app goes through `Store<Key, Value>` in `AppleMusicReplica/Ba
 
 ## Shape
 - `Store` is a main-actor class. Screens are main-actor too, so they can ask it synchronously while drawing their first frame. An actor front would make every question `await`, which a view's `init` cannot do.
-- Disk work runs on `StoreDisk`, a background actor. Main never reads, decodes, encodes or writes a file.
+- Disk work runs through `StoreDisk` on `Work.io`, the app's one serial lane for small ordered writes. Main never reads, decodes, encodes or writes a file.
+- `await Work.io.flush()` waits for everything queued so far. `Work.io.flushBlocking()` is only for app-background and termination paths (ContentView's background flush), never anywhere else.
 - Memory is the shared `LRUCache` (bounded by `memoryLimit`).
 - Disk is one JSON file per key under `Caches/<name>/`. Writes are queued in order, so the newest snapshot always lands last.
 - Each file carries `version` and `savedAt`. A file with another version, older than `discardAfter` (30 days), or unreadable is deleted when read.

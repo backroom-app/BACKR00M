@@ -1,6 +1,34 @@
 import Foundation
 
 enum Work {
+    static let io = Lane("backroom.io")
+
+    final class Lane: Sendable {
+        private let queue: DispatchQueue
+
+        init(_ label: String) {
+            queue = DispatchQueue(label: label, qos: .utility)
+        }
+
+        func write(_ body: @escaping @Sendable () -> Void) {
+            queue.async(execute: body)
+        }
+
+        func read<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> T {
+            await withCheckedContinuation { continuation in
+                queue.async { continuation.resume(returning: body()) }
+            }
+        }
+
+        func flush() async {
+            await read {}
+        }
+
+        func flushBlocking() {
+            queue.sync {}
+        }
+    }
+
     static func background<T: Sendable>(
         _ priority: TaskPriority = .userInitiated,
         _ body: @escaping @Sendable () async -> T

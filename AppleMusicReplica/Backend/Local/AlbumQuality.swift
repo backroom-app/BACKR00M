@@ -52,7 +52,7 @@ enum AlbumQualityScanner {
         let start = CFAbsoluteTimeGetCurrent()
         let key = key(tracks)
         var source = files.cached(key).value == nil ? "disk" : "memory"
-        let current = await Task.detached(priority: .userInitiated) { signature(tracks) }.value
+        let current = await Work.background { signature(tracks) }
         let saved = try? await files.value(key, load: { _ in
             source = "read"
             return try await readOffMain(tracks, signature: current)
@@ -77,9 +77,9 @@ enum AlbumQualityScanner {
     }
 
     private static func readOffMain(_ tracks: [MediaItem], signature: String) async throws -> Saved {
-        try await Task.detached(priority: .utility) {
+        try await Work.background(.utility) {
             try await read(tracks, signature: signature)
-        }.value
+        }
     }
 
     nonisolated private static func read(_ tracks: [MediaItem], signature: String) async throws -> Saved {
