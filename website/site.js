@@ -32,8 +32,8 @@
       var start = performance.now();
       var step = function (now) {
         if (settling !== step) { return; }
-        var t = Math.min(1, (now - start) / 650);
-        var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        var t = Math.min(1, (now - start) / 480);
+        var e = 1 - Math.pow(1 - t, 4);
         window.scrollTo(0, from + (to - from) * e);
         if (t < 1) { requestAnimationFrame(step); } else { settling = null; }
       };
@@ -54,7 +54,7 @@
       g.quiet = setTimeout(function () { if (gesture === g) { gesture = null; } }, 140);
       g.x += event.deltaX;
       g.y += event.deltaY;
-      if (!g.axis && Math.abs(g.x) + Math.abs(g.y) > 10) { g.axis = Math.abs(g.y) > Math.abs(g.x) * 1.5 ? 'y' : 'x'; }
+      if (!g.axis && Math.abs(g.x) + Math.abs(g.y) > 4) { g.axis = Math.abs(g.y) > Math.abs(g.x) * 1.5 ? 'y' : 'x'; }
       if (g.axis === 'x') { return; }
       var stop = screensStop();
       var y = window.scrollY;
