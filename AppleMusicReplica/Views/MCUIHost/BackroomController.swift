@@ -6,7 +6,7 @@ import UIKit
     typealias Lookup = BackroomLookup
     typealias HostedContent = BackroomHostedView
 
-    private let player: PlaybackCoordinator
+    let player: PlaybackCoordinator
     private let feed: MCUIFeed
     private let miniPlayerMenu: BackroomMiniPlayerMenu
 
@@ -123,6 +123,7 @@ struct MCUIArtworkTile: View {
     var body: some View {
         GeometryReader { proxy in
             ArtworkView(url: url, size: min(proxy.size.width, proxy.size.height))
+                .background(MCUIArtworkSwipeArea())
                 #if DEBUG
                 .onAppear {
                     TouchLog.log("mcui art tile appear id=\(String(describing: trackID)) url=\(url != nil) size=\(proxy.size)")
