@@ -12,6 +12,7 @@ enum AlbumEdits {
         }
     }
 
+    @MainActor
     static func applyCover(_ file: URL, to album: LocalAlbum) {
         let current = DatabaseStore.loadTagOverrides()
         var updates: [String: DatabaseStore.TagOverride?] = [:]
@@ -25,6 +26,7 @@ enum AlbumEdits {
         refresh()
     }
 
+    @MainActor
     static func resetTags(of album: LocalAlbum) {
         var updates: [String: DatabaseStore.TagOverride?] = [:]
         for track in album.tracks {
@@ -347,7 +349,7 @@ private struct AlbumInfoEditor: View {
                 }
             } label: {
                 Image(systemName: "arrow.right.circle")
-                    .font(.system(size: 20))
+                    .font(.title3)
                     .foregroundStyle(.secondary)
             }
         }
