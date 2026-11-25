@@ -193,7 +193,7 @@ final class MediaLibrary: ObservableObject {
                     let a = prior.tracks[i], b = album.tracks[i]
                     let mirrorA = Mirror(reflecting: a).children, mirrorB = Array(Mirror(reflecting: b).children)
                     let field = zip(mirrorA, mirrorB).first { String(describing: $0.value) != String(describing: $1.value) }?.0.label ?? "?"
-                    what = "track \(a.title) field \(field)"
+                    what = field == "id" ? "track \(a.title) id \(a.id.suffix(70)) -> \(b.id.suffix(70)) prefix \(a.id.prefix(48)) -> \(b.id.prefix(48))" : "track \(a.title) field \(field)"
                 } else { what = "order" }
             }
         }
