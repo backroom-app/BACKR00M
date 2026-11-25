@@ -880,7 +880,7 @@ struct OnlineArtistView: View {
         }
         guard let apple = content.page, logoFile == nil else { return }
         logoFetcher?.cancel()
-        logoFetcher = Task.detached(priority: .utility) {
+        logoFetcher = Work.later(.utility) {
             if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
                 await MainActor.run { logoFile = cached }
                 return
