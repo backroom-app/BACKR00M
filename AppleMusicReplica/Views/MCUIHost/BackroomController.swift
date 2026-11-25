@@ -30,7 +30,12 @@ import UIKit
     var hostedContent: MCUI.ContentLookup<MCUI.NPVM.NowPlayingHostedContentID, BackroomHostedView> {
         let player = player
         let hosted = viewModel.hostedContent
-        return MCUI.ContentLookup(firstItemID: nil, lookup: { BackroomHostedView(player: player, hostedContent: hosted, content: $0) })
+        return MCUI.ContentLookup(firstItemID: nil, lookup: { content in
+            #if DEBUG
+            TouchLog.log("mcui hosted lookup content=\(content.id) displayed=\(hosted.displayedContent?.id ?? "nil")")
+            #endif
+            return BackroomHostedView(player: player, hostedContent: hosted, content: content)
+        })
     }
 
     var miniPlayerContextInteractionDelegate: UIContextMenuInteractionDelegate? { miniPlayerMenu }

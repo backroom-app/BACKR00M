@@ -30,6 +30,17 @@ enum BackroomItem {
     static let queue = MCUI.NPVM.NowPlayingHostedContentID.queue
 }
 
+typealias BackroomToggle = MCUI.NowPlayingHostedContentToggleButton<MCUI._NowPlayingHostedContentToggleButtonTitleIconContent<Image>>
+
+@MainActor enum BackroomToggles {
+    static let lyrics = BackroomToggle(.lookup(BackroomItem.lyricsButton), presenting: BackroomItem.lyrics, title: "Lyrics") {
+        Image(systemName: "quote.bubble")
+    }
+    static let queue = BackroomToggle(.lookup(BackroomItem.queueButton), presenting: BackroomItem.queue, title: "Queue") {
+        Image(systemName: "list.bullet")
+    }
+}
+
 struct BackroomLookup: MCUI.ViewLookup {
     let player: PlaybackCoordinator
     let hostedContent: MCUI.NPVM.HostedContent
@@ -54,9 +65,15 @@ struct BackroomLookupView: View {
         case BackroomItem.contextMenu:
             BackroomContextMenuButton(player: player)
         case BackroomItem.lyricsButton:
-            BackroomHostedToggle(hostedContent: hostedContent, content: BackroomItem.lyrics, title: "Lyrics", symbol: "quote.bubble")
+            BackroomToggles.lyrics.content
+                #if DEBUG
+                .modifier(BackroomSelectLog(hostedContent: hostedContent, button: "lyrics"))
+                #endif
         case BackroomItem.queueButton:
-            BackroomHostedToggle(hostedContent: hostedContent, content: BackroomItem.queue, title: "Queue", symbol: "list.bullet")
+            BackroomToggles.queue.content
+                #if DEBUG
+                .modifier(BackroomSelectLog(hostedContent: hostedContent, button: "queue"))
+                #endif
         default:
             if case .external(let trackID) = id.id {
                 MCUIArtworkTile(player: player, trackID: trackID)
@@ -66,6 +83,23 @@ struct BackroomLookupView: View {
         }
     }
 }
+
+#if DEBUG
+struct BackroomSelectLog: ViewModifier {
+    let hostedContent: MCUI.NPVM.HostedContent
+    let button: String
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: hostedContent.selectedContent) { old, new in
+                TouchLog.log("mcui hosted select button=\(button) from=\(old?.id ?? "nil") to=\(new?.id ?? "nil") available=\(new.map { hostedContent.contentAvailability[$0] == true } ?? false)")
+            }
+            .onChange(of: hostedContent.displayedContent) { old, new in
+                TouchLog.log("mcui hosted displayed button=\(button) from=\(old?.id ?? "nil") to=\(new?.id ?? "nil")")
+            }
+    }
+}
+#endif
 
 struct BackroomFavoriteButton: View {
     @ObservedObject var player: PlaybackCoordinator
@@ -81,6 +115,9 @@ struct BackroomFavoriteButton: View {
             if let track = player.currentTrack { favorites.toggle(track) }
         } label: {
             Label(FavoriteSymbol.actionTitle(favorited), systemImage: FavoriteSymbol.state(favorited))
+                .labelStyle(.iconOnly)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Circle().fill(Color(uiColor: AccessoryCircle.fill)))
         }
         .disabled(player.currentTrack == nil)
     }
@@ -89,42 +126,72 @@ struct BackroomFavoriteButton: View {
 struct BackroomContextMenuButton: View {
     @ObservedObject var player: PlaybackCoordinator
     @ObservedObject private var favorites = FavoritesStore.shared
-    @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var anchor = BackroomAnchor()
 
     var body: some View {
         let track = player.currentTrack
-        PlayerDotMenuButton(
-            track: track,
+        DotMenuButton(
             favorited: track.map { favorites.isFavorite(songID: $0.id) } ?? false,
+            enabled: track != nil,
             onToggleFavorite: {
                 if let track { favorites.toggle(track) }
             },
-            onAddToPlaylist: { item in
-                pendingAdd = PendingPlaylistAdd(items: [item])
+            onAddToPlaylist: {
+                if let track { BackroomPresenter.addToPlaylist(track, from: anchor.view) }
             },
+            onTrackInfo: {
+                if let track { BackroomPresenter.trackInfo(track, from: anchor.view) }
+            },
+            track: track,
             navRows: { TrackNavMenuRows.rows(for: player.currentTrack, albumSymbol: "music.note.square") }
         )
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
-        }
+        .frame(width: AccessoryCircle.diameter, height: AccessoryCircle.diameter)
+        .background(BackroomAnchorView(anchor: anchor))
     }
 }
 
-struct BackroomHostedToggle: View {
-    let hostedContent: MCUI.NPVM.HostedContent
-    let content: MCUI.NPVM.NowPlayingHostedContentID
-    let title: String
-    let symbol: String
+@MainActor final class BackroomAnchor {
+    weak var view: UIView?
+}
 
-    private var isSelected: Bool { hostedContent.selectedContent == content }
+struct BackroomAnchorView: UIViewRepresentable {
+    let anchor: BackroomAnchor
 
-    var body: some View {
-        Button {
-            hostedContent.select(content: isSelected ? nil : content, reason: .explicit, flag: true)
-        } label: {
-            Label(title, systemImage: isSelected ? symbol + ".circle.fill" : symbol)
-        }
-        .buttonStyle(.plain)
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        anchor.view = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        anchor.view = view
+    }
+}
+
+@MainActor enum BackroomPresenter {
+    @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
+        func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
+    }
+    private static let keepPopover = KeepPopover()
+
+    static func addToPlaylist(_ track: MediaItem, from view: UIView?) {
+        present(UIHostingController(rootView: AddToPlaylistSheet(items: [track])), from: view)
+    }
+
+    static func trackInfo(_ track: MediaItem, from view: UIView?) {
+        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs))
+        info.sizingOptions = .preferredContentSize
+        info.modalPresentationStyle = .popover
+        info.popoverPresentationController?.sourceView = view
+        info.popoverPresentationController?.delegate = keepPopover
+        present(info, from: view)
+    }
+
+    static func present(_ controller: UIViewController, from view: UIView?) {
+        guard var top = view?.window?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        top.present(controller, animated: true)
     }
 }
 
@@ -143,24 +210,13 @@ struct BackroomHostedToggle: View {
             let menu = DotMenuButton.Coordinator(
                 favorited: favorites.isFavorite(songID: track.id),
                 onToggleFavorite: { favorites.toggle(track) },
-                onAddToPlaylist: { Self.present(UIHostingController(rootView: AddToPlaylistSheet(items: [track])), from: anchor) },
-                onTrackInfo: {
-                    let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs))
-                    info.modalPresentationStyle = .popover
-                    info.popoverPresentationController?.sourceView = anchor
-                    Self.present(info, from: anchor)
-                }
+                onAddToPlaylist: { BackroomPresenter.addToPlaylist(track, from: anchor) },
+                onTrackInfo: { BackroomPresenter.trackInfo(track, from: anchor) }
             )
             menu.track = track
             menu.navRows = { TrackNavMenuRows.rows(for: track, albumSymbol: "music.note.square") }
             return UIMenu(children: menu.children())
         }
-    }
-
-    private static func present(_ controller: UIViewController, from view: UIView?) {
-        guard var top = view?.window?.rootViewController else { return }
-        while let presented = top.presentedViewController { top = presented }
-        top.present(controller, animated: true)
     }
 }
 
@@ -170,13 +226,20 @@ struct BackroomHostedView: View {
     let content: MCUI.NPVM.NowPlayingHostedContentID
 
     var body: some View {
-        if content == BackroomItem.lyrics {
-            LyricsPane(track: player.currentTrack,
-                       clock: player.clock,
-                       onSeek: { player.seek(to: $0) },
-                       onEdges: { _, _ in },
-                       onBack: { hostedContent.select(content: BackroomItem.queue, reason: .explicit, flag: true) })
+        Group {
+            if content == BackroomItem.lyrics {
+                LyricsPane(track: player.currentTrack,
+                           clock: player.clock,
+                           onSeek: { player.seek(to: $0) },
+                           onEdges: { _, _ in },
+                           onBack: { hostedContent.select(content: BackroomItem.queue, reason: .explicit, flag: true) })
+            } else if content == BackroomItem.queue {
+                UpNextList(onPlayUpNext: { player.playAtQueueIndex(player.queuePosition + 1 + $0) })
+            }
         }
+        #if DEBUG
+        .onAppear { TouchLog.log("mcui hosted view appear content=\(content.id)") }
+        #endif
     }
 }
 #endif

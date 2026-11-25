@@ -99,34 +99,6 @@ struct QueueHeaderOverlay: View {
     /// the linked artist plus the era to jump to once the tracker loads.
     @State private var trackerSheet: TrackerDestination?
 
-    /// Local row identities for Continue Playing. The player queue can hold
-    /// the same song twice, so rows can't key on item id — and keying on
-    /// offset (the old code) meant reorders swapped content in place with no
-    /// animation and chased stale indices mid-drag, which read as "reorder
-    /// doesn't work". These mirror the player's upNext order exactly (see
-    /// syncQueueRows) and give every row a stable identity, so drags move
-    /// the row the finger holds with real SwiftUI move animations.
-    @State private var queueRows: [QueueRow] = []
-    @State private var draggedRowID: UUID?
-    /// The dragged row's index when the drag STARTED. Steps during the drag
-    /// move local rows only (one cheap array edit + row animation); the
-    /// player — whose every move republishes the queue, rebuilds shuffle
-    /// state, and writes the session to disk — is committed ONCE here on
-    /// release. Committing per step is what made reorder lag while delete
-    /// (one commit by construction) stayed smooth.
-    @State private var dragStartIndex: Int?
-    /// The dragged row's LIVE index, cached at grab and re-based on every
-    /// committed step — so each 120 Hz gesture callback is O(1) instead of
-    /// two O(n) identity scans over the whole up-next list (the per-frame
-    /// hitch behind reorder lag on long queues).
-    @State private var dragCurrentIndex: Int?
-    /// Single-open swipe reveal: only one row's delete may stand open.
-    @State private var openRowID: UUID?
-    /// Gesture translation at the last committed reorder step. Deltas are
-    /// measured against this — not against the gesture start — so each
-    /// 56pt step commits once and exactly once while the finger keeps moving.
-    @State private var dragBaseY: CGFloat = 0
-
     private var hasUpNext: Bool { !upNext.isEmpty }
 
     /// One Tracker tracker to open: the linked artist + the era to jump
@@ -424,10 +396,76 @@ struct QueueHeaderOverlay: View {
         }
     }
 
-    /// Mirror the player's upNext into stable local rows, preserving each
-    /// continuing row's identity so reorders animate instead of swapping
-    /// content in place. New arrivals get fresh identities; departures drop.
-    /// Skipped mid-drag: the drag owns both orders until it ends.
+}
+
+struct UpNextList: View {
+    var onPlayUpNext: (Int) -> Void
+    var onEdges: (Bool, Bool) -> Void = { _, _ in }
+    @ObservedObject private var player = MusicBackend.shared.player
+    private var upNext: [MediaItem] { LibraryState.shared.upNextSongs }
+    @State private var queueRows: [QueueRow] = []
+    @State private var draggedRowID: UUID?
+    @State private var dragStartIndex: Int?
+    @State private var dragCurrentIndex: Int?
+    @State private var openRowID: UUID?
+    @State private var dragBaseY: CGFloat = 0
+
+    static func artistsText(for item: MediaItem) -> String {
+        if !item.artistName.isEmpty { return item.artistName }
+        if let albumArtist = item.albumArtistName, !albumArtist.isEmpty { return albumArtist }
+        return item.displayAlbum
+    }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 0) {
+                ForEach(queueRows) { row in
+                    UpNextInteractiveRow(
+                        item: row.item,
+                        artists: Self.artistsText(for: row.item),
+                        isDragging: draggedRowID == row.uid,
+                        reorderActive: draggedRowID != nil,
+                        dragBase: draggedRowID == row.uid ? dragBaseY : 0,
+                        isOpen: openRowID == row.uid,
+                        onOpenChange: { open in
+                            if open { QueueSwipeTip().invalidate(reason: .actionPerformed) }
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                                if open {
+                                    openRowID = row.uid
+                                } else if openRowID == row.uid {
+                                    openRowID = nil
+                                }
+                            }
+                        },
+                        onTap: {
+                            if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
+                                onPlayUpNext(i)
+                            }
+                        },
+                        onDelete: {
+                            if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
+                                withAnimation(.easeOut(duration: 0.2)) {
+                                    queueRows.remove(at: i)
+                                    player.removeFromUpNext(at: i)
+                                    if openRowID == row.uid { openRowID = nil }
+                                }
+                            }
+                        },
+                        onDragChanged: { dy in queueDragChanged(rowUID: row.uid, dy: dy) },
+                        onDragEnded: { queueDragEnded() },
+                        showSwipeTip: row.uid == queueRows.first?.uid
+                    )
+                    .zIndex(draggedRowID == row.uid ? 10 : 0)
+                }
+            }
+            .padding(.top, 18.7)
+        }
+        .scrollDisabled(draggedRowID != nil)
+        .onAppear { syncQueueRows() }
+        .onChange(of: upNext) { _, _ in syncQueueRows() }
+        .scrollEdgeTracker(onEdgeChange: onEdges)
+    }
+
     private func syncQueueRows() {
         guard draggedRowID == nil else { return }
         var carried = queueRows
@@ -539,6 +577,9 @@ struct QueueHeaderOverlay: View {
         let state = LibraryState.shared
         return max(0, state.queue.count - (state.queuePosition + 1))
     }
+}
+
+extension QueueHeaderOverlay {
 
     /// Delete from Library: the app's delete semantic is ARCHIVE — the file
     /// moves to Documents/Archive (never trashed) and the library rescans, so
@@ -657,53 +698,10 @@ struct QueueHeaderOverlay: View {
             .animation(.easeOut(duration: 0.22), value: collapsed)
 
             // gap From box bottom ~254.3 -> first row art-top 273 = 18.7
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    ForEach(queueRows) { row in
-                        UpNextInteractiveRow(
-                            item: row.item,
-                            artists: artistsText(for: row.item),                                isDragging: draggedRowID == row.uid,
-                                reorderActive: draggedRowID != nil,
-                                dragBase: draggedRowID == row.uid ? dragBaseY : 0,
-                            isOpen: openRowID == row.uid,
-                            onOpenChange: { open in
-                                if open { QueueSwipeTip().invalidate(reason: .actionPerformed) }
-                                withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-                                    if open {
-                                        openRowID = row.uid
-                                    } else if openRowID == row.uid {
-                                        openRowID = nil
-                                    }
-                                }
-                            },
-                            onTap: {
-                                if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
-                                    onPlayUpNext(i)
-                                }
-                            },
-                            onDelete: {
-                                if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
-                                    withAnimation(.easeOut(duration: 0.2)) {
-                                        queueRows.remove(at: i)
-                                        player.removeFromUpNext(at: i)
-                                        if openRowID == row.uid { openRowID = nil }
-                                    }
-                                }
-                            },
-                            onDragChanged: { dy in queueDragChanged(rowUID: row.uid, dy: dy) },
-                            onDragEnded: { queueDragEnded() },
-                            showSwipeTip: row.uid == queueRows.first?.uid
-                        )
-                        .zIndex(draggedRowID == row.uid ? 10 : 0)
-                    }
-                }
-                .padding(.top, 18.7)
-            }
-            // A reorder drag owns the vertical axis — the list must not
-            // scroll under the finger mid-drag.
-            .scrollDisabled(draggedRowID != nil)
-            .onAppear { syncQueueRows() }
-            .onChange(of: upNext) { _, _ in syncQueueRows() }
+            UpNextList(onPlayUpNext: onPlayUpNext, onEdges: { top, bottom in
+                self.listAtTop = top
+                self.listAtBottom = bottom
+            })
             // viewport: 273 -> 545 (list cuts off just above the playback
             // bar, which starts ~549); 56pt rows -> ~4.8 rows visible. When
             // the header collapses the viewport grows (rows reachable further
@@ -717,10 +715,6 @@ struct QueueHeaderOverlay: View {
             // the header — the outgoing pane's detector firing mid-transition
             // is what carried a hidden header into lyrics.
             .scrollCollapseDetector(onCollapseChange: { if tab == .queue { self.collapsed = $0 } })
-            .scrollEdgeTracker(onEdgeChange: { top, bottom in
-                self.listAtTop = top
-                self.listAtBottom = bottom
-            })
             .mask(ListFadeMask(atTop: listAtTop, atBottom: listAtBottom))
         }
     }
@@ -790,9 +784,7 @@ struct QueueHeaderOverlay: View {
     // MARK: - Shared helpers
 
     private func artistsText(for item: MediaItem) -> String {
-        if !item.artistName.isEmpty { return item.artistName }
-        if let albumArtist = item.albumArtistName, !albumArtist.isEmpty { return albumArtist }
-        return item.displayAlbum
+        UpNextList.artistsText(for: item)
     }
 
     /// A mode pill: capsule button with active/inactive states and instant
