@@ -1065,7 +1065,9 @@ struct AlbumDetailView: View {
                     .fill(Palette.controlBackground)
                     .frame(width: ArtworkView.albumHeaderSide, height: ArtworkView.albumHeaderSide)
                     .overlay(Image(systemName: "music.note")
-                        .font(.system(size: ArtworkView.albumHeaderSide * 0.3))
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: ArtworkView.albumHeaderSide * 0.3)
                         .foregroundStyle(.white.opacity(0.4)))
                     .artworkOutline(size: ArtworkView.albumHeaderSide, cornerRadius: 9)
             }
