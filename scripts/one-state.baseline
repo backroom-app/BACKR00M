@@ -1,6 +1,2 @@
 AppleMusicReplica/Backend/Local/DatabaseStore.swift	DatabaseStore.setTagOverrides([savedURL.path: override])
 AppleMusicReplica/Backend/Local/DatabaseStore.swift	DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
-AppleMusicReplica/Backend/Local/MediaLibrary.swift	albumIndexDidChange.send()
-AppleMusicReplica/Backend/Local/MediaLibrary.swift	if oldValue != isScanning { albumIndexDidChange.send() }
-AppleMusicReplica/Backend/Local/MediaLibrary.swift	let albumIndexDidChange = PassthroughSubject<Void, Never>()
-AppleMusicReplica/Views/LocalAlbumView.swift	libraryWatch = library.albumIndexDidChange.sink { [weak self] in

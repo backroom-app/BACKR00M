@@ -175,7 +175,11 @@ final class PlaybackCoordinator: ObservableObject {
         // open, not pop in a second later when ContentView's .task fires.
         // Sync, cheap (one JSON blob + stat calls), never plays audio.
         _ = restoreLastSession()
-        LibraryState.shared.onRefresh { [weak self] in self?.revalidateCurrentTrack() }
+        LibraryState.shared.watch(.refreshed) { [weak self] in
+            guard let self else { return false }
+            self.revalidateCurrentTrack()
+            return true
+        }
         // Back in the foreground: finish any neighbour preload the background
         // cut short (a still-running one is left alone, see schedulePreload).
         NotificationCenter.default.addObserver(

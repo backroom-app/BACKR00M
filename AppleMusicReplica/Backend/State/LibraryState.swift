@@ -20,6 +20,7 @@ enum LibraryChange: Sendable {
     case queue([MediaItem], position: Int)
     case refreshed
     case downloadBatchFinished
+    case albumIndexChanged
 }
 
 struct LibraryWriter: Sendable {
@@ -84,6 +85,7 @@ final class LibraryState {
     private(set) var queuePosition = 0
     private(set) var refreshes = 0
     private(set) var downloadBatches = 0
+    private(set) var albumIndexes = 0
 
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
     @ObservationIgnored private let writer: LibraryWriter
@@ -214,16 +216,22 @@ final class LibraryState {
             refreshes += 1
         case .downloadBatchFinished:
             downloadBatches += 1
+        case .albumIndexChanged:
+            albumIndexes += 1
         }
     }
 
-    func onRefresh(_ action: @escaping @MainActor () -> Void) {
+    enum Signal: Sendable { case refreshed, albumIndexChanged }
+
+    func watch(_ signal: Signal, _ action: @escaping @MainActor () -> Bool) {
         withObservationTracking {
-            _ = refreshes
+            switch signal {
+            case .refreshed: _ = refreshes
+            case .albumIndexChanged: _ = albumIndexes
+            }
         } onChange: {
             Task { @MainActor in
-                self.onRefresh(action)
-                action()
+                if action() { self.watch(signal, action) }
             }
         }
     }
