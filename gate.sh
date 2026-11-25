@@ -85,4 +85,3 @@ scripts/tests/workflow-hooks.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1
 touch .gate-passed || exit 1
-# edit-during-run probe
