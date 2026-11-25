@@ -224,6 +224,7 @@ struct ActionWheel: View {
     static let flickPerTurn: CGFloat = 700
     static let maxExtraTurns = 5
     static let settle: Double = 1.4
+    static let ticksPerHalfTurn: Double = 5
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
@@ -287,7 +288,7 @@ struct ActionWheel: View {
         }
         if drag.changed(dx, index: 1, count: 3) { PageSwipeHaptic.fire() }
         if dx != 0 { heading = dx < 0 ? 1 : -1 }
-        angle = base + Double(min(1, max(-1, dx / Self.span))) * 180
+        turn(to: base + Double(min(1, max(-1, dx / Self.span))) * 180)
     }
 
     private func ended(_ velocity: CGFloat) {
@@ -307,18 +308,18 @@ struct ActionWheel: View {
         drag.dragX = 0
         drag.settled()
         let distance = abs(dest - angle) / 180
-        var lastHalf = (angle / 180).rounded()
         let spins = distance > 1
         let duration: CFTimeInterval = spins ? 0.45 + 0.3 * distance : Self.settle
         let curve: (Double) -> Double = spins ? { FrameDriver.easeOut($0) } : { ActionWheel.springCurve($0) }
-        driver.run(from: angle, to: dest, duration: duration, curve: curve) { value in
-            let half = (value / 180).rounded()
-            if half != lastHalf {
-                lastHalf = half
-                PageSwipeHaptic.fire()
-            }
-            angle = value
+        driver.run(from: angle, to: dest, duration: duration, curve: curve) { turn(to: $0) }
+    }
+
+    private func turn(to value: Double) {
+        let notch = 180 / Self.ticksPerHalfTurn
+        if (value / notch).rounded() != (angle / notch).rounded() {
+            PageSwipeHaptic.tick()
         }
+        angle = value
     }
 }
 
