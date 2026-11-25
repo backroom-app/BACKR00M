@@ -24,7 +24,6 @@ enum PageSwipeLanding {
     static let slideSpring = Spring(response: 0.35, dampingRatio: 0.9)
     static let settleSpring = Spring(response: 0.3, dampingRatio: 0.85)
     static let slide = Animation.spring(slideSpring)
-    static let settle = Animation.spring(settleSpring)
 
     static func target(index: Int, count: Int, position: CGFloat, velocity: CGFloat, pageWidth: CGFloat) -> Int {
         let armAt = pageWidth * armShare
@@ -52,7 +51,11 @@ struct PageSwipeDrag {
     private var dragBase: CGFloat = 0
     private var slide = PageSlide()
 
-    var restingX: CGFloat { slide.to }
+    func slideOffset(at now: Date) -> CGFloat {
+        slide.moving(at: now) ? slide.offset(at: now) : slide.to
+    }
+
+    func sliding(at now: Date) -> Bool { slide.moving(at: now) }
 
     func neighbor(of index: Int, count: Int) -> Int? {
         if let pending { return pending }

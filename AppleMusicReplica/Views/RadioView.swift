@@ -154,6 +154,7 @@ struct RadioView: View {
     /// and the neighbour slides in. Only clearly horizontal drags count, so
     /// vertical scrolling is untouched.
     @State private var drag = PageSwipeDrag()
+    @State private var slider = PageSlideDriver()
 
     private var pageIndex: Int { Page.allCases.firstIndex(of: page) ?? 0 }
 
@@ -171,7 +172,7 @@ struct RadioView: View {
 
     private func swipeChanged(_ dx: CGFloat) {
         if !drag.dragging { PageSwipeHaptic.prepare() }
-        if drag.changed(dx, index: pageIndex, count: Page.allCases.count) { PageSwipeHaptic.fire() }
+        if PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: pageIndex, count: Page.allCases.count) { PageSwipeHaptic.fire() }
         syncTitle()
     }
 
@@ -179,32 +180,15 @@ struct RadioView: View {
         let pages = Page.allCases
         let index = pageIndex
         let dx = drag.dragX
-        let (target, haptic) = drag.ended(velocity: velocity, index: index, count: pages.count)
-        TouchLog.log("stats swipe ended dx=\(Int(dx)) v=\(Int(velocity)) \(index)->\(target)")
-        guard target != index else {
-            withAnimation(PageSwipeLanding.settle) {
-                drag.dragX = 0
-                StatsSwipeState.shared.progress = 0
-            } completion: {
-                drag.settled()
-            }
-            return
+        let (target, haptic) = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index,
+                                                       count: pages.count, onFrame: syncTitle) { target in
+            page = pages[target]
+            StatsChromeState.shared.setHidden(false)
         }
+        TouchLog.log("stats swipe ended dx=\(Int(dx)) v=\(Int(velocity)) \(index)->\(target)")
+        guard target != index else { return }
         StatsSwipeTip().invalidate(reason: .actionPerformed)
         if haptic { PageSwipeHaptic.fire() }
-        withAnimation(PageSwipeLanding.slide) {
-            drag.dragX = drag.restingX
-            StatsSwipeState.shared.progress = target > index ? -1 : 1
-        } completion: {
-            var instant = Transaction(); instant.disablesAnimations = true
-            withTransaction(instant) {
-                guard drag.landed(target) else { return }
-                page = pages[target]
-                StatsSwipeState.shared.progress = 0
-                StatsSwipeState.shared.neighborTitle = nil
-                StatsChromeState.shared.setHidden(false)
-            }
-        }
     }
 
     private func title(of page: Page) -> String {

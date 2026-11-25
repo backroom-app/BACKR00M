@@ -13,6 +13,10 @@ sideways=$(grep -rnE 'translation\.width|translation\(in: [^)]*\)\.x|predictedEn
 if [[ -n "$sideways" ]]; then
   print -r -- "Sideways swipes that switch things decide through PageSwipeDrag or PageSwipeLanding.target (so they can be swung back and forth and cancelled):"; print -r -- "$sideways"; exit 1
 fi
+driven=$(grep -rnE 'drag\.(ended|changed)\(|withAnimation[^{]*\{[^}]*dragX' AppleMusicReplica/Views/RadioView.swift AppleMusicReplica/Views/SwipePager.swift AppleMusicReplica/Views/LibraryListsView.swift)
+if [[ -n "$driven" ]]; then
+  print -r -- "Pages that follow the finger move through PageSwipeMotion.grab / release (one frame clock moves the page, its title and its catch point together):"; print -r -- "$driven"; exit 1
+fi
 slides=$(grep -rnE 'spring\(response: 0\.2, dampingFraction: 0\.9\)|spring\(response: 0\.3, dampingFraction: 0\.85\)|exp\(-[^)]*\* 18\)' AppleMusicReplica/Views/RadioView.swift AppleMusicReplica/Views/SwipePager.swift AppleMusicReplica/Views/LibraryListsView.swift)
 if [[ -n "$slides" ]]; then
   print -r -- "Page slides and spring-backs use PageSwipeLanding.slide / settle (so a new drag can catch them):"; print -r -- "$slides"; exit 1

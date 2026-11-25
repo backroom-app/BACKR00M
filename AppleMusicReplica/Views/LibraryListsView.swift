@@ -622,6 +622,7 @@ struct LocalArtistCatalogView: View {
     @State private var selected: ArtistPage = .group(.albums)
     @State private var showNewGroup = false
     @State private var drag = PageSwipeDrag()
+    @State private var slider = PageSlideDriver()
 
     @State private var model: (artist: String, sections: LocalArtistSections)?
 
@@ -661,30 +662,14 @@ struct LocalArtistCatalogView: View {
 
     private func swipeChanged(_ dx: CGFloat) {
         let list = pages
-        _ = drag.changed(dx, index: list.firstIndex(of: selected) ?? 0, count: list.count)
+        _ = PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: list.firstIndex(of: selected) ?? 0, count: list.count)
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
-        let target = drag.ended(velocity: velocity, index: index, count: list.count).target
-        guard target != index else {
-            withAnimation(PageSwipeLanding.settle) {
-                drag.dragX = 0
-            } completion: {
-                drag.settled()
-            }
-            return
-        }
-        withAnimation(PageSwipeLanding.slide) {
-            drag.dragX = drag.restingX
-        } completion: {
-            var instant = Transaction()
-            instant.disablesAnimations = true
-            withTransaction(instant) {
-                guard drag.landed(target) else { return }
-                selected = list[target]
-            }
+        _ = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index, count: list.count) { target in
+            selected = list[target]
         }
     }
 

@@ -9,4 +9,6 @@ probe_run scripts/page-swipe-one-path.sh ZZSwipeSidewaysProbe.swift 'func probe(
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a hand-made sideways swipe"; exit 1 }
 probe_run scripts/page-swipe-one-path.sh ZZSwipeAreaProbe.swift 'struct P: View { @State var d = PageSwipeDrag(); var body: some View { Color.red.gesture(HorizontalPageSwipe(pageCount: 2, onChanged: { _ in }, onEnded: { _ in })) } }'
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a page swipe that only listens on the page itself"; exit 1 }
+probe_run scripts/page-swipe-one-path.sh ../Views/SwipePager.swift "$(cat AppleMusicReplica/Views/SwipePager.swift; print 'func zz(_ drag: inout PageSwipeDrag) { _ = drag.ended(velocity: 0, index: 0, count: 2) }')"
+[[ $code -ne 0 ]] || { print "page-swipe guard missed a pager animating its page by hand"; exit 1 }
 scripts/page-swipe-one-path.sh || exit 1

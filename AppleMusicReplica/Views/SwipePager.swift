@@ -15,43 +15,28 @@ struct SwipePager<Page: View>: View {
     @State private var heightProgress: CGFloat = 0
     @State private var heightDriver = FrameDriver()
     @State private var drag = PageSwipeDrag()
+    @State private var slider = PageSlideDriver()
 
     private var neighborIndex: Int? { drag.neighbor(of: page, count: count) }
 
     private func swipeChanged(_ dx: CGFloat) {
         guard enabled else { return }
         if !drag.dragging { PageSwipeHaptic.prepare() }
-        if drag.changed(dx, index: page, count: count) { PageSwipeHaptic.fire() }
+        if PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: page, count: count) { PageSwipeHaptic.fire() }
         heightDriver.stop()
         heightProgress = drag.pageWidth > 0 ? min(1, abs(drag.dragX) / drag.pageWidth) : 0
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
         guard drag.dragging else { return }
-        let (target, haptic) = drag.ended(velocity: velocity, index: page, count: count)
-        guard target != page else {
-            heightDriver.run(from: heightProgress, to: 0, duration: 0.3) { heightProgress = $0 }
-            withAnimation(PageSwipeLanding.settle) {
-                drag.dragX = 0
-            } completion: {
-                drag.settled()
-            }
-            return
+        let index = page
+        let (target, haptic) = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index, count: count) { target in
+            heightDriver.stop()
+            page = target
+            heightProgress = 0
         }
         if haptic { PageSwipeHaptic.fire() }
-        heightDriver.run(from: heightProgress, to: 1, duration: 0.2) { heightProgress = $0 }
-        withAnimation(PageSwipeLanding.slide) {
-            drag.dragX = drag.restingX
-        } completion: {
-            var instant = Transaction()
-            instant.disablesAnimations = true
-            withTransaction(instant) {
-                guard drag.landed(target) else { return }
-                heightDriver.stop()
-                page = target
-                heightProgress = 0
-            }
-        }
+        heightDriver.run(from: heightProgress, to: target == index ? 0 : 1, duration: target == index ? 0.3 : 0.2) { heightProgress = $0 }
     }
 
     var body: some View {
@@ -70,7 +55,68 @@ struct SwipePager<Page: View>: View {
         .onChange(of: PagerProgress(neighbor: neighborIndex, fraction: heightProgress), initial: true) { _, progress in
             onProgress(progress)
         }
-        .onDisappear { heightDriver.stop() }
+        .onDisappear { heightDriver.stop(); slider.stop() }
+    }
+}
+
+@MainActor
+final class PageSlideDriver {
+    private var link: CADisplayLink?
+    private var onFrame: ((Date) -> Bool)?
+    private var done: (() -> Void)?
+
+    func run(onFrame: @escaping (Date) -> Bool, done: @escaping () -> Void) {
+        stop()
+        self.onFrame = onFrame
+        self.done = done
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+        onFrame = nil
+        done = nil
+    }
+
+    @objc private func tick() {
+        guard let onFrame, onFrame(Date()) else { return }
+        let finish = done
+        stop()
+        finish?()
+    }
+}
+
+@MainActor
+enum PageSwipeMotion {
+    static func grab(_ drag: Binding<PageSwipeDrag>, driver: PageSlideDriver, dx: CGFloat, index: Int, count: Int) -> Bool {
+        if !drag.wrappedValue.dragging { driver.stop() }
+        return drag.wrappedValue.changed(dx, index: index, count: count)
+    }
+
+    static func release(_ drag: Binding<PageSwipeDrag>, driver: PageSlideDriver, velocity: CGFloat, index: Int, count: Int,
+                        onFrame: @escaping () -> Void = {}, onLand: @escaping (Int) -> Void) -> (target: Int, haptic: Bool) {
+        let result = drag.wrappedValue.ended(velocity: velocity, index: index, count: count)
+        let target = result.target
+        driver.run { now in
+            drag.wrappedValue.dragX = drag.wrappedValue.slideOffset(at: now)
+            onFrame()
+            return !drag.wrappedValue.sliding(at: now)
+        } done: {
+            var instant = Transaction()
+            instant.disablesAnimations = true
+            withTransaction(instant) {
+                if target == index {
+                    drag.wrappedValue.settled()
+                } else if drag.wrappedValue.landed(target) {
+                    onLand(target)
+                }
+                onFrame()
+            }
+        }
+        return result
     }
 }
 
