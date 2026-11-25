@@ -6,27 +6,6 @@
     };
     window.addEventListener('scroll', syncScrolled, { passive: true });
     syncScrolled();
-
-    var toggle = header.querySelector('.menu-toggle');
-    var menu = document.getElementById('mobile-nav');
-    if (toggle && menu) {
-      var setOpen = function (open) {
-        menu.hidden = !open;
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      };
-      toggle.addEventListener('click', function () {
-        setOpen(menu.hidden);
-      });
-      menu.addEventListener('click', function (event) {
-        if (event.target.closest('a')) { setOpen(false); }
-      });
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !menu.hidden) {
-          setOpen(false);
-          toggle.focus();
-        }
-      });
-    }
   }
 
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
