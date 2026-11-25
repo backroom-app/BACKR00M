@@ -365,7 +365,13 @@ struct LocalAlbumView: View {
                 onMerge: { showMergeAlbumSheet = true },
                 editingCover: editingCover,
                 onChoosePhoto: { pickingCover = true },
-                onPasteCover: { pasteCover(into: currentAlbum) }
+                onPasteCover: { pasteCover(into: currentAlbum) },
+                reordering: editDraft != nil,
+                onReorder: { editDraft?.setOrder($0) },
+                moveTargets: editDraft == nil ? [] : AlbumEditDraft.moveTargets(excluding: currentAlbum.id),
+                onMoveSong: { song, target in
+                    if let id = song.sourceID { editDraft?.send(id, to: target) }
+                }
             ),
             moreByTitle: "More by \(album.artistName)",
             moreByAlbums: snapshot.moreBy,
@@ -480,17 +486,25 @@ struct LocalAlbumView: View {
         }
         .sheet(isPresented: editPanelShown) {
             if let editDraft {
-                AlbumEditPanel(draft: editDraft, onCollapse: { panelCollapsed = true })
+                AlbumEditPanel(draft: editDraft, onClose: { self.editDraft = nil })
                     .sheetHeights([.medium, .large])
             }
         }
-        .overlay(alignment: .bottomTrailing) {
-            if editDraft != nil && panelCollapsed {
-                AlbumEditDot { panelCollapsed = false }
-                    .padding(.trailing, 20)
-                    .padding(.bottom, 16)
-                    .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
+        .overlay {
+            GeometryReader { geo in
+                let bottom = geo.safeAreaInsets.bottom
+                ZStack(alignment: .bottomTrailing) {
+                    Color.clear.allowsHitTesting(false)
+                    if editDraft != nil && panelCollapsed {
+                        AlbumEditDot { panelCollapsed = false }
+                            .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
+                    }
+                }
+                .padding(.trailing, 20)
+                .padding(.bottom, bottom + 16)
+                .animation(.spring(response: 0.45, dampingFraction: 0.85), value: bottom)
             }
+            .ignoresSafeArea()
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.8), value: panelCollapsed)
         .photosPicker(isPresented: $pickingCover, selection: $coverItem, matching: .images)
@@ -515,7 +529,7 @@ struct LocalAlbumView: View {
         Binding(
             get: { editDraft != nil && !panelCollapsed },
             set: { shown in
-                if !shown && !panelCollapsed { editDraft = nil }
+                if !shown && editDraft != nil { panelCollapsed = true }
             })
     }
 
