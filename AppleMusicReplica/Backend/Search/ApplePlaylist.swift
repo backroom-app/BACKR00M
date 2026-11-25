@@ -39,7 +39,7 @@ struct OnlinePlaylist: Identifiable, Hashable, Sendable {
 /// duration, 600 px artwork, preview) in the playlist's own order, and
 /// `PlaybackResolver` upgrades them at play time the same way it does a search
 /// hit. Nothing about playback is playlist-specific.
-struct ApplePlaylist: Sendable, Hashable, Identifiable {
+struct ApplePlaylist: Sendable, Hashable, Identifiable, Codable {
     let id: String
     var title: String = ""
     var curator: String? = nil
@@ -75,7 +75,14 @@ struct ApplePlaylist: Sendable, Hashable, Identifiable {
 final class ApplePlaylistStore {
     static let shared = ApplePlaylistStore()
 
-    private var cache = LRUCache<String, ApplePlaylist>(limit: 12)
+    private struct Unreadable: Error {}
+
+    private let pages = Store<String, ApplePlaylist>(StorePolicy(
+        name: "ApplePlaylists",
+        version: 1,
+        memoryLimit: 12,
+        isFresh: { _, age in age < 60 * 60 }
+    ))
 
     private init() {}
 
@@ -83,15 +90,18 @@ final class ApplePlaylistStore {
     /// a playlist we cannot scrape leaves the row with the metadata it already
     /// had (Apple's title, artwork and subtitle) rather than an error screen.
     func playlist(id: String, url: URL?) async -> ApplePlaylist? {
-        if let hit = cache.value(for: id) { return hit }
-        guard !id.isEmpty, let html = await Self.html(id: id, url: url) else { return nil }
-        guard var page = Self.parse(html, id: id) else {
-            os_log(.info, "[ApplePlaylist] unreadable payload for %{public}@", id)
-            return nil
+        if case .fresh(let hit) = pages.cached(id) { return hit }
+        guard !id.isEmpty else { return nil }
+        let page = try? await pages.value(id) { _ in
+            guard let html = await Self.html(id: id, url: url) else { throw Unreadable() }
+            guard var page = Self.parse(html, id: id) else {
+                os_log(.info, "[ApplePlaylist] unreadable payload for %{public}@", id)
+                throw Unreadable()
+            }
+            page.url = page.url ?? url ?? Self.pageURL(id: id)
+            return page
         }
-        page.url = page.url ?? url ?? Self.pageURL(id: id)
-        cache.set(page, for: id)
-        return page
+        return page ?? pages.cached(id).value
     }
 
     /// Playable rows in the playlist's own order. `AppleStoreLookup` batches

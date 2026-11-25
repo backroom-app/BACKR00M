@@ -1,4 +1,5 @@
 import AVFoundation
+import CryptoKit
 import Foundation
 import MediaPlayer
 import OSLog
@@ -30,10 +31,21 @@ final class AnimatedArtworkService {
     private var artwork: MPMediaItemAnimatedArtwork?
     private var previewImage: UIImage?
     private var localVideoURL: URL?
-    /// iTunes collection-id per "album artist" term. Unbounded dict before:
-    /// one small entry per track ever prepared in the process. Bounded LRU
-    /// (200) now — a miss just re-queries iTunes, same as fresh launch.
-    private var appleAlbumCache = LRUCache<String, String>(limit: 200)
+    private struct AlbumLinkKey: StoreKey {
+        let raw: String
+        var fileName: String {
+            SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+        }
+    }
+
+    private struct AlbumLinkMiss: Error {}
+
+    private let appleAlbums = Store<AlbumLinkKey, String>(StorePolicy(
+        name: "AppleAlbumLinks",
+        version: 1,
+        memoryLimit: 200,
+        isFresh: { _, _ in true }
+    ))
     private var preparing = false
     /// Track requested while another prepare was in flight — ran afterwards.
     private var pendingTrack: MediaItem?
@@ -269,33 +281,34 @@ final class AnimatedArtworkService {
     /// Exact album for an Apple catalog row (anything played from search): `lookup` by the
     /// song's store id. The title search below misses songs its index doesn't carry.
     private func resolveAppleAlbumID(storeID: String) async -> String? {
-        let key = "id:\(storeID)"
-        if let cached = appleAlbumCache.value(for: key) { return cached }
-        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)"),
-              let (data, _) = try? await URLSession.shared.data(from: url),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let id = ((json["results"] as? [[String: Any]])?.first?["collectionId"]).map({ "\($0)" })
-        else { return nil }
-        appleAlbumCache.set(id, for: key)
-        return id
+        let key = AlbumLinkKey(raw: "id:\(storeID)")
+        if case .fresh(let cached) = appleAlbums.cached(key) { return cached }
+        return try? await appleAlbums.value(key) { _ in
+            guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)") else { throw AlbumLinkMiss() }
+            let (data, _) = try await URLSession.shared.data(from: url)
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let id = ((json["results"] as? [[String: Any]])?.first?["collectionId"]).map({ "\($0)" })
+            else { throw AlbumLinkMiss() }
+            return id
+        }
     }
 
     private func resolveAppleAlbumID(album albumTitle: String, artist artistName: String) async -> String? {
         let term = "\(albumTitle) \(artistName)"
-        if let cached = appleAlbumCache.value(for: term) { return cached }
-
-        var components = URLComponents(string: "https://itunes.apple.com/search")!
-        components.queryItems = [
-            URLQueryItem(name: "term", value: term),
-            URLQueryItem(name: "media", value: "music"),
-            URLQueryItem(name: "limit", value: "10"),
-        ]
-        guard let url = components.url else { return nil }
-        do {
+        let key = AlbumLinkKey(raw: term)
+        if case .fresh(let cached) = appleAlbums.cached(key) { return cached }
+        return try? await appleAlbums.value(key) { _ in
+            var components = URLComponents(string: "https://itunes.apple.com/search")!
+            components.queryItems = [
+                URLQueryItem(name: "term", value: term),
+                URLQueryItem(name: "media", value: "music"),
+                URLQueryItem(name: "limit", value: "10"),
+            ]
+            guard let url = components.url else { throw AlbumLinkMiss() }
             let (data, _) = try await URLSession.shared.data(from: url)
             let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
             guard let results = json?["results"] as? [[String: Any]], !results.isEmpty else {
-                return nil
+                throw AlbumLinkMiss()
             }
             // Exact album match ONLY — never fall back to the first result.
             // Local/unreleased tracks (no Apple album) share titles with
@@ -312,14 +325,9 @@ final class AnimatedArtworkService {
                 let hit = names.lowercased()
                 return hit.contains(artist) || artist.contains(hit)
             }?["collectionId"].map { "\($0)" }
-            if let id {
-                appleAlbumCache.set(id, for: term)
-                return id
-            }
-        } catch {
-            return nil
+            guard let id else { throw AlbumLinkMiss() }
+            return id
         }
-        return nil
     }
 
     // MARK: - Video localization + crop

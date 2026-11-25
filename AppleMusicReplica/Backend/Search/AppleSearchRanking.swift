@@ -29,7 +29,7 @@ import os
 final class AppleSearchRanking {
     static let shared = AppleSearchRanking()
 
-    struct Order: Sendable {
+    struct Order: Sendable, Codable {
         var appleIDs: [String] = []
         var keys: [String] = []
 
@@ -60,14 +60,22 @@ final class AppleSearchRanking {
 
     /// Everything one scrape yields: the ordering, and the mixed-kind list the
     /// one-list search UI draws.
-    struct Snapshot: Sendable {
+    struct Snapshot: Sendable, Codable {
         let order: Order
         let items: [CatalogItem]
 
         var isEmpty: Bool { order.isEmpty && items.isEmpty }
     }
 
-    private var cache = LRUCache<String, Snapshot>(limit: 30)
+    private struct Empty: Error {}
+
+    private let snapshots = Store<String, Snapshot>(StorePolicy(
+        name: "SearchRanking",
+        version: 1,
+        memoryLimit: 30,
+        isFresh: { _, _ in true },
+        shouldSave: { _ in false }
+    ))
 
     private init() {}
 
@@ -86,12 +94,12 @@ final class AppleSearchRanking {
     /// the second read would double both the latency and Apple's traffic.
     private func snapshot(for query: String) async -> Snapshot {
         let key = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        if let hit = cache.value(for: key) { return hit }
+        if case .fresh(let hit) = snapshots.cached(key) { return hit }
         let empty = Snapshot(order: Order(), items: [])
-        guard let scraped = await scrape(query), !scraped.isEmpty else { return empty }
-
-        cache.set(scraped, for: key)
-        return scraped
+        return (try? await snapshots.value(key) { _ in
+            guard let scraped = await self.scrape(query), !scraped.isEmpty else { throw Empty() }
+            return scraped
+        }) ?? empty
     }
 
     /// One ranked result as Apple shows it — every kind, not just songs.
@@ -106,7 +114,7 @@ final class AppleSearchRanking {
     /// done without touching working ranking code.
     /// `Equatable` (and `Hashable`) so the rig can compare a posed row set with
     /// the live one by identity without rebuilding the arrays.
-    struct CatalogItem: Sendable, Equatable, Hashable {
+    struct CatalogItem: Sendable, Equatable, Hashable, Codable {
         /// Apple's own kind string: `song`, `album`, `playlist`, `artist`,
         /// `musicVideo`, `radioStation`, `curator`, `category` …
         let kind: String
