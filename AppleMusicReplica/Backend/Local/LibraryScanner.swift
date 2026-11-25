@@ -646,23 +646,23 @@ enum LibraryScanner {
     /// Permanently deletes a single file from `Documents/Archive`.
     static func deleteArchivedFile(_ url: URL) throws {
         try FileManager.default.removeItem(at: url)
-        try? FileManager.default.removeItem(at: archivedInfoURL(for: url))
+        archivedInfos.remove(archivedInfoName(for: url))
     }
 
-    private static func archivedInfoURL(for archived: URL) -> URL {
-        archiveFolder.appendingPathComponent(".info", isDirectory: true)
-            .appendingPathComponent(archived.lastPathComponent + ".json")
+    private static let archivedInfos = SavedFolder<MediaItem>(
+        directory: DatabaseStore.folder.appendingPathComponent("Archive", isDirectory: true)
+            .appendingPathComponent(".info", isDirectory: true))
+
+    private static func archivedInfoName(for archived: URL) -> String {
+        archived.lastPathComponent + ".json"
     }
 
     private static func saveArchivedInfo(_ item: MediaItem, for archived: URL) {
-        let url = archivedInfoURL(for: archived)
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if let data = try? JSONEncoder().encode(item) { try? data.write(to: url, options: .atomic) }
+        archivedInfos.save(item, as: archivedInfoName(for: archived))
     }
 
     static func archivedInfo(for archived: URL) -> MediaItem? {
-        guard let data = try? Data(contentsOf: archivedInfoURL(for: archived)) else { return nil }
-        return try? JSONDecoder().decode(MediaItem.self, from: data)
+        archivedInfos.value(archivedInfoName(for: archived))
     }
 
     /// Empties `Documents/Archive` completely.
@@ -671,7 +671,7 @@ enum LibraryScanner {
         for item in listArchivedFiles() {
             try? fm.removeItem(at: item.url)
         }
-        try? fm.removeItem(at: archiveFolder.appendingPathComponent(".info", isDirectory: true))
+        archivedInfos.removeAll()
     }
 
     /// Imports an audio file, folder of audio files, or `.zip` archive into `Documents/`
