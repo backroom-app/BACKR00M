@@ -17,6 +17,10 @@ import UIKit
         installation = controller.install(in: tabBarController, configuration: MCUI.NowPlayingInstallationConfiguration(lifecycle: .init()))
         installation?.showMiniPlayer(animated: false)
     }
+
+    func setOpen(_ open: Bool) {
+        controller?.fn_1ce12a50c(to: open ? .fullScreen : .mini, animated: true)
+    }
 }
 
 struct MCUIMount: ViewModifier {
