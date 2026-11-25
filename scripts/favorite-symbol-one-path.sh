@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd "${0:A:h}/.."
+cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 hits=$(grep -rnE '"star(\.fill|\.slash|\.slash\.fill)?"' AppleMusicReplica --include='*.swift' \
   | grep -v '^AppleMusicReplica/Views/FavoriteSymbol.swift:' \
   | grep -v '^AppleMusicReplica/Views/MCUI/' \

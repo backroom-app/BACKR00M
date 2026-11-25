@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd "${0:A:h}/.."
+cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 hits=$(grep -rnE 'let (target|step) = .*(armed \?|pageWidth \* 0\.15 \?)' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Views/PageSwipeLanding.swift:')
 hits+=$(grep -rnE 'PageSwipeLanding\.target\(' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Views/PageSwipeLanding.swift:')
 hits+=$(grep -rnE 'HorizontalPageSwipe\(' AppleMusicReplica --include='*.swift' | while IFS=: read f l rest; do grep -q 'PageSwipeDrag()' "$f" || print -r -- "$f:$l: page swipe without PageSwipeDrag"; done)
