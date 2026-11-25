@@ -11,6 +11,7 @@ struct TagEditorPopoverView: View {
     }
 
     let mode: Mode
+    var opensPhotos = false
     @Environment(\.dismiss) private var dismiss
 
     @State private var title: String = ""
@@ -24,6 +25,7 @@ struct TagEditorPopoverView: View {
     @State private var customArtworkPath: String?
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var coverTask: Task<Void, Never>?
+    @State private var pickingPhoto = false
 
     private var isSingleTrack: Bool {
         if case .track = mode { return true }
@@ -119,7 +121,11 @@ struct TagEditorPopoverView: View {
                     .fontWeight(.semibold)
                 }
             }
-            .onAppear { populateInitialValues() }
+            .onAppear {
+                populateInitialValues()
+                pickingPhoto = opensPhotos
+            }
+            .photosPicker(isPresented: $pickingPhoto, selection: $selectedPhotoItem, matching: .images)
             .onChange(of: selectedPhotoItem) { _, newItem in
                 guard let newItem else { return }
                 storeCustomCover { try? await newItem.loadTransferable(type: Data.self) }

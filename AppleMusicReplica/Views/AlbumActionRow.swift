@@ -209,19 +209,23 @@ struct ActionWheel: View {
     @State private var page = 0
     @State private var incoming = 0
     @State private var turns = 0
-    @State private var dragX: CGFloat = 0
+    @State private var drag: PageSwipeDrag = {
+        var drag = PageSwipeDrag()
+        drag.pageWidth = ActionWheel.span
+        return drag
+    }()
 
     static let tilt = 70.0
     static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
     static let lift: CGFloat = 7
-    private static let span: CGFloat = 200
+    static let span: CGFloat = 200
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
     ]
 
     var body: some View {
-        let spin = Double(turns) * -180 + Double(dragX / Self.span) * 180
+        let spin = Double(turns) * -180 + Double(drag.dragX / Self.span) * 180
         let shown = carts.count > 1 ? 6 : 3
         ZStack {
             ForEach(0..<shown, id: \.self) { i in
@@ -251,7 +255,7 @@ struct ActionWheel: View {
     }
 
     private func changed(_ dx: CGFloat) {
-        dragX = dx
+        _ = drag.changed(dx, index: 1, count: 3)
         guard dx != 0 else { return }
         let n = carts.count
         let want = (page + (dx < 0 ? 1 : -1) + n) % n
@@ -259,16 +263,17 @@ struct ActionWheel: View {
     }
 
     private func ended(_ velocity: CGFloat) {
-        let flick = abs(velocity) >= PageSwipeLanding.flickSpeed && velocity * dragX > 0
-        let commit = dragX != 0 && (abs(dragX) > Self.span * 0.3 || flick)
+        let target = drag.ended(velocity: velocity, index: 1, count: 3).target
         withAnimation(.spring(response: 0.55, dampingFraction: 0.8)) {
-            if commit {
-                turns += dragX < 0 ? 1 : -1
+            if target != 1 {
+                turns += target - 1
                 let old = page
                 page = incoming
                 incoming = old
+                _ = drag.landed(target)
             }
-            dragX = 0
+            drag.dragX = 0
+            drag.settled()
         }
     }
 }
@@ -277,7 +282,7 @@ private struct WheelSlot: ViewModifier, Animatable {
     var angle: Double
     let wide: Bool
 
-    var animatableData: Double {
+    nonisolated var animatableData: Double {
         get { angle }
         set { angle = newValue }
     }
@@ -293,6 +298,7 @@ private struct WheelSlot: ViewModifier, Animatable {
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: 48)
             .glassEffect(.clear.interactive(), in: Capsule())
+            .opacity(min(1, max(0, (depth + 0.2) / 0.4)))
             .scaleEffect(0.55 + 0.45 * near)
             .offset(x: ActionWheel.radius * sin(radians), y: -(1 - depth) * ActionWheel.lift)
             .zIndex(depth)

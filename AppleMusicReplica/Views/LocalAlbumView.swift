@@ -233,6 +233,7 @@ struct LocalAlbumView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showAlbumTagEditor = false
+    @State private var tagEditorOpensPhotos = false
     @State private var showMergeAlbumSheet = false
     @State private var editingTrack: MediaItem?
     @State private var infoTrack: MediaItem?
@@ -357,6 +358,11 @@ struct LocalAlbumView: View {
             onShareAlbum: {
                 ShareKit.present([shareText(for: display)])
             },
+            editCart: AlbumEditCart(
+                onEdit: { tagEditorOpensPhotos = false; showAlbumTagEditor = true },
+                onArtwork: { tagEditorOpensPhotos = true; showAlbumTagEditor = true },
+                onMerge: { showMergeAlbumSheet = true }
+            ),
             moreByTitle: "More by \(album.artistName)",
             moreByAlbums: snapshot.moreBy,
             otherVersions: snapshot.otherVersions,
@@ -475,7 +481,7 @@ struct LocalAlbumView: View {
         // idealHeight gives the arrow popover its real size; the Forms
         // scroll internally if content ever exceeds it.
         .popover(isPresented: $showAlbumTagEditor) {
-            TagEditorPopoverView(mode: .album(currentAlbum))
+            TagEditorPopoverView(mode: .album(currentAlbum), opensPhotos: tagEditorOpensPhotos)
         }
         .sheet(isPresented: $showMergeAlbumSheet) {
             AlbumMergerSheet(sourceAlbum: currentAlbum)
