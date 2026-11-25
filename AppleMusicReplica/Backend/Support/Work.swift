@@ -16,13 +16,13 @@ enum Work {
             DispatchQueue.getSpecific(key: key) != nil
         }
 
-        func write(_ body: @escaping @Sendable () -> Void) {
+        func write(_ body: @escaping @Sendable () -> Void, file: StaticString = #fileID, line: UInt = #line) {
             #if DEBUG
             queue.async {
                 let started = CFAbsoluteTimeGetCurrent()
                 body()
                 let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
-                if ms >= 50 { TouchLog.log("work io slow \(ms)ms") }
+                if ms >= 50 { TouchLog.log("work io slow \(ms)ms from \(file):\(line)") }
             }
             #else
             queue.async(execute: body)

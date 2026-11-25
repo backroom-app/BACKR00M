@@ -212,7 +212,14 @@ enum DatabaseStore {
     /// The per-track full-database rewrite that made big batches crawl —
     /// single downloads call it inline, batches defer it to one flush.
     static func applyOverridesToEntriesAndPersist() {
+        #if DEBUG
+        let asked = CFAbsoluteTimeGetCurrent()
+        #endif
         dbWriteLock.withLock { _ in
+            #if DEBUG
+            let waited = Int((CFAbsoluteTimeGetCurrent() - asked) * 1000)
+            if waited >= 50 { TouchLog.log("tags persist waited \(waited)ms for the database lock") }
+            #endif
             let map = loadTagOverrides()
             // Apply immediately to the in-memory database rows and persist.
             var entries = loadEntries()
