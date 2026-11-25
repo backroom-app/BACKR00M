@@ -74,3 +74,38 @@ extension Material {
 extension View {
   public func _glassEffect<S: Shape>(_ glass: _Glass, in shape: S) -> some View { self }
 }
+
+@available(iOS 14.0, macOS 11.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 14.0, macOS 11.0)
+extension View {
+  public func lineHeightMultiple(_ multiple: CGFloat) -> some View { self }
+}
+
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0, macOS 10.15)
+public protocol PPTTestHost {
+  func runTest(_ name: String, options: [AnyHashable: Any])
+}
+
+@available(iOS 15.0, macOS 12.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 15.0, macOS 12.0)
+extension EnvironmentValues {
+  public var tintColor: Color? {
+    get { fatalError() }
+    set { fatalError() }
+  }
+}
+
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0, macOS 26.0)
+extension Text {
+  public struct Measurements {
+    public init() { fatalError() }
+    public struct Context {
+      public init(writingMode: Text.WritingMode?, textSuffix: Text.Suffix?) { fatalError() }
+    }
+    public func size(of text: Text, in size: CGSize, context: Text.Measurements.Context) -> CGSize { fatalError() }
+  }
+  public struct WritingMode {}
+  public struct Suffix {}
+}

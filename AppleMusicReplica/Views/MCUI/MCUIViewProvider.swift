@@ -13,23 +13,20 @@ extension MCUI {
         }
     }
     // 0x1cdeb03b8
-    static func fn_1cdeb03b8<A, B: ViewLookup>(_ owner: AnyObject, _ a1: Any, _ a2: Any, _ a3: A, _ a4: B, _ a5: Any) -> Any {
-        // 0x1cdeb0488
-        let runtimeClass = unread_1cdecfc80()
-        // UNREAD 0x1cdebfbdc
-        unread_1cdebfbdc(owner, a3, runtimeClass)
-        // 0x1cdeb04d4
-        // 0x1cdeb0c24
-        let witness = ViewProvider<A, B>.self
-        // UNREAD 0x1cdeb03b8
-        return unread_1cdeb03b8_tail(witness, a5)
+    @MainActor static func fn_1cdeb03b8<A: AnyObject, B: ViewLookup>(_ source: A, _ build: (NowPlayingViewProviderProxy<A, _ViewLookupTail>) -> NowPlayingViewProviderProxy<A, B>) -> ViewProvider<NowPlayingLookupID, B> {
+        // 0x1cdeb0474, 0x1ee6b5180, 0x1cdecfc80
+        let empty = ViewProvider<NowPlayingLookupID, _ViewLookupTail>(ids: [], lookup: _ViewLookupTail())
+        // 0x1cdeb04ac
+        let proxy = fn_1cdebfbdc(source, empty)
+        // 0x1cdeb04c0
+        let built = build(proxy)
+        // 0x1cdeb0500, 0x1cdeb0c24
+        return built.provider
     }
-    // UNREAD 0x1cdecfc80
-    static func unread_1cdecfc80() -> Any { fatalError("UNREAD 0x1cdecfc80") }
-    // UNREAD 0x1cdebfbdc
-    static func unread_1cdebfbdc(_ a: AnyObject, _ b: Any, _ c: Any) { fatalError("UNREAD 0x1cdebfbdc") }
-    // UNREAD 0x1cdeb03b8
-    static func unread_1cdeb03b8_tail(_ a: Any, _ b: Any) -> Any { fatalError("UNREAD 0x1cdeb03b8") }
+    // 0x1cdebfbdc, 0x1cdecf370, 0x1cdecf620
+    static func fn_1cdebfbdc<A: AnyObject, B: ViewLookup>(_ source: A, _ provider: ViewProvider<NowPlayingLookupID, B>) -> NowPlayingViewProviderProxy<A, B> {
+        NowPlayingViewProviderProxy(source: source, provider: provider)
+    }
     // 0x1ce248a24, 0x1ce20ffe8
     struct _ViewLookupTail: ViewLookup {
         // 0x1ce13f3d4, 0x1ce248a88

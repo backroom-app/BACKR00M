@@ -83,3 +83,41 @@ extension SwiftUICore.View {
   public func _glassEffect<S>(_ glass: SwiftUIPrivate._Glass, in shape: S) -> some SwiftUICore.View where S : SwiftUICore.Shape
 
 }
+@available(iOS 14.0, macOS 11.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 14.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 11.0)
+extension SwiftUICore.View {
+  public func lineHeightMultiple(_ multiple: CoreGraphics.CGFloat) -> some SwiftUICore.View
+
+}
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
+public protocol PPTTestHost {
+  func runTest(_ name: Swift.String, options: [Swift.AnyHashable : Any])
+}
+@available(iOS 15.0, macOS 12.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 12.0)
+extension SwiftUICore.EnvironmentValues {
+  public var tintColor: SwiftUICore.Color? {
+    get
+    set
+  }
+}
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
+extension SwiftUICore.Text {
+  public struct Measurements {
+    public init()
+    public struct Context {
+      public init(writingMode: SwiftUICore.Text.WritingMode?, textSuffix: SwiftUICore.Text.Suffix?)
+    }
+    public func size(of text: SwiftUICore.Text, in size: CoreFoundation.CGSize, context: SwiftUICore.Text.Measurements.Context) -> CoreFoundation.CGSize
+  }
+  public struct WritingMode {
+  }
+  public struct Suffix {
+  }
+}

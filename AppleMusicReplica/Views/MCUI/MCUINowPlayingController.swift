@@ -107,13 +107,12 @@ extension MCUI {
         private func fn_1cdece5fc(_ oldRoute: MPAVRoute?) {                                    // 0x1cdece5fc
             if route == oldRoute { return }                                                    // 0x1cdece7f8
             routeDidChange = NotificationCenter.default                                        // 0x1cdece7fc
-                .publisher(for: unread_name_1cdece818(), object: route)                        // 0x1cdece878
+                .publisher(for: NSNotification.Name("MPAVRouteDidChangeNotification"), object: route)   // 0x1cdece818, 0x1e00f89a0, 0x1cdece878
                 .receive(on: DispatchQueue.main, options: nil)                                 // 0x1cdece940
                 .sink { [weak self] _ in self?.objectWillChange.send() }                       // 0x1ce10f55c, 0x1ce10eec4
             let dataSource = MPVolumeControllerRouteDataSource(groupRoute: route, outputDeviceRoute: nil)   // 0x1cdecea54
             MPVolumeHardwareButtonController.shared().setActiveDataSource(dataSource)  // 0x1cdecea80
         }
-        private func unread_name_1cdece818() -> NSNotification.Name { fatalError("UNREAD 0x1cdece818") }
     }
 #endif
 
@@ -160,12 +159,18 @@ extension MCUI.NowPlayingController {
 
     // 0x1ce12aca8
     func fn_1ce12aca8() -> MCUI.NowPlayingMetadataAccessoryLayout {
-        MCUI.NowPlayingMetadataAccessoryLayout(layout: Self.unread_1cdfcad18)
+        MCUI.NowPlayingMetadataAccessoryLayout(layout: Self.fn_1cdfcad18)
     }
 
-    // UNREAD 0x1cdfcad18
-    static func unread_1cdfcad18(_ environment: EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<MCUI.NowPlayingMetadataAccessoryID> {
-        fatalError("UNREAD 0x1cdfcad18")
+    // 0x1cdfcad18, 0x1ee6a34a8, 0x1ce1c706c
+    static func fn_1cdfcad18(_ environment: EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<MCUI.NowPlayingMetadataAccessoryID> {
+        MCUI.NowPlayingLayoutBuilder.fn_1ce1c7208([
+            MCUI.NowPlayingLayoutBuilder.Component(values: [
+                .single(MCUI.NowPlayingMetadataAccessoryID(
+                    lookupID: MCUI.NowPlayingLookupID(id: .internal("ContextMenuButton")),
+                    sizingBehavior: MCUI.NowPlayingMetadataAccessoryID.SizingBehavior(value: .square)))
+            ])
+        ])
     }
 
     // 0x1ce12a8ec
@@ -207,10 +212,23 @@ extension MCUI.NowPlayingController {
         viewModel.pendingTransition.send(destination)
     }
 }
+
+extension MCUI.NowPlayingLayoutBuilder {
+    // 0x1ce1c7208, 0x1ce0e6a90, 0x1cdeb0b54
+    static func fn_1ce1c7208<A>(_ components: [Component<A>]) -> Component<A> {
+        var values: [Component<A>.Value] = []
+        for component in components {
+            values.append(contentsOf: component.values)
+        }
+        return Component(values: values)
+    }
+}
 #endif
 
 // 0x1ce12abd8
-// UNREAD 0x1ce12ac90, 0x1ce12acc0, 0x1ce12b054
+// 0x1ce12ac90
+// UNREAD 0x1ce12acc0, 0x1ce12b054
 // 0x1cdecfed8
 // 0x1ce12a47c
-// UNREAD 0x1ce1343e8, 0x1ce12ad6c, 0x1ce12a50c, 0x1ce12aea0, 0x1cded4664, 0x1ce0b847c
+// 0x1ce1343e8
+// UNREAD 0x1ce12ad6c, 0x1ce12a50c, 0x1ce12aea0, 0x1cded4664, 0x1ce0b847c
