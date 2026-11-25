@@ -219,21 +219,23 @@ struct ActionWheel: View {
     static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
     static let lift: CGFloat = 7
     static let camera: Double = 300
-    static let windTilt: Double = 35
+    static let windTilt: Double = 60
     static let span: CGFloat = 200
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
     ]
 
+    @State private var heldSpin: Double = 0
+
     var body: some View {
-        let spin = Double(turns) * -180 + Double(min(1, max(-1, drag.dragX / Self.span))) * 180
+        let spin = heldSpin + Double(turns) * -180 + Double(min(1, max(-1, drag.dragX / Self.span))) * 180
         let shown = carts.count > 1 ? 6 : 3
         ZStack {
             ForEach(0..<shown, id: \.self) { i in
                 let slot = Self.slots[i]
                 content(cart: carts[cartIndex(group: slot.group)], role: slot.role)
-                    .modifier(WheelSlot(angle: slot.angle + spin, wide: slot.wide))
+                    .modifier(WheelSlot(rest: slot.angle, spin: spin, wide: slot.wide))
             }
         }
         .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
@@ -241,6 +243,15 @@ struct ActionWheel: View {
         .environment(\.wheelDrawsGlass, true)
         .gesture(HorizontalPageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended))
         .sensoryFeedback(.selection, trigger: page)
+        .onAppear(perform: holdSpinForCapture)
+    }
+
+    private func holdSpinForCapture() {
+        #if DEBUG
+        if let held = ProcessInfo.processInfo.environment["AMR_WHEELSPIN"].flatMap(Double.init) {
+            heldSpin = held
+        }
+        #endif
     }
 
     private func content(cart: WheelCart, role: Int) -> AnyView {
@@ -281,16 +292,18 @@ struct ActionWheel: View {
 }
 
 private struct WheelSlot: ViewModifier, Animatable {
-    var angle: Double
+    let rest: Double
+    var spin: Double
     let wide: Bool
 
     nonisolated var animatableData: Double {
-        get { angle }
-        set { angle = newValue }
+        get { spin }
+        set { spin = newValue }
     }
 
     func body(content: Content) -> some View {
-        let radians = angle * .pi / 180
+        let radians = (rest + spin) * .pi / 180
+        let turning = abs(sin(spin * .pi / 180))
         let depth = cos(radians)
         let front = cos(ActionWheel.tilt * .pi / 180)
         let lit = min(1, max(0, (depth + 0.35) / (front + 0.35)))
@@ -298,17 +311,67 @@ private struct WheelSlot: ViewModifier, Animatable {
         let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
         let x: Double = ActionWheel.radius * sin(radians) * scale
         let y: Double = -max(0, front - depth) * ActionWheel.lift
+        let lean: Double = sin(radians) * turning * ActionWheel.windTilt * .pi / 180
+        let width: Double = (wide ? 160 : 48) * scale
+        let height: Double = 48 * scale
+        let outline = TiltedCapsule(lean: lean)
         content
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: 48)
             .scaleEffect(scale)
-            .frame(width: (wide ? 160 : 48) * scale, height: 48 * scale)
-            .background(wide ? Color.white : Color.clear)
-            .clipShape(Capsule())
-            .glassEffect(.clear, in: Capsule())
+            .frame(width: width, height: height)
+            .projectionEffect(ProjectionTransform(TiltedCapsule.transform(lean: lean, width: width, height: height)))
+            .background(wide ? Color.white : Color.clear, in: outline)
+            .glassEffect(.clear, in: outline)
             .opacity(lit)
-            .rotation3DEffect(.degrees(sin(radians) * ActionWheel.windTilt), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
             .offset(x: x, y: y)
             .zIndex(depth)
+    }
+}
+
+struct TiltedCapsule: Shape {
+    var lean: Double
+    static let eye: Double = 400
+
+    var animatableData: Double {
+        get { lean }
+        set { lean = newValue }
+    }
+
+    static func transform(lean: Double, width: Double, height: Double) -> CATransform3D {
+        var perspective = CATransform3DIdentity
+        perspective.m34 = -1 / eye
+        let toCenter = CATransform3DMakeTranslation(-width / 2, -height / 2, 0)
+        let turn = CATransform3DMakeRotation(lean, 0, 1, 0)
+        let back = CATransform3DMakeTranslation(width / 2, height / 2, 0)
+        return CATransform3DConcat(CATransform3DConcat(CATransform3DConcat(toCenter, turn), perspective), back)
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let t = Self.transform(lean: lean, width: rect.width, height: rect.height)
+        let r = min(rect.width, rect.height) / 2
+        let left = rect.minX + r
+        let right = rect.maxX - r
+        let midY = rect.midY
+        var points: [CGPoint] = []
+        let steps = 24
+        for i in 0...steps {
+            let a = -Double.pi / 2 + Double.pi * Double(i) / Double(steps)
+            points.append(CGPoint(x: right + r * cos(a), y: midY + r * sin(a)))
+        }
+        for i in 0...steps {
+            let a = Double.pi / 2 + Double.pi * Double(i) / Double(steps)
+            points.append(CGPoint(x: left + r * cos(a), y: midY + r * sin(a)))
+        }
+        var path = Path()
+        for (i, p) in points.enumerated() {
+            let x = Double(p.x - rect.minX), y = Double(p.y - rect.minY)
+            let w = x * t.m14 + y * t.m24 + t.m44
+            let q = CGPoint(x: rect.minX + (x * t.m11 + y * t.m21 + t.m41) / w,
+                            y: rect.minY + (x * t.m12 + y * t.m22 + t.m42) / w)
+            if i == 0 { path.move(to: q) } else { path.addLine(to: q) }
+        }
+        path.closeSubpath()
+        return path
     }
 }
