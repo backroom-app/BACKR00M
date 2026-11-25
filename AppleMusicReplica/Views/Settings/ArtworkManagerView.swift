@@ -61,6 +61,7 @@ struct ArtworkManagerView: View {
                         Text("Each album shows the cover from one of its discs. Pick Disc 1 or Disc 2 to choose which cover is the big banner in the album view. If a disc has several covers, you can choose which one it uses.")
                     }
                 }
+                .listBoxGap()
             }
         }
         .navigationTitle("Album artwork")
