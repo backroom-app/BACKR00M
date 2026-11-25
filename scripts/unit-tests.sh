@@ -9,8 +9,8 @@ for t in $ONLY; do args+=(-only-testing:AppleMusicReplicaTests/$t); done
 scripts/ensure-metal-toolchain.sh || exit 1
 xcodegen generate --quiet || exit 1
 out=$(mktemp)
-xcodebuild test -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
-  -destination "id=$DEVICE" -derivedDataPath build/unit-tests \
+/usr/bin/lockf -k -t 3600 /tmp/amr-build.lockfile xcodebuild test -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
+  -destination "id=$DEVICE" -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/amr-build" \
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" $args > "$out" 2>&1
 code=$?
 grep -a -E "Test Case .*(passed|failed)|error:|^ld: |^Undefined symbol|^duplicate symbol|XCTAssert|Executed|TEST (SUCCEEDED|FAILED)|\*\* " "$out"
