@@ -1,0 +1,277 @@
+import Foundation
+import Observation
+
+enum LibraryChange: Sendable {
+    case albums([LocalAlbum])
+    case tags([String: DatabaseStore.TagOverride?])
+    case merge(albumIDs: [String], title: String, artist: String?)
+    case cover(albumID: String, URL?)
+    case favorite(MediaItem, Bool)
+    case favorites(Set<String>, kept: [MediaItem])
+    case playlist(UserPlaylist)
+    case playlistDeleted(String)
+    case playlists([UserPlaylist])
+    case download(String, OfflineDownloadManager.JobProgress?)
+    case downloads([String: OfflineDownloadManager.JobProgress])
+    case queue([MediaItem], position: Int)
+}
+
+struct LibraryWriter: Sendable {
+    var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
+    var merge: @Sendable ([LocalAlbum], String, String?) -> Void
+    var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
+
+    static let disk = LibraryWriter(
+        tags: { edits in
+            var keyed: [String: DatabaseStore.TagOverride?] = [:]
+            for (item, override) in edits { keyed[DatabaseStore.overrideKey(for: item)] = .some(override) }
+            DatabaseStore.writeTagOverridesFile(keyed)
+            Work.later(.userInitiated) { DatabaseStore.applyOverridesToEntriesAndPersist() }
+        },
+        merge: { albums, title, artist in
+            Work.later(.userInitiated) { DatabaseStore.mergeAlbums(albums, intoTitle: title, albumArtist: artist) }
+        },
+        favorite: { item, on in
+            let store = FavoritesStore.shared
+            if store.isFavorite(songID: item.id) != on { store.toggle(item) }
+        })
+
+    static let memoryOnly = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in })
+}
+
+@MainActor
+@Observable
+final class LibraryState {
+    static let shared = LibraryState(writer: .disk)
+
+    private(set) var albumIDs: [String] = []
+    private(set) var albums: [String: LocalAlbum] = [:]
+    private(set) var songs: [String: MediaItem] = [:]
+    private(set) var kept: [String: MediaItem] = [:]
+    private(set) var versions: [String: Int] = [:]
+    private(set) var listVersion = 0
+    private(set) var renamed: [String: String] = [:]
+    private(set) var favorites: Set<String> = []
+    private(set) var playlistIDs: [String] = []
+    private(set) var playlistNames: [String: String] = [:]
+    private(set) var playlists: [String: [String]] = [:]
+    private(set) var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
+    private(set) var queue: [String] = []
+    private(set) var queuePosition = 0
+
+    @ObservationIgnored private var albumOfSong: [String: String] = [:]
+    @ObservationIgnored private let writer: LibraryWriter
+
+    init(writer: LibraryWriter) {
+        self.writer = writer
+    }
+
+    func resolve(_ albumID: String) -> String {
+        var id = albumID
+        var seen: Set<String> = [id]
+        while albums[id] == nil, let next = renamed[id], seen.insert(next).inserted {
+            id = next
+        }
+        return id
+    }
+
+    func album(_ id: String) -> LocalAlbum? {
+        albums[resolve(id)]
+    }
+
+    func song(_ id: String) -> MediaItem? {
+        songs[id] ?? kept[id]
+    }
+
+    func version(of albumID: String) -> Int {
+        versions[resolve(albumID)] ?? 0
+    }
+
+    func isFavorite(_ songID: String) -> Bool {
+        favorites.contains(FavoritesStore.stableKey(songID))
+    }
+
+    func playlistSongs(_ id: String) -> [MediaItem] {
+        (playlists[id] ?? []).compactMap(song)
+    }
+
+    func download(_ songID: String) -> OfflineDownloadManager.JobProgress? {
+        downloads[songID]
+    }
+
+    var nowPlaying: MediaItem? {
+        queue.indices.contains(queuePosition) ? song(queue[queuePosition]) : nil
+    }
+
+    func apply(_ change: LibraryChange) {
+        switch change {
+        case .albums(let next):
+            replaceAll(with: next)
+        case .tags(let edits):
+            applyTags(edits)
+        case .merge(let ids, let title, let artist):
+            applyMerge(ids, title: title, artist: artist)
+        case .cover(let id, let url):
+            applyCover(resolve(id), url)
+        case .favorite(let item, let on):
+            keep([item])
+            let key = FavoritesStore.stableKey(item.id)
+            if on { favorites.insert(key) } else { favorites.remove(key) }
+            writer.favorite(item, on)
+        case .favorites(let keys, let items):
+            keep(items)
+            if favorites != keys { favorites = keys }
+        case .playlist(let playlist):
+            store(playlist)
+        case .playlistDeleted(let id):
+            playlists[id] = nil
+            playlistNames[id] = nil
+            playlistIDs.removeAll { $0 == id }
+        case .playlists(let all):
+            for playlist in all { store(playlist) }
+            let ids = all.map(\.id.uuidString)
+            for id in playlistIDs where !ids.contains(id) {
+                playlists[id] = nil
+                playlistNames[id] = nil
+            }
+            if playlistIDs != ids { playlistIDs = ids }
+        case .download(let id, let progress):
+            if downloads[id] != progress { downloads[id] = progress }
+        case .downloads(let all):
+            if downloads != all { downloads = all }
+        case .queue(let items, let position):
+            keep(items)
+            let ids = items.map(\.id)
+            if queue != ids { queue = ids }
+            if queuePosition != position { queuePosition = position }
+        }
+    }
+
+    private func keep(_ items: [MediaItem]) {
+        for item in items where songs[item.id] == nil && kept[item.id] != item {
+            kept[item.id] = item
+        }
+    }
+
+    private func store(_ playlist: UserPlaylist) {
+        let id = playlist.id.uuidString
+        keep(playlist.items)
+        let ids = playlist.items.map(\.id)
+        if playlists[id] != ids { playlists[id] = ids }
+        if playlistNames[id] != playlist.name { playlistNames[id] = playlist.name }
+        if !playlistIDs.contains(id) { playlistIDs.append(id) }
+    }
+
+    private func applyTags(_ edits: [String: DatabaseStore.TagOverride?]) {
+        let written = edits.compactMap { id, override in songs[id].map { ($0, override) } }
+        if !written.isEmpty { writer.tags(written) }
+        retag(edits.compactMapValues { $0 })
+    }
+
+    private func applyMerge(_ ids: [String], title: String, artist: String?) {
+        let sources = ids.compactMap(album)
+        guard !sources.isEmpty else { return }
+        writer.merge(sources, title, artist)
+        var edits: [String: DatabaseStore.TagOverride] = [:]
+        for track in sources.flatMap(\.tracks) {
+            edits[track.id] = DatabaseStore.TagOverride(albumTitle: title, albumArtistName: artist)
+        }
+        retag(edits)
+    }
+
+    private func applyCover(_ id: String, _ url: URL?) {
+        guard let album = albums[id] else { return }
+        let tracks = album.tracks.map { track -> MediaItem in
+            var track = songs[track.id] ?? track
+            track.artworkURL = url
+            return track
+        }
+        var next = albums
+        next[id] = LocalAlbum(id: album.id, title: album.title, artistName: album.artistName,
+                              artworkURL: url, tracks: tracks)
+        commit(next, order: albumIDs)
+    }
+
+    private func retag(_ edits: [String: DatabaseStore.TagOverride]) {
+        var touched: Set<String> = []
+        for (songID, override) in edits {
+            guard let old = songs[songID] else { continue }
+            let new = DatabaseStore.applyingFields(override, to: old)
+            guard new != old else { continue }
+            songs[songID] = new
+            if let owner = albumOfSong[songID] { touched.insert(owner) }
+        }
+        if !touched.isEmpty { regroup(touched) }
+    }
+
+    private func currentTracks(of ids: Set<String>) -> [MediaItem] {
+        ids.flatMap { id in albums[id]?.tracks.map { songs[$0.id] ?? $0 } ?? [] }
+    }
+
+    private func regroup(_ ids: Set<String>) {
+        var affected = ids
+        var rebuilt = MediaLibrary.group(intoAlbums: currentTracks(of: affected))
+        let joined = Set(rebuilt.map(\.id)).subtracting(affected).filter { albums[$0] != nil }
+        if !joined.isEmpty {
+            affected.formUnion(joined)
+            rebuilt = MediaLibrary.group(intoAlbums: currentTracks(of: affected))
+        }
+        var next = albums
+        for id in affected { next[id] = nil }
+        for album in rebuilt { next[album.id] = album }
+        var order = albumIDs.filter { next[$0] != nil }
+        for album in rebuilt where !order.contains(album.id) {
+            let at = order.firstIndex { id in
+                next[id].map { album.title.localizedCaseInsensitiveCompare($0.title) == .orderedAscending } ?? false
+            } ?? order.endIndex
+            order.insert(album.id, at: at)
+        }
+        commit(next, order: order)
+    }
+
+    private func replaceAll(with list: [LocalAlbum]) {
+        var next: [String: LocalAlbum] = [:]
+        var order: [String] = []
+        for album in list where next.updateValue(album, forKey: album.id) == nil {
+            order.append(album.id)
+        }
+        commit(next, order: order)
+    }
+
+    private func commit(_ next: [String: LocalAlbum], order: [String]) {
+        var owner: [String: String] = [:]
+        var nextSongs: [String: MediaItem] = [:]
+        for album in next.values {
+            for track in album.tracks {
+                owner[track.id] = album.id
+                nextSongs[track.id] = track
+            }
+        }
+        var nextKept = kept
+        for (id, item) in songs where nextSongs[id] == nil { nextKept[id] = item }
+        for id in nextSongs.keys { nextKept[id] = nil }
+        var nextRenamed = renamed
+        for (oldID, old) in albums where next[oldID] == nil {
+            if let target = old.tracks.lazy.compactMap({ owner[$0.id] }).first {
+                nextRenamed[oldID] = target
+            }
+        }
+        for id in next.keys { nextRenamed[id] = nil }
+        var nextVersions = versions
+        for (id, album) in next where albums[id] != album {
+            nextVersions[id, default: 0] += 1
+        }
+        for id in albums.keys where next[id] == nil { nextVersions[id] = nil }
+
+        albumOfSong = owner
+        if songs != nextSongs { songs = nextSongs }
+        if kept != nextKept { kept = nextKept }
+        if albums != next { albums = next }
+        if versions != nextVersions { versions = nextVersions }
+        if renamed != nextRenamed { renamed = nextRenamed }
+        if albumIDs != order {
+            albumIDs = order
+            listVersion += 1
+        }
+    }
+}
