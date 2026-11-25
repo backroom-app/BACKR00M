@@ -24,6 +24,8 @@ scripts/delete-all-floating.sh || exit 1
 scripts/swipe-delete-destructive.sh || exit 1
 scripts/delete-swipe-one-way.sh || exit 1
 scripts/tests/delete-swipe.test.sh || exit 1
+scripts/no-press-shrink.sh || exit 1
+scripts/tests/no-press-shrink.test.sh || exit 1
 scripts/settings-dropdown-chevron.sh || exit 1
 scripts/settings-dropdown-animation.sh || exit 1
 scripts/settings-dropdown-no-animation.sh || exit 1
