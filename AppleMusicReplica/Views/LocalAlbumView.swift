@@ -1,4 +1,5 @@
 import Combine
+import PhotosUI
 import SwiftUI
 
 private enum RelatedAlbums {
@@ -233,8 +234,11 @@ struct LocalAlbumView: View {
     let album: LocalAlbum
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var showAlbumTagEditor = false
-    @State private var tagEditorOpensPhotos = false
+    @State private var editDraft: AlbumEditDraft?
+    @State private var panelCollapsed = false
+    @State private var editingCover = false
+    @State private var pickingCover = false
+    @State private var coverItem: PhotosPickerItem?
     @State private var showMergeAlbumSheet = false
     @State private var editingTrack: MediaItem?
     @State private var infoTrack: MediaItem?
@@ -293,13 +297,9 @@ struct LocalAlbumView: View {
                                 systemImage: "text.badge.plus") {
                     pendingAdd = PendingPlaylistAdd(items: tracks)
                 },
-                AlbumMenuAction(title: "Edit Album Tags…",
-                                systemImage: "tag") {
-                    showAlbumTagEditor = true
-                },
-                AlbumMenuAction(title: "Merge Into Another Album…",
-                                systemImage: "arrow.triangle.merge") {
-                    showMergeAlbumSheet = true
+                AlbumMenuAction(title: "Edit",
+                                systemImage: "pencil") {
+                    openEditPanel(currentAlbum)
                 },
                 AlbumMenuAction(title: "Share Album",
                                 systemImage: "square.and.arrow.up") {
@@ -360,9 +360,12 @@ struct LocalAlbumView: View {
                 ShareKit.present([shareText(for: display)])
             },
             editCart: AlbumEditCart(
-                onEdit: { tagEditorOpensPhotos = false; showAlbumTagEditor = true },
-                onArtwork: { tagEditorOpensPhotos = true; showAlbumTagEditor = true },
-                onMerge: { showMergeAlbumSheet = true }
+                onEdit: { openEditPanel(currentAlbum) },
+                onArtwork: { editingCover.toggle() },
+                onMerge: { showMergeAlbumSheet = true },
+                editingCover: editingCover,
+                onChoosePhoto: { pickingCover = true },
+                onPasteCover: { pasteCover(into: currentAlbum) }
             ),
             moreByTitle: "More by \(album.artistName)",
             moreByAlbums: snapshot.moreBy,
@@ -475,14 +478,27 @@ struct LocalAlbumView: View {
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
-        // Popovers with an explicit two-dimensional ideal size. The earlier
-        // clipped box ("Cancel Edit Album Tags Save" + a cut-off Artwork
-        // section) came from sizing the popover with an ideal WIDTH only —
-        // the fitting height collapsed to nearly nothing. idealWidth +
-        // idealHeight gives the arrow popover its real size; the Forms
-        // scroll internally if content ever exceeds it.
-        .popover(isPresented: $showAlbumTagEditor) {
-            TagEditorPopoverView(mode: .album(currentAlbum), opensPhotos: tagEditorOpensPhotos)
+        .sheet(isPresented: editPanelShown) {
+            if let editDraft {
+                AlbumEditPanel(draft: editDraft, onCollapse: { panelCollapsed = true })
+                    .sheetHeights([.medium, .large])
+                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if editDraft != nil && panelCollapsed {
+                CircleActionButton(icon: "pencil") { panelCollapsed = false }
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 24)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.smooth(duration: 0.3), value: panelCollapsed)
+        .photosPicker(isPresented: $pickingCover, selection: $coverItem, matching: .images)
+        .onChange(of: coverItem) { _, item in
+            guard let item else { return }
+            coverItem = nil
+            saveCover(into: currentAlbum) { try? await item.loadTransferable(type: Data.self) }
         }
         .sheet(isPresented: $showMergeAlbumSheet) {
             AlbumMergerSheet(sourceAlbum: currentAlbum)
@@ -493,6 +509,33 @@ struct LocalAlbumView: View {
         .sheet(item: $infoTrack) { track in
             TrackInfoPopoverView(track: track, in: AlbumPresentation.canonicalOrder(currentAlbum.tracks))
                 .sheetHeights([.height(380), .large])
+        }
+    }
+
+    private var editPanelShown: Binding<Bool> {
+        Binding(
+            get: { editDraft != nil && !panelCollapsed },
+            set: { shown in
+                if !shown && !panelCollapsed { editDraft = nil }
+            })
+    }
+
+    private func openEditPanel(_ album: LocalAlbum) {
+        editingCover = false
+        if editDraft?.albumID != album.id { editDraft = AlbumEditDraft(album: album) }
+        panelCollapsed = false
+    }
+
+    private func pasteCover(into album: LocalAlbum) {
+        guard let image = UIPasteboard.general.image else { return }
+        saveCover(into: album) { image.jpegData(compressionQuality: 0.9) }
+    }
+
+    private func saveCover(into album: LocalAlbum, _ makeData: @escaping @Sendable () async -> Data?) {
+        Task {
+            guard let file = await AlbumEdits.storeCover(albumTitle: album.title, disc: 1, makeData) else { return }
+            AlbumEdits.applyCover(file, to: album)
+            editingCover = false
         }
     }
 

@@ -63,7 +63,6 @@ struct BackendSettingsView: View {
                         } label: { settingsTile("Merge split albums…", icon: "arrow.triangle.merge", detail: "\(mergeSuggestionGroups.count) potential") }
                     }
                     NavigationLink { ArchiveView() } label: { settingsTile("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)") }
-                    settingsPage("Fix Songs", icon: "wrench.and.screwdriver.fill") { fixSongsSection }
                 }
                 regenerateSection
                 Section {
@@ -342,18 +341,6 @@ struct BackendSettingsView: View {
             ListActionSection {
                 DestructiveButton("Remove all \(missingTracks.count) missing songs") {
                     deleteMissing(Set(missingTracks.map(\.id)))
-                }
-            }
-        }
-    }
-
-    private var fixSongsSection: some View {
-        Section {
-            NavigationLink {
-                TrimManagerView()
-            } label: {
-                HStack {
-                    settingsLabel("Trim silence", icon: "scissors")
                 }
             }
         }
