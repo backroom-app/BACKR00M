@@ -21,43 +21,13 @@ import os
 final class PlaybackResolver {
     static let shared = PlaybackResolver()
 
-    /// Resolved full-length items per catalog id. Entries are small metadata
-    /// rows, but `clearCache()` has no callers and every resolved track in a
-    /// session would otherwise stay for the life of the process, so the map
-    /// is BOUNDED: 400 entries, FIFO eviction via an insertion-order array —
-    /// the same bound and shape `AppleStoreLookup` uses. 400 covers any
-    /// realistic queue-hopping session; an evicted track merely re-resolves
-    /// on its next play (one module search), which is what a fresh launch
-    /// pays anyway.
-    private var cache = LRUCache<String, MediaItem>(limit: 400)
-
-    /// Insert/refresh a resolution, evicting the least-recently-used entry
-    /// past the bound.
-    private func cacheResolved(_ resolved: MediaItem, for id: String) {
-        cache.set(resolved, for: id)
-        saved[id] = resolved
-        if saved.count > 400 { saved.removeValue(forKey: saved.keys.first!) }
-        persistSoon()
-    }
-
-    // Matches survive relaunch (a match is a YouTube id: stable, unlike stream
-    // links). Replaying a search song skipped ~0.5-0.9s of module search (measured).
-    nonisolated private static let savedURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("resolved-matches.json")
-    private lazy var saved: [String: MediaItem] = {
-        (try? Data(contentsOf: Self.savedURL))
-            .flatMap { try? JSONDecoder().decode([String: MediaItem].self, from: $0) } ?? [:]
-    }()
-    private var persistTask: Task<Void, Never>?
-    private func persistSoon() {
-        persistTask?.cancel()
-        let snapshot = saved
-        persistTask = Task.detached(priority: .utility) {
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            guard !Task.isCancelled, let data = try? JSONEncoder().encode(snapshot) else { return }
-            try? data.write(to: Self.savedURL, options: .atomic)
-        }
-    }
+    private let matches = Store<String, MediaItem>(StorePolicy(
+        name: "ResolvedMatches",
+        version: 1,
+        memoryLimit: 400,
+        isFresh: { _, _ in true },
+        discardAfter: 365 * 24 * 60 * 60
+    ))
     private let engine = ModuleEngine.shared
     private let registry = ModuleRegistry.shared
 
@@ -87,17 +57,32 @@ final class PlaybackResolver {
             break
         }
 
-        if let cached = cache.value(for: item.id) ?? saved[item.id] { return cached }
+        let start = CFAbsoluteTimeGetCurrent()
+        if case .fresh(let hit) = matches.cached(item.id) {
+            logSource(item, "memory", start)
+            return hit
+        }
+        var source = matches.isLoading(item.id) ? "network" : "disk"
+        let resolved = try await matches.value(item.id) { _ in
+            source = "network"
+            return try await self.resolveLive(item)
+        }
+        logSource(item, source, start)
+        return resolved
+    }
 
+    private func logSource(_ item: MediaItem, _ source: String, _ start: CFAbsoluteTime) {
+        TouchLog.log("stream match \(item.id) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
+    }
+
+    private func resolveLive(_ item: MediaItem) async throws -> MediaItem {
         registry.warmUp()
         guard playbackModule() != nil else { throw ResolveError.noSource }
 
         var failure: Error?
         for candidate in playbackCandidates(for: item) {
             do {
-                let resolved = try await resolve(candidate, presentingAs: item)
-                cacheResolved(resolved, for: item.id)
-                return resolved
+                return try await resolve(candidate, presentingAs: item)
             } catch {
                 failure = error
                 os_log(.info, "[Playback] %{public}@ via %{public}@ failed: %{public}@",
@@ -176,12 +161,7 @@ final class PlaybackResolver {
             genre: item.genre,
             year: item.year
         )
-        cacheResolved(resolved, for: item.id)
         return resolved
-    }
-
-    func clearCache() {
-        cache.removeAll()
     }
 
     // MARK: - Module choice
