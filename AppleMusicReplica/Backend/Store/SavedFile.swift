@@ -178,6 +178,13 @@ final class SavedFile<Value>: @unchecked Sendable {
     }
 
     private func writePending() {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer {
+            let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
+            if ms >= 50 { TouchLog.log("saved slow \(url.lastPathComponent) \(ms)ms") }
+        }
+        #endif
         diskLock.lock(); defer { diskLock.unlock() }
         lock.lock()
         let next = pending
