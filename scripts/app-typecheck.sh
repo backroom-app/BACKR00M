@@ -1,10 +1,10 @@
 #!/bin/sh
 cd "$(dirname "$0")/.." || exit 1
-DD="$HOME/Library/Developer/Xcode/DerivedData/amr-check"
+DD="$HOME/Library/Developer/Xcode/DerivedData/amr-build"
 STAMP="$DD/.typecheck-stamp"
 key=$( (git rev-parse HEAD; git diff HEAD -- AppleMusicReplica project.yml Packages; git ls-files -o --exclude-standard -- AppleMusicReplica | xargs shasum 2>/dev/null) | shasum | cut -d' ' -f1)
 [ "$(cat "$STAMP" 2>/dev/null)" = "$key" ] && { echo "ok: whole app already compiled for this exact code"; exit 0; }
-[ -n "$AMR_TYPECHECK_LOCKED" ] || AMR_TYPECHECK_LOCKED=1 exec /usr/bin/lockf -k -t 1800 /tmp/amr-app-typecheck.lockfile "$PWD/scripts/app-typecheck.sh" "$@"
+[ -n "$AMR_TYPECHECK_LOCKED" ] || AMR_TYPECHECK_LOCKED=1 exec /usr/bin/lockf -k -t 1800 /tmp/amr-build.lockfile "$PWD/scripts/app-typecheck.sh" "$@"
 scripts/ensure-metal-toolchain.sh || exit 1
 xcodegen generate --quiet || exit 1
 out=$(xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica -configuration Debug \
