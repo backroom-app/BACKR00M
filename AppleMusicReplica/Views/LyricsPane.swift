@@ -629,15 +629,15 @@ private struct MeaningSheet: View {
             atTop = top
             atBottom = bottom
         }
-        .mask(ListFadeMask(atTop: atTop, atBottom: !canScroll(index) || atBottom).padding(.bottom, buttonHeight))
+        .mask(ListFadeMask(atTop: atTop, atBottom: !canScroll(index) || atBottom))
         .contentMargins(.bottom, Self.scrollEndMargin, for: .scrollContent)
     }
 
     var body: some View {
-        SwipePager(count: texts.count, page: $page, onProgress: { progress = $0 }) { index in
-            pageView(index)
-        }
-        .safeAreaInset(edge: .bottom) {
+        VStack(spacing: 0) {
+            SwipePager(count: texts.count, page: $page, onProgress: { progress = $0 }) { index in
+                pageView(index)
+            }
             VStack(spacing: 12) {
                 if texts.count > 1 {
                     Text("\(page + 1) of \(texts.count)")
