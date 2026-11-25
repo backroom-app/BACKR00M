@@ -17,7 +17,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] A Queen song from Stats history won't play.
 - [ ] Yellow warnings and "deleted" songs after a fresh install.
 - [ ] (?) Disc album title shows the disc folder name: your library data has the right titles (checked Nov 24); which screen shows it?
-- [ ] Album button wheel (swipe Shuffle/Play/Download ↔ Artwork/Edit/Merge): owner to check spin feel and resting spot on phone.
+- [ ] Album button wheel: install the half/full-rotation build once the app builds again (see docs/HANDOFF-2026-11-24-album-wheel.md). Later maybe: free drag.
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] Tag edits, merges and covers only refresh after restart.
 - [x] Files Play/Shuffle use the album view row.
