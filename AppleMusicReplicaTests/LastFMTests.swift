@@ -122,6 +122,7 @@ final class CreateSessionStorageTests: XCTestCase {
     }
 }
 
+@MainActor
 final class CreateFriendlyMessageTests: XCTestCase {
     func testWrongPasswordGetsPlainMessage() {
         let error = CreateService.APIError(message: "Invalid login credentials", status: 400)
@@ -153,6 +154,7 @@ final class CreateFriendlyMessageTests: XCTestCase {
     }
 }
 
+@MainActor
 final class CreateAudioTypeTests: XCTestCase {
     func testAIFFAndAACUploadsAreAccepted() {
         XCTAssertEqual(CreateService.mimeByExtension["aiff"], "audio/aiff")
