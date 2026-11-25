@@ -14,9 +14,12 @@ enum LibraryMirrors {
     private static func feed<P: Publisher>(_ publisher: P, _ change: @escaping @MainActor (P.Output) -> LibraryChange)
     where P.Failure == Never {
         feeds.append(publisher
-            .receive(on: DispatchQueue.main)
             .sink { value in
-                MainActor.assumeIsolated { LibraryState.shared.apply(change(value)) }
+                if Thread.isMainThread {
+                    MainActor.assumeIsolated { LibraryState.shared.apply(change(value)) }
+                } else {
+                    Task { @MainActor in LibraryState.shared.apply(change(value)) }
+                }
             })
     }
 

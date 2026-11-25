@@ -126,7 +126,7 @@ struct ContentView: View {
         // systemBackground effect view is hidden by the driver.
         .popupContentBackgroundColor(nil)
         .popupItems(selection: queueTrackID) {
-            player.queue.indices.map { popupItem(at: $0) }
+            LibraryState.shared.queueSongs.map { popupItem(for: $0) }
         }
         // Keep the bar's thin progress line live off the clock alone:
         // the 5 Hz rebuild of this whole tree (and every popup item)
@@ -446,8 +446,7 @@ struct ContentView: View {
     private var queueTrackID: Binding<String> {
         Binding(
             get: {
-                guard player.queue.indices.contains(player.queuePosition) else { return "" }
-                return player.queue[player.queuePosition].id
+                LibraryState.shared.nowPlaying?.id ?? ""
             },
             // Bar-driven pages land here (swiping the mini bar pages the item
             // list, then LNPopup writes the new id): that IS the skip. It was a
@@ -456,18 +455,17 @@ struct ContentView: View {
             // queue neighbour the user actually swiped to over the first copy.
             set: { id in
                 MiniBarTip().invalidate(reason: .actionPerformed)   // swiped the bar
-                let queue = player.queue
-                let position = player.queuePosition
-                guard queue.indices.contains(position), queue[position].id != id else { return }
-                let target = [position + 1, position - 1].first { queue.indices.contains($0) && queue[$0].id == id }
-                    ?? queue.firstIndex { $0.id == id }
+                let queue = LibraryState.shared.queue
+                let position = LibraryState.shared.queuePosition
+                guard queue.indices.contains(position), queue[position] != id else { return }
+                let target = [position + 1, position - 1].first { queue.indices.contains($0) && queue[$0] == id }
+                    ?? queue.firstIndex { $0 == id }
                 if let target { player.playAtQueueIndex(target) }
             }
         )
     }
 
-    private func popupItem(at index: Int) -> PopupItem<String> {
-        let track = player.queue[index]
+    private func popupItem(for track: MediaItem) -> PopupItem<String> {
         // ANIMATION SPEC (now-playing-animation.md Q5/Q15/Q16): the bar's
         // text/buttons vanish almost immediately on open; on dismissal the
         // whole bar UI (text included) reappears IMMEDIATELY, no fade, at ¼

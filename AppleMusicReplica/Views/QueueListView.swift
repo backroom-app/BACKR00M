@@ -49,7 +49,7 @@ struct QueueHeaderOverlay: View {
     /// on scroll. The overlay's own header text/circles mirror it.
     @Binding var collapsed: Bool
     /// Upcoming queue entries (AFTER the current track), in play order.
-    var upNext: [MediaItem] = []
+    private var upNext: [MediaItem] { LibraryState.shared.upNextSongs }
     /// Source label under "Continue Playing" ("From 16*29", …).
     var sourceLabel: String? = nil
     /// Called with the tapped row's index in `upNext`.
@@ -536,7 +536,8 @@ struct QueueHeaderOverlay: View {
 
     /// The player's live up-next length, for validating a drag commit.
     private var playerUpNextCount: Int {
-        max(0, player.queue.count - (player.queuePosition + 1))
+        let state = LibraryState.shared
+        return max(0, state.queue.count - (state.queuePosition + 1))
     }
 
     /// Delete from Library: the app's delete semantic is ARCHIVE — the file
@@ -1183,5 +1184,16 @@ struct ListFadeMask: View {
             }
             .frame(height: 40)
         }
+    }
+}
+
+extension LibraryState {
+    var queueSongs: [MediaItem] {
+        queue.compactMap { song($0) }
+    }
+
+    var upNextSongs: [MediaItem] {
+        guard queue.indices.contains(queuePosition + 1) else { return [] }
+        return queue[(queuePosition + 1)...].compactMap { song($0) }
     }
 }

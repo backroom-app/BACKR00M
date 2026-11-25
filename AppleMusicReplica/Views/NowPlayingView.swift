@@ -279,9 +279,10 @@ struct NowPlayingView: View {
         let player = MusicBackend.shared.player
         var tracks: [MediaItem] = []
         if let current = currentTrack { tracks.append(current) }
-        let position = player.queuePosition
-        if player.queue.indices.contains(position + 1) { tracks.append(player.queue[position + 1]) }
-        if player.queue.indices.contains(position - 1) { tracks.append(player.queue[position - 1]) }
+        let state = LibraryState.shared
+        let position = state.queuePosition
+        if state.queue.indices.contains(position + 1), let next = state.song(state.queue[position + 1]) { tracks.append(next) }
+        if state.queue.indices.contains(position - 1), let previous = state.song(state.queue[position - 1]) { tracks.append(previous) }
         LyricsService.prefetch(tracks)
     }
 
@@ -679,7 +680,7 @@ struct NowPlayingView: View {
                 // the view's own ideal size — single glass by nature.
                 // Item-based so it can never open empty.
                 .popover(item: $infoTrackItem) { track in
-                    TrackInfoPopoverView(track: track, in: player.queue)
+                    TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs)
                         .presentationCompactAdaptation(.popover)
                 }
                 }
@@ -1369,7 +1370,6 @@ struct NowPlayingView: View {
                 artists: artists,
                 visible: showQueue,
                 collapsed: $queueCollapsed,
-                upNext: upNext,
                 sourceLabel: queueSourceLabel,
                 onPlayUpNext: onPlayUpNext,
                 history: history,
@@ -1569,7 +1569,7 @@ struct NowPlayingView: View {
                     duration: duration,
                     onSeek: onScrub,
                     onClose: { showVitrineFullscreen = false },
-                    prefetchNext: upNext.first
+                    prefetchNext: LibraryState.shared.upNextSongs.first
                 )
             }
         }
