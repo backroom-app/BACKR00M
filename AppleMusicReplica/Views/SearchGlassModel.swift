@@ -19,13 +19,13 @@ struct SearchGlassInput: Equatable {
     var keyboardUp = true
     var suggestionRows = 0
     var resultRows = 0
+    var barHeight = 60.0
     var resultRowHeight = 76.0
     var keyboardOverlap: Double = 0
     var availableHeight: Double = 0
 }
 
 enum SearchGlassModel {
-    static let barHeight = 60.0
     static let grabberHeight = 22.0
     static let suggestionRowHeight = 52.0
     static let topMargin = 10.0
@@ -40,7 +40,7 @@ enum SearchGlassModel {
         let content = suggestions + Double(input.resultRows) * input.resultRowHeight
         let small = suggestions + Double(min(input.resultRows, smallResultRows)) * input.resultRowHeight
         let hasMore = input.resultRows > smallResultRows
-        let room = max(0, input.availableHeight - barHeight - grabberHeight)
+        let room = max(0, input.availableHeight - input.barHeight - grabberHeight)
         let list = min(input.keyboardUp || !hasMore ? small : content, room)
         let visible = list - (input.keyboardUp ? input.keyboardOverlap : 0)
         return .results(listHeight: list, scrolls: content > visible + 0.5, grabber: hasMore)
