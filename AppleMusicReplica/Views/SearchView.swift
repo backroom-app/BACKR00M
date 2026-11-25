@@ -323,9 +323,18 @@ struct SearchView: View {
         }
     }
 
+    private var fieldPrompt: String {
+        switch scope {
+        case .appleMusic: "Search online"
+        case .library: "Search your library"
+        case .lyrics: "Search your lyrics"
+        case .modules: ""
+        }
+    }
+
     private var searchBar: some View {
         GlassFieldBox {
-            TextField("Search your library and online", text: $query)
+            TextField(fieldPrompt, text: $query)
                 .focused($searchFocused)
                 .submitLabel(.search)
                 .onSubmit { rememberSearch(query) }
