@@ -127,6 +127,7 @@ struct LibraryView: View {
     /// here subscribes LibraryView to every fade flip, which is the stall.
     private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
+    @State private var pendingMerge: PendingAlbumMerge?
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     private let pullSearchDistance: CGFloat = 60
@@ -266,6 +267,7 @@ struct LibraryView: View {
             .task { if ProcessInfo.processInfo.environment["AMR_SHOW"] == "libedit" { showRowEditor = true } }
             #endif
             .albumDeleteAlerts($albumPendingDeletion)
+            .albumMergeAlert($pendingMerge)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
@@ -377,7 +379,8 @@ struct LibraryView: View {
                 emptyAlbumsHint
             } else if editingAlbums {
                 AlbumReorderGrid(albums: shownAlbums, columns: gridColumns, spacing: MediaGrid.gap,
-                                 onReorder: { albumOrderRaw = AlbumOrder.encode($0) }) { album in
+                                 onReorder: { albumOrderRaw = AlbumOrder.encode($0) },
+                                 onMerge: { dragged, into in pendingMerge = PendingAlbumMerge(dragged: dragged, into: into) }) { album in
                     albumCell(album)
                 }
                 .padding(.top, 13.0)
