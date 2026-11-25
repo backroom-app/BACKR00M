@@ -39,45 +39,23 @@ extension MCUI {
     // 0x1cdff3998
     // 0x1cdebfe34
     // 0x1cdec023c
-    static func unread_1cdec023c(_ view: Any, _ tag: Int, _ pair: (Any, Any), _ resultStorage: Any) -> Any { fatalError("UNREAD 0x1cdec023c") }
-    static func unread_1cdec023c(_ views: [Any], _ extra: [Any]) -> AnyView { fatalError("UNREAD 0x1cdec023c") }
     // 0x1cdff3b40, 0x1cdff3ea4
     // 0x1cdebed10, 0x1cdebed2c
     // 0x1cdebed4c, 0x1cdebed6c
-    //     .frame(width: wp[CGSize keypath 0x1ce1f9c98].width (+0x50), height: .height (+0x58), alignment: .center)   // 0x1cdebee68..0x1cdebee9c
+    // 0x1cdebee68, 0x1cdebee9c
     // 0x1ce1f9c98, 0x1cdebf4d4
-    // UNREAD 0x1cdebeecc, 0x1cdebeef4
+    // 0x1cdebeecc, 0x1cdebeef4
     // 0x1cdedce74
-    func fn_1cdedce74(_ controller: Any, _ value: Any) -> Any {
-        // 0x1cdedf15c
-        // 0x1cdee01b4
-        let rootController = unread_1cdebdf88(controller, value) // UNREAD 0x1cdebdf88
-        // 0x1cded8670
-        // 0x1d013fe10
-        let environmentObject = unread_1d0148f80() // 0x1d0148f80
-        return unread_1cdedce74_fields(rootController, environmentObject) // UNREAD 0x1cdedce74
-    }
-#if MCUI_NEEDS_MCUI
     // 0x1cdebdf88
-    func fn_1cdebdf88<A: NowPlayingController>(_: A.Type) -> Environment<NowPlayingControllerContainer<A>> {
-        Environment(NowPlayingControllerContainer<A>.self)
-    }
-#endif
-    // UNREAD 0x1cdebdf88
-    func unread_1cdebdf88(_ controller: Any, _ value: Any) -> (Any, Bool) { fatalError("UNREAD 0x1cdebdf88") }
     // 0x1d0148f80
-    func unread_1d0148f80() -> Any { fatalError("UNREAD 0x1d0148f80") }
-    // UNREAD 0x1cdedce74
-    func unread_1cdedce74_fields(_ controller: (Any, Bool), _ environmentObject: Any) -> Any { fatalError("UNREAD 0x1cdedce74") }
-    //     .modifier(ApplyingWidthConstraints(key: keypath 0x1ce1f9a40, environment: Environment(<Observable type from 0x1cdeb0e54>), lazyState via LazyState.init(wrappedValue: closure 0x1cdeef348))) // 0x1cdebef30..0x1cdebefe0
-    // 0x1cdebefe0
-    //     .accessibilityElement(children: .contain)                                       // 0x1cdebf024
+    // 0x1cdebef30, 0x1cdebefe0
+    // 0x1cdebf024
     // 0x1cdebf07c, 0x1cdebf094
-    //          bundle: <MediaCoreUI bundle global 0x1e7926bc8>, locale: .current, comment: "Accessibility label for Mini Player"))   // 0x1cdebf0a0..0x1cdebf150
+    // 0x1cdebf0a0, 0x1cdebf150
     // 0x1ce1f9cc8, 0x1cdebf248
-    //                                         "isPlaying=\(<byte at +0xc1 of the object returned by witness [+0x28] on 0x1cded78c8(...)>) ? "true" : "false")" ])   // 0x1cdebf178..0x1cdebf398
+    // 0x1cdebf178, 0x1cdebf398
     // 0x1cdee9428, 0x1cdebf1b0, 0x1cdebf2f8, 0x1cdebf304
-    //     .environment(\.UNREAD_nowPlayingPlacement_0x1ce1f9cf0 /* keypath 0x1ce1f9cf0, getter key '__Key_nowPlayingPlacement' */, PlayerStyle case 0 = .mini)   // 0x1cdebf3bc..0x1cdebf404
+    // 0x1cdebf3bc, 0x1cdebf404
     // 0x1cdebf3cc
     // 0x1ce249810, 0x1ce1f9a40
     // 0x1cdeef348
@@ -125,14 +103,14 @@ extension MCUI {
             .padding(.trailing, specs.padding.trailing)                            // 0x1cdebed4c
             .frame(width: windowProperties.miniPlayerContainerSize.width,   // 0x1ce1f9c98
                    height: windowProperties.miniPlayerContainerSize.height, alignment: .center)   // 0x1cdebee68..0x1cdebee9c
-            .modifier(ExpandsNowPlayingModifier<A>(_tapExcludedGeometries: LazyState2<TapExcludedGeometries>(wrappedValue: TapExcludedGeometries())))   // 0x1cdebeecc
+            .modifier(ExpandsNowPlayingModifier<A>())   // 0x1cdedce74, 0x1cdebeef4
             .modifier(ApplyingWidthConstraints())                                  // 0x1cdebef30..0x1cdebefe0
             .accessibilityElement(children: .contain)                              // 0x1cdebf024
             .accessibilityLabel(String(localized: "Mini Player", bundle: .mediaCoreUI, locale: .current,   // 0x1e7926bc8
                                        comment: "Accessibility label for Mini Player"))   // 0x1cdebf0a0..0x1cdebf150
             .modifier(AutomationModifier(identifier: "contentView", attributes: [
                 "viewState=\(presentation.playerStyle)",   // 0x1cdebf248
-                "isPlaying=\(unread_0x1cdebf304() ? "true" : "false")"             // 0x1cdebf304
+                "isPlaying=\(controller.viewModel.isPlaying ? "true" : "false")"   // 0x1cded78c8, 0x1cdebf2c0, 0x1cdebf304
             ]))                                                                    // 0x1cdebf178..0x1cdebf398
             .environment(\.nowPlayingPlacement, .mini)                             // 0x1cdebf3cc
         }
@@ -145,7 +123,7 @@ extension MCUI {
                 // 0x1cdff3838
                 LeadingView<A>(controller: RootController<A>())
                     // 0x1cdff38b0
-                    .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))
+                    .modifier(TrackingHoverState(key: \.nowPlayingMiniPlayerRegionHoverState))
                     // 0x1cdff3954
                     .fn_1cdec6058(\TapExcludedGeometries.leadingAccessories)
             }
@@ -157,7 +135,7 @@ extension MCUI {
                 // 0x1cdff3af0
                 .padding(.trailing, specs.centerViewTrailingPadding)
                 // 0x1cdff3ba0
-                .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))
+                .modifier(TrackingHoverState(key: \.nowPlayingMiniPlayerRegionHoverState))
                 // 0x1cdff3c40
                 .layoutPriority(1.0)
                 // 0x1cdff3cc4
@@ -165,7 +143,7 @@ extension MCUI {
             // 0x1cdff3cf4
             TrailingView<A>(controller: RootController<A>())
                 // 0x1cdff3d70
-                .modifier(TrackingHoverState(key: \.UNREAD_0x1ce1f9d18))
+                .modifier(TrackingHoverState(key: \.nowPlayingMiniPlayerRegionHoverState))
                 // 0x1cdff3dec
                 .fn_1cdec6058(\TapExcludedGeometries.trailingAccessories)
             // 0x1cdec023c
@@ -267,7 +245,7 @@ extension MCUI {
     //     .accessibilityElement(children: .contain)  // 0x1cdff48f0..0x1cdff490c
     // 0x1cdff734c, 0x1cdff4b0c
     // 0x1cdff5220, 0x1cdff4fe4, 0x1cdff500c
-    // UNREAD 0x1cdff50c4
+    // 0x1cdff50c4
     // 0x1cdff505c
     //     first branch: HStack(alignment: .center, spacing: nil) { <closure 0x1cdff7364 capturing w2 flag> }   // 0x1cdff5060..0x1cdff5090
     // 0x1cdff5344, 0x1cdff7364
@@ -281,6 +259,20 @@ extension MCUI {
     // 0x1ce23a3d8
     //        0 -> "empty", 1 -> "loading", otherwise -> "populated"      // 0x1cdff49a0..0x1cdff49f0
 }
+
+#if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
+extension MCUI.ExpandsNowPlayingModifier {
+    // 0x1cdedce74
+    init() {
+        // 0x1cdedf15c, 0x1ce185240
+        _tapExcludedGeometries = LazyState2<MCUI.TapExcludedGeometries>(wrappedValue: MCUI.TapExcludedGeometries())
+        // 0x1cdee01b4, 0x1cdebdf88
+        _controller = MCUI.RootController<A>()
+        // 0x1cded8670, 0x1d013fe10, 0x1d0148f80
+        _viewController = EnvironmentObject()
+    }
+}
+#endif
 
 #if MCUI_NEEDS_MCUI && MCUI_APPLE_INTERNAL
 extension MCUI.MiniPlayerContentView {
@@ -751,7 +743,7 @@ extension MCUI {
         //   .accessibilityLabel(Text(<from 0x1cdec7818>))                                                                    // 0x1cdeccde4
         // 0x1cdecce24
         // 0x1cdecce60
-        // UNREAD 0x1cdee8fe4
+        // 0x1cdee8fe4
         // 0x1cdeef728, 0x1cdeef848
         // 0x1ce03a7a4, 0x1ce0eb5ec
         // 0x1cdee48f8, 0x1cdee490c
@@ -885,49 +877,12 @@ extension MCUI {
 // 0x1cded78b0
 
 // 0x1ce176b00
-func fn_1ce176b00(_ x0: Any, _ x1: Any, _ x2: Any, _ x3: Any, _ x8: Any) -> Any {
-    // 0x1d013fcd0, 0x1cdecf620, 0x1d013fcc0, 0x1cdeb0c24, 0x1e8d38a30
-    // 0x1ce176b98, 0x1ce176bcc, 0x1ce176bd8, 0x1ce176bdc, 0x1ce176bf8
-    let providerBuffer = unread_1ce176b00_providerBuffer(x3)
-    _ = fn_1cded78c8(x0, x1, x2, x3)                        // 0x1cded78c8
-    // 0x1d0140210, 0x1ce176c1c, 0x1ce176c28, 0x1ce176c2c, 0x1ce176c30, 0x1ce176c34
-    unread_1ce176b00_witness0x30(x2, x3, providerBuffer)    // 0x1ce176c38
-    // 0x1ce176c44, 0x1ce176c48, 0x1ce176c4c, 0x1ce176c50
-    let lookupID = unread_1ce213860()                       // 0x1ce213860
-    // 0x1ce176c54, 0x1ce176c58, 0x1ce176c5c, 0x1ce176c60
-    let view = fn_1cdeebf70(lookupID)                       // 0x1cdeebf70
-    // 0x1ce176c68, 0x1ce176c6c, 0x1ce176c70, 0x1ce176c74, 0x1ce176c78
-    unread_1ce176b00_destroyBuffer(providerBuffer)          // 0x1ce176c7c
-    // 0x1ce176c80, 0x1ce176c84, 0x1ce176c88
-    // 0x1cded7c40
-    return view
-}
-// UNREAD 0x1ce176b00
-func unread_1ce176b00_providerBuffer(_ metadata: Any) -> Any { fatalError("UNREAD 0x1ce176b00") }
-// UNREAD 0x1ce176c38
-func unread_1ce176b00_witness0x30(_ a: Any, _ b: Any, _ buffer: Any) { fatalError("UNREAD 0x1ce176c38") }
-// UNREAD 0x1ce176c7c
-func unread_1ce176b00_destroyBuffer(_ buffer: Any) { fatalError("UNREAD 0x1ce176c7c") }
-// 0x1ce213860
-func unread_1ce213860() -> NowPlayingLookupID { fatalError("UNREAD 0x1ce213860") }
 // 0x1cded78c8
-func fn_1cded78c8(_ environment: Any, _ flag: Any, _ keyPathArgument: Any, _ typeArgument: Any) -> AnyObject {
-    // 0x1cded78b0
-    let valueMetadata = unread_1cded78b0(0xff, keyPathArgument, typeArgument)
-    // 0x1d0177980
-    let wrappedValue = unread_1d0177980(environment, flag, valueMetadata)
-    return unread_1cded78c8_offset10(wrappedValue)
-}
-// UNREAD 0x1cded78b0
-func unread_1cded78b0(_ a: UInt8, _ b: Any, _ c: Any) -> Any { fatalError("UNREAD 0x1cded78b0") }
 // 0x1d0177980
-func unread_1d0177980(_ environment: Any, _ flag: Any, _ metadata: Any) -> Any { fatalError("UNREAD 0x1d0177980") }
-// UNREAD 0x1cded78c8
-func unread_1cded78c8_offset10(_ wrappedValue: Any) -> AnyObject { fatalError("UNREAD 0x1cded78c8") }
+// 0x1ce176c38
+// 0x1ce213860
 // 0x1cdeebf70
-@MainActor func fn_1cdeebf70(_ lookupID: NowPlayingLookupID) -> some View {
-    fn_1cdeea158(lookupID) // 0x1cdeea158
-}
+// 0x1ce176c7c
 // 0x1cded7c40
 
 #endif
@@ -1034,32 +989,29 @@ typealias Word = UInt64
 func fn_1cdee8cd0(_ a: Any) -> (Any, Any) {
     // 0x1cdec63ac
     // 0x1ce1b1dbc
-    return (a, fn_1ce1b1dbc(false, 1))
+    return (a, fn_1ce1b1dbc(nil))
 }
 
 
 // 0x1ce1b1dbc
-func fn_1ce1b1dbc(_ a: Bool, _ b: Int) -> Any {
-    if b == 1 {
+func fn_1ce1b1dbc(_ state: State<Bool>?) -> LazyState<Bool> {
+    guard let state else {
         // 0x1cdeef2a8
         return LazyState(wrappedValue: fn_1cdeef2a8())
     }
-    // 0x1cdeb0b54
-    let pair: (Bool, Int) = (a, b)
     // 0x1d014c0f0
+    let value = state.wrappedValue
+    // 0x1ce1b1f54, 0x1ce1b1f78, 0x1ce1b1f9c, 0x1ce1b1fa0, 0x1ce1b1fcc
     // 0x1ce09f878
     // 0x1ce09f8e0
     // 0x1cdf212d0
-    return unread_1cdf212d0(a, b)
+    return fn_lazyState(value)
 }
 
 // 0x1cdeef2a8
 func fn_1cdeef2a8() -> Bool {
     return false
 }
-
-// UNREAD 0x1cdf212d0
-func unread_1cdf212d0(_ a: Bool, _ b: Int) -> Any { fatalError("UNREAD 0x1cdf212d0") }
 
 
 // 0x1ce13a8b8
@@ -1156,29 +1108,12 @@ func unread_1cdf212d0(_ a: Bool, _ b: Int) -> Any { fatalError("UNREAD 0x1cdf212
 // 0x1ce13a8f8
 
 // 0x1cdfff154
-func fn_1cdfff154<Value>(_ storedValue: Value, isInstalled: Bool) -> Value {
-    if isInstalled { return storedValue }
-    fn_1cdfff204()                                          // 0x1cdfff204
-    let values = EnvironmentValues()                        // 0x1cdfff2c8
-    return unread_1cdfff2d8(values, storedValue)
-}
-
-// 0x1cdfff204
-func fn_1cdfff204() {
-    os_log(.fault, log: unread_1cdfff20c(), "Accessing Environment<\("BackgroundArtwork", privacy: .public)>'s value outside of being installed on a View. This will always read the default value and will not update.")
-}
-
-// UNREAD 0x1cdfff20c
-func unread_1cdfff20c() -> OSLog {
-    fatalError("UNREAD 0x1cdfff20c")
+func fn_1cdfff154(_ transportControls: Environment<MCUI.NPVM.TransportControls>) -> MCUI.NPVM.TransportControls {
+    // 0x1cdfff204, 0x1cdfff20c, 0x1cdfff2c8, 0x1cdfff2d8
+    transportControls.wrappedValue
 }
 
 // 0x1ce13ae24
 
 // 0x1ce13afd0
-
-// UNREAD 0x1cdfff2d8
-func unread_1cdfff2d8<Value>(_ values: EnvironmentValues, _ keyPath: Value) -> Value {
-    fatalError("UNREAD 0x1cdfff2d8")
-}
 #endif
