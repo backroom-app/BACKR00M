@@ -21,6 +21,10 @@ if python3 -c "import glob,re,sys;e=re.compile('[\\U0001F000-\\U0001FAFF\\u2600-
   echo "FAIL: emoji on the website; use the shared .icon SVGs"
   status=1
 fi
+if grep -n -E "window\.scrollTo|window\.scrollBy|window\.addEventListener\('wheel'" ./site.js; then
+  echo "FAIL: the website never moves or hijacks page scrolling in script; use CSS scroll-snap"
+  status=1
+fi
 if [ "$status" -eq 0 ]; then
   echo "OK: no placeholders, no proton.me, no reference-site wording in website/"
 fi
