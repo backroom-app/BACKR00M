@@ -152,6 +152,26 @@ extension MCUI.NowPlayingController {
     func metadataButtonAction() {}
     func performMetadataButtonAction(_ action: MCUI.NPVM.MetadataButtonAction) {}
 
+    // 0x1ce12b054, 0x1ce247ebc, 0x1ce248a24
+    func fn_1ce12b054() -> MCUI.ViewProvider<MCUI.NowPlayingLookupID, MCUI._ViewLookupTail> {
+        MCUI.ViewProvider(ids: [], lookup: MCUI._ViewLookupTail())
+    }
+
+    // 0x1ce12aea0
+    var isDebugEnabled: Bool {
+        viewModel.debug.isEnabled
+    }
+
+    // 0x1ce0b847c
+    func makeMiniPlayer(configuration: MCUI.NowPlayingStandaloneMiniPlayerConfiguration) -> UIViewController {
+        fatalError("makeMiniPlayer(configuration:) is not available on this platform.", file: "MediaCoreUI/NowPlayingController+Installation.swift", line: 51)
+    }
+
+    // 0x1ce12acc0, 0x1ce12acd8, 0x1e6369118, 0x1e63786f0
+    func fn_1ce12acc0() -> MCUI.NowPlayingMiniPlayerAccessoryLayout {
+        MCUI.NowPlayingMiniPlayerAccessoryLayout.global_1e63786f0
+    }
+
     // 0x1ce12ac90
     func fn_1ce12ac90() -> MCUI.NowPlayingMetadataAccessoryLayout {
         fn_1ce12aca8()
@@ -223,12 +243,31 @@ extension MCUI.NowPlayingLayoutBuilder {
         return Component(values: values)
     }
 }
+
+extension MCUI.NowPlayingMiniPlayerAccessoryLayout {
+    // 0x1ce1c7680, 0x1ce1c7990
+    nonisolated(unsafe) static let global_1e63786f0 = MCUI.NowPlayingMiniPlayerAccessoryLayout(
+        standard: Standard(trailing: fn_1cdf1fcc4),
+        large: Large(leading: fn_1cdf1fcc4, metadata: Large.Metadata.global_1e79267d0, trailing: fn_1cdf1fcc4))
+
+    // 0x1cdf1fcc4, 0x1e0169448, 0x1ce0e78f4
+    static func fn_1cdf1fcc4(_ environment: EnvironmentValues) -> MCUI.NowPlayingLayoutBuilder.Component<MCUI.NowPlayingMiniPlayerAccessoryID> {
+        MCUI.NowPlayingLayoutBuilder.fn_1ce1c7208([])
+    }
+}
+
+extension MCUI.NowPlayingMiniPlayerAccessoryLayout.Large.Metadata {
+    // 0x1e790dc00, 0x1ce1c7750
+    nonisolated(unsafe) static let global_1e79267d0 = MCUI.NowPlayingMiniPlayerAccessoryLayout.Large.Metadata(
+        trailing: MCUI.NowPlayingMiniPlayerAccessoryLayout.fn_1cdf1fcc4,
+        titleSuffix: MCUI.NowPlayingMiniPlayerAccessoryLayout.fn_1cdf1fcc4)
+}
 #endif
 
 // 0x1ce12abd8
 // 0x1ce12ac90
-// UNREAD 0x1ce12acc0, 0x1ce12b054
+// 0x1ce12acc0, 0x1ce12b054
 // 0x1cdecfed8
 // 0x1ce12a47c
 // 0x1ce1343e8
-// UNREAD 0x1ce12ad6c, 0x1ce12a50c, 0x1ce12aea0, 0x1cded4664, 0x1ce0b847c
+// 0x1ce12ad6c, 0x1ce12a50c, 0x1ce12aea0, 0x1cded4664, 0x1ce0b847c
