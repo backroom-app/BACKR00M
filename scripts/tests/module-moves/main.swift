@@ -10,5 +10,10 @@ expect(ModuleMoves.current("https://raw.githubusercontent.com/gliddd4/backroom-y
        "YouTube Music Direct installed from the personal account moves to the Backroom account")
 expect(ModuleMoves.current("https://example.com/other.js"), "https://example.com/other.js", "other modules keep their address")
 
+func check(_ ok: Bool, _ name: String) { if !ok { print("FAIL \(name)"); failures += 1 } }
+check(ModuleMoves.blocked(url: "https://raw.githubusercontent.com/gliddd4/audius-module/main/audius.js", moduleID: "audius"), "Audius stays removed")
+check(ModuleMoves.blocked(url: "https://example.com/m.js", moduleID: "torrentio-music"), "Torrentio stays removed")
+check(!ModuleMoves.blocked(url: "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js", moduleID: "youtube-music-direct"), "YouTube Music Direct is allowed")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: module moves")
