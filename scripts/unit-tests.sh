@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "$(dirname "$0")/.." || exit 1
-DEVICE=${AMR_DEVICE:-FF21BA15-09C3-540F-83CC-702FA21B0F90}
+DEVICE=${AMR_DEVICE:-00008110-001604603645A01E}
 TEAM=${AMR_TEAM:-LZ47QLAB4J}
 ONLY=(${@:-StoreTests SavedFileTests})
 args=()
