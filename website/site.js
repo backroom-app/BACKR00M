@@ -20,6 +20,58 @@
     sync();
   }
 
+  if (document.body.classList.contains('snap-page')) {
+    var stops = function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var list = [0];
+      var carouselBox = document.querySelector('.carousel');
+      if (carouselBox) {
+        var r = carouselBox.getBoundingClientRect();
+        list.push(window.scrollY + r.top + r.height / 2 - (window.innerHeight + 72) / 2);
+      }
+      document.querySelectorAll('main > section:not(.hero)').forEach(function (section) {
+        list.push(window.scrollY + section.getBoundingClientRect().top - 72);
+      });
+      list.push(max);
+      return list.map(function (y) { return Math.max(0, Math.min(max, Math.round(y))); })
+        .sort(function (a, b) { return a - b; })
+        .filter(function (y, i, all) { return i === 0 || y - all[i - 1] > 40; });
+    };
+    var gliding = null;
+    var glide = function (to) {
+      var from = window.scrollY;
+      if (Math.abs(to - from) < 2) { return; }
+      var start = performance.now();
+      var span = Math.min(700, 300 + Math.abs(to - from) * 0.6);
+      var step = function (now) {
+        if (gliding !== step) { return; }
+        var t = Math.min(1, (now - start) / span);
+        var e = 1 - Math.pow(1 - t, 3);
+        window.scrollTo(0, from + (to - from) * e);
+        if (t < 1) { requestAnimationFrame(step); } else { gliding = null; }
+      };
+      gliding = step;
+      requestAnimationFrame(step);
+    };
+    var touchIdle = null;
+    var touching = false;
+    var settle = function () {
+      if (touching || gliding) { return; }
+      var y = window.scrollY;
+      var list = stops();
+      var best = list.reduce(function (a, b) { return Math.abs(b - y) < Math.abs(a - y) ? b : a; });
+      glide(best);
+    };
+    window.addEventListener('touchstart', function () { touching = true; gliding = null; }, { passive: true });
+    window.addEventListener('wheel', function () { gliding = null; }, { passive: true });
+    window.addEventListener('touchend', function () { touching = false; }, { passive: true });
+    window.addEventListener('scroll', function () {
+      if (gliding) { return; }
+      clearTimeout(touchIdle);
+      touchIdle = setTimeout(settle, 180);
+    }, { passive: true });
+  }
+
   var stage = document.querySelector('.stage');
   if (stage && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
