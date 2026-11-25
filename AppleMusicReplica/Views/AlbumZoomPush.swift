@@ -1,6 +1,50 @@
 import SwiftUI
 import UIKit
 
+#if DEBUG
+@MainActor
+enum AlbumOpenClock {
+    static var downAt: CFAbsoluteTime = 0
+    static var tapAt: CFAbsoluteTime = 0
+    static var willAppearAt: CFAbsoluteTime = 0
+    static var zoomSourceAt: CFAbsoluteTime = 0
+    static var active = false
+
+    static func ms(_ from: CFAbsoluteTime, _ to: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) -> String {
+        String(format: "%.1f", (to - from) * 1000)
+    }
+
+    static func tapped() {
+        tapAt = CFAbsoluteTimeGetCurrent()
+        willAppearAt = 0
+        zoomSourceAt = 0
+        active = true
+    }
+
+    static func willAppear() {
+        guard active, willAppearAt == 0 else { return }
+        willAppearAt = CFAbsoluteTimeGetCurrent()
+        TouchLog.log("album open tap->willAppear \(ms(tapAt, willAppearAt))ms")
+        logZoomGap()
+    }
+
+    static func zoomSource() {
+        guard active, zoomSourceAt == 0 else { return }
+        zoomSourceAt = CFAbsoluteTimeGetCurrent()
+        logZoomGap()
+    }
+
+    private static func logZoomGap() {
+        guard willAppearAt > 0, zoomSourceAt > 0 else { return }
+        TouchLog.log("album open willAppear->zoom source \(ms(willAppearAt, zoomSourceAt))ms")
+    }
+
+    static func finished() {
+        active = false
+    }
+}
+#endif
+
 @MainActor
 final class AlbumZoomGrid {
     private final class WeakView {
@@ -25,6 +69,9 @@ final class AlbumZoomGrid {
     }
 
     fileprivate func touchDown(_ album: LocalAlbum) {
+        #if DEBUG
+        AlbumOpenClock.downAt = CFAbsoluteTimeGetCurrent()
+        #endif
         AlbumBackdropBlur.prepare(album.artworkURL)
         if let url = album.artworkURL { ArtworkView.warmFile(url, size: ArtworkView.albumHeaderSide) }
     }
@@ -37,9 +84,17 @@ final class AlbumZoomGrid {
         let started = CFAbsoluteTimeGetCurrent()
         #if DEBUG
         AlbumDrawClock.tileTapped()
+        TouchLog.log("album open held-still \(AlbumOpenClock.ms(AlbumOpenClock.downAt, started))ms")
         #endif
         let host = makeHost(album, nav: nav, builtBeforeOpen: true)
+        #if DEBUG
+        let hosted = CFAbsoluteTimeGetCurrent()
+        TouchLog.log("album open prepare host \(AlbumOpenClock.ms(started, hosted))ms")
+        #endif
         host.layOutBehind(nav)
+        #if DEBUG
+        TouchLog.log("album open prepare layout \(AlbumOpenClock.ms(hosted))ms")
+        #endif
         prepared = KeptPage(albumID: album.id, host: host)
         #if DEBUG
         TouchLog.log(String(format: "album prepared on touch-down %.1f %@", (CFAbsoluteTimeGetCurrent() - started) * 1000, album.title))
@@ -78,6 +133,9 @@ final class AlbumZoomGrid {
             discardPrepared()
             return TouchLog.log("album push nav found=false")
         }
+        #if DEBUG
+        AlbumOpenClock.tapped()
+        #endif
         let ready = prepared?.albumID == album.id ? prepared?.host : nil
         let reused = ready == nil ? takeClosed(album.id) : nil
         if ready == nil {
@@ -116,6 +174,9 @@ final class AlbumZoomGrid {
         let host = AlbumPageNavigator(nav: nav).makeHost(page, name: title) { [weak self] in
             let view = self?.anchors[id]?.view
             noteAlbumDraw("zoom source asked")
+            #if DEBUG
+            AlbumOpenClock.zoomSource()
+            #endif
             #if DEBUG
             TouchLog.log("zoom source \(title) found=\(view != nil) inWindow=\(view?.window != nil) size=\(Int(view?.bounds.width ?? -1))x\(Int(view?.bounds.height ?? -1)) subviews=\(view?.subviews.count ?? -1) anchors=\(self?.anchors.count ?? 0)")
             #endif
@@ -305,6 +366,10 @@ final class AlbumPageHost: UIHostingController<AnyView> {
     var activity: AlbumPageActivity?
     var onClosed: ((AlbumPageHost) -> Void)?
     private var reopening = false
+    #if DEBUG
+    private var behindInsets = UIEdgeInsets.zero
+    private var layoutStartedAt: CFAbsoluteTime = 0
+    #endif
 
     static func insetsInStack(_ nav: UINavigationController) -> UIEdgeInsets {
         let outer = nav.view.safeAreaInsets
@@ -331,6 +396,10 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         String(format: "top %.1f bottom %.1f left %.1f right %.1f size %.0fx%.0f",
                insets.top, insets.bottom, insets.left, insets.right, size.width, size.height)
     }
+
+    private static func insetsText(_ insets: UIEdgeInsets) -> String {
+        String(format: "t%.1f b%.1f l%.1f r%.1f", insets.top, insets.bottom, insets.left, insets.right)
+    }
     #endif
 
     func layOutBehind(_ nav: UINavigationController) {
@@ -344,6 +413,7 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         nav.view.insertSubview(view, at: 0)
         view.layoutIfNeeded()
         #if DEBUG
+        behindInsets = view.safeAreaInsets
         TouchLog.log("album safe area behind \(Self.describe(view.safeAreaInsets, view.bounds.size))")
         #endif
         noteAlbumDraw("laid out behind")
@@ -383,6 +453,9 @@ final class AlbumPageHost: UIHostingController<AnyView> {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         noteAlbumDraw("host willAppear")
+        #if DEBUG
+        AlbumOpenClock.willAppear()
+        #endif
         setTakesTaps(true)
         activity?.resume()
     }
@@ -407,17 +480,29 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         super.viewWillLayoutSubviews()
         guard navigationController != nil else { return }
         noteAlbumDraw("layout start in stack")
+        #if DEBUG
+        layoutStartedAt = CFAbsoluteTimeGetCurrent()
+        #endif
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         guard navigationController != nil else { return }
         noteAlbumDraw("layout done in stack")
+        #if DEBUG
+        if AlbumOpenClock.active, layoutStartedAt > 0 {
+            TouchLog.log("album open stack relayout \(AlbumOpenClock.ms(layoutStartedAt))ms safe behind=\(Self.insetsText(behindInsets)) stack=\(Self.insetsText(view.safeAreaInsets))")
+        }
+        layoutStartedAt = 0
+        #endif
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         noteAlbumDraw("host didAppear")
+        #if DEBUG
+        AlbumOpenClock.finished()
+        #endif
         AlbumPageRetirement.shared.noteActivity()
         if let nav = navigationController, !nav.isNavigationBarHidden {
             let barTop = max(nav.view.safeAreaInsets.top, nav.navigationBar.frame.minY)
