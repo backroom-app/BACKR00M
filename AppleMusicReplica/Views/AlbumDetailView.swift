@@ -2585,7 +2585,7 @@ struct TransitionEndProbe: UIViewRepresentable {
             super.didMoveToWindow()
             guard window != nil, !fired else { return }
             DispatchQueue.main.async { [weak self] in
-                guard let self, !self.fired else { return }
+                guard let self, !self.fired, self.window != nil else { return }
                 var responder: UIResponder? = self
                 while let r = responder, !(r is UIViewController) { responder = r.next }
                 let vc = responder as? UIViewController
