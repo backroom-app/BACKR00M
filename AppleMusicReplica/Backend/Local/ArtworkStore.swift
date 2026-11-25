@@ -534,7 +534,7 @@ enum ArtworkStore {
             choices.albumViewDisc[albumKey] = nil
         }
         saveChoices(choices)
-        DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
+        MediaLibrary.databaseChanged()
     }
 
     // MARK: - Settings model
