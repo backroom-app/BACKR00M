@@ -200,7 +200,7 @@ final class CreateService: ObservableObject {
         PlayHistoryStore.shared.removeEntries { isCreate($0.item) }
         for playlist in PlaylistStore.shared.playlists {
             for item in playlist.items where isCreate(item) {
-                PlaylistStore.shared.remove(itemID: item.id, from: playlist.id)
+                LibraryState.shared.apply(.playlistItemRemoved(itemID: item.id, playlistID: playlist.id))
             }
         }
         // Only the old email-as-artist scrobbles can be told apart in the queue.

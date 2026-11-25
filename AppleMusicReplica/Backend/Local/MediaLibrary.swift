@@ -265,7 +265,7 @@ final class MediaLibrary: ObservableObject {
                 LocalSearchIndex.shared.rebuild(albums: regrouped)
                 self.publishedFingerprint = fresh
             }
-            NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil)
+            LibraryState.shared.apply(.refreshed)
         }
     }
 
@@ -273,7 +273,7 @@ final class MediaLibrary: ObservableObject {
         // Every exit re-runs the player's missing-file check (cheap +
         // idempotent): a refresh that drops the current track's file must
         // flip the bar to the missing-song fallback even on no-change paths.
-        defer { NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil) }
+        defer { LibraryState.shared.apply(.refreshed) }
         await ready()
         let (cached, fresh) = await Self.cachedSnapshot()
         if !cached.isEmpty, fresh != publishedFingerprint || albums.isEmpty {
