@@ -32,6 +32,9 @@ final class FrameHitchMeter: NSObject {
     private var stopAfterTick = false
     private var marks: [Mark] = []
     private var watches: [Watch] = []
+    private var commitObserver: CFRunLoopObserver?
+    private var commitsSeen = 0
+    private var commitsWanted = 0
 
     func start() {
         link?.invalidate()
@@ -61,6 +64,29 @@ final class FrameHitchMeter: NSObject {
     func watch(_ name: String, until ready: @escaping @MainActor () -> Bool) {
         guard link != nil else { return }
         watches.append(Watch(name: name, ready: ready))
+    }
+
+    func markCommits(_ count: Int) {
+        stopCommits()
+        commitsSeen = 0
+        commitsWanted = count
+        let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, CFIndex.max) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.commitDone() }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        commitObserver = observer
+    }
+
+    private func commitDone() {
+        commitsSeen += 1
+        AlbumDrawClock.mark("frame commit \(commitsSeen)")
+        if commitsSeen >= commitsWanted { stopCommits() }
+    }
+
+    private func stopCommits() {
+        guard let commitObserver else { return }
+        CFRunLoopObserverInvalidate(commitObserver)
+        self.commitObserver = nil
     }
 
     func finish() {

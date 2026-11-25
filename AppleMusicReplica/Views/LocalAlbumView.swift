@@ -37,6 +37,9 @@ final class LocalAlbumPageModel: ObservableObject {
     private var quality: AlbumQuality?
     private var loggedFirstBody = false
     private var libraryWatch: AnyCancellable?
+    private weak var activity: AlbumPageActivity?
+    private var heldWhileClosed = false
+    private var heldDeletable: (items: [MediaItem], revision: Int)?
     #if DEBUG
     let drawGeneration = AlbumDrawClock.generation
     #else
@@ -58,8 +61,40 @@ final class LocalAlbumPageModel: ObservableObject {
         }
     }
 
+    func follow(_ pageActivity: AlbumPageActivity?) {
+        guard let pageActivity, pageActivity !== activity else { return }
+        activity = pageActivity
+        pageActivity.onResume = { [weak self] in self?.catchUp() }
+    }
+
+    private var isClosed: Bool { activity?.isShown == false }
+
+    private func catchUp() {
+        if let held = heldDeletable {
+            heldDeletable = nil
+            setDeletable(held.items, revision: held.revision)
+        }
+        guard heldWhileClosed else { return }
+        heldWhileClosed = false
+        let started = CFAbsoluteTimeGetCurrent()
+        let next = Self.parts(album: album, library: .shared)
+        parts = next
+        apply(Self.compose(next, facts: facts, quality: quality))
+        Self.logBuild("caught up on reopen", since: started)
+    }
+
+    private func holdWhileClosed() -> Bool {
+        guard isClosed else { return false }
+        heldWhileClosed = true
+        #if DEBUG
+        TouchLog.log("album build held while closed \(album.title)")
+        #endif
+        return true
+    }
+
     func refresh(album newAlbum: LocalAlbum? = nil) {
         if let newAlbum { album = newAlbum }
+        guard !holdWhileClosed() else { return }
         let started = CFAbsoluteTimeGetCurrent()
         let next = Self.parts(album: album, library: .shared)
         guard next != parts else {
@@ -81,6 +116,7 @@ final class LocalAlbumPageModel: ObservableObject {
 
     func setFacts(_ newFacts: AppleSearchSuggestions.AlbumFacts?) {
         facts = newFacts
+        guard !holdWhileClosed() else { return }
         let fresh = Self.compose(parts, facts: newFacts, quality: quality).display
         let shown = snapshot.display
         replaceDisplay(Album(title: shown.title, artists: shown.artists, metadata: shown.metadata,
@@ -91,6 +127,7 @@ final class LocalAlbumPageModel: ObservableObject {
     func setQuality(_ newQuality: AlbumQuality?) {
         guard newQuality != quality else { return }
         quality = newQuality
+        guard !holdWhileClosed() else { return }
         var display = snapshot.display
         display.quality = newQuality
         replaceDisplay(display)
@@ -98,6 +135,10 @@ final class LocalAlbumPageModel: ObservableObject {
 
     func setDeletable(_ items: [MediaItem], revision: Int) {
         guard revision == tracksRevision else { return }
+        guard !isClosed else {
+            heldDeletable = (items, revision)
+            return
+        }
         deletable = items
     }
 
@@ -206,6 +247,7 @@ struct LocalAlbumView: View {
     /// as "delete doesn't do shit" with no signal about which half failed.
     @State private var deleteNothingFound = false
     @AlbumPageDismiss private var dismiss
+    @Environment(\.albumPageActivity) private var pageActivity
 
     private let library = MediaLibrary.shared
     @StateObject private var page: LocalAlbumPageModel
@@ -387,6 +429,7 @@ struct LocalAlbumView: View {
     @ViewBuilder
     private func withLifecycle<V: View>(_ v: V) -> some View {
         v
+        .onAppear { page.follow(pageActivity) }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .task(id: album) {
             page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks), albumID: album.id))
