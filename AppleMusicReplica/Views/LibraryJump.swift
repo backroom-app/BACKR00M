@@ -11,6 +11,11 @@ final class LibraryJump: ObservableObject {
         if NowPlayingHost.current == .native {
             NativeNowPlayingPresenter.shared.collapse()
         }
+        #if MCUI_LIVE
+        if NowPlayingHost.current == .mcui {
+            MCUISession.shared.setOpen(false)
+        }
+        #endif
         AppRouter.shared.isPopupOpen = false
         AppRouter.shared.tab = .library
         page = destination
