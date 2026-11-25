@@ -89,6 +89,9 @@ final class LibraryState {
 
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
     @ObservationIgnored private let writer: LibraryWriter
+    #if DEBUG
+    @ObservationIgnored private var launchLogged = false
+    #endif
 
     init(writer: LibraryWriter) {
         self.writer = writer
@@ -156,6 +159,16 @@ final class LibraryState {
     }
 
     func apply(_ change: LibraryChange) {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer {
+            let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
+            if ms >= 2 {
+                let name = String(describing: change).prefix { $0 != "(" }
+                TouchLog.log("state apply \(name) \(ms)ms")
+            }
+        }
+        #endif
         switch change {
         case .albums(let next):
             replaceAll(with: next)
@@ -231,7 +244,16 @@ final class LibraryState {
             }
         } onChange: {
             Task { @MainActor in
-                if action() { self.watch(signal, action) }
+                if action() {
+                #if DEBUG
+                TouchLog.log("state watch fired \(signal)")
+                #endif
+                self.watch(signal, action)
+            } else {
+                #if DEBUG
+                TouchLog.log("state watch stopped \(signal)")
+                #endif
+            }
             }
         }
     }
@@ -325,6 +347,12 @@ final class LibraryState {
             order.append(album.id)
         }
         commit(next, order: order)
+        #if DEBUG
+        if !launchLogged, !list.isEmpty {
+            launchLogged = true
+            TouchLog.log("state launch albums=\(albums.count) songs=\(songs.count) favorites=\(favorites.count) playlists=\(playlistIDs.count) queue=\(queue.count)")
+        }
+        #endif
     }
 
     private func commit(_ next: [String: LocalAlbum], order: [String]) {
