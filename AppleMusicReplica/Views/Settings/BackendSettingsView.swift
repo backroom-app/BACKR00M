@@ -24,16 +24,12 @@ struct BackendSettingsView: View {
     @State private var spotifyBusy = false
 
     @ObservedObject private var library = MediaLibrary.shared
-    @State private var missingTracks: [MediaItem] = []
     /// TEMP DEBUG (owner): one-tap staging of the problem-era list.
     /// Delete with the debug Section + DebugEraStaging.swift.
     /// Not private: stageDebugEras() in that file writes them.
     @State var debugEraBusy = false
     @State var debugEraStatus: String?
-    @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
-    @State private var confirmRegenerate = false
     @State private var databaseMessage: String?
-    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
     @State private var showFileImporter = false
     @State private var showAlbumMergerSheet = false
 
@@ -45,26 +41,6 @@ struct BackendSettingsView: View {
                     settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
                     NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
                 }
-                Section {
-                    NavigationLink {
-                        DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
-                            .navigationTitle("Files")
-                            .navigationBarTitleDisplayMode(.inline)
-                            .usesToolbarBackgroundSetting()
-                    } label: {
-                        settingsTile("Files", icon: "folder.fill", detail: "\(songCount) song\(songCount == 1 ? "" : "s")")
-                    }
-                    NavigationLink { ArtworkManagerView() } label: { settingsTile("Album Artwork", icon: "photo.on.rectangle.angled", detail: artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)") }
-                    if !mergeSuggestionGroups.isEmpty {
-                        NavigationLink {
-                            AlbumMergerView()
-                                .navigationTitle("Merge Albums")
-                                .navigationBarTitleDisplayMode(.inline)
-                        } label: { settingsTile("Merge split albums…", icon: "arrow.triangle.merge", detail: "\(mergeSuggestionGroups.count) potential") }
-                    }
-                    NavigationLink { ArchiveView() } label: { settingsTile("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)") }
-                }
-                regenerateSection
                 Section {
                     NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
                     NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
@@ -114,19 +90,6 @@ struct BackendSettingsView: View {
             } message: {
                 Text(message ?? "")
             }
-            .alert("Regenerate Database?", isPresented: $confirmRegenerate) {
-                Button("Regenerate", role: .destructive) { regenerate() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
-            }
-            // Cancel must read as Cancel, not as an app-accent action: the
-            // app-wide `.tint(ModSettings.accent)` is scoped onto the TabView
-            // and reaches alert buttons, painting Cancel red (or blue when the
-            // theme is blue). Apple's own alerts tint only the DESTRUCTIVE
-            // button; the rest are neutral. `.tint(.primary)` here is scoped to
-            // this alert only, so the destructive Regenerate stays red.
-            .tint(.primary)
             .alert("Database", isPresented: Binding(
                 get: { databaseMessage != nil },
                 set: { if !$0 { databaseMessage = nil } }
@@ -152,24 +115,6 @@ struct BackendSettingsView: View {
             }
             .sheet(isPresented: $showAlbumMergerSheet) {
                 AlbumMergerSheet(sourceAlbum: nil)
-            }
-            .task {
-                // Don't snapshot the missing list mid-scan: every file reads
-                // as missing until the scan lands. It recomputes below.
-                if !library.isScanning {
-                    missingTracks = DatabaseStore.missingTracks()
-                }
-                // Count rows only (the pushed Archive/Artwork managers
-                // load their own full lists on open).
-                archivedFiles = LibraryScanner.listArchivedFiles()
-                artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
-            }
-            .onChange(of: library.isScanning) { _, scanning in
-                if !scanning {
-                    missingTracks = DatabaseStore.missingTracks()
-                    archivedFiles = LibraryScanner.listArchivedFiles()
-                    artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
-                }
             }
         }
         .tint(nil)
@@ -313,39 +258,6 @@ struct BackendSettingsView: View {
         }
     }
 
-    @ViewBuilder
-    private var regenerateSection: some View {
-        Section {
-            Button {
-                confirmRegenerate = true
-            } label: {
-                settingsTile("Regenerate Database", icon: "arrow.clockwise", detail: missingTracks.isEmpty ? "" : "\(missingTracks.count) missing")
-            }
-            .buttonStyle(.plain)
-            .disabled(library.isScanning)
-            if library.isScanning {
-                Text("Scanning files…")
-                    .foregroundStyle(.secondary)
-                // While the first scan is still running, every file looks
-                // "missing" — say so instead of flashing the whole library
-                // orange. The real missing list lands when the scan ends.
-                Text("Reloading songs…")
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(missingTracks) { song in
-                    missingRow(song)
-                }
-            }
-        }
-        if !library.isScanning, missingTracks.count > 1 {
-            ListActionSection {
-                DestructiveButton("Remove all \(missingTracks.count) missing songs") {
-                    deleteMissing(Set(missingTracks.map(\.id)))
-                }
-            }
-        }
-    }
-
     private func settingsPage<Content: View>(_ title: String, icon: String, @ViewBuilder content: @escaping () -> Content) -> some View {
         NavigationLink {
             Form { content() }
@@ -372,20 +284,6 @@ struct BackendSettingsView: View {
             }
         }
     }
-
-    /// Every song in the library, for the Manage row's trailing status.
-    private var songCount: Int {
-        library.albums.reduce(0) { $0 + $1.tracks.count }
-    }
-
-    /// Fuzzy split-album groups for the Merge row's trailing status
-    /// (same title-fold as the merger sheet's suggestions).
-    private var mergeSuggestionGroups: [[LocalAlbum]] {
-        AlbumMergeSuggestions.suggestionGroups(in: library.albums)
-    }
-
-    // MARK: - Archive Manager (list lives in ArchiveView, pushed — the
-    // main Settings screen only shows the count row).
 
     private func settingDescription(_ text: String) -> some View {
         Text(text)
@@ -473,62 +371,6 @@ struct BackendSettingsView: View {
 }
 
 extension BackendSettingsView {
-    private func missingRow(_ song: MediaItem) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(song.title)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text(missingSubtitle(song))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 4)
-            Button {
-                deleteMissing([song.id])
-            } label: {
-                Image(systemName: "trash")
-                    .foregroundStyle(.red)
-                    .frame(width: 40, height: 40)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Remove \(song.title) from database")
-        }
-    }
-
-    private func missingSubtitle(_ song: MediaItem) -> String {
-        let file: String?
-        if case .localFile(let url) = song.source {
-            file = url.lastPathComponent
-        } else {
-            file = nil
-        }
-        let artist: String? = song.artistName.isEmpty ? nil : song.artistName
-        return [file, artist].compactMap { $0 }.joined(separator: " — ")
-    }
-
-    /// Remove specific stale rows, then re-sync the visible library + search.
-    private func deleteMissing(_ ids: Set<String>) {
-        guard !ids.isEmpty else { return }
-        DatabaseStore.deleteFromDatabase(itemIDs: ids)
-        missingTracks = DatabaseStore.missingTracks()
-    }
-
-    /// Full rebuild: wipe the database + extracted artwork, then force a scan
-    /// that re-parses every file's tags in the background.
-    private func regenerate() {
-        DatabaseStore.regenerateDatabase()
-        missingTracks = []
-        Task {
-            await library.refresh(forceScan: true)
-            let count = library.albums.count
-            let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
-            databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
-        }
-    }
-
     private func connectSpotify() {
         spotifyBusy = true
         Task {

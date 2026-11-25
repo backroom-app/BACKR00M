@@ -121,7 +121,7 @@ struct SearchView: View {
                 .frame(maxWidth: .infinity, alignment: .top)
                 .offset(pullOffset)
                 .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
-                .gesture(HorizontalPageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe))
+                .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
                     }
             }
             .ignoresSafeArea(.keyboard)

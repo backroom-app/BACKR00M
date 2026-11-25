@@ -7,4 +7,6 @@ probe_run scripts/page-swipe-one-path.sh ZZSwipeHapticProbe.swift 'struct P { va
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a page swipe with its own haptic"; exit 1 }
 probe_run scripts/page-swipe-one-path.sh ZZSwipeSidewaysProbe.swift 'func probe(_ v: DragGesture.Value) { if v.translation.width > 60 { next() } }'
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a hand-made sideways swipe"; exit 1 }
+probe_run scripts/page-swipe-one-path.sh ZZSwipeAreaProbe.swift 'struct P: View { @State var d = PageSwipeDrag(); var body: some View { Color.red.gesture(HorizontalPageSwipe(pageCount: 2, onChanged: { _ in }, onEnded: { _ in })) } }'
+[[ $code -ne 0 ]] || { print "page-swipe guard missed a page swipe that only listens on the page itself"; exit 1 }
 scripts/page-swipe-one-path.sh || exit 1
