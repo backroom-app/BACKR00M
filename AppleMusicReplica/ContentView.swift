@@ -220,7 +220,6 @@ struct ContentView: View {
                 //    position.
                 MusicBackend.shared.player.persistSession()
                 Work.io.flushBlocking()
-                SavedFiles.flush()
                 Task { await MusicBackend.shared.scrobbleService.flushCache() }
             }
         }
