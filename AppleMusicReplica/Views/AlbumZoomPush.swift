@@ -23,6 +23,7 @@ final class AlbumZoomGrid {
 
     fileprivate func touchDown(_ album: LocalAlbum) {
         AlbumBackdropBlur.prepare(album.artworkURL)
+        if let url = album.artworkURL { ArtworkView.warmFile(url, size: ArtworkView.albumHeaderSide) }
     }
 
     fileprivate func touchHeldStill(_ album: LocalAlbum) {

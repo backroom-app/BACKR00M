@@ -282,7 +282,7 @@ struct AlbumDetailView: View {
         #if DEBUG
         let _ = AlbumDrawClock.mark("body", generation: drawGeneration)
         let _ = AlbumDrawClock.mark(landed ? "mode full" : "mode light list", generation: drawGeneration)
-        let _ = AlbumDrawClock.watchCover(album.artworkURL, side: 254, generation: drawGeneration)
+        let _ = AlbumDrawClock.watchCover(album.artworkURL, side: ArtworkView.albumHeaderSide, generation: drawGeneration)
         #endif
         return ZStack {
             AlbumBackdrop(url: album.artworkURL)
@@ -1058,16 +1058,16 @@ struct AlbumDetailView: View {
         Group {
             if let url = album.artworkURL {
                 // real cover (local file or catalog URL)
-                ArtworkView(url: url, size: 254, cornerRadius: 9, showsAnyCachedSizeFirst: true)
+                ArtworkView(url: url, size: ArtworkView.albumHeaderSide, cornerRadius: 9, showsAnyCachedSizeFirst: true)
             } else {
                 // neutral placeholder (never the bundled debug art)
                 RoundedRectangle(cornerRadius: 9)
                     .fill(Palette.controlBackground)
-                    .frame(width: 254, height: 254)
+                    .frame(width: ArtworkView.albumHeaderSide, height: ArtworkView.albumHeaderSide)
                     .overlay(Image(systemName: "music.note")
-                        .font(.system(size: 254 * 0.3))
+                        .font(.system(size: ArtworkView.albumHeaderSide * 0.3))
                         .foregroundStyle(.white.opacity(0.4)))
-                    .artworkOutline(size: 254, cornerRadius: 9)
+                    .artworkOutline(size: ArtworkView.albumHeaderSide, cornerRadius: 9)
             }
         }
     }
