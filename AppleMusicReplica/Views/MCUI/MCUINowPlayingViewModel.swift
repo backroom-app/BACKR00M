@@ -106,12 +106,26 @@ enum NPVM {
     var sections: [Cell] = []   // 0x1cdec8844
     var annotation: Text? = nil   // 0x1cdec884c
     var playheadPosition: RelativePlayheadPosition? = nil {   // 0x1cdec8854, 0x1cdec885c, 0x1ce01f28c
-        didSet { unread_1ce01e9b8(oldValue) }   // 0x1ce01f324, 0x1ce02164c
+        didSet { fn_1ce01e9b8(oldValue) }   // 0x1ce01f324, 0x1ce02164c
     }
     var isExpanded: Bool = false   // 0x1cdec885c
 
-    // UNREAD 0x1ce01e9b8
-    func unread_1ce01e9b8(_ oldValue: MCUI.NPVM.RelativePlayheadPosition?) { fatalError("UNREAD 0x1ce01e9b8") }
+    // 0x1ce01e9b8
+    func fn_1ce01e9b8(_ oldValue: MCUI.NPVM.RelativePlayheadPosition?) {
+        guard playheadPosition != oldValue else { return }   // 0x1ce01eb28, 0x1ce01eb30, 0x1ce01eb80
+        switch playheadPosition {   // 0x1ce01eba8, 0x1ce01ebb8, 0x1ce01ebc0
+        case nil:
+            MCUI.nowPlayingLogger.log(level: .default, "TrackSections current section cleared.")   // 0x1ce01ebe8, 0x1ce01ec68
+        case .betweenSections(let playedSectionCount)?:
+            MCUI.nowPlayingLogger.log(level: .default, "TrackSections playhead position moved out of section, playedSectionCount=\(playedSectionCount).")   // 0x1ce01ecb0, 0x1ce01ed3c
+        case .inSection(let index)?:
+            if index < sections.count {   // 0x1ce01ed94, 0x1ce01edbc
+                MCUI.nowPlayingLogger.log(level: .default, "TrackSections playhead position moved into section \"\(self.sections[index].section.title, privacy: .public)\".")   // 0x1ce01ee7c, 0x1ce01eea8, 0x1ce01eecc, 0x1ce01ef04
+            } else {
+                MCUI.nowPlayingLogger.log(level: .error, "TrackSections playhead position moved into invalid section index \(index) for sections count \(self.sections.count).")   // 0x1ce01efc4, 0x1ce01f028, 0x1ce01f06c
+            }
+        }
+    }
     @ObservationIgnored var platterFrame: CGRect = .zero   // 0x1cdec8860
     // 0x1ce23f9a0
     class Cell {
@@ -216,7 +230,6 @@ enum NPVM {
 // 0x1ce247ba8
 
 // 0x1ce24b440
-// UNREAD 0x1ce24b440
 
 
 // 0x1ce2398a8
@@ -591,7 +604,7 @@ extension MCUI.NPVM {
         let totalDurationAccessibilityCache = TimestampCache(format: { AXDurationStringForDuration($0) ?? TimeControlStrings.missingTimeAccessibilityLabel })
     }
 
-    // UNREAD 0x1ce247fbc
+    // 0x1ce247fbc
     final class PlaybackPosition {
         unowned let timeControl: TimeControl
         init(timeControl: TimeControl) { self.timeControl = timeControl }
@@ -811,8 +824,13 @@ extension MCUI.NPVM {
     @Observable final class VolumeControl {
         // 0x1ce13e9d4, 0x1ce13efc4
         // 0x1ce13ea0c, 0x1ce13ea18
-        // UNREAD 0x1e79108d8
-        @Observable final class MiniPlayer {}
+        // 0x1ce2488c4, 0x1e79108d8
+        @Observable final class MiniPlayer {
+            var isPlatterExpanded: Bool = false   // 0x1ce13ea0c
+            var buttonDragTranslation: CGFloat? = nil   // 0x1ce13ea10, 0x1ce13ea14
+            var isButtonTouchedDown: Bool = false   // 0x1ce13ea14
+            var touchDownDidExpandPlatter: Bool = false   // 0x1ce13ea18
+        }
         var volume: Float = 0   // 0x1ce13e9e8
         var preMuteVolume: Float? = nil   // 0x1ce13e9ec
         var miniPlayer = MiniPlayer()   // 0x1ce13ea2c
@@ -1081,7 +1099,7 @@ extension MCUI {
     enum ScrubState: String, Hashable { case idle, tracking, decelerating, animating }
     // 0x1ce24d170, 0x1ce24d18c
     struct NowPlayingTimeControlAccessory {
-        // UNREAD 0x1ce24d1a8, 0x1ce1d8eb4
+        // 0x1ce24d1a8, 0x1ce1d8eb4
         enum Value { case lookup(NowPlayingLookupID), trackDuration, currentTimeOfDay, timeAtEnd }
         struct Position {
             // 0x1ce24d1c4, 0x1ce1d8f28
