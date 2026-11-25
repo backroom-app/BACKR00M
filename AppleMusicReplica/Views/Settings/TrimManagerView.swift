@@ -7,11 +7,11 @@ import SwiftUI
 /// silence at its head/tail, then one-tap trim. The original moves to
 /// Archive first — a bad trim restores exactly like a deleted song.
 struct TrimManagerView: View {
-    @ObservedObject private var library = MediaLibrary.shared
+    private let state = LibraryState.shared
     @State private var states: [String: TrimRowState] = [:]
     /// Frozen on open: the list never rebuilds while rows stream in, so
     /// opening never janks no matter how big the library is.
-    @State private var snapshot: [MediaItem] = []
+    @State private var snapshot: [String] = []
     @State private var query = ""
     @State private var scannedCount = 0
     @State private var scanTask: Task<Void, Never>?
@@ -40,7 +40,7 @@ struct TrimManagerView: View {
     }
 
     /// The frozen session list (see `snapshot`).
-    private var songs: [MediaItem] { snapshot }
+    private var songs: [MediaItem] { snapshot.compactMap(state.song) }
 
     private var filteredSongs: [MediaItem] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -161,9 +161,11 @@ struct TrimManagerView: View {
         scanTask?.cancel()
         // Freeze the list once — every filter/progress read below hits
         // this instead of rebuilding + resorting the library per row.
-        snapshot = library.albums.flatMap(\.tracks)
+        snapshot = state.albumIDs.compactMap(state.album).flatMap(\.tracks)
+            .compactMap { state.song($0.id) }
             .filter(\.source.isLocalFile)
             .sorted { $0.displayTitle.lowercased() < $1.displayTitle.lowercased() }
+            .map(\.id)
         diskCache = DatabaseStore.loadSilenceCache()
         scannedCount = 0
         var queue: [MediaItem] = []
@@ -195,7 +197,7 @@ struct TrimManagerView: View {
                     scannedCount += 1
                     if let result {
                         states[id] = .ready(result)
-                        if let song = songs.first(where: { $0.id == id }),
+                        if let song = state.song(id),
                            let url = song.localFileURL {
                             diskCache[url.path] = Self.cacheEntry(for: url, result: result)
                         }
@@ -347,7 +349,7 @@ struct TrimManagerView: View {
                     states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
                 }
             }
-            await library.refresh(forceScan: true)
+            await MediaLibrary.shared.refresh(forceScan: true)
             DatabaseStore.saveSilenceCache(diskCache)
             trimmingAll = false
         }
@@ -364,7 +366,7 @@ struct TrimManagerView: View {
                 // file take its exact path (same filename = same rows).
                 _ = try LibraryScanner.archiveFile(at: url)
                 try FileManager.default.moveItem(at: trimmed, to: url)
-                if refreshAfter { await library.refresh(forceScan: true) }
+                if refreshAfter { await MediaLibrary.shared.refresh(forceScan: true) }
                 diskCache.removeValue(forKey: url.path)
                 states[song.id] = .trimmed
             } catch {
