@@ -26,6 +26,7 @@ final class FavoritesStore: ObservableObject {
     private let itemsKey = "favorites.items.v1"
 
     private static let file = SavedFile<Set<String>>(FavoritesFile.name, format: FavoritesFile.format)
+    private static let itemsFile = SavedFile<[MediaItem]>("Favorite Items.json", format: .json)
 
     private init() {
         if let keys = Self.file.value {
@@ -35,14 +36,19 @@ final class FavoritesStore: ObservableObject {
             saveFile()
         }
         FileDefaults.shared.removeObject(forKey: defaultsKey)
-        if let data = FileDefaults.shared.data(forKey: itemsKey),
-           let items = try? JSONDecoder().decode([MediaItem].self, from: data) {
-            storedItems = Self.restoredItems(items)
-            if storedItems != items, let data = try? JSONEncoder().encode(storedItems) {
-                FileDefaults.shared.set(data, forKey: itemsKey)
-            }
-        }
+        let items = Self.loadStoredItems(itemsKey: itemsKey)
+        storedItems = Self.restoredItems(items)
+        if storedItems != items { Self.itemsFile.save(storedItems) }
         LibraryMirrors.watch(self)
+    }
+
+    private static func loadStoredItems(itemsKey: String) -> [MediaItem] {
+        if let items = itemsFile.value { return items }
+        guard let data = FileDefaults.shared.data(forKey: itemsKey),
+              let items = try? JSONDecoder().decode([MediaItem].self, from: data) else { return [] }
+        itemsFile.save(items)
+        Work.io.write { FileDefaults.shared.removeObject(forKey: itemsKey) }
+        return items
     }
 
     nonisolated static func stableKey(_ id: String) -> String {
@@ -84,7 +90,7 @@ final class FavoritesStore: ObservableObject {
             Task { await OfflineDownloadManager.shared.download(item, to: .favorites) }
         }
         saveFile()
-        FileDefaults.shared.set(try? JSONEncoder().encode(storedItems), forKey: itemsKey)
+        Self.itemsFile.save(storedItems)
     }
 
     private func saveFile() {

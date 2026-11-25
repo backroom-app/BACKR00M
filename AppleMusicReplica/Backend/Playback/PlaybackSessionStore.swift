@@ -10,7 +10,7 @@ import Foundation
 // cannot be persisted.
 
 /// What was playing when the app last had a chance to remember it.
-/// Encoded to UserDefaults as JSON.
+/// Saved as Playback Session.json.
 struct SavedPlaybackSession: Codable {
     /// Schema version, so a future field addition can't make every existing
     /// blob undecodable (see MediaItem's note on synthesized decoders).
@@ -76,39 +76,29 @@ final class PlaybackSessionStore {
     /// with a different feature's state.
     private let key = "AMRLastPlaybackSession"
 
-    private enum Latest {
-        case saved(SavedPlaybackSession)
-        case cleared
-    }
-
-    private var latest: Latest?
+    private static let file = SavedFile<SavedPlaybackSession>("Playback Session.json", format: .json)
 
     private init() {}
 
     /// Write the session. Cheap enough to call on every track change; the
     /// ticker only refreshes `elapsed`, and that is throttled by the caller.
     func save(_ session: SavedPlaybackSession) {
-        latest = .saved(session)
-        let key = key
-        Work.io.write {
-            guard let data = try? JSONEncoder().encode(session) else { return }
-            FileDefaults.shared.set(data, forKey: key)
-        }
+        Self.file.save(session)
     }
 
     /// Read the session back, or nil if there isn't one / it can't be decoded.
     func load() -> SavedPlaybackSession? {
-        switch latest {
-        case .saved(let session): return session.rebasedToCurrentContainer()
-        case .cleared: return nil
-        case nil: break
-        }
-        guard let data = FileDefaults.shared.data(forKey: key) else { return nil }
-        return (try? JSONDecoder().decode(SavedPlaybackSession.self, from: data))?.rebasedToCurrentContainer()
+        if let session = Self.file.value { return session.rebasedToCurrentContainer() }
+        let key = key
+        guard let data = FileDefaults.shared.data(forKey: key),
+              let session = try? JSONDecoder().decode(SavedPlaybackSession.self, from: data) else { return nil }
+        Self.file.save(session)
+        Work.io.write { FileDefaults.shared.removeObject(forKey: key) }
+        return session.rebasedToCurrentContainer()
     }
 
     func clear() {
-        latest = .cleared
+        Self.file.remove()
         let key = key
         Work.io.write { FileDefaults.shared.removeObject(forKey: key) }
     }
