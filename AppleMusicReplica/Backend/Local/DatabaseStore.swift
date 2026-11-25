@@ -992,6 +992,7 @@ final class OfflineDownloadManager: ObservableObject {
     /// at catalog streams keep playing offline with Wi-Fi off.
     @MainActor
     static func localFallback(for item: MediaItem) async -> URL? {
+        await MediaLibrary.shared.ready()
         let albums = MediaLibrary.shared.albums
         return await Task.detached(priority: .userInitiated) {
             localMatch(for: item, in: albums)

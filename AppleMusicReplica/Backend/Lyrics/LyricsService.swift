@@ -154,6 +154,7 @@ enum LyricsService {
 
     static func libraryLyricsIndex() async -> [LyricIndexEntry] {
         var index: [LyricIndexEntry] = []
+        await MediaLibrary.shared.ready()
         for track in MediaLibrary.shared.albums.flatMap(\.tracks) {
             if Task.isCancelled { return index }
             guard let sheet = await savedLyrics(for: track) else { continue }
