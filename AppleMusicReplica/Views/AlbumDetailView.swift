@@ -427,7 +427,6 @@ struct AlbumDetailView: View {
             }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .forcedEditMode(editCart?.reordering == true)
         // Fill the page even when the album has no cover. An art-less album
         // used to lay out narrower than a covered one: its header rule
         // measured 35.00-354.67 against the normal 20.00-369.67 and every
@@ -2982,16 +2981,5 @@ struct CoverEditButtons: View {
                 .glassEffect(.clear.interactive(), in: .capsule)
         }
         .buttonStyle(.plain)
-    }
-}
-
-private extension View {
-    @ViewBuilder
-    func forcedEditMode(_ on: Bool) -> some View {
-        if on {
-            environment(\.editMode, .constant(.active))
-        } else {
-            self
-        }
     }
 }
