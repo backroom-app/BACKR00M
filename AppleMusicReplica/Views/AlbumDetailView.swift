@@ -1055,6 +1055,17 @@ struct AlbumDetailView: View {
                                    cornerRadius: 9, fetch: true)
             }
         }
+        .blur(radius: editCart?.editingCover == true ? 16 : 0, opaque: true)
+        .clipShape(.rect(cornerRadius: 9))
+        .overlay {
+            if let editCart, editCart.editingCover {
+                CoverEditButtons(onChoosePhoto: editCart.onChoosePhoto,
+                                 onPaste: editCart.onPasteCover,
+                                 onClose: editCart.onArtwork)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.smooth(duration: 0.3), value: editCart?.editingCover == true)
         .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
         #if DEBUG
         .opacity(snapFlash ? 0.3 : 1)
@@ -2902,4 +2913,32 @@ struct AlbumEditCart {
     let onEdit: () -> Void
     let onArtwork: () -> Void
     let onMerge: () -> Void
+    var editingCover = false
+    var onChoosePhoto: () -> Void = {}
+    var onPasteCover: () -> Void = {}
+}
+
+struct CoverEditButtons: View {
+    let onChoosePhoto: () -> Void
+    let onPaste: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onClose)
+            VStack(spacing: 10) {
+                Button(action: onChoosePhoto) {
+                    Label("Choose Photo", systemImage: "photo.on.rectangle")
+                }
+                .buttonStyle(.glassPillCompact)
+                Button(action: onPaste) {
+                    Label("Paste Image", systemImage: "doc.on.clipboard")
+                }
+                .buttonStyle(.glassPillCompact)
+            }
+            .fixedSize()
+        }
+    }
 }

@@ -178,15 +178,11 @@ struct TagEditorPopoverView: View {
     }
 
     private func storeCustomCover(_ makeData: @escaping @Sendable () async -> Data?) {
-        let key = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let fallbackKey = key.isEmpty ? "custom.\(UUID().uuidString)" : key
+        let title = albumTitle
         let disc = Int(discNumberText) ?? 1
         coverTask?.cancel()
         coverTask = Task {
-            let stored = await Work.background(.userInitiated) { () -> URL? in
-                guard let data = await makeData() else { return nil }
-                return ArtworkStore.storeSlotArtwork(data: data, key: fallbackKey, disc: disc)
-            }
+            let stored = await AlbumEdits.storeCover(albumTitle: title, disc: disc, makeData)
             guard !Task.isCancelled, let stored else { return }
             customArtworkPath = stored.path
         }
@@ -237,17 +233,13 @@ struct TagEditorPopoverView: View {
         case .track(let item):
             let cleared: [String: DatabaseStore.TagOverride?] = [item.id: nil]
             LibraryState.shared.apply(.tags(cleared))
-        case .album(let album):
-            var updates: [String: DatabaseStore.TagOverride?] = [:]
-            for track in album.tracks {
-                updates[track.id] = .some(nil)
+            Task {
+                await LibraryWriter.settled()
+                await MediaLibrary.shared.refreshAfterTagEdit()
             }
-            LibraryState.shared.apply(.tags(updates))
+        case .album(let album):
+            AlbumEdits.resetTags(of: album)
         }
-        Task {
-            await LibraryWriter.settled()
-            await MediaLibrary.shared.refreshAfterTagEdit()
-            dismiss()
-        }
+        dismiss()
     }
 }
