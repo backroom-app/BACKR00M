@@ -297,7 +297,8 @@ final class AlbumPageRetirement {
 }
 
 final class AlbumPageHost: UIHostingController<AnyView> {
-    private static var landedInsets: UIEdgeInsets?
+    private static var landedBarHeight: CGFloat?
+    private static var measuredBarHeight: (width: CGFloat, height: CGFloat)?
 
     var name = ""
     var drawGeneration = 0
@@ -305,9 +306,36 @@ final class AlbumPageHost: UIHostingController<AnyView> {
     var onClosed: ((AlbumPageHost) -> Void)?
     private var reopening = false
 
+    static func insetsInStack(_ nav: UINavigationController) -> UIEdgeInsets {
+        let outer = nav.view.safeAreaInsets
+        guard !nav.isNavigationBarHidden else { return outer }
+        let barTop = max(outer.top, nav.navigationBar.frame.minY)
+        let barHeight = landedBarHeight ?? inlineBarHeight(width: nav.view.bounds.width)
+        return UIEdgeInsets(top: max(outer.top, barTop + barHeight), left: outer.left, bottom: outer.bottom, right: outer.right)
+    }
+
+    private static func inlineBarHeight(width: CGFloat) -> CGFloat {
+        if let measured = measuredBarHeight, measured.width == width { return measured.height }
+        let bar = UINavigationBar()
+        bar.prefersLargeTitles = false
+        let item = UINavigationItem(title: "")
+        item.largeTitleDisplayMode = .never
+        bar.items = [item]
+        let height = bar.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+        measuredBarHeight = (width, height)
+        return height
+    }
+
+    #if DEBUG
+    private static func describe(_ insets: UIEdgeInsets, _ size: CGSize) -> String {
+        String(format: "top %.1f bottom %.1f left %.1f right %.1f size %.0fx%.0f",
+               insets.top, insets.bottom, insets.left, insets.right, size.width, size.height)
+    }
+    #endif
+
     func layOutBehind(_ nav: UINavigationController) {
         let outer = nav.view.safeAreaInsets
-        let inner = Self.landedInsets ?? nav.topViewController?.view.safeAreaInsets ?? outer
+        let inner = Self.insetsInStack(nav)
         additionalSafeAreaInsets = UIEdgeInsets(top: max(0, inner.top - outer.top),
                                                 left: max(0, inner.left - outer.left),
                                                 bottom: max(0, inner.bottom - outer.bottom),
@@ -315,8 +343,12 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         view.frame = nav.view.bounds
         nav.view.insertSubview(view, at: 0)
         view.layoutIfNeeded()
+        #if DEBUG
+        TouchLog.log("album safe area behind \(Self.describe(view.safeAreaInsets, view.bounds.size))")
+        #endif
         noteAlbumDraw("laid out behind")
         view.removeFromSuperview()
+        additionalSafeAreaInsets = .zero
     }
 
     func prepareReopen() {
@@ -358,7 +390,11 @@ final class AlbumPageHost: UIHostingController<AnyView> {
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         noteAlbumDraw("host isAppearing")
-        additionalSafeAreaInsets = .zero
+        #if DEBUG
+        let inStack = Self.describe(view.safeAreaInsets, view.bounds.size)
+        noteAlbumDraw("safe area in stack \(inStack)")
+        TouchLog.log("album safe area in stack \(inStack)")
+        #endif
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -383,7 +419,10 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         super.viewDidAppear(animated)
         noteAlbumDraw("host didAppear")
         AlbumPageRetirement.shared.noteActivity()
-        if navigationController != nil { Self.landedInsets = view.safeAreaInsets }
+        if let nav = navigationController, !nav.isNavigationBarHidden {
+            let barTop = max(nav.view.safeAreaInsets.top, nav.navigationBar.frame.minY)
+            Self.landedBarHeight = view.safeAreaInsets.top - barTop
+        }
         if reopening {
             reopening = false
             noteAlbumArrived(generation: drawGeneration)
