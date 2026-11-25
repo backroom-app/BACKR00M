@@ -113,9 +113,10 @@ enum NPVM {
         snapshotTask = nil   // 0x1cdf5ede8
         cancellables = []   // 0x1cdf5edf8
         snapshotInputs = nil   // 0x1cdf5ee18
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
         // 0x1cdf5ee28
         let taskA = Task { @MainActor [weak self] in   // 0x1cdf5f068, 0x1ce1ee918, 0x1cdf5f360, 0x1cdf5ba10
-            let observations = Observations { fn_1cdf5d69c(windowProperties, artwork, hostedContent) }   // 0x1cdf5bc90, 0x1cdf5f668
+            let observations = Observations { MCUI.NPVM.fn_1cdf5d69c(windowProperties, artwork, hostedContent) }   // 0x1cdf5bc90, 0x1cdf5f668
             for await inputs in observations.removeDuplicates() {   // 0x1cdf5bce0, 0x1cdf5bd2c, 0x1cdf5c030
                 guard let self else { continue }   // 0x1cdf5c9d4, 0x1cdf5ca94
                 self.snapshotInputs = inputs   // 0x1cdf5ca40
@@ -131,11 +132,13 @@ enum NPVM {
             }
         }
         cancellables.insert(AnyCancellable { taskB.cancel() })   // 0x1cdf5f30c, 0x1cdf5f334
+#endif
     }
 }
 
+#if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 // 0x1cdf5d69c
-@MainActor func fn_1cdf5d69c(_ windowProperties: WindowProperties, _ artwork: Artwork, _ hostedContent: HostedContent) -> BackgroundArtworkSnapshotInputs? {
+@MainActor static func fn_1cdf5d69c(_ windowProperties: WindowProperties, _ artwork: Artwork, _ hostedContent: HostedContent) -> BackgroundArtworkSnapshotInputs? {
     guard !windowProperties.isInteractivelyResizing else { return nil }   // 0x1cdf5d74c, 0x1cdf5d758
     guard let treatment = artwork.displayedTreatment as? NowPlayingBackgroundStaticArtworkTreatment else { return nil }   // 0x1cdf5d7bc, 0x1cdf5d810
     guard treatment.placements(for: windowProperties.deviceMetrics!).contains(.background) else { return nil }   // 0x1cdf5d87c, 0x1cdf5d8cc, 0x1cdf5d8fc
@@ -152,6 +155,7 @@ enum NPVM {
         viewGeometry: BackgroundArtworkViewGeometry(size: size, displayScale: displayScale, safeAreaInsets: safeAreaInsets, layoutMargins: layoutMargins),
         variant: variant)   // 0x1cdf5db38
 }
+#endif
 @Observable final class TrackSections {
     var sections: [Cell] = []   // 0x1cdec8844
     var annotation: Text? = nil   // 0x1cdec884c
@@ -176,6 +180,8 @@ enum NPVM {
             }
         }
     }
+    // UNREAD 0x1ce01f788
+    func unread_1ce01f788(_ sections: [MCUI.NowPlayingTrackSection], _ annotation: Text?, _ snapshot: MCUI.NPVM.DurationSnapshot?) { fatalError("UNREAD 0x1ce01f788") }
     @ObservationIgnored var platterFrame: CGRect = .zero   // 0x1cdec8860
     // 0x1ce23f9a0
     class Cell {
@@ -1231,6 +1237,7 @@ func fn_1cded3bf0<Value>(_ key: String, _ storage: [String: Value]) -> Bool {
 
 // 0x1cdffb240
 
+#if MCUI_NEEDS_MCUI
 extension MCUI.NPVM.BackgroundArtworkVariant {
     // 0x1cdf5f7b0
     static func fn_1cdf5f7b0(_ deviceMetrics: MCUI.NPVM.DeviceMetrics, _ hasHostedContent: Bool) -> Self {
@@ -1255,6 +1262,7 @@ extension MCUI.NPVM.BackgroundArtworkVariant {
         }
     }
 }
+#endif
 
 // 0x1ce1ee968, 0x1ce1ee970, 0x1d0178390
 struct AsyncRemoveDuplicatesSequence<Base: AsyncSequence>: AsyncSequence {
