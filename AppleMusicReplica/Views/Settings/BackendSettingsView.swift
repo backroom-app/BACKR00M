@@ -198,6 +198,7 @@ struct BackendSettingsView: View {
         } header: {
             Text("Last.fm")
         }
+        .boxAboveAction()
         ListActionSection(padded: true) {
             Group {
                 if scrobbles.username != nil {
@@ -338,6 +339,7 @@ struct BackendSettingsView: View {
                 }
             }
         }
+        .boxAboveAction()
         if !library.isScanning, missingTracks.count > 1 {
             ListActionSection(padded: true) {
                 DestructiveButton("Remove all \(missingTracks.count) missing songs") {
@@ -463,6 +465,7 @@ struct BackendSettingsView: View {
         } header: {
             Text("Spotify")
         }
+        .boxAboveAction()
         ListActionSection(padded: true) {
             Group {
                 if spotify.isConfigured, spotifyClient.lastError == nil {

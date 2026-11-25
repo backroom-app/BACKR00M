@@ -780,6 +780,7 @@ struct AttachLyricsSheet: View {
                 } header: {
                     Text("Manual Online Search")
                 }
+                .boxAboveAction()
 
                 ListActionSection(footer: "Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.", padded: true) {
                     Button {
@@ -835,6 +836,7 @@ struct AttachLyricsSheet: View {
                 } header: {
                     Text("Paste LRC / TTML / Plain Text")
                 }
+                .boxAboveAction()
 
                 ListActionSection(padded: true) {
                     HStack(spacing: 8) {

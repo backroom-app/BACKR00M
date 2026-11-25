@@ -38,6 +38,7 @@ struct TagEditorPopoverView: View {
                         size: 68
                     )
                 }
+                .boxAboveAction()
 
                 ListActionSection(padded: true) {
                     HStack(spacing: 8) {
@@ -95,6 +96,7 @@ struct TagEditorPopoverView: View {
                             .multilineTextAlignment(.trailing)
                     }
                 }
+                .boxAboveAction()
 
                 ListActionSection(padded: true) {
                     Button("Reset to Embedded File Tags", role: .destructive) {

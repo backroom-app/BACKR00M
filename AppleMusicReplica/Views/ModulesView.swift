@@ -271,6 +271,7 @@ private struct ModuleSettingsView: View {
                     }
                 }
             }
+            .boxAboveAction()
 
             ListActionSection(padded: true) {
                 DestructiveButton("Remove Module") {

@@ -60,6 +60,7 @@ scripts/search-glass-one-path.sh || exit 1
 scripts/tests/archive-title.test.sh || exit 1
 scripts/list-action-row.sh || exit 1
 scripts/tests/list-action-row.test.sh || exit 1
+scripts/tests/box-above-action.test.sh || exit 1
 python3 scripts/popover-no-universal.py || exit 1
 scripts/tests/popover-no-universal.test.sh || exit 1
 scripts/tests/artist-header.test.sh || exit 1
