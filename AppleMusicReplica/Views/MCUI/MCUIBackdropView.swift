@@ -55,6 +55,9 @@ extension MCUI {
 #if !MCUI_BACKDROP_PORT && MCUI_LIVE
         // 0x1ce122920
         private func setupNative() {
+#if DEBUG
+            TouchLog.log("mcui backdrop native make available=\(NativeBackdrop.available) image=\(image != nil) size=\(image?.size ?? .zero)")
+#endif
             guard NativeBackdrop.available else { return }
             let host = UIHostingController(rootView: NativeBackdrop.make(image))
             host.safeAreaRegions = []
@@ -150,6 +153,9 @@ extension MCUI {
             renderer.fn_1ce0c2bd8(image, false, !isPaused, nil)   // 0x1ce1227a4, 0x1ce0c2bd8
             if isPaused { mtk.setNeedsDisplay() }                             // 0x1ce1227ac..0x1ce1227bc
 #elseif MCUI_LIVE
+#if DEBUG
+            TouchLog.log("mcui backdrop image swap native=\(nativeContent != nil) image=\(image != nil) size=\(image?.size ?? .zero) frame=\(frame) hostFrame=\(nativeContent?.view.frame ?? .null)")
+#endif
             guard let host = nativeContent else { return }                    // 0x1ce1226c8
             host.rootView = NativeBackdrop.make(image)                        // 0x1ce1227a4
 #endif
