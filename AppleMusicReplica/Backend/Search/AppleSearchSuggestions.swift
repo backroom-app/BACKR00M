@@ -9,7 +9,15 @@ final class AppleSearchSuggestions {
     static let shared = AppleSearchSuggestions()
 
 
-    private var cache = LRUCache<String, [String]>(limit: 20)
+    private struct Refused: Error {}
+
+    private let terms = Store<String, [String]>(StorePolicy(
+        name: "SearchSuggestions",
+        version: 1,
+        memoryLimit: 20,
+        isFresh: { _, _ in true },
+        shouldSave: { _ in false }
+    ))
     private let storefront = "us"
     private let language = "en-US"
 
@@ -31,13 +39,11 @@ final class AppleSearchSuggestions {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query.count >= 2 else { return [] }
         let key = query.lowercased()
-        if let hit = cache.value(for: key) { return hit }
-
-        let terms = await fetch(query: query)
-        guard let terms else { return [] }
-
-        cache.set(terms, for: key)
-        return terms
+        if case .fresh(let hit) = terms.cached(key) { return hit }
+        return (try? await terms.value(key) { _ in
+            guard let fetched = await self.fetch(query: query) else { throw Refused() }
+            return fetched
+        }) ?? []
     }
 
     /// `nil` means "the token was refused" (worth a refresh); `[]` means the
