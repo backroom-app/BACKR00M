@@ -105,6 +105,15 @@ extension SwiftUICore.EnvironmentValues {
     set
   }
 }
+@available(iOS 13.0, macOS 10.15, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
+extension SwiftUICore.EnvironmentValues {
+  public var foregroundColor: SwiftUICore.Color? {
+    get
+    set
+  }
+}
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 26.0)

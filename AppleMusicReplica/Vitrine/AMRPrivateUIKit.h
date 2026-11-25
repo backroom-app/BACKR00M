@@ -180,4 +180,54 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)_shouldReverseLayoutDirection;
 - (UIEdgeInsets)_edgeInsetsForBarLayoutRegionOnEdge:(UIRectEdge)edge withExtent:(CGFloat)extent;
 @end
+@interface UIVisualEffect (AMRPrivateMCUITimeline)
++ (nullable UIVisualEffect *)effectCompositingColor:(UIColor *)color;
++ (nullable UIVisualEffect *)effectCompositingColor:(UIColor *)color withMode:(NSInteger)mode alpha:(CGFloat)alpha;
+@end
+@class AVTimeRangeMark;
+@class AVTimeRangeMarkUIProxy;
+@class AVMediaTimelineControl;
+@protocol AVTimeRangeMarkUIProvider <NSObject>
+- (CGSize)timeRangeMark:(AVTimeRangeMark *)mark sizeInFrame:(CGRect)frame;
+- (AVTimeRangeMarkUIProxy *)uiProxyForTimeRangeMark:(AVTimeRangeMark *)mark withSource:(id)source;
+@end
+@protocol AVMediaTimelineControlSource <NSObject>
+@property (nonatomic, readonly) float minValue;
+@property (nonatomic, readonly) float maxValue;
+@property (nonatomic, readonly) float currentValue;
+@property (nonatomic, readonly, getter=isLoading) BOOL loading;
+@property (nonatomic, readonly, getter=isPlaying) BOOL playing;
+@property (nonatomic, readonly, copy) NSArray<AVTimeRangeMark *> *timeRangeMarks;
+@property (nonatomic, readonly, copy, nullable) NSString *currentValueText;
+@property (nonatomic, readonly, copy, nullable) NSString *maxValueText;
+@end
+@protocol AVMediaTimelineControlDelegate <NSObject>
+- (void)mediaTimelineControl:(AVMediaTimelineControl *)control didChangeValue:(float)value;
+- (void)mediaTimelineControlWillBeginChanging:(AVMediaTimelineControl *)control;
+- (void)mediaTimelineControlDidEndChanging:(AVMediaTimelineControl *)control;
+- (void)mediaTimelineControl:(AVMediaTimelineControl *)control didChangeScrubbingRate:(NSUInteger)rate;
+- (void)mediaTimelineControl:(AVMediaTimelineControl *)control didExtendWithInsets:(UIEdgeInsets)insets;
+- (void)mediaTimelineControlDidEndDecelerating:(AVMediaTimelineControl *)control;
+@end
+@interface AVTimeRangeMark : NSObject
+- (instancetype)initWithStartValue:(float)startValue endValue:(float)endValue identifier:(NSString *)identifier markUIProvider:(id<AVTimeRangeMarkUIProvider>)markUIProvider;
+@end
+@interface AVTimeRangeMarkUIProxy : NSObject
++ (instancetype)timeRangeMarkUIProxyWithBackgroundColor:(UIColor *)backgroundColor cornerRadius:(CGFloat)cornerRadius;
+@end
+@interface AVMediaTimelineControlLabelsConfiguration : NSObject
++ (instancetype)hiddenConfiguration;
+@end
+@interface AVMediaTimelineControlConfiguration : NSObject
++ (instancetype)defaultConfiguration;
+@property (nonatomic, strong) AVMediaTimelineControlLabelsConfiguration *labelsConfiguration;
+@property (nonatomic, strong) UIVisualEffect *currentValueVisualEffect;
+@property (nonatomic, strong) UIVisualEffect *maxValueVisualEffect;
+@end
+@interface AVMediaTimelineControl : UIView
+- (instancetype)initWithSource:(id<AVMediaTimelineControlSource>)source;
+@property (nonatomic, strong) AVMediaTimelineControlConfiguration *configuration;
+@property (nonatomic, weak, nullable) id<AVMediaTimelineControlDelegate> delegate;
+@property (nonatomic) NSUInteger fineScrubbingStyle;
+@end
 NS_ASSUME_NONNULL_END
