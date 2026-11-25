@@ -52,6 +52,7 @@ struct SearchView: View {
     @State private var dissolving = true
     @State private var glassBottom: Double = 0
     @State private var modulesContentHeight: Double = 0
+    @State private var fieldHeight: Double = 60
     @State private var keyboardTop: Double = .infinity
     @State private var lyricIndex: [LyricIndexEntry]?
     @State private var typingPaused = false
@@ -82,8 +83,7 @@ struct SearchView: View {
                         .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
                     if scope == .modules {
                         ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
-                            .scrollContentBackground(.hidden)
-                            .contentMargins(.top, 16, for: .scrollContent)
+                            .fieldBoxList()
                             .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
                             .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                             .glassCardSurface(cornerRadius: 34)
@@ -294,20 +294,21 @@ struct SearchView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: 10) {
-            TextField("Search your library and online", text: $query)
-                .focused($searchFocused)
-                .submitLabel(.search)
-                .onSubmit { rememberSearch(query) }
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+        List {
+            Section {
+                TextField("Search your library and online", text: $query)
+                    .focused($searchFocused)
+                    .submitLabel(.search)
+                    .onSubmit { rememberSearch(query) }
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
         }
-        .padding(.horizontal, 16)
-        .frame(maxHeight: .infinity)
-        .background(.quaternary, in: Capsule())
-        .frame(height: 44)
-        .padding(.horizontal, 8)
-        .frame(height: SearchGlassModel.barHeight)
+        .fieldBoxList()
+        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
+            if height > 0 { fieldHeight = height }
+        }
+        .frame(height: fieldHeight)
         .opacity(shownPhase == .loadingCircle ? 0 : 1)
     }
 
@@ -320,6 +321,7 @@ struct SearchView: View {
             keyboardUp: searchFocused,
             suggestionRows: isLanding ? (recentSearches.isEmpty ? 0 : 1) : suggestions,
             resultRows: isLanding ? recentSearches.count : resultRowCount - suggestions,
+            barHeight: fieldHeight,
             resultRowHeight: isLanding ? 52 : 76,
             keyboardOverlap: keyboardOverlap,
             availableHeight: availableHeight - switcherHeight
@@ -340,22 +342,22 @@ struct SearchView: View {
     }
 
     private var searchGlass: some View {
-        let full = max(SearchGlassModel.barHeight, availableWidth - 24)
+        let full = max(fieldHeight, availableWidth - 24)
         let width: CGFloat
         let height: CGFloat
         let radius: CGFloat
         switch shownPhase {
         case .hidden, .bar:
             width = full
-            height = SearchGlassModel.barHeight
-            radius = SearchGlassModel.barHeight / 2
+            height = fieldHeight
+            radius = fieldHeight / 2
         case .loadingCircle:
-            width = SearchGlassModel.barHeight
-            height = SearchGlassModel.barHeight
-            radius = SearchGlassModel.barHeight / 2
+            width = fieldHeight
+            height = fieldHeight
+            radius = fieldHeight / 2
         case .results(let list, _, let grabber):
             width = full
-            height = SearchGlassModel.barHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0)
+            height = fieldHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0)
             radius = 34
         }
         return VStack(spacing: 0) {
@@ -1141,5 +1143,14 @@ struct SearchView: View {
             }
         }
         .contentShape(Rectangle())
+    }
+}
+
+extension View {
+    func fieldBoxList() -> some View {
+        scrollContentBackground(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            .contentMargins(.vertical, 8, for: .scrollContent)
+            .listSectionSpacing(.compact)
     }
 }
