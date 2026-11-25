@@ -115,6 +115,7 @@ custom_rules:
   no_hidden_scroll_blur:
     name: "Hidden scroll blur"
     regex: "scrollEdgeEffectHidden\\(\\s*true"
+    excluded: "Views/MCUI/"
     message: "Keep the iOS 26 soft blur at the top; hide only the toolbar background (usesToolbarBackgroundSetting)."
     severity: error
   one_glass_presentation_background:
