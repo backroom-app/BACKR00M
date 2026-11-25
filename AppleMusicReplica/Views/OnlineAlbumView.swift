@@ -145,9 +145,9 @@ struct OnlineAlbumView: View {
         .task { await load() }
         .onChange(of: tracks) {
             refreshInLibrary()
-            FavoritesStore.shared.remember(tracks)
+            LibraryState.shared.apply(.remember(tracks))
         }
-        .onReceive(NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)) { _ in refreshInLibrary() }
+        .onChange(of: LibraryState.shared.contentVersion) { refreshInLibrary() }
         .task {
             // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.
             guard album.provider == .itunes, AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil else { return }
