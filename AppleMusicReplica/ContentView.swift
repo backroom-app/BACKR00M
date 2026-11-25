@@ -219,6 +219,7 @@ struct ContentView: View {
                 //    and a swipe-up kill is the most common way to lose a
                 //    position.
                 MusicBackend.shared.player.persistSession()
+                SavedFiles.flush()
                 Task { await MusicBackend.shared.scrobbleService.flushCache() }
             }
         }
