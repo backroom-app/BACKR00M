@@ -770,9 +770,43 @@ a {
   transition: width var(--ease), background var(--ease);
 }
 
+.carousel-dots button {
+  position: relative;
+  overflow: hidden;
+}
+
 .carousel-dots button[aria-selected="true"] {
-  width: 22px;
+  width: 28px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.carousel-dots button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: #ffffff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.carousel-dots button.is-timing::after {
+  animation: dot-fill 6s linear forwards;
+}
+
+@keyframes dot-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.carousel-dots {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.in-bar .carousel-dots {
+  opacity: 1;
 }
 
 

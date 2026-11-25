@@ -136,6 +136,7 @@
       requestAnimationFrame(step);
     };
     var mark = function (n) {
+      var changed = current !== n;
       current = n;
       slides.forEach(function (slide, i) {
         var on = i === n;
@@ -143,7 +144,9 @@
         dots[i].setAttribute('aria-selected', on ? 'true' : 'false');
         var video = slide.querySelector('video');
         if (video) { if (on) { video.play(); } else { video.pause(); } }
+        if (!on) { dots[i].classList.remove('is-timing'); }
       });
+      if (changed && restartAuto) { restartAuto(); }
     };
     var nearest = function () {
       var mid = track.scrollLeft + track.clientWidth / 2;
@@ -159,12 +162,17 @@
     track.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
     var auto = null;
     var restartAuto = function () {
-      clearInterval(auto);
-      auto = setInterval(function () {
-        if (!document.hidden && carousel.getBoundingClientRect().bottom > 0 && carousel.getBoundingClientRect().top < window.innerHeight) { go(current + 1); }
+      clearTimeout(auto);
+      var dot = dots[current];
+      dot.classList.remove('is-timing');
+      void dot.offsetWidth;
+      dot.classList.add('is-timing');
+      auto = setTimeout(function () {
+        var seen = !document.hidden && carousel.getBoundingClientRect().bottom > 0 && carousel.getBoundingClientRect().top < window.innerHeight;
+        if (seen) { go(current + 1); } else { restartAuto(); }
       }, 6000);
     };
-    ['pointerdown', 'wheel', 'touchstart', 'click'].forEach(function (type) { carousel.addEventListener(type, function () { if (type !== 'click') { moving = null; track.style.scrollSnapType = ''; } restartAuto(); }, { passive: true }); });
+    ['pointerdown', 'wheel', 'touchstart'].forEach(function (type) { carousel.addEventListener(type, function () { moving = null; track.style.scrollSnapType = ''; restartAuto(); }, { passive: true }); });
     restartAuto();
     carousel.querySelector('.carousel-prev').addEventListener('click', function () { go(current - 1); });
     carousel.querySelector('.carousel-next').addEventListener('click', function () { go(current + 1); });
