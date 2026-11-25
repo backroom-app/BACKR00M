@@ -92,6 +92,8 @@ scripts/shared-pieces-left.sh || exit 1
 scripts/tests/shared-pieces-left.test.sh || exit 1
 scripts/tests/one-state.test.sh || exit 1
 scripts/no-build-wait-loops.sh || exit 1
+scripts/np-no-touch-trackers.sh || exit 1
+scripts/tests/np-no-touch-trackers.test.sh || exit 1
 scripts/tests/no-build-wait-loops.test.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/app-typecheck.sh || exit 1
