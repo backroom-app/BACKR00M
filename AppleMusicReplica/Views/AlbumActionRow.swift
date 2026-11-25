@@ -292,7 +292,7 @@ private struct WheelSlot: ViewModifier, Animatable {
         let radians = angle * .pi / 180
         let depth = cos(radians)
         let front = cos(ActionWheel.tilt * .pi / 180)
-        let lit = min(1, max(0, (depth - 0.1) / (front - 0.1)))
+        let lit = min(1, max(0, (depth + 0.35) / (front + 0.35)))
         let behind: Double = max(0, front - depth) * ActionWheel.radius
         let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
         let x: Double = ActionWheel.radius * sin(radians) * scale
