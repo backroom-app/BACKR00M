@@ -115,7 +115,17 @@ extern float UIAnimationDragCoefficient(void);
 + (void)getActiveRouteWithCompletion:(void (^)(MPAVRoute * _Nullable route))completion;
 @end
 
+@protocol MPCVideoOutput;
+
 @protocol MPCVideoOutputDelegate <NSObject>
+@optional
+- (void)videoOutput:(id<MPCVideoOutput>)videoOutput willBeginFullScreenPresentationWithAnimationCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator;
+- (void)videoOutput:(id<MPCVideoOutput>)videoOutput willEndFullScreenPresentationWithAnimationCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator;
+- (void)videoOutputWillStartPictureInPicture:(id<MPCVideoOutput>)videoOutput NS_SWIFT_NAME(videoOutputWillStartPictureInPicture(_:));
+- (void)videoOutputDidStartPictureInPicture:(id<MPCVideoOutput>)videoOutput NS_SWIFT_NAME(videoOutputDidStartPictureInPicture(_:));
+- (void)videoOutputWillStopPictureInPicture:(id<MPCVideoOutput>)videoOutput NS_SWIFT_NAME(videoOutputWillStopPictureInPicture(_:));
+- (void)videoOutputDidStopPictureInPicture:(id<MPCVideoOutput>)videoOutput NS_SWIFT_NAME(videoOutputDidStopPictureInPicture(_:));
+- (void)videoOutput:(id<MPCVideoOutput>)videoOutput failedToStartPictureInPictureWithError:(NSError *)error NS_SWIFT_NAME(videoOutput(_:failedToStartPictureInPictureWithError:));
 @end
 
 NS_SWIFT_SENDABLE
@@ -241,5 +251,24 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) AVMediaTimelineControlConfiguration *configuration;
 @property (nonatomic, weak, nullable) id<AVMediaTimelineControlDelegate> delegate;
 @property (nonatomic) NSUInteger fineScrubbingStyle;
+@end
+NS_ASSUME_NONNULL_END
+
+typedef enum {
+	kOSThermalPressureLevelNominal = 0,
+	kOSThermalPressureLevelLight = 10,
+	kOSThermalPressureLevelModerate = 20,
+	kOSThermalPressureLevelHeavy = 30,
+	kOSThermalPressureLevelTrapping = 40,
+	kOSThermalPressureLevelSleeping = 50
+} OSThermalPressureLevel;
+
+NS_ASSUME_NONNULL_BEGIN
+@interface ICEnvironmentMonitor : NSObject
++ (instancetype)sharedMonitor;
+@property (nonatomic, readonly) BOOL isNetworkConstrained;
+@property (nonatomic, readonly) long long currentThermalLevel;
+- (void)registerObserver:(id)observer;
+- (void)unregisterObserver:(id)observer;
 @end
 NS_ASSUME_NONNULL_END
