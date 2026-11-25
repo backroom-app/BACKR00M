@@ -4,50 +4,75 @@
     var heroIcon = document.querySelector('.hero-icon');
     var heroActions = document.querySelector('.hero .action-row');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var fly = function (from, to, done) {
-      if (still) { done(); return; }
-      var a = from.getBoundingClientRect();
-      var b = to.getBoundingClientRect ? to.getBoundingClientRect() : to;
-      var clone = from.cloneNode(true);
+    var box = function (el) { return el.getBoundingClientRect(); };
+    var fly = function (source, getFrom, getTo, done) {
+      var base = box(source);
+      var clone = source.cloneNode(true);
       clone.classList.remove('is-flown');
       clone.classList.add('fly-clone');
-      clone.style.left = a.left + 'px';
-      clone.style.top = a.top + 'px';
-      clone.style.width = a.width + 'px';
-      clone.style.height = a.height + 'px';
+      clone.style.left = '0px';
+      clone.style.top = '0px';
+      clone.style.width = base.width + 'px';
+      clone.style.height = base.height + 'px';
       document.body.appendChild(clone);
-      var move = 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + (b.width / a.width) + ',' + (b.height / a.height) + ')';
-      clone.animate([{ transform: 'none' }, { transform: move }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).onfinish = function () {
-        clone.remove();
-        done();
+      var label = clone.querySelector('span');
+      var start = performance.now();
+      var live = true;
+      var frame = function (now) {
+        if (!live) { return; }
+        var t = Math.min(1, (now - start) / 340);
+        var e = 1 - Math.pow(1 - t, 3);
+        var f = getFrom();
+        var g = getTo();
+        var x = f.left + (g.left - f.left) * e;
+        var y = f.top + (g.top - f.top) * e;
+        var w = f.width + (g.width - f.width) * e;
+        var h = f.height + (g.height - f.height) * e;
+        var k = h / base.height;
+        clone.style.width = (w / k) + 'px';
+        clone.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + k + ')';
+        if (label) { label.style.opacity = Math.max(0, 1 - (base.width > g.width ? e : 1 - e) * 2); }
+        if (t < 1) { requestAnimationFrame(frame); } else { clone.remove(); done(); }
       };
+      frame(start);
+      return function () { live = false; clone.remove(); };
     };
-    var link = function (from, to, cls) {
+    var link = function (hero, bar, cls) {
       var inBar = false;
+      var cancel = null;
       return function (wantBar) {
         if (wantBar === inBar) { return; }
         inBar = wantBar;
+        if (cancel) { cancel(); cancel = null; }
+        if (still) {
+          header.classList.toggle(cls, wantBar);
+          hero.classList.toggle('is-flown', wantBar);
+          return;
+        }
+        bar.style.visibility = 'hidden';
         if (wantBar) {
-          header.classList.add('no-motion', cls);
-          var end = to.getBoundingClientRect();
-          header.classList.remove(cls);
-          void header.offsetWidth;
-          header.classList.remove('no-motion');
           header.classList.add(cls);
-          to.style.visibility = 'hidden';
-          from.classList.add('is-flown');
-          fly(from, end, function () { if (inBar) { to.style.visibility = ''; } });
+          hero.classList.add('is-flown');
+          cancel = fly(hero, function () { return box(hero); }, function () { return box(bar); }, function () {
+            cancel = null;
+            bar.style.visibility = '';
+          });
         } else {
-          to.style.visibility = 'hidden';
-          fly(to, from, function () {
-            if (!inBar) { from.classList.remove('is-flown'); header.classList.remove(cls); }
-            to.style.visibility = '';
+          var from = box(bar);
+          header.classList.remove(cls);
+          cancel = fly(hero, function () { return from; }, function () { return box(hero); }, function () {
+            cancel = null;
+            hero.classList.remove('is-flown');
+            bar.style.visibility = '';
           });
         }
       };
     };
     var setIcon = heroIcon ? link(heroIcon, header.querySelector('.wordmark-icon'), 'show-icon') : null;
-    var setActions = heroActions ? link(heroActions, header.querySelector('.nav-actions'), 'show-actions') : null;
+    var heroPills = heroActions ? Array.prototype.slice.call(heroActions.querySelectorAll('.action-pill')) : [];
+    var barPills = Array.prototype.slice.call(header.querySelectorAll('.nav-actions .action-pill'));
+    var pillLinks = heroPills.map(function (pill, i) { return link(pill, barPills[i], 'show-actions'); });
+    var setActions = heroActions ? function (wantBar) { pillLinks.forEach(function (go) { go(wantBar); }); } : null;
     var sync = function () {
       header.classList.toggle('is-scrolled', window.scrollY > 0);
       var bar = header.querySelector('.site-header-row').getBoundingClientRect().bottom;
