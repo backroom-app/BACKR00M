@@ -55,6 +55,12 @@ enum AlbumOrder {
         }
     }
 
+    enum DropZone { case move, merge }
+
+    static func dropZone(x: Double, y: Double) -> DropZone {
+        (0.28...0.72).contains(x) && (0.15...0.75).contains(y) ? .merge : .move
+    }
+
     static func moving(_ ids: [String], _ id: String, to target: String) -> [String] {
         guard id != target, let from = ids.firstIndex(of: id), let to = ids.firstIndex(of: target) else { return ids }
         var out = ids
