@@ -47,10 +47,7 @@ final class AutoLibraryDownloader {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.kick() }
             .store(in: &bag)
-        NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.kick() }
-            .store(in: &bag)
+        LibraryState.shared.onRefresh { [weak self] in self?.kick() }
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
             .sink { [weak self] _ in self?.failed.removeAll(); self?.kick() }
             .store(in: &bag)
