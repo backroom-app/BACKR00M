@@ -5,4 +5,6 @@ probe_run scripts/page-swipe-one-path.sh ZZSwipeGuardProbe.swift 'func probe() {
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a hand-made landing rule"; exit 1 }
 probe_run scripts/page-swipe-one-path.sh ZZSwipeHapticProbe.swift 'struct P { var d = PageSwipeDrag(); let h = UIImpactFeedbackGenerator(style: .soft) }'
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a page swipe with its own haptic"; exit 1 }
+probe_run scripts/page-swipe-one-path.sh ZZSwipeSidewaysProbe.swift 'func probe(_ v: DragGesture.Value) { if v.translation.width > 60 { next() } }'
+[[ $code -ne 0 ]] || { print "page-swipe guard missed a hand-made sideways swipe"; exit 1 }
 scripts/page-swipe-one-path.sh || exit 1
