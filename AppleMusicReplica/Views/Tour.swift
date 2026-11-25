@@ -198,9 +198,11 @@ struct TourOverlay: View {
             .gesture(
                 DragGesture(minimumDistance: 24)
                     .onEnded { value in
-                        let dx = value.translation.width
-                        guard abs(dx) > abs(value.translation.height), abs(dx) > 60 else { return }
-                        dx > 0 ? tour.next() : tour.back()
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                        let target = PageSwipeLanding.target(index: tour.index, count: tour.steps.count + 1,
+                                                             position: -value.translation.width,
+                                                             velocity: -value.velocity.width, pageWidth: size.width)
+                        if target > tour.index { tour.next() } else if target < tour.index { tour.back() }
                     }
             )
         }
