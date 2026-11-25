@@ -657,7 +657,7 @@ a {
 }
 
 .hero .carousel {
-  margin-top: clamp(150px, 24vw, 290px);
+  margin-top: clamp(90px, 16vw, 200px);
 }
 
 .hero h1,
