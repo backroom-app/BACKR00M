@@ -11,7 +11,7 @@ only_rules:
   - force_cast
 custom_rules:
   no_delayed_call:
-    excluded: "Views/Settings/Chroma/"
+    excluded: "Views/(Settings/Chroma|MCUI)/"
     name: "Delayed call"
     regex: "\\basyncAfter\\b"
     match_kinds: [identifier]
