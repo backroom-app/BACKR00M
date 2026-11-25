@@ -220,11 +220,10 @@ struct ActionWheel: View {
     static let radius: CGFloat = 118.33 / sin(tilt * .pi / 180)
     static let lift: CGFloat = 7
     static let camera: Double = 300
-    static let span: CGFloat = 140
-    static let flickPerTurn: CGFloat = 1200
-    static let spinFlick: CGFloat = 2200
-    static let maxExtraTurns = 1
-    static let maxSpeedUp: Double = 3
+    static let span: CGFloat = 200
+    static let flickPerTurn: CGFloat = 700
+    static let maxExtraTurns = 5
+    static let settle: Double = 1.4
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
@@ -245,6 +244,15 @@ struct ActionWheel: View {
         .gesture(HorizontalPageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended))
         .onAppear(perform: holdSpinForCapture)
         .onDisappear { driver.stop() }
+    }
+
+    static func springCurve(_ t: Double) -> Double {
+        let time = t * settle
+        let omega = 2 * Double.pi / 0.55
+        let zeta = 0.8
+        let damped = omega * (1 - zeta * zeta).squareRoot()
+        let decay = exp(-zeta * omega * time)
+        return 1 - decay * (cos(damped * time) + zeta * omega / damped * sin(damped * time))
     }
 
     private func holdSpinForCapture() {
@@ -289,7 +297,7 @@ struct ActionWheel: View {
         if target == 1 {
             dest = (angle / 180).rounded() * 180
         } else {
-            let extra = min(Self.maxExtraTurns, max(0, Int((abs(velocity) - Self.spinFlick) / Self.flickPerTurn + 1)))
+            let extra = min(Self.maxExtraTurns, max(0, Int((abs(velocity) - PageSwipeLanding.flickSpeed) / Self.flickPerTurn)))
             let halfTurns = Double(1 + extra)
             dest = target > 1
                 ? ((angle / 180).rounded(.down) - halfTurns + 1) * 180
@@ -299,9 +307,11 @@ struct ActionWheel: View {
         drag.dragX = 0
         drag.settled()
         let distance = abs(dest - angle) / 180
-        let speed = min(Self.maxSpeedUp, max(1, Double(abs(velocity) / Self.spinFlick)))
         var lastHalf = (angle / 180).rounded()
-        driver.run(from: angle, to: dest, duration: (0.45 + 0.3 * distance) / speed) { value in
+        let spins = distance > 1
+        let duration: CFTimeInterval = spins ? 0.45 + 0.3 * distance : Self.settle
+        let curve: (Double) -> Double = spins ? { FrameDriver.easeOut($0) } : { ActionWheel.springCurve($0) }
+        driver.run(from: angle, to: dest, duration: duration, curve: curve) { value in
             let half = (value / 180).rounded()
             if half != lastHalf {
                 lastHalf = half
