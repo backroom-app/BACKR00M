@@ -221,21 +221,17 @@ extension MCUI {
 #endif
         var hidesBackground = false {                              // 0x1ce1c2584..0x1ce1c258c
             didSet {
-#if MCUI_APPLE_INTERNAL && MCUI_UNRESOLVED_UIVIEW_MATERIAL
                 guard hidesBackground != oldValue else { return }   // 0x1ce1baac4
                 if hidesBackground {
-                    stashedBackground = _background                 // 0x1ce1baad4, 0x1ce1bab10
-                    _background = nil                               // 0x1ce1bab2c
+                    stashedBackground = _background()               // 0x1ce1baad4, 0x1ce1bab10
+                    _setBackground(nil)                             // 0x1ce1bab2c
                 } else {
-                    _background = stashedBackground                 // 0x1ce1bab74, 0x1ce1bab7c
+                    _setBackground(stashedBackground)               // 0x1ce1bab74, 0x1ce1bab7c
                     stashedBackground = nil                         // 0x1ce1babb0
                 }
-#endif
             }
         }
-#if MCUI_APPLE_INTERNAL && MCUI_UNRESOLVED_UIVIEW_MATERIAL
-        var stashedBackground: (any UIView.Material)?   // 0x1ce1c2590, 0x1ce1c25a4, 0x18666038c
-#endif
+        var stashedBackground: Any?   // 0x1ce1c2590, 0x1ce1c25a4, 0x18666038c
         var isActive = false                                       // 0x1ce1c25a8..0x1ce1c25b0
         weak var tabController: UITabBarController?   // 0x1ce1c25b4, 0x1ce1c25c4
         var subscriptions: Set<AnyCancellable> = []   // 0x1ce1c25c8, 0x1ce1c25d8

@@ -7,7 +7,27 @@ extension MCUI.NowPlayingViewController {
     func fn_1ce1bc350() {
         let container = collapsedVC!.miniPlayerContainer              // 0x1ce1bc35c..0x1ce1bc384
         container.hidesBackground = isMiniPlayerInstalled             // 0x1ce1bc38c..0x1ce1bc398
+#if DEBUG && MCUI_LIVE
+        logGlassState("start")
+#endif
     }
+
+#if DEBUG && MCUI_LIVE
+    func logGlassState(_ stage: String) {
+        guard let collapsed = collapsedVC else { return }
+        let container = collapsed.miniPlayerContainer
+        var chain: [String] = []
+        var view = container.superview
+        while let current = view, !(current is UIWindow) {
+            if current._background() != nil {
+                chain.append("\(type(of: current)) alpha=\(current.alpha) hidden=\(current.isHidden)")
+            }
+            view = current.superview
+        }
+        let companion = expandedVC?.fn_1ce1bf778()
+        TouchLog.log("mcui glass \(stage) phase=\(nowPlayingController.viewModel.lifecycle.transitionPhase) installed=\(isMiniPlayerInstalled) hides=\(container.hidesBackground) containerBackground=\(container._background() != nil) stashed=\(container.stashedBackground != nil) containerAlpha=\(container.alpha) containerHidden=\(container.isHidden) ancestorsWithBackground=\(chain) companionInView=\(companion?.superview != nil) companionBackground=\(companion?._background() != nil) companionAlpha=\(companion?.alpha ?? -1) expandedPresented=\(expandedVC?.presentingViewController != nil)")
+    }
+#endif
 
     // 0x1ce1bc3c4
     func fn_1ce1bc3c4(reversed: Bool, ctx: UIViewControllerContextTransitioning) {
