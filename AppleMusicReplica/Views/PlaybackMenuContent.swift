@@ -241,7 +241,7 @@ struct PlayerDotMenuButton: View {
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
         // at the view's ideal size, never openable empty.
         .popover(item: $infoTrackItem) { track in
-            TrackInfoPopoverView(track: track, in: MusicBackend.shared.player.queue)
+            TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs)
                 .presentationCompactAdaptation(.popover)
         }
     }
