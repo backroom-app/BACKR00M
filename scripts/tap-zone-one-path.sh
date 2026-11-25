@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd "${0:A:h}/.."
+cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 hits=$(grep -rn 'contentShape(Rectangle().inset\|contentShape(.*\.inset(by: -' AppleMusicReplica --include='*.swift' | grep -v -e 'Views/IconBox.swift' -e 'Views/MCUI/')
 if [[ -n "$hits" ]]; then
   print -r -- "Bigger tap areas use .tapZone(growBy:) (IconBox.swift), never a hand-made contentShape inset:"; print -r -- "$hits"; exit 1
