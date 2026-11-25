@@ -49,11 +49,19 @@ final class LibraryChromeState: ObservableObject, @unchecked Sendable {
     /// without putting it in the invalidation graph.
     static let shared = LibraryChromeState()
 
-    @Published private(set) var hidden = false
+    @Published private(set) var scrolledAway = false
+    @Published private(set) var searchOpen = false
+
+    var hidden: Bool { scrolledAway || searchOpen }
 
     func setHidden(_ newValue: Bool, duration: Double) {
-        guard newValue != hidden else { return }
-        withAnimation(.easeOut(duration: duration)) { hidden = newValue }
+        guard newValue != scrolledAway else { return }
+        withAnimation(.easeOut(duration: duration)) { scrolledAway = newValue }
+    }
+
+    func setSearchOpen(_ newValue: Bool, duration: Double) {
+        guard newValue != searchOpen else { return }
+        withAnimation(.easeOut(duration: duration)) { searchOpen = newValue }
     }
 }
 
@@ -240,6 +248,9 @@ struct LibraryView: View {
                 SearchView(query: $searchQuery, fieldActive: $searchFieldActive)
                     .ignoresSafeArea(.keyboard)
                     .presentationBackground(.clear)
+            }
+            .onChange(of: showSearch) { _, open in
+                chrome.setSearchOpen(open, duration: fadeSeconds)
             }
             .onChange(of: searchFieldActive) { _, active in
                 if !active {
