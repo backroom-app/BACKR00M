@@ -4565,6 +4565,47 @@ extension MCUI {
                 onInitialVolumeLoaded = nil   // 0x1cdfc837c
                 didSignalInitialVolumeLoaded = false   // 0x1cdfc8380
             }
+
+            // 0x1cdfc7d34, 0x1cdfc8004, 0x1cdfc7bd8
+            @objc func onTouchDown(_ sender: MPVolumeSlider) {
+                fn_1cdfc7d78(sender, true) { MCUI.VolumeSliderWrapper.Coordinator.fn_1cdfc7c04($0) }   // 0x1cdfc8870
+            }
+
+            // 0x1cdfc7fec, 0x1cdfc8004, 0x1cdfc7d4c
+            @objc func onTouchUpInside(_ sender: MPVolumeSlider) {
+                fn_1cdfc7d78(sender, false) { MCUI.VolumeSliderWrapper.Coordinator.fn_1cdfc7ebc($0) }   // 0x1cdfc8868
+            }
+
+            // 0x1cdfc82a0, 0x1cdfc8004, 0x1cdfc8070
+            @objc func onVolumeValueChanged(_ sender: MPVolumeSlider) {
+                guard wasColdAtCreation, !didSignalInitialVolumeLoaded else { return }   // 0x1cdfc8108, 0x1cdfc8114
+                guard let volumeController = sender.volumeController, volumeController.isVolumeControlAvailable() else { return }   // 0x1cdfc8120, 0x1cdfc8134
+                didSignalInitialVolumeLoaded = true   // 0x1cdfc814c
+                MCUI.nowPlayingLogger.log("Volume controller became available after a cold slider creation")   // 0x1e79267a0, 0x1cdfc81e8
+                onInitialVolumeLoaded?()   // 0x1cdfc8238, 0x1cdfc8254
+            }
+
+            // 0x1cdfc7d78
+            func fn_1cdfc7d78(_ sender: MPVolumeSlider, _ tracking: Bool, _ apply: @escaping (MPVolumeSlider) -> ()) {
+                isTracking = tracking   // 0x1e79063d0, 0x1cdfc7ddc
+                UIView._animateUsingSpring(withDuration: 1, delay: 0, options: .allowUserInteraction, mass: 1, stiffness: 288, damping: 26.5, initialVelocity: 0, animations: { apply(sender) }, completion: nil)   // 0x1cdfc7e94
+            }
+
+            // 0x1cdfc7c04
+            static func fn_1cdfc7c04(_ slider: MPVolumeSlider) {
+                let colors = UITraitCollection.current.accessibilityContrast == .normal ? global_1e6378248 : global_1e6378230   // 0x1cdfc7c2c, 0x1cdfc7c3c, 0x1cdfc7c48
+                slider.tintColor = colors.0   // 0x1cdfc7ca8
+                slider.minimumTrackTintColor = colors.1   // 0x1cdfc7cb4
+                slider.maximumTrackTintColor = colors.2   // 0x1cdfc7cc0
+            }
+
+            // 0x1cdfc7ebc
+            static func fn_1cdfc7ebc(_ slider: MPVolumeSlider) {
+                let colors = UITraitCollection.current.accessibilityContrast == .normal ? global_1e79266a8 : global_1e6378218   // 0x1cdfc7ee4, 0x1cdfc7ef4, 0x1cdfc7f00
+                slider.tintColor = colors.0   // 0x1cdfc7f60
+                slider.minimumTrackTintColor = colors.1   // 0x1cdfc7f6c
+                slider.maximumTrackTintColor = colors.2   // 0x1cdfc7f78
+            }
         }
     }
 }
