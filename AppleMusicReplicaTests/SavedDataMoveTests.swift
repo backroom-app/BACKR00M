@@ -221,14 +221,14 @@ final class SavedDataMoveTests: XCTestCase {
         let want = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0) })
 
         let file = box.file("Retired Stream Rows.json", as: [String: MediaItem].self)
-        XCTAssertEqual(DatabaseStore.retiredRows(file: file, defaults: box.settings), want)
+        XCTAssertEqual(OfflineDownloadManager.retiredRows(file: file, defaults: box.settings), want)
         file.flush()
         XCTAssertEqual(try box.decoded("Retired Stream Rows.json", as: [String: MediaItem].self), want)
         XCTAssertFalse(try box.settingsKeysOnDisk().contains(retiredKey))
 
         let moved = try Data(contentsOf: box.url("Retired Stream Rows.json"))
         let relaunched = box.file("Retired Stream Rows.json", as: [String: MediaItem].self)
-        XCTAssertEqual(DatabaseStore.retiredRows(file: relaunched, defaults: box.settings), want)
+        XCTAssertEqual(OfflineDownloadManager.retiredRows(file: relaunched, defaults: box.settings), want)
         relaunched.flush()
         XCTAssertEqual(try Data(contentsOf: box.url("Retired Stream Rows.json")), moved)
     }
@@ -243,7 +243,7 @@ final class SavedDataMoveTests: XCTestCase {
         seed.flush()
 
         let file = box.file("Retired Stream Rows.json", as: [String: MediaItem].self)
-        XCTAssertEqual(DatabaseStore.retiredRows(file: file, defaults: box.settings), [newRow.id: newRow])
+        XCTAssertEqual(OfflineDownloadManager.retiredRows(file: file, defaults: box.settings), [newRow.id: newRow])
         file.flush()
         XCTAssertEqual(try box.decoded("Retired Stream Rows.json", as: [String: MediaItem].self), [newRow.id: newRow])
         XCTAssertTrue(try box.settingsKeysOnDisk().contains(retiredKey))
@@ -251,7 +251,7 @@ final class SavedDataMoveTests: XCTestCase {
 
     private let pendingKey = "amr.pendingDownloadBatches.v1"
 
-    private func same(_ a: [DatabaseStore.PendingBatch], _ b: [DatabaseStore.PendingBatch], line: UInt = #line) {
+    private func same(_ a: [OfflineDownloadManager.PendingBatch], _ b: [OfflineDownloadManager.PendingBatch], line: UInt = #line) {
         XCTAssertEqual(a.map(\.id), b.map(\.id), line: line)
         XCTAssertEqual(a.map(\.label), b.map(\.label), line: line)
         XCTAssertEqual(a.map(\.items), b.map(\.items), line: line)
@@ -261,40 +261,40 @@ final class SavedDataMoveTests: XCTestCase {
     func testPendingDownloadsMoveOnceAndKeepEveryBatch() throws {
         let box = Sandbox()
         let old = [
-            DatabaseStore.PendingBatch(id: UUID(), label: "A Night at the Opera",
+            OfflineDownloadManager.PendingBatch(id: UUID(), label: "A Night at the Opera",
                                        items: [streamed("d1", title: "Death on Two Legs"), streamed("d2", title: "Bohemian Rhapsody")],
                                        automatic: nil),
-            DatabaseStore.PendingBatch(id: UUID(), label: "Auto Download Library", items: [streamed("d3", title: "Somebody to Love")],
+            OfflineDownloadManager.PendingBatch(id: UUID(), label: "Auto Download Library", items: [streamed("d3", title: "Somebody to Love")],
                                        automatic: true),
         ]
         box.settings.set(try JSONEncoder().encode(old), forKey: pendingKey)
 
-        let file = box.file("Pending Downloads.json", as: [DatabaseStore.PendingBatch].self)
-        same(DatabaseStore.pendingBatches(file: file, defaults: box.settings), old)
+        let file = box.file("Pending Downloads.json", as: [OfflineDownloadManager.PendingBatch].self)
+        same(OfflineDownloadManager.pendingBatches(file: file, defaults: box.settings), old)
         file.flush()
-        same(try box.decoded("Pending Downloads.json", as: [DatabaseStore.PendingBatch].self), old)
+        same(try box.decoded("Pending Downloads.json", as: [OfflineDownloadManager.PendingBatch].self), old)
         XCTAssertFalse(try box.settingsKeysOnDisk().contains(pendingKey))
 
         let moved = try Data(contentsOf: box.url("Pending Downloads.json"))
-        let relaunched = box.file("Pending Downloads.json", as: [DatabaseStore.PendingBatch].self)
-        same(DatabaseStore.pendingBatches(file: relaunched, defaults: box.settings), old)
+        let relaunched = box.file("Pending Downloads.json", as: [OfflineDownloadManager.PendingBatch].self)
+        same(OfflineDownloadManager.pendingBatches(file: relaunched, defaults: box.settings), old)
         relaunched.flush()
         XCTAssertEqual(try Data(contentsOf: box.url("Pending Downloads.json")), moved)
     }
 
     func testPendingDownloadsNewFileWinsAndLeavesTheOldKeyAlone() throws {
         let box = Sandbox()
-        let oldValue = [DatabaseStore.PendingBatch(id: UUID(), label: "Old", items: [streamed("d1", title: "Old")], automatic: nil)]
-        let newValue = [DatabaseStore.PendingBatch(id: UUID(), label: "New", items: [streamed("d2", title: "New")], automatic: false)]
+        let oldValue = [OfflineDownloadManager.PendingBatch(id: UUID(), label: "Old", items: [streamed("d1", title: "Old")], automatic: nil)]
+        let newValue = [OfflineDownloadManager.PendingBatch(id: UUID(), label: "New", items: [streamed("d2", title: "New")], automatic: false)]
         box.settings.set(try JSONEncoder().encode(oldValue), forKey: pendingKey)
-        let seed = box.file("Pending Downloads.json", as: [DatabaseStore.PendingBatch].self)
+        let seed = box.file("Pending Downloads.json", as: [OfflineDownloadManager.PendingBatch].self)
         seed.save(newValue)
         seed.flush()
 
-        let file = box.file("Pending Downloads.json", as: [DatabaseStore.PendingBatch].self)
-        same(DatabaseStore.pendingBatches(file: file, defaults: box.settings), newValue)
+        let file = box.file("Pending Downloads.json", as: [OfflineDownloadManager.PendingBatch].self)
+        same(OfflineDownloadManager.pendingBatches(file: file, defaults: box.settings), newValue)
         file.flush()
-        same(try box.decoded("Pending Downloads.json", as: [DatabaseStore.PendingBatch].self), newValue)
+        same(try box.decoded("Pending Downloads.json", as: [OfflineDownloadManager.PendingBatch].self), newValue)
         XCTAssertTrue(try box.settingsKeysOnDisk().contains(pendingKey))
     }
 
@@ -307,8 +307,8 @@ final class SavedDataMoveTests: XCTestCase {
         ]])
         box.settings.set(oldJSON, forKey: pendingKey)
 
-        let file = box.file("Pending Downloads.json", as: [DatabaseStore.PendingBatch].self)
-        let got = DatabaseStore.pendingBatches(file: file, defaults: box.settings)
+        let file = box.file("Pending Downloads.json", as: [OfflineDownloadManager.PendingBatch].self)
+        let got = OfflineDownloadManager.pendingBatches(file: file, defaults: box.settings)
         XCTAssertEqual(got.map(\.id), [id])
         XCTAssertEqual(got.first?.items, [item])
         XCTAssertNil(got.first?.automatic)
