@@ -1,0 +1,24 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.2.4 effective-5.10 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)
+// swift-module-flags: -target arm64-apple-ios26.0 -enable-objc-interop -enable-library-evolution -module-name _SwiftMedia_SwiftUI
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.4
+import Swift
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+public enum ViewingExperience : Swift.Equatable, Swift.CustomStringConvertible {
+  case embedded
+  case expanded
+  case pip
+  case fullscreen
+  case detached
+  public static func == (lhs: _SwiftMedia_SwiftUI.ViewingExperience, rhs: _SwiftMedia_SwiftUI.ViewingExperience) -> Swift.Bool
+  public var description: Swift.String {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension _SwiftMedia_SwiftUI.ViewingExperience : Swift.Hashable {}
