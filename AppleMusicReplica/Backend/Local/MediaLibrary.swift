@@ -211,7 +211,7 @@ final class MediaLibrary: ObservableObject {
         albumsVersion += 1
         let version = albumsVersion
         let snapshot = albums
-        Task.detached(priority: .userInitiated) {
+        Work.later(.userInitiated) {
             #if DEBUG
             let started = CFAbsoluteTimeGetCurrent()
             #endif
@@ -221,7 +221,7 @@ final class MediaLibrary: ObservableObject {
             #endif
             await self.publishAlbumIndex(index)
         }
-        Task.detached(priority: .utility) {
+        Work.later(.utility) {
             AlbumQualityScanner.preload(snapshot.map(\.tracks))
         }
     }
@@ -321,10 +321,10 @@ final class MediaLibrary: ObservableObject {
             growing.lastPublish = Date()
             let snapshot = growing.tracks
             let shown = albums
-            let grouped = await Task.detached(priority: .userInitiated) { () -> [LocalAlbum]? in
+            let grouped = await Work.background(.userInitiated) { () -> [LocalAlbum]? in
                 let next = Self.group(intoAlbums: snapshot)
                 return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
-            }.value
+            }
             // Only publish a genuinely DIFFERENT grid. The growing set is
             // rebuilt from the cached rows on every refresh, so a rescan that
             // re-parses files without changing a single row used to publish
@@ -362,10 +362,10 @@ final class MediaLibrary: ObservableObject {
     }
 
     private nonisolated static func cachedSnapshot() async -> ([MediaItem], Set<String>) {
-        await Task.detached(priority: .userInitiated) {
+        await Work.background(.userInitiated) {
             let cached = DatabaseStore.cachedTracks()
             return (cached, fingerprint(of: cached))
-        }.value
+        }
     }
 
     private nonisolated static func shape(of albums: [LocalAlbum]) -> [String: [String]] {
@@ -373,7 +373,7 @@ final class MediaLibrary: ObservableObject {
     }
 
     private nonisolated static func fingerprintInBackground(of tracks: [MediaItem]) async -> Set<String> {
-        await Task.detached(priority: .userInitiated) { fingerprint(of: tracks) }.value
+        await Work.background(.userInitiated) { fingerprint(of: tracks) }
     }
 
     /// Album tiles and headers show the cover of the disc chosen in Settings
@@ -384,9 +384,9 @@ final class MediaLibrary: ObservableObject {
     /// pure (no UI state), so this keeps the main thread free while a large
     /// cached library is prepared.
     private static func groupAndApplyAlbumArt(_ tracks: [MediaItem]) async -> [LocalAlbum] {
-        return await Task.detached(priority: .userInitiated) {
+        return await Work.background(.userInitiated) {
             applyAlbumViewArtwork(Self.group(intoAlbums: tracks))
-        }.value
+        }
     }
 
     private nonisolated static func applyAlbumViewArtwork(_ albums: [LocalAlbum]) -> [LocalAlbum] {

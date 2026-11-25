@@ -569,7 +569,7 @@ enum DatabaseStore {
         decodedByPath = nil
         DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
         let addedIDs = items.map(\.id)
-        Task.detached(priority: .utility) {
+        Work.later(.utility) {
             await DatabaseStore.cacheLibraryArtwork(ids: addedIDs)
         }
     }
@@ -994,9 +994,9 @@ final class OfflineDownloadManager: ObservableObject {
     static func localFallback(for item: MediaItem) async -> URL? {
         await MediaLibrary.shared.ready()
         let albums = MediaLibrary.shared.albums
-        return await Task.detached(priority: .userInitiated) {
+        return await Work.background(.userInitiated) {
             localMatch(for: item, in: albums)
-        }.value
+        }
     }
 
     nonisolated private static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {

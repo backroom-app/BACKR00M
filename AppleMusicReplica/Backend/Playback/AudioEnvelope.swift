@@ -46,24 +46,20 @@ struct AudioEnvelope: @unchecked Sendable {
     // MARK: Load + cache
 
     static func load(url: URL) async -> AudioEnvelope? {
-        await Work.background(.utility) { loadSync(url: url) }
+        if let hit = await cache.get(url) { return hit }
+        guard let env = await Work.background(.utility, { decode(url: url) }) else { return nil }
+        await cache.set(url, env)
+        return env
     }
 
-    private static let cacheLock = NSLock()
-    nonisolated(unsafe) private static var cache: [URL: AudioEnvelope] = [:]
+    private static let cache = Cache()
 
-    private static func loadSync(url: URL) -> AudioEnvelope? {
-        cacheLock.lock()
-        if let hit = cache[url] {
-            cacheLock.unlock()
-            return hit
-        }
-        cacheLock.unlock()
-        guard let env = decode(url: url) else { return nil }
-        cacheLock.lock()
-        cache[url] = env
-        cacheLock.unlock()
-        return env
+    private actor Cache {
+        private var store: [URL: AudioEnvelope] = [:]
+
+        func get(_ url: URL) -> AudioEnvelope? { store[url] }
+
+        func set(_ url: URL, _ env: AudioEnvelope) { store[url] = env }
     }
 
     private static func decode(url: URL) -> AudioEnvelope? {
