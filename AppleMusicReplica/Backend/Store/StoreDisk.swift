@@ -1,6 +1,6 @@
 import Foundation
 
-actor StoreDisk<Key: StoreKey, Value: Codable & Sendable> {
+final class StoreDisk<Key: StoreKey, Value: Codable & Sendable>: Sendable {
     private struct Saved: Codable {
         let version: Int
         let savedAt: Date
