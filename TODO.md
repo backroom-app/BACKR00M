@@ -34,7 +34,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Placeholder artist pages show only a line of text; owner wants fake content on them (fake albums/songs) like a real page.
 - [x] Stats, Song Info and artist pages share one page swipe (PageSwipeDrag); artist pages now catch a page mid-slide too.
 - [x] Library: pencil next to Recently Added turns into a checkmark while you drag albums into your own order; a sort button picks Recently Added, Title, Artist, Year or Custom (saved).
-- [ ] Dragging an album to the top or bottom of the screen does not scroll the Library yet.
+- [x] Dragging an album near the top or bottom of the screen scrolls the Library (owner to check on phone).
 - [x] Favorites are saved in Favorites.json in the Music folder: a plain list of song paths (streamed songs by id).
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
@@ -44,7 +44,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Toolbar spacing differs by screen.
 
 ## Lyrics
-- [ ] (?) Owner to check on phone: Now Playing swipes closed over the lyrics; meaning sheet has no repeated meanings and its text reaches the Genius button.
+- [ ] (?) Owner to check on phone: Now Playing swipes closed (also with the album-page touch watcher on the window); meaning sheet has no repeated meanings and its text reaches the Genius button.
 - [ ] Lyrics load slowly.
 - [ ] Lyric meanings missing (Genius blocks the app): make them work.
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
