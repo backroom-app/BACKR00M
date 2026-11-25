@@ -56,27 +56,27 @@ public struct ViewingExperienceTransitionContext : Swift.CustomStringConvertible
       get
     }
     #if compiler(>=5.3) && $NonescapableTypes
-    public var result: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Result? {
+    public var result: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult? {
       get
     }
     #endif
     public static func == (lhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Status, rhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Status) -> Swift.Bool
   }
-  public struct Result : Swift.Equatable {
-    public static var completed: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Result {
+  public struct TransitionResult : Swift.Equatable {
+    public static var completed: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult {
       get
     }
-    public static func == (lhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Result, rhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Result) -> Swift.Bool
+    public static func == (lhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult, rhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult) -> Swift.Bool
   }
   public var status: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Status {
     get
   }
   #if compiler(>=5.3) && $NonescapableTypes
-  public var from: _SwiftMedia_SwiftUI.ViewingExperience? {
+  public var fromExperience: _SwiftMedia_SwiftUI.ViewingExperience? {
     get
   }
   #endif
-  public var to: _SwiftMedia_SwiftUI.ViewingExperience {
+  public var toExperience: _SwiftMedia_SwiftUI.ViewingExperience {
     get
   }
   public var description: Swift.String {
