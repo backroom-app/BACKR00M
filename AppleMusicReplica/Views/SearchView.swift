@@ -56,6 +56,9 @@ struct SearchView: View {
     @State private var resultsAtTop = true
     @State private var fieldShown = true
     @State private var modulesFocusRequest = 0
+    @State private var pullOffset: CGSize = .zero
+    @State private var pullMode = PullMode.none
+    @State private var pullStart: CGPoint?
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -116,7 +119,8 @@ struct SearchView: View {
                 .scaleEffect(dissolving ? 1.25 : 1)
                 .blur(radius: dissolving ? 24 : 0)
                 .frame(maxWidth: .infinity, alignment: .top)
-                .simultaneousGesture(DragGesture(minimumDistance: 20).onEnded(pullEnded))
+                .offset(pullOffset)
+                .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
                 .gesture(HorizontalPageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe))
                     }
             }
@@ -390,6 +394,7 @@ struct SearchView: View {
     }
 
     private func swipeScope(_ dx: CGFloat) {
+        guard pullMode != .edge, pullMode != .vertical else { return }
         let all = SearchScope.allCases
         guard let index = all.firstIndex(of: scope) else { return }
         _ = scopeDrag.changed(dx, index: index, count: all.count)
@@ -398,6 +403,11 @@ struct SearchView: View {
     private func endScopeSwipe(_ velocity: CGFloat) {
         let all = SearchScope.allCases
         guard scopeDrag.dragging, let index = all.firstIndex(of: scope) else { return }
+        guard pullMode != .edge else {
+            scopeDrag.dragX = 0
+            scopeDrag.settled()
+            return
+        }
         let (target, _) = scopeDrag.ended(velocity: velocity, index: index, count: all.count)
         scopeDrag.dragX = 0
         _ = scopeDrag.landed(target)
@@ -546,15 +556,48 @@ struct SearchView: View {
                 }
     }
 
-    private func pullEnded(_ value: DragGesture.Value) {
+    private enum PullMode { case none, vertical, edge, tabs }
+
+    private static let edgeZone: CGFloat = 30
+    private static let pullTrigger: CGFloat = 60
+
+    private func pullChanged(_ value: DragGesture.Value) {
+        let dx = value.translation.width
         let dy = value.translation.height
-        guard abs(dy) > abs(value.translation.width) * 1.5, abs(dy) > 50 else { return }
-        if dy > 0, resultsAtTop {
+        if pullStart != value.startLocation {
+            pullStart = value.startLocation
+            let fromEdge = value.startLocation.x < Self.edgeZone || value.startLocation.x > availableWidth - Self.edgeZone
+            pullMode = abs(dy) > abs(dx) ? .vertical : (fromEdge ? .edge : .tabs)
+            TouchLog.log("search pull \(pullMode) from x \(Int(value.startLocation.x))")
+        }
+        switch pullMode {
+        case .vertical:
+            let allowed = dy > 0 ? resultsAtTop : resultsAtBottom
+            pullOffset = CGSize(width: 0, height: allowed ? dy * 0.45 : 0)
+        case .edge:
+            pullOffset = CGSize(width: dx * 0.8, height: 0)
+        case .none, .tabs:
+            break
+        }
+    }
+
+    private func pullEnded(_ value: DragGesture.Value) {
+        let mode = pullMode
+        let pulled = pullOffset
+        let spring = Animation.spring(duration: 0.35, bounce: 0.2)
+        switch mode {
+        case .vertical where pulled.height > Self.pullTrigger * 0.45:
             TouchLog.log("search pull down opens keyboard \(scope.rawValue)")
             if scope == .modules { modulesFocusRequest += 1 } else { searchFocused = true }
-        } else if dy < 0, resultsAtBottom {
+            withAnimation(spring) { pullOffset = .zero }
+        case .vertical where pulled.height < -Self.pullTrigger * 0.45:
             TouchLog.log("search pull up dissolves")
             dissolve()
+        case .edge where abs(pulled.width) > 90 || abs(value.predictedEndTranslation.width) > 240:
+            TouchLog.log("search edge swipe dissolves")
+            dissolve()
+        default:
+            withAnimation(spring) { pullOffset = .zero }
         }
     }
 
