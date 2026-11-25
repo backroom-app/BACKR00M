@@ -1,0 +1,80 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.2.4 effective-5.10 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)
+// swift-module-flags: -target arm64-apple-ios26.0 -enable-objc-interop -enable-library-evolution -module-name ObservationPrivate
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.4
+import Observation
+import Swift
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "Observation", iOS 26.0)
+@_originallyDefinedIn(module: "Observation", macOS 26.0)
+public struct ObservationTracking {
+  public struct Options : Swift.SetAlgebra, Swift.Equatable, Swift.ExpressibleByArrayLiteral, Swift.Sendable {
+    public typealias Element = ObservationPrivate.ObservationTracking.Options
+    public typealias ArrayLiteralElement = ObservationPrivate.ObservationTracking.Options
+    public init()
+    public init(arrayLiteral elements: ObservationPrivate.ObservationTracking.Options...)
+    public static var willSet: ObservationPrivate.ObservationTracking.Options {
+      get
+    }
+    public static var didSet: ObservationPrivate.ObservationTracking.Options {
+      get
+    }
+    public static var `deinit`: ObservationPrivate.ObservationTracking.Options {
+      get
+    }
+    public static func == (lhs: ObservationPrivate.ObservationTracking.Options, rhs: ObservationPrivate.ObservationTracking.Options) -> Swift.Bool
+    public func union(_ other: ObservationPrivate.ObservationTracking.Options) -> ObservationPrivate.ObservationTracking.Options
+    public func intersection(_ other: ObservationPrivate.ObservationTracking.Options) -> ObservationPrivate.ObservationTracking.Options
+    public func symmetricDifference(_ other: ObservationPrivate.ObservationTracking.Options) -> ObservationPrivate.ObservationTracking.Options
+    public func contains(_ member: ObservationPrivate.ObservationTracking.Options) -> Swift.Bool
+    public mutating func insert(_ newMember: ObservationPrivate.ObservationTracking.Options) -> (inserted: Swift.Bool, memberAfterInsert: ObservationPrivate.ObservationTracking.Options)
+    #if compiler(>=5.3) && $NonescapableTypes
+    public mutating func remove(_ member: ObservationPrivate.ObservationTracking.Options) -> ObservationPrivate.ObservationTracking.Options?
+    #endif
+    #if compiler(>=5.3) && $NonescapableTypes
+    public mutating func update(with newMember: ObservationPrivate.ObservationTracking.Options) -> ObservationPrivate.ObservationTracking.Options?
+    #endif
+    public mutating func formUnion(_ other: ObservationPrivate.ObservationTracking.Options)
+    public mutating func formIntersection(_ other: ObservationPrivate.ObservationTracking.Options)
+    public mutating func formSymmetricDifference(_ other: ObservationPrivate.ObservationTracking.Options)
+  }
+  public struct Event {
+    public struct Kind : Swift.Equatable, Swift.Sendable {
+      public static var initial: ObservationPrivate.ObservationTracking.Event.Kind {
+        get
+      }
+      public static var willSet: ObservationPrivate.ObservationTracking.Event.Kind {
+        get
+      }
+      public static var didSet: ObservationPrivate.ObservationTracking.Event.Kind {
+        get
+      }
+      public static var `deinit`: ObservationPrivate.ObservationTracking.Event.Kind {
+        get
+      }
+      public static func == (lhs: ObservationPrivate.ObservationTracking.Event.Kind, rhs: ObservationPrivate.ObservationTracking.Event.Kind) -> Swift.Bool
+    }
+    public var kind: ObservationPrivate.ObservationTracking.Event.Kind {
+      get
+    }
+    public func matches<Subject>(_ keyPath: Swift.PartialKeyPath<Subject>) -> Swift.Bool where Subject : Observation.Observable
+    public func cancel()
+  }
+  public struct Token : ~Swift.Copyable {
+    deinit
+    public func cancel()
+  }
+}
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "Observation", iOS 26.0)
+@_originallyDefinedIn(module: "Observation", macOS 26.0)
+public func withObservationTracking<T, E>(options: ObservationPrivate.ObservationTracking.Options, _ apply: () throws(E) -> T, onChange: @escaping @Sendable (ObservationPrivate.ObservationTracking.Event) -> Swift.Void) throws(E) -> T where E : Swift.Error, T : ~Copyable
+#if compiler(>=5.3) && $IsolatedAny
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "Observation", iOS 26.0)
+@_originallyDefinedIn(module: "Observation", macOS 26.0)
+public func withContinuousObservation(options: ObservationPrivate.ObservationTracking.Options, apply: @escaping @isolated(any) @Sendable (ObservationPrivate.ObservationTracking.Event) -> Swift.Void) -> ObservationPrivate.ObservationTracking.Token
+#endif

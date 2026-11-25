@@ -4,6 +4,7 @@ import Combine
 import Observation
 import AppIntents
 import SwiftUIPrivate
+import ObservationPrivate
 
 extension MCUI {
 
@@ -923,9 +924,9 @@ extension MCUI.NPVM {
         func fn_1cdffb04c(_ oldLayout: MCUI.DeviceMetricsLayout?) {
             let layout = windowProperties.deviceMetrics?.layout   // 0x1cdffb0f0, 0x1cdffb154, 0x1cdffb164
             // 0x1cdffb184, 0x1cdffb1e8, 0x1cdffb1f4
-            unread_1cdffb234({   // 0x1cdffd504
+            withObservationTracking(options: .didSet, {   // 0x1cdffb234, 0x1cdffd504
                 self.fn_1cdffb278(oldLayout, layout)
-            }, { [weak self] in   // 0x1cdffd52c, 0x1cdffb8ec
+            }, onChange: { [weak self] _ in   // 0x1cdffd52c, 0x1cdffb8ec
                 _ = MCUI.fn_1cdffd96c(name: nil, priority: nil, executorPreference: nil) { @MainActor in   // 0x1cdffba00
                     self?.fn_1cdffb04c(layout)   // 0x1cdffba2c, 0x1cdffbb28
                 }
@@ -1308,9 +1309,6 @@ extension AsyncSequence where Element: Equatable {
     }
 }
 // 0x1cdee44d4
-@MainActor private func unread_1cdffb234(_ apply: @MainActor () -> Void, _ onChange: @escaping @MainActor () -> Void) {
-    withObservationTracking({ apply() }, onChange: { MainActor.assumeIsolated { onChange() } })
-}
 extension MCUI {
     // 0x1cdfb49a8, 0x1e79089e0
     static let global_1e79089e8 = Double(Float(bitPattern: 0x3c088889) / UIAnimationDragCoefficient())
