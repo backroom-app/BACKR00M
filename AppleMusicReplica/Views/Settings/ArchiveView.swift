@@ -2,7 +2,7 @@ import AVFoundation
 import SwiftUI
 
 struct ArchiveView: View {
-    @ObservedObject private var library = MediaLibrary.shared
+    private let state = LibraryState.shared
     @State private var files: [LibraryScanner.ArchivedAudioFile] = []
     @State private var tags: [String: MediaItem] = [:]
     @State private var selection: Set<String> = []
@@ -118,15 +118,17 @@ struct ArchiveView: View {
         return item
     }
 
+    private var libraryAlbums: [LocalAlbum] { state.albumIDs.compactMap(state.album) }
+
     private func libraryArtwork(for item: MediaItem, stem: String) -> URL? {
         if let key = ArtworkStore.albumKey(for: item),
-           let art = library.albums.first(where: { album in
+           let art = libraryAlbums.first(where: { album in
                album.tracks.contains { ArtworkStore.albumKey(for: $0) == key }
            })?.artworkURL {
             return art
         }
         let title = ArchiveTitle.songTitle(fromFileStem: stem).lowercased()
-        return library.albums.first { album in
+        return libraryAlbums.first { album in
             album.tracks.contains { $0.title.lowercased() == title }
         }?.artworkURL
     }
@@ -143,7 +145,7 @@ struct ArchiveView: View {
         }
         selection.subtract(ids)
         reload()
-        Task { await library.refresh(forceScan: true) }
+        Task { await MediaLibrary.shared.refresh(forceScan: true) }
     }
 
     private func delete(_ ids: Set<String>) {
