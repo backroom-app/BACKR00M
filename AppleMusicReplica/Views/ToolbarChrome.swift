@@ -95,8 +95,20 @@ extension View {
         swipeActions(edge: .trailing) {
             Button(role: .destructive, action: action) {
                 Label("Delete", systemImage: "trash")
+                    .labelStyle(.iconOnly)
             }
             .tint(.red)
+        }
+    }
+
+    func iconSwipeAction(_ title: String, icon: String, edge: HorizontalEdge, tint: Color,
+                         _ action: @escaping () -> Void) -> some View {
+        swipeActions(edge: edge) {
+            Button(action: action) {
+                Label(title, systemImage: icon)
+                    .labelStyle(.iconOnly)
+            }
+            .tint(tint)
         }
     }
 }

@@ -29,6 +29,8 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Go to Album / Go to Artist close Now Playing and open the page in Library (`LibraryJump`) | `scripts/library-jump-one-path.sh` + `scripts/tests/library-jump.test.sh` (gate) |
 | No touch-down drag running alongside other gestures (it holds the finger, so Now Playing can't be swiped closed); read the touch point from `LastTouch` |  `scripts/np-no-touch-trackers.sh` + test (gate) |
 | Lyric lines sharing one meaning show one page in the meaning sheet (`MeaningPages`) | `scripts/tests/meaning-pages.test.sh` (gate) |
+| Finding the scroll view a view sits in goes through `UIView.enclosingScrollView` | `scripts/one-enclosing-scroll.sh` + test (gate) |
+| Library custom-order drag scrolls the page near the top or bottom edge (`AlbumOrder.edgeScrollSpeed`, `DragEdgeScroller`) | `scripts/tests/album-order.test.sh` (gate) |
 | "Did the list change" memos use `VersionedMemo` keyed on a version the source bumps (`MediaLibrary.libraryVersion`, `LocalSearchIndex.songsVersion`): no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
@@ -38,6 +40,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | A section holding only one button uses `ListActionSection` (no box around a lone button) | `scripts/lone-button-section.py` + test (gate) |
 | Action buttons never sit inside a list box: they go in a `ListActionSection` above or below it; red buttons are the system `DestructiveButton` | `scripts/button-outside-box.py` + test (gate) |
 | No Done buttons: name the action (Save) or let the sheet close by swiping down | `scripts/no-done-button.sh` + test (gate) |
+| Swipe actions show the icon only and go through `deleteSwipeAction` / `iconSwipeAction` (ToolbarChrome.swift): no direct `swipeActions`, `onDelete` or `swipeToDelete` | `scripts/delete-swipe-one-way.sh` + `scripts/tests/delete-swipe.test.sh` (gate) |
 | Sheet heights only through `.sheetHeights(...)`: the drag bar shows only when the sheet can go from half to full screen | `scripts/sheet-heights.sh` + test (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
