@@ -250,72 +250,12 @@ extension MCUI {
     #endif
 }
 
-#if MCUI_UNREAD
 // 0x1ce14e768, 0x1ce1ddd48, 0x1ce14e750, 0x1ce150f0c, 0x1ce1420c0
-
-// 0x1ce14e750
-// 0x1ce150f0c
-// 0x1ce14e768
-// 0x1ce1ddd48
-// 0x1cdeb0b24
-// 0x1ce14e780
-// 0x1ce14e738
-
-// 0x1cdff6670
-// 0x1cdff6930, 0x1cdff6670
-import SwiftUI
-
-extension TrailingView.ApplyAccessibilitySortPriority {
-
-    // 0x1cdff6670
-    func body(content: _ViewModifier_Content<Self>) -> some View {
-
-        // 0x1cdff66a0, 0x1cdff66a8
-        let envMetadata = EnvironmentValues.self
-
-        // 0x1cdff66ac, 0x1cdff6718
-        // 0x1cdff6704, 0x1e8d38a30
-        // 0x1cdff6720, 0x1cdff6744
-        var envTemp = MCUI.fn_1cdee07b4(_environment) // 0x1cdee07b4
-
-        // 0x1cdff6748, 0x1cdff6768
-        // 0x1ce11a738
-        let items: [TrailingEntry] = MCUI.fn_1ce11a738(layout(envTemp).values) // 0x1ce11a738
-
-        // 0x1cdff677c
-        var priority: Double = 0.0
-
-        // 0x1cdff6778, 0x1cdff6780, 0x1cdff6898
-        // 0x1cdff6788, 0x1cdff6798
-        for entry in items {
-            // 0x1cdff67f8, 0x1cdff6800
-            // 0x1cdff67fc, 0x1cdff67a4, 0x1cdff67d4
-            if entry.flag < 0 {
-                continue
-            }
-
-            // 0x1cdff6800, 0x1cdff6808
-            if entry.name == "Center" {
-                // 0x1cdff6860, 0x1cdff6890, 0x1cdff6894
-                priority = 1.0
-                break
-            }
-
-        }
-
-        // 0x1cdff689c
-        // 0x1cdff68a0, 0x1cdff68b8
-        // 0x1d0149f00, 0x1e0108000
-        // 0x1cdff6900, 0x1cdff6904
-        // 0x1cdff6904
-        return content.accessibilitySortPriority(priority)
-    }
-}
-
+// 0x1cdeb0b24, 0x1ce14e780, 0x1ce14e738
+// 0x1cdff6670, 0x1cdff6930
 // 0x1cdee07b4, 0x1ce11a738, 0x1cdeee444
 // 0x1cdeef228, 0x1d013ed40
 // 0x1d0178180, 0x1d013fab0, 0x1d013fe10
-#endif
 
 
 
