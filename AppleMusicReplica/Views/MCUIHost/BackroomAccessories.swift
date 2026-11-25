@@ -169,6 +169,17 @@ struct BackroomAnchorView: UIViewRepresentable {
     }
 }
 
+struct BackroomSheetHost<Content: View>: View {
+    let content: Content
+    let close: () -> Void
+    @State private var presented = true
+
+    var body: some View {
+        Color.clear
+            .sheet(isPresented: $presented, onDismiss: close) { content }
+    }
+}
+
 @MainActor enum BackroomPresenter {
     @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
         func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
@@ -176,7 +187,17 @@ struct BackroomAnchorView: UIViewRepresentable {
     private static let keepPopover = KeepPopover()
 
     static func addToPlaylist(_ track: MediaItem, from view: UIView?) {
-        present(UIHostingController(rootView: AddToPlaylistSheet(items: [track])), from: view)
+        presentSheet(AddToPlaylistSheet(items: [track]), from: view)
+    }
+
+    static func presentSheet<Content: View>(_ content: Content, from view: UIView?) {
+        guard var top = view?.window?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        let presenter = top
+        let host = UIHostingController(rootView: BackroomSheetHost(content: content, close: { [weak presenter] in presenter?.dismiss(animated: false) }))
+        host.view.backgroundColor = .clear
+        host.modalPresentationStyle = .overFullScreen
+        presenter.present(host, animated: false)
     }
 
     static func trackInfo(_ track: MediaItem, from view: UIView?) {
