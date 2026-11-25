@@ -102,7 +102,7 @@ extension MCUI {
     }
 
     // 0x1cdfe7fc8
-    static let global_1e63782e8 = Color(uiColor: UIColor.secondaryLabelColor)
+    static let global_1e63782e8 = Color(uiColor: UIColor.secondaryLabel)
 
     // 0x1ce13d0d0, 0x1ce24875c
     struct BackwardsTransportButton<A: NowPlayingController>: View {
