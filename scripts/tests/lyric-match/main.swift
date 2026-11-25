@@ -13,5 +13,15 @@ expect(LyricMatch.firstLine(in: song, matching: "cafe"), "Café del Mar", "ignor
 expect(LyricMatch.firstLine(in: song, matching: "real life is this"), nil, "a phrase across two lines does not match one line")
 expect(LyricMatch.firstLine(in: song, matching: "  "), nil, "blank query matches nothing")
 
+let index = LyricSearchIndex(songs: [
+    (name: "Bohemian Rhapsody Queen", lines: song),
+    (name: "Bohemian Rhapsody Queen", lines: song),
+    (name: "Other Song Someone", lines: ["Nothing here", "Just a fantasy too"]),
+])
+let found = index.matches("fantasy")
+expect(found.map { "\($0.song)" }.joined(separator: ","), "0,2", "the same song and line shows once, others still show")
+expect(found.first?.line, "Is this just fantasy?", "returns the original line, not the folded one")
+expect(index.matches(" ").isEmpty ? nil : "hits", nil, "blank query finds nothing")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: lyric match")
