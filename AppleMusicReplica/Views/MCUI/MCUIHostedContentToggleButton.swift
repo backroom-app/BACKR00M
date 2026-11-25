@@ -22,7 +22,7 @@ extension MCUI {
         }
 
         // 0x1ce124664, 0x1cdec2a44
-        var content: some View {
+        @MainActor var content: some View {
             ToggleButton(hostedContentID: hostedContentID, label: label, isEnabled: isEnabled)   // 0x1cdee9334, 0x1cdec263c
         }
     }
