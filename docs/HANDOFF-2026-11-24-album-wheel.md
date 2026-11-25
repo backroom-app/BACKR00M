@@ -14,7 +14,7 @@ The album page's button row is a wheel of glass carts (local albums only, when t
 - Carts ride a flat circle seen in perspective (farther = smaller and pulled toward the middle).
 - Each cart turns with the wheel in real 3D; the tilt is flattened into one 2D outline (`TiltedCapsule`) used by the glass AND the white fill, and the icon/text use the same projection and are clipped to it. System glass cannot be 3D-rotated, so never put `rotation3DEffect` or `scaleEffect` on the glass itself.
 - Backs show while spinning (mirrored icon/text), carts fade out toward the back.
-- Glass in the wheel is not interactive (interactive glass swelled on press and pulled away from the white).
+- Glass in the wheel is interactive (press and drag to fiddle like system liquid glass); the main cart's glass is tinted white so the white swells with it (owner, Nov 24 night).
 - Swipe = half rotation (200pt drag) landing with the original spring (response 0.55, damping 0.8, run by FrameDriver so it can be caught). Flick = first fidget version: extra half turns for every 700 pt/s over 400, up to 6 total, cubic ease-out. Owner rejected faster defaults and the capped one-rotation version.
 - Haptics: only the firm tick (`PageSwipeHaptic.tick`): 1 per half turn on normal swipes, 5 per half turn on fast spins. The soft swipe/landing tap was removed from the wheel (owner felt it as a second tap); don't re-add it. Flick needs 850 pt/s per extra half turn over 400.
 - Spin is driven by `FrameDriver` (display link), not SwiftUI animation, so it can be caught.
