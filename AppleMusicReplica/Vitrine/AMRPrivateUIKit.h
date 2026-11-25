@@ -108,6 +108,17 @@ extern float UIAnimationDragCoefficient(void);
 
 @interface NSObject (AMRPrivateMCUIOutputDevice)
 @property (nonatomic, readonly) uint32_t deviceType;
+@property (nonatomic, readonly) BOOL isLocalDevice;
+@property (nonatomic, readonly) uint32_t deviceSubtype;
+@end
+
+@class AVAudioFormat;
+@interface ATAudioTapDescription : NSObject
+- (instancetype)initProcessTapWithFormat:(AVAudioFormat *)format PID:(pid_t)pid;
+@end
+
+@interface ATAudioTap : NSObject
+- (instancetype)initWithTapDescription:(ATAudioTapDescription *)tapDescription;
 @end
 
 @interface MPAVRoutingController : NSObject
@@ -271,5 +282,28 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) long long currentThermalLevel;
 - (void)registerObserver:(id)observer;
 - (void)unregisterObserver:(id)observer;
+@end
+NS_ASSUME_NONNULL_END
+
+#import <IOSurface/IOSurfaceRef.h>
+#import <IOSurface/IOSurfaceObjC.h>
+NS_ASSUME_NONNULL_BEGIN
+extern NSString * const kUIRenderingDestinationGamut;
+extern NSString * const kUIRenderingDestinationBufferFormat;
+extern IOSurfaceRef _Nullable _UIRenderingBufferCreate(NSDictionary *options, CGFloat width, CGFloat height) CF_RETURNS_RETAINED;
+extern CGImageRef _Nullable _UIRenderingBufferCreateCGImage(IOSurfaceRef buffer, NSDictionary * _Nullable options) CF_RETURNS_RETAINED;
+extern CGFloat _UIRenderingBufferGetHeadroom(IOSurfaceRef buffer);
+@interface FBSDisplayConfiguration : NSObject
+@property (nonatomic, readonly, copy) NSString *name;
+@end
+@interface UIScreen (AMRPrivateSnapshot)
+@property (nonatomic, readonly) NSInteger gamut;
+@property (nullable, nonatomic, readonly) FBSDisplayConfiguration *displayConfiguration;
+@end
+@interface NSObject (AMRCGImageBuilder)
+- (nullable CGImageRef)buildCGImage CF_RETURNS_RETAINED;
+@end
+@interface IOSurface (AMRPrivateSnapshot)
+- (nullable NSObject *)CGImageBuilder;
 @end
 NS_ASSUME_NONNULL_END
