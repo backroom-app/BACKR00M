@@ -13,7 +13,10 @@ import Foundation
 final class LocalSearchIndex: ObservableObject {
     static let shared = LocalSearchIndex()
 
-    @Published private(set) var songs: [MediaItem] = []
+    @Published private(set) var songs: [MediaItem] = [] {
+        didSet { songsVersion += 1 }
+    }
+    private(set) var songsVersion = 0
     @Published private(set) var albums: [LocalAlbum] = []
 
     private init() {}
