@@ -63,6 +63,7 @@ a {
 
 .site-header {
   position: fixed;
+  background: linear-gradient(var(--bg) 1rem, transparent 1rem);
   top: 0;
   left: 0;
   right: 0;
