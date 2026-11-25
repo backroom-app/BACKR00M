@@ -12,7 +12,7 @@ xcodebuild test -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
   -destination "id=$DEVICE" -derivedDataPath build/unit-tests \
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" $args > "$out" 2>&1
 code=$?
-grep -a -E "Test Case .*(passed|failed)|error:|XCTAssert|Executed|TEST (SUCCEEDED|FAILED)|\*\* " "$out"
+grep -a -E "Test Case .*(passed|failed)|error:|^ld: |^Undefined symbol|^duplicate symbol|XCTAssert|Executed|TEST (SUCCEEDED|FAILED)|\*\* " "$out"
 ran=$(grep -a -E "^Test Case .*(passed|failed)" "$out" | wc -l | tr -d ' ')
 rm -f "$out"
 (( code == 0 )) || exit $code
