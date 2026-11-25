@@ -275,7 +275,7 @@ final class LibraryContainerTests: XCTestCase {
         XCTAssertEqual(restored.queue.first?.localFileURL?.path, expected)
     }
 
-    func testMissingFileFallsBackToLibrarySongWithSameFilename() throws {
+    @MainActor func testMissingFileFallsBackToLibrarySongWithSameFilename() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let real = dir.appendingPathComponent("x.flac")
