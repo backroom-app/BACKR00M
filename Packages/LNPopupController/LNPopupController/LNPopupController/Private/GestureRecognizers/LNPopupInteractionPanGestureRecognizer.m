@@ -167,6 +167,11 @@
 		return NO;
 	}
 	
+	if([otherGestureRecognizer.view isKindOfClass:UIWindow.class])
+	{
+		return NO;
+	}
+	
 	if([self.forwardedDelegate respondsToSelector:_cmd])
 	{
 		return [self.forwardedDelegate gestureRecognizer:gestureRecognizer shouldRequireFailureOfGestureRecognizer:otherGestureRecognizer];
