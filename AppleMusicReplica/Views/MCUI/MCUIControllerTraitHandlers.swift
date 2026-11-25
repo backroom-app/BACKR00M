@@ -119,10 +119,10 @@ extension MCUI.NPVM {
 
         // 0x1cdfcc420
         func placements(for deviceMetrics: DeviceMetrics) -> Set<MCUI.ArtworkPlacement> {
-            if Self.unread_1cdfcc2dc(deviceMetrics) {                     // 0x1cdfcc454
+            if Self.fn_1cdfcc2dc(deviceMetrics) {                         // 0x1cdfcc454
                 return placements
             }
-            return Self.unread_1ee6a36f8()                                // 0x1cdfcc4a4
+            return [.default, .header, .miniPlayer]                       // 0x1ee6a36f8, 0x1cdee21dc
         }
 
         // 0x1cdfcc4a8
@@ -142,22 +142,31 @@ extension MCUI.NPVM {
 
         // 0x1cdfcc4e4
         static func == (lhs: Self, rhs: Self) -> Bool {
-            unread_1cdfcd9f0(lhs, rhs)
+            fn_1cdfcd9f0(lhs, rhs)
         }
 
-        // UNREAD 0x1cdfcc2dc
-        static func unread_1cdfcc2dc(_ deviceMetrics: DeviceMetrics) -> Bool {
-            fatalError("UNREAD 0x1cdfcc2dc")
+        // 0x1cdfcc2dc
+        static func fn_1cdfcc2dc(_ deviceMetrics: DeviceMetrics) -> Bool {
+            if MCUI.Features.fn_1cded5938.isEnabled {                     // 0x1cdfcc350
+                return true
+            }
+            guard deviceMetrics.layout == .compact else { return false }  // 0x1cdfcc36c
+            if uiEnhancedLandscapeEnabled() {                             // 0x1cdfcc37c
+                let size = deviceMetrics.size!                            // 0x1cdfcc418
+                guard size.width < 500 else { return false }              // 0x1cdfcc3a0
+                let threshold: CGFloat = deviceMetrics.sizeClass == .class1 ? 600 : 800   // 0x1cdfcc3c8
+                return threshold < size.height                            // 0x1cdfcc3d0
+            }
+            return UIDevice.current.userInterfaceIdiom != .pad            // 0x1cdfcc3f4
         }
 
-        // UNREAD 0x1ee6a36f8
-        static func unread_1ee6a36f8() -> Set<MCUI.ArtworkPlacement> {
-            fatalError("UNREAD 0x1ee6a36f8")
-        }
-
-        // UNREAD 0x1cdfcd9f0
-        static func unread_1cdfcd9f0(_ lhs: Self, _ rhs: Self) -> Bool {
-            fatalError("UNREAD 0x1cdfcd9f0")
+        // 0x1cdfcd9f0
+        static func fn_1cdfcd9f0(_ lhs: Self, _ rhs: Self) -> Bool {
+            guard lhs.image == rhs.image else { return false }            // 0x1cdfcdae0
+            guard lhs.nonOptionalPrimaryArtwork == rhs.nonOptionalPrimaryArtwork else { return false }   // 0x1cdfcdb50
+            guard lhs._miniPlayerArtwork == rhs._miniPlayerArtwork else { return false }   // 0x1cdfcdb64
+            guard lhs._metadataArtwork == rhs._metadataArtwork else { return false }       // 0x1cdfcdcf8
+            return lhs.placements == rhs.placements                       // 0x1ce19c884
         }
     }
 }
