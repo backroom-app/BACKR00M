@@ -274,6 +274,160 @@ extension MCUI.NowPlayingViewController {
         incoming.isActive = true                                         // 0x1ce1b5a68
     }
 
+    // 0x1ce1c1e00
+    func fn_1ce1c1e00(_ presented: UIViewController) -> AnimationController {
+        let animator = fn_1ce1ba788()                                    // 0x1ce1c1e20
+        if let tabController = fn_1cdeeddac() {                          // 0x1ce1c1e28
+            if isMiniPlayerInstalled {                                   // 0x1ce1c1e34
+                fn_1ce1bac2c(animator, tabController)                    // 0x1ce1c1e44
+                return animator
+            }
+        }
+        if let content = presented as? MCUI.ContentViewController {      // 0x1cdeee0bc, 0x1ce1c1e60
+            fn_1ce1b57ec(content)                                        // 0x1ce1c1e6c
+            fn_1ce1bad04()                                               // 0x1ce1c1e70
+            backdropView!.frame = content.view.bounds                    // 0x1e790e8a0, 0x1ce1c1e90..0x1ce1c1ed0
+        }
+        return animator
+    }
+
+    // 0x1ce1c1efc
+    func fn_1ce1c1efc() -> AnimationController {
+        let animator = fn_1ce1ba788()                                    // 0x1ce1c1f64
+        animator.isReversed = true                                       // 0x1ce1c1f78
+        if let tabController = fn_1cdeeddac(), isMiniPlayerInstalled {   // 0x1ce1c1f7c, 0x1ce1c1f88
+            fn_1ce1bac2c(animator, tabController)                        // 0x1ce1c1f9c
+            animator.addNoninteractiveCompletion { [weak self] _ in      // 0x1ce1c1fc0, 0x1ce1c205c
+                self?.fn_1ce1ba970()                                     // 0x1ce1c2c5c
+            }
+            return animator
+        }
+        UIView.performWithoutAnimation {                                 // 0x1ce1c2150
+            self.fn_1ce1bad04()                                          // 0x1ce1c2c38
+        }
+        let frame = hostingViewController!.view.frame                    // 0x1e790ea88, 0x1ce1c21bc
+        let height = hostingViewController!.view.frame.height            // 0x1ce1c2204, 0x1ce1c222c
+        animator.sourceFrame = CGRect(x: frame.origin.x, y: frame.origin.y + height, width: frame.size.width, height: frame.size.height)   // 0x1ce1c2230, 0x1ce1c2244
+        return animator
+    }
+
+    // 0x1ce1ba788
+    func fn_1ce1ba788() -> AnimationController {
+        AnimationController(nowPlayingVC: self)                          // 0x1ce1bca54, 0x1ce1ba7f4
+    }
+
+    // 0x1cdeeddac
+    func fn_1cdeeddac() -> UITabBarController? {
+        hostingViewController as? UITabBarController                     // 0x1e790ea88, 0x1cdeedde8
+    }
+
+    // 0x1ce1bac2c
+    func fn_1ce1bac2c(_ animator: AnimationController, _ tabController: UITabBarController) {
+        let view = tabController.view!                                   // 0x1ce1bac54
+        let frame = collapsedVC!.miniPlayerContainer.frame               // 0x1ce1bac84
+        animator.sourceFrame = view.convert(frame, from: collapsedVC!.miniPlayerContainer)   // 0x1ce1baca0, 0x1ce1bacf4
+    }
+
+    // 0x1ce1ba970
+    func fn_1ce1ba970() {
+        guard let collapsed = collapsedVC else { return }                // 0x1ce1ba9b4
+        collapsed.miniPlayerContainer.hidesBackground = false            // 0x1ce1ba9ec..0x1ce1baa7c
+    }
+
+    // 0x1ce1bad04
+    func fn_1ce1bad04() {
+#if MCUI_APPLE_INTERNAL
+        let hostingView = _UIHostingView(rootView: MCUI.MiniPlayerSnapshotView<Controller>(controller: nowPlayingController, routeObserver: routeObserver, __presentation: LazyState(wrappedValue: MCUI.NPVM.Presentation())))   // 0x1ce177a14, 0x1ce1765d0, 0x1ce175194, 0x1ce1bae20
+        let collapsed = collapsedVC!                                     // 0x1ce1bae2c
+        collapsed.contentView = hostingView                              // 0x1ce1bae44, 0x1ce1bae78
+        miniPlayerSnapshotView = hostingView                             // 0x1e790eaa0, 0x1ce1bae8c
+#endif
+    }
+
+    // 0x1ce1c1d00
+    func fn_1ce1c1d00(_ coordinator: (any UIViewControllerTransitionCoordinator)?) {
+        guard let coordinator, !coordinator.isAnimated else { return }   // 0x1ce1c1d4c, 0x1ce1c1d58
+        if let to = coordinator.viewController(forKey: .to) as? MCUI.ContentViewController {   // 0x1ce1c1d70, 0x1ce1c1d94
+            fn_1ce1b57ec(to)                                             // 0x1ce1c1d9c
+        }
+        nowPlayingController.viewModel.presentation.playerStyle = .fullScreen   // 0x1ce1c1db0..0x1ce1c1de4
+    }
+
+    // 0x1ce1b74d0
+    func fn_1ce1b74d0(_ presentationController: UIPresentationController) {
+        guard let sheet = presentationController as? UISheetPresentationController else { return }   // 0x1ce1b7548
+        guard let coordinator = sheet.presentedViewController.transitionCoordinator else { return }   // 0x1ce1b7550, 0x1ce1b7560
+        let lifecycle = nowPlayingController.viewModel.lifecycle                 // 0x1ce1b759c, 0x1ce1b75a4
+        if lifecycle.transitionPhase == .dismissingInteractively {               // 0x1ce1b75b4
+            lifecycle.fn_1ce18f6c8(.dismissingInteractively)                     // 0x1ce1b75c4
+        } else {
+            lifecycle.transitionPhase = .dismissingInteractively                 // 0x1ce1b7664
+        }
+        coordinator.notifyWhenInteractionChanges { [self] context in             // 0x1ce1b7704
+            fn_1ce1b782c(context)                                                // 0x1ce1c2924
+        }
+        coordinator.animate(alongsideTransition: { _ in                          // 0x1cdecfed8
+        }, completion: { [nowPlayingController, self] context in                 // 0x1ce1b77f0
+            fn_1ce1b7cf4(context, nowPlayingController)                          // 0x1ce1c2944
+        })
+    }
+
+    // 0x1ce1b782c
+    func fn_1ce1b782c(_ context: any UIViewControllerTransitionCoordinatorContext) {
+        if context.isInteractive { return }                                      // 0x1ce1b7890
+        let cancelled = context.isCancelled                                      // 0x1ce1b789c
+        let lifecycle = nowPlayingController.viewModel.lifecycle                 // 0x1ce1b78c4, 0x1ce1b78cc
+        if cancelled {
+            if lifecycle.transitionPhase == .expandingAfterCancelledDismissal {  // 0x1ce1b78e0
+                lifecycle.fn_1ce18f6c8(.expandingAfterCancelledDismissal)        // 0x1ce1b78f0
+            } else {
+                lifecycle.transitionPhase = .expandingAfterCancelledDismissal    // 0x1ce1b79ac
+            }
+            UIView.performWithoutAnimation {                                     // 0x1ce1b7a90
+                self.fn_1ce1b9f0c()                                              // 0x1ce1c2a00
+            }
+            dismissalCancellationAnimator?.stopAnimation(true)                   // 0x1e790e7b0, 0x1ce1b7adc
+            let animator = UIViewPropertyAnimator()                              // 0x1ce1b7aec
+            animator.addAnimations {                                             // 0x1ce1b7b80
+                self.fn_1ce1ba13c(true)                                          // 0x1ce1c2a24
+            }
+            animator.startAnimation()                                            // 0x1ce1b7b90
+            dismissalCancellationAnimator = animator                             // 0x1ce1b7b9c
+        } else {
+            if lifecycle.transitionPhase == .collapsing {                        // 0x1ce1b78fc
+                lifecycle.fn_1ce18f6c8(.collapsing)                              // 0x1ce1b790c
+            } else {
+                lifecycle.transitionPhase = .collapsing                          // 0x1ce1b7c3c
+            }
+            if isMiniPlayerInstalled {                                           // 0x1ce1b7c4c
+                let expanded = expandedVC!                                       // 0x1ce1b7c5c
+                let style = collapsedVC!.miniPlayerContainer.traitCollection.userInterfaceStyle   // 0x1ce1b7c6c..0x1ce1b7ca4
+                expanded.fn_1ce1b6a6c(style, 1)                                  // 0x1ce1b7cc0
+            }
+        }
+    }
+
+    // 0x1ce1b7cf4
+    func fn_1ce1b7cf4(_ context: any UIViewControllerTransitionCoordinatorContext, _ controller: Controller) {
+        if context.isCancelled {                                                 // 0x1ce1b7dac
+            let lifecycle = controller.viewModel.lifecycle                       // 0x1ce1b7dc8, 0x1ce1b7dd0
+            if lifecycle.transitionPhase == .expanded {                          // 0x1ce1b7de8
+                lifecycle.fn_1ce18f6c8(.expanded)                                // 0x1ce1b7df8
+            } else {
+                lifecycle.transitionPhase = .expanded                            // 0x1ce1b7e90
+            }
+            let expanded = expandedVC!                                           // 0x1ce1b7ea4
+            expanded.fn_1ce1bf778().removeFromSuperview()                        // 0x1ce1b7eb4, 0x1ce1b7ebc
+            if let sheet = expanded.sheetPresentationController { sheet._setNonLargeBackground(nil) }   // 0x1ce1b7ee0
+            if let sheet = expanded.sheetPresentationController { sheet._setLargeBackground(nil) }      // 0x1ce1b7f04
+            fn_1ce1b9b08()                                                       // 0x1ce1b7f14
+            Task { @MainActor [self] in                                          // 0x1ce1b809c, 0x1ce1b80f8
+                self.fn_1ce1b61b0()                                              // 0x1ce1b81c0
+            }
+        }
+        dismissalCancellationAnimator = nil                                      // 0x1ce1b80cc
+    }
+
     func setSystemGlass() {
         let lifecycle = nowPlayingController.viewModel.lifecycle         // 0x1ce1b9c48
         let phase = lifecycle.transitionPhase                            // 0x1ce1b9cc4

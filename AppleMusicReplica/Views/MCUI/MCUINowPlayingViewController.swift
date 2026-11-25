@@ -766,11 +766,9 @@ extension MCUI {
             self.nowPlayingController = nowPlayingController                    // 0x1cded4bb4
             super.init(nibName: nil, bundle: nil)                               // 0x1cded4c14
             let viewModel = nowPlayingController.viewModel                      // 0x1cded4c40
-            #if MCUI_UNREAD
             let backgroundArtwork = viewModel.backgroundArtwork                 // 0x1cded4c54
             backgroundArtwork.snapshotter = self                                // 0x1cded4c74
             fn_1cdf5b094(backgroundArtwork)                                     // 0x1cded4c80
-            #endif
             nowPlayingController.viewModel.pendingTransition                    // 0x1cded4cb8
                 .sink { [weak self, nowPlayingController] destination in        // 0x1cded4da0
                     self?.fn_1ce1b4f9c(destination, nowPlayingController)       // 0x1ce1c2b78
@@ -1076,6 +1074,11 @@ extension MCUI {
             fn_1ce1c1d00(transitionCoordinator)                             // 0x1ce1ba8b0
         }
 
+        // 0x1ce1b81f4
+        func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
+            fn_1ce1b74d0(presentationController)                            // 0x1ce1b822c
+        }
+
         // 0x1ce24c570
         final class AnimationController: _UISheetAnimationController {
             var nowPlayingVC: NowPlayingViewController<Controller>   // 0x1e6368cc8, 0x1ce1bca08
@@ -1148,6 +1151,34 @@ extension MCUI {
         // 0x1e790ea90
         // 0x1cdeee0bc, 0x1e6368e30
         // 0x1ce1bdf84
+    }
+}
+
+// 0x1ee6b9720, 0x1ce217b40, 0x1ce1bd2f0
+extension MCUI.NowPlayingViewController: MCUI.NPVM.BackgroundArtworkSnapshotter {
+    // 0x1ce1bca6c, 0x1ce1bcbc8
+    func fn_1ce1bca6c(_ inputs: MCUI.NPVM.BackgroundArtworkSnapshotInputs) async -> UIImage? {
+        guard let window = view.window else { return nil }                                       // 0x1ce1bcc08, 0x1ce1bcc1c, 0x1ce1bcc34
+        let signposter = MCUI.global_1e7906e40                                                   // 0x1ce1bcc38, 0x1ce1bcc60
+        var signpost = MCUI.SingleFireSignpost(
+            signposter: signposter,
+            name: "Take Background Snapshot",                                                    // 0x1ce1bccb4
+            id: OSSignpostID(log: signposter.logHandle),                                         // 0x1ce1bcccc, 0x1ce1bccd4
+            state: nil                                                                           // 0x1ce1bcc8c
+        )
+        signpost.begin(nil)                                                                      // 0x1ce1bccf0, 0x1ce1bcd04, 0x1cdebd834
+        if MCUI.Features.fn_1cded5938.isEnabled {                                                // 0x1ce1bcd38, 0x1ce1bcd78, 0x1cdebcad8
+            let image = await fn_1cdfbe794(inputs, window)                                       // 0x1ce1bce14
+            signpost.end()                                                                       // 0x1ce1bd0e4, 0x1cdf6fc68
+            return image                                                                         // 0x1ce1bd0f4
+        }
+        guard let screen = window.windowScene?.screen else {                                     // 0x1ce1bce28, 0x1ce1bce3c
+            signpost.end()                                                                       // 0x1ce1bcf10, 0x1cdf6fc68
+            return nil
+        }
+        let image = await fn_1ce09d178(inputs.image, CGRect(origin: .zero, size: inputs.viewGeometry.size), screen)   // 0x1ce1bce58, 0x1ce1bcf04
+        signpost.end()                                                                           // 0x1ce1bd250
+        return image
     }
 }
 #endif
