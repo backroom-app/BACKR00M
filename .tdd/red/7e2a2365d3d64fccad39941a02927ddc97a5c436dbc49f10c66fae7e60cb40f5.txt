@@ -1,0 +1,21 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-11-25T18:49:05Z
+head: 2213186b51bab0e9e3d2c3af91d0e03f8b37685a
+exit: 1
+failure:
+FAIL: first run: expected pass, got exit 127: zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-check.sh
+FAIL: first run did not set the marker to HEAD
+FAIL: red record for a failing test: expected pass, got exit 127: zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-red.sh
+FAIL: no red record written
+FAIL: red record misses the failure output
+FAIL: red record misses the test path
+FAIL: red refuses a passing test: output lacks 'not red': zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-red.sh
+FAIL: test with matching red proof: expected pass, got exit 127: zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-check.sh
+FAIL: marker did not advance
+FAIL: test without red proof: output lacks 'scripts/tests/b.test.sh': zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-check.sh
+FAIL: message does not name commit da89289: zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-check.sh
+FAIL: Test-edit trailer accepted: expected pass, got exit 127: zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-check.sh
+FAIL: red record for c: expected pass, got exit 127: zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-red.sh
+FAIL: test edited after its red proof: output lacks 'scripts/tests/c.test.sh': zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-check.sh
+FAIL: red record for d: expected pass, got exit 127: zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-red.sh
+FAIL: proved test still failing at HEAD: output lacks 'scripts/tests/d.test.sh': zsh: can't open input file: /Users/ab/Projects/AppleMusicReplica/scripts/tests/../tdd-check.sh

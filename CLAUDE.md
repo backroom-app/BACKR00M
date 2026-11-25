@@ -56,6 +56,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Settings preview cards read app settings from `FileDefaults` | `SettingsPreviewTests` (needs device test signing; not run yet) |
 | Views/Settings/Chroma is a literal port of Chroma's compiled settings code | judgment: port from the disassembly, don't redesign |
 | Notes have one start point (the 'Start here' file below), no old bundle id, and no links to missing notes; every build script mounts the Metal tools first | `scripts/notes-check.sh` (run by `gate.sh`) |
+| Bug fixes land with a test proven red first (`scripts/tdd-red.sh <test>` before the fix; `Closes-bug: <words of the report>` or `No-test: <why>` on the fix commit) | `scripts/tdd-check.sh` + `scripts/tests/tdd-*.test.sh` (gate), `scripts/hooks/tdd-open-bugs.py` |
 | Finish every item of a multi-item request before reporting | judgment: checklist with every ask, report only when all are done |
 
 Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
