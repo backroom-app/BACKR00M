@@ -221,9 +221,9 @@ struct ActionWheel: View {
     static let lift: CGFloat = 7
     static let camera: Double = 300
     static let span: CGFloat = 200
-    static let flickPerTurn: CGFloat = 900
-    static let spinFlick: CGFloat = 1500
-    static let maxExtraTurns = 4
+    static let flickPerTurn: CGFloat = 1200
+    static let spinFlick: CGFloat = 2200
+    static let maxExtraTurns = 1
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
