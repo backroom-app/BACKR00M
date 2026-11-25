@@ -29,6 +29,10 @@ if grep -n -B2 "scroll-snap-type: y" ./styles.css; then
   echo "FAIL: the page itself never snaps (owner: overshoots and jumps back); only the carousel may"
   status=1
 fi
+if grep -n -E "track\.addEventListener\('(wheel|pointermove)'" ./site.js; then
+  echo "FAIL: the carousel swipes with the browser's own scrolling (CSS scroll-snap), not script"
+  status=1
+fi
 if [ "$status" -eq 0 ]; then
   echo "OK: no placeholders, no proton.me, no reference-site wording in website/"
 fi
