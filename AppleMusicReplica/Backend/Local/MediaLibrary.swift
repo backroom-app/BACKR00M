@@ -171,6 +171,11 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func databaseChanged() {
+        #if DEBUG
+        let callers = Thread.callStackSymbols.dropFirst(1).prefix(4)
+            .map { $0.split(separator: " ", omittingEmptySubsequences: true).dropFirst(3).first.map(String.init) ?? "?" }
+        TouchLog.log("library reload asked by \(callers.joined(separator: " < "))")
+        #endif
         Task { @MainActor in shared.scheduleRepublish() }
     }
 
