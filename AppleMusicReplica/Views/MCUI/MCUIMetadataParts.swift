@@ -24,13 +24,12 @@ extension MCUI {
     // 0x1ce249400
     struct MarqueeFeatheringModifier: ViewModifier {
         @Environment(\.marqueeFeathering) var currentFeathering   // 0x1ce210210
-        let isInstalled: Bool
         let edge: HorizontalEdge
         let value: CGFloat?
 
         // 0x1ce14c004
         func body(content: Content) -> some View {
-            fn_1ce14be68(content, \.marqueeFeathering, isInstalled, edge, value)
+            fn_1ce14be68(content, _currentFeathering, edge, value)
         }
     }
 }
@@ -43,17 +42,35 @@ extension MCUI {
 
         // 0x1ce14bc54
         func body(content: Content) -> some View {
-            let maxDuration: Double = __maxDuration.wrappedValue   // 0x1ce14be00
-            // 0x1ce150c90
-            // 0x1ce14bd78
-            _ = unread_1ce14bc54_box()
-            let out = unread_1ce14bc54_out()                       // 0x1ce14be1c
-            // 0x1cdee8fe4
-            return out
+            content
+                .onPreferenceChange(MCUI.MarqueeAnimationDurationKey.self) { [self] value in   // 0x1ce150c90, 0x1ce14bd78
+                    fn_1ce150dec(value)
+                }
+                .environment(\.marqueeAnimationDurationMax, __maxDuration.wrappedValue)   // 0x1ce210bd8, 0x1ce14be00, 0x1cdee8fe4
+        }
+
+        // 0x1ce150dec
+        func fn_1ce150dec(_ value: Double) {
+            __maxDuration.wrappedValue = value   // 0x1d014c890
         }
     }
 }
 #endif
+
+extension MCUI {
+    // 0x1ce150fd8
+    struct __Key_marqueeAnimationDurationMax: EnvironmentKey {
+        static let defaultValue: Double = 0   // 0x1cdee21d0
+    }
+}
+
+extension EnvironmentValues {
+    // 0x1cdf187d4
+    var marqueeAnimationDurationMax: Double {
+        get { self[MCUI.__Key_marqueeAnimationDurationMax.self] }
+        set { self[MCUI.__Key_marqueeAnimationDurationMax.self] = newValue }
+    }
+}
 
 extension EnvironmentValues {
     var marqueeAnimationDirection: MCUI.MarqueeAnimationDirection {
@@ -105,7 +122,7 @@ extension MCUI.MCUINamespace where A: View {
 
     // 0x1cdee71c4
     func marqueeFeathering(_ edge: HorizontalEdge, _ width: CGFloat?) -> some View {
-        namespaced.modifier(MCUI.MarqueeFeatheringModifier(isInstalled: false, edge: edge, value: width))
+        namespaced.modifier(MCUI.MarqueeFeatheringModifier(edge: edge, value: width))
     }
 }
 
@@ -179,26 +196,20 @@ extension MCUI.MetadataInteractionModifier: ViewModifier where A: MCUI.NowPlayin
 #endif
 
 // 0x1ce14be68
-@MainActor func fn_1ce14be68<V: View>(_ content: V, _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ isInstalled: Bool, _ edge: HorizontalEdge, _ value: CGFloat?) -> some View {
-    var feathering = MCUI.fn_1ce001fa8(keyPath, isInstalled)
+@MainActor func fn_1ce14be68<V: View>(_ content: V, _ environment: Environment<[HorizontalEdge: CGFloat]>, _ edge: HorizontalEdge, _ value: CGFloat?) -> some View {
+    var feathering = MCUI.fn_1ce001fa8(environment)
     if let value {
         // 0x1ce14defc
         // 0x1ce14cf00
         feathering.merge(Dictionary(uniqueKeysWithValues: [(edge, value)])) { $1 }
     } else {
-        feathering = fn_1ce14c530(feathering, keyPath, isInstalled, edge, value)
+        feathering = fn_1ce14c530(feathering, environment, edge, value)
     }
     return content.environment(\.marqueeFeathering, feathering)
 }
 
 // 0x1ce14c530
-func fn_1ce14c530(_ feathering: [HorizontalEdge: CGFloat], _ keyPath: KeyPath<EnvironmentValues, [HorizontalEdge: CGFloat]>, _ isInstalled: Bool, _ edge: HorizontalEdge, _ value: CGFloat?) -> [HorizontalEdge: CGFloat] {
+func fn_1ce14c530(_ feathering: [HorizontalEdge: CGFloat], _ environment: Environment<[HorizontalEdge: CGFloat]>, _ edge: HorizontalEdge, _ value: CGFloat?) -> [HorizontalEdge: CGFloat] {
     feathering.filter { $0.key != edge }
 }
-
-// UNREAD 0x1ce14bc54
-func unread_1ce14bc54_box() -> Any { fatalError("UNREAD 0x1ce14bc54") }
-
-// UNREAD 0x1ce14bc54
-@MainActor func unread_1ce14bc54_out() -> some View { fatalError("UNREAD 0x1ce14bc54") }
 
