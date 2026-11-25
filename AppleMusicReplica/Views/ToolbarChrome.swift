@@ -205,7 +205,24 @@ extension View {
     /// The one card surface: Liquid Glass in a 14 pt continuous rounded
     /// rectangle, optionally tinted.
     func glassCardSurface(tint: Color? = nil, cornerRadius: CGFloat = 14) -> some View {
-        let glass: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+        let glass: Glass = (tint.map { Glass.regular.tint($0) } ?? .regular).interactive()
         return glassEffect(glass, in: .rect(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
+enum GlassField {
+    static let height: CGFloat = 44
+    static let inset: CGFloat = 8
+    static var barHeight: CGFloat { height + inset * 2 }
+}
+
+struct GlassFieldBox<Field: View>: View {
+    @ViewBuilder let field: () -> Field
+
+    var body: some View {
+        field()
+            .padding(.horizontal, 16)
+            .frame(height: GlassField.height)
+            .background(.fill.tertiary, in: Capsule())
     }
 }
