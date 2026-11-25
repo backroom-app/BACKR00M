@@ -1930,7 +1930,7 @@ extension MCUI {
         }
 
         // 0x1ce1b01b0
-        func fn_1ce1b01b0(_ dimensions: ViewDimensions) -> CGFloat {
+        nonisolated func fn_1ce1b01b0(_ dimensions: ViewDimensions) -> CGFloat {
             dimensions[.firstTextBaseline] - (useHorizontalRouteButton ? 12 : 9)   // 0x1d0149600, 0x1d01489b0
         }
     }
@@ -5608,15 +5608,21 @@ extension MCUI {
 
         // 0x1ce03eda8
         static func fn_1ce03eda8(_ continuation: CheckedContinuation<Void, Never>, _ controller: A) {
-            nonisolated(unsafe) let controller = controller
-            Task.detached { @MainActor in   // 0x1ce03f054
-                try await Task.sleep(for: .seconds(2))   // 0x1ce03f1fc
-                await controller.viewModel.hostedContent.select(content: .queue, reason: .explicit, flag: true)   // 0x1ce03f604
-                try await Task.sleep(for: .seconds(2))   // 0x1ce03f6e8
-                await controller.viewModel.hostedContent.select(content: nil, reason: .explicit, flag: true)   // 0x1ce03fa14
-                try await Task.sleep(for: .seconds(2))   // 0x1ce03faf8
-                continuation.resume()   // 0x1ce03fd24
+            let captured = MCUI.Unchecked(value: controller)
+            Task.detached {   // 0x1ce03f054
+                try await fn_1ce03f054(captured, continuation)
             }
+        }
+
+        // 0x1ce03f054
+        @MainActor static func fn_1ce03f054(_ captured: MCUI.Unchecked<A>, _ continuation: CheckedContinuation<Void, Never>) async throws {
+            let controller = captured.value
+            try await Task.sleep(for: .seconds(2))   // 0x1ce03f1fc
+            await controller.viewModel.hostedContent.select(content: .queue, reason: .explicit, flag: true)   // 0x1ce03f604
+            try await Task.sleep(for: .seconds(2))   // 0x1ce03f6e8
+            await controller.viewModel.hostedContent.select(content: nil, reason: .explicit, flag: true)   // 0x1ce03fa14
+            try await Task.sleep(for: .seconds(2))   // 0x1ce03faf8
+            continuation.resume()   // 0x1ce03fd24
         }
 
         // 0x1ce040b7c
@@ -5738,7 +5744,7 @@ extension MCUI {
     }
 
     // 0x1ce24af44
-    final class EnvironmentMonitor: NSObject, ObservableObject {
+    final class EnvironmentMonitor: NSObject, ObservableObject, @unchecked Sendable {
         @Published var isNetworkConstrained: Bool
         @Published var thermalLevel: OSThermalPressureLevel
 
@@ -5751,10 +5757,10 @@ extension MCUI {
             _thermalLevel = Published(initialValue: OSThermalPressureLevel(rawValue: 0))   // 0x1ce189798
             super.init()   // 0x1ce1897d0
             Task {   // 0x1ce1898ec, 0x1ce18a680, 0x1ce189920, 0x1ce1899c8
-                let monitor = ICEnvironmentMonitor.shared()   // 0x1ce189a14
-                Task { await self.fn_1ce189ea0(monitor) }   // 0x1ce189b5c, 0x1ce18a580
-                Task { await self.fn_1ce18a1d4(monitor) }   // 0x1ce189c44, 0x1ce18a734
-                monitor.registerObserver(self)   // 0x1ce189c5c
+                let monitor = MCUI.Unchecked(value: ICEnvironmentMonitor.shared())   // 0x1ce189a14
+                Task { await self.fn_1ce189ea0(monitor.value) }   // 0x1ce189b5c, 0x1ce18a580
+                Task { await self.fn_1ce18a1d4(monitor.value) }   // 0x1ce189c44, 0x1ce18a734
+                monitor.value.registerObserver(self)   // 0x1ce189c5c
             }
         }
 
@@ -5765,12 +5771,14 @@ extension MCUI {
 
         // 0x1ce189e80, 0x1ce189f80, 0x1ce2154d0
         @objc func environmentMonitorDidChangeNetworkReachability(_ monitor: ICEnvironmentMonitor) {
-            Task { await self.fn_1ce189ea0(monitor) }   // 0x1ce18a07c, 0x1ce18a580
+            let monitor = MCUI.Unchecked(value: monitor)
+            Task { await self.fn_1ce189ea0(monitor.value) }   // 0x1ce18a07c, 0x1ce18a580
         }
 
         // 0x1ce189f60, 0x1ce189f80, 0x1ce2154c0
         @objc func environmentMonitorDidChangeThermalLevel(_ monitor: ICEnvironmentMonitor) {
-            Task { await self.fn_1ce18a1d4(monitor) }   // 0x1ce18a07c, 0x1ce18a4c0
+            let monitor = MCUI.Unchecked(value: monitor)
+            Task { await self.fn_1ce18a1d4(monitor.value) }   // 0x1ce18a07c, 0x1ce18a4c0
         }
 
         // 0x1ce189ea0, 0x1ce189ec0

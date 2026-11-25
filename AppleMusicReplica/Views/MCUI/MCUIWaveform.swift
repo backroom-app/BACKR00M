@@ -643,8 +643,9 @@ extension MCUI {
         override init() {
             super.init()
             fn_1cdfea878()
-            Task { @MainActor [weak self] in   // 0x1cdfec728, 0x1cdfeb87c
-                self?.cannedAnimationAsset = BouncyBarsAsset.shared   // 0x1cdfeb914
+            let layer = MCUI.UncheckedWeak(value: self)
+            Task { @MainActor in   // 0x1cdfec728, 0x1cdfeb87c
+                layer.value?.cannedAnimationAsset = BouncyBarsAsset.shared   // 0x1cdfeb914
             }
         }
 
@@ -812,25 +813,26 @@ extension MCUI {
             if newState == .buffering { fn_1ce19916c() }
             nonisolated(unsafe) let oldState = oldState
             nonisolated(unsafe) let newState = newState
-            transitionTask = Task { @MainActor [weak self] in   // 0x1ce198e60, 0x1ce197e84
-                if let currentPulseTask = self?.currentPulseTask {
+            let layer = MCUI.UncheckedWeak(value: self)
+            transitionTask = Task { @MainActor in   // 0x1ce198e60, 0x1ce197e84
+                if let currentPulseTask = layer.value?.currentPulseTask {
                     _ = await currentPulseTask.result
                 }
-                guard let self, !Task.isCancelled else { return }   // 0x1ce197f20
+                guard let strong = layer.value, !Task.isCancelled else { return }   // 0x1ce197f20
                 if oldState == .playing(.unavailable) {
-                    fn_1ce196968()
+                    strong.fn_1ce196968()
                 } else if oldState == .hidden {
-                    fn_1cdfea6dc()
-                    fn_1ce198838()
+                    _ = strong.fn_1cdfea6dc()
+                    strong.fn_1ce198838()
                 }
                 switch newState {
                 case .hidden, .buffering:
                     return
                 case .paused:
-                    fn_1ce198af4(colorPalette.paused, 0.9, MCUI.global_1e7926750, "toPausedColor")
+                    strong.fn_1ce198af4(strong.colorPalette.paused, 0.9, MCUI.global_1e7926750, "toPausedColor")
                 default:
-                    fn_1ce198af4(colorPalette.playing, 0.15, MCUI.global_1e790b880, "toPlayingColor")
-                    if newState == .playing(.unavailable) { fn_1ce1961d0() }
+                    strong.fn_1ce198af4(strong.colorPalette.playing, 0.15, MCUI.global_1e790b880, "toPlayingColor")
+                    if newState == .playing(.unavailable) { strong.fn_1ce1961d0() }
                 }
             }
         }
@@ -913,8 +915,9 @@ extension MCUI {
             guard pulseLoopTask == nil else { return }
             MCUI.waveformLogger.log("WaveformLayer pulse loop started")
             fn_1ce199550()
-            pulseLoopTask = Task { @MainActor [self] in   // 0x1ce19b91c
-                await fn_1ce199834()
+            let layer = MCUI.Unchecked(value: self)
+            pulseLoopTask = Task { @MainActor in   // 0x1ce19b91c
+                await layer.value.fn_1ce199834()
             }
         }
 
@@ -947,22 +950,24 @@ extension MCUI {
                 let maxHeight = bounds.height * 0.7
                 let minColor = colorPalette.bufferingMin
                 let maxColor = colorPalette.bufferingMax
-                currentPulseTask = Task { @MainActor [self] in   // 0x1ce19bebc, 0x1ce19b1a4
+                let layer = MCUI.Unchecked(value: self)
+                currentPulseTask = Task { @MainActor in   // 0x1ce19bebc, 0x1ce19b1a4
+                    let strong = layer.value
                     await withCheckedContinuation(function: "pulse()") { (continuation: CheckedContinuation<Void, Never>) in   // 0x1ce19b2c0
                         CATransaction.begin()
-                        CATransaction.setCompletionBlock { [weak self] in   // 0x1ce19c0f8, 0x1ce19b808
-                            guard let self else { return }
-                            isRunningBufferingPulse = false
+                        CATransaction.setCompletionBlock { [weak strong] in   // 0x1ce19c0f8, 0x1ce19b808
+                            guard let strong else { return }
+                            strong.isRunningBufferingPulse = false
                             continuation.resume()
-                            setNeedsLayout()
+                            strong.setNeedsLayout()
                         }
-                        for (index, bar) in bars.enumerated() {
+                        for (index, bar) in strong.bars.enumerated() {
                             let delay = Double(index) * 0.1
-                            bar.add(fn_1ce19c350(barWidth, maxHeight, delay), forKey: "bufferingHeight")
-                            bar.add(fn_1ce19c5c4(minColor, maxColor, delay), forKey: "bufferingColor")
+                            bar.add(strong.fn_1ce19c350(barWidth, maxHeight, delay), forKey: "bufferingHeight")
+                            bar.add(strong.fn_1ce19c5c4(minColor, maxColor, delay), forKey: "bufferingColor")
                         }
                         CATransaction.commit()
-                        isRunningBufferingPulse = true
+                        strong.isRunningBufferingPulse = true
                     }
                 }
                 try? await Task.sleep(for: .milliseconds(Int(Double(bars.count) * 0.1 * 1000 + 500 + 600)))
