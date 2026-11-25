@@ -8,30 +8,82 @@ final class AlbumZoomGrid {
         init(_ view: UIView) { self.view = view }
     }
 
+    private struct PreparedPage {
+        let albumID: String
+        let host: AlbumPageHost
+    }
+
     private var anchors: [String: WeakView] = [:]
+    private var prepared: PreparedPage?
     fileprivate weak var probe: UIViewController?
 
     fileprivate func register(_ view: UIView, for id: String) {
         if anchors[id]?.view !== view { anchors[id] = WeakView(view) }
     }
 
-    func open(_ album: LocalAlbum) {
+    fileprivate func touchDown(_ album: LocalAlbum) {
+        AlbumBackdropBlur.prepare(album.artworkURL)
+    }
+
+    fileprivate func touchHeldStill(_ album: LocalAlbum) {
+        guard prepared?.albumID != album.id, let nav = probe?.navigationController else { return }
+        discardPrepared()
+        let started = CFAbsoluteTimeGetCurrent()
         #if DEBUG
         AlbumDrawClock.tileTapped()
-        TouchLog.log("album tile tapped \(album.title)")
         #endif
-        AlbumBackdropBlur.prepare(album.artworkURL)
+        let host = makeHost(album, nav: nav)
+        host.layOutOffscreen(like: nav)
+        prepared = PreparedPage(albumID: album.id, host: host)
+        #if DEBUG
+        TouchLog.log(String(format: "album prepared on touch-down %.1f %@", (CFAbsoluteTimeGetCurrent() - started) * 1000, album.title))
+        #endif
+    }
+
+    fileprivate func touchMoved() {
+        discardPrepared()
+    }
+
+    private func discardPrepared() {
+        guard prepared != nil else { return }
+        #if DEBUG
+        AlbumDrawClock.cancel()
+        TouchLog.log("album prepared page dropped")
+        #endif
+        prepared = nil
+    }
+
+    func open(_ album: LocalAlbum) {
         guard let nav = probe?.navigationController else {
+            discardPrepared()
             return TouchLog.log("album push nav found=false")
         }
+        let ready = prepared?.albumID == album.id ? prepared?.host : nil
+        if ready == nil {
+            discardPrepared()
+            #if DEBUG
+            AlbumDrawClock.tileTapped()
+            #endif
+            AlbumBackdropBlur.prepare(album.artworkURL)
+        }
+        prepared = nil
+        #if DEBUG
+        TouchLog.log("album tile tapped \(album.title)")
+        TouchLog.log("album push used prepared=\(ready != nil)")
+        #endif
         TouchLog.log("album push during transition=\(nav.transitionCoordinator != nil)")
+        AlbumPageNavigator(nav: nav).push(ready ?? makeHost(album, nav: nav))
+        noteAlbumDraw("tap end")
+    }
+
+    private func makeHost(_ album: LocalAlbum, nav: UINavigationController) -> AlbumPageHost {
         let id = album.id
         let title = album.title
         let page = LocalAlbumView(album: album)
             .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
             .onAppear { TouchLog.log("album page APPEAR \(title)") }
             .onDisappear { TouchLog.log("album page DISAPPEAR \(title)") }
-        AlbumPageNavigator(nav: nav).push(page) { [self] in
+        return AlbumPageNavigator(nav: nav).makeHost(page) { [self] in
             let view = self.anchors[id]?.view
             noteAlbumDraw("zoom source asked")
             #if DEBUG
@@ -39,7 +91,6 @@ final class AlbumZoomGrid {
             #endif
             return view
         }
-        noteAlbumDraw("tap end")
     }
 }
 
@@ -48,8 +99,17 @@ struct AlbumPageNavigator {
     weak var nav: UINavigationController?
 
     func push<Page: View>(_ page: Page, zoomSource: (@MainActor () -> UIView?)? = nil) {
+        push(makeHost(page, zoomSource: zoomSource))
+    }
+
+    func push(_ host: AlbumPageHost) {
         guard let nav else { return }
         noteAlbumDraw("push start")
+        nav.pushViewController(host, animated: true)
+        noteAlbumDraw("push returned")
+    }
+
+    func makeHost<Page: View>(_ page: Page, zoomSource: (@MainActor () -> UIView?)? = nil) -> AlbumPageHost {
         let ref = AlbumPageHostRef()
         let closer = AlbumPageCloser { [weak nav, ref] in
             guard let nav, let host = ref.host, let index = nav.viewControllers.firstIndex(of: host), index > 0 else { return }
@@ -65,8 +125,7 @@ struct AlbumPageNavigator {
         if let zoomSource {
             host.preferredTransition = .zoom { _ in zoomSource() }
         }
-        nav.pushViewController(host, animated: true)
-        noteAlbumDraw("push returned")
+        return host
     }
 }
 
@@ -76,6 +135,18 @@ private final class AlbumPageHostRef {
 }
 
 final class AlbumPageHost: UIHostingController<AnyView> {
+    func layOutOffscreen(like nav: UINavigationController) {
+        let traits = nav.traitCollection
+        traitOverrides.userInterfaceStyle = traits.userInterfaceStyle
+        traitOverrides.displayScale = traits.displayScale
+        traitOverrides.horizontalSizeClass = traits.horizontalSizeClass
+        traitOverrides.verticalSizeClass = traits.verticalSizeClass
+        traitOverrides.preferredContentSizeCategory = traits.preferredContentSizeCategory
+        additionalSafeAreaInsets = nav.topViewController?.view.safeAreaInsets ?? nav.view.safeAreaInsets
+        view.frame = nav.view.bounds
+        view.layoutIfNeeded()
+    }
+
     #if DEBUG
     deinit {
         MainActor.assumeIsolated { noteAlbumDraw("old page freed") }
@@ -91,6 +162,11 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         super.viewWillAppear(animated)
         noteAlbumDraw("host willAppear")
         setTakesTaps(true)
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        additionalSafeAreaInsets = .zero
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -184,6 +260,7 @@ extension View {
         if let grid {
             contentShape(Rectangle())
                 .onTapGesture { grid.open(album) }
+                .gesture(AlbumTileTouch(album: album, grid: grid))
         } else {
             self
         }
@@ -215,6 +292,107 @@ private struct AlbumPageDestination<Item: Hashable, Page: View>: ViewModifier {
             }
         } else {
             content.navigationDestination(item: $item, destination: page)
+        }
+    }
+}
+
+private struct AlbumTileTouch: UIGestureRecognizerRepresentable {
+    let album: LocalAlbum
+    let grid: AlbumZoomGrid
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> Recognizer {
+        let recognizer = Recognizer()
+        recognizer.delegate = context.coordinator
+        recognizer.cancelsTouchesInView = false
+        recognizer.delaysTouchesEnded = false
+        update(recognizer)
+        return recognizer
+    }
+
+    func updateUIGestureRecognizer(_ recognizer: Recognizer, context: Context) {
+        update(recognizer)
+    }
+
+    private func update(_ recognizer: Recognizer) {
+        recognizer.onDown = { [album, grid] in grid.touchDown(album) }
+        recognizer.onStill = { [album, grid] in grid.touchHeldStill(album) }
+        recognizer.onMoved = { [grid] in grid.touchMoved() }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ gesture: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    }
+
+    final class Recognizer: UIGestureRecognizer {
+        private static let stillSlop: CGFloat = 4
+        private static let moveSlop: CGFloat = 10
+        private static let stillFrames = 2
+
+        var onDown: @MainActor () -> Void = {}
+        var onStill: @MainActor () -> Void = {}
+        var onMoved: @MainActor () -> Void = {}
+        private var start: CGPoint?
+        private var farthest: CGFloat = 0
+        private var frames = 0
+        private var prepared = false
+        private var link: CADisplayLink?
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard start == nil, let touch = touches.first, touches.count == 1 else {
+                return finish(moved: prepared)
+            }
+            start = touch.location(in: view)
+            onDown()
+            let link = CADisplayLink(target: self, selector: #selector(tick))
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard let start, let point = touches.first?.location(in: view) else { return }
+            farthest = max(farthest, hypot(point.x - start.x, point.y - start.y))
+            if farthest > Self.stillSlop { stopWatching() }
+            if farthest > Self.moveSlop { finish(moved: true) }
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            finish(moved: false)
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            finish(moved: true)
+        }
+
+        override func reset() {
+            super.reset()
+            stopWatching()
+            start = nil
+            farthest = 0
+            prepared = false
+        }
+
+        @objc private func tick() {
+            frames += 1
+            guard frames >= Self.stillFrames else { return }
+            stopWatching()
+            guard start != nil, farthest <= Self.stillSlop else { return }
+            prepared = true
+            onStill()
+        }
+
+        private func stopWatching() {
+            link?.invalidate()
+            link = nil
+            frames = 0
+        }
+
+        private func finish(moved: Bool) {
+            if moved && prepared { onMoved() }
+            stopWatching()
+            if state == .possible { state = .failed }
         }
     }
 }
