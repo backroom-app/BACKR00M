@@ -2321,16 +2321,18 @@ enum AlbumDrawClock {
     private static var logged: Set<String> = []
     private static var modelBuilds = 0
     private(set) static var generation = 0
+    private static var lastGeneration = 0
     private static var rows = 0
     private static var rowSeconds: CFAbsoluteTime = 0
     private static var titles = 0
     private static var titleSeconds: CFAbsoluteTime = 0
 
-    static func tileTapped() {
+    static func tileTapped(generation page: Int? = nil) {
         tapped = CFAbsoluteTimeGetCurrent()
         logged = []
         modelBuilds = 0
-        generation += 1
+        lastGeneration += 1
+        generation = page ?? lastGeneration
         rows = 0
         rowSeconds = 0
         titles = 0
@@ -2445,6 +2447,14 @@ final class AlbumLandingMeter: NSObject {
 func noteAlbumDraw(_ part: String) {
     #if DEBUG
     AlbumDrawClock.mark(part)
+    #endif
+}
+
+@MainActor
+func noteAlbumArrived(generation: Int) {
+    #if DEBUG
+    AlbumDrawClock.mark("arrived", generation: generation)
+    AlbumDrawClock.measureLanding(generation: generation)
     #endif
 }
 

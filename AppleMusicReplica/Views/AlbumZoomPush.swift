@@ -8,13 +8,16 @@ final class AlbumZoomGrid {
         init(_ view: UIView) { self.view = view }
     }
 
-    private struct PreparedPage {
+    private struct KeptPage {
         let albumID: String
         let host: AlbumPageHost
     }
 
+    private static let closedLimit = 2
+
     private var anchors: [String: WeakView] = [:]
-    private var prepared: PreparedPage?
+    private var prepared: KeptPage?
+    private var closed: [KeptPage] = []
     fileprivate weak var probe: UIViewController?
 
     fileprivate func register(_ view: UIView, for id: String) {
@@ -27,7 +30,9 @@ final class AlbumZoomGrid {
     }
 
     fileprivate func touchHeldStill(_ album: LocalAlbum) {
-        guard prepared?.albumID != album.id, let nav = probe?.navigationController else { return }
+        guard prepared?.albumID != album.id,
+              !closed.contains(where: { $0.albumID == album.id }),
+              let nav = probe?.navigationController else { return }
         discardPrepared()
         let started = CFAbsoluteTimeGetCurrent()
         #if DEBUG
@@ -35,7 +40,7 @@ final class AlbumZoomGrid {
         #endif
         let host = makeHost(album, nav: nav, builtBeforeOpen: true)
         host.layOutBehind(nav)
-        prepared = PreparedPage(albumID: album.id, host: host)
+        prepared = KeptPage(albumID: album.id, host: host)
         #if DEBUG
         TouchLog.log(String(format: "album prepared on touch-down %.1f %@", (CFAbsoluteTimeGetCurrent() - started) * 1000, album.title))
         #endif
@@ -46,12 +51,26 @@ final class AlbumZoomGrid {
     }
 
     private func discardPrepared() {
-        guard prepared != nil else { return }
+        guard let page = prepared else { return }
         #if DEBUG
         AlbumDrawClock.cancel()
         TouchLog.log("album prepared page dropped")
         #endif
         prepared = nil
+        AlbumPageRetirement.shared.retire(page.host)
+    }
+
+    private func takeClosed(_ albumID: String) -> AlbumPageHost? {
+        guard let index = closed.firstIndex(where: { $0.albumID == albumID }) else { return nil }
+        return closed.remove(at: index).host
+    }
+
+    private func keepClosed(_ host: AlbumPageHost, albumID: String) {
+        if let older = takeClosed(albumID), older !== host { AlbumPageRetirement.shared.retire(older) }
+        closed.append(KeptPage(albumID: albumID, host: host))
+        while closed.count > Self.closedLimit {
+            AlbumPageRetirement.shared.retire(closed.removeFirst().host)
+        }
     }
 
     func open(_ album: LocalAlbum) {
@@ -60,20 +79,23 @@ final class AlbumZoomGrid {
             return TouchLog.log("album push nav found=false")
         }
         let ready = prepared?.albumID == album.id ? prepared?.host : nil
+        let reused = ready == nil ? takeClosed(album.id) : nil
         if ready == nil {
             discardPrepared()
             #if DEBUG
-            AlbumDrawClock.tileTapped()
+            AlbumDrawClock.tileTapped(generation: reused?.drawGeneration)
             #endif
-            AlbumBackdropBlur.prepare(album.artworkURL)
+            if reused == nil { AlbumBackdropBlur.prepare(album.artworkURL) }
         }
         prepared = nil
         #if DEBUG
         TouchLog.log("album tile tapped \(album.title)")
         TouchLog.log("album push used prepared=\(ready != nil)")
+        if reused != nil { TouchLog.log("album page reused \(album.title)") }
         #endif
         TouchLog.log("album push during transition=\(nav.transitionCoordinator != nil)")
-        AlbumPageNavigator(nav: nav).push(ready ?? makeHost(album, nav: nav))
+        reused?.prepareReopen()
+        AlbumPageNavigator(nav: nav).push(ready ?? reused ?? makeHost(album, nav: nav))
         noteAlbumDraw("tap end")
     }
 
@@ -83,16 +105,27 @@ final class AlbumZoomGrid {
         let page = LocalAlbumView(album: album)
             .environment(\.albumBuiltBeforeOpen, builtBeforeOpen)
             .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
-            .onAppear { TouchLog.log("album page APPEAR \(title)") }
-            .onDisappear { TouchLog.log("album page DISAPPEAR \(title)") }
-        return AlbumPageNavigator(nav: nav).makeHost(page) { [self] in
-            let view = self.anchors[id]?.view
+            .onAppear {
+                TouchLog.log("album page APPEAR \(title)")
+                noteAlbumDraw("page appear \(title)")
+            }
+            .onDisappear {
+                TouchLog.log("album page DISAPPEAR \(title)")
+                noteAlbumDraw("page disappear \(title)")
+            }
+        let host = AlbumPageNavigator(nav: nav).makeHost(page, name: title) { [weak self] in
+            let view = self?.anchors[id]?.view
             noteAlbumDraw("zoom source asked")
             #if DEBUG
-            TouchLog.log("zoom source \(title) found=\(view != nil) inWindow=\(view?.window != nil) size=\(Int(view?.bounds.width ?? -1))x\(Int(view?.bounds.height ?? -1)) subviews=\(view?.subviews.count ?? -1) anchors=\(self.anchors.count)")
+            TouchLog.log("zoom source \(title) found=\(view != nil) inWindow=\(view?.window != nil) size=\(Int(view?.bounds.width ?? -1))x\(Int(view?.bounds.height ?? -1)) subviews=\(view?.subviews.count ?? -1) anchors=\(self?.anchors.count ?? 0)")
             #endif
             return view
         }
+        host.onClosed = { [weak self] closedHost in self?.keepClosed(closedHost, albumID: id) }
+        #if DEBUG
+        host.drawGeneration = AlbumDrawClock.generation
+        #endif
+        return host
     }
 }
 
@@ -106,22 +139,31 @@ struct AlbumPageNavigator {
 
     func push(_ host: AlbumPageHost) {
         guard let nav else { return }
+        #if DEBUG
+        TouchLog.log("album push stack \(nav.viewControllers.count) closing \(nav.transitionCoordinator != nil) page \(host.name)")
+        FrameHitchMeter.shared.markCommits(3)
+        #endif
+        AlbumPageRetirement.shared.follow(nav)
         noteAlbumDraw("push start")
         nav.pushViewController(host, animated: true)
         noteAlbumDraw("push returned")
     }
 
-    func makeHost<Page: View>(_ page: Page, zoomSource: (@MainActor () -> UIView?)? = nil) -> AlbumPageHost {
+    func makeHost<Page: View>(_ page: Page, name: String = "", zoomSource: (@MainActor () -> UIView?)? = nil) -> AlbumPageHost {
         let ref = AlbumPageHostRef()
         let closer = AlbumPageCloser { [weak nav, ref] in
             guard let nav, let host = ref.host, let index = nav.viewControllers.firstIndex(of: host), index > 0 else { return }
             nav.popToViewController(nav.viewControllers[index - 1], animated: true)
         }
+        let activity = AlbumPageActivity()
         let host = AlbumPageHost(rootView: AnyView(page
             .tint(nil)
             .environment(\.albumPageNavigator, self)
             .environment(\.albumPageCloser, closer)
+            .environment(\.albumPageActivity, activity)
             .environment(\.albumOpensWithZoom, zoomSource != nil)))
+        host.activity = activity
+        host.name = name
         ref.host = host
         noteAlbumDraw("host init")
         if let zoomSource {
@@ -136,10 +178,136 @@ private final class AlbumPageHostRef {
     weak var host: UIViewController?
 }
 
+@MainActor
+final class AlbumPageActivity {
+    private(set) var isShown = true
+    var onResume: (@MainActor () -> Void)?
+
+    func pause() {
+        isShown = false
+    }
+
+    func resume() {
+        guard !isShown else { return }
+        isShown = true
+        onResume?()
+    }
+}
+
+@MainActor
+final class AlbumPageRetirement {
+    static let shared = AlbumPageRetirement()
+
+    private static let quietSeconds: CFTimeInterval = 0.6
+    private static let mostWaiting = 3
+
+    private var pages: [UIViewController] = []
+    private var lastActivity: CFTimeInterval = 0
+    private var observer: CFRunLoopObserver?
+    private weak var nav: UINavigationController?
+    private let touches = TouchWatcher()
+
+    func follow(_ nav: UINavigationController) {
+        self.nav = nav
+        noteActivity()
+        if let window = nav.view.window, touches.view !== window {
+            touches.view?.removeGestureRecognizer(touches)
+            window.addGestureRecognizer(touches)
+        }
+    }
+
+    func noteActivity() {
+        lastActivity = CACurrentMediaTime()
+    }
+
+    func retire(_ page: UIViewController) {
+        guard !pages.contains(where: { $0 === page }) else { return }
+        pages.append(page)
+        noteActivity()
+        watchIdle()
+    }
+
+    private func watchIdle() {
+        guard observer == nil else { return }
+        let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 0) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.idle() }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .defaultMode)
+        self.observer = observer
+    }
+
+    private func stopWatching() {
+        guard let observer else { return }
+        CFRunLoopObserverInvalidate(observer)
+        self.observer = nil
+    }
+
+    private func idle() {
+        guard !pages.isEmpty else { return stopWatching() }
+        guard !touches.isDown, nav?.transitionCoordinator == nil else { return noteActivity() }
+        let quiet = CACurrentMediaTime() - lastActivity >= Self.quietSeconds
+        guard quiet || pages.count > Self.mostWaiting else { return }
+        let page = pages.removeFirst()
+        #if DEBUG
+        TouchLog.log("album page released idle \((page as? AlbumPageHost)?.name ?? "") waiting \(pages.count)")
+        #endif
+        _ = page
+        if pages.isEmpty { stopWatching() }
+    }
+
+    private final class TouchWatcher: UIGestureRecognizer {
+        private(set) var isDown = false
+
+        init() {
+            super.init(target: nil, action: nil)
+            cancelsTouchesInView = false
+            delaysTouchesBegan = false
+            delaysTouchesEnded = false
+        }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            isDown = true
+            AlbumPageRetirement.shared.noteActivity()
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            settle(event)
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            settle(event)
+        }
+
+        override func reset() {
+            super.reset()
+            isDown = false
+        }
+
+        override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+        override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+
+        private func settle(_ event: UIEvent) {
+            let open = event.allTouches?.contains { $0.phase != .ended && $0.phase != .cancelled } ?? false
+            guard !open else { return }
+            isDown = false
+            AlbumPageRetirement.shared.noteActivity()
+            state = .failed
+        }
+    }
+}
+
 final class AlbumPageHost: UIHostingController<AnyView> {
+    private static var landedInsets: UIEdgeInsets?
+
+    var name = ""
+    var drawGeneration = 0
+    var activity: AlbumPageActivity?
+    var onClosed: ((AlbumPageHost) -> Void)?
+    private var reopening = false
+
     func layOutBehind(_ nav: UINavigationController) {
         let outer = nav.view.safeAreaInsets
-        let inner = nav.topViewController?.view.safeAreaInsets ?? outer
+        let inner = Self.landedInsets ?? nav.topViewController?.view.safeAreaInsets ?? outer
         additionalSafeAreaInsets = UIEdgeInsets(top: max(0, inner.top - outer.top),
                                                 left: max(0, inner.left - outer.left),
                                                 bottom: max(0, inner.bottom - outer.bottom),
@@ -149,6 +317,24 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         view.layoutIfNeeded()
         noteAlbumDraw("laid out behind")
         view.removeFromSuperview()
+    }
+
+    func prepareReopen() {
+        reopening = true
+        guard let list = Self.firstScrollView(in: view) else { return }
+        let top = -list.adjustedContentInset.top
+        guard list.contentOffset.y != top else { return }
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: top), animated: false)
+    }
+
+    private static func firstScrollView(in root: UIView) -> UIScrollView? {
+        var queue = [root]
+        while !queue.isEmpty {
+            let next = queue.removeFirst()
+            if let scroll = next as? UIScrollView { return scroll }
+            queue.append(contentsOf: next.subviews)
+        }
+        return nil
     }
 
     #if DEBUG
@@ -166,21 +352,50 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         super.viewWillAppear(animated)
         noteAlbumDraw("host willAppear")
         setTakesTaps(true)
+        activity?.resume()
     }
 
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
+        noteAlbumDraw("host isAppearing")
         additionalSafeAreaInsets = .zero
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        guard navigationController != nil else { return }
+        noteAlbumDraw("safe area changed in stack")
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        guard navigationController != nil else { return }
+        noteAlbumDraw("layout start in stack")
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard navigationController != nil else { return }
+        noteAlbumDraw("layout done in stack")
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         noteAlbumDraw("host didAppear")
+        AlbumPageRetirement.shared.noteActivity()
+        if navigationController != nil { Self.landedInsets = view.safeAreaInsets }
+        if reopening {
+            reopening = false
+            noteAlbumArrived(generation: drawGeneration)
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        noteAlbumDraw("old page gone")
+        noteAlbumDraw("old page gone \(name)")
+        AlbumPageRetirement.shared.noteActivity()
+        guard isMovingFromParent else { return }
+        if let onClosed { onClosed(self) } else { AlbumPageRetirement.shared.retire(self) }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -188,8 +403,11 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         guard isMovingFromParent else { return }
         noteAlbumDraw("old page closing")
         setTakesTaps(false)
+        activity?.pause()
         transitionCoordinator?.notifyWhenInteractionChanges { [weak self] context in
-            if context.isCancelled { self?.setTakesTaps(true) }
+            guard context.isCancelled else { return }
+            self?.setTakesTaps(true)
+            self?.activity?.resume()
         }
     }
 
@@ -209,6 +427,7 @@ struct AlbumPageCloser {
 extension EnvironmentValues {
     @Entry var albumPageNavigator: AlbumPageNavigator?
     @Entry var albumPageCloser: AlbumPageCloser?
+    @Entry var albumPageActivity: AlbumPageActivity?
     @Entry var albumOpensWithZoom = false
     @Entry var albumBuiltBeforeOpen = false
 }
