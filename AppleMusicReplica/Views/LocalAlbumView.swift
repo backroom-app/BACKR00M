@@ -36,7 +36,6 @@ final class LocalAlbumPageModel: ObservableObject {
     private var facts: AppleSearchSuggestions.AlbumFacts?
     private var quality: AlbumQuality?
     private var loggedFirstBody = false
-    private var libraryWatch: AnyCancellable?
     private weak var activity: AlbumPageActivity?
     private var heldWhileClosed = false
     private var heldDeletable: (items: [MediaItem], revision: Int)?
@@ -56,8 +55,10 @@ final class LocalAlbumPageModel: ObservableObject {
         self.quality = quality
         self.snapshot = Self.compose(parts, facts: nil, quality: quality)
         Self.logBuild("init", since: started)
-        libraryWatch = library.albumIndexDidChange.sink { [weak self] in
-            MainActor.assumeIsolated { self?.refresh() }
+        LibraryState.shared.watch(.albumIndexChanged) { [weak self] in
+            guard let self else { return false }
+            self.refresh()
+            return true
         }
     }
 
