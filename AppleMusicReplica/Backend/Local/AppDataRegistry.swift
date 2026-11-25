@@ -14,6 +14,8 @@ enum AppDataRegistry {
         "Merge Groups.json", "Playlists.json", "Play History.json",
         "Artwork Registry.json", "Artwork Choices.json", "Scrobble Queue.json",
         "Modules.json", "settings.json", "Favorites.json",
+        "Pending Downloads.json", "Retired Stream Rows.json",
+        "Favorite Items.json", "Lyric Overrides.json",
     ]
 
     enum Kind { case deleted, modified }
@@ -21,7 +23,7 @@ enum AppDataRegistry {
 
     private struct Entry: Codable { let sha256: String }
 
-    private static let lock = NSLock()
+    private static let lock = Locked(())
 
     private static var support: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -51,7 +53,7 @@ enum AppDataRegistry {
 
     private static func saveManifest(_ m: [String: Entry]) {
         try? FileManager.default.createDirectory(at: manifestURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if let data = try? JSONEncoder().encode(m) { try? data.write(to: manifestURL, options: .atomic) }
+        if let data = try? StableJSON.encoder().encode(m) { try? data.write(to: manifestURL, options: .atomic) }
     }
 
     /// Files that differ from the last `snapshot()`. Empty on first launch.
@@ -65,17 +67,18 @@ enum AppDataRegistry {
     /// Record the current files as the accepted state and copy them to backup.
     /// Call after the user accepts the changes (or on a quiet launch).
     static func snapshot() {
-        lock.lock(); defer { lock.unlock() }
-        var m: [String: Entry] = [:]
-        let fm = FileManager.default
-        try? fm.createDirectory(at: backupURL("x").deletingLastPathComponent(), withIntermediateDirectories: true)
-        for name in tracked {
-            guard let h = hash(fileURL(name)) else { continue }
-            m[name] = Entry(sha256: h)
-            try? fm.removeItem(at: backupURL(name))
-            try? fm.copyItem(at: fileURL(name), to: backupURL(name))
+        lock.withLock { _ in
+            var m: [String: Entry] = [:]
+            let fm = FileManager.default
+            try? fm.createDirectory(at: backupURL("x").deletingLastPathComponent(), withIntermediateDirectories: true)
+            for name in tracked {
+                guard let h = hash(fileURL(name)) else { continue }
+                m[name] = Entry(sha256: h)
+                try? fm.removeItem(at: backupURL(name))
+                try? fm.copyItem(at: fileURL(name), to: backupURL(name))
+            }
+            saveManifest(m)
         }
-        saveManifest(m)
     }
 
     static func write(_ data: Data, to url: URL) throws {
@@ -84,12 +87,13 @@ enum AppDataRegistry {
         guard tracked.contains(name),
               url.deletingLastPathComponent().standardizedFileURL.path == DatabaseStore.folder.standardizedFileURL.path
         else { return }
-        lock.lock(); defer { lock.unlock() }
-        var m = manifest()
-        m[name] = Entry(sha256: digest(data))
-        saveManifest(m)
-        try? FileManager.default.createDirectory(at: backupURL(name).deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: backupURL(name), options: .atomic)
+        lock.withLock { _ in
+            var m = manifest()
+            m[name] = Entry(sha256: digest(data))
+            saveManifest(m)
+            try? FileManager.default.createDirectory(at: backupURL(name).deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: backupURL(name), options: .atomic)
+        }
     }
 
     /// Put the backed-up copy back. Returns false when there is no backup.

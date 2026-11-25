@@ -1,7 +1,0 @@
-AppleMusicReplica/Backend/Local/AppDataRegistry.swift	if let data = try? JSONEncoder().encode(m) { try? data.write(to: manifestURL, options: .atomic) }
-AppleMusicReplica/Backend/Local/FavoritesStore.swift	FileDefaults.shared.set(try? JSONEncoder().encode(storedItems), forKey: itemsKey)
-AppleMusicReplica/Backend/Local/FavoritesStore.swift	if storedItems != items, let data = try? JSONEncoder().encode(storedItems) {
-AppleMusicReplica/Backend/Local/LibraryScanner.swift	if let data = try? JSONEncoder().encode(item) { try? data.write(to: url, options: .atomic) }
-AppleMusicReplica/Backend/Lyrics/LyricsService.swift	if let data = try? JSONEncoder().encode(sheet) {
-AppleMusicReplica/Backend/Lyrics/LyricsService.swift	if let sheet, let data = try? JSONEncoder().encode(sheet) {
-AppleMusicReplica/Backend/Playback/PlaybackSessionStore.swift	guard let data = try? JSONEncoder().encode(session) else { return }

@@ -243,13 +243,17 @@ enum LyricsService {
     }
 
     private static let overridePrefix = "AMRLyricOverride."
+    private static let overrides = SavedFile<[String: Lyrics]>("Lyric Overrides.json", format: .json)
 
     /// The starred sheet for this track, if the owner pinned one.
     static func lyricOverride(for track: MediaItem) -> Lyrics? {
-        guard let data = FileDefaults.shared.data(
-            forKey: overridePrefix + track.id),
-            let sheet = try? JSONDecoder().decode(Lyrics.self, from: data)
+        if let sheet = overrides.value?[track.id] { return sheet }
+        let key = overridePrefix + track.id
+        guard let data = FileDefaults.shared.data(forKey: key),
+              let sheet = try? JSONDecoder().decode(Lyrics.self, from: data)
         else { return nil }
+        overrides.update(default: [:]) { $0[track.id] = sheet }
+        Work.io.write { FileDefaults.shared.removeObject(forKey: key) }
         return sheet
     }
 
@@ -257,12 +261,13 @@ enum LyricsService {
     /// clears the pin — the provider chain decides again.
     static func setLyricOverride(_ sheet: Lyrics?, for track: MediaItem) {
         let key = overridePrefix + track.id
-        if let sheet, let data = try? JSONEncoder().encode(sheet) {
-            FileDefaults.shared.set(data, forKey: key)
+        FileDefaults.shared.removeObject(forKey: key)
+        if let sheet {
+            overrides.update(default: [:]) { $0[track.id] = sheet }
             autoSaveLyrics(sheet, for: track, forceSidecarOverwrite: true)
             sheets.put(sheet, for: track.id)
         } else {
-            FileDefaults.shared.removeObject(forKey: key)
+            overrides.update(default: [:]) { $0[track.id] = nil }
             sheets.invalidate(track.id)
         }
         availability.resolved()
@@ -270,11 +275,10 @@ enum LyricsService {
 
     // MARK: - Auto-Saved Offline Lyrics + Sidecar Export + Per-Track Timing Offset
 
-    private static var lyricsFolder: URL {
-        let url = DatabaseStore.folder.appendingPathComponent("Lyrics", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
+    private static let lyricFiles = SavedFolder<Lyrics>(
+        directory: DatabaseStore.folder.appendingPathComponent("Lyrics", isDirectory: true))
+
+    private static func lyricFileName(for id: String) -> String { "\(safeFileStem(for: id)).json" }
 
     private static func safeFileStem(for id: String) -> String {
         var hash: UInt64 = 1469598103934665603
@@ -290,10 +294,7 @@ enum LyricsService {
     /// sidecar `.lrc` next to local audio files so lyrics work 100% offline.
     static func autoSaveLyrics(_ sheet: Lyrics, for track: MediaItem, forceSidecarOverwrite: Bool = false) {
         guard !sheet.lines.isEmpty else { return }
-        let fileURL = lyricsFolder.appendingPathComponent("\(safeFileStem(for: track.id)).json")
-        if let data = try? JSONEncoder().encode(sheet) {
-            try? data.write(to: fileURL, options: .atomic)
-        }
+        lyricFiles.save(sheet, as: lyricFileName(for: track.id))
         if case .localFile(let audioURL) = track.source {
             let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
             if forceSidecarOverwrite || !FileManager.default.fileExists(atPath: lrcURL.path) {
@@ -308,10 +309,7 @@ enum LyricsService {
     }
 
     private static func loadAutoSavedLyrics(forID id: String) -> Lyrics? {
-        let fileURL = lyricsFolder.appendingPathComponent("\(safeFileStem(for: id)).json")
-        guard let data = try? Data(contentsOf: fileURL),
-              let decoded = try? JSONDecoder().decode(Lyrics.self, from: data),
-              !decoded.lines.isEmpty else {
+        guard let decoded = lyricFiles.value(lyricFileName(for: id)), !decoded.lines.isEmpty else {
             return nil
         }
         return decoded
@@ -327,10 +325,7 @@ enum LyricsService {
     static func carryLyrics(fromItemID sourceID: String, toLocalAudio audioURL: URL) {
         guard let sheet = loadAutoSavedLyrics(forID: sourceID) else { return }
         let localID = "local.\(audioURL.path)"
-        let fileURL = lyricsFolder.appendingPathComponent("\(safeFileStem(for: localID)).json")
-        if let data = try? JSONEncoder().encode(sheet) {
-            try? data.write(to: fileURL, options: .atomic)
-        }
+        lyricFiles.save(sheet, as: lyricFileName(for: localID))
         let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
         if !FileManager.default.fileExists(atPath: lrcURL.path) {
             try? exportLRC(sheet).write(to: lrcURL, atomically: true, encoding: .utf8)
@@ -532,8 +527,7 @@ enum LyricsService {
                atPath: url.deletingPathExtension().appendingPathExtension("lrc").path) {
             return true
         }
-        return FileManager.default.fileExists(
-            atPath: lyricsFolder.appendingPathComponent("\(safeFileStem(for: track.id)).json").path)
+        return lyricFiles.exists(lyricFileName(for: track.id))
     }
 
     /// Best-effort background pass: resolve + auto-save lyrics for library
