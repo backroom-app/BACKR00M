@@ -194,15 +194,15 @@ enum DatabaseStore {
     static func writeTagOverridesFile(_ updates: [String: TagOverride?]) {
         // Whole-body write lock: parallel downloads each land one override;
         // without this the read-modify-write interleaves and drops entries.
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        tagOverridesFile.update(default: [:]) { map in
-            for (rawKey, value) in updates {
-                let key = canonicalOverrideKey(rawKey)
-                if let value {
-                    map[key] = value
-                } else {
-                    map.removeValue(forKey: key)
+        dbWriteLock.withLock { _ in
+            tagOverridesFile.update(default: [:]) { map in
+                for (rawKey, value) in updates {
+                    let key = canonicalOverrideKey(rawKey)
+                    if let value {
+                        map[key] = value
+                    } else {
+                        map.removeValue(forKey: key)
+                    }
                 }
             }
         }
@@ -212,20 +212,20 @@ enum DatabaseStore {
     /// The per-track full-database rewrite that made big batches crawl —
     /// single downloads call it inline, batches defer it to one flush.
     static func applyOverridesToEntriesAndPersist() {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        let map = loadTagOverrides()
-        // Apply immediately to the in-memory database rows and persist.
-        var entries = loadEntries()
-        for (pathKey, entry) in entries {
-            let updated = applyingOverride(to: entry.item, overrides: map)
-            if updated != entry.item {
-                entries[pathKey] = StoredEntry(modified: entry.modified,
-                                               item: updated,
-                                               version: entry.version)
+        dbWriteLock.withLock { _ in
+            let map = loadTagOverrides()
+            // Apply immediately to the in-memory database rows and persist.
+            var entries = loadEntries()
+            for (pathKey, entry) in entries {
+                let updated = applyingOverride(to: entry.item, overrides: map)
+                if updated != entry.item {
+                    entries[pathKey] = StoredEntry(modified: entry.modified,
+                                                   item: updated,
+                                                   version: entry.version)
+                }
             }
+            persist(entries: entries)
         }
-        persist(entries: entries)
     }
 
     // MARK: - Artist link cache
@@ -322,9 +322,9 @@ enum DatabaseStore {
     }
 
     static func saveMergeRecords(_ records: [MergeRecord]) {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        mergeGroupsFile.save(records)
+        dbWriteLock.withLock { _ in
+            mergeGroupsFile.save(records)
+        }
     }
 
     /// Trim-silence results keyed by file path (`Documents/Silence Cache.json`).
@@ -457,7 +457,7 @@ enum DatabaseStore {
     /// The mirror is touched from TWO executors — the main actor (cachedTracks,
     /// missingTracks, deleteFromDatabase, artworkChoicesModel) and the
     /// background cooperative pool (LibraryScanner.scanIncremental's
-    /// loadEntries/persist) — so every access is guarded by `mirrorLock`.
+    /// loadEntries/persist) — so every access is guarded by `decodedByPath`'s lock.
     /// This is a real data race otherwise (torn read / EXC_BAD_ACCESS), not a
     /// staleness question: a first scan of a large folder runs for seconds
     /// while the user can open Settings and hit the mirror on main.
@@ -478,15 +478,14 @@ enum DatabaseStore {
     /// returns. Rebuilt lazily from `decodedRows` and cached, so the many
     /// callers per launch (scan diff, artwork reconcile, settings model,
     /// search index) don't re-key the whole library every time.
-    private static nonisolated(unsafe) var decodedByPath: [String: StoredEntry]?
-    private static let mirrorLock = NSLock()
+    private static let decodedByPath = Locked<[String: StoredEntry]?>(nil)
 
     /// Coarse write lock: every load→mutate→persist sequence (tag
     /// overrides, deletes, adds, download repair) holds it end to end, so
     /// parallel batch workers can't interleave a read-modify-write and
     /// lose rows. Always outermost — never acquired while holding
-    /// mirrorLock/overridesLock — and never held across an await.
-    fileprivate static let dbWriteLock = NSLock()
+    /// decodedByPath/overridesLock — and never held across an await.
+    fileprivate static let dbWriteLock = Locked(())
 
     /// Idempotent filename-debris cleanup: drops leading `NN -` track
     /// prefixes from cached titles when no track-number tag vouches for
@@ -522,29 +521,29 @@ enum DatabaseStore {
     /// with an absolute path). Internal: the scanner (diff) and the artwork
     /// store (reconcile, choices model) read rows through here.
     static func loadEntries() -> [String: StoredEntry] {
-        mirrorLock.lock()
-        defer { mirrorLock.unlock() }
-        if let decodedByPath { return decodedByPath }
-        let rows = databaseFile.value ?? []
-        let overrides = loadTagOverrides()
-        var keyed: [String: StoredEntry] = [:]
-        for entry in rows {
-            let itemWithOverride = applyingOverride(to: entry.item, overrides: overrides)
-            let updatedEntry = StoredEntry(modified: entry.modified,
-                                           item: itemWithOverride,
-                                           version: entry.version)
-            switch itemWithOverride.source {
-            case .localFile(let url):
-                keyed[url.path] = updatedEntry
-            default:
-                // FIX(add-to-library): catalog rows ride under their item id so
-                // they survive the scanner's path-based diff (planScan only
-                // prunes keys that look like file paths).
-                keyed[itemWithOverride.id] = updatedEntry
+        decodedByPath.withLock { decodedByPath in
+            if let decodedByPath { return decodedByPath }
+            let rows = databaseFile.value ?? []
+            let overrides = loadTagOverrides()
+            var keyed: [String: StoredEntry] = [:]
+            for entry in rows {
+                let itemWithOverride = applyingOverride(to: entry.item, overrides: overrides)
+                let updatedEntry = StoredEntry(modified: entry.modified,
+                                               item: itemWithOverride,
+                                               version: entry.version)
+                switch itemWithOverride.source {
+                case .localFile(let url):
+                    keyed[url.path] = updatedEntry
+                default:
+                    // FIX(add-to-library): catalog rows ride under their item id so
+                    // they survive the scanner's path-based diff (planScan only
+                    // prunes keys that look like file paths).
+                    keyed[itemWithOverride.id] = updatedEntry
+                }
             }
+            decodedByPath = keyed
+            return keyed
         }
-        decodedByPath = keyed
-        return keyed
     }
 
     /// "Add to Library" from search results: persist catalog rows so they
@@ -555,27 +554,27 @@ enum DatabaseStore {
     /// and the scan's promotion used to be the only path that wrote it down.
     static func addToLibrary(_ items: [MediaItem]) {
         OfflineDownloadManager.uncancel(ids: items.map(\.id))
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        _ = loadEntries()
-        mirrorLock.lock()
-        defer { mirrorLock.unlock() }
-        var rows = databaseFile.value ?? []
-        // ID-set lookup: the old contains-scan per item was O(n²) — "add
-        // all eras" on a 9k-row tracker did ~90M comparisons on tap.
-        var known = Set(rows.map(\.item.id))
-        var changed = false
-        for item in items where known.insert(item.id).inserted {
-            rows.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion))
-            changed = true
-        }
-        guard changed else { return }
-        databaseFile.save(rows)
-        decodedByPath = nil
-        MediaLibrary.databaseChanged()
-        let addedIDs = items.map(\.id)
-        Work.later(.utility) {
-            await DatabaseStore.cacheLibraryArtwork(ids: addedIDs)
+        dbWriteLock.withLock { _ in
+            _ = loadEntries()
+            decodedByPath.withLock { decodedByPath in
+                var rows = databaseFile.value ?? []
+                // ID-set lookup: the old contains-scan per item was O(n²) — "add
+                // all eras" on a 9k-row tracker did ~90M comparisons on tap.
+                var known = Set(rows.map(\.item.id))
+                var changed = false
+                for item in items where known.insert(item.id).inserted {
+                    rows.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion))
+                    changed = true
+                }
+                guard changed else { return }
+                databaseFile.save(rows)
+                decodedByPath = nil
+                MediaLibrary.databaseChanged()
+                let addedIDs = items.map(\.id)
+                Work.later(.utility) {
+                    await DatabaseStore.cacheLibraryArtwork(ids: addedIDs)
+                }
+            }
         }
     }
 
@@ -590,38 +589,38 @@ enum DatabaseStore {
     /// because NSLock can't be taken in an async func. Returns whether any
     /// row was repointed.
     private static func plantCachedArtwork(_ stored: [URL: URL]) -> Bool {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        var updated = loadEntries()
-        var changed = false
-        for (key, entry) in updated {
-            guard let remote = entry.item.artworkURL,
-                  let file = stored[remote] else { continue }
-            updated[key] = StoredEntry(
-                modified: entry.modified,
-                item: entry.item.withArtwork(file),
-                version: entry.version
-            )
-            changed = true
+        return dbWriteLock.withLock { _ in
+            var updated = loadEntries()
+            var changed = false
+            for (key, entry) in updated {
+                guard let remote = entry.item.artworkURL,
+                      let file = stored[remote] else { continue }
+                updated[key] = StoredEntry(
+                    modified: entry.modified,
+                    item: entry.item.withArtwork(file),
+                    version: entry.version
+                )
+                changed = true
+            }
+            guard changed else { return false }
+            persist(entries: updated)
+            return true
         }
-        guard changed else { return false }
-        persist(entries: updated)
-        return true
     }
 
     /// Re-point every row `match` accepts at `file` (locked load -> persist).
     static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        var updated = loadEntries()
-        var changed = false
-        for (key, entry) in updated where match(entry.item) && entry.item.artworkURL != file {
-            updated[key] = StoredEntry(modified: entry.modified,
-                                       item: entry.item.withArtwork(file),
-                                       version: entry.version)
-            changed = true
+        return dbWriteLock.withLock { _ in
+            var updated = loadEntries()
+            var changed = false
+            for (key, entry) in updated where match(entry.item) && entry.item.artworkURL != file {
+                updated[key] = StoredEntry(modified: entry.modified,
+                                           item: entry.item.withArtwork(file),
+                                           version: entry.version)
+                changed = true
+            }
+            if changed { persist(entries: updated) }
         }
-        if changed { persist(entries: updated) }
     }
 
     static func cacheLibraryArtwork(ids: [String]) async {
@@ -672,10 +671,10 @@ enum DatabaseStore {
     static func persist(entries: [String: StoredEntry]) -> Bool {
         let t0 = CFAbsoluteTimeGetCurrent()
         let sorted = entries.values.sorted { $0.item.id < $1.item.id }
-        mirrorLock.lock()
-        databaseFile.save(sorted)
-        decodedByPath = entries
-        mirrorLock.unlock()
+        decodedByPath.withLock { decodedByPath in
+            databaseFile.save(sorted)
+            decodedByPath = entries
+        }
         MediaLibrary.databaseChanged()
         print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
         return true
@@ -707,18 +706,18 @@ enum DatabaseStore {
     /// `localURL(forRemoteID:)`), so a stale remap whose file was deleted
     /// never eats the only remaining stream row.
     static func reconcileRemappedRetires() {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        var entries = loadEntries()
-        let before = entries.count
-        entries = entries.filter { _, entry in
-            guard entry.item.source.isCatalogTrack || entry.item.source.isModuleTrack else {
-                return true // local rows stay
+        dbWriteLock.withLock { _ in
+            var entries = loadEntries()
+            let before = entries.count
+            entries = entries.filter { _, entry in
+                guard entry.item.source.isCatalogTrack || entry.item.source.isModuleTrack else {
+                    return true // local rows stay
+                }
+                return OfflineDownloadManager.libraryURL(forRemoteID: entry.item.id) == nil
             }
-            return OfflineDownloadManager.libraryURL(forRemoteID: entry.item.id) == nil
+            guard entries.count != before else { return }
+            persist(entries: entries)
         }
-        guard entries.count != before else { return }
-        persist(entries: entries)
     }
 
     /// Commit half of `scanIncremental` (step 4): overlay ONLY the rows the
@@ -729,14 +728,14 @@ enum DatabaseStore {
     /// its rows. Sync (NSLock-safe) so the async scanner can call it.
     @discardableResult
     static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) -> Bool {
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        var fresh = loadEntries()
-        for path in removed { fresh.removeValue(forKey: path) }
-        for (path, entry) in upserted { fresh[path] = entry }
-        let saved = persist(entries: fresh)
-        Work.io.flushBlocking()
-        return saved
+        return dbWriteLock.withLock { _ in
+            var fresh = loadEntries()
+            for path in removed { fresh.removeValue(forKey: path) }
+            for (path, entry) in upserted { fresh[path] = entry }
+            let saved = persist(entries: fresh)
+            Work.io.flushBlocking()
+            return saved
+        }
     }
 
     /// Remove specific cached entries (by MediaItem id) from the database.
@@ -747,11 +746,11 @@ enum DatabaseStore {
     static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {
         guard !itemIDs.isEmpty else { return }
         if cancellingDownloads { OfflineDownloadManager.cancelDownloads(ids: itemIDs) }
-        dbWriteLock.lock()
-        defer { dbWriteLock.unlock() }
-        var entries = loadEntries()
-        entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
-        persist(entries: entries)
+        dbWriteLock.withLock { _ in
+            var entries = loadEntries()
+            entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
+            persist(entries: entries)
+        }
     }
 
     /// Drop the database and extracted artwork entirely — the next forced scan
@@ -759,10 +758,10 @@ enum DatabaseStore {
     /// (used by Settings → Regenerate Database). Clears the in-memory mirror
     /// too, so the old rows can't linger after the files are gone.
     static func regenerateDatabase() {
-        mirrorLock.lock()
-        databaseFile.remove()
-        decodedByPath = nil
-        mirrorLock.unlock()
+        decodedByPath.withLock { decodedByPath in
+            databaseFile.remove()
+            decodedByPath = nil
+        }
         ArtworkStore.wipeExtractedFiles()
     }
 }
@@ -795,10 +794,10 @@ final class OfflineDownloadManager: ObservableObject {
 
     /// Serializes `jobs` reads/writes: parallel batch workers mutate it
     /// from several threads at once (concurrent Dictionary writes corrupt).
-    private let jobsLock = NSLock()
+    private let jobsLock = Locked(())
     /// Serializes the remote→local index (read-modify-write UserDefaults).
     /// nonisolated so `recordRemap` (nonisolated, sync) can take it.
-    private nonisolated(unsafe) static let remapLock = NSLock()
+    private nonisolated static let remapLock = Locked(())
 
     private nonisolated static let remapKey = "amr.offlineRemap.v1"
 
@@ -809,20 +808,20 @@ final class OfflineDownloadManager: ObservableObject {
     nonisolated static func loadRemap() -> [String: String] {
         // Memoized: rebuilding (bridge + rebase every path) on each lookup cost
         // ~1s of main thread per song start (syncDiskSlots asks once per kept id).
-        remapCacheLock.lock(); defer { remapCacheLock.unlock() }
-        if let remapCache { return remapCache }
-        let built = buildRemap()
-        remapCache = built
-        return built
+        remapCache.withLock { remapCache in
+            if let remapCache { return remapCache }
+            let built = buildRemap()
+            remapCache = built
+            return built
+        }
     }
 
-    private nonisolated(unsafe) static var remapCache: [String: String]?
-    private nonisolated(unsafe) static let remapCacheLock = NSLock()
+    private nonisolated static let remapCache = Locked<[String: String]?>(nil)
 
     /// Every write to the index goes through here, so the memo can't go stale.
     private nonisolated static func storeRemap(_ value: [String: String]) {
         FileDefaults.shared.set(value, forKey: remapKey)
-        remapCacheLock.lock(); remapCache = nil; remapCacheLock.unlock()
+        remapCache.set(nil)
     }
 
     private nonisolated static func buildRemap() -> [String: String] {
@@ -851,11 +850,11 @@ final class OfflineDownloadManager: ObservableObject {
     /// call it from any actor.
     nonisolated static func recordRemap(remoteID: String, localURL: URL) {
         guard !remoteID.isEmpty else { return }
-        remapLock.lock()
-        defer { remapLock.unlock() }
-        var map = loadRemap()
-        map[remoteID] = localURL.path
-        storeRemap(map)
+        remapLock.withLock { _ in
+            var map = loadRemap()
+            map[remoteID] = localURL.path
+            storeRemap(map)
+        }
     }
 
     /// The WHOLE remote->local index in one decode, for passes that ask about
@@ -865,9 +864,9 @@ final class OfflineDownloadManager: ObservableObject {
     /// callers here do the file-existence check themselves, once per distinct
     /// path, so nothing is stat'ed twice either.
     nonisolated static func remoteIDIndexSnapshot() -> [String: String] {
-        remapLock.lock()
-        defer { remapLock.unlock() }
-        return loadRemap()
+        return remapLock.withLock { _ in
+            return loadRemap()
+        }
     }
 
     /// Nonisolated for the same reason as `recordRemap`.
@@ -881,11 +880,11 @@ final class OfflineDownloadManager: ObservableObject {
 
     nonisolated static func recordFallbackMatch(remoteID: String, localURL: URL) {
         guard !remoteID.isEmpty else { return }
-        remapLock.lock()
-        defer { remapLock.unlock() }
-        var map = FileDefaults.shared.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
-        map[remoteID] = localURL.path
-        FileDefaults.shared.set(map, forKey: fallbackKey)
+        remapLock.withLock { _ in
+            var map = FileDefaults.shared.dictionary(forKey: fallbackKey) as? [String: String] ?? [:]
+            map[remoteID] = localURL.path
+            FileDefaults.shared.set(map, forKey: fallbackKey)
+        }
     }
 
     /// Playback only: the owner's own file previously matched to this stream.
@@ -916,23 +915,23 @@ final class OfflineDownloadManager: ObservableObject {
     /// and the row goes back to streaming.
     nonisolated static func forgetDownload(remoteID: String) {
         guard !remoteID.isEmpty else { return }
-        remapLock.lock()
-        defer { remapLock.unlock() }
-        var map = loadRemap()
-        guard map.removeValue(forKey: remoteID) != nil else { return }
-        storeRemap(map)
+        remapLock.withLock { _ in
+            var map = loadRemap()
+            guard map.removeValue(forKey: remoteID) != nil else { return }
+            storeRemap(map)
+        }
     }
 
     /// Same, found from the file side: a downloaded copy that the library
     /// also scanned as its own row is addressed by path, not by remote id.
     nonisolated static func forgetDownload(localPath: String) {
         guard !localPath.isEmpty else { return }
-        remapLock.lock()
-        defer { remapLock.unlock() }
-        let map = loadRemap()
-        let kept = map.filter { $0.value != localPath }
-        guard kept.count != map.count else { return }
-        storeRemap(kept)
+        remapLock.withLock { _ in
+            let map = loadRemap()
+            let kept = map.filter { $0.value != localPath }
+            guard kept.count != map.count else { return }
+            storeRemap(kept)
+        }
     }
 
     /// Every remote id that currently points at this local file (both the
@@ -960,36 +959,45 @@ final class OfflineDownloadManager: ObservableObject {
     /// emptied the album out of the Library entirely (004KT disappeared).
     private nonisolated static let retiredRowsKey = "amr.retiredStreamRows.v1"
 
+    private nonisolated static let retiredRowsFile = SavedFile<[String: MediaItem]>("Retired Stream Rows.json", format: .json)
+
+    private nonisolated static func retiredRows() -> [String: MediaItem] {
+        if let saved = retiredRowsFile.value { return saved }
+        guard let old = FileDefaults.shared.dictionary(forKey: retiredRowsKey) as? [String: Data] else { return [:] }
+        let rows = old.compactMapValues { try? JSONDecoder().decode(MediaItem.self, from: $0) }
+        retiredRowsFile.save(rows)
+        FileDefaults.shared.removeObject(forKey: retiredRowsKey)
+        return rows
+    }
+
     nonisolated static func stashRetiredStreamRow(_ item: MediaItem) {
-        guard let data = try? JSONEncoder().encode(item) else { return }
-        remapLock.lock()
-        defer { remapLock.unlock() }
-        var map = FileDefaults.shared.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
-        map[item.id] = data
-        FileDefaults.shared.set(map, forKey: retiredRowsKey)
+        remapLock.withLock { _ in
+            var map = retiredRows()
+            map[item.id] = item
+            retiredRowsFile.save(map)
+        }
     }
 
     /// Pull retired rows back for the given ids (a row id or a catalog track
     /// id — callers pass both). Returns the rows to re-add, and forgets them.
     nonisolated static func takeRetiredStreamRows(matching ids: [String]) -> [MediaItem] {
         guard !ids.isEmpty else { return [] }
-        remapLock.lock()
-        defer { remapLock.unlock() }
-        let map = FileDefaults.shared.dictionary(forKey: retiredRowsKey) as? [String: Data] ?? [:]
-        var matched: [String: MediaItem] = [:]
-        for (key, data) in map {
-            guard let item = try? JSONDecoder().decode(MediaItem.self, from: data) else { continue }
-            var trackID: String?
-            if case .catalogTrack(_, let id, _) = item.source { trackID = id }
-            if ids.contains(key) || trackID.map({ ids.contains($0) }) == true {
-                matched[key] = item
+        return remapLock.withLock { _ in
+            let map = retiredRows()
+            var matched: [String: MediaItem] = [:]
+            for (key, item) in map {
+                var trackID: String?
+                if case .catalogTrack(_, let id, _) = item.source { trackID = id }
+                if ids.contains(key) || trackID.map({ ids.contains($0) }) == true {
+                    matched[key] = item
+                }
             }
+            guard !matched.isEmpty else { return [] }
+            var kept = map
+            for key in matched.keys { kept.removeValue(forKey: key) }
+            retiredRowsFile.save(kept)
+            return Array(matched.values)
         }
-        guard !matched.isEmpty else { return [] }
-        var kept = map
-        for key in matched.keys { kept.removeValue(forKey: key) }
-        FileDefaults.shared.set(kept, forKey: retiredRowsKey)
-        return Array(matched.values)
     }
 
     /// Fuzzy fallback for tracks downloaded BEFORE the remote->local index
@@ -1271,15 +1279,13 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     func state(for id: String) -> JobProgress? {
-        jobsLock.lock()
-        defer { jobsLock.unlock() }
-        return jobs[id]
+        return jobsLock.withLock { _ in
+            return jobs[id]
+        }
     }
 
     private func setJob(id: String, _ job: JobProgress) {
-        jobsLock.lock()
-        jobs[id] = job
-        jobsLock.unlock()
+        jobsLock.withLock { _ in jobs[id] = job }
     }
 
     /// Download a single `MediaItem` (Tracker, Search catalog, or module track)
@@ -1516,7 +1522,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     // MARK: resumable batches
 
-    private struct PendingBatch: Codable {
+    private struct PendingBatch: Codable, Sendable {
         let id: UUID
         let label: String
         let items: [MediaItem]
@@ -1525,13 +1531,19 @@ final class OfflineDownloadManager: ObservableObject {
     }
     private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
 
+    private nonisolated static let pendingBatchesFile = SavedFile<[PendingBatch]>("Pending Downloads.json", format: .json)
+
     private nonisolated static func pendingBatches() -> [PendingBatch] {
-        FileDefaults.shared.data(forKey: pendingBatchesKey)
-            .flatMap { try? JSONDecoder().decode([PendingBatch].self, from: $0) } ?? []
+        if let saved = pendingBatchesFile.value { return saved }
+        guard let data = FileDefaults.shared.data(forKey: pendingBatchesKey),
+              let old = try? JSONDecoder().decode([PendingBatch].self, from: data) else { return [] }
+        pendingBatchesFile.save(old)
+        FileDefaults.shared.removeObject(forKey: pendingBatchesKey)
+        return old
     }
 
     private nonisolated static func storePendingBatches(_ batches: [PendingBatch]) {
-        FileDefaults.shared.set(try? JSONEncoder().encode(batches), forKey: pendingBatchesKey)
+        pendingBatchesFile.save(batches)
     }
 
     private static func savePendingBatch(label: String, items: [MediaItem], automatic: Bool) -> UUID {
@@ -1546,12 +1558,10 @@ final class OfflineDownloadManager: ObservableObject {
 
     // MARK: cancellation (songs removed from the library mid-download)
 
-    private nonisolated(unsafe) static var cancelledIDs = Set<String>()
-    private nonisolated static let cancelLock = NSLock()
+    private nonisolated static let cancelledIDs = Locked(Set<String>())
 
     nonisolated static func isCancelled(_ id: String) -> Bool {
-        cancelLock.lock(); defer { cancelLock.unlock() }
-        return cancelledIDs.contains(id)
+        cancelledIDs.withLock { $0.contains(id) }
     }
 
     /// Songs left the library: stop their downloads everywhere. In-flight
@@ -1561,7 +1571,7 @@ final class OfflineDownloadManager: ObservableObject {
     /// gets it (deleted songs used to come back on the next launch).
     nonisolated static func cancelDownloads(ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        cancelLock.lock(); cancelledIDs.formUnion(ids); cancelLock.unlock()
+        cancelledIDs.withLock { $0.formUnion(ids) }
         storePendingBatches(pendingBatches().compactMap { batch in
             let kept = batch.items.filter { !ids.contains($0.id) }
             return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic)
@@ -1571,13 +1581,13 @@ final class OfflineDownloadManager: ObservableObject {
 
     /// Back in the library (+ or a new download): downloads may run again.
     nonisolated static func uncancel(ids: [String]) {
-        cancelLock.lock(); cancelledIDs.subtract(ids); cancelLock.unlock()
+        cancelledIDs.withLock { $0.subtract(ids) }
     }
 
     private func clearJobs(_ ids: Set<String>) {
-        jobsLock.lock()
-        for id in ids where jobs[id]?.isCompleted != true { jobs.removeValue(forKey: id) }
-        jobsLock.unlock()
+        jobsLock.withLock { _ in
+            for id in ids where jobs[id]?.isCompleted != true { jobs.removeValue(forKey: id) }
+        }
     }
 
     /// Call once at launch: finish any batch the app was killed in the middle of.
@@ -1726,20 +1736,20 @@ final class OfflineDownloadManager: ObservableObject {
                                           item: MediaItem,
                                           repairedAlbum: String?,
                                           repairedArt: URL?) {
-        DatabaseStore.dbWriteLock.lock()
-        defer { DatabaseStore.dbWriteLock.unlock() }
-        var entries = DatabaseStore.loadEntries()
-        let existing = entries[savedURL.path]?.item
-        guard let built = Self.makeRepairedItem(savedURL: savedURL,
-                                                         cleanTitle: cleanTitle,
-                                                         item: item,
-                                                         repairedAlbum: repairedAlbum,
-                                                         repairedArt: repairedArt,
-                                                         existing: existing) else { return }
-        entries[savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
-                                                            item: built.item,
-                                                            version: DatabaseStore.databaseVersion)
-        DatabaseStore.persist(entries: entries)
+        DatabaseStore.dbWriteLock.withLock { _ in
+            var entries = DatabaseStore.loadEntries()
+            let existing = entries[savedURL.path]?.item
+            guard let built = Self.makeRepairedItem(savedURL: savedURL,
+                                                             cleanTitle: cleanTitle,
+                                                             item: item,
+                                                             repairedAlbum: repairedAlbum,
+                                                             repairedArt: repairedArt,
+                                                             existing: existing) else { return }
+            entries[savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
+                                                                item: built.item,
+                                                                version: DatabaseStore.databaseVersion)
+            DatabaseStore.persist(entries: entries)
+        }
     }
 
     /// One database persist for a whole download batch: retire stream rows
@@ -1752,26 +1762,26 @@ final class OfflineDownloadManager: ObservableObject {
                                  retiredIDs: Set<String>) {
         guard !repairs.isEmpty || !retiredIDs.isEmpty else { return }
         let t0 = CFAbsoluteTimeGetCurrent()
-        DatabaseStore.dbWriteLock.lock()
-        defer { DatabaseStore.dbWriteLock.unlock() }
-        var entries = DatabaseStore.loadEntries()
-        if !retiredIDs.isEmpty {
-            entries = entries.filter { _, entry in !retiredIDs.contains(entry.item.id) }
+        DatabaseStore.dbWriteLock.withLock { _ in
+            var entries = DatabaseStore.loadEntries()
+            if !retiredIDs.isEmpty {
+                entries = entries.filter { _, entry in !retiredIDs.contains(entry.item.id) }
+            }
+            for r in repairs {
+                let existing = entries[r.savedURL.path]?.item
+                guard let built = Self.makeRepairedItem(savedURL: r.savedURL,
+                                                   cleanTitle: r.cleanTitle,
+                                                   item: r.item,
+                                                   repairedAlbum: r.repairedAlbum,
+                                                   repairedArt: r.repairedArt,
+                                                   existing: existing) else { continue }
+                entries[r.savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
+                                                        item: built.item,
+                                                        version: DatabaseStore.databaseVersion)
+            }
+            DatabaseStore.persist(entries: entries)
+            print("[Perf] batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
         }
-        for r in repairs {
-            let existing = entries[r.savedURL.path]?.item
-            guard let built = Self.makeRepairedItem(savedURL: r.savedURL,
-                                               cleanTitle: r.cleanTitle,
-                                               item: r.item,
-                                               repairedAlbum: r.repairedAlbum,
-                                               repairedArt: r.repairedArt,
-                                               existing: existing) else { continue }
-            entries[r.savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
-                                                    item: built.item,
-                                                    version: DatabaseStore.databaseVersion)
-        }
-        DatabaseStore.persist(entries: entries)
-        print("[Perf] batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
     }
 
     /// One batch worker: resolve the pre-resolved hint and download without
@@ -1803,15 +1813,15 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     private func updateProgress(id: String, fraction: Double) {
-        jobsLock.lock()
-        defer { jobsLock.unlock() }
-        guard var current = jobs[id], !current.isCompleted else { return }
-        let clamped = max(0.05, min(0.99, fraction))
-        // Throttle: URLSession ticks many times a second per worker; only
-        // republish (→ SwiftUI re-render) on real movement.
-        guard abs(clamped - current.progress) >= 0.05 else { return }
-        current.progress = clamped
-        jobs[id] = current
+        jobsLock.withLock { _ in
+            guard var current = jobs[id], !current.isCompleted else { return }
+            let clamped = max(0.05, min(0.99, fraction))
+            // Throttle: URLSession ticks many times a second per worker; only
+            // republish (→ SwiftUI re-render) on real movement.
+            guard abs(clamped - current.progress) >= 0.05 else { return }
+            current.progress = clamped
+            jobs[id] = current
+        }
     }
 
     private static func sanitizePathComponent(_ raw: String) -> String {
