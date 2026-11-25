@@ -1,4 +1,3 @@
-import Combine
 import SwiftUI
 import TipKit
 
@@ -10,82 +9,46 @@ enum MediaGrid {
 final class LibraryListsMemo {
     static let shared = LibraryListsMemo()
 
-    struct Stamp: Equatable {
-        let count: Int
-        let first: String?
-        let last: String?
-    }
-
     struct ArtistRow: Identifiable {
         let name: String
         let count: Int
         var id: String { name }
     }
 
-    private var songStamp: Stamp?
-    private var songLists: [String: [MediaItem]] = [:]
-    private var artistStamp: Stamp?
-    private var artistRows: [ArtistRow] = []
-    private(set) var songsGeneration = 0
-    private var albumStamp: Stamp?
-    private var albumList: [LocalAlbum] = []
-    private var bag: [AnyCancellable] = []
+    private let songLists = VersionedMemo<[MediaItem]>()
+    private let artistRows = VersionedMemo<[ArtistRow]>()
+    private let albumList = VersionedMemo<[LocalAlbum]>()
 
-    private init() {
-        LocalSearchIndex.shared.$songs.sink { [weak self] _ in
-            self?.songStamp = nil
-            self?.artistStamp = nil
-            self?.songsGeneration += 1
-        }.store(in: &bag)
-        MediaLibrary.shared.$albums.sink { [weak self] _ in
-            self?.albumStamp = nil
-        }.store(in: &bag)
-    }
+    private init() {}
 
     func songs(from source: [MediaItem], artist: String?, sort: String,
                build: ([MediaItem]) -> [MediaItem]) -> [MediaItem] {
-        let stamp = Stamp(count: source.count, first: source.first?.id, last: source.last?.id)
-        if songStamp != stamp {
-            songStamp = stamp
-            songLists = [:]
+        songLists.value(version: LocalSearchIndex.shared.songsVersion, key: sort + "|" + (artist ?? "")) {
+            build(artist.map { name in source.filter { $0.artistName == name } } ?? source)
         }
-        let key = sort + "|" + (artist ?? "")
-        if let hit = songLists[key] { return hit }
-        let base = artist.map { name in source.filter { $0.artistName == name } } ?? source
-        let built = build(base)
-        songLists[key] = built
-        return built
     }
 
     func artists(from source: [MediaItem]) -> [ArtistRow] {
-        refreshArtists(from: source)
-        return artistRows
-    }
-
-    private func refreshArtists(from source: [MediaItem]) {
-        let stamp = Stamp(count: source.count, first: source.first?.id, last: source.last?.id)
-        if artistStamp == stamp { return }
-        var counts: [String: Int] = [:]
-        for song in source {
-            counts[song.libraryArtist, default: 0] += 1
-        }
-        artistRows = counts
-            .map { ArtistRow(name: $0.key, count: $0.value) }
-            .sorted {
-                if $0.count != $1.count { return $0.count > $1.count }
-                return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        artistRows.value(version: LocalSearchIndex.shared.songsVersion) {
+            var counts: [String: Int] = [:]
+            for song in source {
+                counts[song.libraryArtist, default: 0] += 1
             }
-        artistStamp = stamp
+            return counts
+                .map { ArtistRow(name: $0.key, count: $0.value) }
+                .sorted {
+                    if $0.count != $1.count { return $0.count > $1.count }
+                    return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+                }
+        }
     }
 
     func albumsByTitle(_ source: [LocalAlbum]) -> [LocalAlbum] {
-        let stamp = Stamp(count: source.count, first: source.first?.id, last: source.last?.id)
-        if albumStamp == stamp { return albumList }
-        albumList = source.sorted {
-            $0.title.localizedStandardCompare($1.title) == .orderedAscending
+        albumList.value(version: MediaLibrary.shared.libraryVersion) {
+            source.sorted {
+                $0.title.localizedStandardCompare($1.title) == .orderedAscending
+            }
         }
-        albumStamp = stamp
-        return albumList
     }
 }
 
@@ -269,24 +232,12 @@ struct ArtistAvatar: View {
     let name: String
     @ObservedObject private var index = LocalSearchIndex.shared
 
-    @MainActor
-    private final class Memo {
-        var generation = -1
-        var urls: [String: URL?] = [:]
-    }
-    private static let memo = Memo()
+    private static let memo = VersionedMemo<URL?>()
 
     private var artworkURL: URL? {
-        let memo = Self.memo
-        let generation = LibraryListsMemo.shared.songsGeneration
-        if memo.generation != generation {
-            memo.generation = generation
-            memo.urls = [:]
+        Self.memo.value(version: index.songsVersion, key: name) {
+            index.songs.first { $0.libraryArtist == name }?.artworkURL
         }
-        if let hit = memo.urls[name] { return hit }
-        let found = index.songs.first { $0.libraryArtist == name }?.artworkURL
-        memo.urls[name] = .some(found)
-        return found
     }
 
     var body: some View {
