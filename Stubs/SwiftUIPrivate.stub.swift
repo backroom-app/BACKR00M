@@ -44,6 +44,8 @@ public struct PPTTestCase {
   public struct Name {
     public init(_ name: String) { fatalError() }
   }
+  public func startTest() { fatalError() }
+  public func finishTest() { fatalError() }
 }
 
 @available(iOS 13.0, macOS 10.15, *)

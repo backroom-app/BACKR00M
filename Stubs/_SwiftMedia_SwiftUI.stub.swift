@@ -1,3 +1,5 @@
+import SwiftUI
+
 public enum ViewingExperience: Equatable, CustomStringConvertible {
   case embedded
   case expanded
@@ -6,4 +8,42 @@ public enum ViewingExperience: Equatable, CustomStringConvertible {
   case detached
   public static func == (lhs: ViewingExperience, rhs: ViewingExperience) -> Bool { fatalError() }
   public var description: String { fatalError() }
+}
+
+extension ViewingExperience {
+  public var isFullscreen: Bool { fatalError() }
+}
+
+public struct ViewingExperiences: OptionSet {
+  public let rawValue: Int
+  public init(rawValue: Int) { fatalError() }
+  public static var embedded: ViewingExperiences { fatalError() }
+  public static var expanded: ViewingExperiences { fatalError() }
+  public static var pip: ViewingExperiences { fatalError() }
+}
+
+public struct MediaView: View {
+  public init(id: String) { fatalError() }
+  public var body: some View { EmptyView() }
+}
+
+public struct ViewingExperienceTransitionContext: CustomStringConvertible {
+  public struct Status: Equatable {
+    public static var preparing: Status { fatalError() }
+    public var result: Result? { fatalError() }
+    public static func == (lhs: Status, rhs: Status) -> Bool { fatalError() }
+  }
+  public struct Result: Equatable {
+    public static var completed: Result { fatalError() }
+    public static func == (lhs: Result, rhs: Result) -> Bool { fatalError() }
+  }
+  public var status: Status { fatalError() }
+  public var from: ViewingExperience? { fatalError() }
+  public var to: ViewingExperience { fatalError() }
+  public var description: String { fatalError() }
+}
+
+extension View {
+  public func mediaAllowedViewingExperiences(_ experiences: ViewingExperiences) -> some View { self }
+  public func onViewingExperienceTransition(_ action: @escaping (ViewingExperienceTransitionContext) async -> Void) -> some View { self }
 }
