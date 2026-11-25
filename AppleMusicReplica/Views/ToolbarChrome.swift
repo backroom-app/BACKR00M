@@ -214,6 +214,7 @@ enum GlassField {
     static let height: CGFloat = 44
     static let inset: CGFloat = 8
     static var barHeight: CGFloat { height + inset * 2 }
+    static var textInset: CGFloat { inset + 16 }
 }
 
 struct GlassFieldBox<Field: View>: View {

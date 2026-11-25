@@ -54,6 +54,7 @@ struct SearchView: View {
     @State private var modulesContentHeight: Double = 0
     @State private var resultsAtTop = true
     @State private var fieldShown = true
+    @State private var modulesFocusRequest = 0
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -96,7 +97,7 @@ struct SearchView: View {
                         .padding(.bottom, 10)
                         .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
                     if scope == .modules {
-                        ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
+                        ModulesScreen(onContentHeight: { modulesContentHeight = $0 }, focusRequest: modulesFocusRequest)
                             .fieldBoxList()
                             .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
                             .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
@@ -114,6 +115,7 @@ struct SearchView: View {
                 .scaleEffect(dissolving ? 1.25 : 1)
                 .blur(radius: dissolving ? 24 : 0)
                 .frame(maxWidth: .infinity, alignment: .top)
+                .simultaneousGesture(DragGesture(minimumDistance: 20).onEnded(pullEnded))
                 .gesture(HorizontalPageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe))
                     }
             }
@@ -308,6 +310,7 @@ struct SearchView: View {
                 list.remove(atOffsets: offsets)
                 recentSearchesRaw = list.joined(separator: "\n")
             }
+            .listRowInsets(EdgeInsets(top: 0, leading: GlassField.textInset, bottom: 0, trailing: GlassField.textInset))
         } header: {
             HStack {
                 Text("Recent Searches")
@@ -315,6 +318,7 @@ struct SearchView: View {
                 Button("Clear") { recentSearchesRaw = "" }
                     .buttonStyle(.universalCompact)
             }
+            .listRowInsets(EdgeInsets(top: 0, leading: GlassField.textInset, bottom: 0, trailing: GlassField.inset))
         }
     }
 
@@ -520,6 +524,18 @@ struct SearchView: View {
                         SearchPanelGrabber(expanded: Binding(get: { !searchFocused }, set: { if $0 { searchFocused = false } }))
                     }
                 }
+    }
+
+    private func pullEnded(_ value: DragGesture.Value) {
+        let dy = value.translation.height
+        guard abs(dy) > abs(value.translation.width) * 1.5, abs(dy) > 50 else { return }
+        if dy > 0, resultsAtTop {
+            TouchLog.log("search pull down opens keyboard \(scope.rawValue)")
+            if scope == .modules { modulesFocusRequest += 1 } else { searchFocused = true }
+        } else if dy < 0, resultsAtBottom {
+            TouchLog.log("search pull up dissolves")
+            dissolve()
+        }
     }
 
     private func dissolve() {
