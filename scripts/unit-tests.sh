@@ -2,12 +2,18 @@
 cd "$(dirname "$0")/.." || exit 1
 DEVICE=${AMR_DEVICE:-00008110-001604603645A01E}
 TEAM=${AMR_TEAM:-LZ47QLAB4J}
-ONLY=(${@:-StoreTests SavedFileTests})
+if (( $# )); then ONLY=("$@"); else ONLY=(StoreTests SavedFileTests LibraryFirstScreenTests); fi
 args=()
 for t in $ONLY; do args+=(-only-testing:AppleMusicReplicaTests/$t); done
 scripts/ensure-metal-toolchain.sh || exit 1
+out=$(mktemp)
 xcodebuild test -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
   -destination "id=$DEVICE" -derivedDataPath build/unit-tests \
-  -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" $args 2>&1 \
-  | grep -E "Test Case .*(passed|failed)|error:|XCTAssert|Executed|TEST (SUCCEEDED|FAILED)|\*\* "
-exit ${pipestatus[1]}
+  -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" $args > "$out" 2>&1
+code=$?
+grep -a -E "Test Case .*(passed|failed)|error:|XCTAssert|Executed|TEST (SUCCEEDED|FAILED)|\*\* " "$out"
+ran=$(grep -a -E "^Test Case .*(passed|failed)" "$out" | wc -l | tr -d ' ')
+rm -f "$out"
+(( code == 0 )) || exit $code
+(( ran > 0 )) || { echo "unit-tests: 0 tests ran (filter matched nothing)"; exit 1; }
+echo "unit-tests: $ran ran"
