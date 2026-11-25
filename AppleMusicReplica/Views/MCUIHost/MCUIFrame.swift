@@ -19,6 +19,33 @@ struct MCUIFrame: Equatable {
             let moved = rate * now.timeIntervalSince(stampedAt)
             return min(max(elapsed + moved, 0), duration)
         }
+
+        var snapshot: MCUI.NPVM.DurationSnapshot {
+            MCUI.NPVM.DurationSnapshot(
+                elapsedDuration: elapsed,
+                duration: duration,
+                bufferedDuration: nil,
+                snapshotTime: stampedAt.timeIntervalSinceReferenceDate,
+                rate: rate,
+                isLoading: false
+            )
+        }
+
+        func next(rate newRate: Double, duration newDuration: TimeInterval, sample: Time, at now: Date) -> Time? {
+            let drift = sample.elapsed - extrapolated(at: sample.stampedAt)
+            let tolerance = rate == 0 ? Time.pausedTolerance : Time.playingTolerance
+            if abs(drift) > tolerance {
+                return Time(elapsed: sample.elapsed, duration: newDuration, rate: newRate, stampedAt: sample.stampedAt)
+            }
+            if newRate == rate && newDuration == duration { return nil }
+            if sample.stampedAt == now {
+                return Time(elapsed: sample.elapsed, duration: newDuration, rate: newRate, stampedAt: now)
+            }
+            return Time(elapsed: extrapolated(at: now), duration: newDuration, rate: newRate, stampedAt: now)
+        }
+
+        static let pausedTolerance: TimeInterval = 0.05
+        static let playingTolerance: TimeInterval = 0.5
     }
 
     let track: Track?
@@ -40,8 +67,7 @@ struct MCUIFrame: Equatable {
     }
 
     @MainActor static func project(_ player: PlaybackCoordinator, elapsed: TimeInterval, at now: Date = Date()) -> MCUIFrame {
-        let track = track(from: player)
-        let time = track.map { _ in
+        let time = player.currentTrack.map { _ in
             Time(
                 elapsed: elapsed,
                 duration: player.duration,
@@ -49,13 +75,18 @@ struct MCUIFrame: Equatable {
                 stampedAt: now
             )
         }
+        return project(player, time: time)
+    }
+
+    @MainActor static func project(_ player: PlaybackCoordinator, time: Time?) -> MCUIFrame {
+        let track = track(from: player)
         return MCUIFrame(
             track: track,
             isPlaying: player.isPlaying,
             canSkipBack: player.canSkipPrevious(),
             canSkipForward: player.canSkipNext(),
             volume: player.volume,
-            time: time
+            time: track == nil ? nil : time
         )
     }
 }

@@ -11,8 +11,13 @@ import UIKit
     private var subscriptions = Set<AnyCancellable>()
     private var backdropKey: String?
     private var backdropTask: Task<Void, Never>?
+    private var sample: MCUIFrame.Time?
+    private var stalled = false
+    private var position: MCUIFrame.Time?
+    private var positionTrack: MediaItem.ID?
 
-    private static let jumpThreshold: TimeInterval = 1
+    private static let stallInterval: TimeInterval = 0.15
+    private static let stallMovement: TimeInterval = 0.02
 
     init(player: PlaybackCoordinator) {
         self.player = player
@@ -37,14 +42,15 @@ import UIKit
 
         player.clock.$time
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] time in self?.refreshIfJumped(to: time) }
+            .sink { [weak self] time in self?.clockTicked(time) }
             .store(in: &subscriptions)
 
         refresh()
     }
 
     func refresh() {
-        let frame = MCUIFrame.project(player, elapsed: player.currentTime)
+        syncPosition(reason: "state", sampledNow: false)
+        let frame = MCUIFrame.project(player, time: position)
         #if DEBUG
         let trackChanged = frame.track != lastFrame?.track
         if trackChanged {
@@ -83,10 +89,55 @@ import UIKit
         }
     }
 
-    private func refreshIfJumped(to time: TimeInterval) {
-        guard let expected = lastFrame?.time?.extrapolated(at: Date()) else { return }
-        guard abs(time - expected) > Self.jumpThreshold else { return }
-        refresh()
+    private func clockTicked(_ elapsed: TimeInterval) {
+        let now = Date()
+        let previous = sample
+        sample = MCUIFrame.Time(elapsed: elapsed, duration: player.duration, rate: 0, stampedAt: now)
+        if !player.isPlaying {
+            stalled = false
+        } else if let previous, now.timeIntervalSince(previous.stampedAt) >= Self.stallInterval {
+            stalled = abs(elapsed - previous.elapsed) < Self.stallMovement
+        }
+        if syncPosition(reason: "clock", sampledNow: true) {
+            Self.push(position, to: viewModel)
+        }
+    }
+
+    @discardableResult
+    private func syncPosition(reason: String, sampledNow: Bool) -> Bool {
+        guard let track = player.currentTrack else {
+            let changed = position != nil
+            position = nil
+            positionTrack = nil
+            #if DEBUG
+            if changed { TouchLog.log("mcui feed time push reason=\(reason) cleared") }
+            #endif
+            return changed
+        }
+        let now = sampledNow ? (sample?.stampedAt ?? Date()) : Date()
+        let rate = player.isPlaying && !stalled ? Double(player.playbackRate) : 0
+        let duration = player.duration
+        let current = sample ?? MCUIFrame.Time(elapsed: player.currentTime, duration: duration, rate: 0, stampedAt: now)
+        let next: MCUIFrame.Time?
+        if let position, positionTrack == track.id {
+            next = position.next(rate: rate, duration: duration, sample: current, at: now)
+        } else {
+            next = MCUIFrame.Time(elapsed: sampledNow ? current.elapsed : player.currentTime, duration: duration, rate: rate, stampedAt: now)
+        }
+        guard let next, next != position else { return false }
+        #if DEBUG
+        let drift = position.map { current.elapsed - $0.extrapolated(at: current.stampedAt) } ?? 0
+        TouchLog.log(String(format: "mcui feed time push reason=%@ elapsed=%.3f rate=%.2f dur=%.1f stamp=%.3f drift=%.3f playing=%d stalled=%d newTrack=%d",
+                            reason, next.elapsed, next.rate, next.duration, next.stampedAt.timeIntervalSinceReferenceDate,
+                            drift, player.isPlaying ? 1 : 0, stalled ? 1 : 0, positionTrack == track.id ? 0 : 1))
+        #endif
+        position = next
+        positionTrack = track.id
+        return true
+    }
+
+    static func push(_ time: MCUIFrame.Time?, to viewModel: MCUI.NPVM.NowPlayingViewModel) {
+        fn_1ce1323f4(time?.snapshot, viewModel.timeControl.playbackPosition)
     }
 
     static func apply(_ frame: MCUIFrame, to viewModel: MCUI.NPVM.NowPlayingViewModel) {
@@ -131,17 +182,7 @@ import UIKit
 
         write(viewModel.volumeControl, \.volume, frame.volume)
 
-        let snapshot = frame.time.map {
-            MCUI.NPVM.DurationSnapshot(
-                elapsedDuration: $0.elapsed,
-                duration: $0.duration,
-                bufferedDuration: nil,
-                snapshotTime: $0.stampedAt.timeIntervalSinceReferenceDate,
-                rate: $0.rate,
-                isLoading: false
-            )
-        }
-        write(viewModel.timeControl, \.snapshot, snapshot)
+        push(frame.time, to: viewModel)
     }
 
     private static func write<Object: AnyObject, Value: Equatable>(
