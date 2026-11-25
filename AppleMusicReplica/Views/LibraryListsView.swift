@@ -15,23 +15,32 @@ final class LibraryListsMemo {
         var id: String { name }
     }
 
-    private let songLists = VersionedMemo<[MediaItem]>()
+    private let allIDs = VersionedMemo<[String]>()
+    private let songLists = VersionedMemo<[String]>()
     private let artistRows = VersionedMemo<[ArtistRow]>()
-    private let albumList = VersionedMemo<[LocalAlbum]>()
+    private let albumList = VersionedMemo<[String]>()
 
     private init() {}
 
-    func songs(from source: [MediaItem], artist: String?, sort: String,
-               build: ([MediaItem]) -> [MediaItem]) -> [MediaItem] {
-        songLists.value(version: LocalSearchIndex.shared.songsVersion, key: sort + "|" + (artist ?? "")) {
-            build(artist.map { name in source.filter { $0.artistName == name } } ?? source)
+    func libraryTracks(_ state: LibraryState) -> [MediaItem] {
+        allIDs.value(version: state.contentVersion) {
+            state.albumIDs.flatMap { id in state.album(id)?.tracks.map(\.id) ?? [] }
+        }
+        .compactMap { state.song($0) }
+    }
+
+    func songIDs(_ state: LibraryState, artist: String?, sort: String,
+                 build: ([MediaItem]) -> [MediaItem]) -> [String] {
+        songLists.value(version: state.contentVersion, key: sort + "|" + (artist ?? "")) {
+            let all = libraryTracks(state)
+            return build(artist.map { name in all.filter { $0.artistName == name } } ?? all).map(\.id)
         }
     }
 
-    func artists(from source: [MediaItem]) -> [ArtistRow] {
-        artistRows.value(version: LocalSearchIndex.shared.songsVersion) {
+    func artists(_ state: LibraryState) -> [ArtistRow] {
+        artistRows.value(version: state.contentVersion) {
             var counts: [String: Int] = [:]
-            for song in source {
+            for song in libraryTracks(state) {
                 counts[song.libraryArtist, default: 0] += 1
             }
             return counts
@@ -43,11 +52,12 @@ final class LibraryListsMemo {
         }
     }
 
-    func albumsByTitle(_ source: [LocalAlbum]) -> [LocalAlbum] {
-        albumList.value(version: MediaLibrary.shared.libraryVersion) {
-            source.sorted {
-                $0.title.localizedStandardCompare($1.title) == .orderedAscending
-            }
+    func albumIDsByTitle(_ state: LibraryState) -> [String] {
+        albumList.value(version: state.contentVersion) {
+            state.albumIDs
+                .compactMap { state.album($0) }
+                .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+                .map(\.id)
         }
     }
 }
@@ -64,7 +74,7 @@ final class LibraryListsMemo {
 /// The choice persists (`AMRLibrarySongsSort`) so the list opens the way the
 /// user left it — Apple's own behavior for this screen.
 struct LibrarySongsView: View {
-    @ObservedObject private var index = LocalSearchIndex.shared
+    private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
     @State private var pendingAdd: PendingPlaylistAdd?
     /// When set (pushed from the Artists list), only that artist's tracks
@@ -94,9 +104,10 @@ struct LibrarySongsView: View {
     }
 
     private var items: [MediaItem] {
-        LibraryListsMemo.shared.songs(from: index.songs, artist: artistFilter, sort: sortRaw) { all in
+        LibraryListsMemo.shared.songIDs(state, artist: artistFilter, sort: sortRaw) { all in
             ordered(all)
         }
+        .compactMap { state.song($0) }
     }
 
     private func ordered(_ all: [MediaItem]) -> [MediaItem] {
@@ -230,13 +241,13 @@ struct LibrarySongsView: View {
 
 struct ArtistAvatar: View {
     let name: String
-    @ObservedObject private var index = LocalSearchIndex.shared
+    private let state = LibraryState.shared
 
     private static let memo = VersionedMemo<URL?>()
 
     private var artworkURL: URL? {
-        Self.memo.value(version: index.songsVersion, key: name) {
-            index.songs.first { $0.libraryArtist == name }?.artworkURL
+        Self.memo.value(version: state.contentVersion, key: name) {
+            LibraryListsMemo.shared.libraryTracks(state).first { $0.libraryArtist == name }?.artworkURL
         }
     }
 
@@ -248,10 +259,10 @@ struct ArtistAvatar: View {
 /// One row per artist name across the local library, most tracks first —
 /// opening it filters the Songs list to that artist.
 struct LibraryArtistsView: View {
-    @ObservedObject private var index = LocalSearchIndex.shared
+    private let state = LibraryState.shared
 
     private var rows: [LibraryListsMemo.ArtistRow] {
-        LibraryListsMemo.shared.artists(from: index.songs)
+        LibraryListsMemo.shared.artists(state)
     }
 
     var body: some View {
@@ -301,7 +312,7 @@ struct LibraryArtistsView: View {
 /// first) — this view is ALL albums, alphabetized, zooming into the same
 /// LocalAlbumView the grid does.
 struct LibraryAlbumsView: View {
-    @ObservedObject private var library = MediaLibrary.shared
+    private let state = LibraryState.shared
     @ObservedObject private var mod = ModSettings.shared
     @State private var zoomGrid = AlbumZoomGrid()
     @Environment(\.verticalSizeClass) private var vSize
@@ -337,7 +348,7 @@ struct LibraryAlbumsView: View {
     }
 
     var body: some View {
-        let sortedAlbums = LibraryListsMemo.shared.albumsByTitle(library.albums)
+        let sortedAlbums = LibraryListsMemo.shared.albumIDsByTitle(state).compactMap { state.album($0) }
         return Group {
             if sortedAlbums.isEmpty {
                 ContentUnavailableView("No Albums", systemImage: "square.stack",
@@ -602,8 +613,7 @@ private struct NewArtistGroupSheet: View {
 struct LocalArtistCatalogView: View {
     let artistName: String
 
-    @ObservedObject private var library = MediaLibrary.shared
-    @ObservedObject private var index = LocalSearchIndex.shared
+    private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
     @ObservedObject private var favorites = FavoritesStore.shared
     @ObservedObject private var customStore = ArtistCustomGroups.shared
@@ -632,7 +642,7 @@ struct LocalArtistCatalogView: View {
     }
 
     private var artistTracks: [MediaItem] {
-        index.songs.filter(isBy)
+        LibraryListsMemo.shared.libraryTracks(state).filter(isBy)
     }
 
     private var searchedTracks: [MediaItem] {
@@ -665,7 +675,7 @@ struct LocalArtistCatalogView: View {
             let year = ordered.compactMap(\.year).first.map(String.init)
             let countLabel = "\(ordered.count) \(ordered.count == 1 ? "song" : "songs")"
             let sub = [genre, year, countLabel].compactMap { $0 }.joined(separator: " · ")
-            let album = index.albums.first { $0.title == key && $0.tracks.contains(where: isBy) }
+            let album = state.albumIDs.lazy.compactMap { state.album($0) }.first { $0.title == key && $0.tracks.contains(where: isBy) }
             return EraSection(id: key, name: key, subtitle: sub, coverURL: cover, tracks: ordered,
                               group: album.map { ArtistAlbumGroup.of($0, artist: artistName) } ?? .albums,
                               albumID: album?.id)
