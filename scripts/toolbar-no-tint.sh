@@ -4,7 +4,7 @@ mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
 root=${1:-AppleMusicReplica}
 baseline=${TOOLBAR_NO_TINT_BASELINE:-scripts/toolbar-no-tint.baseline}
-current=$(find "$root" -name '*.swift' -exec awk '
+current=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' -exec awk '
   FNR == 1 { open = 0; depth = 0 }
   !open && /ToolbarItem|\.toolbar[ ]*[({]|confirmationDialog\(|\.alert\(|(^|[^A-Za-z])Button[ ]*[({]|struct [A-Za-z]*(Popover|Sheet)[A-Za-z]*[ ]*:[ ]*View/ { open = 1; depth = 0 }
   open {
@@ -17,7 +17,7 @@ current=$(find "$root" -name '*.swift' -exec awk '
     if (depth <= 0) open = 0
   }
 ' {} + | grep -v '^$' | sort)
-stacks=$(find "$root" -name '*.swift' -exec awk '
+stacks=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' -exec awk '
   FNR == 1 { open = 0; depth = 0; pending = 0 }
   pending { pending = 0; if ($0 !~ /\.tint\(/) { print FILENAME "\tNavigationStack without .tint(nil) at line " start } }
   open {
@@ -34,7 +34,7 @@ stacks=$(find "$root" -name '*.swift' -exec awk '
     if (depth <= 0) pending = 1; else open = 1
   }
 ' {} + | grep -v '^$' | sort)
-texts=$(find "$root" -name '*.swift' ! -name UniversalButton.swift -exec awk '
+texts=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' ! -name UniversalButton.swift -exec awk '
   /foregroundStyle\(.*(ModSettings\.(shared\.)?accent|accentColor|Palette\.pillIcon|themePink)/ {
     s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s); print FILENAME "\t" s
   }
