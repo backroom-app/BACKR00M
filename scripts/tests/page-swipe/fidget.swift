@@ -63,3 +63,14 @@ func caughtWhereSeen() {
         if worst > 1 { print("FAIL a page caught mid-\(name) is picked up where it is on screen: off by \(Int(worst)) pt"); failures += 1 }
     }
 }
+
+func releaseIsSeamless() {
+    let t = Date()
+    var drag = PageSwipeDrag()
+    _ = drag.changed(-150, index: 1, count: 4, now: t)
+    _ = drag.ended(velocity: -600, index: 1, count: 4, now: t)
+    if abs(drag.slideOffset(at: t) - -150) > 0.5 { print("FAIL letting go starts the slide where the finger left the page: \(drag.slideOffset(at: t))"); failures += 1 }
+    if drag.slideOffset(at: t.addingTimeInterval(2)) != -390 || drag.sliding(at: t.addingTimeInterval(2)) {
+        print("FAIL the slide ends exactly one page over"); failures += 1
+    }
+}
