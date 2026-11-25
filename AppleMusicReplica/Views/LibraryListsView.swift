@@ -623,67 +623,19 @@ struct LocalArtistCatalogView: View {
     @State private var showNewGroup = false
     @State private var drag = PageSwipeDrag()
 
-    private struct EraSection: Identifiable {
-        let id: String
-        let name: String
-        let subtitle: String
-        let coverURL: URL?
-        let tracks: [MediaItem]
-        let group: ArtistAlbumGroup
-        let albumID: String?
-    }
+    @State private var model: (artist: String, sections: LocalArtistSections)?
 
-    private func isBy(_ track: MediaItem) -> Bool {
-        let target = artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let primary = ArtistCredits.primary(artistName).lowercased()
-        return track.libraryArtist.lowercased() == primary
-            || track.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target
-            || (track.albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target)
-    }
+    private typealias EraSection = LocalArtistSection
 
-    private var artistTracks: [MediaItem] {
-        LibraryListsMemo.shared.libraryTracks(state).filter(isBy)
-    }
-
-    private var searchedTracks: [MediaItem] {
-        let needle = filter.trimmingCharacters(in: .whitespacesAndNewlines)
-        return artistTracks.filter { track in
-            guard !needle.isEmpty else { return true }
-            return track.title.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-                || (track.albumTitle?.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil)
+    private var all: LocalArtistSections {
+        guard let model, model.artist == artistName, model.sections.version == state.contentVersion else {
+            return LocalArtistSectionsCache.now(artist: artistName, state: state)
         }
-    }
-
-    private func sections(from tracks: [MediaItem]) -> [EraSection] {
-        let grouped = Dictionary(grouping: tracks) { track -> String in
-            let trimmed = track.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return trimmed.isEmpty ? "Singles & Unsorted" : trimmed
-        }
-        let sortedKeys = grouped.keys.sorted { a, b in
-            if a == "Singles & Unsorted" { return false }
-            if b == "Singles & Unsorted" { return true }
-            let yearA = grouped[a]?.compactMap(\.year).first ?? 9999
-            let yearB = grouped[b]?.compactMap(\.year).first ?? 9999
-            if yearA != yearB { return yearA < yearB }
-            return a.localizedStandardCompare(b) == .orderedAscending
-        }
-        return sortedKeys.compactMap { key in
-            guard let rawTracks = grouped[key], !rawTracks.isEmpty else { return nil }
-            let ordered = AlbumPresentation.canonicalOrder(rawTracks)
-            let cover = ordered.compactMap(\.artworkURL).first
-            let genre = ordered.compactMap(\.genre).first { !$0.isEmpty }
-            let year = ordered.compactMap(\.year).first.map(String.init)
-            let countLabel = "\(ordered.count) \(ordered.count == 1 ? "song" : "songs")"
-            let sub = [genre, year, countLabel].compactMap { $0 }.joined(separator: " · ")
-            let album = state.albumIDs.lazy.compactMap { state.album($0) }.first { $0.title == key && $0.tracks.contains(where: isBy) }
-            return EraSection(id: key, name: key, subtitle: sub, coverURL: cover, tracks: ordered,
-                              group: album.map { ArtistAlbumGroup.of($0, artist: artistName) } ?? .albums,
-                              albumID: album?.id)
-        }
+        return model.sections
     }
 
     private var pages: [ArtistPage] {
-        let present = Set(sections(from: artistTracks).map(\.group))
+        let present = Set(all.sections.map(\.group))
         return ArtistAlbumGroup.allCases.filter(present.contains).map(ArtistPage.group)
             + customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
             + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
@@ -702,7 +654,7 @@ struct LocalArtistCatalogView: View {
     }
 
     private var albumChoices: [ArtistGroupAlbumChoice] {
-        sections(from: artistTracks).compactMap { section in
+        all.sections.compactMap { section in
             section.albumID.map { ArtistGroupAlbumChoice(id: $0, title: section.name, subtitle: section.subtitle) }
         }
     }
@@ -764,7 +716,7 @@ struct LocalArtistCatalogView: View {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
         let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
-        let shownSections = sections(from: searchedTracks)
+        let shownSections = LocalArtistSectionsCache.searched(all, artist: artistName, search: filter).sections
         let neighborIndex = drag.neighbor(of: index, count: list.count)
         return ZStack {
             pageScroll(shown ?? .group(.albums), shownSections)
@@ -782,6 +734,10 @@ struct LocalArtistCatalogView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { drag.pageWidth = $0 }
+        .task(id: "\(state.contentVersion)|\(artistName)") {
+            let artist = artistName
+            model = (artist, await LocalArtistSectionsCache.load(artist: artist, state: state))
+        }
         .background(Color.black)
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.large)
