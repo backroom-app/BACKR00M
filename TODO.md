@@ -23,7 +23,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] Tag edits, merges and covers only refresh after restart.
 - [x] Files Play/Shuffle use the album view row.
-- [ ] Tighter audio rows in Files.
+- [ ] (?) Tighter audio rows in Files: now the album view's row pitch (60.67, was 63). Owner to say if it needs to be tighter still (smaller covers?).
 - [x] Now Playing 3-dot showed a filled star on "Favorite"; every favorite star now comes from FavoriteSymbol (test + gate).
 - [x] Sharing a song or album says "Title: Artist" (was a dash).
 - [x] Stats, Song Info and artist page swipes: a quick flick changes the page (log shows refused swipes).
