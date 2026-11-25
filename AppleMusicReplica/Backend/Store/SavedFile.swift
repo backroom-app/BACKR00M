@@ -28,10 +28,7 @@ extension SavedFileFormat {
 struct SavedFileUnreadable: Error {}
 
 enum SavedFiles {
-    static let queue = DispatchQueue(label: "amr.saved-files", qos: .utility)
     static let log = Logger(subsystem: "AppleMusicReplica", category: "SavedFile")
-
-    static func flush() { queue.sync {} }
 }
 
 final class SavedFile<Value>: @unchecked Sendable {
@@ -40,6 +37,7 @@ final class SavedFile<Value>: @unchecked Sendable {
     private let format: SavedFileFormat<Value>
     private let registered: Bool
     private let lock = NSLock()
+    private let diskLock = NSLock()
     private var memory: Value?
     private var isLoaded = false
     private var pending: Value?
@@ -69,15 +67,17 @@ final class SavedFile<Value>: @unchecked Sendable {
     }
 
     func save(_ value: Value) {
-        lock.lock(); defer { lock.unlock() }
+        lock.lock()
         isLoaded = true
         memory = value
-        schedule(value)
+        let start = stage(value)
+        lock.unlock()
+        if start { startWrite() }
     }
 
     @discardableResult
     func update<Result>(default empty: @autoclosure () -> Value, _ body: (inout Value) throws -> Result) rethrows -> Result {
-        lock.lock(); defer { lock.unlock() }
+        lock.lock()
         var current = loaded() ?? empty()
         memory = nil
         let result: Result
@@ -85,28 +85,31 @@ final class SavedFile<Value>: @unchecked Sendable {
             result = try body(&current)
         } catch {
             memory = current
+            lock.unlock()
             throw error
         }
         memory = current
-        schedule(current)
+        let start = stage(current)
+        lock.unlock()
+        if start { startWrite() }
         return result
     }
 
-    func flush() { SavedFiles.flush() }
+    func flush() { Work.io.flushBlocking() }
 
     func reload() {
-        SavedFiles.flush()
+        diskLock.lock(); defer { diskLock.unlock() }
         lock.lock(); defer { lock.unlock() }
-        memory = nil
-        isLoaded = false
+        memory = pending
+        isLoaded = pending != nil
     }
 
     func remove() {
-        SavedFiles.flush()
+        diskLock.lock(); defer { diskLock.unlock() }
         lock.lock(); defer { lock.unlock() }
         pending = nil
         memory = nil
-        isLoaded = false
+        isLoaded = true
         try? FileManager.default.removeItem(at: url)
     }
 
@@ -133,14 +136,23 @@ final class SavedFile<Value>: @unchecked Sendable {
         }
     }
 
-    private func schedule(_ value: Value) {
+    private func stage(_ value: Value) -> Bool {
         pending = value
-        guard !isQueued else { return }
+        guard !isQueued else { return false }
         isQueued = true
-        SavedFiles.queue.async { self.writePending() }
+        return true
+    }
+
+    private func startWrite() {
+        if Work.io.isCurrent {
+            writePending()
+        } else {
+            Work.io.write { self.writePending() }
+        }
     }
 
     private func writePending() {
+        diskLock.lock(); defer { diskLock.unlock() }
         lock.lock()
         let next = pending
         pending = nil
