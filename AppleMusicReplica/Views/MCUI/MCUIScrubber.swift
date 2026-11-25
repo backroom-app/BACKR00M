@@ -1117,7 +1117,7 @@ extension MCUI.ScrubberSensitivityInteractionDirection {
 }
 
 // 0x1ce06e708, 0x1ce1f8e68, 0x1ce1eb608
-nonisolated(unsafe) let global_1e6378380: (UIVisualEffect, UIVisualEffect, UIVisualEffect, UIVisualEffect) = (
+@MainActor let global_1e6378380:(UIVisualEffect, UIVisualEffect, UIVisualEffect, UIVisualEffect) = (
     UIVisualEffect(compositingColor: UIColor.white, withMode: 0, alpha: 0.45)!,
     UIVisualEffect(compositingColor: UIColor.white, withMode: 0, alpha: 1)!,
     UIVisualEffect(compositingColor: UIColor.white, withMode: 0, alpha: 0.45)!,
@@ -1125,7 +1125,7 @@ nonisolated(unsafe) let global_1e6378380: (UIVisualEffect, UIVisualEffect, UIVis
 )
 
 // 0x1ce06e870
-nonisolated(unsafe) let global_1e63783a0: (UIVisualEffect, UIVisualEffect, UIVisualEffect, UIVisualEffect) = (
+@MainActor let global_1e63783a0:(UIVisualEffect, UIVisualEffect, UIVisualEffect, UIVisualEffect) = (
     UIVisualEffect(compositingColor: UIColor.systemGray)!,
     UIVisualEffect(compositingColor: UIColor.label)!,
     UIVisualEffect(compositingColor: UIColor.systemGray)!,
