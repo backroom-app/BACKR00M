@@ -154,12 +154,6 @@ struct RadioView: View {
     /// and the neighbour slides in. Only clearly horizontal drags count, so
     /// vertical scrolling is untouched.
     @State private var drag = PageSwipeDrag()
-    private static let armHaptic = UIImpactFeedbackGenerator(style: .soft)
-
-    private func fireArmHaptic() {
-        Self.armHaptic.impactOccurred(intensity: 0.5)
-        Self.armHaptic.prepare()
-    }
 
     private var pageIndex: Int { Page.allCases.firstIndex(of: page) ?? 0 }
 
@@ -176,8 +170,8 @@ struct RadioView: View {
     }
 
     private func swipeChanged(_ dx: CGFloat) {
-        if !drag.dragging { Self.armHaptic.prepare() }
-        if drag.changed(dx, index: pageIndex, count: Page.allCases.count) { fireArmHaptic() }
+        if !drag.dragging { PageSwipeHaptic.prepare() }
+        if drag.changed(dx, index: pageIndex, count: Page.allCases.count) { PageSwipeHaptic.fire() }
         syncTitle()
     }
 
@@ -197,7 +191,7 @@ struct RadioView: View {
             return
         }
         StatsSwipeTip().invalidate(reason: .actionPerformed)
-        if haptic { fireArmHaptic() }
+        if haptic { PageSwipeHaptic.fire() }
         withAnimation(PageSwipeLanding.slide) {
             drag.dragX = drag.restingX
             StatsSwipeState.shared.progress = target > index ? -1 : 1
