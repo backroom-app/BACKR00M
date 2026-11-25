@@ -924,7 +924,7 @@ a {
 }
 
 html:has(.snap-page) {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
   scroll-padding-top: 72px;
 }
 
@@ -940,4 +940,23 @@ html:has(.snap-page) {
 
 .snap-page .site-footer {
   scroll-snap-align: end;
+}
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+svg,
+a {
+  -webkit-user-drag: none;
 }
