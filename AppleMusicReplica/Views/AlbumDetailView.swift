@@ -109,6 +109,7 @@ struct AlbumDetailView: View {
     /// Toolbar share button (Apple's album header pairs share with the
     /// ... in one pill). Nil = no share button (playlists).
     var onShareAlbum: (() -> Void)? = nil
+    var editCart: AlbumEditCart? = nil
     /// "More by <artist>" rail title (nil = no rail). Owners pass the
     /// artist's other albums in `moreByAlbums`.
     var moreByTitle: String? = nil
@@ -183,6 +184,7 @@ struct AlbumDetailView: View {
         activeIsPlaying: Bool = true,         onDownloadAlbum: (() -> Void)? = nil,
          onAddAlbumToLibrary: (() -> Void)? = nil,
          onShareAlbum: (() -> Void)? = nil,
+         editCart: AlbumEditCart? = nil,
         moreByTitle: String? = nil,
         moreByAlbums: [RelatedAlbum] = [],
         otherVersions: [RelatedAlbum] = [],
@@ -216,6 +218,7 @@ struct AlbumDetailView: View {
         self.onDownloadAlbum = onDownloadAlbum
         self.onAddAlbumToLibrary = onAddAlbumToLibrary
         self.onShareAlbum = onShareAlbum
+        self.editCart = editCart
         self.moreByTitle = moreByTitle
         self.moreByAlbums = moreByAlbums
         self.otherVersions = otherVersions
@@ -974,7 +977,29 @@ struct AlbumDetailView: View {
         // circles sit 14.33pt off the pill, not 25 — with 25 the row ran
         // 306pt wide and the side buttons drifted 20pt outward, and the
         // row's own 53pt side margins come out of that gap.
-        AlbumActionRow(hasThird: hasThirdButton, onPlay: { onPlay?() }, onShuffle: { onShuffle?() }) {
+        Group {
+            if let editCart, hasThirdButton {
+                ActionWheel(carts: [
+                    WheelCart(left: AnyView(CircleActionButton(icon: "shuffle") { onShuffle?() }),
+                              center: AnyView(ActionPill(icon: "play.fill", title: "Play") { onPlay?() }),
+                              right: AnyView(thirdButton)),
+                    WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork)),
+                              center: AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
+                              right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge)))
+                ])
+            } else {
+                AlbumActionRow(hasThird: hasThirdButton, onPlay: { onPlay?() }, onShuffle: { onShuffle?() }) {
+                    thirdButton
+                }
+            }
+        }
+        .padding(.top, 18.33)
+        .padding(.horizontal, 20)
+        .allowsHitTesting(arrived)
+    }
+
+    @ViewBuilder
+    private var thirdButton: some View {
             if justAddedToLibrary {
                 // + -> checkmark ("it's in your Library") -> download arrow (owner).
                 CircleActionButton(icon: "checkmark") {}
@@ -1018,14 +1043,6 @@ struct AlbumDetailView: View {
                 }
                 .transition(.blurReplace)
             }
-        }
-        // Buttons top at 478.0 in the reference, and they measure exactly
-        // 478.00 on device — every correction above has to be handed back
-        // here so the action row (and the description under it) stays put:
-        // 16.33 + the 2.00 the title/artist/genre edits pulled the stack up.
-        .padding(.top, 18.33)
-        .padding(.horizontal, 20)
-        .allowsHitTesting(arrived)
     }
 
     private func artwork(light: Bool) -> some View {
@@ -2879,4 +2896,10 @@ private struct TrackTitleLabel: UIViewRepresentable {
         Self.fits[key] = size
         return size
     }
+}
+
+struct AlbumEditCart {
+    let onEdit: () -> Void
+    let onArtwork: () -> Void
+    let onMerge: () -> Void
 }
