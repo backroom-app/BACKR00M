@@ -1376,10 +1376,12 @@ extension CALayer {
         if preserveWideGamutColors {                                                             // 0x1ce1e2454
             options[kCASnapshotWantsHDR] = true                                                  // 0x1e0103028, 0x1ce1e2488
         }
-        let snapshotOptions = options
+        nonisolated(unsafe) let snapshotOptions = options
+        nonisolated(unsafe) let layer = self
         return try await withCheckedThrowingContinuation { continuation in                       // 0x1ce1e2504, 0x1ce1e2560
+            nonisolated(unsafe) let buffer = buffer
             Task.detached {                                                                      // 0x1ce1e2a3c, 0x1ce21a698, 0x1ce1e528c
-                await fn_1ce1e379c(self, snapshotOptions, preserveWideGamutColors, buffer, continuation)
+                await fn_1ce1e379c(layer, snapshotOptions, preserveWideGamutColors, buffer, continuation)
             }
         }
     }
@@ -1522,9 +1524,13 @@ func fn_1ce1e4abc(_ attempt: Int) -> String {
     layer.isOpaque = true                                                                        // 0x1cdfbea54
     layer.anchorPoint = .zero                                                                    // 0x1cdfbea64
     layer.drawsAsynchronously = true                                                             // 0x1cdfbea70
+    let backgroundLayer = NowPlayingCustomArtworkBackgroundLayer()                               // 0x1cdfbea78, 0x1ce1c6280
     let artworkLayer = CALayer()                                                                 // 0x1cdfbea94
     artworkLayer.contents = inputs.image.cgImage                                                 // 0x1cdfbeaa4, 0x1cdfbeabc
-    let backgroundLayer = unread_1ce1c6280(artworkLayer, configuration.effectConfiguration, configuration.layoutRegion)   // 0x1cdfbea78, 0x1cdfbeaec, 0x1cdfbeb40, 0x1cdfbeb5c
+    backgroundLayer.artworkLayer = artworkLayer                                                  // 0x1cdfbeaec, 0x1ce1c5ab4
+    backgroundLayer.effectConfiguration = configuration.effectConfiguration                      // 0x1cdfbeb40, 0x1cdfbf0f4
+    backgroundLayer.layoutRegion = configuration.layoutRegion                                    // 0x1cdfbeb5c
+    backgroundLayer.fn_1ce1c5c80(nil)                                                            // 0x1cdfbeb64
     backgroundLayer.isOpaque = true                                                             // 0x1cdfbeb74
     backgroundLayer.bounds = layer.bounds                                                        // 0x1cdfbeb7c, 0x1cdfbeb84
     backgroundLayer.anchorPoint = .zero                                                          // 0x1cdfbeb94
@@ -1540,6 +1546,3 @@ func fn_1ce1e4abc(_ attempt: Int) -> String {
     CATransaction.commit()                                                                       // 0x1cdfbec20
     return try? await layer.snapshot(screen: screen, preserveWideGamutColors: true)              // 0x1cdfbecb0, 0x1cdfbedfc, 0x1cdfbeff0
 }
-
-// UNREAD 0x1ce24cb9c, 0x1ce1c6280, 0x1ce1c5ab4, 0x1cdfbf0f4, 0x1ce1c5c80
-func unread_1ce1c6280(_ artworkLayer: CALayer, _ effectConfiguration: NowPlayingCustomArtworkBackgroundEffectConfiguration, _ layoutRegion: CGRect) -> CALayer { fatalError("UNREAD 0x1ce1c6280") }
