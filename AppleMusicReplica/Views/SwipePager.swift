@@ -95,9 +95,15 @@ final class FrameDriver {
     private var start: CFTimeInterval = 0
     private var duration: CFTimeInterval = 1
     private var onFrame: ((CGFloat) -> Void)?
+    private var curve: (Double) -> Double = FrameDriver.easeOut
 
-    func run(from: CGFloat, to: CGFloat, duration: CFTimeInterval, onFrame: @escaping (CGFloat) -> Void) {
+    static func easeOut(_ t: Double) -> Double { 1 - pow(1 - t, 3) }
+
+    func run(from: CGFloat, to: CGFloat, duration: CFTimeInterval,
+             curve: @escaping (Double) -> Double = FrameDriver.easeOut,
+             onFrame: @escaping (CGFloat) -> Void) {
         stop()
+        self.curve = curve
         self.from = from
         self.to = to
         self.duration = duration
@@ -116,7 +122,7 @@ final class FrameDriver {
 
     @objc private func tick() {
         let t = min(1, (CACurrentMediaTime() - start) / duration)
-        let eased = 1 - pow(1 - t, 3)
+        let eased = curve(t)
         onFrame?(from + (to - from) * CGFloat(eased))
         if t >= 1 { stop() }
     }
