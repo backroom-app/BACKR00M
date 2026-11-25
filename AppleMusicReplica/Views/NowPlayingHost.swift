@@ -6,7 +6,7 @@ struct LaunchSwitch {
 
     func read() -> String? {
         if let key = environmentKey, let value = ProcessInfo.processInfo.environment[key] {
-            if value != "mcui" { UserDefaults.standard.set(value, forKey: defaultsKey) }
+            UserDefaults.standard.set(value, forKey: defaultsKey)
             return value
         }
         return UserDefaults.standard.string(forKey: defaultsKey)
