@@ -86,7 +86,7 @@ targets:
         # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app
         # still launches and AnimatedArtworkBackground falls back to the Metal replica.
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
-        OTHER_LDFLAGS: [-weak_framework, MediaCoreUI, -weak_framework, AccessibilityUtilities, -weak_framework, _SwiftMedia_SwiftUI]
+        OTHER_LDFLAGS: [-weak_framework, MediaCoreUI, -weak_framework, AccessibilityUtilities, -weak_framework, _SwiftMedia_SwiftUI, -weak_framework, ObservationPrivate, -weak_framework, iTunesCloud]
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         INFOPLIST_FILE: Info.plist
