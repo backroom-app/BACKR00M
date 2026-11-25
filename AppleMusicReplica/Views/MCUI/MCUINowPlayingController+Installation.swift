@@ -1,7 +1,9 @@
 // 0x1ce0b84b0, 0x1ce0b850c, 0x1ce0b8c5c
 import UIKit
 import os
+#if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
+#endif
 
 extension MCUI {
 
@@ -96,6 +98,7 @@ extension MCUI {
         // func hideFullWindowPlayer(animated: Bool) { <log>; transition(to: .mini, animated: animated) }         // 0x1ce0b89e4
 
         // 0x1ce0b8a30
+#if MCUI_APPLE_INTERNAL
         func fn_1ce0b8a30() -> (any PPTTestHost)? { fn_1ce1b4efc(nowPlayingViewController) }
 
         // 0x1ce1b4efc, 0x1e790e898, 0x1ce217f38
@@ -103,6 +106,7 @@ extension MCUI {
             guard let uiHostingController = viewController.uiHostingController else { return nil }
             return uiHostingController as? any PPTTestHost
         }
+#endif
 
         // 0x1ce0b8b40
         // 0x1ce0b8d08
