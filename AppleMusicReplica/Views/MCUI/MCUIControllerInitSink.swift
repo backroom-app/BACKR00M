@@ -135,16 +135,14 @@ extension MCUI.ExpandedViewController {
             if let sheet = sheetPresentationController { sheet._setLargeBackground(UIColor.clear) }
             // 0x1ce1b6cc0
             let hostView = fn_1ce1bf778()
-            #if MCUI_UNREAD
-            // 0x1ce1b6cd0
-            _ = UIKit._Glass._Variant.regular
+            // 0x1ce1b6cd0, 0x1ce1b6d08
+            let glass = _UIViewGlass(variant: 0, smoothness: 6.0)
             // 0x1ce1b6ce0
-            let variant = UIKit._Glass._Variant.adaptive(style: style)
-            // 0x1ce1b6d08
-            let glass = UIKit._Glass(variant, smoothness: 6.0)
+            glass.setAdaptiveStyle(style)
             // 0x1ce1b6d30
-            hostView._setBackground(glass.flexible(true))
-            #endif
+            glass.setFlexible(true)
+            // 0x1ce1b6d54
+            hostView._setBackground(glass)
             // 0x1ce1b6d6c
             f_0xe10?.frame = view.bounds
             // 0x1ce1b6dd4
