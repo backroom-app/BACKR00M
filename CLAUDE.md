@@ -43,6 +43,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Action buttons never sit inside a list box: they go in a `ListActionSection` above or below it; red buttons are the system `DestructiveButton` | `scripts/button-outside-box.py` + test (gate) |
 | No Done buttons: name the action (Save) or let the sheet close by swiping down | `scripts/no-done-button.sh` + test (gate) |
 | Swipe actions show the icon only and go through `deleteSwipeAction` / `iconSwipeAction` (ToolbarChrome.swift): no direct `swipeActions`, `onDelete` or `swipeToDelete` | `scripts/delete-swipe-one-way.sh` + `scripts/tests/delete-swipe.test.sh` (gate) |
+| Glass buttons keep the system liquid glass press (swell); never shrink a button on press (Now Playing transport glyphs exempt) | `scripts/no-press-shrink.sh` + `scripts/tests/no-press-shrink.test.sh` (gate) |
 | Sheet heights only through `.sheetHeights(...)`: the drag bar shows only when the sheet can go from half to full screen | `scripts/sheet-heights.sh` + test (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |

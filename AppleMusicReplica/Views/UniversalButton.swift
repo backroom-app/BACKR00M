@@ -52,23 +52,7 @@ struct GlassPillButtonStyle: ButtonStyle {
             .padding(.vertical, padding)
             .padding(.horizontal, horizontalPadding ?? padding)
             .contentShape(Capsule())
-            .modifier(PillGlass(full: useFullWidth, pressed: configuration.isPressed))
-    }
-}
-
-private struct PillGlass: ViewModifier {
-    let full: Bool
-    let pressed: Bool
-
-    func body(content: Content) -> some View {
-        if full {
-            content
-                .glassEffect(.clear, in: Capsule())
-                .scaleEffect(pressed ? 0.97 : 1)
-                .animation(.spring(response: 0.3, dampingFraction: 0.7), value: pressed)
-        } else {
-            content.actionGlass(in: Capsule())
-        }
+            .actionGlass(in: Capsule())
     }
 }
 
