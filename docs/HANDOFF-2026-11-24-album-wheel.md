@@ -15,7 +15,7 @@ The album page's button row is a wheel of glass carts (local albums only, when t
 - Each cart turns with the wheel in real 3D; the tilt is flattened into one 2D outline (`TiltedCapsule`) used by the glass AND the white fill, and the icon/text use the same projection and are clipped to it. System glass cannot be 3D-rotated, so never put `rotation3DEffect` or `scaleEffect` on the glass itself.
 - Backs show while spinning (mirrored icon/text), carts fade out toward the back.
 - Glass in the wheel is not interactive (interactive glass swelled on press and pulled away from the white).
-- Swipe = half rotation (next cart). Hard flick (over 2200 pt/s) = exactly one full rotation. Touching mid-spin catches it.
+- Swipe = half rotation (next cart), 140pt drag per half turn. Hard flick (over 2200 pt/s) = exactly one full rotation, sped up by flick speed (up to 3x); normal turns keep the 0.45s + 0.3s per half turn timing (owner rejected faster defaults). Touching mid-spin catches it.
 - Soft haptic from Stats (`PageSwipeHaptic`, shared with Stats and swipe pages) when a swipe takes, and when a cart swings to the front during a spin.
 - Spin is driven by `FrameDriver` (display link), not SwiftUI animation, so it can be caught.
 
@@ -23,7 +23,7 @@ The album page's button row is a wheel of glass carts (local albums only, when t
 - Page swipes (files using `PageSwipeDrag()`) may not make their own haptic; use `PageSwipeHaptic` (`scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe-guard.test.sh`).
 
 ## State at handoff
-- Last commit: "a swipe turns half a rotation, a hard flick turns exactly one full rotation". NOT on the phone yet: the phone build failed on another chat's unfinished library change (`AutoLibraryDownloader.swift:50`, Sendable key path, ab-e4's work). Install with `./scripts/sign-install.sh` once the app builds; phone currently has build 22:39.
+- Build 22:52 on the phone has everything above; owner hasn't confirmed the flick speed-up yet.
 - Debug helper: launch with env `AMR_WHEELSPIN=-60` to freeze the wheel mid-spin for a screenshot (`pymobiledevice3 developer dvt screenshot`). Relaunch without it afterwards, and don't relaunch while the owner is using the phone.
 
 ## Owner preferences learned
