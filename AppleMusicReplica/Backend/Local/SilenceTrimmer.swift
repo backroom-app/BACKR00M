@@ -36,9 +36,9 @@ enum SilenceTrimmer {
     /// wider windows. Head probes bail the instant audio is found.
     /// Runs detached — decodes must never sit on the main thread.
     static func analyze(url: URL) async -> TrimResult? {
-        await Task.detached(priority: .userInitiated) {
+        await Work.background(.userInitiated) {
             await analyzeProbed(url: url)
-        }.value
+        }
     }
 
     private static func analyzeProbed(url: URL) async -> TrimResult? {

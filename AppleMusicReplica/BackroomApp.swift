@@ -20,7 +20,7 @@ struct BackroomApp: App {
         AppTips.configure()
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
         // the flag file is on the device. No playback, no user needed.
-        Task.detached(priority: .utility) { await BakeSelfTest.runIfFlagged() }
+        Work.later(.utility) { await BakeSelfTest.runIfFlagged() }
         // Artwork disk cache: AsyncImage (playlist mosaics, grids, rows)
         // re-downloaded every cold start because ArtworkView.fileCache is
         // memory-only. A shared 512 MB disk cache makes repeat views
@@ -206,7 +206,7 @@ struct BackroomApp: App {
                     }
                     .task {
                         guard !AppDataRegistry.hasManifest else { return }
-                        await Task.detached { AppDataRegistry.snapshot() }.value
+                        await Work.background(.medium) { AppDataRegistry.snapshot() }
                     }
                     .task {
                         guard TourController.forcedAtLaunch, !showOnboarding else { return }

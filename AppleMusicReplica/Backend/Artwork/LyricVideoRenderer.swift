@@ -1172,7 +1172,7 @@ final class LyricVideoStore {
         guard FileManager.default.fileExists(atPath: clipURL.path),
               let image = Self.previewFrame(of: clipURL, at: at)?.cgImage else { return }
         ArtworkDiary.note("frozen kick \(name)")
-        Task.detached(priority: .utility) {
+        Work.later(.utility) {
             guard await LyricClipRenderer.freezeFrame(image: image, length: length, to: url) else { return }
             ArtworkDiary.note("frozen ok \(name)")
             await MainActor.run { MusicBackend.shared.player.republishNowPlaying() }
@@ -1188,14 +1188,14 @@ final class LyricVideoStore {
             previewImageRequestHandler: { size, completion in
                 ArtworkDiary.note("anim preview asked \(Int(size.width))x\(Int(size.height)) id=\(id)")
                 let done = Completion<UIImage?>(completion)
-                Task.detached(priority: .userInitiated) {
+                Work.later(.userInitiated) {
                     done.finish(previewFrame(of: url, at: 0.5))
                 }
             },
             videoAssetFileURLRequestHandler: { size, completion in
                 ArtworkDiary.note("anim video asked \(Int(size.width))x\(Int(size.height)) id=\(id)")
                 let done = Completion<URL?>(completion)
-                Task.detached(priority: .userInitiated) {
+                Work.later(.userInitiated) {
                     done.finish(existing(url))
                 }
             }
@@ -1212,7 +1212,7 @@ final class LyricVideoStore {
                 let url = existing(clip.get()) ?? existing(clip.lastGood())
                 ArtworkDiary.note("anim preview asked \(Int(size.width))x\(Int(size.height)) id=\(id)")
                 let done = Completion<UIImage?>(completion)
-                Task.detached(priority: .userInitiated) {
+                Work.later(.userInitiated) {
                     guard let url else { done.finish(nil); return }
                     done.finish(previewFrame(of: url, at: 0.5))
                 }
@@ -1222,7 +1222,7 @@ final class LyricVideoStore {
                 let bytes = url.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0.path)[.size] as? Int) } ?? -1
                 ArtworkDiary.note("anim video asked \(Int(size.width))x\(Int(size.height)) id=\(id) serve=\(url?.lastPathComponent ?? "nil"):\(bytes)")
                 let done = Completion<URL?>(completion)
-                Task.detached(priority: .userInitiated) {
+                Work.later(.userInitiated) {
                     done.finish(url)
                 }
             }
@@ -1393,7 +1393,7 @@ final class LyricVideoStore {
         let tid = track.id
         let artURL = track.artworkURL
         let folder = self.folder
-        Task.detached(priority: .utility) {
+        Work.later(.utility) {
             let image: UIImage?
             if let clip {
                 image = Self.previewFrame(of: clip, at: 0.5)
@@ -1526,7 +1526,7 @@ final class LyricVideoStore {
         let folder = self.folder
         let tid = track.id
         let artURL = track.artworkURL
-        Task.detached(priority: .utility) {
+        Work.later(.utility) {
             guard !handle.isCancelled else {
                 ArtworkDiary.note("clip cancelled-at-birth \(name)")
                 return
