@@ -98,7 +98,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Toolbar links always shown; no menu button.
 - [x] No banner peeking above the floating toolbar while scrolling.
 - [x] Line icons instead of emoji (gate).
-- [ ] New font (owner picks).
+- [x] Dark like the app; system font (SF on Apple devices); glass toolbar shaped like the app's search bar.
+- [x] Download (App Store blue) and Join Discord buttons at Play/Shuffle size; floating support button removed.
+- [ ] (?) Discord invite link; where Download points before release.
 - [ ] Replace the "Keep your music close" feature tabs.
 - [ ] Carousel of app videos instead of "App preview coming soon" (owner sends videos).
 - [ ] More sections, fuller like the reference.
