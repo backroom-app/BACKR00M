@@ -599,11 +599,6 @@ private struct MeaningSheet: View {
         return min(contentHeight + Self.scrollEndMargin + buttonHeight, UIScreen.main.bounds.height / 2)
     }
 
-    private func canScroll(_ index: Int) -> Bool {
-        guard let contentHeight = pageHeights[index] else { return false }
-        return contentHeight + Self.scrollEndMargin + buttonHeight > UIScreen.main.bounds.height / 2 + 1
-    }
-
     private var detent: PresentationDetent {
         guard let current = sheetHeight(for: page) else { return .medium }
         guard let neighbor = progress.neighbor, let next = sheetHeight(for: neighbor) else {
@@ -629,7 +624,7 @@ private struct MeaningSheet: View {
             atTop = top
             atBottom = bottom
         }
-        .mask(ListFadeMask(atTop: atTop, atBottom: !canScroll(index) || atBottom))
+        .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
         .contentMargins(.bottom, Self.scrollEndMargin, for: .scrollContent)
     }
 
