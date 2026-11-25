@@ -132,3 +132,36 @@ extension SwiftUICore.Text {
   public struct Suffix {
   }
 }
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
+public struct ListAccessoryVisibility : Swift.Equatable {
+  public static var automatic: SwiftUIPrivate.ListAccessoryVisibility {
+    get
+  }
+  public static var always: SwiftUIPrivate.ListAccessoryVisibility {
+    get
+  }
+  public static var never: SwiftUIPrivate.ListAccessoryVisibility {
+    get
+  }
+  public static var editing: SwiftUIPrivate.ListAccessoryVisibility {
+    get
+  }
+  public static func == (lhs: SwiftUIPrivate.ListAccessoryVisibility, rhs: SwiftUIPrivate.ListAccessoryVisibility) -> Swift.Bool
+}
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
+extension SwiftUICore.View {
+  public func listReorderControlVisibility(_ visibility: SwiftUIPrivate.ListAccessoryVisibility) -> some SwiftUICore.View
+
+  public func listPadding(_ edges: SwiftUICore.Edge.Set, _ length: CoreFoundation.CGFloat) -> some SwiftUICore.View
+
+}
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
+@_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
+extension SwiftUI.ScrollViewProxy {
+  public func scrollTo(rect: CoreFoundation.CGRect, anchor: SwiftUICore.UnitPoint?)
+}

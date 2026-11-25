@@ -120,3 +120,26 @@ extension Text {
   public struct WritingMode {}
   public struct Suffix {}
 }
+
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0, macOS 26.0)
+public struct ListAccessoryVisibility: Equatable {
+  public static var automatic: ListAccessoryVisibility { fatalError() }
+  public static var always: ListAccessoryVisibility { fatalError() }
+  public static var never: ListAccessoryVisibility { fatalError() }
+  public static var editing: ListAccessoryVisibility { fatalError() }
+  public static func == (lhs: ListAccessoryVisibility, rhs: ListAccessoryVisibility) -> Bool { fatalError() }
+}
+
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0, macOS 26.0)
+extension View {
+  public func listReorderControlVisibility(_ visibility: ListAccessoryVisibility) -> some View { self }
+  public func listPadding(_ edges: Edge.Set, _ length: CGFloat) -> some View { self }
+}
+
+@available(iOS 26.0, macOS 26.0, *)
+@_originallyDefinedIn(module: "SwiftUI", iOS 26.0, macOS 26.0)
+extension ScrollViewProxy {
+  public func scrollTo(rect: CGRect, anchor: UnitPoint?) { fatalError() }
+}
