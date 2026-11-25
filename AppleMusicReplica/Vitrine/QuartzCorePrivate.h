@@ -41,4 +41,23 @@ extern NSString * const kCAFilterInputColor;
 @property BOOL captureOnly;
 @end
 
+extern NSString * const kCASnapshotContextId;
+extern NSString * const kCASnapshotDestination;
+extern NSString * const kCASnapshotDisplayName;
+extern NSString * const kCASnapshotEnforceSecureMode;
+extern NSString * const kCASnapshotLayerId;
+extern NSString * const kCASnapshotMode;
+extern NSString * const kCASnapshotModeLayer;
+extern NSString * const kCASnapshotTransform;
+extern NSString * const kCASnapshotWantsHDR;
+extern BOOL CARenderServerSnapshot(mach_port_t port, NSDictionary *options);
+
+@interface CAContext : NSObject
+@property (readonly) uint32_t contextId;
+@end
+
+@interface CALayer (AMRQuartzCorePrivateContext)
+@property (nullable, readonly) CAContext *context;
+@end
+
 NS_ASSUME_NONNULL_END

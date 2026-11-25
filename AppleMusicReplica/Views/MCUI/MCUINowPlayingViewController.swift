@@ -13,6 +13,8 @@
 import SwiftUI
 import UIKit
 import Combine
+import os
+import CoreVideo
 
 extension MCUI {
     // 0x1ce24c5d4
@@ -33,7 +35,7 @@ extension MCUI {
             onWindowChanged = nil
             super.init(frame: frame)
         }
-        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }   // 0x1ce1bd540, 0x1ce1bd570
         // 0x1ce1bd540
         // 0x1ce1bd814
 
@@ -123,7 +125,7 @@ extension MCUI {
 
         // 0x1ce1bfae8
         required init?(coder: NSCoder) {
-            fatalError("init(coder:) has not been implemented")
+            fatalError("init(coder:) has not been implemented")   // 0x1ce1bfb20
         }
 
         // 0x1ce1bfe4c, 0x1ce1bfb68
@@ -176,7 +178,7 @@ extension MCUI {
             self.presentationViewModel = presentationViewModel
         }
         required init?(coder: NSCoder) {
-            fatalError("init(coder:) has not been implemented")
+            fatalError("init(coder:) has not been implemented")   // 0x1ce1bfae8, 0x1ce1bfb20
         }
         // 0x1ce1bdc94, 0x1ce1bdcb0
         override var isActive: Bool {
@@ -896,7 +898,7 @@ extension MCUI {
         }
 
         required init?(coder: NSCoder) {
-            fatalError("init(coder:) has not been implemented")
+            fatalError("init(coder:) has not been implemented")   // 0x1ce1c1b78, 0x1ce1c1cac
         }
 
         // 0x1ce1bb528
@@ -1163,7 +1165,7 @@ extension MCUI.NowPlayingViewController: MCUI.NPVM.BackgroundArtworkSnapshotter 
         var signpost = MCUI.SingleFireSignpost(
             signposter: signposter,
             name: "Take Background Snapshot",                                                    // 0x1ce1bccb4
-            id: OSSignpostID(log: signposter.logHandle),                                         // 0x1ce1bcccc, 0x1ce1bccd4
+            id: signposter.makeSignpostID(),                                                     // 0x1ce1bcccc, 0x1ce1bccd4
             state: nil                                                                           // 0x1ce1bcc8c
         )
         signpost.begin(nil)                                                                      // 0x1ce1bccf0, 0x1ce1bcd04, 0x1cdebd834
@@ -1277,3 +1279,267 @@ private let mcuiUIEnhancedLandscapeEnabled = privateSymbol("_UIEnhancedLandscape
     viewModel.presentation.playerStyle = fullScreen ? .fullScreen : .mini
 }
 #endif
+
+extension MCUI {
+    // 0x1e7906e40, 0x1e7906e38, 0x1ce1c15b0, 0x1e79267a0
+    static let global_1e7906e40 = OSSignposter(logger: MCUI.nowPlayingLogger)
+
+    // 0x1e7906dd0, 0x1e7906dc8, 0x1ce1e4b7c
+    static let global_1e7906dd0 = Logger(subsystem: "com.apple.amp.MediaCoreUI", category: "CALayerSnapshot")
+
+    // 0x1ce24ac98, 0x1ce1869c4
+    struct SingleFireSignpost {
+        let signposter: OSSignposter
+        let name: StaticString
+        var id: OSSignpostID
+        var state: OSSignpostIntervalState?
+
+        // 0x1ce186b0c
+        mutating func begin(_ message: (any CustomStringConvertible)?) {
+            guard state == nil else { return }                                                   // 0x1ce186bc4
+            guard id != .null else { return }                                                    // 0x1ce186bd4, 0x1ce186bf0, 0x1ce186c14
+            if let message {                                                                     // 0x1ce186c2c
+                state = signposter.beginInterval(name, id: id, "\(message.description)")         // 0x1ce186d34, 0x1ce186d94, 0x1ce186e90
+            } else {
+                state = signposter.beginInterval(name, id: id)                                   // 0x1ce186e3c, 0x1ce186e90
+            }
+        }
+
+        // 0x1ce186ee0
+        mutating func end() {
+            guard let state else { return }                                                      // 0x1ce18702c
+            guard id != .null else { return }                                                    // 0x1ce187048, 0x1ce187068, 0x1ce187090
+            signposter.endInterval(name, state)                                                  // 0x1ce187158, 0x1ce187204
+            self.state = nil                                                                     // 0x1ce187238
+            id = .null                                                                           // 0x1ce187240, 0x1ce187264
+        }
+    }
+}
+
+// 0x1ce24d9cc, 0x1ee6bbba0, 0x1ce1e5238
+enum CALayerSnapshotError: Error {
+    case bufferCreationFailed
+    case cgImageBuilderFailed
+    case emptySnapshot
+    case missingContext
+    case missingWindowScene
+    case renderServerSnapshotFailed
+    case retryAttemptsExceeded
+}
+
+extension CALayer {
+    // 0x1ce1e1be4, 0x1ce1e1dac, 0x1ce1e2dd0, 0x1ce1e2ef0, 0x1ce1e3000
+    @MainActor func snapshot(screen: UIScreen, preserveWideGamutColors: Bool) async throws -> UIImage {
+        let logger = MCUI.global_1e7906dd0                                                       // 0x1ce1e1c8c
+        CATransaction.commit()                                                                   // 0x1ce1e1dfc
+        let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }   // 0x1ce1e1e1c, 0x1ce1e1e5c, 0x1ce1e1e70, 0x1ce1e166c
+        guard let windowScene = windowScenes.first(where: { $0.screen == screen }) ?? windowScenes.first else {   // 0x1ce1e1e90, 0x1ce1e1ee4, 0x1ce1e1ef8, 0x1ce1e1f30
+            logger.error("No window scene, couldn't snapshot layer \(self)")                    // 0x1ce1e2c0c, 0x1ce1e2c20
+            throw CALayerSnapshotError.missingWindowScene                                       // 0x1ce1e2cbc
+        }
+        CATransaction.begin()                                                                    // 0x1ce1e1f5c
+        let bounds = self.bounds                                                                 // 0x1ce1e1f64
+        let view = UIView(frame: bounds)                                                         // 0x1ce1e1f94
+        view.layer.addSublayer(self)                                                             // 0x1ce1e1fb4
+        let window = UIWindow(windowScene: windowScene)                                          // 0x1ce1e1fcc
+        window.windowLevel = UIWindow.Level(rawValue: -1000)                                     // 0x1ce1e1fe4
+        window.addSubview(view)                                                                  // 0x1ce1e1ff4
+        window.alpha = 0                                                                         // 0x1ce1e2000
+        window.isHidden = false                                                                  // 0x1ce1e200c
+        CATransaction.commit()                                                                   // 0x1ce1e2018
+        let scale = screen.scale                                                                 // 0x1ce1e2020
+        position = CGPoint(x: scale * position.x, y: scale * position.y)                         // 0x1ce1e202c, 0x1ce1e2038, 0x1ce1e2048
+        let width = scale * self.bounds.width                                                    // 0x1ce1e2054
+        let height = scale * self.bounds.height                                                  // 0x1ce1e2064
+        var renderingOptions: [String: Any] = [kUIRenderingDestinationGamut: screen.gamut]      // 0x1e0160e28, 0x1ce1e20bc, 0x1ce1e20d4
+        if preserveWideGamutColors {                                                             // 0x1ce1e20fc
+            renderingOptions[kUIRenderingDestinationBufferFormat] = NSNumber(value: kCVPixelFormatType_64RGBAHalf)   // 0x1e0160e20, 0x1ce1e2134, 0x1ce1e2184
+        }
+        guard let buffer = _UIRenderingBufferCreate(renderingOptions, width, height) else {     // 0x1ce1e21a4, 0x1ce1e21e4
+            logger.error("Failed to create buffer, couldn't snapshot layer \(self)")             // 0x1ce1e2794, 0x1ce1e27a8
+            throw CALayerSnapshotError.bufferCreationFailed                                      // 0x1ce1e29ec
+        }
+        guard let context = self.context else {                                                  // 0x1ce1e21fc
+            logger.error("No layer context ID, couldn't snapshot layer \(self)")                 // 0x1ce1e28d4, 0x1ce1e28ec
+            throw CALayerSnapshotError.missingContext                                            // 0x1ce1e2af0
+        }
+        let contextId = context.contextId                                                        // 0x1ce1e2214
+        var options: [String: Any] = [
+            kCASnapshotMode: kCASnapshotModeLayer,                                               // 0x1e0102fc8, 0x1e0102fe8
+            kCASnapshotDisplayName: screen.displayConfiguration!.name,                           // 0x1e0102f88, 0x1ce1e2294, 0x1ce1e22d4
+            kCASnapshotContextId: contextId,                                                     // 0x1e0102f60, 0x1ce1e2328
+            kCASnapshotLayerId: UInt64(UInt(bitPattern: ObjectIdentifier(self))),               // 0x1e0102fc0, 0x1ce1e234c
+            kCASnapshotDestination: buffer,                                                      // 0x1e0102f70, 0x1ce1e2370
+            kCASnapshotTransform: CATransform3DMakeScale(scale, scale, 1),                       // 0x1e0103020, 0x1ce1e23a0
+            kCASnapshotEnforceSecureMode: true,                                                  // 0x1e0102f98, 0x1ce1e240c
+        ]                                                                                        // 0x1ce1e2414
+        if preserveWideGamutColors {                                                             // 0x1ce1e2454
+            options[kCASnapshotWantsHDR] = true                                                  // 0x1e0103028, 0x1ce1e2488
+        }
+        let snapshotOptions = options
+        return try await withCheckedThrowingContinuation { continuation in                       // 0x1ce1e2504, 0x1ce1e2560
+            Task.detached {                                                                      // 0x1ce1e2a3c, 0x1ce21a698, 0x1ce1e528c
+                await fn_1ce1e379c(self, snapshotOptions, preserveWideGamutColors, buffer, continuation)
+            }
+        }
+    }
+}
+
+// 0x1ce1e379c, 0x1ce1e3888
+func fn_1ce1e379c(_ layer: CALayer, _ options: [String: Any], _ preserveWideGamutColors: Bool, _ buffer: IOSurfaceRef, _ continuation: CheckedContinuation<UIImage, any Error>) async {
+    let logger = MCUI.global_1e7906dd0
+    var attempt = 0                                                                              // 0x1ce1e38dc
+    repeat {
+        if attempt >= 1 {                                                                        // 0x1ce1e3938
+            logger.error("Snapshot retry attempt: \(attempt), layer \(layer)")                    // 0x1ce1e3a20, 0x1ce1e3a2c
+        }
+        do {
+            let image = try fn_1ce1e40f8(layer, options, preserveWideGamutColors, buffer)         // 0x1ce1e3acc
+            logger.info("Snapshot succeeded, \(fn_1ce1e4abc(attempt))layer \(layer)")             // 0x1ce1e3da4, 0x1ce1e3de4, 0x1ce1e3df8
+            continuation.resume(returning: image)                                                // 0x1ce1e3fd8
+            return
+        } catch {
+            logger.error("Snapshot failed: \(error as NSError, privacy: .public), layer \(layer)")   // 0x1ce1e3b94, 0x1ce1e3bcc, 0x1ce1e3bd8
+        }
+        attempt += 1                                                                             // 0x1ce1e3c88
+    } while attempt < 5                                                                          // 0x1ce1e3c94
+    logger.error("Snapshot retry attempts exceeded, layer \(layer)")                             // 0x1ce1e3f28, 0x1ce1e3f3c
+    continuation.resume(throwing: CALayerSnapshotError.retryAttemptsExceeded)                    // 0x1ce1e4024, 0x1ce1e4048
+}
+
+// 0x1ce1e40f8
+func fn_1ce1e40f8(_ layer: CALayer, _ options: [String: Any], _ preserveWideGamutColors: Bool, _ buffer: IOSurfaceRef) throws -> UIImage {
+    let logger = MCUI.global_1e7906dd0
+    logger.info("Taking snapshot of layer \(layer)")                                             // 0x1ce1e42cc, 0x1ce1e42e0
+    guard CARenderServerSnapshot(0, options) else {                                              // 0x1ce1e43a4, 0x1ce1e43ec
+        logger.error("CARenderServerSnapshot failed to create snapshot for layer \(layer)")      // 0x1ce1e45b0, 0x1ce1e45c4
+        throw CALayerSnapshotError.renderServerSnapshotFailed                                    // 0x1ce1e478c
+    }
+    let cgImage: CGImage?
+    if preserveWideGamutColors {                                                                 // 0x1ce1e4400
+        cgImage = _UIRenderingBufferCreateCGImage(buffer, nil)                                   // 0x1ce1e440c
+    } else {
+        cgImage = (buffer as AnyObject as! IOSurface).cgImageBuilder()!.buildCGImage()           // 0x1ce1e4628, 0x1ce1e463c
+    }
+    guard let cgImage else {
+        logger.error("Failed to create image for layer \(layer)")                                // 0x1ce1e46d0, 0x1ce1e46e4
+        throw CALayerSnapshotError.cgImageBuilderFailed                                          // 0x1ce1e4818
+    }
+    if fn_1ce1e4900(cgImage) {                                                                   // 0x1ce1e4424
+        logger.error("Got transparent background snapshot for layer \(layer)")                  // 0x1ce1e44b0, 0x1ce1e44c4
+        throw CALayerSnapshotError.emptySnapshot                                                 // 0x1ce1e48c0
+    }
+    let headroom = _UIRenderingBufferGetHeadroom(buffer)                                         // 0x1ce1e4798
+    var result = cgImage
+    if preserveWideGamutColors, headroom <= 1, let converted = fn_1ce1e49f4(cgImage) {           // 0x1ce1e47a0, 0x1ce1e47ac, 0x1ce1e47b4
+        result = converted
+    }
+    return UIImage(cgImage: result)                                                              // 0x1ce1e4864
+}
+
+// 0x1ce1e4900
+func fn_1ce1e4900(_ image: CGImage) -> Bool {
+    guard let context = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: 1) else { return false }   // 0x1ce1e491c, 0x1ce1e4938, 0x1ce1e5400
+    context.draw(image, in: CGRect(x: CGFloat(-image.width + 1), y: CGFloat(-image.height + 1), width: CGFloat(image.width), height: CGFloat(image.height)))   // 0x1ce1e494c, 0x1ce1e4964, 0x1ce1e49a4
+    guard let data = context.data else { return false }                                          // 0x1ce1e49ac
+    return data.assumingMemoryBound(to: UInt8.self)[3] == 0                                      // 0x1ce1e49b4, 0x1ce1e49c0
+}
+
+// 0x1ce1e49f4
+func fn_1ce1e49f4(_ image: CGImage) -> CGImage? {
+    guard let space = CGColorSpace(name: CGColorSpace.displayP3) else { return nil }             // 0x1e00e7190, 0x1ce1e4a14
+    guard let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: 5) else { return nil }   // 0x1ce1e4a48, 0x1ce1e5400
+    context.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(image.width), height: CGFloat(image.height)))   // 0x1ce1e4a84
+    return context.makeImage()                                                                   // 0x1ce1e4a8c
+}
+
+// 0x1ce1e4abc
+func fn_1ce1e4abc(_ attempt: Int) -> String {
+    if attempt < 1 { return "" }                                                                 // 0x1ce1e4ac0
+    return "retry count: \(attempt), "                                                           // 0x1ce1e4af8, 0x1ce1e4b34, 0x1ce1e4b58
+}
+
+// 0x1ce09d178, 0x1ce09d220, 0x1ce09d40c
+@MainActor func fn_1ce09d178(_ image: UIImage, _ rect: CGRect, _ screen: UIScreen) async -> UIImage? {
+    let layer = CALayer()                                                                        // 0x1ce09d270
+    layer.bounds = rect                                                                          // 0x1ce09d28c
+    layer.isOpaque = true                                                                        // 0x1ce09d298
+    layer.anchorPoint = .zero                                                                    // 0x1ce09d2a8
+    layer.drawsAsynchronously = true                                                             // 0x1ce09d2b4
+    let mirrorLayer = NowPlayingArtworkMirrorReplicatorLayer()                                   // 0x1ce09d2bc, 0x1ce1d7058
+    fn_1ce1d6af8(mirrorLayer, image)                                                             // 0x1ce09d2dc
+    mirrorLayer.isOpaque = true                                                                  // 0x1ce09d2ec
+    mirrorLayer.bounds = layer.bounds                                                            // 0x1ce09d2f4, 0x1ce09d2fc
+    mirrorLayer.anchorPoint = .zero                                                              // 0x1ce09d30c
+    mirrorLayer.drawsAsynchronously = true                                                       // 0x1ce09d318
+    layer.addSublayer(mirrorLayer)                                                               // 0x1ce09d328
+    let effectLayer = EffectLayer()                                                              // 0x1ce09d32c, 0x1ce09ce48
+    effectLayer.bounds = layer.bounds                                                            // 0x1ce09d344, 0x1ce09d34c
+    effectLayer.anchorPoint = .zero                                                              // 0x1ce09d35c
+    effectLayer.drawsAsynchronously = true                                                       // 0x1ce09d368
+    layer.addSublayer(effectLayer)                                                               // 0x1ce09d374
+    return try? await layer.snapshot(screen: screen, preserveWideGamutColors: true)              // 0x1ce09d408, 0x1ce09d4f4, 0x1ce09d6a0
+}
+
+// 0x1cdfbe794, 0x1cdfbe8fc, 0x1cdfbed14
+@MainActor func fn_1cdfbe794(_ inputs: MCUI.NPVM.BackgroundArtworkSnapshotInputs, _ window: UIWindow) async -> UIImage? {
+    guard let screen = window.windowScene?.screen else { return nil }                            // 0x1cdfbe938, 0x1cdfbe94c, 0x1cdfbecb4
+    let layoutDirection: LayoutDirection = window.effectiveUserInterfaceLayoutDirection == .leftToRight ? .leftToRight : .rightToLeft   // 0x1cdfbe984, 0x1cdfbe9a0, 0x1cdfbe9b8
+    let geometry = inputs.viewGeometry
+    let layout = fn_1ce1940ac_Layout(
+        size: geometry.size,
+        field16: geometry.displayScale,
+        field24: geometry.safeAreaInsets.top,
+        field32: geometry.safeAreaInsets.leading,
+        field40: geometry.safeAreaInsets.bottom,
+        field48: geometry.safeAreaInsets.trailing,
+        field56: geometry.layoutMargins.top,
+        field64: geometry.layoutMargins.leading,
+        field72: geometry.layoutMargins.bottom,
+        field80: geometry.layoutMargins.trailing
+    )                                                                                            // 0x1cdfbe9bc..0x1cdfbe9e0
+    let payload: CGFloat
+    let tag: UInt8
+    switch inputs.variant {                                                                      // 0x1cdfbe9e4, 0x1cdfbe9e8
+    case .regular(let metadataTopY):
+        payload = metadataTopY
+        tag = 0
+    case .regularExtendedWithHostedContent(let metadataTopY):
+        payload = metadataTopY
+        tag = 1
+    case .compact:
+        payload = CGFloat(Double(bitPattern: 0))
+        tag = 2
+    case .compactLandscape:
+        payload = CGFloat(Double(bitPattern: 1))
+        tag = 2
+    }
+    let configuration = fn_1ce1940ac(layout, payload, tag, layoutDirection)                      // 0x1cdfbea00
+    CATransaction.begin()                                                                        // 0x1cdfbea14
+    CATransaction.setDisableActions(true)                                                        // 0x1cdfbea20
+    let layer = CALayer()                                                                        // 0x1cdfbea30
+    layer.bounds = window.bounds                                                                 // 0x1cdfbea40, 0x1cdfbea48
+    layer.isOpaque = true                                                                        // 0x1cdfbea54
+    layer.anchorPoint = .zero                                                                    // 0x1cdfbea64
+    layer.drawsAsynchronously = true                                                             // 0x1cdfbea70
+    let artworkLayer = CALayer()                                                                 // 0x1cdfbea94
+    artworkLayer.contents = inputs.image.cgImage                                                 // 0x1cdfbeaa4, 0x1cdfbeabc
+    let backgroundLayer = unread_1ce1c6280(artworkLayer, configuration.effectConfiguration, configuration.layoutRegion)   // 0x1cdfbea78, 0x1cdfbeaec, 0x1cdfbeb40, 0x1cdfbeb5c
+    backgroundLayer.isOpaque = true                                                             // 0x1cdfbeb74
+    backgroundLayer.bounds = layer.bounds                                                        // 0x1cdfbeb7c, 0x1cdfbeb84
+    backgroundLayer.anchorPoint = .zero                                                          // 0x1cdfbeb94
+    backgroundLayer.drawsAsynchronously = true                                                   // 0x1cdfbeba0
+    layer.addSublayer(backgroundLayer)                                                           // 0x1cdfbebb0
+    if configuration.flag {                                                                      // 0x1cdfbebb4, 0x1cdfbebc4
+        let effectLayer = EffectLayer()                                                          // 0x1cdfbebcc, 0x1ce09ce48
+        effectLayer.bounds = layer.bounds                                                        // 0x1cdfbebe0, 0x1cdfbebe8
+        effectLayer.anchorPoint = .zero                                                          // 0x1cdfbebf8
+        effectLayer.drawsAsynchronously = true                                                   // 0x1cdfbec04
+        layer.addSublayer(effectLayer)                                                           // 0x1cdfbec10
+    }
+    CATransaction.commit()                                                                       // 0x1cdfbec20
+    return try? await layer.snapshot(screen: screen, preserveWideGamutColors: true)              // 0x1cdfbecb0, 0x1cdfbedfc, 0x1cdfbeff0
+}
+
+// UNREAD 0x1ce24cb9c, 0x1ce1c6280, 0x1ce1c5ab4, 0x1cdfbf0f4, 0x1ce1c5c80
+func unread_1ce1c6280(_ artworkLayer: CALayer, _ effectConfiguration: NowPlayingCustomArtworkBackgroundEffectConfiguration, _ layoutRegion: CGRect) -> CALayer { fatalError("UNREAD 0x1ce1c6280") }
