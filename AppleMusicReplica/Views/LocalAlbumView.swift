@@ -495,6 +495,7 @@ struct LocalAlbumView: View {
             if let editDraft {
                 AlbumEditPanel(draft: editDraft)
                     .sheetHeights([.medium, .large])
+                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
         }
         .overlay {
@@ -528,13 +529,16 @@ struct LocalAlbumView: View {
 
     private func endEditing() {
         returnsToEditSide = true
-        editDraft = nil
+        withAnimation(.smooth(duration: 0.35)) { editDraft = nil }
         panelCollapsed = false
     }
 
     private func openEditPanel(_ album: LocalAlbum) {
         editingCover = false
-        if editDraft?.albumID != album.id { editDraft = AlbumEditDraft(album: album) }
+        if editDraft?.albumID != album.id {
+            let draft = AlbumEditDraft(album: album)
+            withAnimation(.smooth(duration: 0.35)) { editDraft = draft }
+        }
         panelCollapsed = false
     }
 
