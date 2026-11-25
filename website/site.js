@@ -1,146 +1,23 @@
 (function () {
   var header = document.querySelector('.site-header');
   if (header) {
-    var heroIcon = document.querySelector('.hero-icon');
-    var heroActions = document.querySelector('.hero .action-row');
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var row = header.querySelector('.site-header-row');
-    var iconSlot = header.querySelector('.wordmark-icon');
-    var actionSlot = header.querySelector('.nav-actions');
-    var box = function (el) { return el.getBoundingClientRect(); };
-    var mix = function (a, b, p) { return a + (b - a) * p; };
-    var pair = function (hero, bar) {
-      var clone = hero.cloneNode(true);
-      clone.classList.add('fly-clone');
-      clone.style.left = '0px';
-      clone.style.top = '0px';
-      clone.hidden = true;
-      document.body.appendChild(clone);
-      var span = hero.querySelector('span');
-      return { hero: hero, bar: bar, clone: clone, label: clone.querySelector('span'), labelWidth: span ? span.getBoundingClientRect().width : 0 };
-    };
-    var pairs = [];
-    if (heroIcon) {
-      header.classList.add('scrubbed');
-      pairs.push(pair(heroIcon, iconSlot));
-      Array.prototype.slice.call(heroActions.querySelectorAll('.action-pill')).forEach(function (pill, i) {
-        pairs.push(pair(pill, actionSlot.querySelectorAll('.action-pill')[i]));
-      });
-    }
-    var crossed = function (el) { return box(el).top < box(row).bottom + 28; };
-    var flight = { p: 0, goal: 0, last: 0 };
-    var ticking = false;
-    var advance = function (m, now) {
-      if (still) { m.p = m.goal; return false; }
-      var dt = m.last ? now - m.last : 16;
-      m.last = now;
-      var stepSize = dt / 260;
-      if (m.p < m.goal) { m.p = Math.min(m.goal, m.p + stepSize); }
-      if (m.p > m.goal) { m.p = Math.max(m.goal, m.p - stepSize); }
-      if (m.p === m.goal) { m.last = 0; return false; }
-      return true;
-    };
-    var tick = function (now) {
-      var a = advance(flight, now);
-      sync();
-      if (a) { requestAnimationFrame(tick); } else { ticking = false; }
-    };
-    var aim = function () {
-      if (!pairs.length) { return; }
-      flight.goal = crossed(heroActions) ? 1 : 0;
-      if (!ticking && flight.p !== flight.goal) {
-        ticking = true;
-        requestAnimationFrame(tick);
-      }
-    };
-    var place = function (item, p) {
-      var e = p * p * (3 - 2 * p);
-      item.hero.style.visibility = p > 0 ? 'hidden' : '';
-      item.bar.style.visibility = p < 1 ? 'hidden' : '';
-      item.clone.hidden = p <= 0 || p >= 1;
-      if (item.clone.hidden) { return; }
-      var f = item.hero.getBoundingClientRect();
-      var g = item.bar.getBoundingClientRect();
-      var w = mix(f.width, g.width, e);
-      var h = mix(f.height, g.height, e);
-      var k = h / f.height;
-      item.clone.style.width = (w / k) + 'px';
-      item.clone.style.height = f.height + 'px';
-      item.clone.style.transform = 'translate(' + mix(f.left, g.left, e) + 'px,' + mix(f.top, g.top, e) + 'px) scale(' + k + ')';
-      if (item.label) {
-        item.label.style.opacity = Math.max(0, 1 - e * 2.5);
-        item.label.style.maxWidth = (item.labelWidth * (1 - e)) + 'px';
-        item.clone.style.gap = (6 * (1 - e)) + 'px';
-      }
-    };
-    var sync = function () {
-      header.classList.toggle('is-scrolled', window.scrollY > 0);
-      if (!pairs.length) {
-        header.classList.toggle('show-icon', window.scrollY > 0);
-        header.classList.toggle('show-actions', window.scrollY > 0);
-        return;
-      }
-      var pi = flight.p;
-      var pa = flight.p;
-      var scrolled = window.scrollY > 0;
-      iconSlot.style.width = (32 * pi) + 'px';
-      iconSlot.style.marginRight = (-10 * (1 - pi)) + 'px';
-      row.style.paddingLeft = scrolled ? (20 - 12 * pi) + 'px' : '';
-      row.style.paddingRight = scrolled ? (20 - 12 * pa) + 'px' : '';
-      iconSlot.style.opacity = 1;
-      actionSlot.style.width = (72 * pa) + 'px';
-      actionSlot.style.marginLeft = (16 * pa) + 'px';
-      actionSlot.style.opacity = 1;
-      actionSlot.style.visibility = 'visible';
-      header.classList.toggle('show-actions', pa >= 0.5);
-      place(pairs[0], pi);
-      for (var i = 1; i < pairs.length; i++) { place(pairs[i], pa); }
-    };
+    var heroActions = document.querySelector('.hero .action-row');
     var queued = false;
+    var sync = function () {
+      queued = false;
+      var inBar = heroActions ? heroActions.getBoundingClientRect().top < row.getBoundingClientRect().bottom + 28 : window.scrollY > 0;
+      header.classList.toggle('is-scrolled', window.scrollY > 0);
+      header.classList.toggle('show-icon', inBar);
+      header.classList.toggle('show-actions', inBar);
+      document.documentElement.classList.toggle('in-bar', inBar);
+    };
     var onScroll = function () {
-      if (queued) { return; }
-      queued = true;
-      requestAnimationFrame(function () { queued = false; aim(); sync(); });
+      if (!queued) { queued = true; requestAnimationFrame(sync); }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    if (pairs.length) {
-      flight.p = flight.goal = crossed(heroActions) ? 1 : 0;
-    }
     sync();
-  }
-
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  var panel = document.querySelector('[role="tabpanel"]');
-  if (tabs.length && panel) {
-    var text = panel.querySelector('p');
-
-    var select = function (tab, moveFocus) {
-      tabs.forEach(function (item) {
-        var on = item === tab;
-        item.setAttribute('aria-selected', on ? 'true' : 'false');
-        item.tabIndex = on ? 0 : -1;
-      });
-      panel.setAttribute('aria-labelledby', tab.id);
-      if (text) { text.textContent = tab.getAttribute('data-description'); }
-      if (moveFocus) { tab.focus(); }
-    };
-
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () { select(tab, false); });
-      tab.addEventListener('keydown', function (event) {
-        var index = tabs.indexOf(tab);
-        var next = -1;
-        if (event.key === 'ArrowRight') { next = (index + 1) % tabs.length; }
-        if (event.key === 'ArrowLeft') { next = (index - 1 + tabs.length) % tabs.length; }
-        if (event.key === 'Home') { next = 0; }
-        if (event.key === 'End') { next = tabs.length - 1; }
-        if (next >= 0) {
-          event.preventDefault();
-          select(tabs[next], true);
-        }
-      });
-    });
   }
 
   var stage = document.querySelector('.stage');
