@@ -44,7 +44,8 @@ final class SilenceTrimmerTests: XCTestCase {
         let url = try makeFile("silence-trim-stereo-tail", channels: 2, { t in
             t < 2 ? tone(at: t, amplitude: pow(10, -6.0 / 20)) : 0
         }, seconds: 4)
-        let result = try XCTUnwrap(await SilenceTrimmer.analyze(url: url))
+        let analyzed = try await SilenceTrimmer.analyze(url: url)
+        let result = try XCTUnwrap(analyzed)
         XCTAssertEqual(result.tailCut, 1.95, accuracy: 0.08,
                        "2s of tone then 2s of silence in a stereo file must trim about 2s at the end, not double")
         XCTAssertLessThan(result.headCut, SilenceTrimmer.TrimResult.negligibleCut)
@@ -54,7 +55,8 @@ final class SilenceTrimmerTests: XCTestCase {
         let url = try makeFile("silence-trim-stereo-head", channels: 2, { t in
             t < 2 ? 0 : tone(at: t, amplitude: pow(10, -6.0 / 20))
         }, seconds: 4)
-        let result = try XCTUnwrap(await SilenceTrimmer.analyze(url: url))
+        let analyzed = try await SilenceTrimmer.analyze(url: url)
+        let result = try XCTUnwrap(analyzed)
         XCTAssertEqual(result.headCut, 1.95, accuracy: 0.08,
                        "2s of silence then tone in a stereo file must trim about 2s at the start, not double")
         XCTAssertLessThan(result.tailCut, SilenceTrimmer.TrimResult.negligibleCut)
@@ -68,7 +70,8 @@ final class SilenceTrimmerTests: XCTestCase {
             }
             return tone(at: t, amplitude: pow(10, -6.0 / 20))
         }, seconds: 10)
-        let result = try XCTUnwrap(await SilenceTrimmer.analyze(url: url))
+        let analyzed = try await SilenceTrimmer.analyze(url: url)
+        let result = try XCTUnwrap(analyzed)
         XCTAssertLessThan(result.headCut, SilenceTrimmer.TrimResult.negligibleCut,
                           "a fade-in that rises out of quiet must not be cut as silence")
     }
@@ -77,7 +80,8 @@ final class SilenceTrimmerTests: XCTestCase {
         let url = try makeFile("silence-trim-true-silence", { t in
             t < 3 ? 0 : tone(at: t, amplitude: pow(10, -6.0 / 20))
         }, seconds: 10)
-        let result = try XCTUnwrap(await SilenceTrimmer.analyze(url: url))
+        let analyzed = try await SilenceTrimmer.analyze(url: url)
+        let result = try XCTUnwrap(analyzed)
         XCTAssertEqual(result.headCut, 2.95, accuracy: 0.05)
     }
 }
