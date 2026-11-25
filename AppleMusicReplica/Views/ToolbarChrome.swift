@@ -219,12 +219,13 @@ enum GlassField {
 }
 
 struct GlassFieldBox<Field: View>: View {
+    var filled = true
     @ViewBuilder let field: () -> Field
 
     var body: some View {
         field()
             .padding(.horizontal, 16)
             .frame(height: GlassField.height)
-            .background(.fill.tertiary, in: Capsule())
+            .background(.fill.tertiary.opacity(filled ? 1 : 0), in: Capsule())
     }
 }
