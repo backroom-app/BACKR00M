@@ -143,7 +143,7 @@ struct ContentView: View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         TabView(selection: $router.tab) {
-            Tab("Home", systemImage: "house", value: AppTab.home) {
+            Tab("Trackers", systemImage: "location.fill", value: AppTab.home) {
                 HomeExploreView()
                     .tint(.white)
             }
