@@ -133,6 +133,7 @@ final class PlaylistStore: ObservableObject {
     // MARK: - Persistence
 
     private func persist() {
+        LibraryState.shared.apply(.playlists(playlists))
         Self.file.save(playlists)
     }
 }
