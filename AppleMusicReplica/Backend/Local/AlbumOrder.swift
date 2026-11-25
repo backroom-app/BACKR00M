@@ -21,6 +21,7 @@ struct AlbumSortKeys {
     let title: String
     let artist: String
     let year: Int?
+    var collaborators: [String] = []
 }
 
 enum AlbumOrder {
@@ -33,8 +34,16 @@ enum AlbumOrder {
         case .title:
             return keyed.sorted { before($0.key.title, $1.key.title) }.map(\.item)
         case .artist:
+            func place(_ key: AlbumSortKeys) -> (artist: String, afterSolo: Bool) {
+                guard key.collaborators.count == 2 else { return (key.artist, false) }
+                let pair = key.collaborators.sorted(by: before)
+                return (pair[0], true)
+            }
             return keyed.sorted {
-                $0.key.artist == $1.key.artist ? before($0.key.title, $1.key.title) : before($0.key.artist, $1.key.artist)
+                let l = place($0.key), r = place($1.key)
+                if l.artist != r.artist { return before(l.artist, r.artist) }
+                if l.afterSolo != r.afterSolo { return !l.afterSolo }
+                return before($0.key.title, $1.key.title)
             }.map(\.item)
         case .year:
             return keyed.sorted { ($0.key.year ?? .min) > ($1.key.year ?? .min) }.map(\.item)

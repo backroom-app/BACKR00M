@@ -4,7 +4,8 @@ extension AlbumOrder {
     static func arrange(_ recent: [LocalAlbum], sort: AlbumSort, saved: [String]) -> [LocalAlbum] {
         arrange(recent, sort: sort, saved: saved) {
             AlbumSortKeys(id: $0.id, title: $0.title, artist: $0.artistName,
-                          year: $0.tracks.compactMap(\.year).max())
+                          year: $0.tracks.compactMap(\.year).max(),
+                          collaborators: ArtistCredits.names($0.artistName))
         }
     }
 }
