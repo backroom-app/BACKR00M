@@ -405,17 +405,7 @@ struct RadioView: View {
     }
 
     private func headerStat(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(label)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
+        StatNumber(value: value, label: label)
     }
 
     /// Search's row chevron, local copy — `chevron()` itself is private to
@@ -810,10 +800,7 @@ struct RadioView: View {
     private var recentPlays: some View {
         let recent = Array(history.entries.prefix(50))
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Recently Played")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
+            StatsSectionTitle("Recently Played")
 
             if recent.isEmpty {
                 emptyHint("Songs you play will show up here.")
