@@ -113,7 +113,7 @@ struct HomeExploreView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Text("Home")
+                Text("Trackers")
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(.white)
                     .fixedSize()
