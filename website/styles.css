@@ -11,8 +11,6 @@
   --accent-tint: rgba(10, 132, 255, 0.16);
   --disabled-bg: #2c2c2e;
   --disabled-text: #8e8e93;
-  --banner-start: #10b981;
-  --banner-end: #2563eb;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   --shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.4);
   --glass: rgba(44, 44, 46, 0.55);
@@ -71,39 +69,12 @@ a {
 
 
 
-.banner {
-  display: flex;
-  justify-content: center;
-  padding: 0 16px;
-  margin-top: 96px;
-}
 
-.banner-pill {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 4px 12px;
-  max-width: 100%;
-  margin: 0;
-  padding: 10px 22px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--banner-start), var(--banner-end));
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 500;
-  text-align: center;
-}
 
-.banner-pill a {
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: underline;
-}
 
 .hero {
   text-align: center;
-  padding: 72px 16px 0;
+  padding: 160px 16px 0;
 }
 
 .hero h1 {
@@ -515,35 +486,8 @@ a {
   stroke-linejoin: round;
 }
 
-.site-header {
-  position: fixed;
-  top: 12px;
-  left: 16px;
-  right: 16px;
-  z-index: 50;
-  display: flex;
-  justify-content: center;
-}
 
-.site-header-wrap,
-.site-header-bar {
-  width: 100%;
-  max-width: 720px;
-}
 
-.site-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 48px;
-  padding: 0 20px;
-  border-radius: 999px;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--glass-edge);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45);
-}
 
 .wordmark {
   color: var(--text);
@@ -614,4 +558,51 @@ a {
 
 .action-discord {
   background: var(--discord);
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: 0;
+  transition: padding var(--ease);
+}
+
+.site-header.is-scrolled {
+  padding: 12px 16px 0;
+}
+
+.site-header-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  transition: max-width var(--ease);
+}
+
+.site-header.is-scrolled .site-header-wrap {
+  max-width: 720px;
+}
+
+.site-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 24px;
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all var(--ease);
+}
+
+.site-header.is-scrolled .site-header-row {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45);
 }
