@@ -246,14 +246,23 @@ enum LyricsService {
     private static let overrides = SavedFile<[String: Lyrics]>("Lyric Overrides.json", format: .json)
 
     /// The starred sheet for this track, if the owner pinned one.
-    static func lyricOverride(for track: MediaItem) -> Lyrics? {
-        if let sheet = overrides.value?[track.id] { return sheet }
+    static func lyricOverride(for track: MediaItem, file: SavedFile<[String: Lyrics]> = overrides,
+                              defaults: FileDefaults = .shared) -> Lyrics? {
+        if let sheet = file.value?[track.id] { return sheet }
         let key = overridePrefix + track.id
-        guard let data = FileDefaults.shared.data(forKey: key),
+        guard let data = defaults.data(forKey: key),
               let sheet = try? JSONDecoder().decode(Lyrics.self, from: data)
-        else { return nil }
-        overrides.update(default: [:]) { $0[track.id] = sheet }
-        Work.io.write { FileDefaults.shared.removeObject(forKey: key) }
+        else {
+            #if DEBUG
+            SavedMoveLog.log(overridePrefix + "*", "Lyric Overrides.json", ok: false)
+            #endif
+            return nil
+        }
+        #if DEBUG
+        SavedMoveLog.log(overridePrefix + "*", "Lyric Overrides.json", ok: true)
+        #endif
+        file.update(default: [:]) { $0[track.id] = sheet }
+        Work.io.write { defaults.removeObject(forKey: key) }
         return sheet
     }
 

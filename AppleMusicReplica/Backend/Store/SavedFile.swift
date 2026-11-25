@@ -35,6 +35,18 @@ extension SavedFileFormat {
 
 struct SavedFileUnreadable: Error {}
 
+#if DEBUG
+enum SavedMoveLog {
+    private static let seen = Locked<Set<String>>([])
+
+    static func log(_ old: String, _ file: String, ok: Bool) {
+        let line = "saved moved \(old) -> \(file) \(ok ? "ok" : "empty")"
+        guard seen.withLock({ $0.insert(line).inserted }) else { return }
+        TouchLog.log(line)
+    }
+}
+#endif
+
 enum SavedFiles {
     static let log = Logger(subsystem: "AppleMusicReplica", category: "SavedFile")
 }
@@ -137,9 +149,15 @@ final class SavedFile<Value>: @unchecked Sendable {
             let name = url.lastPathComponent
             guard let backup = try? Data(contentsOf: backupURL), let value = try? format.decode(backup) else {
                 SavedFiles.log.error("\(name, privacy: .public) is unreadable and has no readable backup: \(error.localizedDescription, privacy: .public)")
+                #if DEBUG
+                TouchLog.log("saved unreadable \(name)")
+                #endif
                 return nil
             }
             SavedFiles.log.error("\(name, privacy: .public) is unreadable, loaded the backup copy: \(error.localizedDescription, privacy: .public)")
+            #if DEBUG
+            TouchLog.log("saved read backup \(name)")
+            #endif
             return value
         }
     }
@@ -180,6 +198,9 @@ final class SavedFile<Value>: @unchecked Sendable {
             }
         } catch {
             SavedFiles.log.error("\(self.url.lastPathComponent, privacy: .public) was not saved: \(error.localizedDescription, privacy: .public)")
+            #if DEBUG
+            TouchLog.log("saved write failed \(self.url.lastPathComponent)")
+            #endif
         }
     }
 }

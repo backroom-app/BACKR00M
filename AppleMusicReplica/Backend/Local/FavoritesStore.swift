@@ -32,8 +32,12 @@ final class FavoritesStore: ObservableObject {
         if let keys = Self.file.value {
             songIDs = keys
         } else {
-            songIDs = Set((FileDefaults.shared.stringArray(forKey: defaultsKey) ?? []).map(Self.stableKey))
+            let old = FileDefaults.shared.stringArray(forKey: defaultsKey)
+            songIDs = Set((old ?? []).map(Self.stableKey))
             saveFile()
+            #if DEBUG
+            SavedMoveLog.log(defaultsKey, FavoritesFile.name, ok: old != nil)
+            #endif
         }
         FileDefaults.shared.removeObject(forKey: defaultsKey)
         let items = Self.loadStoredItems(itemsKey: itemsKey)
@@ -42,12 +46,21 @@ final class FavoritesStore: ObservableObject {
         LibraryMirrors.watch(self)
     }
 
-    private static func loadStoredItems(itemsKey: String) -> [MediaItem] {
-        if let items = itemsFile.value { return items }
-        guard let data = FileDefaults.shared.data(forKey: itemsKey),
-              let items = try? JSONDecoder().decode([MediaItem].self, from: data) else { return [] }
-        itemsFile.save(items)
-        Work.io.write { FileDefaults.shared.removeObject(forKey: itemsKey) }
+    static func loadStoredItems(itemsKey: String, file: SavedFile<[MediaItem]> = itemsFile,
+                                defaults: FileDefaults = .shared) -> [MediaItem] {
+        if let items = file.value { return items }
+        guard let data = defaults.data(forKey: itemsKey),
+              let items = try? JSONDecoder().decode([MediaItem].self, from: data) else {
+            #if DEBUG
+            SavedMoveLog.log(itemsKey, "Favorite Items.json", ok: false)
+            #endif
+            return []
+        }
+        #if DEBUG
+        SavedMoveLog.log(itemsKey, "Favorite Items.json", ok: true)
+        #endif
+        file.save(items)
+        Work.io.write { defaults.removeObject(forKey: itemsKey) }
         return items
     }
 

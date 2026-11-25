@@ -17,7 +17,16 @@ enum Work {
         }
 
         func write(_ body: @escaping @Sendable () -> Void) {
+            #if DEBUG
+            queue.async {
+                let started = CFAbsoluteTimeGetCurrent()
+                body()
+                let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
+                if ms >= 50 { TouchLog.log("work io slow \(ms)ms") }
+            }
+            #else
             queue.async(execute: body)
+            #endif
         }
 
         func read<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> T {

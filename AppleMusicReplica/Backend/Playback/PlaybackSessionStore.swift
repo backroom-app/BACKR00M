@@ -78,28 +78,44 @@ final class PlaybackSessionStore {
 
     private static let file = SavedFile<SavedPlaybackSession>("Playback Session.json", format: .json)
 
-    private init() {}
+    private let sessionFile: SavedFile<SavedPlaybackSession>
+    private let defaults: FileDefaults
+
+    init(file: SavedFile<SavedPlaybackSession> = PlaybackSessionStore.file, defaults: FileDefaults = .shared) {
+        sessionFile = file
+        self.defaults = defaults
+    }
 
     /// Write the session. Cheap enough to call on every track change; the
     /// ticker only refreshes `elapsed`, and that is throttled by the caller.
     func save(_ session: SavedPlaybackSession) {
-        Self.file.save(session)
+        sessionFile.save(session)
     }
 
     /// Read the session back, or nil if there isn't one / it can't be decoded.
     func load() -> SavedPlaybackSession? {
-        if let session = Self.file.value { return session.rebasedToCurrentContainer() }
+        if let session = sessionFile.value { return session.rebasedToCurrentContainer() }
         let key = key
-        guard let data = FileDefaults.shared.data(forKey: key),
-              let session = try? JSONDecoder().decode(SavedPlaybackSession.self, from: data) else { return nil }
-        Self.file.save(session)
-        Work.io.write { FileDefaults.shared.removeObject(forKey: key) }
+        let defaults = defaults
+        guard let data = defaults.data(forKey: key),
+              let session = try? JSONDecoder().decode(SavedPlaybackSession.self, from: data) else {
+            #if DEBUG
+            SavedMoveLog.log(key, "Playback Session.json", ok: false)
+            #endif
+            return nil
+        }
+        #if DEBUG
+        SavedMoveLog.log(key, "Playback Session.json", ok: true)
+        #endif
+        sessionFile.save(session)
+        Work.io.write { defaults.removeObject(forKey: key) }
         return session.rebasedToCurrentContainer()
     }
 
     func clear() {
-        Self.file.remove()
+        sessionFile.remove()
         let key = key
-        Work.io.write { FileDefaults.shared.removeObject(forKey: key) }
+        let defaults = defaults
+        Work.io.write { defaults.removeObject(forKey: key) }
     }
 }
