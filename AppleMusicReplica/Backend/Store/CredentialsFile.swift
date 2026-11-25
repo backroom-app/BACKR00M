@@ -8,7 +8,7 @@ enum CredentialsFile {
                        nonce: AES.GCM.Nonce? = nil) -> SavedFileFormat<[String: String]> {
         SavedFileFormat(
             encode: { dict in
-                let plain = try JSONEncoder().encode(dict)
+                let plain = try StableJSON.encoder().encode(dict)
                 guard let sealed = try AES.GCM.seal(plain, using: key(), nonce: nonce).combined else {
                     throw SavedFileUnreadable()
                 }
