@@ -59,7 +59,16 @@
     var go = function (i) {
       var n = (i + slides.length) % slides.length;
       var slide = slides[n];
-      track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2 });
+      var from = track.scrollLeft;
+      var to = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+      var start = performance.now();
+      track.style.scrollSnapType = 'none';
+      var step = function (now) {
+        var t = Math.min(1, (now - start) / 220);
+        track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - t, 3));
+        if (t < 1) { requestAnimationFrame(step); } else { track.style.scrollSnapType = ''; }
+      };
+      requestAnimationFrame(step);
     };
     var mark = function (n) {
       current = n;

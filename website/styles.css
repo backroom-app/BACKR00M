@@ -657,7 +657,7 @@ a {
 }
 
 .hero .carousel {
-  margin-top: clamp(250px, 37vw, 420px);
+  margin-top: clamp(150px, 24vw, 290px);
 }
 
 .hero h1,
@@ -681,7 +681,6 @@ a {
   gap: 24px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   padding: 8px calc(50% - clamp(120px, 18vw, 150px)) 24px;
   scrollbar-width: none;
 }
@@ -695,6 +694,7 @@ a {
   aspect-ratio: 9 / 19.5;
   margin: 0;
   scroll-snap-align: center;
+  scroll-snap-stop: always;
   border-radius: 40px;
   overflow: hidden;
   background: var(--panel);
@@ -702,7 +702,7 @@ a {
   box-shadow: var(--shadow);
   opacity: 0.45;
   transform: scale(0.92);
-  transition: opacity var(--ease), transform var(--ease);
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
 }
 
 .slide.is-active {
