@@ -8,7 +8,15 @@ extension MCUI {
         let lookup: B
         // 0x1cdeea158
         @MainActor func view(for id: A) -> B.Lookup? where A: Equatable {
-            guard let index = ids.firstIndex(of: id) else { return nil }
+            guard let index = ids.firstIndex(of: id) else {
+                #if DEBUG
+                TouchLog.log("mcui lookup id=\(id) found=false ids=\(ids.count)")
+                #endif
+                return nil
+            }
+            #if DEBUG
+            TouchLog.log("mcui lookup id=\(id) found=true index=\(index)")
+            #endif
             return lookup.view(atIndex: index)
         }
     }

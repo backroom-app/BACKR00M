@@ -16,6 +16,7 @@ extern NSString * const kCAFilterInputColor;
 
 @interface CALayer (AMRQuartzCorePrivate)
 @property (nullable, copy) NSArray *states;
+- (nullable CAState *)stateWithName:(NSString *)name;
 @end
 
 @interface CAPackage : NSObject
