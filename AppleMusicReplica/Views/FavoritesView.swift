@@ -8,24 +8,11 @@ import SwiftUI
 /// swipe-to-Remove (deletes the favorite, same as unstarring). Empty state
 /// keeps the old illustration.
 struct FavoritesView: View {
-    @ObservedObject private var favorites = FavoritesStore.shared
-    @ObservedObject private var index = LocalSearchIndex.shared
+    private let state = LibraryState.shared
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
 
-    private var items: [MediaItem] {
-        let libraryByID = Dictionary(index.songs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        var listed = Set<String>()
-        var result: [MediaItem] = []
-        for stored in favorites.storedItems where favorites.isFavorite(songID: stored.id) {
-            listed.insert(stored.id)
-            result.append(libraryByID[stored.id] ?? stored)
-        }
-        for song in index.songs where favorites.isFavorite(songID: song.id) && !listed.contains(song.id) {
-            result.append(song)
-        }
-        return result
-    }
+    private var items: [MediaItem] { state.favoriteSongs }
 
     /// The favorites list rendered as an ordered playlist-style album: rows
     /// numbered 1…n, flat (no disc headers), swipe-to-remove.
@@ -63,7 +50,7 @@ struct FavoritesView: View {
                     },
                     onDeleteSong: { song in
                         // Swipe-to-remove = unfavorite the song.
-                        if let id = song.sourceID, let item = favorites.item(forSourceID: id) { favorites.toggle(item) }
+                        if let id = song.sourceID, let item = items.first(where: { $0.id == id }) { state.apply(.favorite(item, false)) }
                     },
                     activeSourceID: player.currentTrack?.id,
                     activeIsPlaying: player.isPlaying
