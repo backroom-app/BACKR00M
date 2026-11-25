@@ -73,6 +73,8 @@ a {
 
 
 .hero {
+  position: relative;
+  isolation: isolate;
   text-align: center;
   padding: 160px 16px 0;
 }
@@ -605,19 +607,13 @@ a {
   border-radius: 22.5%;
 }
 
-.stage {
-  position: relative;
-  height: clamp(240px, 42vw, 420px);
-  margin: 48px calc(50% - 50vw) 0;
-  overflow: hidden;
-}
 
 .stage-spectrum {
   position: absolute;
   inset: 0;
   background: url(img/spectrogram.webp) 0 78% / 1200px 1200px repeat-x;
-  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 70%, transparent), linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
-  mask-image: linear-gradient(transparent, #000 35%, #000 70%, transparent), linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent), linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 70%, transparent), linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
   animation: spectrum-flow 60s linear infinite;
@@ -626,7 +622,7 @@ a {
 .stage-note {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 68%;
   width: clamp(200px, 34vw, 340px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -654,4 +650,31 @@ a {
   .stage-note {
     animation: none;
   }
+}
+
+.hero-title {
+  position: relative;
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: clamp(380px, 50vw, 560px);
+  z-index: -1;
+  overflow: hidden;
+}
+
+.hero .media {
+  margin-top: clamp(250px, 37vw, 420px);
+}
+
+.hero h1,
+.hero .lead {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+}
+
+.hero .lead {
+  color: var(--text-soft);
 }
