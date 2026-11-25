@@ -302,7 +302,10 @@ struct SearchView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
+        .frame(maxHeight: .infinity)
+        .background(Palette.controlBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(4)
         .frame(height: 52)
         .opacity(shownPhase == .loadingCircle ? 0 : 1)
     }
