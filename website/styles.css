@@ -604,7 +604,7 @@ a {
 
 .wordmark-icon {
   width: 0;
-  height: 28px;
+  height: 32px;
   margin-right: -10px;
   border-radius: 22.5%;
   opacity: 0;
@@ -612,7 +612,7 @@ a {
 }
 
 .site-header.show-icon .wordmark-icon {
-  width: 28px;
+  width: 32px;
   margin-right: 0;
   opacity: 1;
 }
@@ -807,10 +807,6 @@ a {
   padding: 0;
 }
 
-.action-compact span {
-  display: none;
-}
-
 .action-compact svg {
   width: 15px;
   height: 15px;
@@ -842,4 +838,32 @@ a {
 
 .nav-center {
   margin-left: auto;
+}
+
+.site-header.scrubbed .wordmark-icon,
+.site-header.scrubbed .nav-actions {
+  transition: none;
+}
+
+.site-header.scrubbed .site-header-row {
+  transition: height var(--ease), border-radius var(--ease), background var(--ease), border-color var(--ease), box-shadow var(--ease);
+}
+
+.action-pill span {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.site-header.is-scrolled.show-icon .site-header-row {
+  padding-left: 8px;
+}
+
+.site-header.is-scrolled.show-actions .site-header-row {
+  padding-right: 8px;
+}
+
+.fly-clone[hidden],
+.nav-actions .action-pill span {
+  display: none;
 }
