@@ -151,3 +151,241 @@ final class LibraryStateTests: XCTestCase {
         XCTAssertEqual(state.queue.count, 2)
     }
 }
+
+private final class WriterCalls: @unchecked Sendable {
+    private let lock = NSLock()
+    private var tagStore: [(MediaItem, DatabaseStore.TagOverride?)] = []
+    private var rememberStore: [[MediaItem]] = []
+    private var unmergeStore: [String] = []
+    private var removeStore: [(String, UUID)] = []
+    private var artworkStore: [(URL, Bool, Bool)] = []
+
+    var tags: [(MediaItem, DatabaseStore.TagOverride?)] { lock.lock(); defer { lock.unlock() }; return tagStore }
+    var remembered: [[MediaItem]] { lock.lock(); defer { lock.unlock() }; return rememberStore }
+    var unmerged: [String] { lock.lock(); defer { lock.unlock() }; return unmergeStore }
+    var removed: [(String, UUID)] { lock.lock(); defer { lock.unlock() }; return removeStore }
+    var artwork: [(URL, Bool, Bool)] { lock.lock(); defer { lock.unlock() }; return artworkStore }
+
+    func recordTags(_ edits: [(MediaItem, DatabaseStore.TagOverride?)]) { lock.lock(); tagStore += edits; lock.unlock() }
+    func recordRemember(_ items: [MediaItem]) { lock.lock(); rememberStore.append(items); lock.unlock() }
+    func recordUnmerge(_ id: String) { lock.lock(); unmergeStore.append(id); lock.unlock() }
+    func recordRemove(_ item: String, _ playlist: UUID) { lock.lock(); removeStore.append((item, playlist)); lock.unlock() }
+    func recordArtwork(_ file: URL, _ hitsProbe: Bool, _ hitsOther: Bool) {
+        lock.lock(); artworkStore.append((file, hitsProbe, hitsOther)); lock.unlock()
+    }
+}
+
+@MainActor
+final class LibraryStateChangeTests: XCTestCase {
+    private let calls = WriterCalls()
+
+    private func song(_ album: String, _ n: Int) -> MediaItem {
+        let tag = album.replacingOccurrences(of: " ", with: "")
+        let stream = URL(string: "https://example.com/change/\(tag)/\(n)")!
+        return MediaItem(
+            id: "library-change-\(tag)-\(n)",
+            title: "\(album) Song \(n)",
+            artistName: "Change Artist",
+            albumTitle: album,
+            albumArtistName: "Change Artist",
+            duration: 200,
+            artworkURL: nil,
+            source: .catalogTrack(provider: "test", trackID: "change-\(tag)-\(n)", streamURL: stream),
+            discNumber: 1,
+            trackNumber: n
+        )
+    }
+
+    private var libraryTracks: [MediaItem] { (1...3).map { song("Change Alpha", $0) } }
+
+    private func makeState(withLibrary: Bool = true) -> LibraryState {
+        let calls = calls
+        let probe = song("Change Alpha", 1)
+        let other = song("Change Other", 9)
+        let writer = LibraryWriter(
+            tags: { calls.recordTags($0) },
+            merge: { _, _, _ in },
+            favorite: { _, _ in },
+            remember: { calls.recordRemember($0) },
+            unmerge: { calls.recordUnmerge($0) },
+            removePlaylistItem: { calls.recordRemove($0, $1) },
+            playlistArtwork: { file, match in
+                calls.recordArtwork(file, match(probe), match(other))
+            })
+        let state = LibraryState(writer: writer)
+        if withLibrary { state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks))) }
+        return state
+    }
+
+    func testTagsWithNilOverrideReachTheWriterAsNil() {
+        let state = makeState()
+        let id = "library-change-ChangeAlpha-2"
+        let cleared: [String: DatabaseStore.TagOverride?] = [id: nil]
+
+        state.apply(.tags(cleared))
+
+        XCTAssertEqual(calls.tags.count, 1)
+        XCTAssertEqual(calls.tags.first?.0.id, id)
+        XCTAssertNil(calls.tags.first?.1)
+    }
+
+    func testTagsForKeptOnlySongStillReachTheWriter() {
+        let state = makeState()
+        let streamed = song("Change Elsewhere", 1)
+        state.apply(.queue([streamed], position: 0))
+        XCTAssertNil(state.songs[streamed.id])
+        let override = DatabaseStore.TagOverride(title: "Kept Rename")
+
+        state.apply(.tags([streamed.id: override]))
+
+        XCTAssertEqual(calls.tags.count, 1)
+        XCTAssertEqual(calls.tags.first?.0.id, streamed.id)
+        XCTAssertEqual(calls.tags.first?.1, override)
+    }
+
+    func testTagsForUnknownSongDoNotReachTheWriter() {
+        let state = makeState()
+        state.apply(.tags(["library-change-nobody": DatabaseStore.TagOverride(title: "X")]))
+        XCTAssertTrue(calls.tags.isEmpty)
+    }
+
+    func testRememberCallsWriterOnceWithItems() {
+        let state = makeState()
+        let items = [song("Change Elsewhere", 1), song("Change Elsewhere", 2)]
+
+        state.apply(.remember(items))
+
+        XCTAssertEqual(calls.remembered.count, 1)
+        XCTAssertEqual(calls.remembered.first?.map(\.id), items.map(\.id))
+    }
+
+    func testUnmergeCallsWriterOnceWithRecordID() {
+        let state = makeState()
+        state.apply(.unmerge(recordID: "record-42"))
+        XCTAssertEqual(calls.unmerged, ["record-42"])
+    }
+
+    func testPlaylistItemRemovedCallsWriterOnceWithBothIDs() {
+        let state = makeState()
+        let playlist = UUID()
+
+        state.apply(.playlistItemRemoved(itemID: "item-7", playlistID: playlist))
+
+        XCTAssertEqual(calls.removed.count, 1)
+        XCTAssertEqual(calls.removed.first?.0, "item-7")
+        XCTAssertEqual(calls.removed.first?.1, playlist)
+    }
+
+    func testPlaylistArtworkPassesFileAndMatcherToWriter() {
+        let state = makeState()
+        let file = URL(fileURLWithPath: "/tmp/library-change-art.jpg")
+        let probeID = song("Change Alpha", 1).id
+
+        state.apply(.playlistArtwork(file: file, where: { $0.id == probeID }))
+
+        XCTAssertEqual(calls.artwork.count, 1)
+        XCTAssertEqual(calls.artwork.first?.0, file)
+        XCTAssertEqual(calls.artwork.first?.1, true)
+        XCTAssertEqual(calls.artwork.first?.2, false)
+    }
+
+    func testCountersBumpByExactlyOne() {
+        let state = makeState()
+        let before = (state.refreshes, state.downloadBatches, state.albumIndexes)
+
+        state.apply(.refreshed)
+        XCTAssertEqual(state.refreshes, before.0 + 1)
+        XCTAssertEqual(state.downloadBatches, before.1)
+        XCTAssertEqual(state.albumIndexes, before.2)
+
+        state.apply(.downloadBatchFinished)
+        XCTAssertEqual(state.refreshes, before.0 + 1)
+        XCTAssertEqual(state.downloadBatches, before.1 + 1)
+        XCTAssertEqual(state.albumIndexes, before.2)
+
+        state.apply(.albumIndexChanged)
+        XCTAssertEqual(state.refreshes, before.0 + 1)
+        XCTAssertEqual(state.downloadBatches, before.1 + 1)
+        XCTAssertEqual(state.albumIndexes, before.2 + 1)
+    }
+
+    func testWatchRefreshedRunsActionAfterApply() async {
+        let state = makeState(withLibrary: false)
+        let ran = expectation(description: "action ran")
+        var count = 0
+        state.watch(.refreshed) {
+            count += 1
+            ran.fulfill()
+            return false
+        }
+        XCTAssertEqual(count, 0)
+
+        state.apply(.refreshed)
+        await fulfillment(of: [ran], timeout: 5)
+
+        XCTAssertEqual(count, 1)
+    }
+
+    func testWatchReturningFalseStopsWatching() async {
+        let state = makeState(withLibrary: false)
+        var actionCount = 0
+        let firstAction = expectation(description: "first action")
+        state.watch(.refreshed) {
+            actionCount += 1
+            firstAction.fulfill()
+            return false
+        }
+        var sentinelCount = 0
+        let sentinelFirst = expectation(description: "sentinel first")
+        let sentinelSecond = expectation(description: "sentinel second")
+        state.watch(.refreshed) {
+            sentinelCount += 1
+            if sentinelCount == 1 { sentinelFirst.fulfill() } else { sentinelSecond.fulfill() }
+            return true
+        }
+
+        state.apply(.refreshed)
+        await fulfillment(of: [firstAction, sentinelFirst], timeout: 5)
+        state.apply(.refreshed)
+        await fulfillment(of: [sentinelSecond], timeout: 5)
+
+        XCTAssertEqual(actionCount, 1)
+        XCTAssertEqual(sentinelCount, 2)
+    }
+
+    func testWatchReturningTrueKeepsWatching() async {
+        let state = makeState(withLibrary: false)
+        var count = 0
+        let first = expectation(description: "first")
+        let second = expectation(description: "second")
+        state.watch(.refreshed) {
+            count += 1
+            if count == 1 { first.fulfill() } else if count == 2 { second.fulfill() }
+            return true
+        }
+
+        state.apply(.refreshed)
+        await fulfillment(of: [first], timeout: 5)
+        state.apply(.refreshed)
+        await fulfillment(of: [second], timeout: 5)
+
+        XCTAssertEqual(count, 2)
+    }
+
+    func testQueueResolvesEverySongEvenOutsideTheLibrary() {
+        let state = makeState()
+        let inLibrary = libraryTracks[0]
+        let outside = [song("Change Elsewhere", 1), song("Change Elsewhere", 2)]
+        let items = [outside[0], inLibrary, outside[1]]
+
+        state.apply(.queue(items, position: 2))
+
+        XCTAssertEqual(state.queue, items.map(\.id))
+        XCTAssertEqual(state.queuePosition, 2)
+        XCTAssertEqual(state.nowPlaying?.id, outside[1].id)
+        for item in items {
+            XCTAssertEqual(state.song(item.id)?.id, item.id)
+        }
+        XCTAssertNil(state.songs[outside[0].id])
+    }
+}
