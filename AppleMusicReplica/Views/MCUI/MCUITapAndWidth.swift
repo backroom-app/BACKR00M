@@ -66,15 +66,17 @@ extension MCUI {
 }
 #endif
 
-extension EnvironmentValues {
-    // UNREAD 0x1ce1f9d18
-    var UNREAD_0x1ce1f9d18: Bool {
-        get { fatalError("UNREAD 0x1ce1f9d18") }
-        set { fatalError("UNREAD 0x1ce1f9d18") }
+extension MCUI {
+    // 0x1ce24c11c
+    fileprivate struct NowPlayingMiniPlayerRegionHoverStateKey: EnvironmentKey {
+        static let defaultValue = false   // 0x1cdeef2a8
     }
 }
 
-// UNREAD 0x1cdebf304
-func unread_0x1cdebf304() -> Bool {
-    fatalError("UNREAD 0x1cdebf304")
+extension EnvironmentValues {
+    // 0x1ce1f9d18
+    var nowPlayingMiniPlayerRegionHoverState: Bool {
+        get { self[MCUI.NowPlayingMiniPlayerRegionHoverStateKey.self] }   // 0x1cdf01300, 0x1cdec48ac, 0x1d0149500
+        set { self[MCUI.NowPlayingMiniPlayerRegionHoverStateKey.self] = newValue }   // 0x1cdf01304, 0x1cdee8c84
+    }
 }
