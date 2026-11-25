@@ -4588,7 +4588,9 @@ extension MCUI {
             // 0x1cdfc7d78
             func fn_1cdfc7d78(_ sender: MPVolumeSlider, _ tracking: Bool, _ apply: @escaping (MPVolumeSlider) -> ()) {
                 isTracking = tracking   // 0x1e79063d0, 0x1cdfc7ddc
-                UIView._animateUsingSpring(withDuration: 1, delay: 0, options: .allowUserInteraction, mass: 1, stiffness: 288, damping: 26.5, initialVelocity: 0, animations: { apply(sender) }, completion: nil)   // 0x1cdfc7e94
+                nonisolated(unsafe) let apply = apply
+                nonisolated(unsafe) let sender = sender
+                UIView._animateUsingSpring(withDuration: 1, delay: 0, options: .allowUserInteraction, mass: 1, stiffness: 288, damping: 26.5, initialVelocity: 0, animations: { @Sendable in apply(sender) }, completion: nil)   // 0x1cdfc7e94
             }
 
             // 0x1cdfc7c04
