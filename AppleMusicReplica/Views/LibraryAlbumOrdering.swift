@@ -73,49 +73,111 @@ struct AlbumReorderGrid<Cell: View>: View {
     @ViewBuilder let cell: (LocalAlbum) -> Cell
 
     @State private var order: [LocalAlbum] = []
+    @State private var frames: [String: CGRect] = [:]
     @State private var dragging: String?
+    @State private var grab: CGPoint = .zero
+    @State private var finger: CGPoint = .zero
+    @State private var hovering: String?
     @State private var mergeTarget: String?
+    @State private var dwell = FrameDriver()
     @State private var edge = DragEdgeScroller()
+
+    private static var space: String { "albumReorderGrid" }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: spacing) {
             ForEach(order.isEmpty ? albums : order) { album in
+                let lifted = dragging == album.id
                 cell(album)
-                    .scaleEffect(mergeTarget == album.id ? 1.08 : 1)
-                    .overlay {
-                        if mergeTarget == album.id {
-                            RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(.white, lineWidth: 3)
-                                .scaleEffect(1.08)
-                        }
-                    }
-                    .animation(.snappy(duration: 0.2), value: mergeTarget)
-                    .onDrag {
-                        dragging = album.id
-                        TouchLog.log("library album lifted \(album.title)")
-                        return NSItemProvider(object: album.id as NSString)
-                    } preview: {
-                        Color.clear.frame(width: 1, height: 1)
-                    }
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[album.id] = $0 }
-                    .onDrop(of: [.text], delegate: AlbumReorderDrop(target: album.id, order: $order, dragging: $dragging,
-                                                                    mergeTarget: $mergeTarget, edge: edge,
-                                                                    onDrop: finish, onMerge: onMerge))
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[album.id] = $0 }
+                    .scaleEffect(mergeTarget == album.id ? 1.12 : (lifted ? 1.06 : 1))
+                    .shadow(color: .black.opacity(lifted ? 0.45 : 0), radius: 16, y: 8)
+                    .offset(lifted ? liftOffset(album.id) : .zero)
+                    .zIndex(lifted ? 1 : 0)
+                    .animation(.snappy(duration: 0.22), value: mergeTarget)
+                    .gesture(lift(album.id))
             }
         }
+        .coordinateSpace(.named(Self.space))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[""] = $0 }
-        .onDrop(of: [.text], delegate: AlbumReorderDrop(target: nil, order: $order, dragging: $dragging,
-                                                        mergeTarget: $mergeTarget, edge: edge,
-                                                        onDrop: finish, onMerge: onMerge))
         .background(DragEdgeScroller.Probe(scroller: edge))
         .onAppear { order = albums }
-        .onChange(of: dragging) { _, now in if now == nil { edge.stop(); mergeTarget = nil } }
-        .onDisappear { edge.stop() }
+        .onDisappear { edge.stop(); dwell.stop() }
     }
 
-    private func finish() {
-        TouchLog.log("library album order saved")
-        onReorder(order.map(\.id))
+    private func liftOffset(_ id: String) -> CGSize {
+        guard let frame = frames[id] else { return .zero }
+        return CGSize(width: finger.x - grab.x - frame.minX, height: finger.y - grab.y - frame.minY)
+    }
+
+    private func lift(_ id: String) -> some Gesture {
+        LongPressGesture(minimumDuration: 0.25)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space)))
+            .onChanged { value in
+                guard case .second(true, let drag?) = value else { return }
+                if dragging == nil {
+                    let frame = frames[id] ?? .zero
+                    grab = CGPoint(x: drag.startLocation.x - frame.minX, y: drag.startLocation.y - frame.minY)
+                    PageSwipeHaptic.prepare()
+                    PageSwipeHaptic.tick()
+                    withAnimation(.snappy(duration: 0.2)) { dragging = id }
+                    TouchLog.log("library album lifted \(id)")
+                }
+                var instant = Transaction()
+                instant.disablesAnimations = true
+                withTransaction(instant) { finger = drag.location }
+                edge.finger(at: drag.location, in: "")
+                track(id, at: drag.location)
+            }
+            .onEnded { _ in drop(id) }
+    }
+
+    private func track(_ id: String, at point: CGPoint) {
+        let ids = order.map(\.id)
+        guard let hit = ids.first(where: { $0 != id && (frames[$0]?.contains(point) ?? false) }),
+              let frame = frames[hit] else {
+            endHover()
+            return
+        }
+        let zone = AlbumOrder.dropZone(x: (point.x - frame.minX) / max(frame.width, 1),
+                                       y: (point.y - frame.minY) / max(frame.height, 1))
+        switch zone {
+        case .merge:
+            guard hovering != hit else { return }
+            endHover()
+            hovering = hit
+            dwell.run(from: 0, to: 1, duration: 0.5) { progress in
+                guard progress >= 1, hovering == hit else { return }
+                mergeTarget = hit
+                PageSwipeHaptic.tick()
+            }
+        case .move:
+            endHover()
+            let moved = AlbumOrder.moving(ids, id, to: hit)
+            guard moved != ids else { return }
+            let byID = Dictionary(order.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            withAnimation(.snappy(duration: 0.25)) { order = moved.compactMap { byID[$0] } }
+        }
+    }
+
+    private func endHover() {
+        dwell.stop()
+        hovering = nil
+        mergeTarget = nil
+    }
+
+    private func drop(_ id: String) {
+        edge.stop()
+        let into = mergeTarget
+        endHover()
+        withAnimation(.snappy(duration: 0.25)) { dragging = nil }
+        guard order.contains(where: { $0.id == id }) else { return }
+        if let into, into != id {
+            onMerge(id, into)
+        } else {
+            TouchLog.log("library album order saved")
+            onReorder(order.map(\.id))
+        }
     }
 }
 
@@ -183,52 +245,6 @@ final class DragEdgeScroller {
             super.didMoveToWindow()
             scroller?.scroll = enclosingScrollView
         }
-    }
-}
-
-private struct AlbumReorderDrop: DropDelegate {
-    let target: String?
-    @Binding var order: [LocalAlbum]
-    @Binding var dragging: String?
-    @Binding var mergeTarget: String?
-    let edge: DragEdgeScroller
-    let onDrop: () -> Void
-    let onMerge: (String, String) -> Void
-
-    func dropUpdated(info: DropInfo) -> DropProposal? {
-        edge.finger(at: info.location, in: target ?? "")
-        guard let id = dragging, let target, target != id else { return DropProposal(operation: .move) }
-        let width = edge.frames[target]?.width ?? 1
-        let x = info.location.x / max(width, 1)
-        if x > 0.25 && x < 0.75 {
-            if mergeTarget != target { mergeTarget = target }
-        } else {
-            if mergeTarget == target { mergeTarget = nil }
-            let ids = AlbumOrder.moving(order.map(\.id), id, to: target)
-            if ids != order.map(\.id) {
-                let byID = Dictionary(order.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-                withAnimation(.snappy(duration: 0.25)) { order = ids.compactMap { byID[$0] } }
-            }
-        }
-        return DropProposal(operation: .move)
-    }
-
-    func dropExited(info: DropInfo) {
-        if let target, mergeTarget == target { mergeTarget = nil }
-    }
-
-    func performDrop(info: DropInfo) -> Bool {
-        edge.stop()
-        let merging = mergeTarget
-        let dragged = dragging
-        mergeTarget = nil
-        dragging = nil
-        if let merging, let dragged, merging != dragged {
-            onMerge(dragged, merging)
-        } else {
-            onDrop()
-        }
-        return true
     }
 }
 
