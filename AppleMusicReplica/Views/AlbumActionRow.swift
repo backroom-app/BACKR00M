@@ -234,7 +234,7 @@ struct ActionWheel: View {
             ForEach(0..<shown, id: \.self) { i in
                 let slot = Self.slots[i]
                 content(cart: carts[cartIndex(group: slot.group)], role: slot.role)
-                    .modifier(WheelSlot(rest: slot.angle, spin: spin, wide: slot.wide))
+                    .modifier(WheelSlot(rest: slot.angle, spin: spin, wide: slot.wide, facing: Double(slot.group) * 180))
             }
         }
         .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
@@ -295,6 +295,7 @@ private struct WheelSlot: ViewModifier, Animatable {
     let rest: Double
     var spin: Double
     let wide: Bool
+    let facing: Double
 
     nonisolated var animatableData: Double {
         get { spin }
@@ -303,7 +304,6 @@ private struct WheelSlot: ViewModifier, Animatable {
 
     func body(content: Content) -> some View {
         let radians = (rest + spin) * .pi / 180
-        let turning = abs(sin(spin * .pi / 180))
         let depth = cos(radians)
         let front = cos(ActionWheel.tilt * .pi / 180)
         let lit = min(1, max(0, (depth + 0.35) / (front + 0.35)))
@@ -311,8 +311,7 @@ private struct WheelSlot: ViewModifier, Animatable {
         let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
         let x: Double = ActionWheel.radius * sin(radians) * scale
         let y: Double = -max(0, front - depth) * ActionWheel.lift
-        let wrapped: Double = atan2(sin(radians), cos(radians))
-        let lean: Double = wrapped * turning
+        let lean: Double = (spin + facing) * .pi / 180
         let width: Double = (wide ? 160 : 48) * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)
