@@ -183,10 +183,10 @@ struct TagEditorPopoverView: View {
         let disc = Int(discNumberText) ?? 1
         coverTask?.cancel()
         coverTask = Task {
-            let stored = await Task.detached(priority: .userInitiated) { () -> URL? in
+            let stored = await Work.background(.userInitiated) { () -> URL? in
                 guard let data = await makeData() else { return nil }
                 return ArtworkStore.storeSlotArtwork(data: data, key: fallbackKey, disc: disc)
-            }.value
+            }
             guard !Task.isCancelled, let stored else { return }
             customArtworkPath = stored.path
         }

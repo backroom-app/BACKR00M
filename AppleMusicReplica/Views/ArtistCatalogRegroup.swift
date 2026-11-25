@@ -145,7 +145,7 @@ final class CatalogRegroupModel: ObservableObject {
             publish(CatalogRegroup.compute(inputs), rows: inputs.rows.count, started: started, burst: burst, token: token)
             return
         }
-        Task.detached(priority: .userInitiated) { [weak self] in
+        Work.later(.userInitiated) { [weak self] in
             let result = CatalogRegroup.compute(inputs)
             await self?.publish(result, rows: inputs.rows.count, started: started, burst: burst, token: token)
         }
