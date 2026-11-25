@@ -298,15 +298,14 @@ private struct WheelSlot: ViewModifier, Animatable {
         let x: Double = ActionWheel.radius * sin(radians) * scale
         let y: Double = -max(0, front - depth) * ActionWheel.lift
         content
-            .opacity(lit)
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: 48)
             .scaleEffect(scale)
             .frame(width: (wide ? 160 : 48) * scale, height: 48 * scale)
-            .background(wide ? Color.white.opacity(lit) : Color.clear)
+            .background(wide ? Color.white : Color.clear)
             .clipShape(Capsule())
             .glassEffect(.clear, in: Capsule())
-            .opacity(min(1, max(0, (depth + 0.2) / 0.4)))
+            .opacity(lit)
             .offset(x: x, y: y)
             .zIndex(depth)
     }
