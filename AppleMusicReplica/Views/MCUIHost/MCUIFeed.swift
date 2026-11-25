@@ -1,6 +1,7 @@
 #if MCUI_LIVE
 import Combine
 import Foundation
+import UIKit
 
 @MainActor final class MCUIFeed {
     let viewModel: MCUI.NPVM.NowPlayingViewModel
@@ -8,6 +9,8 @@ import Foundation
     private let player: PlaybackCoordinator
     private var lastFrame: MCUIFrame?
     private var subscriptions = Set<AnyCancellable>()
+    private var backdropKey: String?
+    private var backdropTask: Task<Void, Never>?
 
     private static let jumpThreshold: TimeInterval = 1
 
@@ -53,12 +56,31 @@ import Foundation
         #endif
         lastFrame = frame
         Self.apply(frame, to: viewModel)
+        loadBackdrop(for: frame.track)
         #if DEBUG
         if trackChanged {
             let shown = (viewModel.artwork.displayedTreatment as? MCUI.NPVM.NowPlayingStandardArtworkTreatment)?.miniPlayerArtwork
             TouchLog.log("mcui feed art base=\(String(describing: MCUIFrame.artworkID(for: frame.track).id)) displayed=\(String(describing: shown?.id))")
         }
         #endif
+    }
+
+    private func loadBackdrop(for track: MCUIFrame.Track?) {
+        let url = track?.artworkURL
+        let key = url?.absoluteString ?? ""
+        guard key != backdropKey else { return }
+        backdropKey = key
+        backdropTask?.cancel()
+        backdropTask = Task { [weak self] in
+            let image = await AppleBackdropView.Coordinator.loadImage(url: url, fallback: "", key: key)
+            guard !Task.isCancelled, let self else { return }
+            #if DEBUG
+            TouchLog.log("mcui feed backdrop image=\(image != nil) url=\(url != nil) size=\(image?.size ?? .zero)")
+            #endif
+            if self.viewModel.backdrop.image !== image {
+                self.viewModel.backdrop.image = image
+            }
+        }
     }
 
     private func refreshIfJumped(to time: TimeInterval) {

@@ -179,6 +179,12 @@ extension MCUI {
                 .compositingGroup()                                             // 0x1cdec2160
                 .allowsHitTesting(presentation.playerStyle == .fullScreen)      // 0x1cdec218c..0x1cdec2194
                 .id(currentItemID)   // 0x1cdec2268
+                #if DEBUG
+                .onAppear {
+                    let primary = (artworkTreatment as? any NPVM.NowPlayingLookupArtworkTreatment)?.primaryArtwork
+                    TouchLog.log("mcui artwork view appear geometry=\(geometryID) placement=\(activeArtworkPlacement) style=\(presentation.playerStyle) primary=\(String(describing: primary))")
+                }
+                #endif
         }
     }
 }
