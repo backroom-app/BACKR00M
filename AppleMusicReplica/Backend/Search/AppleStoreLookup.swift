@@ -30,7 +30,19 @@ final class AppleStoreLookup {
 
     /// Ids repeat heavily across searches (the same song is Apple's top result
     /// for a dozen queries), so this cache is what keeps the second search free.
-    private var cache = LRUCache<String, MediaItem>(limit: 400)
+    private let items = Store<String, MediaItem>(StorePolicy(
+        name: "AppleStoreRows",
+        version: 1,
+        memoryLimit: 400,
+        isFresh: { _, age in age < 7 * 24 * 60 * 60 }
+    ))
+
+    private struct Absent: Error {}
+
+    @MainActor
+    private final class Batch {
+        var task: Task<[String: MediaItem], Never>?
+    }
 
     private init() {}
 
@@ -39,15 +51,21 @@ final class AppleStoreLookup {
     /// rather than as an error, and `known` skips ids we already hold a row for.
     func rows(for ids: [String], excluding known: Set<String> = []) async -> [MediaItem] {
         let wanted = ids.filter { !$0.isEmpty && !known.contains($0) }
-        let missing = wanted.filter { cache.peek($0) == nil }
-        if !missing.isEmpty {
-            for (id, item) in await fetch(missing) { store(item, for: id) }
+        let missing = wanted.filter { id in
+            if case .fresh = items.cached(id) { return false }
+            return !items.isLoading(id)
         }
-        return wanted.compactMap { cache.value(for: $0) }
-    }
-
-    private func store(_ item: MediaItem, for id: String) {
-        cache.set(item, for: id)
+        let batch = Batch()
+        var rows: [String: MediaItem] = [:]
+        for id in wanted {
+            if case .fresh(let hit) = items.cached(id) { rows[id] = hit; continue }
+            rows[id] = try? await items.value(id) { _ in
+                if batch.task == nil { batch.task = Task { await self.fetch(missing) } }
+                guard let found = await batch.task?.value[id] else { throw Absent() }
+                return found
+            }
+        }
+        return wanted.compactMap { rows[$0] }
     }
 
     /// Look the ids up. Batched because the endpoint is happy with far more

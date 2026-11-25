@@ -142,7 +142,7 @@ final class SearchService: ObservableObject {
     ]
 
     /// Last-known-good results per query, so the tab survives an outage.
-    private struct Cached {
+    private struct Cached: Codable {
         var results: [SearchProviderID: [MediaItem]]
         /// The ordering authority's verdict for this query, cached alongside so
         /// the instant cached paint keeps the same ranking as the fresh one.
@@ -152,7 +152,13 @@ final class SearchService: ObservableObject {
         var albums: [OnlineAlbum] = []
         var ranked: [AppleSearchRanking.CatalogItem] = []
     }
-    private var cache = LRUCache<String, Cached>(limit: 20)
+    private let searches = Store<String, Cached>(StorePolicy(
+        name: "SearchResults",
+        version: 1,
+        memoryLimit: 20,
+        isFresh: { _, _ in true },
+        shouldSave: { _ in false }
+    ))
     private var searchTask: Task<Void, Never>?
     private var albumTask: Task<[OnlineAlbum], Never>?
 
@@ -192,7 +198,7 @@ final class SearchService: ObservableObject {
 
         // Paint cached results immediately if we have them; the fresh pass
         // below replaces them when it lands.
-        if let cached = cache.value(for: query) {
+        if let cached = searches.cached(query).value {
             let built = Self.buildSections(from: cached.results,
                                            query: query,
                                            ranking: cached.ranking)
@@ -240,7 +246,7 @@ final class SearchService: ObservableObject {
                 guard !painted, !Task.isCancelled, let hits = outcome.hits, !hits.isEmpty else { return }
                 painted = true
                 let built = Self.buildSections(from: [outcome.id: hits], query: query,
-                                               ranking: self.cache.peek(query)?.ranking ?? AppleSearchRanking.Order())
+                                               ranking: self.searches.cached(query).value?.ranking ?? AppleSearchRanking.Order())
                 self.sections = built.sections
                 self.alternateSources = built.alternates
                 self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums)
@@ -261,7 +267,7 @@ final class SearchService: ObservableObject {
                 if !quick.isEmpty {
                     // Not stored: the cache keeps only the fully ranked round.
                     let built = Self.buildSections(from: quick, query: query,
-                                                   ranking: self.cache.peek(query)?.ranking ?? AppleSearchRanking.Order())
+                                                   ranking: self.searches.cached(query).value?.ranking ?? AppleSearchRanking.Order())
                     self.sections = built.sections
                     self.alternateSources = built.alternates
                     self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums)
@@ -312,7 +318,7 @@ final class SearchService: ObservableObject {
             // this round, so one bad vendor does not blank part of the list.
             // A genuine use of the query — touches recency.
             var merged = fresh
-            if let cached = self.cache.value(for: query) {
+            if let cached = self.searches.cached(query).value {
                 for (id, hits) in cached.results where merged[id] == nil { merged[id] = hits }
             }
 
@@ -340,7 +346,7 @@ final class SearchService: ObservableObject {
             // A missing ranking (offline, unconfigured, markup moved) must not
             // downgrade the cached one. Peek, don't touch: this is a fallback
             // read, not a use of the query.
-            let order = ranking.isEmpty ? (self.cache.peek(query)?.ranking ?? ranking) : ranking
+            let order = ranking.isEmpty ? (self.searches.cached(query).value?.ranking ?? ranking) : ranking
 
             let rankedList = await AppleSearchRanking.shared.list(for: query)
             lap("rankedList")
@@ -930,6 +936,6 @@ final class SearchService: ObservableObject {
                        albums: [OnlineAlbum],
                        ranked: [AppleSearchRanking.CatalogItem],
                        for query: String) {
-        cache.set(Cached(results: results, ranking: ranking, albums: albums, ranked: ranked), for: query)
+        searches.put(Cached(results: results, ranking: ranking, albums: albums, ranked: ranked), for: query)
     }
 }
