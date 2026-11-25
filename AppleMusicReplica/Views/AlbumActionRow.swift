@@ -221,8 +221,9 @@ struct ActionWheel: View {
     static let lift: CGFloat = 7
     static let camera: Double = 300
     static let span: CGFloat = 200
-    static let flickPerTurn: CGFloat = 700
-    static let maxExtraTurns = 5
+    static let flickPerTurn: CGFloat = 1200
+    static let spinFlick: CGFloat = 2200
+    static let maxExtraTurns = 4
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
         (180 - tilt, false, 1, 0), (180, true, 1, 1), (180 + tilt, false, 1, 2)
@@ -287,7 +288,7 @@ struct ActionWheel: View {
         if target == 1 {
             dest = (angle / 180).rounded() * 180
         } else {
-            let extra = min(Self.maxExtraTurns, max(0, Int((abs(velocity) - PageSwipeLanding.flickSpeed) / Self.flickPerTurn)))
+            let extra = min(Self.maxExtraTurns, max(0, Int((abs(velocity) - Self.spinFlick) / Self.flickPerTurn + 1)))
             let halfTurns = Double(1 + extra)
             dest = target > 1
                 ? ((angle / 180).rounded(.down) - halfTurns + 1) * 180
@@ -297,7 +298,15 @@ struct ActionWheel: View {
         drag.dragX = 0
         drag.settled()
         let distance = abs(dest - angle) / 180
-        driver.run(from: angle, to: dest, duration: 0.45 + 0.3 * distance) { angle = $0 }
+        var lastHalf = (angle / 180).rounded()
+        driver.run(from: angle, to: dest, duration: 0.45 + 0.3 * distance) { value in
+            let half = (value / 180).rounded()
+            if half != lastHalf {
+                lastHalf = half
+                PageSwipeHaptic.fire()
+            }
+            angle = value
+        }
     }
 }
 
