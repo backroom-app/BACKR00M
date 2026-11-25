@@ -88,6 +88,8 @@ scripts/tests/workflow-hooks.test.sh || exit 1
 scripts/one-work.sh || exit 1
 scripts/tests/one-work.test.sh || exit 1
 scripts/one-state.sh || exit 1
+scripts/shared-pieces-left.sh || exit 1
+scripts/tests/shared-pieces-left.test.sh || exit 1
 scripts/tests/one-state.test.sh || exit 1
 scripts/no-build-wait-loops.sh || exit 1
 scripts/tests/no-build-wait-loops.test.sh || exit 1
