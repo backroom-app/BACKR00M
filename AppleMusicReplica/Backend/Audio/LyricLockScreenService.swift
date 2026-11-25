@@ -29,11 +29,6 @@ final class LyricLockScreenService {
     /// may only fall back to the plain cover once the answer is in and holds
     /// no synced lyrics.
     private var noSyncedLyricsIDs: Set<String> = []
-    /// Tracks whose first lyric sheet was plain text but a provider held the
-    /// timed sheet: the lock screen's answer for them, so the second play
-    /// doesn't redo the candidates pass. Lock-screen-local on purpose — the
-    /// shared cache keeps the first sheet for the pane, stars untouched.
-    private var syncedMemo = LRUCache<String, Lyrics>(limit: 256)
     /// The item being monitored, and the last clock time seen: a large
     /// BACKWARD jump is a replay without a track change (no track hooks
     /// fire), which is the only path that never kicks a missing motion
@@ -55,27 +50,9 @@ final class LyricLockScreenService {
         lastTime = 0
         loadTask = Task { [weak self] in
             let resolved = await LyricsService.lyrics(for: track)
+            guard self?.trackID == track.id else { return }
+            let synced = await LyricsService.syncedLyrics(for: track, first: resolved)
             guard let self, self.trackID == track.id else { return }
-            // The cached sheet is the FIRST provider's answer, not the SYNCED
-            // one: a track can resolve to plain text while another provider
-            // holds the timed sheet the pane's refresh button would land on.
-            // The lock screen needs synced lines, so on an unsynced first
-            // answer it takes the same candidates pass — the sheet a refresh
-            // tap would reach — and remembers it per track. The pane itself is
-            // untouched: its default, its refresh order and its starred
-            // override keep working exactly as before.
-            var synced: Lyrics? = (resolved?.isSynced ?? false) ? resolved : nil
-            if synced == nil, resolved != nil {
-                synced = self.syncedMemo.value(for: track.id)
-            }
-            if synced == nil, resolved != nil,
-               let first = await LyricsService.candidates(for: track).first(where: { $0.isSynced }) {
-                synced = first
-                // Bounded by the LRU itself (256): the evicted entry is the
-                // stalest track, not the whole memo like the old clear-all.
-                self.syncedMemo.set(first, for: track.id)
-            }
-            guard self.trackID == track.id else { return }
             self.lyrics = synced
             if self.lyrics == nil {
                 if self.noSyncedLyricsIDs.count > 256 { self.noSyncedLyricsIDs.removeAll() }
