@@ -144,7 +144,6 @@
         dots[i].setAttribute('aria-selected', on ? 'true' : 'false');
         var video = slide.querySelector('video');
         if (video) { if (on) { video.play(); } else { video.pause(); } }
-        if (!on) { dots[i].classList.remove('is-timing'); }
       });
       if (changed && restartAuto) { restartAuto(); }
     };
@@ -163,8 +162,8 @@
     var auto = null;
     var restartAuto = function () {
       clearTimeout(auto);
-      var dot = dots[current];
-      dot.classList.remove('is-timing');
+      dots.forEach(function (d) { d.classList.remove('is-timing'); });
+      var dot = dots[(current + 1) % dots.length];
       void dot.offsetWidth;
       dot.classList.add('is-timing');
       auto = setTimeout(function () {

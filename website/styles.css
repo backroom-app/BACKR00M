@@ -776,8 +776,12 @@ a {
 }
 
 .carousel-dots button[aria-selected="true"] {
-  width: 28px;
-  background: rgba(255, 255, 255, 0.3);
+  width: 22px;
+  background: #ffffff;
+}
+
+.carousel-dots button.is-timing {
+  width: 22px;
 }
 
 .carousel-dots button::after {
