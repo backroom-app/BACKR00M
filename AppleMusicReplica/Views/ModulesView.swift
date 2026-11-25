@@ -74,7 +74,7 @@ struct ModulesScreen: View {
             }
         }
         .listBoxGap()
-        .contentMargins(.top, onContentHeight == nil ? nil : GlassField.inset - ListBoxGap.firstBoxTop, for: .scrollContent)
+        .contentMargins(.top, onContentHeight == nil ? nil : GlassField.inset - GlassField.listFirstBoxTop, for: .scrollContent)
         .onChange(of: focusRequest) { _, _ in urlFocused = true }
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: Double.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom } action: { _, height in
