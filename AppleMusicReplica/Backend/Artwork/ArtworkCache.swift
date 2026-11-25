@@ -136,7 +136,6 @@ final class ArtworkCache {
 /// those requests to `Documents/artwork-diary.log` in the app container, so a
 /// run on the device can be read back from the Mac instead of inferred from it.
 enum ArtworkDiary {
-    private static let lock = NSLock()
     private static let url = FileManager.default
         .urls(for: .documentDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("artwork-diary.log")
@@ -145,9 +144,11 @@ enum ArtworkDiary {
     /// recent window ever matters. Halves the file instead of truncating it,
     /// so a bake in progress keeps its context.
     static func note(_ message: String) {
-        lock.lock()
-        defer { lock.unlock() }
         let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
+        Work.io.write { append(stamp: stamp, message: message) }
+    }
+
+    private static func append(stamp: String, message: String) {
         guard let data = "\(stamp) \(message)\n".data(using: .utf8) else { return }
         if let handle = try? FileHandle(forWritingTo: url) {
             defer { try? handle.close() }
