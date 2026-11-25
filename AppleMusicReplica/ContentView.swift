@@ -277,7 +277,10 @@ struct ContentView: View {
                 get: { player.currentTrack != nil && NowPlayingHost.current == .lnPopup },
                 set: { if !$0 && player.currentTrack == nil { router.isPopupOpen = false } }
             ),
-            isPopupOpen: $router.isPopupOpen
+            isPopupOpen: Binding(
+                get: { router.isPopupOpen },
+                set: { TouchLog.log("popup open set \($0)"); router.isPopupOpen = $0 }
+            )
         ) {
             popupContent
         }
@@ -313,6 +316,7 @@ struct ContentView: View {
         // there's no blur lagging behind the pull-to-dismiss drag.
         .popupContentViewCustomizer { contentView in
             contentView.isTranslucent = false
+            PopupCloseProbe.shared.watch(contentView)
             contentView.backgroundEffect = nil
             // ANIMATION SPEC (now-playing-animation.md): the iOS 26 snapshot
             // content morph is why TAP opened differently from SWIPE — with
