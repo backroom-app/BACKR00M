@@ -21,9 +21,6 @@ AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.mergeAlbums(chosen, 
 AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.mergeAlbums(group,
 AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.unmergeAlbums(recordID: record.id)
 AppleMusicReplica/Views/LocalAlbumView.swift	libraryWatch = library.albumIndexDidChange.sink { [weak self] in
-AppleMusicReplica/Views/OnlineAlbumView.swift	.onReceive(NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)) { _ in refreshInLibrary() }
-AppleMusicReplica/Views/OnlineAlbumView.swift	FavoritesStore.shared.remember(tracks)
-AppleMusicReplica/Views/OnlinePlaylistView.swift	.onChange(of: tracks) { FavoritesStore.shared.remember(tracks) }
 AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(nil, for: item)
 AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(ov, for: item)
 AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverrides(updates)
