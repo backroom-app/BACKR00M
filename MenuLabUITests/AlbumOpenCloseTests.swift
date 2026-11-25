@@ -1,6 +1,7 @@
 import XCTest
 import ObjectiveC
 
+@MainActor
 final class AlbumOpenCloseTests: XCTestCase {
     private struct Tile {
         let label: String
@@ -135,7 +136,6 @@ final class AlbumOpenCloseTests: XCTestCase {
         return scan
     }
 
-    @MainActor
     private func scanApp(_ app: XCUIApplication) -> Scan {
         var scan = Scan()
         guard let root = try? app.snapshot() else { return scan }
