@@ -27,10 +27,31 @@
         pairs.push(pair(pill, actionSlot.querySelectorAll('.action-pill')[i]));
       });
     }
-    var progress = function (el) {
-      if (still) { return box(el).top < box(row).bottom ? 1 : 0; }
-      var p = (box(row).bottom + 56 - box(el).top) / 56;
-      return Math.max(0, Math.min(1, p));
+    var crossed = function (el) { return box(el).top < box(row).bottom + 28; };
+    var flight = { p: 0, goal: 0, last: 0 };
+    var ticking = false;
+    var advance = function (m, now) {
+      if (still) { m.p = m.goal; return false; }
+      var dt = m.last ? now - m.last : 16;
+      m.last = now;
+      var stepSize = dt / 260;
+      if (m.p < m.goal) { m.p = Math.min(m.goal, m.p + stepSize); }
+      if (m.p > m.goal) { m.p = Math.max(m.goal, m.p - stepSize); }
+      if (m.p === m.goal) { m.last = 0; return false; }
+      return true;
+    };
+    var tick = function (now) {
+      var a = advance(flight, now);
+      sync();
+      if (a) { requestAnimationFrame(tick); } else { ticking = false; }
+    };
+    var aim = function () {
+      if (!pairs.length) { return; }
+      flight.goal = crossed(heroActions) ? 1 : 0;
+      if (!ticking && flight.p !== flight.goal) {
+        ticking = true;
+        requestAnimationFrame(tick);
+      }
     };
     var place = function (item, p) {
       var e = p * p * (3 - 2 * p);
@@ -59,8 +80,8 @@
         header.classList.toggle('show-actions', window.scrollY > 0);
         return;
       }
-      var pi = progress(heroIcon);
-      var pa = progress(heroActions);
+      var pi = flight.p;
+      var pa = flight.p;
       var scrolled = window.scrollY > 0;
       iconSlot.style.width = (32 * pi) + 'px';
       iconSlot.style.marginRight = (-10 * (1 - pi)) + 'px';
@@ -75,48 +96,17 @@
       place(pairs[0], pi);
       for (var i = 1; i < pairs.length; i++) { place(pairs[i], pa); }
     };
-    var settling = null;
-    var settle = function () {
-      if (!pairs.length || still) { return; }
-      var barBottom = box(row).bottom;
-      var targets = [heroActions, heroIcon];
-      for (var i = 0; i < targets.length; i++) {
-        var p = progress(targets[i]);
-        if (p > 0 && p < 1) {
-          var top = box(targets[i]).top;
-          var by = p >= 0.5 ? top - barBottom : top - barBottom - 56;
-          var from = window.scrollY;
-          var start = performance.now();
-          var step = function (now) {
-            if (settling !== step) { return; }
-            var t = Math.min(1, (now - start) / 180);
-            window.scrollTo(0, from + by * (1 - Math.pow(1 - t, 3)));
-            if (t < 1) { requestAnimationFrame(step); } else { settling = null; }
-          };
-          settling = step;
-          requestAnimationFrame(step);
-          return;
-        }
-      }
-    };
-    var idle = null;
-    var touching = false;
-    var later = function () {
-      clearTimeout(idle);
-      idle = setTimeout(function () { if (!touching) { settle(); } }, 110);
-    };
-    window.addEventListener('wheel', function () { settling = null; }, { passive: true });
-    window.addEventListener('touchstart', function () { settling = null; touching = true; }, { passive: true });
-    window.addEventListener('touchend', function () { touching = false; later(); }, { passive: true });
-    window.addEventListener('scroll', function () { if (!settling) { later(); } }, { passive: true });
     var queued = false;
     var onScroll = function () {
       if (queued) { return; }
       queued = true;
-      requestAnimationFrame(function () { queued = false; sync(); });
+      requestAnimationFrame(function () { queued = false; aim(); sync(); });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    if (pairs.length) {
+      flight.p = flight.goal = crossed(heroActions) ? 1 : 0;
+    }
     sync();
   }
 
