@@ -40,4 +40,50 @@
       });
     });
   }
+
+  var carousel = document.querySelector('.carousel');
+  if (carousel) {
+    var track = carousel.querySelector('.carousel-track');
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.slide'));
+    var dotsBox = carousel.querySelector('.carousel-dots');
+    var current = 0;
+    var dots = slides.map(function (slide, i) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('role', 'tab');
+      dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+      dot.addEventListener('click', function () { go(i); });
+      dotsBox.appendChild(dot);
+      return dot;
+    });
+    var go = function (i) {
+      var n = (i + slides.length) % slides.length;
+      var slide = slides[n];
+      track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2 });
+    };
+    var mark = function (n) {
+      current = n;
+      slides.forEach(function (slide, i) {
+        var on = i === n;
+        slide.classList.toggle('is-active', on);
+        dots[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        var video = slide.querySelector('video');
+        if (video) { if (on) { video.play(); } else { video.pause(); } }
+      });
+    };
+    var nearest = function () {
+      var mid = track.scrollLeft + track.clientWidth / 2;
+      var best = 0;
+      slides.forEach(function (slide, i) {
+        var d = Math.abs(slide.offsetLeft + slide.clientWidth / 2 - mid);
+        var b = Math.abs(slides[best].offsetLeft + slides[best].clientWidth / 2 - mid);
+        if (d < b) { best = i; }
+      });
+      if (best !== current || !slides[best].classList.contains('is-active')) { mark(best); }
+    };
+    track.addEventListener('scroll', nearest, { passive: true });
+    carousel.querySelector('.carousel-prev').addEventListener('click', function () { go(current - 1); });
+    carousel.querySelector('.carousel-next').addEventListener('click', function () { go(current + 1); });
+    nearest();
+  }
 })();
