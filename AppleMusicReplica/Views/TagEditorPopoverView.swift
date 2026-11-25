@@ -23,6 +23,7 @@ struct TagEditorPopoverView: View {
     @State private var yearText: String = ""
     @State private var customArtworkPath: String?
     @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var coverTask: Task<Void, Never>?
 
     private var isSingleTrack: Bool {
         if case .track = mode { return true }
@@ -121,11 +122,7 @@ struct TagEditorPopoverView: View {
             .onAppear { populateInitialValues() }
             .onChange(of: selectedPhotoItem) { _, newItem in
                 guard let newItem else { return }
-                Task {
-                    if let data = try? await newItem.loadTransferable(type: Data.self) {
-                        storeCustomCoverData(data)
-                    }
-                }
+                storeCustomCover { try? await newItem.loadTransferable(type: Data.self) }
             }
         }
         .tint(nil)
@@ -170,15 +167,21 @@ struct TagEditorPopoverView: View {
     }
 
     private func pasteArtworkFromClipboard() {
-        guard let img = UIPasteboard.general.image,
-              let data = img.jpegData(compressionQuality: 0.9) else { return }
-        storeCustomCoverData(data)
+        guard let img = UIPasteboard.general.image else { return }
+        storeCustomCover { img.jpegData(compressionQuality: 0.9) }
     }
 
-    private func storeCustomCoverData(_ data: Data) {
+    private func storeCustomCover(_ makeData: @escaping @Sendable () async -> Data?) {
         let key = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let fallbackKey = key.isEmpty ? "custom.\(UUID().uuidString)" : key
-        if let stored = ArtworkStore.storeSlotArtwork(data: data, key: fallbackKey, disc: Int(discNumberText) ?? 1) {
+        let disc = Int(discNumberText) ?? 1
+        coverTask?.cancel()
+        coverTask = Task {
+            let stored = await Task.detached(priority: .userInitiated) { () -> URL? in
+                guard let data = await makeData() else { return nil }
+                return ArtworkStore.storeSlotArtwork(data: data, key: fallbackKey, disc: disc)
+            }.value
+            guard !Task.isCancelled, let stored else { return }
             customArtworkPath = stored.path
         }
     }
