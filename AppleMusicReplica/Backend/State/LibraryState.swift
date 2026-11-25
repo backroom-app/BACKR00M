@@ -8,6 +8,7 @@ enum LibraryChange: Sendable {
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
     case favorites(Set<String>, kept: [MediaItem])
+    case remember([MediaItem])
     case playlist(UserPlaylist)
     case playlistDeleted(String)
     case playlists([UserPlaylist])
@@ -20,6 +21,7 @@ struct LibraryWriter: Sendable {
     var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
     var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
+    var remember: @MainActor @Sendable ([MediaItem]) -> Void = { _ in }
 
     static let disk = LibraryWriter(
         tags: { edits in
@@ -34,7 +36,8 @@ struct LibraryWriter: Sendable {
         favorite: { item, on in
             let store = FavoritesStore.shared
             if store.isFavorite(songID: item.id) != on { store.toggle(item) }
-        })
+        },
+        remember: { items in FavoritesStore.shared.remember(items) })
 
     static let memoryOnly = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in })
 }
@@ -154,6 +157,8 @@ final class LibraryState {
             if favorites != keys { favorites = keys }
             let order = items.map(\.id)
             if favoriteOrder != order { favoriteOrder = order }
+        case .remember(let items):
+            writer.remember(items)
         case .playlist(let playlist):
             store(playlist)
         case .playlistDeleted(let id):
