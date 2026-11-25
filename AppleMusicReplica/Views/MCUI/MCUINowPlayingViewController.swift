@@ -1111,41 +1111,13 @@ fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool { UIViewIgno
 private let mcuiUIEnhancedLandscapeEnabled = privateSymbol("_UIEnhancedLandscapeEnabled", as: (@convention(c) () -> Bool).self)
 
 // 0x1ce1ba75c
-#if MCUI_UNREAD
 // 0x1ce1bfb68
-
-import UIKit
-
-extension NowPlayingViewController {
-
-    func viewWillTransitionPort(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
-        super.viewWillTransition(to: size, with: coordinator) // 0x1ce1bfbbc
-        guard isActive else { return } // 0x1ce1bfbc0
-        windowProperties.isViewTransitioning = true // 0x1ce1bfbf8
-        coordinator.animate(alongsideTransition: nil) { [self] _ in // 0x1ce1bfd40
-            windowProperties.isViewTransitioning = false // 0x1ce1bfd68
-        }
-    }
-}
 // 0x1ce1be834, 0x1ce1bebf0
 // 0x1ce1be690, 0x1ce1be830
-
-import Combine
-import Observation
-import UIKit
-
-extension NowPlayingViewController {
-
-    // 0x1ce1be834 - 0x1ce1be844
-    // 0x1ce1e8ed0
-    // 0x1ce1c1000
-    func portRegisterTraitChanges() {
-        _ = registerForTraitChanges([UITraitAccessibilityContrast.self]) { (viewController: NowPlayingViewController, _: UITraitCollection) in
-            viewController.setNeedsStatusBarAppearanceUpdate() // 0x1ce1c16ec
-        }
-    }
-
-    // 0x1ce1be848 - 0x1ce1be850
+// 0x1ce1be834 - 0x1ce1be844
+// 0x1ce1e8ed0
+// 0x1ce1c1000
+// 0x1ce1be848 - 0x1ce1be850
     // 0x1e6368000
     // 0x1ce1be854 - 0x1ce1be864
     // 0x1ce1be86c - 0x1ce1be88c
@@ -1203,7 +1175,6 @@ extension NowPlayingViewController {
     // 0x1ce1bebbc - 0x1ce1bebd0
 
     // 0x1ce1bebd4 - 0x1ce1bebf0
-}
 
 // 0x1ce1beb3c
 // 0x1ce1beb5c
@@ -1211,90 +1182,12 @@ extension NowPlayingViewController {
 // 0x1ce1be97c
 // 0x1ce1b4094
 // 0x1ce1b4620
-
-import os
-import UIKit
-import Combine
-import Observation
-
 // 0x1cdf3fa4c
 // 0x1cdf3f7f4
 // 0x1cdeacd2c
 // 0x1cdf40404
-
-import UIKit
-
-#endif
-
-#if MCUI_UNREAD
-func wave10_nowPlayingPresentationState_0x1ce1ba3cc() {
-    func nowPlayingPresentationState<Controller>(_ viewController: NowPlayingViewController<Controller>) -> NowPlayingPresentationSnapshot { // 0x1ce1ba3cc
-        let controllerSelf = viewController // 0x1ce1ba3f0
-        var resultSnapshot = NowPlayingPresentationSnapshot() // 0x1ce1ba3f4
-        let controllerClassObject = viewController.isa // 0x1ce1ba3f8
-        let unusedControllerIvar = viewController.ivarAtGlobalOffset0xa90 // 0x1ce1ba410
-        let genericMetadata = controllerClassObject.metadataAt0x58 // 0x1ce1ba424
-        let witnessFunctionPointer = genericMetadata.functionAt0x50 // 0x1ce1ba42c
-        let genericWitnessTable = controllerClassObject.metadataAt0x50 // 0x1ce1ba440
-        let calleeSelf = genericWitnessTable // 0x1ce1ba448
-        let calleeMetadata = genericMetadata // 0x1ce1ba44c
-        let spilledWitnessFunctionPointer = witnessFunctionPointer // 0x1ce1ba450
-        // 0x1ce1ba45c
-        let controllerModel = unreadCallResult // 0x1ce1ba460
-        let observedModel = controllerModel.field0xa8 // 0x1ce1ba464
-        let keyPathPattern = keyPathPatternAt0x1ce217c20 // 0x1ce1ba468
-        let keyPathForAccess = swiftGetKeyPath(keyPathPattern) // 0x1ce1ba470
-        let registrarOffset = ivarOffsetFromGlobal0x7b0 // 0x1ce1ba478
-        let registrarFieldAddress = observedModel + registrarOffset // 0x1ce1ba480
-        var observedModelForAccess = observedModel // 0x1ce1ba484
-        let accessMetadataArgument = typeMetadataGlobal0x1e7911000_0x7a8 // 0x1ce1ba488
-        let accessFunctionArgument = accessorFunction0x1cdeb0e54 // 0x1ce1ba490
-        let accessContextArgument = accessorContext0x1ce1f97a8 // 0x1ce1ba4a4
-        let keyPathValueWitness = fn_1cdeb0dfc(accessMetadataArgument, accessFunctionArgument, accessContextArgument) // 0x1ce1ba4b8
-        ObservationRegistrar.access(&observedModelForAccess, keyPath: keyPathForAccess, witness: keyPathValueWitness) // 0x1ce1ba4c8
-        let presentationStateOffset = ivarOffsetFromGlobal0x260 // 0x1ce1ba4d0
-        let presentationStatePointer = observedModel + presentationStateOffset // 0x1ce1ba4d8
-        let presentationStateHead = presentationStatePointer.bytes0to15 // 0x1ce1ba4dc
-        let presentationStateTagWord = presentationStatePointer.bytes16to23 // 0x1ce1ba4e4
-        let presentationStateMiddle = presentationStatePointer.bytes24to39 // 0x1ce1ba4e8
-        let presentationStateTail = presentationStatePointer.bytes40to55 // 0x1ce1ba4f0
-        let presentationStateFlag = presentationStatePointer.byte56 // 0x1ce1ba4f8
-        if (presentationStateTagWord & 0xff00) == 0x500 { // 0x1ce1ba504
-            let hostViewControllerSelf = controllerSelf // 0x1ce1ba510
-            let hostCandidate = controllerSelf.geometryTrackingView // 0x1ce1ba514
-            let hostCandidateWindow = hostCandidate.window // 0x1ce1ba51c
-            let hostForPresentation: UIView // 0x1ce1ba530
-            if hostCandidateWindow == nil { // 0x1ce1ba530
-                let selfView = controllerSelf.view // 0x1ce1ba574
-                if selfView == nil { breakpointTrap1() } // 0x1ce1ba584
-                let selfViewWindow = selfView.window // 0x1ce1ba58c
-                if selfViewWindow == nil { // 0x1ce1ba5a0
-                    let selfViewAgain = controllerSelf.view // 0x1ce1ba604
-                    if selfViewAgain == nil { breakpointTrap1() } // 0x1ce1ba614
-                    hostForPresentation = selfViewAgain // 0x1ce1ba548
-                } else {
-                    hostForPresentation = selfViewWindow // 0x1ce1ba5a0
-                }
-            } else {
-                hostForPresentation = controllerSelf.ivarAtGlobalOffset0xb90 // 0x1ce1ba538
-            }
-            // 0x1ce1ba5b8
-            let presentationModel = unreadWitnessResult // 0x1ce1ba5bc
-            let presentationModelField = presentationModel.field0xa8 // 0x1ce1ba5c0
-            let resultSnapshot = port1cdf3f7f4(selfView: hostForPresentation, windowProperties: presentationModelField) // 0x1ce1ba5d8
-            return resultSnapshot // 0x1ce1ba5e4
-        } else {
-            resultSnapshot.bytes0to15 = presentationStateHead // 0x1ce1ba550
-            resultSnapshot.bytes16to23 = presentationStateTagWord // 0x1ce1ba558
-            resultSnapshot.bytes24to39 = presentationStateMiddle // 0x1ce1ba55c
-            resultSnapshot.bytes40to55 = presentationStateTail // 0x1ce1ba564
-            resultSnapshot.byte56 = presentationStateFlag // 0x1ce1ba568
-            return resultSnapshot // 0x1ce1ba570
-        }
-    } // 0x1ce1ba5e4
-}
+// 0x1ce1ba3cc
 // 0x1ce1b9bec
-#endif
 #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM
 // 0x1ce1c2780
 @MainActor func fn_1ce1c2780<C: MCUI.NowPlayingController>(_ controller: MCUI.NowPlayingViewController<C>) {
