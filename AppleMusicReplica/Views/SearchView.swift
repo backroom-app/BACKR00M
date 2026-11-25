@@ -517,7 +517,7 @@ struct SearchView: View {
                 .frame(height: height)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if grabber {
-                        SearchPanelGrabber(expanded: Binding(get: { !searchFocused }, set: { searchFocused = !$0 }))
+                        SearchPanelGrabber(expanded: Binding(get: { !searchFocused }, set: { if $0 { searchFocused = false } }))
                     }
                 }
     }

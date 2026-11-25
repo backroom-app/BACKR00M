@@ -40,10 +40,11 @@ enum SearchGlassModel {
         let content = suggestions + Double(input.resultRows) * input.resultRowHeight
         let small = suggestions + Double(min(input.resultRows, smallResultRows)) * input.resultRowHeight
         let hasMore = input.resultRows > smallResultRows
-        let room = max(0, input.availableHeight - input.barHeight - grabberHeight)
+        let grabber = hasMore && input.keyboardUp
+        let room = max(0, input.availableHeight - input.barHeight - (grabber ? grabberHeight : 0))
         let list = min(input.keyboardUp || !hasMore ? small : content, room)
         let visible = list - (input.keyboardUp ? input.keyboardOverlap : 0)
-        return .results(listHeight: list, scrolls: content > visible + 0.5, grabber: hasMore)
+        return .results(listHeight: list, scrolls: content > visible + 0.5, grabber: grabber)
     }
 
     static func nextStep(from shown: SearchGlassPhase, toward target: SearchGlassPhase) -> SearchGlassPhase {
