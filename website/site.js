@@ -31,10 +31,10 @@
     var settleTo = function (to) {
       var from = window.scrollY;
       var start = performance.now();
-      var span = 220 + Math.abs(to - from) * 0.8;
+      var span = 160 + Math.abs(to - from) * 0.6;
       var step = function (now) {
         if (settling !== step) { return; }
-        var t = Math.min(1, (now - start) / Math.min(480, span));
+        var t = Math.min(1, (now - start) / Math.min(360, span));
         var e = 1 - Math.pow(1 - t, 4);
         setY(from + (to - from) * e);
         if (t < 1) { requestAnimationFrame(step); } else { settling = null; }
@@ -66,7 +66,7 @@
       }
       var g = gesture;
       clearTimeout(g.quiet);
-      g.quiet = setTimeout(function () { release(g); if (gesture === g) { gesture = null; } }, 90);
+      g.quiet = setTimeout(function () { release(g); if (gesture === g) { gesture = null; } }, 60);
       g.x += event.deltaX;
       g.y += event.deltaY;
       if (!g.axis && Math.abs(g.x) + Math.abs(g.y) > 4) { g.axis = Math.abs(g.y) > Math.abs(g.x) * 1.5 ? 'y' : 'x'; }
@@ -89,7 +89,7 @@
       g.tracking = true;
       settling = null;
       if (Math.abs(d) > 0.5) { g.dir = d > 0 ? 1 : -1; }
-      setY(Math.max(0, Math.min(stop, y + d)));
+      setY(Math.max(0, Math.min(stop, y + d * 1.6)));
       g.peak = Math.max(g.peak, size);
       g.decay = size < g.peak * 0.6 && size <= prevSize ? g.decay + 1 : 0;
       if (g.decay >= 2) { release(g); }
