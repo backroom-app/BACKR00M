@@ -128,6 +128,7 @@ struct AlbumDetailView: View {
     @State private var arrived = false
     @State private var listReady = false
     @Environment(\.albumOpensWithZoom) private var opensWithZoom
+    @Environment(\.albumBuiltBeforeOpen) private var builtBeforeOpen
     @State private var lightMatch = AlbumLightMatch()
     /// Download ring state. Nil = derive it from what is on disk; once the
     /// owner taps Download the sequence drives it to `.downloaded`.
@@ -333,6 +334,7 @@ struct AlbumDetailView: View {
         .background(TransitionEndProbe {
             #if DEBUG
             AlbumDrawClock.mark("arrived", generation: drawGeneration)
+            AlbumDrawClock.measureLanding(generation: drawGeneration)
             #endif
             arrived = true
         })
@@ -1374,10 +1376,10 @@ struct AlbumDetailView: View {
             .padding(.horizontal, 20)
     }
 
-    private var landed: Bool { arrived || !opensWithZoom }
+    private var landed: Bool { arrived || !opensWithZoom || builtBeforeOpen }
 
     private var opensWithLightRows: Bool {
-        opensWithZoom && (isPlaylist || (popularSongs?.isEmpty ?? true))
+        opensWithZoom && !builtBeforeOpen && (isPlaylist || (popularSongs?.isEmpty ?? true))
     }
 
     private var showsList: Bool { landed || !opensWithLightRows }
@@ -2371,6 +2373,11 @@ enum AlbumDrawClock {
                             rows, ms, perRow, titles, titleSeconds * 1000, part))
     }
 
+    static func measureLanding(generation page: Int) {
+        guard page == generation, tapped != nil else { return }
+        AlbumLandingMeter.shared.start()
+    }
+
     static func countModelBuild() -> Int {
         modelBuilds += 1
         return modelBuilds
@@ -2390,6 +2397,44 @@ enum AlbumDrawClock {
         } else {
             FrameHitchMeter.shared.watch("cover ready") { ArtworkView.cachedFileImage(url, maxPixel: pixels) != nil }
         }
+    }
+}
+
+@MainActor
+final class AlbumLandingMeter: NSObject {
+    static let shared = AlbumLandingMeter()
+    private static let frameCount = 20
+
+    private var link: CADisplayLink?
+    private var lastAt: CFTimeInterval = 0
+    private var frames = 0
+    private var excess: CFTimeInterval = 0
+    private var worst: CFTimeInterval = 0
+
+    func start() {
+        link?.invalidate()
+        lastAt = CACurrentMediaTime()
+        frames = 0
+        excess = 0
+        worst = 0
+        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        let now = CACurrentMediaTime()
+        let gap = now - lastAt
+        let budget = max(link.targetTimestamp - link.timestamp, 1.0 / 120)
+        excess += max(0, gap - budget)
+        worst = max(worst, gap)
+        lastAt = now
+        frames += 1
+        guard frames >= Self.frameCount else { return }
+        link.invalidate()
+        self.link = nil
+        TouchLog.log(String(format: "album landing work %.0f ms worst frame %.1f over %d frames",
+                            excess * 1000, worst * 1000, frames))
     }
 }
 #endif

@@ -32,7 +32,7 @@ final class AlbumZoomGrid {
         #if DEBUG
         AlbumDrawClock.tileTapped()
         #endif
-        let host = makeHost(album, nav: nav)
+        let host = makeHost(album, nav: nav, builtBeforeOpen: true)
         host.layOutBehind(nav)
         prepared = PreparedPage(albumID: album.id, host: host)
         #if DEBUG
@@ -76,10 +76,11 @@ final class AlbumZoomGrid {
         noteAlbumDraw("tap end")
     }
 
-    private func makeHost(_ album: LocalAlbum, nav: UINavigationController) -> AlbumPageHost {
+    private func makeHost(_ album: LocalAlbum, nav: UINavigationController, builtBeforeOpen: Bool = false) -> AlbumPageHost {
         let id = album.id
         let title = album.title
         let page = LocalAlbumView(album: album)
+            .environment(\.albumBuiltBeforeOpen, builtBeforeOpen)
             .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
             .onAppear { TouchLog.log("album page APPEAR \(title)") }
             .onDisappear { TouchLog.log("album page DISAPPEAR \(title)") }
@@ -208,6 +209,7 @@ extension EnvironmentValues {
     @Entry var albumPageNavigator: AlbumPageNavigator?
     @Entry var albumPageCloser: AlbumPageCloser?
     @Entry var albumOpensWithZoom = false
+    @Entry var albumBuiltBeforeOpen = false
 }
 
 @propertyWrapper
