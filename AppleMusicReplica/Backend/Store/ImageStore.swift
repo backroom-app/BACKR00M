@@ -18,6 +18,14 @@ enum ImageSource: Hashable, Sendable {
         case .id(let id): String(id.prefix(40))
         }
     }
+
+    var subject: ActivitySubject {
+        switch self {
+        case .file(let path): .artwork(path)
+        case .remote(let url): .url(url)
+        case .id(let id): .text(id)
+        }
+    }
 }
 
 enum ImageVariant: String, Sendable {
@@ -58,6 +66,14 @@ struct ImagePayload: @unchecked Sendable {
 
 enum ImageOrigin: String, Sendable {
     case memory, disk, decode
+
+    var shown: String {
+        switch self {
+        case .memory: "From memory"
+        case .disk: "From disk"
+        case .decode: "Decoded"
+        }
+    }
 }
 
 struct ImageResult: Sendable {
@@ -90,6 +106,8 @@ final class ImageStore: @unchecked Sendable {
     private var running: [ImageKey: Task<ImagePayload?, Never>] = [:]
     private var totalCost = 0
     private var clock: UInt64 = 0
+    private var hits = 0
+    private var misses = 0
 
     init(costLimit: Int) {
         self.costLimit = costLimit
@@ -100,7 +118,11 @@ final class ImageStore: @unchecked Sendable {
     }
 
     func cached(_ key: ImageKey) -> ImagePayload? {
-        lock.withLock { touch(key) }
+        lock.withLock { counted(touch(key)) }
+    }
+
+    var row: CacheRow {
+        lock.withLock { CacheRow(name: "Images", entries: entries.count, hits: hits, misses: misses) }
     }
 
     func image(_ key: ImageKey) -> UIImage? {
@@ -110,7 +132,7 @@ final class ImageStore: @unchecked Sendable {
     func largest(_ source: ImageSource, _ variant: ImageVariant) -> (pixels: Int, payload: ImagePayload)? {
         lock.withLock {
             guard let pixels = sizes[Group(source: source, variant: variant)]?.max(),
-                  let payload = touch(ImageKey(source: source, pixels: pixels, variant: variant)) else { return nil }
+                  let payload = counted(touch(ImageKey(source: source, pixels: pixels, variant: variant))) else { return nil }
             return (pixels, payload)
         }
     }
@@ -159,7 +181,9 @@ final class ImageStore: @unchecked Sendable {
             if let hit = touch(key) { return Task { hit } }
             let task = Task.detached(priority: priority) { [self] () -> ImagePayload? in
                 let started = CFAbsoluteTimeGetCurrent()
+                let token = Activity.begin(.artwork, key.variant.rawValue, key.source.subject)
                 let result = await work()
+                Activity.end(token, detail: result?.origin.shown ?? "Not found")
                 finish(key, result?.payload)
                 if let result { Self.note(key, result.origin, since: started) }
                 return result?.payload
@@ -174,6 +198,11 @@ final class ImageStore: @unchecked Sendable {
             running[key] = nil
             if let payload { insert(payload, for: key) }
         }
+    }
+
+    private func counted(_ payload: ImagePayload?) -> ImagePayload? {
+        if payload == nil { misses += 1 } else { hits += 1 }
+        return payload
     }
 
     private func touch(_ key: ImageKey) -> ImagePayload? {

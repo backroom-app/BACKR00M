@@ -82,6 +82,8 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
         case .remove:
             try? FileManager.default.removeItem(at: target)
         case .save(let value):
+            let token = Activity.begin(.saving, "", .text(name))
+            defer { Activity.end(token) }
             do {
                 let data = try format.encode(value)
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

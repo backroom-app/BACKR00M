@@ -17,25 +17,18 @@ enum Work {
         }
 
         func write(
-            label: String? = nil,
             _ body: @escaping @Sendable () -> Void,
             file: StaticString = #fileID,
-            function: StaticString = #function,
             line: UInt = #line
         ) {
-            let recorder = WorkRecorder.shared
-            recorder.queued()
             queue.async {
-                let job = recorder.start(.disk, name: label, file: file, function: function, leavesQueue: true)
                 #if DEBUG
                 let started = CFAbsoluteTimeGetCurrent()
                 body()
                 let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
-                recorder.finish(job)
                 if ms >= 50 { TouchLog.log("work io slow \(ms)ms from \(file):\(line)") }
                 #else
                 body()
-                recorder.finish(job)
                 #endif
             }
         }
@@ -58,29 +51,19 @@ enum Work {
 
     static func background<T: Sendable>(
         _ priority: TaskPriority = .userInitiated,
-        label: String? = nil,
-        file: StaticString = #fileID,
-        function: StaticString = #function,
         _ body: @escaping @Sendable () async -> T
     ) async -> T {
         await Task.detached(priority: priority) {
-            let job = WorkRecorder.shared.start(.background, name: label, file: file, function: function)
-            defer { WorkRecorder.shared.finish(job) }
-            return await body()
+            await body()
         }.value
     }
 
     static func background<T: Sendable>(
         _ priority: TaskPriority = .userInitiated,
-        label: String? = nil,
-        file: StaticString = #fileID,
-        function: StaticString = #function,
         _ body: @escaping @Sendable () async throws -> T
     ) async throws -> T {
         try await Task.detached(priority: priority) {
-            let job = WorkRecorder.shared.start(.background, name: label, file: file, function: function)
-            defer { WorkRecorder.shared.finish(job) }
-            return try await body()
+            try await body()
         }.value
     }
 
@@ -105,15 +88,10 @@ enum Work {
     @discardableResult
     static func later(
         _ priority: TaskPriority = .utility,
-        label: String? = nil,
-        file: StaticString = #fileID,
-        function: StaticString = #function,
         _ body: @escaping @Sendable () async -> Void
     ) -> Task<Void, Never> {
         Task.detached(priority: priority) {
-            let job = WorkRecorder.shared.start(.later, name: label, file: file, function: function)
             await body()
-            WorkRecorder.shared.finish(job)
         }
     }
 }
