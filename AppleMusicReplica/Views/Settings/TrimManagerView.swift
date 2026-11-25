@@ -7,6 +7,8 @@ import SwiftUI
 /// silence at its head/tail, then one-tap trim. The original moves to
 /// Archive first — a bad trim restores exactly like a deleted song.
 struct TrimManagerView: View {
+    var scope: [String]? = nil
+    var title = "Trim silence"
     private let state = LibraryState.shared
     @State private var states: [String: TrimRowState] = [:]
     /// Frozen on open: the list never rebuilds while rows stream in, so
@@ -135,10 +137,10 @@ struct TrimManagerView: View {
                 .listBoxGap()
             }
         }
-        .navigationTitle("Trim silence")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
-        .searchable(text: $query, prompt: "Search songs")
+        .searchableWhen(scope == nil, text: $query)
         .task { startScan() }
         .onDisappear { scanTask?.cancel(); scanTask = nil; DatabaseStore.saveSilenceCache(diskCache) }
         .alert(trimMinCut >= 1.0 ? "Trim \(bigGapSongs.count) songs?" : "Trim \(silenceSongs.count) songs?", isPresented: $confirmTrimAll) {
@@ -161,11 +163,11 @@ struct TrimManagerView: View {
         scanTask?.cancel()
         // Freeze the list once — every filter/progress read below hits
         // this instead of rebuilding + resorting the library per row.
-        snapshot = state.albumIDs.compactMap(state.album).flatMap(\.tracks)
-            .compactMap { state.song($0.id) }
-            .filter(\.source.isLocalFile)
-            .sorted { $0.displayTitle.lowercased() < $1.displayTitle.lowercased() }
-            .map(\.id)
+        let pool = scope ?? state.albumIDs.compactMap(state.album).flatMap(\.tracks).map(\.id)
+        let local = pool.compactMap(state.song).filter(\.source.isLocalFile)
+        snapshot = (scope == nil
+                    ? local.sorted { $0.displayTitle.lowercased() < $1.displayTitle.lowercased() }
+                    : local).map(\.id)
         diskCache = DatabaseStore.loadSilenceCache()
         scannedCount = 0
         var queue: [MediaItem] = []
@@ -372,6 +374,17 @@ struct TrimManagerView: View {
             } catch {
                 states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
             }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func searchableWhen(_ on: Bool, text: Binding<String>) -> some View {
+        if on {
+            searchable(text: text, prompt: "Search songs")
+        } else {
+            self
         }
     }
 }
