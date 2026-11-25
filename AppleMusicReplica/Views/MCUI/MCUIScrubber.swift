@@ -4,6 +4,7 @@
 
 import Combine
 import SwiftUI
+import UIKit.UIGestureRecognizerSubclass
 import os
 #if MCUI_APPLE_INTERNAL
 import SwiftUIPrivate
@@ -347,13 +348,436 @@ extension MCUI.Scrubber {
 
 extension MCUI {
     // 0x1ce24214c
-    struct MediaTimelineControl: View {
+    // 0x1ce05d838
+    struct MediaTimelineControl: UIViewRepresentable {
         var viewModel: ScrubberViewModel
         @Environment(\.colorSchemeContrast) var contrast
         @Environment(\.scrubberSensitivityInteractionDirection) var sensitivityInteractionDirection
 
-        var body: some View {
-            unread_1ce05d838(self)
+        // 0x1ce05d6a4, 0x1ce07b534, 0x1ce05b370
+        func makeCoordinator() -> Coordinator {
+            Coordinator(viewModel)
+        }
+
+        // 0x1ce05d69c, 0x1ce05a2cc
+        func makeUIView(context: Context) -> AVMediaTimelineControl {
+            // 0x1d001b470
+            let configuration = AVMediaTimelineControlConfiguration.default()
+            // 0x1d00a3cc0, 0x1d00a4080
+            configuration.labelsConfiguration = AVMediaTimelineControlLabelsConfiguration.hidden()
+            // 0x1d014a460, 0x1d0025f80
+            let timelineControl = AVMediaTimelineControl(source: context.coordinator)
+            // 0x1d00381d0
+            timelineControl.configuration = configuration
+            // 0x1d0001820
+            timelineControl.delegate = context.coordinator
+            // 0x1cded828c, 0x1ce202e00, 0x1ce05c048
+            context.coordinator.fn_1ce05c048(contrast, !viewModel.isInteractionEnabled, timelineControl)
+            // 0x1ce05aee0
+            context.coordinator.timelineControl = timelineControl
+            return timelineControl
+        }
+
+        // 0x1ce05d6a0, 0x1ce05a54c
+        func updateUIView(_ uiView: AVMediaTimelineControl, context: Context) {
+            // 0x1ce00105c, 0x1ce07072c, 0x1ce070748, 0x1d00a4040
+            uiView.fineScrubbingStyle = sensitivityInteractionDirection.intersection([ScrubberSensitivityInteractionDirection.global_1e6364048, ScrubberSensitivityInteractionDirection.global_1e6364040]).rawValue
+            // 0x1ce202840
+            guard let duration = viewModel.interactionModel.playhead.sections.duration else {
+                // 0x1d00e52f0
+                context.coordinator.maxValue = 1
+                // 0x1d0038880
+                context.coordinator.currentValue = 0
+                // 0x1d00e53b0
+                context.coordinator.timeRangeMarks = []
+                // 0x1ce05af78
+                context.coordinator.markers = []
+                return
+            }
+            // 0x1cded828c, 0x1ce202e00, 0x1ce05c048
+            context.coordinator.fn_1ce05c048(contrast, !viewModel.isInteractionEnabled, uiView)
+            // 0x1d00e52f0
+            context.coordinator.maxValue = Float(duration)
+            // 0x1ce202908, 0x1d0038880
+            context.coordinator.currentValue = Float(viewModel.interactionModel.playhead.playheadPositionTime)
+            // 0x1ce202e28, 0x1ce05af78
+            context.coordinator.markers = viewModel.markers
+            // 0x1ce202a18, 0x1d00e5000
+            var timeRangeMarks = viewModel.interactionModel.playhead.sections.visibleSections.map { section in
+                AVTimeRangeMark(startValue: Float(section.startTime), endValue: Float(section.startTime + 1), identifier: "", markUIProvider: context.coordinator)
+            }
+            // 0x1ce202e28
+            for marker in viewModel.markers {
+                // 0x1d00e5000
+                timeRangeMarks.append(AVTimeRangeMark(startValue: Float(marker.time), endValue: Float(marker.time), identifier: "marker", markUIProvider: context.coordinator))
+            }
+            // 0x1d00e53b0
+            context.coordinator.timeRangeMarks = timeRangeMarks
+            // 0x1ce202e50, 0x1ce05b048
+            context.coordinator.animatedSeekPosition = viewModel.interactionModel.animatedSeekTargetTime.map { Float($0) }
+        }
+
+        // 0x1ce05d6f4
+        func sizeThatFits(_ proposal: ProposedViewSize, uiView: AVMediaTimelineControl, context: Context) -> CGSize? {
+            CGSize(width: proposal.width ?? 10, height: 31)
+        }
+
+        // 0x1ce24169c
+        @MainActor final class Coordinator: NSObject, @preconcurrency AVMediaTimelineControlSource, @preconcurrency AVTimeRangeMarkUIProvider, @preconcurrency AVMediaTimelineControlDelegate {
+            // 0x1ce05adb0, 0x1ce05adc0
+            @objc dynamic var maxValue: Float = 1
+            // 0x1ce05add0, 0x1ce05ade0
+            @objc dynamic var currentValue: Float = 0
+            // 0x1ce05ae00, 0x1ce05ae74
+            @objc dynamic var timeRangeMarks: [AVTimeRangeMark] = []
+            let viewModel: ScrubberViewModel
+            weak var timelineControl: AVMediaTimelineControl? {
+                didSet {
+                    // 0x1ce05aee0
+                    if oldValue !== timelineControl { fn_1ce05ca14() }
+                }
+            }
+            var markers: [ScrubberMarker.Value] = [] {
+                didSet {
+                    // 0x1ce05af78
+                    if oldValue.isEmpty != markers.isEmpty { fn_1ce05ca14() }
+                }
+            }
+            var scrubState: ScrubState = .idle
+            var seekUpdateLink: UIUpdateLink? = nil
+            var seekAnimationFromPosition: Float = 0
+            var seekAnimationStartDate: Date = .now
+            var animatedSeekPosition: Float? = nil {
+                didSet { fn_1ce05b048(oldValue) }
+            }
+            var contrast: ColorSchemeContrast? = nil
+            var isDisabled = false
+            var markerGesture: MarkerTapGestureRecognizer? = nil
+
+            // 0x1ce05b370
+            init(_ viewModel: ScrubberViewModel) {
+                self.viewModel = viewModel
+                super.init()
+            }
+
+            // 0x1ce05b5d4, 0x1ce05b4c0
+            isolated deinit {
+                if let markerGesture {
+                    markerGesture.view?.removeGestureRecognizer(markerGesture)
+                }
+            }
+
+            // 0x1ce05ada8
+            var minValue: Float { 0 }
+
+            // 0x1ce05adf8
+            var isLoading: Bool { false }
+
+            // 0x1ce05adf0
+            var isPlaying: Bool { true }
+
+            // 0x1ce084650, 0x1cdf08260
+            var currentValueText: String? { nil }
+
+            // 0x1ce084654, 0x1cdf08260
+            var maxValueText: String? { nil }
+
+            // 0x1ce05bf7c
+            func timeRangeMark(_ mark: AVTimeRangeMark, sizeInFrame frame: CGRect) -> CGSize {
+                .zero
+            }
+
+            // 0x1ce05bf88
+            func uiProxy(for mark: AVTimeRangeMark, withSource source: Any) -> AVTimeRangeMarkUIProxy {
+                // 0x1d0018450, 0x1d00e54a0
+                AVTimeRangeMarkUIProxy(backgroundColor: UIColor.clear, cornerRadius: 0)
+            }
+
+            // 0x1ce05bab8, 0x1ce05b7c0
+            func mediaTimelineControlWillBeginChanging(_ control: AVMediaTimelineControl) {
+                // 0x1ce073104, 0x1cdeb13fc, 0x1d00e5100
+                logger_1e6378348.info("MediaTimelineControl.Coordinator: will begin changing (min=\(Double(self.minValue)), max=\(Double(self.maxValue)))")
+                scrubState = .tracking
+                let interactionModel = viewModel.interactionModel
+                // 0x1ce2028e0
+                if interactionModel.playhead.scrubState != .tracking {
+                    // 0x1ce0587bc
+                    interactionModel.playhead.fn_1ce0587bc(.tracking)
+                    // 0x1ce051c44
+                    interactionModel.fn_1ce051c44()
+                }
+                // 0x1d001aa60, 0x1ce04de04
+                viewModel.fn_1ce04de04(.began, Double(currentValue))
+                // 0x1ce05c66c
+                fn_1ce05c66c(control, true)
+            }
+
+            // 0x1ce05bb20, 0x1ce07e51c
+            func mediaTimelineControl(_ control: AVMediaTimelineControl, didChangeValue value: Float) {
+                if scrubState == .idle {
+                    // 0x1ce073104, 0x1cdeb13fc, 0x1d00e5100
+                    logger_1e6378348.log("MediaTimelineControl.Coordinator: ignoring value \(Double(value)) (min=\(Double(self.minValue)), max=\(Double(self.maxValue))) since scrub state is idle")
+                    return
+                }
+                // 0x1ce073104, 0x1cdeb13fc, 0x1d00e5100
+                logger_1e6378348.debug("MediaTimelineControl.Coordinator: received value \(Double(value)) (min=\(Double(self.minValue)), max=\(Double(self.maxValue)))")
+                // 0x1ce04de04
+                viewModel.fn_1ce04de04(.changed, Double(value))
+            }
+
+            // 0x1ce05be24, 0x1ce05bb90
+            func mediaTimelineControlDidEndChanging(_ control: AVMediaTimelineControl) {
+                // 0x1ce073104, 0x1cdeb13fc
+                logger_1e6378348.info("MediaTimelineControl.Coordinator: did end tracking")
+                scrubState = .decelerating
+                let interactionModel = viewModel.interactionModel
+                // 0x1ce2028e0
+                if interactionModel.playhead.scrubState != .decelerating {
+                    // 0x1ce0587bc
+                    interactionModel.playhead.fn_1ce0587bc(.decelerating)
+                    // 0x1ce051c44
+                    interactionModel.fn_1ce051c44()
+                }
+                // 0x1ce05c66c
+                fn_1ce05c66c(control, false)
+            }
+
+            // 0x1ce05b754, 0x1ce07e2f4
+            func mediaTimelineControl(_ control: AVMediaTimelineControl, didChangeScrubbingRate rate: UInt) {
+                // 0x1ce202af8, 0x1ce080538, 0x1ce04d7dc
+                viewModel.scrubSensitivity = ScrubSensitivity(rawValue: rate)
+            }
+
+            // 0x1ce05beec, 0x1ce07eb70
+            func mediaTimelineControl(_ control: AVMediaTimelineControl, didExtendWith insets: UIEdgeInsets) {
+                // 0x1ce202ac0
+                if viewModel.interactionModel.rubberbandingInsets != insets {
+                    // 0x1ce052478
+                    viewModel.interactionModel.rubberbandingInsets = insets
+                }
+            }
+
+            // 0x1ce05be8c, 0x1ce07e8d8
+            func mediaTimelineControlDidEndDecelerating(_ control: AVMediaTimelineControl) {
+                // 0x1ce073104, 0x1cdeb13fc
+                logger_1e6378348.info("MediaTimelineControl.Coordinator: finished decelerating")
+                scrubState = .idle
+                let interactionModel = viewModel.interactionModel
+                // 0x1ce2028e0
+                if interactionModel.playhead.scrubState != .idle {
+                    // 0x1ce0587bc
+                    interactionModel.playhead.fn_1ce0587bc(.idle)
+                    // 0x1ce051c44
+                    interactionModel.fn_1ce051c44()
+                }
+                // 0x1d001aa60, 0x1ce04de04
+                viewModel.fn_1ce04de04(.ended, Double(currentValue))
+            }
+
+            // 0x1ce05d20c, 0x1ce05d150
+            @objc func handleMarkerGesture(_ gesture: MarkerTapGestureRecognizer) {
+                // 0x1d00431e0
+                guard gesture.state == .ended, let index = gesture.tappedRegionIndex else { return }
+                if index < 0 { return }
+                if index >= markers.count { return }
+                markers[index].onTap()
+            }
+
+            // 0x1ce05c048
+            func fn_1ce05c048(_ contrast: ColorSchemeContrast, _ isDisabled: Bool, _ timelineControl: AVMediaTimelineControl) {
+                if self.contrast == contrast && self.isDisabled == isDisabled { return }
+                // 0x1ce0804d0
+                self.contrast = contrast
+                self.isDisabled = isDisabled
+                // 0x1e0108598, 0x1ce06e870, 0x1ce06e708
+                let effects = contrast == .increased ? global_1e63783a0 : global_1e6378380
+                // 0x1d0001260
+                let configuration = timelineControl.configuration
+                // 0x1d00a3fe0
+                configuration.currentValueVisualEffect = isDisabled ? effects.2 : (scrubState == .tracking ? effects.1 : effects.0)
+                // 0x1d00a40a0
+                configuration.maxValueVisualEffect = effects.3
+                // 0x1d00381d0
+                timelineControl.configuration = configuration
+            }
+
+            // 0x1ce05c66c
+            func fn_1ce05c66c(_ timelineControl: AVMediaTimelineControl, _ isTracking: Bool) {
+                // 0x1e0108590
+                let contrast = self.contrast ?? .standard
+                // 0x1e0108598, 0x1ce06e870, 0x1ce06e708
+                let effects = contrast == .increased ? global_1e63783a0 : global_1e6378380
+                // 0x1d0001260
+                let configuration = timelineControl.configuration
+                // 0x1d00a3fe0
+                configuration.currentValueVisualEffect = isTracking ? effects.1 : effects.0
+                // 0x1ce07e428, 0x1ce0804c8
+                fn_1ce07e428 {
+                    // 0x1d00381d0
+                    timelineControl.configuration = configuration
+                }
+            }
+
+            // 0x1ce05ca14
+            func fn_1ce05ca14() {
+                if let markerGesture {
+                    // 0x1d0048350, 0x1d0033570
+                    markerGesture.view?.removeGestureRecognizer(markerGesture)
+                    self.markerGesture = nil
+                }
+                guard !markers.isEmpty, let timelineControl else { return }
+                // 0x1ce07b714, 0x1d0026220
+                let gesture = MarkerTapGestureRecognizer(target: self, action: #selector(handleMarkerGesture(_:)))
+                // 0x1d0037c90
+                gesture.cancelsTouchesInView = false
+                // 0x1d0038cb0
+                gesture.delaysTouchesBegan = false
+                // 0x1d0038cc0
+                gesture.delaysTouchesEnded = false
+                // 0x1ce080438
+                gesture.regionsProvider = { [weak self, weak timelineControl] in
+                    fn_1ce05ceb4(self, timelineControl)
+                }
+                // 0x1d00139e0
+                timelineControl.addGestureRecognizer(gesture)
+                markerGesture = gesture
+                // 0x1d013e170, 0x1ce080480, 0x1d013e190
+                DispatchQueue.main.async {
+                    fn_1ce07ec90(gesture, timelineControl)
+                }
+            }
+
+            // 0x1ce05b048
+            func fn_1ce05b048(_ oldValue: Float?) {
+                guard let timelineControl else { return }
+                if oldValue == animatedSeekPosition { return }
+                // 0x1d00395e0
+                seekUpdateLink?.isEnabled = false
+                seekUpdateLink = nil
+                guard animatedSeekPosition != nil else { return }
+                // 0x1d001aa60
+                seekAnimationFromPosition = currentValue
+                // 0x1d013c8a0
+                seekAnimationStartDate = Date()
+                // 0x1d00e54e0, 0x1ce080330, 0x1ce05b31c
+                let updateLink = UIUpdateLink(view: timelineControl) { [weak self] _, _ in
+                    guard let self else { return }
+                    self.fn_1ce07dcd0()
+                }
+                // 0x1d006c610
+                updateLink.requiresContinuousUpdates = true
+                // 0x1d00395e0
+                updateLink.isEnabled = true
+                seekUpdateLink = updateLink
+            }
+
+            // 0x1ce07dcd0
+            func fn_1ce07dcd0() {
+                guard let animatedSeekPosition else { return }
+                // 0x1d013c8a0, 0x1d013c7e0
+                let elapsed = Date().timeIntervalSince(seekAnimationStartDate)
+                // 0x1ce05afdc, 0x1d0178280
+                let progress = elapsed / global_1e6364028.duration
+                let interactionModel = viewModel.interactionModel
+                if progress >= 0 && progress <= 1 {
+                    // 0x1d0178270
+                    let value: Double = global_1e6364028.value(target: 1.0, initialVelocity: 0.0, time: elapsed)
+                    let position = Double(seekAnimationFromPosition + (animatedSeekPosition - seekAnimationFromPosition) * Float(value))
+                    // 0x1ce059540
+                    interactionModel.playhead.currentTime = position
+                    // 0x1ce202868, 0x1ce0534ec
+                    fn_1ce0534ec(interactionModel.playhead.sections.allSections, interactionModel)
+                    // 0x1ce0527b8
+                    interactionModel.fn_1ce0527b8(position)
+                    return
+                }
+                let position = Double(animatedSeekPosition)
+                // 0x1ce059540
+                interactionModel.playhead.currentTime = position
+                // 0x1ce202868, 0x1ce0534ec
+                fn_1ce0534ec(interactionModel.playhead.sections.allSections, interactionModel)
+                // 0x1ce0527b8
+                interactionModel.fn_1ce0527b8(position)
+                // 0x1ce202e50
+                interactionModel.animatedSeekTargetTime = nil
+                // 0x1ce2028e0
+                if interactionModel.playhead.scrubState != .idle {
+                    // 0x1ce0587bc
+                    interactionModel.playhead.fn_1ce0587bc(.idle)
+                    // 0x1ce051c44
+                    interactionModel.fn_1ce051c44()
+                }
+            }
+        }
+
+        // 0x1ce241884
+        final class MarkerTapGestureRecognizer: UIGestureRecognizer {
+            var regionsProvider: (() -> [CGRect])? = nil
+            var tappedRegionIndex: Int? = nil
+            var touchStartLocation: CGPoint? = nil
+            let maxTapDistance: CGFloat = 10
+
+            // 0x1ce05d61c, 0x1ce05d458
+            override init(target: Any?, action: Selector?) {
+                super.init(target: target, action: action)
+            }
+
+            // 0x1ce05d2a4, 0x1ce05d2d4, 0x1ce07ef60
+            override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+                // 0x1ce04bf98
+                guard touches.count == 1, let touch = touches.first, let regionsProvider else {
+                    // 0x1d003f980
+                    state = .failed
+                    return
+                }
+                let regions = regionsProvider()
+                // 0x1d0048350, 0x1d002a440
+                let location = touch.location(in: view)
+                for index in regions.indices {
+                    // 0x1d014e590
+                    if regions[index].contains(location) {
+                        tappedRegionIndex = index
+                        touchStartLocation = location
+                        return
+                    }
+                }
+                // 0x1d003f980
+                state = .failed
+            }
+
+            // 0x1ce05d2bc, 0x1ce05d2d4, 0x1ce07f144
+            override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+                // 0x1ce04bf98
+                guard let touchStartLocation, let touch = touches.first else { return }
+                // 0x1d0048350, 0x1d002a440
+                let location = touch.location(in: view)
+                let dx = location.x - touchStartLocation.x
+                let dy = location.y - touchStartLocation.y
+                if (dx * dx + dy * dy).squareRoot() > maxTapDistance {
+                    // 0x1d003f980
+                    state = .failed
+                }
+            }
+
+            // 0x1ce05d3b0
+            override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+                guard touchStartLocation != nil else { return }
+                // 0x1d003f980
+                state = .ended
+            }
+
+            // 0x1ce05d3d4
+            override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+                // 0x1d003f980
+                state = .cancelled
+            }
+
+            // 0x1ce05d3dc
+            override func reset() {
+                super.reset()
+                touchStartLocation = nil
+                tappedRegionIndex = nil
+            }
         }
     }
 
@@ -361,8 +785,20 @@ extension MCUI {
     struct ScrubberAccessibilityModifier: ViewModifier {
         var viewModel: ScrubberViewModel
 
+        // 0x1ce073064, 0x1ce0722d0
         func body(content: Content) -> some View {
-            unread_1ce073064(self, content)
+            // 0x1ce07285c
+            let (elapsed, total) = viewModel.interactionModel.fn_1ce07285c()
+            // 0x1d014a420, 0x1d014b5b0
+            return content.accessibilityElement(children: .ignore)
+                // 0x1d013d470, 0x1cdeb16c0, 0x1d013c960, 0x1d015f380, 0x1d014b430
+                .accessibilityLabel(String(localized: String.LocalizationValue("Track Position"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility Label for track position slider."))
+                // 0x1d014cd90, 0x1d014cd80, 0x1d014cd60, 0x1d014cdb0, 0x1d015f380, 0x1d0148b30
+                .accessibilityValue(String(localized: "\(elapsed) of \(total)", table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility Value to indicate how much time has elapsed out of the total time."))
+                // 0x1ce07d874, 0x1d0148b90
+                .accessibilityAdjustableAction { direction in
+                    fn_1ce072a40(direction, viewModel)
+                }
         }
     }
 
@@ -374,8 +810,29 @@ extension MCUI {
         var scrubberWidth: Double?
         var scrubberCurrentTime: Double
 
+        // 0x1ce0692b4, 0x1ce068e50
         var body: some View {
-            unread_1ce0692b4(self)
+            Group {
+                if isActive, let scrubberDuration, let scrubberWidth {
+                    let buffered = durationBuffered ?? scrubberDuration
+                    let bufferedFraction = (buffered <= scrubberCurrentTime ? scrubberCurrentTime : buffered) / scrubberDuration
+                    // 0x1d0149640, 0x1ce0690c4
+                    HStack(alignment: .center, spacing: 0) {
+                        // 0x1d014bdf0, 0x1d014c730, 0x1d01483e0
+                        Color.black.frame(width: 40)
+                        Color.black.frame(width: bufferedFraction * scrubberWidth)
+                        // 0x1d014be70
+                        Color.black.opacity(0.5)
+                        Color.black.frame(width: 40)
+                    }
+                } else {
+                    // 0x1d014bdf0, 0x1ce0802e8
+                    Color.black
+                }
+            }
+            // 0x1d014a760, 0x1d0147f80
+            .padding(.horizontal, -40)
+            .allowsHitTesting(false)
         }
     }
 
@@ -384,8 +841,9 @@ extension MCUI {
         var isTracking: Bool
         var rubberbandingInsets: UIEdgeInsets
 
+        // 0x1ce068a88
         func body(content: Content) -> some View {
-            unread_1ce068a88(self, content)
+            content
         }
     }
 
@@ -396,8 +854,105 @@ extension MCUI {
         var markers: [ScrubberMarker.Value]
         var markerSize: Double
 
+        // 0x1ce06adc4
         func body(content: Content) -> some View {
-            unread_1ce06adc4(self, content)
+            content
+                .overlay(alignment: .center) {
+                    fn_1ce06a13c()
+                }
+                .geometryGroup()
+        }
+
+        // 0x1ce06a13c
+        func fn_1ce06a13c() -> some View {
+            // 0x1ce06a360, 0x1ce202988, 0x1ce07d91c, 0x1d014c450
+            MarkerLayout(areRaised: areRaised) {
+                ForEach(fn_1ce06a360(), id: \.self) { position in
+                    // 0x1ce06a528, 0x1ce07d95c, 0x1ce2011b0, 0x1d0148480
+                    Marker(isRaised: areRaised)
+                        .layoutValue(key: MarkerPositionLayoutKey.self, value: position)
+                        .transition(MarkerTransition(isRaised: areRaised))
+                }
+            }
+            // 0x1ce07306c
+            .animation(global_1e6363d30, value: areRaised)
+        }
+
+        // 0x1ce06a360
+        func fn_1ce06a360() -> [Double] {
+            guard let scrubberDuration else { return [] }
+            if scrubberDuration <= 0 { return [] }
+            // 0x1ce0739f8
+            let positions = markers.map { $0.time / scrubberDuration }
+            // 0x1ce07f344, 0x1ce0736ac, 0x1ce0795a0
+            var sorted = Array(Set(positions))
+            // 0x1ce0e7a5c, 0x1ce0799b0
+            sorted.sort(by: <)
+            return sorted
+        }
+
+        // 0x1ce2422a0
+        struct MarkerTransition: Transition {
+            var isRaised: Bool
+
+            // 0x1ce06ad30, 0x1ce06abe8
+            func body(content: Content, phase: TransitionPhase) -> some View {
+                // 0x1d0177b90
+                content
+                    .opacity(phase.isIdentity ? 1 : 0)
+                    .offset(x: 0, y: phase.isIdentity ? 0 : (isRaised ? 2 : 0))
+                    // 0x1ce1eb5c8, 0x1d014c980
+                    .scaleEffect(phase.isIdentity || isRaised ? 1 : 0.8, anchor: .center)
+            }
+        }
+
+        // 0x1ce2422bc
+        struct MarkerPositionLayoutKey: LayoutValueKey {
+            // 0x1cdee2788
+            static let defaultValue: Double? = nil
+        }
+
+        // 0x1ce2422d8
+        struct Marker: View {
+            var isRaised: Bool
+            @Environment(\.colorSchemeContrast) var contrast
+
+            // 0x1ce06ab9c
+            var body: some View {
+                // 0x1d014c730, 0x1ce06a788
+                ZStack(alignment: .center) {
+                    Circle()
+                        // 0x1cded828c, 0x1d0177d20, 0x1e010b508, 0x1e010b530
+                        .blendMode(contrast == .standard ? .destinationOut : .normal)
+                        // 0x1d0149f70, 0x1d014be30, 0x1d01483f0
+                        .foregroundStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(HierarchicalShapeStyle.primary), highContrast: AnyShapeStyle(Color.white)))
+                        .opacity(isRaised ? 0 : 1)
+                    Circle()
+                        // 0x1d014be30, 0x1d0149fa0, 0x1d01483f0
+                        .foregroundStyle(MCUI.ContrastSensitiveShapeStyle(regularContrast: AnyShapeStyle(Color.white), highContrast: AnyShapeStyle(HierarchicalShapeStyle.secondary)))
+                        .opacity(isRaised ? 1 : 0)
+                }
+            }
+        }
+
+        // 0x1ce242300
+        struct MarkerLayout: Layout {
+            var areRaised: Bool
+
+            // 0x1cdf4985c
+            func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+                proposal.replacingUnspecifiedDimensions()
+            }
+
+            // 0x1ce06ad40, 0x1ce083500
+            func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+                for subview in subviews {
+                    // 0x1ce0838d0, 0x1d0177a80
+                    guard let position = subview[MarkerPositionLayoutKey.self], position >= 0, position <= 1 else { return }
+                    // 0x1d014e630, 0x1d014e600, 0x1d014c980, 0x1d0148570
+                    subview.place(at: CGPoint(x: position * bounds.width, y: bounds.midY - (areRaised ? 12 : 0)), anchor: .center, proposal: ProposedViewSize(width: 4, height: 4))
+                }
+            }
         }
     }
 
@@ -406,8 +961,61 @@ extension MCUI {
         var viewModel: ScrubberViewModel
         @Environment(\.pixelLength) var pixelLength
 
+        // 0x1ce069ff8
         func body(content: Content) -> some View {
-            unread_1ce069ff8(self, content)
+            content
+                .overlay(alignment: .center) {
+                    fn_1ce0692f0()
+                }
+                .compositingGroup()
+        }
+
+        // 0x1ce0692f0
+        @ViewBuilder
+        func fn_1ce0692f0() -> some View {
+            let interactionModel = viewModel.interactionModel
+            let sections = interactionModel.playhead.sections
+            // 0x1ce202840, 0x1ce2028b8
+            if let duration = sections.duration, !(duration <= 0), let scrubberWidth = sections.scrubberWidth {
+            // 0x1ce2029f0
+            let overhang = (scrubberWidth * interactionModel.scrubberScale - scrubberWidth) * 0.5
+            // 0x1cdee2a98, 0x1e0168748, 0x1ce0699ec
+            let horizontalPadding = -fn_1ce0699ec(.up, pixelLength, overhang)
+            // 0x1ce202a18, 0x1ce0739f8
+            let positions = sections.visibleSections.map { $0.startTime / duration }
+            // 0x1ce202a40
+            DelimiterShape(positions: positions)
+                // 0x1d014a760, 0x1d0147f80
+                .padding(.horizontal, horizontalPadding)
+                // 0x1ce07f224
+                .offset(x: fn_1ce07f224(viewModel), y: 0)
+                // 0x1ce202a78
+                .opacity(interactionModel.showSectionDelimiters ? 1 : 0)
+                // 0x1e010b508
+                .blendMode(.destinationOut)
+                .allowsHitTesting(false)
+                // 0x1d014c730, 0x1d01483e0
+                .frame(height: 16)
+            }
+        }
+
+        // 0x1ce24231c
+        struct DelimiterShape: Shape {
+            var positions: [Double]
+            @Environment(\.pixelLength) var pixelLength
+
+            // 0x1ce069dfc, 0x1ce083924, 0x1d014ab20
+            func path(in rect: CGRect) -> Path {
+                Path { path in
+                    // 0x1ce069b24
+                    for position in positions {
+                        // 0x1d014e630
+                        let x = (position * rect.width / pixelLength).rounded(.up) * pixelLength
+                        // 0x1d014e620, 0x1d014e5c0, 0x1d0177f40
+                        path.addRect(CGRect(x: x, y: rect.minY, width: 2, height: rect.height))
+                    }
+                }
+            }
         }
     }
 
@@ -415,8 +1023,31 @@ extension MCUI {
     struct ScrubberOverlayTextModifier: ViewModifier {
         @Environment(\.scrubberOverlayText) var text
 
+        // 0x1ce1c859c
         func body(content: Content) -> some View {
-            unread_1ce1c859c(self, content)
+            fn_1ce1c859c(content)
+        }
+    }
+
+    // 0x1ce24ce94
+    struct OverlayStyleModifier: ViewModifier {
+        // 0x1ce1c8910
+        func body(content: Content) -> some View {
+            // 0x1d0149f70
+            content.foregroundStyle(HierarchicalShapeStyle.primary)
+                // 0x1ce1c9a7c, 0x1d014b830
+                .bold(true)
+                // 0x1ce218fb0
+                .environment(\.lineLimit, 1)
+        }
+    }
+
+    // 0x1ce24cf10
+    struct Fade: View {
+        // 0x1ce1c927c
+        var body: some View {
+            // 0x1d014be10, 0x1d014bdf0, 0x1d014c990, 0x1d014c9a0, 0x1d014c590, 0x1d0148760
+            LinearGradient(gradient: Gradient(colors: [Color.clear, Color.black]), startPoint: .leading, endPoint: .trailing)
         }
     }
 
@@ -478,20 +1109,252 @@ extension EnvironmentValues {
     }
 }
 
-// UNREAD 0x1ce05d838
-@MainActor func unread_1ce05d838(_ control: MCUI.MediaTimelineControl) -> some View { fatalError("UNREAD 0x1ce05d838") }
-// UNREAD 0x1ce073064
-@MainActor func unread_1ce073064(_ modifier: MCUI.ScrubberAccessibilityModifier, _ content: MCUI.ScrubberAccessibilityModifier.Content) -> some View { fatalError("UNREAD 0x1ce073064") }
-// UNREAD 0x1ce0692b4
-@MainActor func unread_1ce0692b4(_ mask: MCUI.ScrubberBufferingMask) -> some View { fatalError("UNREAD 0x1ce0692b4") }
-// UNREAD 0x1ce068a88
-@MainActor func unread_1ce068a88(_ modifier: MCUI.ScrubberHoverEffectModifier, _ content: MCUI.ScrubberHoverEffectModifier.Content) -> some View { fatalError("UNREAD 0x1ce068a88") }
-// UNREAD 0x1ce06adc4
-@MainActor func unread_1ce06adc4(_ modifier: MCUI.MarkersModifier, _ content: MCUI.MarkersModifier.Content) -> some View { fatalError("UNREAD 0x1ce06adc4") }
-// UNREAD 0x1ce069ff8
-@MainActor func unread_1ce069ff8(_ modifier: MCUI.SectionDelimiterModifier, _ content: MCUI.SectionDelimiterModifier.Content) -> some View { fatalError("UNREAD 0x1ce069ff8") }
-// UNREAD 0x1ce1c859c
-@MainActor func unread_1ce1c859c(_ modifier: MCUI.ScrubberOverlayTextModifier, _ content: MCUI.ScrubberOverlayTextModifier.Content) -> some View { fatalError("UNREAD 0x1ce1c859c") }
+extension MCUI.ScrubberSensitivityInteractionDirection {
+    // 0x1ce07072c
+    static let global_1e6364048 = MCUI.ScrubberSensitivityInteractionDirection(rawValue: 1)
+    // 0x1ce070748
+    static let global_1e6364040 = MCUI.ScrubberSensitivityInteractionDirection(rawValue: 2)
+}
+
+// 0x1ce06e708, 0x1ce1f8e68, 0x1ce1eb608
+nonisolated(unsafe) let global_1e6378380: (UIVisualEffect, UIVisualEffect, UIVisualEffect, UIVisualEffect) = (
+    UIVisualEffect(compositingColor: UIColor.white, withMode: 0, alpha: 0.45)!,
+    UIVisualEffect(compositingColor: UIColor.white, withMode: 0, alpha: 1)!,
+    UIVisualEffect(compositingColor: UIColor.white, withMode: 0, alpha: 0.45)!,
+    UIVisualEffect(compositingColor: UIColor.white, withMode: 0, alpha: 0.18)!
+)
+
+// 0x1ce06e870
+nonisolated(unsafe) let global_1e63783a0: (UIVisualEffect, UIVisualEffect, UIVisualEffect, UIVisualEffect) = (
+    UIVisualEffect(compositingColor: UIColor.systemGray)!,
+    UIVisualEffect(compositingColor: UIColor.label)!,
+    UIVisualEffect(compositingColor: UIColor.systemGray)!,
+    UIVisualEffect(compositingColor: UIColor.systemFill)!
+)
+
+// 0x1ce05afdc
+let global_1e6364028 = Spring(mass: 1, stiffness: 450, damping: 45, allowOverDamping: false)
+
+// 0x1ce07e428
+@MainActor func fn_1ce07e428(_ animations: @escaping () -> Void) {
+    // 0x1ce1ed400, 0x1d00b49d0, 0x1d009a580
+    let animator = UIViewPropertyAnimator(duration: 0, timingParameters: UISpringTimingParameters(duration: 0.4, bounce: 0))
+    // 0x1d0013780
+    animator.addAnimations(animations)
+    // 0x1d0042df0
+    animator.startAnimation()
+}
+
+// 0x1ce05ceb4
+@MainActor func fn_1ce05ceb4(_ coordinator: MCUI.MediaTimelineControl.Coordinator?, _ timelineControl: AVMediaTimelineControl?) -> [CGRect] {
+    guard let coordinator, let timelineControl else { return [] }
+    // 0x1ce073998
+    return coordinator.markers.map { marker in
+        // 0x1ce202840
+        guard let duration = coordinator.viewModel.interactionModel.playhead.sections.duration else { return CGRect.zero }
+        if duration <= 0 { return CGRect.zero }
+        // 0x1d0016d00, 0x1d014e630, 0x1d014e5c0
+        return CGRect(x: marker.time / duration * timelineControl.bounds.width + -22, y: (timelineControl.bounds.height + -44) * 0.5, width: 44, height: 44)
+    }
+}
+
+// 0x1ce07ec90
+@MainActor func fn_1ce07ec90(_ gesture: MCUI.MediaTimelineControl.MarkerTapGestureRecognizer, _ timelineControl: AVMediaTimelineControl) {
+    // 0x1ce04c49c
+    guard let slider = timelineControl.fn_1ce04c49c() else {
+        // 0x1ce073104, 0x1cdeb13fc
+        logger_1e6378348.error("Couldn't configure slider gesture, no UISlider found")
+        return
+    }
+    // 0x1d00203e0, 0x1d00340a0
+    for recognizer in slider.gestureRecognizers ?? [] {
+        recognizer.require(toFail: gesture)
+    }
+}
+
+extension UIView {
+    // 0x1ce04c49c
+    func fn_1ce04c49c() -> UISlider? {
+        if let slider = self as? UISlider { return slider }
+        // 0x1d0043d20
+        for subview in subviews {
+            if let slider = subview.fn_1ce04c49c() { return slider }
+        }
+        return nil
+    }
+}
+
+extension MCUI.ScrubberViewModel {
+    // 0x1ce04d7dc
+    func fn_1ce04d7dc(_ oldValue: MCUI.ScrubSensitivity) {
+        // 0x1ce202af8
+        if scrubSensitivity == oldValue { return }
+        // 0x1e015fae8, 0x1ce04d8f0, 0x1d0151ff0
+        UIAccessibility.post(notification: .announcement, argument: fn_1ce04d8f0(scrubSensitivity))
+    }
+
+    // 0x1ce04de04
+    func fn_1ce04de04(_ event: MCUI.ScrubEvent, _ time: Double) {
+        // 0x1ce059540
+        interactionModel.playhead.currentTime = time
+        // 0x1ce202868, 0x1ce0534ec
+        fn_1ce0534ec(interactionModel.playhead.sections.allSections, interactionModel)
+        // 0x1ce202890
+        let onScrub = self.onScrub
+        let currentTime = interactionModel.playhead.currentTime
+        // 0x1ce2028b8
+        let scrubberWidth = interactionModel.playhead.sections.scrubberWidth
+        // 0x1ce202840
+        let duration = interactionModel.playhead.sections.duration
+        var location: CGFloat? = nil
+        if let duration, duration > 0, currentTime >= 0, currentTime <= duration, let scrubberWidth {
+            location = currentTime / duration * scrubberWidth
+        }
+        onScrub(MCUI.ScrubContext(time: currentTime, event: event, location: location))
+    }
+}
+extension MCUI.ScrubberInteractionViewModel {
+    // 0x1ce07285c
+    func fn_1ce07285c() -> (String, String) {
+        // 0x1ce202840
+        if let duration = playhead.sections.duration {
+            // 0x1ce202930, 0x1d0178520
+            if let elapsed = AXDurationStringForDuration(Double(playhead.leadingTimestampTime)) {
+                // 0x1d0178520
+                if let total = AXDurationStringForDuration(duration) {
+                    return (elapsed, total)
+                }
+            }
+        }
+        // 0x1ce04c66c
+        return (global_1e6378360, global_1e6378360)
+    }
+}
+
+// 0x1ce072a40
+@MainActor func fn_1ce072a40(_ direction: AccessibilityAdjustmentDirection, _ viewModel: MCUI.ScrubberViewModel) {
+    let interactionModel = viewModel.interactionModel
+    // 0x1ce202840
+    guard let duration = interactionModel.playhead.sections.duration else { return }
+    let delta: Double
+    switch direction {
+    case .increment:
+        // 0x1ce1fb108
+        delta = duration * 0.05
+    case .decrement:
+        // 0x1ce201160
+        delta = duration * -0.05
+    @unknown default:
+        // 0x1ce073104, 0x1cdeb13fc, 0x1d013d560
+        logger_1e6378348.fault("Unknown case AccessibilityAdjustmentDirection.\(String(describing: direction))")
+        delta = 0
+    }
+    let target = interactionModel.playhead.currentTime + delta
+    let clamped = target <= 0 ? 0 : target
+    // 0x1ce059540
+    interactionModel.playhead.currentTime = duration < clamped ? duration : clamped
+    // 0x1ce202868, 0x1ce0534ec
+    fn_1ce0534ec(interactionModel.playhead.sections.allSections, interactionModel)
+    // 0x1ce202890
+    let onScrub = viewModel.onScrub
+    let currentTime = interactionModel.playhead.currentTime
+    // 0x1ce2028b8
+    let scrubberWidth = interactionModel.playhead.sections.scrubberWidth
+    var location: CGFloat? = nil
+    if duration > 0, currentTime >= 0, currentTime <= duration, let scrubberWidth {
+        location = currentTime / duration * scrubberWidth
+    }
+    onScrub(MCUI.ScrubContext(time: currentTime, event: .ended, location: location))
+}
+
+// 0x1ce07f224
+func fn_1ce07f224(_ viewModel: MCUI.ScrubberViewModel) -> CGFloat {
+    let interactionModel = viewModel.interactionModel
+    // 0x1ce05771c
+    guard let position = interactionModel.fn_1ce05771c() else { return 0 }
+    // 0x1ce202ac0
+    if position <= 0.5 {
+        return -interactionModel.rubberbandingInsets.right
+    }
+    return interactionModel.rubberbandingInsets.left
+}
+
+// 0x1ce0699ec
+func fn_1ce0699ec(_ rule: FloatingPointRoundingRule, _ pixelLength: CGFloat, _ value: CGFloat) -> CGFloat {
+    (value / pixelLength).rounded(rule) * pixelLength
+}
+
+#if MCUI_APPLE_INTERNAL
+extension MCUI.ScrubberOverlayTextModifier {
+    // 0x1ce1c859c
+    func fn_1ce1c859c(_ content: Content) -> some View {
+        content
+            // 0x1d014c730, 0x1ce003028
+            .overlay(alignment: .center) {
+                if let text {
+                    // 0x1ce1c9564, 0x1e010a3c8, 0x1ce003b34, 0x1d01482e0, 0x1d016cd00
+                    MCUI.SeekBarPunchOutFade(text: text)
+                        .modifier(MCUI.OverlayStyleModifier())
+                        // 0x1e010b508
+                        .blendMode(.destinationOut)
+                }
+            }
+            .compositingGroup()
+            // 0x1ce003028, 0x1ce1c94fc
+            .overlay(alignment: .center) {
+                if let text {
+                    text.modifier(MCUI.OverlayStyleModifier())
+                }
+            }
+    }
+}
+
+extension MCUI {
+    // 0x1ce24ceb8
+    struct SeekBarPunchOutFade: View {
+        var text: Text
+        @ScaledMetric(relativeTo: .caption) var fadeMargin: CGFloat = 8
+        var textMeasurements = Text.Measurements()
+
+        // 0x1ce1c9278, 0x1ce1c8b04
+        var body: some View {
+            // 0x1d0177f90, 0x1d0177f80
+            let textWidth = textMeasurements.size(of: text, in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity), context: Text.Measurements.Context(writingMode: nil, textSuffix: nil)).width
+            // 0x1ce218c78, 0x1ce218c80
+            let fadeWidth = (textWidth * 0.2465753425 + 19.6164383562).rounded()
+            // 0x1d0149640
+            return HStack(alignment: .center, spacing: 0) {
+                // 0x1ce1c90a0, 0x1d01483e0
+                MCUI.Fade().frame(width: fadeWidth)
+                // 0x1d014bdf0, 0x1d0148300
+                Color.black.frame(width: textWidth + (fadeMargin + fadeMargin))
+                // 0x1ce1e8ee0, 0x1d014c980
+                MCUI.Fade().frame(width: fadeWidth).scaleEffect(x: -1, y: 1, anchor: .center)
+            }
+            // 0x1d01483e0
+            .frame(height: 15)
+            // 0x1ce219000, 0x1e01075c8
+            .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+}
+#endif
+
+#if !MCUI_APPLE_INTERNAL
+extension MCUI.ScrubberOverlayTextModifier {
+    // 0x1ce1c859c
+    func fn_1ce1c859c(_ content: Content) -> some View {
+        content
+            .compositingGroup()
+            // 0x1ce003028, 0x1ce1c94fc
+            .overlay(alignment: .center) {
+                if let text {
+                    text.modifier(MCUI.OverlayStyleModifier())
+                }
+            }
+    }
+}
+#endif
 
 // 0x1ce240e1c
 extension MCUI {
@@ -499,7 +1362,9 @@ extension MCUI {
         let interactionModel: ScrubberInteractionViewModel
         var markers: [ScrubberMarker.Value] = []
         var onScrub: (ScrubContext) -> Void = { _ in }   // 0x1cdecfed8
-        var scrubSensitivity: ScrubSensitivity = ScrubSensitivity(rawValue: 0)   // 0x1ce06ee70
+        var scrubSensitivity: ScrubSensitivity = ScrubSensitivity(rawValue: 0) {   // 0x1ce06ee70
+            didSet { fn_1ce04d7dc(oldValue) }
+        }
         @ObservationIgnored var proxySubscribers: Set<AnyCancellable> = []
         var isInteractionEnabled = false
         var showPlaceholderLabels = false
@@ -559,7 +1424,9 @@ extension MCUI {
         }
         @ObservationIgnored var pauseDetectionTimer: Timer? = nil
         @ObservationIgnored var relativePointPositionAtLastTimerTick: CGFloat = 0
-        @ObservationIgnored var hasPausedMidScrub = false
+        @ObservationIgnored var hasPausedMidScrub = false {
+            didSet { fn_1ce056abc(oldValue) }
+        }
 
         // 0x1ce057614
         init() {}
@@ -1079,16 +1946,6 @@ extension MCUI.ScrubberTooltipModifier.ContentView {
     }
 }
 
-extension MCUI.ScrubberInteractionViewModel {
-    // 0x1ce05771c
-    func fn_1ce05771c() -> Float? {
-        // 0x1ce202840
-        guard let duration = playhead.sections.duration else { return nil }
-        // 0x1ce202908
-        return Float(playhead.playheadPositionTime / duration)
-    }
-}
-
 // 0x1ce06af04
 @MainActor func fn_1ce06af04(_ modifier: MCUI.ScrubberTooltipModifier) -> _Glass {
     if modifier.contrast == .standard {
@@ -1571,7 +2428,7 @@ func fn_1ce04e624(_ request: MCUI.ScrubberProxy.SeekRequest, _ proxy: MCUI.Scrub
     logger_1e6378348.log("ScrubberViewModel seeking to time \(request.time), animated: \(request.animated) requested by proxy \(String(describing: proxy), privacy: .public)")
     if let viewModel {
         // 0x1ce050a60
-        unread_1ce050a60(viewModel, request.animated, request.time)
+        viewModel.fn_1ce050a60(request.animated, request.time)
     }
 }
 
@@ -1583,13 +2440,13 @@ func fn_1ce04e914(_ action: MCUI.ScrubberProxy.Action, _ proxy: MCUI.ScrubberPro
         logger_1e6378348.log("ScrubberViewModel notifying jumped by \(interval) requested by proxy \(String(describing: proxy), privacy: .public)")
         if let viewModel {
             // 0x1ce055808
-            unread_1ce055808(viewModel.interactionModel, interval)
+            viewModel.interactionModel.fn_1ce055808(interval)
         }
     case .showSectionDelimiters(let duration, let delay):
         logger_1e6378348.log("ScrubberViewModel showing section delimiters for \(String(describing: duration), privacy: .public) seconds requested by proxy \(String(describing: proxy), privacy: .public)")
         if let viewModel {
             // 0x1ce053c2c
-            unread_1ce053c2c(viewModel.interactionModel, duration, delay)
+            viewModel.interactionModel.fn_1ce053c2c(duration, delay)
         }
     case ._setInteractionStateForPPT(let state):
         logger_1e6378348.log("ScrubberViewModel scrubState changed to \(state.rawValue) requested by proxy \(String(describing: proxy), privacy: .public)")
@@ -1600,7 +2457,7 @@ func fn_1ce04e914(_ action: MCUI.ScrubberProxy.Action, _ proxy: MCUI.ScrubberPro
                 // 0x1ce0587bc
                 interactionModel.playhead.fn_1ce0587bc(state)
                 // 0x1ce051c44
-                unread_1ce051c44(interactionModel)
+                interactionModel.fn_1ce051c44()
             }
         }
     }
@@ -1612,24 +2469,288 @@ extension MCUI.ScrubberPlayhead {
         let oldValue = scrubState
         scrubState = state
         // 0x1ce057f04
-        unread_1ce057f04(self, oldValue)
+        fn_1ce057f04(oldValue)
     }
 }
 
-// UNREAD 0x1ce050a60
-func unread_1ce050a60(_ viewModel: MCUI.ScrubberViewModel, _ animated: Bool, _ time: Double) { fatalError("UNREAD 0x1ce050a60") }
+extension MCUI.ScrubberViewModel {
+    // 0x1ce050a60
+    func fn_1ce050a60(_ animated: Bool, _ time: Double) {
+        let interactionModel = self.interactionModel
+        let playhead = interactionModel.playhead
+        // 0x1ce2028e0
+        if playhead.scrubState == .tracking {
+            // 0x1cdeb13fc
+            logger_1e6378348.log("Ignoring seek request while user is actively scrubbing")
+            return
+        }
+        // 0x1ce2028e0, 0x1ce202e50
+        if playhead.scrubState == .animating, let animatedSeekTargetTime = interactionModel.animatedSeekTargetTime, animatedSeekTargetTime == time {
+            // 0x1cdeb13fc
+            logger_1e6378348.log("Ignoring seek request to \(time) as already animating to that position")
+            return
+        }
+        if animated {
+            // 0x1ce2028e0
+            if playhead.scrubState != .animating {
+                // 0x1ce0587bc
+                playhead.fn_1ce0587bc(.animating)
+                // 0x1ce051c44
+                interactionModel.fn_1ce051c44()
+            }
+            // 0x1ce084770
+            interactionModel.animatedSeekTargetTime = time
+            return
+        }
+        if interactionModel.intervalMeasurementStartTime != nil {
+            // 0x1ce2012e8
+            if (time - playhead.currentTime) * playhead.playbackRate < 0 {
+                return
+            }
+        }
+        // 0x1ce059540
+        playhead.currentTime = time
+        // 0x1ce202868, 0x1ce0534ec
+        fn_1ce0534ec(playhead.sections.allSections, interactionModel)
+        // 0x1ce0527b8
+        interactionModel.fn_1ce0527b8(time)
+    }
+}
 
-// UNREAD 0x1ce055808
-func unread_1ce055808(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ interval: Double) { fatalError("UNREAD 0x1ce055808") }
+extension MCUI.ScrubberInteractionViewModel {
+    // 0x1ce0527b8
+    func fn_1ce0527b8(_ time: Double) {
+        // 0x1ce202908, 0x1ce0845ec
+        playhead.playheadPositionTime = time
+        // 0x1ce202868, 0x1ce0534ec
+        fn_1ce0534ec(playhead.sections.allSections, self)
+    }
 
-// UNREAD 0x1ce053c2c
-func unread_1ce053c2c(_ interactionModel: MCUI.ScrubberInteractionViewModel, _ duration: Double?, _ delay: Double) { fatalError("UNREAD 0x1ce053c2c") }
+    // 0x1ce055808
+    func fn_1ce055808(_ interval: Double) {
+        // 0x1ce054e50
+        fn_1ce054e50()
+        var jumped: Double = 0
+        // 0x1ce202ef8
+        if case .jumpNotification = tooltipSession {
+            if Date().timeIntervalSince(latestJumpDate) <= 3 {
+                // 0x1ce202ef8
+                if case .jumpNotification(let previous) = tooltipSession {
+                    jumped = previous
+                }
+            }
+        }
+        // 0x1ce08081c
+        withAnimation(nil) {
+            // 0x1ce055c78, 0x1ce084704
+            self.tooltipSession = .jumpNotification(jumped + interval)
+        }
+        latestJumpDate = Date()
+        // 0x1ce202da0
+        if !isTooltipPresented {
+            let presented = true
+            // 0x1ce0730a4, 0x1ce084588, 0x1ce08461c
+            withAnimation(global_1e63640f0, completionCriteria: .logicallyComplete) {
+                // 0x1ce080744, 0x1ce054c68
+                self.isTooltipPresented = presented
+            } completion: {
+                // 0x1ce080764, 0x1ce054d5c
+                if !presented {
+                    self.isMarqueeAnimating = false
+                }
+            }
+        }
+    }
 
-// UNREAD 0x1ce051c44
-func unread_1ce051c44(_ interactionModel: MCUI.ScrubberInteractionViewModel) { fatalError("UNREAD 0x1ce051c44") }
+    // 0x1ce053c2c
+    func fn_1ce053c2c(_ duration: Double?, _ delay: Double) {
+        // 0x1ce2028e0
+        if playhead.scrubState == .tracking {
+            // 0x1cdeb13fc
+            logger_1e6378348.log("ScrubberInteractionViewModel ignoring request to show section delimiters because the scrubber is tracking.")
+            return
+        }
+        let duration = duration ?? 3.5
+        // 0x1cdeb13fc
+        logger_1e6378348.log("ScrubberInteractionViewModel showing section delimiters for \(duration) seconds with \(delay) secs delay.")
+        // 0x1ce06e52c, 0x1d014c7a0
+        let animation = global_1e63783d8.delay(delay)
+        sectionDelimiterDismissalTimer?.invalidate()
+        sectionDelimiterDismissalTimer = nil
+        // 0x1ce08471c
+        withAnimation(animation) {
+            // 0x1ce080770, 0x1ce054070
+            self.showSectionDelimiters = true
+        }
+        // 0x1ce054168
+        fn_1ce054168(delay + duration)
+    }
 
-// UNREAD 0x1ce057f04
-func unread_1ce057f04(_ playhead: MCUI.ScrubberPlayhead, _ oldValue: MCUI.ScrubState) { fatalError("UNREAD 0x1ce057f04") }
+    // 0x1ce051c44
+    func fn_1ce051c44() {
+        // 0x1ce07306c, 0x1ce0808d8
+        withAnimation(global_1e6363d30) {
+            // 0x1ce0521b8
+            self.fn_1ce0521b8()
+        }
+        // 0x1ce2028e0
+        switch playhead.scrubState {
+        case .idle:
+            // 0x1ce054e50
+            fn_1ce054e50()
+            // 0x1ce054168
+            fn_1ce054168(3.5)
+        case .tracking:
+            // 0x1ce084770
+            animatedSeekTargetTime = nil
+            intervalMeasurementStartTime = nil
+            tooltipTimer?.invalidate()
+            tooltipTimer = nil
+            // 0x1ce202ef8
+            if tooltipSession != .elapsedTime {
+                // 0x1ce0808f4
+                withAnimation(nil) {
+                    // 0x1ce056374, 0x1ce084704
+                    self.tooltipSession = .elapsedTime
+                }
+            }
+            // 0x1ce202da0
+            if !isTooltipPresented {
+                let presented = true
+                // 0x1ce0730a4, 0x1ce084588, 0x1ce08461c
+                withAnimation(global_1e63640f0, completionCriteria: .logicallyComplete) {
+                    // 0x1ce080744, 0x1ce054c68
+                    self.isTooltipPresented = presented
+                } completion: {
+                    // 0x1ce080764, 0x1ce054d5c
+                    if !presented {
+                        self.isMarqueeAnimating = false
+                    }
+                }
+            }
+            // 0x1ce056abc
+            hasPausedMidScrub = false
+            // 0x1ce202da0
+            if !isTooltipPresented {
+                // 0x1ce0846ec, 0x1ce0565a8
+                isMarqueeAnimating = false
+            }
+            // 0x1ce05717c
+            fn_1ce05717c()
+            sectionDelimiterDismissalTimer?.invalidate()
+            sectionDelimiterDismissalTimer = nil
+            // 0x1ce08471c
+            withAnimation(global_1e6363d30) {
+                // 0x1ce080770, 0x1ce054070
+                self.showSectionDelimiters = true
+            }
+        case .decelerating:
+            pauseDetectionTimer?.invalidate()
+            pauseDetectionTimer = nil
+        case .animating:
+            break
+        }
+    }
+
+    // 0x1ce05771c
+    func fn_1ce05771c() -> Float? {
+        // 0x1ce202840
+        guard let duration = playhead.sections.duration else { return nil }
+        // 0x1ce202908
+        return Float(playhead.playheadPositionTime / duration)
+    }
+
+    // 0x1ce0521b8
+    func fn_1ce0521b8() {
+        // 0x1ce2028e0, 0x1ce2029f0, 0x1cdff31bc
+        scrubberScale = playhead.scrubState == .tracking ? 1.05 : 1
+    }
+
+    // 0x1ce05717c
+    func fn_1ce05717c() {
+        pauseDetectionTimer?.invalidate()
+        pauseDetectionTimer = nil
+        // 0x1ce202ea8
+        guard !isMarqueeAnimating, let position = fn_1ce05771c() else { return }
+        // 0x1ce2028b8
+        guard let scrubberWidth = playhead.sections.scrubberWidth else { return }
+        relativePointPositionAtLastTimerTick = scrubberWidth * Double(position)
+        // 0x1cdfb154c, 0x1ce0806f4
+        pauseDetectionTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
+            // 0x1ce0573d0
+            fn_1ce0573d0(timer, self)
+        }
+    }
+
+    // 0x1ce056abc
+    func fn_1ce056abc(_ oldValue: Bool) {
+        guard oldValue != hasPausedMidScrub else { return }
+        // 0x1cdeb13fc
+        logger_1e6378348.log("ScrubberInteractionViewModel.hasPausedMidScrub changed from \(oldValue) to \(self.hasPausedMidScrub)")
+        guard hasPausedMidScrub else { return }
+        // 0x1ce0806fc, 0x1ce0565a8
+        isMarqueeAnimating = true
+        // 0x1ce056dd0, 0x1d0151ff0
+        UIAccessibility.post(notification: .announcement, argument: fn_1ce056dd0())
+    }
+
+    // 0x1ce056dd0
+    func fn_1ce056dd0() -> String {
+        // 0x1ce07285c
+        let (elapsed, total) = fn_1ce07285c()
+        // 0x1ce202ed0
+        if let title = currentSection?.title {
+            // 0x1d014cd90, 0x1d014cd80, 0x1d014cd60, 0x1d014cdb0, 0x1d013c960, 0x1d015f380
+            return String(localized: "\(title): \(elapsed) of \(total)", table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Spoken when scrubbing through media with VoiceOver active. Format: \"<Chapter Title>: <Time Elapsed> of <Total Duration>\"")
+        }
+        // 0x1d014cd90, 0x1d014cd80, 0x1d014cd60, 0x1d014cdb0, 0x1d013c960, 0x1d015f380
+        return String(localized: "\(elapsed) of \(total)", table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Accessibility Value to indicate how much time has elapsed out of the total time.")
+    }
+}
+
+// 0x1ce0573d0
+func fn_1ce0573d0(_ timer: Timer, _ interactionModel: MCUI.ScrubberInteractionViewModel?) {
+    guard let interactionModel, let position = interactionModel.fn_1ce05771c() else { return }
+    // 0x1ce2028b8
+    guard let scrubberWidth = interactionModel.playhead.sections.scrubberWidth else { return }
+    let point = scrubberWidth * Double(position)
+    // 0x1ce056abc
+    interactionModel.hasPausedMidScrub = abs(point - interactionModel.relativePointPositionAtLastTimerTick) < 5
+    interactionModel.relativePointPositionAtLastTimerTick = point
+}
+
+extension MCUI.ScrubberPlayhead {
+    // 0x1ce057f04
+    func fn_1ce057f04(_ oldValue: MCUI.ScrubState) {
+        // 0x1ce2028e0
+        guard scrubState != oldValue else { return }
+        // 0x1ce058620
+        if scrubState.fn_1ce058620(oldValue) {
+            // 0x1cdeb13fc, 0x1cdebcb1c
+            logger_1e6378348.log("ScrubberInteractionViewModel.scrubState changed from \(oldValue.rawValue, privacy: .public) to \(self.scrubState.rawValue, privacy: .public)")
+        } else {
+            // 0x1cdeb13fc, 0x1cdebcb1c
+            logger_1e6378348.fault("ScrubberInteractionViewModel.scrubState underwent illegal transition from \(oldValue.rawValue, privacy: .public) to \(self.scrubState.rawValue, privacy: .public). This could cause animation and behavioural issues.")
+        }
+    }
+}
+
+extension MCUI.ScrubState {
+    // 0x1ce058620
+    func fn_1ce058620(_ oldValue: MCUI.ScrubState) -> Bool {
+        if oldValue == self { return true }
+        switch self {
+        case .idle:
+            return oldValue == .decelerating || oldValue == .animating
+        case .tracking:
+            return true
+        case .decelerating:
+            return oldValue == .tracking
+        case .animating:
+            return oldValue == .idle || oldValue == .decelerating
+        }
+    }
+}
 
 // 0x1ce051364
 func fn_1ce051364(_ viewModel: MCUI.ScrubberViewModel) {
@@ -1948,14 +3069,14 @@ let global_1e63783f8: (Font, AnyShapeStyle) = (
     // 0x1cdedae08
     if label.multipleLinesAllowed {
         // 0x1d014a730, 0x1d014a750, 0x1d014a740, 0x1ce065b28, 0x1d0178120
-        unread_1d0178120(
-            ViewThatFits(in: [.horizontal, .vertical]) {
-                fn_1ce065b28(label.sensitivity)
-            }
-            .lineLimit(2)
-            .multilineTextAlignment(.center),
-            0.8
-        )
+        ViewThatFits(in: [.horizontal, .vertical]) {
+            fn_1ce065b28(label.sensitivity)
+        }
+        .lineLimit(2)
+        .multilineTextAlignment(.center)
+        #if MCUI_APPLE_INTERNAL
+        .lineHeightMultiple(0.8)
+        #endif
     } else {
         // 0x1ce07f438, 0x1cdffe964, 0x1e01074e0, 0x1d013d3a0, 0x1d014ace0
         Text(label.dynamicTypeSize <= .xLarge ? fn_1ce04d8f0(label.sensitivity) : fn_1ce065cb4(label.sensitivity))
@@ -1963,8 +3084,6 @@ let global_1e63783f8: (Font, AnyShapeStyle) = (
     }
 }
 
-// UNREAD 0x1d0178120
-@MainActor func unread_1d0178120<V: View>(_ view: V, _ multiple: CGFloat) -> some View { fatalError("UNREAD 0x1d0178120") }
 
 // 0x1ce065b28
 @ViewBuilder
@@ -2092,13 +3211,19 @@ extension MCUI {
 
         // 0x1ce068e44
         var body: some View {
-            unread_1ce068e44(self)
+            // 0x1ce068af8, 0x1ce06e9a4, 0x1d014ace0, 0x1d0177c20, 0x1d014ab90, 0x1d014ab70
+            Text(text)
+                .contentTransition(.identity)
+                .foregroundStyle(isActive ? global_1e6378408.1 : global_1e6378408.2)
+                // 0x1ce07306c
+                .animation(global_1e6363d30, value: isActive)
+                // 0x1d014a890, 0x1ce203d10
+                .font(global_1e6378408.0.monospacedDigit())
+                // 0x1d014b560
+                .accessibilityHidden(true)
         }
     }
 }
-
-// UNREAD 0x1ce068e44
-@MainActor func unread_1ce068e44(_ view: MCUI.TimedView) -> some View { fatalError("UNREAD 0x1ce068e44") }
 
 // 0x1ce04c5ec
 nonisolated(unsafe) let global_1e63783e8: AVTimeFormatter = {
