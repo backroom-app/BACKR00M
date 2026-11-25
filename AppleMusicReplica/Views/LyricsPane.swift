@@ -64,13 +64,9 @@ struct LyricsPane: View {
     /// meaning text. A struct (not the obvious tuple) so it is `Equatable` and
     /// can drive `.animation(value:)` — only one is ever open, `nil` = closed.
     @State private var selectedMeaning: OpenMeaning?
-    @State private var touchPoint = TouchPoint()
     @State private var paneFrame: CGRect = .zero
     @State private var meaningAnchor: CGPoint = .zero
 
-    private final class TouchPoint {
-        var global: CGPoint = .zero
-    }
     @State private var showAttachLyrics = false
     @State private var showOffsetPopover = false
     @State private var timingOffset: TimeInterval = 0
@@ -243,7 +239,7 @@ struct LyricsPane: View {
         guard let lyrics, lyrics.lines.indices.contains(index),
               let meaning = lyrics.lines[index].meaning else { return }
         LyricMeaningTip().invalidate(reason: .actionPerformed)
-        meaningAnchor = clampedToPane(touchPoint.global)
+        meaningAnchor = clampedToPane(LastTouch.global)
         selectedMeaning = OpenMeaning(lineIndex: index, text: meaning)
     }
 
@@ -277,7 +273,7 @@ struct LyricsPane: View {
     }
 
     private var meaningArrowEdge: Edge {
-        touchPoint.global.y < UIScreen.main.bounds.height / 2 ? .top : .bottom
+        LastTouch.global.y < UIScreen.main.bounds.height / 2 ? .top : .bottom
     }
 
     private func sheetIndices(_ lyrics: Lyrics) -> [Int] {
@@ -339,10 +335,7 @@ struct LyricsPane: View {
                     onEdges(top, bottom)
                 })
                 .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 0, coordinateSpace: .global)
-                        .onChanged { touchPoint.global = $0.location }
-                )
+                .background(LastTouch.Probe())
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { paneFrame = $0 }
                 .overlay(alignment: .topLeading) {
                     Color.clear

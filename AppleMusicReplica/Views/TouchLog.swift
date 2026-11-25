@@ -107,3 +107,39 @@ struct TouchLogProbe: UIViewRepresentable {
     }
 }
 #endif
+
+@MainActor
+enum LastTouch {
+    static var global: CGPoint = .zero
+
+    struct Probe: UIViewRepresentable {
+        func makeUIView(context: Context) -> UIView { ProbeView() }
+        func updateUIView(_ uiView: UIView, context: Context) {}
+    }
+
+    private final class ProbeView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard let window, window.gestureRecognizers?.contains(where: { $0 is Watcher }) != true else { return }
+            window.addGestureRecognizer(Watcher())
+        }
+
+        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
+    }
+
+    private final class Watcher: UIGestureRecognizer {
+        init() {
+            super.init(target: nil, action: nil)
+            cancelsTouchesInView = false
+            delaysTouchesBegan = false
+            delaysTouchesEnded = false
+        }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            if let touch = touches.first { LastTouch.global = touch.location(in: nil) }
+            state = .failed
+        }
+
+        override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    }
+}
