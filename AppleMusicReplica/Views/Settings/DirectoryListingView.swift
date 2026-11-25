@@ -96,7 +96,7 @@ struct DirectoryListingView: View {
             return cached
         }
         return MediaItem(
-            id: "local.\(fileURL.path)",
+            id: DatabaseStore.localID(fileURL),
             title: fileURL.deletingPathExtension().lastPathComponent,
             artistName: directoryURL.lastPathComponent,
             albumTitle: directoryURL.lastPathComponent,

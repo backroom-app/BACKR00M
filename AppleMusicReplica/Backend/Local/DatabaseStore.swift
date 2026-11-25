@@ -150,12 +150,20 @@ enum DatabaseStore {
         return key
     }
 
+    nonisolated static func canonicalLocalPath(_ path: String) -> String {
+        path.hasPrefix("/var/") ? "/private" + path : path
+    }
+
+    nonisolated static func localID(_ url: URL) -> String {
+        "local." + canonicalLocalPath(url.path)
+    }
+
     nonisolated static func rebasedToDocuments(_ item: MediaItem, documents: String) -> MediaItem {
         guard case .localFile(let url) = item.source,
               let app = url.path.range(of: "/Containers/Data/Application/"),
               let docs = url.path.range(of: "/Documents/", range: app.upperBound..<url.path.endIndex)
         else { return item }
-        let live = documents + "/" + url.path[docs.upperBound...]
+        let live = canonicalLocalPath(documents) + "/" + url.path[docs.upperBound...]
         guard live != url.path else { return item }
         return MediaItem(
             id: item.id == "local.\(url.path)" ? "local.\(live)" : item.id,
@@ -1730,7 +1738,7 @@ final class OfflineDownloadManager: ObservableObject {
         let mtime = (try? savedURL.resourceValues(forKeys: [.contentModificationDateKey]))
             .flatMap { $0.contentModificationDate?.timeIntervalSinceReferenceDate } ?? 0
         let repaired = MediaItem(
-            id: existing?.id ?? "local.\(savedURL.path)",
+            id: existing?.id ?? DatabaseStore.localID(savedURL),
             title: cleanTitle,
             artistName: (item.artistName.isEmpty ? (existing?.artistName ?? "") : item.artistName),
             albumTitle: repairedAlbum,

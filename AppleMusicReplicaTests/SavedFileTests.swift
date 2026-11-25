@@ -91,7 +91,7 @@ final class SavedFileTests: XCTestCase {
         let rows = [
             databaseRow("catalog.123", source: .catalogTrack(provider: "apple", trackID: "123",
                                                              streamURL: URL(string: "https://example.com/a.m4a")!)),
-            databaseRow("local.\(local.path)", source: .localFile(fileURL: local)),
+            databaseRow(DatabaseStore.localID(local), source: .localFile(fileURL: URL(fileURLWithPath: DatabaseStore.canonicalLocalPath(local.path)))),
         ]
         let today = try StableJSON.encoder().encode(rows)
         try today.write(to: paths.url)
@@ -110,8 +110,8 @@ final class SavedFileTests: XCTestCase {
         try StableJSON.encoder().encode([databaseRow("local.\(old.path)", source: .localFile(fileURL: old))]).write(to: paths.url)
         let file = SavedFile<[DatabaseStore.StoredEntry]>(url: paths.url, backupURL: paths.backup,
                                                           format: DatabaseStore.databaseFormat)
-        let live = DatabaseStore.folder.path + "/Queen/x.flac"
-        XCTAssertEqual(file.value?.first?.item.id, "local.\(live)")
+        let live = DatabaseStore.folder.appendingPathComponent("Queen/x.flac")
+        XCTAssertEqual(file.value?.first?.item.id, DatabaseStore.localID(live))
     }
 
     func testTodaysCredentialsFileLoadsAndSavesTheSameBytes() throws {
