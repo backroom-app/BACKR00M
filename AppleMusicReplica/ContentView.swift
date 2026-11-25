@@ -164,6 +164,7 @@ struct ContentView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        .modifier(TabBarStripBlocker())
         // Native Now Playing (off by default): the mini player is the tab bar's real
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md
         .modifier(NativeMiniPlayerAccessory(enabled: NowPlayingHost.current == .native && player.currentTrack != nil,
