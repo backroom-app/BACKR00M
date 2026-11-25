@@ -6,4 +6,7 @@ probe_run scripts/library-jump-one-path.sh ZZLibraryJumpProbe.swift 'func probe(
 probe_run scripts/library-jump-one-path.sh ZZLibraryJumpProbe.swift 'func probe2(k: String) -> Bool { MediaLibrary.shared.albums.contains { $0.id == "album.\(key)" } }'
 [[ $code -ne 0 ]] || { print "library-jump guard missed a hand-made album lookup"; exit 1 }
 scripts/library-jump-one-path.sh || exit 1
+sed -i '' '/MCUISession.shared.setOpen(false)/d' "$probe_root/AppleMusicReplica/Views/LibraryJump.swift"
+AMR_GUARD_ROOT=$probe_root scripts/library-jump-one-path.sh >/dev/null
+[[ $? -ne 0 ]] || { print "library-jump guard missed a jump that leaves the MCUI Now Playing open"; exit 1 }
 print "library-jump: ok"
