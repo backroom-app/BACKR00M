@@ -43,10 +43,10 @@ Caches can be thrown away; the owner's library extras, playlists, history, favor
 ## Shape
 - One file per `SavedFile`, same name and JSON as before, so an update loads existing data unchanged. `SavedFileFormat` says how the value turns into bytes: `.json` (plain `JSONEncoder`), `.json(as:save:load:)` (stored shape differs from the in-memory one, e.g. a list on disk, a dictionary in memory), or custom closures (`FavoritesFile.format`, settings.json).
 - Load: once, on first use (or `preload()` off main). After that `value` is a memory read under a lock, safe from any thread. `nil` means no file.
-- Write: `save(v)` or `update(default:) { ... }` (read-modify-write under the lock) set memory at once and queue the file write on one shared background queue. A burst of saves writes only the newest snapshot. No timers.
+- Write: `save(v)` or `update(default:) { ... }` (read-modify-write under the lock) set memory at once and queue the file write on `Work.io`, the app's one ordered disk lane (shared with `Store` and the playback session). A burst of saves writes only the newest snapshot. A save made from a job already running on `Work.io` writes right there, so a flush after that job also covers it. No timers.
 - Every write is an atomic replace plus a copy in `Application Support/AppData/backup/<name>` (for files listed in `AppDataRegistry.tracked` the registry writes both and keeps its change check in step).
 - A file that exists but does not decode falls back to the backup and logs it. A missing file stays missing (the user may have deleted it on purpose).
-- All files share one queue, so writes land in the order they were made. `flush()` waits for them (used where a following synchronous write must not overtake: Tag Overrides, Merge Groups). `reload()` flushes and forgets memory.
+- Writes land in the order they were made, so no flush is needed between two saved files. `Work.io.flushBlocking()` waits for every queued write; only the scan commit (off main) and the app going to the background use it. `reload()` and `remove()` wait only for this file's write in progress, never the whole lane: `reload()` keeps a not-yet-written value and otherwise re-reads the file, `remove()` drops the queued value and deletes the file.
 
 ## Moved
 Playlists, Play History, Favorites, Scrobble Queue, Modules, Artwork Registry, Artwork Choices, Tag Overrides, Link Cache, Merge Groups, Silence Cache, settings.json (`FileDefaults`).

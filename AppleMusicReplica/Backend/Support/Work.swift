@@ -5,9 +5,15 @@ enum Work {
 
     final class Lane: Sendable {
         private let queue: DispatchQueue
+        private nonisolated(unsafe) let key = DispatchSpecificKey<Void>()
 
         init(_ label: String) {
             queue = DispatchQueue(label: label, qos: .utility)
+            queue.setSpecific(key: key, value: ())
+        }
+
+        var isCurrent: Bool {
+            DispatchQueue.getSpecific(key: key) != nil
         }
 
         func write(_ body: @escaping @Sendable () -> Void) {

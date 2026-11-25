@@ -206,7 +206,6 @@ enum DatabaseStore {
                 }
             }
         }
-        tagOverridesFile.flush()
     }
 
     /// Database half of `setTagOverrides`: re-apply to every row + persist.
@@ -326,7 +325,6 @@ enum DatabaseStore {
         dbWriteLock.lock()
         defer { dbWriteLock.unlock() }
         mergeGroupsFile.save(records)
-        mergeGroupsFile.flush()
     }
 
     /// Trim-silence results keyed by file path (`Documents/Silence Cache.json`).
@@ -732,7 +730,7 @@ enum DatabaseStore {
         for path in removed { fresh.removeValue(forKey: path) }
         for (path, entry) in upserted { fresh[path] = entry }
         let saved = persist(entries: fresh)
-        databaseFile.flush()
+        Work.io.flushBlocking()
         return saved
     }
 
