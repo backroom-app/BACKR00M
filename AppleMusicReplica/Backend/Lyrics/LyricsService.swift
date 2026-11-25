@@ -333,7 +333,7 @@ enum LyricsService {
     /// the sidecar first). Called by the downloader right after each save.
     static func carryLyrics(fromItemID sourceID: String, toLocalAudio audioURL: URL) {
         guard let sheet = loadAutoSavedLyrics(forID: sourceID) else { return }
-        let localID = "local.\(audioURL.path)"
+        let localID = DatabaseStore.localID(audioURL)
         lyricFiles.save(sheet, as: lyricFileName(for: localID))
         let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
         if !FileManager.default.fileExists(atPath: lrcURL.path) {
