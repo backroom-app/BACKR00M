@@ -727,7 +727,7 @@ struct LocalArtistCatalogView: View {
                     .allowsHitTesting(false)
             }
         }
-        .gesture(HorizontalPageSwipe(pageCount: list.count, onChanged: swipeChanged, onEnded: swipeEnded))
+        .pageSwipe(pageCount: list.count, onChanged: swipeChanged, onEnded: swipeEnded)
         .overlay {
             if list.count > 1 {
                 StatsPageDots(count: list.count, index: index)

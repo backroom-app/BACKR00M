@@ -293,7 +293,7 @@ struct RadioView: View {
             // horizontal drag and then CANCELS the touch in the rows (no
             // accidental taps); a vertical drag makes it fail at once, so the
             // scroll view keeps vertical scrolling.
-            .gesture(HorizontalPageSwipe(pageCount: Page.allCases.count, onChanged: swipeChanged, onEnded: swipeEnded))
+            .pageSwipe(pageCount: Page.allCases.count, onChanged: swipeChanged, onEnded: swipeEnded)
             .overlay { StatsPageDots(count: Page.allCases.count,
                                      index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
@@ -405,17 +405,7 @@ struct RadioView: View {
     }
 
     private func headerStat(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(label)
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
+        StatNumber(value: value, label: label)
     }
 
     /// Search's row chevron, local copy — `chevron()` itself is private to
@@ -810,10 +800,7 @@ struct RadioView: View {
     private var recentPlays: some View {
         let recent = Array(history.entries.prefix(50))
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Recently Played")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
+            StatsSectionTitle("Recently Played")
 
             if recent.isEmpty {
                 emptyHint("Songs you play will show up here.")
@@ -893,6 +880,13 @@ struct RadioView: View {
 /// and `cancelsTouchesInView` then cancels the touch in whatever row the
 /// finger started on, so a swipe never ends as a tap. Vertical drags fail it
 /// immediately and the scroll view scrolls as usual.
+extension View {
+    func pageSwipe(pageCount: Int, onChanged: @escaping (CGFloat) -> Void, onEnded: @escaping (CGFloat) -> Void) -> some View {
+        contentShape(Rectangle())
+            .gesture(HorizontalPageSwipe(pageCount: pageCount, onChanged: onChanged, onEnded: onEnded))
+    }
+}
+
 struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     let pageCount: Int
     let onChanged: (CGFloat) -> Void

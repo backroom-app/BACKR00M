@@ -65,7 +65,7 @@ struct SwipePager<Page: View>: View {
             }
         }
         .clipShape(SidesOnlyClip())
-        .gesture(HorizontalPageSwipe(pageCount: count, onChanged: swipeChanged, onEnded: swipeEnded))
+        .pageSwipe(pageCount: count, onChanged: swipeChanged, onEnded: swipeEnded)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { drag.pageWidth = $0 }
         .onChange(of: PagerProgress(neighbor: neighborIndex, fraction: heightProgress), initial: true) { _, progress in
             onProgress(progress)
