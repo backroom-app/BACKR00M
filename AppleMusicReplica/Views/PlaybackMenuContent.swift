@@ -60,6 +60,11 @@ func amrPlainMenusOn() -> Bool {
 /// coordinator's latest snapshot — the menu itself is set once, so drags
 /// never stutter. NOTE: private API (`UICustomViewMenuElement`), personal
 /// builds only.
+enum AccessoryCircle {
+    static let fill = UIColor.white.withAlphaComponent(0.1)
+    static let diameter: CGFloat = 32
+}
+
 struct DotMenuButton: UIViewRepresentable {
     var favorited: Bool
     var enabled: Bool
@@ -76,8 +81,8 @@ struct DotMenuButton: UIViewRepresentable {
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
-        if !plain { button.backgroundColor = UIColor.white.withAlphaComponent(0.1) }
-        button.layer.cornerRadius = 16
+        if !plain { button.backgroundColor = AccessoryCircle.fill }
+        button.layer.cornerRadius = AccessoryCircle.diameter / 2
         button.tintColor = amrPlainMenusOn() || plain ? .white : nil
         let config = plain
             ? UIImage.SymbolConfiguration(pointSize: 16, weight: .bold)
