@@ -49,7 +49,6 @@ struct ModulesScreen: View {
                     .submitLabel(.go)
                     .onSubmit { addCustom() }
             }
-            .boxAboveAction()
             ListActionSection(footer: message) {
                 Button("Add Module") { addCustom() }
                     .buttonStyle(.universal)
@@ -66,6 +65,7 @@ struct ModulesScreen: View {
                 }
             }
         }
+        .listBoxGap()
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: Double.self) { $0.contentSize.height } action: { _, height in
             onContentHeight?(height)
@@ -271,7 +271,6 @@ private struct ModuleSettingsView: View {
                     }
                 }
             }
-            .boxAboveAction()
 
             ListActionSection {
                 DestructiveButton("Remove Module") {
@@ -280,6 +279,7 @@ private struct ModuleSettingsView: View {
                 }
             }
         }
+        .listBoxGap()
         .navigationTitle(module.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

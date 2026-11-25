@@ -27,6 +27,7 @@ struct LegalListView: View {
         List(LegalDoc.allCases) { doc in
             NavigationLink(doc.title) { LegalDocView(doc: doc) }
         }
+        .listBoxGap()
         .navigationTitle("Legal")
     }
 }

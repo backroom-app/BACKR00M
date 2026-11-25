@@ -103,6 +103,7 @@ struct AlbumMergerView: View {
                 nameSection
                 albumsSection
             }
+        .listBoxGap()
             .listStyle(.insetGrouped)
             .tint(ModSettings.accent)
             .environment(\.editMode, .constant(.active))

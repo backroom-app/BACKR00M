@@ -624,6 +624,7 @@ private struct NewArtistGroupSheet: View {
                     }
                 }
             }
+            .listBoxGap()
             .environment(\.editMode, .constant(.active))
             .controlAccent()
             .navigationTitle("New Group")
