@@ -13,6 +13,14 @@ if grep -n -i -E 'alex|xcode|cursor|autofix|tweet|granola|willow|openai' ./*.htm
   echo "FAIL: reference-site wording left in website/"
   status=1
 fi
+if grep -n -E 'menu-toggle|mobile-nav' ./*.html ./site.js ./styles.css; then
+  echo "FAIL: website toolbar links go in the toolbar, never a menu button"
+  status=1
+fi
+if python3 -c "import glob,re,sys;e=re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u27BF]');b=[f for f in glob.glob('*.html')+['site.js'] if e.search(open(f).read())];print(*b);sys.exit(1 if b else 0)" | grep .; then
+  echo "FAIL: emoji on the website; use the shared .icon SVGs"
+  status=1
+fi
 if [ "$status" -eq 0 ]; then
   echo "OK: no placeholders, no proton.me, no reference-site wording in website/"
 fi
