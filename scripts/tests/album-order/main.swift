@@ -20,6 +20,15 @@ expect(ids(.recentlyAdded), ["c", "a", "b"], "recently added keeps the newest fi
 expect(ids(.title), ["a", "b", "c"], "title ignores case")
 expect(ids(.artist), ["b", "c", "a"], "artist A to Z")
 expect(ids(.year), ["c", "b", "a"], "year newest first")
+let collab = [
+    AlbumSortKeys(id: "carti", title: "Die Lit", artist: "Playboi Carti", year: nil, collaborators: ["Playboi Carti"]),
+    AlbumSortKeys(id: "both", title: "16*29", artist: "Playboi Carti, Lil Uzi Vert", year: nil,
+                  collaborators: ["Playboi Carti", "Lil Uzi Vert"]),
+    AlbumSortKeys(id: "uzi", title: "Eternal Atake", artist: "Lil Uzi Vert", year: nil, collaborators: ["Lil Uzi Vert"]),
+    AlbumSortKeys(id: "trio", title: "Trio", artist: "A, B, Z", year: nil, collaborators: ["A", "B", "Z"]),
+]
+expect(AlbumOrder.arrange(collab, sort: .artist, saved: [], keys: { $0 }).map(\.id), ["trio", "uzi", "both", "carti"],
+       "an album by exactly two artists sits between them; three or more sort like any album")
 expect(ids(.custom, saved: ["b", "c", "a"]), ["b", "c", "a"], "custom keeps the saved order")
 expect(ids(.custom, saved: ["b", "gone", "a"]), ["c", "b", "a"], "new albums go on top, deleted ones drop out")
 expect(ids(.custom, saved: []), ["c", "a", "b"], "no saved order falls back to recently added")
