@@ -19,7 +19,9 @@ One main-actor `@Observable LibraryState` (Backend/State/LibraryState.swift) hol
 - Queue: `queue`, `queuePosition`, `nowPlaying`
 
 ## Changes
-`albums`, `tags`, `merge`, `cover`, `favorite`, `favorites`, `playlist`, `playlistDeleted`, `playlists`, `download`, `downloads`, `queue`.
+`albums`, `tags`, `merge`, `unmerge`, `cover`, `favorite`, `favorites`, `remember`, `playlist`, `playlistDeleted`, `playlistItemRemoved`, `playlistArtwork`, `playlists`, `download`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`.
+
+Non-view code that must react to a refresh or a new album index calls `LibraryState.shared.watch(.refreshed / .albumIndexChanged) { ...; return keepWatching }`. Views read the counters in `body`.
 
 ## Who feeds it today
 - `MediaLibrary` is the loader: every published album list goes in as `.albums`.
