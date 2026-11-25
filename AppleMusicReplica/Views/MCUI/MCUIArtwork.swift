@@ -48,17 +48,6 @@ extension MCUI {
 
 
 extension MCUI {
-    @Observable final class Presentation {
-        var hasBeenPresented: Bool
-        var isMiniPlayerInstalled: Bool   // 0x1ce010e74
-        var playerStyle: NPVM.PlayerStyle        // 0x1cdf35360, 0x1ce1fc448
-        init(hasBeenPresented: Bool, isMiniPlayerInstalled: Bool, playerStyle: NPVM.PlayerStyle) {
-            self.hasBeenPresented = hasBeenPresented
-            self.isMiniPlayerInstalled = isMiniPlayerInstalled
-            self.playerStyle = playerStyle
-        }
-    }
-
     @Observable final class MiniPlayerAppearance {
         var isSubdued: Bool
         var isFloating: Bool
