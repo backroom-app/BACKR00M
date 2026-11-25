@@ -41,7 +41,14 @@
       requestAnimationFrame(step);
     };
     var heroQuiet = null;
+    var lastSize = 0;
+    var prevSize = 0;
     window.addEventListener('wheel', function (event) {
+      var size = Math.abs(event.deltaY);
+      var rising = size > lastSize && lastSize > prevSize;
+      if (heroQuiet && !settling && (rising || size > lastSize * 1.5 + 4)) { clearTimeout(heroQuiet); heroQuiet = null; }
+      prevSize = lastSize;
+      lastSize = size;
       var stop = screensStop();
       var y = window.scrollY;
       var down = event.deltaY > 0;
