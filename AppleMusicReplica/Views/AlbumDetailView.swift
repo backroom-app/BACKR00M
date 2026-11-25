@@ -427,6 +427,7 @@ struct AlbumDetailView: View {
             }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .forcedEditMode(editCart?.reordering == true)
         // Fill the page even when the album has no cover. An art-less album
         // used to lay out narrower than a covered one: its header rule
         // measured 35.00-354.67 against the normal 20.00-369.67 and every
@@ -784,7 +785,6 @@ struct AlbumDetailView: View {
     private func artistsText(light: Bool) -> some View {
         if opensArtistPage && !light {
             artistsLine
-                .contentShape(Rectangle())
                 .onTapGesture { tapArtists() }
                 .popover(isPresented: $showArtists) {
                     AlbumArtistsPopover(names: ArtistCredits.names(album.artists)) { name in
@@ -815,6 +815,7 @@ struct AlbumDetailView: View {
             .foregroundStyle(.white)
             .lineLimit(1)
             .frame(height: 18.0, alignment: .top)
+            .contentShape(Rectangle())
             // Reference: title cap bottom 411.67 -> artist ink top 425.33 =
             // 13.67pt of air. Ours measured 8.67 (owner: "no gap … its
             // missing the 13.33 gap"). +6.34 hands back the title's own
@@ -1128,8 +1129,8 @@ struct AlbumDetailView: View {
                     recordsFirstRow: isFirstSection && index == 0)
                 .albumDrawMark("tracklist", generation: drawGeneration)
             }
-            .onMove(perform: onReorderSongs != nil
-                ? { from, to in performMove(fromOffsets: from, toOffset: to) }
+            .onMove(perform: onReorderSongs != nil || editCart?.reordering == true
+                ? { from, to in performMove(section: section, fromOffsets: from, toOffset: to) }
                 : nil)
         }
         // -8.67, not 0: with 0 the plain list still left a 5.67 band between
@@ -1279,11 +1280,18 @@ struct AlbumDetailView: View {
         .plainMenuTint()
     }
 
-    private func performMove(fromOffsets: IndexSet, toOffset: Int) {
-        guard onReorderSongs != nil else { return }
-        songs.move(fromOffsets: fromOffsets, toOffset: toOffset)
+    private func performMove(section: AlbumSection, fromOffsets: IndexSet, toOffset: Int) {
+        var block = section.songs
+        block.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        let blockIDs = Set(section.songs.map(\.id))
+        var rest = block.makeIterator()
+        songs = songs.map { blockIDs.contains($0.id) ? (rest.next() ?? $0) : $0 }
         let ids = songs.compactMap(\.sourceID)
-        onReorderSongs?(ids)
+        if let onReorderSongs {
+            onReorderSongs(ids)
+        } else if let editCart, editCart.reordering {
+            editCart.onReorder(ids)
+        }
     }
 
     // MARK: - song row actions (long-press)
@@ -1330,6 +1338,15 @@ struct AlbumDetailView: View {
                     onShowSongInfo?(song)
                 } label: {
                     Label("Track Info…", systemImage: "info.circle")
+                }
+            }
+            if let editCart, editCart.reordering, !editCart.moveTargets.isEmpty {
+                Menu {
+                    ForEach(editCart.moveTargets) { target in
+                        Button(target.title) { editCart.onMoveSong(song, target.id) }
+                    }
+                } label: {
+                    Label("Move to Album", systemImage: "arrow.right.circle")
                 }
             }
             let duplicates = duplicateCopies?(song) ?? []
@@ -2914,6 +2931,15 @@ struct AlbumEditCart {
     var editingCover = false
     var onChoosePhoto: () -> Void = {}
     var onPasteCover: () -> Void = {}
+    var reordering = false
+    var onReorder: ([String]) -> Void = { _ in }
+    var moveTargets: [AlbumMoveTarget] = []
+    var onMoveSong: (Song, String) -> Void = { _, _ in }
+}
+
+struct AlbumMoveTarget: Identifiable, Hashable {
+    let id: String
+    let title: String
 }
 
 struct CoverEditButtons: View {
@@ -2946,5 +2972,16 @@ struct CoverEditButtons: View {
                 .glassEffect(.clear.interactive(), in: .capsule)
         }
         .buttonStyle(.plain)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func forcedEditMode(_ on: Bool) -> some View {
+        if on {
+            environment(\.editMode, .constant(.active))
+        } else {
+            self
+        }
     }
 }

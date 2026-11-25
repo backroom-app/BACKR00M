@@ -100,10 +100,10 @@ final class AlbumEditDraft {
         replay(next)
     }
 
-    func moveSongs(from source: IndexSet, to destination: Int) {
-        var rows = staying
-        rows.move(fromOffsets: source, toOffset: destination)
-        fields.order = rows + leaving
+    func setOrder(_ ids: [String]) {
+        let known = Set(fields.order)
+        let rows = ids.filter { known.contains($0) && fields.moves[$0] == nil }
+        fields.order = rows + staying.filter { !rows.contains($0) } + leaving
     }
 
     func send(_ songID: String, to albumID: String?) {
@@ -191,12 +191,11 @@ final class AlbumEditDraft {
 
 struct AlbumEditPanel: View {
     let draft: AlbumEditDraft
-    let onCollapse: () -> Void
+    let onClose: () -> Void
 
-    enum Tab: Hashable { case info, trim }
+    enum Tab: Hashable { case info, trim, merge }
 
     @State private var tab: Tab = .info
-    @State private var showMerge = false
     private let state = LibraryState.shared
 
     private var album: LocalAlbum? { state.album(draft.albumID) }
@@ -206,10 +205,13 @@ struct AlbumEditPanel: View {
             Group {
                 switch tab {
                 case .info:
-                    AlbumInfoEditor(draft: draft, onMergeAll: { showMerge = true })
+                    AlbumInfoEditor(draft: draft)
                 case .trim:
                     TrimManagerView(scope: album.map { AlbumPresentation.canonicalOrder($0.tracks).map(\.id) } ?? [],
                                     title: album?.title ?? "")
+                        .id(draft.albumID)
+                case .merge:
+                    AlbumMergerView(sourceAlbum: album)
                         .id(draft.albumID)
                 }
             }
@@ -217,6 +219,7 @@ struct AlbumEditPanel: View {
                 Picker("Section", selection: $tab) {
                     Text("Album Info").tag(Tab.info)
                     Text("Trim Silence").tag(Tab.trim)
+                    Text("Merge").tag(Tab.merge)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
@@ -227,8 +230,8 @@ struct AlbumEditPanel: View {
             .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    Button(action: onCollapse) {
-                        Image(systemName: "arrow.down.right.and.arrow.up.left")
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
                     }
                     Button { draft.undo() } label: {
                         Image(systemName: "arrow.uturn.backward")
@@ -248,23 +251,13 @@ struct AlbumEditPanel: View {
         }
         .tint(nil)
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showMerge) {
-            AlbumMergerSheet(sourceAlbum: album)
-        }
     }
 }
 
 private struct AlbumInfoEditor: View {
     @Bindable var draft: AlbumEditDraft
-    let onMergeAll: () -> Void
     @State private var confirmReset = false
     private let state = LibraryState.shared
-
-    private var otherAlbums: [LocalAlbum] {
-        state.albumIDs.compactMap(state.album)
-            .filter { $0.id != state.resolve(draft.albumID) }
-            .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-    }
 
     var body: some View {
         Form {
@@ -276,30 +269,12 @@ private struct AlbumInfoEditor: View {
                     .keyboardType(.numberPad)
             }
 
-            Section {
-                ForEach(Array(draft.staying.enumerated()), id: \.element) { index, id in
-                    songRow(id, number: index + 1)
-                }
-                .onMove { draft.moveSongs(from: $0, to: $1) }
-            } header: {
-                Text("Songs")
-            } footer: {
-                Text("Drag to reorder. Tap the arrow on a song to move it to another album.")
-            }
-
             if !draft.leaving.isEmpty {
-                Section("Moving Out") {
+                Section("Moving to Other Albums") {
                     ForEach(draft.leaving, id: \.self) { id in
                         leavingRow(id)
                     }
                 }
-            }
-
-            ListActionSection {
-                Button(action: onMergeAll) {
-                    Label("Merge Into Another Album", systemImage: "arrow.triangle.merge")
-                }
-                .buttonStyle(.glassPill)
             }
 
             ListActionSection {
@@ -310,7 +285,6 @@ private struct AlbumInfoEditor: View {
             }
         }
         .listBoxGap()
-        .environment(\.editMode, .constant(.active))
         .alert("Reset this album's tags?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) {
                 if let album = state.album(draft.albumID) { AlbumEdits.resetTags(of: album) }
@@ -328,37 +302,6 @@ private struct AlbumInfoEditor: View {
         }
     }
 
-    private func songRow(_ id: String, number: Int) -> some View {
-        let song = state.song(id)
-        return HStack(spacing: 12) {
-            Text("\(number)")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(minWidth: 20, alignment: .trailing)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(song?.displayTitle ?? "")
-                    .lineLimit(1)
-                Text(song?.displayArtist ?? "")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            Menu {
-                Section("Move to Album") {
-                    ForEach(otherAlbums) { target in
-                        Button(target.title) { draft.send(id, to: target.id) }
-                    }
-                }
-            } label: {
-                Image(systemName: "arrow.right.circle")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-            }
-            .tint(.primary)
-        }
-    }
-
     private func leavingRow(_ id: String) -> some View {
         let song = state.song(id)
         let target = draft.fields.moves[id].flatMap(state.album)
@@ -367,7 +310,6 @@ private struct AlbumInfoEditor: View {
             Button("Keep") { draft.send(id, to: nil) }
                 .buttonStyle(.glassPillCompact)
         }
-        .moveDisabled(true)
     }
 }
 
@@ -384,5 +326,16 @@ struct AlbumEditDot: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .circle)
+    }
+}
+
+extension AlbumEditDraft {
+    static func moveTargets(excluding albumID: String) -> [AlbumMoveTarget] {
+        let state = LibraryState.shared
+        let own = state.resolve(albumID)
+        return state.albumIDs.compactMap(state.album)
+            .filter { $0.id != own }
+            .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            .map { AlbumMoveTarget(id: $0.id, title: $0.title) }
     }
 }
