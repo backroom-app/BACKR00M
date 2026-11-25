@@ -289,14 +289,13 @@ struct ActionWheel: View {
             ticksPerHalfTurn = Self.ticks
             PageSwipeHaptic.prepare()
         }
-        if drag.changed(dx, index: 1, count: 3) { PageSwipeHaptic.fire() }
+        _ = drag.changed(dx, index: 1, count: 3)
         if dx != 0 { heading = dx < 0 ? 1 : -1 }
         turn(to: base + Double(min(1, max(-1, dx / Self.span))) * 180)
     }
 
     private func ended(_ velocity: CGFloat) {
-        let (target, haptic) = drag.ended(velocity: velocity, index: 1, count: 3)
-        if haptic { PageSwipeHaptic.fire() }
+        let (target, _) = drag.ended(velocity: velocity, index: 1, count: 3)
         let dest: Double
         if target == 1 {
             dest = (angle / 180).rounded() * 180
