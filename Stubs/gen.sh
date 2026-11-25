@@ -3,7 +3,6 @@
 #   MediaCoreUI    Apple's private framework (symbols in MediaCoreUI.framework/MediaCoreUI.tbd, weak-linked)
 #   SwiftUIPrivate SwiftUI types SwiftUICore exports but no SDK interface declares; they mangle as module
 #                  SwiftUI (@_originallyDefinedIn), so they link to the real SwiftUI with no extra framework.
-#   _SwiftMedia_SwiftUI  Apple's private iOS 27 framework (symbols in _SwiftMedia_SwiftUI.framework/_SwiftMedia_SwiftUI.tbd, weak-linked)
 set -euo pipefail
 cd "$(dirname "$0")"
 T=$(mktemp -d)
