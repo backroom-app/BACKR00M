@@ -163,6 +163,7 @@ final class MusicBackend: ObservableObject {
                 }
             }
         }
+        LibraryMirrors.watch(player)
     }
 
     /// Call once at launch: make the Files-app folder visible, rehydrate any

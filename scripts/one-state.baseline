@@ -1,0 +1,30 @@
+AppleMusicReplica/Backend/Create/CreateService.swift	PlaylistStore.shared.remove(itemID: item.id, from: playlist.id)
+AppleMusicReplica/Backend/Local/ArtworkStore.swift	DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
+AppleMusicReplica/Backend/Local/AutoLibraryDownloader.swift	NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	DatabaseStore.setTagOverrides([savedURL.path: override])
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	NotificationCenter.default.post(name: .AMRDownloadBatchCompleted,
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	static let AMRDatabaseDidChange = Notification.Name("AMRDatabaseDidChange")
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	static let AMRDownloadBatchCompleted = Notification.Name("AMRDownloadBatchCompleted")
+AppleMusicReplica/Backend/Local/DatabaseStore.swift	static let AMRLibraryDidRefresh = Notification.Name("AMRLibraryDidRefresh")
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	albumIndexDidChange.send()
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	defer { NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil) }
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	forName: .AMRDatabaseDidChange, object: nil, queue: .main
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	if oldValue != isScanning { albumIndexDidChange.send() }
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	let albumIndexDidChange = PassthroughSubject<Void, Never>()
+AppleMusicReplica/Backend/Local/MediaLibrary.swift	NotificationCenter.default.post(name: .AMRLibraryDidRefresh, object: nil)
+AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift	forName: .AMRLibraryDidRefresh, object: nil, queue: .main
+AppleMusicReplica/Backend/Search/AlbumFactsStore.swift	PlaylistStore.shared.replaceArtwork(file: file, where: belongs)
+AppleMusicReplica/ContentView.swift	.onReceive(NotificationCenter.default.publisher(for: .AMRDownloadBatchCompleted)) { _ in
+AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.mergeAlbums(chosen, intoTitle: targetTitle, albumArtist: targetArtist)
+AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.mergeAlbums(group,
+AppleMusicReplica/Views/AlbumMergerView.swift	DatabaseStore.unmergeAlbums(recordID: record.id)
+AppleMusicReplica/Views/LocalAlbumView.swift	libraryWatch = library.albumIndexDidChange.sink { [weak self] in
+AppleMusicReplica/Views/OnlineAlbumView.swift	.onReceive(NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)) { _ in refreshInLibrary() }
+AppleMusicReplica/Views/OnlineAlbumView.swift	FavoritesStore.shared.remember(tracks)
+AppleMusicReplica/Views/OnlinePlaylistView.swift	.onChange(of: tracks) { FavoritesStore.shared.remember(tracks) }
+AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(nil, for: item)
+AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverride(ov, for: item)
+AppleMusicReplica/Views/TagEditorPopoverView.swift	DatabaseStore.setTagOverrides(updates)
+AppleMusicReplica/Views/TrackInfoPopoverView.swift	DatabaseStore.setTagOverride(ov, for: track)
