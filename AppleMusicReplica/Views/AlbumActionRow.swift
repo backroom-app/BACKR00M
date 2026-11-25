@@ -321,6 +321,7 @@ private struct WheelSlot: ViewModifier, Animatable {
             .scaleEffect(scale)
             .frame(width: width, height: height)
             .projectionEffect(ProjectionTransform(TiltedCapsule.transform(lean: lean, width: width, height: height)))
+            .clipShape(outline)
             .background(wide ? Color.white : Color.clear, in: outline)
             .glassEffect(.clear, in: outline)
             .opacity(lit)
