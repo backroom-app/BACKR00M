@@ -15,6 +15,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Go to Album / Go to Artist from the new player don't close it.
 - [ ] Add to Playlist from the new player opens full screen, should be half height.
 - [x] Open player grabber and content sat one status bar too low (spacing squeezed); fixed.
+- [ ] Playback bar grow/shrink not as smooth as the volume bar (paused: Apple Music's own scrubber replaces this one).
 
 ## Library and album
 - [ ] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
