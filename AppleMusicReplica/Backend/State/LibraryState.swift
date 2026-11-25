@@ -52,6 +52,7 @@ final class LibraryState {
     private(set) var listVersion = 0
     private(set) var renamed: [String: String] = [:]
     private(set) var favorites: Set<String> = []
+    private(set) var favoriteOrder: [String] = []
     private(set) var playlistIDs: [String] = []
     private(set) var playlistNames: [String: String] = [:]
     private(set) var playlists: [String: [String]] = [:]
@@ -87,8 +88,32 @@ final class LibraryState {
         versions[resolve(albumID)] ?? 0
     }
 
+    var contentVersion: Int {
+        var hasher = Hasher()
+        hasher.combine(listVersion)
+        hasher.combine(versions.values.reduce(0, +))
+        return hasher.finalize()
+    }
+
     func isFavorite(_ songID: String) -> Bool {
         favorites.contains(FavoritesStore.stableKey(songID))
+    }
+
+    var favoriteSongs: [MediaItem] {
+        var listed = Set<String>()
+        var result: [MediaItem] = []
+        for id in favoriteOrder where isFavorite(id) {
+            guard let item = song(id), listed.insert(item.id).inserted else { continue }
+            result.append(item)
+        }
+        guard result.count < favorites.count else { return result }
+        for album in albumIDs.compactMap({ albums[$0] }) {
+            for track in album.tracks where isFavorite(track.id) && !listed.contains(track.id) {
+                listed.insert(track.id)
+                result.append(songs[track.id] ?? track)
+            }
+        }
+        return result
     }
 
     func playlistSongs(_ id: String) -> [MediaItem] {
@@ -116,11 +141,19 @@ final class LibraryState {
         case .favorite(let item, let on):
             keep([item])
             let key = FavoritesStore.stableKey(item.id)
-            if on { favorites.insert(key) } else { favorites.remove(key) }
+            favoriteOrder.removeAll { FavoritesStore.stableKey($0) == key }
+            if on {
+                favorites.insert(key)
+                favoriteOrder.insert(item.id, at: 0)
+            } else {
+                favorites.remove(key)
+            }
             writer.favorite(item, on)
         case .favorites(let keys, let items):
             keep(items)
             if favorites != keys { favorites = keys }
+            let order = items.map(\.id)
+            if favoriteOrder != order { favoriteOrder = order }
         case .playlist(let playlist):
             store(playlist)
         case .playlistDeleted(let id):
