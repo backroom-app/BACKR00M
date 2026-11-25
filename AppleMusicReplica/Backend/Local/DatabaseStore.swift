@@ -572,7 +572,7 @@ enum DatabaseStore {
         guard changed else { return }
         databaseFile.save(rows)
         decodedByPath = nil
-        DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
+        MediaLibrary.databaseChanged()
         let addedIDs = items.map(\.id)
         Work.later(.utility) {
             await DatabaseStore.cacheLibraryArtwork(ids: addedIDs)
@@ -676,7 +676,7 @@ enum DatabaseStore {
         databaseFile.save(sorted)
         decodedByPath = entries
         mirrorLock.unlock()
-        DispatchQueue.main.async { NotificationCenter.default.post(name: .AMRDatabaseDidChange, object: nil) }
+        MediaLibrary.databaseChanged()
         print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
         return true
     }
@@ -1824,12 +1824,3 @@ final class OfflineDownloadManager: ObservableObject {
         return String(cleaned.prefix(90))
     }
 }
-
-// MARK: - Batch-completion notification (success haptic hook)
-
-extension Notification.Name {
-    /// Posted by every successful database write (`persist`, `addToLibrary`).
-    /// MediaLibrary republishes on it, so writers never call refresh by hand.
-    static let AMRDatabaseDidChange = Notification.Name("AMRDatabaseDidChange")
-}
-

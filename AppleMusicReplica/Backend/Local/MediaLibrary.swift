@@ -170,13 +170,10 @@ final class MediaLibrary: ObservableObject {
         }
         rebuildAlbumIndex()
         LibraryState.shared.apply(.albums(albums))
-        // Any database write republishes the library (coalesced), so no
-        // writer has to remember a refresh call.
-        NotificationCenter.default.addObserver(
-            forName: .AMRDatabaseDidChange, object: nil, queue: .main
-        ) { _ in
-            Task { @MainActor in MediaLibrary.shared.scheduleRepublish() }
-        }
+    }
+
+    nonisolated static func databaseChanged() {
+        Task { @MainActor in shared.scheduleRepublish() }
     }
 
     private func loadInBackground() async {
