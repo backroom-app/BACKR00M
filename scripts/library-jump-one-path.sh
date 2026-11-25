@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd "${0:A:h}/.."
+cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 hits=$(grep -rnE 'TrackDestination\.(album|artist)\(for:' AppleMusicReplica --include='*.swift' | grep -v 'LibraryJump\.shared\.open(await TrackDestination')
 hits+=$(grep -rnE '\.sheet\(item: \$destination\)' AppleMusicReplica --include='*.swift')
 if [[ -n "$hits" ]]; then
