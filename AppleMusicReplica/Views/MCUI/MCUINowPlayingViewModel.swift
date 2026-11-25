@@ -78,29 +78,79 @@ enum NPVM {
         case expanding, expandingAfterCancelledDismissal, expanded, dismissingInteractively, collapsing, collapsed
     }
     // 0x1ce239954
-    struct BackgroundArtworkViewGeometry {
+    struct BackgroundArtworkViewGeometry: Equatable {   // 0x1cdf5e760
         var size: CGSize
         var displayScale: CGFloat
         var safeAreaInsets: EdgeInsets
         var layoutMargins: EdgeInsets
     }
     // 0x1ce239938
-    enum BackgroundArtworkVariant {
+    enum BackgroundArtworkVariant: Equatable {   // 0x1cdf5e828
         case regular(metadataTopY: CGFloat), regularExtendedWithHostedContent(metadataTopY: CGFloat), compact, compactLandscape
     }
     // 0x1ce23991c
-    struct BackgroundArtworkSnapshotInputs {
+    struct BackgroundArtworkSnapshotInputs: Equatable {   // 0x1cdf5e6f0, 0x1cdf5ea00
         var image: UIImage
         var viewGeometry: BackgroundArtworkViewGeometry
         var variant: BackgroundArtworkVariant
     }
+    // 0x1ee6b9720, 0x1ce217b40
+    @MainActor protocol BackgroundArtworkSnapshotter: AnyObject {
+        func fn_1ce1bca6c(_ inputs: BackgroundArtworkSnapshotInputs) async -> UIImage?
+    }
 
 @Observable final class BackgroundArtwork {
-    weak var snapshotter: UIViewController? = nil
     var _snapshotImage: UIImage? = nil
-    var snapshotInputs: BackgroundArtworkSnapshotInputs? = nil
-    var snapshotTask: Task<Void, Never>? = nil
-    var cancellables: Set<AnyCancellable> = []
+    @ObservationIgnored weak var snapshotter: (any BackgroundArtworkSnapshotter)? = nil
+    @ObservationIgnored var snapshotInputs: BackgroundArtworkSnapshotInputs? = nil
+    @ObservationIgnored var snapshotTask: Task<Void, Never>? = nil
+    @ObservationIgnored var cancellables: Set<AnyCancellable> = []
+
+    // 0x1cdf5ed04
+    init(artwork: Artwork, hostedContent: HostedContent, windowProperties: WindowProperties) {
+        _snapshotImage = nil   // 0x1cdf5edd4
+        snapshotter = nil   // 0x1cdf5ede4
+        snapshotTask = nil   // 0x1cdf5ede8
+        cancellables = []   // 0x1cdf5edf8
+        snapshotInputs = nil   // 0x1cdf5ee18
+        // 0x1cdf5ee28
+        let taskA = Task { @MainActor [weak self] in   // 0x1cdf5f068, 0x1ce1ee918, 0x1cdf5f360, 0x1cdf5ba10
+            let observations = Observations { fn_1cdf5d69c(windowProperties, artwork, hostedContent) }   // 0x1cdf5bc90, 0x1cdf5f668
+            for await inputs in observations.removeDuplicates() {   // 0x1cdf5bce0, 0x1cdf5bd2c, 0x1cdf5c030
+                guard let self else { continue }   // 0x1cdf5c9d4, 0x1cdf5ca94
+                self.snapshotInputs = inputs   // 0x1cdf5ca40
+                fn_1cdf5b094(self)   // 0x1cdf5ca78
+            }
+        }
+        cancellables.insert(AnyCancellable { taskA.cancel() })   // 0x1cdf5f0c0, 0x1cdf5f0d4
+        let taskB = Task { @MainActor [weak self] in   // 0x1cdf5f2b8, 0x1ce1ee938, 0x1cdf5f580, 0x1cdf5cfcc
+            for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification, object: nil) {   // 0x1cdf5d13c, 0x1cdf5d15c, 0x1e015fd08, 0x1cdf5d170, 0x1cdf5d244
+                if let self {   // 0x1cdf5d53c
+                    fn_1cdf5b094(self)   // 0x1cdf5d548
+                }
+            }
+        }
+        cancellables.insert(AnyCancellable { taskB.cancel() })   // 0x1cdf5f30c, 0x1cdf5f334
+    }
+}
+
+// 0x1cdf5d69c
+@MainActor func fn_1cdf5d69c(_ windowProperties: WindowProperties, _ artwork: Artwork, _ hostedContent: HostedContent) -> BackgroundArtworkSnapshotInputs? {
+    guard !windowProperties.isInteractivelyResizing else { return nil }   // 0x1cdf5d74c, 0x1cdf5d758
+    guard let treatment = artwork.displayedTreatment as? NowPlayingBackgroundStaticArtworkTreatment else { return nil }   // 0x1cdf5d7bc, 0x1cdf5d810
+    guard treatment.placements(for: windowProperties.deviceMetrics!).contains(.background) else { return nil }   // 0x1cdf5d87c, 0x1cdf5d8cc, 0x1cdf5d8fc
+    guard let image = treatment.image else { return nil }   // 0x1cdf5d910
+    let size = windowProperties.deviceMetrics!.size!   // 0x1cdf5d940, 0x1cdf5d968
+    let displayScale = windowProperties.displayScale   // 0x1cdf5d994, 0x1cdf5d99c
+    let safeAreaInsets = windowProperties.safeAreaInsets   // 0x1cdf5d9c4, 0x1cdf5d9cc
+    let layoutMargins = windowProperties.deviceMetrics!.layoutMargins   // 0x1cdf5d9f4, 0x1cdf5da0c
+    let deviceMetrics = windowProperties.deviceMetrics!   // 0x1cdf5da38, 0x1cdf5da50
+    let hasHostedContent = hostedContent.displayedContent != nil   // 0x1cdf5dad4, 0x1cdf5dae4
+    let variant = BackgroundArtworkVariant.fn_1cdf5f7b0(deviceMetrics, hasHostedContent)   // 0x1cdf5daf8
+    return BackgroundArtworkSnapshotInputs(
+        image: image,
+        viewGeometry: BackgroundArtworkViewGeometry(size: size, displayScale: displayScale, safeAreaInsets: safeAreaInsets, layoutMargins: layoutMargins),
+        variant: variant)   // 0x1cdf5db38
 }
 @Observable final class TrackSections {
     var sections: [Cell] = []   // 0x1cdec8844
@@ -154,9 +204,7 @@ enum NPVM {
     let currentItem: CurrentItem
     let backdrop: Backdrop
     let artwork: Artwork
-    #if MCUI_UNREAD
     let backgroundArtwork: BackgroundArtwork
-    #endif
     let miniPlayerMetadata: MiniPlayerMetadata
     let contextMenu: ContextMenu
     #if MCUI_APPLE_INTERNAL
@@ -168,9 +216,7 @@ enum NPVM {
     let miniPlayerNotice: MiniPlayerNotice
     let debug: Debug
     let trackSections: TrackSections
-    #if MCUI_UNREAD
     let appIntents: AppIntents
-    #endif
     let windowProperties: WindowProperties
     let activeScrubPositionSubject: PassthroughSubject<Double?, Never>
     let pendingTransition: PassthroughSubject<TransitionDestination?, Never>
@@ -202,9 +248,7 @@ enum NPVM {
         miniPlayerNotice = MiniPlayerNotice() // 0x1cdec8774
         debug = Debug() // 0x1cdec87ec
         trackSections = TrackSections() // 0x1cdec8830
-        #if MCUI_UNREAD
         appIntents = AppIntents() // 0x1cdec88a4
-        #endif
         activeScrubPositionSubject = PassthroughSubject<Double?, Never>() // 0x1cdec8910
         pendingTransition = PassthroughSubject<TransitionDestination?, Never>() // 0x1cdec8910
         volumeControl = VolumeControl() // 0x1cdec8920
@@ -216,9 +260,7 @@ enum NPVM {
         self.windowProperties = windowProperties
         let hostedContent = HostedContent(transportControls: transportControls, windowProperties: windowProperties) // 0x1cdec8a04
         self.hostedContent = hostedContent
-        #if MCUI_UNREAD
-        // 0x1cdec8a40
-        #endif
+        backgroundArtwork = BackgroundArtwork(artwork: artwork, hostedContent: hostedContent, windowProperties: windowProperties) // 0x1cdec8a40, 0x1cdf5ed04
     }
 }
 }
@@ -1129,7 +1171,6 @@ extension MCUI.NPVM.TrailingBadge: Equatable {                                  
 }
 #endif
 
-#if MCUI_UNREAD
 // 0x1ce14dc44, 0x1e0169448
 // 0x1ce14dc44
 // 0x1e0169450
@@ -1141,8 +1182,6 @@ extension MCUI.NPVM.TrailingBadge: Equatable {                                  
 // 0x1e0169450
 // 0x1d013e990, 0x1d0140050
 // 0x1d013fad0, 0x1d013ff30
-
-import Foundation
 
 // 0x1ce14dd50
 func fn_1ce14dd50<Value>(_ source: [URL: Value]) -> [URL: Value] {
@@ -1176,7 +1215,6 @@ func fn_1cded3bf0<Value>(_ key: String, _ storage: [String: Value]) -> Bool {
 
 // 0x1ce14dc44
 // 0x1cdeeee24
-import Foundation
 
 // 0x1cdeeee24
 // 0x1cdeeeee4, 0x1cdeeeee8
@@ -1191,11 +1229,76 @@ import Foundation
 // 0x1cdffb04c
 // 0x1cdffb04c
 
-import Observation
-
 // 0x1cdffb240
 
-#endif
+extension MCUI.NPVM.BackgroundArtworkVariant {
+    // 0x1cdf5f7b0
+    static func fn_1cdf5f7b0(_ deviceMetrics: MCUI.NPVM.DeviceMetrics, _ hasHostedContent: Bool) -> Self {
+        switch deviceMetrics.layout {   // 0x1cdf5f7d0
+        case .compact:
+            return .compact   // 0x1cdf5f8a4
+        case .compactLandscape:
+            return .compactLandscape   // 0x1cdf5f8a4
+        case .regular:
+            let base = deviceMetrics.fn_1cdf5e894()   // 0x1cdf5f8e8
+            let size = deviceMetrics.size!   // 0x1cdf5f8fc
+            let topY = size.height - deviceMetrics.layoutMargins.bottom - (base + 92 + 8 + MCUI.global_1e6378610.1)   // 0x1cdf5f908, 0x1e6366e30, 0x1e6378618
+            return .regular(metadataTopY: topY >= 0 ? topY : 0)   // 0x1cdf5f93c
+        case .regularExtended:
+            let base = deviceMetrics.fn_1cdf5e894()   // 0x1cdf5f838
+            let size = deviceMetrics.size!   // 0x1cdf5f84c
+            let topY = size.height - deviceMetrics.layoutMargins.bottom - (base + 84 + 8 + MCUI.global_1e6378610.1)   // 0x1cdf5f854, 0x1e6366e30, 0x1e6378618
+            let metadataTopY = topY >= 0 ? topY : 0   // 0x1cdf5f888
+            return hasHostedContent ? .regularExtendedWithHostedContent(metadataTopY: metadataTopY) : .regular(metadataTopY: metadataTopY)   // 0x1cdf5f890
+        case nil:
+            return .compact   // 0x1cdf5f948
+        }
+    }
+}
+
+// 0x1ce1ee968, 0x1ce1ee970, 0x1d0178390
+struct AsyncRemoveDuplicatesSequence<Base: AsyncSequence>: AsyncSequence {
+    typealias Element = Base.Element
+    typealias Failure = Base.Failure
+    let base: Base
+    let predicate: @Sendable (Element, Element) async -> Bool
+
+    struct Iterator: AsyncIteratorProtocol {
+        var iterator: Base.AsyncIterator
+        let predicate: @Sendable (Element, Element) async -> Bool
+        var last: Element?
+
+        // 0x1cdf5be18, 0x1cdf5c034, 0x1cdf5c130, 0x1cdf5c22c, 0x1cdf5c4a4, 0x1cdf5c590
+        mutating func next(isolation actor: isolated (any Actor)?) async throws(Base.Failure) -> Element? {
+            guard let last else {
+                last = try await iterator.next(isolation: actor)
+                return last
+            }
+            while let element = try await iterator.next(isolation: actor) {
+                if await !predicate(last, element) {
+                    self.last = element
+                    return element
+                }
+            }
+            return nil
+        }
+
+        mutating func next() async throws(Base.Failure) -> Element? {
+            try await next(isolation: nil)
+        }
+    }
+
+    func makeAsyncIterator() -> Iterator {
+        Iterator(iterator: base.makeAsyncIterator(), predicate: predicate, last: nil)
+    }
+}
+
+extension AsyncSequence where Element: Equatable {
+    // 0x1d0178390
+    func removeDuplicates() -> AsyncRemoveDuplicatesSequence<Self> {
+        AsyncRemoveDuplicatesSequence(base: self, predicate: { $0 == $1 })
+    }
+}
 // 0x1cdee44d4
 @MainActor private func unread_1cdffb234(_ apply: @MainActor () -> Void, _ onChange: @escaping @MainActor () -> Void) {
     withObservationTracking({ apply() }, onChange: { MainActor.assumeIsolated { onChange() } })
@@ -1221,28 +1324,9 @@ extension MCUI {
         Task.immediate(name: name, priority: priority, executorPreference: executorPreference, operation: operation)   // 0x1cdffd9f4, 0x1cdffdb2c, 0x1cdffdb4c
     }
 }
-#if MCUI_UNREAD
 // 0x1cdf5ed04
 // 0x1cdf5ed04
 // 0x1cdf5f33c
-
-extension NowPlayingViewModel.BackgroundArtwork {
-    init(artwork: Artwork, hostedContent: HostedContent, windowProperties: WindowProperties) {
-        _snapshotImage = nil // 0x1cdf5edd4
-        snapshotter = nil // 0x1cdf5ede4
-        snapshotTask = nil // 0x1cdf5ede8
-        cancellables = [] // 0x1cdf5edf8
-        snapshotInputs = nil // 0x1cdf5ee18
-        _$observationRegistrar = Any() // 0x1cdf5ee28
-        let taskA = Task<Void, Never>(priority: nil) { @MainActor [weak self] in // 0x1cdf5f068
-            // 0x1ce1ee918
-        }
-        cancellables.insert(AnyCancellable { taskA.cancel() }) // 0x1cdf5f538
-        let taskB = Task<Void, Never>(priority: nil) { @MainActor [weak self] in // 0x1cdf5f2b8
-            // 0x1ce1ee938
-        }
-        cancellables.insert(AnyCancellable { taskB.cancel() }) // 0x1cdf5fb44
-
         // 0x1cdf5ed60, 0x1cdf5ed70, 0x1cdeb0b54, 0x1e7913000, 0x1ce1f3000
         // 0x1cdeb0b54, 0x1e7913000
         // 0x1cdf5ed74, 0x1cdf5ed9c, 0x1e8d38a30
@@ -1337,97 +1421,14 @@ extension NowPlayingViewModel.BackgroundArtwork {
         // 0x1cdf5f338
 
         // 0x1cdf5f33c, 0x1cdf5f35c
-    }
-}
-#endif
 
-#if MCUI_UNREAD
-@discardableResult
-func fn_1cdebd834<T>(_ buf: UnsafeMutablePointer<T>) -> UnsafeMutablePointer<T> {
-    buf.deinitialize(count: 1)  // 0x1cdebd878
-    return buf  // 0x1cdebd87c
-}
-@discardableResult
-func fn_1cdf257ac<T>(_ src: UnsafePointer<T>, _ dest: UnsafeMutablePointer<T>) -> UnsafeMutablePointer<T> {
-    dest.initialize(to: src.pointee)  // 0x1cdf257f8
-    return dest  // 0x1cdf257fc
-}
-func wave9_viewModelInitPartA_0x1cdec849c() {
-    let vm = self  // 0x1cdec84b8
-    let primaryMetadata = PrimaryMetadata()  // 0x1cdec84d4
-    vm[0x10] = primaryMetadata  // 0x1cdec84d8
-    let metrics = Metrics()  // 0x1cdec84ec
-    // 0x1cdec84f8
-    let metricsInner = ClassAt_0x1cdeee5d4()  // 0x1cdec8504
-    metricsInner.handlers = [:]  // 0x1cdec8518
-    // 0x1cdec851c
-    metrics[0x10] = metricsInner  // 0x1cdec8520
-    metrics.registrar = Any()  // 0x1cdec8530
-    vm[0x18] = metrics  // 0x1cdec8534
-    let presentation = Presentation()  // 0x1cdec8550
-    vm[0x20] = presentation  // 0x1cdec8554
-    // 0x1cdec855c
-    let objAt28 = Lifecycle()  // 0x1cdec8568
-    objAt28[0x10] = 5  // 0x1cdec8574
-    // 0x1cdec857c
-    objAt28[Offset_0x1e790f000_0x778] = Any()  // 0x1cdec8584
-    vm[0x28] = objAt28  // 0x1cdec8588
-    let objAt30 = Geometry()  // 0x1cdec8590
-    let slotAt6c8 = objAt30.address(Offset_0x1e790d000_0x6c8)  // 0x1cdec85a8
-    // 0x1cdec85b4
-    let initialValueE: Set<NowPlayingGeometryIdentifier> = []  // 0x1cdec85b8
-    // 0x1cdec85cc
-    let type_0x1cdec85cc = call_0x1cdeb0b54(Ptr_0x1e790c208, Ptr_0x1ce215b70)  // 0x1cdec85d0
-    slotAt6c8 = Published<type_0x1cdec85cc>(initialValue: initialValueE)  // 0x1cdec85dc
-    vm[0x30] = objAt30  // 0x1cdec85e0
-    let objAt38 = CurrentItem()  // 0x1cdec85e8
-    let slotAtD90 = objAt38.address(Offset_0x1e7910000_0xd90)  // 0x1cdec8600
-    var tempSp30 = zeroBytes(40)  // 0x1cdec8610
-    var tempSp8 = Stack_0x1cdec8628  // 0x1cdec8628
-    fn_1cdf257ac(tempSp30, tempSp8)  // 0x1cdec8634
-    // 0x1cdec8640
-    let type_0x1cdec8640 = call_0x1cdeb0b54(Ptr_0x1e790c010, Ptr_0x1ce1f53e0)  // 0x1cdec8644
-    let initialValueF: CurrentItem.ID? = nil  // 0x1cdec8648
-    slotAtD90 = Published<type_0x1cdec8640>(initialValue: initialValueF)  // 0x1cdec8650
-    fn_1cdebd834(tempSp30)  // 0x1cdec8660
-    vm[0x38] = objAt38  // 0x1cdec8664
-    // 0x1cdec866c
-    let objAt40 = Backdrop()  // 0x1cdec8678
-    vm[0x40] = Init_0x1cdee05a8(objAt40)  // 0x1cdec8684
-    // 0x1cdec868c
-    let objH = ClassAt_0x1cded00f8()  // 0x1cdec8698
-    objH[0x10] = 0  // 0x1cdec86a0
-    // 0x1cdec86bc
-    objH[0x18] = Word_0x1e7926888_0  // 0x1cdec86c0
-    objH[0x20] = Word_0x1e7926888_8  // 0x1cdec86c0
-    objH[0x28] = 0  // 0x1cdec86c4
-    objH[0x30] = 0  // 0x1cdec86c4
-    objH[0x38] = 0x2fe  // 0x1cdec86cc
-    objH[0x3a] = 1  // 0x1cdec86d4
-    objH[0x40] = [MiniPlayerSubtitle.CopyField: String?]()  // 0x1cdec86dc
-    vm[0x58] = objH  // 0x1cdec86e4
-    // 0x1cdec86ec
-    let objI = ContextMenu()  // 0x1cdec86f8
-    objI[0x10] = 0  // 0x1cdec8700
-    // 0x1cdec8708
-    let slotAtE58 = objI.address(Offset_0x1e7910000_0xe58)  // 0x1cdec870c
-    slotAtE58 = Any()  // 0x1cdec871c
-    vm[0x60] = objI  // 0x1cdec8720
-    let objJ = TimeControl.self  // 0x1cdec8728
-    // 0x1cdec8734
-    vm[0x68] = fn_1cdee451c(objJ)  // 0x1cdec8740
-    let objK = ClassAt_0x1ce11a3d8()  // 0x1cdec8748
-    objK[0x10] = 0  // 0x1cdec8758
-    vm[0x80] = objK  // 0x1cdec875c
-    // 0x1cdec8764
-    let objAt88Type = MiniPlayerNotice.self  // 0x1cdec8764
-}
+// 0x1cdebd834
+// 0x1cdf257ac
 // 0x1cdec8770
 // 0x1cdf5ed04
 // 0x1cdf5f030
 // 0x1ce11a3e4
 // 0x1cdee451c
-#endif
 
 #if MCUI_NEEDS_MCUI
 extension MCUI {
