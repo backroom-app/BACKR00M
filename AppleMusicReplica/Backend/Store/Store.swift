@@ -122,7 +122,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private func keep(_ value: Value, for key: Key) {
         let now = Date()
         memory.set(Entry(value: value, stamped: now), for: key)
-        guard policy.shouldSave(value) else { return }
+        guard policy.persistence == .disk, policy.shouldSave(value) else { return }
         let disk = disk
         Work.io.write { disk.write(value, key: key, savedAt: now) }
     }
@@ -130,6 +130,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     func invalidate(_ key: Key) {
         loads[key] = nil
         memory.removeValue(forKey: key)
+        guard policy.persistence == .disk else { return }
         let disk = disk
         Work.io.write { disk.remove(key) }
     }
@@ -161,7 +162,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
                       _ run: StoreLoad<Value>,
                       _ loader: @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
         let disk = disk
-        if memory.peek(key) == nil, let saved = await Work.io.read({ disk.read(key) }),
+        if policy.persistence == .disk, memory.peek(key) == nil, let saved = await Work.io.read({ disk.read(key) }),
            loads[key]?.load === run, memory.peek(key) == nil {
             memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
         }
