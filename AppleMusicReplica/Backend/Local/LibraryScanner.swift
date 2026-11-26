@@ -218,22 +218,26 @@ enum LibraryScanner {
 
     static func mergingReparse(_ fresh: MediaItem, over old: MediaItem?,
                                fallbackTitle: String) -> (item: MediaItem, fromOldRow: Bool) {
-        guard let old,
-              fresh.albumTitle?.isEmpty != false || MediaItem.nonBlank(fresh.title) == nil,
-              MediaItem.nonBlank(old.title) != nil else { return (fresh, false) }
-        var kept = old
-        kept.artistName = MediaItem.coalesce(old.artistName, fresh.artistName) ?? fresh.artistName
-        kept.albumTitle = MediaItem.coalesce(old.albumTitle, fresh.albumTitle)
-        kept.albumArtistName = MediaItem.coalesce(old.albumArtistName, fresh.albumArtistName)
-        kept.duration = fresh.duration
-        kept.artworkURL = old.artworkURL ?? fresh.artworkURL
-        kept.source = fresh.source
-        kept.discNumber = old.discNumber ?? fresh.discNumber
-        kept.trackNumber = old.trackNumber ?? fresh.trackNumber
-        kept.genre = old.genre ?? fresh.genre
-        kept.year = old.year ?? fresh.year
-        kept.isrc = old.isrc ?? fresh.isrc
-        return (kept, true)
+        guard let old else { return (fresh, false) }
+        var out = fresh
+        out.isExplicit = old.isExplicit
+        out.isrc = fresh.isrc ?? old.isrc
+        out.dateAdded = old.dateAdded ?? fresh.dateAdded
+        guard fresh.albumTitle?.isEmpty != false || MediaItem.nonBlank(fresh.title) == nil,
+              MediaItem.nonBlank(old.title) != nil else { return (out, false) }
+        let titleFromTag = MediaItem.nonBlank(fresh.title).flatMap {
+            $0 == fallbackTitle || $0 == TrackNumberPrefix.stripped(fallbackTitle) ? nil : $0
+        }
+        out.title = titleFromTag ?? old.title
+        out.artistName = MediaItem.nonBlank(fresh.artistName) ?? old.artistName
+        out.albumTitle = MediaItem.nonBlank(fresh.albumTitle) ?? old.albumTitle
+        out.albumArtistName = MediaItem.nonBlank(fresh.albumArtistName) ?? old.albumArtistName
+        out.artworkURL = fresh.artworkURL ?? old.artworkURL
+        out.discNumber = fresh.discNumber ?? old.discNumber
+        out.trackNumber = fresh.trackNumber ?? old.trackNumber
+        out.genre = fresh.genre ?? old.genre
+        out.year = fresh.year ?? old.year
+        return (out, true)
     }
 
     static func identityKey(_ item: MediaItem) -> String {
