@@ -1,12 +1,30 @@
 import Foundation
 
 enum ModuleMoves {
-    static let moved: [String: String] = [
-        "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js":
-            "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js",
+    static let youtubeMusicDirect = "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js"
+
+    private static let moved: [String: String] = [
+        "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js": youtubeMusicDirect,
     ]
 
-    static let removed = ["audius", "torrentio"]
+    private static let removed = ["audius", "torrentio"]
+
+    static let hiddenFromSearch: Set<String> = ["internet-archive-audio"]
+
+    static func isSafeID(_ id: String) -> Bool {
+        !id.isEmpty && !id.contains("..")
+            && id.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) && $0.isASCII || "._-".unicodeScalars.contains($0) }
+    }
+
+    static func downloadProblem(status: Int) -> String? {
+        (200..<300).contains(status) ? nil : "That address answered with error \(status)."
+    }
+
+    static func admit(_ text: String) -> URL? {
+        guard let url = URL(string: current(text.trimmingCharacters(in: .whitespacesAndNewlines))),
+              url.scheme?.lowercased() == "https" else { return nil }
+        return url
+    }
 
     static func current(_ url: String) -> String {
         moved[url] ?? url
@@ -15,5 +33,38 @@ enum ModuleMoves {
     static func blocked(url: String, moduleID: String) -> Bool {
         let text = (url + " " + moduleID).lowercased()
         return removed.contains { text.contains($0) }
+    }
+}
+
+struct ModuleStreamLinks {
+    private var links: [String: URL] = [:]
+
+    func link(moduleID: String, trackID: String, at now: Date) -> URL? {
+        guard let url = links["\(moduleID):\(trackID)"] else { return nil }
+        if let expiry = Self.expiry(of: url), expiry <= now { return nil }
+        return url
+    }
+
+    static func expiry(of url: URL) -> Date? {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard let text = items.first(where: { $0.name == "expire" })?.value,
+              let seconds = TimeInterval(text) else { return nil }
+        return Date(timeIntervalSince1970: seconds)
+    }
+
+    mutating func keep(_ url: URL, moduleID: String, trackID: String) {
+        links["\(moduleID):\(trackID)"] = url
+    }
+
+    mutating func forget(_ url: URL) {
+        links = links.filter { $0.value != url }
+    }
+
+    mutating func forget(moduleID: String) {
+        links = links.filter { !$0.key.hasPrefix("\(moduleID):") }
+    }
+
+    mutating func removeAll() {
+        links.removeAll()
     }
 }

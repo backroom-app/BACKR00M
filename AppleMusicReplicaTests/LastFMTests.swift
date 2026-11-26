@@ -103,29 +103,31 @@ final class LastFMTests: XCTestCase {
 
 @MainActor
 final class CreateSessionStorageTests: XCTestCase {
+    private let service = CreateService(keychainPrefix: "test.create.")
+
     override func tearDown() {
-        KeychainStore.rawDelete(account: "create.session")
-        KeychainStore.rawDelete(account: "create.email")
-        KeychainStore.delete(account: "create.password")
-        KeychainStore.delete(account: "create.test.migrate")
+        KeychainStore.rawDelete(account: "test.create.session")
+        KeychainStore.rawDelete(account: "test.create.email")
+        KeychainStore.delete(account: "test.create.password")
+        KeychainStore.delete(account: "test.create.migrate")
         super.tearDown()
     }
 
     func testSignInSessionIsKeptInKeychain() throws {
         let json = Data(#"{"access_token":"a","refresh_token":"r","expires_in":3600,"user":{"email":"t@example.com"}}"#.utf8)
-        try CreateService.shared.store(tokenResponse: json, email: nil)
-        XCTAssertNotNil(KeychainStore.rawRead(account: "create.session"))
+        try service.store(tokenResponse: json, email: nil)
+        XCTAssertNotNil(KeychainStore.rawRead(account: "test.create.session"))
     }
 
     func testEmailIsKeptInKeychain() {
-        CreateService.shared.remember(email: "t@example.com", password: "p")
-        XCTAssertEqual(KeychainStore.rawRead(account: "create.email"), "t@example.com")
+        service.remember(email: "t@example.com", password: "p")
+        XCTAssertEqual(KeychainStore.rawRead(account: "test.create.email"), "t@example.com")
     }
 
     func testFileValueMovesIntoKeychainOnce() {
-        KeychainStore.save("kept", account: "create.test.migrate")
-        KeychainStore.moveFileValueToKeychain(account: "create.test.migrate")
-        XCTAssertEqual(KeychainStore.rawRead(account: "create.test.migrate"), "kept")
+        KeychainStore.save("kept", account: "test.create.migrate")
+        KeychainStore.moveFileValueToKeychain(account: "test.create.migrate")
+        XCTAssertEqual(KeychainStore.rawRead(account: "test.create.migrate"), "kept")
     }
 }
 
