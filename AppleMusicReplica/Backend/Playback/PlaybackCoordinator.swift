@@ -1023,7 +1023,6 @@ final class PlaybackCoordinator: ObservableObject {
         if isShuffled { queue = PlaybackRules.shuffleUpNext(queue, after: queuePosition) }
         cancelOverlap()
         schedulePreload()
-        if currentTrack != nil { persistSession() }
     }
 
     func setPlaying(_ playing: Bool) {
