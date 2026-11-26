@@ -45,4 +45,14 @@ final class AlbumQualityFileTests: XCTestCase {
         XCTAssertEqual(quality?.rows.map(\.title), ["Renamed"])
         XCTAssertEqual(AlbumQualityScanner.cached([renamed])?.rows.map(\.title), ["Renamed"])
     }
+
+    func testPreloadOfAnAlbumWithNothingSavedStartsNoLoad() async throws {
+        func misses() -> Int { CacheBook.rows.filter { $0.name == "AlbumQuality" }.map(\.misses).reduce(0, +) }
+        let song = try wav(rate: 44_100, bits: 16)
+        _ = AlbumQualityScanner.cached([song])
+        let before = misses()
+        await AlbumQualityScanner.preload([[song]])
+        XCTAssertEqual(misses(), before)
+        XCTAssertNil(AlbumQualityScanner.cached([song]))
+    }
 }
