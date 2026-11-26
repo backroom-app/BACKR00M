@@ -34,9 +34,10 @@ expect(decode(TrackSource.self, #"{"catalogTrack":{"provider":"p","trackID":"t",
        .catalogTrack(provider: "p", trackID: "t", streamURL: URL(string: "https://e.com/s")!), "saved catalog source")
 expect(decode(TrackSource.self, #"{"createTrack":{"trackID":"t"}}"#), .createTrack(trackID: "t"), "saved upload source")
 
-func catalog(_ id: String, provider: String = "tracker", host: String = "e.com", album: String? = nil) -> MediaItem {
+func catalog(_ id: String, provider: String = "tracker", trackID: String = "abc", host: String = "e.com",
+             album: String? = nil) -> MediaItem {
     MediaItem(id: id, title: "t", artistName: "a", albumTitle: album, albumArtistName: nil, duration: nil, artworkURL: nil,
-              source: .catalogTrack(provider: provider, trackID: "abc", streamURL: URL(string: "https://\(host)/s")!))
+              source: .catalogTrack(provider: provider, trackID: trackID, streamURL: URL(string: "https://\(host)/s")!))
 }
 let local = MediaItem(id: "local./x", title: "t", artistName: "a", albumTitle: "Era", albumArtistName: nil, duration: nil,
                       artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/x")))
@@ -47,7 +48,9 @@ expect(MediaItem.isTrackerProvider("tracker"), true, "tracker provider")
 expect(MediaItem.isTrackerProvider("artistgrid"), true, "old tracker provider in debug")
 expect(MediaItem.isTrackerProvider("apple"), false, "apple is not a tracker")
 expect(catalog("tracker.SHEET.abc").trackerSheetID, "SHEET", "sheet id")
-expect(catalog("tracker.SHEET.d2.abc").trackerSheetID, "SHEET", "sheet id with a dotted track id")
+expect(catalog("tracker.SHEET.d2.abc", trackID: "d2.abc").trackerSheetID, "SHEET", "sheet id with a dotted track id")
+expect(catalog("tracker.example.net.abc").trackerSheetID, "example.net", "a sheet id that is a web address keeps its dots")
+expect(catalog(MediaItem.trackerID(sheet: "example.net", trackID: "abc")).trackerSheetID, "example.net", "built ids read back")
 expect(catalog("tracker.S.abc", album: "Era").trackerEraName, "Era", "era name")
 expect(local.trackerEraName, nil, "a local row has no era")
 
