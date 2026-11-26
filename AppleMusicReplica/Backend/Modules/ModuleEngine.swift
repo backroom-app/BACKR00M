@@ -4,57 +4,24 @@ import CryptoKit
 import Security
 import os
 
-/// JavaScript host for 8SPINE modules.
-///
-/// A module is a plain JS script (`.8spine` or `.js`) whose body ends with
-/// `return { id, name, ..., searchTracks, getTrackStreamUrl, ... }`. Loading
-/// mirrors the community loaders (Jawsh777/8spine-modules tests): an
-/// `export const NAME = \`...\`` wrapper (the "built" distribution format) is
-/// unwrapped + unescaped, then the body runs inside a plain function whose
-/// result is the module object.
-///
-/// Modules expect a browser-ish host, so the context injects the three globals
-/// they rely on — `fetch`, `AsyncStorage`, `console` — bridged to Swift
-/// (URLSession / UserDefaults / os_log). Swift <-> JS async calls cross through
-/// JS promises; see `awaitJS`.
-///
-/// Threading: JavaScriptCore contexts are not thread-safe, so the whole engine
-/// lives on the main actor for now (module work is small; the heavy network
-/// happens natively off the JS thread). Safe to revisit if a module ever does
-/// CPU-bound JS.
 @MainActor
 final class ModuleEngine {
     static let shared = ModuleEngine()
 
-    // MARK: - Instances
-
-    /// Live module objects (id -> JS object), kept alive for the process.
     private var moduleObjects: [String: JSValue] = [:]
-    /// One JavaScript context PER MODULE (App Review 4.7: each plug-in sandboxed).
-    /// A shared context let any module call the storage bridge with another
-    /// module's prefix and read its cached credentials.
     private var contexts: [String: JSContext] = [:]
 
-    /// The storage namespace a context's bridges are bound to. Set by install()
-    /// once the module's id is known; native code applies it, so module code
-    /// can't choose (or spoof) another module's namespace.
     private final class StorageNamespace { var prefix: String? }
 
-    /// Only touched on the main thread (bridges always hop there first).
     private final class WeakContextBox: @unchecked Sendable {
         weak var value: JSContext?
         init(_ value: JSContext) { self.value = value }
     }
 
-    /// AsyncStorage bridge storage. Modules cache values here across launches
-    /// (the Apple Music animated module caches its web token). Prefix keeps it
-    /// out of the way of app settings.
     private static let storagePrefix = "moduleStorage."
     private let defaults = UserDefaults.standard
 
     private init() {}
-
-    // MARK: - Context setup
 
     private func makeContext(namespace: StorageNamespace) -> JSContext {
         let context = JSContext()!
@@ -67,36 +34,18 @@ final class ModuleEngine {
         return context
     }
 
-    /// Injects `fetch`, `AsyncStorage`, `console`, `setTimeout` as thin shims
-    /// Timers handed to module scripts. setTimeout returns an id and
-    /// clearTimeout cancels it — without this, every module delay/backoff
-    /// fired on the next main-loop turn and could never be cancelled.
     private var timerWork: [Int: DispatchWorkItem] = [:]
     private var nextTimerID = 1
-    /// over native functions (`__native*`). Response objects are built in JS
-    /// so modules get a real `.ok/.status/.json()/.text()` surface.
-    ///
-    /// JSValues are confined to the main thread (the engine's JS thread), so
-    /// callbacks handed to native are wrapped in `JSCallback` (unchecked
-    /// Sendable) and always invoked from `DispatchQueue.main`.
     private func installHostBridges(in context: JSContext, namespace: StorageNamespace) {
-        // Bridges pump this module's own context (weak: the context owns them).
-        // Boxed so the @Sendable fetch completion can carry it back to main.
         let ownContext = WeakContextBox(context)
         let log: @convention(block) (String) -> Void = { message in
             os_log("[Modules] %{public}@", message)
         }
         context.setObject(log, forKeyedSubscript: "__nativeLog" as NSString)
 
-        // fetch(url, opts) -> Promise<Response>
         let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak self] urlString, optsJSON, callback in
             guard let self else { return }
             let callbackBox = JSCallback(callback)
-            // Sandbox: modules may only reach http(s). A module script is
-            // third-party code (installed from arbitrary URLs) — file://
-            // would let it read the app's sandbox (Library Database.json,
-            // the scrobble queue) and exfiltrate it. Reject like a browser:
-            // the JS fetch promise rejects (err is non-null).
             guard let url = URL(string: urlString),
                   let scheme = url.scheme?.lowercased(),
                   scheme == "http" || scheme == "https" else {
@@ -111,16 +60,12 @@ final class ModuleEngine {
             Self.startFetch(url: urlString, options: opts) { response in
                 DispatchQueue.main.async {
                     callbackBox.value.call(withArguments: [NSNull(), response.jsonString() as NSString])
-                    // A fresh JS execution after the resolve lets JSCore drain
-                    // the promise microtask queue (resolving the module await).
                     ownContext.value?.evaluateScript("void 0")
                 }
             }
         }
         context.setObject(nativeFetch, forKeyedSubscript: "__nativeFetch" as NSString)
 
-        // Storage keys are namespaced HERE, by the module this context belongs to.
-        // Before install() knows the id, storage calls fail rather than guess.
         func storageKey(_ key: String) -> String? {
             namespace.prefix.map { Self.storagePrefix + $0 + key }
         }
@@ -168,8 +113,6 @@ final class ModuleEngine {
         context.setObject(nativeRemove, forKeyedSubscript: "__nativeRemove" as NSString)
 
         let nativeTimer: @convention(block) (Double, JSValue) -> Int = { [weak self] ms, callback in
-            // A fired timer re-enters JS, which also pumps the promise
-            // microtask queue (see awaitJS).
             guard let self else { return 0 }
             let id = self.nextTimerID
             self.nextTimerID += 1
@@ -240,7 +183,6 @@ final class ModuleEngine {
           globalThis.clearTimeout = function (id) { __nativeClearTimer(Number(id) || 0); };
         })();
         """
-        // crypto bridges (bytes cross as base64; JS wraps them in typed arrays).
         let nativeRandom: @convention(block) (Int) -> String = { count in
             var bytes = [UInt8](repeating: 0, count: max(0, min(count, 65536)))
             _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
@@ -276,11 +218,6 @@ final class ModuleEngine {
         context.evaluateScript(Self.webPolyfills)
     }
 
-    // MARK: - Native fetch
-
-    /// Non-isolated so the JS bridge can kick it off without an actor hop.
-    /// Never touches JSValues; hands the payload back on a background queue
-    /// (the caller hops to main before invoking the JS callback).
     private nonisolated static func startFetch(url urlString: String,
                                               options: [String: Any],
                                               completion: @escaping @Sendable (FetchResponsePayload) -> Void) {
@@ -312,7 +249,6 @@ final class ModuleEngine {
         if request.value(forHTTPHeaderField: "Accept") == nil {
             request.setValue("*/*", forHTTPHeaderField: "Accept")
         }
-        // `timeout` (ms) is a non-standard option real modules pass.
         if let ms = (options["timeout"] as? NSNumber)?.doubleValue, ms > 0 {
             request.timeoutInterval = ms / 1000
         } else {
@@ -323,7 +259,6 @@ final class ModuleEngine {
             let http = response as? HTTPURLResponse
             let status = http?.statusCode ?? 0
             let data = data ?? Data()
-            // Decode text leniently; JSON bodies dominate in this ecosystem.
             let text = String(data: data, encoding: .utf8)
                 ?? String(data: data, encoding: .isoLatin1)
                 ?? ""
@@ -340,16 +275,11 @@ final class ModuleEngine {
         }.resume()
     }
 
-    /// A JS function value handed to native. JSValue is confined to the main
-    /// thread (the engine's JS thread); this unchecked box exists only so the
-    /// value can be carried through Sendable async hops — always invoked from
-    /// `DispatchQueue.main`.
     private final class JSCallback: @unchecked Sendable {
         let value: JSValue
         init(_ value: JSValue) { self.value = value }
     }
 
-    /// Generic main-thread-confined JSValue carrier (for continuation resumes).
     private final class JSValueBox: @unchecked Sendable {
         let value: JSValue
         init(_ value: JSValue) { self.value = value }
@@ -382,24 +312,10 @@ final class ModuleEngine {
         }
     }
 
-    // MARK: - Install / remove
-
-    /// Evaluate a module script and register its exported object. Mirrors the
-    /// community loaders: unwrap `export const X = \`...\``, then run the body
-    /// inside a function and take its `return` value.
     func install(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
         let code = Self.unwrapModuleScript(rawScript)
         let namespace = StorageNamespace()
         let context = makeContext(namespace: namespace)
-        // Every module evaluates inside its own scope with a private
-        // AsyncStorage whose keys are namespaced by the module's OWN id
-        // (`__ns = <id>.`), so one module can never read another's cached
-        // credentials — module scripts are third-party code installed from
-        // arbitrary URLs, and the storage bridge is the shared secret risk.
-        // The wrapper runs the script, learns its id from the returned
-        // object, then binds AsyncStorage before returning. Module methods
-        // close over this local binding (function-scope shadowing beats the
-        // global), so every later call resolves to the right namespace.
         let wrapper = """
         (function () {
           var module = (function () {
@@ -443,9 +359,6 @@ final class ModuleEngine {
         let type = result.objectForKeyedSubscript("type")?.toString() ?? "MODULE"
         let capabilities = Self.capabilities(of: result)
 
-        // Strict envelope validation at install, not mid-use: reject anything
-        // that can never do what its declared type promises. Everything else
-        // is tolerated (extras ignored) rather than guessed at.
         if type == "MODULE", !capabilities.contains("search") {
             throw ModuleError.loadFailed("\(name): a source module must export `searchTracks`.")
         }
@@ -462,8 +375,6 @@ final class ModuleEngine {
             throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
 
-        // Namespace = id + where it came from, so a module claiming another's id
-        // (from a different URL) can't inherit that module's cached data.
         let origin = SHA256.hash(data: Data(sourceURL.absoluteString.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
         namespace.prefix = "\(moduleID)@\(origin)."
         moduleObjects[moduleID] = result
@@ -480,10 +391,6 @@ final class ModuleEngine {
         )
     }
 
-    /// Derive a module's capabilities from the methods it actually exports.
-    /// Modules don't ship a capability manifest, so their exported methods are
-    /// the declaration of record — derived once at install and trusted from
-    /// then on instead of sniffing shapes on every call.
     private static func capabilities(of object: JSValue) -> [String] {
         func has(_ method: String) -> Bool {
             guard let value = object.objectForKeyedSubscript(method) else { return false }
@@ -513,13 +420,7 @@ final class ModuleEngine {
         moduleObjects[moduleID] != nil
     }
 
-    // MARK: - Script decoding
-
-    /// Built modules ship as `export const NAME = \`...\`;` wrapping the real
-    /// body (template-escaped). Raw/source modules are bare code ending in
-    /// `return { ... };`. Unwrap + unescape either form.
     static func unwrapModuleScript(_ script: String) -> String {
-        // export const NAME = `<code>`;?  (greedy to the final backtick)
         if let range = script.range(of: #"export\s+const\s+\w+\s*=\s*`"#, options: .regularExpression) {
             let afterOpen = script[range.upperBound...]
             if let close = afterOpen.lastIndex(of: "`") {
@@ -531,7 +432,6 @@ final class ModuleEngine {
                 return body
             }
         }
-        // Raw source form: strip the optional `// @8spine-export NAME` line.
         return script.replacingOccurrences(
             of: #"(?m)^//\s*@8spine-export\s+\w+\s*$"#,
             with: "",
@@ -539,14 +439,6 @@ final class ModuleEngine {
         )
     }
 
-    // MARK: - Calling modules (promise bridging)
-
-    /// Call a module method that returns a JS Promise, waiting for resolution.
-    ///
-    /// The resolved/rejected JSValue is handed back through a continuation
-    /// resumed on the main actor (blocks fire during a JS evaluation that the
-    /// engine only ever runs on main), so `MainActor.assumeIsolated` is the
-    /// correct way to cross back without a Sendable round-trip.
     private func awaitJS(_ method: JSValue, args: [Any]) async throws -> JSValue {
         guard let promise = method.call(withArguments: args) else {
             throw ModuleError.callFailed("method returned nothing")
@@ -554,7 +446,6 @@ final class ModuleEngine {
         guard !promise.isUndefined else {
             throw ModuleError.callFailed("method returned undefined")
         }
-        // A plain (non-promise) return still works: treat it as resolved.
         if !promise.isObject || promise.objectForKeyedSubscript("then").isUndefined {
             return promise
         }
@@ -582,7 +473,6 @@ final class ModuleEngine {
         }
     }
 
-    /// Calls `searchTracks(query, limit)` on a source module.
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript("searchTracks"), !method.isUndefined else {
@@ -593,9 +483,6 @@ final class ModuleEngine {
         return items.compactMap { Self.decodeTrack($0) }
     }
 
-    /// Calls `getTrackStreamUrl(trackID, quality)` on a source module. The
-    /// quality string is the module's own selector default when it declares a
-    /// `quality` setting (Qobuz: "27"), else the contract's "HIGH".
     func streamURL(moduleID: String, trackID: String, quality: String?) async throws -> ModuleStreamResult {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript("getTrackStreamUrl"), !method.isUndefined else {
@@ -621,15 +508,6 @@ final class ModuleEngine {
                                   declaredQuality: declaredQuality, bitrate: bitrate)
     }
 
-    /// Calls `getTrackDownloadUrl(trackID, quality)` and returns the URL it
-    /// names, or `nil` when the module does not offer one.
-    ///
-    /// This is the fallback path, not the preferred one. A module's *stream*
-    /// URL is not always one the CDN will serve in full — YouTube's audio-only
-    /// DASH URLs now answer 403 to every byte past their first MiB (see
-    /// `StreamAssetLoader`) — while the progressive muxed file behind this call
-    /// serves its whole length. That file carries video the app never shows,
-    /// which is exactly why it is only used when the stream URL is capped.
     func downloadURL(moduleID: String, trackID: String, quality: String?) async throws -> URL? {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript("getTrackDownloadUrl"),
@@ -646,9 +524,6 @@ final class ModuleEngine {
         return nil
     }
 
-    /// Generic passthrough for non-source modules (ARTWORK etc.): calls a
-    /// method with JSON-safe args and returns the resolved object as a
-    /// dictionary (JSON round-trip keeps it Sendable).
     func callObject(moduleID: String, method name: String, args: [Any]) async throws -> [String: Any] {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
@@ -661,10 +536,6 @@ final class ModuleEngine {
         return dict
     }
 
-    /// The raw result of a module method, for methods that don't return an
-    /// object. `callObject` funnels everything through JavaScriptCore's
-    /// `toDictionary`, which is nil for a bare string — so the artwork module's
-    /// "here is the video URL" reply was silently collapsing to `[:]`.
     func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any? {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
@@ -673,7 +544,6 @@ final class ModuleEngine {
         return Self.plainValue(try await awaitJS(method, args: args + [callContext(moduleID)]))
     }
 
-    /// JSValue → the closest Foundation value, preserving the shape.
     private static func plainValue(_ value: JSValue) -> Any? {
         if value.isUndefined || value.isNull { return nil }
         if value.isString { return value.toString() }
@@ -682,8 +552,6 @@ final class ModuleEngine {
         if value.isArray { return value.toArray() }
         return value.toDictionary()
     }
-
-    // MARK: - Settings (the contract's `context` argument)
 
     private nonisolated static let settingPrefix = "moduleSetting."
 
@@ -715,25 +583,18 @@ final class ModuleEngine {
         return object
     }
 
-    /// The value to pass for a module's `quality` argument: its declared
-    /// selector default when present (per-setting host semantics), else the
-    /// documented "HIGH".
     private static func preferredQuality(for module: JSValue) -> String? {
         guard let settings = module.objectForKeyedSubscript("settings") else { return nil }
         guard let quality = settings.objectForKeyedSubscript("quality") else { return nil }
         if let defaultString = quality.objectForKeyedSubscript("defaultValue")?.toString() {
             return defaultString
         }
-        // Some modules flatten options -> [{label,value}] and rely on the host
-        // picking the highest; default to the last (usually best) option.
         if let options = quality.objectForKeyedSubscript("options")?.toArray() as? [[String: Any]],
            let last = options.last?["value"] as? String {
             return last
         }
         return nil
     }
-
-    // MARK: - Decoding module payloads
 
     private static func decodeTrack(_ dict: [String: Any]) -> ModuleTrack? {
         guard let id = dict["id"] as? String ?? (dict["id"] as? NSNumber)?.stringValue,
@@ -770,17 +631,14 @@ final class ModuleEngine {
         var s = string.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty else { return nil }
         if s.contains("googleusercontent.com") {
-            // yt3: ...=w60-h60-l90-rj or =w120-h120-l90-rj -> =w544-h544-l90-rj
             s = s.replacingOccurrences(of: #"=w\d+-h\d+"#, with: "=w544-h544", options: .regularExpression)
             s = s.replacingOccurrences(of: #"=s\d+"#, with: "=s544", options: .regularExpression)
-            // bare w60 / w120 query fragment fallback
             s = s.replacingOccurrences(of: "w60-h60", with: "w544-h544")
             s = s.replacingOccurrences(of: "w120-h120", with: "w544-h544")
         }
         if s.contains("ytimg.com") || s.contains("i.ytimg") {
             s = s.replacingOccurrences(of: "hqdefault", with: "maxresdefault")
             s = s.replacingOccurrences(of: "mqdefault", with: "maxresdefault")
-            // keep sddefault as-is if maxres 404s — but try maxres first
             if s.contains("maxresdefault") == false, s.contains("sddefault") {
                 s = s.replacingOccurrences(of: "sddefault", with: "maxresdefault")
             }
@@ -788,8 +646,6 @@ final class ModuleEngine {
         return URL(string: s)
     }
 
-    /// Setting values are strings on the host side; modules also declare
-    /// numbers and booleans ("27", 27, true).
     private static func settingString(_ raw: Any?) -> String? {
         switch raw {
         case let s as String: return s
@@ -801,7 +657,6 @@ final class ModuleEngine {
 
     static func settings(from value: JSValue?) -> [ModuleSetting] {
         guard let value, let dict = value.toDictionary() as? [String: Any] else { return [] }
-        // Object.keys keeps the module's declared order (a Swift dictionary doesn't).
         let ordered = (value.context.objectForKeyedSubscript("Object")?
             .invokeMethod("keys", withArguments: [value])?.toArray() as? [String]) ?? Array(dict.keys)
         return ordered.compactMap { key -> ModuleSetting? in
@@ -820,15 +675,7 @@ final class ModuleEngine {
     }
 }
 
-// MARK: - Web API polyfills
-
 extension ModuleEngine {
-    /// Browser globals real modules use that JavaScriptCore lacks: atob/btoa,
-    /// URL, URLSearchParams, Headers, FormData, AbortController, TextEncoder/
-    /// Decoder, setInterval, crypto (random, digest, HMAC), plus the richer
-    /// fetch Response (headers, statusText, arrayBuffer). Pure JS except the
-    /// crypto natives (`__nativeRandom/Digest/Hmac`). Not provided: DOMParser
-    /// (no HTML parser outside a web view).
     static let webPolyfills = #"""
 (function () {
   if (globalThis.__webPolyfillsInstalled) { return; }
@@ -1188,8 +1035,6 @@ extension ModuleEngine {
 })();
 """#
 }
-
-// MARK: - Errors
 
 enum ModuleError: LocalizedError {
     case notInstalled(String)
