@@ -25,14 +25,13 @@ final class PlayHistoryStore: ObservableObject {
     static let shared = PlayHistoryStore()
 
     @Published private(set) var entries: [PlayHistoryEntry] = []
+    @Published private(set) var statsEntries: [PlayHistoryEntry] = []
 
     private static let maxEntries = 50_000
     private let file: SavedFile<[PlayHistoryEntry]>
     private let settings: FileDefaults
 
     @Published private(set) var statsRevision = 0
-
-    var statsEntries: [PlayHistoryEntry] { entries }
 
     private convenience init() {
         self.init(file: SavedFile("Play History.json", format: .json), settings: .shared)
@@ -42,8 +41,21 @@ final class PlayHistoryStore: ObservableObject {
         self.file = file
         self.settings = settings
         let stored = file.value ?? []
-        entries = Self.restoredEntries(stored)
-        if entries != stored { file.save(entries) }
+        statsEntries = Self.restoredEntries(stored)
+        entries = Self.queueEntries(statsEntries, clearedAt: Self.queueClearedAt(settings))
+        if statsEntries != stored { file.save(statsEntries) }
+    }
+
+    private static let queueClearedKey = "playHistory.queueClearedAt"
+
+    private static func queueClearedAt(_ settings: FileDefaults) -> Date? {
+        guard let stamp = settings.object(forKey: queueClearedKey) as? Double else { return nil }
+        return Date(timeIntervalSinceReferenceDate: stamp)
+    }
+
+    private static func queueEntries(_ all: [PlayHistoryEntry], clearedAt: Date?) -> [PlayHistoryEntry] {
+        guard let clearedAt else { return all }
+        return all.filter { $0.playedAt > clearedAt }
     }
 
     nonisolated static func restoredEntries(_ entries: [PlayHistoryEntry]) -> [PlayHistoryEntry] {
@@ -59,7 +71,7 @@ final class PlayHistoryStore: ObservableObject {
                 at date: Date = Date(),
                 secondsListened: TimeInterval? = nil,
                 completed: Bool? = nil) {
-        if let first = entries.first,
+        if let first = statsEntries.first,
            first.item.id == item.id,
            abs(date.timeIntervalSince(first.playedAt)) < 3.0 {
             if let secondsListened, (first.secondsListened ?? 0) < secondsListened {
@@ -78,21 +90,24 @@ final class PlayHistoryStore: ObservableObject {
     }
 
     func clear() {
-        change { $0 = [] }
+        let newest = statsEntries.first?.playedAt ?? Date()
+        settings.set(max(newest, Date()).timeIntervalSinceReferenceDate, forKey: Self.queueClearedKey)
+        entries = []
     }
 
     func removeEntries(where isRemoved: (PlayHistoryEntry) -> Bool) {
-        guard entries.contains(where: isRemoved) else { return }
+        guard statsEntries.contains(where: isRemoved) else { return }
         change { $0.removeAll(where: isRemoved) }
     }
 
     private func change(_ body: (inout [PlayHistoryEntry]) -> Void) {
-        var next = entries
+        var next = statsEntries
         body(&next)
         if next.count > Self.maxEntries { next.removeLast(next.count - Self.maxEntries) }
-        entries = next
+        statsEntries = next
+        entries = Self.queueEntries(next, clearedAt: Self.queueClearedAt(settings))
         statsRevision += 1
-        file.save(entries)
+        file.save(next)
     }
 
     enum StatsWindow: String, CaseIterable, Identifiable {
@@ -208,12 +223,11 @@ final class PlayHistoryStore: ObservableObject {
         var artists: [String: Bucket] = [:]
         var songs: [String: Bucket] = [:]
         var albums: [String: Bucket] = [:]
-        var activeDays = Set<DateComponents>()
+        let activeDays = Set(entries.map { cal.dateComponents([.year, .month, .day], from: $0.playedAt) })
 
         for entry in filtered {
             let secs = entry.heardSeconds
             totalSeconds += secs
-            activeDays.insert(cal.dateComponents([.year, .month, .day], from: entry.playedAt))
 
             let songKey = "\(entry.item.title.lowercased())|\(entry.item.artistName.lowercased())"
             songs[songKey, default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
@@ -278,7 +292,7 @@ final class PlayHistoryStore: ObservableObject {
         let today = calendar.dateComponents([.year, .month, .day], from: now)
         let firstOffset = activeDays.contains(today) ? 0 : 1
         var streak = 0
-        for offset in firstOffset..<365 {
+        for offset in firstOffset...(firstOffset + activeDays.count) {
             guard let date = calendar.date(byAdding: .day, value: -offset, to: now),
                   activeDays.contains(calendar.dateComponents([.year, .month, .day], from: date)) else { break }
             streak += 1
