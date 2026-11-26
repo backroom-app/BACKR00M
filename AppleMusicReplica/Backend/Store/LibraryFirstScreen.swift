@@ -38,18 +38,22 @@ struct LibraryFirstScreen: Codable, Sendable, Equatable {
         guard let url else { return nil }
         guard url.isFileURL else { return url.absoluteString }
         let path = url.path
-        for base in [home, "/private" + home] where path.hasPrefix(base + "/") {
-            return "~/" + path.dropFirst(base.count + 1)
+        for (base, mark) in Self.homeMarks(home) where path.hasPrefix(base + "/") {
+            return mark + path.dropFirst(base.count + 1)
         }
         return url.absoluteString
     }
 
     static func artworkURL(_ key: String?, home: String) -> URL? {
         guard let key else { return nil }
-        if key.hasPrefix("~/") {
-            return URL(fileURLWithPath: home + "/" + key.dropFirst(2), isDirectory: false)
+        for (base, mark) in Self.homeMarks(home) where key.hasPrefix(mark) {
+            return URL(fileURLWithPath: base + "/" + key.dropFirst(mark.count), isDirectory: false)
         }
         return URL(string: key)
+    }
+
+    private static func homeMarks(_ home: String) -> [(base: String, mark: String)] {
+        [("/private" + home, "~private/"), (home, "~/")]
     }
 
     private static var folder: URL {
