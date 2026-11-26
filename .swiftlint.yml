@@ -138,6 +138,11 @@ custom_rules:
     excluded: "LibraryScanner\\.swift"
     message: "Pick a free file name with FileManager.unusedURL (it adds \" 2\", \" 3\")."
     severity: error
+  stable_saved_json:
+    name: "Saved JSON without a fixed field order"
+    regex: "options: \\[\\.prettyPrinted\\]\\)"
+    message: "Add .sortedKeys (or use StableJSON.encoder()) so a re-save writes the same bytes."
+    severity: error
   tracked_file_write:
     name: "Data file written around SavedFile"
     regex: "AppDataRegistry[^\\n]*\\.write\\("
