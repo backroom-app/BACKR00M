@@ -93,6 +93,8 @@ final class CreateService: ObservableObject {
     static let callback = "backroom://auth-callback"
     @Published var callbackError: String?
 
+    func noteLinkRequested(for email: String) {}
+
     func handleCallback(_ url: URL) {
         var f = URLComponents()
         f.query = url.fragment
