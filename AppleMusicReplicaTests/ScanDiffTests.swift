@@ -334,4 +334,41 @@ final class LibraryContainerTests: XCTestCase {
             XCTAssertFalse(LibraryScanner.isReserved(base + "/Favorites Mix/d.m4a", under: root), base)
         }
     }
+
+    private func song(_ title: String, album: String?, artist: String) -> MediaItem {
+        MediaItem(id: "local./music/01 file.m4a", title: title, artistName: artist, albumTitle: album,
+                  albumArtistName: nil, duration: 180, artworkURL: nil,
+                  source: .localFile(fileURL: URL(fileURLWithPath: "/music/01 file.m4a")))
+    }
+
+    func testReReadSongKeepsItsExplicitMarkIsrcAndDateAdded() {
+        var old = song("Song", album: "Album", artist: "Artist")
+        old.isExplicit = true
+        old.isrc = "USX9P0000001"
+        old.dateAdded = Date(timeIntervalSince1970: 1_000)
+        var fresh = song("Song", album: "Album", artist: "Artist")
+        fresh.dateAdded = Date(timeIntervalSince1970: 9_000)
+        let merged = LibraryScanner.mergingReparse(fresh, over: old, fallbackTitle: "01 file").item
+        XCTAssertTrue(merged.isExplicit)
+        XCTAssertEqual(merged.isrc, "USX9P0000001")
+        XCTAssertEqual(merged.dateAdded, Date(timeIntervalSince1970: 1_000))
+    }
+
+    func testNewTagsOfASongWithNoAlbumTagWinOverTheSavedOnes() {
+        var old = song("Old Title", album: nil, artist: "Old Artist")
+        old.genre = "Rock"
+        old.year = 1990
+        var fresh = song("New Title", album: nil, artist: "New Artist")
+        fresh.genre = "Pop"
+        fresh.year = 2001
+        let merged = LibraryScanner.mergingReparse(fresh, over: old, fallbackTitle: "01 file").item
+        XCTAssertEqual(merged.title, "New Title")
+        XCTAssertEqual(merged.artistName, "New Artist")
+        XCTAssertEqual(merged.genre, "Pop")
+        XCTAssertEqual(merged.year, 2001)
+        let untitled = song("01 file", album: nil, artist: "")
+        let keptTitle = LibraryScanner.mergingReparse(untitled, over: old, fallbackTitle: "01 file").item
+        XCTAssertEqual(keptTitle.title, "Old Title")
+        XCTAssertEqual(keptTitle.artistName, "Old Artist")
+    }
 }
