@@ -88,7 +88,6 @@ final class SearchService: ObservableObject {
         shouldSave: { _ in false }
     ))
     private var searchTask: Task<Void, Never>?
-    private var albumTask: Task<[OnlineAlbum], Never>?
 
     private init() {}
 
@@ -102,8 +101,6 @@ final class SearchService: ObservableObject {
     func search(_ rawQuery: String, limit: Int = 25) {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         searchTask?.cancel()
-        albumTask?.cancel()
-        albumTask = nil
 
         guard query.count >= SearchQuery.minimumLength else {
             sections = []
@@ -144,6 +141,7 @@ final class SearchService: ObservableObject {
             guard !Task.isCancelled else { return }
 
             let appleTask = Task { await Self.appleRanked(query) }
+            defer { appleTask.cancel() }
             async let spotifyOrder = SpotifyClient.shared.ranking(for: query, limit: limit)
             async let appleSuggestions = AppleSearchSuggestions.shared.suggestions(for: query)
 
@@ -182,8 +180,7 @@ final class SearchService: ObservableObject {
             lap("appleOrder")
             let known = Set((outcomes.first { $0.id == .itunes }?.hits ?? []).compactMap(\.appleStoreID))
             guard !Task.isCancelled else { return }
-            let albumLookup = Task { await self.albumFanOut(query: query, limit: limit) }
-            self.albumTask = albumLookup
+            async let albumHits = self.albumFanOut(query: query, limit: limit)
             let ranked = rankedAll.filter { !known.contains($0.appleStoreID ?? "") }
             lap("rankedRows")
 
@@ -233,9 +230,7 @@ final class SearchService: ObservableObject {
                          albums: self.albums, isShowingCached: fresh.isEmpty,
                          stillSearching: true)
 
-            let albums = await withTaskCancellationHandler {
-                await albumLookup.value
-            } onCancel: { albumLookup.cancel() }
+            let albums = await albumHits
             guard !Task.isCancelled else { return }
             self.publish(merged, ranking: order, rankedList: rankedList,
                          albums: albums, isShowingCached: fresh.isEmpty,
