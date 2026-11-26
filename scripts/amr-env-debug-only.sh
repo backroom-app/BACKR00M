@@ -2,7 +2,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
-hits=$(find AppleMusicReplica -name '*.swift' -print0 | xargs -0 awk '
+hits=$(find "${1:-AppleMusicReplica}" -name '*.swift' -print0 | xargs -0 awk '
   FNR == 1 { depth = 0 }
   /^[ \t]*#if[ \t]+DEBUG[ \t]*$/ { st[++depth] = "D"; next }
   /^[ \t]*#if[ \t]+!DEBUG[ \t]*$/ { st[++depth] = "N"; next }
@@ -16,7 +16,7 @@ hits=$(find AppleMusicReplica -name '*.swift' -print0 | xargs -0 awk '
   {
     line = $0
     sub(/\/\/.*$/, "", line)
-    hook = (line ~ /"-?AMR_[A-Z0-9_]+"/ || line ~ /"AMR-[A-Za-z0-9-]+/ || line ~ /"-AMR-[A-Za-z0-9-]+/ || line ~ /"-?(snapshot[A-Z][A-Za-z]*|dumpRows|vitrine[A-Za-z]*)/)
+    hook = (line ~ /"-?AMR_[A-Z0-9_]+"/ || line ~ /"AMR-[A-Za-z0-9-]+/ || line ~ /"-AMR-[A-Za-z0-9-]+/ || line ~ /"-?(snapshot[A-Z][A-Za-z]*|dumpRows|vitrine[A-Za-z]*)/ || line ~ /"[A-Za-z0-9_-]*(test|flag|targets)\.txt"/)
     gated = (line ~ /LaunchHooks\.(flag|int|argument|object|double)\(/)
     if (hook && !gated) {
       debug = 0; release = 0
@@ -34,4 +34,4 @@ if [ -n "$hits" ]; then
   echo "$hits"
   exit 1
 fi
-echo "ok: every debug hook (AMR_* env, -AMR-* and snapshot arguments) is inside #if DEBUG or a LaunchHooks helper"
+echo "ok: every debug hook (AMR_* env, -AMR-* and snapshot arguments, flag files) is inside #if DEBUG or a LaunchHooks helper"

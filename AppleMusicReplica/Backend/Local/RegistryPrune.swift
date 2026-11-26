@@ -5,4 +5,8 @@ enum RegistryPrune {
         guard !liveKeys.isEmpty else { return registry }
         return registry.filter { liveKeys.contains($0.key) }
     }
+
+    static func listed(_ keys: some Sequence<String>, withRows: Set<String>) -> [String] {
+        keys.filter(withRows.contains).sorted()
+    }
 }
