@@ -114,6 +114,11 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         return try await running.task.value
     }
 
+    @discardableResult
+    func restore(_ key: Key) async -> Value? {
+        nil
+    }
+
     func put(_ value: Value, for key: Key) {
         loads[key] = nil
         keep(value, for: key)
