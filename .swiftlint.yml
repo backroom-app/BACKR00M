@@ -130,3 +130,8 @@ custom_rules:
     excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/Settings/Chroma/"
     message: "Use .glassCard() so every big glass card has the same corners."
     severity: error
+  one_player_volume:
+    name: "Hand-built player volume fallback"
+    regex: "SystemVolume\\.isAvailable\\s*\\?|if SystemVolume\\.isAvailable"
+    message: "Use SystemVolume.playerVolume(for:)."
+    severity: error

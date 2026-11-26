@@ -7,12 +7,12 @@ enum SystemVolume {
     private static var volumeView: MPVolumeView?
     private static var volumeSlider: UISlider?
 
-    private static func ensure() -> (MPVolumeView, UISlider)? {
+    private static func ensure() -> UISlider? {
         // Cached only while still attached: a slider left in a window that was
         // since replaced (launch-time window) stops tracking the system volume
         // and silently ignores set(), so rebuild it in the live window.
         if let view = volumeView, let slider = volumeSlider, view.window != nil {
-            return (view, slider)
+            return slider
         }
         volumeView?.removeFromSuperview()
         volumeView = nil
@@ -29,22 +29,27 @@ enum SystemVolume {
         guard let slider = findSlider(in: view) else { return nil }
         volumeView = view
         volumeSlider = slider
-        return (view, slider)
+        return slider
     }
 
     static var isAvailable: Bool {
         ensure() != nil
     }
 
-    /// The device's CURRENT output volume in 0...1 (what the volume bar
-    /// should show before the user touches it). -1 when unavailable.
-    static var current: Float {
-        guard let (_, slider) = ensure() else { return -1 }
-        return slider.value
+    static var current: Float? {
+        ensure()?.value
+    }
+
+    static func playerVolume(for volume: Float) -> Float {
+        playerVolume(for: volume, systemSlider: isAvailable)
+    }
+
+    static func playerVolume(for volume: Float, systemSlider: Bool) -> Float {
+        systemSlider ? 1 : volume
     }
 
     static func set(_ value: Float) {
-        guard let (_, slider) = ensure() else { return }
+        guard let slider = ensure() else { return }
         slider.value = min(max(value, 0), 1)
     }
 
