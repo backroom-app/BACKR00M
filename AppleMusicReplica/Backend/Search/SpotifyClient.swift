@@ -2,27 +2,10 @@ import Combine
 import Foundation
 import os
 
-/// Spotify's Web API, used as a **ranking authority** and nothing else.
-///
-/// What it deliberately does not do:
-///
-/// * **It is not a playback source.** Nothing here ever produces a row. A track
-///   that only Spotify has is a track this app cannot play, so it is dropped
-///   rather than shown greyed out — the catalog stays exactly the set of
-///   playable recordings our own providers returned.
-/// * **It never logs anyone in.** Client credentials, no scopes, no user
-///   account, no library access.
-/// * **It can fail.** With no credentials, a rejected key, or a network
-///   problem, `ranking(for:)` returns empty and search keeps its own ordering.
-///   Spotify can never thin the results, only reorder them.
-///
-/// Matching reuses `CatalogMerge.matchKey`, the same identity rule that merges
-/// our own providers, so a row that merged internally also matches here.
 @MainActor
 final class SpotifyClient: ObservableObject {
     static let shared = SpotifyClient()
 
-    /// A search hit, reduced to what ordering needs.
     struct Track: Sendable {
         let id: String
         let title: String
@@ -31,8 +14,6 @@ final class SpotifyClient: ObservableObject {
         let duration: TimeInterval?
     }
 
-    /// Non-nil when Spotify is configured but unhappy — surfaced in Settings so
-    /// a wrong key is visible instead of silently ignored.
     @Published private(set) var lastError: String?
 
     private struct TokenResponse: Decodable {
@@ -62,19 +43,11 @@ final class SpotifyClient: ObservableObject {
 
     private init() {}
 
-    // MARK: - Ranking
-
-    /// Ordered match keys for a query, best first. Empty whenever Spotify is
-    /// unconfigured, disabled, or unavailable — callers treat that as "keep our
-    /// own order".
     func ranking(for query: String, limit: Int = 25) async -> [String] {
         guard SpotifySettings.shared.isConfigured else { return [] }
         let tracks = await search(query, limit: limit)
         guard !tracks.isEmpty else { return [] }
 
-        // Deduplicate by identity, keeping the *first* occurrence: an album
-        // version and a single version of one song collapse to a single
-        // ranking position rather than two.
         var seen = Set<String>()
         var keys: [String] = []
         for track in tracks {
@@ -84,7 +57,6 @@ final class SpotifyClient: ObservableObject {
         return keys
     }
 
-    /// Raw search, ordered exactly as Spotify returned it.
     func search(_ query: String, limit: Int = 25) async -> [Track] {
         guard let data = await request(
             path: "v1/search",
@@ -112,14 +84,10 @@ final class SpotifyClient: ObservableObject {
         }
     }
 
-    /// Drop the cached token — after a rejected key, so the next search mints a
-    /// fresh one instead of retrying a known-bad token forever.
     func invalidateToken() {
         token = nil
         tokenExpiry = nil
     }
-
-    // MARK: - Transport
 
     private func request(path: String, query: [URLQueryItem]) async -> Data? {
         guard let token = await accessToken() else { return nil }
@@ -205,7 +173,6 @@ final class SpotifyClient: ObservableObject {
             }
             lastError = nil
             token = decoded.access_token
-            // Refresh a minute early so a token can't expire mid-request.
             tokenExpiry = Date().addingTimeInterval(TimeInterval(max(decoded.expires_in - 60, 30)))
             return decoded.access_token
         } catch {
@@ -214,7 +181,6 @@ final class SpotifyClient: ObservableObject {
         }
     }
 
-    /// Publish a user-facing problem once, and log it for the console.
     private func record(_ message: String) {
         if lastError != message {
             os_log(.info, "[Spotify] %{public}@", message)
