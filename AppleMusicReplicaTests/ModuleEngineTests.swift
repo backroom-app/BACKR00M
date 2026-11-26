@@ -62,6 +62,20 @@ final class ModuleEngineTests: XCTestCase {
         XCTAssertFalse(storage === HTTPCookieStorage.shared)
     }
 
+    func testSavedEmptyTextReadsBackEmpty() async throws {
+        let id = "test-empty-\(UUID().uuidString)"
+        try install(id, searchBody: """
+        return AsyncStorage.setItem('k', '')
+          .then(function () { return Promise.all([AsyncStorage.getItem('k'), AsyncStorage.getItem('never')]); })
+          .then(function (v) {
+            return { tracks: v.map(function (x, i) { return { id: (x === null ? 'missing' : 'text:' + x) + i, title: 'x', artist: 'y' }; }) };
+          });
+        """)
+        defer { ModuleEngine.shared.remove(moduleID: id) }
+        let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")
+        XCTAssertEqual(tracks.map(\.id), ["text:0", "missing1"])
+    }
+
     func testReplyThatResolvesTwiceSettlesOnce() async throws {
         let id = "test-twice-\(UUID().uuidString)"
         try install(id, searchBody: """
