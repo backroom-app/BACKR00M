@@ -11,7 +11,20 @@ final class ModuleEngine {
     private var moduleObjects: [String: JSValue] = [:]
     private var contexts: [String: JSContext] = [:]
 
-    private final class StorageNamespace { var prefix: String? }
+    @MainActor private final class ModuleRuntime {
+        var prefix: String?
+        var timers: [Int: DispatchWorkItem] = [:]
+        var nextTimerID = 1
+        var isStopped = false
+
+        func stop() {
+            isStopped = true
+            timers.values.forEach { $0.cancel() }
+            timers.removeAll()
+        }
+    }
+
+    private var runtimes: [String: ModuleRuntime] = [:]
 
     private final class WeakContextBox: @unchecked Sendable {
         weak var value: JSContext?
@@ -23,7 +36,7 @@ final class ModuleEngine {
 
     private init() {}
 
-    private func makeContext(namespace: StorageNamespace) -> JSContext {
+    private func makeContext(namespace: ModuleRuntime) -> JSContext {
         let context = JSContext()!
         context.name = "8SPINE Module Engine"
         context.exceptionHandler = { _, exception in
@@ -34,9 +47,7 @@ final class ModuleEngine {
         return context
     }
 
-    private var timerWork: [Int: DispatchWorkItem] = [:]
-    private var nextTimerID = 1
-    private func installHostBridges(in context: JSContext, namespace: StorageNamespace) {
+    private func installHostBridges(in context: JSContext, namespace: ModuleRuntime) {
         let ownContext = WeakContextBox(context)
         let log: @convention(block) (String) -> Void = { message in
             os_log("[Modules] %{public}@", message)
@@ -117,25 +128,25 @@ final class ModuleEngine {
         }
         context.setObject(nativeRemove, forKeyedSubscript: "__nativeRemove" as NSString)
 
-        let nativeTimer: @convention(block) (Double, JSValue) -> Int = { [weak self] ms, callback in
-            guard let self else { return 0 }
-            let id = self.nextTimerID
-            self.nextTimerID += 1
+        let nativeTimer: @convention(block) (Double, JSValue) -> Int = { [weak namespace] ms, callback in
+            guard let namespace, !namespace.isStopped else { return 0 }
+            let id = namespace.nextTimerID
+            namespace.nextTimerID += 1
             let callbackBox = JSValueBox(callback)
-            let work = DispatchWorkItem { [weak self] in
+            let work = DispatchWorkItem { [weak namespace] in
+                guard let namespace, !namespace.isStopped else { return }
+                namespace.timers.removeValue(forKey: id)
                 callbackBox.value.call(withArguments: [])
-                self?.timerWork.removeValue(forKey: id)
                 ownContext.value?.evaluateScript("void 0")
             }
-            self.timerWork[id] = work
+            namespace.timers[id] = work
             DispatchQueue.main.asyncAfter(deadline: .now() + max(0, ms) / 1000, execute: work)
             return id
         }
         context.setObject(nativeTimer, forKeyedSubscript: "__nativeTimer" as NSString)
 
-        let nativeClearTimer: @convention(block) (Int) -> Void = { [weak self] id in
-            guard let self, let work = self.timerWork.removeValue(forKey: id) else { return }
-            work.cancel()
+        let nativeClearTimer: @convention(block) (Int) -> Void = { [weak namespace] id in
+            namespace?.timers.removeValue(forKey: id)?.cancel()
         }
         context.setObject(nativeClearTimer, forKeyedSubscript: "__nativeClearTimer" as NSString)
 
@@ -317,7 +328,7 @@ final class ModuleEngine {
 
     func install(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
         let code = Self.unwrapModuleScript(rawScript)
-        let namespace = StorageNamespace()
+        let namespace = ModuleRuntime()
         let context = makeContext(namespace: namespace)
         let wrapper = """
         (function () {
@@ -382,6 +393,7 @@ final class ModuleEngine {
         namespace.prefix = "\(moduleID)@\(origin)."
         moduleObjects[moduleID] = result
         contexts[moduleID] = context
+        runtimes.updateValue(namespace, forKey: moduleID)?.stop()
         return ModuleInfo(
             moduleID: moduleID,
             name: name,
@@ -417,6 +429,7 @@ final class ModuleEngine {
     func remove(moduleID: String) {
         moduleObjects[moduleID] = nil
         contexts[moduleID] = nil
+        runtimes.removeValue(forKey: moduleID)?.stop()
     }
 
     func isInstalled(_ moduleID: String) -> Bool {
