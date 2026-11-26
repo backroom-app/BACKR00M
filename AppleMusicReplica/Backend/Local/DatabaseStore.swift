@@ -142,10 +142,6 @@ enum DatabaseStore {
         loadTagOverrides()[overrideKey(for: item)]
     }
 
-    static func setTagOverride(_ override: TagOverride?, for item: MediaItem) {
-        setTagOverrides([overrideKey(for: item): override])
-    }
-
     static func setTagOverrides(_ updates: [String: TagOverride?]) {
         writeTagOverridesFile(updates)
         applyOverridesToEntriesAndPersist()
@@ -317,7 +313,7 @@ enum DatabaseStore {
     static func applyingOverride(to item: MediaItem,
                                  overrides: [String: TagOverride]? = nil) -> MediaItem {
         var item = applyingOverrideRaw(to: item, overrides: overrides)
-        if let d = item.discNumber, d < 1 { item.discNumber = nil }
+        item.discNumber = MediaItem.discNumber(item.discNumber)
         return item
     }
 
@@ -523,17 +519,19 @@ enum DatabaseStore {
         await MediaLibrary.shared.republishCachedLibrary()
     }
 
-    @discardableResult
-    static func persist(entries: [String: StoredEntry]) -> Bool {
+    static func persist(entries: [String: StoredEntry]) {
+        #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
+        #endif
         let sorted = entries.values.sorted { $0.item.id < $1.item.id }
         decodedByPath.withLock { decodedByPath in
             databaseFile.save(sorted)
             decodedByPath = entries
         }
         MediaLibrary.databaseChanged()
-        print("[Perf] persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
-        return true
+        #if DEBUG
+        TouchLog.log("database persist \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+        #endif
     }
 
     private static func filePath(of item: MediaItem) -> String? {
@@ -548,30 +546,13 @@ enum DatabaseStore {
         }
     }
 
-    static func reconcileRemappedRetires() {
+    static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) {
         dbWriteLock.withLock { _ in
-            var entries = loadEntries()
-            let before = entries.count
-            entries = entries.filter { _, entry in
-                guard entry.item.source.isStream else {
-                    return true
-                }
-                return OfflineDownloadManager.libraryURL(forRemoteID: entry.item.id) == nil
-            }
-            guard entries.count != before else { return }
-            persist(entries: entries)
-        }
-    }
-
-    @discardableResult
-    static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) -> Bool {
-        return dbWriteLock.withLock { _ in
             var fresh = loadEntries()
             for path in removed { fresh.removeValue(forKey: path) }
             for (path, entry) in upserted { fresh[path] = entry }
-            let saved = persist(entries: fresh)
+            persist(entries: fresh)
             Work.io.flushBlocking()
-            return saved
         }
     }
 
@@ -657,12 +638,6 @@ final class OfflineDownloadManager: ObservableObject {
             var map = loadRemap()
             map[remoteID] = localURL.path
             storeRemap(map)
-        }
-    }
-
-    nonisolated static func remoteIDIndexSnapshot() -> [String: String] {
-        return remapLock.withLock { _ in
-            return loadRemap()
         }
     }
 
@@ -817,6 +792,7 @@ final class OfflineDownloadManager: ObservableObject {
     private static nonisolated(unsafe) let bracketVersionMarker = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: [])
     private static nonisolated(unsafe) let bareVersionMarker = try? NSRegularExpression(pattern: "(?i)(?:^|[\\s_-])+v\\d+(?:$|[\\s_-])+", options: [])
     private static nonisolated(unsafe) let whitespaceRun = try? NSRegularExpression(pattern: "\\s{2,}", options: [])
+    private nonisolated static let minDistinctiveTokenLength = 5
     private static nonisolated(unsafe) let parentheticalRun = try? NSRegularExpression(pattern: "\\([^)]*\\)", options: [])
     private static nonisolated(unsafe) let singleTokenBracket = try? NSRegularExpression(pattern: "\\[[^\\s\\]]+\\]", options: [])
     private static nonisolated(unsafe) let versionNumberRegex = try? NSRegularExpression(pattern: "(?i)v\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?", options: [])
@@ -897,7 +873,7 @@ final class OfflineDownloadManager: ObservableObject {
                     guard prefix.isEmpty || groupPrefix[g].isEmpty || groupPrefix[g] == prefix else { continue }
                     if toks == groupTokens[g] || toks.isSubset(of: groupTokens[g]) || groupTokens[g].isSubset(of: toks) {
                         let small = toks.count <= groupTokens[g].count ? toks : groupTokens[g]
-                        if small.count > 1 || (small.count == 1 && (small.first?.count ?? 0) >= 5) {
+                        if small.count > 1 || (small.count == 1 && (small.first?.count ?? 0) >= minDistinctiveTokenLength) {
                             groupKeys[g].append(key)
                             groupTokens[g].formUnion(toks)
                             if groupPrefix[g].isEmpty { groupPrefix[g] = prefix }
@@ -1374,7 +1350,9 @@ final class OfflineDownloadManager: ObservableObject {
     static func flushBatchWrites(repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair],
                                  retiredIDs: Set<String>) {
         guard !repairs.isEmpty || !retiredIDs.isEmpty else { return }
+        #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
+        #endif
         DatabaseStore.dbWriteLock.withLock { _ in
             var entries = DatabaseStore.loadEntries()
             if !retiredIDs.isEmpty {
@@ -1393,7 +1371,9 @@ final class OfflineDownloadManager: ObservableObject {
                                                         version: DatabaseStore.databaseVersion)
             }
             DatabaseStore.persist(entries: entries)
-            print("[Perf] batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+            #if DEBUG
+            TouchLog.log("database batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+            #endif
         }
     }
 
