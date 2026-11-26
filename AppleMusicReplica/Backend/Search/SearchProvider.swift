@@ -295,8 +295,8 @@ extension MediaItem {
             return .localFile
         case .moduleTrack:
             return .lossyLow
-        case .catalogTrack:
-            return .lossyLow
+        case .catalogTrack(let provider, _, _):
+            return isMusicVideo || MediaItem.isTrackerProvider(provider) ? .lossyLow : .preview
         }
     }
 
