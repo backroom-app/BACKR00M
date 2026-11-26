@@ -37,6 +37,12 @@ final class ModuleEngine {
         init(_ value: JSContext) { self.value = value }
     }
 
+    nonisolated static func webURL(_ text: String) -> URL? {
+        guard let url = URL(string: text), let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else { return nil }
+        return url
+    }
+
     nonisolated static var moduleFetchConfiguration: URLSessionConfiguration { .ephemeral }
 
     private static let storagePrefix = "moduleStorage."
@@ -65,9 +71,7 @@ final class ModuleEngine {
 
         let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { urlString, optsJSON, callback in
             let callbackBox = JSValueBox(callback)
-            guard let url = URL(string: urlString),
-                  let scheme = url.scheme?.lowercased(),
-                  scheme == "http" || scheme == "https" else {
+            guard let url = Self.webURL(urlString) else {
                 DispatchQueue.main.async {
                     callbackBox.value.call(withArguments: [
                         "fetch: only http(s) URLs are allowed" as NSString, NSNull(),
@@ -497,8 +501,7 @@ final class ModuleEngine {
         let requested = quality ?? Self.settingValue(moduleID: moduleID, key: "quality")
             ?? Self.preferredQuality(for: object) ?? "HIGH"
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
-        guard let urlString = result.text("streamUrl"),
-              let url = URL(string: urlString), url.scheme != nil else {
+        guard let url = result.text("streamUrl").flatMap(Self.webURL) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
@@ -522,8 +525,7 @@ final class ModuleEngine {
             ?? Self.preferredQuality(for: object) ?? "HIGH"
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
-            if let string = result.text(key),
-               let url = URL(string: string), url.scheme != nil {
+            if let url = result.text(key).flatMap(Self.webURL) {
                 return url
             }
         }
