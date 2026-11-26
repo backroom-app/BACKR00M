@@ -30,10 +30,13 @@ enum AlbumFactsStore {
         return false
     }
 
+    private static func key(for item: MediaItem) -> String? {
+        guard isCatalog(item), let album = item.albumTitle else { return nil }
+        return key(title: album, artist: item.albumArtistName ?? item.artistName)
+    }
+
     private static func savedCover(for item: MediaItem) -> URL? {
-        guard isCatalog(item), let album = item.albumTitle,
-              let name = cache[key(title: album, artist: item.albumArtistName ?? item.artistName)]?.artworkFile
-        else { return nil }
+        guard let name = key(for: item).flatMap({ cache[$0]?.artworkFile }) else { return nil }
         let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
         return FileManager.default.fileExists(atPath: file.path) ? file : nil
     }
@@ -47,16 +50,15 @@ enum AlbumFactsStore {
 
     static func applyArtwork(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async {
         guard let remote = facts.artworkURL.flatMap(URL.init(string:)),
-              let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
-              let file = ArtworkStore.storeSlotArtwork(data: data, key: ArtworkStore.albumKey(title: title, artist: artist), disc: 1) else { return }
+              let data = await ArtworkStore.fetchRemoteArtwork(from: remote) else { return }
+        let slot = ArtworkStore.albumKey(title: title, artist: artist)
+        guard let file = await Work.background(.utility, { ArtworkStore.storeSlotArtwork(data: data, key: slot, disc: 1) })
+        else { return }
         var updated = facts
         updated.artworkFile = file.lastPathComponent
         save(updated, title: title, artist: artist)
         let wanted = key(title: title, artist: artist)
-        let belongs: @MainActor @Sendable (MediaItem) -> Bool = { item in
-            isCatalog(item)
-                && key(title: item.albumTitle ?? "", artist: item.albumArtistName ?? item.artistName) == wanted
-        }
+        let belongs: @MainActor @Sendable (MediaItem) -> Bool = { item in key(for: item) == wanted }
         DatabaseStore.replaceArtwork(file: file, where: belongs)
         LibraryState.shared.apply(.playlistArtwork(file: file, where: belongs))
     }
