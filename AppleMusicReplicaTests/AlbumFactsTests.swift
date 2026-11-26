@@ -47,6 +47,15 @@ final class AlbumFactsTests: XCTestCase {
         XCTAssertEqual(facts?.notes, "Short")
     }
 
+    func testTrackGenreAndYearFillAMissingHeaderLine() {
+        let entry: [String: Any] = ["primaryGenreName": "Pop", "releaseDate": "2020-03-20T07:00:00Z"]
+        let pageOnly = Apple.AlbumFacts(headerLine: nil, notes: "Notes")
+        XCTAssertEqual(Apple.withTrackFallback(pageOnly, entry: entry)?.headerLine, "Pop · 2020")
+        XCTAssertEqual(Apple.withTrackFallback(pageOnly, entry: entry)?.notes, "Notes")
+        let filler: [String: Any] = ["primaryGenreName": "Music", "releaseDate": "2020-03-20T07:00:00Z"]
+        XCTAssertEqual(Apple.withTrackFallback(nil, entry: filler)?.headerLine, "2020")
+    }
+
     func testArtistFacts() {
         let json = #"{"data":[{"attributes":{"bornOrFormed":"1990","origin":"Toronto"}}]}"#
         let facts = Apple.artistFacts(in: Data(json.utf8))

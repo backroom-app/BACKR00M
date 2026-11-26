@@ -146,12 +146,7 @@ final class AppleSearchSuggestions {
     func albumFacts(forTrackID trackID: String) async -> AlbumFacts? {
         guard let entry = (try? await ITunesProvider.results(.lookup, ["id": trackID], what: "track"))?.first,
               let collection = entry["collectionId"] as? Int else { return nil }
-        var facts = await albumFacts(albumID: String(collection))
-        if facts == nil {
-            let parts = [entry["primaryGenreName"] as? String,
-                         (entry["releaseDate"] as? String).map { String($0.prefix(4)) }].compactMap { $0 }
-            facts = parts.isEmpty ? nil : AlbumFacts(headerLine: parts.joined(separator: " · "), notes: nil)
-        }
+        var facts = Self.withTrackFallback(await albumFacts(albumID: String(collection)), entry: entry)
         // Apple writes the notes on one edition only (Pink Tape: the explicit
         // page has them, the clean one the library saved does not).
         if facts?.notes == nil,
@@ -163,6 +158,13 @@ final class AppleSearchSuggestions {
             if let art = sibling.art { facts?.artworkURL = art }
         }
         return facts ?? AlbumFacts()
+    }
+
+    nonisolated static func withTrackFallback(_ facts: AlbumFacts?, entry: [String: Any]) -> AlbumFacts? {
+        guard facts == nil else { return facts }
+        let parts = [entry["primaryGenreName"] as? String,
+                     (entry["releaseDate"] as? String).map { String($0.prefix(4)) }].compactMap { $0 }
+        return parts.isEmpty ? nil : AlbumFacts(headerLine: parts.joined(separator: " · "), notes: nil)
     }
 
     /// The artist's catalog lists every edition of an album; the title search
