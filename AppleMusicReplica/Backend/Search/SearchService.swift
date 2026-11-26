@@ -527,11 +527,15 @@ final class SearchService: ObservableObject {
             return lhs.offset < rhs.offset
         }.map(\.element)
 
-        var seen = Set<String>()
+        var seenNames = Set<String>()
+        var keyOwners: [String: SearchProviderID] = [:]
         var output: [OnlineAlbum] = []
         for album in ranked {
+            let name = "\(album.provider.rawValue)|\(album.title.lowercased())|\(album.artistName.lowercased())"
             let key = CatalogMerge.matchKey(album)
-            if seen.insert(key).inserted { output.append(album) }
+            guard seenNames.insert(name).inserted, keyOwners[key, default: album.provider] == album.provider else { continue }
+            keyOwners[key] = album.provider
+            output.append(album)
         }
         return output
     }
