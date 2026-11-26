@@ -22,6 +22,12 @@ final class CreateSignInLinkTests: XCTestCase {
         XCTAssertNil(service.session)
     }
 
+    func testFailedLinkShowsTheAppsOwnSentence() {
+        service.noteLinkRequested(for: "t@example.com")
+        service.handleCallback(URL(string: "backroom://auth-callback#error=access_denied&error_description=Email+link+is+invalid+or+has+expired")!)
+        XCTAssertEqual(service.callbackError, "That sign-in link didn't work. Send a new one.")
+    }
+
     func testUnrequestedSignInLinkIsIgnored() {
         service.handleCallback(link)
         XCTAssertNil(service.session)
