@@ -130,8 +130,10 @@ enum ArtworkDiary {
     private static let keptTailBytes = 150 * 1024
 
     static func note(_ message: String) {
+        #if DEBUG
         let stamp = String(format: "%.3f", Date().timeIntervalSince1970)
         Work.io.write { append(stamp: stamp, message: message) }
+        #endif
     }
 
     private static func append(stamp: String, message: String) {
