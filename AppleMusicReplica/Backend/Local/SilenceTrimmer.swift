@@ -210,8 +210,8 @@ enum SilenceTrimmer {
             }
             try data.write(to: out, options: .atomic)
         }
-        let size = (try FileManager.default.attributesOfItem(atPath: out.path)[.size] as? Int) ?? 0
-        guard size > 1024 else {
+        let kept = try await AVURLAsset(url: out).load(.duration).seconds
+        guard kept.isFinite, kept > 0 else {
             try FileManager.default.removeItem(at: out)
             throw TrimError.exportFailed("empty output")
         }
