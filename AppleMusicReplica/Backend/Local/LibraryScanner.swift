@@ -57,7 +57,7 @@ enum LibraryScanner {
 
     @discardableResult
     static func removeEmptiedFolder(_ emptied: EmptiedFolder) -> Bool {
-        guard canOfferRemoval(of: emptied.url), visibleNames(in: emptied.url).isEmpty else { return false }
+        guard canOfferRemoval(of: emptied.url), visibleNames(in: emptied.url)?.isEmpty == true else { return false }
         return (try? FileManager.default.removeItem(at: emptied.url)) != nil
     }
 
@@ -77,9 +77,9 @@ enum LibraryScanner {
         return albums.isEmpty ? Array(Set(items.map(\.title))).sorted() : albums.sorted()
     }
 
-    private static func visibleNames(in folderURL: URL) -> [String] {
-        ((try? FileManager.default.contentsOfDirectory(
-            at: folderURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? [])
+    private static func visibleNames(in folderURL: URL) -> [String]? {
+        (try? FileManager.default.contentsOfDirectory(
+            at: folderURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]))?
             .map(\.lastPathComponent)
     }
 
@@ -536,9 +536,16 @@ enum LibraryScanner {
 
     static func emptyArchive() throws {
         let fm = FileManager.default
+        var firstError: Error?
         for item in listArchivedFiles() {
-            try? fm.removeItem(at: item.url)
+            do {
+                try fm.removeItem(at: item.url)
+                archivedInfos.remove(archivedInfoName(for: item.url))
+            } catch {
+                firstError = firstError ?? error
+            }
         }
+        if let firstError { throw firstError }
         archivedInfos.removeAll()
     }
 
