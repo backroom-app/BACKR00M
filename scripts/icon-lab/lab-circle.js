@@ -45,18 +45,19 @@ function squircle(ctx, size){
 function geometry(p){
   const xL = p.pad, x1 = S, H = S/2 - p.pad, L = Math.max(1, (x1 - xL)*p.fanlen/100), x0 = x1 - L;
   const spread = x => { const f = Math.min(1, Math.max(0, (x - x0)/L)); return 1 + p.bulge/100*f*f; };
-  return { xL, x0, x1, H, R: H*p.topr/100, spread, half: x => H*spread(x) };
+  const ex = p.topr <= 100 ? 0.4 : 0.4 + 0.6*Math.min(1, (p.topr - 100)/40);
+  return { xL, x0, x1, H, R: H*Math.min(100, p.topr)/100, ex, spread, half: x => H*spread(x) };
 }
 
 // Superellipse corner (like the icon mask) from angle a0 through a quarter turn.
-const corner = (path, R, cx, cy, a0) => { for (let i = 0; i <= 30; i++){ const a = a0 + Math.PI/2*i/30, c = Math.cos(a), s = Math.sin(a);
-  path.lineTo(cx + R*Math.sign(c)*Math.abs(c)**0.4, cy + R*Math.sign(s)*Math.abs(s)**0.4); } };
+const corner = (path, R, cx, cy, a0, ex) => { for (let i = 0; i <= 30; i++){ const a = a0 + Math.PI/2*i/30, c = Math.cos(a), s = Math.sin(a);
+  path.lineTo(cx + R*Math.sign(c)*Math.abs(c)**ex, cy + R*Math.sign(s)*Math.abs(s)**ex); } };
 
 /// The noise outline: squircle corners at the top, sides flaring with the fan, open off the bottom.
 function shapePath(g){
   const path = new Path2D();
-  corner(path, g.R, g.xL + g.R, CY + g.H - g.R, Math.PI/2);
-  corner(path, g.R, g.xL + g.R, CY - g.H + g.R, Math.PI);
+  corner(path, g.R, g.xL + g.R, CY + g.H - g.R, Math.PI/2, g.ex);
+  corner(path, g.R, g.xL + g.R, CY - g.H + g.R, Math.PI, g.ex);
   for (let x = g.xL + g.R; x < g.x1; x += 4) path.lineTo(x, CY - g.half(x));
   path.lineTo(g.x1, CY - g.half(g.x1)); path.lineTo(g.x1, CY + g.half(g.x1));
   for (let x = g.x1 - 4; x >= g.xL + g.R; x -= 4) path.lineTo(x, CY + g.half(x));
