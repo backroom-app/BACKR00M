@@ -71,4 +71,24 @@ final class ImageStoreTests: XCTestCase {
     func testPayloadCostIsAtLeastOne() {
         XCTAssertEqual(payload(0).cost, 1)
     }
+
+    func testLoadRunningDuringARemoveDoesNotPutThePictureBack() async {
+        let store = ImageStore(costLimit: 100)
+        let gate = AsyncStream.makeStream(of: Void.self)
+        let started = AsyncStream.makeStream(of: Void.self)
+        let held = gate.stream
+        let old = store.start(key("a")) {
+            started.continuation.yield()
+            for await _ in held {}
+            return ImageResult(ImagePayload(object: NSObject(), cost: 1), from: .decode)
+        }
+        for await _ in started.stream { break }
+        store.remove(.id("a"))
+        let fresh = store.start(key("a")) { nil }
+        gate.continuation.finish()
+        _ = await old.value
+        let freshPayload = await fresh.value
+        XCTAssertNil(freshPayload)
+        XCTAssertNil(store.cached(key("a")))
+    }
 }
