@@ -1052,7 +1052,7 @@ final class OfflineDownloadManager: ObservableObject {
             let ext = preloaded?.pathExtension
                 ?? (gated ? "m4a" : TrackDownloader.fileExtension(for: streamURL))
             let cleanTitle = Self.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
-            let artistFolder = Self.sanitizePathComponent(item.displayAlbumArtist)
+            let artistFolder = Self.artistFolderName(item.displayAlbumArtist)
             let albumFolder = Self.sanitizePathComponent(
                 MediaItem.coalesce(item.albumTitle) ?? "Singles"
             )
@@ -1456,7 +1456,11 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
-    private static func sanitizePathComponent(_ raw: String) -> String {
+    nonisolated static func artistFolderName(_ raw: String) -> String {
+        sanitizePathComponent(raw)
+    }
+
+    nonisolated static func sanitizePathComponent(_ raw: String) -> String {
         let invalid = CharacterSet(charactersIn: "/\\:*?\"<>|")
         let cleaned = raw.components(separatedBy: invalid).joined(separator: "_")
             .trimmingCharacters(in: .whitespacesAndNewlines)
