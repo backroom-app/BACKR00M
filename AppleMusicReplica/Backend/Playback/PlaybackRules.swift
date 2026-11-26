@@ -17,7 +17,25 @@ enum PlaybackRules {
 
     static func unshuffled(_ queue: [MediaItem], original: [MediaItem],
                            position: Int) -> (queue: [MediaItem], position: Int) {
-        (queue, position)
+        guard queue.indices.contains(position) else { return (queue, position) }
+        let playing = queue[position]
+        let listed = Set(original.map(\.id))
+        let inQueue = Set(queue.map(\.id))
+        let list = original.filter { inQueue.contains($0.id) }
+        let addedBefore = queue[..<position].filter { !listed.contains($0.id) }
+        let addedAfter = queue[(position + 1)...].filter { !listed.contains($0.id) }
+        let before: [MediaItem]
+        let after: [MediaItem]
+        if let start = list.firstIndex(where: { $0.id == playing.id }) {
+            before = Array(list[..<start])
+            after = Array(list[(start + 1)...])
+        } else {
+            let played = Set(queue[..<position].map(\.id))
+            before = list.filter { played.contains($0.id) }
+            after = list.filter { !played.contains($0.id) }
+        }
+        let order = before + addedBefore + [playing] + addedAfter + after
+        return (order, before.count + addedBefore.count)
     }
 
     static func listenThreshold(duration: TimeInterval?) -> TimeInterval {
