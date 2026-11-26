@@ -93,7 +93,14 @@ enum TTMLParser {
             }
         }
 
+        private static let longestSong: TimeInterval = 24 * 60 * 60
+
         private func time(_ raw: String?) -> TimeInterval? {
+            guard let value = clockSeconds(raw), (0..<Self.longestSong).contains(value) else { return nil }
+            return value
+        }
+
+        private func clockSeconds(_ raw: String?) -> TimeInterval? {
             guard let raw else { return nil }
             let trimmed = raw.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty else { return nil }
