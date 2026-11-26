@@ -18,6 +18,10 @@ final class AlbumFactsTests: XCTestCase {
         XCTAssertEqual(Apple.pageNotes(in: html), "One *Two*\nThree & Four")
     }
 
+    func testNotesTagWithAttributesStaysBalanced() {
+        XCTAssertEqual(Apple.plainMarkdown(#"<i class="x">Utopia</i>"#), "*Utopia*")
+    }
+
     func testPageNotesEmptyIsNil() {
         XCTAssertNil(Apple.pageNotes(in: #"<p data-testid="truncate-text"> </p>"#))
     }
