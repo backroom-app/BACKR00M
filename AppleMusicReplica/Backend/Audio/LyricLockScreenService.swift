@@ -1,6 +1,5 @@
 import Combine
-import MediaPlayer
-import UIKit
+import Foundation
 
 @MainActor
 final class LyricLockScreenService {
@@ -17,11 +16,10 @@ final class LyricLockScreenService {
 
     private init() {}
 
-    func startMonitoring(player: PlaybackCoordinator, track: MediaItem?) {
+    func startMonitoring(player: PlaybackCoordinator, track: MediaItem) {
         guard ModSettings.shared.lockScreenLyrics else { return }
-        guard track?.id != trackID else { return }
+        guard track.id != trackID else { return }
         stopMonitoring()
-        guard let track else { return }
         trackID = track.id
         trackedItem = track
         lastTime = 0
@@ -31,11 +29,10 @@ final class LyricLockScreenService {
             let synced = await LyricsService.syncedLyrics(for: track, first: resolved)
             guard let self, self.trackID == track.id else { return }
             self.lyrics = synced
-            if self.lyrics == nil {
+            if synced == nil {
                 if self.noSyncedLyricsIDs.count > 256 { self.noSyncedLyricsIDs.removeAll() }
                 self.noSyncedLyricsIDs.insert(track.id)
             }
-            self.activeIndex = nil
             if let synced {
                 let duration = track.duration ?? player.duration
                 LyricVideoStore.shared.renderUnlessReady(track: track,
@@ -66,7 +63,7 @@ final class LyricLockScreenService {
         ModSettings.shared.lockScreenLyrics && track.id == trackID && !noSyncedLyricsIDs.contains(track.id)
     }
 
-    func stopMonitoring() {
+    private func stopMonitoring() {
         loadTask?.cancel()
         loadTask = nil
         clockCancellable?.cancel()
