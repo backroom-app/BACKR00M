@@ -108,6 +108,11 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(components.plusSafeQuery, "term=c%2B%2B%20%26%20a%2Bb")
     }
 
+    func testCardSubtitleDecodesWebCodes() {
+        let window = #"<p class="product-lockup__subtitle">Simon &amp; Garfunkel &#39;68</p>"#
+        XCTAssertEqual(AppleArtistPageFetch.subtitle(near: window), "Simon & Garfunkel '68")
+    }
+
     // MARK: CatalogMerge identity
 
     func testLeadingArtist() {
