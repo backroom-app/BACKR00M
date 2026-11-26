@@ -46,9 +46,23 @@ struct ProviderHealth: Sendable, Equatable {
 
     static let healthy = ProviderHealth()
 
-    var isBenched: Bool {
+    var isBenched: Bool { isBenched(at: Date()) }
+
+    func isBenched(at now: Date) -> Bool {
         guard let until = benchedUntil else { return false }
-        return until > Date()
+        return until > now
+    }
+
+    static let failuresBeforeBench = 3
+    static let benchSeconds: TimeInterval = 60
+
+    mutating func recordFailure(_ error: String, at now: Date) {
+        lastFailure = now
+        consecutiveFailures += 1
+        lastError = error
+        if consecutiveFailures >= Self.failuresBeforeBench {
+            benchedUntil = now.addingTimeInterval(Self.benchSeconds)
+        }
     }
 }
 
