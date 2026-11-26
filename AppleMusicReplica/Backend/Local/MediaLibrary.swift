@@ -104,7 +104,6 @@ final class MediaLibrary: ObservableObject {
             #if DEBUG
             Self.logAlbumChange(from: oldValue, to: albums)
             #endif
-            libraryVersion += 1
             LibraryState.shared.apply(.albums(albums))
             if !albums.isEmpty { LaunchProbe.mark("library albums published (\(albums.count))") }
             // Both derived views below are read on every Library/album
@@ -114,7 +113,6 @@ final class MediaLibrary: ObservableObject {
             if isFullyLoaded { saveFirstScreen() }
         }
     }
-    private(set) var libraryVersion = 0
     /// Apple's "Recently Added" rail: the same albums, newest file first.
     /// Undated tracks sort last, matching a fresh import's tail.
     /// Memoized on `albums` (see didSet): the sort runs once per library
