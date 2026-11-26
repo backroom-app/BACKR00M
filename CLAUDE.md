@@ -33,7 +33,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Lyric lines sharing one meaning show one page in the meaning sheet (`MeaningPages`) | `scripts/tests/meaning-pages.test.sh` (gate) |
 | Finding the scroll view a view sits in goes through `UIView.enclosingScrollView` | `scripts/one-enclosing-scroll.sh` + test (gate) |
 | Library custom-order drag scrolls the page near the top or bottom edge (`AlbumOrder.edgeScrollSpeed`, `DragEdgeScroller`) | `scripts/tests/album-order.test.sh` (gate) |
-| "Did the list change" memos use `VersionedMemo` keyed on a version the source bumps (`MediaLibrary.libraryVersion`, `LocalSearchIndex.songsVersion`): no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
+| "Did the list change" memos use `VersionedMemo` keyed on `LibraryState.contentVersion`: no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
