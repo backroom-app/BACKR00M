@@ -959,6 +959,10 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
+    nonisolated static func reserveDownloadFile(_ url: URL) -> URL { url }
+
+    nonisolated static func releaseDownloadFile(_ url: URL) {}
+
     private func setJob(id: String, _ job: JobProgress) {
         jobsLock.withLock { _ in jobs[id] = job }
     }
