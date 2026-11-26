@@ -588,9 +588,8 @@ enum ArtworkStore {
         }
 
         var albums: [AlbumArtworkOptions] = []
-        for albumKey in registry.keys.sorted() {
-            guard let record = registry[albumKey],
-                  let discRows = rowsByDisc[albumKey], !discRows.isEmpty else { continue }
+        for albumKey in RegistryPrune.listed(registry.keys, withRows: Set(rowsByDisc.keys)) {
+            guard let record = registry[albumKey], let discRows = rowsByDisc[albumKey] else { continue }
             let discs: [DiscArtworkOptions] = record.discs
                 .sorted { $0.disc < $1.disc }
                 .map { discRecord in
