@@ -416,40 +416,15 @@ final class SearchService: ObservableObject {
     }
 
     private func fanOut(query: String, limit: Int, onEach: (Outcome) -> Void = { _ in }) async -> [Outcome] {
-        let active = providers.filter { !(health[$0.id]?.isBenched ?? false) }
-
         return await withTaskGroup(of: Outcome.self) { group in
-            for provider in active {
+            for provider in activeProviders {
                 group.addTask {
-                    do {
-                        let hits = try await Work.deadline(.seconds(10)) {
-                            try await provider.search(query, limit: limit)
-                        }
-                        return Outcome(
-                            id: provider.id,
-                            hits: SearchRelevance.deduped(hits),
-                            error: nil
-                        )
-                    } catch {
-                        return Outcome(id: provider.id, hits: nil, error: Self.describe(error))
-                    }
+                    await Self.outcome(provider.id, within: .seconds(10)) { try await provider.search(query, limit: limit) }
                 }
             }
-
-            if !(health[.youtube]?.isBenched ?? false) {
+            if !isBenched(.youtube) {
                 group.addTask {
-                    do {
-                        let hits = try await Work.deadline(.seconds(15)) {
-                            try await Self.moduleHits(query: query, limit: limit)
-                        }
-                        return Outcome(
-                            id: .youtube,
-                            hits: SearchRelevance.deduped(hits),
-                            error: nil
-                        )
-                    } catch {
-                        return Outcome(id: .youtube, hits: nil, error: Self.describe(error))
-                    }
+                    await Self.outcome(.youtube, within: .seconds(15)) { try await Self.moduleHits(query: query, limit: limit) }
                 }
             }
 
@@ -479,8 +454,26 @@ final class SearchService: ObservableObject {
         }
     }
 
+    private func isBenched(_ id: SearchProviderID) -> Bool {
+        health[id]?.isBenched ?? false
+    }
+
+    private var activeProviders: [any SearchProvider] {
+        providers.filter { !isBenched($0.id) }
+    }
+
+    nonisolated private static func outcome(_ id: SearchProviderID, within limit: Duration,
+                                            _ work: @escaping @Sendable () async throws -> [MediaItem]) async -> Outcome {
+        do {
+            let hits = try await Work.deadline(limit, work)
+            return Outcome(id: id, hits: SearchRelevance.deduped(hits), error: nil)
+        } catch {
+            return Outcome(id: id, hits: nil, error: describe(error))
+        }
+    }
+
     private func albumFanOut(query: String, limit: Int) async -> [OnlineAlbum]? {
-        let active = providers.filter { !(health[$0.id]?.isBenched ?? false) }
+        let active = activeProviders
         guard !active.isEmpty else { return nil }
 
         return await withTaskGroup(of: [OnlineAlbum]?.self) { group in
