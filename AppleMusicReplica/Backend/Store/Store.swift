@@ -109,6 +109,11 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     func put(_ value: Value, for key: Key) {
+        loads[key] = nil
+        keep(value, for: key)
+    }
+
+    private func keep(_ value: Value, for key: Key) {
         let now = Date()
         memory.set(Entry(value: value, stamped: now), for: key)
         guard policy.shouldSave(value) else { return }
@@ -117,6 +122,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     func invalidate(_ key: Key) {
+        loads[key] = nil
         memory.removeValue(forKey: key)
         let disk = disk
         Work.io.write { disk.remove(key) }
@@ -149,7 +155,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
                       _ run: StoreLoad<Value>,
                       _ loader: @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
         let disk = disk
-        if memory.peek(key) == nil, let saved = await Work.io.read({ disk.read(key) }), memory.peek(key) == nil {
+        if memory.peek(key) == nil, let saved = await Work.io.read({ disk.read(key) }),
+           loads[key]?.load === run, memory.peek(key) == nil {
             memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
         }
         if let entry = memory.value(for: key) {
@@ -160,7 +167,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
             run.publish(entry.value)
         }
         let value = try await loader(run)
-        put(value, for: key)
+        guard loads[key]?.load === run else { return memory.peek(key)?.value ?? value }
+        keep(value, for: key)
         return value
     }
 }
