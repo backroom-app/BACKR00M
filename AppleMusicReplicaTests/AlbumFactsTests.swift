@@ -1,0 +1,48 @@
+import XCTest
+@testable import Backroom
+
+final class AlbumFactsTests: XCTestCase {
+    private typealias Apple = AppleSearchSuggestions
+
+    func testPageArtworkAsksForFullSquare() {
+        let html = #"<meta property="og:image" content="https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/1200x630wp-60.jpg">"#
+        XCTAssertEqual(Apple.pageArtwork(in: html), "https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/1400x1400bb.jpg")
+    }
+
+    func testPageArtworkIgnoresOtherHosts() {
+        XCTAssertNil(Apple.pageArtwork(in: #"<meta property="og:image" content="https://example.com/x/1200x630.jpg">"#))
+    }
+
+    func testPageNotesKeepsItalicsAndBreaks() {
+        let html = #"<p data-testid="truncate-text">One <i>Two</i><br>Three &amp; Four</p>"#
+        XCTAssertEqual(Apple.pageNotes(in: html), "One *Two*\nThree & Four")
+    }
+
+    func testPageNotesEmptyIsNil() {
+        XCTAssertNil(Apple.pageNotes(in: #"<p data-testid="truncate-text"> </p>"#))
+    }
+
+    func testTermsKeepOrderAndPreferDisplayTerm() {
+        let json = #"{"results":{"suggestions":[{"kind":"topResults"},{"kind":"terms","displayTerm":"a","searchTerm":"x"},{"kind":"terms","searchTerm":"b"}]}}"#
+        XCTAssertEqual(Apple.terms(in: Data(json.utf8)), ["a", "b"])
+    }
+
+    func testAmpFactsSkipMusicGenre() {
+        let json = #"{"data":[{"attributes":{"genreNames":["Music","Pop"],"releaseDate":"2020-03-20","editorialNotes":{"short":"Short"}}}]}"#
+        let facts = Apple.albumFacts(in: Data(json.utf8))
+        XCTAssertEqual(facts?.headerLine, "Pop · 2020")
+        XCTAssertEqual(facts?.notes, "Short")
+    }
+
+    func testArtistFacts() {
+        let json = #"{"data":[{"attributes":{"bornOrFormed":"1990","origin":"Toronto"}}]}"#
+        let facts = Apple.facts(in: Data(json.utf8))
+        XCTAssertEqual(facts.born, "1990")
+        XCTAssertEqual(facts.from, "Toronto")
+    }
+
+    func testSavedAlbumFactsStillDecode() throws {
+        let saved = try JSONDecoder().decode(Apple.AlbumFacts.self, from: Data(#"{"headerLine":"x","artworkFile":"y.jpg"}"#.utf8))
+        XCTAssertEqual(saved.artworkFile, "y.jpg")
+    }
+}
