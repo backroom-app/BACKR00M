@@ -95,4 +95,14 @@ final class LibraryFirstScreenTests: XCTestCase {
         XCTAssertNil(stale.shelf())
         XCTAssertNil(LibraryFirstScreen(albums: []).shelf())
     }
+
+    func testFirstScreenAlbumsKnowTheirYear() throws {
+        var songs = library(albums: 6)
+        for i in songs.indices { songs[i].year = 1990 + i % 6 }
+        let full = MediaLibrary.group(intoAlbums: songs)
+        let data = try JSONEncoder().encode(LibraryFirstScreen(albums: full, home: oldHome))
+        let shelf = try XCTUnwrap(try JSONDecoder().decode(LibraryFirstScreen.self, from: data).shelf(home: newHome))
+        XCTAssertEqual(shelf.albums.map(\.year), full.map(\.year))
+        XCTAssertFalse(full.allSatisfy { $0.year == nil })
+    }
 }
