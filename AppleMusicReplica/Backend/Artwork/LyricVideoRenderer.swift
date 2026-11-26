@@ -1189,7 +1189,7 @@ final class LyricVideoStore {
         guard ModSettings.shared.lockScreenLyrics, let duration = track.duration, duration > 1 else { return }
         Task {
             guard let lyrics = await LyricsService.lyrics(for: track), lyrics.isSynced else { return }
-            render(track: track, lyrics: lyrics, duration: duration, motion: nil)
+            renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: nil)
         }
     }
 
