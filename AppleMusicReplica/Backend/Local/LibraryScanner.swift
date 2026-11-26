@@ -46,7 +46,8 @@ enum LibraryScanner {
             ? contentNames(of: source, in: DatabaseStore.loadEntries())
             : nil
         let dest = FileManager.default.unusedURL(for: archiveFolder.appendingPathComponent(url.lastPathComponent))
-        let info = DatabaseStore.loadEntries()[url.path]?.item
+        let entries = DatabaseStore.loadEntries()
+        let info = (entries[url.path] ?? entries[DatabaseStore.canonicalLocalPath(url.path)])?.item
         try FileManager.default.moveItem(at: url, to: dest)
         if let info { saveArchivedInfo(info, for: dest) }
         return ArchiveResult(
@@ -322,7 +323,9 @@ enum LibraryScanner {
     static let reservedFolderNames: Set<String> = ["Archive", "Favorites"]
 
     static func isReserved(_ path: String, under root: String) -> Bool {
-        reservedFolderNames.contains { path.hasPrefix(root + "/" + $0 + "/") }
+        guard let parts = DatabaseStore.pathComponents(of: path, under: root), parts.count > 1,
+              let top = parts.first else { return false }
+        return reservedFolderNames.contains(top)
     }
 
     private static func audioFiles(in folder: URL) -> [URL] {
@@ -331,22 +334,13 @@ enum LibraryScanner {
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]
         ) else { return [] }
-        let folderPath = folder.path
-        let archiveBase = folderPath + "/Archive"
-        let archivePrefix = archiveBase + "/"
-        let archiveResolvedBase = archiveFolder.resolvingSymlinksInPath().path
-        let archiveResolvedPrefix = archiveResolvedBase + "/"
+        let root = folder.path
+        let resolvedRoot = folder.resolvingSymlinksInPath().path
         var urls: [URL] = []
         for case let url as URL in enumerator
         where supportedExtensions.contains(url.pathExtension.lowercased()) {
-            let p = url.path
-            if p == archiveBase || p.hasPrefix(archivePrefix) { continue }
-            let rp = url.resolvingSymlinksInPath().path
-            if rp == archiveResolvedBase || rp.hasPrefix(archiveResolvedPrefix) { continue }
-            if p.hasPrefix(folderPath),
-               p.dropFirst(folderPath.count).hasPrefix("/Archive/") { continue }
-            if p.hasPrefix(folderPath),
-               p.dropFirst(folderPath.count).hasPrefix("/Favorites/") { continue }
+            if isReserved(url.path, under: root) { continue }
+            if isReserved(url.resolvingSymlinksInPath().path, under: resolvedRoot) { continue }
             urls.append(url)
         }
         return urls
@@ -559,7 +553,8 @@ enum LibraryScanner {
                 if ext == "zip" {
                     count += (try? extractZIPArchive(at: fileURL, into: targetRoot)) ?? 0
                 } else if supportedExtensions.contains(ext) || lyricExtensions.contains(ext) {
-                    let rel = fileURL.path.replacingOccurrences(of: sourceURL.path + "/", with: "")
+                    let rel = DatabaseStore.pathComponents(of: fileURL.path, under: sourceURL.path)?
+                        .joined(separator: "/") ?? fileURL.lastPathComponent
                     let wanted = targetRoot.appendingPathComponent(rel)
                     try? fm.createDirectory(at: wanted.deletingLastPathComponent(), withIntermediateDirectories: true)
                     guard let dest = fm.importDestination(for: fileURL, in: wanted.deletingLastPathComponent()) else {
