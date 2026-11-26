@@ -139,11 +139,9 @@ final class PlaybackResolver {
         return resolved
     }
 
-    private static let versionNoise: Set<String> = [
-        "remix", "cover", "live", "karaoke", "instrumental", "sped", "nightcore",
-        "8d", "lyric", "lyrics", "reaction", "tutorial", "slowed", "reverb",
-        "edit", "mix", "mashup", "acoustic", "demo", "teaser", "trailer",
-    ]
+    private static let versionNoise = CatalogMerge.otherVersionWords.union([
+        "lyric", "lyrics", "reaction", "tutorial", "edit", "mix", "teaser", "trailer",
+    ])
 
     private static let stopWords: Set<String> = [
         "the", "a", "an", "and", "of", "feat", "ft", "featuring", "with",
