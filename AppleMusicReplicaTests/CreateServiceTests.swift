@@ -8,9 +8,18 @@ final class CreateSignInLinkTests: XCTestCase {
     private let link = URL(string: "backroom://auth-callback#access_token=a&refresh_token=r&expires_in=3600")!
 
     override func tearDown() {
-        for name in ["session", "email", "linkRequest"] { KeychainStore.rawDelete(account: prefix + name) }
+        for name in ["session", "email", "linkRequest", "usedLinks"] { KeychainStore.rawDelete(account: prefix + name) }
         KeychainStore.delete(account: prefix + "password")
         super.tearDown()
+    }
+
+    func testUsedSignInLinkIsRefusedTheSecondTime() {
+        service.noteLinkRequested(for: "t@example.com")
+        service.handleCallback(link)
+        service.signOut(purge: false)
+        service.noteLinkRequested(for: "t@example.com")
+        service.handleCallback(link)
+        XCTAssertNil(service.session)
     }
 
     func testUnrequestedSignInLinkIsIgnored() {
