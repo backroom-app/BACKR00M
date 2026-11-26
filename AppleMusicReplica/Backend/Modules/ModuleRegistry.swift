@@ -10,6 +10,14 @@ final class ModuleRegistry: ObservableObject {
     @Published private(set) var installed: [ModuleInfo] = []
     @Published private(set) var isBusy = false
     @Published private(set) var lastError: String?
+    @Published private(set) var failedToLoad: [FailedModule] = []
+
+    struct FailedModule: Identifiable, Sendable {
+        var id: String { moduleID }
+        let moduleID: String
+        let url: String
+        let reason: String
+    }
 
     private let engine = ModuleEngine.shared
     private var storedScripts: [String: String] = [:]
@@ -71,8 +79,13 @@ final class ModuleRegistry: ObservableObject {
                          installedAt: record.installedAt, enabled: record.enabled)
         }
         if records.map(\.url) != stored.map(\.url) { saveRecords(records) }
+        var failed: [FailedModule] = []
         for record in records {
-            guard let script = loadScript(id: record.moduleID) else { continue }
+            guard let script = loadScript(id: record.moduleID) else {
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
+                                           reason: "Its file is missing. Remove it and add it again."))
+                continue
+            }
             do {
                 let info = try engine.install(script: script, sourceURL: URL(string: record.url) ?? URL(string: "bundled://\(record.moduleID)")!)
                 storedScripts[info.moduleID] = script
@@ -80,8 +93,11 @@ final class ModuleRegistry: ObservableObject {
             } catch {
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@",
                        record.url, error.localizedDescription)
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
+                                           reason: error.localizedDescription))
             }
         }
+        failedToLoad = failed
         applyTracker()
     }
 
@@ -126,6 +142,7 @@ final class ModuleRegistry: ObservableObject {
         records.removeAll { $0.moduleID == moduleID }
         saveRecords(records)
         installed.removeAll { $0.moduleID == moduleID }
+        failedToLoad.removeAll { $0.moduleID == moduleID }
         ModuleRoles.forget(moduleID)
         streamCache = streamCache.filter { !$0.key.hasPrefix("\(moduleID):") }
         cappedModules.remove(moduleID)
