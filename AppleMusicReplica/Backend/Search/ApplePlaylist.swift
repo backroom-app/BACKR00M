@@ -16,12 +16,8 @@ struct ApplePlaylist: Sendable, Hashable, Identifiable, Codable {
     let id: String
     var title: String = ""
     var curator: String? = nil
-    var note: String? = nil
-    var description: String? = nil
     var artworkURL: URL? = nil
     var url: URL? = nil
-    var trackCount: Int? = nil
-    var isExplicit: Bool = false
     var trackIDs: [String] = []
 }
 
@@ -41,7 +37,6 @@ final class ApplePlaylistStore {
     private init() {}
 
     func playlist(id: String, url: URL?) async -> ApplePlaylist? {
-        if case .fresh(let hit) = pages.cached(id) { return hit }
         guard !id.isEmpty else { return nil }
         let page = try? await pages.value(id) { _ in
             guard let html = await Self.html(id: id, url: url) else { throw Unreadable() }
@@ -60,15 +55,14 @@ final class ApplePlaylistStore {
     }
 
     nonisolated static func pageURL(id: String) -> URL? {
-        URL(string: "https://music.apple.com/us/playlist/x/\(id)")
+        URL(string: "https://music.apple.com/\(AppleStorefront.code)/playlist/x/\(id)")
     }
 
     private nonisolated static func html(id: String, url: URL?) async -> String? {
-        let target = (url?.host?.hasSuffix("music.apple.com") == true
-                      && url?.path.contains("/playlist/") == true)
-            ? url!
-            : pageURL(id: id)
-        guard let target, target.host?.hasSuffix("music.apple.com") == true else { return nil }
+        let given = url.flatMap {
+            $0.host?.hasSuffix("music.apple.com") == true && $0.path.contains("/playlist/") ? $0 : nil
+        }
+        guard let target = given ?? pageURL(id: id) else { return nil }
         var path = String(target.path.drop { $0 == "/" })
         if let query = target.query { path += "?" + query }
         return await ModuleRegistry.shared.webPage(path)
@@ -101,10 +95,6 @@ final class ApplePlaylistStore {
                     }
                 case "track-list":
                     for item in items { append(item, to: &page) }
-                case "track-list-footer-section":
-                    if page.description == nil, let item = items.first {
-                        page.description = text(item["description"])
-                    }
                 default:
                     break
                 }
@@ -120,11 +110,7 @@ final class ApplePlaylistStore {
            let curator = links.first?["title"] as? String, !curator.isEmpty {
             page.curator = curator
         }
-        if let note = item["quaternaryTitle"] as? String, !note.isEmpty { page.note = note }
-        if let count = item["trackCount"] as? NSNumber { page.trackCount = count.intValue }
-        page.isExplicit = item["showExplicitBadge"] as? Bool ?? false
         page.artworkURL = AppleSearchRanking.artwork(from: item["artwork"])
-        if page.description == nil { page.description = text(item["description"]) }
         if let descriptor = item["contentDescriptor"] as? [String: Any],
            let url = descriptor["url"] as? String, page.url == nil {
             page.url = URL(string: url)
@@ -138,15 +124,5 @@ final class ApplePlaylistStore {
               let storeID = identifiers["storeAdamID"] as? String, !storeID.isEmpty,
               !page.trackIDs.contains(storeID) else { return }
         page.trackIDs.append(storeID)
-    }
-
-    private nonisolated static func text(_ raw: Any?) -> String? {
-        if let text = raw as? String, !text.isEmpty { return text }
-        if let dict = raw as? [String: Any] {
-            for key in ["text", "value", "title"] {
-                if let text = dict[key] as? String, !text.isEmpty { return text }
-            }
-        }
-        return nil
     }
 }
