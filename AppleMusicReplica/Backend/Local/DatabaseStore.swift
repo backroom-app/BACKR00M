@@ -88,7 +88,7 @@ enum DatabaseStore {
         }
     }
 
-    struct StoredEntry: Codable {
+    struct StoredEntry: Codable, Equatable {
         let modified: TimeInterval
         let item: MediaItem
         let version: Int?
@@ -219,23 +219,26 @@ enum DatabaseStore {
     }
 
     static func applyOverridesToEntriesAndPersist() {
-        #if DEBUG
-        let asked = CFAbsoluteTimeGetCurrent()
-        #endif
-        dbWriteLock.withLock { _ in
-            #if DEBUG
-            let waited = Int((CFAbsoluteTimeGetCurrent() - asked) * 1000)
-            if waited >= 50 { TouchLog.log("tags persist waited \(waited)ms for the database lock") }
-            #endif
+        mutate { entries in
             let map = loadTagOverrides()
-            var entries = loadEntries()
             for (pathKey, entry) in entries {
                 let updated = reapplying(entry, overrides: map)
                 if updated.item != entry.item {
                     entries[pathKey] = updated
                 }
             }
-            persist(entries: entries)
+        }
+    }
+
+    @discardableResult
+    static func mutate(_ body: (inout [String: StoredEntry]) -> Void) -> Bool {
+        dbWriteLock.withLock { _ in
+            let before = loadEntries()
+            var after = before
+            body(&after)
+            guard after != before else { return false }
+            persist(entries: after)
+            return true
         }
     }
 
@@ -443,10 +446,12 @@ enum DatabaseStore {
 
     private static let decodedByPath = Locked<[String: StoredEntry]?>(nil)
 
-    fileprivate static let dbWriteLock = Locked(())
+    private static let dbWriteLock = Locked(())
 
     static func migrateTrackNumberPrefixes() {
-        if let cleaned = trackNumberCleanup(loadEntries(), overrides: loadTagOverrides()) { persist(entries: cleaned) }
+        mutate { entries in
+            if let cleaned = trackNumberCleanup(entries, overrides: loadTagOverrides()) { entries = cleaned }
+        }
     }
 
     static func trackNumberCleanup(_ entries: [String: StoredEntry], overrides: [String: TagOverride]) -> [String: StoredEntry]? {
@@ -520,30 +525,20 @@ enum DatabaseStore {
     }
 
     private static func plantCachedArtwork(_ stored: [URL: URL]) -> Bool {
-        return dbWriteLock.withLock { _ in
-            var updated = loadEntries()
-            var changed = false
-            for (key, entry) in updated {
+        mutate { entries in
+            for (key, entry) in entries {
                 guard let remote = entry.item.artworkURL,
                       let file = stored[remote] else { continue }
-                updated[key] = entry.with(item: entry.item.withArtwork(file))
-                changed = true
+                entries[key] = entry.with(item: entry.item.withArtwork(file))
             }
-            guard changed else { return false }
-            persist(entries: updated)
-            return true
         }
     }
 
     static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
-        return dbWriteLock.withLock { _ in
-            var updated = loadEntries()
-            var changed = false
-            for (key, entry) in updated where match(entry.item) && entry.item.artworkURL != file {
-                updated[key] = entry.with(item: entry.item.withArtwork(file))
-                changed = true
+        mutate { entries in
+            for (key, entry) in entries where match(entry.item) && entry.item.artworkURL != file {
+                entries[key] = entry.with(item: entry.item.withArtwork(file))
             }
-            if changed { persist(entries: updated) }
         }
     }
 
@@ -583,7 +578,7 @@ enum DatabaseStore {
         await MediaLibrary.shared.republishCachedLibrary()
     }
 
-    static func persist(entries: [String: StoredEntry]) {
+    private static func persist(entries: [String: StoredEntry]) {
         #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
         #endif
@@ -611,11 +606,9 @@ enum DatabaseStore {
     }
 
     static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) {
-        dbWriteLock.withLock { _ in
-            var fresh = loadEntries()
-            for path in removed { fresh.removeValue(forKey: path) }
-            for (path, entry) in upserted { fresh[path] = entry }
-            persist(entries: fresh)
+        mutate { entries in
+            for path in removed { entries.removeValue(forKey: path) }
+            for (path, entry) in upserted { entries[path] = entry }
         }
         Work.io.flushBlocking()
     }
@@ -626,10 +619,8 @@ enum DatabaseStore {
             OfflineDownloadManager.cancelDownloads(ids: itemIDs)
             OfflineDownloadManager.forgetJobs(itemIDs)
         }
-        dbWriteLock.withLock { _ in
-            var entries = loadEntries()
+        mutate { entries in
             entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
-            persist(entries: entries)
         }
     }
 
@@ -639,8 +630,8 @@ enum DatabaseStore {
 
     static func regenerateDatabase() {
         ArtworkStore.wipeExtractedFiles()
-        dbWriteLock.withLock { _ in
-            persist(entries: rowsKeptByRegenerate(loadEntries()))
+        mutate { entries in
+            entries = rowsKeptByRegenerate(entries)
         }
     }
 }
@@ -1492,10 +1483,8 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     private static func repairDatabaseRow(_ repair: DownloadBatchWrites.PendingRepair) {
-        DatabaseStore.dbWriteLock.withLock { _ in
-            let entries = Self.applyingBatchWrites(to: DatabaseStore.loadEntries(), repairs: [repair], retiredIDs: [],
-                                                   isCancelled: isRemovedFromLibrary)
-            DatabaseStore.persist(entries: entries)
+        DatabaseStore.mutate { entries in
+            entries = applyingBatchWrites(to: entries, repairs: [repair], retiredIDs: [], isCancelled: isRemovedFromLibrary)
         }
     }
 
@@ -1509,14 +1498,12 @@ final class OfflineDownloadManager: ObservableObject {
             try? FileManager.default.removeItem(at: r.savedURL)
             forgetDownload(remoteID: r.item.id)
         }
-        DatabaseStore.dbWriteLock.withLock { _ in
-            let entries = Self.applyingBatchWrites(to: DatabaseStore.loadEntries(), repairs: repairs, retiredIDs: retiredIDs,
-                                                   isCancelled: isRemovedFromLibrary)
-            DatabaseStore.persist(entries: entries)
-            #if DEBUG
-            TouchLog.log("database batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
-            #endif
+        DatabaseStore.mutate { entries in
+            entries = applyingBatchWrites(to: entries, repairs: repairs, retiredIDs: retiredIDs, isCancelled: isRemovedFromLibrary)
         }
+        #if DEBUG
+        TouchLog.log("database batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+        #endif
     }
 
     nonisolated static func applyingBatchWrites(to entries: [String: DatabaseStore.StoredEntry],
