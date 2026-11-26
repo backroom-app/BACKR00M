@@ -94,6 +94,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] 7-day free trial, no card needed.
 - [ ] (?) Founder discount; album cap growing with storage.
 
+## Onboarding (owner, Nov 26)
+- [ ] First launch: the view rises into the sky, up a ladder that leads to a back door. "Cool asf." Design questions open; nothing built.
+
 ## Website (owner, Nov 25)
 - [x] Toolbar links always shown; no menu button.
 - [x] No banner peeking above the floating toolbar while scrolling.
