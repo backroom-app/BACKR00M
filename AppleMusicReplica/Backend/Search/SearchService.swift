@@ -261,10 +261,14 @@ final class SearchService: ObservableObject {
     }
 
     func album(for item: AppleSearchRanking.CatalogItem) -> OnlineAlbum {
+        Self.rankedAlbum(item)
+    }
+
+    static func rankedAlbum(_ item: AppleSearchRanking.CatalogItem) -> OnlineAlbum {
         OnlineAlbum(provider: .itunes,
                     albumID: item.id,
                     title: item.title,
-                    artistName: item.subtitle,
+                    artistName: AppleSearchRanking.artist(from: item.subtitle),
                     artworkURL: item.artworkURL,
                     trackCount: nil,
                     year: nil,
@@ -639,15 +643,17 @@ final class SearchService: ObservableObject {
                 guard usedSongs.insert(song.id).inserted else { continue }
                 rows.append(.song(song))
             case "album":
-                guard let album = albumsByID[item.id] ?? albumsByKey[item.key],
-                      usedAlbums.insert(album.id).inserted else { continue }
-                // The E badge is a property of the *release*, and one recording
-                // has several. For "music" the album search returns MUSIC at
-                // 727466171 with no advisory while Apple's ranked page lists the
-                // same album at 1804427542 with `showExplicitBadge: true`. The
-                // screen is drawn in the ranked page's order, so its verdict wins
-                // here instead of being dropped when the two are merged — which is
-                // exactly why the badge never appeared on this row.
+                let byKey = albumsByKey[item.key]
+                let album: OnlineAlbum
+                if let byID = albumsByID[item.id] {
+                    album = byID
+                } else if let byKey, byKey.isExplicit || !item.isExplicit {
+                    album = byKey
+                } else {
+                    album = rankedAlbum(item)
+                    if let byKey { usedAlbums.insert(byKey.id) }
+                }
+                guard usedAlbums.insert(album.id).inserted else { continue }
                 var resolved = album
                 if item.isExplicit { resolved.isExplicit = true }
                 rows.append(.album(resolved))
