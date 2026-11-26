@@ -441,4 +441,47 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(MediaLibrary.groupingKey(for: song, override: renamed),
                        MediaLibrary.groupingKey(for: song, override: nil))
     }
+
+    private func streamed(_ title: String, album: String, disc: Int, number: Int) -> MediaItem {
+        let id = "twin-\(UUID().uuidString)"
+        var t = MediaItem(id: id, title: title, artistName: "Twin Artist", albumTitle: album,
+                          albumArtistName: "Twin Artist", duration: 180, artworkURL: nil,
+                          source: .catalogTrack(provider: "test", trackID: id,
+                                                streamURL: URL(fileURLWithPath: "/dev/null")))
+        t.discNumber = disc
+        t.trackNumber = number
+        return t
+    }
+
+    private func downloaded(_ title: String, album: String, disc: Int, number: Int) -> MediaItem {
+        var t = foldered("Twin Artist/\(album)/\(disc)-\(number).m4a", album: album, artist: "Twin Artist")
+        t.title = title
+        t.discNumber = disc
+        t.trackNumber = number
+        return t
+    }
+
+    func testStreamedSongWithTheSameTitleOnAnotherDiscIsNotLostWhenFolded() {
+        let tracks = [
+            downloaded("Intro", album: "Twin Album", disc: 1, number: 1),
+            downloaded("Song", album: "Twin Album", disc: 1, number: 2),
+            streamed("Intro", album: "Twin Album", disc: 1, number: 1),
+            streamed("Intro", album: "Twin Album", disc: 2, number: 1),
+        ]
+        let albums = MediaLibrary.group(intoAlbums: tracks)
+        XCTAssertEqual(albums.count, 1)
+        XCTAssertEqual(albums.first?.tracks.count, 3)
+    }
+
+    func testAlbumWithItsOwnFilesIsNotFoldedIntoATwin() {
+        var mixedFile = item(artist: "Twin Artist", albumArtist: "Twin Artist", album: "Twin Mixed")
+        mixedFile.title = "Song"
+        let tracks = [
+            downloaded("Song", album: "Twin Mixed", disc: 1, number: 1),
+            mixedFile,
+            streamed("Other", album: "Twin Mixed", disc: 1, number: 2),
+        ]
+        let songs = MediaLibrary.group(intoAlbums: tracks).flatMap(\.tracks).map(\.id)
+        XCTAssertTrue(songs.contains(mixedFile.id))
+    }
 }
