@@ -46,4 +46,10 @@ final class SpotifySettingsTests: XCTestCase {
         spotify.isEnabled = true
         XCTAssertFalse(spotify.isConfigured)
     }
+
+    func testSearchAsksSpotifyForAtMostTen() {
+        XCTAssertEqual(SpotifyClient.searchLimit(25), 10)
+        XCTAssertEqual(SpotifyClient.searchLimit(3), 3)
+        XCTAssertEqual(SpotifyClient.searchLimit(0), 1)
+    }
 }
