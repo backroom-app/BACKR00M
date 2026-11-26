@@ -38,6 +38,10 @@ final class SpotifyClient: ObservableObject {
 
     private init() {}
 
+    nonisolated static func pausedUntil(retryAfter: String?, now: Date) -> Date? {
+        nil
+    }
+
     nonisolated static func searchLimit(_ wanted: Int) -> Int {
         min(max(wanted, 1), maxSearchResults)
     }
