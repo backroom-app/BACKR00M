@@ -234,8 +234,7 @@ final class MediaLibrary: ObservableObject {
     }
 
     private func saveFirstScreen() {
-        let shown = albums
-        Work.later { LibraryFirstScreen.save(albums: shown) }
+        LibraryFirstScreen.save(albums: albums)
     }
 
     private func rebuildAlbumIndex() {
