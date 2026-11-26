@@ -48,6 +48,7 @@ final class StoreLoad<Value: Sendable> {
     private(set) var current: Value?
     fileprivate var listeners: [UUID: @MainActor (Value) -> Void] = [:]
     fileprivate var fromDisk = false
+    fileprivate var failed = false
 
     func publish(_ value: Value) {
         current = value
@@ -183,10 +184,15 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         let token = Activity.begin(.cache, policy.name, .text(shown))
         let task = Task {
             defer {
-                Activity.end(token, detail: run.fromDisk ? "From disk" : nil)
+                Activity.end(token, detail: run.failed ? "No result" : run.fromDisk ? "From disk" : nil)
                 if loads[key]?.load === run { loads[key] = nil }
             }
-            return try await fill(key, run, loader)
+            do {
+                return try await fill(key, run, loader)
+            } catch {
+                run.failed = true
+                throw error
+            }
         }
         let running = Running(load: run, task: task)
         loads[key] = running
@@ -216,6 +222,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
             value = try await loader(run)
         } catch {
             guard hadOlder, !(error is StoreGone), loads[key]?.load === run, let shown = run.current else { throw error }
+            run.failed = true
             return shown
         }
         guard loads[key]?.load === run else { return memory.peek(key)?.value ?? value }
