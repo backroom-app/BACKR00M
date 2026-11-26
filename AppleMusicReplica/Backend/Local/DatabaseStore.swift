@@ -1319,7 +1319,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     private nonisolated static let triesPerBatch = 3
 
-    nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>) -> PendingBatch? {
+    nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>, online: Bool = true) -> PendingBatch? {
         let tries = (saved.attempts ?? 0) + 1
         let failed = saved.items.filter { failedIDs.contains($0.id) }
         guard !failed.isEmpty, tries < triesPerBatch else { return nil }
