@@ -815,7 +815,7 @@ final class OfflineDownloadManager: ObservableObject {
     private nonisolated static let minDistinctiveTokenLength = 5
     private static nonisolated(unsafe) let parentheticalRun = try? NSRegularExpression(pattern: "\\([^)]*\\)", options: [])
     private static nonisolated(unsafe) let singleTokenBracket = try? NSRegularExpression(pattern: "\\[[^\\s\\]]+\\]", options: [])
-    private static nonisolated(unsafe) let versionNumberRegex = try? NSRegularExpression(pattern: "(?i)v\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?", options: [])
+    private static nonisolated(unsafe) let versionNumberRegex = try? NSRegularExpression(pattern: "(?i)\\bv\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?", options: [])
 
     nonisolated static func sanitizedDownloadTitle(_ raw: String) -> String {
         var s = raw
@@ -947,7 +947,7 @@ final class OfflineDownloadManager: ObservableObject {
     nonisolated static func hasPreferredMarker(_ title: String) -> Bool {
         title.unicodeScalars.contains {
             $0.value == 0x2B50 || $0.value == 0x2605 || $0.value == 0x1F3C6
-                || $0.value == 0x2728 || $0.value == 0x1F3C5
+                || $0.value == 0x2728 || $0.value == 0x1F3C5 || $0.value == 0x1F947
         }
     }
 
