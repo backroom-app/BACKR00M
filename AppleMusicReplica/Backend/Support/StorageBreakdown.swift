@@ -30,7 +30,7 @@ struct StorageBreakdown: Codable, Sendable, Equatable {
 
     private(set) var sizes: [StorageCategory: Int64] = [:]
     private(set) var total: Int64 = 0
-    var free: Int64?
+    private(set) var free: Int64?
 
     func size(of category: StorageCategory) -> Int64 {
         sizes[category] ?? 0
@@ -38,7 +38,10 @@ struct StorageBreakdown: Codable, Sendable, Equatable {
 
     var rows: [Row] {
         StorageCategory.allCases
-            .map { Row(category: $0, size: size(of: $0), share: total > 0 ? Double(size(of: $0)) / Double(total) : 0) }
+            .map { category in
+                let size = size(of: category)
+                return Row(category: category, size: size, share: total > 0 ? Double(size) / Double(total) : 0)
+            }
             .sorted { $0.size != $1.size ? $0.size > $1.size : $0.category.rawValue < $1.category.rawValue }
     }
 
@@ -78,21 +81,16 @@ struct StorageBreakdown: Codable, Sendable, Equatable {
 
     static func measure(home: URL = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)) -> StorageBreakdown {
         let keys: [URLResourceKey] = [.isRegularFileKey, .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .fileSizeKey]
-        let base = home.resolvingSymlinksInPath().standardizedFileURL.path
         var files: [(path: String, size: Int64)] = []
-        if let walk = FileManager.default.enumerator(at: home, includingPropertiesForKeys: keys) {
+        if let walk = FileManager.default.enumerator(at: home, includingPropertiesForKeys: keys, options: [.producesRelativePathURLs]) {
             for case let url as URL in walk {
                 guard let values = try? url.resourceValues(forKeys: Set(keys)), values.isRegularFile == true else { continue }
                 let size = values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? values.fileSize ?? 0
-                let full = url.resolvingSymlinksInPath().standardizedFileURL.path
-                let path = full.hasPrefix(base) ? String(full.dropFirst(base.count)) : full
-                files.append((path, Int64(size)))
+                files.append((url.relativePath, Int64(size)))
             }
         }
         var breakdown = group(files)
-        if let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]) {
-            breakdown.free = values.volumeAvailableCapacityForImportantUsage
-        }
+        breakdown.free = DiskSpace.free(at: home)
         return breakdown
     }
 }
