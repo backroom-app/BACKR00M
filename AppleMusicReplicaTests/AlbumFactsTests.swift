@@ -19,7 +19,7 @@ final class AlbumFactsTests: XCTestCase {
     }
 
     func testNotesTagWithAttributesStaysBalanced() {
-        XCTAssertEqual(Apple.plainMarkdown(#"<i class="x">Utopia</i>"#), "*Utopia*")
+        XCTAssertEqual(Apple.notesMarkdown(#"<i class="x">Utopia</i>"#), "*Utopia*")
     }
 
     func testPageNotesEmptyIsNil() {
@@ -40,7 +40,7 @@ final class AlbumFactsTests: XCTestCase {
 
     func testArtistFacts() {
         let json = #"{"data":[{"attributes":{"bornOrFormed":"1990","origin":"Toronto"}}]}"#
-        let facts = Apple.facts(in: Data(json.utf8))
+        let facts = Apple.artistFacts(in: Data(json.utf8))
         XCTAssertEqual(facts.born, "1990")
         XCTAssertEqual(facts.from, "Toronto")
     }
