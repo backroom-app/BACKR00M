@@ -89,9 +89,7 @@ enum ArtworkStore {
     @discardableResult
     static func storeSlotArtwork(data: Data, key: String,
                                  disc: Int, ext: String? = nil) -> URL? {
-        try? FileManager.default.createDirectory(
-            at: artworkFolder, withIntermediateDirectories: true
-        )
+        ensureFolderExists()
         let file = slotArtworkFile(key: key, disc: max(1, disc),
                                    contentID: stableHash(data),
                                    ext: ext ?? artworkFileExtension(for: data))
@@ -102,11 +100,9 @@ enum ArtworkStore {
 
     @discardableResult
     static func storeFileArtwork(data: Data, for path: String) -> URL? {
-        try? FileManager.default.createDirectory(
-            at: artworkFolder, withIntermediateDirectories: true
-        )
+        ensureFolderExists()
         let file = artworkFolder.appendingPathComponent(
-            "F\(stableHash(path)).\(artworkFileExtension(for: data))")
+            "F\(stableHash(path.utf8)).\(artworkFileExtension(for: data))")
         if FileManager.default.fileExists(atPath: file.path) { return file }
         guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
         return file
@@ -147,15 +143,7 @@ enum ArtworkStore {
     /// Stable (launch-independent) FNV-1a hash — Swift's `Hasher` is randomly
     /// seeded per process, so file names derived from it would change every
     /// launch and defeat the instant-load artwork cache.
-    private static func stableHash(_ string: String) -> String {
-        stableHash(Array(string.utf8))
-    }
-
-    private static func stableHash(_ data: Data) -> String {
-        stableHash(Array(data))
-    }
-
-    private static func stableHash(_ bytes: [UInt8]) -> String {
+    private static func stableHash(_ bytes: some Sequence<UInt8>) -> String {
         var hash: UInt64 = 0xcbf29ce484222325
         for byte in bytes {
             hash ^= UInt64(byte)
@@ -219,10 +207,12 @@ enum ArtworkStore {
     }
 
     static func reconcileArtwork(_ entries: inout [String: DatabaseStore.StoredEntry]) -> Bool {
+        #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
         defer {
-            print("[Perf] reconcileArtwork \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+            TouchLog.log("artwork reconcile \(entries.count) rows in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
         }
+        #endif
         let choices = loadChoices()
         var registry = loadRegistry()
         var didChange = false
@@ -316,7 +306,6 @@ enum ArtworkStore {
                     copy.rows = byContent[candidate.contentID]?.count ?? 0
                     return copy
                 }
-                if refreshed != candidates { registryChanged = true }
 
                 var albumDiscs = registry[albumKey]!.discs
                 if let index = albumDiscs.firstIndex(where: { $0.disc == disc }) {
@@ -383,10 +372,6 @@ enum ArtworkStore {
         }
         saveChoices(choices)
         return applyArtworkPass()
-    }
-
-    static func albumViewDisc(for albumKey: String) -> Int {
-        loadChoices().albumViewDisc[albumKey] ?? 1
     }
 
     static func albumViewDiscs() -> [String: Int] {
