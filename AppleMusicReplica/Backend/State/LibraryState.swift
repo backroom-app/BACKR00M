@@ -89,6 +89,8 @@ final class LibraryState {
     private(set) var albumIndexes = 0
 
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
+    @ObservationIgnored private var libraryIDByKey: [String: String] = [:]
+    @ObservationIgnored private var songPlace: [String: Int] = [:]
     @ObservationIgnored private let writer: LibraryWriter
     #if DEBUG
     @ObservationIgnored private var launchLogged = false
@@ -127,17 +129,14 @@ final class LibraryState {
         var listed = Set<String>()
         var result: [MediaItem] = []
         for id in favoriteOrder where isFavorite(id) {
-            guard let item = song(id), listed.insert(item.id).inserted else { continue }
+            let key = FavoritesStore.stableKey(id)
+            guard !listed.contains(key),
+                  let item = libraryIDByKey[key].flatMap({ songs[$0] }) ?? song(id) else { continue }
+            listed.insert(key)
             result.append(item)
         }
-        guard result.count < favorites.count else { return result }
-        for album in albumIDs.compactMap({ albums[$0] }) {
-            for track in album.tracks where isFavorite(track.id) && !listed.contains(track.id) {
-                listed.insert(track.id)
-                result.append(current(track))
-            }
-        }
-        return result
+        let leftover = favorites.subtracting(listed).compactMap { libraryIDByKey[$0] }
+        return result + leftover.sorted { songPlace[$0] ?? .max < songPlace[$1] ?? .max }.compactMap { songs[$0] }
     }
 
     func playlistSongs(_ id: String) -> [MediaItem] {
@@ -403,6 +402,13 @@ final class LibraryState {
 
         if albums != next || albumIDs != order { contentVersion += 1 }
         albumOfSong = owner
+        libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
+                                    uniquingKeysWith: { first, second in min(first, second) })
+        var place: [String: Int] = [:]
+        for track in order.compactMap({ next[$0] }).flatMap(\.tracks) where place[track.id] == nil {
+            place[track.id] = place.count
+        }
+        songPlace = place
         if songs != nextSongs { songs = nextSongs }
         if kept != nextKept { kept = nextKept }
         if albums != next { albums = next }
