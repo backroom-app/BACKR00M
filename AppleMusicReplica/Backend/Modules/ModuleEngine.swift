@@ -553,12 +553,12 @@ final class ModuleEngine {
     private nonisolated static let settingPrefix = "moduleSetting."
 
     static func settingValue(moduleID: String, key: String) -> String? {
-        UserDefaults.standard.string(forKey: settingPrefix + moduleID + "." + key)
+        FileDefaults.shared.string(forKey: settingPrefix + moduleID + "." + key)
     }
 
     static func setSettingValue(_ value: String?, moduleID: String, key: String) {
         let k = settingPrefix + moduleID + "." + key
-        if let value { UserDefaults.standard.set(value, forKey: k) } else { UserDefaults.standard.removeObject(forKey: k) }
+        FileDefaults.shared.set(value, forKey: k)
     }
 
     private func callContext(_ moduleID: String) -> [String: Any] {
