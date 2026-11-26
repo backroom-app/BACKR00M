@@ -450,27 +450,38 @@ final class ModuleEngine {
             return promise
         }
         let promiseContext = promise.context
-        return try await withCheckedThrowingContinuation { continuation in
-            let resolveBlock: @convention(block) (JSValue) -> Void = { value in
-                let box = JSValueBox(value)
-                MainActor.assumeIsolated {
-                    continuation.resume(returning: box.value)
-                }
+        let pending = Locked<CheckedContinuation<JSValueBox, Error>?>(nil)
+        @Sendable func settle(_ result: Result<JSValueBox, Error>) {
+            pending.withLock { continuation in
+                continuation?.resume(with: result)
+                continuation = nil
             }
-            let rejectBlock: @convention(block) (JSValue) -> Void = { error in
-                let message = error.toString() ?? "unknown error"
-                MainActor.assumeIsolated {
-                    continuation.resume(throwing: ModuleError.callFailed(message))
-                }
-            }
-            promise.invokeMethod(
-                "then",
-                withArguments: [
-                    JSValue(object: resolveBlock, in: promiseContext) as Any,
-                    JSValue(object: rejectBlock, in: promiseContext) as Any,
-                ]
-            )
         }
+        let box = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<JSValueBox, Error>) in
+                pending.set(continuation)
+                if Task.isCancelled {
+                    settle(.failure(CancellationError()))
+                    return
+                }
+                let resolveBlock: @convention(block) (JSValue) -> Void = { value in
+                    settle(.success(JSValueBox(value)))
+                }
+                let rejectBlock: @convention(block) (JSValue) -> Void = { error in
+                    settle(.failure(ModuleError.callFailed(error.toString() ?? "unknown error")))
+                }
+                promise.invokeMethod(
+                    "then",
+                    withArguments: [
+                        JSValue(object: resolveBlock, in: promiseContext) as Any,
+                        JSValue(object: rejectBlock, in: promiseContext) as Any,
+                    ]
+                )
+            }
+        } onCancel: {
+            settle(.failure(CancellationError()))
+        }
+        return box.value
     }
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
