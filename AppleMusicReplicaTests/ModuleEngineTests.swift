@@ -31,7 +31,7 @@ final class ModuleEngineTests: XCTestCase {
             script: "return { id: '\(id)', searchTracks: function () { return { tracks: [] }; }, getTrackStreamUrl: function () { return { streamUrl: 'file:///private/var/mobile/x.m4a' }; } };",
             sourceURL: URL(string: "https://example.invalid/\(id).js")!)
         defer { ModuleEngine.shared.remove(moduleID: id) }
-        let result = try? await ModuleEngine.shared.streamURL(moduleID: id, trackID: "1", quality: "HIGH")
+        let result = try? await ModuleEngine.shared.streamURL(moduleID: id, trackID: "1")
         XCTAssertNil(result)
     }
 
