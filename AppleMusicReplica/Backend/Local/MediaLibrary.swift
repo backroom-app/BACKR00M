@@ -7,6 +7,7 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     let artistName: String
     let artworkURL: URL?
     let tracks: [MediaItem]
+    var shelfYear: Int? = nil
 
     static func id(forKey key: String) -> String { "album.\(key)" }
 
@@ -19,7 +20,7 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     }
 
     var year: Int? {
-        tracks.compactMap(\.year).max()
+        tracks.compactMap(\.year).max() ?? shelfYear
     }
 
     var duration: TimeInterval {

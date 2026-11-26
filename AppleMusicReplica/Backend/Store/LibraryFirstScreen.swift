@@ -1,13 +1,14 @@
 import Foundation
 
 struct LibraryFirstScreen: Codable, Sendable, Equatable {
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     struct Tile: Codable, Sendable, Equatable {
         let id: String
         let title: String
         let artist: String
         let artwork: String?
+        let year: Int?
     }
 
     let version: Int
@@ -18,7 +19,7 @@ struct LibraryFirstScreen: Codable, Sendable, Equatable {
         version = Self.currentVersion
         tiles = albums.map {
             Tile(id: $0.id, title: $0.title, artist: $0.artistName,
-                 artwork: Self.artworkKey($0.artworkURL, home: home))
+                 artwork: Self.artworkKey($0.artworkURL, home: home), year: $0.year)
         }
         recent = MediaLibrary.recentIndices(albums)
     }
@@ -28,7 +29,7 @@ struct LibraryFirstScreen: Codable, Sendable, Equatable {
               recent.count == tiles.count, Set(recent) == Set(tiles.indices) else { return nil }
         let albums = tiles.map {
             LocalAlbum(id: $0.id, title: $0.title, artistName: $0.artist,
-                       artworkURL: Self.artworkURL($0.artwork, home: home), tracks: [])
+                       artworkURL: Self.artworkURL($0.artwork, home: home), tracks: [], shelfYear: $0.year)
         }
         return (albums, recent.map { albums[$0] })
     }
