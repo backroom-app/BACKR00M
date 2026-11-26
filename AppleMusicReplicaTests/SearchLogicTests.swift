@@ -327,4 +327,10 @@ final class SearchLogicTests: XCTestCase {
         solo["collectionArtistName"] = nil
         XCTAssertEqual(ITunesProvider.item(from: solo)?.albumArtistName, "A & B")
     }
+
+    func testSinglesAndEPsAreKnownByTheirName() {
+        XCTAssertEqual(ITunesProvider.collectionType(title: "Song - Single", declared: "Album"), "Single")
+        XCTAssertEqual(ITunesProvider.collectionType(title: "Songs - EP", declared: "Album"), "EP")
+        XCTAssertEqual(ITunesProvider.collectionType(title: "Record", declared: "Album"), "Album")
+    }
 }
