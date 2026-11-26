@@ -45,4 +45,31 @@ final class PlayHistoryTallyTests: XCTestCase {
         XCTAssertEqual(after.totalStreams, before.totalStreams + 1)
         XCTAssertEqual(after.totalSeconds, before.totalSeconds + 90)
     }
+
+    func testStreakIsNotCutOffByTheChosenPeriod() {
+        let now = Date()
+        let entries = (0..<400).map { day in
+            entry("A", artist: "X", album: "Al", secs: 60, at: Calendar.current.date(byAdding: .day, value: -day, to: now)!)
+        }
+        XCTAssertEqual(PlayHistoryStore.tally(entries: entries, window: .days7, sortBy: .streams, now: now).streakDays, 400)
+        XCTAssertEqual(PlayHistoryStore.tally(entries: entries, window: .months1, sortBy: .streams, now: now).streakDays, 400)
+    }
+
+    @MainActor
+    func testClearingQueueHistoryKeepsStats() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let file = SavedFile<[PlayHistoryEntry]>(url: folder.appendingPathComponent("Play History.json"),
+                                                 backupURL: folder.appendingPathComponent("backup/Play History.json"), format: .json)
+        let settings = FileDefaults(url: folder.appendingPathComponent("settings.json"),
+                                    backupURL: folder.appendingPathComponent("backup/settings.json"))
+        let store = PlayHistoryStore(file: file, settings: settings)
+        let song = entry("A", artist: "X", album: "Al", secs: 60, at: Date()).item
+        store.record(song, at: Date().addingTimeInterval(-600))
+        store.record(song, at: Date().addingTimeInterval(-300))
+        store.clear()
+        XCTAssertTrue(store.entries.isEmpty)
+        XCTAssertEqual(store.statsEntries.count, 2)
+        XCTAssertEqual(PlayHistoryStore(file: file, settings: settings).statsEntries.count, 2)
+        XCTAssertTrue(PlayHistoryStore(file: file, settings: settings).entries.isEmpty)
+    }
 }
