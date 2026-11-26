@@ -78,7 +78,12 @@ final class PlaybackResolver {
 
     private func resolveLive(_ item: MediaItem, via module: ModuleInfo) async throws -> MediaItem {
         var failure: Error?
+        var searched = false
         for candidate in SearchService.shared.playbackCandidates(for: item) {
+            if case .catalogTrack = candidate.source {
+                guard !searched else { continue }
+                searched = true
+            }
             do {
                 return try await resolve(candidate, presentingAs: item, via: module)
             } catch {
