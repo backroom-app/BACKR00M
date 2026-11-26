@@ -26,7 +26,8 @@ enum AlbumQualityScanner {
         name: "AlbumQuality",
         version: 2,
         memoryLimit: 4000,
-        isFresh: { _, _ in true }
+        isFresh: { _, _ in true },
+        discardAfter: .infinity
     ))
 
     static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
@@ -88,7 +89,7 @@ enum AlbumQualityScanner {
     nonisolated static func majorityLabel(_ counts: [String: Int]) -> String? {
         let rank = ["Hi-Res Lossless": 2, "Lossless": 1]
         return counts.max(by: {
-            ($0.value, rank[$0.key] ?? 0) < ($1.value, rank[$1.key] ?? 0)
+            ($0.value, rank[$0.key] ?? 0, $1.key) < ($1.value, rank[$1.key] ?? 0, $0.key)
         })?.key
     }
 
