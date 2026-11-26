@@ -104,7 +104,7 @@ enum DatabaseStore {
         entry.with(item: applyingOverride(to: entry.ownTags?.applied(to: entry.item) ?? entry.item, overrides: overrides))
     }
 
-    static let databaseVersion = 5
+    static let databaseVersion = 6
 
     private static let tagOverridesFile = SavedFile<[String: TagOverride]>(tagOverridesURL.lastPathComponent, format: .json(
         as: [String: TagOverride].self, save: { $0 }, load: { DatabaseStore.canonicalOverrides($0) }))
