@@ -8,6 +8,23 @@ final class ModuleEngineTests: XCTestCase {
         _ = try ModuleEngine.shared.install(script: script, sourceURL: URL(string: "https://example.invalid/\(id).js")!)
     }
 
+    func testMissingModuleDetailsStayEmpty() throws {
+        let id = "test-bare-\(UUID().uuidString)"
+        let info = try ModuleEngine.shared.install(script: "return { id: '\(id)', searchTracks: function () { return { tracks: [] }; } };",
+                                                   sourceURL: URL(string: "https://example.invalid/\(id).js")!)
+        defer { ModuleEngine.shared.remove(moduleID: id) }
+        XCTAssertNil(info.author)
+        XCTAssertNil(info.description)
+        XCTAssertEqual(info.version, "0")
+        XCTAssertEqual(info.name, id)
+    }
+
+    func testModuleWithoutIDIsRefused() {
+        defer { ModuleEngine.shared.remove(moduleID: "undefined") }
+        XCTAssertThrowsError(try ModuleEngine.shared.install(script: "return { searchTracks: function () { return { tracks: [] }; } };",
+                                                             sourceURL: URL(string: "https://example.invalid/no-id.js")!))
+    }
+
     func testModuleFetchesKeepTheirOwnCookies() {
         let storage = ModuleEngine.moduleFetchConfiguration.httpCookieStorage
         XCTAssertNotNil(storage)
