@@ -3,9 +3,10 @@
 | File | Used for | Source |
 | --- | --- | --- |
 | `brand/backroom-icon.png` | Website | `AppleMusicReplica/Backroom.icon` |
-| `brand/backroom-icon-circle.png` | Discord and GitHub profiles | `brand/Backroom-circle.icon` |
+| `brand/backroom-pfp.png` | Discord and GitHub profiles | `brand/sky/` |
+| `brand/backroom-icon-circle.png` | Spare round app icon | `brand/Backroom-circle.icon` |
 
-Both are the iOS 27 dark rendition at 1024 px. You need Xcode 27 to render them, plus `magick` and `cwebp` on your Mac.
+The two icons are the iOS 27 dark rendition at 1024 px. You need Xcode 27 to render them, plus `magick` and `cwebp` on your Mac.
 
 ## Render on GitHub Actions
 
@@ -77,3 +78,45 @@ The last command pastes over the old icon in the link preview picture. If the ic
 5. Render and crop the icon again.
 
 Do not click **Send layers** for the circle icon. It writes into the app icon.
+
+## Remake the profile picture
+
+The picture is a Blender render of a sky, recoloured to the app's colours.
+
+To recolour the saved render, run:
+
+```sh
+cd brand/sky
+magick render.png -alpha extract /tmp/alpha.png
+magick render.png -alpha off -channel G -separate +channel -level 3%,97% -gamma 0.78 /tmp/gray.png
+magick xc:'#000000' xc:'#0e0522' xc:'#2e1362' xc:'#7a2078' xc:'#c93c70' xc:'#ff7a66' xc:'#fff1ea' +append -filter triangle -resize '256x1!' /tmp/lut.png
+magick /tmp/gray.png /tmp/lut.png -clut /tmp/alpha.png -alpha off -compose CopyOpacity -composite ../backroom-pfp.png
+```
+
+GitHub accepts files under 1 MB. Make the upload copy with `magick ../backroom-pfp.png -resize 700x700 -strip /tmp/backroom-pfp.png`.
+
+To render the sky again, use a private repository with this workflow. Put the three files from `brand/sky` in a `blender` folder.
+
+```yaml
+name: blender
+on: push
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1
+          pip install -q "bpy==4.5.*"
+          python blender/sky.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sky
+          path: out
+```
+
+The script writes `q1.png`, `q2.png`, and `q3.png`, which differ in sun strength. The saved render is a `q2` from before the sun rays were made warmer, so a new render differs slightly.
