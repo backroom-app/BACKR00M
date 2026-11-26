@@ -6,13 +6,13 @@ final class SpotifySettings: ObservableObject {
     static let shared = SpotifySettings()
 
     @Published var clientID: String {
-        didSet { UserDefaults.standard.set(clientID, forKey: Keys.clientID) }
+        didSet { defaults.set(clientID, forKey: Keys.clientID) }
     }
     @Published var clientSecret: String {
-        didSet { KeychainStore.save(clientSecret, account: Keys.clientSecret) }
+        didSet { KeychainStore.save(clientSecret, account: secretAccount) }
     }
     @Published var isEnabled: Bool {
-        didSet { UserDefaults.standard.set(isEnabled, forKey: Keys.isEnabled) }
+        didSet { defaults.set(isEnabled, forKey: Keys.isEnabled) }
     }
 
     var hasCredentials: Bool {
@@ -29,17 +29,21 @@ final class SpotifySettings: ObservableObject {
         return Data("\(id):\(secret)".utf8).base64EncodedString()
     }
 
-    private enum Keys {
+    enum Keys {
         static let clientID = "spotify.clientID"
         static let clientSecret = "spotify.clientSecret"
         static let isEnabled = "spotify.isEnabled"
     }
 
-    private init() {
-        let defaults = UserDefaults.standard
+    private let defaults: FileDefaults
+    private let secretAccount: String
+
+    init(defaults: FileDefaults = .shared, secretAccount: String = Keys.clientSecret) {
+        self.defaults = defaults
+        self.secretAccount = secretAccount
         clientID = defaults.string(forKey: Keys.clientID) ?? ""
-        clientSecret = KeychainStore.migrateFromDefaults(key: Keys.clientSecret,
-                                                         account: Keys.clientSecret)
+        clientSecret = KeychainStore.migrateFromDefaults(key: secretAccount,
+                                                         account: secretAccount)
         isEnabled = defaults.object(forKey: Keys.isEnabled) as? Bool ?? true
     }
 }
