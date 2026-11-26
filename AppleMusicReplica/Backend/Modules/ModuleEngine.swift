@@ -343,12 +343,12 @@ final class ModuleEngine {
         guard let result = context.evaluateScript(wrapper), !result.isUndefined, !result.isNull else {
             throw ModuleError.loadFailed("Module evaluated to nothing (bad `return { ... }`?).")
         }
-        guard let moduleID = result.objectForKeyedSubscript("id")?.toString(),
+        guard let moduleID = result.text("id"),
               !moduleID.isEmpty else {
             throw ModuleError.loadFailed("Module has no `id`.")
         }
-        let name = result.objectForKeyedSubscript("name")?.toString() ?? moduleID
-        let type = result.objectForKeyedSubscript("type")?.toString() ?? "MODULE"
+        let name = result.text("name") ?? moduleID
+        let type = result.text("type")
         let capabilities = Self.capabilities(of: result)
 
         if type == "MODULE", !capabilities.contains("search") {
@@ -375,9 +375,9 @@ final class ModuleEngine {
         return ModuleInfo(
             moduleID: moduleID,
             name: name,
-            version: result.objectForKeyedSubscript("version")?.toString() ?? "0",
-            author: result.objectForKeyedSubscript("author")?.toString(),
-            description: result.objectForKeyedSubscript("description")?.toString(),
+            version: result.text("version") ?? "0",
+            author: result.text("author"),
+            description: result.text("description"),
             capabilities: capabilities,
             sourceURL: sourceURL,
             settings: Self.settings(from: result.objectForKeyedSubscript("settings"))
@@ -497,7 +497,7 @@ final class ModuleEngine {
         let requested = quality ?? Self.settingValue(moduleID: moduleID, key: "quality")
             ?? Self.preferredQuality(for: object) ?? "HIGH"
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
-        guard let urlString = result.objectForKeyedSubscript("streamUrl")?.toString(),
+        guard let urlString = result.text("streamUrl"),
               let url = URL(string: urlString), url.scheme != nil else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
@@ -522,7 +522,7 @@ final class ModuleEngine {
             ?? Self.preferredQuality(for: object) ?? "HIGH"
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
-            if let string = result.objectForKeyedSubscript(key)?.toString(),
+            if let string = result.text(key),
                let url = URL(string: string), url.scheme != nil {
                 return url
             }
@@ -579,9 +579,8 @@ final class ModuleEngine {
     }
 
     private static func preferredQuality(for module: JSValue) -> String? {
-        guard let settings = module.objectForKeyedSubscript("settings") else { return nil }
-        guard let quality = settings.objectForKeyedSubscript("quality") else { return nil }
-        if let defaultString = quality.objectForKeyedSubscript("defaultValue")?.toString() {
+        guard let quality = module.property("settings")?.property("quality") else { return nil }
+        if let defaultString = quality.text("defaultValue") {
             return defaultString
         }
         if let options = quality.objectForKeyedSubscript("options")?.toArray() as? [[String: Any]],
