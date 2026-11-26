@@ -197,6 +197,7 @@ enum LibraryScanner {
         // parser-version bump, repaired DB) finishes in seconds instead of
         // minutes. Untouched files skip without a single AVFoundation read.
         let toParse = plan.toParse
+        Activity.scanPlanned(total: toParse.count)
         let parsed: [String: MediaItem] = await withTaskGroup(
             of: TrackParseResult.self,
             returning: [String: MediaItem].self
@@ -216,6 +217,7 @@ enum LibraryScanner {
             var ready: [MediaItem] = []
             let batch = 8 // rows per progress callback
             while let result = await group.next() {
+                Activity.scanned(result.path)
                 if let track = result.track {
                     results[result.path] = track
                     ready.append(track)
