@@ -56,6 +56,8 @@ struct ModuleStreamLinks {
         links["\(moduleID):\(trackID)"] = url
     }
 
+    mutating func forget(_ url: URL) {}
+
     mutating func forget(moduleID: String) {
         links = links.filter { !$0.key.hasPrefix("\(moduleID):") }
     }
