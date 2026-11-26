@@ -143,7 +143,7 @@ final class SearchService: ObservableObject {
             let appleTask = Task { await Self.appleRanked(query) }
             defer { appleTask.cancel() }
             async let spotifyOrder = SpotifyClient.shared.ranking(for: query, limit: limit)
-            async let appleSuggestions = AppleSearchSuggestions.shared.suggestions(for: query)
+            async let strip: Void = self.showSuggestions(for: query)
             async let albumHits = self.albumFanOut(query: query, limit: limit)
 
             let t0 = CFAbsoluteTimeGetCurrent()
@@ -214,6 +214,7 @@ final class SearchService: ObservableObject {
                 self.rows = []
                 self.isShowingCached = false
                 self.isSearching = false
+                await strip
                 return
             }
 
@@ -236,10 +237,14 @@ final class SearchService: ObservableObject {
             self.albums = albums
             self.isSearching = false
 
-            let terms = await appleSuggestions
-            guard !Task.isCancelled else { return }
-            if !self.suggestionsArePosed { self.suggestions = terms }
+            await strip
         }
+    }
+
+    private func showSuggestions(for query: String) async {
+        let terms = await AppleSearchSuggestions.shared.suggestions(for: query)
+        guard !Task.isCancelled, !suggestionsArePosed else { return }
+        suggestions = terms
     }
 
     @MainActor
