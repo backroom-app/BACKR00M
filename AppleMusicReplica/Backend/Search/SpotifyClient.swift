@@ -23,9 +23,14 @@ final class SpotifyClient: ObservableObject {
         let tracks: Tracks?
     }
 
-    private var token: String?
-    private var tokenExpiry: Date?
-    private var tokenTask: Task<String?, Never>?
+    private struct Token {
+        let value: String
+        let expiry: Date
+        let credentials: String
+    }
+
+    private var token: Token?
+    private var tokenTask: (credentials: String, task: Task<Token?, Never>)?
 
     private static let renewBeforeExpirySeconds = 60
     private static let shortestTokenLifeSeconds = 30
@@ -74,7 +79,6 @@ final class SpotifyClient: ObservableObject {
 
     private func invalidateToken() {
         token = nil
-        tokenExpiry = nil
     }
 
     private func request(path: String, query: [URLQueryItem]) async -> Data? {
@@ -125,23 +129,24 @@ final class SpotifyClient: ObservableObject {
     }
 
     private func accessToken() async -> String? {
-        if let token, let expiry = tokenExpiry, expiry > Date() { return token }
-        if let inFlight = tokenTask { return await inFlight.value }
-
-        let task = Task {
-            let minted = await mintToken()
-            tokenTask = nil
-            return minted
-        }
-        tokenTask = task
-        return await task.value
-    }
-
-    private func mintToken() async -> String? {
         guard let credentials = SpotifySettings.shared.basicAuthorization() else {
             record("Add a Spotify Client ID and Secret in Settings.")
             return nil
         }
+        if let token, token.credentials == credentials, token.expiry > Date() { return token.value }
+        if let inFlight = tokenTask, inFlight.credentials == credentials { return await inFlight.task.value?.value }
+
+        let task = Task {
+            let minted = await mintToken(credentials: credentials)
+            if tokenTask?.credentials == credentials { tokenTask = nil }
+            if let minted, SpotifySettings.shared.basicAuthorization() == credentials { token = minted }
+            return minted
+        }
+        tokenTask = (credentials, task)
+        return await task.value?.value
+    }
+
+    private func mintToken(credentials: String) async -> Token? {
 
         var request = URLRequest(url: URL(string: "https://accounts.spotify.com/api/token")!)
         request.httpMethod = "POST"
@@ -160,9 +165,9 @@ final class SpotifyClient: ObservableObject {
             return nil
         }
         lastError = nil
-        token = decoded.access_token
-        tokenExpiry = Date().addingTimeInterval(TimeInterval(max(decoded.expires_in - Self.renewBeforeExpirySeconds, Self.shortestTokenLifeSeconds)))
-        return decoded.access_token
+        let life = max(decoded.expires_in - Self.renewBeforeExpirySeconds, Self.shortestTokenLifeSeconds)
+        return Token(value: decoded.access_token, expiry: Date().addingTimeInterval(TimeInterval(life)),
+                     credentials: credentials)
     }
 
     private func record(_ message: String) {
