@@ -188,6 +188,12 @@ final class CreateService: ObservableObject {
     func deleteAccount() async throws {
         _ = try await call("functions/v1/delete-account", body: [String: String]())
         signOut()
+        forgetSavedLogin()
+    }
+
+    private func forgetSavedLogin() {
+        KeychainStore.rawDelete(account: "create.email")
+        KeychainStore.delete(account: "create.password")
     }
 
     func store(tokenResponse data: Data, email: String?) throws {
