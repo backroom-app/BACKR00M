@@ -725,6 +725,10 @@ extension FileManager {
         return candidate
     }
 
+    func importDestination(for source: URL, named name: String? = nil, in folder: URL) -> URL? {
+        folder.appendingPathComponent(name ?? source.lastPathComponent)
+    }
+
     func copyReplacing(from source: URL, to destination: URL) throws {
         guard fileExists(atPath: destination.path) else {
             try copyItem(at: source, to: destination)
