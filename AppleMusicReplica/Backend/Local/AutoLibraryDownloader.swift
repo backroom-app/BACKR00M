@@ -112,13 +112,12 @@ final class AutoLibraryDownloader {
     }
 
     private static func hasRoom() -> Bool {
-        guard let free = try? URL(fileURLWithPath: NSHomeDirectory())
-            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            .volumeAvailableCapacityForImportantUsage else {
+        guard let free = DiskSpace.free() else { return false }
+        guard free > minFreeBytes else {
+            NSLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000)
             return false
         }
-        if free <= minFreeBytes { NSLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000) }
-        return free > minFreeBytes
+        return true
     }
 
     private func hasLocalCopy(_ item: MediaItem) -> Bool {
