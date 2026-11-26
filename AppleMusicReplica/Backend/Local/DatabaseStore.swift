@@ -73,7 +73,7 @@ enum DatabaseStore {
         tagOverridesFile.value ?? [:]
     }
 
-    private static func canonicalOverrides(_ raw: [String: TagOverride]) -> [String: TagOverride] {
+    static func canonicalOverrides(_ raw: [String: TagOverride]) -> [String: TagOverride] {
         var map: [String: TagOverride] = [:]
         map.reserveCapacity(raw.count)
         for (k, v) in raw {
