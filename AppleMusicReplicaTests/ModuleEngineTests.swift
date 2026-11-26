@@ -43,6 +43,13 @@ final class ModuleEngineTests: XCTestCase {
         XCTAssertEqual(tracks.map(\.id), ["a"])
     }
 
+    func testBrokenScriptSaysWhatBroke() {
+        XCTAssertThrowsError(try ModuleEngine.shared.install(script: "return { id: 'broken', searchTracks: function ( { } };",
+                                                             sourceURL: URL(string: "https://example.invalid/broken.js")!)) { error in
+            XCTAssertTrue(error.localizedDescription.contains("SyntaxError"), error.localizedDescription)
+        }
+    }
+
     func testModuleFetchesKeepTheirOwnCookies() {
         let storage = ModuleEngine.moduleFetchConfiguration.httpCookieStorage
         XCTAssertNotNil(storage)
