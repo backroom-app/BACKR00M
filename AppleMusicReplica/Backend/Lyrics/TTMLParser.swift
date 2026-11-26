@@ -2,11 +2,9 @@ import Foundation
 
 enum TTMLParser {
     static func parse(_ text: String) -> Lyrics? {
-        guard let data = text.data(using: .utf8) else { return nil }
         let delegate = Delegate()
-        let parser = XMLParser(data: data)
+        let parser = XMLParser(data: Data(text.utf8))
         parser.delegate = delegate
-        parser.shouldProcessNamespaces = false
         guard parser.parse() else { return nil }
 
         let lines = delegate.lines.compactMap { builder -> LyricLine? in
@@ -26,7 +24,6 @@ enum TTMLParser {
         guard !lines.isEmpty else { return nil }
         return Lyrics(lines: lines)
     }
-
 
     private struct WordBuilder {
         let start: TimeInterval
@@ -70,9 +67,8 @@ enum TTMLParser {
             if word != nil {
                 word?.text += string
             } else if line != nil {
-                if var last = line?.words.popLast() {
-                    last.text += string
-                    line?.words.append(last)
+                if let last = line?.words.indices.last {
+                    line?.words[last].text += string
                 } else {
                     line?.text += string
                 }
@@ -110,22 +106,9 @@ enum TTMLParser {
             }
 
             let parts = trimmed.split(separator: ":")
-            switch parts.count {
-            case 1:
-                return Double(parts[0])
-            case 2:
-                guard let minutes = Double(parts[0]), let seconds = Double(parts[1]) else {
-                    return nil
-                }
-                return minutes * 60 + seconds
-            case 3:
-                guard let hours = Double(parts[0]),
-                      let minutes = Double(parts[1]),
-                      let seconds = Double(parts[2]) else { return nil }
-                return hours * 3600 + minutes * 60 + seconds
-            default:
-                return nil
-            }
+            let values = parts.compactMap { Double($0) }
+            guard (1...3).contains(parts.count), values.count == parts.count else { return nil }
+            return values.reduce(0) { $0 * 60 + $1 }
         }
     }
 }
