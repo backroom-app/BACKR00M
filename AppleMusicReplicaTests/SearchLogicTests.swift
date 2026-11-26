@@ -50,7 +50,7 @@ final class SearchLogicTests: XCTestCase {
     func testMergeKeepsOneRowPerSourceForTheSameSong() {
         let first = catalogRow(.itunes, "1")
         let second = catalogRow(.itunes, "2")
-        XCTAssertEqual(CatalogMerge.merge([first, second], query: "nights").rows.map(\.id), [first.id])
+        XCTAssertEqual(CatalogMerge.merge([first, second]).rows.map(\.id), [first.id])
     }
 
     func testRelevanceScore() {
@@ -204,7 +204,7 @@ final class SearchLogicTests: XCTestCase {
     func testMergeKeepsOneRowPerRecordingInArrivalOrder() {
         let a = song("Get Lucky", "Daft Punk")
         let b = song("Nights", "Frank Ocean")
-        let merged = CatalogMerge.merge([a, b], query: "x")
+        let merged = CatalogMerge.merge([a, b])
         XCTAssertEqual(merged.rows.map(\.id), [a.id, b.id])
         XCTAssertTrue(merged.alternates.isEmpty)
     }

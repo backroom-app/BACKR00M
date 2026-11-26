@@ -1,59 +1,45 @@
 import Foundation
 
 enum CatalogMerge {
-    struct Result: Sendable {
+    struct Merged: Sendable {
         let rows: [MediaItem]
         let alternates: [String: [MediaItem]]
     }
 
-    static func merge(_ items: [MediaItem], query: String) -> Result {
-        var groups: [String: [(index: Int, item: MediaItem)]] = [:]
-        var keyOrder: [String] = []
-
-        for (index, item) in items.enumerated() {
+    static func merge(_ items: [MediaItem]) -> Merged {
+        var slots: [String: Int] = [:]
+        var groups: [[MediaItem]] = []
+        for item in items {
             let key = matchKey(item)
-            if groups[key] == nil { keyOrder.append(key) }
-            groups[key, default: []].append((index, item))
+            if let slot = slots[key] {
+                groups[slot].append(item)
+            } else {
+                slots[key] = groups.count
+                groups.append([item])
+            }
         }
-
         var rows: [MediaItem] = []
         var alternates: [String: [MediaItem]] = [:]
-
-        for key in keyOrder {
-            guard let group = groups[key] else { continue }
-
-            let ordered = group.sorted { lhs, rhs in
-                let leftMeta = lhs.item.metadataPriority
-                let rightMeta = rhs.item.metadataPriority
-                if leftMeta != rightMeta { return leftMeta < rightMeta }
-                return lhs.index < rhs.index
-            }
-
+        for group in groups {
             var seenSources = Set<String>()
-            var unique: [MediaItem] = []
-            for entry in ordered where seenSources.insert(entry.item.sourceLabel).inserted {
-                unique.append(entry.item)
-            }
-
-            guard let primary = unique.first else { continue }
+            let unique = bestDescribedFirst(group).filter { seenSources.insert($0.sourceLabel).inserted }
+            let primary = unique[0]
             rows.append(primary)
-
-            let others = audioOrder(unique.filter { $0.id != primary.id })
-            if !others.isEmpty { alternates[primary.id] = others }
+            if unique.count > 1 { alternates[primary.id] = audioOrder(Array(unique.dropFirst())) }
         }
+        return Merged(rows: rows, alternates: alternates)
+    }
 
-        return Result(rows: rows, alternates: alternates)
+    private static func bestDescribedFirst(_ items: [MediaItem]) -> [MediaItem] {
+        items.enumerated()
+            .sorted { ($0.element.metadataPriority, $0.offset) < ($1.element.metadataPriority, $1.offset) }
+            .map(\.element)
     }
 
     static func audioOrder(_ items: [MediaItem]) -> [MediaItem] {
-        items.enumerated().sorted { lhs, rhs in
-            let leftQuality = lhs.element.audioQuality.rawValue
-            let rightQuality = rhs.element.audioQuality.rawValue
-            if leftQuality != rightQuality { return leftQuality > rightQuality }
-            let leftMeta = lhs.element.metadataPriority
-            let rightMeta = rhs.element.metadataPriority
-            if leftMeta != rightMeta { return leftMeta < rightMeta }
-            return lhs.offset < rhs.offset
+        bestDescribedFirst(items).enumerated().sorted { lhs, rhs in
+            let left = lhs.element.audioQuality, right = rhs.element.audioQuality
+            return left != right ? left > right : lhs.offset < rhs.offset
         }.map(\.element)
     }
 
@@ -62,26 +48,20 @@ enum CatalogMerge {
     }
 
     static func matchKey(title: String, artist: String) -> String {
-        "\(normalizedTitle(title))|\(normalizedArtist(leadingArtist(artist)))"
+        "\(normalizedTitle(title))|\(words(leadingArtist(artist)).joined(separator: " "))"
     }
 
     static func leadingArtist(_ raw: String) -> String {
         let markers = [" & ", ", ", " feat. ", " feat ", " ft. ", " ft ",
                        " featuring ", " with ", " x "]
-        let lowered = raw.lowercased()
-        let earliest = markers.compactMap { lowered.range(of: $0)?.lowerBound }.min()
-        guard let earliest else { return raw.trimmingCharacters(in: .whitespaces) }
-        let offset = lowered.distance(from: lowered.startIndex, to: earliest)
-        return String(raw.prefix(offset)).trimmingCharacters(in: .whitespaces)
+        let earliest = markers.compactMap { raw.range(of: $0, options: .caseInsensitive)?.lowerBound }.min()
+        return raw[..<(earliest ?? raw.endIndex)].trimmingCharacters(in: .whitespaces)
     }
 
-    private static let qualifiers: Set<String> = [
-        "the", "a", "an", "and", "of",
-        "feat", "ft", "featuring", "with",
-        "remaster", "remastered", "remastering", "version", "edit", "mix",
-        "mono", "stereo", "explicit", "deluxe", "bonus",
+    private static let qualifiers = releaseMarkers.union([
+        "the", "a", "an", "and", "of", "with",
         "official", "video", "audio", "lyric", "lyrics", "hd", "hq", "mv",
-    ]
+    ])
 
     static func normalizedTitle(_ raw: String) -> String {
         var text = raw.lowercased()
@@ -129,24 +109,20 @@ enum CatalogMerge {
     ]
 
     private static func namesOnlyARelease(_ suffix: Substring) -> Bool {
-        let parts = suffix.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .map { $0.lowercased() }
+        let parts = tokens(suffix)
         return parts.contains { releaseMarkers.contains($0) }
             && !parts.contains { variationMarkers.contains($0) }
     }
 
     private static func namesAnotherRecording(_ inner: Substring) -> Bool {
-        inner.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .contains { variationMarkers.contains($0.lowercased()) }
+        tokens(inner).contains { variationMarkers.contains($0) }
     }
 
-    private static func normalizedArtist(_ raw: String) -> String {
-        words(raw.lowercased()).joined(separator: " ")
+    private static func tokens(_ text: some StringProtocol) -> [String] {
+        text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
     }
 
     private static func words(_ text: String) -> [String] {
-        text.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .map(String.init)
-            .filter { !qualifiers.contains($0) }
+        tokens(text).filter { !qualifiers.contains($0) }
     }
 }
