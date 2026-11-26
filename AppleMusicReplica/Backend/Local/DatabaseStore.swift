@@ -1320,7 +1320,7 @@ final class OfflineDownloadManager: ObservableObject {
     private nonisolated static let triesPerBatch = 3
 
     nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>, online: Bool = true) -> PendingBatch? {
-        let tries = (saved.attempts ?? 0) + 1
+        let tries = (saved.attempts ?? 0) + (online ? 1 : 0)
         let failed = saved.items.filter { failedIDs.contains($0.id) }
         guard !failed.isEmpty, tries < triesPerBatch else { return nil }
         return PendingBatch(id: saved.id, label: saved.label, items: failed, automatic: saved.automatic, attempts: tries)
@@ -1359,7 +1359,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     private static func finishPendingBatch(_ id: UUID, failedIDs: Set<String>) {
         storePendingBatches(pendingBatches().compactMap { batch in
-            batch.id == id ? remainingBatch(batch, failedIDs: failedIDs) : batch
+            batch.id == id ? remainingBatch(batch, failedIDs: failedIDs, online: NetworkPath.isOnline != false) : batch
         })
     }
 
@@ -1423,7 +1423,17 @@ final class OfflineDownloadManager: ObservableObject {
         batches.filter { $0.automatic != true }
     }
 
+    private var resumeWhenOnline: AnyCancellable?
+
     func resumePendingBatches() async {
+        guard NetworkPath.isOnline != false else {
+            resumeWhenOnline = NotificationCenter.default.publisher(for: .AMRNetworkPathChanged)
+                .filter { _ in NetworkPath.isOnline == true }
+                .first()
+                .sink { [weak self] _ in Task { await self?.resumePendingBatches() } }
+            return
+        }
+        resumeWhenOnline = nil
         let saved = Self.pendingBatches()
         let run = Self.resumable(saved, autoDownloadOn: ModSettings.shared.autoDownloadLibrary)
         for batch in saved where !run.contains(where: { $0.id == batch.id }) { Self.removePendingBatch(batch.id) }
