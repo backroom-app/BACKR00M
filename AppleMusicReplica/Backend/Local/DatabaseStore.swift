@@ -443,12 +443,18 @@ enum DatabaseStore {
     static func trackNumberCleanup(_ entries: [String: StoredEntry], overrides: [String: TagOverride]) -> [String: StoredEntry]? {
         var entries = entries
         var changed = false
-        for (key, entry) in entries where entry.item.trackNumber == nil {
-            let clean = TrackNumberPrefix.stripped(entry.item.title)
-            if clean != entry.item.title {
-                var item = entry.item
-                item.title = clean
-                entries[key] = entry.with(item: item)
+        for (key, entry) in entries where entry.item.source.isLocalFile && entry.item.trackNumber == nil
+            && overrides[overrideKey(for: entry.item)]?.title == nil {
+            var cleaned = entry
+            if var own = entry.ownTags {
+                own.title = TrackNumberPrefix.stripped(own.title)
+                cleaned.ownTags = own
+            }
+            var item = entry.item
+            item.title = TrackNumberPrefix.stripped(item.title)
+            cleaned = cleaned.with(item: item)
+            if item != entry.item || cleaned.ownTags != entry.ownTags {
+                entries[key] = cleaned
                 changed = true
             }
         }
