@@ -23,6 +23,13 @@ final class WorkTests: XCTestCase {
         XCTAssertTrue(done.current)
     }
 
+    func testReadSeesEarlierWrites() async {
+        let n = Locked(0)
+        Work.io.write { n.set(7) }
+        let v = await Work.io.read { n.current }
+        XCTAssertEqual(v, 7)
+    }
+
     func testIsCurrentIsTrueOnlyInsideTheLane() {
         let inside = Locked<Bool?>(nil)
         Work.io.write { inside.set(Work.io.isCurrent) }
