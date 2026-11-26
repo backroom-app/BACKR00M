@@ -1,8 +1,9 @@
 import AVFoundation
 import Foundation
+import UniformTypeIdentifiers
 
 enum SilenceTrimmer {
-    private static let thresholdDB: Float = -80
+    private static let loudestSilentSample: Float = 1.0 / 32768
     private static let paddingSeconds: Double = 0.05
     private static let windowInterleavedSamples = 2048
 
@@ -124,7 +125,7 @@ enum SilenceTrimmer {
         guard probe > 0 else { return false }
         let opening = peakLevel(asset, track, from: 0, to: probe)
         let closing = peakLevel(asset, track, from: headSilence - probe, to: headSilence)
-        return closing > max(opening * 2, 1.0 / 32768)
+        return closing > 0 && closing > opening * 2
     }
 
     private static func audibleEdge(_ asset: AVURLAsset, _ track: AVAssetTrack, from: Double, to: Double,
@@ -134,7 +135,6 @@ enum SilenceTrimmer {
         let output = opened.output
         defer { reader.cancelReading() }
 
-        let threshold: Float = pow(10, thresholdDB / 20)
         var windowStartSample = 0
         var lastAudible: Int?
         var leftover: [Int16] = []
@@ -146,7 +146,7 @@ enum SilenceTrimmer {
             leftover.removeAll(keepingCapacity: true)
             var offset = 0
             while offset + windowInterleavedSamples <= window.count {
-                if peak(window[offset..<(offset + windowInterleavedSamples)]) >= threshold {
+                if peak(window[offset..<(offset + windowInterleavedSamples)]) > loudestSilentSample {
                     if findFirst {
                         return from + Double(windowStartSample + offset) / rate
                     }
@@ -184,9 +184,6 @@ enum SilenceTrimmer {
         return nil
     }
 
-    /// Cut `[headCut, duration − tailCut]` with a passthrough export (no
-    /// re-encode, tags ride along). Returns the finished file in a temp dir;
-    /// the caller archives the original and moves this into place.
     static func trim(url: URL, headCut: Double, tailCut: Double) async throws -> URL {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration)
@@ -195,37 +192,49 @@ enum SilenceTrimmer {
         guard end > start else { throw TrimError.nothingToKeep }
 
         let ext = url.pathExtension.lowercased()
-        let fileType: AVFileType
-        switch ext {
-        case "m4a": fileType = .m4a
-        case "mp3": fileType = .mp3
-        case "wav": fileType = .wav
-        case "aiff", "aif": fileType = .aiff
-        case "caf": fileType = .caf
-        default: throw TrimError.unsupportedFormat(ext)
-        }
-
-        guard let session = AVAssetExportSession(asset: asset,
-                                                presetName: AVAssetExportPresetPassthrough) else {
-            throw TrimError.exportFailed("no export session")
-        }
         let out = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)
             .appendingPathExtension(ext)
-        session.outputURL = out
-        session.outputFileType = fileType
-        session.timeRange = CMTimeRange(start: start, end: end)
-        try await session.export(to: out, as: fileType)
-        let size = (try? FileManager.default.attributesOfItem(atPath: out.path)[.size] as? Int) ?? 0
+        if let fileType = UTType(filenameExtension: ext).map({ AVFileType(rawValue: $0.identifier) }),
+           await AVAssetExportSession.compatibility(ofExportPreset: AVAssetExportPresetPassthrough,
+                                                    with: asset, outputFileType: fileType),
+           let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetPassthrough) {
+            session.timeRange = CMTimeRange(start: start, end: end)
+            try await session.export(to: out, as: fileType)
+        } else {
+            let from = start.seconds
+            let to = end.seconds
+            let data = try await Work.background(.userInitiated) {
+                try FramedAudioCut.cut(Data(contentsOf: url), ext: ext, keepFrom: from, to: to)
+            }
+            try data.write(to: out, options: .atomic)
+        }
+        let size = (try FileManager.default.attributesOfItem(atPath: out.path)[.size] as? Int) ?? 0
         guard size > 1024 else {
-            try? FileManager.default.removeItem(at: out)
+            try FileManager.default.removeItem(at: out)
             throw TrimError.exportFailed("empty output")
         }
         return out
     }
 
+    @MainActor
+    static func trimInPlace(_ song: MediaItem, result: TrimResult) async throws {
+        guard let url = song.localFileURL else { throw TrimError.exportFailed("not a file on this phone") }
+        let trimmed = try await trim(url: url, headCut: result.headCut, tailCut: result.tailCut)
+        let archived = try LibraryScanner.archiveFile(at: url).archivedURL
+        do {
+            try FileManager.default.moveItem(at: trimmed, to: url)
+        } catch {
+            try FileManager.default.moveItem(at: archived, to: url)
+            throw error
+        }
+        guard result.headCut > 0 else { return }
+        let offset = lyricOffset(was: LyricsService.timingOffset(for: song.id), afterHeadCut: result.headCut)
+        LyricsService.setTimingOffset(offset, for: song.id)
+    }
+
     static func lyricOffset(was offset: TimeInterval, afterHeadCut headCut: Double) -> TimeInterval {
-        offset
+        offset + headCut
     }
 
     enum TrimError: LocalizedError, Equatable {
