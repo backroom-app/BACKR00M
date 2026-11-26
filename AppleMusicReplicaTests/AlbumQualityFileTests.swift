@@ -55,4 +55,15 @@ final class AlbumQualityFileTests: XCTestCase {
         XCTAssertEqual(misses(), before)
         XCTAssertNil(AlbumQualityScanner.cached([song]))
     }
+
+    func testFlacShowsItsBitDepth() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("tone.flac")
+        try FLACFixture.file(silentFrames: 4, loudFrames: 20, comments: []).write(to: url)
+        let song = MediaItem(id: "local.\(url.path)", title: "Tone", artistName: "A", albumTitle: "Al",
+                             albumArtistName: nil, duration: 2, artworkURL: nil, source: .localFile(fileURL: url))
+        let quality = await AlbumQualityScanner.scan([song], albumID: UUID().uuidString)
+        XCTAssertEqual(quality?.rows.first?.detail, "FLAC · 44.1 kHz · 16-bit")
+    }
 }
