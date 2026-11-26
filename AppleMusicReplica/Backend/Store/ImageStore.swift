@@ -107,10 +107,15 @@ final class ImageStore: Sendable {
         var used: UInt64
     }
 
+    private struct Flight {
+        let id: UInt64
+        let task: Task<ImagePayload?, Never>
+    }
+
     private struct State {
         var entries: [ImageKey: Entry] = [:]
         var sizes: [Group: Set<Int>] = [:]
-        var inFlight: [ImageKey: Task<ImagePayload?, Never>] = [:]
+        var inFlight: [ImageKey: Flight] = [:]
         var totalCost = 0
         var clock: UInt64 = 0
         var hits = 0
@@ -191,7 +196,7 @@ final class ImageStore: Sendable {
 
     func running(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
         state.withLock {
-            $0.inFlight.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value
+            $0.inFlight.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value.task
         }
     }
 
@@ -203,6 +208,7 @@ final class ImageStore: Sendable {
     func remove(_ source: ImageSource) {
         state.withLock { s in
             for key in s.entries.keys where key.source == source { s.drop(key) }
+            for key in s.inFlight.keys where key.source == source { s.inFlight[key] = nil }
         }
     }
 
@@ -226,25 +232,28 @@ final class ImageStore: Sendable {
                priority: TaskPriority = .userInitiated,
                _ work: @escaping @Sendable () async -> ImageResult?) -> Task<ImagePayload?, Never> {
         state.withLock { s in
-            if let existing = s.inFlight[key] { return existing }
+            if let existing = s.inFlight[key] { return existing.task }
             if let hit = s.touch(key) { return Task { hit } }
+            s.clock += 1
+            let id = s.clock
             let task = Task.detached(priority: priority) { [self] () -> ImagePayload? in
                 let started = CFAbsoluteTimeGetCurrent()
                 let token = Activity.begin(.artwork, key.variant.rawValue, key.source.subject)
                 let result = await work()
                 Activity.end(token, detail: result?.origin.shown ?? "Not found")
-                finish(key, result?.payload)
+                finish(key, id, result?.payload)
                 if let result { Self.note(key, result.origin, since: started) }
                 return result?.payload
             }
-            s.inFlight[key] = task
+            s.inFlight[key] = Flight(id: id, task: task)
             return task
         }
     }
 
-    private func finish(_ key: ImageKey, _ payload: ImagePayload?) {
+    private func finish(_ key: ImageKey, _ id: UInt64, _ payload: ImagePayload?) {
         let costLimit = costLimit
         state.withLock { s in
+            guard s.inFlight[key]?.id == id else { return }
             s.inFlight[key] = nil
             if let payload { s.insert(payload, for: key, costLimit: costLimit) }
         }
