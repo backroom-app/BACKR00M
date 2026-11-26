@@ -2,15 +2,8 @@ import Foundation
 import MediaPlayer
 import UIKit
 
-/// Controls the REAL device output volume by driving the hidden slider of an
-/// offscreen `MPVolumeView` (the only public-ish way to set system volume —
-/// `AVAudioSession.outputVolume` is read-only). Used so the Now Playing
-/// volume bar spans the full 0...1 output range, audibly changes volume, and
-/// OPENS at the device's current volume instead of assuming 100%.
 @MainActor
 enum SystemVolume {
-    /// The MPVolumeView must STAY attached to a window for its slider to keep
-    /// working, so both are held strongly for the app's lifetime.
     private static var volumeView: MPVolumeView?
     private static var volumeSlider: UISlider?
 
@@ -39,8 +32,6 @@ enum SystemVolume {
         return (view, slider)
     }
 
-    /// Whether we managed to find the system volume slider. Falls back to the
-    /// AVPlayer's own volume otherwise.
     static var isAvailable: Bool {
         ensure() != nil
     }
