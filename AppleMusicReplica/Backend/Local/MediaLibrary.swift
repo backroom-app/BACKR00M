@@ -216,7 +216,7 @@ final class MediaLibrary: ObservableObject {
         DatabaseStore.migrateTrackNumberPrefixes()
         let cached = DatabaseStore.cachedTracks()
         guard !cached.isEmpty else { return ([], []) }
-        return (applyAlbumViewArtwork(group(intoAlbums: cached)), fingerprint(of: cached))
+        return (group(intoAlbums: cached), fingerprint(of: cached))
     }
 
     private nonisolated static func ms(since started: CFAbsoluteTime) -> Int {
@@ -349,15 +349,16 @@ final class MediaLibrary: ObservableObject {
 
     private static func groupAndApplyAlbumArt(_ tracks: [MediaItem]) async -> [LocalAlbum] {
         return await Work.background(.userInitiated) {
-            applyAlbumViewArtwork(Self.group(intoAlbums: tracks))
+            Self.group(intoAlbums: tracks)
         }
     }
 
-    private nonisolated static func applyAlbumViewArtwork(_ albums: [LocalAlbum]) -> [LocalAlbum] {
-        let viewDiscs = ArtworkStore.albumViewDiscs()
+    private nonisolated static func applyingAlbumViewDiscs(_ albums: [LocalAlbum],
+                                                           _ viewDiscs: [String: Int]) -> [LocalAlbum] {
+        guard !viewDiscs.isEmpty else { return albums }
         return albums.map { album in
-            let composite = ArtworkStore.albumKey(title: album.title, artist: album.artistName)
-            let disc = viewDiscs[composite] ?? viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
+            let disc = album.tracks.lazy.compactMap(ArtworkStore.albumKey(for:)).compactMap { viewDiscs[$0] }.first
+                ?? viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
             guard disc > 1 else { return album }
             guard let art = album.tracks
                 .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
@@ -583,7 +584,7 @@ final class MediaLibrary: ObservableObject {
                 tracks: sorted
             )
         }
-        return Self.droppingStreamTwins(albums)
+        return Self.applyingAlbumViewDiscs(Self.droppingStreamTwins(albums), viewDiscs)
             .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
     }
 
