@@ -50,7 +50,7 @@ enum AlbumOrder {
         case .year:
             return keyed.sorted { ($0.key.year ?? .min) > ($1.key.year ?? .min) }.map(\.item)
         case .custom:
-            let rank = Dictionary(saved.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+            let rank = Dictionary(saved.enumerated().map { (resolve($1), $0) }, uniquingKeysWith: { first, _ in first })
             let unsaved = keyed.filter { rank[$0.key.id] == nil }
             let placed = keyed.compactMap { entry in rank[entry.key.id].map { (item: entry.item, rank: $0) } }
                 .sorted { $0.rank < $1.rank }
