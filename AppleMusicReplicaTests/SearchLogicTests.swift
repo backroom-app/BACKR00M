@@ -143,6 +143,13 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(out.map(\.id), [remix.id, plain.id])
     }
 
+    func testSpotifyOrderWinsOverATypedRemix() {
+        let remix = song("Nights (Remix)")
+        let plain = song("Nights")
+        let out = SearchService.demoteVariants([plain, remix], query: "nights remix", spotifyOrdered: true)
+        XCTAssertEqual(out.map(\.id), [plain.id, remix.id])
+    }
+
     func testAskingForTheLiveTakeKeepsItInItsRankedRow() {
         let live = song("Nights (Live)")
         let plain = song("Nights")
