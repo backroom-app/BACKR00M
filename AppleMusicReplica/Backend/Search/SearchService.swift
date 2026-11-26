@@ -466,7 +466,7 @@ final class SearchService: ObservableObject {
                                             _ work: @escaping @Sendable () async throws -> [MediaItem]) async -> Outcome {
         do {
             let hits = try await Work.deadline(limit, work)
-            return Outcome(id: id, hits: SearchRelevance.deduped(hits), error: nil)
+            return Outcome(id: id, hits: hits, error: nil)
         } catch {
             return Outcome(id: id, hits: nil, error: describe(error))
         }

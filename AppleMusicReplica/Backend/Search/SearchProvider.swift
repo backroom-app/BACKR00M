@@ -358,14 +358,4 @@ enum SearchRelevance {
         if artist.contains(needle) { score += 2 }
         return score
     }
-
-    static func deduped(_ items: [MediaItem]) -> [MediaItem] {
-        var seen = Set<String>()
-        var output: [MediaItem] = []
-        for item in items {
-            let key = "\(item.title.lowercased())|\(item.artistName.lowercased())"
-            if seen.insert(key).inserted { output.append(item) }
-        }
-        return output
-    }
 }
