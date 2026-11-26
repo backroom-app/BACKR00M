@@ -81,12 +81,15 @@ enum AlbumQualityScanner {
             rows.append(.init(title: track.title, detail: q.detail))
             counts[q.label, default: 0] += 1
         }
-        // Most common wins; a tie goes to the better label (Hi-Res > Lossless > lossy).
+        guard let best = majorityLabel(counts) else { throw NothingToScan() }
+        return Saved(signature: signature, quality: AlbumQuality(label: best, rows: rows))
+    }
+
+    nonisolated static func majorityLabel(_ counts: [String: Int]) -> String? {
         let rank = ["Hi-Res Lossless": 2, "Lossless": 1]
-        guard let best = counts.max(by: {
+        return counts.max(by: {
             ($0.value, rank[$0.key] ?? 0) < ($1.value, rank[$1.key] ?? 0)
-        }) else { throw NothingToScan() }
-        return Saved(signature: signature, quality: AlbumQuality(label: best.key, rows: rows))
+        })?.key
     }
 
     nonisolated private static func key(_ tracks: [MediaItem]) -> String {
