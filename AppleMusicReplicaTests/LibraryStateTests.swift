@@ -437,4 +437,19 @@ final class LibraryStateChangeTests: XCTestCase {
         }
         XCTAssertNil(state.songs[outside[0].id])
     }
+
+    func testTagEditOfASongOutsideTheLibraryShowsAndSurvivesAStaleMirror() {
+        let log = WriteLog()
+        let state = LibraryState(writer: LibraryWriter(tags: { log.record($0) }, merge: { _, _, _ in }, favorite: { _, _ in },
+                                                       remember: { _ in }, unmerge: { _ in },
+                                                       removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                                                       override: { item in log.edits.last { $0.0.id == item.id }?.1 ?? nil }))
+        state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks)))
+        let outside = song("Queue Only", 1)
+        state.apply(.queue([outside], position: 0))
+        state.apply(.tags([outside.id: DatabaseStore.TagOverride(title: "Fixed Title")]))
+        XCTAssertEqual(state.song(outside.id)?.title, "Fixed Title")
+        state.apply(.queue([outside], position: 0))
+        XCTAssertEqual(state.song(outside.id)?.title, "Fixed Title")
+    }
 }
