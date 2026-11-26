@@ -345,7 +345,7 @@ final class LibraryState {
         var order = albumIDs.filter { next[$0] != nil }
         for album in rebuilt where !order.contains(album.id) {
             let at = order.firstIndex { id in
-                next[id].map { album.title.localizedCaseInsensitiveCompare($0.title) == .orderedAscending } ?? false
+                next[id].map { AlbumOrder.titleBefore(album.title, $0.title) } ?? false
             } ?? order.endIndex
             order.insert(album.id, at: at)
         }
