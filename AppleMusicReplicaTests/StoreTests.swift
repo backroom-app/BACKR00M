@@ -145,4 +145,43 @@ final class StoreTests: XCTestCase {
         let long = "local./var/mobile/Containers/Data/Application/" + String(repeating: "Ólafur Arnalds ", count: 40)
         XCTAssertLessThanOrEqual((long.fileName + ".json").utf8.count, 255)
     }
+
+    func testClearedKeyStartsANewLoadAndTheOlderLoadDoesNotComeBack() async throws {
+        let store = makeStore(scratch())
+        let started = AsyncStream.makeStream(of: Void.self)
+        let gate = AsyncStream.makeStream(of: Void.self)
+        let old = Task {
+            try await store.value("k") { _ in
+                started.continuation.yield()
+                for await _ in gate.stream {}
+                return 1
+            }
+        }
+        for await _ in started.stream { break }
+        store.invalidate("k")
+        let fresh = Task { try await store.value("k") { _ in 2 } }
+        gate.continuation.finish()
+        _ = try await old.value
+        let freshValue = try await fresh.value
+        XCTAssertEqual(freshValue, 2)
+        XCTAssertEqual(store.cached("k").value, 2)
+    }
+
+    func testPutDuringALoadIsNotOverwrittenByThatLoad() async throws {
+        let store = makeStore(scratch())
+        let started = AsyncStream.makeStream(of: Void.self)
+        let gate = AsyncStream.makeStream(of: Void.self)
+        let load = Task {
+            try await store.value("k") { _ in
+                started.continuation.yield()
+                for await _ in gate.stream {}
+                return 1
+            }
+        }
+        for await _ in started.stream { break }
+        store.put(5, for: "k")
+        gate.continuation.finish()
+        _ = try await load.value
+        XCTAssertEqual(store.cached("k").value, 5)
+    }
 }
