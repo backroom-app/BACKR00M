@@ -84,15 +84,16 @@ final class NowPlayingArtworkStore {
 
     private var failed: Set<String> = []
 
-    private static func key(_ track: MediaItem) -> ImageKey {
-        ImageKey(source: .id(track.id), pixels: NowPlayingArtwork.maxPixel, variant: .lockScreen)
+    private static func key(_ cover: URL) -> ImageKey {
+        ImageKey(source: ImageSource(cover), pixels: NowPlayingArtwork.maxPixel, variant: .lockScreen)
     }
 
     func artwork(for track: MediaItem) -> MPMediaItemArtwork? {
-        if let cached = ImageStore.shared.cached(Self.key(track))?.object as? MPMediaItemArtwork {
+        guard let cover = track.artworkURL else { return nil }
+        if let cached = ImageStore.shared.cached(Self.key(cover))?.object as? MPMediaItemArtwork {
             return cached
         }
-        guard track.artworkURL != nil, !failed.contains(track.id) else { return nil }
+        guard !failed.contains(cover.absoluteString) else { return nil }
         Task {
             if await prepare(for: track) { MusicBackend.shared.player.republishNowPlaying() }
         }
@@ -100,12 +101,12 @@ final class NowPlayingArtworkStore {
     }
 
     func prepare(for track: MediaItem) async -> Bool {
-        let key = Self.key(track)
-        guard ImageStore.shared.cached(key) == nil, !ImageStore.shared.isLoading(key),
-              let stored = track.artworkURL else { return false }
+        guard let stored = track.artworkURL else { return false }
+        let key = Self.key(stored)
+        guard ImageStore.shared.cached(key) == nil, !ImageStore.shared.isLoading(key) else { return false }
         let title = track.title
         let built = await ImageStore.shared.load(key) { await Self.build(stored, title: title) }
-        if built == nil { failed.insert(track.id) }
+        if built == nil { failed.insert(stored.absoluteString) }
         return built != nil
     }
 
