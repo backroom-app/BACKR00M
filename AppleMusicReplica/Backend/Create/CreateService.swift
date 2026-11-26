@@ -42,8 +42,18 @@ final class CreateService: ObservableObject {
 
         static let signInFirst = APIError(message: "Sign in first.")
 
+        static let somethingWentWrong = "Something went wrong. Try again."
+
         static func httpFailure(status: Int, serverText: String?) -> APIError {
-            APIError(message: "Request failed", status: status, serverText: serverText)
+            let shown: String
+            if status == 413 {
+                shown = serverText?.hasPrefix("storage quota") == true
+                    ? "Your Create storage is full. Delete some uploads to make room."
+                    : "This file is too big to upload."
+            } else {
+                shown = somethingWentWrong
+            }
+            return APIError(message: shown, status: status, serverText: serverText)
         }
     }
 
@@ -359,8 +369,6 @@ final class CreateService: ObservableObject {
             _ = try await call("functions/v1/finish-upload", body: ["track_id": trackID])
         } catch let error as APIError where error.status == 409 {
             throw APIError(message: "The upload didn't match the file size. Please try again.", status: 409)
-        } catch let error as APIError where error.status == 413 {
-            throw APIError(message: error.serverText ?? "Request failed", status: 413)
         }
     }
 
@@ -403,7 +411,7 @@ final class CreateService: ObservableObject {
             bearer = apiKey
         }
         guard var req = request(path, method: method, bearer: bearer) else {
-            throw APIError(message: "Request failed")
+            throw APIError(message: APIError.somethingWentWrong)
         }
         for (k, v) in extraHeaders { req.setValue(v, forHTTPHeaderField: k) }
         if let body {
