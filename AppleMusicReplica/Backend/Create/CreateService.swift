@@ -1,4 +1,5 @@
 import AVFoundation
+import CryptoKit
 import Foundation
 
 @MainActor
@@ -63,12 +64,14 @@ final class CreateService: ObservableObject {
         let email: String
         let password: String
         let linkRequest: String
+        let usedLinks: String
 
         init(prefix: String) {
             session = prefix + "session"
             email = prefix + "email"
             password = prefix + "password"
             linkRequest = prefix + "linkRequest"
+            usedLinks = prefix + "usedLinks"
         }
     }
 
@@ -76,7 +79,7 @@ final class CreateService: ObservableObject {
 
     init(keychainPrefix: String = "create.") {
         key = Keys(prefix: keychainPrefix)
-        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest], unless: KeychainStore.installMarker)
+        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks], unless: KeychainStore.installMarker)
         KeychainStore.moveFileValueToKeychain(account: key.session)
         KeychainStore.moveFileValueToKeychain(account: key.email)
         if let raw = KeychainStore.rawRead(account: key.session),
@@ -111,6 +114,7 @@ final class CreateService: ObservableObject {
             callbackError = v("error_description") ?? "That sign-in link didn't work. Send a new one."
             return
         }
+        guard markLinkUsed(refresh) else { return }
         let s = Session(accessToken: access, refreshToken: refresh,
                         expiresAt: Date().addingTimeInterval(Double(v("expires_in") ?? "") ?? 3600),
                         email: requested)
@@ -121,6 +125,17 @@ final class CreateService: ObservableObject {
             KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
         }
     }
+
+    private func markLinkUsed(_ refreshToken: String) -> Bool {
+        let mark = SHA256.hash(data: Data(refreshToken.utf8)).map { String(format: "%02x", $0) }.joined()
+        var used = (KeychainStore.rawRead(account: key.usedLinks) ?? "").split(separator: "\n").map(String.init)
+        guard !used.contains(mark) else { return false }
+        used = Array((used + [mark]).suffix(Self.usedLinksKept))
+        KeychainStore.rawSave(used.joined(separator: "\n"), account: key.usedLinks)
+        return true
+    }
+
+    private static let usedLinksKept = 50
 
     func verify(email: String, code: String) async throws {
         let token = code.trimmingCharacters(in: .whitespacesAndNewlines)
