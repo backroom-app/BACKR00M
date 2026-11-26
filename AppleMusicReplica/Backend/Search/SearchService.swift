@@ -170,11 +170,7 @@ final class SearchService: ObservableObject {
             lap("appleOrder")
             guard !Task.isCancelled else { return }
 
-            let spotify = await spotifyOrder
-            lap("spotify")
-            let ranking = appleSnapshot.order.preferring(spotify)
-
-            guard !Task.isCancelled else { return }
+            let ranking = appleSnapshot.order
 
             var fresh: [SearchProviderID: [MediaItem]] = [:]
             for outcome in outcomes {
@@ -188,10 +184,12 @@ final class SearchService: ObservableObject {
 
             var full = SearchSnapshot(results: fresh, ranking: ranking, ranked: appleSnapshot.items).filling(from: saved)
             let usedSaved = full.results.keys.contains { fresh[$0] == nil }
-            if !rankedAll.isEmpty {
-                full.results[.itunes] = Self.demoteVariants(Self.appleFirst(rankedAll, full.results[.itunes] ?? []),
-                                                            query: query, spotifyOrdered: full.ranking.spotifyWins)
+            let searched = full.results[.itunes] ?? []
+            func ordered(_ order: AppleSearchRanking.Order) -> [MediaItem]? {
+                rankedAll.isEmpty ? nil : Self.demoteVariants(Self.appleFirst(rankedAll, searched),
+                                                              query: query, spotifyOrdered: order.spotifyWins)
             }
+            if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
 
             guard !full.results.isEmpty else {
                 self.sections = []
@@ -210,6 +208,14 @@ final class SearchService: ObservableObject {
             guard !Task.isCancelled else { return }
             full.albums = albums ?? full.albums
             self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
+
+            let spotify = await spotifyOrder
+            lap("spotify")
+            if !spotify.isEmpty, !Task.isCancelled {
+                full.ranking = appleSnapshot.order.preferring(spotify)
+                if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
+                self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
+            }
 
             await strip
         }
