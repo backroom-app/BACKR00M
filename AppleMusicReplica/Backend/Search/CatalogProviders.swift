@@ -14,7 +14,7 @@ struct ITunesProvider: SearchProvider {
             URLQueryItem(name: "entity", value: "song"),
             URLQueryItem(name: "limit", value: String(max(1, min(limit, 50)))),
         ]
-        guard let url = components.url else { throw SearchError.malformed("query") }
+        guard let url = components.plusSafeURL else { throw SearchError.malformed("query") }
 
         let payload = try await SearchHTTP.jsonObject(url)
         guard let root = payload as? [String: Any],
@@ -61,7 +61,7 @@ struct ITunesProvider: SearchProvider {
             URLQueryItem(name: "entity", value: "album"),
             URLQueryItem(name: "limit", value: String(max(1, min(limit, 25)))),
         ]
-        guard let url = components.url else { throw SearchError.malformed("query") }
+        guard let url = components.plusSafeURL else { throw SearchError.malformed("query") }
 
         let payload = try await SearchHTTP.jsonObject(url)
         guard let root = payload as? [String: Any],
@@ -97,7 +97,7 @@ struct ITunesProvider: SearchProvider {
             URLQueryItem(name: "entity", value: "song"),
             URLQueryItem(name: "limit", value: "200"),
         ]
-        guard let url = components.url else { throw SearchError.malformed("album id") }
+        guard let url = components.plusSafeURL else { throw SearchError.malformed("album id") }
 
         let payload = try await SearchHTTP.jsonObject(url)
         guard let root = payload as? [String: Any],
@@ -139,7 +139,7 @@ struct ITunesProvider: SearchProvider {
             URLQueryItem(name: "entity", value: "song"),
             URLQueryItem(name: "limit", value: "15"),
         ]
-        guard let url = components.url else { throw SearchError.malformed("artist id") }
+        guard let url = components.plusSafeURL else { throw SearchError.malformed("artist id") }
 
         let payload = try await SearchHTTP.jsonObject(url)
         guard let root = payload as? [String: Any],
@@ -180,7 +180,7 @@ struct ITunesProvider: SearchProvider {
             URLQueryItem(name: "entity", value: "album"),
             URLQueryItem(name: "limit", value: "25"),
         ]
-        guard let url = components.url else { throw SearchError.malformed("artist id") }
+        guard let url = components.plusSafeURL else { throw SearchError.malformed("artist id") }
 
         let payload = try await SearchHTTP.jsonObject(url)
         guard let root = payload as? [String: Any],
@@ -213,7 +213,7 @@ struct ITunesProvider: SearchProvider {
             URLQueryItem(name: "id", value: id),
             URLQueryItem(name: "entity", value: "musicVideo"),
         ]
-        guard let url = components.url,
+        guard let url = components.plusSafeURL,
               let payload = try? await SearchHTTP.jsonObject(url),
               let root = payload as? [String: Any],
               let results = root["results"] as? [[String: Any]] else { return nil }
@@ -227,7 +227,7 @@ struct ITunesProvider: SearchProvider {
             URLQueryItem(name: "entity", value: "musicVideo"),
             URLQueryItem(name: "limit", value: "10"),
         ]
-        guard let url = components.url else { throw SearchError.malformed("artist id") }
+        guard let url = components.plusSafeURL else { throw SearchError.malformed("artist id") }
 
         let payload = try await SearchHTTP.jsonObject(url)
         guard let root = payload as? [String: Any],
