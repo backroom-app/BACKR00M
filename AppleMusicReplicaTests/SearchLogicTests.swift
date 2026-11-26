@@ -20,6 +20,13 @@ final class SearchLogicTests: XCTestCase {
         )
     }
 
+    func testTopSongsOrderIgnoresFeaturedCredit() {
+        let alpha = song("Alpha")
+        let beta = song("Beta (feat. Someone)")
+        let ordered = SearchService.reorder(songs: [alpha, beta], to: ["Beta", "Alpha"])
+        XCTAssertEqual(ordered.map(\.id), [beta.id, alpha.id])
+    }
+
     // MARK: isVariant
 
     func testIsVariantNeedsABracketOrDash() {
