@@ -15,6 +15,10 @@ enum PlaybackRules {
         return Array(queue[..<upNext]) + queue[upNext...].shuffled()
     }
 
+    static func listenThreshold(duration: TimeInterval?) -> TimeInterval {
+        min((duration ?? 180) / 2, 240)
+    }
+
     enum SleepEnding: Equatable { case stopAtSongEnd, fadeNow }
 
     static let sleepOverrun: TimeInterval = 5 * 60
