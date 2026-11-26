@@ -7,6 +7,8 @@ enum DatabaseStore {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
+    static let appFolderNames = ["Archive", "Favorites", "Artwork", "Lyrics"]
+
     static var favoritesFolder: URL {
         folder.appendingPathComponent("Favorites", isDirectory: true)
     }
@@ -1457,7 +1459,9 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     nonisolated static func artistFolderName(_ raw: String) -> String {
-        sanitizePathComponent(raw)
+        let name = sanitizePathComponent(raw)
+        let taken = DatabaseStore.appFolderNames.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+        return taken ? name + "_" : name
     }
 
     nonisolated static func sanitizePathComponent(_ raw: String) -> String {
@@ -1465,6 +1469,11 @@ final class OfflineDownloadManager: ObservableObject {
         let cleaned = raw.components(separatedBy: invalid).joined(separator: "_")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         if cleaned.isEmpty || cleaned == "." || cleaned == ".." { return "Untitled" }
-        return String(cleaned.prefix(90))
+        let dots = cleaned.prefix { $0 == "." }.count
+        var name = String(repeating: "_", count: dots) + String(cleaned.dropFirst(dots).prefix(max(0, 90 - dots)))
+        while name.utf8.count > maxNameBytes { name.removeLast() }
+        return name
     }
+
+    private nonisolated static let maxNameBytes = 200
 }
