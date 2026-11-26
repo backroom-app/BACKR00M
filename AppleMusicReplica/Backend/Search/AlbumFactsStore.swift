@@ -35,6 +35,10 @@ enum AlbumFactsStore {
         return key(title: album, artist: item.albumArtistName ?? item.artistName)
     }
 
+    static func hasOwnCover(_ item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> Bool {
+        false
+    }
+
     private static func savedCover(for item: MediaItem) -> URL? {
         guard let name = key(for: item).flatMap({ cache[$0]?.artworkFile }) else { return nil }
         let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
