@@ -40,7 +40,7 @@ final class ApplePlaylistStore {
         guard !id.isEmpty else { return nil }
         let page = try? await pages.value(id) { _ in
             guard let html = await Self.html(id: id, url: url) else { throw Unreadable() }
-            guard var page = Self.parse(html, id: id) else {
+            guard var page = await Work.background({ Self.parse(html, id: id) }) else {
                 os_log(.info, "[ApplePlaylist] unreadable payload for %{public}@", id)
                 throw Unreadable()
             }
