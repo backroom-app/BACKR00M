@@ -226,8 +226,7 @@ struct AppleArtistPage: Sendable, Codable {
 
 enum AppleArtistPageFetch {
     static func kept(old: AppleArtistPage?, new: AppleArtistPage, scraped: Bool) -> AppleArtistPage? {
-        let landed = new.bannerURL != nil || !new.shelves.isEmpty || new.bio != nil
-        return landed || old == nil ? new : old
+        scraped || old == nil ? new : old
     }
 
     static func html(artistID: String) async -> String? {
@@ -236,7 +235,7 @@ enum AppleArtistPageFetch {
         return html
     }
 
-    static func fetch(artistID: String, artistName: String) async -> AppleArtistPage {
+    static func fetch(artistID: String, artistName: String) async -> (page: AppleArtistPage, scraped: Bool) {
         #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
         defer { TouchLog.log("artist page fetch total \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
@@ -250,7 +249,7 @@ enum AppleArtistPageFetch {
             let artistFacts = await facts
             page.bornDate = artistFacts.born
             page.origin = artistFacts.from
-            return page
+            return (page, false)
         }
         if let banner = AppleSearchRanking.ogImage(in: html) { page.bannerURL = URL(string: banner) }
         page.backdropURL = headerBackdrop(html) ?? page.bannerURL
@@ -271,7 +270,7 @@ enum AppleArtistPageFetch {
         let artistFacts = await facts
         page.bornDate = artistFacts.born
         page.origin = artistFacts.from
-        return page
+        return (page, true)
     }
 
     /// `"motionArtistSquare1x1":{... "video":"<m3u8>"}` — the header's own

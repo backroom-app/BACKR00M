@@ -382,7 +382,10 @@ final class SearchService: ObservableObject {
         let artistID = artist.artistID
         let artistName = artist.name
         await withTaskGroup(of: ArtistPart.self) { group in
-            group.addTask { .page(await AppleArtistPageFetch.fetch(artistID: artistID, artistName: artistName)) }
+            group.addTask {
+                let fetched = await AppleArtistPageFetch.fetch(artistID: artistID, artistName: artistName)
+                return .page(fetched.page, scraped: fetched.scraped)
+            }
             group.addTask { .songs(await Self.settle { try await provider.artistSongs(artistID) }) }
             group.addTask { .albums(await Self.settle { try await provider.artistAlbums(artistID) }) }
             group.addTask { .videos(await Self.settle { try await provider.artistVideos(artistID) }) }
@@ -403,8 +406,9 @@ final class SearchService: ObservableObject {
                 case .songs(.failure(let error)), .albums(.failure(let error)), .videos(.failure(let error)):
                     failed = true
                     firstError = firstError ?? error
-                case .page(let applePage):
-                    content.page = AppleArtistPageFetch.kept(old: content.page, new: applePage, scraped: true)
+                case .page(let applePage, let scraped):
+                    content.page = AppleArtistPageFetch.kept(old: content.page, new: applePage, scraped: scraped)
+                    if !scraped { failed = true }
                     publishPart("page")
                 }
             }
@@ -423,7 +427,7 @@ final class SearchService: ObservableObject {
         case songs(Result<[MediaItem], Error>)
         case albums(Result<[OnlineAlbum], Error>)
         case videos(Result<[OnlineVideo], Error>)
-        case page(AppleArtistPage)
+        case page(AppleArtistPage, scraped: Bool)
     }
 
     static func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
