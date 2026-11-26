@@ -163,6 +163,12 @@ custom_rules:
     included: "Backend/(Search|Modules|Create|Support)/"
     message: "Build query addresses with components.plusSafeURL / plusSafeQuery (SearchProvider.swift) so a plus sign is not read as a space."
     severity: error
+  module_search_through_registry:
+    name: "Module engine searched directly"
+    regex: "\\bsearchTracks\\(moduleID:"
+    included: "Backend/(Search|Create|Support)/"
+    message: "Search a module with ModuleRegistry.shared.search or .tracks (Backend/Modules/ModuleRegistry.swift)."
+    severity: error
   one_html_text:
     name: "Hand-decoded web text"
     regex: "&(amp|quot|lt|gt|apos|#39|#x27);"
