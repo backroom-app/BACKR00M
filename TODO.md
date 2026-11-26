@@ -95,9 +95,10 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Founder discount; album cap growing with storage.
 
 ## Onboarding (owner, Nov 26)
-- [ ] First launch: the view rises into the sky, up a ladder that leads to a back door. "Cool asf." Owner chose: plays by itself (with Skip); the door opens dramatically and grows to full screen while onboarding fades in. Look: real, made in Blender, not stylized. Colours and mood from Travis Scott's "Highest in the Room" cover (ladder into the clouds); our own scene, not their art. Nothing in the app yet.
-- [x] Cover study still picture (a copy for practice, not for shipping): `brand/onboarding/`.
-- [ ] Our own scene as stills for approval: ground and ladder, climbing, back door, door opening. Then animate.
+- [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a BACKD00R interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to BACKD00R". Nothing in the app yet.
+- [ ] Owner chose the cover study ladder (not 1:1; told about the copying risk). Owner refines after seeing a video.
+- [ ] App rename to BACKD00R: owner's idea, separate from the onboarding video.
+- [x] Cover study still picture: `brand/onboarding/`.
 
 ## Website (owner, Nov 25)
 - [x] Toolbar links always shown; no menu button.
