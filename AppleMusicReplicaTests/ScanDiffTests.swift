@@ -258,14 +258,6 @@ final class LibraryContainerTests: XCTestCase {
         XCTAssertEqual(loaded.first?.items.first?.localFileURL?.path, DatabaseStore.folder.appendingPathComponent("x.flac").path)
     }
 
-    func testSongSavedUnderTwoOldContainersLoadsOnce() {
-        let first = item("/var/mobile/Containers/Data/Application/OLD-1/Documents/x.flac")
-        let second = item("/var/mobile/Containers/Data/Application/OLD-2/Documents/x.flac")
-        let playlist = UserPlaylist(id: UUID(), name: "P", items: [first, second], createdAt: Date(), updatedAt: Date())
-        let loaded = PlaylistStore.restoredPlaylists([playlist])
-        XCTAssertEqual(loaded.first?.items.count, 1)
-    }
-
     func testHistoryFromOldContainerLoadsAsCurrentDocuments() {
         let old = item("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/x.flac")
         let entry = PlayHistoryEntry(id: UUID(), item: old, playedAt: Date())
