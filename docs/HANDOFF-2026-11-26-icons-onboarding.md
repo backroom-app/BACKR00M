@@ -18,7 +18,7 @@ Open: ask the owner to save the cover to Downloads so the colours can be matched
 
 ## Profile picture
 - Chosen sky: `brand/backroom-pfp.png`. It is on GitHub (backroom-app) now.
-- Eclipse variant: owner likes version 1 of the first curved set, `~/Downloads/backroom-eclipse-warp1-1.png` ("i like 1", "its already clean asf"). Their one remark: a real eclipse does not spill light onto the moon that much. A blacker-moon set (`backroom-eclipse-warp2-*`) was rendering to show next to it.
+- Eclipse variant: owner likes version 1 of the first curved set, `~/Downloads/backroom-eclipse-warp1-1.png` ("i like 1", "its already clean asf"). Their one remark: a real eclipse does not spill light onto the moon that much. The blacker-moon version `backroom-eclipse-warp2-1.png` was shown beside it (`backroom-eclipse-old-vs-new.png`); waiting for the pick.
 - Not yet applied anywhere. Once the final one is picked: GitHub, Discord bot and server (other chat, told to hold), owner changes their own Discord picture, save in `brand/` and update the guide.
 
 ## Other open items
