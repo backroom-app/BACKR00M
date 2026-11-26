@@ -235,20 +235,14 @@ enum SearchHTTP {
         if let decoded = text.removingPercentEncoding, decoded.contains("{w}") || decoded.contains("{h}") {
             return filled(decoded, width: size, height: size)
         }
-        guard let range = text.range(of: "[0-9]{1,5}x[0-9]{1,5}[a-z]{2}\\.(jpg|jpeg|png|webp)",
-                                     options: [.regularExpression, .backwards]) else {
-            return URL(string: text)
-        }
-        let token = String(text[range])
-        let numbers = token.split(whereSeparator: { !$0.isNumber })
-        let crop = token.drop(while: { $0.isNumber || $0 == "x" })
-        guard numbers.count >= 2,
-              let width = Double(numbers[0]), let height = Double(numbers[1]),
+        let token = #/([0-9]{1,5})x([0-9]{1,5})([a-z]{2}(?:-[0-9]{1,3})?\.(?:jpg|jpeg|png|webp))/#
+        guard let match = text.matches(of: token).last,
+              let width = Double(match.1), let height = Double(match.2),
               width > 0, height > 0 else { return URL(string: text) }
         let factor = Double(size) / max(width, height)
         guard factor > 1 else { return URL(string: text) }
-        let grown = "\(Int((width * factor).rounded()))x\(Int((height * factor).rounded()))\(crop)"
-        text.replaceSubrange(range, with: grown)
+        let grown = "\(Int((width * factor).rounded()))x\(Int((height * factor).rounded()))\(match.3)"
+        text.replaceSubrange(match.range, with: grown)
         return URL(string: text)
     }
 }
