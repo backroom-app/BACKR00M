@@ -26,7 +26,7 @@ final class FavoritesStore: ObservableObject {
 
     private init() {
         if let keys = Self.file.value {
-            songIDs = keys
+            songIDs = Set(keys.map(Self.stableKey))
         } else {
             let old = FileDefaults.shared.stringArray(forKey: Self.defaultsKey)
             songIDs = Set((old ?? []).map(Self.stableKey))
