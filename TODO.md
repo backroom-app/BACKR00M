@@ -95,7 +95,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Founder discount; album cap growing with storage.
 
 ## Onboarding (owner, Nov 26)
-- [ ] First launch: the view rises into the sky, up a ladder that leads to a back door. "Cool asf." Owner chose: plays by itself (with Skip); the door opens dramatically and grows to full screen while onboarding fades in. Look: real, made in Blender, not stylized. Colours and mood from Travis Scott's "Highest in the Room" cover (ladder into the clouds); our own scene, not their art. Nothing built.
+- [ ] First launch: the view rises into the sky, up a ladder that leads to a back door. "Cool asf." Owner chose: plays by itself (with Skip); the door opens dramatically and grows to full screen while onboarding fades in. Look: real, made in Blender, not stylized. Colours and mood from Travis Scott's "Highest in the Room" cover (ladder into the clouds); our own scene, not their art. Nothing in the app yet.
+- [x] Cover study still picture (a copy for practice, not for shipping): `brand/onboarding/`.
+- [ ] Our own scene as stills for approval: ground and ladder, climbing, back door, door opening. Then animate.
 
 ## Website (owner, Nov 25)
 - [x] Toolbar links always shown; no menu button.
