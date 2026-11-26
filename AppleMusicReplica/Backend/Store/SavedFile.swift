@@ -49,123 +49,159 @@ enum SavedMoveLog {
 
 enum SavedFiles {
     static let log = Logger(subsystem: "AppleMusicReplica", category: "SavedFile")
+
+    static func report(_ short: String, _ detail: String) {
+        log.error("\(detail, privacy: .public)")
+        #if DEBUG
+        TouchLog.log(short)
+        #endif
+    }
 }
 
-final class SavedFile<Value>: @unchecked Sendable {
+final class SavedFile<Value>: Sendable {
+    private struct State {
+        var memory: Value?
+        var isLoaded = false
+        var pending: Value?
+        var isQueued = false
+        var isDamaged = false
+        var isUnreachable = false
+    }
+
+    private enum Read {
+        case found(Value?)
+        case damaged(Value?)
+        case unreachable
+    }
+
     let url: URL
     let backupURL: URL
     private let format: SavedFileFormat<Value>
-    private let registered: Bool
-    private let lock = NSLock()
-    private let diskLock = NSLock()
-    private var memory: Value?
-    private var isLoaded = false
-    private var pending: Value?
-    private var isQueued = false
+    private let registry: AppDataRegistry?
+    private let state = Locked(State())
+    private let disk = Locked(())
 
     convenience init(_ name: String, format: SavedFileFormat<Value>) {
         self.init(url: DatabaseStore.folder.appendingPathComponent(name),
                   backupURL: AppDataRegistry.backupURL(name), format: format)
     }
 
-    init(url: URL, backupURL: URL, format: SavedFileFormat<Value>) {
+    init(url: URL, backupURL: URL, format: SavedFileFormat<Value>, registry: AppDataRegistry = .live) {
         self.url = url
         self.backupURL = backupURL
         self.format = format
-        registered = AppDataRegistry.tracked.contains(url.lastPathComponent)
-            && url.deletingLastPathComponent().standardizedFileURL.path == DatabaseStore.folder.standardizedFileURL.path
-            && backupURL == AppDataRegistry.backupURL(url.lastPathComponent)
+        let registered = registry.isTracked(url) && backupURL == registry.backupURL(url.lastPathComponent)
+        self.registry = registered ? registry : nil
+        if registered { registry.watch(self, as: url.lastPathComponent) }
     }
 
     var value: Value? {
-        lock.lock(); defer { lock.unlock() }
-        return loaded()
-    }
-
-    func preload() {
-        DispatchQueue.global(qos: .userInitiated).async { _ = self.value }
+        state.withLock { loaded(&$0) }
     }
 
     func save(_ value: Value) {
-        lock.lock()
-        isLoaded = true
-        memory = value
-        let start = stage(value)
-        lock.unlock()
-        if start { startWrite() }
-    }
-
-    @discardableResult
-    func update<Result>(default empty: @autoclosure () -> Value, _ body: (inout Value) throws -> Result) rethrows -> Result {
-        lock.lock()
-        var current = loaded() ?? empty()
-        memory = nil
-        let result: Result
-        do {
-            result = try body(&current)
-        } catch {
-            memory = current
-            lock.unlock()
-            throw error
+        let start = state.withLock { s in
+            s.isLoaded = true
+            s.memory = value
+            return Self.stage(value, in: &s)
         }
-        memory = current
-        let start = stage(current)
-        lock.unlock()
         if start { startWrite() }
-        return result
     }
 
-    func flush() { Work.io.flushBlocking() }
+    func update(default empty: @autoclosure () -> Value, _ body: (inout Value) -> Void) {
+        let start = state.withLock { s in
+            var current = loaded(&s) ?? empty()
+            s.memory = nil
+            body(&current)
+            s.memory = current
+            return Self.stage(current, in: &s)
+        }
+        if start { startWrite() }
+    }
 
     func reload() {
-        diskLock.lock(); defer { diskLock.unlock() }
-        lock.lock(); defer { lock.unlock() }
-        memory = pending
-        isLoaded = pending != nil
+        disk.withLock { _ in
+            state.withLock { s in
+                s.memory = s.pending
+                s.isLoaded = s.pending != nil
+            }
+        }
     }
 
     func remove() {
-        diskLock.lock(); defer { diskLock.unlock() }
-        lock.lock(); defer { lock.unlock() }
-        pending = nil
-        memory = nil
-        isLoaded = true
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    private func loaded() -> Value? {
-        if !isLoaded {
-            memory = read()
-            isLoaded = true
-        }
-        return memory
-    }
-
-    private func read() -> Value? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        do {
-            return try format.decode(data)
-        } catch {
-            let name = url.lastPathComponent
-            guard let backup = try? Data(contentsOf: backupURL), let value = try? format.decode(backup) else {
-                SavedFiles.log.error("\(name, privacy: .public) is unreadable and has no readable backup: \(error.localizedDescription, privacy: .public)")
-                #if DEBUG
-                TouchLog.log("saved unreadable \(name)")
-                #endif
-                return nil
+        disk.withLock { _ in
+            state.withLock { s in
+                s.pending = nil
+                s.memory = nil
+                s.isLoaded = true
+                s.isDamaged = false
+                s.isUnreachable = false
+                try? FileManager.default.removeItem(at: url)
             }
-            SavedFiles.log.error("\(name, privacy: .public) is unreadable, loaded the backup copy: \(error.localizedDescription, privacy: .public)")
-            #if DEBUG
-            TouchLog.log("saved read backup \(name)")
-            #endif
-            return value
         }
     }
 
-    private func stage(_ value: Value) -> Bool {
-        pending = value
-        guard !isQueued else { return false }
-        isQueued = true
+    private func loaded(_ s: inout State) -> Value? {
+        guard !s.isLoaded else { return s.memory }
+        switch read() {
+        case .found(let value):
+            s.memory = value
+            s.isLoaded = true
+            s.isDamaged = false
+            s.isUnreachable = false
+        case .damaged(let value):
+            s.memory = value
+            s.isLoaded = true
+            s.isDamaged = true
+            s.isUnreachable = false
+        case .unreachable:
+            s.memory = nil
+            s.isUnreachable = true
+        }
+        return s.memory
+    }
+
+    private func read() -> Read {
+        let name = url.lastPathComponent
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return .found(nil)
+        } catch {
+            SavedFiles.report("saved cannot open \(name)", "\(name) could not be opened: \(error.localizedDescription)")
+            return .unreachable
+        }
+        do {
+            return .found(try format.decode(data))
+        } catch {
+            if let backup = try? Data(contentsOf: backupURL), let value = try? format.decode(backup) {
+                SavedFiles.report("saved read backup \(name)", "\(name) is unreadable, loaded the backup copy: \(error.localizedDescription)")
+                return .damaged(value)
+            }
+            SavedFiles.report("saved unreadable \(name)", "\(name) is unreadable and has no readable backup: \(error.localizedDescription)")
+            return .damaged(nil)
+        }
+    }
+
+    private func setDamagedFileAside() -> Bool {
+        let fm = FileManager.default
+        let aside = url.appendingPathExtension("unreadable")
+        do {
+            if fm.fileExists(atPath: aside.path) { try fm.removeItem(at: aside) }
+            if fm.fileExists(atPath: url.path) { try fm.moveItem(at: url, to: aside) }
+            return true
+        } catch {
+            SavedFiles.report("saved not set aside \(url.lastPathComponent)",
+                              "\(url.lastPathComponent) is unreadable and could not be kept aside, so it was not saved: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    private static func stage(_ value: Value, in s: inout State) -> Bool {
+        s.pending = value
+        guard !s.isQueued else { return false }
+        s.isQueued = true
         return true
     }
 
@@ -185,31 +221,52 @@ final class SavedFile<Value>: @unchecked Sendable {
             if ms >= 50 { TouchLog.log("saved slow \(url.lastPathComponent) \(ms)ms") }
         }
         #endif
-        diskLock.lock(); defer { diskLock.unlock() }
-        lock.lock()
-        let next = pending
-        pending = nil
-        isQueued = false
-        lock.unlock()
-        guard let next else { return }
-        let token = Activity.begin(.saving, "", .url(url))
-        defer { Activity.end(token) }
-        do {
-            let data = try format.encode(next)
-            if registered {
-                try AppDataRegistry.write(data, to: url)
-            } else {
-                let fm = FileManager.default
-                try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try data.write(to: url, options: .atomic)
-                try fm.createDirectory(at: backupURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try data.write(to: backupURL, options: .atomic)
+        disk.withLock { _ in
+            let (next, damaged, unreachable) = state.withLock { s -> (Value?, Bool, Bool) in
+                let next = s.pending
+                s.pending = nil
+                s.isQueued = false
+                if s.isUnreachable { s.isLoaded = false }
+                return (next, s.isDamaged, s.isUnreachable)
             }
-        } catch {
-            SavedFiles.log.error("\(self.url.lastPathComponent, privacy: .public) was not saved: \(error.localizedDescription, privacy: .public)")
-            #if DEBUG
-            TouchLog.log("saved write failed \(self.url.lastPathComponent)")
-            #endif
+            guard let next else { return }
+            guard !unreachable else {
+                SavedFiles.report("saved skipped \(url.lastPathComponent)",
+                                  "\(url.lastPathComponent) was not saved: it could not be opened, so saving would replace it")
+                return
+            }
+            if damaged {
+                guard setDamagedFileAside() else { return }
+                state.withLock { $0.isDamaged = false }
+            }
+            let token = Activity.begin(.saving, "", .url(url))
+            defer { Activity.end(token) }
+            do {
+                let data = try format.encode(next)
+                if let registry {
+                    try registry.write(data, to: url)
+                } else {
+                    let fm = FileManager.default
+                    try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try data.write(to: url, options: .atomic)
+                    try fm.createDirectory(at: backupURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try data.write(to: backupURL, options: .atomic)
+                }
+            } catch {
+                SavedFiles.report("saved write failed \(url.lastPathComponent)", "\(url.lastPathComponent) was not saved: \(error.localizedDescription)")
+            }
+        }
+    }
+}
+
+extension SavedFile: AppDataFile {
+    func reloadFromDisk() {
+        disk.withLock { _ in
+            state.withLock { s in
+                s.pending = nil
+                s.memory = nil
+                s.isLoaded = false
+            }
         }
     }
 }

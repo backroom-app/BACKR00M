@@ -3,7 +3,7 @@ import Foundation
 @MainActor
 enum AlbumDownloads {
     static func isStream(_ item: MediaItem) -> Bool {
-        item.source.isCatalogTrack || item.source.isModuleTrack
+        item.source.isStream
     }
 
     static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus] {
@@ -23,5 +23,10 @@ enum AlbumDownloads {
 
     static func fraction(_ items: [MediaItem]) -> Double {
         AlbumDownloadSummary.fraction(statuses(items))
+    }
+
+    static func cancel(_ items: [MediaItem]) {
+        let unfinished = zip(items, statuses(items)).filter { $0.1 != .offline }.map(\.0.id)
+        OfflineDownloadManager.shared.cancel(ids: Set(unfinished))
     }
 }

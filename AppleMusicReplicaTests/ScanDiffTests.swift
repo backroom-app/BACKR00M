@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Backroom
 
@@ -302,5 +303,80 @@ final class LibraryContainerTests: XCTestCase {
     func testScanProgressKeepsOtherRowsAndAddsNewOnes() {
         let merged = LibraryScanner.mergingProgress([item("/docs/a.mp3")], with: [item("/docs/b.mp3")])
         XCTAssertEqual(merged.count, 2)
+    }
+
+    func testScanCommitKeepsChangesMadeWhileTheScanRan() {
+        func entry(_ path: String, modified: TimeInterval) -> DatabaseStore.StoredEntry {
+            DatabaseStore.StoredEntry(modified: modified, item: item(path), version: DatabaseStore.databaseVersion)
+        }
+        let fresh = [
+            "/music/kept.mp3": entry("/music/kept.mp3", modified: 1),
+            "/music/back.mp3": entry("/music/back.mp3", modified: 5),
+        ]
+        let upserted = [
+            "/music/deleted.mp3": entry("/music/deleted.mp3", modified: 1),
+            "/music/kept.mp3": entry("/music/kept.mp3", modified: 2),
+        ]
+        let onDisk: Set<String> = ["/music/kept.mp3", "/music/back.mp3"]
+        let out = DatabaseStore.applyingScan(removed: ["/music/back.mp3", "/music/gone.mp3"], upserted: upserted,
+                                             to: fresh, fileExists: { onDisk.contains($0) })
+        XCTAssertNil(out["/music/deleted.mp3"])
+        XCTAssertEqual(out["/music/kept.mp3"]?.modified, 2)
+        XCTAssertEqual(out["/music/back.mp3"]?.modified, 5)
+        XCTAssertNil(out["/music/gone.mp3"])
+    }
+
+    func testArchiveAndFavoritesFoldersAreSkippedWhateverTheFolderSpelling() {
+        let root = "/var/mobile/Containers/Data/Application/APP/Documents/Music"
+        for base in [root, "/private" + root] {
+            XCTAssertTrue(LibraryScanner.isReserved(base + "/Favorites/a.m4a", under: root), base)
+            XCTAssertTrue(LibraryScanner.isReserved(base + "/Archive/b.m4a", under: root), base)
+            XCTAssertFalse(LibraryScanner.isReserved(base + "/Artist/Favorites/c.m4a", under: root), base)
+            XCTAssertFalse(LibraryScanner.isReserved(base + "/Favorites Mix/d.m4a", under: root), base)
+        }
+    }
+
+    private func song(_ title: String, album: String?, artist: String) -> MediaItem {
+        MediaItem(id: "local./music/01 file.m4a", title: title, artistName: artist, albumTitle: album,
+                  albumArtistName: nil, duration: 180, artworkURL: nil,
+                  source: .localFile(fileURL: URL(fileURLWithPath: "/music/01 file.m4a")))
+    }
+
+    func testReReadSongKeepsItsExplicitMarkIsrcAndDateAdded() {
+        var old = song("Song", album: "Album", artist: "Artist")
+        old.isExplicit = true
+        old.isrc = "USX9P0000001"
+        old.dateAdded = Date(timeIntervalSince1970: 1_000)
+        var fresh = song("Song", album: "Album", artist: "Artist")
+        fresh.dateAdded = Date(timeIntervalSince1970: 9_000)
+        let merged = LibraryScanner.mergingReparse(fresh, over: old, fallbackTitle: "01 file").item
+        XCTAssertTrue(merged.isExplicit)
+        XCTAssertEqual(merged.isrc, "USX9P0000001")
+        XCTAssertEqual(merged.dateAdded, Date(timeIntervalSince1970: 1_000))
+    }
+
+    func testNewTagsOfASongWithNoAlbumTagWinOverTheSavedOnes() {
+        var old = song("Old Title", album: nil, artist: "Old Artist")
+        old.genre = "Rock"
+        old.year = 1990
+        var fresh = song("New Title", album: nil, artist: "New Artist")
+        fresh.genre = "Pop"
+        fresh.year = 2001
+        let merged = LibraryScanner.mergingReparse(fresh, over: old, fallbackTitle: "01 file").item
+        XCTAssertEqual(merged.title, "New Title")
+        XCTAssertEqual(merged.artistName, "New Artist")
+        XCTAssertEqual(merged.genre, "Pop")
+        XCTAssertEqual(merged.year, 2001)
+        let untitled = song("01 file", album: nil, artist: "")
+        let keptTitle = LibraryScanner.mergingReparse(untitled, over: old, fallbackTitle: "01 file").item
+        XCTAssertEqual(keptTitle.title, "Old Title")
+        XCTAssertEqual(keptTitle.artistName, "Old Artist")
+    }
+
+    func testItunesGenreTagIsRead() {
+        for id in [AVMetadataIdentifier.iTunesMetadataUserGenre, .id3MetadataContentType] {
+            XCTAssertTrue(LibraryScanner.isGenreIdentifier(id.rawValue.lowercased()), id.rawValue)
+        }
+        XCTAssertFalse(LibraryScanner.isGenreIdentifier(AVMetadataIdentifier.iTunesMetadataSongName.rawValue.lowercased()))
     }
 }
