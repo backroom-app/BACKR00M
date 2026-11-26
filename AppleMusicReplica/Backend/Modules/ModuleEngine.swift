@@ -16,11 +16,17 @@ final class ModuleEngine {
         var timers: [Int: DispatchWorkItem] = [:]
         var nextTimerID = 1
         var isStopped = false
+        let session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration)
 
         func stop() {
             isStopped = true
             timers.values.forEach { $0.cancel() }
             timers.removeAll()
+            session.invalidateAndCancel()
+        }
+
+        deinit {
+            session.finishTasksAndInvalidate()
         }
     }
 
@@ -31,7 +37,7 @@ final class ModuleEngine {
         init(_ value: JSContext) { self.value = value }
     }
 
-    nonisolated static var moduleFetchConfiguration: URLSessionConfiguration { .default }
+    nonisolated static var moduleFetchConfiguration: URLSessionConfiguration { .ephemeral }
 
     private static let storagePrefix = "moduleStorage."
     private let defaults = UserDefaults.standard
@@ -51,6 +57,7 @@ final class ModuleEngine {
 
     private func installHostBridges(in context: JSContext, namespace: ModuleRuntime) {
         let ownContext = WeakContextBox(context)
+        let session = namespace.session
         let log: @convention(block) (String) -> Void = { message in
             os_log("[Modules] %{public}@", message)
         }
@@ -69,7 +76,7 @@ final class ModuleEngine {
                 return
             }
             let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
-            Self.startFetch(url: url, options: opts) { result in
+            Self.startFetch(url: url, options: opts, session: session) { result in
                 DispatchQueue.main.async {
                     switch result {
                     case .success(let response):
@@ -212,6 +219,7 @@ final class ModuleEngine {
 
     private nonisolated static func startFetch(url: URL,
                                               options: [String: Any],
+                                              session: URLSession,
                                               completion: @escaping @Sendable (Result<FetchResponsePayload, Error>) -> Void) {
         var request = URLRequest(url: url)
         request.httpMethod = (options["method"] as? String) ?? "GET"
@@ -240,7 +248,7 @@ final class ModuleEngine {
             request.timeoutInterval = 30
         }
 
-        URLSession.shared.dataTask(with: request) { data, response, error in
+        session.dataTask(with: request) { data, response, error in
             if let error, response == nil {
                 completion(.failure(error))
                 return
