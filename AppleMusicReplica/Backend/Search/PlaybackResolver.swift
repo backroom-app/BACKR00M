@@ -29,7 +29,7 @@ final class PlaybackResolver {
         discardAfter: 365 * 24 * 60 * 60
     ))
     private let registry = ModuleRegistry.shared
-    private nonisolated static let matchRulesVersion = 3
+    private nonisolated static let matchRulesVersion = 4
 
     private init() {}
 
@@ -151,9 +151,9 @@ final class PlaybackResolver {
 
     func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack? {
         var best: (track: ModuleTrack, score: Int)?
-        let queryTitle = tokens(item.title)
+        let queryTitle = wanted(item.title)
         for candidate in candidates
-        where (queryTitle.isEmpty || !queryTitle.isDisjoint(with: tokens(candidate.title)))
+        where (queryTitle.isEmpty || !queryTitle.isDisjoint(with: words(candidate.title)))
             && sharesArtist(catalog: item, candidate: candidate) {
             let score = matchScore(catalog: item, candidate: candidate)
             if score > (best?.score ?? Int.min) {
@@ -165,16 +165,16 @@ final class PlaybackResolver {
     }
 
     private func sharesArtist(catalog item: MediaItem, candidate: ModuleTrack) -> Bool {
-        let leadArtist = tokens(item.primaryArtistName)
+        let leadArtist = wanted(item.primaryArtistName)
         guard !leadArtist.isEmpty else { return true }
-        return leadArtist.isSubset(of: tokens(candidate.artistName).union(tokens(candidate.title)))
+        return leadArtist.isSubset(of: words(candidate.artistName).union(words(candidate.title)))
     }
 
     private func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {
-        let queryTitle = tokens(item.title)
-        let queryArtist = tokens(item.artistName)
-        let candidateTitle = tokens(candidate.title)
-        let candidateArtist = tokens(candidate.artistName)
+        let queryTitle = wanted(item.title)
+        let queryArtist = wanted(item.artistName)
+        let candidateTitle = words(candidate.title)
+        let candidateArtist = words(candidate.artistName)
 
         var score = 0
         score += queryTitle.intersection(candidateTitle).count
@@ -187,8 +187,14 @@ final class PlaybackResolver {
         return score
     }
 
-    private func tokens(_ text: String) -> Set<String> {
+    private func words(_ text: String) -> Set<String> {
         let lowered = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-        return Set(lowered.split { !$0.isLetter && !$0.isNumber }.map(String.init)).subtracting(Self.stopWords)
+        return Set(lowered.split { !$0.isLetter && !$0.isNumber }.map(String.init))
+    }
+
+    private func wanted(_ text: String) -> Set<String> {
+        let all = words(text)
+        let kept = all.subtracting(Self.stopWords)
+        return kept.isEmpty ? all : kept
     }
 }
