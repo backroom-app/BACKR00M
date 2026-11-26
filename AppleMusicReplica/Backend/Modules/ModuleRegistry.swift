@@ -269,7 +269,8 @@ final class ModuleRegistry: ObservableObject {
     }
 
     func isPlaybackSource(moduleID: String) -> Bool {
-        Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
+        moduleID == playbackSource?.moduleID
+            || Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
     }
 
     func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack] {
