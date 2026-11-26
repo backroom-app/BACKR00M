@@ -87,6 +87,10 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         return found
     }
 
+    func peek(_ key: Key) -> StoreLookup<Value> {
+        lookup(key)
+    }
+
     private func lookup(_ key: Key) -> StoreLookup<Value> {
         if let current = loads[key]?.load.current { return .stale(current) }
         guard let entry = memory.value(for: key) else { return .notReady }
@@ -157,7 +161,6 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
                        _ subject: String?,
                        _ loader: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) -> Running {
         let run = StoreLoad<Value>()
-        misses += 1
         let shown = subject ?? (key as? String) ?? String(describing: key)
         let token = Activity.begin(.cache, policy.name, .text(shown))
         let task = Task {
@@ -183,10 +186,12 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         if let entry = memory.value(for: key) {
             if isFresh(entry) {
                 run.fromDisk = true
+                hits += 1
                 return entry.value
             }
             run.publish(entry.value)
         }
+        misses += 1
         let hadOlder = run.current != nil
         let value: Value
         do {
