@@ -54,8 +54,7 @@ final class ModuleEngine {
         }
         context.setObject(log, forKeyedSubscript: "__nativeLog" as NSString)
 
-        let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak self] urlString, optsJSON, callback in
-            guard let self else { return }
+        let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { urlString, optsJSON, callback in
             let callbackBox = JSValueBox(callback)
             guard let url = URL(string: urlString),
                   let scheme = url.scheme?.lowercased(),
@@ -82,48 +81,35 @@ final class ModuleEngine {
         }
         context.setObject(nativeFetch, forKeyedSubscript: "__nativeFetch" as NSString)
 
-        func storageKey(_ key: String) -> String? {
-            namespace.prefix.map { Self.storagePrefix + $0 + key }
-        }
-        let notReady = "AsyncStorage: module not loaded yet" as NSString
-        let nativeGet: @convention(block) (String, JSValue) -> Void = { [weak self] key, callback in
-            guard let self else { return }
+        let defaults = self.defaults
+        func storage(_ key: String, _ callback: JSValue, _ work: (String) -> [Any]) {
             let callbackBox = JSValueBox(callback)
-            guard let full = storageKey(key) else {
-                DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady, NSNull()]) }
+            guard let prefix = namespace.prefix else {
+                DispatchQueue.main.async {
+                    callbackBox.value.call(withArguments: ["AsyncStorage: module not loaded yet" as NSString, NSNull()])
+                }
                 return
             }
-            let value = self.defaults.string(forKey: full) ?? ""
-            DispatchQueue.main.async {
-                callbackBox.value.call(withArguments: [NSNull(), value as NSString])
-            }
+            let answer = work(Self.storagePrefix + prefix + key)
+            DispatchQueue.main.async { callbackBox.value.call(withArguments: answer) }
+        }
+        let nativeGet: @convention(block) (String, JSValue) -> Void = { key, callback in
+            storage(key, callback) { full in [NSNull(), (defaults.string(forKey: full) ?? "") as NSString] }
         }
         context.setObject(nativeGet, forKeyedSubscript: "__nativeGet" as NSString)
 
-        let nativeSet: @convention(block) (String, String, JSValue) -> Void = { [weak self] key, value, callback in
-            guard let self else { return }
-            let callbackBox = JSValueBox(callback)
-            guard let full = storageKey(key) else {
-                DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady]) }
-                return
-            }
-            self.defaults.set(value, forKey: full)
-            DispatchQueue.main.async {
-                callbackBox.value.call(withArguments: [NSNull()])
+        let nativeSet: @convention(block) (String, String, JSValue) -> Void = { key, value, callback in
+            storage(key, callback) { full in
+                defaults.set(value, forKey: full)
+                return [NSNull()]
             }
         }
         context.setObject(nativeSet, forKeyedSubscript: "__nativeSet" as NSString)
 
-        let nativeRemove: @convention(block) (String, JSValue) -> Void = { [weak self] key, callback in
-            guard let self else { return }
-            let callbackBox = JSValueBox(callback)
-            guard let full = storageKey(key) else {
-                DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady]) }
-                return
-            }
-            self.defaults.removeObject(forKey: full)
-            DispatchQueue.main.async {
-                callbackBox.value.call(withArguments: [NSNull()])
+        let nativeRemove: @convention(block) (String, JSValue) -> Void = { key, callback in
+            storage(key, callback) { full in
+                defaults.removeObject(forKey: full)
+                return [NSNull()]
             }
         }
         context.setObject(nativeRemove, forKeyedSubscript: "__nativeRemove" as NSString)
@@ -209,27 +195,12 @@ final class ModuleEngine {
         }
         context.setObject(nativeRandom, forKeyedSubscript: "__nativeRandom" as NSString)
         let nativeDigest: @convention(block) (String, String) -> String = { algorithm, b64 in
-            let data = Data(base64Encoded: b64) ?? Data()
-            switch algorithm.uppercased().replacingOccurrences(of: "-", with: "") {
-            case "SHA1": return Data(Insecure.SHA1.hash(data: data)).base64EncodedString()
-            case "SHA256": return Data(SHA256.hash(data: data)).base64EncodedString()
-            case "SHA384": return Data(SHA384.hash(data: data)).base64EncodedString()
-            case "SHA512": return Data(SHA512.hash(data: data)).base64EncodedString()
-            case "MD5": return Data(Insecure.MD5.hash(data: data)).base64EncodedString()
-            default: return ""
-            }
+            ModuleHash(name: algorithm)?.digest(Data(base64Encoded: b64) ?? Data()).base64EncodedString() ?? ""
         }
         context.setObject(nativeDigest, forKeyedSubscript: "__nativeDigest" as NSString)
         let nativeHmac: @convention(block) (String, String, String) -> String = { algorithm, keyB64, dataB64 in
             let key = SymmetricKey(data: Data(base64Encoded: keyB64) ?? Data())
-            let data = Data(base64Encoded: dataB64) ?? Data()
-            switch algorithm.uppercased().replacingOccurrences(of: "-", with: "") {
-            case "SHA1": return Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key)).base64EncodedString()
-            case "SHA256": return Data(HMAC<SHA256>.authenticationCode(for: data, using: key)).base64EncodedString()
-            case "SHA384": return Data(HMAC<SHA384>.authenticationCode(for: data, using: key)).base64EncodedString()
-            case "SHA512": return Data(HMAC<SHA512>.authenticationCode(for: data, using: key)).base64EncodedString()
-            default: return ""
-            }
+            return ModuleHash(name: algorithm)?.hmac(Data(base64Encoded: dataB64) ?? Data(), key: key)?.base64EncodedString() ?? ""
         }
         context.setObject(nativeHmac, forKeyedSubscript: "__nativeHmac" as NSString)
 
@@ -1048,6 +1019,34 @@ extension ModuleEngine {
   G.crypto = cryptoObj;
 })();
 """#
+}
+
+private enum ModuleHash: String {
+    case sha1 = "SHA1", sha256 = "SHA256", sha384 = "SHA384", sha512 = "SHA512", md5 = "MD5"
+
+    init?(name: String) {
+        self.init(rawValue: name.uppercased().replacingOccurrences(of: "-", with: ""))
+    }
+
+    func digest(_ data: Data) -> Data {
+        switch self {
+        case .sha1: Data(Insecure.SHA1.hash(data: data))
+        case .sha256: Data(SHA256.hash(data: data))
+        case .sha384: Data(SHA384.hash(data: data))
+        case .sha512: Data(SHA512.hash(data: data))
+        case .md5: Data(Insecure.MD5.hash(data: data))
+        }
+    }
+
+    func hmac(_ data: Data, key: SymmetricKey) -> Data? {
+        switch self {
+        case .sha1: Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key))
+        case .sha256: Data(HMAC<SHA256>.authenticationCode(for: data, using: key))
+        case .sha384: Data(HMAC<SHA384>.authenticationCode(for: data, using: key))
+        case .sha512: Data(HMAC<SHA512>.authenticationCode(for: data, using: key))
+        case .md5: nil
+        }
+    }
 }
 
 enum ModuleError: LocalizedError {
