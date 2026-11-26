@@ -844,26 +844,6 @@ extension MediaLibrary {
         return title + "\n" + artist
     }
 
-    /// Every copy of `song` in OTHER albums. Deterministic order: albums in
-    /// the library's canonical (title-sorted) order — the "Also in:" line and
-    /// the per-album archive actions read the same every render.
-    func duplicates(of song: Song, in albums: [LocalAlbum]) -> [DuplicateCopy] {
-        guard let sourceID = song.sourceID,
-              let own = albums.first(where: { $0.tracks.contains { $0.id == sourceID } }),
-              let ownTrack = own.tracks.first(where: { $0.id == sourceID }),
-              let key = Self.duplicateKey(of: ownTrack)
-        else { return [] }
-        return albums
-            .filter { $0.id != own.id }
-            .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-            .compactMap { album in
-                guard let copy = album.tracks.first(where: {
-                    Self.duplicateKey(of: $0) == key
-                }) else { return nil }
-                return DuplicateCopy(sourceID: copy.id, albumTitle: album.title)
-            }
-    }
-
     func duplicateCopies(of tracks: [MediaItem]) -> [String: [DuplicateCopy]] {
         guard !isScanning, hasScannedOnce else { return [:] }
         return albumIndex.copies(of: tracks)
