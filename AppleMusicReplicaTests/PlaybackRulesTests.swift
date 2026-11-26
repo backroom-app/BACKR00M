@@ -56,10 +56,12 @@ final class PlaybackRulesTests: XCTestCase {
 
     func testShuffleOnThenOffPutsTheListBackInOrder() {
         let player = PlaybackCoordinator(scrobbles: ScrobbleService())
+        player.shuffleOrder = { Array($0.reversed()) }
         let items = songs
         player.setQueue(items, position: 2)
         if player.isShuffled { player.toggleShuffle() }
         player.toggleShuffle()
+        XCTAssertEqual(player.queue.map(\.id), ["s0", "s1", "s2", "s9", "s8", "s7", "s6", "s5", "s4", "s3"])
         player.toggleShuffle()
         XCTAssertFalse(player.isShuffled)
         XCTAssertEqual(player.queue.map(\.id), items.map(\.id))

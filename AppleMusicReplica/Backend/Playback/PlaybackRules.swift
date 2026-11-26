@@ -1,6 +1,10 @@
 import Foundation
 
 enum PlaybackRules {
+    typealias ShuffleOrder = @Sendable ([MediaItem]) -> [MediaItem]
+
+    static let randomOrder: ShuffleOrder = { $0.shuffled() }
+
     static func queueOrder(_ items: [MediaItem], startingWith track: MediaItem, shuffled: Bool) -> [MediaItem] {
         guard shuffled, let start = items.firstIndex(where: { $0.id == track.id }) else {
             return shuffled ? items.shuffled() : items
@@ -10,9 +14,10 @@ enum PlaybackRules {
         return [first] + rest.shuffled()
     }
 
-    static func shuffleUpNext(_ queue: [MediaItem], after position: Int) -> [MediaItem] {
+    static func shuffleUpNext(_ queue: [MediaItem], after position: Int,
+                              order: ShuffleOrder = randomOrder) -> [MediaItem] {
         let upNext = min(max(position + 1, 0), queue.count)
-        return Array(queue[..<upNext]) + queue[upNext...].shuffled()
+        return Array(queue[..<upNext]) + order(Array(queue[upNext...]))
     }
 
     static func unshuffled(_ queue: [MediaItem], original: [MediaItem],
