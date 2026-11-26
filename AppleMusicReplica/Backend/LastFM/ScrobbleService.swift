@@ -63,7 +63,7 @@ final class ScrobbleService: ObservableObject {
         )
         active = ActivePlay(
             item: item,
-            threshold: min(duration / 2, 240) // 50% or 4 min, whichever first
+            threshold: PlaybackRules.listenThreshold(duration: duration)
         )
         // "As soon as a user starts listening to a track" — never retried.
         Task {
