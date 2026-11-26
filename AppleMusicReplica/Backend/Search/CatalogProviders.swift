@@ -542,7 +542,7 @@ enum AppleArtistPageFetch {
     }
 }
 
-extension Dictionary where Key == String, Value == Any {
+fileprivate extension Dictionary where Key == String, Value == Any {
     func string(_ key: String) -> String? {
         if let text = self[key] as? String, !text.isEmpty { return text }
         return nil
