@@ -495,6 +495,8 @@ final class SearchService: ObservableObject {
         }
         do {
             return try await registry.search(query: query, module: module, limit: limit)
+        } catch let error where error.isCancellation {
+            throw error
         } catch {
             throw SearchError.unavailable(module.name)
         }
