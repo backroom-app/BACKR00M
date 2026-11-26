@@ -72,4 +72,26 @@ final class PlayHistoryTallyTests: XCTestCase {
         XCTAssertEqual(PlayHistoryStore(file: file, settings: settings).statsEntries.count, 2)
         XCTAssertTrue(PlayHistoryStore(file: file, settings: settings).entries.isEmpty)
     }
+
+    func testSameTitledAlbumsByTwoArtistsAreTwoRows() {
+        let now = Date()
+        let entries = [
+            entry("Bohemian Rhapsody", artist: "Queen", album: "Greatest Hits", secs: 60, at: now.addingTimeInterval(-60)),
+            entry("Dancing Queen", artist: "ABBA", album: "Greatest Hits", secs: 60, at: now.addingTimeInterval(-120)),
+        ]
+        let summary = PlayHistoryStore.tally(entries: entries, window: .lifetime, sortBy: .streams, now: now)
+        XCTAssertEqual(summary.uniqueAlbums, 2)
+        XCTAssertEqual(Set(summary.topAlbums.map(\.artistName)), ["Queen", "ABBA"])
+        XCTAssertEqual(Set(summary.topAlbums.map(\.id)).count, 2)
+    }
+
+    func testTiedRowsKeepOneOrder() {
+        let now = Date()
+        let entries = ["A", "B", "C", "D", "E", "F"].map { entry($0, artist: $0, album: $0, secs: 60, at: now) }
+        let first = PlayHistoryStore.tally(entries: entries, window: .lifetime, sortBy: .streams, now: now)
+        let again = PlayHistoryStore.tally(entries: entries.reversed(), window: .lifetime, sortBy: .streams, now: now)
+        XCTAssertEqual(first.topSongs.map(\.id), again.topSongs.map(\.id))
+        XCTAssertEqual(first.topArtists.map(\.id), again.topArtists.map(\.id))
+        XCTAssertEqual(first.topAlbums.map(\.id), again.topAlbums.map(\.id))
+    }
 }
