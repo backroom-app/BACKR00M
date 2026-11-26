@@ -474,8 +474,6 @@ final class ModuleEngine {
             version: result.objectForKeyedSubscript("version")?.toString() ?? "0",
             author: result.objectForKeyedSubscript("author")?.toString(),
             description: result.objectForKeyedSubscript("description")?.toString(),
-            labels: Self.stringArray(result.objectForKeyedSubscript("labels")),
-            type: type,
             capabilities: capabilities,
             sourceURL: sourceURL,
             settings: Self.settings(from: result.objectForKeyedSubscript("settings"))
@@ -585,19 +583,14 @@ final class ModuleEngine {
     }
 
     /// Calls `searchTracks(query, limit)` on a source module.
-    func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> ModuleSearchResult {
+    func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript("searchTracks"), !method.isUndefined else {
             throw ModuleError.methodMissing("searchTracks")
         }
         let result = try await awaitJS(method, args: [query, limit, callContext(moduleID)])
-        let tracksValue = result.objectForKeyedSubscript("tracks")
-        let total = Int(result.objectForKeyedSubscript("total")?.toInt32() ?? Int32(0))
-        var tracks: [ModuleTrack] = []
-        if let items = tracksValue?.toArray() as? [[String: Any]] {
-            tracks = items.compactMap { Self.decodeTrack($0) }
-        }
-        return ModuleSearchResult(tracks: tracks, total: total)
+        guard let items = result.objectForKeyedSubscript("tracks")?.toArray() as? [[String: Any]] else { return [] }
+        return items.compactMap { Self.decodeTrack($0) }
     }
 
     /// Calls `getTrackStreamUrl(trackID, quality)` on a source module. The
@@ -616,17 +609,15 @@ final class ModuleEngine {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
-        var track: ModuleTrack?
         var declaredQuality: String?
         var bitrate: Int?
         if let dict = echoed?.toDictionary() as? [String: Any] {
-            track = Self.decodeTrack(dict)
             declaredQuality = dict["audioQuality"] as? String
             if let bps = (dict["bitrate"] as? NSNumber)?.intValue, bps > 0 {
                 bitrate = bps
             }
         }
-        return ModuleStreamResult(streamURL: url, track: track,
+        return ModuleStreamResult(streamURL: url,
                                   declaredQuality: declaredQuality, bitrate: bitrate)
     }
 
@@ -795,11 +786,6 @@ final class ModuleEngine {
             }
         }
         return URL(string: s)
-    }
-
-    private static func stringArray(_ value: JSValue?) -> [String] {
-        guard let value else { return [] }
-        return (value.toArray() ?? []).compactMap { $0 as? String }
     }
 
     /// Setting values are strings on the host side; modules also declare
