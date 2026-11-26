@@ -281,4 +281,16 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(loaded.value, 3)
         XCTAssertEqual(loaded.origin, .loaded)
     }
+
+    func testFailedLoadIsListedAsNoResult() async {
+        let name = "StoreFail\(UUID().uuidString.prefix(8))"
+        let store = Store<String, Int>(StorePolicy(name: name, version: 1, memoryLimit: 4, isFresh: { _, _ in true }),
+                                       directory: scratch())
+        do {
+            _ = try await store.value("k") { _ in throw Broken() }
+        } catch {}
+        ActivityFeed.shared.refresh()
+        let row = ActivityFeed.shared.recent.first { $0.title == "Loading \(name): k" }
+        XCTAssertEqual(row?.detail, "No result")
+    }
 }
