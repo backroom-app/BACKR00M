@@ -579,7 +579,7 @@ final class SearchService: ObservableObject {
         return ([section], merged.alternates, songs)
     }
 
-    static func demoteVariants(_ songs: [MediaItem], query: String = "") -> [MediaItem] {
+    static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
         let asked = versionWords(in: query)
         if !asked.isEmpty {
             let wanted = { (s: MediaItem) in isVariant(s) && !versionWords(in: s.title).isDisjoint(with: asked) }
