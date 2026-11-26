@@ -101,6 +101,13 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(RecentSearches.removing("b", from: "a\nb\nc"), "a\nc")
     }
 
+    func testPlusSignInASearchTermIsEscaped() {
+        var components = URLComponents(string: "https://itunes.apple.com/search")!
+        components.queryItems = [URLQueryItem(name: "term", value: "c++ & a+b")]
+        XCTAssertEqual(components.plusSafeURL?.absoluteString, "https://itunes.apple.com/search?term=c%2B%2B%20%26%20a%2Bb")
+        XCTAssertEqual(components.plusSafeQuery, "term=c%2B%2B%20%26%20a%2Bb")
+    }
+
     // MARK: CatalogMerge identity
 
     func testLeadingArtist() {
