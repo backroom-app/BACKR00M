@@ -22,6 +22,8 @@ final class AppleSearchSuggestions {
         "tv-episodes",
     ]
 
+    private nonisolated static let siblingPagesToRead = 3
+
     private init() {}
 
     func suggestions(for rawQuery: String) async -> [String] {
@@ -91,7 +93,7 @@ final class AppleSearchSuggestions {
     /// else here.
     func artistFacts(artistID: String) async -> (born: String?, from: String?) {
         guard let data = await ampData("artists/\(artistID)?extend=bornOrFormed,origin") else { return (nil, nil) }
-        return Self.facts(in: data)
+        return Self.artistFacts(in: data)
     }
 
     private func ampData(_ pathAndQuery: String) async -> Data? {
@@ -136,7 +138,7 @@ final class AppleSearchSuggestions {
                 options: [.dotMatchesLineSeparators]),
               let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
               let range = Range(match.range(at: 1), in: html) else { return nil }
-        let text = plainMarkdown(String(html[range]))
+        let text = notesMarkdown(String(html[range]))
         return text.isEmpty ? nil : text
     }
 
@@ -170,7 +172,7 @@ final class AppleSearchSuggestions {
         let editions = results.filter {
             ($0["collectionId"] as? Int).map { $0 != id } == true
                 && ($0["collectionName"] as? String)?.caseInsensitiveCompare(title) == .orderedSame
-        }.prefix(3)
+        }.prefix(Self.siblingPagesToRead)
         for other in editions {
             guard let otherID = other["collectionId"] as? Int, let html = await albumPage(otherID) else { continue }
             let page = await Self.pageFacts(in: html)
@@ -190,10 +192,10 @@ final class AppleSearchSuggestions {
         let editorial = attributes["editorialNotes"] as? [String: Any]
         let raw = (editorial?["standard"] as? String) ?? (editorial?["short"] as? String)
         return AlbumFacts(headerLine: parts.isEmpty ? nil : parts.joined(separator: " · "),
-                          notes: raw.map(plainMarkdown).flatMap { $0.isEmpty ? nil : $0 })
+                          notes: raw.map(notesMarkdown).flatMap { $0.isEmpty ? nil : $0 })
     }
 
-    nonisolated static func plainMarkdown(_ html: String) -> String {
+    nonisolated static func notesMarkdown(_ html: String) -> String {
         HTMLText.decodingEntities(
             html.replacingOccurrences(of: "</?(i|em)(\\s[^>]*)?>", with: "*", options: .regularExpression)
                 .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
@@ -201,7 +203,7 @@ final class AppleSearchSuggestions {
         ).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    nonisolated static func facts(in data: Data) -> (born: String?, from: String?) {
+    nonisolated static func artistFacts(in data: Data) -> (born: String?, from: String?) {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let artist = (root["data"] as? [[String: Any]])?.first,
               let attributes = artist["attributes"] as? [String: Any] else { return (nil, nil) }

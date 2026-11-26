@@ -68,7 +68,7 @@ final class ApplePlaylistStore {
         return await ModuleRegistry.shared.webPage(path)
     }
 
-    private nonisolated static func stem(_ id: String?) -> String? {
+    private nonisolated static func sectionKind(_ id: String?) -> String? {
         guard let id else { return nil }
         return id.split(separator: " ").first.map(String.init)
     }
@@ -87,7 +87,7 @@ final class ApplePlaylistStore {
             }
             for section in (data["sections"] as? [[String: Any]]) ?? [] {
                 let items = (section["items"] as? [[String: Any]]) ?? []
-                switch stem(section["id"] as? String) {
+                switch sectionKind(section["id"] as? String) {
                 case "playlist-detail-header-section":
                     if let item = items.first {
                         header(item, into: &page)
