@@ -184,4 +184,27 @@ final class StoreTests: XCTestCase {
         _ = try await load.value
         XCTAssertEqual(store.cached("k").value, 5)
     }
+
+    func testFailedRefreshGivesTheOlderCopy() async throws {
+        let store = staleStore(scratch())
+        store.put(3, for: "k")
+        var answer: Int?
+        do {
+            answer = try await store.value("k") { _ in throw Broken() }
+        } catch {
+            answer = nil
+        }
+        XCTAssertEqual(answer, 3)
+    }
+
+    func testGoneAnswerIsNotCoveredByTheOlderCopy() async throws {
+        let store = staleStore(scratch())
+        store.put(3, for: "k")
+        do {
+            _ = try await store.value("k") { _ in throw StoreGone() }
+            XCTFail("a gone answer should throw")
+        } catch {
+            XCTAssertTrue(error is StoreGone)
+        }
+    }
 }
