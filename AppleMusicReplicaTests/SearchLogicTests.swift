@@ -20,6 +20,49 @@ final class SearchLogicTests: XCTestCase {
         )
     }
 
+    private func catalogRow(_ provider: SearchProviderID, _ id: String, _ title: String = "Nights",
+                            _ artist: String = "Frank Ocean") -> MediaItem {
+        MediaItem.catalog(provider: provider, trackID: id, title: title, artist: artist, album: nil,
+                          duration: nil, artworkURL: nil, streamURL: URL(string: "https://x.example/a.m4a")!)
+    }
+
+    private func moduleRow(_ moduleID: String) -> MediaItem {
+        MediaItem(id: "module.\(moduleID):2", title: "Nights", artistName: "Frank Ocean", albumTitle: nil,
+                  albumArtistName: nil, duration: 180, artworkURL: nil,
+                  source: .moduleTrack(moduleID: moduleID, trackID: "2"))
+    }
+
+    func testSourceLabelAndStoreID() {
+        XCTAssertEqual(moduleRow("com.x.YTMusic").sourceLabel, "YouTube Music")
+        XCTAssertEqual(moduleRow("other").sourceLabel, "other")
+        XCTAssertEqual(catalogRow(.itunes, "1").sourceLabel, "Apple Music")
+        XCTAssertEqual(catalogRow(.itunes, "1").appleStoreID, "1")
+        XCTAssertNil(catalogRow(.deezer, "1").appleStoreID)
+        XCTAssertEqual(song("Nights").sourceLabel, "Library")
+    }
+
+    func testAudioOrderPutsTheLocalFileFirst() {
+        let local = song("Nights", "Frank Ocean")
+        let catalog = catalogRow(.itunes, "1")
+        XCTAssertEqual(CatalogMerge.audioOrder([catalog, local]).map(\.id), [local.id, catalog.id])
+    }
+
+    func testMergeKeepsOneRowPerSourceForTheSameSong() {
+        let first = catalogRow(.itunes, "1")
+        let second = catalogRow(.itunes, "2")
+        XCTAssertEqual(CatalogMerge.merge([first, second], query: "nights").rows.map(\.id), [first.id])
+    }
+
+    func testRelevanceScore() {
+        let row = catalogRow(.itunes, "1")
+        XCTAssertEqual(SearchRelevance.score(row, query: "nights"), 7)
+        XCTAssertEqual(SearchRelevance.score(row, query: "  "), 0)
+    }
+
+    func testProviderRawValuesStay() {
+        XCTAssertEqual(SearchProviderID.allCases.map(\.rawValue), ["itunes", "deezer", "youtube"])
+    }
+
     func testITunesThumbnailGrowsToFullSize() {
         let grown = SearchHTTP.artworkSized("https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a/b.jpg/100x100bb.jpg", to: 1400)
         XCTAssertEqual(grown?.absoluteString, "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a/b.jpg/1400x1400bb.jpg")
