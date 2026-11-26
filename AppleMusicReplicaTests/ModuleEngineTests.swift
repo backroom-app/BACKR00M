@@ -8,6 +8,12 @@ final class ModuleEngineTests: XCTestCase {
         _ = try ModuleEngine.shared.install(script: script, sourceURL: URL(string: "https://example.invalid/\(id).js")!)
     }
 
+    func testModuleFetchesKeepTheirOwnCookies() {
+        let storage = ModuleEngine.moduleFetchConfiguration.httpCookieStorage
+        XCTAssertNotNil(storage)
+        XCTAssertFalse(storage === HTTPCookieStorage.shared)
+    }
+
     func testReplyThatResolvesTwiceSettlesOnce() async throws {
         let id = "test-twice-\(UUID().uuidString)"
         try install(id, searchBody: """
