@@ -70,4 +70,15 @@ final class ResolverMatchTests: XCTestCase {
         let wrong = candidate(title: "Take Me Home Tonight", artist: "Cover Band")
         XCTAssertNil(PlaybackResolver.shared.bestMatch(for: item, in: [wrong]))
     }
+    func testOneSharedWordIsNotTheSameArtist() {
+        let item = catalog(title: "Hello", artist: "Lil Wayne")
+        let wrong = candidate(title: "Hello", artist: "Lil Baby")
+        XCTAssertNil(PlaybackResolver.shared.bestMatch(for: item, in: [wrong]))
+    }
+
+    func testFeaturedArtistsDoNotBlockTheLeadArtistMatch() {
+        let item = catalog(title: "Hello", artist: "Lil Wayne feat. Drake")
+        let right = candidate(title: "Hello", artist: "Lil Wayne")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [right])?.id, right.id)
+    }
 }
