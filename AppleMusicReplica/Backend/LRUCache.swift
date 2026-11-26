@@ -1,17 +1,14 @@
-import Foundation
-
 struct LRUCache<Key: Hashable, Value> {
     private var values: [Key: Value] = [:]
     /// Oldest first. Only ever holds keys present in `values`.
     private var order: [Key] = []
-    let limit: Int
+    private let limit: Int
 
     init(limit: Int) {
         self.limit = max(1, limit)
     }
 
     var count: Int { values.count }
-    var isEmpty: Bool { values.isEmpty }
 
     mutating func value(for key: Key) -> Value? {
         guard let value = values[key] else { return nil }
@@ -21,10 +18,6 @@ struct LRUCache<Key: Hashable, Value> {
 
     func peek(_ key: Key) -> Value? {
         values[key]
-    }
-
-    func contains(_ key: Key) -> Bool {
-        values.index(forKey: key) != nil
     }
 
     mutating func set(_ value: Value, for key: Key) {
@@ -43,11 +36,6 @@ struct LRUCache<Key: Hashable, Value> {
     mutating func removeValue(forKey key: Key) {
         values.removeValue(forKey: key)
         order.removeAll { $0 == key }
-    }
-
-    mutating func removeAll() {
-        values.removeAll()
-        order.removeAll()
     }
 
     private mutating func touch(_ key: Key) {
