@@ -188,6 +188,12 @@ custom_rules:
     included: "Backend/(Search|Modules|Create|Support)/"
     message: "Call ITunesProvider.results (CatalogProviders.swift) so every Apple lookup shares one timeout, status check and encoding."
     severity: error
+  one_js_text_read:
+    name: "Raw JavaScript text read"
+    regex: "objectForKeyedSubscript\\([^)]*\\)\\??\\.toString\\(\\)"
+    included: "Backend/Modules/"
+    message: "A missing JavaScript property reads as \"undefined\". Read module text with JSValue.text or .property (JSValueReading.swift)."
+    severity: error
   one_cancellation_check:
     name: "Hand-written cancellation check"
     regex: "\\bis CancellationError\\b|\\?\\.code == \\.cancelled\\b"
