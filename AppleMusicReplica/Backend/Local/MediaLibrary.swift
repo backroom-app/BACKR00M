@@ -392,23 +392,20 @@ final class MediaLibrary: ObservableObject {
         await refresh(forceScan: true)
     }
 
+    private nonisolated static func libraryFolders(of item: MediaItem) -> [String]? {
+        guard let url = item.localFileURL,
+              let parts = DatabaseStore.pathComponents(of: url.path, under: DatabaseStore.folder.path) else { return nil }
+        return parts.dropLast().map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+    }
+
     nonisolated static func folderAlbumName(for item: MediaItem) -> String? {
-        guard let url = item.localFileURL else { return nil }
-        let parent = url.deletingLastPathComponent()
-        guard parent.path != DatabaseStore.folder.path else { return nil }
-        let name = parent.lastPathComponent.trimmingCharacters(
-            in: .whitespacesAndNewlines)
-        return name.isEmpty ? nil : name
+        guard let name = libraryFolders(of: item)?.last, !name.isEmpty else { return nil }
+        return name
     }
 
     nonisolated static func folderAlbumArtist(for item: MediaItem) -> String? {
-        guard let url = item.localFileURL else { return nil }
-        let albumFolder = url.deletingLastPathComponent()
-        guard albumFolder.path != DatabaseStore.folder.path else { return nil }
-        let artistFolder = albumFolder.deletingLastPathComponent()
-        guard artistFolder.path != DatabaseStore.folder.path else { return nil }
-        let name = artistFolder.lastPathComponent.trimmingCharacters(
-            in: .whitespacesAndNewlines)
+        guard let folders = libraryFolders(of: item), folders.count >= 2 else { return nil }
+        let name = folders[folders.count - 2]
         return name.isEmpty ? nil : name
     }
 
@@ -425,10 +422,9 @@ final class MediaLibrary: ObservableObject {
     }
 
     private nonisolated static func albumFolders(of item: MediaItem) -> Set<String> {
-        guard let url = item.localFileURL else { return [] }
-        let root = DatabaseStore.folder.standardizedFileURL.path
-        let parent = url.deletingLastPathComponent().standardizedFileURL
-        return Set([parent.path, parent.deletingLastPathComponent().path].filter { $0 != root })
+        guard let folders = libraryFolders(of: item) else { return [] }
+        guard !folders.isEmpty else { return ["/"] }
+        return Set([folders, Array(folders.dropLast())].filter { !$0.isEmpty }.map { $0.joined(separator: "/") })
     }
 
     nonisolated static func fillingAlbumArtist(_ tracks: [MediaItem]) -> [MediaItem] {
