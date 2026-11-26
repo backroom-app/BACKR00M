@@ -31,6 +31,7 @@ scripts/settings-dropdown-animation.sh || exit 1
 scripts/settings-dropdown-no-animation.sh || exit 1
 scripts/preview-no-divider.sh || exit 1
 scripts/amr-env-debug-only.sh || exit 1
+scripts/tests/amr-env-debug-only.test.sh || exit 1
 scripts/create-audio-types-match.sh || exit 1
 scripts/home-grid-one-path.sh || exit 1
 scripts/search-field-one-path.sh || exit 1
@@ -59,6 +60,10 @@ scripts/tests/registry-prune.test.sh || exit 1
 scripts/tests/album-order.test.sh || exit 1
 scripts/tests/module-moves.test.sh || exit 1
 scripts/tests/lyric-match.test.sh || exit 1
+scripts/tests/catalog-identity.test.sh || exit 1
+scripts/one-search-paint.sh || exit 1
+scripts/tests/one-search-paint.test.sh || exit 1
+scripts/tests-no-live-signin.sh || exit 1
 scripts/tests/search-glass.test.sh || exit 1
 scripts/search-glass-one-path.sh || exit 1
 scripts/tests/archive-title.test.sh || exit 1
@@ -77,6 +82,8 @@ scripts/tests/one-file-store.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1
+scripts/tests/music-models.test.sh || exit 1
+scripts/tests/tracker-text.test.sh || exit 1
 scripts/tests/share-text.test.sh || exit 1
 scripts/tests/share-text-guard.test.sh || exit 1
 scripts/one-memo.sh || exit 1
@@ -109,6 +116,8 @@ scripts/mcui-no-placeholder-fields.sh || exit 1
 scripts/tests/mcui-no-placeholder-fields.test.sh || exit 1
 scripts/tests/tdd-check.test.sh || exit 1
 scripts/tests/tdd-open-bugs.test.sh || exit 1
+scripts/db-flush-outside-lock.sh || exit 1
+scripts/tests/db-flush-outside-lock.test.sh || exit 1
 scripts/tdd-check.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/website-no-placeholders.sh || exit 1

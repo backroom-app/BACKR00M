@@ -45,4 +45,53 @@ final class PlayHistoryTallyTests: XCTestCase {
         XCTAssertEqual(after.totalStreams, before.totalStreams + 1)
         XCTAssertEqual(after.totalSeconds, before.totalSeconds + 90)
     }
+
+    func testStreakIsNotCutOffByTheChosenPeriod() {
+        let now = Date()
+        let entries = (0..<400).map { day in
+            entry("A", artist: "X", album: "Al", secs: 60, at: Calendar.current.date(byAdding: .day, value: -day, to: now)!)
+        }
+        XCTAssertEqual(PlayHistoryStore.tally(entries: entries, window: .days7, sortBy: .streams, now: now).streakDays, 400)
+        XCTAssertEqual(PlayHistoryStore.tally(entries: entries, window: .months1, sortBy: .streams, now: now).streakDays, 400)
+    }
+
+    @MainActor
+    func testClearingQueueHistoryKeepsStats() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let file = SavedFile<[PlayHistoryEntry]>(url: folder.appendingPathComponent("Play History.json"),
+                                                 backupURL: folder.appendingPathComponent("backup/Play History.json"), format: .json)
+        let settings = FileDefaults(url: folder.appendingPathComponent("settings.json"),
+                                    backupURL: folder.appendingPathComponent("backup/settings.json"))
+        let store = PlayHistoryStore(file: file, settings: settings)
+        let song = entry("A", artist: "X", album: "Al", secs: 60, at: Date()).item
+        store.record(song, at: Date().addingTimeInterval(-600))
+        store.record(song, at: Date().addingTimeInterval(-300))
+        store.clear()
+        XCTAssertTrue(store.entries.isEmpty)
+        XCTAssertEqual(store.statsEntries.count, 2)
+        XCTAssertEqual(PlayHistoryStore(file: file, settings: settings).statsEntries.count, 2)
+        XCTAssertTrue(PlayHistoryStore(file: file, settings: settings).entries.isEmpty)
+    }
+
+    func testSameTitledAlbumsByTwoArtistsAreTwoRows() {
+        let now = Date()
+        let entries = [
+            entry("Bohemian Rhapsody", artist: "Queen", album: "Greatest Hits", secs: 60, at: now.addingTimeInterval(-60)),
+            entry("Dancing Queen", artist: "ABBA", album: "Greatest Hits", secs: 60, at: now.addingTimeInterval(-120)),
+        ]
+        let summary = PlayHistoryStore.tally(entries: entries, window: .lifetime, sortBy: .streams, now: now)
+        XCTAssertEqual(summary.uniqueAlbums, 2)
+        XCTAssertEqual(Set(summary.topAlbums.map(\.artistName)), ["Queen", "ABBA"])
+        XCTAssertEqual(Set(summary.topAlbums.map(\.id)).count, 2)
+    }
+
+    func testTiedRowsKeepOneOrder() {
+        let now = Date()
+        let names = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"]
+        let entries = names.reversed().map { entry($0, artist: $0, album: $0, secs: 60, at: now) }
+        let summary = PlayHistoryStore.tally(entries: entries, window: .lifetime, sortBy: .streams, now: now)
+        XCTAssertEqual(summary.topSongs.map(\.id), names.map { "local./\($0).mp3" })
+        XCTAssertEqual(summary.topArtists.map(\.id), names.map { $0.lowercased() })
+        XCTAssertEqual(summary.topAlbums.map(\.albumTitle), names)
+    }
 }

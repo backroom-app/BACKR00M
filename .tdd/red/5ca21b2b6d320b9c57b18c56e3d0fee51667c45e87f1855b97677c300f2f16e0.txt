@@ -1,0 +1,8 @@
+test: scripts/tests/db-flush-outside-lock.test.sh
+time: 2026-11-26T08:06:31Z
+head: 80631a0846ae3e8854c5f4190be77a2645d9ad46
+exit: 1
+failure:
+Never wait for the disk lane while holding the database lock: the lane may be waiting for the same lock (tag saves and merges run there), and the app freezes. Release the lock, then call Work.io.flushBlocking().
+AppleMusicReplica/Backend/Local/DatabaseStore.swift:619:             Work.io.flushBlocking()
+FAIL: the app waits for the disk lane while holding the database lock

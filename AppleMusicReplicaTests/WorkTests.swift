@@ -23,6 +23,13 @@ final class WorkTests: XCTestCase {
         XCTAssertTrue(done.current)
     }
 
+    func testReadSeesEarlierWrites() async {
+        let n = Locked(0)
+        Work.io.write { n.set(7) }
+        let v = await Work.io.read { n.current }
+        XCTAssertEqual(v, 7)
+    }
+
     func testIsCurrentIsTrueOnlyInsideTheLane() {
         let inside = Locked<Bool?>(nil)
         Work.io.write { inside.set(Work.io.isCurrent) }
@@ -87,5 +94,39 @@ final class WorkTests: XCTestCase {
     func testBackgroundReturnsTheThrowingBodysValue() async throws {
         let value = try await Work.background { () async throws -> String in "ok" }
         XCTAssertEqual(value, "ok")
+    }
+    func testDeadlineReturnsTheValueInTime() async throws {
+        let value = try await Work.deadline(.seconds(5)) { 42 }
+        XCTAssertEqual(value, 42)
+    }
+
+    func testDeadlineThrowsWhenTheBodyIsTooSlow() async {
+        do {
+            _ = try await Work.deadline(.milliseconds(50)) { () async throws -> Int in
+                try await Task.sleep(for: .seconds(5))
+                return 1
+            }
+            XCTFail("expected the deadline to pass")
+        } catch {
+            XCTAssertTrue(error is Work.DeadlinePassed)
+        }
+    }
+
+    func testValueWithinGivesUpAtTheLimit() async {
+        let slow = Task { () -> Int in
+            try? await Task.sleep(for: .seconds(30))
+            return 1
+        }
+        let started = ContinuousClock.now
+        let value = await Work.value(of: slow, within: .milliseconds(50))
+        XCTAssertNil(value)
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
+        slow.cancel()
+    }
+
+    func testValueWithinReturnsAnAnswerThatLands() async {
+        let quick = Task { 7 }
+        let value = await Work.value(of: quick, within: .seconds(5))
+        XCTAssertEqual(value, 7)
     }
 }

@@ -8,7 +8,8 @@ for snippet in 'func probe() { NotificationCenter.default.post(name: .AMRDatabas
   'func probe(_ item: MediaItem) { DatabaseStore.setTagOverride(nil, for: item) }' \
   'func probe(_ albums: [LocalAlbum]) { DatabaseStore.mergeAlbums(albums, intoTitle: "x", albumArtist: nil) }' \
   'func probe(_ id: UUID) { PlaylistStore.shared.delete(id: id) }' \
-  'func probe(_ item: MediaItem) { FavoritesStore.shared.toggle(item) }'; do
+  'func probe(_ item: MediaItem) { FavoritesStore.shared.toggle(item) }' \
+  'func probe() { LibraryState.shared.apply(.playlists([])) }'; do
   probe_run scripts/one-state.sh ZZStateProbe.swift "$snippet"
   [[ $code -ne 0 ]] || { print -r -- "one-state guard missed: $snippet"; exit 1 }
 done
