@@ -74,14 +74,9 @@ final class ApplePlaylistStore {
     }
 
     nonisolated static func parse(_ html: String, id: String) -> ApplePlaylist? {
-        guard let json = AppleSearchRanking.payload(in: html),
-              let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
-              let pages = root["data"] as? [[String: Any]] else { return nil }
-
         var page = ApplePlaylist(id: id)
         var sawHeader = false
-        for entry in pages {
-            guard let data = entry["data"] as? [String: Any] else { continue }
+        for data in AppleSearchRanking.pageData(in: html) {
             if page.url == nil, let canonical = data["canonicalURL"] as? String {
                 page.url = URL(string: canonical)
             }

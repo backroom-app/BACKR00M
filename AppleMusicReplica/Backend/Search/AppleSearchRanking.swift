@@ -121,15 +121,12 @@ final class AppleSearchRanking {
     }
 
     nonisolated static func catalogItems(in html: String) -> [CatalogItem] {
-        guard let json = payload(in: html),
-              let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
-              let pages = root["data"] as? [[String: Any]] else { return [] }
+        let pages = pageData(in: html)
 
         var items: [CatalogItem] = []
         var seen = Set<String>()
-        for page in pages {
-            guard let data = page["data"] as? [String: Any],
-                  let sections = data["sections"] as? [[String: Any]] else { continue }
+        for data in pages {
+            guard let sections = data["sections"] as? [[String: Any]] else { continue }
 
             for section in sections where (section["id"] as? String)?.hasPrefix("top-search-section") == true {
                 for item in (section["items"] as? [[String: Any]]) ?? [] {
@@ -175,9 +172,7 @@ final class AppleSearchRanking {
     }
 
     nonisolated static func parse(_ html: String) -> Order? {
-        guard let json = payload(in: html),
-              let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
-              let pages = root["data"] as? [[String: Any]] else { return nil }
+        let pages = pageData(in: html)
 
         var appleIDs: [String] = []
         var keys: [String] = []
@@ -207,9 +202,8 @@ final class AppleSearchRanking {
             if seenKeys.insert(key).inserted { keys.append(key) }
         }
 
-        for page in pages {
-            guard let data = page["data"] as? [String: Any],
-                  let sections = data["sections"] as? [[String: Any]] else { continue }
+        for data in pages {
+            guard let sections = data["sections"] as? [[String: Any]] else { continue }
 
             for wanted in ["top-search-section", "track-section"] {
                 for section in sections
@@ -240,7 +234,14 @@ final class AppleSearchRanking {
         return rest.firstIndex(of: "\"").map { String(rest[..<$0]) }
     }
 
-    nonisolated static func payload(in html: String) -> Data? {
+    nonisolated static func pageData(in html: String) -> [[String: Any]] {
+        guard let json = payload(in: html),
+              let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+              let pages = root["data"] as? [[String: Any]] else { return [] }
+        return pages.compactMap { $0["data"] as? [String: Any] }
+    }
+
+    private nonisolated static func payload(in html: String) -> Data? {
         let marker = "id=\"serialized-server-data\""
         guard let markerRange = html.range(of: marker) else { return nil }
         guard let openEnd = html[markerRange.upperBound...].firstIndex(of: ">") else { return nil }
