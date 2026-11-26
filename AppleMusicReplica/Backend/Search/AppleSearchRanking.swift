@@ -157,13 +157,7 @@ final class AppleSearchRanking {
         let target = 600.0
         let w = Int(target)
         let h = width > 0 ? Int((target * height / width).rounded()) : Int(target)
-        let sized = template
-            .replacingOccurrences(of: "{w}", with: String(w))
-            .replacingOccurrences(of: "{h}", with: String(h))
-            // `{c}` is Apple's crop slot; `bb` is the plain fit used elsewhere.
-            .replacingOccurrences(of: "{c}", with: "bb")
-            .replacingOccurrences(of: "{f}", with: "jpg")
-        return URL(string: sized)
+        return SearchHTTP.filled(template, width: w, height: h)
     }
 
     private func scrape(_ query: String) async -> Snapshot? {
