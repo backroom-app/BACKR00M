@@ -54,6 +54,7 @@ extension CatalogMerge {
     static func album(for song: MediaItem, in albums: [OnlineAlbum]) -> OnlineAlbum? {
         guard let title = song.albumTitle, !title.isEmpty else { return nil }
         let key = matchKey(title: title, artist: song.artistName)
-        return albums.first { matchKey($0) == key }
+        let matches = albums.filter { matchKey($0) == key }
+        return matches.first { $0.title.caseInsensitiveCompare(title) == .orderedSame } ?? matches.first
     }
 }
