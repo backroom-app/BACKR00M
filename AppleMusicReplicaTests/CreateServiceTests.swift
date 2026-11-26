@@ -28,6 +28,13 @@ final class CreateSignInLinkTests: XCTestCase {
         XCTAssertEqual(service.callbackError, "That sign-in link didn't work. Send a new one.")
     }
 
+    func testOldLinkErrorClearsOnSignIn() throws {
+        service.noteLinkRequested(for: "t@example.com")
+        service.handleCallback(URL(string: "backroom://auth-callback#error=access_denied")!)
+        try service.store(tokenResponse: Data(#"{"access_token":"a","refresh_token":"p","expires_in":3600}"#.utf8), email: nil)
+        XCTAssertNil(service.callbackError)
+    }
+
     func testUnrequestedSignInLinkIsIgnored() {
         service.handleCallback(link)
         XCTAssertNil(service.session)
