@@ -31,7 +31,7 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
 enum ArtistCredits {
     private static let known = Locked<Set<String>>([])
 
-    static func learn(from tracks: [MediaItem]) {
+    private static func names(in tracks: [MediaItem]) -> Set<String> {
         var names = Set<String>()
         for t in tracks {
             for raw in [t.artistName, t.albumArtistName ?? ""] {
@@ -39,11 +39,16 @@ enum ArtistCredits {
                 if !n.isEmpty, !n.contains(", ") { names.insert(n) }
             }
         }
-        known.withLock { $0.formUnion(names) }
+        return names
+    }
+
+    static func learn(from tracks: [MediaItem]) {
+        let found = names(in: tracks)
+        known.withLock { $0.formUnion(found) }
     }
 
     static func relearn(from tracks: [MediaItem]) {
-        learn(from: tracks)
+        known.set(names(in: tracks))
     }
 
     static func primary(_ credit: String, known override: Set<String>? = nil) -> String {
@@ -220,6 +225,7 @@ final class MediaLibrary: ObservableObject {
         DatabaseStore.migrateTrackNumberPrefixes()
         let cached = DatabaseStore.cachedTracks()
         guard !cached.isEmpty else { return ([], []) }
+        ArtistCredits.relearn(from: cached)
         return (group(intoAlbums: cached), fingerprint(of: cached))
     }
 
@@ -271,6 +277,7 @@ final class MediaLibrary: ObservableObject {
     nonisolated func refreshAfterTagEdit() async {
         await ready()
         let cached = DatabaseStore.cachedTracks()
+        ArtistCredits.relearn(from: cached)
         let fresh = Self.fingerprint(of: cached)
         let regrouped = await Self.groupAndApplyAlbumArt(cached)
         await MainActor.run {
@@ -313,6 +320,7 @@ final class MediaLibrary: ObservableObject {
             let snapshot = growing.tracks
             let shown = albums
             let grouped = await Work.background(.userInitiated) { () -> [LocalAlbum]? in
+                ArtistCredits.relearn(from: snapshot)
                 let next = Self.group(intoAlbums: snapshot)
                 return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
             }
@@ -339,6 +347,7 @@ final class MediaLibrary: ObservableObject {
     private nonisolated static func cachedSnapshot() async -> ([MediaItem], Set<String>) {
         await Work.background(.userInitiated) {
             let cached = DatabaseStore.cachedTracks()
+            ArtistCredits.relearn(from: cached)
             return (cached, fingerprint(of: cached))
         }
     }
@@ -348,7 +357,10 @@ final class MediaLibrary: ObservableObject {
     }
 
     private nonisolated static func fingerprintInBackground(of tracks: [MediaItem]) async -> Set<String> {
-        await Work.background(.userInitiated) { fingerprint(of: tracks) }
+        await Work.background(.userInitiated) {
+            ArtistCredits.relearn(from: tracks)
+            return fingerprint(of: tracks)
+        }
     }
 
     private static func groupAndApplyAlbumArt(_ tracks: [MediaItem]) async -> [LocalAlbum] {
@@ -532,7 +544,6 @@ final class MediaLibrary: ObservableObject {
 
     nonisolated static func group(intoAlbums tracks: [MediaItem],
                                   viewDiscs: [String: Int] = ArtworkStore.albumViewDiscs()) -> [LocalAlbum] {
-        ArtistCredits.learn(from: tracks)
         var seen = Set<String>()
         let deduped = tracks.sorted { $0.id < $1.id }.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 
