@@ -57,9 +57,14 @@ final class ModuleEngine {
                 return
             }
             let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
-            Self.startFetch(url: url, options: opts) { response in
+            Self.startFetch(url: url, options: opts) { result in
                 DispatchQueue.main.async {
-                    callbackBox.value.call(withArguments: [NSNull(), response.jsonString() as NSString])
+                    switch result {
+                    case .success(let response):
+                        callbackBox.value.call(withArguments: [NSNull(), response.jsonString() as NSString])
+                    case .failure(let error):
+                        callbackBox.value.call(withArguments: ["fetch failed: \(error.localizedDescription)" as NSString, NSNull()])
+                    }
                     ownContext.value?.evaluateScript("void 0")
                 }
             }
@@ -223,7 +228,7 @@ final class ModuleEngine {
 
     private nonisolated static func startFetch(url: URL,
                                               options: [String: Any],
-                                              completion: @escaping @Sendable (FetchResponsePayload) -> Void) {
+                                              completion: @escaping @Sendable (Result<FetchResponsePayload, Error>) -> Void) {
         var request = URLRequest(url: url)
         request.httpMethod = (options["method"] as? String) ?? "GET"
         if let headers = options["headers"] as? [String: String] {
@@ -254,7 +259,11 @@ final class ModuleEngine {
             request.timeoutInterval = 30
         }
 
-        URLSession.shared.dataTask(with: request) { data, response, _ in
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error, response == nil {
+                completion(.failure(error))
+                return
+            }
             let http = response as? HTTPURLResponse
             let status = http?.statusCode ?? 0
             let data = data ?? Data()
@@ -265,12 +274,12 @@ final class ModuleEngine {
             for (k, v) in http?.allHeaderFields ?? [:] {
                 headers[String(describing: k).lowercased()] = String(describing: v)
             }
-            completion(FetchResponsePayload(
+            completion(.success(FetchResponsePayload(
                 status: status, body: text,
                 url: http?.url?.absoluteString ?? url.absoluteString,
                 headers: headers,
                 bodyBase64: data.base64EncodedString(),
-                statusText: Self.reasonPhrase(status)))
+                statusText: Self.reasonPhrase(status))))
         }.resume()
     }
 
