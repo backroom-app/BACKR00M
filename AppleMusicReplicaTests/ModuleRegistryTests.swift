@@ -15,6 +15,14 @@ final class ModuleRegistryTests: XCTestCase {
         XCTAssertNil(ModuleMoves.downloadProblem(status: 200))
     }
 
+    func testModuleAddressRules() {
+        XCTAssertNotNil(ModuleMoves.admit(" HTTPS://example.com/a.js "))
+        XCTAssertNil(ModuleMoves.admit("http://example.com/a.js"))
+        XCTAssertNil(ModuleMoves.admit("file:///a.js"))
+        XCTAssertEqual(ModuleMoves.admit("https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js")?.absoluteString,
+                       ModuleMoves.youtubeMusicDirect)
+    }
+
     func testYouTubeShapedIDs() {
         XCTAssertTrue(ModuleRegistry.isYouTubeShaped("youtube-music-direct"))
         XCTAssertTrue(ModuleRegistry.isYouTubeShaped("YTM-instant"))
