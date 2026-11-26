@@ -562,7 +562,7 @@ final class MediaLibrary: ObservableObject {
                     if !a.isEmpty && !seen.contains(a) { seen.append(a) }
                 }
                 artistName = seen.isEmpty
-                    ? folderAlbumArtist(for: albumTracks[0]) ?? "Various Artists"
+                    ? folderAlbumArtist(for: albumTracks[0]) ?? MediaItem.unknownArtist
                     : seen.joined(separator: ", ")
             }
             let sorted = TrackOrder.sorted(albumTracks)
