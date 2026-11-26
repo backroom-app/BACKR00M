@@ -446,4 +446,32 @@ final class SearchLogicTests: XCTestCase {
         let rows = CatalogMerge.merge(SearchService.appleFirst([ranked], searched)).rows
         XCTAssertEqual(rows.map(\.id), [ranked.id])
     }
+
+    private func rankedAlbum(_ id: String, _ title: String, _ subtitle: String, explicit: Bool) -> AppleSearchRanking.CatalogItem {
+        AppleSearchRanking.CatalogItem(kind: "album", id: id, title: title, subtitle: subtitle, artworkURL: nil, url: nil,
+                                       key: CatalogMerge.matchKey(title: title, artist: AppleSearchRanking.artist(from: subtitle)),
+                                       isExplicit: explicit)
+    }
+
+    private func albums(in rows: [SearchService.SearchRow]) -> [OnlineAlbum] {
+        rows.compactMap { row in
+            if case .album(let album) = row { return album }
+            return nil
+        }
+    }
+
+    func testRankedAlbumShowsWithoutASearchMatch() {
+        let rows = SearchService.buildRows(ranked: [rankedAlbum("5", "After Hours", "Album \u{00B7} The Weeknd", explicit: false)],
+                                           songs: [], albums: [])
+        XCTAssertEqual(albums(in: rows).map(\.albumID), ["5"])
+        XCTAssertEqual(albums(in: rows).first?.artistName, "The Weeknd")
+    }
+
+    func testExplicitRankedAlbumOpensItsOwnRelease() {
+        let clean = OnlineAlbum(provider: .itunes, albumID: "1", title: "MUSIC", artistName: "Playboi Carti",
+                                artworkURL: nil, trackCount: nil, year: nil)
+        let rows = SearchService.buildRows(ranked: [rankedAlbum("2", "MUSIC", "Playboi Carti", explicit: true)],
+                                           songs: [], albums: [clean])
+        XCTAssertEqual(albums(in: rows).map(\.albumID), ["2"])
+    }
 }
