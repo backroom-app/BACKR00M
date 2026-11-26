@@ -12,6 +12,10 @@ final class AppleSearchRanking {
 
         var isEmpty: Bool { appleIDs.isEmpty && keys.isEmpty }
 
+        func preferring(_ other: [String]) -> Order {
+            other.isEmpty ? self : Order(appleIDs: appleIDs, keys: other)
+        }
+
         func position(appleID: String?, key: String) -> Int? {
             let byID = appleID.flatMap { appleIDs.firstIndex(of: $0) }
             let byKey = keys.firstIndex(of: key)
