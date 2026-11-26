@@ -314,9 +314,10 @@ extension MediaItem {
         if lowered.contains("youtube") || lowered.contains("ytm") {
             return SearchProviderID.youtube.displayName
         }
-        return moduleID
+        return names[moduleID] ?? moduleID
     }
 
+    @MainActor
     var sourceLabel: String {
         switch source {
         case .localFile:
@@ -324,11 +325,8 @@ extension MediaItem {
         case .createTrack:
             return "Create"
         case .moduleTrack(let moduleID, _):
-            let lowered = moduleID.lowercased()
-            if lowered.contains("youtube") || lowered.contains("ytm") {
-                return SearchProviderID.youtube.displayName
-            }
-            return moduleID
+            let names = Dictionary(ModuleRegistry.shared.installed.map { ($0.moduleID, $0.name) }) { first, _ in first }
+            return Self.moduleLabel(moduleID, names: names)
         case .catalogTrack(let provider, _, _):
             return SearchProviderID(rawValue: provider)?.displayName ?? provider
         }
