@@ -1,0 +1,6 @@
+test: scripts/tests/one-search-paint.test.sh
+time: 2026-11-26T08:41:22Z
+head: 3d491ab1bc0a26fe72fd73477acd78de02c122e8
+exit: 1
+failure:
+AppleMusicReplica/Backend/Search/SearchService.swift: search results are painted only by SearchService.paint (one Self.buildRows call; found 4).

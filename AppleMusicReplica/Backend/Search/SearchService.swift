@@ -74,6 +74,25 @@ final class SearchService: ObservableObject {
         ITunesProvider(),
     ]
 
+    struct SearchSnapshot: Codable, Sendable {
+        var results: [SearchProviderID: [MediaItem]]
+        var ranking = AppleSearchRanking.Order()
+        var albums: [OnlineAlbum]?
+        var ranked: [AppleSearchRanking.CatalogItem] = []
+
+        func filling(from saved: SearchSnapshot?) -> SearchSnapshot {
+            guard let saved else { return self }
+            var out = self
+            for (id, hits) in saved.results where out.results[id] == nil { out.results[id] = hits }
+            if out.ranking.isEmpty { out.ranking = saved.ranking }
+            return out
+        }
+    }
+
+    static func showsSavedNote(roundFinished: Bool, liveIsEmpty: Bool, usedSaved: Bool) -> Bool {
+        roundFinished ? liveIsEmpty : usedSaved
+    }
+
     private struct Cached: Codable {
         var results: [SearchProviderID: [MediaItem]]
         var ranking: AppleSearchRanking.Order

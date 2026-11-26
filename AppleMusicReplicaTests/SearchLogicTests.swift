@@ -484,4 +484,26 @@ final class SearchLogicTests: XCTestCase {
         health.recordFailure("network", at: later)
         XCTAssertFalse(health.isBenched(at: later))
     }
+
+    func testSavedNoteWaitsForTheRoundToFail() {
+        XCTAssertFalse(SearchService.showsSavedNote(roundFinished: false, liveIsEmpty: true, usedSaved: true))
+        XCTAssertFalse(SearchService.showsSavedNote(roundFinished: true, liveIsEmpty: true, usedSaved: false))
+        XCTAssertTrue(SearchService.showsSavedNote(roundFinished: true, liveIsEmpty: true, usedSaved: true))
+    }
+
+    func testPartialPaintKeepsSavedRankedRows() {
+        let artist = AppleSearchRanking.CatalogItem(kind: "artist", id: "9", title: "Frank Ocean", subtitle: "Artist",
+                                                    artworkURL: nil, url: nil, key: "frank ocean", isExplicit: false)
+        let saved = SearchService.SearchSnapshot(results: [:], albums: [], ranked: [artist])
+        let live = SearchService.SearchSnapshot(results: [.itunes: [catalogRow(.itunes, "1")]])
+        XCTAssertEqual(live.filling(from: saved).ranked.map(\.id), ["9"])
+    }
+
+    func testFailedAlbumSearchKeepsSavedAlbums() {
+        let album = OnlineAlbum(provider: .itunes, albumID: "1", title: "Blonde", artistName: "Frank Ocean",
+                                artworkURL: nil, trackCount: nil, year: nil)
+        let saved = SearchService.SearchSnapshot(results: [:], albums: [album])
+        XCTAssertEqual(SearchService.SearchSnapshot(results: [:], albums: nil).filling(from: saved).albums?.map(\.albumID), ["1"])
+        XCTAssertEqual(SearchService.SearchSnapshot(results: [:], albums: []).filling(from: saved).albums?.count, 0)
+    }
 }
