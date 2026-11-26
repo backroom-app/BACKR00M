@@ -143,7 +143,7 @@ final class ModuleRegistry: ObservableObject {
         installed.removeAll { $0.moduleID == moduleID }
         failedToLoad.removeAll { $0.moduleID == moduleID }
         ModuleRoles.forget(moduleID)
-        streamCache = streamCache.filter { !$0.key.hasPrefix("\(moduleID):") }
+        streamLinks.forget(moduleID: moduleID)
         cappedModules.remove(moduleID)
         applyTracker()
     }
@@ -303,7 +303,7 @@ final class ModuleRegistry: ObservableObject {
         if !engine.isInstalled(moduleID) {
             warmUp()
         }
-        if let cached = streamCache["\(moduleID):\(trackID)"] {
+        if let cached = streamLinks.link(moduleID: moduleID, trackID: trackID, at: Date()) {
             return cached
         }
         let info = installed.first { $0.moduleID == moduleID }
@@ -313,7 +313,7 @@ final class ModuleRegistry: ObservableObject {
            let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID,
                                                         quality: quality),
            await StreamAssetLoader.servesWholeFile(download) {
-            streamCache["\(moduleID):\(trackID)"] = download
+            streamLinks.keep(download, moduleID: moduleID, trackID: trackID)
             return download
         }
         let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID,
@@ -326,7 +326,7 @@ final class ModuleRegistry: ObservableObject {
                                           moduleID: moduleID,
                                           trackID: trackID,
                                           quality: quality)
-        if playable.checked { streamCache["\(moduleID):\(trackID)"] = playable.url }
+        if playable.checked { streamLinks.keep(playable.url, moduleID: moduleID, trackID: trackID) }
         return playable.url
     }
 
@@ -364,11 +364,11 @@ final class ModuleRegistry: ObservableObject {
         return (stream, false)
     }
 
-    private var streamCache: [String: URL] = [:]
+    private var streamLinks = ModuleStreamLinks()
     private var cappedModules: Set<String> = []
 
     func clearStreamCache() {
-        streamCache.removeAll()
+        streamLinks.removeAll()
     }
 
     private func scriptURL(id: String) -> URL {
