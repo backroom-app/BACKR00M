@@ -49,4 +49,22 @@ final class AlbumFactsTests: XCTestCase {
         let saved = try JSONDecoder().decode(Apple.AlbumFacts.self, from: Data(#"{"headerLine":"x","artworkFile":"y.jpg"}"#.utf8))
         XCTAssertEqual(saved.artworkFile, "y.jpg")
     }
+
+    private func catalogRow(_ id: String) -> MediaItem {
+        MediaItem(id: id, title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: "Artist",
+                  duration: 200, artworkURL: URL(string: "https://example.com/a.jpg"),
+                  source: .catalogTrack(provider: "itunes", trackID: "1", streamURL: URL(string: "https://example.com/1")!))
+    }
+
+    @MainActor
+    func testChosenCoverIsTheAlbumsOwn() {
+        let row = catalogRow("catalog.itunes:1")
+        let chosen = [row.id: DatabaseStore.TagOverride(customArtworkPath: "/covers/mine.jpg")]
+        XCTAssertTrue(AlbumFactsStore.hasOwnCover(row, overrides: chosen))
+    }
+
+    @MainActor
+    func testRowWithoutChosenCoverMayTakeApplesCover() {
+        XCTAssertFalse(AlbumFactsStore.hasOwnCover(catalogRow("catalog.itunes:1"), overrides: [:]))
+    }
 }
