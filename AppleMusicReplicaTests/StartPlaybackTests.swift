@@ -27,4 +27,9 @@ final class StartPlaybackTests: XCTestCase {
         let items = [song("a"), song("b")]
         XCTAssertEqual(StartPlayback.firstIndex(in: items, shuffled: false, isMissing: { _ in true }), 0)
     }
+
+    func testPlayTurnsShuffleOffAndShuffleTurnsItOn() {
+        XCTAssertEqual(StartPlayback.shuffleMode(shuffled: false), false)
+        XCTAssertEqual(StartPlayback.shuffleMode(shuffled: true), true)
+    }
 }
