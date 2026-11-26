@@ -92,8 +92,6 @@ final class SearchService: ObservableObject {
 
     private init() {}
 
-    @MainActor private final class AppleRankedBox { var done = false }
-
     private static func appleRanked(_ query: String) async -> (AppleSearchRanking.Order, [MediaItem]) {
         let t0 = CFAbsoluteTimeGetCurrent()
         let order = await AppleSearchRanking.shared.order(for: query)
@@ -145,12 +143,7 @@ final class SearchService: ObservableObject {
             try? await Task.sleep(nanoseconds: 200_000_000)
             guard !Task.isCancelled else { return }
 
-            let appleBox = AppleRankedBox()
-            let appleTask = Task { () -> (AppleSearchRanking.Order, [MediaItem]) in
-                let result = await Self.appleRanked(query)
-                appleBox.done = true
-                return result
-            }
+            let appleTask = Task { await Self.appleRanked(query) }
             async let spotifyOrder = SpotifyClient.shared.ranking(for: query, limit: limit)
             async let appleSuggestions = AppleSearchSuggestions.shared.suggestions(for: query)
 
@@ -170,13 +163,8 @@ final class SearchService: ObservableObject {
             lap("providers")
             guard !Task.isCancelled else { return }
 
-            // Apple's order is a page scrape (1-2s measured) and usually lands after
-            // the songs (0.8-1.4s). Give it 0.25s; if it is still out, paint the
-            // songs now and reorder when it lands (owner: search results faster).
-            // Polled, not raced: awaiting a Task's value can't be cancelled, so a
-            // task-group race waited for the scrape anyway (measured).
-            for _ in 0..<5 where !appleBox.done { try? await Task.sleep(nanoseconds: 50_000_000) }
-            if !appleBox.done, !Task.isCancelled {
+            let landed = await Work.value(of: appleTask, within: .milliseconds(250)) != nil
+            if !landed, !Task.isCancelled {
                 var quick: [SearchProviderID: [MediaItem]] = [:]
                 for outcome in outcomes { if let hits = outcome.hits, !hits.isEmpty { quick[outcome.id] = hits } }
                 if !quick.isEmpty {
