@@ -23,12 +23,13 @@ final class PlaybackResolver {
 
     private let matches = Store<String, MediaItem>(StorePolicy(
         name: "ResolvedMatches",
-        version: 1,
+        version: PlaybackResolver.matchRulesVersion,
         memoryLimit: 400,
         isFresh: { _, _ in true },
         discardAfter: 365 * 24 * 60 * 60
     ))
     private let registry = ModuleRegistry.shared
+    private nonisolated static let matchRulesVersion = 2
 
     private init() {}
 
