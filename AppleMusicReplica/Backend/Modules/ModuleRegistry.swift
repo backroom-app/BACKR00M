@@ -367,6 +367,10 @@ final class ModuleRegistry: ObservableObject {
     private var streamLinks = ModuleStreamLinks()
     private var cappedModules: Set<String> = []
 
+    func streamLinkFailed(_ url: URL) {
+        streamLinks.forget(url)
+    }
+
     func clearStreamCache() {
         streamLinks.removeAll()
     }
