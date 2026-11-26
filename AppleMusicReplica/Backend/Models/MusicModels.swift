@@ -103,6 +103,8 @@ extension MediaItem {
         return false
     }
 
+    static func trackerID(sheet: String, trackID: String) -> String { "tracker.\(sheet).\(trackID)" }
+
     var trackerSheetID: String? {
         guard isTrackerStream else { return nil }
         guard let dot0 = id.firstIndex(of: ".") else { return nil }
