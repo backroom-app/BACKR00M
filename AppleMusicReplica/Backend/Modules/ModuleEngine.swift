@@ -315,6 +315,10 @@ final class ModuleEngine {
         }
     }
 
+    func prepare(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
+        try install(script: rawScript, sourceURL: sourceURL)
+    }
+
     func install(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
         let code = Self.unwrapModuleScript(rawScript)
         let namespace = ModuleRuntime()

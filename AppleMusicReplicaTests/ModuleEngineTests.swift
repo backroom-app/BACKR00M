@@ -76,6 +76,16 @@ final class ModuleEngineTests: XCTestCase {
         XCTAssertEqual(tracks.map(\.id), ["text:0", "missing1"])
     }
 
+    func testPreparedModuleDoesNotReplaceTheRunningOne() async throws {
+        let id = "test-prepare-\(UUID().uuidString)"
+        try install(id, searchBody: "return { tracks: [{ id: 'running', title: 'x', artist: 'y' }] };")
+        defer { ModuleEngine.shared.remove(moduleID: id) }
+        let other = "return { id: '\(id)', searchTracks: function () { return { tracks: [{ id: 'other', title: 'x', artist: 'y' }] }; } };"
+        _ = try ModuleEngine.shared.prepare(script: other, sourceURL: URL(string: "https://example.invalid/other.js")!)
+        let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")
+        XCTAssertEqual(tracks.map(\.id), ["running"])
+    }
+
     func testReplyThatResolvesTwiceSettlesOnce() async throws {
         let id = "test-twice-\(UUID().uuidString)"
         try install(id, searchBody: """
