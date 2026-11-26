@@ -166,7 +166,14 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
             }
             run.publish(entry.value)
         }
-        let value = try await loader(run)
+        let hadOlder = run.current != nil
+        let value: Value
+        do {
+            value = try await loader(run)
+        } catch {
+            guard hadOlder, !(error is StoreGone), loads[key]?.load === run, let shown = run.current else { throw error }
+            return shown
+        }
         guard loads[key]?.load === run else { return memory.peek(key)?.value ?? value }
         keep(value, for: key)
         return value
