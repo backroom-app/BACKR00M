@@ -132,8 +132,8 @@ enum LibraryScanner {
     ) async -> [MediaItem] {
         ensureVisibleFolder()
 
-        let urls = audioFiles(in: folder)
         let oldEntries = DatabaseStore.loadEntries()
+        let urls = audioFiles(in: folder)
 
         var modifiedTimes: [String: TimeInterval] = [:]
         for url in urls { modifiedTimes[url.path] = modificationDate(of: url) }
