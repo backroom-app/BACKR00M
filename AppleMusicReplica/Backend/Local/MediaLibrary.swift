@@ -519,7 +519,7 @@ final class MediaLibrary: ObservableObject {
         var seen = Set<String>()
         let deduped = tracks.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 
-        let downloadIndex = OfflineDownloadManager.remoteIDIndexSnapshot()
+        let downloadIndex = OfflineDownloadManager.loadRemap()
         var liveDownloadFiles: [String: Bool] = [:]
         let unshadowed = deduped.filter { item in
             guard item.source.isStream,
