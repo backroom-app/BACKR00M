@@ -573,6 +573,11 @@ final class SearchService: ObservableObject {
         return ([section], merged.alternates, songs)
     }
 
+    static func appleFirst(_ ranked: [MediaItem], _ searched: [MediaItem]) -> [MediaItem] {
+        let known = Set(searched.compactMap(\.appleStoreID))
+        return ranked.filter { !known.contains($0.appleStoreID ?? "") } + searched
+    }
+
     static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
         guard !spotifyOrdered else { return songs }
         let asked = versionWords(in: query)
