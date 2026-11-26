@@ -121,7 +121,7 @@ final class SavedFileTests: XCTestCase {
         let secrets = ["lastfm.session": "abc", "spotify.secret": "xyz"]
         let sealed = try XCTUnwrap(AES.GCM.seal(StableJSON.encoder().encode(secrets), using: key, nonce: nonce).combined)
         let today = try JSONSerialization.data(
-            withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted])
+            withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted, .sortedKeys])
         try today.write(to: paths.url)
         let format = CredentialsFile.format(key: { key }, nonce: nonce)
         let file = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup, format: format)
