@@ -71,9 +71,11 @@ struct LibraryFirstScreen: Codable, Sendable, Equatable {
         file.value?.shelf()
     }
 
-    static func save(albums: [LocalAlbum]) {
-        let next = LibraryFirstScreen(albums: albums)
-        guard file.value != next else { return }
-        file.save(next)
+    static func save(albums: [LocalAlbum], to target: SavedFile<LibraryFirstScreen> = file) {
+        Work.io.write {
+            let next = LibraryFirstScreen(albums: albums)
+            guard target.value != next else { return }
+            target.save(next)
+        }
     }
 }
