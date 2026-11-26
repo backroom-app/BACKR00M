@@ -49,15 +49,7 @@ final class AppleSearchRanking {
 
     private init() {}
 
-    func order(for query: String) async -> Order {
-        await snapshot(for: query).order
-    }
-
-    func list(for query: String) async -> [CatalogItem] {
-        await snapshot(for: query).items
-    }
-
-    private func snapshot(for query: String) async -> Snapshot {
+    func snapshot(for query: String) async -> Snapshot {
         let key = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         if case .fresh(let hit) = snapshots.cached(key) { return hit }
         let empty = Snapshot(order: Order(), items: [])
