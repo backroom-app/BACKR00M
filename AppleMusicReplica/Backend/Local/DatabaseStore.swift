@@ -55,6 +55,11 @@ enum DatabaseStore {
         let modified: TimeInterval
         let item: MediaItem
         let version: Int?
+        var originalCover: String?
+
+        func with(item: MediaItem) -> StoredEntry {
+            StoredEntry(modified: modified, item: item, version: version, originalCover: originalCover)
+        }
     }
 
     static let databaseVersion = 4
@@ -176,9 +181,7 @@ enum DatabaseStore {
             for (pathKey, entry) in entries {
                 let updated = applyingOverride(to: entry.item, overrides: map)
                 if updated != entry.item {
-                    entries[pathKey] = StoredEntry(modified: entry.modified,
-                                                   item: updated,
-                                                   version: entry.version)
+                    entries[pathKey] = entry.with(item: updated)
                 }
             }
             persist(entries: entries)
@@ -370,9 +373,7 @@ enum DatabaseStore {
     nonisolated static func rebasedToDocuments(_ entries: [StoredEntry]) -> [StoredEntry] {
         let documents = folder.path
         return entries.map {
-            StoredEntry(modified: $0.modified,
-                        item: rebasedToDocuments($0.item, documents: documents),
-                        version: $0.version)
+            $0.with(item: rebasedToDocuments($0.item, documents: documents))
         }
     }
 
@@ -389,9 +390,7 @@ enum DatabaseStore {
             if clean != entry.item.title {
                 var item = entry.item
                 item.title = clean
-                entries[key] = StoredEntry(modified: entry.modified,
-                                           item: item,
-                                           version: entry.version)
+                entries[key] = entry.with(item: item)
                 changed = true
             }
         }
@@ -410,9 +409,7 @@ enum DatabaseStore {
             var keyed: [String: StoredEntry] = [:]
             for entry in rows {
                 let itemWithOverride = applyingOverride(to: entry.item, overrides: overrides)
-                let updatedEntry = StoredEntry(modified: entry.modified,
-                                               item: itemWithOverride,
-                                               version: entry.version)
+                let updatedEntry = entry.with(item: itemWithOverride)
                 switch itemWithOverride.source {
                 case .localFile(let url):
                     keyed[url.path] = updatedEntry
@@ -456,11 +453,7 @@ enum DatabaseStore {
             for (key, entry) in updated {
                 guard let remote = entry.item.artworkURL,
                       let file = stored[remote] else { continue }
-                updated[key] = StoredEntry(
-                    modified: entry.modified,
-                    item: entry.item.withArtwork(file),
-                    version: entry.version
-                )
+                updated[key] = entry.with(item: entry.item.withArtwork(file))
                 changed = true
             }
             guard changed else { return false }
@@ -474,9 +467,7 @@ enum DatabaseStore {
             var updated = loadEntries()
             var changed = false
             for (key, entry) in updated where match(entry.item) && entry.item.artworkURL != file {
-                updated[key] = StoredEntry(modified: entry.modified,
-                                           item: entry.item.withArtwork(file),
-                                           version: entry.version)
+                updated[key] = entry.with(item: entry.item.withArtwork(file))
                 changed = true
             }
             if changed { persist(entries: updated) }

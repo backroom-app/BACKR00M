@@ -283,11 +283,7 @@ enum ArtworkStore {
                 for path in paths {
                     let entry = entries[path]!
                     guard entry.item.artworkURL != targetURL else { continue }
-                    entries[path] = DatabaseStore.StoredEntry(
-                        modified: entry.modified,
-                        item: entry.item.withArtwork(targetURL),
-                        version: entry.version
-                    )
+                    entries[path] = entry.with(item: entry.item.withArtwork(targetURL))
                     didChange = true
                 }
 
