@@ -17,8 +17,8 @@ enum FavoritesFile {
 
     static func key(forEntry entry: String) -> String {
         if entry.hasPrefix("/") { return localPrefix + entry }
-        if entry.hasPrefix("../") { return localPrefix + entry.dropFirst(3) }
-        if entry.hasPrefix("./") { return localPrefix + documentsPrefix + entry.dropFirst(2) }
+        if entry.hasPrefix("../") { return localPrefix + String(entry.dropFirst(3)) }
+        if entry.hasPrefix("./") { return localPrefix + documentsPrefix + String(entry.dropFirst(2)) }
         if streamedPrefixes.contains(where: entry.hasPrefix) { return entry }
         return localPrefix + documentsPrefix + entry
     }
