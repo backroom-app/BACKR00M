@@ -333,4 +333,13 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(ITunesProvider.collectionType(title: "Songs - EP", declared: "Album"), "EP")
         XCTAssertEqual(ITunesProvider.collectionType(title: "Record", declared: "Album"), "Album")
     }
+
+    func testFailedArtistPageKeepsTheSavedOne() {
+        var saved = AppleArtistPage()
+        saved.bannerURL = URL(string: "https://example.com/banner.jpg")
+        var bioOnly = AppleArtistPage()
+        bioOnly.bio = "From a module"
+        XCTAssertEqual(AppleArtistPageFetch.kept(old: saved, new: bioOnly, scraped: false)?.bannerURL, saved.bannerURL)
+        XCTAssertEqual(AppleArtistPageFetch.kept(old: nil, new: bioOnly, scraped: false)?.bio, "From a module")
+    }
 }
