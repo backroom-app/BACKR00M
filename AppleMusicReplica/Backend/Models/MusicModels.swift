@@ -36,15 +36,6 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     @DefaultFalse var isExplicit: Bool = false
     var isrc: String? = nil
 
-    /// True when this row **is a music video**, not a song.
-    ///
-    /// Read off the source URL rather than stored, deliberately: `MediaItem` is
-    /// Codable and persisted, and Swift's synthesized decoder *throws* on a
-    /// missing key instead of falling back to the property's default — so a new
-    /// stored field would make every already-saved row undecodable. The URL
-    /// says it just as plainly: Apple serves music videos off
-    /// `video-ssl.itunes.apple.com` (an m4v — whole video, not the 30 s a song
-    /// preview is).
     var isMusicVideo: Bool {
         guard case .catalogTrack(_, _, let streamURL) = source else { return false }
         return streamURL.host?.hasPrefix("video-ssl") == true
@@ -106,12 +97,11 @@ extension MediaItem {
     static func trackerID(sheet: String, trackID: String) -> String { "tracker.\(sheet).\(trackID)" }
 
     var trackerSheetID: String? {
-        guard isTrackerStream else { return nil }
-        guard let dot0 = id.firstIndex(of: ".") else { return nil }
-        let rest = id[id.index(after: dot0)...]
-        guard let dot = rest.firstIndex(of: ".") else { return nil }
-        let sheet = String(rest[..<dot])
-        return sheet.isEmpty ? nil : sheet
+        guard case .catalogTrack(let provider, let trackID, _) = source, Self.isTrackerProvider(provider),
+              id.hasPrefix(provider + "."), id.hasSuffix("." + trackID),
+              id.count > provider.count + trackID.count + 2 else { return nil }
+        let sheet = id.dropFirst(provider.count + 1).dropLast(trackID.count + 1)
+        return sheet.isEmpty ? nil : String(sheet)
     }
 
     var trackerEraName: String? {
