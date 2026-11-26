@@ -8,11 +8,15 @@ enum StartPlayback {
         let first = firstIndex(in: items, shuffled: shuffled, isMissing: player.isTrackMissing)
         Task {
             do {
-                try await player.play(items[first], queue: items, shuffle: shuffled ? true : nil)
+                try await player.play(items[first], queue: items, shuffle: shuffleMode(shuffled: shuffled))
             } catch {
                 if let onError { onError(error) } else { player.reportPlayFailure(error, for: items[first]) }
             }
         }
+    }
+
+    static func shuffleMode(shuffled: Bool) -> Bool? {
+        shuffled ? true : nil
     }
 
     static func firstIndex(in items: [MediaItem], shuffled: Bool,
