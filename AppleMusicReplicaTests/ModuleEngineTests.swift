@@ -50,6 +50,12 @@ final class ModuleEngineTests: XCTestCase {
         }
     }
 
+    func testModuleIDThatIsAPathIsRefused() {
+        defer { ModuleEngine.shared.remove(moduleID: "../outside") }
+        XCTAssertThrowsError(try ModuleEngine.shared.install(script: "return { id: '../outside', searchTracks: function () { return { tracks: [] }; } };",
+                                                             sourceURL: URL(string: "https://example.invalid/outside.js")!))
+    }
+
     func testModuleFetchesKeepTheirOwnCookies() {
         let storage = ModuleEngine.moduleFetchConfiguration.httpCookieStorage
         XCTAssertNotNil(storage)
