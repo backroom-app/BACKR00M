@@ -132,6 +132,12 @@ custom_rules:
     excluded: "TrackOrder\\.swift"
     message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
     severity: error
+  one_unused_file_name:
+    name: "Hand-made free file name"
+    regex: "while [^\\n]*fileExists\\(atPath: [a-z]+\\.path\\)"
+    excluded: "LibraryScanner\\.swift"
+    message: "Pick a free file name with FileManager.unusedURL (it adds \" 2\", \" 3\")."
+    severity: error
   tracked_file_write:
     name: "Data file written around SavedFile"
     regex: "AppDataRegistry[^\\n]*\\.write\\("

@@ -959,9 +959,19 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
-    nonisolated static func reserveDownloadFile(_ url: URL) -> URL { url }
+    private nonisolated static let reservedFiles = Locked<Set<String>>([])
 
-    nonisolated static func releaseDownloadFile(_ url: URL) {}
+    nonisolated static func reserveDownloadFile(_ url: URL) -> URL {
+        reservedFiles.withLock { reserved in
+            let free = FileManager.default.unusedURL(for: url) { reserved.contains($0.standardizedFileURL.path) }
+            reserved.insert(free.standardizedFileURL.path)
+            return free
+        }
+    }
+
+    nonisolated static func releaseDownloadFile(_ url: URL) {
+        _ = reservedFiles.withLock { $0.remove(url.standardizedFileURL.path) }
+    }
 
     private func setJob(id: String, _ job: JobProgress) {
         jobsLock.withLock { _ in jobs[id] = job }
@@ -1020,7 +1030,8 @@ final class OfflineDownloadManager: ObservableObject {
             let destDir = (destination == .favorites ? DatabaseStore.favoritesFolder : DatabaseStore.folder)
                 .appendingPathComponent(artistFolder, isDirectory: true)
                 .appendingPathComponent(albumFolder, isDirectory: true)
-            let destURL = destDir.appendingPathComponent("\(prefix)\(fileStem).\(ext)")
+            let destURL = Self.reserveDownloadFile(destDir.appendingPathComponent("\(prefix)\(fileStem).\(ext)"))
+            defer { Self.releaseDownloadFile(destURL) }
 
             let itemID = item.id
             let onProgress: @Sendable (Double) -> Void = { fraction in
