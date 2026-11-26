@@ -216,7 +216,7 @@ enum LyricsService {
         FileDefaults.shared.removeObject(forKey: key)
         if let sheet {
             overrides.update(default: [:]) { $0[track.id] = sheet }
-            autoSaveLyrics(sheet, for: track, forceSidecarOverwrite: true)
+            autoSaveLyrics(sheet, for: track)
             sheets.put(sheet, for: track.id)
         } else {
             overrides.update(default: [:]) { $0[track.id] = nil }
@@ -239,12 +239,12 @@ enum LyricsService {
         return String(format: "lyrics_%016llx", hash)
     }
 
-    private static func autoSaveLyrics(_ sheet: Lyrics, for track: MediaItem, forceSidecarOverwrite: Bool = false) {
+    private static func autoSaveLyrics(_ sheet: Lyrics, for track: MediaItem) {
         guard !sheet.lines.isEmpty else { return }
         lyricFiles.save(sheet, as: lyricFileName(for: track.id))
         if case .localFile(let audioURL) = track.source {
             let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
-            if forceSidecarOverwrite || !FileManager.default.fileExists(atPath: lrcURL.path) {
+            if !FileManager.default.fileExists(atPath: lrcURL.path) {
                 let lrcText = exportLRC(sheet)
                 try? lrcText.write(to: lrcURL, atomically: true, encoding: .utf8)
             }
