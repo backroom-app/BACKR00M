@@ -1,12 +1,12 @@
 import Foundation
 
-final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
+final class SavedFolder<Value: Codable & Sendable>: Sendable {
     private enum Change {
         case save(Value)
         case remove
     }
 
-    let directory: URL
+    private let directory: URL
     private let format: SavedFileFormat<Value>
     private let pending = Locked<[String: Change]>([:])
     private let clearing = Locked(0)
@@ -28,13 +28,15 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
         }
         if clearing.current > 0 { return nil }
         guard let data = try? Data(contentsOf: url(name)) else { return nil }
-        guard let decoded = try? format.decode(data) else {
+        do {
+            return try format.decode(data)
+        } catch {
+            SavedFiles.log.error("\(name, privacy: .public) is unreadable: \(error.localizedDescription, privacy: .public)")
             #if DEBUG
             TouchLog.log("saved unreadable \(name)")
             #endif
             return nil
         }
-        return decoded
     }
 
     func exists(_ name: String) -> Bool {
