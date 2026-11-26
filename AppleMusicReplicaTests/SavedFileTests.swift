@@ -73,7 +73,7 @@ final class SavedFileTests: XCTestCase {
         XCTAssertEqual(file.value, keys)
         file.save(keys)
         file.flush()
-        XCTAssertEqual(try Data(contentsOf: paths.url), FavoritesFile.encode(keys: keys))
+        XCTAssertEqual(try Data(contentsOf: paths.url), today)
     }
 
     private func databaseRow(_ id: String, source: TrackSource) -> DatabaseStore.StoredEntry {
