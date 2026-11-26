@@ -57,6 +57,7 @@ final class CreateService: ObservableObject {
     private static let keychainAccount = "create.session"
 
     private init() {
+        KeychainStore.forgetLeftovers([Self.keychainAccount, "create.email"], unless: KeychainStore.installMarker)
         if let raw = Self.keychainString(Self.keychainAccount),
            let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
             session = saved
