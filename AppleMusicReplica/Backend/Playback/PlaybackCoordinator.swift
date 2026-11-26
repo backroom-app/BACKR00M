@@ -631,12 +631,21 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func pumpCache() {
-        guard NetworkPath.mayPreload(wifiOnly: ModSettings.shared.preloadWifiOnly) else { return }
+        guard NetworkPath.mayPreload(wifiOnly: ModSettings.shared.preloadWifiOnly) else {
+            stopCacheDownloads()
+            return
+        }
         let ids = cacheWanted.map(\.id)
         Task { [weak self] in
             let have = await PreloadStore.idsWithFiles(among: ids)
             self?.startCacheDownloads(checked: Set(ids), have: have)
         }
+    }
+
+    private func stopCacheDownloads() {
+        for task in cacheTasks.values { task.cancel() }
+        cacheTasks.removeAll()
+        cacheTokens.removeAll()
     }
 
     private func startCacheDownloads(checked: Set<String>, have: Set<String>) {
