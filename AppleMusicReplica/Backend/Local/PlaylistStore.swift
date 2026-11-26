@@ -47,7 +47,11 @@ final class PlaylistStore: ObservableObject {
 
     @Published private(set) var playlists: [UserPlaylist] = []
 
-    private static let file = SavedFile<[UserPlaylist]>("Playlists.json", format: .json)
+    nonisolated private static let file = SavedFile<[UserPlaylist]>("Playlists.json", format: .json)
+
+    nonisolated static var savedItems: [MediaItem] {
+        restoredPlaylists(file.value ?? []).flatMap(\.items)
+    }
 
     private init() {
         let stored = Self.file.value ?? []

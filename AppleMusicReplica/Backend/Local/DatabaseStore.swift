@@ -558,11 +558,11 @@ enum DatabaseStore {
     }
 
     static func regenerateDatabase() {
+        ArtworkStore.wipeExtractedFiles()
         decodedByPath.withLock { decodedByPath in
             databaseFile.remove()
             decodedByPath = nil
         }
-        ArtworkStore.wipeExtractedFiles()
     }
 }
 

@@ -238,14 +238,21 @@ enum ArtworkStore {
                 let paths = discs[disc]!.sorted()
 
                 var byContent: [String: (ext: String, bytes: Int, count: Int)] = [:]
+                var coverRows: [CoverRow] = []
+                var origins: [String: String] = [:]
                 for path in paths {
                     var url = entries[path]!.item.artworkURL
+                    var fresh = false
                     if let legacy = url, !isSlotArtworkFile(legacy),
                        let data = try? Data(contentsOf: legacy) {
                         url = storeSlotArtwork(data: data, key: albumKey, disc: disc)
+                        fresh = true
                     }
                     guard let finalURL = url, let identity = slotIdentity(from: finalURL)
                     else { continue }
+                    let origin = fresh ? identity.contentID : entries[path]!.originalCover ?? identity.contentID
+                    origins[path] = origin
+                    coverRows.append(CoverRow(current: identity.contentID, original: origin))
                     if byContent[identity.contentID] == nil {
                         let bytes = (try? finalURL.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
                         byContent[identity.contentID] = (identity.ext, bytes, 1)
@@ -258,12 +265,11 @@ enum ArtworkStore {
                 if let assigned = choices.discAssignments[albumKey]?[disc]
                     ?? choices.discAssignments[Self.albumKey(title: title)]?[disc] {
                     targetID = assigned
-                } else if !byContent.isEmpty {
-                    targetID = byContent.max { a, b in
-                        if a.value.count != b.value.count { return a.value.count < b.value.count }
-                        if a.value.bytes != b.value.bytes { return a.value.bytes < b.value.bytes }
-                        return a.key > b.key
-                    }!.key
+                } else {
+                    let candidates = registry[albumKey]?.discs.first { $0.disc == disc }?.candidates ?? []
+                    targetID = automaticContent(coverRows) { id in
+                        byContent[id]?.bytes ?? candidates.first { $0.contentID == id }?.byteCount ?? 0
+                    }
                 }
 
                 func resolve(_ id: String) -> URL? {
@@ -281,8 +287,10 @@ enum ArtworkStore {
                 }
 
                 for path in paths {
-                    let entry = entries[path]!
-                    guard entry.item.artworkURL != targetURL else { continue }
+                    var entry = entries[path]!
+                    let origin = origins[path] ?? entry.originalCover
+                    guard entry.item.artworkURL != targetURL || entry.originalCover != origin else { continue }
+                    entry.originalCover = origin
                     entries[path] = entry.with(item: entry.item.withArtwork(targetURL))
                     didChange = true
                 }
@@ -351,7 +359,7 @@ enum ArtworkStore {
         guard !entries.isEmpty else { return false }
         let changed = reconcileArtwork(&entries)
         if changed { DatabaseStore.persist(entries: entries) }
-        removeUnreferencedArtwork(referenced: artworkKeepSet(entries: entries))
+        removeUnreferencedArtwork()
         return changed
     }
 
@@ -470,18 +478,81 @@ enum ArtworkStore {
         var assigned: Set<String> = []
     }
 
+    private static func fileNames(_ urls: [URL?]) -> Set<String> {
+        Set(urls.compactMap { url in
+            guard let url, url.isFileURL, !url.lastPathComponent.isEmpty else { return nil }
+            return url.lastPathComponent
+        })
+    }
+
     static func removable(_ files: [URL], holders: CoverHolders, regenerating: Bool) -> [URL] {
-        guard !regenerating else { return files }
-        var keep = Set(holders.rows.compactMap { rebasedArtworkURL($0)?.standardizedFileURL.path })
-        for album in holders.registry.values {
-            for disc in album.discs {
-                for candidate in disc.candidates {
-                    keep.insert(slotArtworkFile(key: album.key, disc: disc.disc, contentID: candidate.contentID,
-                                                ext: candidate.ext).standardizedFileURL.path)
+        var keep = fileNames(holders.userFiles)
+        if !regenerating {
+            keep.formUnion(fileNames(holders.rows))
+            for album in holders.registry.values {
+                for disc in album.discs {
+                    for candidate in disc.candidates {
+                        keep.insert(slotArtworkFile(key: album.key, disc: disc.disc, contentID: candidate.contentID,
+                                                    ext: candidate.ext).lastPathComponent)
+                    }
                 }
             }
         }
-        return files.filter { !keep.contains($0.standardizedFileURL.path) }
+        return files.filter { file in
+            guard !keep.contains(file.lastPathComponent) else { return false }
+            guard let id = slotIdentity(from: file)?.contentID else { return true }
+            return !holders.assigned.contains(id)
+        }
+    }
+
+    private struct SavedAlbumCover: Decodable {
+        let artworkFile: String?
+    }
+
+    private static func savedAlbumCovers() -> [URL?] {
+        guard let data = FileDefaults.shared.data(forKey: "AMRAlbumFacts.v2") else { return [] }
+        do {
+            return try JSONDecoder().decode([String: SavedAlbumCover].self, from: data).values
+                .map { cover in cover.artworkFile.map { artworkFolder.appendingPathComponent($0) } }
+        } catch {
+            SavedFiles.report("saved album covers unreadable", "saved album covers could not be read: \(error.localizedDescription)")
+            return []
+        }
+    }
+
+    private static func currentHolders() -> CoverHolders {
+        let entries = DatabaseStore.loadEntries().values
+        var holders = CoverHolders()
+        holders.rows = entries.map(\.item.artworkURL)
+        holders.registry = loadRegistry()
+        holders.assigned = Set(loadChoices().discAssignments.values.flatMap(\.values))
+        var user: [URL?] = DatabaseStore.loadTagOverrides().values.map { $0.customArtworkPath.map { URL(fileURLWithPath: $0) } }
+        user += entries.filter { $0.item.localFileURL == nil }.map(\.item.artworkURL)
+        user += PlaylistStore.savedItems.map(\.artworkURL)
+        user += LibraryScanner.listArchivedFiles().map { LibraryScanner.archivedInfo(for: $0.url)?.artworkURL }
+        user += savedAlbumCovers()
+        holders.userFiles = user
+        return holders
+    }
+
+    private static func listedArtworkFiles() -> [URL] {
+        do {
+            return try FileManager.default.contentsOfDirectory(
+                at: artworkFolder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+        } catch CocoaError.fileReadNoSuchFile {
+            return []
+        } catch {
+            SavedFiles.report("artwork folder unreadable", "the artwork folder could not be listed: \(error.localizedDescription)")
+            return []
+        }
+    }
+
+    private static func remove(_ files: [URL]) {
+        for file in files {
+            do { try FileManager.default.removeItem(at: file) } catch {
+                SavedFiles.report("artwork not removed", "\(file.lastPathComponent) was not removed: \(error.localizedDescription)")
+            }
+        }
     }
 
     struct CoverRow: Sendable {
@@ -491,7 +562,7 @@ enum ArtworkStore {
 
     static func automaticContent(_ rows: [CoverRow], bytes: (String) -> Int) -> String? {
         var counts: [String: Int] = [:]
-        for row in rows { counts[row.current, default: 0] += 1 }
+        for row in rows { counts[row.original ?? row.current, default: 0] += 1 }
         return counts.max { a, b in
             if a.value != b.value { return a.value < b.value }
             if bytes(a.key) != bytes(b.key) { return bytes(a.key) < bytes(b.key) }
@@ -499,29 +570,9 @@ enum ArtworkStore {
         }?.key
     }
 
-    static func artworkKeepSet(entries: [String: DatabaseStore.StoredEntry]) -> Set<URL> {
-        var keep = Set(entries.values.compactMap { $0.item.artworkURL }.compactMap { rebasedArtworkURL($0) })
-        for album in loadRegistry().values {
-            for disc in album.discs {
-                for candidate in disc.candidates {
-                    keep.insert(slotArtworkFile(key: album.key, disc: disc.disc,
-                                                contentID: candidate.contentID,
-                                                ext: candidate.ext))
-                }
-            }
-        }
-        return keep
-    }
-
-    static func removeUnreferencedArtwork(referenced: Set<URL>) {
-        let fm = FileManager.default
-        guard let files = try? fm.contentsOfDirectory(
-            at: artworkFolder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
-        ) else { return }
-        let keep = Set(referenced.map { $0.standardizedFileURL.path })
-        for file in files where !keep.contains(file.standardizedFileURL.path) {
-            try? fm.removeItem(at: file)
-        }
+    static func removeUnreferencedArtwork() {
+        let files = listedArtworkFiles()
+        remove(removable(files, holders: currentHolders(), regenerating: false))
     }
 
     static func ensureFolderExists() {
@@ -531,8 +582,8 @@ enum ArtworkStore {
     }
 
     static func wipeExtractedFiles() {
-        try? FileManager.default.removeItem(at: artworkFolder)
-        registryFile.reload()
-        choicesFile.reload()
+        let files = listedArtworkFiles()
+        remove(removable(files, holders: currentHolders(), regenerating: true))
+        registryFile.save([:])
     }
 }
