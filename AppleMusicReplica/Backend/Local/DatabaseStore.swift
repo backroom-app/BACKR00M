@@ -270,12 +270,19 @@ enum DatabaseStore {
         linkCacheFile.update(default: [:]) { $0[artistID] = LinkCache(resolved: resolved, failed: Array(failed)) }
     }
 
+    nonisolated static func mergeFields(title: String, artist: String?) -> TagOverride? {
+        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanTitle.isEmpty else { return nil }
+        let cleanArtist = artist?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return TagOverride(albumTitle: cleanTitle, albumArtistName: cleanArtist?.isEmpty == false ? cleanArtist : nil)
+    }
+
     static func mergeAlbums(_ sourceAlbums: [LocalAlbum],
                             intoTitle targetAlbumTitle: String,
                             albumArtist targetAlbumArtist: String?) {
-        let cleanTitle = targetAlbumTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleanTitle.isEmpty else { return }
-        let cleanArtist = targetAlbumArtist?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let fields = mergeFields(title: targetAlbumTitle, artist: targetAlbumArtist),
+              let cleanTitle = fields.albumTitle else { return }
+        let cleanArtist = fields.albumArtistName
         let current = loadTagOverrides()
         var updates: [String: TagOverride?] = [:]
         var members: [MergeMember] = []
@@ -289,7 +296,7 @@ enum DatabaseStore {
                                            previousAlbumArtist: prev?.albumArtistName))
                 var ov = prev ?? TagOverride()
                 ov.albumTitle = cleanTitle
-                if let cleanArtist, !cleanArtist.isEmpty {
+                if let cleanArtist {
                     ov.albumArtistName = cleanArtist
                 }
                 updates[key] = ov
