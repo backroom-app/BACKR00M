@@ -319,6 +319,12 @@ enum LibraryScanner {
                                fallbackTitle: sourceURL.deletingPathExtension().lastPathComponent)
     }
 
+    static let reservedFolderNames: Set<String> = ["Archive", "Favorites"]
+
+    static func isReserved(_ path: String, under root: String) -> Bool {
+        reservedFolderNames.contains { path.hasPrefix(root + "/" + $0 + "/") }
+    }
+
     private static func audioFiles(in folder: URL) -> [URL] {
         guard let enumerator = FileManager.default.enumerator(
             at: folder,
