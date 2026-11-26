@@ -161,10 +161,17 @@ final class AppleSearchSuggestions {
     }
 
     nonisolated static func withTrackFallback(_ facts: AlbumFacts?, entry: [String: Any]) -> AlbumFacts? {
-        guard facts == nil else { return facts }
-        let parts = [entry["primaryGenreName"] as? String,
-                     (entry["releaseDate"] as? String).map { String($0.prefix(4)) }].compactMap { $0 }
-        return parts.isEmpty ? nil : AlbumFacts(headerLine: parts.joined(separator: " · "), notes: nil)
+        guard facts?.headerLine == nil,
+              let line = headerLine(genre: entry["primaryGenreName"] as? String, releaseDate: entry["releaseDate"] as? String)
+        else { return facts }
+        var filled = facts ?? AlbumFacts()
+        filled.headerLine = line
+        return filled
+    }
+
+    nonisolated static func headerLine(genre: String?, releaseDate: String?) -> String? {
+        let parts = [genre.flatMap { $0 == "Music" ? nil : $0 }, releaseDate.map { String($0.prefix(4)) }].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// The artist's catalog lists every edition of an album; the title search
@@ -190,11 +197,9 @@ final class AppleSearchSuggestions {
               let attributes = ((root["data"] as? [[String: Any]])?.first)?["attributes"] as? [String: Any]
         else { return nil }
         let genre = (attributes["genreNames"] as? [String])?.first { $0 != "Music" }
-        let year = (attributes["releaseDate"] as? String).map { String($0.prefix(4)) }
-        let parts = [genre, year].compactMap { $0 }
         let editorial = attributes["editorialNotes"] as? [String: Any]
         let raw = (editorial?["standard"] as? String) ?? (editorial?["short"] as? String)
-        return AlbumFacts(headerLine: parts.isEmpty ? nil : parts.joined(separator: " · "),
+        return AlbumFacts(headerLine: headerLine(genre: genre, releaseDate: attributes["releaseDate"] as? String),
                           notes: raw.map(notesMarkdown).flatMap { $0.isEmpty ? nil : $0 })
     }
 
