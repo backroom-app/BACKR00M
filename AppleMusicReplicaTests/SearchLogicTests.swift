@@ -416,4 +416,10 @@ final class SearchLogicTests: XCTestCase {
                                  artworkURL: nil, trackCount: nil, year: nil)
         XCTAssertEqual(CatalogMerge.album(for: track, in: [standard, deluxe])?.albumID, "2")
     }
+
+    func testTwoYouTubeModulesAreTwoSources() {
+        let merged = CatalogMerge.merge([moduleRow("youtube-music-direct"), moduleRow("ytm-instant")])
+        XCTAssertEqual(merged.rows.count, 1)
+        XCTAssertEqual(merged.alternates.values.first?.count, 1)
+    }
 }
