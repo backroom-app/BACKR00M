@@ -515,7 +515,7 @@ final class SearchService: ObservableObject {
         }
     }
 
-    private static func mergeAlbums(_ albums: [OnlineAlbum], query: String) -> [OnlineAlbum] {
+    static func mergeAlbums(_ albums: [OnlineAlbum], query: String) -> [OnlineAlbum] {
         let needle = query.lowercased()
         let ranked = albums.enumerated().sorted { lhs, rhs in
             let left = albumScore(lhs.element, needle: needle)
