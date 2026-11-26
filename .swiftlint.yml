@@ -37,6 +37,60 @@ custom_rules:
     regex: "\\.system\\(size:"
     message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
     severity: error
+  no_fixed_nonce:
+    name: "Fixed encryption nonce"
+    regex: "AES\\.GCM\\.Nonce\\(data:|CredentialsFile\\.format\\([^\\n]*nonce:"
+    message: "Never pass a nonce: each save must get a fresh random one."
+    severity: error
+  one_mediaitem_copy:
+    name: "Track copied field by field"
+    regex: "MediaItem\\(\\s*id:\\s*[A-Za-z_]+\\??\\.id\\b"
+    excluded: "MusicModels\\.swift"
+    message: "Copy a track with `var out = item` and change what differs; listing fields drops new ones."
+    severity: error
+  one_stream_check:
+    name: "Hand-spelled stream check"
+    regex: "isCatalogTrack\\s*\\|\\|\\s*[\\w.$]*isModuleTrack"
+    excluded: "MusicModels\\.swift"
+    message: "Use source.isStream (Backend/Models/MusicModels.swift)."
+    severity: error
+  one_cover_artist:
+    name: "Hand-spelled album artist fallback"
+    regex: "albumArtistName\\s*\\?\\?\\s*[\\w.?]*artistName"
+    excluded: "MusicModels\\.swift"
+    message: "Use MediaItem.coverArtist."
+    severity: error
+  no_task_sleep:
+    excluded: "Views/(Settings/Chroma|MCUI)/"
+    name: "Fixed-time wait"
+    regex: "\\bTask\\.sleep\\b"
+    match_kinds: [identifier, typeidentifier]
+    message: "Waiting for time hides a timing bug. Await the real event (batch finished, animation completion, state change)."
+    severity: error
+  settings_in_settings_file:
+    name: "Setting saved outside settings.json"
+    regex: "\\bUserDefaults\\.standard\\b|@AppStorage\\("
+    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Local/FileDefaults\\.swift"
+    message: "Save settings with FileDefaults.shared or @FileStorage so they live in settings.json."
+    severity: error
+  no_inline_regex_compile:
+    name: "Pattern compiled on every call"
+    excluded: "Views/MCUI/|ArtworkCache\\.swift"
+    regex: "(if|guard)\\s+let\\s+\\w+\\s*=\\s*try\\?\\s+NSRegularExpression"
+    message: "Compile the pattern once: private static let name = try? NSRegularExpression(...), as TrackerRules+Text does."
+    severity: error
+  one_tracker_row_filter:
+    name: "Tracker row filter paired by hand"
+    excluded: "Backend/Tracker/"
+    regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
+    message: "Filter tracker rows with TrackerRules.keeps(_:)."
+    severity: error
+  one_feature_credit_pattern:
+    name: "Second featured-artist pattern"
+    regex: "featuring\\)"
+    excluded: "TrackerRules\\+Text\\.swift"
+    message: "Split featured artists with TrackerRules.splitTitleFeature; a second pattern cut names like Daft Punk."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"
@@ -71,10 +125,51 @@ custom_rules:
     regex: "\\.popover\\(isPresented:[^\\n]*\\{\\s*\\n\\s*TipView\\("
     message: "A tip shows once and then stays empty; for a help button put the text in a popover with arrowPopoverStyle"
     severity: error
+  one_track_order:
+    name: "Second album track order"
+    regex: "trackNumber \\?\\? (Int\\.max|\\.max|9999)|discNumber \\?\\? 1\\) *<|discNumber \\?\\? 1, \\$0\\.trackNumber"
+    included: "Backend/"
+    excluded: "TrackOrder\\.swift"
+    message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
+    severity: error
+  no_symbol_tag_match:
+    name: "Tag name with a copyright sign"
+    regex: "(contains\\(|== )\"©"
+    message: "AVFoundation spells © as %A9 in identifiers. Match with the AVMetadataIdentifier constants."
+    severity: error
+  one_library_publish:
+    name: "Library albums published around publishFromDatabase"
+    regex: "albums = await|groupAndApplyAlbumArt"
+    included: "Backend/Local/MediaLibrary\\.swift"
+    message: "Publish library albums through publishFromDatabase() so an older read can't overwrite a newer one."
+    severity: error
+  one_unused_file_name:
+    name: "Hand-made free file name"
+    regex: "while [^\\n]*fileExists\\(atPath: [a-z]+\\.path\\)"
+    excluded: "LibraryScanner\\.swift"
+    message: "Pick a free file name with FileManager.unusedURL (it adds \" 2\", \" 3\")."
+    severity: error
+  stable_saved_json:
+    name: "Saved JSON without a fixed field order"
+    regex: "options: \\[\\.prettyPrinted\\]\\)"
+    message: "Add .sortedKeys (or use StableJSON.encoder()) so a re-save writes the same bytes."
+    severity: error
+  one_track_number_rule:
+    name: "Second track-number rule"
+    regex: "func stripTrackNumber"
+    message: "Strip a leading track number with TrackNumberPrefix.stripped."
+    severity: error
+  one_art_fetch:
+    name: "Second cover fetch"
+    regex: "func fetchRemoteArt\\w*\\("
+    excluded: "ArtworkStore\\.swift"
+    message: "Fetch covers with ArtworkStore.fetchRemoteArtwork (it rejects error pages)."
+    severity: error
   tracked_file_write:
-    name: "Data file written around the change check"
-    regex: "\\.write\\(to: (Self\\.)?(tagOverridesURL|mergeGroupsURL|databaseURL|artworkRegistryURL|artworkChoicesURL|recordsURL)"
-    message: "Write app data files with AppDataRegistry.write so the launch check knows the app made the change"
+    name: "Data file written around SavedFile"
+    regex: "AppDataRegistry[^\\n]*\\.write\\("
+    excluded: "Backend/Store/"
+    message: "Save app data files with SavedFile (Backend/Store/); it records the change for the launch check."
     severity: error
   one_song_row:
     name: "Hand-built song row"
@@ -129,4 +224,149 @@ custom_rules:
     regex: "glassEffect\\([^)]*\\.rect\\(cornerRadius:\\s*(2[4-9]|3[0-9])"
     excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/Settings/Chroma/"
     message: "Use .glassCard() so every big glass card has the same corners."
+    severity: error
+  one_player_volume:
+    name: "Hand-built player volume fallback"
+    regex: "SystemVolume\\.isAvailable\\s*\\?|if SystemVolume\\.isAvailable"
+    message: "Use SystemVolume.playerVolume(for:)."
+    severity: error
+  one_shuffle_order:
+    name: "Second shuffle order"
+    regex: "\\.shuffle\\(\\)|\\.shuffled\\(\\)|randomElement\\(\\)"
+    included: "Backend/Playback/"
+    excluded: "Backend/Playback/(PlaybackRules|StartPlayback)\\.swift"
+    message: "Shuffle order is the queue itself: build it with PlaybackRules.queueOrder or PlaybackRules.shuffleUpNext."
+    severity: error
+  one_range_header:
+    name: "Hand-built range header"
+    regex: "forHTTPHeaderField: \"Range\""
+    excluded: "Backend/Playback/HTTPRange\\.swift"
+    message: "Use URLRequest(url:bytes:); these hosts only serve closed ranges."
+    severity: error
+  one_key_window:
+    name: "Hand-found key window"
+    regex: "\\.keyWindow\\b|first\\(where:[^\\n]*isKeyWindow"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Support/KeyWindow\\.swift"
+    message: "Use UIApplication.shared.appKeyWindow (Backend/Support/KeyWindow.swift)."
+    severity: error
+  one_documents_folder:
+    name: "Documents folder built by hand"
+    regex: "\\.documentDirectory\\b"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Use DatabaseStore.folder."
+    severity: error
+  one_free_space_read:
+    name: "Free space read by hand"
+    regex: "volumeAvailableCapacity|systemFreeSize"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Support/DiskSpace\\.swift"
+    message: "Read free space with DiskSpace.free() (Backend/Support/DiskSpace.swift)."
+    severity: error
+  one_timeout_race:
+    name: "Hand-built timeout race"
+    regex: "addTask\\s*\\{\\s*(try\\??\\s+await\\s+)?Task\\.sleep"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Support/Work\\.swift"
+    message: "Use Work.deadline (Backend/Support/Work.swift) so every timeout is one tested piece."
+    severity: error
+  one_search_address:
+    name: "Search address built without plus escaping"
+    regex: "components\\??\\.(url\\b|percentEncodedQuery\\s*[,)])"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Build query addresses with components.plusSafeURL / plusSafeQuery (SearchProvider.swift) so a plus sign is not read as a space."
+    severity: error
+  module_search_through_registry:
+    name: "Module engine searched directly"
+    regex: "\\bsearchTracks\\(moduleID:"
+    included: "Backend/(Search|Create|Support)/"
+    message: "Search a module with ModuleRegistry.shared.search or .tracks (Backend/Modules/ModuleRegistry.swift)."
+    severity: error
+  no_hand_provider_list:
+    name: "Hand-written provider list"
+    regex: "\\[\\s*\\.itunes\\s*,"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/SearchProvider\\.swift"
+    message: "Use SearchProviderID.allCases (declared in merge order)."
+    severity: error
+  one_timing_log:
+    name: "Raw AMR log"
+    regex: "NSLog\\(\"\\[AMR"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Use amrTimingLog (debug builds only, BackroomApp.swift)."
+    severity: error
+  one_module_quality:
+    name: "Module quality chosen twice"
+    regex: "(key: |key == )\"quality\""
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Modules/ModuleEngine\\.swift"
+    message: "ModuleEngine.quality picks a module's quality; call streamURL or downloadURL without one."
+    severity: error
+  cut_artist_only_for_matching:
+    name: "Cut artist name used outside matching"
+    regex: "\\bleadingArtist\\(|\\.primaryArtistName\\b"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/(CatalogIdentity|SearchProvider|PlaybackResolver)\\.swift"
+    message: "leadingArtist / primaryArtistName cut band names (Tyler, The Creator) and are only for matching; show the full artist credit."
+    severity: error
+  no_sleep_poll:
+    name: "Sleep polling"
+    regex: "\\b(for|while)\\b[^\\n{]*\\{\\s*(try\\??\\s+)?await Task\\.sleep"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Polling hides a missing event: await the task that finishes, with Work.value(of:within:) for a time limit."
+    severity: error
+  one_version_words:
+    name: "Own list of version words"
+    regex: "\"karaoke\""
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/CatalogIdentity\\.swift"
+    message: "Words that mark another version of a song live in CatalogMerge.otherVersionWords (CatalogIdentity.swift); add a caller's extras with .union."
+    severity: error
+  one_itunes_api:
+    name: "Hand-built iTunes request"
+    regex: "itunes\\.apple\\.com/(search|lookup)"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Call ITunesProvider.results (CatalogProviders.swift) so every Apple lookup shares one timeout, status check and encoding."
+    severity: error
+  one_js_text_read:
+    name: "Raw JavaScript text read"
+    regex: "objectForKeyedSubscript\\([^)]*\\)\\??\\.toString\\(\\)"
+    included: "Backend/Modules/"
+    message: "A missing JavaScript property reads as \"undefined\". Read module text with JSValue.text or .property (JSValueReading.swift)."
+    severity: error
+  one_module_rows:
+    name: "Module list dropped whole"
+    regex: "as\\? \\[\\[String: Any\\]\\]"
+    included: "Backend/Modules/"
+    message: "One bad entry drops the whole list. Read module lists with ModuleEngine.rows(_:)."
+    severity: error
+  one_cancellation_check:
+    name: "Hand-written cancellation check"
+    regex: "\\bis CancellationError\\b|\\?\\.code == \\.cancelled\\b"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Support/Cancellation\\.swift"
+    message: "Use error.isCancellation (Backend/Support/Cancellation.swift); a cancelled request is not a failure."
+    severity: error
+  no_comments_in_cleaned_files:
+    name: "Comment in a cleaned file"
+    included: "Backend/(Create/|Support/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)"
+    regex: "//"
+    match_kinds: [comment, doccomment]
+    message: "No code comments. Name or type the code instead."
+    severity: error
+  one_artwork_template:
+    name: "Hand-filled artwork template"
+    regex: "\\{[whcf]\\}|%7[Bb][wWhH]%7[Dd]"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/SearchProvider\\.swift"
+    match_kinds: [string]
+    message: "Fill Apple artwork templates with SearchHTTP.filled (SearchProvider.swift)."
+    severity: error
+  one_html_text:
+    name: "Hand-decoded web text"
+    regex: "&(amp|quot|lt|gt|apos|#39|#x27);"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/HTMLText\\.swift"
+    match_kinds: [string]
+    message: "Use HTMLText.plain / HTMLText.decodingEntities (Backend/Search/HTMLText.swift) so web codes are decoded the same way everywhere."
     severity: error

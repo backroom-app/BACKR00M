@@ -24,12 +24,12 @@ enum Work {
             queue.async {
                 #if DEBUG
                 let started = CFAbsoluteTimeGetCurrent()
-                body()
-                let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
-                if ms >= 50 { TouchLog.log("work io slow \(ms)ms from \(file):\(line)") }
-                #else
-                body()
+                defer {
+                    let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
+                    if ms >= 50 { TouchLog.log("work io slow \(ms)ms from \(file):\(line)") }
+                }
                 #endif
+                body()
             }
         }
 
@@ -67,6 +67,45 @@ enum Work {
         }.value
     }
 
+    struct DeadlinePassed: Error {}
+
+    static func deadline<T: Sendable>(
+        _ limit: Duration,
+        _ body: @escaping @Sendable () async throws -> T
+    ) async throws -> T {
+        try await withThrowingTaskGroup(of: T.self) { group in
+            defer { group.cancelAll() }
+            group.addTask { try await body() }
+            group.addTask {
+                try await Task.sleep(for: limit)
+                throw DeadlinePassed()
+            }
+            guard let first = try await group.next() else { throw DeadlinePassed() }
+            return first
+        }
+    }
+
+    static func value<T: Sendable>(of task: Task<T, Never>, within limit: Duration) async -> T? {
+        let pending = Locked<CheckedContinuation<T?, Never>?>(nil)
+        return await withCheckedContinuation { continuation in
+            pending.set(continuation)
+            let finish: @Sendable (T?) -> Void = { value in
+                pending.withLock { waiting in
+                    waiting?.resume(returning: value)
+                    waiting = nil
+                }
+            }
+            let timer = Task {
+                try? await Task.sleep(for: limit)
+                finish(nil)
+            }
+            Task {
+                finish(await task.value)
+                timer.cancel()
+            }
+        }
+    }
+
     static func watchMainThread(
         limit: TimeInterval,
         interval: TimeInterval,
@@ -78,10 +117,12 @@ enum Work {
                 let sent = CFAbsoluteTimeGetCurrent()
                 let done = DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { done.signal() }
-                if let onHang, done.wait(timeout: .now() + 2) == .timedOut {
-                    onHang()
-                    done.wait()
-                } else if onHang == nil {
+                if let onHang {
+                    if done.wait(timeout: .now() + 2) == .timedOut {
+                        onHang()
+                        done.wait()
+                    }
+                } else {
                     done.wait()
                 }
                 let lag = CFAbsoluteTimeGetCurrent() - sent

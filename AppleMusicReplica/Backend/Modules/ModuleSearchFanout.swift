@@ -1,7 +1,6 @@
 import Foundation
+import os
 
-/// One module's hits for a search query: a section of the Search tab's
-/// per-module results.
 struct ModuleSearchSection: Identifiable {
     var id: String { moduleID }
     let moduleID: String
@@ -10,58 +9,28 @@ struct ModuleSearchSection: Identifiable {
 }
 
 extension ModuleRegistry {
-    /// Searches every module in `sources` at once and returns the non-empty
-    /// sections in `sources` order. A module that throws, times out (12 s) or
-    /// finds nothing is left out, so one broken source never blocks or fails
-    /// the rest.
-    ///
-    /// Returns nil when the calling task was cancelled (a newer query took
-    /// over); the caller must then leave its current sections alone.
-    /// `trimmed` is the query already trimmed of whitespace.
-    func searchSections(query trimmed: String, sources: [ModuleInfo]) async -> [ModuleSearchSection]? {
-        var collected: [ModuleSearchSection] = []
-        await withTaskGroup(of: ModuleSearchSection?.self) { group in
-            for module in sources {
+    func searchSections(query trimmed: String, sources: [ModuleInfo],
+                        limit: Duration = .seconds(12)) async -> [ModuleSearchSection]? {
+        var found: [Int: ModuleSearchSection] = [:]
+        await withTaskGroup(of: (Int, ModuleSearchSection?).self) { group in
+            for (index, module) in sources.enumerated() {
                 group.addTask {
-                    // Per-module timeout race
-                    await withTaskGroup(of: [MediaItem]?.self) { inner in
-                        inner.addTask {
-                            do { return try await self.search(query: trimmed, module: module) }
-                            catch { return nil }
+                    do {
+                        let hits = try await Work.deadline(limit) {
+                            try await self.search(query: trimmed, module: module)
                         }
-                        inner.addTask {
-                            try? await Task.sleep(nanoseconds: 12_000_000_000)
-                            return nil as [MediaItem]? // sentinel for timeout
-                        }
-                        var result: [MediaItem]? = nil
-                        var gotReal = false
-                        for await value in inner {
-                            if !gotReal {
-                                // First completion: if it's an array it's the real search;
-                                // if the sleep won first, treat as timeout (nil).
-                                // We detect by checking if task that completed was sleep's nil
-                                // vs search's nil-on-error. Both are nil here, so we need
-                                // a different signal — use isCancelled trick: prefer non-nil,
-                                // but on timeout we return nil and cancel.
-                                result = value
-                                gotReal = true
-                                inner.cancelAll()
-                            }
-                        }
-                        guard let hits = result, !hits.isEmpty else { return nil }
-                        return ModuleSearchSection(moduleID: module.moduleID, name: module.name, hits: hits)
+                        guard !hits.isEmpty else { return (index, nil) }
+                        return (index, ModuleSearchSection(moduleID: module.moduleID, name: module.name, hits: hits))
+                    } catch {
+                        os_log(.error, "[Modules] search failed for %{public}@: %{public}@",
+                               module.moduleID, error.localizedDescription)
+                        return (index, nil)
                     }
                 }
             }
-            for await section in group {
-                if Task.isCancelled { break }
-                if let section { collected.append(section) }
-            }
+            for await (index, section) in group { found[index] = section }
         }
         guard !Task.isCancelled else { return nil }
-        // Keep catalog order
-        let order = sources.map(\.moduleID)
-        collected.sort { (order.firstIndex(of: $0.moduleID) ?? 999) < (order.firstIndex(of: $1.moduleID) ?? 999) }
-        return collected
+        return found.keys.sorted().compactMap { found[$0] }
     }
 }

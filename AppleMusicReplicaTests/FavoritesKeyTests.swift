@@ -14,7 +14,8 @@ final class FavoritesKeyTests: XCTestCase {
 
     func testFavoriteFromOldContainerLoadsAsCurrentDocuments() {
         let loaded = FavoritesStore.restoredItems([localItem("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/x.flac")])
-        XCTAssertEqual(loaded.first?.localFileURL?.path, DatabaseStore.folder.appendingPathComponent("x.flac").path)
+        XCTAssertEqual(loaded.first?.localFileURL?.path,
+                       DatabaseStore.canonicalLocalPath(DatabaseStore.folder.appendingPathComponent("x.flac").path))
     }
 
     func testSameFileFromTwoContainersLoadsAsOneFavorite() {

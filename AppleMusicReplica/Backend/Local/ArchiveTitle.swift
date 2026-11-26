@@ -1,12 +1,22 @@
 import Foundation
 
-enum ArchiveTitle {
-    private static let prefix = try? NSRegularExpression(pattern: #"^\d{1,3}\s*(?:-|\.)\s*(.+)$"#)
+enum TrackNumberPrefix {
+    static func stripped(_ title: String) -> String {
+        guard let match = title.wholeMatch(of: #/\d+\s*[-.]\s+(.+)/#) else { return title }
+        let rest = String(match.1).trimmingCharacters(in: .whitespaces)
+        return rest.isEmpty ? title : rest
+    }
+}
 
+enum ArchiveTitle {
     static func songTitle(fromFileStem stem: String) -> String {
-        let range = NSRange(stem.startIndex..., in: stem)
-        guard let match = prefix?.firstMatch(in: stem, range: range),
-              let title = Range(match.range(at: 1), in: stem) else { return stem }
-        return String(stem[title])
+        TrackNumberPrefix.stripped(stem)
+    }
+
+    static func isSameSong(libraryTitle: String, libraryArtist: String,
+                           fileStem: String, savedTitle: String, savedArtist: String) -> Bool {
+        let titles = [savedTitle, songTitle(fromFileStem: fileStem)].map { $0.lowercased() }
+        guard titles.contains(libraryTitle.lowercased()) else { return false }
+        return savedArtist.isEmpty || libraryArtist.caseInsensitiveCompare(savedArtist) == .orderedSame
     }
 }

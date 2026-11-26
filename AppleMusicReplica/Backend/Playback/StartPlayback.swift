@@ -5,14 +5,23 @@ enum StartPlayback {
     static func album(_ items: [MediaItem], shuffled: Bool, onError: ((Error) -> Void)? = nil) {
         guard !items.isEmpty else { return }
         let player = MusicBackend.shared.player
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<items.count) : 0
+        let first = firstIndex(in: items, shuffled: shuffled, isMissing: player.isTrackMissing)
         Task {
             do {
-                try await player.play(items[first], queue: items)
+                try await player.play(items[first], queue: items, shuffle: shuffleMode(shuffled: shuffled))
             } catch {
-                onError?(error)
+                if let onError { onError(error) } else { player.reportPlayFailure(error, for: items[first]) }
             }
         }
+    }
+
+    static func shuffleMode(shuffled: Bool) -> Bool? {
+        shuffled
+    }
+
+    static func firstIndex(in items: [MediaItem], shuffled: Bool,
+                           isMissing: (MediaItem) -> Bool) -> Int {
+        let playable = items.indices.filter { !isMissing(items[$0]) }
+        return (shuffled ? playable.randomElement() : playable.first) ?? 0
     }
 }

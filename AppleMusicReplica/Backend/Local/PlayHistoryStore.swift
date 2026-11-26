@@ -1,46 +1,69 @@
 import Combine
 import Foundation
 
-/// One listened track: a full `MediaItem` snapshot (so rows render artwork
-/// even for module tracks) plus when it played.
 struct PlayHistoryEntry: Identifiable, Equatable, Sendable, Codable {
     let id: UUID
-    let item: MediaItem
+    var item: MediaItem
     let playedAt: Date
-    /// Seconds actually listened before skip/completion (nil on legacy entries -> defaults to item.duration ?? 180).
     var secondsListened: TimeInterval? = nil
-    /// True when the track reached scrobble threshold or natural end.
     var completed: Bool? = nil
+
+    var heardSeconds: TimeInterval { max(5, secondsListened ?? item.duration ?? 180) }
 }
 
-/// Recently listened tracks + full lifetime listening history for the stats.fm
-/// tab and the queue overlay's History list. Persisted to `Play History.json`
-/// next to the database, newest first, capped at 50,000 entries (~4 MB).
-/// Consecutive repeats within 3 seconds collapse into one entry.
+protocol PlayedStats: Identifiable where ID == String {
+    var playCount: Int { get }
+    var seconds: TimeInterval { get }
+}
+
+extension PlayedStats {
+    var minutes: Int { Int((seconds / 60).rounded()) }
+}
+
 @MainActor
 final class PlayHistoryStore: ObservableObject {
     static let shared = PlayHistoryStore()
 
     @Published private(set) var entries: [PlayHistoryEntry] = []
+    @Published private(set) var statsEntries: [PlayHistoryEntry] = []
 
     private static let maxEntries = 50_000
-    private static let file = SavedFile<[PlayHistoryEntry]>("Play History.json", format: .json)
+    private let file: SavedFile<[PlayHistoryEntry]>
+    private let settings: FileDefaults
 
     @Published private(set) var statsRevision = 0
 
-    private init() {
-        let stored = Self.file.value ?? []
-        entries = Self.restoredEntries(stored)
-        if entries != stored { persistSoon() }
+    private convenience init() {
+        self.init(file: SavedFile("Play History.json", format: .json), settings: .shared)
+    }
+
+    init(file: SavedFile<[PlayHistoryEntry]>, settings: FileDefaults) {
+        self.file = file
+        self.settings = settings
+        let stored = file.value ?? []
+        statsEntries = Self.restoredEntries(stored)
+        entries = Self.queueEntries(statsEntries, clearedAt: Self.queueClearedAt(settings))
+        if statsEntries != stored { file.save(statsEntries) }
+    }
+
+    private static let queueClearedKey = "playHistory.queueClearedAt"
+
+    private static func queueClearedAt(_ settings: FileDefaults) -> Date? {
+        guard let stamp = settings.object(forKey: queueClearedKey) as? Double else { return nil }
+        return Date(timeIntervalSinceReferenceDate: stamp)
+    }
+
+    private static func queueEntries(_ all: [PlayHistoryEntry], clearedAt: Date?) -> [PlayHistoryEntry] {
+        guard let clearedAt else { return all }
+        return all.filter { $0.playedAt > clearedAt }
     }
 
     nonisolated static func restoredEntries(_ entries: [PlayHistoryEntry]) -> [PlayHistoryEntry] {
-        entries.map { entry in
-            PlayHistoryEntry(id: entry.id,
-                             item: DatabaseStore.rebasedToDocuments(entry.item, documents: DatabaseStore.folder.path),
-                             playedAt: entry.playedAt,
-                             secondsListened: entry.secondsListened,
-                             completed: entry.completed)
+        let documents = DatabaseStore.folder.path
+        return entries.map { entry in
+            var entry = entry
+            entry.item = DatabaseStore.rebasedToDocuments(entry.item, documents: documents)
+            return entry
         }
     }
 
@@ -48,73 +71,44 @@ final class PlayHistoryStore: ObservableObject {
                 at date: Date = Date(),
                 secondsListened: TimeInterval? = nil,
                 completed: Bool? = nil) {
-        // Guard against the natural-end -> startEngine double-fire within 3 seconds
-        // for the exact same track, while still recording intentional replays.
-        if let first = entries.first,
+        if let first = statsEntries.first,
            first.item.id == item.id,
            abs(date.timeIntervalSince(first.playedAt)) < 3.0 {
             if let secondsListened, (first.secondsListened ?? 0) < secondsListened {
-                entries[0].secondsListened = secondsListened
-                entries[0].completed = completed ?? first.completed
-                statsRevision += 1
-                persistSoon()
+                change {
+                    $0[0].secondsListened = secondsListened
+                    $0[0].completed = completed ?? first.completed
+                }
             }
             return
         }
-        entries.insert(
-            PlayHistoryEntry(id: UUID(),
-                             item: item,
-                             playedAt: date,
-                             secondsListened: secondsListened,
-                             completed: completed),
-            at: 0
-        )
-        if entries.count > Self.maxEntries {
-            entries.removeLast(entries.count - Self.maxEntries)
+        change {
+            $0.insert(PlayHistoryEntry(id: UUID(), item: item, playedAt: date,
+                                       secondsListened: secondsListened, completed: completed),
+                      at: 0)
         }
-        statsRevision += 1
-        persistSoon()
-    }
-
-    /// Bulk-import external streaming history entries (e.g. Spotify / Last.fm JSON),
-    /// deduplicating by `(item.id, round(playedAt))` and sorting newest-first.
-    func importEntries(_ imported: [PlayHistoryEntry]) {
-        guard !imported.isEmpty else { return }
-        var seen = Set(entries.map { "\($0.item.id)#\(Int($0.playedAt.timeIntervalSince1970))" })
-        for entry in imported {
-            let key = "\(entry.item.id)#\(Int(entry.playedAt.timeIntervalSince1970))"
-            if seen.insert(key).inserted {
-                entries.append(entry)
-            }
-        }
-        entries.sort { $0.playedAt > $1.playedAt }
-        if entries.count > Self.maxEntries {
-            entries.removeLast(entries.count - Self.maxEntries)
-        }
-        statsRevision += 1
-        persistSoon()
     }
 
     func clear() {
+        let newest = statsEntries.first?.playedAt ?? Date()
+        settings.set(max(newest, Date()).timeIntervalSinceReferenceDate, forKey: Self.queueClearedKey)
         entries = []
-        statsRevision += 1
-        persistSoon()
     }
 
-    /// Drops the entries `isRemoved` matches (a signed-out account's uploads).
     func removeEntries(where isRemoved: (PlayHistoryEntry) -> Bool) {
-        let count = entries.count
-        entries.removeAll(where: isRemoved)
-        guard entries.count != count else { return }
+        guard statsEntries.contains(where: isRemoved) else { return }
+        change { $0.removeAll(where: isRemoved) }
+    }
+
+    private func change(_ body: (inout [PlayHistoryEntry]) -> Void) {
+        var next = statsEntries
+        body(&next)
+        if next.count > Self.maxEntries { next.removeLast(next.count - Self.maxEntries) }
+        statsEntries = next
+        entries = Self.queueEntries(next, clearedAt: Self.queueClearedAt(settings))
         statsRevision += 1
-        persistSoon()
+        file.save(next)
     }
-
-    private func persistSoon() {
-        Self.file.save(entries)
-    }
-
-    // MARK: - stats.fm Analytics Engine
 
     enum StatsWindow: String, CaseIterable, Identifiable {
         case days7 = "7 Days"
@@ -126,7 +120,6 @@ final class PlayHistoryStore: ObservableObject {
 
         var id: String { rawValue }
 
-        /// Compact label for the period pill (7D…All).
         var shortLabel: String {
             switch self {
             case .days7: return "7D"
@@ -137,8 +130,6 @@ final class PlayHistoryStore: ObservableObject {
             case .lifetime: return "All"
             }
         }
-
-        var cutoffDate: Date? { cutoff(from: Date()) }
 
         func cutoff(from now: Date) -> Date? {
             switch self {
@@ -159,38 +150,44 @@ final class PlayHistoryStore: ObservableObject {
         var id: String { rawValue }
     }
 
-    struct ArtistStats: Identifiable, Sendable {
+    struct ArtistStats: PlayedStats, Sendable {
         var id: String { artistName.lowercased() }
         let artistName: String
         let artworkURL: URL?
         let playCount: Int
         let seconds: TimeInterval
-        var minutes: Int { Int((seconds / 60.0).rounded()) }
     }
 
-    struct SongStats: Identifiable, Sendable {
+    struct SongStats: PlayedStats, Sendable {
         var id: String { track.id }
         let track: MediaItem
         let playCount: Int
         let seconds: TimeInterval
-        var minutes: Int { Int((seconds / 60.0).rounded()) }
     }
 
-    struct AlbumStats: Identifiable, Sendable {
-        var id: String { albumTitle.lowercased() }
+    struct AlbumStats: PlayedStats, Sendable {
+        let id: String
         let albumTitle: String
         let artistName: String
         let artworkURL: URL?
         let playCount: Int
         let seconds: TimeInterval
-        var minutes: Int { Int((seconds / 60.0).rounded()) }
     }
 
-    struct RecentStreamEvent: Identifiable, Sendable {
-        let id: UUID
-        let track: MediaItem
-        let playedAt: Date
-        let seconds: TimeInterval
+    private struct Bucket {
+        let first: MediaItem
+        var pictured: MediaItem?
+        var count = 0
+        var seconds: TimeInterval = 0
+        var shown: MediaItem { pictured ?? first }
+
+        init(first: MediaItem) { self.first = first }
+
+        mutating func add(_ item: MediaItem, seconds added: TimeInterval) {
+            if pictured == nil, item.artworkURL != nil { pictured = item }
+            count += 1
+            seconds += added
+        }
     }
 
     struct StatsSummary: Sendable {
@@ -201,16 +198,13 @@ final class PlayHistoryStore: ObservableObject {
         let uniqueArtists: Int
         let uniqueAlbums: Int
         let streakDays: Int
-        let hourlySeconds: [Double] // 24 buckets (0...23)
         let topArtists: [ArtistStats]
         let topSongs: [SongStats]
         let topAlbums: [AlbumStats]
-        let recentEvents: [RecentStreamEvent]
 
         static let empty = StatsSummary(totalMinutes: 0, totalSeconds: 0, totalStreams: 0,
                                         uniqueSongs: 0, uniqueArtists: 0, uniqueAlbums: 0,
-                                        streakDays: 0, hourlySeconds: [Double](repeating: 0, count: 24),
-                                        topArtists: [], topSongs: [], topAlbums: [], recentEvents: [])
+                                        streakDays: 0, topArtists: [], topSongs: [], topAlbums: [])
     }
 
     nonisolated static func tally(entries: [PlayHistoryEntry],
@@ -224,118 +218,66 @@ final class PlayHistoryStore: ObservableObject {
         }
 
         var totalSeconds: TimeInterval = 0
-        var hourly = [Double](repeating: 0, count: 24)
         let cal = Calendar.current
 
-        var artistBuckets: [String: (name: String, art: URL?, count: Int, secs: TimeInterval)] = [:]
-        var songBuckets: [String: (track: MediaItem, count: Int, secs: TimeInterval)] = [:]
-        var albumBuckets: [String: (title: String, artist: String, art: URL?, count: Int, secs: TimeInterval)] = [:]
-        var activeDays = Set<DateComponents>()
+        var artists: [String: Bucket] = [:]
+        var songs: [String: Bucket] = [:]
+        var albums: [String: Bucket] = [:]
+        let activeDays = Set(entries.map { cal.dateComponents([.year, .month, .day], from: $0.playedAt) })
 
         for entry in filtered {
-            let secs = max(5, entry.secondsListened ?? entry.item.duration ?? 180)
+            let secs = entry.heardSeconds
             totalSeconds += secs
-            let hour = cal.component(.hour, from: entry.playedAt)
-            if (0..<24).contains(hour) {
-                hourly[hour] += secs
-            }
-            let dayComp = cal.dateComponents([.year, .month, .day], from: entry.playedAt)
-            activeDays.insert(dayComp)
 
-            // Song bucket
             let songKey = "\(entry.item.title.lowercased())|\(entry.item.artistName.lowercased())"
-            if var sb = songBuckets[songKey] {
-                sb.count += 1
-                sb.secs += secs
-                if sb.track.artworkURL == nil, entry.item.artworkURL != nil {
-                    sb.track = entry.item
-                }
-                songBuckets[songKey] = sb
-            } else {
-                songBuckets[songKey] = (entry.item, 1, secs)
-            }
+            songs[songKey, default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
 
-            // Artist bucket
-            let rawArtist = entry.item.libraryArtist // same primary-artist rule as Library > Artists
+            let rawArtist = entry.item.libraryArtist
             if !rawArtist.isEmpty {
-                let aKey = rawArtist.lowercased()
-                if var ab = artistBuckets[aKey] {
-                    ab.count += 1
-                    ab.secs += secs
-                    if ab.art == nil, let art = entry.item.artworkURL { ab.art = art }
-                    artistBuckets[aKey] = ab
-                } else {
-                    artistBuckets[aKey] = (rawArtist, entry.item.artworkURL, 1, secs)
-                }
+                artists[rawArtist.lowercased(), default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
             }
 
-            // Album bucket
-            if let rawAlbum = entry.item.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !rawAlbum.isEmpty {
-                let alKey = rawAlbum.lowercased()
-                if var alb = albumBuckets[alKey] {
-                    alb.count += 1
-                    alb.secs += secs
-                    if alb.art == nil, let art = entry.item.artworkURL { alb.art = art }
-                    albumBuckets[alKey] = alb
-                } else {
-                    albumBuckets[alKey] = (rawAlbum, rawArtist, entry.item.artworkURL, 1, secs)
-                }
+            if let albumKey = ArtworkStore.albumKey(for: entry.item) {
+                albums[albumKey, default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
             }
         }
 
         let rankMinutesFirst = (metric == .minutes)
-        let topArtists = artistBuckets.values.map {
-            ArtistStats(artistName: $0.name, artworkURL: $0.art, playCount: $0.count, seconds: $0.secs)
-        }.sorted(by: { (a: ArtistStats, b: ArtistStats) in
-            Self.rankByMetric(rankMinutesFirst: rankMinutesFirst,
-                              aSecs: a.seconds, aCount: a.playCount,
-                              bSecs: b.seconds, bCount: b.playCount)
-        })
-
-        let topSongs = songBuckets.values.map {
-            SongStats(track: $0.track, playCount: $0.count, seconds: $0.secs)
-        }.sorted(by: { (a: SongStats, b: SongStats) in
-            Self.rankByMetric(rankMinutesFirst: rankMinutesFirst,
-                              aSecs: a.seconds, aCount: a.playCount,
-                              bSecs: b.seconds, bCount: b.playCount)
-        })
-
-        let topAlbums = albumBuckets.values.map {
-            AlbumStats(albumTitle: $0.title, artistName: $0.artist, artworkURL: $0.art, playCount: $0.count, seconds: $0.secs)
-        }.sorted(by: { (a: AlbumStats, b: AlbumStats) in
-            Self.rankByMetric(rankMinutesFirst: rankMinutesFirst,
-                              aSecs: a.seconds, aCount: a.playCount,
-                              bSecs: b.seconds, bCount: b.playCount)
-        })
-
-        let recentEvents = filtered.prefix(30).map {
-            RecentStreamEvent(id: $0.id,
-                              track: $0.item,
-                              playedAt: $0.playedAt,
-                              seconds: $0.secondsListened ?? $0.item.duration ?? 180)
+        func ranked<S: PlayedStats>(_ stats: [S]) -> [S] {
+            stats.sorted {
+                if $0.seconds == $1.seconds, $0.playCount == $1.playCount { return $0.id < $1.id }
+                return Self.rankByMetric(rankMinutesFirst: rankMinutesFirst,
+                                         aSecs: $0.seconds, aCount: $0.playCount,
+                                         bSecs: $1.seconds, bCount: $1.playCount)
+            }
         }
+        let topArtists = ranked(artists.values.map {
+            ArtistStats(artistName: $0.first.libraryArtist, artworkURL: $0.pictured?.artworkURL,
+                        playCount: $0.count, seconds: $0.seconds)
+        })
+        let topSongs = ranked(songs.values.map {
+            SongStats(track: $0.shown, playCount: $0.count, seconds: $0.seconds)
+        })
+        let topAlbums = ranked(albums.map { key, bucket in
+            AlbumStats(id: key, albumTitle: MediaItem.nonBlank(bucket.first.albumTitle) ?? "",
+                       artistName: bucket.first.libraryArtist, artworkURL: bucket.pictured?.artworkURL,
+                       playCount: bucket.count, seconds: bucket.seconds)
+        })
 
         return StatsSummary(
             totalMinutes: Int((totalSeconds / 60.0).rounded()),
             totalSeconds: totalSeconds,
             totalStreams: filtered.count,
-            uniqueSongs: songBuckets.count,
-            uniqueArtists: artistBuckets.count,
-            uniqueAlbums: albumBuckets.count,
+            uniqueSongs: songs.count,
+            uniqueArtists: artists.count,
+            uniqueAlbums: albums.count,
             streakDays: computeCurrentStreak(activeDays: activeDays, calendar: cal, now: now),
-            hourlySeconds: hourly,
             topArtists: topArtists,
             topSongs: topSongs,
-            topAlbums: topAlbums,
-            recentEvents: recentEvents
+            topAlbums: topAlbums
         )
     }
 
-    /// Minutes-first (or streams-first) ordering with the other metric as
-    /// tiebreak. A free function so the three `sorted` calls type-check
-    /// independently — the nested ternary in the closure timed out the
-    /// solver on device builds.
     private nonisolated static func rankByMetric(rankMinutesFirst: Bool,
                                      aSecs: TimeInterval, aCount: Int,
                                      bSecs: TimeInterval, bCount: Int) -> Bool {
@@ -349,19 +291,13 @@ final class PlayHistoryStore: ObservableObject {
 
     private nonisolated static func computeCurrentStreak(activeDays: Set<DateComponents>, calendar: Calendar, now: Date) -> Int {
         guard !activeDays.isEmpty else { return 0 }
-        let day = now
+        let today = calendar.dateComponents([.year, .month, .day], from: now)
+        let firstOffset = activeDays.contains(today) ? 0 : 1
         var streak = 0
-        for offset in 0..<365 {
-            guard let checkDate = calendar.date(byAdding: .day, value: -offset, to: day) else { break }
-            let comp = calendar.dateComponents([.year, .month, .day], from: checkDate)
-            if activeDays.contains(comp) {
-                streak += 1
-            } else if offset == 0 {
-                // Allow streak to survive if user hasn't listened yet today but listened yesterday
-                continue
-            } else {
-                break
-            }
+        for offset in firstOffset...(firstOffset + activeDays.count) {
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: now),
+                  activeDays.contains(calendar.dateComponents([.year, .month, .day], from: date)) else { break }
+            streak += 1
         }
         return streak
     }

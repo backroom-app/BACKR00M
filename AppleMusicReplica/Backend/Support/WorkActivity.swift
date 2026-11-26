@@ -56,6 +56,9 @@ struct ActivityScan: Sendable, Equatable {
     var done = 0
     var total = 0
     var started = Date()
+
+    var title: String { album.map { "Scanning \($0)" } ?? "Checking the library folder" }
+    var detail: String? { total > 0 ? "\(done) of \(total) songs" : nil }
 }
 
 enum Activity {
@@ -107,7 +110,6 @@ enum Activity {
 
     private static let state = Locked(State())
 
-    @discardableResult
     static func begin(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject) -> UInt64 {
         let item = ActivityItem(key: .init(kind: kind, tag: tag, subject: subject), time: Date())
         let (token, hop) = state.withLock { state -> (UInt64, Bool) in
@@ -179,19 +181,18 @@ enum Activity {
         if hop { publish() }
     }
 
-    static func setWatched(_ watched: Bool) {
+    fileprivate static func setWatched(_ watched: Bool) {
         state.withLock { $0.watched = watched }
     }
 
-    static func take() -> Snapshot {
-        let snapshot = state.withLock { state -> Snapshot in
+    fileprivate static func take() -> Snapshot {
+        var snapshot = state.withLock { state -> Snapshot in
             state.hopPending = false
             return Snapshot(running: Array(state.running.values), recent: state.recent,
                             scan: state.scan, scanFinished: state.scanFinished)
         }
-        var sorted = snapshot
-        sorted.running.sort { $0.time < $1.time }
-        return sorted
+        snapshot.running.sort { $0.time < $1.time }
+        return snapshot
     }
 
     private static func publish() {
@@ -263,9 +264,7 @@ final class ActivityFeed {
         let snapshot = Activity.take()
         var now = Self.fold(snapshot.running.map { Self.row($0, running: true) })
         if let scan = snapshot.scan {
-            let title = scan.album.map { "Scanning \($0)" } ?? "Checking the library folder"
-            let detail = scan.total > 0 ? "\(scan.done) of \(scan.total) songs" : nil
-            now.insert(ActivityRow(title: title, detail: detail, count: 1, time: scan.started), at: 0)
+            now.insert(ActivityRow(title: scan.title, detail: scan.detail, count: 1, time: scan.started), at: 0)
         }
         running = now
         recent = Self.fold(snapshot.recent.map { Self.row($0, running: false) })
@@ -275,7 +274,7 @@ final class ActivityFeed {
         lastPublish = Date()
     }
 
-    func publishSoon() async {
+    fileprivate func publishSoon() async {
         let wait = Activity.publishEvery - Date().timeIntervalSince(lastPublish)
         if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
         refresh()

@@ -92,9 +92,9 @@ final class KaraokeAndLockScreenTests: XCTestCase {
     /// Taylor Swift's music.apple.com artist page (ROUND 46 probe).
     private static let logoFixture =
         #"{"someOtherKey":1},"artistLogo":{"dictionary":{"bgColor":"000000","hasP3":false,"height":1264,"# +
-        #"textColor1":"ffffff","textColor2":"010c7b","textColor3":"0217ea","# +
-        #"textColor4":"032259","url":"https://is1-ssl.mzstatic.com/image/thumb/lPXHgVOK2LRp_AkQZj_K8A/{w}x{h}{c}.{f}","# +
-        #"width":4826},"cropStyle":"bb"},"circleArtwork":{"dictionary":{"bgColor":"070706"}}"#
+        #""textColor1":"ffffff","textColor2":"010c7b","textColor3":"0217ea","# +
+        #""textColor4":"032259","url":"https://is1-ssl.mzstatic.com/image/thumb/lPXHgVOK2LRp_AkQZj_K8A/{w}x{h}{c}.{f}","# +
+        #""width":4826},"cropStyle":"bb"},"circleArtwork":{"dictionary":{"bgColor":"070706"}}"#
 
     func testLogoParserExtractsTemplateAndHeight() {
         let (template, height) = AppleArtistPageFetch.parseArtistLogo(Self.logoFixture)

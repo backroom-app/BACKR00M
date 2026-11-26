@@ -65,11 +65,10 @@ struct ImagePayload: @unchecked Sendable {
 }
 
 enum ImageOrigin: String, Sendable {
-    case memory, disk, decode
+    case disk, decode
 
     var shown: String {
         switch self {
-        case .memory: "From memory"
         case .disk: "From disk"
         case .decode: "Decoded"
         }
@@ -86,12 +85,21 @@ struct ImageResult: Sendable {
     }
 }
 
-final class ImageStore: @unchecked Sendable {
+final class ImageStore: Sendable {
     static let shared = ImageStore(costLimit: 160 * 1024 * 1024)
 
     private struct Group: Hashable {
         let source: ImageSource
         let variant: ImageVariant
+
+        init(source: ImageSource, variant: ImageVariant) {
+            self.source = source
+            self.variant = variant
+        }
+
+        init(_ key: ImageKey) {
+            self.init(source: key.source, variant: key.variant)
+        }
     }
 
     private struct Entry {
@@ -99,15 +107,56 @@ final class ImageStore: @unchecked Sendable {
         var used: UInt64
     }
 
-    private let lock = NSLock()
+    private struct Flight {
+        let id: UInt64
+        let task: Task<ImagePayload?, Never>
+    }
+
+    private struct State {
+        var entries: [ImageKey: Entry] = [:]
+        var sizes: [Group: Set<Int>] = [:]
+        var inFlight: [ImageKey: Flight] = [:]
+        var totalCost = 0
+        var clock: UInt64 = 0
+        var hits = 0
+        var misses = 0
+
+        mutating func counted(_ payload: ImagePayload?) -> ImagePayload? {
+            if payload != nil { hits += 1 }
+            return payload
+        }
+
+        mutating func touch(_ key: ImageKey) -> ImagePayload? {
+            guard var entry = entries[key] else { return nil }
+            clock += 1
+            entry.used = clock
+            entries[key] = entry
+            return entry.payload
+        }
+
+        mutating func insert(_ payload: ImagePayload, for key: ImageKey, costLimit: Int) {
+            drop(key)
+            clock += 1
+            entries[key] = Entry(payload: payload, used: clock)
+            sizes[Group(key), default: []].insert(key.pixels)
+            totalCost += payload.cost
+            while totalCost > costLimit, entries.count > 1,
+                  let oldest = entries.min(by: { $0.value.used < $1.value.used })?.key {
+                drop(oldest)
+            }
+        }
+
+        mutating func drop(_ key: ImageKey) {
+            guard let entry = entries.removeValue(forKey: key) else { return }
+            totalCost -= entry.payload.cost
+            let group = Group(key)
+            sizes[group]?.remove(key.pixels)
+            if sizes[group]?.isEmpty == true { sizes[group] = nil }
+        }
+    }
+
     private let costLimit: Int
-    private var entries: [ImageKey: Entry] = [:]
-    private var sizes: [Group: Set<Int>] = [:]
-    private var running: [ImageKey: Task<ImagePayload?, Never>] = [:]
-    private var totalCost = 0
-    private var clock: UInt64 = 0
-    private var hits = 0
-    private var misses = 0
+    private let state = Locked(State())
 
     init(costLimit: Int) {
         self.costLimit = costLimit
@@ -118,11 +167,14 @@ final class ImageStore: @unchecked Sendable {
     }
 
     func cached(_ key: ImageKey) -> ImagePayload? {
-        lock.withLock { counted(touch(key)) }
+        state.withLock { s in
+            let hit = s.touch(key)
+            return s.counted(hit)
+        }
     }
 
     var row: CacheRow {
-        lock.withLock { CacheRow(name: "Images", entries: entries.count, hits: hits, misses: misses) }
+        state.withLock { CacheRow(name: "Images", entries: $0.entries.count, hits: $0.hits, misses: $0.misses) }
     }
 
     func image(_ key: ImageKey) -> UIImage? {
@@ -130,38 +182,45 @@ final class ImageStore: @unchecked Sendable {
     }
 
     func largest(_ source: ImageSource, _ variant: ImageVariant) -> (pixels: Int, payload: ImagePayload)? {
-        lock.withLock {
-            guard let pixels = sizes[Group(source: source, variant: variant)]?.max(),
-                  let payload = counted(touch(ImageKey(source: source, pixels: pixels, variant: variant))) else { return nil }
+        state.withLock { s in
+            guard let pixels = s.sizes[Group(source: source, variant: variant)]?.max() else { return nil }
+            let hit = s.touch(ImageKey(source: source, pixels: pixels, variant: variant))
+            guard let payload = s.counted(hit) else { return nil }
             return (pixels, payload)
         }
     }
 
+    func largestPixels(_ source: ImageSource, _ variant: ImageVariant) -> Int? {
+        state.withLock { $0.sizes[Group(source: source, variant: variant)]?.max() }
+    }
+
     func isLoading(_ key: ImageKey) -> Bool {
-        lock.withLock { running[key] != nil }
+        state.withLock { $0.inFlight[key] != nil }
     }
 
     func running(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
-        lock.withLock {
-            running.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value
+        state.withLock {
+            $0.inFlight.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value.task
         }
     }
 
     func put(_ payload: ImagePayload, for key: ImageKey) {
-        lock.withLock { insert(payload, for: key) }
+        let costLimit = costLimit
+        state.withLock { $0.insert(payload, for: key, costLimit: costLimit) }
     }
 
     func remove(_ source: ImageSource) {
-        lock.withLock {
-            for key in entries.keys where key.source == source { drop(key) }
+        state.withLock { s in
+            for key in s.entries.keys where key.source == source { s.drop(key) }
+            for key in s.inFlight.keys where key.source == source { s.inFlight[key] = nil }
         }
     }
 
-    func removeAll() {
-        lock.withLock {
-            entries.removeAll()
-            sizes.removeAll()
-            totalCost = 0
+    private func removeAll() {
+        state.withLock { s in
+            s.entries.removeAll()
+            s.sizes.removeAll()
+            s.totalCost = 0
         }
     }
 
@@ -176,61 +235,34 @@ final class ImageStore: @unchecked Sendable {
     func start(_ key: ImageKey,
                priority: TaskPriority = .userInitiated,
                _ work: @escaping @Sendable () async -> ImageResult?) -> Task<ImagePayload?, Never> {
-        lock.withLock {
-            if let existing = running[key] { return existing }
-            if let hit = touch(key) { return Task { hit } }
+        state.withLock { s in
+            if let existing = s.inFlight[key] { return existing.task }
+            let found = s.touch(key)
+            if let hit = s.counted(found) { return Task { hit } }
+            s.misses += 1
+            s.clock += 1
+            let id = s.clock
             let task = Task.detached(priority: priority) { [self] () -> ImagePayload? in
                 let started = CFAbsoluteTimeGetCurrent()
                 let token = Activity.begin(.artwork, key.variant.rawValue, key.source.subject)
                 let result = await work()
                 Activity.end(token, detail: result?.origin.shown ?? "Not found")
-                finish(key, result?.payload)
+                finish(key, id, result?.payload)
                 if let result { Self.note(key, result.origin, since: started) }
                 return result?.payload
             }
-            running[key] = task
+            s.inFlight[key] = Flight(id: id, task: task)
             return task
         }
     }
 
-    private func finish(_ key: ImageKey, _ payload: ImagePayload?) {
-        lock.withLock {
-            running[key] = nil
-            if let payload { insert(payload, for: key) }
+    private func finish(_ key: ImageKey, _ id: UInt64, _ payload: ImagePayload?) {
+        let costLimit = costLimit
+        state.withLock { s in
+            guard s.inFlight[key]?.id == id else { return }
+            s.inFlight[key] = nil
+            if let payload { s.insert(payload, for: key, costLimit: costLimit) }
         }
-    }
-
-    private func counted(_ payload: ImagePayload?) -> ImagePayload? {
-        if payload == nil { misses += 1 } else { hits += 1 }
-        return payload
-    }
-
-    private func touch(_ key: ImageKey) -> ImagePayload? {
-        guard var entry = entries[key] else { return nil }
-        clock += 1
-        entry.used = clock
-        entries[key] = entry
-        return entry.payload
-    }
-
-    private func insert(_ payload: ImagePayload, for key: ImageKey) {
-        drop(key)
-        clock += 1
-        entries[key] = Entry(payload: payload, used: clock)
-        sizes[Group(source: key.source, variant: key.variant), default: []].insert(key.pixels)
-        totalCost += payload.cost
-        while totalCost > costLimit, entries.count > 1,
-              let oldest = entries.min(by: { $0.value.used < $1.value.used })?.key {
-            drop(oldest)
-        }
-    }
-
-    private func drop(_ key: ImageKey) {
-        guard let entry = entries.removeValue(forKey: key) else { return }
-        totalCost -= entry.payload.cost
-        let group = Group(source: key.source, variant: key.variant)
-        sizes[group]?.remove(key.pixels)
-        if sizes[group]?.isEmpty == true { sizes[group] = nil }
     }
 
     private static func note(_ key: ImageKey, _ origin: ImageOrigin, since started: CFAbsoluteTime) {
@@ -242,17 +274,17 @@ final class ImageStore: @unchecked Sendable {
 }
 
 extension ImageStore {
-    nonisolated static func decode(_ data: Data, maxPixel: Int) -> UIImage? {
+    static func decode(_ data: Data, maxPixel: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return UIImage(data: data) }
         return thumbnail(source, maxPixel: maxPixel) ?? UIImage(data: data)
     }
 
-    nonisolated static func decodeFile(atPath path: String, maxPixel: Int) -> UIImage? {
+    static func decodeFile(atPath path: String, maxPixel: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
         return thumbnail(source, maxPixel: maxPixel)
     }
 
-    private nonisolated static func thumbnail(_ source: CGImageSource, maxPixel: Int) -> UIImage? {
+    private static func thumbnail(_ source: CGImageSource, maxPixel: Int) -> UIImage? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
@@ -263,7 +295,7 @@ extension ImageStore {
         return UIImage(cgImage: cg)
     }
 
-    nonisolated static func fetchRemote(_ url: URL,
+    static func fetchRemote(_ url: URL,
                                         request: URLRequest? = nil,
                                         maxPixel: Int,
                                         keepOnDisk: Bool) async -> (image: UIImage, origin: ImageOrigin)? {
@@ -271,7 +303,7 @@ extension ImageStore {
             return (image, .disk)
         }
         guard let (data, response) = try? await URLSession.shared.data(for: request ?? URLRequest(url: url)),
-              (response as? HTTPURLResponse)?.statusCode ?? 200 < 400,
+              ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400,
               let image = decode(data, maxPixel: maxPixel) else { return nil }
         if keepOnDisk {
             Work.later(.utility) { saveDiskData(data, for: url) }
@@ -279,29 +311,29 @@ extension ImageStore {
         return (image, .decode)
     }
 
-    private nonisolated static let diskLimit = 64_000_000
+    private static let diskLimit = 64_000_000
 
-    private nonisolated static var diskFolder: URL {
+    private static var diskFolder: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("NowPlayingArtwork", isDirectory: true)
     }
 
-    private nonisolated static func diskURL(for url: URL) -> URL {
+    private static func diskURL(for url: URL) -> URL {
         let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
         return diskFolder.appendingPathComponent(digest.map { String(format: "%02x", $0) }.joined())
     }
 
-    nonisolated static func diskData(for url: URL) -> Data? {
+    private static func diskData(for url: URL) -> Data? {
         try? Data(contentsOf: diskURL(for: url))
     }
 
-    nonisolated static func saveDiskData(_ data: Data, for url: URL) {
+    private static func saveDiskData(_ data: Data, for url: URL) {
         try? FileManager.default.createDirectory(at: diskFolder, withIntermediateDirectories: true)
         guard (try? data.write(to: diskURL(for: url), options: .atomic)) != nil else { return }
         pruneDisk()
     }
 
-    private nonisolated static func pruneDisk() {
+    private static func pruneDisk() {
         let fm = FileManager.default
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
         guard let files = try? fm.contentsOfDirectory(at: diskFolder, includingPropertiesForKeys: keys,
