@@ -47,8 +47,6 @@ final class PlaybackResolver {
         }
     }
 
-    /// A playable, full-length item for any search row. Local files and module
-    /// rows are already playable and pass straight through.
     func resolveFullLength(_ item: MediaItem) async throws -> MediaItem {
         switch item.source {
         case .localFile, .moduleTrack, .createTrack:
@@ -92,22 +90,14 @@ final class PlaybackResolver {
         throw failure ?? ResolveError.noMatch
     }
 
-    /// The sources to try, best audio first. Falls back to just the row itself
-    /// when Search no longer holds the group (its cache is small and evicts).
     private func playbackCandidates(for item: MediaItem) -> [MediaItem] {
         let ranked = SearchService.shared.playbackCandidates(for: item)
         return ranked.isEmpty ? [item] : ranked
     }
 
-    /// Turn one of a recording's sources into something playable.
-    ///
-    /// The *metadata* always comes from `display` — the best-described row —
-    /// so switching which source supplies the audio never changes what the row
-    /// or the player reads as.
     private func resolve(_ candidate: MediaItem, presentingAs display: MediaItem) async throws -> MediaItem {
         switch candidate.source {
         case .localFile, .moduleTrack, .createTrack:
-            // Already playable: a bundled-module row needs no lookup.
             return candidate.id == display.id ? candidate : Self.rebadge(candidate, as: display)
         case .catalogTrack:
             // Apple and Deezer rows hold only a 30-second preview; find the
@@ -116,7 +106,6 @@ final class PlaybackResolver {
         }
     }
 
-    /// The same audio source wearing `display`'s title, artist and artwork.
     private static func rebadge(_ candidate: MediaItem, as display: MediaItem) -> MediaItem {
         MediaItem(
             id: display.id,
@@ -132,13 +121,9 @@ final class PlaybackResolver {
         )
     }
 
-    /// Search the playback module for the display row's recording and return it
-    /// re-badged as that row.
     private func resolveViaModule(_ item: MediaItem) async throws -> MediaItem {
         guard let module = playbackModule() else { throw ResolveError.noSource }
 
-        // Catalog titles/artists are canonical, so this is a much better query
-        // than whatever the user typed.
         let query = "\(item.artistName) \(item.title)"
         let tracks = try await engine.searchTracks(moduleID: module.moduleID,
                                                    query: query,
@@ -164,26 +149,16 @@ final class PlaybackResolver {
         return resolved
     }
 
-    // MARK: - Module choice
-
     private func playbackModule() -> ModuleInfo? {
-        // Deliberately the registry's single answer, not a local list: Search
-        // merges rows using this same module, so they stay in step.
         registry.playbackSource
     }
 
-    // MARK: - Matching
-
-    /// Words that mark a *different* version of the song. A catalog row is
-    /// asking for the album recording, so a remix/cover/live take is wrong
-    /// unless the catalog title itself says so.
     private static let versionNoise: Set<String> = [
         "remix", "cover", "live", "karaoke", "instrumental", "sped", "nightcore",
         "8d", "lyric", "lyrics", "reaction", "tutorial", "slowed", "reverb",
         "edit", "mix", "mashup", "acoustic", "demo", "teaser", "trailer",
     ]
 
-    /// Tokens that carry no identifying weight.
     private static let stopWords: Set<String> = [
         "the", "a", "an", "and", "of", "feat", "ft", "featuring", "with",
         "official", "video", "audio", "hd", "hq", "mv", "topic", "provided",
@@ -198,11 +173,6 @@ final class PlaybackResolver {
                 best = (candidate, score)
             }
         }
-        // Confidence needs BOTH sides: title words count 1, artist words
-        // 2, threshold 3 — one title word + one artist word. Title alone
-        // ("Hello" matching "Hello" by a different artist) scores 1 and
-        // is rejected; we would rather report no match than play the
-        // wrong song. YouTube titles that carry the artist count it.
         guard let best, best.score >= 3,
               sharesArtist(catalog: item, candidate: best.track) else { return nil }
         return best.track
