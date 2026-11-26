@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import QuartzCore
 
 struct LocalAlbum: Identifiable, Equatable, Sendable {
     let id: String
@@ -8,6 +7,16 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     let artistName: String
     let artworkURL: URL?
     let tracks: [MediaItem]
+
+    static func id(forKey key: String) -> String { "album.\(key)" }
+
+    func replacing(artworkURL: URL?) -> LocalAlbum {
+        LocalAlbum(id: id, title: title, artistName: artistName, artworkURL: artworkURL, tracks: tracks)
+    }
+
+    func replacing(tracks: [MediaItem]) -> LocalAlbum {
+        LocalAlbum(id: id, title: title, artistName: artistName, artworkURL: artworkURL, tracks: tracks)
+    }
 
     var duration: TimeInterval {
         tracks.reduce(0) { $0 + ($1.duration ?? 0) }
@@ -21,7 +30,7 @@ enum ArtistCredits {
         var names = Set<String>()
         for t in tracks {
             for raw in [t.artistName, t.albumArtistName ?? ""] {
-                let n = fold(raw)
+                let n = raw.tagFolded
                 if !n.isEmpty, !n.contains(", ") { names.insert(n) }
             }
         }
@@ -35,7 +44,7 @@ enum ArtistCredits {
         let names = override ?? known.current
         for n in stride(from: parts.count - 1, through: 1, by: -1) {
             let head = parts[..<n].joined(separator: ", ")
-            if names.contains(fold(head)) { return head }
+            if names.contains(head.tagFolded) { return head }
         }
         return trimmed
     }
@@ -52,10 +61,6 @@ enum ArtistCredits {
         return names
     }
 
-    private static func fold(_ s: String) -> String {
-        s.trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-    }
 }
 
 extension MediaItem {
@@ -103,7 +108,7 @@ final class MediaLibrary: ObservableObject {
         return albums.indices.sorted { newest[$0] > newest[$1] }
     }
 
-    private(set) var isFullyLoaded = false
+    private var isFullyLoaded = false
     private var fullLoad: Task<Void, Never>?
 
     func ready() async {
@@ -168,16 +173,21 @@ final class MediaLibrary: ObservableObject {
                 } else { what = "order" }
             }
         }
-        let callers = Thread.callStackSymbols.dropFirst(3).prefix(3)
-            .map { $0.split(separator: " ", omittingEmptySubsequences: true).dropFirst(3).first.map(String.init) ?? "?" }
+        let callers = Self.callers(Thread.callStackSymbols, skip: 3, take: 3)
         TouchLog.log("library albums changed n=\(changed) of \(new.count) was \(old.count) first=\(title) what=\(what) by \(callers.joined(separator: " < "))")
+    }
+    #endif
+
+    #if DEBUG
+    nonisolated static func callers(_ symbols: [String], skip: Int, take: Int) -> [String] {
+        symbols.dropFirst(skip).prefix(take)
+            .map { $0.split(separator: " ", omittingEmptySubsequences: true).dropFirst(3).first.map(String.init) ?? "?" }
     }
     #endif
 
     nonisolated static func databaseChanged() {
         #if DEBUG
-        let callers = Thread.callStackSymbols.dropFirst(1).prefix(4)
-            .map { $0.split(separator: " ", omittingEmptySubsequences: true).dropFirst(3).first.map(String.init) ?? "?" }
+        let callers = callers(Thread.callStackSymbols, skip: 1, take: 4)
         TouchLog.log("library reload asked by \(callers.joined(separator: " < "))")
         #endif
         Task { @MainActor in shared.scheduleRepublish() }
@@ -308,7 +318,9 @@ final class MediaLibrary: ObservableObject {
             publishedFingerprint = finalPrint
         }
         hasScannedOnce = true
-        print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
+        #if DEBUG
+        TouchLog.log("library incremental scan finished: \(tracks.count) tracks -> \(albums.count) albums")
+        #endif
     }
 
     func republishCachedLibrary() async {
@@ -349,8 +361,7 @@ final class MediaLibrary: ObservableObject {
             guard let art = album.tracks
                 .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
             else { return album }
-            return LocalAlbum(id: album.id, title: album.title, artistName: album.artistName,
-                              artworkURL: art, tracks: album.tracks)
+            return album.replacing(artworkURL: art)
         }
     }
 
@@ -379,10 +390,6 @@ final class MediaLibrary: ObservableObject {
         await refresh(forceScan: true)
     }
 
-    func rescanIfNeeded(urls: [URL]) async {
-        await refresh()
-    }
-
     nonisolated static func folderAlbumName(for item: MediaItem) -> String? {
         guard let url = item.localFileURL else { return nil }
         let parent = url.deletingLastPathComponent()
@@ -405,9 +412,7 @@ final class MediaLibrary: ObservableObject {
 
     nonisolated static func groupingKey(for item: MediaItem) -> String {
         if let ov = DatabaseStore.tagOverride(for: item), ov.albumTitle != nil {
-            let merged = DatabaseStore.applyingOverride(
-                to: item, overrides: [DatabaseStore.overrideKey(for: item): ov])
-            return ArtworkStore.albumKey(for: merged) ?? ""
+            return ArtworkStore.albumKey(for: DatabaseStore.applyingFields(ov, to: item)) ?? ""
         }
         if let folder = folderAlbumName(for: item),
            let folderArtist = folderAlbumArtist(for: item) {
@@ -573,7 +578,7 @@ final class MediaLibrary: ObservableObject {
             var artCounts: [URL: Int] = [:]
             for url in sorted.compactMap(\.artworkURL) { artCounts[url, default: 0] += 1 }
             return LocalAlbum(
-                id: "album.\(key.isEmpty ? title.lowercased() : key)",
+                id: LocalAlbum.id(forKey: key.isEmpty ? title.lowercased() : key),
                 title: title,
                 artistName: artistName,
                 artworkURL: artCounts.max { $0.value < $1.value }?.key,
@@ -587,19 +592,19 @@ final class MediaLibrary: ObservableObject {
     private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
         func isFileBacked(_ album: LocalAlbum) -> Bool { album.tracks.allSatisfy { $0.source.isLocalFile } }
         func songKey(_ item: MediaItem) -> String {
-            foldedAlbumIdentity(OfflineDownloadManager.sanitizedDownloadTitle(item.title))
+            OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
         }
         var result = albums
         let localIndices = result.indices.filter { isFileBacked(result[$0]) }
         guard !localIndices.isEmpty else { return albums }
         var dropped = Set<Int>()
         for i in result.indices where !isFileBacked(result[i]) {
-            let title = foldedAlbumIdentity(result[i].title)
+            let title = result[i].title.tagFolded
             let artists = foldedAlbumArtists(result[i])
             guard let li = localIndices.first(where: { li in
                 let local = result[li]
                 let localArtists = foldedAlbumArtists(local)
-                return foldedAlbumIdentity(local.title) == title
+                return local.title.tagFolded == title
                     && (localArtists.isEmpty || artists.isEmpty || !localArtists.isDisjoint(with: artists))
             }) else { continue }
             let local = result[li]
@@ -610,22 +615,16 @@ final class MediaLibrary: ObservableObject {
                     ($0.discNumber ?? 1, $0.trackNumber ?? Int.max, $0.title)
                         < ($1.discNumber ?? 1, $1.trackNumber ?? Int.max, $1.title)
                 }
-                result[li] = LocalAlbum(id: local.id, title: local.title, artistName: local.artistName,
-                                        artworkURL: local.artworkURL, tracks: merged)
+                result[li] = local.replacing(tracks: merged)
             }
             dropped.insert(i)
         }
         return result.indices.filter { !dropped.contains($0) }.map { result[$0] }
     }
 
-    private nonisolated static func foldedAlbumIdentity(_ raw: String) -> String {
-        raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-    }
-
     private nonisolated static func foldedAlbumArtists(_ album: LocalAlbum) -> Set<String> {
         Set(album.artistName.split(separator: ",")
-            .map { foldedAlbumIdentity(String($0)) }
+            .map { String($0).tagFolded }
             .filter { !$0.isEmpty && $0 != "various artists" })
     }
 }
@@ -636,16 +635,9 @@ extension MediaLibrary {
         let albumTitle: String
     }
 
-    private nonisolated static func duplicateFold(_ raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        let folded = trimmed.folding(options: [.diacriticInsensitive, .caseInsensitive],
-                                     locale: nil)
-        return folded
-    }
-
     private nonisolated static func duplicateKey(of track: MediaItem) -> String? {
-        let title = duplicateFold(track.title)
-        let artist = duplicateFold(track.artistName)
+        let title = track.title.tagFolded
+        let artist = track.artistName.tagFolded
         guard !title.isEmpty, !artist.isEmpty else { return nil }
         return title + "\n" + artist
     }
@@ -684,7 +676,7 @@ extension MediaLibrary {
         if let own = albums.first(where: { $0.tracks.contains { $0.id == track.id } }) { return own }
         let key = Self.groupingKey(for: track)
         guard !key.isEmpty else { return nil }
-        return albums.first { $0.id == "album.\(key)" }
+        return albums.first { $0.id == LocalAlbum.id(forKey: key) }
     }
 
     func artistName(for track: MediaItem) -> String? {
