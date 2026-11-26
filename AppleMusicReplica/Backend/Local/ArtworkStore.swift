@@ -94,7 +94,7 @@ enum ArtworkStore {
         )
         let file = slotArtworkFile(key: key, disc: max(1, disc),
                                    contentID: stableHash(data),
-                                   ext: ext ?? String(artworkFileExtension(for: data).dropFirst()))
+                                   ext: ext ?? artworkFileExtension(for: data))
         if FileManager.default.fileExists(atPath: file.path) { return file }
         guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
         return file
@@ -106,7 +106,7 @@ enum ArtworkStore {
             at: artworkFolder, withIntermediateDirectories: true
         )
         let file = artworkFolder.appendingPathComponent(
-            "F\(stableHash(path))\(artworkFileExtension(for: data))")
+            "F\(stableHash(path)).\(artworkFileExtension(for: data))")
         if FileManager.default.fileExists(atPath: file.path) { return file }
         guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
         return file
@@ -141,7 +141,7 @@ enum ArtworkStore {
 
     private static func artworkFileExtension(for data: Data) -> String {
         let isPNG = data.starts(with: [0x89, 0x50, 0x4E, 0x47])
-        return isPNG ? ".png" : ".jpg"
+        return isPNG ? "png" : "jpg"
     }
 
     /// Stable (launch-independent) FNV-1a hash — Swift's `Hasher` is randomly
@@ -233,7 +233,7 @@ enum ArtworkStore {
         var byAlbum: [String: [Int: [String]]] = [:]
         for (path, entry) in entries {
             guard let key = albumKey(for: entry.item) else { continue }
-            let disc = entry.item.discNumber ?? 1
+            let disc = entry.item.coverDisc
             byAlbum[key, default: [:]][disc, default: []].append(path)
         }
 
@@ -442,7 +442,7 @@ enum ArtworkStore {
         var rowsByDisc: [String: [Int: [String: Int]]] = [:]
         for entry in entries.values {
             guard let key = albumKey(for: entry.item) else { continue }
-            let disc = entry.item.discNumber ?? 1
+            let disc = entry.item.coverDisc
             guard let identity = entry.item.artworkURL.flatMap({ slotIdentity(from: $0) }) else { continue }
             rowsByDisc[key, default: [:]][disc, default: [:]][identity.contentID, default: 0] += 1
         }
