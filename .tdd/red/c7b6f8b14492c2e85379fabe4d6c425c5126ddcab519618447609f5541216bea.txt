@@ -1,0 +1,6 @@
+test: scripts/tests/one-state.test.sh
+time: 2026-11-26T06:33:47Z
+head: a374dad31095a2c56945e32f75359b25b8d5443a
+exit: 1
+failure:
+one-state guard missed: func probe() { LibraryState.shared.apply(.playlists([])) }
