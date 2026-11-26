@@ -219,4 +219,18 @@ final class StoreTests: XCTestCase {
         let value = try await reader.value("k") { _ in 9 }
         XCTAssertEqual(value, 9)
     }
+
+    func testRestoreReadsTheSavedCopyWithoutStartingALoad() async {
+        let directory = scratch()
+        let writer = makeStore(directory)
+        writer.put(7, for: "k")
+        await Work.io.flush()
+        let reader = makeStore(directory)
+        let restored = await reader.restore("k")
+        XCTAssertEqual(restored, 7)
+        XCTAssertEqual(reader.cached("k").value, 7)
+        let missing = await reader.restore("missing")
+        XCTAssertNil(missing)
+        XCTAssertFalse(reader.isLoading("missing"))
+    }
 }
