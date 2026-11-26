@@ -55,6 +55,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Provider lists come from `SearchProviderID.allCases`; timing logs go through `amrTimingLog` (Backend Search, Modules, Create, Support) | swiftlint `no_hand_provider_list`, `one_timing_log` |
 | iTunes search and lookup requests go through `ITunesProvider.results` (Backend Search, Modules, Create, Support) | swiftlint `one_itunes_api` |
 | Apple artwork templates are filled only by `SearchHTTP.filled` (Backend Search, Modules, Create, Support) | swiftlint `one_artwork_template` |
+| Search's same-recording rules live in the Foundation-only `CatalogIdentity.swift` | `scripts/tests/catalog-identity.test.sh` (gate) |
 | Web text scraped from pages is cleaned only by `HTMLText` (Backend Search, Modules, Create, Support) | swiftlint `one_html_text` |
 | No new code comments | pre-write hook; swiftlint `no_comments_in_cleaned_files` for the Backend files already cleaned (Create, Support, most of Search and Modules) |
 | Phone builds and tests queue on their own lock (`/tmp/amr-phone.lockfile` in `sign-install.sh` / `unit-tests.sh`): never wait with a `while pgrep` loop (the loops match each other and wait forever) | `scripts/no-build-wait-loops.sh` + test (gate) |
