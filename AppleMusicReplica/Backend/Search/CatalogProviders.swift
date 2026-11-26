@@ -16,7 +16,8 @@ struct ITunesProvider: SearchProvider {
         components.scheme = "https"
         components.host = "itunes.apple.com"
         components.path = "/" + endpoint.rawValue
-        components.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
+        components.queryItems = query.merging(["country": AppleStorefront.code]) { mine, _ in mine }
+            .sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         guard let url = components.plusSafeURL else { throw SearchError.malformed(what) }
         guard let root = try await SearchHTTP.jsonObject(url) as? [String: Any],
               let results = root["results"] as? [[String: Any]] else {
@@ -218,7 +219,7 @@ struct AppleArtistPage: Sendable, Codable {
 
 enum AppleArtistPageFetch {
     static func html(artistID: String) async -> String? {
-        guard let html = await ModuleRegistry.shared.webPage("us/artist/x/\(artistID)?uo=4"),
+        guard let html = await ModuleRegistry.shared.webPage("\(AppleStorefront.code)/artist/x/\(artistID)?uo=4"),
               html.count > 50_000 else { return nil }
         return html
     }
