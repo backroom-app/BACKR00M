@@ -18,6 +18,10 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
         LocalAlbum(id: id, title: title, artistName: artistName, artworkURL: artworkURL, tracks: tracks)
     }
 
+    var year: Int? {
+        tracks.compactMap(\.year).max()
+    }
+
     var duration: TimeInterval {
         tracks.reduce(0) { $0 + ($1.duration ?? 0) }
     }
