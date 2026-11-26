@@ -312,7 +312,11 @@ enum DatabaseStore {
         guard let index = records.firstIndex(where: { $0.id == recordID }) else { return }
         let record = records.remove(at: index)
         saveMergeRecords(records)
-        let map = loadTagOverrides()
+        let updates = unmergeUpdates(record, overrides: loadTagOverrides())
+        if !updates.isEmpty { setTagOverrides(updates) }
+    }
+
+    static func unmergeUpdates(_ record: MergeRecord, overrides map: [String: TagOverride]) -> [String: TagOverride?] {
         var updates: [String: TagOverride?] = [:]
         for member in record.members {
             guard var ov = map[canonicalOverrideKey(member.key)] else { continue }
@@ -324,7 +328,7 @@ enum DatabaseStore {
             ov.albumArtistName = member.previousAlbumArtist
             updates[canonicalOverrideKey(member.key)] = (ov == TagOverride()) ? nil : ov
         }
-        if !updates.isEmpty { setTagOverrides(updates) }
+        return updates
     }
 
     static func applyingOverride(to item: MediaItem,
