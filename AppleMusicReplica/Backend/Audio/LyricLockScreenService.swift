@@ -13,11 +13,31 @@ final class LyricLockScreenService {
     private var noSyncedLyricsIDs: Set<String> = []
     private var trackedItem: MediaItem?
     private var lastTime: TimeInterval = 0
+    private var switchCancellable: AnyCancellable?
 
     private init() {}
 
+    func follow(_ player: PlaybackCoordinator) {
+        switchCancellable = ModSettings.shared.$lockScreenLyrics
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self, weak player] on in
+                guard let self, let player else { return }
+                if on, let track = player.currentTrack {
+                    self.startMonitoring(player: player, track: track)
+                } else if !on {
+                    self.stopMonitoring()
+                }
+                player.republishNowPlaying()
+            }
+    }
+
     func startMonitoring(player: PlaybackCoordinator, track: MediaItem) {
-        guard ModSettings.shared.lockScreenLyrics else { return }
+        guard ModSettings.shared.lockScreenLyrics else {
+            stopMonitoring()
+            return
+        }
         guard track.id != trackID else { return }
         stopMonitoring()
         trackID = track.id
