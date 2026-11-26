@@ -32,6 +32,10 @@ final class SpotifyClient: ObservableObject {
 
     private init() {}
 
+    nonisolated static func searchLimit(_ wanted: Int) -> Int {
+        min(max(wanted, 1), 50)
+    }
+
     func ranking(for query: String, limit: Int) async -> [String] {
         guard SpotifySettings.shared.isConfigured else { return [] }
         let tracks = await search(query, limit: limit)
@@ -52,7 +56,7 @@ final class SpotifyClient: ObservableObject {
             query: [
                 URLQueryItem(name: "q", value: query),
                 URLQueryItem(name: "type", value: "track"),
-                URLQueryItem(name: "limit", value: String(min(max(limit, 1), 50))),
+                URLQueryItem(name: "limit", value: String(Self.searchLimit(limit))),
             ]
         ) else { return [] }
 
