@@ -60,6 +60,13 @@ custom_rules:
     excluded: "MusicModels\\.swift"
     message: "Use MediaItem.coverArtist."
     severity: error
+  no_task_sleep:
+    excluded: "Views/(Settings/Chroma|MCUI)/"
+    name: "Fixed-time wait"
+    regex: "\\bTask\\.sleep\\b"
+    match_kinds: [identifier, typeidentifier]
+    message: "Waiting for time hides a timing bug. Await the real event (batch finished, animation completion, state change)."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"
