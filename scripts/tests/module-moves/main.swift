@@ -18,5 +18,12 @@ expect(ModuleMoves.current("https://raw.githubusercontent.com/gliddd4/backroom-y
        ModuleMoves.youtubeMusicDirect, "the move lands on the catalog's YouTube address")
 check(ModuleMoves.hiddenFromSearch.contains("internet-archive-audio"), "the retired archive module stays out of search")
 
+expect(ModuleMoves.current("https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js"),
+       "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js",
+       "Web Catalog installed from the personal account moves to the Backroom account")
+expect(ModuleMoves.current("https://raw.githubusercontent.com/gliddd4/trackers/main/modules/trackers.js"),
+       "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js",
+       "Trackers installed from the personal account moves to the Backroom account")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: module moves")

@@ -53,7 +53,7 @@ final class ModuleRegistry: ObservableObject {
         CatalogEntry(name: "Web Catalog",
                      kind: "Web", roles: [.catalog, .lyrics, .trackers],
                      description: "Catalog pages and API, synced lyrics + meanings, and community trackers in one module.",
-                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!),
+                     url: URL(string: ModuleMoves.webCatalog)!),
     ]
     #else
     static let catalog: [CatalogEntry] = []

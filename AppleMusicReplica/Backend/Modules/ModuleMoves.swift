@@ -2,9 +2,13 @@ import Foundation
 
 enum ModuleMoves {
     static let youtubeMusicDirect = "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js"
+    static let webCatalog = "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"
 
     private static let moved: [String: String] = [
         "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js": youtubeMusicDirect,
+        "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js": webCatalog,
+        "https://raw.githubusercontent.com/gliddd4/trackers/main/modules/trackers.js":
+            "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js",
     ]
 
     private static let removed = ["audius", "torrentio"]
