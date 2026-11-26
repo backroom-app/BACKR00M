@@ -1297,8 +1297,13 @@ final class OfflineDownloadManager: ObservableObject {
         var attempts: Int? = nil
     }
 
+    private nonisolated static let triesPerBatch = 3
+
     nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>) -> PendingBatch? {
-        nil
+        let tries = (saved.attempts ?? 0) + 1
+        let failed = saved.items.filter { failedIDs.contains($0.id) }
+        guard !failed.isEmpty, tries < triesPerBatch else { return nil }
+        return PendingBatch(id: saved.id, label: saved.label, items: failed, automatic: saved.automatic, attempts: tries)
     }
     private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
 
@@ -1332,6 +1337,12 @@ final class OfflineDownloadManager: ObservableObject {
         return batch.id
     }
 
+    private static func finishPendingBatch(_ id: UUID, failedIDs: Set<String>) {
+        storePendingBatches(pendingBatches().compactMap { batch in
+            batch.id == id ? remainingBatch(batch, failedIDs: failedIDs) : batch
+        })
+    }
+
     private static func removePendingBatch(_ id: UUID) {
         storePendingBatches(pendingBatches().filter { $0.id != id })
     }
@@ -1347,7 +1358,7 @@ final class OfflineDownloadManager: ObservableObject {
         cancelledIDs.withLock { $0.formUnion(ids) }
         storePendingBatches(pendingBatches().compactMap { batch in
             let kept = batch.items.filter { !ids.contains($0.id) }
-            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic)
+            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic, attempts: batch.attempts)
         })
         Task { @MainActor in shared.clearJobs(ids) }
     }
@@ -1415,25 +1426,26 @@ final class OfflineDownloadManager: ObservableObject {
         let writes = DownloadBatchWrites()
         var completed = 0
         var succeeded = 0
+        var failedIDs: Set<String> = []
         batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
-        await withTaskGroup(of: Bool.self) { group in
+        await withTaskGroup(of: (id: String, ok: Bool).self) { group in
             var upcoming = items.makeIterator()
             for _ in 0..<Self.downloadConcurrency {
                 guard let item = upcoming.next() else { break }
-                group.addTask { await self.downloadOne(item, resolvedURLs: resolvedURLs, writes: writes) }
+                group.addTask { (id: item.id, ok: await self.downloadOne(item, resolvedURLs: resolvedURLs, writes: writes)) }
             }
-            for await ok in group {
+            for await result in group {
                 if Task.isCancelled { group.cancelAll(); break }
-                if ok { succeeded += 1 }
+                if result.ok { succeeded += 1 } else { failedIDs.insert(result.id) }
                 completed += 1
                 batchStatus.set("Downloading \(label) (\(completed)/\(items.count))…", for: batchID)
                 if let next = upcoming.next() {
-                    group.addTask { await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes) }
+                    group.addTask { (id: next.id, ok: await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes)) }
                 }
             }
         }
         batchStatus.set(nil, for: batchID)
-        if !Task.isCancelled { Self.removePendingBatch(batchID) }
+        if !Task.isCancelled { Self.finishPendingBatch(batchID, failedIDs: failedIDs) }
         Self.flushBatchWrites(repairs: writes.repairs, retiredIDs: writes.retiredIDs)
         if refreshAfter {
             await MediaLibrary.shared.refresh(forceScan: true)
