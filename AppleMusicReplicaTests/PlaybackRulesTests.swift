@@ -37,4 +37,17 @@ final class PlaybackRulesTests: XCTestCase {
             XCTAssertEqual(player.previewNext()?.id, next)
         }
     }
+
+    func testSleepTimerWaitsForTheSongToEnd() {
+        XCTAssertEqual(PlaybackRules.sleepEnding(songRemaining: 120), .stopAtSongEnd)
+        XCTAssertEqual(PlaybackRules.sleepEnding(songRemaining: 300), .stopAtSongEnd)
+    }
+
+    func testSleepTimerFadesOutWhenTheSongRunsMoreThanFiveMinutesPastTheTime() {
+        XCTAssertEqual(PlaybackRules.sleepEnding(songRemaining: 301), .fadeNow)
+    }
+
+    func testSleepTimerFadesOutWhenTheSongLengthIsUnknown() {
+        XCTAssertEqual(PlaybackRules.sleepEnding(songRemaining: nil), .fadeNow)
+    }
 }
