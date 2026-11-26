@@ -3,6 +3,7 @@ import Foundation
 import UniformTypeIdentifiers
 
 enum SilenceTrimmer {
+    static let rulesVersion = 2
     private static let loudestSilentSample: Float = 1.0 / 32768
     private static let paddingSeconds: Double = 0.05
     private static let windowInterleavedSamples = 2048
