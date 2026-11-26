@@ -20,6 +20,11 @@ enum ModuleMoves {
         (200..<300).contains(status) ? nil : "That address answered with error \(status)."
     }
 
+    static func admit(_ text: String) -> URL? {
+        guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), url.scheme == "https" else { return nil }
+        return url
+    }
+
     static func current(_ url: String) -> String {
         moved[url] ?? url
     }
