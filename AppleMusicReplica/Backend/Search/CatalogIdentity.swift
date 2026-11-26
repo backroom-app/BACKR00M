@@ -2,7 +2,12 @@ import Foundation
 
 enum CatalogMerge {
     static func matchKey(title: String, artist: String) -> String {
-        "\(normalizedTitle(title))|\(words(leadingArtist(artist)).joined(separator: " "))"
+        "\(normalizedTitle(title))|\(words(folded(leadingArtist(artist))).joined(separator: " "))"
+    }
+
+    static func folded(_ raw: String) -> String {
+        raw.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .replacingOccurrences(of: "['\u{2019}]", with: "", options: .regularExpression)
     }
 
     static func leadingArtist(_ raw: String) -> String {
@@ -18,7 +23,7 @@ enum CatalogMerge {
     ])
 
     static func normalizedTitle(_ raw: String) -> String {
-        var text = raw.lowercased()
+        var text = folded(raw)
         text = droppingReleaseParentheticals(in: text)
         while let dash = text.range(of: " - ", options: .backwards),
               namesOnlyARelease(text[dash.upperBound...]) {
