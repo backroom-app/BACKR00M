@@ -146,6 +146,8 @@ extension MediaItem {
     var displayAlbumArtist: String { Self.nonBlank(albumArtistName) ?? displayArtist }
     var coverArtist: String { albumArtistName ?? artistName }
 
+    var coverDisc: Int { max(1, discNumber ?? 1) }
+
     static func discNumber(_ raw: Int?) -> Int? {
         raw.flatMap { $0 >= 1 ? $0 : nil }
     }
