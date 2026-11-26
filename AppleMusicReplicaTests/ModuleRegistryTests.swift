@@ -39,4 +39,15 @@ final class ModuleRegistryTests: XCTestCase {
         XCTAssertNotNil(links.link(moduleID: "m", trackID: "new", at: now))
         XCTAssertNotNil(links.link(moduleID: "m", trackID: "plain", at: now))
     }
+
+    func testStreamLinkThatFailedToPlayIsAskedForAgain() {
+        let now = Date(timeIntervalSince1970: 1_795_680_770)
+        let failed = URL(string: "https://example.com/a.m4a")!
+        var links = ModuleStreamLinks()
+        links.keep(failed, moduleID: "m", trackID: "a")
+        links.keep(URL(string: "https://example.com/b.m4a")!, moduleID: "m", trackID: "b")
+        links.forget(failed)
+        XCTAssertNil(links.link(moduleID: "m", trackID: "a", at: now))
+        XCTAssertNotNil(links.link(moduleID: "m", trackID: "b", at: now))
+    }
 }
