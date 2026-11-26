@@ -104,6 +104,13 @@ final class SavedDataMoveTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: box.url("Favorite Items.json").path))
     }
 
+    func testRemovingASettingThatIsNotThereWritesNothing() throws {
+        let box = Sandbox()
+        box.settings.removeObject(forKey: "favorites.songs.v1")
+        box.settings.flush()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: box.settingsURL.path))
+    }
+
     private let sessionKey = "AMRLastPlaybackSession"
 
     func testPlaybackSessionMovesOnceAndKeepsEverything() throws {

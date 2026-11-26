@@ -3,17 +3,13 @@ import Foundation
 
 extension FavoritesFile {
     static let format = SavedFileFormat<Set<String>>(
-        encode: { FavoritesFile.encode(keys: $0) },
+        encode: { try FavoritesFile.encode(keys: $0) },
         decode: { data in
             guard let keys = FavoritesFile.decode(data) else { throw SavedFileUnreadable() }
             return keys
         })
 }
 
-/// Favorited SONGS (per the design: albums cannot be favorited — the star is
-/// a per-track favorite, exactly like Apple Music's). Keys are the backend
-/// MediaItem ids, persisted in UserDefaults. Each favorite also keeps its
-/// MediaItem so streamed (non-library) songs can still be listed and played.
 @MainActor
 final class FavoritesStore: ObservableObject {
     static let shared = FavoritesStore()
@@ -22,25 +18,25 @@ final class FavoritesStore: ObservableObject {
     @Published private(set) var storedItems: [MediaItem] = []
     private var shownItems: [String: MediaItem] = [:]
 
-    private let defaultsKey = "favorites.songs.v1"
-    private let itemsKey = "favorites.items.v1"
+    private static let defaultsKey = "favorites.songs.v1"
+    private static let itemsKey = "favorites.items.v1"
 
     private static let file = SavedFile<Set<String>>(FavoritesFile.name, format: FavoritesFile.format)
     private static let itemsFile = SavedFile<[MediaItem]>("Favorite Items.json", format: .json)
 
     private init() {
         if let keys = Self.file.value {
-            songIDs = keys
+            songIDs = Set(keys.map(Self.stableKey))
         } else {
-            let old = FileDefaults.shared.stringArray(forKey: defaultsKey)
+            let old = FileDefaults.shared.stringArray(forKey: Self.defaultsKey)
             songIDs = Set((old ?? []).map(Self.stableKey))
-            saveFile()
+            Self.file.save(songIDs)
             #if DEBUG
-            SavedMoveLog.log(defaultsKey, FavoritesFile.name, ok: old != nil)
+            SavedMoveLog.log(Self.defaultsKey, FavoritesFile.name, ok: old != nil)
             #endif
         }
-        FileDefaults.shared.removeObject(forKey: defaultsKey)
-        let items = Self.loadStoredItems(itemsKey: itemsKey)
+        FileDefaults.shared.removeObject(forKey: Self.defaultsKey)
+        let items = Self.loadStoredItems(itemsKey: Self.itemsKey)
         storedItems = Self.restoredItems(items)
         if storedItems != items { Self.itemsFile.save(storedItems) }
         LibraryMirrors.watch(self)
@@ -52,12 +48,12 @@ final class FavoritesStore: ObservableObject {
         guard let data = defaults.data(forKey: itemsKey),
               let items = try? JSONDecoder().decode([MediaItem].self, from: data) else {
             #if DEBUG
-            SavedMoveLog.log(itemsKey, "Favorite Items.json", ok: false)
+            SavedMoveLog.log(itemsKey, file.url.lastPathComponent, ok: false)
             #endif
             return []
         }
         #if DEBUG
-        SavedMoveLog.log(itemsKey, "Favorite Items.json", ok: true)
+        SavedMoveLog.log(itemsKey, file.url.lastPathComponent, ok: true)
         #endif
         file.save(items)
         defaults.removeObject(forKey: itemsKey)
@@ -91,31 +87,25 @@ final class FavoritesStore: ObservableObject {
 
     func isFavorite(songID: String) -> Bool { songIDs.contains(Self.stableKey(songID)) }
 
-    /// The only way a screen favorites or unfavorites a song. Always keeps the full item.
     func toggle(_ item: MediaItem) {
         let key = Self.stableKey(item.id)
-        storedItems.removeAll { Self.stableKey($0.id) == key }
-        if songIDs.contains(key) {
-            songIDs.remove(key)
-        } else {
-            songIDs.insert(key)
-            storedItems.insert(item, at: 0)
+        var ids = songIDs
+        var items = storedItems.filter { Self.stableKey($0.id) != key }
+        if ids.remove(key) == nil {
+            ids.insert(key)
+            items.insert(item, at: 0)
             Task { await OfflineDownloadManager.shared.download(item, to: .favorites) }
         }
-        saveFile()
-        Self.itemsFile.save(storedItems)
+        songIDs = ids
+        storedItems = items
+        Self.file.save(ids)
+        Self.itemsFile.save(items)
     }
 
-    private func saveFile() {
-        Self.file.save(songIDs)
-    }
-
-    /// Streamed songs on screen, so a row can favorite them before they are stored. Not persisted, not in the library.
     func remember(_ items: [MediaItem]) {
         for item in items { shownItems[Self.stableKey(item.id)] = item }
     }
 
-    /// The one resolver from a row's backend id to its MediaItem: library first, then stored favorites, then songs on screen.
     func item(forSourceID id: String) -> MediaItem? {
         let key = Self.stableKey(id)
         return LibraryState.shared.song(id)

@@ -9,7 +9,7 @@ current=$(find "$root" -name '*.swift' ! -path '*/Backend/Store/*' -exec awk '
   FNR == 1 { flush() }
   /DatabaseStore\.folder|documentDirectory|AppDataRegistry\.write/ { documents = 1 }
   { s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s) }
-  /JSONEncoder\(\)|JSONSerialization\.data\(/ { enc = enc FILENAME "\t" s "\n" }
+  /JSONEncoder\(\)|StableJSON\.encoder|JSONSerialization\.data\(/ { enc = enc FILENAME "\t" s "\n" }
   END { flush() }
 ' {} + | grep -v '^$' | sort -u)
 if [[ "$mode" == write ]]; then

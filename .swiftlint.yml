@@ -37,6 +37,60 @@ custom_rules:
     regex: "\\.system\\(size:"
     message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
     severity: error
+  no_fixed_nonce:
+    name: "Fixed encryption nonce"
+    regex: "AES\\.GCM\\.Nonce\\(data:|CredentialsFile\\.format\\([^\\n]*nonce:"
+    message: "Never pass a nonce: each save must get a fresh random one."
+    severity: error
+  one_mediaitem_copy:
+    name: "Track copied field by field"
+    regex: "MediaItem\\(\\s*id:\\s*[A-Za-z_]+\\??\\.id\\b"
+    excluded: "MusicModels\\.swift"
+    message: "Copy a track with `var out = item` and change what differs; listing fields drops new ones."
+    severity: error
+  one_stream_check:
+    name: "Hand-spelled stream check"
+    regex: "isCatalogTrack\\s*\\|\\|\\s*[\\w.$]*isModuleTrack"
+    excluded: "MusicModels\\.swift"
+    message: "Use source.isStream (Backend/Models/MusicModels.swift)."
+    severity: error
+  one_cover_artist:
+    name: "Hand-spelled album artist fallback"
+    regex: "albumArtistName\\s*\\?\\?\\s*[\\w.?]*artistName"
+    excluded: "MusicModels\\.swift"
+    message: "Use MediaItem.coverArtist."
+    severity: error
+  no_task_sleep:
+    excluded: "Views/(Settings/Chroma|MCUI)/"
+    name: "Fixed-time wait"
+    regex: "\\bTask\\.sleep\\b"
+    match_kinds: [identifier, typeidentifier]
+    message: "Waiting for time hides a timing bug. Await the real event (batch finished, animation completion, state change)."
+    severity: error
+  settings_in_settings_file:
+    name: "Setting saved outside settings.json"
+    regex: "\\bUserDefaults\\.standard\\b|@AppStorage\\("
+    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Local/FileDefaults\\.swift"
+    message: "Save settings with FileDefaults.shared or @FileStorage so they live in settings.json."
+    severity: error
+  no_inline_regex_compile:
+    name: "Pattern compiled on every call"
+    excluded: "Views/MCUI/|ArtworkCache\\.swift"
+    regex: "(if|guard)\\s+let\\s+\\w+\\s*=\\s*try\\?\\s+NSRegularExpression"
+    message: "Compile the pattern once: private static let name = try? NSRegularExpression(...), as TrackerRules+Text does."
+    severity: error
+  one_tracker_row_filter:
+    name: "Tracker row filter paired by hand"
+    excluded: "Backend/Tracker/"
+    regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
+    message: "Filter tracker rows with TrackerRules.keeps(_:)."
+    severity: error
+  one_feature_credit_pattern:
+    name: "Second featured-artist pattern"
+    regex: "featuring\\)"
+    excluded: "TrackerRules\\+Text\\.swift"
+    message: "Split featured artists with TrackerRules.splitTitleFeature; a second pattern cut names like Daft Punk."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"
@@ -71,10 +125,51 @@ custom_rules:
     regex: "\\.popover\\(isPresented:[^\\n]*\\{\\s*\\n\\s*TipView\\("
     message: "A tip shows once and then stays empty; for a help button put the text in a popover with arrowPopoverStyle"
     severity: error
+  one_track_order:
+    name: "Second album track order"
+    regex: "trackNumber \\?\\? (Int\\.max|\\.max|9999)|discNumber \\?\\? 1\\) *<|discNumber \\?\\? 1, \\$0\\.trackNumber"
+    included: "Backend/"
+    excluded: "TrackOrder\\.swift"
+    message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
+    severity: error
+  no_symbol_tag_match:
+    name: "Tag name with a copyright sign"
+    regex: "(contains\\(|== )\"©"
+    message: "AVFoundation spells © as %A9 in identifiers. Match with the AVMetadataIdentifier constants."
+    severity: error
+  one_library_publish:
+    name: "Library albums published around publishFromDatabase"
+    regex: "albums = await|groupAndApplyAlbumArt"
+    included: "Backend/Local/MediaLibrary\\.swift"
+    message: "Publish library albums through publishFromDatabase() so an older read can't overwrite a newer one."
+    severity: error
+  one_unused_file_name:
+    name: "Hand-made free file name"
+    regex: "while [^\\n]*fileExists\\(atPath: [a-z]+\\.path\\)"
+    excluded: "LibraryScanner\\.swift"
+    message: "Pick a free file name with FileManager.unusedURL (it adds \" 2\", \" 3\")."
+    severity: error
+  stable_saved_json:
+    name: "Saved JSON without a fixed field order"
+    regex: "options: \\[\\.prettyPrinted\\]\\)"
+    message: "Add .sortedKeys (or use StableJSON.encoder()) so a re-save writes the same bytes."
+    severity: error
+  one_track_number_rule:
+    name: "Second track-number rule"
+    regex: "func stripTrackNumber"
+    message: "Strip a leading track number with TrackNumberPrefix.stripped."
+    severity: error
+  one_art_fetch:
+    name: "Second cover fetch"
+    regex: "func fetchRemoteArt\\w*\\("
+    excluded: "ArtworkStore\\.swift"
+    message: "Fetch covers with ArtworkStore.fetchRemoteArtwork (it rejects error pages)."
+    severity: error
   tracked_file_write:
-    name: "Data file written around the change check"
-    regex: "\\.write\\(to: (Self\\.)?(tagOverridesURL|mergeGroupsURL|databaseURL|artworkRegistryURL|artworkChoicesURL|recordsURL)"
-    message: "Write app data files with AppDataRegistry.write so the launch check knows the app made the change"
+    name: "Data file written around SavedFile"
+    regex: "AppDataRegistry[^\\n]*\\.write\\("
+    excluded: "Backend/Store/"
+    message: "Save app data files with SavedFile (Backend/Store/); it records the change for the launch check."
     severity: error
   one_song_row:
     name: "Hand-built song row"

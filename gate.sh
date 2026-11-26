@@ -82,6 +82,8 @@ scripts/tests/one-file-store.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1
+scripts/tests/music-models.test.sh || exit 1
+scripts/tests/tracker-text.test.sh || exit 1
 scripts/tests/share-text.test.sh || exit 1
 scripts/tests/share-text-guard.test.sh || exit 1
 scripts/one-memo.sh || exit 1
@@ -114,6 +116,8 @@ scripts/mcui-no-placeholder-fields.sh || exit 1
 scripts/tests/mcui-no-placeholder-fields.test.sh || exit 1
 scripts/tests/tdd-check.test.sh || exit 1
 scripts/tests/tdd-open-bugs.test.sh || exit 1
+scripts/db-flush-outside-lock.sh || exit 1
+scripts/tests/db-flush-outside-lock.test.sh || exit 1
 scripts/tdd-check.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/website-no-placeholders.sh || exit 1
