@@ -357,6 +357,9 @@ final class ModuleEngine {
               !moduleID.isEmpty else {
             throw ModuleError.loadFailed("Module has no `id`.")
         }
+        guard ModuleMoves.isSafeID(moduleID) else {
+            throw ModuleError.loadFailed("Module id \"\(moduleID)\" may use only letters, numbers, dots, dashes and underscores.")
+        }
         let name = result.text("name") ?? moduleID
         let type = result.text("type")
         let capabilities = Self.capabilities(of: result)
