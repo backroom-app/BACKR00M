@@ -18,7 +18,7 @@ final class SearchService: ObservableObject {
     @Published private(set) var sections: [Section] = []
     @Published private(set) var isSearching = false
     @Published private(set) var isShowingCached = false
-    @Published private(set) var health: [SearchProviderID: ProviderHealth] = [:]
+    private var health: [SearchProviderID: ProviderHealth] = [:]
 
     @Published private(set) var alternateSources: [String: [MediaItem]] = [:]
 
@@ -298,7 +298,7 @@ final class SearchService: ObservableObject {
     }
 
     func playbackCandidates(for item: MediaItem) -> [MediaItem] {
-        let alternates = alternateSources[item.id] ?? []
+        let alternates = self.alternates(for: item)
         guard !alternates.isEmpty else { return [item] }
         return CatalogMerge.audioOrder([item] + alternates)
     }
