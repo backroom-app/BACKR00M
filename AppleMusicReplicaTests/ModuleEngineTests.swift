@@ -35,6 +35,14 @@ final class ModuleEngineTests: XCTestCase {
         XCTAssertNil(result)
     }
 
+    func testOneBadSongDoesNotDropTheList() async throws {
+        let id = "test-bad-row-\(UUID().uuidString)"
+        try install(id, searchBody: "return { tracks: [null, 'x', { id: 'a', title: 'A', artist: 'X' }] };")
+        defer { ModuleEngine.shared.remove(moduleID: id) }
+        let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")
+        XCTAssertEqual(tracks.map(\.id), ["a"])
+    }
+
     func testModuleFetchesKeepTheirOwnCookies() {
         let storage = ModuleEngine.moduleFetchConfiguration.httpCookieStorage
         XCTAssertNotNil(storage)
