@@ -122,7 +122,7 @@ final class ImageStore: Sendable {
         var misses = 0
 
         mutating func counted(_ payload: ImagePayload?) -> ImagePayload? {
-            if payload == nil { misses += 1 } else { hits += 1 }
+            if payload != nil { hits += 1 }
             return payload
         }
 
@@ -190,6 +190,10 @@ final class ImageStore: Sendable {
         }
     }
 
+    func largestPixels(_ source: ImageSource, _ variant: ImageVariant) -> Int? {
+        state.withLock { $0.sizes[Group(source: source, variant: variant)]?.max() }
+    }
+
     func isLoading(_ key: ImageKey) -> Bool {
         state.withLock { $0.inFlight[key] != nil }
     }
@@ -233,7 +237,8 @@ final class ImageStore: Sendable {
                _ work: @escaping @Sendable () async -> ImageResult?) -> Task<ImagePayload?, Never> {
         state.withLock { s in
             if let existing = s.inFlight[key] { return existing.task }
-            if let hit = s.touch(key) { return Task { hit } }
+            if let hit = s.counted(s.touch(key)) { return Task { hit } }
+            s.misses += 1
             s.clock += 1
             let id = s.clock
             let task = Task.detached(priority: priority) { [self] () -> ImagePayload? in
