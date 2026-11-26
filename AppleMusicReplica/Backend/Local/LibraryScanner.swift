@@ -190,28 +190,10 @@ enum LibraryScanner {
             return results
         }
         for (path, track) in parsed {
-            var trackWithOverride = DatabaseStore.applyingOverride(to: track)
-            var ownTags: DatabaseStore.OwnTags? = DatabaseStore.OwnTags(track)
-            if let old = byPath[path]?.item,
-               (trackWithOverride.albumTitle?.isEmpty != false
-                || MediaItem.nonBlank(trackWithOverride.title) == nil),
-               MediaItem.nonBlank(old.title) != nil {
-                let parsed = trackWithOverride
-                var kept = old
-                kept.artistName = MediaItem.coalesce(old.artistName, parsed.artistName) ?? parsed.artistName
-                kept.albumTitle = MediaItem.coalesce(old.albumTitle, parsed.albumTitle)
-                kept.albumArtistName = MediaItem.coalesce(old.albumArtistName, parsed.albumArtistName)
-                kept.duration = parsed.duration
-                kept.artworkURL = old.artworkURL ?? parsed.artworkURL
-                kept.source = parsed.source
-                kept.discNumber = old.discNumber ?? parsed.discNumber
-                kept.trackNumber = old.trackNumber ?? parsed.trackNumber
-                kept.genre = old.genre ?? parsed.genre
-                kept.year = old.year ?? parsed.year
-                kept.isrc = old.isrc ?? parsed.isrc
-                trackWithOverride = kept
-                ownTags = nil
-            }
+            let merged = mergingReparse(DatabaseStore.applyingOverride(to: track), over: byPath[path]?.item,
+                                        fallbackTitle: URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent)
+            let trackWithOverride = merged.item
+            let ownTags: DatabaseStore.OwnTags? = merged.fromOldRow ? nil : DatabaseStore.OwnTags(track)
             let entry = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
                                                     item: trackWithOverride,
                                                     version: DatabaseStore.databaseVersion,
@@ -232,6 +214,26 @@ enum LibraryScanner {
             ArtworkStore.removeUnreferencedArtwork()
         }
         return byPath.values.map(\.item)
+    }
+
+    static func mergingReparse(_ fresh: MediaItem, over old: MediaItem?,
+                               fallbackTitle: String) -> (item: MediaItem, fromOldRow: Bool) {
+        guard let old,
+              fresh.albumTitle?.isEmpty != false || MediaItem.nonBlank(fresh.title) == nil,
+              MediaItem.nonBlank(old.title) != nil else { return (fresh, false) }
+        var kept = old
+        kept.artistName = MediaItem.coalesce(old.artistName, fresh.artistName) ?? fresh.artistName
+        kept.albumTitle = MediaItem.coalesce(old.albumTitle, fresh.albumTitle)
+        kept.albumArtistName = MediaItem.coalesce(old.albumArtistName, fresh.albumArtistName)
+        kept.duration = fresh.duration
+        kept.artworkURL = old.artworkURL ?? fresh.artworkURL
+        kept.source = fresh.source
+        kept.discNumber = old.discNumber ?? fresh.discNumber
+        kept.trackNumber = old.trackNumber ?? fresh.trackNumber
+        kept.genre = old.genre ?? fresh.genre
+        kept.year = old.year ?? fresh.year
+        kept.isrc = old.isrc ?? fresh.isrc
+        return (kept, true)
     }
 
     static func identityKey(_ item: MediaItem) -> String {
