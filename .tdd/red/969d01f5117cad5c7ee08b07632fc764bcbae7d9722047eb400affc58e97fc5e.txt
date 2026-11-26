@@ -1,0 +1,6 @@
+test: scripts/tests/one-file-store.test.sh
+time: 2026-11-26T06:38:04Z
+head: 19c4a6ef35af9227eb56d83d377aa3c67d69a8f0
+exit: 1
+failure:
+guard missed StableJSONWrite.swift
