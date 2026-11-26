@@ -27,4 +27,18 @@ final class SavedPlaybackSessionTests: XCTestCase {
         let session = try JSONDecoder().decode(SavedPlaybackSession.self, from: JSONEncoder().encode(saved))
         XCTAssertTrue(session.shuffled)
     }
+
+    func testTheListOrderComesBackAfterRelaunch() throws {
+        let songs = (1...3).map { n in
+            MediaItem(id: "s\(n)", title: "Song \(n)", artistName: "Queen", albumTitle: "A Night at the Opera",
+                      albumArtistName: "Queen", duration: 200, artworkURL: nil,
+                      source: .catalogTrack(provider: "apple", trackID: "s\(n)",
+                                            streamURL: URL(string: "https://example.com/s\(n).m4a")!),
+                      discNumber: 1, trackNumber: n, genre: "Rock", year: 1975)
+        }
+        let saved = SavedPlaybackSession(track: songs[0], queue: [songs[0], songs[2], songs[1]], queuePosition: 0,
+                                         elapsed: 12, queueDuration: 200, shuffled: true, listOrder: songs)
+        let session = try JSONDecoder().decode(SavedPlaybackSession.self, from: JSONEncoder().encode(saved))
+        XCTAssertEqual(session.listOrder.map(\.id), ["s1", "s2", "s3"])
+    }
 }
