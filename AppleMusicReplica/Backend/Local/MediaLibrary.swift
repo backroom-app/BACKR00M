@@ -42,6 +42,10 @@ enum ArtistCredits {
         known.withLock { $0.formUnion(names) }
     }
 
+    static func relearn(from tracks: [MediaItem]) {
+        learn(from: tracks)
+    }
+
     static func primary(_ credit: String, known override: Set<String>? = nil) -> String {
         let trimmed = credit.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = trimmed.components(separatedBy: ", ")
