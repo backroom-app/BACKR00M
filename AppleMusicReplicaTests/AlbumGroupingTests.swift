@@ -394,4 +394,24 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(albums.count, 1)
         XCTAssertEqual(albums.first?.artworkURL, second)
     }
+
+    func testGroupingDoesNotDependOnTheOrderSongsArriveIn() throws {
+        var songs: [MediaItem] = []
+        for (number, artist, art) in [(1, "Beta Band", "b.jpg"), (2, "Alpha Band", "a.jpg")] {
+            var t = foldered("Order Tie Folder/Order Tie/\(number).m4a", album: "Order Tie", artist: artist)
+            t.albumArtistName = nil
+            t.trackNumber = number
+            t.artworkURL = URL(string: "https://example.com/\(art)")
+            songs.append(t)
+        }
+        for artist in ["Gamma", "Delta"] {
+            songs.append(item(artist: artist, albumArtist: artist, album: "Same Title"))
+        }
+        let forward = MediaLibrary.group(intoAlbums: songs)
+        let backward = MediaLibrary.group(intoAlbums: songs.reversed())
+        XCTAssertEqual(forward.map(\.id), backward.map(\.id))
+        XCTAssertEqual(forward.map(\.artistName), backward.map(\.artistName))
+        XCTAssertEqual(forward.map(\.artworkURL), backward.map(\.artworkURL))
+        XCTAssertEqual(forward.first { $0.title == "Order Tie" }?.artistName, "Beta Band, Alpha Band")
+    }
 }
