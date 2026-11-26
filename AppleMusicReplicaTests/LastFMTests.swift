@@ -52,6 +52,13 @@ final class LastFMTests: XCTestCase {
         }
     }
 
+    func testRateLimitIsRetryable() {
+        let body = #"<?xml version="1.0"?><lfm status="failed"><error code="29">Rate limit exceeded</error></lfm>"#
+        guard case .retryable = error(in: body) else {
+            return XCTFail("Error 29 (rate limit) must be retryable so queued plays are kept")
+        }
+    }
+
     func testTemporaryErrorIsRetryable() {
         let body = #"<?xml version="1.0"?><lfm status="failed"><error code="16">Temporary error</error></lfm>"#
         guard case .retryable = error(in: body) else {
