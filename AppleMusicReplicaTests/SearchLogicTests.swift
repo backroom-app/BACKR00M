@@ -358,4 +358,14 @@ final class SearchLogicTests: XCTestCase {
         let html = #"<script type="application/json" id="serialized-server-data">"# + json + "</script>"
         XCTAssertNotNil(AppleArtistPageFetch.headerBackdrop(html))
     }
+
+    func testUnpluggedTakeSitsBelowThePlainSong() {
+        let order = SearchService.demoteVariants([song("Layla (Unplugged)", "Eric Clapton"), song("Layla", "Eric Clapton")])
+        XCTAssertEqual(order.map(\.title), ["Layla", "Layla (Unplugged)"])
+    }
+
+    func testNightcoreTakeIsItsOwnRow() {
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Song (Nightcore)", artist: "Artist"),
+                          CatalogMerge.matchKey(title: "Song", artist: "Artist"))
+    }
 }
