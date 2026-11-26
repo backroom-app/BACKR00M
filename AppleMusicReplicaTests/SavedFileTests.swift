@@ -197,4 +197,12 @@ final class SavedFileTests: XCTestCase {
         reader.flush()
         XCTAssertEqual(try Data(contentsOf: paths.url.appendingPathExtension("unreadable")), before)
     }
+
+    func testRegenerateKeepsStreamedSongsAndRereadsFiles() {
+        let streamed = databaseRow("catalog.123", source: .catalogTrack(provider: "apple", trackID: "123",
+                                                                       streamURL: URL(string: "https://example.com/a.m4a")!))
+        let file = databaseRow("local./x.flac", source: .localFile(fileURL: URL(fileURLWithPath: "/x.flac")))
+        let kept = DatabaseStore.rowsKeptByRegenerate(["catalog.123": streamed, "/x.flac": file])
+        XCTAssertEqual(Array(kept.keys), ["catalog.123"])
+    }
 }

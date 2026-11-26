@@ -568,6 +568,10 @@ enum DatabaseStore {
         }
     }
 
+    static func rowsKeptByRegenerate(_ entries: [String: StoredEntry]) -> [String: StoredEntry] {
+        [:]
+    }
+
     static func regenerateDatabase() {
         ArtworkStore.wipeExtractedFiles()
         decodedByPath.withLock { decodedByPath in
