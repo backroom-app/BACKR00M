@@ -69,7 +69,7 @@ final class SavedFile<Value>: Sendable {
     let url: URL
     let backupURL: URL
     private let format: SavedFileFormat<Value>
-    private let registered: Bool
+    private let registry: AppDataRegistry?
     private let state = Locked(State())
     private let disk = Locked(())
 
@@ -78,12 +78,12 @@ final class SavedFile<Value>: Sendable {
                   backupURL: AppDataRegistry.backupURL(name), format: format)
     }
 
-    init(url: URL, backupURL: URL, format: SavedFileFormat<Value>) {
+    init(url: URL, backupURL: URL, format: SavedFileFormat<Value>, registry: AppDataRegistry = .live) {
         self.url = url
         self.backupURL = backupURL
         self.format = format
-        registered = AppDataRegistry.isTracked(url)
-            && backupURL == AppDataRegistry.backupURL(url.lastPathComponent)
+        let registered = registry.isTracked(url) && backupURL == registry.backupURL(url.lastPathComponent)
+        self.registry = registered ? registry : nil
     }
 
     var value: Value? {
@@ -188,8 +188,8 @@ final class SavedFile<Value>: Sendable {
             defer { Activity.end(token) }
             do {
                 let data = try format.encode(next)
-                if registered {
-                    try AppDataRegistry.write(data, to: url)
+                if let registry {
+                    try registry.write(data, to: url)
                 } else {
                     let fm = FileManager.default
                     try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
