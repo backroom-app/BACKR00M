@@ -277,6 +277,11 @@ enum DatabaseStore {
         var duration: Double
         var fileSize: Int
         var modifiedAt: Double
+        var rules: Int? = nil
+    }
+
+    static func currentSilenceEntries(_ cache: [String: SilenceCacheEntry]) -> [String: SilenceCacheEntry] {
+        cache
     }
 
     static var silenceCacheURL: URL {

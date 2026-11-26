@@ -94,4 +94,12 @@ final class SilenceTrimmerTests: XCTestCase {
         XCTAssertLessThan(result.headCut, SilenceTrimmer.TrimResult.negligibleCut,
                           "a quiet intro is music, not silence")
     }
+
+    func testScanResultsSavedUnderOlderRulesAreDropped() {
+        let old = DatabaseStore.SilenceCacheEntry(headCut: 2, tailCut: 0, duration: 10, fileSize: 1, modifiedAt: 1)
+        var current = old
+        current.rules = SilenceTrimmer.rulesVersion
+        let kept = DatabaseStore.currentSilenceEntries(["/old.m4a": old, "/new.m4a": current])
+        XCTAssertEqual(Set(kept.keys), ["/new.m4a"])
+    }
 }
