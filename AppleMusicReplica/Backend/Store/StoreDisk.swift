@@ -39,6 +39,17 @@ final class StoreDisk<Key: StoreKey, Value: Codable & Sendable>: Sendable {
         }
     }
 
+    func prune() {
+        let files = FileManager.default
+        guard let names = try? files.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])
+        else { return }
+        for url in names where url.pathExtension == "json" {
+            guard let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+                  Date().timeIntervalSince(modified) >= discardAfter else { continue }
+            try? files.removeItem(at: url)
+        }
+    }
+
     func remove(_ key: Key) {
         try? FileManager.default.removeItem(at: fileURL(key))
     }

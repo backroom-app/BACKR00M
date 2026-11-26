@@ -76,6 +76,10 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         disk = StoreDisk(directory: directory ?? base.appendingPathComponent(policy.name, isDirectory: true),
                          version: policy.version,
                          discardAfter: policy.discardAfter)
+        if policy.persistence == .disk {
+            let disk = disk
+            Work.io.write { disk.prune() }
+        }
         CacheBook.add(self) { [unowned self] in
             CacheRow(name: self.policy.name, entries: self.memory.count, hits: self.hits, misses: self.misses)
         }
