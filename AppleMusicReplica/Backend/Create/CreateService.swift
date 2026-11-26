@@ -71,7 +71,20 @@ final class CreateService: ObservableObject {
         }
     }
 
-    @Published private(set) var session: Session?
+    @Published private(set) var session: Session? {
+        didSet { persistSession() }
+    }
+
+    private func persistSession() {
+        guard let session else {
+            KeychainStore.rawDelete(account: key.session)
+            return
+        }
+        callbackError = nil
+        if let json = try? JSONEncoder().encode(session) {
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
+        }
+    }
 
     private struct Keys {
         let session: String
@@ -134,10 +147,6 @@ final class CreateService: ObservableObject {
                         email: requested)
         KeychainStore.rawDelete(account: key.linkRequest)
         session = s
-        callbackError = nil
-        if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
-        }
     }
 
     private func markLinkUsed(_ refreshToken: String) -> Bool {
@@ -198,7 +207,6 @@ final class CreateService: ObservableObject {
         let token = session?.accessToken
         let email = session?.email
         session = nil
-        KeychainStore.rawDelete(account: key.session)
         if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
             Task { _ = try? await URLSession.shared.data(for: req) }
         }
@@ -276,9 +284,6 @@ final class CreateService: ObservableObject {
                         expiresAt: Date().addingTimeInterval(t.expires_in),
                         email: t.user?.email ?? email ?? session?.email)
         session = s
-        if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
-        }
     }
 
     private var refreshing: (token: String, task: Task<Void, Error>)?
