@@ -93,4 +93,11 @@ final class ResolverMatchTests: XCTestCase {
         let right = candidate(title: "Take Me", artist: "Money")
         XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [cover, right])?.id, right.id)
     }
+
+    func testStudioUploadBeatsALiveTakeNamingTheArtist() {
+        let item = catalog(title: "Love Story", artist: "Taylor Swift")
+        let live = candidate(title: "Taylor Swift - Love Story (Live)", artist: "Taylor Swift")
+        let studio = candidate(title: "Love Story", artist: "Taylor Swift")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [live, studio])?.id, studio.id)
+    }
 }
