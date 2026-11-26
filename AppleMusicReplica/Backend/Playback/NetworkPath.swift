@@ -5,18 +5,12 @@ enum NetworkPath {
     private static let expensive = Locked(false)
     private static let lane = Work.Lane("app.amr.network-path")
     private static let monitor = NWPathMonitor()
-
-    static var isExpensive: Bool {
-        expensive.current
-    }
-
-    static func start() {
+    private static let watching: Void = {
         monitor.pathUpdateHandler = { path in
-            let isExpensive = path.isExpensive
+            let metered = path.isExpensive
             let changed = expensive.withLock { value in
-                let changed = value != isExpensive
-                value = isExpensive
-                return changed
+                defer { value = metered }
+                return value != metered
             }
             if changed {
                 DispatchQueue.main.async {
@@ -25,6 +19,19 @@ enum NetworkPath {
             }
         }
         monitor.start(queue: lane.queue)
+    }()
+
+    static func mayPreload(wifiOnly: Bool, metered: Bool) -> Bool {
+        !(wifiOnly && metered)
+    }
+
+    static func mayPreload(wifiOnly: Bool) -> Bool {
+        _ = watching
+        return mayPreload(wifiOnly: wifiOnly, metered: expensive.current)
+    }
+
+    static func start() {
+        _ = watching
     }
 }
 
