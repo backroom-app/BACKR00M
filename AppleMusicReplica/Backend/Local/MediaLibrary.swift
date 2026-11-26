@@ -422,21 +422,31 @@ final class MediaLibrary: ObservableObject {
             ?? folderAlbumName(for: item)?.lowercased() ?? ""
     }
 
+    private nonisolated static func albumFolders(of item: MediaItem) -> Set<String> {
+        guard let url = item.localFileURL else { return [] }
+        let root = DatabaseStore.folder.standardizedFileURL.path
+        let parent = url.deletingLastPathComponent().standardizedFileURL
+        return Set([parent.path, parent.deletingLastPathComponent().path].filter { $0 != root })
+    }
+
     nonisolated static func fillingAlbumArtist(_ tracks: [MediaItem]) -> [MediaItem] {
         var artistsByTitle: [String: Set<String>] = [:]
         var discsByTitle: [String: Set<Int>] = [:]
+        var foldersByTitle: [String: Set<String>] = [:]
         for t in tracks {
             guard let album = t.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !album.isEmpty, let artist = t.albumArtistName, !artist.isEmpty else { continue }
             artistsByTitle[album.lowercased(), default: []].insert(ArtistCredits.primary(artist))
             discsByTitle[album.lowercased(), default: []].insert(t.discNumber ?? 1)
+            foldersByTitle[album.lowercased(), default: []].formUnion(albumFolders(of: t))
         }
         return tracks.map { t in
             guard t.albumArtistName == nil,
                   let album = t.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
                   let artists = artistsByTitle[album], artists.count == 1,
                   ArtistCredits.primary(t.artistName).lowercased() == artists.first?.lowercased()
-                    || !(discsByTitle[album]?.contains(t.discNumber ?? 1) ?? true)
+                    || (!(discsByTitle[album]?.contains(t.discNumber ?? 1) ?? true)
+                        && !(foldersByTitle[album] ?? []).isDisjoint(with: albumFolders(of: t)))
             else { return t }
             var filled = t
             filled.albumArtistName = artists.first
@@ -559,21 +569,7 @@ final class MediaLibrary: ObservableObject {
                     ? folderAlbumArtist(for: albumTracks[0]) ?? "Various Artists"
                     : seen.joined(separator: ", ")
             }
-            let sorted = albumTracks.sorted {
-                if $0.discNumber != $1.discNumber {
-                    return ($0.discNumber ?? 1) < ($1.discNumber ?? 1)
-                }
-                switch ($0.trackNumber, $1.trackNumber) {
-                case let (a?, b?) where a != b:
-                    return a < b
-                case (_, nil):
-                    return true
-                case (nil, _):
-                    return false
-                default:
-                    return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
-                }
-            }
+            let sorted = TrackOrder.sorted(albumTracks)
             let key = Self.groupingKey(for: albumTracks[0])
             var artCounts: [URL: Int] = [:]
             for url in sorted.compactMap(\.artworkURL) { artCounts[url, default: 0] += 1 }
@@ -611,10 +607,7 @@ final class MediaLibrary: ObservableObject {
             let have = Set(local.tracks.map(songKey))
             let missing = result[i].tracks.filter { !have.contains(songKey($0)) }
             if !missing.isEmpty {
-                let merged = (local.tracks + missing).sorted {
-                    ($0.discNumber ?? 1, $0.trackNumber ?? Int.max, $0.title)
-                        < ($1.discNumber ?? 1, $1.trackNumber ?? Int.max, $1.title)
-                }
+                let merged = TrackOrder.sorted(local.tracks + missing)
                 result[li] = local.replacing(tracks: merged)
             }
             dropped.insert(i)
