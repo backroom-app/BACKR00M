@@ -141,3 +141,20 @@ final class CreateSignInRenewalTests: XCTestCase {
         XCTAssertEqual(service.session?.refreshToken, "newer")
     }
 }
+
+final class CreateFailureTextTests: XCTestCase {
+    func testFullStorageSaysSo() {
+        let error = CreateService.APIError.httpFailure(status: 413, serverText: "storage quota reached (5 GB)")
+        XCTAssertEqual(error.message, "Your Create storage is full. Delete some uploads to make room.")
+    }
+
+    func testTooBigFileSaysSo() {
+        let error = CreateService.APIError.httpFailure(status: 413, serverText: "file too large (500 MB max)")
+        XCTAssertEqual(error.message, "This file is too big to upload.")
+    }
+
+    func testOtherFailuresReadPlainly() {
+        let error = CreateService.APIError.httpFailure(status: 500, serverText: "could not start upload")
+        XCTAssertEqual(error.message, "Something went wrong. Try again.")
+    }
+}
