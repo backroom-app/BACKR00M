@@ -786,7 +786,7 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
-    nonisolated private static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {
+    nonisolated static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {
         let wantTitle = sanitizedDownloadTitle(item.title)
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
         let rawArtists: [String?] = [item.artistName, item.albumArtistName]
