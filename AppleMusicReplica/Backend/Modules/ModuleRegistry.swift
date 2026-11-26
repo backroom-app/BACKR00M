@@ -98,7 +98,10 @@ final class ModuleRegistry: ObservableObject {
         applyTracker()
     }
 
-    func installModule(from url: URL) async throws -> ModuleInfo {
+    func installModule(from given: URL) async throws -> ModuleInfo {
+        guard let url = ModuleMoves.admit(given.absoluteString) else {
+            throw ModuleError.loadFailed("Enter a valid https module URL.")
+        }
         warmUp()
         installsRunning += 1
         defer { installsRunning -= 1 }
@@ -146,8 +149,7 @@ final class ModuleRegistry: ObservableObject {
     }
 
     func addModule(urlString: String) async throws -> ModuleInfo {
-        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.scheme == "https" else {
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
         return try await installModule(from: url)
