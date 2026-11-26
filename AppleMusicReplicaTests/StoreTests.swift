@@ -249,4 +249,20 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(rows.map(\.misses).reduce(0, +), 0)
         withExtendedLifetime((writer, reader)) {}
     }
+
+    func testSavedFilesPastTheAgeLimitAreSweptWhenTheCacheStarts() async throws {
+        let directory = scratch()
+        let files = FileManager.default
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        let old = directory.appendingPathComponent("old.json")
+        let recent = directory.appendingPathComponent("recent.json")
+        try Data("{}".utf8).write(to: old)
+        try Data("{}".utf8).write(to: recent)
+        try files.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -40 * 24 * 60 * 60)], ofItemAtPath: old.path)
+        let store = makeStore(directory)
+        await Work.io.flush()
+        XCTAssertFalse(files.fileExists(atPath: old.path))
+        XCTAssertTrue(files.fileExists(atPath: recent.path))
+        withExtendedLifetime(store) {}
+    }
 }
