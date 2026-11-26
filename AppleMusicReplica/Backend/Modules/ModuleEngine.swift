@@ -45,7 +45,7 @@ final class ModuleEngine {
 
         let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak self] urlString, optsJSON, callback in
             guard let self else { return }
-            let callbackBox = JSCallback(callback)
+            let callbackBox = JSValueBox(callback)
             guard let url = URL(string: urlString),
                   let scheme = url.scheme?.lowercased(),
                   scheme == "http" || scheme == "https" else {
@@ -57,7 +57,7 @@ final class ModuleEngine {
                 return
             }
             let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
-            Self.startFetch(url: urlString, options: opts) { response in
+            Self.startFetch(url: url, options: opts) { response in
                 DispatchQueue.main.async {
                     callbackBox.value.call(withArguments: [NSNull(), response.jsonString() as NSString])
                     ownContext.value?.evaluateScript("void 0")
@@ -72,7 +72,7 @@ final class ModuleEngine {
         let notReady = "AsyncStorage: module not loaded yet" as NSString
         let nativeGet: @convention(block) (String, JSValue) -> Void = { [weak self] key, callback in
             guard let self else { return }
-            let callbackBox = JSCallback(callback)
+            let callbackBox = JSValueBox(callback)
             guard let full = storageKey(key) else {
                 DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady, NSNull()]) }
                 return
@@ -86,7 +86,7 @@ final class ModuleEngine {
 
         let nativeSet: @convention(block) (String, String, JSValue) -> Void = { [weak self] key, value, callback in
             guard let self else { return }
-            let callbackBox = JSCallback(callback)
+            let callbackBox = JSValueBox(callback)
             guard let full = storageKey(key) else {
                 DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady]) }
                 return
@@ -100,7 +100,7 @@ final class ModuleEngine {
 
         let nativeRemove: @convention(block) (String, JSValue) -> Void = { [weak self] key, callback in
             guard let self else { return }
-            let callbackBox = JSCallback(callback)
+            let callbackBox = JSValueBox(callback)
             guard let full = storageKey(key) else {
                 DispatchQueue.main.async { callbackBox.value.call(withArguments: [notReady]) }
                 return
@@ -116,7 +116,7 @@ final class ModuleEngine {
             guard let self else { return 0 }
             let id = self.nextTimerID
             self.nextTimerID += 1
-            let callbackBox = JSCallback(callback)
+            let callbackBox = JSValueBox(callback)
             let work = DispatchWorkItem { [weak self] in
                 callbackBox.value.call(withArguments: [])
                 self?.timerWork.removeValue(forKey: id)
@@ -143,11 +143,14 @@ final class ModuleEngine {
             if (typeof a === 'string') return a;
             try { return JSON.stringify(a); } catch (e) { return String(a); }
           }
+          function logger(prefix) {
+            return function () { __nativeLog(prefix + Array.prototype.map.call(arguments, stringifyArg).join(' ')); };
+          }
           globalThis.console = {
-            log:   function () { __nativeLog(Array.prototype.map.call(arguments, stringifyArg).join(' ')); },
-            info:  function () { __nativeLog(Array.prototype.map.call(arguments, stringifyArg).join(' ')); },
-            warn:  function () { __nativeLog('WARN ' + Array.prototype.map.call(arguments, stringifyArg).join(' ')); },
-            error: function () { __nativeLog('ERROR ' + Array.prototype.map.call(arguments, stringifyArg).join(' ')); }
+            log:   logger(''),
+            info:  logger(''),
+            warn:  logger('WARN '),
+            error: logger('ERROR ')
           };
 
           globalThis.fetch = function (input, opts) {
@@ -218,13 +221,9 @@ final class ModuleEngine {
         context.evaluateScript(Self.webPolyfills)
     }
 
-    private nonisolated static func startFetch(url urlString: String,
+    private nonisolated static func startFetch(url: URL,
                                               options: [String: Any],
                                               completion: @escaping @Sendable (FetchResponsePayload) -> Void) {
-        guard let url = URL(string: urlString) else {
-            completion(FetchResponsePayload(status: 0, body: "", url: urlString))
-            return
-        }
         var request = URLRequest(url: url)
         request.httpMethod = (options["method"] as? String) ?? "GET"
         if let headers = options["headers"] as? [String: String] {
@@ -268,16 +267,11 @@ final class ModuleEngine {
             }
             completion(FetchResponsePayload(
                 status: status, body: text,
-                url: http?.url?.absoluteString ?? urlString,
+                url: http?.url?.absoluteString ?? url.absoluteString,
                 headers: headers,
                 bodyBase64: data.base64EncodedString(),
                 statusText: Self.reasonPhrase(status)))
         }.resume()
-    }
-
-    private final class JSCallback: @unchecked Sendable {
-        let value: JSValue
-        init(_ value: JSValue) { self.value = value }
     }
 
     private final class JSValueBox: @unchecked Sendable {
@@ -484,24 +478,25 @@ final class ModuleEngine {
         return box.value
     }
 
-    func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
+    private func call(_ name: String, moduleID: String, args: [Any]) async throws -> JSValue {
         let object = try moduleObject(moduleID)
-        guard let method = object.objectForKeyedSubscript("searchTracks"), !method.isUndefined else {
-            throw ModuleError.methodMissing("searchTracks")
+        guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
+            throw ModuleError.methodMissing(name)
         }
-        let result = try await awaitJS(method, args: [query, limit, callContext(moduleID)])
+        return try await awaitJS(method, args: args + [callContext(moduleID)])
+    }
+
+    func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
+        let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
         guard let items = result.objectForKeyedSubscript("tracks")?.toArray() as? [[String: Any]] else { return [] }
         return items.compactMap { Self.decodeTrack($0) }
     }
 
     func streamURL(moduleID: String, trackID: String, quality: String?) async throws -> ModuleStreamResult {
         let object = try moduleObject(moduleID)
-        guard let method = object.objectForKeyedSubscript("getTrackStreamUrl"), !method.isUndefined else {
-            throw ModuleError.methodMissing("getTrackStreamUrl")
-        }
         let requested = quality ?? Self.settingValue(moduleID: moduleID, key: "quality")
             ?? Self.preferredQuality(for: object) ?? "HIGH"
-        let result = try await awaitJS(method, args: [trackID, requested, callContext(moduleID)])
+        let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
         guard let urlString = result.objectForKeyedSubscript("streamUrl")?.toString(),
               let url = URL(string: urlString), url.scheme != nil else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
@@ -525,7 +520,7 @@ final class ModuleEngine {
               !method.isUndefined else { return nil }
         let requested = quality ?? Self.settingValue(moduleID: moduleID, key: "quality")
             ?? Self.preferredQuality(for: object) ?? "HIGH"
-        let result = try await awaitJS(method, args: [trackID, requested, callContext(moduleID)])
+        let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
             if let string = result.objectForKeyedSubscript(key)?.toString(),
                let url = URL(string: string), url.scheme != nil {
@@ -535,24 +530,8 @@ final class ModuleEngine {
         return nil
     }
 
-    func callObject(moduleID: String, method name: String, args: [Any]) async throws -> [String: Any] {
-        let object = try moduleObject(moduleID)
-        guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
-            throw ModuleError.methodMissing(name)
-        }
-        let result = try await awaitJS(method, args: args + [callContext(moduleID)])
-        guard let dict = result.toDictionary() as? [String: Any] else {
-            return [:]
-        }
-        return dict
-    }
-
     func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any? {
-        let object = try moduleObject(moduleID)
-        guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
-            throw ModuleError.methodMissing(name)
-        }
-        return Self.plainValue(try await awaitJS(method, args: args + [callContext(moduleID)]))
+        Self.plainValue(try await call(name, moduleID: moduleID, args: args))
     }
 
     private static func plainValue(_ value: JSValue) -> Any? {
@@ -566,7 +545,7 @@ final class ModuleEngine {
 
     private nonisolated static let settingPrefix = "moduleSetting."
 
-    nonisolated static func settingValue(moduleID: String, key: String) -> String? {
+    static func settingValue(moduleID: String, key: String) -> String? {
         UserDefaults.standard.string(forKey: settingPrefix + moduleID + "." + key)
     }
 
