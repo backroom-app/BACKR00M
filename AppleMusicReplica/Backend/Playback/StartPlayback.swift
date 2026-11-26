@@ -16,7 +16,7 @@ enum StartPlayback {
     }
 
     static func shuffleMode(shuffled: Bool) -> Bool? {
-        shuffled ? true : nil
+        shuffled
     }
 
     static func firstIndex(in items: [MediaItem], shuffled: Bool,
