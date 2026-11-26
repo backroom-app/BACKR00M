@@ -19,10 +19,6 @@ final class ScrobbleService: ObservableObject {
     private let file: SavedFile<[ScrobbleItem]>
     private var cache: [ScrobbleItem] = []
     private var active: ActivePlay?
-    /// Single-flight guard: launch warm-up, scene-background and the trailing
-    /// flush inside submitScrobble can all ask to flush while one is already
-    /// awaiting the network — without this they'd read the same un-removed
-    /// prefix and double-submit the batch.
     private var isFlushing = false
 
     private struct ActivePlay {
@@ -35,8 +31,6 @@ final class ScrobbleService: ObservableObject {
     init(client: LastFMClient = LastFMClient(),
          cacheURL: URL? = nil) {
         self.client = client
-        // Offline queue lives in Documents (visible in Files) so the user can
-        // see what is pending and fix stuck entries in edge cases.
         file = cacheURL.map { SavedFile(url: $0, backupURL: $0.appendingPathExtension("backup"), format: .json) }
             ?? SavedFile("Scrobble Queue.json", format: .json)
         loadCache()
@@ -46,11 +40,9 @@ final class ScrobbleService: ObservableObject {
     var isAuthenticated: Bool { LastFMClient.storedSession() != nil }
     var username: String? { LastFMClient.storedSession()?.username }
 
-    // MARK: - Playback hooks (call from the player)
 
     func playbackStarted(track: MediaItem, at date: Date = Date()) {
         active = nil
-        // Create uploads are the owner's own files, not Last.fm plays.
         guard !track.source.isCreateTrack else { return }
         guard isConfigured,
               !track.title.isEmpty, !track.artistName.isEmpty,
@@ -77,7 +69,6 @@ final class ScrobbleService: ObservableObject {
         }
     }
 
-    /// Accumulate real (playing) seconds for the active track.
     func playbackProgress(secondsPlayed: TimeInterval) {
         guard var play = active, !play.submitted else { return }
         play.elapsed += secondsPlayed
@@ -87,21 +78,18 @@ final class ScrobbleService: ObservableObject {
         }
     }
 
-    /// Natural end of track (completed: true) or user skip (false).
     func playbackEnded(completed: Bool) {
         defer { active = nil }
         guard let play = active, !play.submitted else { return }
-        // A skipped track before the threshold never scrobbles.
         if completed && play.elapsed >= play.threshold {
             submitScrobble()
         }
     }
 
-    // MARK: - Cache
 
     /// Send cached scrobbles (oldest first) before new ones, ≤ 50 per request.
     func flushCache() async {
-        guard !isFlushing else { return } // a flush is already in flight
+        guard !isFlushing else { return }
         isFlushing = true
         defer { isFlushing = false }
         guard isConfigured, isAuthenticated else { return }
@@ -116,11 +104,10 @@ final class ScrobbleService: ObservableObject {
                 lastError = "Last.fm session expired — sign in again"
                 return
             } catch LastFMClient.LastFMError.retryable {
-                return // try again on next flush/launch
+                return
             } catch is URLError {
-                return // offline — keep everything
+                return
             } catch {
-                // Rejected permanently (bad metadata, etc.) — drop to make progress.
                 lastError = "Dropped \(batch.count) rejected scrobble(s)"
                 cache.removeFirst(batch.count)
                 persist()
@@ -129,13 +116,11 @@ final class ScrobbleService: ObservableObject {
         lastError = nil
     }
 
-    /// Drops queued scrobbles for one artist name (a signed-out account's uploads).
     func dropPending(artist: String) {
         cache.removeAll { $0.artist == artist }
         persist()
     }
 
-    // MARK: - Private
 
     private func submitScrobble() {
         guard var play = active else { return }
@@ -151,7 +136,7 @@ final class ScrobbleService: ObservableObject {
             } catch LastFMClient.LastFMError.retryable {
                 cache.append(item); persist()
             } catch is URLError {
-                cache.append(item); persist() // offline → flush later
+                cache.append(item); persist()
             } catch {
                 // Permanently rejected: drop, do not retry.
             }
