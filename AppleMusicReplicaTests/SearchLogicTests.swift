@@ -400,4 +400,10 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertNotEqual(CatalogMerge.matchKey(title: "(Untitled)", artist: "X"), CatalogMerge.matchKey(title: "?", artist: "X"))
         XCTAssertNotEqual(CatalogMerge.matchKey(title: "Song", artist: "The The"), CatalogMerge.matchKey(title: "Song", artist: "A"))
     }
+
+    func testRankedAlbumKeepsTheWholeArtistName() {
+        let item = AppleSearchRanking.CatalogItem(kind: "album", id: "1", title: "IGOR", subtitle: "Tyler, The Creator",
+                                                  artworkURL: nil, url: nil, key: "igor|tyler", isExplicit: true)
+        XCTAssertEqual(SearchService.shared.album(for: item).artistName, "Tyler, The Creator")
+    }
 }
