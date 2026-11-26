@@ -37,6 +37,10 @@ final class ModuleEngine {
         init(_ value: JSContext) { self.value = value }
     }
 
+    nonisolated static func rows(_ value: Any?) -> [[String: Any]] {
+        (value as? [Any] ?? []).compactMap { $0 as? [String: Any] }
+    }
+
     nonisolated static func webURL(_ text: String) -> URL? {
         guard let url = URL(string: text), let scheme = url.scheme?.lowercased(),
               scheme == "http" || scheme == "https" else { return nil }
@@ -492,8 +496,7 @@ final class ModuleEngine {
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
-        guard let items = result.objectForKeyedSubscript("tracks")?.toArray() as? [[String: Any]] else { return [] }
-        return items.compactMap { Self.decodeTrack($0) }
+        Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
     }
 
     func streamURL(moduleID: String, trackID: String, quality: String?) async throws -> ModuleStreamResult {
@@ -585,8 +588,7 @@ final class ModuleEngine {
         if let defaultString = quality.text("defaultValue") {
             return defaultString
         }
-        if let options = quality.objectForKeyedSubscript("options")?.toArray() as? [[String: Any]],
-           let last = options.last?["value"] as? String {
+        if let last = Self.rows(quality.property("options")?.toArray()).last?["value"] as? String {
             return last
         }
         return nil
@@ -657,10 +659,10 @@ final class ModuleEngine {
             .invokeMethod("keys", withArguments: [value])?.toArray() as? [String]) ?? Array(dict.keys)
         return ordered.compactMap { key -> ModuleSetting? in
             guard let setting = dict[key] as? [String: Any] else { return nil }
-            let options = (setting["options"] as? [[String: Any]])?.compactMap { option -> ModuleSetting.Option? in
+            let options = Self.rows(setting["options"]).compactMap { option -> ModuleSetting.Option? in
                 guard let optionValue = Self.settingString(option["value"]) else { return nil }
                 return ModuleSetting.Option(label: option["label"] as? String ?? optionValue, value: optionValue)
-            } ?? []
+            }
             return ModuleSetting(key: key,
                                  label: setting["label"] as? String ?? key,
                                  type: setting["type"] as? String ?? "selector",

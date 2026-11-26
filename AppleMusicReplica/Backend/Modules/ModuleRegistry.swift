@@ -146,7 +146,7 @@ final class ModuleRegistry: ObservableObject {
         warmUp()
         var out: [[String: Any]] = []
         for module in lyricsSources {
-            out += await answer(from: module, method: "getLyrics", args: [query]) as? [[String: Any]] ?? []
+            out += ModuleEngine.rows(await answer(from: module, method: "getLyrics", args: [query]))
         }
         return out
     }
@@ -226,7 +226,8 @@ final class ModuleRegistry: ObservableObject {
 
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
         await firstAnswer(lyricsSources, method: "getMeanings", args: [query]) { reply in
-            (reply as? [[String: Any]]).flatMap { $0.isEmpty ? nil : $0 }
+            let rows = ModuleEngine.rows(reply)
+            return rows.isEmpty ? nil : rows
         } ?? []
     }
 
