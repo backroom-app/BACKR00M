@@ -27,7 +27,7 @@ struct ITunesProvider: SearchProvider {
     }
 
     private static func artwork(_ entry: [String: Any]) -> URL? {
-        SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"), scaleUpFrom: "100x100", to: "1400x1400")
+        SearchHTTP.artworkSized(entry.string("artworkUrl100"), to: 1400)
     }
 
     private static func year(_ entry: [String: Any]) -> Int? {
