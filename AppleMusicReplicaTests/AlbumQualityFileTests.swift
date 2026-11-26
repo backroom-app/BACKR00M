@@ -34,4 +34,15 @@ final class AlbumQualityFileTests: XCTestCase {
         let quality = await AlbumQualityScanner.scan([try wav(rate: 96_000, bits: 24)], albumID: UUID().uuidString)
         XCTAssertEqual(quality?.label, "Hi-Res Lossless")
     }
+
+    func testQualityRowsFollowSongTitleEdits() async throws {
+        let song = try wav(rate: 44_100, bits: 16)
+        let album = UUID().uuidString
+        _ = await AlbumQualityScanner.scan([song], albumID: album)
+        var renamed = song
+        renamed.title = "Renamed"
+        let quality = await AlbumQualityScanner.scan([renamed], albumID: album)
+        XCTAssertEqual(quality?.rows.map(\.title), ["Renamed"])
+        XCTAssertEqual(AlbumQualityScanner.cached([renamed])?.rows.map(\.title), ["Renamed"])
+    }
 }
