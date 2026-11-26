@@ -95,4 +95,45 @@ final class WorkActivityTests: XCTestCase {
         feed.refresh()
         XCTAssertFalse(feed.recent.contains { $0.title.contains("WorkActivityTests") })
     }
+    func testSubjectNames() {
+        XCTAssertEqual(ActivitySubject.url(URL(fileURLWithPath: "/tmp/x/Favorites.json")).text, "Favorites.json")
+        XCTAssertEqual(ActivitySubject.artwork("/x/Cover.jpg").text, "Cover")
+        XCTAssertEqual(ActivitySubject.artwork("/x/Album - Disc 2 - abc.jpg").text, "Album")
+    }
+
+    func testLibraryAndLyricsTitles() {
+        let name = UUID().uuidString
+        Activity.note(.library, "Merging", .text(name))
+        Activity.note(.library, "Album list updated", .text(""))
+        Activity.note(.lyrics, "", .text(name))
+        XCTAssertNotNil(recent("Library: Merging \(name)"))
+        XCTAssertNotNil(recent("Library: Album list updated"))
+        XCTAssertNotNil(recent("Lyrics: \(name)"))
+    }
+
+    func testScanRowBeforeTheFirstSong() {
+        Activity.scanStarted()
+        feed.refresh()
+        let row = feed.running.first { $0.title == "Checking the library folder" }
+        XCTAssertNotNil(row)
+        XCTAssertNil(row?.detail)
+        Activity.scanEnded()
+    }
+
+    func testDuringPassesValueAndErrorThrough() {
+        struct Boom: Error {}
+        let ok = "During ok \(UUID().uuidString)"
+        let bad = "During bad \(UUID().uuidString)"
+        XCTAssertEqual(Activity.during(.saving, "", .text(ok)) { 7 }, 7)
+        XCTAssertThrowsError(try Activity.during(.saving, "", .text(bad)) { () throws -> Int in throw Boom() })
+        feed.refresh()
+        XCTAssertEqual(recent("Saving \(ok)")?.count, 1)
+        XCTAssertEqual(recent("Saving \(bad)")?.count, 1)
+        XCTAssertFalse(feed.running.contains { $0.title == "Saving \(ok)" || $0.title == "Saving \(bad)" })
+    }
+
+    func testImageCacheIsListed() {
+        feed.refresh()
+        XCTAssertEqual(feed.caches.filter { $0.name == "Images" }.count, 1)
+    }
 }
