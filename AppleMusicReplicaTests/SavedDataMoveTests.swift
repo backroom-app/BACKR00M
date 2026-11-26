@@ -49,7 +49,7 @@ final class SavedDataMoveTests: XCTestCase {
     private func texts(_ sheet: Lyrics?) -> [String]? { sheet?.lines.map(\.text) }
 
     private func session(_ track: MediaItem) -> SavedPlaybackSession {
-        SavedPlaybackSession(track: track, queue: [track], queuePosition: 0, elapsed: 83.5, queueDuration: 354, wasPlaying: true)
+        SavedPlaybackSession(track: track, queue: [track], queuePosition: 0, elapsed: 83.5, queueDuration: 354)
     }
 
     private func assertSame(_ got: SavedPlaybackSession?, _ want: SavedPlaybackSession, file: StaticString = #filePath, line: UInt = #line) {
@@ -58,7 +58,6 @@ final class SavedDataMoveTests: XCTestCase {
         XCTAssertEqual(got?.queuePosition, want.queuePosition, file: file, line: line)
         XCTAssertEqual(got?.elapsed, want.elapsed, file: file, line: line)
         XCTAssertEqual(got?.queueDuration, want.queueDuration, file: file, line: line)
-        XCTAssertEqual(got?.wasPlaying, want.wasPlaying, file: file, line: line)
     }
 
     private let favoritesKey = "favorites.items.v1"
