@@ -37,6 +37,8 @@ final class PlaybackCoordinator: ObservableObject {
     }
     @Published private(set) var sleepTimerMode: SleepTimerMode = .off
     @Published private(set) var sleepTimerRemainingSeconds: TimeInterval? = nil
+    private var sleepFadeStartedAt: Date?
+    private static let sleepFadeLength: TimeInterval = 5
 
     private var currentTrackListenedSeconds: TimeInterval = 0
     private var playGeneration = 0
@@ -387,7 +389,7 @@ final class PlaybackCoordinator: ObservableObject {
         }
         guard resolvingPlayGeneration == nil,
               isCrossfadeEnabled, isPlaying, repeatMode != .one,
-              sleepTimerMode != .endOfCurrentTrack,
+              sleepTimerMode != .endOfCurrentTrack, sleepFadeStartedAt == nil,
               let track = currentTrack, duration > 0,
               overlapExhaustedTrackID != track.id else { return }
         guard let idx = upcomingIndex(), queue.indices.contains(idx) else { return }
@@ -968,23 +970,42 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func setSleepTimer(minutes: Int?) {
-        if let minutes, minutes > 0 {
-            let target = Date().addingTimeInterval(TimeInterval(minutes * 60))
-            sleepTimerMode = .untilDate(target)
-            sleepTimerRemainingSeconds = TimeInterval(minutes * 60)
-        } else {
-            sleepTimerMode = .off
-            sleepTimerRemainingSeconds = nil
-            if overlap == nil {
-                avPlayer?.volume = SystemVolume.playerVolume(for: volume)
-            }
+        endSleepTimer()
+        guard let minutes, minutes > 0 else { return }
+        sleepTimerMode = .untilDate(Date().addingTimeInterval(TimeInterval(minutes * 60)))
+        sleepTimerRemainingSeconds = TimeInterval(minutes * 60)
+    }
+
+    private func endSleepTimer() {
+        sleepTimerMode = .off
+        sleepTimerRemainingSeconds = nil
+        sleepFadeStartedAt = nil
+        if overlap == nil {
+            avPlayer?.volume = SystemVolume.playerVolume(for: volume)
         }
     }
 
-    func setSleepTimerEndOfTrack() {
-        sleepTimerMode = .endOfCurrentTrack
-        sleepTimerRemainingSeconds = max(0, duration - currentTime)
+    private func sleepTimeIsUp() {
+        guard isPlaying else { endSleepTimer(); return }
         cancelOverlap()
+        let songRemaining: TimeInterval? = duration > 0 ? max(0, duration - currentTime) : nil
+        switch PlaybackRules.sleepEnding(songRemaining: songRemaining) {
+        case .stopAtSongEnd:
+            sleepTimerMode = .endOfCurrentTrack
+            sleepTimerRemainingSeconds = songRemaining
+        case .fadeNow:
+            sleepFadeStartedAt = Date()
+        }
+    }
+
+    private func continueSleepFade(since start: Date) {
+        let progress = Date().timeIntervalSince(start) / Self.sleepFadeLength
+        guard progress < 1 else {
+            pause()
+            endSleepTimer()
+            return
+        }
+        avPlayer?.volume = SystemVolume.playerVolume(for: volume) * Float(1 - progress)
     }
 
     private func upcomingIndex() -> Int? {
@@ -1064,9 +1085,8 @@ final class PlaybackCoordinator: ObservableObject {
         currentTrackListenedSeconds = 0
         scrobbles.playbackEnded(completed: true)
         if sleepTimerMode == .endOfCurrentTrack {
-            sleepTimerMode = .off
-            sleepTimerRemainingSeconds = nil
             pause()
+            endSleepTimer()
             return
         }
         advance()
@@ -1177,14 +1197,10 @@ final class PlaybackCoordinator: ObservableObject {
         case .untilDate(let target):
             let rem = target.timeIntervalSinceNow
             sleepTimerRemainingSeconds = max(0, rem)
-            if rem <= 0 {
-                sleepTimerMode = .off
-                sleepTimerRemainingSeconds = nil
-                pause()
-                avPlayer?.volume = SystemVolume.playerVolume(for: volume)
-            } else if rem <= 5.0, overlap == nil {
-                let base: Float = SystemVolume.playerVolume(for: volume)
-                avPlayer?.volume = base * Float(rem / 5.0)
+            if let started = sleepFadeStartedAt {
+                continueSleepFade(since: started)
+            } else if rem <= 0 {
+                sleepTimeIsUp()
             }
         }
 
