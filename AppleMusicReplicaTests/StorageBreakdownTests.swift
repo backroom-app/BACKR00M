@@ -66,4 +66,20 @@ final class StorageBreakdownTests: XCTestCase {
         XCTAssertEqual(StorageBreakdown.category(of: "/Documents/Lyrics/a.json"), .lyrics)
         XCTAssertEqual(StorageBreakdown.category(of: "Documents/x/Song.FLAC"), .music)
     }
+    func testMeasureSortsARealFolderTree() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        for path in ["Documents/A/1.mp3", "Documents/Playlists.json", "Library/Caches/x"] {
+            let url = home.appendingPathComponent(path)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(repeating: 1, count: 4096).write(to: url)
+        }
+        let breakdown = StorageBreakdown.measure(home: home)
+        XCTAssertGreaterThan(breakdown.size(of: .music), 0)
+        XCTAssertGreaterThan(breakdown.size(of: .saved), 0)
+        XCTAssertGreaterThan(breakdown.size(of: .caches), 0)
+        XCTAssertEqual(breakdown.size(of: .other), 0)
+        XCTAssertEqual(breakdown.total, breakdown.size(of: .music) + breakdown.size(of: .saved) + breakdown.size(of: .caches))
+        XCTAssertNotNil(breakdown.free)
+    }
 }
