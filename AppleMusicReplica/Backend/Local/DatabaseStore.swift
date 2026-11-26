@@ -53,15 +53,55 @@ enum DatabaseStore {
         var createdAt: Date
     }
 
+    struct OwnTags: Codable, Equatable, Sendable {
+        var title: String
+        var artistName: String
+        var albumTitle: String?
+        var albumArtistName: String?
+        var discNumber: Int?
+        var trackNumber: Int?
+        var genre: String?
+        var year: Int?
+
+        init(_ item: MediaItem) {
+            title = item.title
+            artistName = item.artistName
+            albumTitle = item.albumTitle
+            albumArtistName = item.albumArtistName
+            discNumber = item.discNumber
+            trackNumber = item.trackNumber
+            genre = item.genre
+            year = item.year
+        }
+
+        func applied(to item: MediaItem) -> MediaItem {
+            var out = item
+            out.title = title
+            out.artistName = artistName
+            out.albumTitle = albumTitle
+            out.albumArtistName = albumArtistName
+            out.discNumber = discNumber
+            out.trackNumber = trackNumber
+            out.genre = genre
+            out.year = year
+            return out
+        }
+    }
+
     struct StoredEntry: Codable {
         let modified: TimeInterval
         let item: MediaItem
         let version: Int?
         var originalCover: String?
+        var ownTags: OwnTags?
 
         func with(item: MediaItem) -> StoredEntry {
-            StoredEntry(modified: modified, item: item, version: version, originalCover: originalCover)
+            StoredEntry(modified: modified, item: item, version: version, originalCover: originalCover, ownTags: ownTags)
         }
+    }
+
+    static func reapplying(_ entry: StoredEntry, overrides: [String: TagOverride]) -> StoredEntry {
+        entry.with(item: applyingOverride(to: entry.item, overrides: overrides))
     }
 
     static let databaseVersion = 4
