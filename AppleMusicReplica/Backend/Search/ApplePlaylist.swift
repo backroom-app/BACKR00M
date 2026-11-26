@@ -14,7 +14,7 @@ struct OnlinePlaylist: Identifiable, Hashable, Sendable {
 
 struct ApplePlaylist: Sendable, Hashable, Identifiable, Codable {
     let id: String
-    var title: String = ""
+    var title: String? = nil
     var curator: String? = nil
     var artworkURL: URL? = nil
     var url: URL? = nil
