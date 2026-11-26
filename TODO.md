@@ -101,6 +101,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Dark like the app; system font (SF on Apple devices); glass toolbar shaped like the app's search bar.
 - [x] Download (App Store blue) and Join Discord buttons at Play/Shuffle size; floating support button removed.
 - [x] Join Discord opens the server invite.
+- [x] New site published Nov 26; it no longer shows unstyled to people who visited before.
 - [ ] (?) Where Download points before release.
 - [ ] Replace the "Keep your music close" feature tabs.
 - [x] Carousel instead of "App preview coming soon" (3 phone test screenshots for now).
