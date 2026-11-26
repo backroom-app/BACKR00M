@@ -167,4 +167,17 @@ final class SavedFolderTests: XCTestCase {
         folder.removeAll()
         Work.io.flushBlocking()
     }
+
+    func testSaveMadeRightAfterRemoveAllSurvivesAnOlderQueuedWrite() {
+        let directory = scratch()
+        let folder = SavedFolder<Note>(directory: directory)
+        let hold = DispatchSemaphore(value: 0)
+        Work.io.write { hold.wait() }
+        folder.save(Note(title: "old", number: 1), as: "a.json")
+        folder.removeAll()
+        folder.save(Note(title: "new", number: 2), as: "a.json")
+        hold.signal()
+        XCTAssertEqual(folder.value("a.json"), Note(title: "new", number: 2))
+        XCTAssertEqual(relaunched(directory).value("a.json"), Note(title: "new", number: 2))
+    }
 }
