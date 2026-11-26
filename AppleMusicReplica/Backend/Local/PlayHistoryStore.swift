@@ -166,7 +166,7 @@ final class PlayHistoryStore: ObservableObject {
     }
 
     struct AlbumStats: PlayedStats, Sendable {
-        var id: String { albumTitle.lowercased() }
+        let id: String
         let albumTitle: String
         let artistName: String
         let artworkURL: URL?
@@ -237,17 +237,18 @@ final class PlayHistoryStore: ObservableObject {
                 artists[rawArtist.lowercased(), default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
             }
 
-            if let rawAlbum = MediaItem.nonBlank(entry.item.albumTitle) {
-                albums[rawAlbum.lowercased(), default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
+            if let albumKey = ArtworkStore.albumKey(for: entry.item) {
+                albums[albumKey, default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
             }
         }
 
         let rankMinutesFirst = (metric == .minutes)
         func ranked<S: PlayedStats>(_ stats: [S]) -> [S] {
             stats.sorted {
-                Self.rankByMetric(rankMinutesFirst: rankMinutesFirst,
-                                  aSecs: $0.seconds, aCount: $0.playCount,
-                                  bSecs: $1.seconds, bCount: $1.playCount)
+                if $0.seconds == $1.seconds, $0.playCount == $1.playCount { return $0.id < $1.id }
+                return Self.rankByMetric(rankMinutesFirst: rankMinutesFirst,
+                                         aSecs: $0.seconds, aCount: $0.playCount,
+                                         bSecs: $1.seconds, bCount: $1.playCount)
             }
         }
         let topArtists = ranked(artists.values.map {
@@ -257,9 +258,10 @@ final class PlayHistoryStore: ObservableObject {
         let topSongs = ranked(songs.values.map {
             SongStats(track: $0.shown, playCount: $0.count, seconds: $0.seconds)
         })
-        let topAlbums = ranked(albums.values.map {
-            AlbumStats(albumTitle: MediaItem.nonBlank($0.first.albumTitle) ?? "", artistName: $0.first.libraryArtist,
-                       artworkURL: $0.pictured?.artworkURL, playCount: $0.count, seconds: $0.seconds)
+        let topAlbums = ranked(albums.map { key, bucket in
+            AlbumStats(id: key, albumTitle: MediaItem.nonBlank(bucket.first.albumTitle) ?? "",
+                       artistName: bucket.first.libraryArtist, artworkURL: bucket.pictured?.artworkURL,
+                       playCount: bucket.count, seconds: bucket.seconds)
         })
 
         return StatsSummary(
