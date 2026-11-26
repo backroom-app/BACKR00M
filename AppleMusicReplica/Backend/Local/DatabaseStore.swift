@@ -281,7 +281,7 @@ enum DatabaseStore {
     }
 
     static func currentSilenceEntries(_ cache: [String: SilenceCacheEntry]) -> [String: SilenceCacheEntry] {
-        cache
+        cache.filter { $0.value.rules == SilenceTrimmer.rulesVersion }
     }
 
     static var silenceCacheURL: URL {
@@ -291,11 +291,15 @@ enum DatabaseStore {
     private static let silenceCacheFile = SavedFile<[String: SilenceCacheEntry]>(silenceCacheURL.lastPathComponent, format: .json)
 
     static func loadSilenceCache() -> [String: SilenceCacheEntry] {
-        silenceCacheFile.value ?? [:]
+        currentSilenceEntries(silenceCacheFile.value ?? [:])
     }
 
     static func saveSilenceCache(_ cache: [String: SilenceCacheEntry]) {
-        silenceCacheFile.save(cache)
+        silenceCacheFile.save(cache.mapValues { entry in
+            var stamped = entry
+            stamped.rules = entry.rules ?? SilenceTrimmer.rulesVersion
+            return stamped
+        })
     }
 
     static func unmergeAlbums(recordID: String) {
