@@ -75,8 +75,12 @@ struct ITunesProvider: SearchProvider {
             trackCount: entry.int("trackCount"),
             year: Self.year(entry),
             isExplicit: entry.string("collectionExplicitness") == "explicit",
-            collectionType: entry.string("collectionType")
+            collectionType: Self.collectionType(title: title, declared: entry.string("collectionType"))
         )
+    }
+
+    static func collectionType(title: String, declared: String?) -> String? {
+        declared
     }
 
     func searchAlbums(_ query: String, limit: Int) async throws -> [OnlineAlbum] {
