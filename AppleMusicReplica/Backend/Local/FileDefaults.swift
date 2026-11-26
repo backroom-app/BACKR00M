@@ -68,6 +68,7 @@ final class FileDefaults: @unchecked Sendable {
     func double(forKey key: String) -> Double { (valueMovingFromUserDefaults(key) as? Double) ?? 0 }
 
     func set(_ value: Any?, forKey key: String) {
+        if value == nil, file.value?[key] == nil { return }
         file.update(default: [:]) { $0[key] = value }
         NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
     }
