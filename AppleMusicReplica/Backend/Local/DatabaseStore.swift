@@ -557,7 +557,10 @@ enum DatabaseStore {
 
     static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {
         guard !itemIDs.isEmpty else { return }
-        if cancellingDownloads { OfflineDownloadManager.cancelDownloads(ids: itemIDs) }
+        if cancellingDownloads {
+            OfflineDownloadManager.cancelDownloads(ids: itemIDs)
+            OfflineDownloadManager.forgetJobs(itemIDs)
+        }
         dbWriteLock.withLock { _ in
             var entries = loadEntries()
             entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
@@ -696,7 +699,7 @@ final class OfflineDownloadManager: ObservableObject {
         forgetJobs(forgotten)
     }
 
-    private nonisolated static func forgetJobs(_ ids: Set<String>) {
+    nonisolated static func forgetJobs(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
         if Thread.isMainThread {
             MainActor.assumeIsolated { shared.dropJobs(ids) }
