@@ -9,4 +9,10 @@ final class ModuleRegistryTests: XCTestCase {
         ModuleRegistry.shared.uninstall(moduleID: id)
         XCTAssertTrue(ModuleRoles.isOn(id, .streaming))
     }
+
+    func testYouTubeShapedIDs() {
+        XCTAssertTrue(ModuleRegistry.isYouTubeShaped("youtube-music-direct"))
+        XCTAssertTrue(ModuleRegistry.isYouTubeShaped("YTM-instant"))
+        XCTAssertFalse(ModuleRegistry.isYouTubeShaped("tidal"))
+    }
 }
