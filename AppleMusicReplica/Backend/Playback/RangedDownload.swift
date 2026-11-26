@@ -6,20 +6,14 @@ import Foundation
 /// a time into a pre-sized temp file, then an atomic move, so a half-written
 /// file never reaches `dest`. Parallel because these hosts throttle a single
 /// connection: one range at a time paid a full round trip per 512 KB.
-///
-/// shortcut: a URL the CDN caps to its first MiB answers 403 past it; that
-/// throws here and the caller falls back to streaming (the playback path swaps
-/// capped links via StreamAssetLoader.servesWholeFile).
 enum RangedDownload {
     struct Failure: Error, CustomStringConvertible {
         let description: String
     }
 
     private static let chunk: Int64 = 512 * 1024
-    /// Ranges in flight at once for one file.
     private static let parallel = 4
 
-    /// Positional writer shared by the range tasks.
     private final class Sink: @unchecked Sendable {
         private let handle: FileHandle
         private let lock = Locked<Void>(())
@@ -33,7 +27,6 @@ enum RangedDownload {
         func close() { try? handle.close() }
     }
 
-    /// One closed range. Returns the bytes and the file's total length.
     private static func fetch(_ url: URL, _ start: Int64, _ end: Int64) async throws -> (Data, Int64) {
         var request = URLRequest(url: url)
         request.setValue("bytes=\(start)-\(end)", forHTTPHeaderField: "Range")
@@ -41,7 +34,6 @@ enum RangedDownload {
         guard let http = response as? HTTPURLResponse else { throw Failure(description: "no HTTP response") }
         switch http.statusCode {
         case 206:
-            // "bytes 0-524287/3456789"
             guard let range = http.value(forHTTPHeaderField: "Content-Range"),
                   let totalText = range.split(separator: "/").last,
                   let total = Int64(totalText) else {
@@ -55,7 +47,6 @@ enum RangedDownload {
         }
     }
 
-    /// One retry: a dropped connection mid-song shouldn't sink the whole file.
     private static func fetchRetrying(_ url: URL, _ start: Int64, _ end: Int64) async throws -> (Data, Int64) {
         do { return try await fetch(url, start, end) } catch {
             try Task.checkCancellation()
@@ -75,7 +66,6 @@ enum RangedDownload {
             if !finished { try? fm.removeItem(at: tmp) }
         }
 
-        // First range alone: it tells us the total length.
         let (first, total) = try await fetchRetrying(url, 0, chunk - 1)
         guard !first.isEmpty, total > 0 else { throw Failure(description: "empty first range") }
         try sink.write(first, at: 0)
