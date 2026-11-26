@@ -1,5 +1,24 @@
 import Foundation
 
+@propertyWrapper
+struct DefaultFalse: Hashable, Sendable, Codable {
+    var wrappedValue: Bool
+    init(wrappedValue: Bool = false) { self.wrappedValue = wrappedValue }
+    init(from decoder: Decoder) throws {
+        wrappedValue = (try? decoder.singleValueContainer().decode(Bool.self)) ?? false
+    }
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(wrappedValue)
+    }
+}
+
+extension KeyedDecodingContainer {
+    func decode(_ type: DefaultFalse.Type, forKey key: Key) throws -> DefaultFalse {
+        try decodeIfPresent(type, forKey: key) ?? DefaultFalse()
+    }
+}
+
 struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     let id: String
     var title: String
@@ -14,67 +33,8 @@ struct MediaItem: Identifiable, Hashable, Sendable, Codable {
     var genre: String? = nil
     var year: Int? = nil
     var dateAdded: Date? = nil
-    var isExplicit: Bool = false
+    @DefaultFalse var isExplicit: Bool = false
     var isrc: String? = nil
-
-    init(
-        id: String,
-        title: String,
-        artistName: String,
-        albumTitle: String?,
-        albumArtistName: String?,
-        duration: TimeInterval?,
-        artworkURL: URL?,
-        source: TrackSource,
-        discNumber: Int? = nil,
-        trackNumber: Int? = nil,
-        genre: String? = nil,
-        year: Int? = nil,
-        dateAdded: Date? = nil,
-        isExplicit: Bool = false,
-        isrc: String? = nil
-    ) {
-        self.id = id
-        self.title = title
-        self.artistName = artistName
-        self.albumTitle = albumTitle
-        self.albumArtistName = albumArtistName
-        self.duration = duration
-        self.artworkURL = artworkURL
-        self.source = source
-        self.discNumber = discNumber
-        self.trackNumber = trackNumber
-        self.genre = genre
-        self.year = year
-        self.dateAdded = dateAdded
-        self.isExplicit = isExplicit
-        self.isrc = isrc
-    }
-
-    enum CodingKeys: String, CodingKey {
-        case id, title, artistName, albumTitle, albumArtistName, duration,
-             artworkURL, source, discNumber, trackNumber, genre, year,
-             dateAdded, isExplicit, isrc
-    }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decode(String.self, forKey: .id)
-        title = try c.decode(String.self, forKey: .title)
-        artistName = try c.decode(String.self, forKey: .artistName)
-        albumTitle = try c.decodeIfPresent(String.self, forKey: .albumTitle)
-        albumArtistName = try c.decodeIfPresent(String.self, forKey: .albumArtistName)
-        duration = try c.decodeIfPresent(TimeInterval.self, forKey: .duration)
-        artworkURL = try c.decodeIfPresent(URL.self, forKey: .artworkURL)
-        source = try c.decode(TrackSource.self, forKey: .source)
-        discNumber = try c.decodeIfPresent(Int.self, forKey: .discNumber)
-        trackNumber = try c.decodeIfPresent(Int.self, forKey: .trackNumber)
-        genre = try c.decodeIfPresent(String.self, forKey: .genre)
-        year = try c.decodeIfPresent(Int.self, forKey: .year)
-        dateAdded = try c.decodeIfPresent(Date.self, forKey: .dateAdded)
-        isExplicit = (try? c.decode(Bool.self, forKey: .isExplicit)) ?? false
-        isrc = try c.decodeIfPresent(String.self, forKey: .isrc)
-    }
 
     /// True when this row **is a music video**, not a song.
     ///
