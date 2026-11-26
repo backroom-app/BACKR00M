@@ -130,7 +130,8 @@ final class SearchService: ObservableObject {
             alternateSources = built.alternates
             rows = Self.buildRows(ranked: visible(cached.ranked),
                                   songs: built.songs,
-                                  albums: cached.albums)
+                                  albums: cached.albums,
+                                  query: query)
             self.albums = cached.albums
             isShowingCached = true
         }
@@ -164,7 +165,7 @@ final class SearchService: ObservableObject {
                                                ranking: self.searches.cached(query).value?.ranking ?? AppleSearchRanking.Order())
                 self.sections = built.sections
                 self.alternateSources = built.alternates
-                self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums)
+                self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums, query: query)
                 lap("first paint \(outcome.id)")
             }
             lap("providers")
@@ -184,7 +185,7 @@ final class SearchService: ObservableObject {
                                                    ranking: self.searches.cached(query).value?.ranking ?? AppleSearchRanking.Order())
                     self.sections = built.sections
                     self.alternateSources = built.alternates
-                    self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums)
+                    self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums, query: query)
                     lap("early paint")
                 }
             }
@@ -224,7 +225,7 @@ final class SearchService: ObservableObject {
             }
 
             if !ranked.isEmpty {
-                merged[.itunes] = Self.demoteVariants(ranked + (merged[.itunes] ?? []))
+                merged[.itunes] = Self.demoteVariants(ranked + (merged[.itunes] ?? []), query: query)
             }
 
             guard !merged.isEmpty else {
@@ -276,7 +277,7 @@ final class SearchService: ObservableObject {
         self.sections = built.sections
         self.alternateSources = built.alternates
         self.rows = Self.buildRows(ranked: visible(rankedList),
-                                   songs: built.songs, albums: albums)
+                                   songs: built.songs, albums: albums, query: lastQuery)
         self.isShowingCached = isShowingCached
         self.isSearching = stillSearching
     }
@@ -602,7 +603,7 @@ final class SearchService: ObservableObject {
 
         let merged = CatalogMerge.merge(combined, query: query)
         let contributing = order.filter { !(results[$0]?.isEmpty ?? true) }
-        let songs = demoteVariants(rank(merged.rows, query: query, ranking: ranking))
+        let songs = demoteVariants(rank(merged.rows, query: query, ranking: ranking), query: query)
 
         let section = Section(
             id: "catalog",
@@ -613,7 +614,7 @@ final class SearchService: ObservableObject {
         return ([section], merged.alternates, songs)
     }
 
-    static func demoteVariants(_ songs: [MediaItem]) -> [MediaItem] {
+    static func demoteVariants(_ songs: [MediaItem], query: String = "") -> [MediaItem] {
         let plain = Set(songs.filter { !isVariant($0) }.map(variantKey))
         let demote = { (s: MediaItem) in isVariant(s) && plain.contains(variantKey(s)) }
         return songs.filter { !demote($0) } + songs.filter(demote)
@@ -633,7 +634,8 @@ final class SearchService: ObservableObject {
 
     static func buildRows(ranked: [AppleSearchRanking.CatalogItem],
                           songs: [MediaItem],
-                          albums: [OnlineAlbum]) -> [SearchRow] {
+                          albums: [OnlineAlbum],
+                          query: String = "") -> [SearchRow] {
         var songsByStore: [String: MediaItem] = [:]
         var songsByKey: [String: MediaItem] = [:]
         for song in songs {
