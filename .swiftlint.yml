@@ -37,6 +37,11 @@ custom_rules:
     regex: "\\.system\\(size:"
     message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
     severity: error
+  no_fixed_nonce:
+    name: "Fixed encryption nonce"
+    regex: "AES\\.GCM\\.Nonce\\(data:|CredentialsFile\\.format\\([^\\n]*nonce:"
+    message: "Never pass a nonce: each save must get a fresh random one."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"
