@@ -1161,12 +1161,6 @@ final class OfflineDownloadManager: ObservableObject {
             defer { if transfers[item.id] == transfer { transfers[item.id] = nil } }
             let savedURL = try await transfer.value
 
-            if Self.isRemovedFromLibrary(item.id) {
-                try? FileManager.default.removeItem(at: savedURL)
-                clearJobs([item.id])
-                return nil
-            }
-
             var noBackup = URLResourceValues()
             noBackup.isExcludedFromBackup = true
             var excludable = savedURL
@@ -1188,6 +1182,12 @@ final class OfflineDownloadManager: ObservableObject {
                         localCoverPath = storedArt.path
                     }
                 }
+            }
+
+            if Self.isRemovedFromLibrary(item.id) {
+                try? FileManager.default.removeItem(at: savedURL)
+                clearJobs([item.id])
+                return nil
             }
 
             let override = DatabaseStore.TagOverride(
@@ -1241,11 +1241,8 @@ final class OfflineDownloadManager: ObservableObject {
                 }
             }
             if writes == nil, destination == .library {
-                Self.repairDatabaseRow(savedURL: savedURL,
-                                       cleanTitle: cleanTitle,
-                                       item: item,
-                                       repairedAlbum: repairedAlbum,
-                                       repairedArt: repairedArt)
+                Self.repairDatabaseRow(.init(savedURL: savedURL, cleanTitle: cleanTitle, item: item,
+                                             repairedAlbum: repairedAlbum, repairedArt: repairedArt))
             }
             if refreshAfter {
                 await MediaLibrary.shared.refresh(forceScan: true)
@@ -1445,7 +1442,7 @@ final class OfflineDownloadManager: ObservableObject {
                                                       existing?.albumArtistName)
         repaired.duration = existing?.duration ?? item.duration
         repaired.artworkURL = repairedArt ?? existing?.artworkURL
-        repaired.source = .localFile(fileURL: savedURL)
+        repaired.source = .localFile(fileURL: URL(fileURLWithPath: DatabaseStore.canonicalLocalPath(savedURL.path)))
         repaired.discNumber = item.discNumber ?? existing?.discNumber
         repaired.trackNumber = item.trackNumber ?? existing?.trackNumber
         repaired.genre = MediaItem.coalesce(item.genre, existing?.genre)
@@ -1456,24 +1453,10 @@ final class OfflineDownloadManager: ObservableObject {
         return (repaired, mtime)
     }
 
-    private static func repairDatabaseRow(savedURL: URL,
-                                          cleanTitle: String,
-                                          item: MediaItem,
-                                          repairedAlbum: String?,
-                                          repairedArt: URL?) {
+    private static func repairDatabaseRow(_ repair: DownloadBatchWrites.PendingRepair) {
         DatabaseStore.dbWriteLock.withLock { _ in
-            var entries = DatabaseStore.loadEntries()
-            let existing = entries[savedURL.path]?.item
-            guard let built = Self.makeRepairedItem(savedURL: savedURL,
-                                                             cleanTitle: cleanTitle,
-                                                             item: item,
-                                                             repairedAlbum: repairedAlbum,
-                                                             repairedArt: repairedArt,
-                                                             existing: existing) else { return }
-            entries[savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
-                                                                item: built.item,
-                                                                version: DatabaseStore.databaseVersion,
-                                                    ownTags: DatabaseStore.OwnTags(built.item))
+            let entries = Self.applyingBatchWrites(to: DatabaseStore.loadEntries(), repairs: [repair], retiredIDs: [],
+                                                   isCancelled: isRemovedFromLibrary)
             DatabaseStore.persist(entries: entries)
         }
     }
@@ -1484,9 +1467,13 @@ final class OfflineDownloadManager: ObservableObject {
         #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
         #endif
+        for r in repairs where isRemovedFromLibrary(r.item.id) {
+            try? FileManager.default.removeItem(at: r.savedURL)
+            forgetDownload(remoteID: r.item.id)
+        }
         DatabaseStore.dbWriteLock.withLock { _ in
             let entries = Self.applyingBatchWrites(to: DatabaseStore.loadEntries(), repairs: repairs, retiredIDs: retiredIDs,
-                                                   isCancelled: { _ in false })
+                                                   isCancelled: isRemovedFromLibrary)
             DatabaseStore.persist(entries: entries)
             #if DEBUG
             TouchLog.log("database batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
@@ -1502,15 +1489,16 @@ final class OfflineDownloadManager: ObservableObject {
         if !retiredIDs.isEmpty {
             entries = entries.filter { _, entry in !retiredIDs.contains(entry.item.id) }
         }
-        for r in repairs {
-            let existing = entries[r.savedURL.path]?.item
+        for r in repairs where !isCancelled(r.item.id) {
+            let key = DatabaseStore.canonicalLocalPath(r.savedURL.path)
+            let existing = entries[key]?.item
             guard let built = Self.makeRepairedItem(savedURL: r.savedURL,
                                                cleanTitle: r.cleanTitle,
                                                item: r.item,
                                                repairedAlbum: r.repairedAlbum,
                                                repairedArt: r.repairedArt,
                                                existing: existing) else { continue }
-            entries[r.savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
+            entries[key] = DatabaseStore.StoredEntry(modified: built.modified,
                                                     item: built.item,
                                                     version: DatabaseStore.databaseVersion,
                                                     ownTags: DatabaseStore.OwnTags(built.item))
