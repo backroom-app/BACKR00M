@@ -50,19 +50,6 @@ struct ProviderHealth: Sendable, Equatable {
         guard let until = benchedUntil else { return false }
         return until > Date()
     }
-
-    var statusLabel: String {
-        if isBenched {
-            return "Unavailable"
-        }
-        if let error = lastError, consecutiveFailures > 0 {
-            return "Retrying — \(error)"
-        }
-        if lastSuccess != nil {
-            return "OK"
-        }
-        return "Idle"
-    }
 }
 
 struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
