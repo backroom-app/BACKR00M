@@ -428,9 +428,7 @@ final class SearchService: ObservableObject {
 
     static func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
         guard !order.isEmpty else { return songs }
-        func key(_ s: String) -> String {
-            s.lowercased().filter { $0.isLetter || $0.isNumber }
-        }
+        let key = CatalogMerge.normalizedTitle
         var byKey: [String: [MediaItem]] = [:]
         for song in songs { byKey[key(song.title), default: []].append(song) }
         var out: [MediaItem] = []
