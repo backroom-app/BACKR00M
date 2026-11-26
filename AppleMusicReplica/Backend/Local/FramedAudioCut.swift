@@ -114,9 +114,9 @@ enum FramedAudioCut {
 
     private static func cutFLAC(_ bytes: [UInt8], from start: Double, to end: Double) throws -> [UInt8] {
         let prefix = id3v2Length(bytes)
-        guard let header = FLACMetadata.blocks(bytes) else { throw Unreadable(why: "not a FLAC file") }
-        let blocks = header.blocks.map { (type: $0.type, last: $0.isLast, body: Array(bytes[$0.body])) }
-        let offset = header.audioStart
+        guard let meta = FLACMetadata.blocks(bytes) else { throw Unreadable(why: "not a FLAC file") }
+        let blocks = meta.blocks.map { (type: $0.type, last: $0.isLast, body: Array(bytes[$0.body])) }
+        let offset = meta.audioStart
         guard let info = blocks.first, info.type == 0, info.body.count == 34 else {
             throw Unreadable(why: "FLAC stream info missing")
         }
