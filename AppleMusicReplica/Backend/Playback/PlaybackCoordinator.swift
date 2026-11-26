@@ -497,7 +497,7 @@ final class PlaybackCoordinator: ObservableObject {
             incoming: player, incomingItem: item, track: track, index: index,
             elapsed: 0, window: window,
             oldBaseVolume: old.volume,
-            newTargetVolume: SystemVolume.isAvailable ? 1 : volume
+            newTargetVolume: SystemVolume.playerVolume(for: volume)
         )
         player.playImmediately(atRate: playbackRate)
     }
@@ -512,7 +512,7 @@ final class PlaybackCoordinator: ObservableObject {
         // Restore the outgoing only if it's still ours (a newer engine may
         // already own the slot — never touch that).
         if avPlayer !== st.incoming {
-            avPlayer?.volume = SystemVolume.isAvailable ? 1 : volume
+            avPlayer?.volume = SystemVolume.playerVolume(for: volume)
         }
     }
 
@@ -546,7 +546,7 @@ final class PlaybackCoordinator: ObservableObject {
         ensureShuffleNext()
         // Live volume read (not the captured target): a volume change
         // mid-overlap applies from here on.
-        st.incoming.volume = SystemVolume.isAvailable ? 1 : volume
+        st.incoming.volume = SystemVolume.playerVolume(for: volume)
         avEndObserver?.cancel()
         avEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: st.incomingItem)
@@ -1041,11 +1041,7 @@ final class PlaybackCoordinator: ObservableObject {
         currentPlayerItem = item
         overlapExhaustedTrackID = nil
         syncVolumeFromSystem()
-        if SystemVolume.isAvailable {
-            player.volume = 1 // device output volume handles it
-        } else {
-            player.volume = volume
-        }
+        player.volume = SystemVolume.playerVolume(for: volume)
         // The finished item travels with the callback: a swapped-away engine
         // reaching its end afterwards is stale and must not advance again.
         avEndObserver = NotificationCenter.default
@@ -1158,23 +1154,19 @@ final class PlaybackCoordinator: ObservableObject {
         let value = min(max(newValue, 0), 1)
         lastUserVolumeAt = Date()
         volume = value
-        if SystemVolume.isAvailable {
-            avPlayer?.volume = 1
-            SystemVolume.set(value)
-        } else {
-            avPlayer?.volume = value
-        }
+        avPlayer?.volume = SystemVolume.playerVolume(for: value)
+        SystemVolume.set(value)
     }
 
     /// Adopt the device's CURRENT output volume so the Now Playing volume bar
     /// opens where the volume actually is — never assumes 100%.
     private func syncVolumeFromSystem(reported: Float? = nil) {
         guard SystemVolume.isAvailable else { return }
-        let current = reported ?? SystemVolume.current
+        guard let current = reported ?? SystemVolume.current else { return }
         // Not while the user is dragging: the slider lags their finger and
         // would pull the bar back. Elsewhere (hardware buttons, Control
         // Center) the bar glides to the new level instead of jumping.
-        guard current >= 0, abs(current - volume) > 0.005,
+        guard abs(current - volume) > 0.005,
               Date().timeIntervalSince(lastUserVolumeAt) > 0.5 else { return }
         NSLog("[AMR][volume] bar %.3f -> device %.3f", volume, current)
         withAnimation(.easeOut(duration: 0.3)) { volume = current }
@@ -1385,7 +1377,7 @@ final class PlaybackCoordinator: ObservableObject {
             sleepTimerRemainingSeconds = nil
             // Restore normal player volume if we were mid-fade
             if overlap == nil {
-                avPlayer?.volume = SystemVolume.isAvailable ? 1 : volume
+                avPlayer?.volume = SystemVolume.playerVolume(for: volume)
             }
         }
     }
@@ -1725,9 +1717,9 @@ final class PlaybackCoordinator: ObservableObject {
                 sleepTimerMode = .off
                 sleepTimerRemainingSeconds = nil
                 pause()
-                avPlayer?.volume = SystemVolume.isAvailable ? 1 : volume
+                avPlayer?.volume = SystemVolume.playerVolume(for: volume)
             } else if rem <= 5.0, overlap == nil {
-                let base: Float = SystemVolume.isAvailable ? 1 : volume
+                let base: Float = SystemVolume.playerVolume(for: volume)
                 avPlayer?.volume = base * Float(rem / 5.0)
             }
         }
