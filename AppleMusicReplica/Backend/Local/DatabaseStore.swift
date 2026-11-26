@@ -617,13 +617,13 @@ final class OfflineDownloadManager: ObservableObject {
     private nonisolated static func buildRemap() -> [String: String] {
         let raw = FileDefaults.shared.dictionary(forKey: remapKey) as? [String: String] ?? [:]
         let docs = DatabaseStore.folder.path
-        guard let app = docs.range(of: "/Application/") else { return raw }
+        guard let app = docs.range(of: "/Application/") else { return raw.mapValues(DatabaseStore.canonicalLocalPath) }
         let current = docs[app.upperBound...].prefix { $0 != "/" }
         return raw.mapValues { path in
             guard !path.contains("/Application/\(current)/"),
                   path.contains("/Containers/Data/Application/"),
-                  let r = path.range(of: "/Documents/") else { return path }
-            return docs + "/" + path[r.upperBound...]
+                  let r = path.range(of: "/Documents/") else { return DatabaseStore.canonicalLocalPath(path) }
+            return DatabaseStore.canonicalLocalPath(docs + "/" + path[r.upperBound...])
         }
     }
 
@@ -669,7 +669,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     nonisolated static func libraryURL(forRemoteID remoteID: String) -> URL? {
         guard let url = localURL(forRemoteID: remoteID),
-              !url.path.hasPrefix(DatabaseStore.favoritesFolder.path + "/") else { return nil }
+              !url.path.hasPrefix(DatabaseStore.canonicalLocalPath(DatabaseStore.favoritesFolder.path) + "/") else { return nil }
         return url
     }
 
@@ -687,7 +687,8 @@ final class OfflineDownloadManager: ObservableObject {
         guard !localPath.isEmpty else { return }
         let forgotten = remapLock.withLock { _ -> Set<String> in
             let map = loadRemap()
-            let kept = map.filter { $0.value != localPath }
+            let wanted = DatabaseStore.canonicalLocalPath(localPath)
+            let kept = map.filter { $0.value != wanted }
             guard kept.count != map.count else { return [] }
             storeRemap(kept)
             return Set(map.keys).subtracting(kept.keys)
@@ -712,14 +713,13 @@ final class OfflineDownloadManager: ObservableObject {
 
     nonisolated static func remoteIDs(forLocalPath path: String) -> [String] {
         guard !path.isEmpty else { return [] }
-        let map = loadRemap()
-        return map.filter { $0.value == path }.map(\.key)
+        let wanted = DatabaseStore.canonicalLocalPath(path)
+        return loadRemap().filter { $0.value == wanted }.map(\.key)
     }
 
     nonisolated static func isDownloadedCopy(localPath: String) -> Bool {
         guard !localPath.isEmpty else { return false }
-        let map = loadRemap()
-        return map.values.contains(localPath)
+        return loadRemap().values.contains(DatabaseStore.canonicalLocalPath(localPath))
     }
 
     private nonisolated static let retiredRowsKey = "amr.retiredStreamRows.v1"
