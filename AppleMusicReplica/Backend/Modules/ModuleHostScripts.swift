@@ -10,6 +10,8 @@ extension ModuleEngine {
 
   // ---- base64 ----
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var B64_INDEX = {};
+  for (var k = 0; k < B64.length; k++) { B64_INDEX[B64[k]] = k; }
   function bytesToB64(bytes) {
     var out = '', i;
     for (i = 0; i + 2 < bytes.length; i += 3) {
@@ -25,8 +27,8 @@ extension ModuleEngine {
     str = String(str).replace(/[\s=]/g, '').replace(/-/g, '+').replace(/_/g, '/');
     var out = [], buf = 0, bits = 0;
     for (var i = 0; i < str.length; i++) {
-      var v = B64.indexOf(str[i]);
-      if (v < 0) throw new Error('InvalidCharacterError: invalid base64');
+      var v = B64_INDEX[str[i]];
+      if (v === undefined) throw new Error('InvalidCharacterError: invalid base64');
       buf = (buf << 6) | v; bits += 6;
       if (bits >= 8) { bits -= 8; out.push((buf >> bits) & 255); }
     }
