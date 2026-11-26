@@ -140,18 +140,44 @@ final class ModuleRegistry: ObservableObject {
         return try await installModule(from: url)
     }
 
-    private static let retiredModuleIDs: Set<String> = ["internet-archive-audio"]
-
     private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
 
     func lyricsSheets(_ query: [String: Any]) async -> [[String: Any]] {
         warmUp()
         var out: [[String: Any]] = []
         for module in lyricsSources {
-            let sheets = try? await engine.callAny(moduleID: module.moduleID, method: "getLyrics", args: [query])
-            out += sheets as? [[String: Any]] ?? []
+            out += await answer(from: module, method: "getLyrics", args: [query]) as? [[String: Any]] ?? []
         }
         return out
+    }
+
+    private func answer(from module: ModuleInfo, method: String, args: [Any]) async -> Any? {
+        do {
+            return try await engine.callAny(moduleID: module.moduleID, method: method, args: args)
+        } catch ModuleError.methodMissing {
+            return nil
+        } catch {
+            os_log(.error, "[Modules] %{public}@ %{public}@ failed: %{public}@",
+                   module.moduleID, method, error.localizedDescription)
+            return nil
+        }
+    }
+
+    private func firstAnswer<T>(_ modules: [ModuleInfo], method: String, args: [Any],
+                                _ read: (Any?) -> T?) async -> T? {
+        warmUp()
+        for module in modules {
+            if let value = read(await answer(from: module, method: method, args: args)) { return value }
+        }
+        return nil
+    }
+
+    private func catalogModules(with capability: String) -> [ModuleInfo] {
+        ModuleRoles.active(.catalog, in: installed).filter { $0.hasCapability(capability) }
+    }
+
+    private static func text(_ reply: Any?) -> String? {
+        (reply as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     func rolesChanged() {
@@ -192,35 +218,21 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private func webCall(_ method: String, _ arg: String) async -> String? {
-        warmUp()
-        for module in ModuleRoles.active(.catalog, in: installed) where module.hasCapability("web") {
-            if let text = try? await engine.callAny(moduleID: module.moduleID, method: method, args: [arg]) as? String,
-               !text.isEmpty { return text }
-        }
-        return nil
+        await firstAnswer(catalogModules(with: "web"), method: method, args: [arg], Self.text)
     }
 
     func artistBio(_ name: String) async -> String? {
-        warmUp()
-        for module in ModuleRoles.active(.catalog, in: installed) where module.hasCapability("artistBio") {
-            if let bio = try? await engine.callAny(moduleID: module.moduleID, method: "getArtistBio",
-                                                   args: [["name": name]]) as? String,
-               !bio.isEmpty { return bio }
-        }
-        return nil
+        await firstAnswer(catalogModules(with: "artistBio"), method: "getArtistBio", args: [["name": name]], Self.text)
     }
 
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
-        warmUp()
-        for module in lyricsSources {
-            let found = try? await engine.callAny(moduleID: module.moduleID, method: "getMeanings", args: [query])
-            if let rows = found as? [[String: Any]], !rows.isEmpty { return rows }
-        }
-        return []
+        await firstAnswer(lyricsSources, method: "getMeanings", args: [query]) { reply in
+            (reply as? [[String: Any]]).flatMap { $0.isEmpty ? nil : $0 }
+        } ?? []
     }
 
     var searchSources: [ModuleInfo] {
-        ModuleRoles.active(.streaming, in: installed).filter { !Self.retiredModuleIDs.contains($0.moduleID) }
+        ModuleRoles.active(.streaming, in: installed).filter { !ModuleMoves.hiddenFromSearch.contains($0.moduleID) }
     }
 
     private static let preferredPlaybackIDs = [
@@ -247,13 +259,15 @@ final class ModuleRegistry: ObservableObject {
         Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
     }
 
-    func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem] {
-        let tracks = try await engine.searchTracks(moduleID: module.moduleID,
-                                                   query: query, limit: limit)
-        return tracks.map { mediaItem(from: $0, moduleID: module.moduleID) }
+    func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack] {
+        try await engine.searchTracks(moduleID: module.moduleID, query: query, limit: limit)
     }
 
-    func mediaItem(from track: ModuleTrack, moduleID: String) -> MediaItem {
+    func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem] {
+        try await tracks(query: query, module: module, limit: limit).map { mediaItem(from: $0, moduleID: module.moduleID) }
+    }
+
+    private func mediaItem(from track: ModuleTrack, moduleID: String) -> MediaItem {
         MediaItem(
             id: "module.\(moduleID):\(track.id)",
             title: track.title,

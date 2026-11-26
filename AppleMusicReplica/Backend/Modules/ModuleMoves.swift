@@ -9,6 +9,8 @@ enum ModuleMoves {
 
     private static let removed = ["audius", "torrentio"]
 
+    static let hiddenFromSearch: Set<String> = ["internet-archive-audio"]
+
     static func current(_ url: String) -> String {
         moved[url] ?? url
     }
