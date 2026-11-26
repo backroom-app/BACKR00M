@@ -404,8 +404,7 @@ final class SearchService: ObservableObject {
                     failed = true
                     firstError = firstError ?? error
                 case .page(let applePage):
-                    let landed = applePage.bannerURL != nil || !applePage.shelves.isEmpty || applePage.bio != nil
-                    if landed || content.page == nil { content.page = applePage }
+                    content.page = AppleArtistPageFetch.kept(old: content.page, new: applePage, scraped: true)
                     publishPart("page")
                 }
             }

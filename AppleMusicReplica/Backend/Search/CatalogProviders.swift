@@ -225,6 +225,11 @@ struct AppleArtistPage: Sendable, Codable {
 }
 
 enum AppleArtistPageFetch {
+    static func kept(old: AppleArtistPage?, new: AppleArtistPage, scraped: Bool) -> AppleArtistPage? {
+        let landed = new.bannerURL != nil || !new.shelves.isEmpty || new.bio != nil
+        return landed || old == nil ? new : old
+    }
+
     static func html(artistID: String) async -> String? {
         guard let html = await ModuleRegistry.shared.webPage("\(AppleStorefront.code)/artist/x/\(artistID)?uo=4"),
               html.count > 50_000 else { return nil }
