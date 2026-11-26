@@ -18,7 +18,7 @@ final class CreateService: ObservableObject {
     struct Drop: Codable, Identifiable, Hashable {
         let id: String
         var title: String
-        var tracks: [Count]? = nil
+        var tracks: [Count]?
         struct Count: Codable, Hashable { let count: Int }
         var trackCount: Int { tracks?.first?.count ?? 0 }
     }
@@ -29,13 +29,17 @@ final class CreateService: ObservableObject {
         let title: String
         let artist_text: String?
         let duration_s: Double?
+
+        var itemID: String { "create.\(id)" }
     }
 
     struct APIError: LocalizedError {
         let message: String
-        var status: Int? = nil
-        var serverText: String? = nil
+        var status: Int?
+        var serverText: String?
         var errorDescription: String? { message }
+
+        static let signInFirst = APIError(message: "Sign in first.")
     }
 
     enum AuthAction { case signIn, signUp, reset }
@@ -54,22 +58,23 @@ final class CreateService: ObservableObject {
 
     @Published private(set) var session: Session?
 
-    private static let keychainAccount = "create.session"
+    private enum Key {
+        static let session = "create.session"
+        static let email = "create.email"
+        static let password = "create.password"
+    }
 
     private init() {
-        KeychainStore.forgetLeftovers([Self.keychainAccount, "create.email"], unless: KeychainStore.installMarker)
-        if let raw = Self.keychainString(Self.keychainAccount),
+        KeychainStore.forgetLeftovers([Key.session, Key.email], unless: KeychainStore.installMarker)
+        KeychainStore.moveFileValueToKeychain(account: Key.session)
+        KeychainStore.moveFileValueToKeychain(account: Key.email)
+        if let raw = KeychainStore.rawRead(account: Key.session),
            let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
             session = saved
         }
     }
 
     var isSignedIn: Bool { session != nil }
-
-    private static func keychainString(_ account: String) -> String? {
-        KeychainStore.moveFileValueToKeychain(account: account)
-        return KeychainStore.rawRead(account: account)
-    }
 
     func sendCode(to email: String, create: Bool = true) async throws {
         _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
@@ -94,7 +99,7 @@ final class CreateService: ObservableObject {
         session = s
         callbackError = nil
         if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Key.session)
         }
     }
 
@@ -112,19 +117,19 @@ final class CreateService: ObservableObject {
         remember(email: email, password: password)
     }
 
-    var savedEmail: String { Self.keychainString("create.email") ?? "" }
+    var savedEmail: String { KeychainStore.rawRead(account: Key.email) ?? "" }
     var savedPassword: String {
         #if DEBUG
-        KeychainStore.read(account: "create.password") ?? ""
+        KeychainStore.read(account: Key.password) ?? ""
         #else
         ""
         #endif
     }
 
     func remember(email: String, password: String? = nil) {
-        KeychainStore.rawSave(email, account: "create.email")
+        KeychainStore.rawSave(email, account: Key.email)
         #if DEBUG
-        if let password { KeychainStore.save(password, account: "create.password") }
+        if let password { KeychainStore.save(password, account: Key.password) }
         #endif
     }
 
@@ -145,13 +150,9 @@ final class CreateService: ObservableObject {
         let token = session?.accessToken
         let email = session?.email
         session = nil
-        KeychainStore.rawDelete(account: Self.keychainAccount)
-        if let token {
-            var req = URLRequest(url: URL(string: "auth/v1/logout?scope=local", relativeTo: base)!)
-            req.httpMethod = "POST"
-            req.setValue(apiKey, forHTTPHeaderField: "apikey")
-            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            Task { [req] in _ = try? await URLSession.shared.data(for: req) }
+        KeychainStore.rawDelete(account: Key.session)
+        if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
+            Task { _ = try? await URLSession.shared.data(for: req) }
         }
         if purge { purgeLocalCreateData(artist: email) }
     }
@@ -193,8 +194,8 @@ final class CreateService: ObservableObject {
     }
 
     private func forgetSavedLogin() {
-        KeychainStore.rawDelete(account: "create.email")
-        KeychainStore.delete(account: "create.password")
+        KeychainStore.rawDelete(account: Key.email)
+        KeychainStore.delete(account: Key.password)
     }
 
     func store(tokenResponse data: Data, email: String?) throws {
@@ -211,7 +212,7 @@ final class CreateService: ObservableObject {
                         email: t.user?.email ?? email ?? session?.email)
         session = s
         if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Key.session)
         }
     }
 
@@ -219,7 +220,7 @@ final class CreateService: ObservableObject {
 
     private func refresh() async throws {
         if let refreshing { return try await refreshing.value }
-        guard let token = session?.refreshToken else { throw APIError(message: "Sign in first.") }
+        guard let token = session?.refreshToken else { throw APIError.signInFirst }
         let task = Task { @MainActor in
             defer { self.refreshing = nil }
             do {
@@ -314,11 +315,20 @@ final class CreateService: ObservableObject {
     }
 
     func mediaItem(_ track: Track, dropTitle: String) -> MediaItem {
-        MediaItem(id: "create.\(track.id)", title: track.title,
+        MediaItem(id: track.itemID, title: track.title,
                   artistName: track.artist_text ?? "Me",
                   albumTitle: dropTitle, albumArtistName: nil,
                   duration: track.duration_s, artworkURL: nil,
                   source: .createTrack(trackID: track.id))
+    }
+
+    private func request(_ path: String, method: String, bearer: String) -> URLRequest? {
+        guard let url = URL(string: path, relativeTo: base) else { return nil }
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.setValue(apiKey, forHTTPHeaderField: "apikey")
+        req.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+        return req
     }
 
     private func get<T: Decodable>(_ path: String) async throws -> T {
@@ -329,12 +339,16 @@ final class CreateService: ObservableObject {
                       auth: Bool = true, extraHeaders: [String: String] = [:],
                       retried: Bool = false) async throws -> Data {
         if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
-        if auth, session == nil { throw APIError(message: "Sign in first.") }
-
-        var req = URLRequest(url: URL(string: path, relativeTo: base)!)
-        req.httpMethod = method
-        req.setValue(apiKey, forHTTPHeaderField: "apikey")
-        req.setValue("Bearer \(auth ? session!.accessToken : apiKey)", forHTTPHeaderField: "Authorization")
+        let bearer: String
+        if auth {
+            guard let session else { throw APIError.signInFirst }
+            bearer = session.accessToken
+        } else {
+            bearer = apiKey
+        }
+        guard var req = request(path, method: method, bearer: bearer) else {
+            throw APIError(message: "Request failed")
+        }
         for (k, v) in extraHeaders { req.setValue(v, forHTTPHeaderField: k) }
         if let body {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
