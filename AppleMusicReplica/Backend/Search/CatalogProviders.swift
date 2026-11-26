@@ -240,12 +240,7 @@ enum AppleArtistPageFetch {
             page.origin = artistFacts.from
             return page
         }
-        if let range = html.range(of: "property=\"og:image\" content=\"") {
-            let rest = html[range.upperBound...]
-            if let end = rest.firstIndex(of: "\"") {
-                page.bannerURL = URL(string: String(rest[..<end]))
-            }
-        }
+        if let banner = AppleSearchRanking.ogImage(in: html) { page.bannerURL = URL(string: banner) }
         page.backdropURL = headerBackdrop(html) ?? page.bannerURL
         page.shelves = parseShelves(html)
         page.topSongOrder = parseTopSongs(html)
