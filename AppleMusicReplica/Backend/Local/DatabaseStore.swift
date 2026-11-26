@@ -1403,7 +1403,7 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     nonisolated static func resumable(_ batches: [PendingBatch], autoDownloadOn: Bool) -> [PendingBatch] {
-        batches.filter { $0.automatic != true || autoDownloadOn }
+        batches.filter { $0.automatic != true }
     }
 
     func resumePendingBatches() async {
