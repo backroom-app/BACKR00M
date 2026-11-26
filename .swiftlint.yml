@@ -130,3 +130,16 @@ custom_rules:
     excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/Settings/Chroma/"
     message: "Use .glassCard() so every big glass card has the same corners."
     severity: error
+  one_key_window:
+    name: "Hand-found key window"
+    regex: "\\.keyWindow\\b|first\\(where:[^\\n]*isKeyWindow"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Support/KeyWindow\\.swift"
+    message: "Use UIApplication.shared.appKeyWindow (Backend/Support/KeyWindow.swift)."
+    severity: error
+  one_documents_folder:
+    name: "Documents folder built by hand"
+    regex: "\\.documentDirectory\\b"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Use DatabaseStore.folder."
+    severity: error
