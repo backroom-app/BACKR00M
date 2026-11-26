@@ -15,10 +15,17 @@ enum AlbumFactsStore {
     }
 
     static func facts(title: String, artist: String) -> AppleSearchSuggestions.AlbumFacts? {
-        cache[key(title: title, artist: artist)]
+        let saved = cache[key(title: title, artist: artist)]
+        if let saved { fetchCoverIfMissing(saved, title: title, artist: artist) }
+        return saved
     }
 
     static func save(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
+        write(facts, title: title, artist: artist)
+        fetchCoverIfMissing(facts, title: title, artist: artist)
+    }
+
+    private static func write(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
         cache[key(title: title, artist: artist)] = facts
         if let data = try? JSONEncoder().encode(cache) {
             FileDefaults.shared.set(data, forKey: defaultsKey)
@@ -26,7 +33,19 @@ enum AlbumFactsStore {
     }
 
     static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, fileExists: (URL) -> Bool) -> Bool {
-        false
+        guard facts.artworkURL != nil else { return false }
+        guard let name = facts.artworkFile else { return true }
+        return !fileExists(ArtworkStore.artworkFolder.appendingPathComponent(name))
+    }
+
+    private static var coverTried: Set<String> = []
+
+    private static func fetchCoverIfMissing(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
+        let wanted = key(title: title, artist: artist)
+        guard !coverTried.contains(wanted),
+              coverMissing(facts, fileExists: { FileManager.default.fileExists(atPath: $0.path) }) else { return }
+        coverTried.insert(wanted)
+        Task { await downloadCover(facts, title: title, artist: artist) }
     }
 
     private static func isCatalog(_ item: MediaItem) -> Bool {
@@ -64,6 +83,10 @@ enum AlbumFactsStore {
     }
 
     static func applyArtwork(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async {
+        fetchCoverIfMissing(facts, title: title, artist: artist)
+    }
+
+    private static func downloadCover(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async {
         guard let remote = facts.artworkURL.flatMap(URL.init(string:)),
               let data = await ArtworkStore.fetchRemoteArtwork(from: remote) else { return }
         let slot = ArtworkStore.albumKey(title: title, artist: artist)
@@ -71,7 +94,7 @@ enum AlbumFactsStore {
         else { return }
         var updated = facts
         updated.artworkFile = file.lastPathComponent
-        save(updated, title: title, artist: artist)
+        write(updated, title: title, artist: artist)
         let wanted = key(title: title, artist: artist)
         let overrides = DatabaseStore.loadTagOverrides()
         let belongs: @MainActor @Sendable (MediaItem) -> Bool = { item in key(for: item, overrides: overrides) == wanted }
