@@ -4,31 +4,40 @@ import Foundation
 struct UserPlaylist: Identifiable, Equatable, Sendable, Codable {
     let id: UUID
     var name: String
-    var items: [MediaItem]
+    private(set) var items: [MediaItem]
     var createdAt: Date
     var updatedAt: Date
 
-    mutating func append(_ added: [MediaItem]) -> Bool {
-        let existing = Set(items.map(\.id))
-        let fresh = added.filter { !existing.contains($0.id) }
-        guard !fresh.isEmpty else { return false }
-        items.append(contentsOf: fresh)
+    init(id: UUID, name: String, items: [MediaItem], createdAt: Date, updatedAt: Date) {
+        self.id = id
+        self.name = name
+        self.items = Self.unique(items)
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    @discardableResult
+    mutating func setItems(_ next: [MediaItem]) -> Bool {
+        let kept = Self.unique(next)
+        guard kept != items else { return false }
+        items = kept
         return true
     }
 
-    mutating func remove(itemID: String) -> Bool {
-        items.removeAll { $0.id == itemID }
-        return true
-    }
+    mutating func append(_ added: [MediaItem]) -> Bool { setItems(items + added) }
+
+    mutating func remove(itemID: String) -> Bool { setItems(items.filter { $0.id != itemID }) }
 
     mutating func arrange(listedFirst ids: [String]) -> Bool {
-        let byID = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+        let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let listed = ids.compactMap { byID[$0] }
         let moved = Set(listed.map(\.id))
-        let next = listed + items.filter { !moved.contains($0.id) }
-        guard next != items else { return false }
-        items = next
-        return true
+        return setItems(listed + items.filter { !moved.contains($0.id) })
+    }
+
+    private static func unique(_ items: [MediaItem]) -> [MediaItem] {
+        var seen = Set<String>()
+        return items.filter { seen.insert($0.id).inserted }
     }
 }
 
@@ -51,7 +60,7 @@ final class PlaylistStore: ObservableObject {
         let documents = DatabaseStore.folder.path
         return playlists.map { playlist in
             var playlist = playlist
-            playlist.items = playlist.items.map { DatabaseStore.rebasedToDocuments($0, documents: documents) }
+            playlist.setItems(playlist.items.map { DatabaseStore.rebasedToDocuments($0, documents: documents) })
             return playlist
         }
     }
@@ -74,7 +83,7 @@ final class PlaylistStore: ObservableObject {
     func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
         let next = playlists.map { playlist in
             var playlist = playlist
-            playlist.items = playlist.items.map { match($0) && $0.artworkURL != file ? $0.withArtwork(file) : $0 }
+            playlist.setItems(playlist.items.map { match($0) && $0.artworkURL != file ? $0.withArtwork(file) : $0 })
             return playlist
         }
         guard next != playlists else { return }
