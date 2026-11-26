@@ -377,4 +377,21 @@ final class AlbumGroupingTests: XCTestCase {
         second.albumArtistName = nil
         XCTAssertEqual(MediaLibrary.group(intoAlbums: [first, second]).first?.artistName, MediaItem.unknownArtist)
     }
+
+    func testChosenAlbumViewDiscCoverShowsOnACollabAlbum() throws {
+        let credit = "Playboi Carti, Lil Uzi Vert"
+        let first = try XCTUnwrap(URL(string: "https://example.com/disc1.jpg"))
+        let second = try XCTUnwrap(URL(string: "https://example.com/disc2.jpg"))
+        var tracks: [MediaItem] = []
+        for (disc, art) in [(1, first), (1, first), (2, second)] {
+            var t = item(artist: credit, albumArtist: credit, album: "Disc Cover Test")
+            t.discNumber = disc
+            t.artworkURL = art
+            tracks.append(t)
+        }
+        let key = try XCTUnwrap(ArtworkStore.albumKey(for: tracks[0]))
+        let albums = MediaLibrary.group(intoAlbums: tracks, viewDiscs: [key: 2])
+        XCTAssertEqual(albums.count, 1)
+        XCTAssertEqual(albums.first?.artworkURL, second)
+    }
 }

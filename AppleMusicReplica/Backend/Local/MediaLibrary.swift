@@ -525,7 +525,8 @@ final class MediaLibrary: ObservableObject {
         return merged
     }
 
-    nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
+    nonisolated static func group(intoAlbums tracks: [MediaItem],
+                                  viewDiscs: [String: Int] = ArtworkStore.albumViewDiscs()) -> [LocalAlbum] {
         ArtistCredits.learn(from: tracks)
         var seen = Set<String>()
         let deduped = tracks.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
