@@ -2,11 +2,6 @@ import AVFoundation
 import Compression
 import Foundation
 
-/// Owns the folder side of the local library: walking the music folder,
-/// parsing audio tags via AVFoundation, running the incremental scan
-/// (re-parse only new/changed files, write results to DatabaseStore), the
-/// Files-app folder seeding, and file import. Reading tags is never guessed
-/// from filenames — metadata comes from each file's own tags.
 enum LibraryScanner {
     enum ImportError: Error {
         case unsupportedFormat(String)
@@ -18,26 +13,17 @@ enum LibraryScanner {
         "mp3", "m4a", "aac", "wav", "flac", "aiff", "aif", "caf",
     ]
 
-    /// One concurrent parse result from the scan worker pool (see
-    /// scanIncremental) — path of the audio file + the parsed track (nil when
-    /// a file failed to read; it's skipped, not fatal).
     private struct TrackParseResult: Sendable {
         let path: String
         let track: MediaItem?
     }
 
-    /// What Files shows as the app's music folder (the Documents root).
     private static var folder: URL { DatabaseStore.folder }
 
-    /// Where swipe-deleted songs go: Documents/Archive, next to (not inside)
-    /// the user's music. Created on demand by `archiveFile(at:)`.
     static var archiveFolder: URL {
         folder.appendingPathComponent("Archive", isDirectory: true)
     }
 
-    /// Moves an audio file into Archive (creating it on first use),
-    /// uniquifying the name on collision. Returns the new location.
-    /// Throws on create/move failure — the caller keeps the row in that case.
     static func archiveFile(at url: URL) throws -> ArchiveResult {
         try FileManager.default.createDirectory(
             at: archiveFolder, withIntermediateDirectories: true)
@@ -90,9 +76,6 @@ enum LibraryScanner {
             .map(\.lastPathComponent)
     }
 
-    /// Whether an album has anything on disk to delete: at least one
-    /// file-backed track whose file still exists. Streaming/module-only
-    /// albums never show the Delete entry.
     static func albumHasLocalFiles(_ tracks: [MediaItem]) -> Bool {
         tracks.contains {
             if case .localFile(let url) = $0.source,
@@ -101,12 +84,6 @@ enum LibraryScanner {
         }
     }
 
-    /// Moves every file-backed track of an album into Archive (same
-    /// per-file semantics as `archiveFile(at:)` — collisions uniquified,
-    /// failures keep their rows). Returns the tracks actually moved, so the
-    /// caller can drop their rows from the database at once (waiting for a
-    /// rescan leaves the album visible — and playable via stream fallback —
-    /// which reads as "delete didn't work").
     static func archiveAlbum(tracks: [MediaItem]) -> AlbumArchive {
         var moved: [MediaItem] = []
         var emptiedFolders: [EmptiedFolder] = []
@@ -148,54 +125,27 @@ enum LibraryScanner {
         }
     }
 
-    // MARK: - Incremental scan
-
-    /// Recursively rescans the folder, but only parses audio files that are
-    /// new or whose modification time changed since the database wrote them.
-    /// Rewrites the database when anything changed. Called in the background
-    /// after the cached library is already on screen.
-    ///
-    /// `onProgress` is invoked (in small batches, as rows finish parsing) so
-    /// the caller can show a library that grows as it's discovered instead of
-    /// a blank grid until the last file lands — Apple-style progressive
-    /// loading on a first scan or a big folder drop. Batching keeps the UI
-    /// updates coarse enough not to stutter.
     static func scanIncremental(
         onProgress: @MainActor @Sendable ([MediaItem]) async -> Void = { _ in }
     ) async -> [MediaItem] {
         ensureVisibleFolder()
 
-        // Synchronous enumerator pass (DirectoryEnumerator is unusable inside
-        // async functions under Swift 6), then reuse/parse off the main
-        // thread.
         let urls = audioFiles(in: folder)
         let oldEntries = DatabaseStore.loadEntries()
 
-        // Modification times for the folder's current files (one stat each),
-        // then a pure diff — which rows to drop (file gone) and which files to
-        // parse (new, mtime-changed, or written by an older parser). The diff
-        // itself is `planScan`, kept free of I/O so the rules are testable.
         var modifiedTimes: [String: TimeInterval] = [:]
         for url in urls { modifiedTimes[url.path] = modificationDate(of: url) }
         let plan = planScan(urls: urls, modifiedTimes: modifiedTimes, oldEntries: oldEntries)
 
         var changed = false
         var byPath: [String: DatabaseStore.StoredEntry] = oldEntries
-        // Rows this scan touched, committed onto a FRESH snapshot at the
-        // end (see commitScanResults) — never the whole working dict, so a
-        // concurrent batch flush's rows survive.
         var commitUpserts: [String: DatabaseStore.StoredEntry] = [:]
 
-        // 1) Drop database rows whose file no longer exists.
         for path in plan.removedPaths {
             byPath.removeValue(forKey: path)
             changed = true
         }
 
-        // 2) Parse only new or modified files — CONCURRENTLY with a bounded
-        // worker pool, so even a full re-parse (first launch after a wipe,
-        // parser-version bump, repaired DB) finishes in seconds instead of
-        // minutes. Untouched files skip without a single AVFoundation read.
         let toParse = plan.toParse
         let parsed: [String: MediaItem] = await withTaskGroup(
             of: TrackParseResult.self,
@@ -214,7 +164,7 @@ enum LibraryScanner {
                 }
             }
             var ready: [MediaItem] = []
-            let batch = 8 // rows per progress callback
+            let batch = 8
             while let result = await group.next() {
                 if let track = result.track {
                     results[result.path] = track
@@ -238,10 +188,6 @@ enum LibraryScanner {
         }
         for (path, track) in parsed {
             var trackWithOverride = DatabaseStore.applyingOverride(to: track)
-            // Never regress: a fresh parse of an untagged file must not wipe
-            // known-good metadata already in the DB (download repair, user
-            // retag). If the parse came back empty but the cached row has a
-            // real title/album, keep the cached fields.
             if let old = byPath[path]?.item,
                (trackWithOverride.albumTitle?.isEmpty != false
                 || trackWithOverride.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
@@ -269,26 +215,17 @@ enum LibraryScanner {
             changed = true
         }
 
-        // 3) Album artwork: one shared cover per (album, disc). Freshly
-        // parsed art is authoritative, rows are collapsed onto each disc's
-        // chosen cover (user assignment, or the cover most of its songs
-        // carry), and the Registry/choices files are refreshed.
         let artBefore = byPath.mapValues { $0.item.artworkURL }
         let artChanged = ArtworkStore.reconcileArtwork(&byPath)
         if artChanged {
             changed = true
         }
-        // Rows the artwork pass moved (not freshly parsed) still commit —
-        // the commit writes touched keys only, never the whole dict.
         for (path, entry) in byPath where artBefore[path] != entry.item.artworkURL {
             commitUpserts[path] = entry
         }
 
         if changed || oldEntries.isEmpty {
             if DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts) {
-                // Drop extracted files nothing references anymore: per-song
-                // duplicates from older builds, superseded covers, rows
-                // deleted from the DB. The Registry's candidate covers stay.
                 ArtworkStore.removeUnreferencedArtwork(
                     referenced: ArtworkStore.artworkKeepSet(entries: byPath))
             }
@@ -307,18 +244,8 @@ enum LibraryScanner {
         return kept
     }
 
-    // MARK: - Diff planning
-
-    /// What a scan must do, decided WITHOUT touching the filesystem beyond the
-    /// caller-supplied state — pure enough to unit-test the skip/reparse/drop
-    /// rules (the review-flagged behaviors): an unchanged file with a current
-    /// parser version is skipped, an mtime change or parser bump re-parses,
-    /// and a file that vanished drops its row. `modifiedTimes` maps each
-    /// current file's path to its content modification time.
     struct ScanPlan: Equatable, Sendable {
-        /// New or changed files to parse (folder order preserved).
         let toParse: [URL]
-        /// Database row paths whose audio file no longer exists.
         let removedPaths: [String]
     }
 
@@ -326,9 +253,6 @@ enum LibraryScanner {
                          modifiedTimes: [String: TimeInterval],
                          oldEntries: [String: DatabaseStore.StoredEntry]) -> ScanPlan {
         let audioPaths = Set(urls.map(\.path))
-        // FIX(add-to-library): only file-backed keys can go stale — catalog
-        // rows saved via "Add to Library" key by item id (never a path) and
-        // must survive every scan.
         let removedPaths = oldEntries
             .filter { key, entry in
                 guard case .localFile = entry.item.source else { return false }
@@ -342,14 +266,12 @@ enum LibraryScanner {
             let modified = modifiedTimes[path] ?? 0
             if entry.version == DatabaseStore.databaseVersion,
                entry.modified == modified {
-                return false // untouched + current parser → reuse cached row
+                return false
             }
             return true
         }
         return ScanPlan(toParse: toParse, removedPaths: removedPaths)
     }
-
-    // MARK: - Folder visibility
 
     /// Files hides the app's Documents folder entirely while it is empty, so
     /// seeding this marker at launch is what makes "Music" show up under
@@ -374,9 +296,6 @@ enum LibraryScanner {
         try? text.write(to: marker, atomically: true, encoding: .utf8)
     }
 
-    // MARK: - Import
-
-    /// Copy a picked/dropped file into the sandbox and parse its tags.
     @discardableResult
     static func importFile(from sourceURL: URL) async throws -> MediaItem {
         let ext = sourceURL.pathExtension.lowercased()
@@ -399,25 +318,12 @@ enum LibraryScanner {
                                fallbackTitle: sourceURL.deletingPathExtension().lastPathComponent)
     }
 
-    /// Recursively list supported audio files under a folder (synchronous:
-    /// `DirectoryEnumerator` is unusable inside async functions under
-    /// Swift 6 strict concurrency). Archive is skipped: moved-away songs
-    /// stay on disk but must never resurface in the library. Both sides are
-    /// `standardized` (symlinks resolved): comparing raw path strings would
-    /// silently stop matching if the OS ever handed the enumerator and this
-    /// folder different normalizations of the same directory (the classic
-    /// `/var` vs `/private/var` split), resurrecting every archived song.
     private static func audioFiles(in folder: URL) -> [URL] {
         guard let enumerator = FileManager.default.enumerator(
             at: folder,
             includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]
         ) else { return [] }
-        // Archive is skipped: moved-away songs stay on disk but must never
-        // resurface. Belt-and-suspenders: raw prefix (enumerator URLs share
-        // folder's exact base string), symlink-resolved prefix (/var vs
-        // /private/var), and a top-level "/Archive/" segment check so no
-        // normalization split can resurrect archived songs.
         let folderPath = folder.path
         let archiveBase = folderPath + "/Archive"
         let archivePrefix = archiveBase + "/"
@@ -444,18 +350,11 @@ enum LibraryScanner {
         return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
     }
 
-    // MARK: - Tag reading
-
-    /// Leak filenames carry the track number (`"05 - Home"`); the number
-    /// is debris once the title is parsed, so drop a leading `NN -` when
-    /// no track-number tag vouches for the file's own numbering. Tagged,
-    /// numbered files keep their titles verbatim.
     nonisolated static func stripTrackNumberPrefix(_ title: String, trackNumber: Int?) -> String {
         guard trackNumber == nil else { return title }
         guard let dash = title.firstIndex(of: "-"),
               title[..<dash].trimmingCharacters(in: .whitespaces).allSatisfy(\.isNumber),
               !title[..<dash].isEmpty,
-              // Debris is "01 - Title"; "1-800-273-8255" is a real title.
               title[title.index(after: dash)...].first?.isWhitespace == true else { return title }
         let rest = title[title.index(after: dash)...].trimmingCharacters(in: .whitespaces)
         return rest.isEmpty ? title : rest
@@ -488,16 +387,6 @@ enum LibraryScanner {
             }
         }
 
-        // Format-specific keys: album artist, track & disc numbers. ID3 files
-        // (mp3) expose them under .id3Metadata, m4a under .iTunesMetadata —
-        // scan both and keep the first value found. The identifier schemes
-        // differ per format and don't map to the common keys:
-        //   mp3 ID3:   TRCK (track), TPOS (disc)            → "id3/trck", "id3/tpos"
-        //   m4a AAC:   trkn / disk 4CCs                     → "itsk/trkn", "itsk/disk"
-        //   FLAC/ogg:  Vorbis comments TRACKNUMBER/DISCNUMBER
-        // Match on all of them (lowercased substring) — a matcher written for
-        // one format silently misses the others ("disk" is not "disc", and
-        // ID3's keys aren't the full words).
         var albumArtist: String?
         var trackNumber: Int?
         var discNumber: Int?
@@ -518,14 +407,9 @@ enum LibraryScanner {
             }
             if discNumber == nil,
                identifier.contains("tpos") || identifier.contains("disk")
-                || identifier.contains("disc") { // "discnumber" (vorbis) etc.
+                || identifier.contains("disc") {
                 discNumber = await number(from: item)
             }
-            // Genre. There is no common key for it, so every format is matched
-            // by its own identifier: iTunes "itsk/©gen", ID3 "id3/TCON",
-            // Vorbis "genre". "itsk/gnre" also lands here but holds a numeric
-            // ID3v1 genre INDEX ("18"), so numeric-only values are refused —
-            // showing "18" as a genre is worse than showing nothing.
             if genre == nil,
                identifier.contains("genre") || identifier.contains("gnre")
                 || identifier.contains("tcon") || identifier.contains("©gen") {
@@ -534,8 +418,6 @@ enum LibraryScanner {
                     genre = value
                 }
             }
-            // Release year: iTunes "itsk/©day", ID3 TYER / TDRC / TDRL,
-            // Vorbis "date".
             if year == nil,
                identifier.contains("year") || identifier.contains("tyer")
                 || identifier.contains("tdrc") || identifier.contains("tdrl")
@@ -543,25 +425,13 @@ enum LibraryScanner {
                 year = await releaseYear(from: item)
             }
         }
-        // Garbage-date guard: tagless downloads report the FILE's creation
-        // date as their creation year (download day, e.g. 2026), and stray
-        // tags can decode to far-future years — neither is a release year.
-        // Catalog downloads carry the real year via TagOverride anyway.
         if let y = year {
             let thisYear = Calendar(identifier: .gregorian).component(.year, from: Date())
             if y < 1900 || y > thisYear { year = nil }
         }
 
-        // "Disc 0" is not a disc: taggers write 0 for "no disc set", and a
-        // stored 0 both invented a Disc 0 section (I AM MUSIC [V3] had two
-        // files tagged 0 against one tagged 1) and wrote their art into a
-        // separate _d0_ slot that the album then used as its cover. Treat
-        // anything below 1 as untagged.
         if let d = discNumber, d < 1 { discNumber = nil }
 
-        // Cache artwork to a file so domain MediaItems can carry a plain URL:
-        // one shared file per (album, disc) — keyed by the disc tag when
-        // present so multi-disc albums with per-disc covers keep them.
         var parsedItem = MediaItem(
             id: DatabaseStore.localID(url),
             title: MediaItem.nonBlank(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
@@ -578,8 +448,6 @@ enum LibraryScanner {
             year: year,
             dateAdded: dateAdded
         )
-        // Slot under the same album key the grid and the cover pass use
-        // (title-only keys merged same-titled albums by different artists).
         if let artworkData {
             if let key = ArtworkStore.albumKey(for: parsedItem) {
                 parsedItem.artworkURL = ArtworkStore.storeSlotArtwork(
@@ -591,8 +459,6 @@ enum LibraryScanner {
         return DatabaseStore.applyingOverride(to: parsedItem)
     }
 
-    // MARK: - Archive Manager & ZIP / Folder Importer
-
     struct ArchivedAudioFile: Identifiable, Equatable, Sendable {
         var id: String { url.path }
         let url: URL
@@ -601,7 +467,6 @@ enum LibraryScanner {
         let modifiedDate: Date
     }
 
-    /// Lists every audio file currently sitting in `Documents/Archive`.
     static func listArchivedFiles() -> [ArchivedAudioFile] {
         let fm = FileManager.default
         guard let urls = try? fm.contentsOfDirectory(
@@ -623,7 +488,6 @@ enum LibraryScanner {
             .sorted { $0.modifiedDate > $1.modifiedDate }
     }
 
-    /// Restores an archived audio file back into the root music folder (`Documents/`).
     @discardableResult
     static func restoreArchivedFile(_ url: URL) throws -> URL {
         let fm = FileManager.default
@@ -639,7 +503,6 @@ enum LibraryScanner {
         return dest
     }
 
-    /// Permanently deletes a single file from `Documents/Archive`.
     static func deleteArchivedFile(_ url: URL) throws {
         try FileManager.default.removeItem(at: url)
         archivedInfos.remove(archivedInfoName(for: url))
@@ -661,7 +524,6 @@ enum LibraryScanner {
         archivedInfos.value(archivedInfoName(for: archived))
     }
 
-    /// Empties `Documents/Archive` completely.
     static func emptyArchive() throws {
         let fm = FileManager.default
         for item in listArchivedFiles() {
@@ -670,8 +532,6 @@ enum LibraryScanner {
         archivedInfos.removeAll()
     }
 
-    /// Imports an audio file, folder of audio files, or `.zip` archive into `Documents/`
-    /// and returns the number of audio files imported.
     static func importAnyItem(from sourceURL: URL) async throws -> Int {
         let needsScope = sourceURL.startAccessingSecurityScopedResource()
         defer { if needsScope { sourceURL.stopAccessingSecurityScopedResource() } }
@@ -721,8 +581,6 @@ enum LibraryScanner {
         }
     }
 
-    /// Pure-Swift `.zip` extractor using Apple's `Compression` framework (`COMPRESSION_ZLIB`
-    /// for raw DEFLATE Method 8 and Store Method 0). Zero external dependencies.
     static func extractZIPArchive(at zipURL: URL, into destinationFolder: URL) throws -> Int {
         let data = try Data(contentsOf: zipURL, options: .mappedIfSafe)
         let bytes = [UInt8](data)
@@ -741,7 +599,6 @@ enum LibraryScanner {
                 | (UInt32(bytes[offset + 3]) << 24)
         }
 
-        // Locate End of Central Directory (EOCD) signature 0x06054b50 scanning backwards.
         var eocdOffset = -1
         let minSearch = max(0, count - 65_557)
         for idx in stride(from: count - 22, through: minSearch, by: -1) {
@@ -775,7 +632,6 @@ enum LibraryScanner {
             let rawName = String(decoding: bytes[nameStart..<(nameStart + nameLen)], as: UTF8.self)
             cursor = nameStart + nameLen + extraLen + commentLen
 
-            // Skip macOS resource forks, hidden files, and directories.
             if rawName.hasSuffix("/") || rawName.contains("__MACOSX/") || rawName.hasPrefix(".") {
                 continue
             }
@@ -790,7 +646,6 @@ enum LibraryScanner {
             let isLyricOrArt = ["lrc", "ttml", "jpg", "jpeg", "png"].contains(ext)
             guard isAudio || isLyricOrArt else { continue }
 
-            // Read Local File Header (0x04034b50)
             guard localHeaderOffset + 30 <= count, u32(localHeaderOffset) == 0x04034b50 else { continue }
             let localNameLen = Int(u16(localHeaderOffset + 26))
             let localExtraLen = Int(u16(localHeaderOffset + 28))
@@ -801,7 +656,6 @@ enum LibraryScanner {
             try? fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
             if method == 0 {
-                // Stored (uncompressed)
                 let slice = Data(bytes[dataStart..<(dataStart + compressedSize)])
                 try? slice.write(to: outURL, options: .atomic)
                 if isAudio { extractedAudioCount += 1 }
@@ -829,9 +683,6 @@ enum LibraryScanner {
         return extractedAudioCount
     }
 
-    /// Release year from a date tag, which may be a bare year ("2023"), an
-    /// ISO date ("2023-06-30"), or a real Date. The year always leads the
-    /// string form, so the first four digits are it.
     private static func releaseYear(from item: AVMetadataItem) async -> Int? {
         if let date = try? await item.load(.dateValue) {
             return Calendar(identifier: .gregorian).component(.year, from: date)
@@ -852,7 +703,6 @@ enum LibraryScanner {
             return numberValue.intValue
         }
         if let string = try? await item.load(.stringValue) {
-            // "1/19", "1 of 2", "05", or a raw description like "<0000000a ...>"
             let first = string.split(whereSeparator: { $0 == "/" || $0 == " " }).first
             if let value = first.flatMap({ Int($0) }) {
                 return value
