@@ -645,6 +645,16 @@ enum DatabaseStore {
     }
 }
 
+struct BatchStatusLines: Equatable, Sendable {
+    private var only: String?
+
+    mutating func set(_ text: String?, for batch: UUID) {
+        only = text
+    }
+
+    var shown: String? { only }
+}
+
 enum DownloadDestination {
     case library
     case favorites
