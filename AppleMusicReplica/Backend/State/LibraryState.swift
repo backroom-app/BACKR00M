@@ -294,11 +294,11 @@ final class LibraryState {
 
     private func applyMerge(_ ids: [String], title: String, artist: String?) {
         let sources = ids.compactMap(album)
-        guard !sources.isEmpty else { return }
+        guard !sources.isEmpty, let fields = DatabaseStore.mergeFields(title: title, artist: artist) else { return }
         writer.merge(sources, title, artist)
         var edits: [String: DatabaseStore.TagOverride] = [:]
         for track in sources.flatMap(\.tracks) {
-            edits[track.id] = DatabaseStore.TagOverride(albumTitle: title, albumArtistName: artist)
+            edits[track.id] = fields
         }
         retag(edits)
     }
