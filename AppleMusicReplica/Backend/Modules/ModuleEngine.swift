@@ -343,9 +343,6 @@ final class ModuleEngine {
         let context = makeContext(namespace: namespace)
         let wrapper = """
         (function () {
-          var module = (function () {
-        \(code)
-          })();
           var AsyncStorage = {
             getItem: function (key) {
               return new Promise(function (resolve, reject) {
@@ -370,6 +367,9 @@ final class ModuleEngine {
               });
             }
           };
+          var module = (function () {
+        \(code)
+          })();
           return module;
         })()
         """
