@@ -95,4 +95,20 @@ final class WorkTests: XCTestCase {
         let value = try await Work.background { () async throws -> String in "ok" }
         XCTAssertEqual(value, "ok")
     }
+    func testDeadlineReturnsTheValueInTime() async throws {
+        let value = try await Work.deadline(.seconds(5)) { 42 }
+        XCTAssertEqual(value, 42)
+    }
+
+    func testDeadlineThrowsWhenTheBodyIsTooSlow() async {
+        do {
+            _ = try await Work.deadline(.milliseconds(50)) { () async throws -> Int in
+                try await Task.sleep(for: .seconds(5))
+                return 1
+            }
+            XCTFail("expected the deadline to pass")
+        } catch {
+            XCTAssertTrue(error is Work.DeadlinePassed)
+        }
+    }
 }
