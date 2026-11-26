@@ -25,6 +25,10 @@ enum AlbumFactsStore {
         }
     }
 
+    static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, fileExists: (URL) -> Bool) -> Bool {
+        false
+    }
+
     private static func isCatalog(_ item: MediaItem) -> Bool {
         if case .catalogTrack = item.source { return true }
         return false
