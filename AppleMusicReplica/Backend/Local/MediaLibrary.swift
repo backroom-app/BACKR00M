@@ -594,14 +594,19 @@ final class MediaLibrary: ObservableObject {
 
     private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
         func isFileBacked(_ album: LocalAlbum) -> Bool { album.tracks.allSatisfy { $0.source.isLocalFile } }
-        func songKey(_ item: MediaItem) -> String {
+        func titleKey(_ item: MediaItem) -> String {
             OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
+        }
+        func sameSong(_ local: MediaItem, _ streamed: MediaItem) -> Bool {
+            guard titleKey(local) == titleKey(streamed) else { return false }
+            guard let localNumber = local.trackNumber, let streamedNumber = streamed.trackNumber else { return true }
+            return localNumber == streamedNumber && (local.discNumber ?? 1) == (streamed.discNumber ?? 1)
         }
         var result = albums
         let localIndices = result.indices.filter { isFileBacked(result[$0]) }
         guard !localIndices.isEmpty else { return albums }
         var dropped = Set<Int>()
-        for i in result.indices where !isFileBacked(result[i]) {
+        for i in result.indices where result[i].tracks.allSatisfy({ !$0.source.isLocalFile }) {
             let title = result[i].title.tagFolded
             let artists = foldedAlbumArtists(result[i])
             guard let li = localIndices.first(where: { li in
@@ -611,8 +616,7 @@ final class MediaLibrary: ObservableObject {
                     && (localArtists.isEmpty || artists.isEmpty || !localArtists.isDisjoint(with: artists))
             }) else { continue }
             let local = result[li]
-            let have = Set(local.tracks.map(songKey))
-            let missing = result[i].tracks.filter { !have.contains(songKey($0)) }
+            let missing = result[i].tracks.filter { track in !local.tracks.contains { sameSong($0, track) } }
             if !missing.isEmpty {
                 let merged = TrackOrder.sorted(local.tracks + missing)
                 result[li] = local.replacing(tracks: merged)
