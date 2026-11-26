@@ -34,7 +34,6 @@ enum StoreLookup<Value> {
 final class StoreLoad<Value: Sendable> {
     private(set) var current: Value?
     fileprivate var listeners: [UUID: @MainActor (Value) -> Void] = [:]
-    fileprivate var task: Task<Value, Error>?
     fileprivate var fromDisk = false
 
     func publish(_ value: Value) {
@@ -50,12 +49,17 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         let stamped: Date
     }
 
-    let policy: StorePolicy<Value>
+    private struct Running {
+        let load: StoreLoad<Value>
+        let task: Task<Value, Error>
+    }
+
+    private let policy: StorePolicy<Value>
     private var memory: LRUCache<Key, Entry>
-    private var loads: [Key: StoreLoad<Value>] = [:]
+    private var loads: [Key: Running] = [:]
     private let disk: StoreDisk<Key, Value>
-    private(set) var hits = 0
-    private(set) var misses = 0
+    private var hits = 0
+    private var misses = 0
 
     init(_ policy: StorePolicy<Value>, directory: URL? = nil) {
         self.policy = policy
@@ -76,7 +80,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     private func lookup(_ key: Key) -> StoreLookup<Value> {
-        if let current = loads[key]?.current { return .stale(current) }
+        if let current = loads[key]?.load.current { return .stale(current) }
         guard let entry = memory.value(for: key) else { return .notReady }
         return isFresh(entry) ? .fresh(entry.value) : .stale(entry.value)
     }
@@ -96,12 +100,11 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         let running = loads[key] ?? start(key, subject, load)
         let token = UUID()
         if let onUpdate {
-            running.listeners[token] = onUpdate
-            if let current = running.current { onUpdate(current) }
+            running.load.listeners[token] = onUpdate
+            if let current = running.load.current { onUpdate(current) }
         }
-        defer { running.listeners[token] = nil }
-        guard let task = running.task else { throw CancellationError() }
-        return try await task.value
+        defer { running.load.listeners[token] = nil }
+        return try await running.task.value
     }
 
     func put(_ value: Value, for key: Key) {
@@ -118,31 +121,27 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         Work.io.write { disk.remove(key) }
     }
 
-    func flush() async {
-        await Work.io.flush()
-    }
-
     private func isFresh(_ entry: Entry) -> Bool {
         policy.isFresh(entry.value, Date().timeIntervalSince(entry.stamped))
     }
 
     private func start(_ key: Key,
                        _ subject: String?,
-                       _ loader: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) -> StoreLoad<Value> {
+                       _ loader: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) -> Running {
         let run = StoreLoad<Value>()
-        loads[key] = run
         misses += 1
         let shown = subject ?? (key as? String) ?? String(describing: key)
         let token = Activity.begin(.cache, policy.name, .text(shown))
-        run.task = Task { [weak self] in
+        let task = Task {
             defer {
                 Activity.end(token, detail: run.fromDisk ? "From disk" : nil)
-                if self?.loads[key] === run { self?.loads[key] = nil }
+                if loads[key]?.load === run { loads[key] = nil }
             }
-            guard let self else { throw CancellationError() }
             return try await fill(key, run, loader)
         }
-        return run
+        let running = Running(load: run, task: task)
+        loads[key] = running
+        return running
     }
 
     private func fill(_ key: Key,
