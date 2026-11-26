@@ -17,14 +17,12 @@ enum CatalogMerge {
         return raw[..<(earliest ?? raw.endIndex)].trimmingCharacters(in: .whitespaces)
     }
 
-    private static let qualifiers = releaseMarkers.union([
-        "the", "a", "an", "and", "of", "with",
-        "official", "video", "audio", "lyric", "lyrics", "hd", "hq", "mv",
-    ])
+    private static let fillerWords: Set<String> = ["the", "a", "an", "and", "of"]
 
     static func normalizedTitle(_ raw: String) -> String {
         var text = folded(raw)
         text = droppingReleaseParentheticals(in: text)
+            .replacingOccurrences(of: #"\s+official( music)? (video|audio)\s*$"#, with: "", options: .regularExpression)
         while let dash = text.range(of: " - ", options: .backwards),
               namesOnlyARelease(text[dash.upperBound...]) {
             text = String(text[..<dash.lowerBound])
@@ -83,6 +81,6 @@ enum CatalogMerge {
     }
 
     private static func words(_ text: String) -> [String] {
-        tokens(text).filter { !qualifiers.contains($0) }
+        tokens(text).filter { !fillerWords.contains($0) }
     }
 }
