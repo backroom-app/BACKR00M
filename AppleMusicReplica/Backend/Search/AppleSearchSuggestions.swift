@@ -28,7 +28,6 @@ final class AppleSearchSuggestions {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query.count >= SearchQuery.minimumLength else { return [] }
         let key = query.lowercased()
-        if case .fresh(let hit) = terms.cached(key) { return hit }
         return (try? await terms.value(key) { _ in
             guard let fetched = await self.fetch(query: query) else { throw Refused() }
             return fetched
@@ -75,9 +74,12 @@ final class AppleSearchSuggestions {
             .filter { !$0.isEmpty }
     }
 
-    private func text(at address: String, timeout: TimeInterval) async -> String? {
-        guard address.hasPrefix("https://music.apple.com/") else { return nil }
-        return await ModuleRegistry.shared.webPage(String(address.dropFirst("https://music.apple.com/".count)))
+    private func albumPage(_ id: some CustomStringConvertible) async -> String? {
+        await ModuleRegistry.shared.webPage("\(storefront)/album/\(id)")
+    }
+
+    private nonisolated static func pageFacts(in html: String) async -> (notes: String?, art: String?) {
+        await Work.background { (pageNotes(in: html), pageArtwork(in: html)) }
     }
 
     /// Born / From exactly as the web player's ⓘ panel shows them. The panel
@@ -108,11 +110,10 @@ final class AppleSearchSuggestions {
         async let amp = ampData("albums/\(albumID)")
         // The notes and cover are on the public album page even when the
         // amp-api answers without them (or not at all).
-        async let page = text(at: "https://music.apple.com/\(storefront)/album/\(albumID)", timeout: 10)
+        async let page = albumPage(albumID)
         var facts = await amp.flatMap { Self.albumFacts(in: $0) }
         if let html = await page {
-            let notes = Self.pageNotes(in: html)
-            let art = Self.pageArtwork(in: html)
+            let (notes, art) = await Self.pageFacts(in: html)
             if notes != nil || art != nil {
                 facts = facts ?? AlbumFacts()
                 if facts?.notes == nil { facts?.notes = notes }
@@ -125,11 +126,7 @@ final class AppleSearchSuggestions {
     /// `og:image` is a 1200x630 crop (`.../1200x630wp-60.jpg`); the same path
     /// with a square size asks for the whole cover.
     nonisolated static func pageArtwork(in html: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: #"<meta property="og:image" content="([^"]+)""#),
-              let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
-              let range = Range(match.range(at: 1), in: html) else { return nil }
-        let url = String(html[range])
-        guard url.contains("mzstatic.com"), let slash = url.lastIndex(of: "/") else { return nil }
+        guard let url = AppleSearchRanking.ogImage(in: html), url.contains("mzstatic.com"), let slash = url.lastIndex(of: "/") else { return nil }
         return String(url[..<slash]) + "/1400x1400bb.jpg"
     }
 
@@ -160,8 +157,7 @@ final class AppleSearchSuggestions {
            let sibling = await siblingEditionNotes(title: name, artistID: artistID, excluding: collection) {
             facts = facts ?? AlbumFacts()
             facts?.notes = sibling.notes
-            let siblingArt = sibling.art
-            if let siblingArt { facts?.artworkURL = siblingArt }
+            if let art = sibling.art { facts?.artworkURL = art }
         }
         return facts ?? AlbumFacts()
     }
@@ -176,10 +172,10 @@ final class AppleSearchSuggestions {
                 && ($0["collectionName"] as? String)?.caseInsensitiveCompare(title) == .orderedSame
         }.prefix(3)
         for other in editions {
-            guard let otherID = other["collectionId"] as? Int,
-                  let html = await text(at: "https://music.apple.com/\(storefront)/album/\(otherID)", timeout: 10),
-                  let notes = Self.pageNotes(in: html) else { continue }
-            return (notes, Self.pageArtwork(in: html))
+            guard let otherID = other["collectionId"] as? Int, let html = await albumPage(otherID) else { continue }
+            let page = await Self.pageFacts(in: html)
+            guard let notes = page.notes else { continue }
+            return (notes, page.art)
         }
         return nil
     }
