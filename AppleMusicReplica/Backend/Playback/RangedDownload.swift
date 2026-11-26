@@ -1,4 +1,5 @@
 import Foundation
+import TrackerKit
 
 /// Whole-file download for range-gated hosts (googlevideo), where a plain GET
 /// answers 403 and only CLOSED byte ranges are served (see StreamAssetLoader,
@@ -106,5 +107,23 @@ enum RangedDownload {
         }
         finished = true
         return dest
+    }
+}
+
+enum SongDownload {
+    static func fileExtension(for url: URL) -> String {
+        isGated(url) ? "m4a" : TrackDownloader.fileExtension(for: url)
+    }
+
+    static func file(from url: URL, to dest: URL,
+                     progress: (@Sendable (Double) -> Void)? = nil) async throws -> URL {
+        if isGated(url) {
+            return try await RangedDownload.download(from: url, to: dest, progress: progress)
+        }
+        return try await TrackDownloader.download(from: url, to: dest, progress: progress)
+    }
+
+    private static func isGated(_ url: URL) -> Bool {
+        StreamAssetLoader.localURL(for: url) != nil
     }
 }
