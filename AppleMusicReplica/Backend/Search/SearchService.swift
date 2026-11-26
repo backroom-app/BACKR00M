@@ -615,6 +615,11 @@ final class SearchService: ObservableObject {
     }
 
     static func demoteVariants(_ songs: [MediaItem], query: String = "") -> [MediaItem] {
+        let asked = versionWords(in: query)
+        if !asked.isEmpty {
+            let wanted = { (s: MediaItem) in isVariant(s) && !versionWords(in: s.title).isDisjoint(with: asked) }
+            return songs.filter(wanted) + songs.filter { !wanted($0) }
+        }
         let plain = Set(songs.filter { !isVariant($0) }.map(variantKey))
         let demote = { (s: MediaItem) in isVariant(s) && plain.contains(variantKey(s)) }
         return songs.filter { !demote($0) } + songs.filter(demote)
@@ -627,9 +632,18 @@ final class SearchService: ObservableObject {
         return t.trimmingCharacters(in: .whitespaces) + "|" + song.artistName.lowercased()
     }
 
+    private static let variantWords = ["mixed", "remix", "sped up", "slowed", "live", "instrumental",
+                                       "acapella", "a cappella", "edit", "acoustic"]
+
     static func isVariant(_ song: MediaItem) -> Bool {
-        song.title.range(of: #"(?i)[\(\[\-][^\)\]]*\b(mixed|remix|sped up|slowed|live|instrumental|acapella|a cappella|edit)\b"#,
+        song.title.range(of: #"(?i)[\(\[\-][^\)\]]*\b("# + variantWords.joined(separator: "|") + #")\b"#,
                          options: .regularExpression) != nil
+    }
+
+    static func versionWords(in text: String) -> Set<String> {
+        Set(variantWords.filter {
+            text.range(of: #"(?i)\b"# + $0 + #"\b"#, options: .regularExpression) != nil
+        })
     }
 
     static func buildRows(ranked: [AppleSearchRanking.CatalogItem],
@@ -657,7 +671,7 @@ final class SearchService: ObservableObject {
             switch item.kind {
             case "song":
                 guard var song = songsByStore[item.id] ?? songsByKey[item.key] else { continue }
-                if isVariant(song), let twin = songs.first(where: {
+                if isVariant(song), versionWords(in: query).isEmpty, let twin = songs.first(where: {
                     !isVariant($0) && variantKey($0) == variantKey(song) && !usedSongs.contains($0.id)
                 }) { song = twin }
                 guard usedSongs.insert(song.id).inserted else { continue }
