@@ -156,4 +156,28 @@ final class SavedFileTests: XCTestCase {
         file.flush()
         XCTAssertEqual(SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json).value, [2])
     }
+
+    func testADamagedFileIsKeptBesideTheNewSave() throws {
+        let paths = scratch()
+        try Data("{ not json".utf8).write(to: paths.url)
+        let file = SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json)
+        XCTAssertNil(file.value)
+        file.save([1])
+        file.flush()
+        let aside = paths.url.appendingPathExtension("unreadable")
+        XCTAssertEqual(try String(contentsOf: aside, encoding: .utf8), "{ not json")
+        XCTAssertEqual(SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json).value, [1])
+    }
+
+    func testAFileThatCannotBeOpenedIsNeverWrittenOver() throws {
+        let paths = scratch()
+        try Data("[7]".utf8).write(to: paths.url)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: paths.url.path)
+        let file = SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json)
+        file.update(default: []) { $0.append(1) }
+        file.flush()
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: paths.url.path)
+        XCTAssertEqual(try String(contentsOf: paths.url, encoding: .utf8), "[7]")
+        XCTAssertEqual(file.value, [7])
+    }
 }
