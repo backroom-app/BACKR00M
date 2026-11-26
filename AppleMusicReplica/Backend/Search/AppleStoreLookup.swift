@@ -13,7 +13,6 @@ final class AppleStoreLookup {
     private let items: Store<String, MediaItem?>
     private let ask: Ask
 
-    private struct Absent: Error {}
     private struct Unanswered: Error {}
 
     private struct Answer {
@@ -56,8 +55,8 @@ final class AppleStoreLookup {
                 rows[id] = try await items.value(id) { _ in
                     if batch.task == nil { batch.task = Task { await self.fetch(missing) } }
                     let answer = await batch.task?.value ?? Answer()
-                    if let found = answer.found[id] { return Optional(found) }
-                    throw answer.unanswered.contains(id) ? Unanswered() : Absent()
+                    if answer.unanswered.contains(id) { throw Unanswered() }
+                    return answer.found[id]
                 }
             } catch is Unanswered {
                 rows[id] = items.cached(id).value ?? nil
