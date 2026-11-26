@@ -1,12 +1,6 @@
 import Combine
 import Foundation
 
-/// A user-created playlist: an ordered list of `MediaItem` snapshots. Items
-/// carry full metadata (title/artist/art/source) so a playlist row renders
-/// even for module tracks that can't be re-searched after a relaunch; playback
-/// resolves the source live (local files play from disk, module tracks ask
-/// their module again). Mirror of Apple Music: playlists are ordered, and a
-/// song can be in many playlists.
 struct UserPlaylist: Identifiable, Equatable, Sendable, Codable {
     let id: UUID
     var name: String
@@ -14,21 +8,30 @@ struct UserPlaylist: Identifiable, Equatable, Sendable, Codable {
     var createdAt: Date
     var updatedAt: Date
 
-    /// First item that carries artwork — the playlist tile's cover until we
-    /// build the real multi-cover mosaic.
-    var artworkURL: URL? {
-        items.first(where: { $0.artworkURL != nil })?.artworkURL
+    mutating func append(_ added: [MediaItem]) -> Bool {
+        let existing = Set(items.map(\.id))
+        let fresh = added.filter { !existing.contains($0.id) }
+        guard !fresh.isEmpty else { return false }
+        items.append(contentsOf: fresh)
+        return true
     }
 
-    var totalDuration: TimeInterval {
-        items.reduce(0) { $0 + ($1.duration ?? 0) }
+    mutating func remove(itemID: String) -> Bool {
+        items.removeAll { $0.id == itemID }
+        return true
+    }
+
+    mutating func arrange(listedFirst ids: [String]) -> Bool {
+        let byID = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+        let listed = ids.compactMap { byID[$0] }
+        let moved = Set(listed.map(\.id))
+        let next = listed + items.filter { !moved.contains($0.id) }
+        guard next != items else { return false }
+        items = next
+        return true
     }
 }
 
-/// Owns user playlists. Persisted as `Playlists.json` next to the library
-/// database (visible in the Files-app folder, same as Modules.json). Plain
-/// file read/write on every mutation — consistent with the rest of the
-/// local-library layer, which never locks.
 @MainActor
 final class PlaylistStore: ObservableObject {
     static let shared = PlaylistStore()
@@ -45,14 +48,13 @@ final class PlaylistStore: ObservableObject {
     }
 
     nonisolated static func restoredPlaylists(_ playlists: [UserPlaylist]) -> [UserPlaylist] {
-        playlists.map { playlist in
+        let documents = DatabaseStore.folder.path
+        return playlists.map { playlist in
             var playlist = playlist
-            playlist.items = playlist.items.map { DatabaseStore.rebasedToDocuments($0, documents: DatabaseStore.folder.path) }
+            playlist.items = playlist.items.map { DatabaseStore.rebasedToDocuments($0, documents: documents) }
             return playlist
         }
     }
-
-    // MARK: - Mutations (each persists)
 
     @discardableResult
     func create(name: String) -> UserPlaylist {
@@ -69,26 +71,21 @@ final class PlaylistStore: ObservableObject {
         return playlist
     }
 
-    /// Re-point every playlist item `match` accepts at `file`.
     func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
-        var changed = false
-        for p in playlists.indices {
-            for i in playlists[p].items.indices
-            where match(playlists[p].items[i]) && playlists[p].items[i].artworkURL != file {
-                playlists[p].items[i] = playlists[p].items[i].withArtwork(file)
-                changed = true
-            }
+        let next = playlists.map { playlist in
+            var playlist = playlist
+            playlist.items = playlist.items.map { match($0) && $0.artworkURL != file ? $0.withArtwork(file) : $0 }
+            return playlist
         }
-        if changed { persist() }
+        guard next != playlists else { return }
+        playlists = next
+        persist()
     }
 
     func rename(id: UUID, name: String) {
-        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        playlists[index].name = trimmed
-        playlists[index].updatedAt = Date()
-        persist()
+        edit(id) { $0.name = trimmed; return true }
     }
 
     func delete(id: UUID) {
@@ -96,41 +93,29 @@ final class PlaylistStore: ObservableObject {
         persist()
     }
 
-    /// Append items to a playlist (dedup by item id), preserving order.
     func add(_ items: [MediaItem], to id: UUID) {
-        guard let index = playlists.firstIndex(where: { $0.id == id }), !items.isEmpty else { return }
-        let existing = Set(playlists[index].items.map(\.id))
-        let fresh = AlbumFactsStore.resolved(items.filter { !existing.contains($0.id) })
-        guard !fresh.isEmpty else { return }
-        playlists[index].items.append(contentsOf: fresh)
-        playlists[index].updatedAt = Date()
-        persist()
+        guard let playlist = playlists.first(where: { $0.id == id }) else { return }
+        let existing = Set(playlist.items.map(\.id))
+        let resolved = AlbumFactsStore.resolved(items.filter { !existing.contains($0.id) })
+        edit(id) { $0.append(resolved) }
     }
 
     func remove(itemID: String, from id: UUID) {
-        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
-        playlists[index].items.removeAll { $0.id == itemID }
-        playlists[index].updatedAt = Date()
-        persist()
+        edit(id) { $0.remove(itemID: itemID) }
     }
 
-    /// Apply a full drag-reorder: `orderedItemIDs` is the row order the user
-    /// dragged to. Items missing from it (shouldn't happen) keep their old
-    /// relative order, appended at the end, so a stale callback can never
-    /// silently drop songs.
     func reorder(id: UUID, orderedItemIDs: [String]) {
-        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
-        let byID = Dictionary(uniqueKeysWithValues: playlists[index].items.map { ($0.id, $0) })
-        var reordered = orderedItemIDs.compactMap { byID[$0] }
-        let dragged = Set(reordered.map(\.id))
-        reordered += playlists[index].items.filter { !dragged.contains($0.id) }
-        guard reordered != playlists[index].items else { return }
-        playlists[index].items = reordered
-        playlists[index].updatedAt = Date()
-        persist()
+        edit(id) { $0.arrange(listedFirst: orderedItemIDs) }
     }
 
-    // MARK: - Persistence
+    private func edit(_ id: UUID, _ change: (inout UserPlaylist) -> Bool) {
+        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
+        var playlist = playlists[index]
+        guard change(&playlist) else { return }
+        playlist.updatedAt = Date()
+        playlists[index] = playlist
+        persist()
+    }
 
     private func persist() {
         Self.file.save(playlists)
