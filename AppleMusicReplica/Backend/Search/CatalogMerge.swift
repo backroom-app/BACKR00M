@@ -22,7 +22,7 @@ extension CatalogMerge {
         var alternates: [String: [MediaItem]] = [:]
         for group in groups {
             var seenSources = Set<String>()
-            let unique = bestDescribedFirst(group).filter { seenSources.insert($0.sourceLabel).inserted }
+            let unique = bestDescribedFirst(group).filter { seenSources.insert($0.sourceIdentity).inserted }
             let primary = unique[0]
             rows.append(primary)
             if unique.count > 1 { alternates[primary.id] = audioOrder(Array(unique.dropFirst())) }
