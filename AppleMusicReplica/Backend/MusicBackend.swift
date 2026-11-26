@@ -17,6 +17,7 @@ final class MusicBackend {
         player.animatedArtworkProvider = Self.lockScreenArtwork
         player.onPlaybackStarted = Self.playbackStarted
         LibraryMirrors.watch(player)
+        LyricLockScreenService.shared.follow(player)
     }
 
     private static func resolveStream(_ track: MediaItem) async throws -> URL {
