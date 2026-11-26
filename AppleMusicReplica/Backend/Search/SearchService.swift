@@ -178,10 +178,8 @@ final class SearchService: ObservableObject {
                 await appleTask.value
             } onCancel: { appleTask.cancel() }
             lap("appleOrder")
-            let known = Set((outcomes.first { $0.id == .itunes }?.hits ?? []).compactMap(\.appleStoreID))
             guard !Task.isCancelled else { return }
             async let albumHits = self.albumFanOut(query: query, limit: limit)
-            let ranked = rankedAll.filter { !known.contains($0.appleStoreID ?? "") }
             lap("rankedRows")
 
             let spotify = await spotifyOrder
@@ -205,8 +203,8 @@ final class SearchService: ObservableObject {
                 for (id, hits) in cached.results where merged[id] == nil { merged[id] = hits }
             }
 
-            if !ranked.isEmpty {
-                merged[.itunes] = Self.demoteVariants(ranked + (merged[.itunes] ?? []), query: query,
+            if !rankedAll.isEmpty {
+                merged[.itunes] = Self.demoteVariants(Self.appleFirst(rankedAll, merged[.itunes] ?? []), query: query,
                                                       spotifyOrdered: ranking.spotifyWins)
             }
 
@@ -574,8 +572,8 @@ final class SearchService: ObservableObject {
     }
 
     static func appleFirst(_ ranked: [MediaItem], _ searched: [MediaItem]) -> [MediaItem] {
-        let known = Set(searched.compactMap(\.appleStoreID))
-        return ranked.filter { !known.contains($0.appleStoreID ?? "") } + searched
+        let ids = Set(ranked.map(\.id))
+        return ranked + searched.filter { !ids.contains($0.id) }
     }
 
     static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
