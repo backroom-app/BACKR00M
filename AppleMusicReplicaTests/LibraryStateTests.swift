@@ -184,6 +184,14 @@ final class LibraryStateTests: XCTestCase {
         XCTAssertEqual(state.song("library-state-ZetaBeta-2")?.artworkURL, cover)
     }
 
+    func testANewCoverFromTheTagEditorShowsAtOnce() throws {
+        let state = makeState()
+        let cover = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
+        try Data([0xFF, 0xD8, 0xFF]).write(to: cover)
+        state.apply(.tags(["library-state-ZetaAlpha-1": DatabaseStore.TagOverride(customArtworkPath: cover.path)]))
+        XCTAssertEqual(state.song("library-state-ZetaAlpha-1")?.artworkURL?.lastPathComponent, cover.lastPathComponent)
+    }
+
     func testQueueKeepsStreamSongsOutsideTheLibrary() {
         let state = makeState()
         let stream = song("Zeta Elsewhere", "Stream Artist", 1)
