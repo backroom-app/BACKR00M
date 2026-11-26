@@ -309,4 +309,12 @@ final class SearchLogicTests: XCTestCase {
             XCTAssertEqual(text.first?.isUppercase, true, text)
         }
     }
+
+    func testAccentsAndApostrophesKeepOneSong() {
+        XCTAssertEqual(CatalogMerge.matchKey(title: "Halo", artist: "Beyoncé"), CatalogMerge.matchKey(title: "Halo", artist: "Beyonce"))
+        XCTAssertEqual(CatalogMerge.matchKey(title: "Don\u{2019}t Stop Me Now", artist: "Queen"),
+                       CatalogMerge.matchKey(title: "Dont Stop Me Now", artist: "Queen"))
+        XCTAssertEqual(CatalogMerge.matchKey(title: "Café", artist: "X"), CatalogMerge.matchKey(title: "Cafe", artist: "X"))
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "がく", artist: "X"), CatalogMerge.matchKey(title: "かく", artist: "X"))
+    }
 }
