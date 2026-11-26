@@ -315,4 +315,50 @@ final class AlbumGroupingTests: XCTestCase {
                   albumArtistName: credit, duration: 1, artworkURL: nil,
                   source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/x.mp3")))
     }
+
+    private func track(_ title: String, disc: Int?, number: Int?, path: String = "/tmp/x.m4a") -> MediaItem {
+        var t = MediaItem(id: title, title: title, artistName: "Artist", albumTitle: "Album", albumArtistName: "Artist",
+                          duration: 180, artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: path)))
+        t.discNumber = disc
+        t.trackNumber = number
+        return t
+    }
+
+    func testUnnumberedTracksPlayInTitleOrder() {
+        let album = MediaLibrary.group(intoAlbums: [track("A", disc: 1, number: nil), track("B", disc: 1, number: nil)])
+        XCTAssertEqual(album.first?.tracks.map(\.title), ["A", "B"])
+    }
+
+    func testTrackWithoutADiscNumberSortsAsDiscOne() {
+        let album = MediaLibrary.group(intoAlbums: [track("Two", disc: nil, number: 2), track("One", disc: 1, number: 1)])
+        XCTAssertEqual(album.first?.tracks.map(\.title), ["One", "Two"])
+    }
+
+    func testNumberedTracksComeBeforeUnnumberedOnes() {
+        let album = MediaLibrary.group(intoAlbums: [track("Z", disc: 1, number: nil), track("Y", disc: 1, number: 3)])
+        XCTAssertEqual(album.first?.tracks.map(\.title), ["Y", "Z"])
+    }
+
+    func testUntaggedDiscTwoInAnotherArtistsFolderKeepsItsOwnArtist() {
+        let documents = DatabaseStore.folder.path
+        var queen = item(artist: "Queen", albumArtist: "Queen", album: "Greatest Hits")
+        queen.source = .localFile(fileURL: URL(fileURLWithPath: documents + "/Queen/Greatest Hits/01.m4a"))
+        queen.discNumber = 1
+        var abba = item(artist: "ABBA", albumArtist: nil, album: "Greatest Hits")
+        abba.source = .localFile(fileURL: URL(fileURLWithPath: documents + "/ABBA/Greatest Hits/01.m4a"))
+        abba.discNumber = 2
+        let filled = MediaLibrary.fillingAlbumArtist([queen, abba])
+        XCTAssertNil(filled[1].albumArtistName)
+    }
+
+    func testUntaggedDiscTwoInItsOwnDiscFolderJoinsItsAlbum() {
+        let documents = DatabaseStore.folder.path
+        var first = item(artist: "Artist", albumArtist: "Artist", album: "16*29")
+        first.source = .localFile(fileURL: URL(fileURLWithPath: documents + "/Artist/16*29/CD1/01.m4a"))
+        first.discNumber = 1
+        var second = item(artist: "Guest", albumArtist: nil, album: "16*29")
+        second.source = .localFile(fileURL: URL(fileURLWithPath: documents + "/Artist/16*29/CD2/01.m4a"))
+        second.discNumber = 2
+        XCTAssertEqual(MediaLibrary.fillingAlbumArtist([first, second])[1].albumArtistName, "Artist")
+    }
 }
