@@ -29,6 +29,7 @@ struct SavedPlaybackSession: Codable {
         self.elapsed = try c.decodeIfPresent(TimeInterval.self, forKey: .elapsed) ?? 0
         self.queueDuration = try c.decodeIfPresent(TimeInterval.self, forKey: .queueDuration)
         self.shuffled = try c.decodeIfPresent(Bool.self, forKey: .shuffled) ?? false
+        self.listOrder = try c.decodeIfPresent([MediaItem].self, forKey: .listOrder) ?? []
     }
 
     func rebasedToCurrentContainer() -> SavedPlaybackSession {
@@ -36,6 +37,7 @@ struct SavedPlaybackSession: Codable {
         var session = self
         session.track = DatabaseStore.rebasedToDocuments(track, documents: documents)
         session.queue = queue.map { DatabaseStore.rebasedToDocuments($0, documents: documents) }
+        session.listOrder = listOrder.map { DatabaseStore.rebasedToDocuments($0, documents: documents) }
         return session
     }
 }

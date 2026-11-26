@@ -260,7 +260,8 @@ final class PlaybackCoordinator: ObservableObject {
                                  queuePosition: queue.isEmpty ? 0 : queuePosition,
                                  elapsed: clock.time,
                                  queueDuration: duration > 0 ? duration : nil,
-                                 shuffled: isShuffled)
+                                 shuffled: isShuffled,
+                                 listOrder: listOrder)
         )
     }
 
@@ -281,6 +282,7 @@ final class PlaybackCoordinator: ObservableObject {
         queue = restored
         queuePosition = min(max(saved.queuePosition, 0), queue.count - 1)
         isShuffled = saved.shuffled
+        listOrder = saved.listOrder
         currentTrack = queue[queuePosition]
         revalidateCurrentTrack()
         let knownDuration = saved.queueDuration ?? currentTrack?.duration ?? 0
