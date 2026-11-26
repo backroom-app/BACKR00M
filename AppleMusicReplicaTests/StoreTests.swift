@@ -81,6 +81,10 @@ final class StoreTests: XCTestCase {
 
     private struct Broken: Error {}
 
+    private final class Shown {
+        var values: [Int] = []
+    }
+
     private func staleStore(_ directory: URL) -> Store<String, Int> {
         Store(StorePolicy(name: "StoreTests", version: 1, memoryLimit: 4, isFresh: { _, _ in false }),
               directory: directory)
@@ -113,10 +117,10 @@ final class StoreTests: XCTestCase {
         let writer = staleStore(directory)
         writer.put(3, for: "k")
         await Work.io.flush()
-        var shown: [Int] = []
-        let value = try await staleStore(directory).value("k", onUpdate: { shown.append($0) }) { _ in 4 }
+        let shown = Shown()
+        let value = try await staleStore(directory).value("k", onUpdate: { shown.values.append($0) }) { _ in 4 }
         XCTAssertEqual(value, 4)
-        XCTAssertEqual(shown, [3])
+        XCTAssertEqual(shown.values, [3])
     }
 
     func testFailedLoadIsForgotten() async throws {
