@@ -163,3 +163,11 @@ custom_rules:
     included: "Backend/(Search|Modules|Create|Support)/"
     message: "Build query addresses with components.plusSafeURL / plusSafeQuery (SearchProvider.swift) so a plus sign is not read as a space."
     severity: error
+  one_html_text:
+    name: "Hand-decoded web text"
+    regex: "&(amp|quot|lt|gt|apos|#39|#x27);"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/HTMLText\\.swift"
+    match_kinds: [string]
+    message: "Use HTMLText.plain / HTMLText.decodingEntities (Backend/Search/HTMLText.swift) so web codes are decoded the same way everywhere."
+    severity: error
