@@ -869,7 +869,10 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     static func latestTrackerVersions(_ items: [MediaItem]) -> [MediaItem] {
-        winnersWithSongDates(items, leakForID: [:], fileForID: [:]).map(\.item)
+        let takes = items.filter(\.isTrackerStream)
+        guard !takes.isEmpty else { return items }
+        let winners = Set(winnersWithSongDates(takes, leakForID: [:], fileForID: [:]).map(\.item.id))
+        return items.filter { !$0.isTrackerStream || winners.contains($0.id) }
     }
 
     static func winnersWithSongDates(_ items: [MediaItem], leakForID: [String: Date], fileForID: [String: Date]) -> [(item: MediaItem, songDate: Date?)] {
