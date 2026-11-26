@@ -702,10 +702,10 @@ final class SearchService: ObservableObject {
             throw SearchError.unavailable("No full-length source")
         }
         do {
-            let result = try await ModuleEngine.shared.searchTracks(moduleID: module.moduleID,
+            let tracks = try await ModuleEngine.shared.searchTracks(moduleID: module.moduleID,
                                                                     query: query,
                                                                     limit: limit)
-            return result.tracks.map { registry.mediaItem(from: $0, moduleID: module.moduleID) }
+            return tracks.map { registry.mediaItem(from: $0, moduleID: module.moduleID) }
         } catch {
             throw SearchError.unavailable(module.name)
         }

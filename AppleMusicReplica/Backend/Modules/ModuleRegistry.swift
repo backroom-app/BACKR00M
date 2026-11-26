@@ -330,9 +330,9 @@ final class ModuleRegistry: ObservableObject {
     }
 
     func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem] {
-        let result = try await engine.searchTracks(moduleID: module.moduleID,
+        let tracks = try await engine.searchTracks(moduleID: module.moduleID,
                                                    query: query, limit: limit)
-        return result.tracks.map { mediaItem(from: $0, moduleID: module.moduleID) }
+        return tracks.map { mediaItem(from: $0, moduleID: module.moduleID) }
     }
 
     /// A module search hit mapped into the app's MediaItem. Stream URLs are
