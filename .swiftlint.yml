@@ -143,6 +143,11 @@ custom_rules:
     regex: "options: \\[\\.prettyPrinted\\]\\)"
     message: "Add .sortedKeys (or use StableJSON.encoder()) so a re-save writes the same bytes."
     severity: error
+  one_track_number_rule:
+    name: "Second track-number rule"
+    regex: "func stripTrackNumber"
+    message: "Strip a leading track number with TrackNumberPrefix.stripped."
+    severity: error
   tracked_file_write:
     name: "Data file written around SavedFile"
     regex: "AppDataRegistry[^\\n]*\\.write\\("
