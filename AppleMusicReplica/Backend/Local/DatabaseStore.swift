@@ -612,10 +612,19 @@ enum DatabaseStore {
         }
     }
 
+    nonisolated static func applyingScan(removed: [String], upserted: [String: StoredEntry],
+                                         to fresh: [String: StoredEntry],
+                                         fileExists: (String) -> Bool) -> [String: StoredEntry] {
+        var out = fresh
+        for path in removed { out.removeValue(forKey: path) }
+        for (path, entry) in upserted { out[path] = entry }
+        return out
+    }
+
     static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) {
         mutate { entries in
-            for path in removed { entries.removeValue(forKey: path) }
-            for (path, entry) in upserted { entries[path] = entry }
+            entries = applyingScan(removed: removed, upserted: upserted, to: entries,
+                                   fileExists: { FileManager.default.fileExists(atPath: $0) })
         }
         Work.io.flushBlocking()
     }
