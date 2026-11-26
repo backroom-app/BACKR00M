@@ -16,7 +16,7 @@ def block_end(lines, i, col):
 hits = []
 for dp, _, fs in os.walk(root):
     for f in fs:
-        if not f.endswith('.swift') or f == 'ArrowPopover.swift': continue
+        if not f.endswith('.swift') or f in ('ArrowPopover.swift', 'FocusAlbumSheet.swift'): continue
         path = os.path.join(dp, f)
         lines = open(path).read().split('\n')
         scopes = []

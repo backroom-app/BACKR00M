@@ -42,6 +42,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] After the next install (rides with the other chats' build): pull the phone touch log, rerun the Stats swipe replay, and look for "page swipe lost" lines (sideways swipes that never started).
 - [x] Library: pencil next to Recently Added turns into a checkmark while you drag albums into your own order; a sort button picks Recently Added, Title, Artist, Year or Custom (saved).
 - [x] Dragging an album near the top or bottom of the screen scrolls the Library (owner to check on phone).
+- [x] Library header: sort, pencil and reload are hidden by default; tapping "Recently Added"/"Albums" shows or hides them and the choice is saved. A first-run tip ("Click to show buttons", hand icon) points at it (owner, Nov 25; owner to check on phone).
+- [x] Custom-order drag lag: the finger position and tile frames no longer re-render the whole grid on every touch move; only the lifted tile redraws (owner to check on phone).
+- [x] Focus album (owner, Nov 25): hold an album → "Focus album" → half sheet explains, universal button locks playback to that album for one hour (survives relaunch, can't be ended early). Every play, queue and resume path in PlaybackCoordinator checks AlbumFocus; anything else shows "Album focus is on". Owner to check on phone.
 - [x] Favorites are saved in Favorites.json in the Music folder: a plain list of song paths (streamed songs by id).
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
