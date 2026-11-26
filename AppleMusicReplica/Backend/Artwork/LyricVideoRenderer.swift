@@ -956,6 +956,7 @@ final class LyricVideoStore {
 
     func slotArtwork(for track: MediaItem, at time: TimeInterval,
                      lyrics: Lyrics?, playing: Bool) -> MPMediaItemAnimatedArtwork? {
+        let time = time + LyricsService.timingOffset(for: track.id)
         if playing { return artwork(for: track, at: time, lyrics: lyrics) }
         return heldArtwork(for: track, at: time, lyrics: lyrics) ?? artwork(for: track, at: time, lyrics: lyrics)
     }
@@ -1023,6 +1024,7 @@ final class LyricVideoStore {
         guard ModSettings.shared.lockScreenLyrics, let lyrics, lyrics.isSynced else { return nil }
         let lines = LyricVideoRenderer.timeline(lyrics)
         guard !lines.isEmpty else { return nil }
+        let time = time + LyricsService.timingOffset(for: track.id)
         let index = LyricVideoRenderer.activeIndex(lines, at: time) ?? 0
         let cut = TimeInterval(index)
         if let cached = stillCache, cached.trackID == track.id, abs(cached.cut - cut) < 0.01 {
