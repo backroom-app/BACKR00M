@@ -6,19 +6,24 @@ final class SpotifySettings: ObservableObject {
     static let shared = SpotifySettings()
 
     @Published var clientID: String {
-        didSet { defaults.set(clientID, forKey: Keys.clientID) }
+        didSet {
+            guard clientID != oldValue else { return }
+            defaults.set(clientID, forKey: Keys.clientID)
+            isEnabled = false
+        }
     }
     @Published var clientSecret: String {
-        didSet { KeychainStore.save(clientSecret, account: secretAccount) }
+        didSet {
+            guard clientSecret != oldValue else { return }
+            KeychainStore.save(clientSecret, account: secretAccount)
+            isEnabled = false
+        }
     }
     @Published var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: Keys.isEnabled) }
     }
 
-    var hasCredentials: Bool {
-        !clientID.trimmingCharacters(in: .whitespaces).isEmpty
-            && !clientSecret.trimmingCharacters(in: .whitespaces).isEmpty
-    }
+    private var hasCredentials: Bool { basicAuthorization() != nil }
 
     var isConfigured: Bool { isEnabled && hasCredentials }
 
@@ -44,6 +49,6 @@ final class SpotifySettings: ObservableObject {
         clientID = defaults.string(forKey: Keys.clientID) ?? ""
         clientSecret = KeychainStore.migrateFromDefaults(key: secretAccount,
                                                          account: secretAccount)
-        isEnabled = defaults.object(forKey: Keys.isEnabled) as? Bool ?? true
+        isEnabled = defaults.bool(forKey: Keys.isEnabled)
     }
 }
