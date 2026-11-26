@@ -80,7 +80,9 @@ struct ITunesProvider: SearchProvider {
     }
 
     static func collectionType(title: String, declared: String?) -> String? {
-        declared
+        if title.hasSuffix(" - Single") { return "Single" }
+        if title.hasSuffix(" - EP") { return "EP" }
+        return declared
     }
 
     func searchAlbums(_ query: String, limit: Int) async throws -> [OnlineAlbum] {
