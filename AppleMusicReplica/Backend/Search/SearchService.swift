@@ -500,7 +500,7 @@ final class SearchService: ObservableObject {
         let registry = ModuleRegistry.shared
         registry.warmUp()
         guard let module = registry.playbackSource else {
-            throw SearchError.unavailable("No full-length source")
+            throw SearchError.unavailable("A full-length source")
         }
         do {
             return try await registry.search(query: query, module: module, limit: limit)
@@ -720,10 +720,8 @@ final class SearchService: ObservableObject {
 
     nonisolated private static func describe(_ error: Error) -> String {
         if error.isCancellation { return "cancelled" }
-        if error is Work.DeadlinePassed { return SearchError.timedOut.errorDescription ?? "error" }
-        if let searchError = error as? SearchError {
-            return searchError.errorDescription ?? "error"
-        }
+        if error is Work.DeadlinePassed { return SearchError.timedOut.logDetail }
+        if let searchError = error as? SearchError { return searchError.logDetail }
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain { return "network" }
         return "error"
