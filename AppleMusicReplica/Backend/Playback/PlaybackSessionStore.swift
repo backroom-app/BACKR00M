@@ -7,15 +7,18 @@ struct SavedPlaybackSession: Codable {
     var elapsed: TimeInterval
     var queueDuration: TimeInterval?
     var shuffled = false
+    var listOrder: [MediaItem] = []
 
     init(track: MediaItem, queue: [MediaItem], queuePosition: Int,
-         elapsed: TimeInterval, queueDuration: TimeInterval?, shuffled: Bool = false) {
+         elapsed: TimeInterval, queueDuration: TimeInterval?, shuffled: Bool = false,
+         listOrder: [MediaItem] = []) {
         self.track = track
         self.queue = queue
         self.queuePosition = queuePosition
         self.elapsed = elapsed
         self.queueDuration = queueDuration
         self.shuffled = shuffled
+        self.listOrder = listOrder
     }
 
     init(from decoder: Decoder) throws {
