@@ -20,6 +20,11 @@ final class SearchLogicTests: XCTestCase {
         )
     }
 
+    func testITunesThumbnailGrowsToFullSize() {
+        let grown = SearchHTTP.artworkSized("https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a/b.jpg/100x100bb.jpg", to: 1400)
+        XCTAssertEqual(grown?.absoluteString, "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a/b.jpg/1400x1400bb.jpg")
+    }
+
     func testArtworkTemplateFillsEverySlot() {
         let filled = SearchHTTP.artworkSized("https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/{w}x{h}{c}.{f}", to: 600)
         XCTAssertEqual(filled?.absoluteString, "https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/600x600bb.jpg")
