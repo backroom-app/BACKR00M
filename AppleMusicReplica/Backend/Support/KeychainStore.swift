@@ -42,6 +42,9 @@ enum KeychainStore {
         SecItemDelete(query(account: account) as CFDictionary)
     }
 
+    static func forgetLeftovers(_ accounts: [String], unless marker: URL) {
+    }
+
     private static let masterAccount = "credentials.masterkey"
     private static let lock = Locked(())
 
