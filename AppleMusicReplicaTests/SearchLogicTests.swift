@@ -342,4 +342,13 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(AppleArtistPageFetch.kept(old: saved, new: bioOnly, scraped: false)?.bannerURL, saved.bannerURL)
         XCTAssertEqual(AppleArtistPageFetch.kept(old: nil, new: bioOnly, scraped: false)?.bio, "From a module")
     }
+
+    func testBornLineStaysInsideOneSentence() {
+        var page = AppleArtistPage()
+        page.bio = "Born Jane Doe in Chicago, she moved to Paris in 2001."
+        XCTAssertNil(page.bornFacts.from)
+        page.bio = "Born Aubrey Drake Graham in Toronto in 1986, he started acting."
+        XCTAssertEqual(page.bornFacts.from, "Toronto")
+        XCTAssertEqual(page.bornFacts.born, "1986")
+    }
 }
