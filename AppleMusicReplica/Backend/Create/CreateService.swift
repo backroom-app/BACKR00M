@@ -210,7 +210,8 @@ final class CreateService: ObservableObject {
 
     func signUp(email: String, password: String) async throws {
         let data = try await call("auth/v1/signup", body: ["email": email, "password": password], auth: false)
-        guard (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["access_token"] != nil else {
+        struct Reply: Decodable { let access_token: String? }
+        guard try JSONDecoder().decode(Reply.self, from: data).access_token != nil else {
             throw APIError(message: "Check your email to confirm the account, then sign in.")
         }
         try store(tokenResponse: data, email: email)
