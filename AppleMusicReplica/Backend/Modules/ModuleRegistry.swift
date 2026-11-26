@@ -8,7 +8,8 @@ final class ModuleRegistry: ObservableObject {
     static let shared = ModuleRegistry()
 
     @Published private(set) var installed: [ModuleInfo] = []
-    @Published private(set) var isBusy = false
+    @Published private var installsRunning = 0
+    var isBusy: Bool { installsRunning > 0 }
     @Published private(set) var failedToLoad: [FailedModule] = []
 
     struct FailedModule: Identifiable, Sendable {
@@ -99,8 +100,8 @@ final class ModuleRegistry: ObservableObject {
 
     func installModule(from url: URL) async throws -> ModuleInfo {
         warmUp()
-        isBusy = true
-        defer { isBusy = false }
+        installsRunning += 1
+        defer { installsRunning -= 1 }
         let (data, response) = try await URLSession.shared.data(from: url)
         if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
             throw ModuleError.loadFailed(problem)
