@@ -267,7 +267,6 @@ final class MediaLibrary: ObservableObject {
         await MainActor.run {
             if !cached.isEmpty, fresh != self.publishedFingerprint || self.albums.isEmpty {
                 self.albums = regrouped
-                LocalSearchIndex.shared.rebuild(albums: regrouped)
                 self.publishedFingerprint = fresh
             }
             LibraryState.shared.apply(.refreshed)
@@ -280,7 +279,6 @@ final class MediaLibrary: ObservableObject {
         let (cached, fresh) = await Self.cachedSnapshot()
         if !cached.isEmpty, fresh != publishedFingerprint || albums.isEmpty {
             albums = await Self.groupAndApplyAlbumArt(cached)
-            LocalSearchIndex.shared.rebuild(albums: albums)
             publishedFingerprint = fresh
         }
         guard !isScanning else { return }
@@ -314,7 +312,6 @@ final class MediaLibrary: ObservableObject {
         let finalPrint = await Self.fingerprintInBackground(of: tracks)
         if finalPrint != publishedFingerprint || albums.isEmpty {
             albums = await Self.groupAndApplyAlbumArt(tracks)
-            LocalSearchIndex.shared.rebuild(albums: albums)
             publishedFingerprint = finalPrint
         }
         hasScannedOnce = true
@@ -327,7 +324,6 @@ final class MediaLibrary: ObservableObject {
         await ready()
         let (cached, snapshotPrint) = await Self.cachedSnapshot()
         albums = await Self.groupAndApplyAlbumArt(cached)
-        LocalSearchIndex.shared.rebuild(albums: albums)
         publishedFingerprint = snapshotPrint
     }
 

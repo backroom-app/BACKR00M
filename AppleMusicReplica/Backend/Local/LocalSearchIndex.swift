@@ -3,16 +3,20 @@ import Foundation
 
 @MainActor
 final class LocalSearchIndex: ObservableObject {
-    static let shared = LocalSearchIndex()
+    static let shared = LocalSearchIndex(following: MediaLibrary.shared.$albums)
 
     @Published private(set) var songs: [MediaItem] = []
     @Published private(set) var albums: [LocalAlbum] = []
 
-    private init() {}
+    private var feed: AnyCancellable?
 
-    init<Albums: Publisher>(following albums: Albums) where Albums.Output == [LocalAlbum], Albums.Failure == Never {}
+    init<Albums: Publisher>(following albums: Albums) where Albums.Output == [LocalAlbum], Albums.Failure == Never {
+        feed = albums.sink { [weak self] newAlbums in
+            MainActor.assumeIsolated { self?.rebuild(albums: newAlbums) }
+        }
+    }
 
-    func rebuild(albums newAlbums: [LocalAlbum]) {
+    private func rebuild(albums newAlbums: [LocalAlbum]) {
         albums = newAlbums
         songs = newAlbums.flatMap(\.tracks)
     }
