@@ -348,7 +348,6 @@ final class SearchService: ObservableObject {
         artistPages.cached(Self.artistKey(artist))
     }
 
-    @discardableResult
     func artistContent(for artist: OnlineArtist,
                        progress: (@MainActor (ArtistContent) -> Void)? = nil) async throws -> ArtistContent {
         try await artistPages.value(Self.artistKey(artist), onUpdate: progress) { load in
@@ -432,12 +431,6 @@ final class SearchService: ObservableObject {
         case page(AppleArtistPage)
     }
 
-    func prefetchArtist(_ artist: OnlineArtist) {
-        guard !artistPages.isLoading(Self.artistKey(artist)) else { return }
-        if case .fresh = cachedArtistContent(for: artist) { return }
-        Task { _ = try? await artistContent(for: artist) }
-    }
-
     /// iTunes lookup returns session order, not chart order. The page's Top
     /// Songs shelf is Apple's ranking — re-sort matched titles into it.
     /// Unmatched songs keep lookup order at the tail.
@@ -457,17 +450,6 @@ final class SearchService: ObservableObject {
         }
         out += songs.filter { s in !out.contains(where: { $0.id == s.id }) }
         return out
-    }
-
-    func clear() {
-        searchTask?.cancel()
-        albumTask?.cancel()
-        albumTask = nil
-        sections = []
-        alternateSources = [:]
-        albums = []
-        isSearching = false
-        isShowingCached = false
     }
 
     private struct Outcome: Sendable {
