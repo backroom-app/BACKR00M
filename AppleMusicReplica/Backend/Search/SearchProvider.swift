@@ -78,8 +78,6 @@ struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
 
     var id: String { "album.\(provider.rawValue):\(albumID)" }
 
-    var primaryArtistName: String { CatalogMerge.leadingArtist(artistName) }
-
     var metadataPriority: Int { provider.metadataPriority }
 
     var subtitle: String {

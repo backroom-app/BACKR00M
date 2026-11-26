@@ -189,6 +189,13 @@ custom_rules:
     excluded: "Backend/Modules/ModuleEngine\\.swift"
     message: "ModuleEngine.quality picks a module's quality; call streamURL or downloadURL without one."
     severity: error
+  cut_artist_only_for_matching:
+    name: "Cut artist name used outside matching"
+    regex: "\\bleadingArtist\\(|\\.primaryArtistName\\b"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/(CatalogIdentity|SearchProvider|PlaybackResolver)\\.swift"
+    message: "leadingArtist / primaryArtistName cut band names (Tyler, The Creator) and are only for matching; show the full artist credit."
+    severity: error
   one_version_words:
     name: "Own list of version words"
     regex: "\"karaoke\""
