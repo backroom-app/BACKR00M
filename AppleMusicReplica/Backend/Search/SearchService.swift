@@ -202,10 +202,7 @@ final class SearchService: ObservableObject {
 
             let spotify = await spotifyOrder
             lap("spotify")
-            var ranking = apple
-            if !spotify.isEmpty {
-                ranking = AppleSearchRanking.Order(appleIDs: apple.appleIDs, keys: spotify)
-            }
+            let ranking = apple.preferring(spotify)
 
             guard !Task.isCancelled else { return }
 
