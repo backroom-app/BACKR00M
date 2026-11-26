@@ -28,4 +28,15 @@ final class ModuleRegistryTests: XCTestCase {
         XCTAssertTrue(ModuleRegistry.isYouTubeShaped("YTM-instant"))
         XCTAssertFalse(ModuleRegistry.isYouTubeShaped("tidal"))
     }
+
+    func testStreamLinkPastItsExpiryIsAskedForAgain() {
+        let now = Date(timeIntervalSince1970: 1_795_680_770)
+        var links = ModuleStreamLinks()
+        links.keep(URL(string: "https://rr2---sn-a.googlevideo.com/videoplayback?expire=1795680769&itag=140")!, moduleID: "m", trackID: "old")
+        links.keep(URL(string: "https://rr2---sn-a.googlevideo.com/videoplayback?expire=1795702370&itag=140")!, moduleID: "m", trackID: "new")
+        links.keep(URL(string: "https://archive.org/download/a/b.mp3")!, moduleID: "m", trackID: "plain")
+        XCTAssertNil(links.link(moduleID: "m", trackID: "old", at: now))
+        XCTAssertNotNil(links.link(moduleID: "m", trackID: "new", at: now))
+        XCTAssertNotNil(links.link(moduleID: "m", trackID: "plain", at: now))
+    }
 }
