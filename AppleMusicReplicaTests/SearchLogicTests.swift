@@ -474,4 +474,14 @@ final class SearchLogicTests: XCTestCase {
                                            songs: [], albums: [clean])
         XCTAssertEqual(albums(in: rows).map(\.albumID), ["2"])
     }
+
+    func testOneFailureAfterARestDoesNotRestTheSourceAgain() {
+        let start = Date(timeIntervalSince1970: 1000)
+        var health = ProviderHealth()
+        for _ in 0..<ProviderHealth.failuresBeforeBench { health.recordFailure("network", at: start) }
+        XCTAssertTrue(health.isBenched(at: start))
+        let later = start.addingTimeInterval(ProviderHealth.benchSeconds + 1)
+        health.recordFailure("network", at: later)
+        XCTAssertFalse(health.isBenched(at: later))
+    }
 }
