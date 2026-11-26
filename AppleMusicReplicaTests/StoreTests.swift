@@ -233,4 +233,20 @@ final class StoreTests: XCTestCase {
         XCTAssertNil(missing)
         XCTAssertFalse(reader.isLoading("missing"))
     }
+
+    func testAnswerFromDiskCountsAsAHitAndNotAMiss() async throws {
+        let name = "StoreCount\(UUID().uuidString.prefix(8))"
+        let directory = scratch()
+        let policy = StorePolicy<Int>(name: name, version: 1, memoryLimit: 4, isFresh: { _, age in age < 60 })
+        let writer = Store<String, Int>(policy, directory: directory)
+        writer.put(7, for: "k")
+        await Work.io.flush()
+        let reader = Store<String, Int>(policy, directory: directory)
+        let value = try await reader.value("k") { _ in 0 }
+        let rows = CacheBook.rows.filter { $0.name == name }
+        XCTAssertEqual(value, 7)
+        XCTAssertEqual(rows.map(\.hits).reduce(0, +), 1)
+        XCTAssertEqual(rows.map(\.misses).reduce(0, +), 0)
+        withExtendedLifetime((writer, reader)) {}
+    }
 }
