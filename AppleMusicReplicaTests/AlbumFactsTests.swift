@@ -31,6 +31,11 @@ final class AlbumFactsTests: XCTestCase {
         XCTAssertEqual(Apple.terms(in: Data(json.utf8)), ["a", "b"])
     }
 
+    func testUnreadableSuggestionsAreNotAnEmptyList() {
+        XCTAssertNil(Apple.terms(in: Data(#"{"errors":[{"status":"401"}]}"#.utf8)))
+        XCTAssertEqual(Apple.terms(in: Data(#"{"results":{"suggestions":[]}}"#.utf8)), [])
+    }
+
     func testAmpFactsSkipMusicGenre() {
         let json = #"{"data":[{"attributes":{"genreNames":["Music","Pop"],"releaseDate":"2020-03-20","editorialNotes":{"short":"Short"}}}]}"#
         let facts = Apple.albumFacts(in: Data(json.utf8))
