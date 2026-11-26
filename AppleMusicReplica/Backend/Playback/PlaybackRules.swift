@@ -17,8 +17,11 @@ enum PlaybackRules {
 
     enum SleepEnding: Equatable { case stopAtSongEnd, fadeNow }
 
+    static let sleepOverrun: TimeInterval = 5 * 60
+
     static func sleepEnding(songRemaining: TimeInterval?) -> SleepEnding {
-        .fadeNow
+        guard let songRemaining, songRemaining <= sleepOverrun else { return .fadeNow }
+        return .stopAtSongEnd
     }
 
     static func upcomingIndex(position: Int, count: Int, repeatMode: PlaybackCoordinator.RepeatMode) -> Int? {
