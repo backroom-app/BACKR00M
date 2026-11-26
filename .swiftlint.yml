@@ -143,3 +143,10 @@ custom_rules:
     included: "Backend/(Search|Modules|Create|Support)/"
     message: "Use DatabaseStore.folder."
     severity: error
+  one_free_space_read:
+    name: "Free space read by hand"
+    regex: "volumeAvailableCapacity|systemFreeSize"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Support/DiskSpace\\.swift"
+    message: "Read free space with DiskSpace.free() (Backend/Support/DiskSpace.swift)."
+    severity: error
