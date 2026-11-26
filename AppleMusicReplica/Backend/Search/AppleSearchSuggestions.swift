@@ -66,11 +66,12 @@ final class AppleSearchSuggestions {
         }
     }
 
-    nonisolated static func terms(in data: Data) -> [String] {
+    nonisolated static func terms(in data: Data) -> [String]? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let results = root["results"] as? [String: Any],
-              let suggestions = results["suggestions"] as? [[String: Any]] else { return [] }
+              let suggestions = results["suggestions"] as? [Any] else { return nil }
         return suggestions
+            .compactMap { $0 as? [String: Any] }
             .filter { $0["kind"] as? String == "terms" }
             .compactMap { ($0["displayTerm"] as? String) ?? ($0["searchTerm"] as? String) }
             .filter { !$0.isEmpty }
