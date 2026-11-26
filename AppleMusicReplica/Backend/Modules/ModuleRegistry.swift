@@ -106,9 +106,12 @@ final class ModuleRegistry: ObservableObject {
             engine.remove(moduleID: info.moduleID)
             throw ModuleError.loadFailed("This module isn't available in Backroom.")
         }
-        try? FileManager.default.createDirectory(at: Self.scriptsFolder,
-                                                 withIntermediateDirectories: true)
-        saveScript(info.moduleID, script)
+        do {
+            try saveScript(info.moduleID, script)
+        } catch {
+            engine.remove(moduleID: info.moduleID)
+            throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
+        }
         Self.recordsFile.update(default: []) { records in
             records.removeAll { $0.moduleID == info.moduleID }
             records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID))
@@ -361,8 +364,9 @@ final class ModuleRegistry: ObservableObject {
         Self.scriptsFolder.appendingPathComponent("\(id).js")
     }
 
-    private func saveScript(_ id: String, _ script: String) {
-        try? script.write(to: scriptURL(id: id), atomically: true, encoding: .utf8)
+    private func saveScript(_ id: String, _ script: String) throws {
+        try FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
+        try script.write(to: scriptURL(id: id), atomically: true, encoding: .utf8)
     }
 
     private func loadScript(id: String) -> String? {
