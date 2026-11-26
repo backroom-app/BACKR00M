@@ -172,3 +172,5 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         return value
     }
 }
+
+struct StoreGone: Error {}
