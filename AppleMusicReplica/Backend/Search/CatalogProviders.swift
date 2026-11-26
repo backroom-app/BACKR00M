@@ -307,7 +307,8 @@ enum AppleArtistPageFetch {
             where (section["id"] as? String)?.contains("ArtistDetailHeader") == true {
                 guard let item = (section["items"] as? [[String: Any]])?.first else { continue }
                 let wide = filled(item["wideArtwork"], width: 1600, height: 800)
-                let square = filled(item["colorBackdropArtwork"] ?? item["artwork"], width: 1200, height: 1200)
+                let square = filled(item["colorBackdropArtwork"], width: 1200, height: 1200)
+                    ?? filled(item["artwork"], width: 1200, height: 1200)
                 return wide ?? square
             }
         }
