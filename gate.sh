@@ -59,6 +59,7 @@ scripts/tests/registry-prune.test.sh || exit 1
 scripts/tests/album-order.test.sh || exit 1
 scripts/tests/module-moves.test.sh || exit 1
 scripts/tests/lyric-match.test.sh || exit 1
+scripts/tests/catalog-identity.test.sh || exit 1
 scripts/tests/search-glass.test.sh || exit 1
 scripts/search-glass-one-path.sh || exit 1
 scripts/tests/archive-title.test.sh || exit 1
