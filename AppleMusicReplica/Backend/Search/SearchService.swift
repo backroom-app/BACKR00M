@@ -221,7 +221,8 @@ final class SearchService: ObservableObject {
             }
 
             if !ranked.isEmpty {
-                merged[.itunes] = Self.demoteVariants(ranked + (merged[.itunes] ?? []), query: query)
+                merged[.itunes] = Self.demoteVariants(ranked + (merged[.itunes] ?? []), query: query,
+                                                      spotifyOrdered: ranking.spotifyWins)
             }
 
             guard !merged.isEmpty else {
@@ -568,7 +569,8 @@ final class SearchService: ObservableObject {
 
         let merged = CatalogMerge.merge(combined)
         let contributing = order.filter { !(results[$0]?.isEmpty ?? true) }
-        let songs = demoteVariants(rank(merged.rows, query: query, ranking: ranking), query: query)
+        let songs = demoteVariants(rank(merged.rows, query: query, ranking: ranking), query: query,
+                                   spotifyOrdered: ranking.spotifyWins)
 
         let section = Section(
             id: "catalog",
@@ -580,6 +582,7 @@ final class SearchService: ObservableObject {
     }
 
     static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
+        guard !spotifyOrdered else { return songs }
         let asked = versionWords(in: query)
         if !asked.isEmpty {
             let wanted = { (s: MediaItem) in isVariant(s) && !versionWords(in: s.title).isDisjoint(with: asked) }

@@ -9,11 +9,13 @@ final class AppleSearchRanking {
     struct Order: Sendable, Codable {
         var appleIDs: [String] = []
         var keys: [String] = []
+        var fromSpotify: Bool? = nil
 
         var isEmpty: Bool { appleIDs.isEmpty && keys.isEmpty }
+        var spotifyWins: Bool { fromSpotify == true }
 
         func preferring(_ other: [String]) -> Order {
-            other.isEmpty ? self : Order(appleIDs: [], keys: other)
+            other.isEmpty ? self : Order(appleIDs: [], keys: other, fromSpotify: true)
         }
 
         func position(appleID: String?, key: String) -> Int? {
