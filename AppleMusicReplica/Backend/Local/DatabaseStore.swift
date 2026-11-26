@@ -394,8 +394,7 @@ enum DatabaseStore {
         var entries = loadEntries()
         var changed = false
         for (key, entry) in entries where entry.item.trackNumber == nil {
-            let clean = LibraryScanner.stripTrackNumberPrefix(entry.item.title,
-                                                              trackNumber: nil)
+            let clean = TrackNumberPrefix.stripped(entry.item.title)
             if clean != entry.item.title {
                 var item = entry.item
                 item.title = clean

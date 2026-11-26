@@ -344,16 +344,6 @@ enum LibraryScanner {
         return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
     }
 
-    static func stripTrackNumberPrefix(_ title: String, trackNumber: Int?) -> String {
-        guard trackNumber == nil else { return title }
-        guard let dash = title.firstIndex(of: "-"),
-              title[..<dash].trimmingCharacters(in: .whitespaces).allSatisfy(\.isNumber),
-              !title[..<dash].isEmpty,
-              title[title.index(after: dash)...].first?.isWhitespace == true else { return title }
-        let rest = title[title.index(after: dash)...].trimmingCharacters(in: .whitespaces)
-        return rest.isEmpty ? title : rest
-    }
-
     static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration).seconds
@@ -438,8 +428,8 @@ enum LibraryScanner {
 
         var parsedItem = MediaItem(
             id: DatabaseStore.localID(url),
-            title: MediaItem.nonBlank(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
-                ?? stripTrackNumberPrefix(fallbackTitle, trackNumber: nil),
+            title: MediaItem.nonBlank(title).map { trackNumber == nil ? TrackNumberPrefix.stripped($0) : $0 }
+                ?? TrackNumberPrefix.stripped(fallbackTitle),
             artistName: MediaItem.nonBlank(artist) ?? "",
             albumTitle: MediaItem.nonBlank(album),
             albumArtistName: MediaItem.nonBlank(albumArtist),
