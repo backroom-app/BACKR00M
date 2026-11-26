@@ -215,12 +215,9 @@ struct AppleArtistPage: Sendable, Codable {
     var bornFacts: (born: String?, from: String?) {
         if bornDate != nil || origin != nil { return (bornDate, origin) }
         guard let bio else { return (nil, nil) }
-        let pattern = "Born\\s+(.+?)\\s+in\\s+(.+?)\\s+in\\s+(\\d{4})"
-        guard let r = bio.range(of: pattern, options: .regularExpression) else { return (nil, nil) }
-        let m = String(bio[r])
-        let parts = m.components(separatedBy: " in ")
-        guard parts.count == 3, let year = parts[2].split(separator: " ").first else { return (nil, nil) }
-        return (String(year), parts[1])
+        let bornLine = #/^Born\s+[^.;]+?\s+in\s+(\p{Lu}[^,;.]*?(?:,\s+\p{Lu}[^,;.]*?)*)\s+in\s+(\d{4})/#
+        guard let match = bio.firstMatch(of: bornLine) else { return (nil, nil) }
+        return (String(match.2), String(match.1))
     }
 }
 
