@@ -113,7 +113,9 @@ final class ModuleRegistry: ObservableObject {
             records.removeAll { $0.moduleID == info.moduleID }
             records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID))
         }
-        if !installed.contains(where: { $0.moduleID == info.moduleID }) {
+        if let index = installed.firstIndex(where: { $0.moduleID == info.moduleID }) {
+            installed[index] = info
+        } else {
             installed.append(info)
         }
         applyTracker()
