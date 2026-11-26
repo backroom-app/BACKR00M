@@ -3,7 +3,7 @@ cd "$(dirname "$0")/.." || exit 1
 [ -n "$AMR_PHONE_LOCKED" ] || AMR_PHONE_LOCKED=1 exec /usr/bin/lockf -k -t 3600 /tmp/amr-phone.lockfile "$PWD/scripts/unit-tests.sh" "$@"
 DEVICE=${AMR_DEVICE:-00008110-001604603645A01E}
 TEAM=${AMR_TEAM:-LZ47QLAB4J}
-if (( $# )); then ONLY=("$@"); else ONLY=(StoreTests SavedFileTests LibraryFirstScreenTests); fi
+if (( $# )); then ONLY=("$@"); else ONLY=(StoreTests SavedFileTests LibraryFirstScreenTests AlbumGroupingTests); fi
 args=()
 for t in $ONLY; do args+=(-only-testing:AppleMusicReplicaTests/$t); done
 scripts/ensure-metal-toolchain.sh || exit 1
