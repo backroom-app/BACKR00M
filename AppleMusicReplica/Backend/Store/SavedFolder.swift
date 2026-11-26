@@ -47,6 +47,10 @@ final class SavedFolder<Value: Codable & Sendable>: Sendable {
         }
     }
 
+    func load(_ name: String) async -> Value? {
+        await Work.background(.userInitiated) { self.value(name) }
+    }
+
     func exists(_ name: String) -> Bool {
         let (staged, clearing) = state.withLock { ($0.pending[name]?.change, $0.clearing) }
         switch staged {

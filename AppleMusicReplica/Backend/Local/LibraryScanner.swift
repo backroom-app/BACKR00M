@@ -517,6 +517,10 @@ enum LibraryScanner {
         archivedInfos.value(archivedInfoName(for: archived))
     }
 
+    static func loadArchivedInfo(for archived: URL) async -> MediaItem? {
+        await archivedInfos.load(archivedInfoName(for: archived))
+    }
+
     static func emptyArchive() throws {
         let fm = FileManager.default
         for item in listArchivedFiles() {
