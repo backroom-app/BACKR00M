@@ -67,6 +67,8 @@ struct LibraryFirstScreen: Codable, Sendable, Equatable {
     }
 
     static func save(albums: [LocalAlbum]) {
-        file.save(LibraryFirstScreen(albums: albums))
+        let next = LibraryFirstScreen(albums: albums)
+        guard file.value != next else { return }
+        file.save(next)
     }
 }
