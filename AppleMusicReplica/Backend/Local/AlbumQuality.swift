@@ -42,34 +42,33 @@ enum AlbumQualityScanner {
     }
 
     nonisolated static func preload(_ albums: [[MediaItem]]) async {
-        await warm(albums.map { key($0) })
+        await warm(albums.filter { $0.contains { $0.source.isLocalFile } }.map { key($0) })
     }
 
     private static func warm(_ keys: [String]) async {
         for key in keys {
-            guard case .notReady = files.cached(key) else { continue }
-            _ = try? await files.value(key, load: { _ in throw NothingToScan() })
+            guard case .notReady = files.peek(key) else { continue }
+            await files.restore(key)
         }
     }
 
     static func scan(_ tracks: [MediaItem], albumID: String) async -> AlbumQuality? {
         let start = CFAbsoluteTimeGetCurrent()
         let key = key(tracks)
-        var source = files.cached(key).value == nil ? "disk" : "memory"
+        var source = files.peek(key).value == nil ? "disk" : "memory"
         defer { TouchLog.log("album quality \(albumID) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms") }
         let current = await Work.background { signature(tracks) }
-        let saved = try? await files.value(key, load: { _ in
-            source = "read"
-            return try await readOffMain(tracks, signature: current)
-        })
-        if let saved, saved.signature == current {
+        if let saved = await files.restore(key), saved.signature == current {
             return quality(saved, for: tracks)
         }
         source = "read"
+        let token = Activity.begin(.cache, "AlbumQuality", .text(tracks.first?.albumTitle ?? albumID))
         guard let fresh = try? await readOffMain(tracks, signature: current) else {
+            Activity.end(token, detail: "No result")
             files.invalidate(key)
             return nil
         }
+        Activity.end(token)
         files.put(fresh, for: key)
         return quality(fresh, for: tracks)
     }
