@@ -34,7 +34,7 @@ final class AnimatedArtworkService {
     private struct AlbumLinkKey: StoreKey {
         let raw: String
         var fileName: String {
-            SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+            SHA256.hash(data: Data(raw.utf8)).hex
         }
     }
 
