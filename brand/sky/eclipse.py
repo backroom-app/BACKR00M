@@ -61,7 +61,7 @@ fx = np.fft.rfftfreq(2 * S)[None, :]
 RAY_SPECTRUM = ray_kernel()
 
 
-def eclipse(name, size, place, bend, corona, rays):
+def eclipse(name, size, place, bend, corona, rays, spill_on, shade):
     over = 3
     g = (np.arange(S * over) + 0.5) / (S * over / 2) - 1
     x = g[None, :] - SUN[0]
@@ -84,31 +84,19 @@ def eclipse(name, size, place, bend, corona, rays):
     away = np.clip(edge - 1, 0, None) * math.sqrt(a * b) * S / 2
     around = np.arctan2(v / b, u / a)
     streaks = 1 + 0.22 * np.sin(around * 13 + 1.3) * np.sin(around * 7) + 0.12 * np.sin(around * 29)
-    outer = np.where(edge > 1, 1.15 * np.exp(-away / (3.5 * corona)) + 0.42 * np.exp(-away / (17 * corona * streaks)) + 0.10 * np.exp(-away / (70 * corona)), 0)
+    outer = np.where(edge > 1, 1.25 * np.exp(-away / (6 * corona)) + 0.55 * np.exp(-away / (30 * corona * streaks)) + 0.16 * np.exp(-away / (95 * corona)), 0)
     light = outer + hole * (1.35 - 0.45 * np.clip(inner, 0, 1) ** 3)
     def down(m):
         return m.reshape(S, over, S, over).mean((1, 3))
-    inner_down = down(hole)
-    light, body, away = down(light), down(body), down(away)
+    light, body = down(light), down(body)
     light = convolve(light, blur_spectrum(0.8, fy, fx))
     body = np.clip(convolve(body, blur_spectrum(0.7, fy, fx)), 0, 1)
     hot = np.clip(light - 0.55, 0, None)
     bloom = (0.22 * convolve(light, blur_spectrum(4, fy, fx)) + 0.16 * convolve(light, blur_spectrum(18, fy, fx)) + 0.16 * convolve(light, blur_spectrum(60, fy, fx)))
-    gy, gx = np.mgrid[0:S, 0:S] + 0.5
-    dx, dy = gx - S / 2 * (1 + SUN[0]), gy - S / 2 * (1 - SUN[1])
-    far, turn = np.hypot(dx, dy), np.arctan2(dy, dx)
-    spikes = 0
-    for angle, score, run in RAYS:
-        if score < 15:
-            continue
-        delta = np.angle(np.exp(1j * (turn - math.radians(angle))))
-        line = np.where(np.abs(delta) < math.pi / 2, np.exp(-((far * np.sin(delta)) / (1.5 + away * 0.008)) ** 2), 0)
-        reach = (150 if run >= 200 else max(run, 90)) * 0.55
-        spikes = spikes + line * score / 255 * rays * np.exp(-away / reach)
-    spikes = spikes * (1 - body) * (inner_down < 0.5)
-    sky = gray * (1 - 0.99 * body)
+    spikes = convolve(hot, RAY_SPECTRUM) * rays
+    sky = gray * (1 - shade * body)
     total = np.clip(light, 0, 1)
-    spill = np.clip(bloom * (1 - 0.88 * body) + spikes, 0, 1)
+    spill = np.clip(bloom * (1 - (1 - spill_on) * body) + spikes * (1 - (1 - spill_on) * body), 0, 1)
     value = 1 - (1 - sky) * (1 - total) * (1 - spill)
     yy, xx = np.mgrid[0:S, 0:S] + 0.5
     ux, uy = xx * 1076 / S + 162, yy * 1076 / S + 162
@@ -126,6 +114,6 @@ def eclipse(name, size, place, bend, corona, rays):
     print("done", name, flush=True)
 
 
-eclipse("e1", 0.44, 0.52, 0.45, 1.0, 3.2)
-eclipse("e2", 0.56, 0.55, 0.6, 1.0, 3.2)
-eclipse("e3", 0.66, 0.58, 0.7, 0.85, 3.2)
+eclipse("e1", 0.38, 0.52, 0.8, 1.0, 3.0, 0.30, 0.96)
+eclipse("e2", 0.38, 0.52, 0.8, 1.0, 3.0, 0.20, 0.975)
+eclipse("e3", 0.33, 0.52, 0.8, 1.0, 3.0, 0.30, 0.96)
