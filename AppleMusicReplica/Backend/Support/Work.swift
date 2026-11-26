@@ -24,12 +24,12 @@ enum Work {
             queue.async {
                 #if DEBUG
                 let started = CFAbsoluteTimeGetCurrent()
-                body()
-                let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
-                if ms >= 50 { TouchLog.log("work io slow \(ms)ms from \(file):\(line)") }
-                #else
-                body()
+                defer {
+                    let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
+                    if ms >= 50 { TouchLog.log("work io slow \(ms)ms from \(file):\(line)") }
+                }
                 #endif
+                body()
             }
         }
 
@@ -78,10 +78,12 @@ enum Work {
                 let sent = CFAbsoluteTimeGetCurrent()
                 let done = DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { done.signal() }
-                if let onHang, done.wait(timeout: .now() + 2) == .timedOut {
-                    onHang()
-                    done.wait()
-                } else if onHang == nil {
+                if let onHang {
+                    if done.wait(timeout: .now() + 2) == .timedOut {
+                        onHang()
+                        done.wait()
+                    }
+                } else {
                     done.wait()
                 }
                 let lag = CFAbsoluteTimeGetCurrent() - sent
