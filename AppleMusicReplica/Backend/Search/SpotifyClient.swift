@@ -29,11 +29,12 @@ final class SpotifyClient: ObservableObject {
 
     private static let renewBeforeExpirySeconds = 60
     private static let shortestTokenLifeSeconds = 30
+    private nonisolated static let maxSearchResults = 10
 
     private init() {}
 
     nonisolated static func searchLimit(_ wanted: Int) -> Int {
-        min(max(wanted, 1), 50)
+        min(max(wanted, 1), maxSearchResults)
     }
 
     func ranking(for query: String, limit: Int) async -> [String] {
