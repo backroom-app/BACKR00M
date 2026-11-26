@@ -1,7 +1,7 @@
 import XCTest
 @testable import Backroom
 
-final class SourceStateTests: XCTestCase {
+final class DownloadSpellingTests: XCTestCase {
     private func song(_ path: String) -> MediaItem {
         MediaItem(id: "local.\(path)", title: "Song", artistName: "A", albumTitle: "Al", albumArtistName: nil,
                   duration: 1, artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: path)))
