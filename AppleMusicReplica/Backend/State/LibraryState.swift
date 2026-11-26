@@ -28,6 +28,7 @@ struct LibraryWriter: Sendable {
     var unmerge: @Sendable (String) -> Void
     var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
     var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+    var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
 
