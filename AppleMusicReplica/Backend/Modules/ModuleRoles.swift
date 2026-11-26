@@ -60,6 +60,14 @@ enum ModuleRoles {
 
     static func hasOrder(_ role: ModuleRole) -> Bool { !(map(orderKey)[role.rawValue] ?? []).isEmpty }
 
+    static func forget(_ moduleID: String) {
+        for key in [offKey, orderKey] {
+            let all = map(key)
+            let kept = all.mapValues { $0.filter { $0 != moduleID } }
+            if kept != all { FileDefaults.shared.set(kept, forKey: key) }
+        }
+    }
+
     static func setOrder(_ ids: [String], role: ModuleRole) {
         var all = map(orderKey)
         all[role.rawValue] = ids

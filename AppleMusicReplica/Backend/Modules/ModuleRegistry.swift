@@ -126,6 +126,9 @@ final class ModuleRegistry: ObservableObject {
         records.removeAll { $0.moduleID == moduleID }
         saveRecords(records)
         installed.removeAll { $0.moduleID == moduleID }
+        ModuleRoles.forget(moduleID)
+        streamCache = streamCache.filter { !$0.key.hasPrefix("\(moduleID):") }
+        cappedModules.remove(moduleID)
         applyTracker()
     }
 
