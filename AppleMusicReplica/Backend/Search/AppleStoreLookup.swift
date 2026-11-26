@@ -10,7 +10,7 @@ final class AppleStoreLookup {
 
     typealias Ask = @MainActor ([String]) async throws -> [[String: Any]]
 
-    private let items: Store<String, MediaItem>
+    private let items: Store<String, MediaItem?>
     private let ask: Ask
 
     private struct Absent: Error {}
@@ -37,7 +37,7 @@ final class AppleStoreLookup {
         }
     }
 
-    init(items: Store<String, MediaItem>, ask: @escaping Ask) {
+    init(items: Store<String, MediaItem?>, ask: @escaping Ask) {
         self.items = items
         self.ask = ask
     }
@@ -56,11 +56,11 @@ final class AppleStoreLookup {
                 rows[id] = try await items.value(id) { _ in
                     if batch.task == nil { batch.task = Task { await self.fetch(missing) } }
                     let answer = await batch.task?.value ?? Answer()
-                    if let found = answer.found[id] { return found }
+                    if let found = answer.found[id] { return Optional(found) }
                     throw answer.unanswered.contains(id) ? Unanswered() : Absent()
                 }
             } catch is Unanswered {
-                rows[id] = items.cached(id).value
+                rows[id] = items.cached(id).value ?? nil
             } catch {
                 continue
             }
