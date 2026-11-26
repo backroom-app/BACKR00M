@@ -1,17 +1,15 @@
 import AVFoundation
 import CoreGraphics
-import QuartzCore
-import UIKit
 
 enum LyricClipRenderer {
     enum ClipResult {
-        case ready(URL)
+        case ready
         case noArt
         case failed
     }
 
     static func frozenName(trackID: String, bgKey: String, index: Int) -> String {
-        "\(safe(trackID))-\(version)-\(bgKey)-\(index)-f.m4v"
+        "\(prefix(trackID))\(bgKey)-\(index)-f.m4v"
     }
     static let size = CGSize(width: 1170, height: 1560)
     static let version = "c9"
@@ -20,7 +18,11 @@ enum LyricClipRenderer {
 
 
     nonisolated static func safe(_ id: String) -> String {
-        id.map { $0.isLetter || $0.isNumber ? $0 : "_" }.reduce(into: "") { $0.append($1) }
+        id.fileName
+    }
+
+    nonisolated private static func prefix(_ trackID: String) -> String {
+        "\(safe(trackID))-\(version)-"
     }
 
     static let windowTarget: TimeInterval = 28
@@ -55,22 +57,8 @@ enum LyricClipRenderer {
         return (first, first, t, t + 1)
     }
 
-    nonisolated static func clipRange(lines: [Line], index: Int, duration: TimeInterval) -> (start: TimeInterval, end: TimeInterval) {
-        let t = lines[index].time
-        let start = max(0, t - 0.4)
-        var end: TimeInterval
-        if index + 1 < lines.count {
-            end = min(duration, lines[index + 1].time + 0.6)
-        } else {
-            end = min(duration, t + 25)
-        }
-        if end < start + 4 { end = min(duration, start + 4) }
-        if end <= start { end = start + 1 }
-        return (start, end)
-    }
-
     nonisolated static func clipName(trackID: String, bgKey: String, index: Int) -> String {
-        "\(safe(trackID))-\(version)-\(bgKey)-s\(index).m4v"
+        "\(prefix(trackID))\(bgKey)-s\(index).m4v"
     }
 
 
@@ -92,7 +80,7 @@ enum LyricClipRenderer {
         let name = clipName(trackID: trackID, bgKey: bgKey, index: fileIndex)
         let output = folder.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: output.path),
-           LyricVideoRenderer.isPlayableM4V(output) { return .ready(output) }
+           LyricVideoRenderer.isPlayableM4V(output) { return .ready }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let staging = folder.appendingPathComponent(name.replacingOccurrences(of: ".m4v", with: ".partial.m4v"))
         try? FileManager.default.removeItem(at: staging)
@@ -111,23 +99,13 @@ enum LyricClipRenderer {
                 return .noArt
             }
         }
-        let staged: Bool
+        let baked: ClipResult
         if let motion {
-            let motionResult = await renderMotion(lines: lines, range: range, motion: motion,
-                                                  to: staging, cancel: cancel)
-            guard case .ready = motionResult else { return motionResult }
-            staged = true
+            baked = await renderMotion(lines: lines, range: range, motion: motion, to: staging, cancel: cancel)
         } else {
-            let coverResult = await renderCover(lines: lines, range: range, coverURL: coverURL,
-                                                to: staging, cancel: cancel)
-            guard case .ready = coverResult else { return coverResult }
-            staged = true
+            baked = await renderCover(lines: lines, range: range, coverURL: coverURL, to: staging, cancel: cancel)
         }
-        guard staged else {
-            try? FileManager.default.removeItem(at: staging)
-            ArtworkDiary.note("clip FAILED \(name)")
-            return .failed
-        }
+        guard case .ready = baked else { return baked }
         try? FileManager.default.removeItem(at: output)
         guard (try? FileManager.default.moveItem(at: staging, to: output)) != nil,
               LyricVideoRenderer.isPlayableM4V(output) else {
@@ -138,14 +116,14 @@ enum LyricClipRenderer {
         }
         pruneClips(trackID: trackID, keeping: output, in: folder)
         ArtworkDiary.note("clip ok \(name) in \(String(format: "%.1f", Date().timeIntervalSince(began)))s")
-        return .ready(output)
+        return .ready
     }
 
     /// Clips for other lines age out fast: the system holds the URL it is
     /// showing, so age is the only safe criterion (same rule the old slices
     /// used — deleting the newest instead pulled the file out mid-playback).
     nonisolated static func pruneClips(trackID: String, keeping output: URL, in folder: URL) {
-        let prefix = "\(safe(trackID))-\(version)-"
+        let ownPrefix = prefix(trackID)
         let cutoff = Date().addingTimeInterval(-300)
         guard let entries = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
@@ -154,7 +132,7 @@ enum LyricClipRenderer {
             let stale = (try? entry.resourceValues(forKeys: [.contentModificationDateKey]))?
                 .contentModificationDate.map { $0 < cutoff } ?? false
             guard stale else { continue }
-            if entry != output && (entryName.hasPrefix(prefix) || entryName.contains(".partial.m4v")) {
+            if entry != output && (entryName.hasPrefix(ownPrefix) || entryName.contains(".partial.m4v")) {
                 try? FileManager.default.removeItem(at: entry)
             }
         }
@@ -197,7 +175,7 @@ enum LyricClipRenderer {
             ArtworkDiary.note("clip no-art")
             return .noArt
         }
-        return .ready(staging)
+        return .ready
     }
 
     nonisolated static func motionLineRange(lines: [Line], index: Int, duration: TimeInterval)
@@ -269,7 +247,7 @@ enum LyricClipRenderer {
             try? FileManager.default.removeItem(at: staging)
             return .failed
         }
-        return .ready(staging)
+        return .ready
     }
 
     static func freezeFrame(image: CGImage, length: TimeInterval, to output: URL) async -> Bool {
@@ -343,287 +321,5 @@ enum LyricClipRenderer {
             return false
         }
         return true
-    }
-
-
-    private static func render(lines: [Line],
-                               first: Int,
-                               last: Int,
-                               range: (start: TimeInterval, end: TimeInterval),
-                               cover: CGImage?,
-                               motion: URL?,
-                               to output: URL) async -> Bool {
-        ArtworkDiary.note("clip render lines=\(first)..\(last) len=\(String(format: "%.1f", range.end - range.start))s \(output.lastPathComponent)")
-        let W = size.width, H = size.height
-        let length = range.end - range.start
-        let composition = AVMutableComposition()
-        let instruction = AVMutableVideoCompositionInstruction()
-        instruction.timeRange = CMTimeRange(start: .zero, duration: CMTime(seconds: length, preferredTimescale: 600))
-
-        if let motion {
-            let asset = AVURLAsset(url: motion)
-            guard let track = try? await asset.loadTracks(withMediaType: .video).first,
-                  let compTrack = composition.addMutableTrack(withMediaType: .video,
-                                                              preferredTrackID: kCMPersistentTrackID_Invalid),
-                  let motionSeconds = try? await asset.load(.duration).seconds,
-                  motionSeconds > 0.5 else {
-                return false
-            }
-            do {
-                var src = range.start.truncatingRemainder(dividingBy: motionSeconds)
-                var filled = 0.0
-                while filled < length {
-                    let seg = min(motionSeconds - src, length - filled)
-                    try compTrack.insertTimeRange(CMTimeRange(start: CMTime(seconds: src, preferredTimescale: 600),
-                                                              duration: CMTime(seconds: seg, preferredTimescale: 600)),
-                                                  of: track, at: CMTime(seconds: filled, preferredTimescale: 600))
-                    filled += seg
-                    src = 0
-                }
-            } catch { return false }
-            let natural = (try? await track.load(.naturalSize)) ?? CGSize(width: W, height: H)
-            let scale = max(W / natural.width, H / natural.height)
-            let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: compTrack)
-            layerInstruction.setTransform(CGAffineTransform(a: scale, b: 0, c: 0, d: scale,
-                                                            tx: (W - natural.width * scale) / 2,
-                                                            ty: (H - natural.height * scale) / 2),
-                                          at: .zero)
-            instruction.layerInstructions = [layerInstruction]
-        } else {
-            guard let compTrack = composition.addMutableTrack(withMediaType: .video,
-                                                              preferredTrackID: kCMPersistentTrackID_Invalid) else {
-                return false
-            }
-            compTrack.insertEmptyTimeRange(CMTimeRange(start: .zero,
-                                                       duration: CMTime(seconds: length, preferredTimescale: 600)))
-        }
-
-        let parent = CALayer()
-        parent.frame = CGRect(x: 0, y: 0, width: W, height: H)
-        let videoLayer = CALayer()
-        videoLayer.frame = parent.frame
-        parent.addSublayer(videoLayer)
-        if motion == nil {
-            parent.backgroundColor = UIColor.black.cgColor
-            if let cover {
-                let bg = CALayer()
-                bg.frame = parent.frame
-                bg.contents = cover
-                bg.contentsGravity = .resizeAspectFill
-                parent.addSublayer(bg)
-            }
-            let dim = CALayer()
-            dim.frame = parent.frame
-            dim.backgroundColor = UIColor.black.withAlphaComponent(0.45).cgColor
-            parent.addSublayer(dim)
-        } else {
-            let dim = CALayer()
-            dim.frame = parent.frame
-            dim.backgroundColor = UIColor.black.withAlphaComponent(0.25).cgColor
-            parent.addSublayer(dim)
-        }
-        addSegmentLayers(to: parent, lines: lines, first: first, last: last, range: range)
-
-        let videoComposition = AVMutableVideoComposition()
-        videoComposition.renderSize = size
-        videoComposition.frameDuration = CMTime(value: 1, timescale: 30)
-        videoComposition.instructions = [instruction]
-        videoComposition.animationTool = AVVideoCompositionCoreAnimationTool(
-            postProcessingAsVideoLayer: videoLayer, in: parent)
-
-        guard let session = AVAssetExportSession(asset: composition,
-                                                 presetName: AVAssetExportPresetHighestQuality) else {
-            ArtworkDiary.note("clip export: no session \(output.lastPathComponent)")
-            return false
-        }
-        session.videoComposition = videoComposition
-        session.outputURL = output
-        session.outputFileType = .m4v
-        do {
-            try await session.export(to: output, as: .m4v)
-        } catch {
-            ArtworkDiary.note("clip export threw \(output.lastPathComponent) \(error.localizedDescription)")
-            return false
-        }
-        let status = session.status
-        let size = (try? FileManager.default.attributesOfItem(atPath: output.path)[.size] as? Int) ?? -1
-        ArtworkDiary.note("clip exported \(output.lastPathComponent) status=\(status.rawValue) size=\(size) err=\(session.error?.localizedDescription ?? "nil")")
-        guard status == .completed, FileManager.default.fileExists(atPath: output.path) else { return false }
-        let probe = AVURLAsset(url: output)
-        guard let tracks = try? await probe.loadTracks(withMediaType: .video),
-              !tracks.isEmpty,
-              ((try? await probe.load(.duration).seconds) ?? 0) > 0.5 else {
-            ArtworkDiary.note("clip export invalid \(output.lastPathComponent)")
-            return false
-        }
-        return true
-    }
-
-
-    private struct Spec {
-        let text: String
-        let size: CGFloat
-        let weight: String
-        let alpha: Float
-        let yCenter: CGFloat
-        let main: Bool
-    }
-
-    private static func stackSpecs(lines: [Line], index: Int,
-                                   midSlot: CGFloat, width: CGFloat) -> [Spec] {
-        let gap: CGFloat = 34
-        let lineFont = uiFont(size: 90, weight: "bold")
-        let transFont = uiFont(size: 46, weight: "medium")
-        let line = lines[index]
-        let prevH = index > 0 ? measure(lines[index - 1].text, font: lineFont, width: width) : 0
-        let curH = measure(line.text, font: lineFont, width: width)
-        let nextH = index + 1 < lines.count ? measure(lines[index + 1].text, font: lineFont, width: width) : 0
-        let transH = line.translation.flatMap { $0.isEmpty ? nil : measure($0, font: transFont, width: width) } ?? 0
-        let stackH = prevH + curH + nextH + transH
-            + (index > 0 ? gap : 0) + (index + 1 < lines.count ? gap : 0) + (transH > 0 ? gap : 0)
-        var edge = midSlot + stackH / 2
-        var out: [Spec] = []
-        if index > 0 {
-            out.append(Spec(text: lines[index - 1].text, size: 90, weight: "bold",
-                            alpha: 0.4, yCenter: edge - prevH / 2, main: false))
-            edge -= prevH + gap
-        }
-        out.append(Spec(text: line.text, size: 90, weight: "bold",
-                        alpha: 1, yCenter: edge - curH / 2, main: true))
-        edge -= curH
-        if transH > 0, let translation = line.translation, !translation.isEmpty {
-            edge -= gap
-            out.append(Spec(text: translation, size: 46, weight: "medium",
-                            alpha: 0.75, yCenter: edge - transH / 2, main: true))
-            edge -= transH
-        }
-        if index + 1 < lines.count {
-            edge -= gap
-            out.append(Spec(text: lines[index + 1].text, size: 90, weight: "bold",
-                            alpha: 0.4, yCenter: edge - nextH / 2, main: false))
-        }
-        return out
-    }
-
-    private static func addSegmentLayers(to parent: CALayer,
-                                         lines: [Line],
-                                         first: Int,
-                                         last: Int,
-                                         range: (start: TimeInterval, end: TimeInterval)) {
-        let W = size.width, H = size.height
-        let inset: CGFloat = 91
-        let width = W - inset * 2
-        let midSlot = H * (1 - 0.52)
-        let gap: CGFloat = 34
-        let ease = CAMediaTimingFunction(name: .easeInEaseOut)
-
-        let lead = lines[first].time - range.start
-        let playsArrival = (first == 0 || lines[first - 1].time < range.start - 24) && lead > 0.05
-
-        for k in first...last {
-            let specs = stackSpecs(lines: lines, index: k, midSlot: midSlot, width: width)
-            let step = measure(lines[k].text, font: uiFont(size: 90, weight: "bold"), width: width) + gap
-            for spec in specs {
-                let layer = textLayer(spec.text, size: spec.size, weight: spec.weight,
-                                      alpha: spec.alpha, yCenter: spec.yCenter, width: width, x: inset)
-                if k == first, playsArrival, spec.main {
-                    animateArrival(layer, at: lead, fromAlpha: spec.size >= 90 ? 0.25 : 0)
-                } else if k > first, lines[k].time < range.end {
-                    let rise = CABasicAnimation(keyPath: "opacity")
-                    rise.fromValue = 0
-                    rise.toValue = spec.alpha
-                    rise.beginTime = AVCoreAnimationBeginTimeAtZero + (lines[k].time - range.start)
-                    rise.duration = 0.45
-                    rise.timingFunction = ease
-                    rise.fillMode = .both
-                    rise.isRemovedOnCompletion = false
-                    layer.add(rise, forKey: "slide-in-opacity")
-                    let up = CABasicAnimation(keyPath: "position.y")
-                    up.fromValue = layer.position.y - step
-                    up.toValue = layer.position.y
-                    up.beginTime = rise.beginTime
-                    up.duration = 0.45
-                    up.timingFunction = ease
-                    up.fillMode = .both
-                    up.isRemovedOnCompletion = false
-                    layer.add(up, forKey: "slide-in-up")
-                }
-                if k < last, lines[k + 1].time < range.end {
-                    let fade = CABasicAnimation(keyPath: "opacity")
-                    fade.fromValue = spec.alpha
-                    fade.toValue = 0
-                    fade.beginTime = AVCoreAnimationBeginTimeAtZero + (lines[k + 1].time - range.start)
-                    fade.duration = 0.45
-                    fade.timingFunction = ease
-                    fade.fillMode = .both
-                    fade.isRemovedOnCompletion = false
-                    layer.add(fade, forKey: "slide-out-opacity")
-                    let up = CABasicAnimation(keyPath: "position.y")
-                    up.fromValue = layer.position.y
-                    up.toValue = layer.position.y + step
-                    up.beginTime = fade.beginTime
-                    up.duration = 0.45
-                    up.timingFunction = ease
-                    up.fillMode = .both
-                    up.isRemovedOnCompletion = false
-                    layer.add(up, forKey: "slide-out-up")
-                }
-                parent.addSublayer(layer)
-            }
-        }
-    }
-
-    private static func uiFont(size: CGFloat, weight: String) -> UIFont {
-        weight == "bold" ? .boldSystemFont(ofSize: size) : .systemFont(ofSize: size, weight: .medium)
-    }
-
-    private static func measure(_ text: String, font: UIFont, width: CGFloat) -> CGFloat {
-        max(font.lineHeight, ceil((text as NSString).boundingRect(
-            with: CGSize(width: width, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: [.font: font], context: nil).height))
-    }
-
-    private static func textLayer(_ text: String, size: CGFloat, weight: String,
-                                  alpha: Float, yCenter: CGFloat, width: CGFloat, x: CGFloat) -> CATextLayer {
-        let font = uiFont(size: size, weight: weight)
-        let height = measure(text, font: font, width: width)
-        let layer = CATextLayer()
-        layer.frame = CGRect(x: x, y: yCenter - height / 2, width: width, height: height)
-        layer.string = text
-        if let cg = CGFont(font.fontName as CFString) {
-            layer.font = cg
-        } else {
-            layer.font = CGFont((weight == "bold" ? "Helvetica-Bold" : "Helvetica") as CFString)
-        }
-        layer.fontSize = size
-        layer.foregroundColor = UIColor.white.cgColor
-        layer.alignmentMode = .left
-        layer.isWrapped = true
-        layer.truncationMode = .none
-        layer.opacity = alpha
-        return layer
-    }
-
-    private static func animateArrival(_ layer: CALayer, at offset: TimeInterval, fromAlpha: Float = 0.25) {
-        let fade = CABasicAnimation(keyPath: "opacity")
-        fade.fromValue = fromAlpha
-        fade.toValue = layer.opacity
-        fade.duration = 0.2
-        fade.beginTime = AVCoreAnimationBeginTimeAtZero + offset
-        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
-        fade.isRemovedOnCompletion = false
-        fade.fillMode = .both
-        layer.add(fade, forKey: "arrive-opacity")
-    }
-
-    private static func dimAt(_ layer: CALayer, to alpha: Float, at offset: TimeInterval) {
-        let dim = CABasicAnimation(keyPath: "opacity")
-        dim.toValue = alpha
-        dim.duration = 0.2
-        dim.beginTime = AVCoreAnimationBeginTimeAtZero + max(0, offset)
-        dim.isRemovedOnCompletion = false
-        dim.fillMode = .both
-        layer.add(dim, forKey: "dim")
     }
 }
