@@ -190,6 +190,7 @@ enum LibraryScanner {
         }
         for (path, track) in parsed {
             var trackWithOverride = DatabaseStore.applyingOverride(to: track)
+            var ownTags: DatabaseStore.OwnTags? = DatabaseStore.OwnTags(track)
             if let old = byPath[path]?.item,
                (trackWithOverride.albumTitle?.isEmpty != false
                 || MediaItem.nonBlank(trackWithOverride.title) == nil),
@@ -208,10 +209,12 @@ enum LibraryScanner {
                 kept.year = old.year ?? parsed.year
                 kept.isrc = old.isrc ?? parsed.isrc
                 trackWithOverride = kept
+                ownTags = nil
             }
             let entry = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
                                                     item: trackWithOverride,
-                                                    version: DatabaseStore.databaseVersion)
+                                                    version: DatabaseStore.databaseVersion,
+                                                    ownTags: ownTags)
             byPath[path] = entry
             commitUpserts[path] = entry
             changed = true
