@@ -30,3 +30,105 @@ final class CreateSignInLinkTests: XCTestCase {
         XCTAssertNil(service.session)
     }
 }
+
+final class HeldSignInRenewal: URLProtocol {
+    static let marker = "renew-under-test"
+    static let held = Locked<[HeldSignInRenewal]>([])
+    static let arrived = Locked<XCTestExpectation?>(nil)
+
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host?.hasSuffix("supabase.co") == true
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard Self.bodyText(of: request).contains(Self.marker) else {
+            answer(status: 200, body: "[]")
+            return
+        }
+        Self.held.withLock { $0.append(self) }
+        Self.arrived.current?.fulfill()
+    }
+
+    override func stopLoading() {}
+
+    func answer(status: Int, body: String) {
+        guard let url = request.url,
+              let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) else { return }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    private static func bodyText(of request: URLRequest) -> String {
+        if let body = request.httpBody { return String(decoding: body, as: UTF8.self) }
+        guard let stream = request.httpBodyStream else { return "" }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count > 0 else { break }
+            data.append(buffer, count: count)
+        }
+        return String(decoding: data, as: UTF8.self)
+    }
+}
+
+@MainActor
+final class CreateSignInRenewalTests: XCTestCase {
+    private let prefix = "test.renew."
+    private lazy var service = CreateService(keychainPrefix: prefix)
+
+    override func setUp() {
+        super.setUp()
+        HeldSignInRenewal.held.set([])
+        URLProtocol.registerClass(HeldSignInRenewal.self)
+    }
+
+    override func tearDown() {
+        URLProtocol.unregisterClass(HeldSignInRenewal.self)
+        HeldSignInRenewal.arrived.set(nil)
+        for name in ["session", "email", "linkRequest"] { KeychainStore.rawDelete(account: prefix + name) }
+        KeychainStore.delete(account: prefix + "password")
+        super.tearDown()
+    }
+
+    private func token(_ refresh: String, expiresIn: Int) -> Data {
+        Data(#"{"access_token":"a-\#(refresh)","refresh_token":"\#(refresh)","expires_in":\#(expiresIn)}"#.utf8)
+    }
+
+    private func startRenewal() async throws -> Task<Void, Never> {
+        try service.store(tokenResponse: token(HeldSignInRenewal.marker, expiresIn: 0), email: nil)
+        let arrived = expectation(description: "renewal sent")
+        HeldSignInRenewal.arrived.set(arrived)
+        let service = service
+        let task = Task { @MainActor in _ = try? await service.drops() }
+        await fulfillment(of: [arrived], timeout: 10)
+        return task
+    }
+
+    private func answerRenewal() {
+        let body = #"{"access_token":"late","refresh_token":"late","expires_in":3600}"#
+        HeldSignInRenewal.held.current.forEach { $0.answer(status: 200, body: body) }
+    }
+
+    func testSignOutDuringRenewalStaysSignedOut() async throws {
+        let task = try await startRenewal()
+        service.signOut(purge: false)
+        answerRenewal()
+        await task.value
+        XCTAssertNil(service.session)
+        XCTAssertNil(KeychainStore.rawRead(account: prefix + "session"))
+    }
+
+    func testSignInDuringRenewalKeepsTheNewAccount() async throws {
+        let task = try await startRenewal()
+        try service.store(tokenResponse: token("newer", expiresIn: 3600), email: nil)
+        answerRenewal()
+        await task.value
+        XCTAssertEqual(service.session?.refreshToken, "newer")
+    }
+}
