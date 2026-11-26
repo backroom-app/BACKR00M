@@ -193,7 +193,7 @@ struct FMResponse {
         let message = errorMessage ?? "Unknown Last.fm error"
         switch code {
         case 9: return .invalidSession
-        case 11, 16: return .retryable(code: code, message: message)
+        case 11, 16, 29: return .retryable(code: code, message: message)
         default: return .rejected(code: code, message: message)
         }
     }
