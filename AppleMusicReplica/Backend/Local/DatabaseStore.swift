@@ -317,7 +317,7 @@ enum DatabaseStore {
         var records = loadMergeRecords()
         records.append(MergeRecord(id: UUID().uuidString,
                                    targetTitle: cleanTitle,
-                                   targetArtist: (cleanArtist?.isEmpty == false) ? cleanArtist : nil,
+                                   targetArtist: MediaItem.coalesce(cleanArtist),
                                    members: members,
                                    createdAt: Date()))
         saveMergeRecords(records)
@@ -1357,7 +1357,7 @@ final class OfflineDownloadManager: ObservableObject {
             let cleanTitle = Self.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
             let artistFolder = Self.sanitizePathComponent(item.displayAlbumArtist)
             let albumFolder = Self.sanitizePathComponent(
-                MediaItem.coalesce(item.albumTitle, "Singles") ?? "Singles"
+                MediaItem.coalesce(item.albumTitle) ?? "Singles"
             )
             let fileStem = Self.sanitizePathComponent(cleanTitle)
             let prefix: String
