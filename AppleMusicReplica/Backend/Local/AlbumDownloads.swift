@@ -24,4 +24,6 @@ enum AlbumDownloads {
     static func fraction(_ items: [MediaItem]) -> Double {
         AlbumDownloadSummary.fraction(statuses(items))
     }
+
+    static func cancel(_ items: [MediaItem]) {}
 }

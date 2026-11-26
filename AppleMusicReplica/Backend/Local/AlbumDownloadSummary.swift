@@ -31,7 +31,17 @@ enum TrackDownloadStatus: Equatable {
     }
 }
 
+enum AlbumDownloadTap: Equatable {
+    case start
+    case cancel
+    case confirmRemove
+}
+
 enum AlbumDownloadSummary {
+    static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap {
+        phase == .downloaded ? .confirmRemove : .start
+    }
+
     private static func counted(_ statuses: [TrackDownloadStatus]) -> [TrackDownloadStatus] {
         statuses.filter { $0 != .skipped }
     }
