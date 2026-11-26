@@ -12,6 +12,7 @@ import Foundation
 ///   devicectl copy to ... --destination Documents/bake-test.txt
 enum BakeSelfTest {
     static func runIfFlagged() async {
+        #if DEBUG
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         guard FileManager.default.fileExists(atPath: docs.appendingPathComponent("bake-test.txt").path) else { return }
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -48,5 +49,6 @@ enum BakeSelfTest {
             ArtworkDiary.note("baketest clip \(i) ok=\(url != nil) wall=\(String(format: "%.1f", Date().timeIntervalSince(t0)))s")
         }
         ArtworkDiary.note("baketest done")
+        #endif
     }
 }
