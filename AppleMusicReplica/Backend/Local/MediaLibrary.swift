@@ -152,7 +152,7 @@ final class MediaLibrary: ObservableObject {
         } else {
             let (loaded, prints) = Self.loadLibrary()
             albums = loaded
-            if !loaded.isEmpty { publishedFingerprint = prints }
+            publishedFingerprint = prints
             isFullyLoaded = true
             saveFirstScreen()
             #if DEBUG
@@ -214,7 +214,7 @@ final class MediaLibrary: ObservableObject {
         let (loaded, prints) = await Work.background { Self.loadLibrary() }
         isFullyLoaded = true
         albums = loaded
-        if !loaded.isEmpty { publishedFingerprint = prints }
+        publishedFingerprint = prints
         #if DEBUG
         TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) off-main")
         #endif
@@ -263,40 +263,45 @@ final class MediaLibrary: ObservableObject {
         LibraryState.shared.apply(.albumIndexChanged)
     }
 
-    private var republishPending = false
+    private var republishRunning = false
+    private var republishDirty = false
     private func scheduleRepublish() {
-        guard !republishPending else { return }
-        republishPending = true
+        republishDirty = true
+        guard !republishRunning else { return }
+        republishRunning = true
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 50_000_000)
-            republishPending = false
-            await refreshAfterTagEdit()
+            await self.ready()
+            while self.republishDirty {
+                self.republishDirty = false
+                await self.publishFromDatabase()
+            }
+            self.republishRunning = false
+            LibraryState.shared.apply(.refreshed)
         }
     }
 
-    nonisolated func refreshAfterTagEdit() async {
+    private var publishGeneration = 0
+    private func publishFromDatabase() async {
+        publishGeneration += 1
+        let mine = publishGeneration
+        let (cached, prints) = await Self.cachedSnapshot()
+        guard mine == publishGeneration, prints != publishedFingerprint else { return }
+        let next = await Work.background(.userInitiated) { Self.group(intoAlbums: cached) }
+        guard mine == publishGeneration else { return }
+        publishedFingerprint = prints
+        albums = next
+    }
+
+    func refreshAfterTagEdit() async {
         await ready()
-        let cached = DatabaseStore.cachedTracks()
-        ArtistCredits.relearn(from: cached)
-        let fresh = Self.fingerprint(of: cached)
-        let regrouped = await Self.groupAndApplyAlbumArt(cached)
-        await MainActor.run {
-            if !cached.isEmpty, fresh != self.publishedFingerprint || self.albums.isEmpty {
-                self.albums = regrouped
-                self.publishedFingerprint = fresh
-            }
-            LibraryState.shared.apply(.refreshed)
-        }
+        await publishFromDatabase()
+        LibraryState.shared.apply(.refreshed)
     }
 
     func refresh(forceScan: Bool = false) async {
         defer { LibraryState.shared.apply(.refreshed) }
         await ready()
-        let (cached, fresh) = await Self.cachedSnapshot()
-        if !cached.isEmpty, fresh != publishedFingerprint || albums.isEmpty {
-            albums = await Self.groupAndApplyAlbumArt(cached)
-            publishedFingerprint = fresh
-        }
+        await publishFromDatabase()
         guard forceScan || !hasScannedOnce else { return }
         guard scanQueue.request(forced: forceScan) else {
             await scanRun?.value
@@ -328,13 +333,13 @@ final class MediaLibrary: ObservableObject {
                 let next = Self.group(intoAlbums: snapshot)
                 return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
             }
-            if let grouped { self.albums = grouped }
+            if let grouped {
+                self.publishGeneration += 1
+                self.publishedFingerprint = []
+                self.albums = grouped
+            }
         }
-        let finalPrint = await Self.fingerprintInBackground(of: tracks)
-        if finalPrint != publishedFingerprint || albums.isEmpty {
-            albums = await Self.groupAndApplyAlbumArt(tracks)
-            publishedFingerprint = finalPrint
-        }
+        await publishFromDatabase()
         hasScannedOnce = true
         #if DEBUG
         TouchLog.log("library incremental scan finished: \(tracks.count) tracks -> \(albums.count) albums")
@@ -343,9 +348,7 @@ final class MediaLibrary: ObservableObject {
 
     func republishCachedLibrary() async {
         await ready()
-        let (cached, snapshotPrint) = await Self.cachedSnapshot()
-        albums = await Self.groupAndApplyAlbumArt(cached)
-        publishedFingerprint = snapshotPrint
+        await publishFromDatabase()
     }
 
     private nonisolated static func cachedSnapshot() async -> ([MediaItem], Set<String>) {
@@ -358,19 +361,6 @@ final class MediaLibrary: ObservableObject {
 
     private nonisolated static func shape(of albums: [LocalAlbum]) -> [String: [String]] {
         Dictionary(albums.map { ($0.id, $0.tracks.map(\.id).sorted()) }, uniquingKeysWith: { first, _ in first })
-    }
-
-    private nonisolated static func fingerprintInBackground(of tracks: [MediaItem]) async -> Set<String> {
-        await Work.background(.userInitiated) {
-            ArtistCredits.relearn(from: tracks)
-            return fingerprint(of: tracks)
-        }
-    }
-
-    private static func groupAndApplyAlbumArt(_ tracks: [MediaItem]) async -> [LocalAlbum] {
-        return await Work.background(.userInitiated) {
-            Self.group(intoAlbums: tracks)
-        }
     }
 
     private nonisolated static func applyingAlbumViewDiscs(_ albums: [LocalAlbum],
