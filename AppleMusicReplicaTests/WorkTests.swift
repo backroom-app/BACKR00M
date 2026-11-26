@@ -111,4 +111,22 @@ final class WorkTests: XCTestCase {
             XCTAssertTrue(error is Work.DeadlinePassed)
         }
     }
+
+    func testValueWithinGivesUpAtTheLimit() async {
+        let slow = Task { () -> Int in
+            try? await Task.sleep(for: .seconds(30))
+            return 1
+        }
+        let started = ContinuousClock.now
+        let value = await Work.value(of: slow, within: .milliseconds(50))
+        XCTAssertNil(value)
+        XCTAssertLessThan(ContinuousClock.now - started, .seconds(5))
+        slow.cancel()
+    }
+
+    func testValueWithinReturnsAnAnswerThatLands() async {
+        let quick = Task { 7 }
+        let value = await Work.value(of: quick, within: .seconds(5))
+        XCTAssertEqual(value, 7)
+    }
 }
