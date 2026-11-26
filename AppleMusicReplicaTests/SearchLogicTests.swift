@@ -519,4 +519,10 @@ final class SearchLogicTests: XCTestCase {
         let full = moduleRow("youtube-music-direct")
         XCTAssertEqual(CatalogMerge.audioOrder([preview, full]).first?.id, full.id)
     }
+
+    func testModuleSourceShowsTheModulesName() {
+        XCTAssertEqual(MediaItem.moduleLabel("lyrics-x", names: ["lyrics-x": "Lyrics X"]), "Lyrics X")
+        XCTAssertEqual(MediaItem.moduleLabel("ytm-instant", names: ["ytm-instant": "YTM Instant"]), "YouTube Music")
+        XCTAssertEqual(MediaItem.moduleLabel("gone", names: [:]), "gone")
+    }
 }

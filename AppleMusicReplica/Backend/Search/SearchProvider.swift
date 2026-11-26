@@ -309,6 +309,14 @@ extension MediaItem {
         }
     }
 
+    static func moduleLabel(_ moduleID: String, names: [String: String]) -> String {
+        let lowered = moduleID.lowercased()
+        if lowered.contains("youtube") || lowered.contains("ytm") {
+            return SearchProviderID.youtube.displayName
+        }
+        return moduleID
+    }
+
     var sourceLabel: String {
         switch source {
         case .localFile:
