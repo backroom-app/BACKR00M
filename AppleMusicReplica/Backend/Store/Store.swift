@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 protocol StoreKey: Hashable, Sendable {
@@ -5,7 +6,7 @@ protocol StoreKey: Hashable, Sendable {
 }
 
 extension String: StoreKey {
-    var fileName: String { String(map { $0.isLetter || $0.isNumber ? $0 : "_" }) }
+    var fileName: String { SHA256.hash(data: Data(utf8)).map { String(format: "%02x", $0) }.joined() }
 }
 
 struct StorePolicy<Value>: Sendable {
