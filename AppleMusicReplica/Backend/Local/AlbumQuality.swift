@@ -17,21 +17,28 @@ struct AlbumQuality: Codable, Equatable, Sendable {
 enum AlbumQualityScanner {
     private struct Saved: Codable, Sendable {
         let signature: String
-        let quality: AlbumQuality
+        let label: String
+        let details: [String: String]
+    }
+
+    nonisolated private static func quality(_ saved: Saved, for tracks: [MediaItem]) -> AlbumQuality {
+        AlbumQuality(label: saved.label, rows: tracks.compactMap { track in
+            saved.details[DatabaseStore.overrideKey(for: track)].map { AlbumQuality.Row(title: track.title, detail: $0) }
+        })
     }
 
     private struct NothingToScan: Error {}
 
     private static let files = Store<String, Saved>(StorePolicy(
         name: "AlbumQuality",
-        version: 3,
+        version: 4,
         memoryLimit: 4000,
         isFresh: { _, _ in true },
         discardAfter: .infinity
     ))
 
     static func cached(_ tracks: [MediaItem]) -> AlbumQuality? {
-        files.cached(key(tracks)).value?.quality
+        files.cached(key(tracks)).value.map { quality($0, for: tracks) }
     }
 
     nonisolated static func preload(_ albums: [[MediaItem]]) async {
@@ -56,7 +63,7 @@ enum AlbumQualityScanner {
             return try await readOffMain(tracks, signature: current)
         })
         if let saved, saved.signature == current {
-            return saved.quality
+            return quality(saved, for: tracks)
         }
         source = "read"
         guard let fresh = try? await readOffMain(tracks, signature: current) else {
@@ -64,7 +71,7 @@ enum AlbumQualityScanner {
             return nil
         }
         files.put(fresh, for: key)
-        return fresh.quality
+        return quality(fresh, for: tracks)
     }
 
     private static func readOffMain(_ tracks: [MediaItem], signature: String) async throws -> Saved {
@@ -74,16 +81,16 @@ enum AlbumQualityScanner {
     }
 
     nonisolated private static func read(_ tracks: [MediaItem], signature: String) async throws -> Saved {
-        var rows: [AlbumQuality.Row] = []
+        var details: [String: String] = [:]
         var counts: [String: Int] = [:]
         for track in tracks {
             guard case .localFile(let url) = track.source,
                   let q = await quality(of: url) else { continue }
-            rows.append(.init(title: track.title, detail: q.detail))
+            details[DatabaseStore.overrideKey(for: track)] = q.detail
             counts[q.label, default: 0] += 1
         }
         guard let best = majorityLabel(counts) else { throw NothingToScan() }
-        return Saved(signature: signature, quality: AlbumQuality(label: best, rows: rows))
+        return Saved(signature: signature, label: best, details: details)
     }
 
     nonisolated static func majorityLabel(_ counts: [String: Int]) -> String? {
