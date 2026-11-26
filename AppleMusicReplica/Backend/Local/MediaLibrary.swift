@@ -297,20 +297,24 @@ final class MediaLibrary: ObservableObject {
             albums = await Self.groupAndApplyAlbumArt(cached)
             publishedFingerprint = fresh
         }
-        guard !isScanning else { return }
         guard forceScan || !hasScannedOnce else { return }
-        if forceScan, let finished = lastScanFinished,
-           Date().timeIntervalSince(finished) < 2.0 {
+        guard scanQueue.request(forced: forceScan) else {
+            await scanRun?.value
             return
         }
-        isScanning = true
-        Activity.scanStarted()
-        defer {
-            isScanning = false
-            lastScanFinished = Date()
+        let run = Task { @MainActor in
+            self.isScanning = true
+            Activity.scanStarted()
+            repeat { await self.scanOnce() } while self.scanQueue.finish()
+            self.isScanning = false
             Activity.scanEnded()
         }
+        scanRun = run
+        await run.value
+    }
 
+    private func scanOnce() async {
+        let (cached, _) = await Self.cachedSnapshot()
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
             let incoming = batch.map { DatabaseStore.applyingOverride(to: $0) }
@@ -318,13 +322,13 @@ final class MediaLibrary: ObservableObject {
             guard Date().timeIntervalSince(growing.lastPublish) > 1.0 else { return }
             growing.lastPublish = Date()
             let snapshot = growing.tracks
-            let shown = albums
+            let shown = self.albums
             let grouped = await Work.background(.userInitiated) { () -> [LocalAlbum]? in
                 ArtistCredits.relearn(from: snapshot)
                 let next = Self.group(intoAlbums: snapshot)
                 return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
             }
-            if let grouped { albums = grouped }
+            if let grouped { self.albums = grouped }
         }
         let finalPrint = await Self.fingerprintInBackground(of: tracks)
         if finalPrint != publishedFingerprint || albums.isEmpty {
@@ -390,7 +394,8 @@ final class MediaLibrary: ObservableObject {
     }
 
     private var hasScannedOnce = false
-    private var lastScanFinished: Date?
+    private var scanQueue = ScanQueue()
+    private var scanRun: Task<Void, Never>?
     private var publishedFingerprint: Set<String> = []
 
     func importFiles(at urls: [URL]) async {

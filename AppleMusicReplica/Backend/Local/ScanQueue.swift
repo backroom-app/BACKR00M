@@ -1,14 +1,20 @@
 struct ScanQueue {
     private(set) var isRunning = false
+    private var again = false
 
     mutating func request(forced: Bool) -> Bool {
-        guard !isRunning else { return false }
+        if isRunning {
+            again = again || forced
+            return false
+        }
         isRunning = true
         return true
     }
 
     mutating func finish() -> Bool {
-        isRunning = false
-        return false
+        let rerun = again
+        again = false
+        isRunning = rerun
+        return rerun
     }
 }
