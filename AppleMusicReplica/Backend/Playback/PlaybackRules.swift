@@ -15,6 +15,11 @@ enum PlaybackRules {
         return Array(queue[..<upNext]) + queue[upNext...].shuffled()
     }
 
+    static func unshuffled(_ queue: [MediaItem], original: [MediaItem],
+                           position: Int) -> (queue: [MediaItem], position: Int) {
+        (queue, position)
+    }
+
     static func listenThreshold(duration: TimeInterval?) -> TimeInterval {
         min((duration ?? 180) / 2, 240)
     }
