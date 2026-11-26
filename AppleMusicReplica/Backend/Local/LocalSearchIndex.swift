@@ -10,6 +10,8 @@ final class LocalSearchIndex: ObservableObject {
 
     private init() {}
 
+    init<Albums: Publisher>(following albums: Albums) where Albums.Output == [LocalAlbum], Albums.Failure == Never {}
+
     func rebuild(albums newAlbums: [LocalAlbum]) {
         albums = newAlbums
         songs = newAlbums.flatMap(\.tracks)
