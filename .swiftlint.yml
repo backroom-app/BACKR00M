@@ -132,6 +132,12 @@ custom_rules:
     excluded: "TrackOrder\\.swift"
     message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
     severity: error
+  one_library_publish:
+    name: "Library albums published around publishFromDatabase"
+    regex: "albums = await|groupAndApplyAlbumArt"
+    included: "Backend/Local/MediaLibrary\\.swift"
+    message: "Publish library albums through publishFromDatabase() so an older read can't overwrite a newer one."
+    severity: error
   one_unused_file_name:
     name: "Hand-made free file name"
     regex: "while [^\\n]*fileExists\\(atPath: [a-z]+\\.path\\)"
