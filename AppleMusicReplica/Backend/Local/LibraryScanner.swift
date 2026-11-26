@@ -9,6 +9,19 @@ enum LibraryScanner {
         case unreadable(String)
     }
 
+    static let lyricExtensions: Set<String> = ["lrc", "ttml"]
+    static let imageExtensions: Set<String> = ["jpg", "jpeg", "png"]
+    private static let zipEndRecordSignature: UInt32 = 0x06054b50
+    private static let zipCentralHeaderSignature: UInt32 = 0x02014b50
+    private static let zipLocalHeaderSignature: UInt32 = 0x04034b50
+    private static let zipEndRecordSearchWindow = 65_557
+    private static let zipStoredMethod: UInt16 = 0
+    private static let zipDeflateMethod: UInt16 = 8
+
+    static func isNumericGenreCode(_ value: String) -> Bool {
+        value.allSatisfy { $0.isNumber || $0 == "(" || $0 == ")" }
+    }
+
     static let supportedExtensions: Set<String> = [
         "mp3", "m4a", "aac", "wav", "flac", "aiff", "aif", "caf",
     ]
@@ -77,18 +90,14 @@ enum LibraryScanner {
     }
 
     static func albumHasLocalFiles(_ tracks: [MediaItem]) -> Bool {
-        tracks.contains {
-            if case .localFile(let url) = $0.source,
-               FileManager.default.fileExists(atPath: url.path) { return true }
-            return false
-        }
+        tracks.contains { $0.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
     }
 
     static func archiveAlbum(tracks: [MediaItem]) -> AlbumArchive {
         var moved: [MediaItem] = []
         var emptiedFolders: [EmptiedFolder] = []
         for track in tracks {
-            guard case .localFile(let url) = track.source,
+            guard let url = track.localFileURL,
                   FileManager.default.fileExists(atPath: url.path),
                   let result = try? archiveFile(at: url) else { continue }
             moved.append(track)
@@ -164,12 +173,12 @@ enum LibraryScanner {
                 }
             }
             var ready: [MediaItem] = []
-            let batch = 8
+            let rowsPerProgressCallback = 8
             while let result = await group.next() {
                 if let track = result.track {
                     results[result.path] = track
                     ready.append(track)
-                    if ready.count >= batch {
+                    if ready.count >= rowsPerProgressCallback {
                         await onProgress(ready)
                         ready.removeAll(keepingCapacity: true)
                     }
@@ -190,8 +199,8 @@ enum LibraryScanner {
             var trackWithOverride = DatabaseStore.applyingOverride(to: track)
             if let old = byPath[path]?.item,
                (trackWithOverride.albumTitle?.isEmpty != false
-                || trackWithOverride.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
-               old.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+                || MediaItem.nonBlank(trackWithOverride.title) == nil),
+               MediaItem.nonBlank(old.title) != nil {
                 let parsed = trackWithOverride
                 var kept = old
                 kept.artistName = MediaItem.coalesce(old.artistName, parsed.artistName) ?? parsed.artistName
@@ -216,10 +225,7 @@ enum LibraryScanner {
         }
 
         let artBefore = byPath.mapValues { $0.item.artworkURL }
-        let artChanged = ArtworkStore.reconcileArtwork(&byPath)
-        if artChanged {
-            changed = true
-        }
+        if ArtworkStore.reconcileArtwork(&byPath) { changed = true }
         for (path, entry) in byPath where artBefore[path] != entry.item.artworkURL {
             commitUpserts[path] = entry
         }
@@ -254,10 +260,7 @@ enum LibraryScanner {
                          oldEntries: [String: DatabaseStore.StoredEntry]) -> ScanPlan {
         let audioPaths = Set(urls.map(\.path))
         let removedPaths = oldEntries
-            .filter { key, entry in
-                guard case .localFile = entry.item.source else { return false }
-                return key.hasPrefix("/") && !audioPaths.contains(key)
-            }
+            .filter { key, entry in entry.isFileBacked && key.hasPrefix("/") && !audioPaths.contains(key) }
             .keys
             .sorted()
         let toParse = urls.filter { url in
@@ -350,7 +353,7 @@ enum LibraryScanner {
         return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
     }
 
-    nonisolated static func stripTrackNumberPrefix(_ title: String, trackNumber: Int?) -> String {
+    static func stripTrackNumberPrefix(_ title: String, trackNumber: Int?) -> String {
         guard trackNumber == nil else { return title }
         guard let dash = title.firstIndex(of: "-"),
               title[..<dash].trimmingCharacters(in: .whitespaces).allSatisfy(\.isNumber),
@@ -414,7 +417,7 @@ enum LibraryScanner {
                identifier.contains("genre") || identifier.contains("gnre")
                 || identifier.contains("tcon") || identifier.contains("©gen") {
                 let value = MediaItem.nonBlank(try? await item.load(.stringValue))
-                if let value, !value.allSatisfy({ $0.isNumber || $0 == "(" || $0 == ")" }) {
+                if let value, !isNumericGenreCode(value) {
                     genre = value
                 }
             }
@@ -430,7 +433,7 @@ enum LibraryScanner {
             if y < 1900 || y > thisYear { year = nil }
         }
 
-        if let d = discNumber, d < 1 { discNumber = nil }
+        discNumber = MediaItem.discNumber(discNumber)
 
         var parsedItem = MediaItem(
             id: DatabaseStore.localID(url),
@@ -509,8 +512,7 @@ enum LibraryScanner {
     }
 
     private static let archivedInfos = SavedFolder<MediaItem>(
-        directory: DatabaseStore.folder.appendingPathComponent("Archive", isDirectory: true)
-            .appendingPathComponent(".info", isDirectory: true))
+        directory: archiveFolder.appendingPathComponent(".info", isDirectory: true))
 
     private static func archivedInfoName(for archived: URL) -> String {
         archived.lastPathComponent + ".json"
@@ -555,7 +557,7 @@ enum LibraryScanner {
                 let ext = fileURL.pathExtension.lowercased()
                 if ext == "zip" {
                     count += (try? extractZIPArchive(at: fileURL, into: targetRoot)) ?? 0
-                } else if supportedExtensions.contains(ext) || ext == "lrc" || ext == "ttml" {
+                } else if supportedExtensions.contains(ext) || lyricExtensions.contains(ext) {
                     let rel = fileURL.path.replacingOccurrences(of: sourceURL.path + "/", with: "")
                     let dest = targetRoot.appendingPathComponent(rel)
                     try? fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -600,9 +602,9 @@ enum LibraryScanner {
         }
 
         var eocdOffset = -1
-        let minSearch = max(0, count - 65_557)
+        let minSearch = max(0, count - zipEndRecordSearchWindow)
         for idx in stride(from: count - 22, through: minSearch, by: -1) {
-            if u32(idx) == 0x06054b50 {
+            if u32(idx) == zipEndRecordSignature {
                 eocdOffset = idx
                 break
             }
@@ -618,7 +620,7 @@ enum LibraryScanner {
         var extractedAudioCount = 0
 
         for _ in 0..<totalEntries {
-            guard cursor + 46 <= count, u32(cursor) == 0x02014b50 else { break }
+            guard cursor + 46 <= count, u32(cursor) == zipCentralHeaderSignature else { break }
             let method = u16(cursor + 10)
             let compressedSize = Int(u32(cursor + 20))
             let uncompressedSize = Int(u32(cursor + 24))
@@ -643,10 +645,10 @@ enum LibraryScanner {
 
             let ext = (sanitizedRel as NSString).pathExtension.lowercased()
             let isAudio = supportedExtensions.contains(ext)
-            let isLyricOrArt = ["lrc", "ttml", "jpg", "jpeg", "png"].contains(ext)
+            let isLyricOrArt = lyricExtensions.contains(ext) || imageExtensions.contains(ext)
             guard isAudio || isLyricOrArt else { continue }
 
-            guard localHeaderOffset + 30 <= count, u32(localHeaderOffset) == 0x04034b50 else { continue }
+            guard localHeaderOffset + 30 <= count, u32(localHeaderOffset) == zipLocalHeaderSignature else { continue }
             let localNameLen = Int(u16(localHeaderOffset + 26))
             let localExtraLen = Int(u16(localHeaderOffset + 28))
             let dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen
@@ -655,11 +657,11 @@ enum LibraryScanner {
             let outURL = destinationFolder.appendingPathComponent(sanitizedRel)
             try? fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
-            if method == 0 {
+            if method == zipStoredMethod {
                 let slice = Data(bytes[dataStart..<(dataStart + compressedSize)])
                 try? slice.write(to: outURL, options: .atomic)
                 if isAudio { extractedAudioCount += 1 }
-            } else if method == 8 && uncompressedSize > 0 && uncompressedSize <= 250_000_000 {
+            } else if method == zipDeflateMethod && uncompressedSize > 0 && uncompressedSize <= 250_000_000 {
                 // DEFLATE (raw deflate stream via COMPRESSION_ZLIB)
                 var outBuffer = [UInt8](repeating: 0, count: uncompressedSize)
                 let decodedSize = bytes[dataStart..<(dataStart + compressedSize)].withUnsafeBufferPointer { srcPtr -> Int in
@@ -738,4 +740,8 @@ extension FileManager {
             throw error
         }
     }
+}
+
+extension DatabaseStore.StoredEntry {
+    var isFileBacked: Bool { item.localFileURL != nil }
 }
