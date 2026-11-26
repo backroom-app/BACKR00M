@@ -87,10 +87,11 @@ final class ModuleEngine {
             }
             let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
             Self.startFetch(url: url, options: opts, session: session) { result in
+                let answer = result.map { $0.jsonString() }
                 DispatchQueue.main.async {
-                    switch result {
-                    case .success(let response):
-                        callbackBox.value.call(withArguments: [NSNull(), response.jsonString() as NSString])
+                    switch answer {
+                    case .success(let json):
+                        callbackBox.value.call(withArguments: [NSNull(), json as NSString])
                     case .failure(let error):
                         callbackBox.value.call(withArguments: ["fetch failed: \(error.localizedDescription)" as NSString, NSNull()])
                     }
