@@ -35,3 +35,23 @@ enum ModuleMoves {
         return removed.contains { text.contains($0) }
     }
 }
+
+struct ModuleStreamLinks {
+    private var links: [String: URL] = [:]
+
+    func link(moduleID: String, trackID: String, at now: Date) -> URL? {
+        links["\(moduleID):\(trackID)"]
+    }
+
+    mutating func keep(_ url: URL, moduleID: String, trackID: String) {
+        links["\(moduleID):\(trackID)"] = url
+    }
+
+    mutating func forget(moduleID: String) {
+        links = links.filter { !$0.key.hasPrefix("\(moduleID):") }
+    }
+
+    mutating func removeAll() {
+        links.removeAll()
+    }
+}
