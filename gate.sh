@@ -60,6 +60,8 @@ scripts/tests/album-order.test.sh || exit 1
 scripts/tests/module-moves.test.sh || exit 1
 scripts/tests/lyric-match.test.sh || exit 1
 scripts/tests/catalog-identity.test.sh || exit 1
+scripts/one-search-paint.sh || exit 1
+scripts/tests/one-search-paint.test.sh || exit 1
 scripts/tests-no-live-signin.sh || exit 1
 scripts/tests/search-glass.test.sh || exit 1
 scripts/search-glass-one-path.sh || exit 1

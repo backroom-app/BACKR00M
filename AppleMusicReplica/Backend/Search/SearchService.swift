@@ -85,21 +85,17 @@ final class SearchService: ObservableObject {
             var out = self
             for (id, hits) in saved.results where out.results[id] == nil { out.results[id] = hits }
             if out.ranking.isEmpty { out.ranking = saved.ranking }
+            if out.albums == nil { out.albums = saved.albums }
+            if out.ranked.isEmpty { out.ranked = saved.ranked }
             return out
         }
     }
 
     static func showsSavedNote(roundFinished: Bool, liveIsEmpty: Bool, usedSaved: Bool) -> Bool {
-        roundFinished ? liveIsEmpty : usedSaved
+        roundFinished && liveIsEmpty && usedSaved
     }
 
-    private struct Cached: Codable {
-        var results: [SearchProviderID: [MediaItem]]
-        var ranking: AppleSearchRanking.Order
-        var albums: [OnlineAlbum] = []
-        var ranked: [AppleSearchRanking.CatalogItem] = []
-    }
-    private let searches = Store<String, Cached>(StorePolicy(
+    private let searches = Store<String, SearchSnapshot>(StorePolicy(
         name: "SearchResults",
         version: 1,
         memoryLimit: 20,
@@ -134,28 +130,13 @@ final class SearchService: ObservableObject {
         }
         lastQuery = query
         self.albums = []
-
-        if let cached = searches.cached(query).value {
-            let built = Self.buildSections(from: cached.results,
-                                           query: query,
-                                           ranking: cached.ranking)
-            sections = built.sections
-            alternateSources = built.alternates
-            rows = Self.buildRows(ranked: visible(cached.ranked),
-                                  songs: built.songs,
-                                  albums: cached.albums,
-                                  query: query)
-            self.albums = cached.albums
-            isShowingCached = true
-        }
+        let saved = searches.cached(query).value
+        if let saved { paint(saved, query: query) }
+        isShowingCached = false
         isSearching = true
 
         searchTask = Task { [weak self] in
             guard let self else { return }
-            // Debounce: typing is a stream of changes, and the public APIs
-            // have real budgets (iTunes allows roughly 20 requests/minute).
-            // Cancellation from the next keystroke ends this sleep, so only
-            // the last query in a burst actually hits the network.
             try? await Task.sleep(nanoseconds: 200_000_000)
             guard !Task.isCancelled else { return }
 
@@ -171,11 +152,7 @@ final class SearchService: ObservableObject {
             let outcomes = await self.fanOut(query: query, limit: limit) { outcome in
                 guard !painted, !Task.isCancelled, let hits = outcome.hits, !hits.isEmpty else { return }
                 painted = true
-                let built = Self.buildSections(from: [outcome.id: hits], query: query,
-                                               ranking: self.searches.cached(query).value?.ranking ?? AppleSearchRanking.Order())
-                self.sections = built.sections
-                self.alternateSources = built.alternates
-                self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums, query: query)
+                self.paint(SearchSnapshot(results: [outcome.id: hits]).filling(from: saved), query: query)
                 lap("first paint \(outcome.id)")
             }
             lap("providers")
@@ -186,11 +163,7 @@ final class SearchService: ObservableObject {
                 var quick: [SearchProviderID: [MediaItem]] = [:]
                 for outcome in outcomes { if let hits = outcome.hits, !hits.isEmpty { quick[outcome.id] = hits } }
                 if !quick.isEmpty {
-                    let built = Self.buildSections(from: quick, query: query,
-                                                   ranking: self.searches.cached(query).value?.ranking ?? AppleSearchRanking.Order())
-                    self.sections = built.sections
-                    self.alternateSources = built.alternates
-                    self.rows = Self.buildRows(ranked: [], songs: built.songs, albums: self.albums, query: query)
+                    self.paint(SearchSnapshot(results: quick).filling(from: saved), query: query)
                     lap("early paint")
                 }
             }
@@ -199,7 +172,6 @@ final class SearchService: ObservableObject {
             } onCancel: { appleTask.cancel() }
             lap("appleOrder")
             guard !Task.isCancelled else { return }
-            lap("rankedRows")
 
             let spotify = await spotifyOrder
             lap("spotify")
@@ -217,17 +189,14 @@ final class SearchService: ObservableObject {
                 }
             }
 
-            var merged = fresh
-            if let cached = self.searches.cached(query).value {
-                for (id, hits) in cached.results where merged[id] == nil { merged[id] = hits }
-            }
-
+            var full = SearchSnapshot(results: fresh, ranking: ranking, ranked: appleSnapshot.items).filling(from: saved)
+            let usedSaved = full.results.keys.contains { fresh[$0] == nil }
             if !rankedAll.isEmpty {
-                merged[.itunes] = Self.demoteVariants(Self.appleFirst(rankedAll, merged[.itunes] ?? []), query: query,
-                                                      spotifyOrdered: ranking.spotifyWins)
+                full.results[.itunes] = Self.demoteVariants(Self.appleFirst(rankedAll, full.results[.itunes] ?? []),
+                                                            query: query, spotifyOrdered: full.ranking.spotifyWins)
             }
 
-            guard !merged.isEmpty else {
+            guard !full.results.isEmpty else {
                 self.sections = []
                 self.alternateSources = [:]
                 self.rows = []
@@ -237,23 +206,13 @@ final class SearchService: ObservableObject {
                 return
             }
 
-            let order = ranking.isEmpty ? (self.searches.cached(query).value?.ranking ?? ranking) : ranking
-
-            let rankedList = appleSnapshot.items
-            amrTimingLog("search merged \(merged.values.reduce(0) { $0 + $1.count }) rows for \(query)")
-            guard !Task.isCancelled else { return }
-
-            self.publish(merged, ranking: order, rankedList: rankedList,
-                         albums: self.albums, isShowingCached: fresh.isEmpty,
-                         stillSearching: true)
+            amrTimingLog("search merged \(full.results.values.reduce(0) { $0 + $1.count }) rows for \(query)")
+            self.publish(full, query: query, roundFinished: false, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
 
             let albums = await albumHits
             guard !Task.isCancelled else { return }
-            self.publish(merged, ranking: order, rankedList: rankedList,
-                         albums: albums, isShowingCached: fresh.isEmpty,
-                         stillSearching: false)
-            self.albums = albums
-            self.isSearching = false
+            full.albums = albums ?? full.albums
+            self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
 
             await strip
         }
@@ -265,22 +224,21 @@ final class SearchService: ObservableObject {
         suggestions = terms
     }
 
-    @MainActor
-    private func publish(_ merged: [SearchProviderID: [MediaItem]],
-                         ranking: AppleSearchRanking.Order,
-                         rankedList: [AppleSearchRanking.CatalogItem],
-                         albums: [OnlineAlbum],
-                         isShowingCached: Bool,
-                         stillSearching: Bool) {
-        self.store(merged, ranking: ranking, albums: albums,
-                   ranked: rankedList, for: lastQuery)
-        let built = Self.buildSections(from: merged, query: lastQuery, ranking: ranking)
-        self.sections = built.sections
-        self.alternateSources = built.alternates
-        self.rows = Self.buildRows(ranked: visible(rankedList),
-                                   songs: built.songs, albums: albums, query: lastQuery)
-        self.isShowingCached = isShowingCached
-        self.isSearching = stillSearching
+    private func publish(_ snapshot: SearchSnapshot, query: String,
+                         roundFinished: Bool, liveIsEmpty: Bool, usedSaved: Bool) {
+        searches.put(snapshot, for: query)
+        paint(snapshot, query: query)
+        isShowingCached = Self.showsSavedNote(roundFinished: roundFinished, liveIsEmpty: liveIsEmpty, usedSaved: usedSaved)
+        isSearching = !roundFinished
+    }
+
+    private func paint(_ snapshot: SearchSnapshot, query: String) {
+        let built = Self.buildSections(from: snapshot.results, query: query, ranking: snapshot.ranking)
+        let albums = snapshot.albums ?? []
+        sections = built.sections
+        alternateSources = built.alternates
+        rows = Self.buildRows(ranked: visible(snapshot.ranked), songs: built.songs, albums: albums, query: query)
+        self.albums = albums
     }
 
     func album(for item: AppleSearchRanking.CatalogItem) -> OnlineAlbum {
@@ -524,21 +482,24 @@ final class SearchService: ObservableObject {
         }
     }
 
-    private func albumFanOut(query: String, limit: Int) async -> [OnlineAlbum] {
+    private func albumFanOut(query: String, limit: Int) async -> [OnlineAlbum]? {
         let active = providers.filter { !(health[$0.id]?.isBenched ?? false) }
-        guard !active.isEmpty else { return [] }
+        guard !active.isEmpty else { return nil }
 
-        return await withTaskGroup(of: [OnlineAlbum].self) { group in
+        return await withTaskGroup(of: [OnlineAlbum]?.self) { group in
             for provider in active {
                 group.addTask {
-                    (try? await Work.deadline(.seconds(8)) {
+                    try? await Work.deadline(.seconds(8)) {
                         try await provider.searchAlbums(query, limit: limit)
-                    }) ?? []
+                    }
                 }
             }
-            var collected: [OnlineAlbum] = []
-            for await hits in group { collected.append(contentsOf: hits) }
-            return Self.mergeAlbums(collected, query: query)
+            var collected: [OnlineAlbum]?
+            for await hits in group {
+                guard let hits else { continue }
+                collected = (collected ?? []) + hits
+            }
+            return collected.map { Self.mergeAlbums($0, query: query) }
         }
     }
 
@@ -745,13 +706,5 @@ final class SearchService: ObservableObject {
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain { return "network" }
         return "error"
-    }
-
-    private func store(_ results: [SearchProviderID: [MediaItem]],
-                       ranking: AppleSearchRanking.Order,
-                       albums: [OnlineAlbum],
-                       ranked: [AppleSearchRanking.CatalogItem],
-                       for query: String) {
-        searches.put(Cached(results: results, ranking: ranking, albums: albums, ranked: ranked), for: query)
     }
 }
