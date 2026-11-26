@@ -484,4 +484,17 @@ final class AlbumGroupingTests: XCTestCase {
         let songs = MediaLibrary.group(intoAlbums: tracks).flatMap(\.tracks).map(\.id)
         XCTAssertTrue(songs.contains(mixedFile.id))
     }
+
+    func testCorrectedArtistTagStopsSplittingCreditsAtTheNextLibraryLoad() {
+        ArtistCredits.relearn(from: [creditItem("Tyler"), creditItem("Other Band")])
+        XCTAssertEqual(ArtistCredits.primary("Tyler, The Creator"), "Tyler")
+        ArtistCredits.relearn(from: [creditItem("Tyler, The Creator"), creditItem("Other Band")])
+        XCTAssertEqual(ArtistCredits.primary("Tyler, The Creator"), "Tyler, The Creator")
+    }
+
+    func testGroupingPartOfTheLibraryDoesNotTeachArtistNames() {
+        ArtistCredits.relearn(from: [creditItem("Other Band")])
+        _ = MediaLibrary.group(intoAlbums: [creditItem("Zed Solo")])
+        XCTAssertEqual(ArtistCredits.primary("Zed Solo, Guest"), "Zed Solo, Guest")
+    }
 }
