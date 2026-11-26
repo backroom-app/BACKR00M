@@ -26,6 +26,7 @@ final class PlaybackCoordinator: ObservableObject {
     @Published private(set) var repeatMode: RepeatMode = .off
     @Published private(set) var isShuffled = false
     private var listOrder: [MediaItem] = []
+    var shuffleOrder: PlaybackRules.ShuffleOrder = PlaybackRules.randomOrder
     private static let crossfadeKey = "AMRCrossfadeEnabled"
     @Published private(set) var isCrossfadeEnabled: Bool =
         FileDefaults.shared.bool(forKey: PlaybackCoordinator.crossfadeKey)
@@ -1127,7 +1128,7 @@ final class PlaybackCoordinator: ObservableObject {
         isShuffled.toggle()
         if isShuffled {
             listOrder = queue
-            queue = PlaybackRules.shuffleUpNext(queue, after: queuePosition)
+            queue = PlaybackRules.shuffleUpNext(queue, after: queuePosition, order: shuffleOrder)
         } else {
             (queue, queuePosition) = PlaybackRules.unshuffled(queue, original: listOrder, position: queuePosition)
         }
