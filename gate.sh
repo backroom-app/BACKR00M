@@ -78,6 +78,7 @@ scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1
 scripts/tests/music-models.test.sh || exit 1
+scripts/tests/tracker-text.test.sh || exit 1
 scripts/tests/share-text.test.sh || exit 1
 scripts/tests/share-text-guard.test.sh || exit 1
 scripts/one-memo.sh || exit 1
