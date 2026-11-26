@@ -31,6 +31,8 @@ final class ModuleEngine {
         init(_ value: JSContext) { self.value = value }
     }
 
+    nonisolated static var moduleFetchConfiguration: URLSessionConfiguration { .default }
+
     private static let storagePrefix = "moduleStorage."
     private let defaults = UserDefaults.standard
 
