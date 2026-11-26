@@ -357,9 +357,13 @@ enum LibraryScanner {
         return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
     }
 
+    private static let genreIdentifiers: Set<String> = Set([
+        AVMetadataIdentifier.iTunesMetadataUserGenre, .iTunesMetadataPredefinedGenre, .id3MetadataContentType,
+    ].map { $0.rawValue.lowercased() })
+
     static func isGenreIdentifier(_ identifier: String) -> Bool {
-        identifier.contains("genre") || identifier.contains("gnre")
-            || identifier.contains("tcon") || identifier.contains("©gen")
+        genreIdentifiers.contains(identifier) || identifier.contains("genre")
+            || identifier.contains("gnre") || identifier.contains("tcon")
     }
 
     static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem {

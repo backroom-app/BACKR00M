@@ -132,6 +132,11 @@ custom_rules:
     excluded: "TrackOrder\\.swift"
     message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
     severity: error
+  no_symbol_tag_match:
+    name: "Tag name with a copyright sign"
+    regex: "(contains\\(|== )\"©"
+    message: "AVFoundation spells © as %A9 in identifiers. Match with the AVMetadataIdentifier constants."
+    severity: error
   one_library_publish:
     name: "Library albums published around publishFromDatabase"
     regex: "albums = await|groupAndApplyAlbumArt"
