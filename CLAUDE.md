@@ -13,6 +13,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | No waiting a fixed time to cover timing bugs | swiftlint `no_delayed_call`, `no_timer` (Chroma and Apple Now Playing ports exempt; the Apple port also keeps its force tries and casts) |
 | A player's volume (full when the phone's volume slider is found, else the app volume) comes from `SystemVolume.playerVolume(for:)` | swiftlint `one_player_volume` |
 | Byte-range requests are built with `URLRequest(url:bytes:)` (closed ranges only; one piece size `URLRequest.rangePiece`) | swiftlint `one_range_header` |
+| Debug hooks (launch arguments, env, Documents flag files) are read only in Debug builds | `scripts/amr-env-debug-only.sh` + `scripts/tests/amr-env-debug-only.test.sh` (gate) |
 | No hiding glitches with alpha 0 | swiftlint `no_hide_by_invisibility` |
 | Colors come from the shared app colors | swiftlint `no_raw_color` |
 | Accent color only for toggles, selection and the universal button fill: no accent text, no tinted toolbars or popups (existing cases in `scripts/toolbar-no-tint.baseline`; the literal Apple Now Playing port in Views/MCUI is exempt) | `scripts/toolbar-no-tint.sh` + `scripts/tests/toolbar-no-tint.test.sh` (gate) |
