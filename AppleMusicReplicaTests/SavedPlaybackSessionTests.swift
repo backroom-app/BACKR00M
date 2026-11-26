@@ -29,7 +29,7 @@ final class SavedPlaybackSessionTests: XCTestCase {
     }
 
     func testTheListOrderComesBackAfterRelaunch() throws {
-        let songs = (1...3).map { n in
+        let songs = (1...3).map { (n: Int) in
             MediaItem(id: "s\(n)", title: "Song \(n)", artistName: "Queen", albumTitle: "A Night at the Opera",
                       albumArtistName: "Queen", duration: 200, artworkURL: nil,
                       source: .catalogTrack(provider: "apple", trackID: "s\(n)",
