@@ -616,8 +616,8 @@ enum DatabaseStore {
             for path in removed { fresh.removeValue(forKey: path) }
             for (path, entry) in upserted { fresh[path] = entry }
             persist(entries: fresh)
-            Work.io.flushBlocking()
         }
+        Work.io.flushBlocking()
     }
 
     static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {
