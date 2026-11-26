@@ -25,7 +25,8 @@ struct AlbumSortKeys {
 }
 
 enum AlbumOrder {
-    static func arrange<T>(_ recent: [T], sort: AlbumSort, saved: [String], keys: (T) -> AlbumSortKeys) -> [T] {
+    static func arrange<T>(_ recent: [T], sort: AlbumSort, saved: [String],
+                           resolve: (String) -> String = { $0 }, keys: (T) -> AlbumSortKeys) -> [T] {
         guard sort != .recentlyAdded else { return recent }
         let keyed = recent.map { (item: $0, key: keys($0)) }
         func before(_ l: String, _ r: String) -> Bool { l.localizedStandardCompare(r) == .orderedAscending }
