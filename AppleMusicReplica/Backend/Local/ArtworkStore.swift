@@ -463,6 +463,42 @@ enum ArtworkStore {
         return albums
     }
 
+    struct CoverHolders: Sendable {
+        var rows: [URL?] = []
+        var registry: [String: ArtworkAlbumRecord] = [:]
+        var userFiles: [URL?] = []
+        var assigned: Set<String> = []
+    }
+
+    static func removable(_ files: [URL], holders: CoverHolders, regenerating: Bool) -> [URL] {
+        guard !regenerating else { return files }
+        var keep = Set(holders.rows.compactMap { rebasedArtworkURL($0)?.standardizedFileURL.path })
+        for album in holders.registry.values {
+            for disc in album.discs {
+                for candidate in disc.candidates {
+                    keep.insert(slotArtworkFile(key: album.key, disc: disc.disc, contentID: candidate.contentID,
+                                                ext: candidate.ext).standardizedFileURL.path)
+                }
+            }
+        }
+        return files.filter { !keep.contains($0.standardizedFileURL.path) }
+    }
+
+    struct CoverRow: Sendable {
+        let current: String
+        let original: String?
+    }
+
+    static func automaticContent(_ rows: [CoverRow], bytes: (String) -> Int) -> String? {
+        var counts: [String: Int] = [:]
+        for row in rows { counts[row.current, default: 0] += 1 }
+        return counts.max { a, b in
+            if a.value != b.value { return a.value < b.value }
+            if bytes(a.key) != bytes(b.key) { return bytes(a.key) < bytes(b.key) }
+            return a.key > b.key
+        }?.key
+    }
+
     static func artworkKeepSet(entries: [String: DatabaseStore.StoredEntry]) -> Set<URL> {
         var keep = Set(entries.values.compactMap { $0.item.artworkURL }.compactMap { rebasedArtworkURL($0) })
         for album in loadRegistry().values {
