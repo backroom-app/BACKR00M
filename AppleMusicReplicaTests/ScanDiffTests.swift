@@ -324,4 +324,14 @@ final class LibraryContainerTests: XCTestCase {
         XCTAssertEqual(out["/music/back.mp3"]?.modified, 5)
         XCTAssertNil(out["/music/gone.mp3"])
     }
+
+    func testArchiveAndFavoritesFoldersAreSkippedWhateverTheFolderSpelling() {
+        let root = "/var/mobile/Containers/Data/Application/APP/Documents/Music"
+        for base in [root, "/private" + root] {
+            XCTAssertTrue(LibraryScanner.isReserved(base + "/Favorites/a.m4a", under: root), base)
+            XCTAssertTrue(LibraryScanner.isReserved(base + "/Archive/b.m4a", under: root), base)
+            XCTAssertFalse(LibraryScanner.isReserved(base + "/Artist/Favorites/c.m4a", under: root), base)
+            XCTAssertFalse(LibraryScanner.isReserved(base + "/Favorites Mix/d.m4a", under: root), base)
+        }
+    }
 }
