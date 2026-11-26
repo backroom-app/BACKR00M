@@ -22,7 +22,7 @@ final class SpotifySettings: ObservableObject {
 
     var isConfigured: Bool { isEnabled && hasCredentials }
 
-    func credentials() -> String? {
+    func basicAuthorization() -> String? {
         let id = clientID.trimmingCharacters(in: .whitespacesAndNewlines)
         let secret = clientSecret.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !id.isEmpty, !secret.isEmpty else { return nil }
