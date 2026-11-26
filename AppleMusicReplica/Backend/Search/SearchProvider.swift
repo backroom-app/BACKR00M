@@ -171,8 +171,17 @@ enum SearchError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
+        case .badStatus: return "The music service sent back an error. Try again later."
+        case .malformed: return "The music service sent an answer the app couldn't read."
+        case .timedOut: return "The music service took too long to answer."
+        case .unavailable(let what): return "\(what) isn't available right now."
+        }
+    }
+
+    var logDetail: String {
+        switch self {
         case .badStatus(let code): return "HTTP \(code)"
-        case .malformed(let what): return "Unexpected response (\(what))"
+        case .malformed(let what): return "unexpected response (\(what))"
         case .timedOut: return "timed out"
         case .unavailable(let what): return "\(what) unavailable"
         }
