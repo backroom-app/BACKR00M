@@ -74,12 +74,12 @@ final class PlaybackResolver {
 
     private func resolveLive(_ item: MediaItem) async throws -> MediaItem {
         registry.warmUp()
-        guard playbackModule() != nil else { throw ResolveError.noSource }
+        guard let module = registry.playbackSource else { throw ResolveError.noSource }
 
         var failure: Error?
-        for candidate in playbackCandidates(for: item) {
+        for candidate in SearchService.shared.playbackCandidates(for: item) {
             do {
-                return try await resolve(candidate, presentingAs: item)
+                return try await resolve(candidate, presentingAs: item, via: module)
             } catch {
                 failure = error
                 os_log(.info, "[Playback] %{public}@ via %{public}@ failed: %{public}@",
@@ -89,19 +89,15 @@ final class PlaybackResolver {
         throw failure ?? ResolveError.noMatch
     }
 
-    private func playbackCandidates(for item: MediaItem) -> [MediaItem] {
-        let ranked = SearchService.shared.playbackCandidates(for: item)
-        return ranked.isEmpty ? [item] : ranked
-    }
-
-    private func resolve(_ candidate: MediaItem, presentingAs display: MediaItem) async throws -> MediaItem {
+    private func resolve(_ candidate: MediaItem, presentingAs display: MediaItem,
+                         via module: ModuleInfo) async throws -> MediaItem {
         switch candidate.source {
         case .localFile, .moduleTrack, .createTrack:
-            return candidate.id == display.id ? candidate : Self.rebadge(candidate, as: display)
+            return Self.rebadge(candidate, as: display)
         case .catalogTrack:
             // Apple and Deezer rows hold only a 30-second preview; find the
             // full-length stream for the *display* row's title and artist.
-            return try await resolveViaModule(display)
+            return try await resolveViaModule(display, module: module)
         }
     }
 
@@ -120,9 +116,7 @@ final class PlaybackResolver {
         )
     }
 
-    private func resolveViaModule(_ item: MediaItem) async throws -> MediaItem {
-        guard let module = playbackModule() else { throw ResolveError.noSource }
-
+    private func resolveViaModule(_ item: MediaItem, module: ModuleInfo) async throws -> MediaItem {
         let query = "\(item.artistName) \(item.title)"
         let tracks = try await registry.tracks(query: query, module: module, limit: 8)
         guard let match = bestMatch(for: item, in: tracks) else {
@@ -142,10 +136,6 @@ final class PlaybackResolver {
             year: item.year
         )
         return resolved
-    }
-
-    private func playbackModule() -> ModuleInfo? {
-        registry.playbackSource
     }
 
     private static let versionNoise: Set<String> = [
@@ -180,7 +170,7 @@ final class PlaybackResolver {
         return leadArtist.isSubset(of: tokens(candidate.artistName).union(tokens(candidate.title)))
     }
 
-    func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {
+    private func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {
         let queryTitle = tokens(item.title)
         let queryArtist = tokens(item.artistName)
         let candidateTitle = tokens(candidate.title)
@@ -195,25 +185,11 @@ final class PlaybackResolver {
         for word in candidateTitle where Self.versionNoise.contains(word) && !queried.contains(word) {
             score -= 3
         }
-
-        os_log(.debug, "[Resolve] %{public}@ → %{public}@ scored %d",
-               item.title, candidate.title, score)
         return score
     }
 
     private func tokens(_ text: String) -> Set<String> {
         let lowered = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-        var output = Set<String>()
-        var current = ""
-        for character in lowered {
-            if character.isLetter || character.isNumber {
-                current.append(character)
-            } else if !current.isEmpty {
-                if !Self.stopWords.contains(current) { output.insert(current) }
-                current = ""
-            }
-        }
-        if !current.isEmpty, !Self.stopWords.contains(current) { output.insert(current) }
-        return output
+        return Set(lowered.split { !$0.isLetter && !$0.isNumber }.map(String.init)).subtracting(Self.stopWords)
     }
 }
