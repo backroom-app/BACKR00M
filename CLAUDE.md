@@ -58,6 +58,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Search's same-recording rules live in the Foundation-only `CatalogIdentity.swift` | `scripts/tests/catalog-identity.test.sh` (gate) |
 | Tests never touch the real Create sign-in: they build `CreateService(keychainPrefix:)` with a test prefix | `scripts/tests-no-live-signin.sh` (gate) |
 | Module text values are read with `JSValue.text` / `.property` (Backend/Modules/JSValueReading.swift), never `objectForKeyedSubscript(...).toString()` | swiftlint `one_js_text_read` |
+| Lists from modules are read with `ModuleEngine.rows(_:)`, so one bad entry is skipped instead of dropping the list | swiftlint `one_module_rows` |
 | A cancelled request is not a failure: check it with `error.isCancellation` (Backend Search, Modules, Create, Support) | swiftlint `one_cancellation_check` |
 | Web text scraped from pages is cleaned only by `HTMLText` (Backend Search, Modules, Create, Support) | swiftlint `one_html_text` |
 | No new code comments | pre-write hook; swiftlint `no_comments_in_cleaned_files` for the Backend files already cleaned (Create, Support, most of Search and Modules) |
