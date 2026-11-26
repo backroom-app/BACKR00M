@@ -19,6 +19,12 @@ struct StorePolicy<Value>: Sendable {
     var persistence: StorePersistence = .disk
 }
 
+enum StoreOrigin: Sendable, Equatable {
+    case memory
+    case disk
+    case loaded
+}
+
 enum StorePersistence: Sendable {
     case disk
     case memory
@@ -121,6 +127,13 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         }
         defer { running.load.listeners[token] = nil }
         return try await running.task.value
+    }
+
+    func answer(_ key: Key,
+                subject: String? = nil,
+                onUpdate: (@MainActor (Value) -> Void)? = nil,
+                load: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> (value: Value, origin: StoreOrigin) {
+        (try await value(key, subject: subject, onUpdate: onUpdate, load: load), .loaded)
     }
 
     @discardableResult

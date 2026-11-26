@@ -265,4 +265,20 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(files.fileExists(atPath: recent.path))
         withExtendedLifetime(store) {}
     }
+
+    func testAnswerSaysWhereItCameFrom() async throws {
+        let directory = scratch()
+        let writer = makeStore(directory)
+        writer.put(7, for: "saved")
+        await Work.io.flush()
+        let store = makeStore(directory)
+        let fromDisk = try await store.answer("saved") { _ in 0 }
+        let fromMemory = try await store.answer("saved") { _ in 0 }
+        let loaded = try await store.answer("new") { _ in 3 }
+        XCTAssertEqual(fromDisk.value, 7)
+        XCTAssertEqual(fromDisk.origin, .disk)
+        XCTAssertEqual(fromMemory.origin, .memory)
+        XCTAssertEqual(loaded.value, 3)
+        XCTAssertEqual(loaded.origin, .loaded)
+    }
 }
