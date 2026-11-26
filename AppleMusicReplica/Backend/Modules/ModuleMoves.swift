@@ -12,7 +12,7 @@ enum ModuleMoves {
     static let hiddenFromSearch: Set<String> = ["internet-archive-audio"]
 
     static func downloadProblem(status: Int) -> String? {
-        nil
+        (200..<300).contains(status) ? nil : "That address answered with error \(status)."
     }
 
     static func current(_ url: String) -> String {
