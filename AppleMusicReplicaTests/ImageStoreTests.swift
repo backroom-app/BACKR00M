@@ -91,4 +91,16 @@ final class ImageStoreTests: XCTestCase {
         XCTAssertNil(freshPayload)
         XCTAssertNil(store.cached(key("a")))
     }
+
+    func testOnlyARealLoadCountsAsAMissAndAStoredAnswerAsAHit() async {
+        let store = ImageStore(costLimit: 100)
+        XCTAssertNil(store.cached(key("a")))
+        XCTAssertNil(store.largest(.id("b"), .plain))
+        XCTAssertEqual(store.row.misses, 0)
+        _ = await store.load(key("a")) { ImageResult(ImagePayload(object: NSObject(), cost: 1), from: .decode) }
+        XCTAssertEqual(store.row.misses, 1)
+        XCTAssertEqual(store.row.hits, 0)
+        _ = await store.start(key("a")) { nil }.value
+        XCTAssertEqual(store.row.hits, 1)
+    }
 }
