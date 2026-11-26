@@ -67,6 +67,24 @@ enum Work {
         }.value
     }
 
+    struct DeadlinePassed: Error {}
+
+    static func deadline<T: Sendable>(
+        _ limit: Duration,
+        _ body: @escaping @Sendable () async throws -> T
+    ) async throws -> T {
+        try await withThrowingTaskGroup(of: T.self) { group in
+            defer { group.cancelAll() }
+            group.addTask { try await body() }
+            group.addTask {
+                try await Task.sleep(for: limit)
+                throw DeadlinePassed()
+            }
+            guard let first = try await group.next() else { throw DeadlinePassed() }
+            return first
+        }
+    }
+
     static func watchMainThread(
         limit: TimeInterval,
         interval: TimeInterval,

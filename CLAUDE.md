@@ -49,6 +49,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Now Playing port passes the phone build's Swift 6 data-race check (a plain typecheck misses it) and names fields with Apple's names, never `f_0x` | `scripts/mcui-strict-check.sh`, `scripts/mcui-no-placeholder-fields.sh` + test (gate) |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | The key window comes from `UIApplication.shared.appKeyWindow`; the Documents folder from `DatabaseStore.folder`; free space from `DiskSpace.free()` (Backend Search, Modules, Create, Support so far) | swiftlint `one_key_window`, `one_documents_folder`, `one_free_space_read` |
+| Timeouts go through `Work.deadline` (Backend Search, Modules, Create, Support so far) | swiftlint `one_timeout_race` |
 | No new code comments | pre-write hook |
 | Phone builds and tests queue on their own lock (`/tmp/amr-phone.lockfile` in `sign-install.sh` / `unit-tests.sh`): never wait with a `while pgrep` loop (the loops match each other and wait forever) | `scripts/no-build-wait-loops.sh` + test (gate) |
 | Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |

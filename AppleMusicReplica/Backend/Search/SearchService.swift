@@ -640,7 +640,7 @@ final class SearchService: ObservableObject {
             for provider in active {
                 group.addTask {
                     do {
-                        let hits = try await Self.withTimeout(seconds: 10) {
+                        let hits = try await Work.deadline(.seconds(10)) {
                             try await provider.search(query, limit: limit)
                         }
                         return Outcome(
@@ -668,7 +668,7 @@ final class SearchService: ObservableObject {
             // network round trip inside the module.
             group.addTask {
                 do {
-                    let hits = try await Self.withTimeout(seconds: 15) {
+                    let hits = try await Work.deadline(.seconds(15)) {
                         try await Self.moduleHits(query: query, limit: limit)
                     }
                     return Outcome(
@@ -711,24 +711,6 @@ final class SearchService: ObservableObject {
         }
     }
 
-    /// Race the work against a sleep so a hung socket cannot stall Search.
-    /// `nonisolated`: it is called from the off-actor provider tasks.
-    nonisolated private static func withTimeout<T: Sendable>(
-        seconds: TimeInterval,
-        _ work: @escaping @Sendable () async throws -> T
-    ) async throws -> T {
-        try await withThrowingTaskGroup(of: T.self) { group in
-            group.addTask { try await work() }
-            group.addTask {
-                try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                throw SearchError.timedOut
-            }
-            guard let first = try await group.next() else { throw SearchError.timedOut }
-            group.cancelAll()
-            return first
-        }
-    }
-
     /// Album search across the providers that have albums. Failures are
     /// silent: an album shelf is a bonus, and one provider having a bad day
     /// must not affect the track results at all.
@@ -739,7 +721,7 @@ final class SearchService: ObservableObject {
         return await withTaskGroup(of: [OnlineAlbum].self) { group in
             for provider in active {
                 group.addTask {
-                    (try? await Self.withTimeout(seconds: 8) {
+                    (try? await Work.deadline(.seconds(8)) {
                         try await provider.searchAlbums(query, limit: limit)
                     }) ?? []
                 }
@@ -965,6 +947,7 @@ final class SearchService: ObservableObject {
 
     nonisolated private static func describe(_ error: Error) -> String {
         if error is CancellationError { return "cancelled" }
+        if error is Work.DeadlinePassed { return SearchError.timedOut.errorDescription ?? "error" }
         if let searchError = error as? SearchError {
             return searchError.errorDescription ?? "error"
         }
