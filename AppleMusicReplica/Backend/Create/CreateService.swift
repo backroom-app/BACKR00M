@@ -197,7 +197,8 @@ final class CreateService: ObservableObject {
 
         let known: [MediaItem] = player.queue + PlayHistoryStore.shared.entries.map(\.item)
         let playlistItems: [MediaItem] = PlaylistStore.shared.playlists.flatMap(\.items)
-        for id in Set((known + playlistItems).filter(isCreate).map(\.id)) {
+        let favorites = FavoritesStore.shared.storedItems.filter(isCreate)
+        for id in Set((known + playlistItems + favorites).filter(isCreate).map(\.id)) {
             if let file = PreloadStore.fileURL(for: id) { PreloadStore.remove(file) }
         }
 
@@ -218,7 +219,23 @@ final class CreateService: ObservableObject {
                 LibraryState.shared.apply(.playlistItemRemoved(itemID: item.id, playlistID: playlist.id))
             }
         }
+        for item in favorites {
+            removeDownloadedCopy(of: item)
+            LibraryState.shared.apply(.favorite(item, false))
+        }
         if let email { MusicBackend.shared.scrobbleService.dropPending(artist: email) }
+    }
+
+    private func removeDownloadedCopy(of item: MediaItem) {
+        defer { OfflineDownloadManager.forgetDownload(remoteID: item.id) }
+        guard let copy = OfflineDownloadManager.localURL(forRemoteID: item.id),
+              OfflineDownloadManager.isDownloadedCopy(localPath: copy.path) else { return }
+        do {
+            try FileManager.default.removeItem(at: copy)
+            OfflineDownloadManager.forgetDownload(localPath: copy.path)
+        } catch {
+            NSLog("Create sign-out could not delete %@: %@", copy.lastPathComponent, error.localizedDescription)
+        }
     }
 
     func deleteAccount() async throws {
