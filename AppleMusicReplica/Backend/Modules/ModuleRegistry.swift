@@ -187,14 +187,13 @@ final class ModuleRegistry: ObservableObject {
 
     private func applyTracker() {
         guard let module = ModuleRoles.active(.trackers, in: installed).first,
-              let object = try? engine.moduleObject(module.moduleID) else {
+              engine.isInstalled(module.moduleID) else {
             TrackerAPI.shared = TrackerAPI()
             TrackLinkResolver.linkResolver = nil
             return
         }
         func url(_ key: String) -> URL? {
-            guard let value = object.objectForKeyedSubscript(key), value.isString else { return nil }
-            return URL(string: value.toString())
+            engine.text(moduleID: module.moduleID, key: key).flatMap(URL.init(string:))
         }
         TrackerAPI.shared = TrackerAPI(configuration: .init(
             trackerBaseURL: url("trackerBaseURL"),
