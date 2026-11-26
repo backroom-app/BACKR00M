@@ -62,6 +62,7 @@ struct ProviderHealth: Sendable, Equatable {
         lastError = error
         if consecutiveFailures >= Self.failuresBeforeBench {
             benchedUntil = now.addingTimeInterval(Self.benchSeconds)
+            consecutiveFailures = 0
         }
     }
 }
