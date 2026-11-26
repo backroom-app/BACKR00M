@@ -6,7 +6,7 @@ final class AppleStoreLookup {
     static let shared = AppleStoreLookup()
 
     private static let batchSize = 50
-    private static let freshFor: TimeInterval = 7 * 24 * 60 * 60
+    private nonisolated static let freshFor: TimeInterval = 7 * 24 * 60 * 60
 
     private let items = Store<String, MediaItem>(StorePolicy(
         name: "AppleStoreRows",
