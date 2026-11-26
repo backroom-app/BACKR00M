@@ -92,6 +92,15 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(order.position(appleID: "b", key: "kb"), 0)
     }
 
+    func testRecentSearchWithALineBreakStaysOneTerm() {
+        let raw = RecentSearches.remembering("frank\nocean", in: "") ?? ""
+        XCTAssertEqual(RecentSearches.list(from: raw), ["frank ocean"])
+    }
+
+    func testRemovingARecentSearchDropsOnlyThatTerm() {
+        XCTAssertEqual(RecentSearches.removing("b", from: "a\nb\nc"), "a\nc")
+    }
+
     // MARK: CatalogMerge identity
 
     func testLeadingArtist() {
