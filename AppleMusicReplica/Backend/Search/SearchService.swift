@@ -603,8 +603,7 @@ final class SearchService: ObservableObject {
         return t.trimmingCharacters(in: .whitespaces) + "|" + song.artistName.lowercased()
     }
 
-    private static let variantWords = ["mixed", "remix", "sped up", "slowed", "live", "instrumental",
-                                       "acapella", "a cappella", "edit", "acoustic"]
+    private static let variantWords = CatalogMerge.otherVersionWords.union(["edit"]).sorted()
 
     static func isVariant(_ song: MediaItem) -> Bool {
         song.title.range(of: #"(?i)[\(\[\-][^\)\]]*\b("# + variantWords.joined(separator: "|") + #")\b"#,
