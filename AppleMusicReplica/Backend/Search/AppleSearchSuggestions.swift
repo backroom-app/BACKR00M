@@ -1,13 +1,9 @@
 import Foundation
 import os
 
-/// Apple's search suggestions, album facts and artist facts. The app makes no Apple
-/// request itself: pages and catalog-API calls go through an added web module
-/// (`ModuleRegistry.webPage` / `ampGet`); without one, everything here is empty.
 @MainActor
 final class AppleSearchSuggestions {
     static let shared = AppleSearchSuggestions()
-
 
     private struct Refused: Error {}
 
@@ -21,20 +17,14 @@ final class AppleSearchSuggestions {
     private let storefront = "us"
     private let language = "en-US"
 
-    /// The resource kinds the web player asks for, verbatim from its bundle.
     private nonisolated static let suggestionTypes = [
         "activities", "artists", "albums", "editorial-items", "music-movies",
         "music-videos", "playlists", "record-labels", "songs", "stations",
         "tv-episodes",
     ]
 
-
     private init() {}
 
-    // MARK: - Suggestions
-
-    /// Terms to offer for a partial query, in Apple's order. Empty when
-    /// unavailable — callers draw nothing rather than reporting a failure.
     func suggestions(for rawQuery: String) async -> [String] {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query.count >= 2 else { return [] }
@@ -46,8 +36,6 @@ final class AppleSearchSuggestions {
         }) ?? []
     }
 
-    /// `nil` means "the token was refused" (worth a refresh); `[]` means the
-    /// call worked and Apple had nothing to suggest.
     private func fetch(query: String) async -> [String]? {
         var components = URLComponents()
         components.queryItems = Self.queryItems(for: query, language: language)
@@ -56,9 +44,6 @@ final class AppleSearchSuggestions {
         return Self.terms(in: data)
     }
 
-    /// The exact parameter set the web player sends. Built by hand rather than
-    /// with `URLQueryItem` because the bracketed keys (`limit[results:terms]`)
-    /// must reach Apple as written; only the term itself is escaped.
     nonisolated static func queryItems(for query: String, language: String) -> [URLQueryItem] {
         var pairs = [
             "term=\(query)",
@@ -81,8 +66,6 @@ final class AppleSearchSuggestions {
         }
     }
 
-
-    /// The `terms` entries of a suggestions payload, in Apple's order.
     nonisolated static func terms(in data: Data) -> [String] {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let results = root["results"] as? [String: Any],
@@ -98,8 +81,6 @@ final class AppleSearchSuggestions {
         return await ModuleRegistry.shared.webPage(String(address.dropFirst("https://music.apple.com/".count)))
     }
 
-    // MARK: - Artist facts (the ⓘ panel)
-
     /// Born / From exactly as the web player's ⓘ panel shows them. The panel
     /// is hydrated client-side from one amp-api call —
     /// `v1/catalog/{sf}/artists/{id}?extend=bornOrFormed,origin` — which the
@@ -112,28 +93,19 @@ final class AppleSearchSuggestions {
         return Self.facts(in: data)
     }
 
-    /// One authed amp-api GET under `v1/catalog/{sf}/`; nil on any failure.
     private func ampData(_ pathAndQuery: String) async -> Data? {
         let sep = pathAndQuery.contains("?") ? "&" : "?"
         return await ModuleRegistry.shared.ampGet("\(storefront)/\(pathAndQuery)\(sep)l=\(language)&platform=web")
     }
 
-    // MARK: - Album facts (header line + description)
-
-    /// What Apple's album page shows that the iTunes lookup does not carry:
-    /// the "Genre · Year · Lossless" line and the editorial description.
     struct AlbumFacts: Sendable, Codable {
         var headerLine: String?
         var notes: String?
-        /// The album page's own cover, full-size (og:image with the crop undone).
         var artworkURL: String?
-        /// Basename of the saved cover in the Artwork folder (set once applied).
         var artworkFile: String?
     }
 
     func albumFacts(albumID: String) async -> AlbumFacts? {
-        // Both at once: they are independent, and one after the other cost a
-        // full extra round trip on every album opened for the first time.
         async let amp = ampData("albums/\(albumID)")
         // The notes and cover are on the public album page even when the
         // amp-api answers without them (or not at all).
@@ -162,8 +134,6 @@ final class AppleSearchSuggestions {
         return String(url[..<slash]) + "/1400x1400bb.jpg"
     }
 
-    /// The album page's description: `<p data-testid="truncate-text" ...>`
-    /// with `<i>` for titles and blank lines between paragraphs.
     nonisolated static func pageNotes(in html: String) -> String? {
         guard let regex = try? NSRegularExpression(
                 pattern: #"<p[^>]*data-testid="truncate-text"[^>]*>(.*?)</p>"#,
@@ -174,9 +144,6 @@ final class AppleSearchSuggestions {
         return text.isEmpty ? nil : text
     }
 
-    /// Same facts for an album saved to the library: the rows keep only the
-    /// iTunes TRACK id, so one lookup finds the collection (and, if the amp-api
-    /// is down, still yields iTunes' own genre + year for the line).
     func albumFacts(forTrackID trackID: String) async -> AlbumFacts? {
         guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(trackID)"),
               let (data, _) = try? await URLSession.shared.data(from: url),
@@ -197,13 +164,9 @@ final class AppleSearchSuggestions {
            let sibling = await siblingEditionNotes(title: name, artistID: artistID, excluding: collection) {
             facts = facts ?? AlbumFacts()
             facts?.notes = sibling.notes
-            // Same album, so the edition that carries the notes also carries
-            // the cover the owner expects when the saved edition's differs.
             let siblingArt = sibling.art
             if let siblingArt { facts?.artworkURL = siblingArt }
         }
-        // Resolved but empty is an answer too: callers cache it so an album
-        // with no notes isn't re-fetched on every open.
         return facts ?? AlbumFacts()
     }
 
@@ -214,7 +177,6 @@ final class AppleSearchSuggestions {
               let (data, _) = try? await URLSession.shared.data(from: url),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let results = root["results"] as? [[String: Any]] else { return nil }
-        // Cap the page fetches: each is ~500KB.
         let editions = results.filter {
             ($0["collectionId"] as? Int).map { $0 != id } == true
                 && ($0["collectionName"] as? String)?.caseInsensitiveCompare(title) == .orderedSame
@@ -227,7 +189,6 @@ final class AppleSearchSuggestions {
         }
         return nil
     }
-
 
     nonisolated static func albumFacts(in data: Data) -> AlbumFacts? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -242,8 +203,6 @@ final class AppleSearchSuggestions {
                           notes: raw.map(plainMarkdown).flatMap { $0.isEmpty ? nil : $0 })
     }
 
-    /// Apple's notes are HTML (`<i>Title</i>`, `<br>`): keep italics as the
-    /// markdown AlbumDescription renders, drop every other tag.
     nonisolated static func plainMarkdown(_ html: String) -> String {
         html.replacingOccurrences(of: "</?(i|em)>", with: "*", options: .regularExpression)
             .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
@@ -254,7 +213,6 @@ final class AppleSearchSuggestions {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// `bornOrFormed` / `origin` out of a catalog-artists payload.
     nonisolated static func facts(in data: Data) -> (born: String?, from: String?) {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let artist = (root["data"] as? [[String: Any]])?.first,
