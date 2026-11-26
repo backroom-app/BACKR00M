@@ -64,6 +64,14 @@ final class SavedFile<Value>: Sendable {
         var isLoaded = false
         var pending: Value?
         var isQueued = false
+        var isDamaged = false
+        var isUnreachable = false
+    }
+
+    private enum Read {
+        case found(Value?)
+        case damaged(Value?)
+        case unreachable
     }
 
     let url: URL
@@ -84,6 +92,7 @@ final class SavedFile<Value>: Sendable {
         self.format = format
         let registered = registry.isTracked(url) && backupURL == registry.backupURL(url.lastPathComponent)
         self.registry = registered ? registry : nil
+        if registered { registry.watch(self, as: url.lastPathComponent) }
     }
 
     var value: Value? {
@@ -125,31 +134,67 @@ final class SavedFile<Value>: Sendable {
                 s.pending = nil
                 s.memory = nil
                 s.isLoaded = true
+                s.isDamaged = false
+                s.isUnreachable = false
                 try? FileManager.default.removeItem(at: url)
             }
         }
     }
 
     private func loaded(_ s: inout State) -> Value? {
-        if !s.isLoaded {
-            s.memory = read()
+        guard !s.isLoaded else { return s.memory }
+        switch read() {
+        case .found(let value):
+            s.memory = value
             s.isLoaded = true
+            s.isDamaged = false
+            s.isUnreachable = false
+        case .damaged(let value):
+            s.memory = value
+            s.isLoaded = true
+            s.isDamaged = true
+            s.isUnreachable = false
+        case .unreachable:
+            s.memory = nil
+            s.isUnreachable = true
         }
         return s.memory
     }
 
-    private func read() -> Value? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+    private func read() -> Read {
+        let name = url.lastPathComponent
+        let data: Data
         do {
-            return try format.decode(data)
+            data = try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return .found(nil)
         } catch {
-            let name = url.lastPathComponent
+            SavedFiles.report("saved cannot open \(name)", "\(name) could not be opened: \(error.localizedDescription)")
+            return .unreachable
+        }
+        do {
+            return .found(try format.decode(data))
+        } catch {
             if let backup = try? Data(contentsOf: backupURL), let value = try? format.decode(backup) {
                 SavedFiles.report("saved read backup \(name)", "\(name) is unreadable, loaded the backup copy: \(error.localizedDescription)")
-                return value
+                return .damaged(value)
             }
             SavedFiles.report("saved unreadable \(name)", "\(name) is unreadable and has no readable backup: \(error.localizedDescription)")
-            return nil
+            return .damaged(nil)
+        }
+    }
+
+    private func setDamagedFileAside() -> Bool {
+        let fm = FileManager.default
+        let aside = url.appendingPathExtension("unreadable")
+        do {
+            if fm.fileExists(atPath: aside.path) { try fm.removeItem(at: aside) }
+            if fm.fileExists(atPath: url.path) { try fm.moveItem(at: url, to: aside) }
+            return true
+        } catch {
+            SavedFiles.report("saved not set aside \(url.lastPathComponent)",
+                              "\(url.lastPathComponent) is unreadable and could not be kept aside, so it was not saved: \(error.localizedDescription)")
+            return false
         }
     }
 
@@ -177,13 +222,23 @@ final class SavedFile<Value>: Sendable {
         }
         #endif
         disk.withLock { _ in
-            let next = state.withLock { s -> Value? in
+            let (next, damaged, unreachable) = state.withLock { s -> (Value?, Bool, Bool) in
                 let next = s.pending
                 s.pending = nil
                 s.isQueued = false
-                return next
+                if s.isUnreachable { s.isLoaded = false }
+                return (next, s.isDamaged, s.isUnreachable)
             }
             guard let next else { return }
+            guard !unreachable else {
+                SavedFiles.report("saved skipped \(url.lastPathComponent)",
+                                  "\(url.lastPathComponent) was not saved: it could not be opened, so saving would replace it")
+                return
+            }
+            if damaged {
+                guard setDamagedFileAside() else { return }
+                state.withLock { $0.isDamaged = false }
+            }
             let token = Activity.begin(.saving, "", .url(url))
             defer { Activity.end(token) }
             do {
@@ -199,6 +254,18 @@ final class SavedFile<Value>: Sendable {
                 }
             } catch {
                 SavedFiles.report("saved write failed \(url.lastPathComponent)", "\(url.lastPathComponent) was not saved: \(error.localizedDescription)")
+            }
+        }
+    }
+}
+
+extension SavedFile: AppDataFile {
+    func reloadFromDisk() {
+        disk.withLock { _ in
+            state.withLock { s in
+                s.pending = nil
+                s.memory = nil
+                s.isLoaded = false
             }
         }
     }
