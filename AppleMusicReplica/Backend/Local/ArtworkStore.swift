@@ -355,10 +355,8 @@ enum ArtworkStore {
 
     @discardableResult
     static func applyArtworkPass() -> Bool {
-        var entries = DatabaseStore.loadEntries()
-        guard !entries.isEmpty else { return false }
-        let changed = reconcileArtwork(&entries)
-        if changed { DatabaseStore.persist(entries: entries) }
+        guard !DatabaseStore.loadEntries().isEmpty else { return false }
+        let changed = DatabaseStore.mutate { _ = reconcileArtwork(&$0) }
         removeUnreferencedArtwork()
         return changed
     }
