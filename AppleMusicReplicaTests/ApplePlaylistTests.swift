@@ -38,4 +38,10 @@ final class ApplePlaylistTests: XCTestCase {
             + #"{"id":"track-list - b","items":[{"contentDescriptor":{"kind":"musicVideo","identifiers":{"storeAdamID":"9"}}}]}]}}]}"#
         XCTAssertEqual(ApplePlaylistStore.parse(page(json), id: "pl.1")?.trackIDs, [])
     }
+
+    func testPageWithoutTitleHasNoTitle() {
+        let json = #"{"data":[{"data":{"sections":["#
+            + #"{"id":"track-list - b","items":[{"contentDescriptor":{"kind":"song","identifiers":{"storeAdamID":"1"}}}]}]}}]}"#
+        XCTAssertEqual(ApplePlaylistStore.parse(page(json), id: "pl.1")?.title ?? "row title", "row title")
+    }
 }
