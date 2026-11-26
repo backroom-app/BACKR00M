@@ -1294,6 +1294,11 @@ final class OfflineDownloadManager: ObservableObject {
         let label: String
         let items: [MediaItem]
         var automatic: Bool? = nil
+        var attempts: Int? = nil
+    }
+
+    nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>) -> PendingBatch? {
+        nil
     }
     private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
 
