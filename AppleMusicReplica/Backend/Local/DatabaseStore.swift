@@ -1136,7 +1136,7 @@ final class OfflineDownloadManager: ObservableObject {
         }
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
 
-        if writes == nil { Self.uncancel(ids: [item.id]) }
+        if writes == nil { Self.userAskedFor(ids: [item.id]) }
         guard !Self.isRemovedFromLibrary(item.id) else { return nil }
         if writes == nil, destination == .library, item.source.isStream {
             DatabaseStore.addToLibrary([item])
@@ -1367,15 +1367,32 @@ final class OfflineDownloadManager: ObservableObject {
         storePendingBatches(pendingBatches().filter { $0.id != id })
     }
 
-    private nonisolated static let cancelledIDs = Locked(Set<String>())
+    private nonisolated static let removedSongsFile = SavedFile<[String]>("Removed Songs.json", format: .json)
+    private nonisolated static let cancelledIDs = Locked<Set<String>?>(nil)
+
+    private nonisolated static func withRemoved<T>(_ body: (inout Set<String>) -> T) -> T {
+        cancelledIDs.withLock { cached in
+            var removed = cached ?? Set(removedSongsFile.value ?? [])
+            let before = removed
+            let out = body(&removed)
+            cached = removed
+            if removed != before { removedSongsFile.save(removed.sorted()) }
+            return out
+        }
+    }
 
     nonisolated static func isRemovedFromLibrary(_ id: String) -> Bool {
-        cancelledIDs.withLock { $0.contains(id) }
+        withRemoved { $0.contains(id) }
+    }
+
+    static func userAskedFor(ids: [String]) {
+        uncancel(ids: ids)
+        AutoLibraryDownloader.allowAgain(ids: ids)
     }
 
     nonisolated static func cancelDownloads(ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        cancelledIDs.withLock { $0.formUnion(ids) }
+        withRemoved { $0.formUnion(ids) }
         storePendingBatches(pendingBatches().compactMap { batch in
             let kept = batch.items.filter { !ids.contains($0.id) }
             return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic, attempts: batch.attempts)
@@ -1393,7 +1410,7 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     nonisolated static func uncancel(ids: [String]) {
-        cancelledIDs.withLock { $0.subtract(ids) }
+        withRemoved { $0.subtract(ids) }
     }
 
     private func clearJobs(_ ids: Set<String>) {
@@ -1434,8 +1451,7 @@ final class OfflineDownloadManager: ObservableObject {
                        automatic: Bool = false) async {
         let filtered = keepLatestOnly ? Self.filterLatestVersions(items) : items
         if resumeID == nil, !automatic {
-            Self.uncancel(ids: filtered.map(\.id))
-            AutoLibraryDownloader.allowAgain(ids: filtered.map(\.id))
+            Self.userAskedFor(ids: filtered.map(\.id))
         }
         let items = filtered.filter { !Self.isRemovedFromLibrary($0.id) }
         guard !items.isEmpty else { return }
