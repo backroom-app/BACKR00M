@@ -69,6 +69,23 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(out.map(\.id), [remix.id, plain.id])
     }
 
+    func testAskingForTheRemixKeepsItOnTop() {
+        let remix = song("Nights (Remix)")
+        let plain = song("Nights")
+        let out = SearchService.demoteVariants([plain, remix], query: "nights remix")
+        XCTAssertEqual(out.map(\.id), [remix.id, plain.id])
+    }
+
+    func testAskingForTheLiveTakeKeepsItInItsRankedRow() {
+        let live = song("Nights (Live)")
+        let plain = song("Nights")
+        let rows = SearchService.buildRows(
+            ranked: [AppleSearchRanking.CatalogItem(kind: "song", id: "x", title: live.title, subtitle: "", artworkURL: nil, url: nil, key: CatalogMerge.matchKey(live), isExplicit: false)],
+            songs: [live, plain], albums: [], query: "nights live")
+        guard case .song(let first)? = rows.first else { return XCTFail("no song row") }
+        XCTAssertEqual(first.id, live.id)
+    }
+
     // MARK: CatalogMerge identity
 
     func testLeadingArtist() {
