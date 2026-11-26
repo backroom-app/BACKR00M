@@ -196,6 +196,12 @@ custom_rules:
     excluded: "Backend/Search/(CatalogIdentity|SearchProvider|PlaybackResolver)\\.swift"
     message: "leadingArtist / primaryArtistName cut band names (Tyler, The Creator) and are only for matching; show the full artist credit."
     severity: error
+  no_sleep_poll:
+    name: "Sleep polling"
+    regex: "\\b(for|while)\\b[^\\n{]*\\{\\s*(try\\??\\s+)?await Task\\.sleep"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Polling hides a missing event: await the task that finishes, with Work.value(of:within:) for a time limit."
+    severity: error
   one_version_words:
     name: "Own list of version words"
     regex: "\"karaoke\""

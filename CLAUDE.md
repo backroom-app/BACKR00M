@@ -62,6 +62,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | A cancelled request is not a failure: check it with `error.isCancellation` (Backend Search, Modules, Create, Support) | swiftlint `one_cancellation_check` |
 | A module's quality is picked only by `ModuleEngine.quality` (saved choice, then the module's default, then its last option) | swiftlint `one_module_quality` |
 | The cut lead-artist name (`CatalogMerge.leadingArtist`, `MediaItem.primaryArtistName`) is only for matching; screens show the full artist credit | swiftlint `cut_artist_only_for_matching` |
+| Waiting for a task with a time limit goes through `Work.value(of:within:)` (it gives up at the limit even when the task cannot be cancelled); no sleep-polling loops (Backend Search, Modules, Create, Support) | swiftlint `no_sleep_poll` |
 | Words that mark another version of a song (remix, live, unplugged, ...) live only in `CatalogMerge.otherVersionWords` (CatalogIdentity.swift); callers add extras with `.union` (Backend Search, Modules, Create, Support) | swiftlint `one_version_words` |
 | Web text scraped from pages is cleaned only by `HTMLText` (Backend Search, Modules, Create, Support) | swiftlint `one_html_text` |
 | No new code comments | pre-write hook; swiftlint `no_comments_in_cleaned_files` for the Backend files already cleaned (Create, Support, most of Search and Modules) |
