@@ -304,6 +304,15 @@ extension MediaItem {
         }
     }
 
+    var sourceIdentity: String {
+        switch source {
+        case .localFile: return "local"
+        case .createTrack: return "create"
+        case .moduleTrack(let moduleID, _): return "module.\(moduleID)"
+        case .catalogTrack(let provider, _, _): return "catalog.\(provider)"
+        }
+    }
+
     var sourceLabel: String {
         switch source {
         case .localFile:
