@@ -67,4 +67,23 @@ final class AlbumFactsTests: XCTestCase {
     func testRowWithoutChosenCoverMayTakeApplesCover() {
         XCTAssertFalse(AlbumFactsStore.hasOwnCover(catalogRow("catalog.itunes:1"), overrides: [:]))
     }
+
+    @MainActor
+    func testCoverNeverDownloadedIsStillMissing() {
+        let facts = Apple.AlbumFacts(headerLine: "Pop", notes: nil, artworkURL: "https://example.com/a.jpg", artworkFile: nil)
+        XCTAssertTrue(AlbumFactsStore.coverMissing(facts, fileExists: { _ in true }))
+    }
+
+    @MainActor
+    func testCoverWhoseFileIsGoneIsMissing() {
+        let facts = Apple.AlbumFacts(headerLine: nil, notes: nil, artworkURL: "https://example.com/a.jpg", artworkFile: "a.jpg")
+        XCTAssertTrue(AlbumFactsStore.coverMissing(facts, fileExists: { _ in false }))
+    }
+
+    @MainActor
+    func testSavedCoverOrNoCoverIsNotMissing() {
+        let saved = Apple.AlbumFacts(headerLine: nil, notes: nil, artworkURL: "https://example.com/a.jpg", artworkFile: "a.jpg")
+        XCTAssertFalse(AlbumFactsStore.coverMissing(saved, fileExists: { _ in true }))
+        XCTAssertFalse(AlbumFactsStore.coverMissing(Apple.AlbumFacts(), fileExists: { _ in false }))
+    }
 }
