@@ -1402,12 +1402,15 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
+    nonisolated static func resumable(_ batches: [PendingBatch], autoDownloadOn: Bool) -> [PendingBatch] {
+        batches.filter { $0.automatic != true || autoDownloadOn }
+    }
+
     func resumePendingBatches() async {
-        for batch in Self.pendingBatches() {
-            if batch.automatic == true, !ModSettings.shared.autoDownloadLibrary {
-                Self.removePendingBatch(batch.id)
-                continue
-            }
+        let saved = Self.pendingBatches()
+        let run = Self.resumable(saved, autoDownloadOn: ModSettings.shared.autoDownloadLibrary)
+        for batch in saved where !run.contains(where: { $0.id == batch.id }) { Self.removePendingBatch(batch.id) }
+        for batch in run {
             await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false,
                                 resuming: batch.id, automatic: batch.automatic == true)
         }

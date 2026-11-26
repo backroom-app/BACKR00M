@@ -36,4 +36,13 @@ final class DownloadBatchTests: XCTestCase {
         let batch = OfflineDownloadManager.PendingBatch(id: first, label: "Album", items: [song("a")], attempts: 2)
         XCTAssertNil(OfflineDownloadManager.remainingBatch(batch, failedIDs: ["a"]))
     }
+
+    func testLaunchResumesOnlyBatchesTheUserStarted() {
+        var automatic = OfflineDownloadManager.PendingBatch(id: first, label: "Library", items: [song("a")])
+        automatic.automatic = true
+        let mine = OfflineDownloadManager.PendingBatch(id: second, label: "Album", items: [song("b")])
+        for on in [true, false] {
+            XCTAssertEqual(OfflineDownloadManager.resumable([automatic, mine], autoDownloadOn: on).map(\.id), [second])
+        }
+    }
 }
