@@ -168,4 +168,17 @@ final class SearchLogicTests: XCTestCase {
         let doubled = #"{"bio":"First.\\nSecond."}"#
         XCTAssertEqual(AppleArtistPageFetch.parseBio(doubled), "First.\nSecond.")
     }
+    func testMixedCutStaysApartFromThePlainSong() {
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Pink + White (Mixed)", artist: "Frank Ocean"),
+                          CatalogMerge.matchKey(title: "Pink + White", artist: "Frank Ocean"))
+    }
+
+    func testNumberedPartsStayApart() {
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Shine On You Crazy Diamond (Parts I-V)", artist: "Pink Floyd"),
+                          CatalogMerge.matchKey(title: "Shine On You Crazy Diamond (Parts VI-IX)", artist: "Pink Floyd"))
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Symphony - Part 1 - Remastered", artist: "Artist"),
+                          CatalogMerge.matchKey(title: "Symphony - Part 2 - Remastered", artist: "Artist"))
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Song (Pt. 2)", artist: "Artist"),
+                          CatalogMerge.matchKey(title: "Song", artist: "Artist"))
+    }
 }
