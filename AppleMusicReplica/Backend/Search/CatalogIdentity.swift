@@ -54,12 +54,13 @@ enum CatalogMerge {
         return output
     }
 
-    private static let variationMarkers: Set<String> = [
+    static let otherVersionWords: Set<String> = [
         "remix", "remixes", "rmx", "bootleg", "mashup", "rework",
-        "live", "acoustic", "unplugged", "instrumental", "karaoke",
-        "cover", "demo", "session", "sessions", "slowed", "sped", "mixed",
-        "part", "parts", "pt",
+        "live", "acoustic", "unplugged", "instrumental", "karaoke", "acapella", "cappella",
+        "cover", "demo", "session", "sessions", "slowed", "sped", "reverb", "nightcore", "8d", "mixed",
     ]
+
+    private static let variationMarkers = otherVersionWords.union(["part", "parts", "pt"])
 
     private static let releaseMarkers: Set<String> = [
         "remaster", "remastered", "remastering", "version", "edit", "mix",
