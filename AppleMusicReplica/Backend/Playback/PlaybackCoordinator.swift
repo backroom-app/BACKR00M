@@ -194,7 +194,8 @@ final class PlaybackCoordinator: ObservableObject {
                                  queue: queue.isEmpty ? [track] : queue,
                                  queuePosition: queue.isEmpty ? 0 : queuePosition,
                                  elapsed: clock.time,
-                                 queueDuration: duration > 0 ? duration : nil)
+                                 queueDuration: duration > 0 ? duration : nil,
+                                 shuffled: isShuffled)
         )
     }
 
@@ -214,6 +215,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard !restored.isEmpty else { return false }
         queue = restored
         queuePosition = min(max(saved.queuePosition, 0), queue.count - 1)
+        isShuffled = saved.shuffled
         currentTrack = queue[queuePosition]
         revalidateCurrentTrack()
         let knownDuration = saved.queueDuration ?? currentTrack?.duration ?? 0
@@ -1021,6 +1023,7 @@ final class PlaybackCoordinator: ObservableObject {
         if isShuffled { queue = PlaybackRules.shuffleUpNext(queue, after: queuePosition) }
         cancelOverlap()
         schedulePreload()
+        if currentTrack != nil { persistSession() }
     }
 
     func setPlaying(_ playing: Bool) {
