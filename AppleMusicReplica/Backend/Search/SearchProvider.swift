@@ -119,10 +119,8 @@ enum ArtistLogo {
     }
 
     private static var cacheDir: URL {
-        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("ArtistLogos", isDirectory: true)
-        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-        return base
     }
 
     static func cachedFile(artistID: String) -> URL? {
@@ -142,6 +140,7 @@ enum ArtistLogo {
               UIImage(data: data) != nil else {
             return nil
         }
+        try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
         let file = cacheDir.appendingPathComponent("\(artistID).png")
         guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
         return file
@@ -162,14 +161,6 @@ protocol SearchProvider: Sendable {
     func artistAlbums(_ artistID: String) async throws -> [OnlineAlbum]
 
     func artistVideos(_ artistID: String) async throws -> [OnlineVideo]
-}
-
-extension SearchProvider {
-    func searchAlbums(_ query: String, limit: Int) async throws -> [OnlineAlbum] { [] }
-    func albumTracks(_ album: OnlineAlbum) async throws -> [MediaItem] { [] }
-    func artistSongs(_ artistID: String) async throws -> [MediaItem] { [] }
-    func artistAlbums(_ artistID: String) async throws -> [OnlineAlbum] { [] }
-    func artistVideos(_ artistID: String) async throws -> [OnlineVideo] { [] }
 }
 
 enum SearchError: LocalizedError {
