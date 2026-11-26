@@ -2,6 +2,23 @@ import Foundation
 
 enum PlaybackRules {
     static func queueOrder(_ items: [MediaItem], startingWith track: MediaItem, shuffled: Bool) -> [MediaItem] {
-        items
+        guard shuffled, let start = items.firstIndex(where: { $0.id == track.id }) else {
+            return shuffled ? items.shuffled() : items
+        }
+        var rest = items
+        let first = rest.remove(at: start)
+        return [first] + rest.shuffled()
+    }
+
+    static func shuffleUpNext(_ queue: [MediaItem], after position: Int) -> [MediaItem] {
+        let upNext = min(max(position + 1, 0), queue.count)
+        return Array(queue[..<upNext]) + queue[upNext...].shuffled()
+    }
+
+    static func upcomingIndex(position: Int, count: Int, repeatMode: PlaybackCoordinator.RepeatMode) -> Int? {
+        guard count > 0, repeatMode != .one else { return nil }
+        let candidate = position + 1
+        if candidate < count { return candidate }
+        return repeatMode == .all ? 0 : nil
     }
 }

@@ -45,7 +45,6 @@ final class PlaybackCoordinator: ObservableObject {
     private var overlapGeneration = 0
     private var overlapResolving = false
     private var currentPlayerItem: AVPlayerItem?
-    private var shuffleNext: Int?
     private struct OverlapState {
         var incoming: AVPlayer
         var incomingItem: AVPlayerItem
@@ -243,7 +242,7 @@ final class PlaybackCoordinator: ObservableObject {
 
 
     func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil,
-              startAt: TimeInterval = 0) async throws {
+              startAt: TimeInterval = 0, shuffle: Bool? = nil) async throws {
         let signpost = LaunchProbe.signposter.beginInterval("Play start", id: LaunchProbe.signposter.makeSignpostID())
         defer { LaunchProbe.signposter.endInterval("Play start", signpost) }
         var track = AlbumFactsStore.resolved(track)
@@ -254,9 +253,10 @@ final class PlaybackCoordinator: ObservableObject {
         resolvingPlayGeneration = myGen
         cancelOverlap()
         defer { finishResolving(myGen) }
+        if let shuffle { isShuffled = shuffle }
         if let newQueue {
-            queue = newQueue
-            queuePosition = newQueue.firstIndex(where: { $0.id == track.id }) ?? 0
+            queue = PlaybackRules.queueOrder(newQueue, startingWith: track, shuffled: isShuffled)
+            queuePosition = queue.firstIndex(where: { $0.id == track.id }) ?? 0
         } else if queue.isEmpty {
             queue = [track]
             queuePosition = 0
@@ -280,7 +280,7 @@ final class PlaybackCoordinator: ObservableObject {
         amrTimingLog("\"\(track.title)\" engine started at \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms")
         timingTapAt = tapAt
         guard myGen == playGeneration else { return }
-        ensureShuffleNext()
+        schedulePreload()
         wireRemoteCommandsIfNeeded()
         startTicker()
         scrobbles.playbackStarted(track: track)
@@ -299,10 +299,9 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
 
-    private func beginOverlap(track: MediaItem, index: Int, url: URL, window: TimeInterval, consumePeek: Bool) throws {
+    private func beginOverlap(track: MediaItem, index: Int, url: URL, window: TimeInterval) throws {
         guard let old = avPlayer else { throw PlaybackError(reason: "No current engine") }
         cancelOverlap()
-        if consumePeek { shuffleNext = nil }
         try configureAudioSession()
         let item = makePlayerItem(for: url)
         item.audioTimePitchAlgorithm = .varispeed
@@ -337,7 +336,6 @@ final class PlaybackCoordinator: ObservableObject {
         guard let st = overlap else { return }
         overlap = nil
         overlapEndObserver = nil
-        shuffleNext = nil
         if let prev = currentTrack, prev.id != st.track.id {
             playHistory.record(prev,
                                secondsListened: max(currentTrackListenedSeconds, clock.time),
@@ -356,7 +354,7 @@ final class PlaybackCoordinator: ObservableObject {
         lastReportedTime = currentTime
         pendingSeekTarget = nil
         seekIssuedAt = nil
-        ensureShuffleNext()
+        schedulePreload()
         st.incoming.volume = SystemVolume.playerVolume(for: volume)
         avEndObserver?.cancel()
         avEndObserver = NotificationCenter.default
@@ -404,7 +402,7 @@ final class PlaybackCoordinator: ObservableObject {
             do {
                 let url = try await playbackURL(for: target)
                 guard gen == overlapGeneration, overlap == nil, avPlayer != nil else { return }
-                try beginOverlap(track: target, index: idx, url: url, window: window, consumePeek: true)
+                try beginOverlap(track: target, index: idx, url: url, window: window)
             } catch {
                 overlapExhaustedTrackID = track.id
             }
@@ -508,15 +506,11 @@ final class PlaybackCoordinator: ObservableObject {
         }
         var ahead: [MediaItem] = []
         if repeatMode != .one {
-            if isShuffled {
-                if let next = previewNext() { take(next, into: &ahead) }
-            } else {
-                for k in 1...size {
-                    let i = queuePosition + k
-                    if i < n { take(queue[i], into: &ahead) }
-                    else if wrap { take(queue[i % n], into: &ahead) }
-                    else { break }
-                }
+            for k in 1...size {
+                let i = queuePosition + k
+                if i < n { take(queue[i], into: &ahead) }
+                else if wrap { take(queue[i % n], into: &ahead) }
+                else { break }
             }
         }
         var behind: [MediaItem] = []
@@ -856,8 +850,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard !currentTrackMissing else { return }
         scrobbles.playbackEnded(completed: false)
         guard !queue.isEmpty else { return }
-        let isLast = repeatMode == .off && (queue.count == 1
-            || (!isShuffled && queuePosition >= queue.count - 1))
+        let isLast = repeatMode == .off && queuePosition >= queue.count - 1
         if isLast {
             seek(to: 0)
             pause()
@@ -936,8 +929,7 @@ final class PlaybackCoordinator: ObservableObject {
         if startIfIdle(items) { return }
         queue.append(contentsOf: items)
         cancelOverlap()
-        shuffleNext = nil
-        ensureShuffleNext()
+        schedulePreload()
         persistSession()
     }
 
@@ -949,8 +941,7 @@ final class PlaybackCoordinator: ObservableObject {
         let item = queue.remove(at: a)
         queue.insert(item, at: b)
         cancelOverlap()
-        shuffleNext = nil
-        ensureShuffleNext()
+        schedulePreload()
         persistSession()
     }
 
@@ -959,8 +950,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard queue.indices.contains(idx) else { return }
         queue.remove(at: idx)
         cancelOverlap()
-        shuffleNext = nil
-        ensureShuffleNext()
+        schedulePreload()
         persistSession()
     }
 
@@ -995,29 +985,8 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
     }
 
-    private func ensureShuffleNext() {
-        defer { schedulePreload() }
-        if !isShuffled { shuffleNext = nil; return }
-        if validatedShuffleNext() != nil { return }
-        shuffleNext = nil
-        guard queue.count > 1 else { return }
-        var candidates = Set(queue.indices)
-        candidates.remove(queuePosition)
-        shuffleNext = candidates.randomElement()
-    }
-
-    private func validatedShuffleNext() -> Int? {
-        guard let s = shuffleNext, queue.indices.contains(s), s != queuePosition else { return nil }
-        return s
-    }
-
     private func upcomingIndex() -> Int? {
-        guard !queue.isEmpty else { return nil }
-        if repeatMode == .one { return nil }
-        if isShuffled { return validatedShuffleNext() }
-        let candidate = queuePosition + 1
-        if candidate < queue.count { return candidate }
-        return repeatMode == .all ? 0 : nil
+        PlaybackRules.upcomingIndex(position: queuePosition, count: queue.count, repeatMode: repeatMode)
     }
 
     func previewNext() -> MediaItem? {
@@ -1044,18 +1013,14 @@ final class PlaybackCoordinator: ObservableObject {
     func setQueue(_ tracks: [MediaItem], position: Int) {
         queue = tracks
         queuePosition = min(max(position, 0), max(tracks.count - 1, 0))
-        shuffleNext = nil
-        ensureShuffleNext()
+        schedulePreload()
     }
 
     func toggleShuffle() {
         isShuffled.toggle()
-        if isShuffled, let track = currentTrack {
-            queue.shuffle()
-            queuePosition = queue.firstIndex(where: { $0.id == track.id }) ?? 0
-        }
-        shuffleNext = nil
-        ensureShuffleNext()
+        if isShuffled { queue = PlaybackRules.shuffleUpNext(queue, after: queuePosition) }
+        cancelOverlap()
+        schedulePreload()
     }
 
     func setPlaying(_ playing: Bool) {
@@ -1118,33 +1083,11 @@ final class PlaybackCoordinator: ObservableObject {
             }
             guard !queue.isEmpty else { currentTrack = nil; currentTrackMissing = false; pause(); return }
         }
-        let count = queue.count
-        let nextIndex: Int?
         if repeatMode == .one, let track = currentTrack {
             Task { try? await play(track) }
             return
         }
-        if isShuffled {
-            if let peeked = validatedShuffleNext() {
-                nextIndex = peeked
-            } else {
-                var candidates = Set(0..<count)
-                candidates.remove(queuePosition)
-                nextIndex = candidates.randomElement() ?? 0
-            }
-            shuffleNext = nil
-        } else {
-            let candidate = queuePosition + 1
-            if candidate < count {
-                nextIndex = candidate
-            } else if repeatMode == .all {
-                nextIndex = 0
-            } else {
-                nextIndex = nil
-            }
-        }
-
-        guard let nextIndex else {
+        guard let nextIndex = upcomingIndex() else {
             pause()
             clock.time = duration
             return

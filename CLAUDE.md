@@ -25,6 +25,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Song ids for files come only from `DatabaseStore.localID(url)` (one spelling of the folder, so scans and saved data agree) | `scripts/one-local-id.sh` + `scripts/tests/one-local-id.test.sh` (gate) |
 | TODO.md states how many old-style cache, save, thread and state places are left (sum of the four baselines) | `scripts/shared-pieces-left.sh` + `scripts/tests/shared-pieces-left.test.sh` (gate) |
 | Play / Shuffle start only through `StartPlayback.album` | `scripts/one-start-playback.sh` + test (gate) |
+| Shuffle is the queue order (shuffled once, played top to bottom): shuffled orders come only from `PlaybackRules.queueOrder` / `PlaybackRules.shuffleUpNext` | swiftlint `one_shuffle_order` |
 | Artist pages use `ArtistSectionHeader`, `EraActionRow` and `ArtistPlayButton` | `scripts/artist-header-one-path.sh`, `scripts/artist-play-one-path.sh` + tests (gate) |
 | Favorite stars (menus and star buttons) come only from `FavoriteSymbol` | `scripts/favorite-symbol-one-path.sh` + `scripts/tests/favorite-symbol*.test.sh` (gate) |
 | Favorites live in `Favorites.json` (Music folder), a plain list of song paths; read and written only by `FavoritesFile` | `scripts/tests/favorites-file.test.sh` (gate) |
