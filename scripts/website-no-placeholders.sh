@@ -5,6 +5,10 @@ if grep -nF '{{' ./*.html; then
   echo "FAIL: unfilled {{placeholder}} left in website/*.html"
   status=1
 fi
+if grep -n -i -E 'your music\. your|your <em>room' ./*.html; then
+  echo "FAIL: the old slogan is back in website/"
+  status=1
+fi
 if grep -nF 'proton.me' ./*.html; then
   echo "FAIL: old proton.me address left in website/*.html"
   status=1
