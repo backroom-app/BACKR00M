@@ -55,7 +55,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Provider lists come from `SearchProviderID.allCases`; timing logs go through `amrTimingLog` (Backend Search, Modules, Create, Support) | swiftlint `no_hand_provider_list`, `one_timing_log` |
 | iTunes search and lookup requests go through `ITunesProvider.results` (Backend Search, Modules, Create, Support) | swiftlint `one_itunes_api` |
 | Web text scraped from pages is cleaned only by `HTMLText` (Backend Search, Modules, Create, Support) | swiftlint `one_html_text` |
-| No new code comments | pre-write hook |
+| No new code comments | pre-write hook; swiftlint `no_comments_in_cleaned_files` for the Backend files already cleaned (Create, Support, most of Search and Modules) |
 | Phone builds and tests queue on their own lock (`/tmp/amr-phone.lockfile` in `sign-install.sh` / `unit-tests.sh`): never wait with a `while pgrep` loop (the loops match each other and wait forever) | `scripts/no-build-wait-loops.sh` + test (gate) |
 | Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |
 | After a phone install, the owner gets "Build <time> is on your phone (latest change: ...)" plus a numbered check list | `scripts/hooks/after-install.py` + same test (gate) |

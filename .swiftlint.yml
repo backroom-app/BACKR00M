@@ -188,6 +188,13 @@ custom_rules:
     included: "Backend/(Search|Modules|Create|Support)/"
     message: "Call ITunesProvider.results (CatalogProviders.swift) so every Apple lookup shares one timeout, status check and encoding."
     severity: error
+  no_comments_in_cleaned_files:
+    name: "Comment in a cleaned file"
+    included: "Backend/(Create/|Support/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)"
+    regex: "//"
+    match_kinds: [comment, doccomment]
+    message: "No code comments. Name or type the code instead."
+    severity: error
   one_html_text:
     name: "Hand-decoded web text"
     regex: "&(amp|quot|lt|gt|apos|#39|#x27);"
