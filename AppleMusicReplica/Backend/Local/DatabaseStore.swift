@@ -1101,7 +1101,7 @@ final class OfflineDownloadManager: ObservableObject {
             if let artURL = item.artworkURL {
                 if artURL.isFileURL {
                     localCoverPath = artURL.path
-                } else if let artData = await fetchRemoteArt(from: artURL),
+                } else if let artData = await ArtworkStore.fetchRemoteArtwork(from: artURL),
                           !artData.isEmpty {
                     let albumKey = ArtworkStore.albumKey(for: item)
                         ?? (item.albumTitle ?? albumFolder)
@@ -1440,19 +1440,6 @@ final class OfflineDownloadManager: ObservableObject {
             hint = resolvedURLs[item.id]
         }
         return await download(item, resolvedStreamURL: hint, refreshAfter: false, writes: writes) != nil
-    }
-
-    private func fetchRemoteArt(from url: URL) async -> Data? {
-        for attempt in 0..<3 {
-            if attempt > 0 {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-            }
-            if let (data, _) = try? await URLSession.shared.data(from: url),
-               !data.isEmpty {
-                return data
-            }
-        }
-        return nil
     }
 
     private func updateProgress(id: String, fraction: Double) {
