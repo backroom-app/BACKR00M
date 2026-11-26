@@ -25,6 +25,7 @@ struct SavedPlaybackSession: Codable {
         self.queuePosition = try c.decodeIfPresent(Int.self, forKey: .queuePosition) ?? 0
         self.elapsed = try c.decodeIfPresent(TimeInterval.self, forKey: .elapsed) ?? 0
         self.queueDuration = try c.decodeIfPresent(TimeInterval.self, forKey: .queueDuration)
+        self.shuffled = try c.decodeIfPresent(Bool.self, forKey: .shuffled) ?? false
     }
 
     func rebasedToCurrentContainer() -> SavedPlaybackSession {
