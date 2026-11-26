@@ -86,9 +86,9 @@ enum CatalogMerge {
     static func normalizedTitle(_ raw: String) -> String {
         var text = raw.lowercased()
         text = droppingReleaseParentheticals(in: text)
-        if let dash = text.range(of: " - "),
-           namesOnlyARelease(text[dash.upperBound...]) {
-            text = String(text[text.startIndex..<dash.lowerBound])
+        while let dash = text.range(of: " - ", options: .backwards),
+              namesOnlyARelease(text[dash.upperBound...]) {
+            text = String(text[..<dash.lowerBound])
         }
         return words(text).joined(separator: " ")
     }
@@ -118,7 +118,8 @@ enum CatalogMerge {
     private static let variationMarkers: Set<String> = [
         "remix", "remixes", "rmx", "bootleg", "mashup", "rework",
         "live", "acoustic", "unplugged", "instrumental", "karaoke",
-        "cover", "demo", "session", "sessions", "slowed", "sped",
+        "cover", "demo", "session", "sessions", "slowed", "sped", "mixed",
+        "part", "parts", "pt",
     ]
 
     private static let releaseMarkers: Set<String> = [
