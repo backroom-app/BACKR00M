@@ -148,6 +148,12 @@ custom_rules:
     regex: "func stripTrackNumber"
     message: "Strip a leading track number with TrackNumberPrefix.stripped."
     severity: error
+  one_art_fetch:
+    name: "Second cover fetch"
+    regex: "func fetchRemoteArt\\w*\\("
+    excluded: "ArtworkStore\\.swift"
+    message: "Fetch covers with ArtworkStore.fetchRemoteArtwork (it rejects error pages)."
+    severity: error
   tracked_file_write:
     name: "Data file written around SavedFile"
     regex: "AppDataRegistry[^\\n]*\\.write\\("
