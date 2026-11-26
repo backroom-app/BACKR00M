@@ -462,18 +462,20 @@ final class SearchService: ObservableObject {
                 }
             }
 
-            group.addTask {
-                do {
-                    let hits = try await Work.deadline(.seconds(15)) {
-                        try await Self.moduleHits(query: query, limit: limit)
+            if !(health[.youtube]?.isBenched ?? false) {
+                group.addTask {
+                    do {
+                        let hits = try await Work.deadline(.seconds(15)) {
+                            try await Self.moduleHits(query: query, limit: limit)
+                        }
+                        return Outcome(
+                            id: .youtube,
+                            hits: SearchRelevance.deduped(hits),
+                            error: nil
+                        )
+                    } catch {
+                        return Outcome(id: .youtube, hits: nil, error: Self.describe(error))
                     }
-                    return Outcome(
-                        id: .youtube,
-                        hits: SearchRelevance.deduped(hits),
-                        error: nil
-                    )
-                } catch {
-                    return Outcome(id: .youtube, hits: nil, error: Self.describe(error))
                 }
             }
 
