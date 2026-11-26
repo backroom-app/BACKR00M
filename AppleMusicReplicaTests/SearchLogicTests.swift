@@ -351,4 +351,11 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(page.bornFacts.from, "Toronto")
         XCTAssertEqual(page.bornFacts.born, "1986")
     }
+
+    func testNullBackdropFallsBackToTheArtistImage() {
+        let json = #"{"data":[{"data":{"sections":[{"id":"ArtistDetailHeader - a","items":[{"colorBackdropArtwork":null,"#
+            + #""artwork":{"dictionary":{"url":"https://is1-ssl.mzstatic.com/image/thumb/a/{w}x{h}{c}.{f}"}}}]}]}}]}"#
+        let html = #"<script type="application/json" id="serialized-server-data">"# + json + "</script>"
+        XCTAssertNotNil(AppleArtistPageFetch.headerBackdrop(html))
+    }
 }
