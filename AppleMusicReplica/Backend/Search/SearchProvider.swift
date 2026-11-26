@@ -118,6 +118,8 @@ enum ArtistLogo {
         bundled[CatalogMerge.matchKey(title: artistName, artist: "")]
     }
 
+    private static let fallbackLogoHeight = 314
+
     private static var cacheDir: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("ArtistLogos", isDirectory: true)
@@ -132,7 +134,7 @@ enum ArtistLogo {
                          sourceHeight: Int?,
                          artistID: String) async -> URL? {
         guard template.host?.hasSuffix("mzstatic.com") == true else { return nil }
-        let height = max(1, sourceHeight ?? 314)
+        let height = max(1, sourceHeight ?? fallbackLogoHeight)
         guard let url = SearchHTTP.filled(template.absoluteString, width: 1200, height: height, format: "png") else { return nil }
         guard let (data, response) = try? await URLSession.shared.data(from: url),
               let http = response as? HTTPURLResponse,
