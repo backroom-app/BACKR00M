@@ -513,4 +513,10 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(SearchHTTP.artworkSized("https://x.example/11x22bb.jpg/asset/296x296bb.jpg", to: 1400)?.absoluteString,
                        "https://x.example/11x22bb.jpg/asset/1400x1400bb.jpg")
     }
+
+    func testFullCopyPlaysBeforeAPreviewRow() {
+        let preview = catalogRow(.itunes, "1")
+        let full = moduleRow("youtube-music-direct")
+        XCTAssertEqual(CatalogMerge.audioOrder([preview, full]).first?.id, full.id)
+    }
 }
