@@ -172,7 +172,7 @@ actor LastFMClient {
         let sorted = params.keys.sorted()
         let concat = sorted.reduce(into: "") { $0 += $1 + params[$1]! }
         let digest = Insecure.MD5.hash(data: Data((secret + concat).utf8))
-        return digest.map { String(format: "%02x", $0) }.joined()
+        return digest.hex
     }
 
     private func body(for params: [String: String]) -> Data? {

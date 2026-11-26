@@ -2,36 +2,34 @@ import CryptoKit
 import Foundation
 
 enum PreloadStore {
-    private static var folder: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("PreloadSlots", isDirectory: true)
+    static var folder: URL {
+        URL.cachesDirectory.appendingPathComponent("PreloadSlots", isDirectory: true)
     }
 
-    private static func stem(_ id: String) -> String {
-        SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
+    static func stableStem(_ id: String) -> String {
+        SHA256.hash(data: Data(id.utf8)).hex
     }
 
     static func destination(for id: String, ext: String) -> URL {
-        folder.appendingPathComponent("\(stem(id)).\(ext)")
+        folder.appendingPathComponent("\(stableStem(id)).\(ext)")
+    }
+
+    private static func sizedFiles() -> [URL] {
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        return files.filter { ((try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0 }
     }
 
     static func fileURL(for id: String) -> URL? {
-        let prefix = stem(id) + "."
-        let files = (try? FileManager.default.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
-        return files.first {
-            $0.lastPathComponent.hasPrefix(prefix)
-                && ((try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0
-        }
+        let prefix = stableStem(id) + "."
+        return sizedFiles().first { $0.lastPathComponent.hasPrefix(prefix) }
     }
 
     static func idsWithFiles(among ids: [String]) async -> Set<String> {
         await Work.background(.userInitiated) {
-            let files = (try? FileManager.default.contentsOfDirectory(
-                at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
-            let sized = files.filter { ((try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0 }
+            let sized = sizedFiles()
             return Set(ids.filter { id in
-                let prefix = stem(id) + "."
+                let prefix = stableStem(id) + "."
                 return sized.contains { $0.lastPathComponent.hasPrefix(prefix) }
             })
         }
@@ -43,12 +41,12 @@ enum PreloadStore {
 
     @discardableResult
     static func prune(keeping ids: Set<String>, protecting paths: Set<String>) -> Int {
-        let keep = Set(ids.map { stem($0) + "." })
+        let keep = Set(ids.map(stableStem))
         let files = (try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: nil)) ?? []
         var removed = 0
         for file in files where !paths.contains(file.path)
-            && !keep.contains(where: { file.lastPathComponent.hasPrefix($0) }) {
+            && !keep.contains(file.deletingPathExtension().lastPathComponent) {
             if (try? FileManager.default.removeItem(at: file)) != nil { removed += 1 }
         }
         return removed
