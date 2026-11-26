@@ -59,4 +59,22 @@ final class TagOverrideTests: XCTestCase {
         XCTAssertEqual(cleaned?["plain"]?.item.title, "Song")
         XCTAssertEqual(cleaned.flatMap { DatabaseStore.reapplying($0["plain"]!, overrides: [:]).item.title }, "Song")
     }
+
+    private func intro(in album: String) -> MediaItem {
+        let url = URL(fileURLWithPath: "/Music/Artist/\(album)/01 - Intro.mp3")
+        return MediaItem(id: "local.\(url.path)", title: "Intro", artistName: "Artist", albumTitle: album, albumArtistName: nil,
+                         duration: 60, artworkURL: nil, source: .localFile(fileURL: url))
+    }
+
+    func testASameNamedFileInAnotherAlbumKeepsItsOwnTags() {
+        let edits = [DatabaseStore.overrideKey(for: intro(in: "A")): DatabaseStore.TagOverride(albumTitle: "Album A")]
+        let other = DatabaseStore.applyingOverride(to: intro(in: "B"), overrides: edits, fileExists: { _ in true })
+        XCTAssertEqual(other.albumTitle, "B")
+    }
+
+    func testAMovedFileStillFollowsItsEdit() {
+        let edits = [DatabaseStore.overrideKey(for: intro(in: "A")): DatabaseStore.TagOverride(albumTitle: "Album A")]
+        let moved = DatabaseStore.applyingOverride(to: intro(in: "B"), overrides: edits, fileExists: { _ in false })
+        XCTAssertEqual(moved.albumTitle, "Album A")
+    }
 }
