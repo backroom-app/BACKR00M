@@ -317,4 +317,14 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(CatalogMerge.matchKey(title: "Café", artist: "X"), CatalogMerge.matchKey(title: "Cafe", artist: "X"))
         XCTAssertNotEqual(CatalogMerge.matchKey(title: "がく", artist: "X"), CatalogMerge.matchKey(title: "かく", artist: "X"))
     }
+
+    func testCatalogRowTakesTheAlbumArtist() {
+        let entry: [String: Any] = ["trackId": 1, "trackName": "Song", "artistName": "A & B",
+                                    "collectionArtistName": "A", "collectionName": "Album",
+                                    "previewUrl": "https://example.com/1.m4a"]
+        XCTAssertEqual(ITunesProvider.item(from: entry)?.albumArtistName, "A")
+        var solo = entry
+        solo["collectionArtistName"] = nil
+        XCTAssertEqual(ITunesProvider.item(from: solo)?.albumArtistName, "A & B")
+    }
 }
