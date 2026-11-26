@@ -90,9 +90,14 @@ enum KeychainStore {
     static func save(_ value: String, account: String) {
         lock.withLock { _ in
             var dict = file.value ?? [:]
-            if value.isEmpty { dict.removeValue(forKey: account) } else { dict[account] = value }
+            if value.isEmpty {
+                rawDelete(account: account)
+                guard dict.removeValue(forKey: account) != nil else { return }
+            } else {
+                guard dict[account] != value else { return }
+                dict[account] = value
+            }
             store(dict)
-            rawDelete(account: account)
         }
     }
 
