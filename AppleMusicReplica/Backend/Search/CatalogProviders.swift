@@ -173,7 +173,8 @@ struct ITunesProvider: SearchProvider {
         }
     }
 
-    func artistAlbums(_ artistID: String) async throws -> [OnlineAlbum] {        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
+    func artistAlbums(_ artistID: String) async throws -> [OnlineAlbum] {
+        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
         components.queryItems = [
             URLQueryItem(name: "id", value: artistID),
             URLQueryItem(name: "entity", value: "album"),
@@ -298,8 +299,6 @@ struct AppleArtistPage: Sendable, Codable {
     var headerVideoURL: URL? = nil
     var headerVideoPoster: URL? = nil
     var backdropURL: URL? = nil
-    var backdropTintHex: String? = nil
-    var backdropTextHex: String? = nil
     var artistLogoTemplate: URL? = nil
     var artistLogoHeight: Int? = nil
 
@@ -320,9 +319,6 @@ struct AppleArtistPage: Sendable, Codable {
 }
 
 enum AppleArtistPageFetch {
-    static let safariUA =
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
-
     static func html(artistID: String) async -> String? {
         guard let html = await ModuleRegistry.shared.webPage("us/artist/x/\(artistID)?uo=4"),
               html.count > 50_000 else { return nil }
@@ -351,10 +347,7 @@ enum AppleArtistPageFetch {
                 page.bannerURL = URL(string: String(rest[..<end]))
             }
         }
-        let backdrop = headerBackdrop(html)
-        page.backdropURL = backdrop.image ?? page.bannerURL
-        page.backdropTintHex = backdrop.tint
-        page.backdropTextHex = backdrop.text
+        page.backdropURL = headerBackdrop(html) ?? page.bannerURL
         page.shelves = parseShelves(html)
         page.topSongOrder = parseTopSongs(html)
         page.headerVideoURL = motionVideoURL(html, key: "motionArtistSquare1x1")
@@ -402,15 +395,15 @@ enum AppleArtistPageFetch {
     /// `wideArtwork` (the panoramic hero Apple shoots for big artists —
     /// 4320×2160 measured on Drake, Lil Uzi Vert and The Weeknd) or
     /// `colorBackdropArtwork` (the square artist image when there is no wide
-    /// one), plus the `bgColor` / `textColor1` Apple paints them with.
+    /// one).
     ///
     /// Templates are Apple's `{w}x{h}{c}.{f}` slots; `bb` fits the source's own
     /// aspect, so a 2:1 hero filled to 1600x800 is cropped, never squashed. Nil
     /// pieces stay nil — an artist without a wide shot keeps the square banner.
-    static func headerBackdrop(_ html: String) -> (image: URL?, tint: String?, text: String?) {
+    static func headerBackdrop(_ html: String) -> URL? {
         guard let json = AppleSearchRanking.payload(in: html),
               let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
-              let pages = root["data"] as? [[String: Any]] else { return (nil, nil, nil) }
+              let pages = root["data"] as? [[String: Any]] else { return nil }
         for page in pages {
             guard let data = page["data"] as? [String: Any],
                   let sections = data["sections"] as? [[String: Any]] else { continue }
@@ -420,13 +413,10 @@ enum AppleArtistPageFetch {
                 let wide = filled(item["wideArtwork"], size: "1600x800bb.jpg")
                 let square = filled(item["colorBackdropArtwork"] ?? item["artwork"],
                                     size: "1200x1200bb.jpg")
-                let colors = palette(item["colorBackdropArtwork"]
-                                     ?? item["artwork"]
-                                     ?? item["wideArtwork"])
-                return (wide ?? square, colors.bg, colors.text)
+                return wide ?? square
             }
         }
-        return (nil, nil, nil)
+        return nil
     }
 
     static func filled(_ raw: Any?, size: String) -> URL? {
@@ -434,13 +424,6 @@ enum AppleArtistPageFetch {
               let template = dictionary["url"] as? String else { return nil }
         let decoded = template.removingPercentEncoding ?? template
         return URL(string: decoded.replacingOccurrences(of: "{w}x{h}{c}.{f}", with: size))
-    }
-
-    static func palette(_ raw: Any?) -> (bg: String?, text: String?) {
-        guard let dictionary = (raw as? [String: Any])?["dictionary"] as? [String: Any] else {
-            return (nil, nil)
-        }
-        return (dictionary["bgColor"] as? String, dictionary["textColor1"] as? String)
     }
 
     static func parseArtistLogo(_ html: String) -> (template: URL?, height: Int?) {
@@ -480,9 +463,6 @@ enum AppleArtistPageFetch {
                             continue
                         }
                         out.append("u")
-                    case "<": out.append("<")
-                    case ">": out.append(">")
-                    case "\\": out.append("\\")
                     default: out.append(rest[n])
                     }
                     i = rest.index(after: n)
@@ -688,10 +668,4 @@ extension Dictionary where Key == String, Value == Any {
         return nil
     }
 
-    func double(_ key: String) -> Double? {
-        if let number = self[key] as? Double { return number }
-        if let number = self[key] as? Int { return Double(number) }
-        if let text = self[key] as? String { return Double(text) }
-        return nil
-    }
 }
