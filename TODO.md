@@ -95,7 +95,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Founder discount; album cap growing with storage.
 
 ## Onboarding (owner, Nov 26)
-- [ ] First launch: the view rises into the sky, up a ladder that leads to a back door. "Cool asf." Design questions open; nothing built.
+- [ ] First launch: the view rises into the sky, up a ladder that leads to a back door. "Cool asf." Owner chose: plays by itself (with Skip); the door opens dramatically and grows to full screen while onboarding fades in. Look (real Blender vs stylized) open; nothing built.
 
 ## Website (owner, Nov 25)
 - [x] Toolbar links always shown; no menu button.
