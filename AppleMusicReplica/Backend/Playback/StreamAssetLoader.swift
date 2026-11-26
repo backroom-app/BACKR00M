@@ -46,10 +46,6 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     /// host's suffix so the CDN's rotating `rr1---sn-…` shards are all covered.
     private static let gatedHostSuffixes = ["googlevideo.com"]
 
-    /// Bytes fetched per upstream request. Closed ranges only (fact 2), and
-    /// comfortably under the cap in fact 3 so a request never trips it.
-    private static let chunkSize: Int64 = 512 * 1024
-
     /// What fact 3 caps a URL at. A resource no longer than this cannot need
     /// anything past the cap, so it is trusted without a second request.
     private static let cappedLength: Int64 = 1024 * 1024
@@ -112,8 +108,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     static func servesWholeFile(_ url: URL) async -> Bool {
         guard let total = await length(of: url) else { return false }
         guard total > cappedLength else { return true }
-        var request = URLRequest(url: url)
-        request.setValue("bytes=\(total - 1)-\(total - 1)", forHTTPHeaderField: "Range")
+        var request = URLRequest(url: url, bytes: (total - 1)...(total - 1))
         request.timeoutInterval = 20
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse else { return false }
@@ -128,8 +123,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     /// Total size of a remote resource, from a one-byte probe.
     private static func length(of url: URL) async -> Int64? {
         if let cached = shared.cachedLength(url) { return cached }
-        var request = URLRequest(url: url)
-        request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+        var request = URLRequest(url: url, bytes: 0...0)
         request.timeoutInterval = 20
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse,
@@ -267,8 +261,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
         let info = box.info
         let request = box.request
         do {
-            var head = URLRequest(url: remote)
-            head.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+            var head = URLRequest(url: remote, bytes: 0...0)
             head.timeoutInterval = 20
             let (_, response) = try await session.data(for: head)
             guard let http = response as? HTTPURLResponse,
@@ -337,10 +330,9 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     private func stream(_ feed: Feed, from remote: URL) async {
         var cursor = feed.offset
         while feed.delivered < feed.limit, !isCancelled(feed) {
-            var end = cursor + Self.chunkSize - 1
+            var end = cursor + URLRequest.rangePiece - 1
             if let total = feed.total, total > cursor { end = min(end, total - 1) }
-            var request = URLRequest(url: remote)
-            request.setValue("bytes=\(cursor)-\(end)", forHTTPHeaderField: "Range")
+            var request = URLRequest(url: remote, bytes: cursor...end)
             request.timeoutInterval = 30
 
             do {
