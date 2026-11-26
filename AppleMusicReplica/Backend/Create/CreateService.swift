@@ -45,6 +45,17 @@ final class CreateService: ObservableObject {
 
         static let somethingWentWrong = "Something went wrong. Try again."
 
+        static func httpFailure(status: Int, body: Data) -> APIError {
+            struct Body: Decodable {
+                let error: String?
+                let error_code: String?
+            }
+            let parsed = try? JSONDecoder().decode(Body.self, from: body)
+            var failure = httpFailure(status: status, serverText: parsed?.error)
+            failure.code = parsed?.error_code
+            return failure
+        }
+
         static func httpFailure(status: Int, serverText: String?) -> APIError {
             let shown: String
             if status == 413 {
@@ -63,6 +74,12 @@ final class CreateService: ObservableObject {
     static func friendlyMessage(for error: Error, action: AuthAction) -> String {
         if let api = error as? APIError, api.status == nil { return api.message }
         let status = (error as? APIError)?.status
+        switch (error as? APIError)?.code {
+        case "invalid_credentials": return "Wrong email or password."
+        case "otp_expired": return "That code has expired or is wrong. Send a new one."
+        case "weak_password": return "That password is too short. Use at least 6 characters."
+        default: break
+        }
         if status == 429 { return "Too many attempts. Try again in a few minutes." }
         if action == .signIn, status == 400 { return "Wrong email or password." }
         switch action {
@@ -432,8 +449,7 @@ final class CreateService: ObservableObject {
                                   extraHeaders: extraHeaders, retried: true)
         }
         guard (200..<300).contains(status) else {
-            let serverText = (try? JSONDecoder().decode([String: String].self, from: data))?["error"]
-            throw APIError.httpFailure(status: status, serverText: serverText)
+            throw APIError.httpFailure(status: status, body: data)
         }
         return data
     }
