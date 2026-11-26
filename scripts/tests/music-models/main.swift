@@ -83,5 +83,9 @@ expect(TrackSource.catalogTrack(provider: "p", trackID: "t", streamURL: URL(stri
 expect(TrackSource.createTrack(trackID: "t").isStream, false, "an upload is not a stream")
 expect(local.coverArtist, "a", "cover artist falls back to the artist")
 
+expect(catalog("c").remoteIDs, ["c", "abc"], "a catalog row is found by its id and its track id")
+expect(catalog("abc").remoteIDs, ["abc"], "the same id is listed once")
+expect(local.remoteIDs, ["local./x"], "a local row has only its id")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: music models")

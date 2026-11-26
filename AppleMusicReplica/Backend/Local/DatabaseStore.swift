@@ -1330,7 +1330,7 @@ final class OfflineDownloadManager: ObservableObject {
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
 
         if writes == nil { Self.uncancel(ids: [item.id]) } // explicit single download
-        guard !Self.isCancelled(item.id) else { return nil }
+        guard !Self.isRemovedFromLibrary(item.id) else { return nil }
         if writes == nil, destination == .library, item.source.isStream {
             DatabaseStore.addToLibrary([item])
         }
@@ -1390,7 +1390,7 @@ final class OfflineDownloadManager: ObservableObject {
 
             // Deleted while it was downloading: drop the file before anything
             // (index, overrides, scan) can bring the song back.
-            if Self.isCancelled(item.id) {
+            if Self.isRemovedFromLibrary(item.id) {
                 try? FileManager.default.removeItem(at: savedURL)
                 clearJobs([item.id])
                 return nil
@@ -1592,7 +1592,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     private nonisolated static let cancelledIDs = Locked(Set<String>())
 
-    nonisolated static func isCancelled(_ id: String) -> Bool {
+    nonisolated static func isRemovedFromLibrary(_ id: String) -> Bool {
         cancelledIDs.withLock { $0.contains(id) }
     }
 
@@ -1664,7 +1664,7 @@ final class OfflineDownloadManager: ObservableObject {
             Self.uncancel(ids: filtered.map(\.id))
             AutoLibraryDownloader.allowAgain(ids: filtered.map(\.id))
         }
-        let items = filtered.filter { !Self.isCancelled($0.id) }
+        let items = filtered.filter { !Self.isRemovedFromLibrary($0.id) }
         guard !items.isEmpty else { return }
         // Saved so a kill mid-download resumes on next launch instead of leaving a
         // half album (finished tracks are skipped by `download`).
