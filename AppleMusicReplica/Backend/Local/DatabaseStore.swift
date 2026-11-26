@@ -795,12 +795,15 @@ final class OfflineDownloadManager: ObservableObject {
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         }.filter { !$0.isEmpty })
         guard !wantTitle.isEmpty else { return nil }
+        let wantVersion = versionNumber(item.title)
         for album in albums {
             for local in album.tracks {
                 guard case .localFile(let url) = local.source else { continue }
                 let localTitle = sanitizedDownloadTitle(local.title)
                     .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
                 guard localTitle == wantTitle else { continue }
+                let localVersion = versionNumber(local.title)
+                if wantVersion > 0, localVersion > 0, wantVersion != localVersion { continue }
                 if wantArtists.isEmpty { return url }
                 let localArtists = [local.artistName, local.albumArtistName].compactMap { $0 }
                     .map { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
