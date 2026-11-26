@@ -95,7 +95,14 @@ final class ScrobbleService: ObservableObject {
         guard !isFlushing else { return }
         isFlushing = true
         defer { isFlushing = false }
-        guard isConfigured, isAuthenticated else { return }
+        guard isAuthenticated else {
+            if !cache.isEmpty {
+                cache.removeAll()
+                persist()
+            }
+            return
+        }
+        guard isConfigured else { return }
         while !cache.isEmpty {
             let batch = Array(cache.prefix(50))
             do {
