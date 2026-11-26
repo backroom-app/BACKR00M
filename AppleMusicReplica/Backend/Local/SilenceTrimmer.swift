@@ -224,6 +224,10 @@ enum SilenceTrimmer {
         return out
     }
 
+    static func lyricOffset(was offset: TimeInterval, afterHeadCut headCut: Double) -> TimeInterval {
+        offset
+    }
+
     enum TrimError: LocalizedError, Equatable {
         case unsupportedFormat(String)
         case nothingToKeep
