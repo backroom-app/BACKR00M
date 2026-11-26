@@ -22,5 +22,10 @@ expect(text.contains("\\/"), false, "slashes are not escaped")
 expect(text, "[\n  \"A/a.flac\",\n  \"B/b.mp3\",\n  \"catalog.42\"\n]", "the saved bytes are a sorted, indented list")
 expect(FavoritesFile.decode(Data("not json".utf8)) == nil, true, "a broken file is not read as no favorites")
 
+for key in ["local.Documents/create.flac", "local.Documents/module.x.mp3", "local.tmp/x.mp3", "local./var/a.m4a",
+            "artistgrid.42", "catalog.42"] {
+    expect(FavoritesFile.key(forEntry: FavoritesFile.entry(forKey: key)), key, "\(key) reads back as the same song")
+}
+
 if failures > 0 { exit(1) }
 print("favorites-file: ok")
