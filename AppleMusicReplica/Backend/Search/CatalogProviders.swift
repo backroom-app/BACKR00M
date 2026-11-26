@@ -256,19 +256,17 @@ enum AppleArtistPageFetch {
     /// `"motionArtistSquare1x1":{... "video":"<m3u8>"}` — the header's own
     /// HLS stream, same URL the site's ambient player uses. No auth.
     static func motionVideoURL(_ html: String, key: String) -> URL? {
-        guard let k = html.range(of: "\"\(key)\"") else { return nil }
-        let seg = String(html[k.upperBound...].prefix(3000))
-        guard let v = seg.range(of: "\"video\":\"") else { return nil }
-        let rest = seg[v.upperBound...]
+        guard let object = jsonText(after: key, in: html), object.hasPrefix("{"),
+              let v = object.range(of: "\"video\":\"") else { return nil }
+        let rest = object[v.upperBound...]
         guard let end = rest.firstIndex(of: "\"") else { return nil }
         return URL(string: String(rest[..<end]))
     }
 
     static func motionPoster(_ html: String, key: String) -> URL? {
-        guard let k = html.range(of: "\"\(key)\"") else { return nil }
-        let seg = String(html[k.upperBound...].prefix(3000))
-        guard let u = seg.range(of: "\"url\":\"https://") else { return nil }
-        let rest = String(seg[u.upperBound...].prefix(400))
+        guard let object = jsonText(after: key, in: html), object.hasPrefix("{"),
+              let u = object.range(of: "\"url\":\"https://") else { return nil }
+        let rest = object[u.upperBound...]
         guard let end = rest.firstIndex(of: "\"") else { return nil }
         return SearchHTTP.filled("https://" + String(rest[..<end]), width: 1080, height: 1080)
     }
@@ -305,66 +303,65 @@ enum AppleArtistPageFetch {
     }
 
     static func parseArtistLogo(_ html: String) -> (template: URL?, height: Int?) {
-        guard let k = html.range(of: "\"artistLogo\":") else { return (nil, nil) }
-        let seg = String(html[k.upperBound...].prefix(2000))
-        guard let u = seg.range(of: "\"url\":\"https://") else { return (nil, nil) }
-        let rest = String(seg[u.upperBound...].prefix(500))
-        guard let end = rest.firstIndex(of: "\"") else { return (nil, nil) }
-        let template = URL(string: "https://" + rest[..<end])
-        var height: Int?
-        if let h = seg.range(of: "\"height\":") {
-            let digits = seg[h.upperBound...].prefix(while: { $0.isNumber })
-            if let n = Int(digits) { height = n }
-        }
-        return (template, height)
+        guard let logo = (jsonValue(after: "artistLogo", in: html) as? [String: Any])?["dictionary"] as? [String: Any],
+              let url = logo["url"] as? String, url.hasPrefix("https://") else { return (nil, nil) }
+        return (URL(string: url), logo["height"] as? Int)
     }
 
     static func parseBio(_ html: String) -> String? {
-        guard let b = html.range(of: "\"bio\":\"") else { return nil }
-        var rest = String(html[b.upperBound...].prefix(20000))
-        var out = ""
-        var i = rest.startIndex
-        while i < rest.endIndex {
-            if rest[i] == "\\" {
-                let n = rest.index(after: i)
-                if n < rest.endIndex {
-                    switch rest[n] {
-                    case "\"": out.append("\"")
-                    case "n": out.append("\n")
-                    case "r": break
-                    case "t": out.append("\t")
-                    case "u":
-                        let hex = rest[rest.index(after: n)...].prefix(4)
-                        if hex.count == 4, let code = UInt32(hex, radix: 16), let scalar = Unicode.Scalar(code) {
-                            out.append(Character(scalar))
-                            i = rest.index(n, offsetBy: 5)
-                            continue
-                        }
-                        out.append("u")
-                    default: out.append(rest[n])
-                    }
-                    i = rest.index(after: n)
-                    continue
-                }
-            }
-            if rest[i] == "\"" { break }
-            out.append(rest[i])
-            i = rest.index(after: i)
-        }
-        out = out.replacingOccurrences(of: "\\n", with: "\n")
+        guard let raw = jsonValue(after: "bio", in: html) as? String else { return nil }
+        let clean = raw.replacingOccurrences(of: "\\n", with: "\n")
             .replacingOccurrences(of: "<br>", with: "\n\n")
-        let clean = out.trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         return clean.isEmpty ? nil : clean
     }
 
     static func parseGenres(_ html: String) -> [String] {
-        guard let g = html.range(of: "\"genre\":[") else { return [] }
-        let rest = String(html[g.upperBound...].prefix(300))
-        guard let end = rest.firstIndex(of: "]") else { return [] }
-        return String(rest[..<end]).split(separator: ",").compactMap { token in
-            let t = token.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\"")))
-            return t.isEmpty ? nil : t
+        ((jsonValue(after: "genre", in: html) as? [Any]) ?? []).compactMap { ($0 as? String).flatMap { $0.isEmpty ? nil : $0 } }
+    }
+
+    static func jsonValue(after key: String, in html: String) -> Any? {
+        guard let text = jsonText(after: key, in: html) else { return nil }
+        return try? JSONSerialization.jsonObject(with: Data(text.utf8), options: .fragmentsAllowed)
+    }
+
+    static func jsonText(after key: String, in html: String) -> Substring? {
+        guard let k = html.range(of: "\"\(key)\":") else { return nil }
+        let rest = html[k.upperBound...].drop { $0 == " " }
+        var depth = 0
+        var inString = false
+        var escaped = false
+        var i = rest.startIndex
+        while i < rest.endIndex {
+            let c = rest[i]
+            if inString {
+                if escaped {
+                    escaped = false
+                } else if c == "\\" {
+                    escaped = true
+                } else if c == "\"" {
+                    inString = false
+                    if depth == 0 { return rest[..<rest.index(after: i)] }
+                }
+            } else {
+                switch c {
+                case "\"":
+                    inString = true
+                case "{", "[":
+                    depth += 1
+                case "}", "]":
+                    if depth == 0 { return rest[..<i] }
+                    depth -= 1
+                    if depth == 0 { return rest[..<rest.index(after: i)] }
+                case ",":
+                    if depth == 0 { return rest[..<i] }
+                default:
+                    break
+                }
+            }
+            i = rest.index(after: i)
         }
+        return nil
     }
 
     static func headings(in html: String) -> [(pos: Int, end: Int, name: String)] {
