@@ -211,15 +211,13 @@ enum DatabaseStore {
     }
 
     static func writeTagOverridesFile(_ updates: [String: TagOverride?]) {
-        dbWriteLock.withLock { _ in
-            tagOverridesFile.update(default: [:]) { map in
-                for (rawKey, value) in updates {
-                    let key = canonicalOverrideKey(rawKey)
-                    if let value {
-                        map[key] = value
-                    } else {
-                        map.removeValue(forKey: key)
-                    }
+        tagOverridesFile.update(default: [:]) { map in
+            for (rawKey, value) in updates {
+                let key = canonicalOverrideKey(rawKey)
+                if let value {
+                    map[key] = value
+                } else {
+                    map.removeValue(forKey: key)
                 }
             }
         }
