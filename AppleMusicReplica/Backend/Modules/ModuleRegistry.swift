@@ -3,13 +3,6 @@ import Combine
 import Foundation
 import os
 
-/// Owns the module catalog + installed modules for the app: fetching module
-/// scripts, keeping them on disk, loading them into `ModuleEngine`, and
-/// exposing the consumers (Search → stream, animated artwork).
-///
-/// The catalog ships with the plaintext modules verified open-source in the
-/// community (module index.json mirrors + GitHub); users can also add any
-/// `.8spine`/module JS URL.
 @MainActor
 final class ModuleRegistry: ObservableObject {
     static let shared = ModuleRegistry()
@@ -19,66 +12,35 @@ final class ModuleRegistry: ObservableObject {
     @Published private(set) var lastError: String?
 
     private let engine = ModuleEngine.shared
-    private var storedScripts: [String: String] = [:] // moduleID -> script text
+    private var storedScripts: [String: String] = [:]
 
     private static var scriptsFolder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Modules", isDirectory: true)
     }
 
-    /// User-visible record (Documents root, alongside the DB files).
     private static let recordsFile = SavedFile<[StoredRecord]>("Modules.json", format: .json)
 
     private struct StoredRecord: Codable, Sendable {
         let url: String
-        let moduleID: String // real engine id, known after first install
+        let moduleID: String
         let installedAt: Date
         var enabled: Bool
     }
 
     private init() {}
 
-    // MARK: - Catalog (verified plaintext modules)
-
-    /// Open, plaintext modules verified by fetching + reading each file. Kept
-    /// as suggestions — nothing is installed until the user taps Install.
     struct CatalogEntry: Identifiable, Hashable {
         var id: String { url.absoluteString }
         let name: String
-        let kind: String // "Source" or "Artwork"
-        /// The jobs this module does (browse buckets). A hint from the list; once added, the real
-        /// roles come from the functions the module exports (ModuleInfo.roles).
+        let kind: String
         let roles: [ModuleRole]
         let source: String
         let description: String
         let url: URL
-        /// Hand-verified reachable + plaintext at the time it was added.
-        /// Community/user-added URLs never carry this flag.
         let verified: Bool
     }
 
-    /// Modules offered in the Modules screen. Every entry here was checked
-    /// against its live backend, not just its download URL — a module file can
-    /// keep returning 200 long after the service it talks to has gone. The
-    /// five community sources that used to be listed here (Qobuz via
-    /// squid.wtf, Cerberus, SpotiFLAC Bridge/MusicDL, Invidious and
-    /// All-In-One) all failed that check and were removed:
-    ///
-    /// * squid.wtf no longer resolves at all.
-    /// * Cerberus races ~23 endpoints; all of them return either a DNS failure,
-    ///   a "Technical Problems" page, a redirect to nowhere, or a Tidal token
-    ///   refusal (401 from auth.tidal.com).
-    /// * musicdl returns 404 on every path it exposes.
-    /// * Invidious only 303s to an HTML "select an instance" page — there is
-    ///   no API behind it any more.
-    /// * All-In-One's download URL is itself 404.
-    ///
-    /// There is deliberately no lyrics module here. The community lyrics
-    /// modules (including `lrcib-lyrics`) are thin wrappers around
-    /// lrclib.net, which `LyricsService` already calls directly — routing that
-    /// through a downloadable script would add a failure mode and no data.
-    // App Store builds pre-list no third-party modules either (same decision):
-    // the catalog below is Debug-only; Release users add repos themselves.
     #if DEBUG
     static let catalog: [CatalogEntry] = [
         CatalogEntry(name: "YouTube Music Direct",
@@ -98,10 +60,6 @@ final class ModuleRegistry: ObservableObject {
     static let catalog: [CatalogEntry] = []
     #endif
 
-    // MARK: - Install lifecycle
-
-    /// Load previously installed modules (scripts are on disk) into the
-    /// engine. Called lazily — first time the Modules UI or search asks.
     func warmUp() {
         guard installed.isEmpty else { return }
         let stored = loadRecords()
@@ -127,8 +85,6 @@ final class ModuleRegistry: ObservableObject {
         applyTracker()
     }
 
-    /// Fetch + install a module from a URL. Persists the script and record so
-    /// relaunch rehydrates without the network.
     func installModule(from url: URL) async throws -> ModuleInfo {
         isBusy = true
         defer { isBusy = false }
@@ -173,37 +129,18 @@ final class ModuleRegistry: ObservableObject {
         applyTracker()
     }
 
-    /// Install by pasteable module URL; simple validation that it resolved.
     func addModule(urlString: String) async throws -> ModuleInfo {
         guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
               url.scheme == "https" else {
-            // Remote module scripts are third-party code executed inside
-            // the app: http would let a hostile network replace the
-            // script in transit. Bundled/local installs take no URL.
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
         return try await installModule(from: url)
     }
 
-    // MARK: - Search (source modules)
-
-    /// Community modules deliberately dropped from Search. They are not
-    /// removed from disk behind the user's back — they stay installed and
-    /// listed in Modules so they can be uninstalled there — but Search no
-    /// longer fans out to them and the catalog no longer offers them.
-    ///
-    /// Internet Archive Audio is here because it answers queries with
-    /// public-domain speech, radio and podcasts, which is noise in a music
-    /// catalog: the shelf filled up with recordings that were not songs.
     static let retiredModuleIDs: Set<String> = ["internet-archive-audio"]
 
-    /// Source modules the Search tab offers (any module with a search
-    /// capability — modules whose strict install check required `searchTracks`).
-    /// Installed modules that answer `getLyrics`. None by default: the app fetches no lyrics on its own.
     var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
 
-    /// Every lyrics module's sheets for `query` (title, artist, album, duration, isrc, youtubeId, mode),
-    /// best first, each `{source, format: lrc|ttml|plain, body, translation?}`.
     func lyricsSheets(_ query: [String: Any]) async -> [[String: Any]] {
         warmUp()
         var out: [[String: Any]] = []
@@ -214,9 +151,6 @@ final class ModuleRegistry: ObservableObject {
         return out
     }
 
-    /// Points TrackerKit at the first added tracker module (its addresses + `resolveLinks`),
-    /// or leaves it unconfigured: no artists, trackers, images or link resolving.
-    /// The Modules screen changed a switch or an order: re-point everything that was configured once.
     func rolesChanged() {
         applyTracker()
         objectWillChange.send()
@@ -246,8 +180,6 @@ final class ModuleRegistry: ObservableObject {
         return (resolved as? String).flatMap(URL.init(string:))
     }
 
-    /// Catalog web pages and the web catalog API come only from an added web module
-    /// (`applePage(path)` -> HTML, `ampGet(pathAndQuery)` -> JSON text). None installed: nil.
     func webPage(_ path: String) async -> String? {
         await webCall("applePage", path)
     }
@@ -265,7 +197,6 @@ final class ModuleRegistry: ObservableObject {
         return nil
     }
 
-    /// Plain-text artist bio from the first module answering `getArtistBio({name})`. None installed: nil.
     func artistBio(_ name: String) async -> String? {
         warmUp()
         for module in ModuleRoles.active(.catalog, in: installed) where module.hasCapability("artistBio") {
@@ -276,7 +207,6 @@ final class ModuleRegistry: ObservableObject {
         return nil
     }
 
-    /// Genius-style line annotations `{fragment, meaning}` from the first lyrics module that has any.
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
         warmUp()
         for module in lyricsSources {
@@ -290,41 +220,26 @@ final class ModuleRegistry: ObservableObject {
         ModuleRoles.active(.streaming, in: installed).filter { !Self.retiredModuleIDs.contains($0.moduleID) }
     }
 
-    /// Module IDs preferred for full-length audio, best first. The bundled
-    /// YouTube module ships inside the app bundle, so this resolves on a fresh
-    /// install with no network fetch.
     static let preferredPlaybackIDs = [
         "youtube-music-direct",
         "youtube-music",
         "ytm-instant",
     ]
 
-    /// The module used to play whole songs. Search and the playback resolver
-    /// both go through this, so they can never disagree about which source is
-    /// providing full-length audio — if they did, a row could merge under one
-    /// provider and then fail to resolve under another.
     var playbackSource: ModuleInfo? {
-        // The user ranked the streaming sources: the top switched-on one plays.
         if ModuleRoles.hasOrder(.streaming), let top = searchSources.first { return top }
         for id in Self.preferredPlaybackIDs {
             if let module = searchSources.first(where: { $0.moduleID == id }) { return module }
         }
-        // Anything YouTube-shaped beats an arbitrary source, which might be one
-        // of the dead catalog entries.
         return searchSources.first { Self.isYouTubeShaped($0.moduleID) }
             ?? searchSources.first
     }
 
-    /// Module IDs that name a YouTube/YTMusic provider. Such modules are all
-    /// alternative routes to the same catalogue, so they are folded into the
-    /// one merged list rather than each getting a section of its own.
     static func isYouTubeShaped(_ moduleID: String) -> Bool {
         let id = moduleID.lowercased()
         return id.contains("youtube") || id.contains("ytm")
     }
 
-    /// True when this module supplies full-length playback, and therefore
-    /// already appears inside the merged Search list.
     func isPlaybackSource(moduleID: String) -> Bool {
         Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
     }
@@ -335,8 +250,6 @@ final class ModuleRegistry: ObservableObject {
         return tracks.map { mediaItem(from: $0, moduleID: module.moduleID) }
     }
 
-    /// A module search hit mapped into the app's MediaItem. Stream URLs are
-    /// resolved lazily at playback (see `resolvePlaybackURL`).
     func mediaItem(from track: ModuleTrack, moduleID: String) -> MediaItem {
         MediaItem(
             id: "module.\(moduleID):\(track.id)",
@@ -350,11 +263,6 @@ final class ModuleRegistry: ObservableObject {
         )
     }
 
-    // MARK: - Playback
-
-    /// Given a module-backed MediaItem, ask its module for the playable URL.
-    /// Resolved URLs are cached per (module, track) — modules are queried once
-    /// per track per session (their stream URLs are stable short-term).
     func resolvePlaybackURL(for item: MediaItem) async throws -> URL {
         guard case .moduleTrack(let moduleID, let trackID) = item.source else {
             throw PlaybackCoordinator.PlaybackError(reason: "Not a module track.")
@@ -366,11 +274,8 @@ final class ModuleRegistry: ObservableObject {
             return cached
         }
         let info = installed.first { $0.moduleID == moduleID }
-        // The user's pick wins; the module's declared default otherwise.
         let quality = ModuleEngine.settingValue(moduleID: moduleID, key: "quality")
             ?? info?.settings.first { $0.key == "quality" }?.defaultValue
-        // This module's stream links were capped earlier this session: go straight
-        // to its whole-file link (saves the stream call and its check, ~0.5s).
         if cappedModules.contains(moduleID),
            let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID,
                                                         quality: quality),
@@ -405,9 +310,6 @@ final class ModuleRegistry: ObservableObject {
                               moduleID: String,
                               trackID: String,
                               quality: String?) async -> URL {
-        // The fallback is fetched AT THE SAME TIME as the stream is checked: on
-        // YouTube the check fails nearly every time, and doing them one after the
-        // other cost ~1s per search play (measured).
         let fallback = Task { @MainActor [engine] () -> URL? in
             guard let download = try? await engine.downloadURL(moduleID: moduleID,
                                                                 trackID: trackID,
@@ -426,19 +328,15 @@ final class ModuleRegistry: ObservableObject {
                    trackID)
             return download
         }
-        // Nothing better to offer: the player surfaces the failure itself.
         return stream
     }
 
     private var streamCache: [String: URL] = [:]
-    /// Modules whose stream links the CDN capped this session (see wholeFileURL).
     private var cappedModules: Set<String> = []
 
     func clearStreamCache() {
         streamCache.removeAll()
     }
-
-    // MARK: - Persistence helpers
 
     private func loadRecords() -> [StoredRecord] {
         Self.recordsFile.value ?? []
