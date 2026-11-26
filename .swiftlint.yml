@@ -73,6 +73,18 @@ custom_rules:
     excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Local/FileDefaults\\.swift"
     message: "Save settings with FileDefaults.shared or @FileStorage so they live in settings.json."
     severity: error
+  no_inline_regex_compile:
+    name: "Pattern compiled on every call"
+    excluded: "Views/MCUI/|ArtworkCache\\.swift"
+    regex: "(if|guard)\\s+let\\s+\\w+\\s*=\\s*try\\?\\s+NSRegularExpression"
+    message: "Compile the pattern once: private static let name = try? NSRegularExpression(...), as TrackerRules+Text does."
+    severity: error
+  one_tracker_row_filter:
+    name: "Tracker row filter paired by hand"
+    excluded: "Backend/Tracker/"
+    regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
+    message: "Filter tracker rows with TrackerRules.keeps(_:)."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"
