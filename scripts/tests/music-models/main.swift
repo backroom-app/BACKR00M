@@ -77,5 +77,11 @@ expect(loaded?.lines.first?.text, "hi", "a saved sheet loads its text")
 expect(loaded?.source, "File", "a saved sheet keeps its credit")
 expect(loaded?.altSources, ["QQ Music"], "a saved sheet keeps its sibling credits")
 
+expect(TrackSource.localFile(fileURL: URL(fileURLWithPath: "/x")).isStream, false, "a local file is not a stream")
+expect(TrackSource.moduleTrack(moduleID: "m", trackID: "t").isStream, true, "a module track is a stream")
+expect(TrackSource.catalogTrack(provider: "p", trackID: "t", streamURL: URL(string: "https://e.com")!).isStream, true, "a catalog track is a stream")
+expect(TrackSource.createTrack(trackID: "t").isStream, false, "an upload is not a stream")
+expect(local.coverArtist, "a", "cover artist falls back to the artist")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: music models")
