@@ -23,16 +23,6 @@ struct ApplePlaylist: Sendable, Hashable, Identifiable, Codable {
     var trackCount: Int? = nil
     var isExplicit: Bool = false
     var trackIDs: [String] = []
-
-    var row: OnlinePlaylist {
-        OnlinePlaylist(id: id,
-                       title: title,
-                       curator: curator,
-                       artworkURL: artworkURL,
-                       url: url,
-                       trackCount: trackCount,
-                       isExplicit: isExplicit)
-    }
 }
 
 @MainActor

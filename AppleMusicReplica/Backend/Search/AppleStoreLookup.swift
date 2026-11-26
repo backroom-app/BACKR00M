@@ -21,8 +21,8 @@ final class AppleStoreLookup {
 
     private init() {}
 
-    func rows(for ids: [String], excluding known: Set<String> = []) async -> [MediaItem] {
-        let wanted = ids.filter { !$0.isEmpty && !known.contains($0) }
+    func rows(for ids: [String]) async -> [MediaItem] {
+        let wanted = ids.filter { !$0.isEmpty }
         let missing = wanted.filter { id in
             if case .fresh = items.cached(id) { return false }
             return !items.isLoading(id)

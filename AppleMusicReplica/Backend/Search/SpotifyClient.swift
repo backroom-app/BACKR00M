@@ -146,7 +146,7 @@ final class SpotifyClient: ObservableObject {
     }
 
     private func mintToken() async -> String? {
-        guard let credentials = SpotifySettings.shared.credentials() else {
+        guard let credentials = SpotifySettings.shared.basicAuthorization() else {
             record("Add a Spotify Client ID and Secret in Settings.")
             return nil
         }

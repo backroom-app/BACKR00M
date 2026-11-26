@@ -10,7 +10,7 @@ enum AlbumFactsStore {
         return decoded
     }()
 
-    static func key(title: String, artist: String) -> String {
+    private static func key(title: String, artist: String) -> String {
         "\(title.lowercased())|\(artist.lowercased())"
     }
 
