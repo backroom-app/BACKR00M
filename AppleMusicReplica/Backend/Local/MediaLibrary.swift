@@ -2,15 +2,11 @@ import Combine
 import Foundation
 import QuartzCore
 
-/// An album as shown in the UI: local tracks grouped by their album tag.
 struct LocalAlbum: Identifiable, Equatable, Sendable {
     let id: String
     let title: String
-    /// Album artist when the tags agree on one; "Various Artists" for
-    /// compilations (many distinct track artists, no album artist).
     let artistName: String
     let artworkURL: URL?
-    /// Sorted by disc/track number (falling back to title).
     let tracks: [MediaItem]
 
     var duration: TimeInterval {
@@ -18,13 +14,9 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Library-level artist identity for comma-joined credits ("Playboi Carti, Lil
-/// Uzi Vert"). The credit string stays on the track row; Library grouping uses
-/// `primary`.
 enum ArtistCredits {
     private static let known = Locked<Set<String>>([])
 
-    /// Remember every single-name artist/album-artist value in the library.
     static func learn(from tracks: [MediaItem]) {
         var names = Set<String>()
         for t in tracks {
@@ -36,9 +28,6 @@ enum ArtistCredits {
         known.withLock { $0.formUnion(names) }
     }
 
-    /// Rule: split a ", " credit only after the longest leading part that is
-    /// itself a standalone artist elsewhere in the library; otherwise keep it
-    /// whole, so "Tyler, The Creator" / "Earth, Wind & Fire" never lose a half.
     static func primary(_ credit: String, known override: Set<String>? = nil) -> String {
         let trimmed = credit.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = trimmed.components(separatedBy: ", ")
@@ -70,8 +59,6 @@ enum ArtistCredits {
 }
 
 extension MediaItem {
-    /// The artist this track files under in Library > Artists: the album artist
-    /// when present (not a "Various Artists" compilation), else the track artist.
     var libraryArtist: String {
         let aa = albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let useAA = !aa.isEmpty && aa.caseInsensitiveCompare("Various Artists") != .orderedSame
@@ -79,21 +66,13 @@ extension MediaItem {
     }
 }
 
-/// Main-actor box that accumulates tracks as an incremental scan progresses,
-/// so the progress callback can republish a growing library without racing.
 @MainActor
 private final class LibraryScanAccumulator {
     var tracks: [MediaItem]
-    /// When the growing library last republished, so a first scan / big folder
-    /// drop updates the grid a few times a second instead of regrouping the
-    /// whole accumulator on every 8-file batch (O(n²) on a large library).
     var lastPublish: Date = .distantPast
     init(_ tracks: [MediaItem]) { self.tracks = tracks }
 }
 
-/// Owns the "albums" view of the local library. Kept deliberately dumb: it
-/// asks LibraryScanner to scan the sandbox music folder and regroups; every
-/// write path goes through `LibraryScanner` (import) or the Files app (drop).
 @MainActor
 final class MediaLibrary: ObservableObject {
     static let shared = MediaLibrary()
@@ -106,17 +85,11 @@ final class MediaLibrary: ObservableObject {
             #endif
             LibraryState.shared.apply(.albums(albums))
             if !albums.isEmpty { LaunchProbe.mark("library albums published (\(albums.count))") }
-            // Both derived views below are read on every Library/album
-            // render (player ticks included) — drop them with the source.
             recentCache = nil
             rebuildAlbumIndex()
             if isFullyLoaded { saveFirstScreen() }
         }
     }
-    /// Apple's "Recently Added" rail: the same albums, newest file first.
-    /// Undated tracks sort last, matching a fresh import's tail.
-    /// Memoized on `albums` (see didSet): the sort runs once per library
-    /// change, not once per Library render.
     private var recentCache: [LocalAlbum]?
     var recentAlbums: [LocalAlbum] {
         if let hit = recentCache { return hit }
@@ -270,21 +243,12 @@ final class MediaLibrary: ObservableObject {
         guard !republishPending else { return }
         republishPending = true
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 50_000_000) // fold a burst of writes into one regroup
+            try? await Task.sleep(nanoseconds: 50_000_000)
             republishPending = false
             await refreshAfterTagEdit()
         }
     }
 
-    /// Refresh in two phases:
-    /// 1. INSTANT: show the tracks cached in the metadata database right away
-    ///    (no tag reading), so relaunching never makes the user wait.
-    /// 2. When `forceScan` (first launch, or returning from the Files app
-    ///    where files may have been added): walk the folder, parsing only
-    ///    new/changed files, and update albums + database.
-    /// Tag-save path: the override write + regroup run OFF the main actor;
-    /// only the publish hops back. A full synchronous regroup + index
-    /// rebuild on Save is what made tapping Save hitch.
     nonisolated func refreshAfterTagEdit() async {
         await ready()
         let cached = DatabaseStore.cachedTracks()
@@ -301,29 +265,16 @@ final class MediaLibrary: ObservableObject {
     }
 
     func refresh(forceScan: Bool = false) async {
-        // Every exit re-runs the player's missing-file check (cheap +
-        // idempotent): a refresh that drops the current track's file must
-        // flip the bar to the missing-song fallback even on no-change paths.
         defer { LibraryState.shared.apply(.refreshed) }
         await ready()
         let (cached, fresh) = await Self.cachedSnapshot()
         if !cached.isEmpty, fresh != publishedFingerprint || albums.isEmpty {
-            // Grouping + the album-view artwork pass are pure; run them off
-            // the main actor so a large cached library never blocks first
-            // paint (the results are published back on main).
             albums = await Self.groupAndApplyAlbumArt(cached)
             LocalSearchIndex.shared.rebuild(albums: albums)
             publishedFingerprint = fresh
         }
-        // warmUp(), LibraryView's .task and the scene-phase handler can all
-        // ask to refresh around launch — only ONE full scan runs; the others
-        // publish the cached snapshot and return.
         guard !isScanning else { return }
         guard forceScan || !hasScannedOnce else { return }
-        // Returning to the foreground / dismissing a sheet fires another
-        // forced scan seconds after the last one walked the exact same
-        // folder. Skip the redundant walk; imports and folder drops still
-        // force a scan on their own path.
         if forceScan, let finished = lastScanFinished,
            Date().timeIntervalSince(finished) < 2.0 {
             return
@@ -336,22 +287,10 @@ final class MediaLibrary: ObservableObject {
             Activity.scanEnded()
         }
 
-        // Rows that finish parsing publish in batches so a first scan / big
-        // folder drop shows albums growing on screen instead of a blank grid
-        // until the last file lands. The cached rows already on screen seed
-        // the growing set; the final result below replaces it wholesale (it
-        // also drops rows for files that disappeared). The box keeps the
-        // growing list in one main-actor place so the progress callback (also
-        // main-actor) can mutate it safely.
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
             let incoming = batch.map { DatabaseStore.applyingOverride(to: $0) }
             growing.tracks = LibraryScanner.mergingProgress(growing.tracks, with: incoming)
-            // Half the rate it used to be, and OFF the main actor: grouping a
-            // few hundred rows measured 508ms per publish, and this callback
-            // runs on the main actor — three of those was the "can't scroll
-            // for ten seconds" at launch (build 42). The grid only needs to
-            // grow visibly, not every 0.33s.
             guard Date().timeIntervalSince(growing.lastPublish) > 1.0 else { return }
             growing.lastPublish = Date()
             let snapshot = growing.tracks
@@ -360,19 +299,8 @@ final class MediaLibrary: ObservableObject {
                 let next = Self.group(intoAlbums: snapshot)
                 return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
             }
-            // Only publish a genuinely DIFFERENT grid. The growing set is
-            // rebuilt from the cached rows on every refresh, so a rescan that
-            // re-parses files without changing a single row used to publish
-            // identical arrays, one per second — and each publish re-rendered
-            // the Library body and every visible album cell (measured:
-            // bodyEvals +1 and cellEvals +8 per publish, with a 400-1200ms
-            // main-thread stall on the same frame, for the whole scan).
             if let grouped { albums = grouped }
         }
-        // The final pass applies the album-view disc artwork + rebuilds the
-        // search index. Skip both when the folder produced the exact same
-        // tracks we already show (the warm/foreground case) so identical
-        // refreshes don't churn the grid or re-index.
         let finalPrint = await Self.fingerprintInBackground(of: tracks)
         if finalPrint != publishedFingerprint || albums.isEmpty {
             albums = await Self.groupAndApplyAlbumArt(tracks)
@@ -383,11 +311,6 @@ final class MediaLibrary: ObservableObject {
         print("[MediaLibrary] incremental scan finished: \(tracks.count) track(s) -> \(albums.count) album(s)")
     }
 
-    /// Re-group + republish from the cached database rows unconditionally.
-    /// Artwork-only changes (add-to-library cover caching, container-path
-    /// healing) keep every track id, so `refresh`'s id-diff would skip the
-    /// regroup and the new covers would wait for a relaunch. Called after
-    /// such writes so the art is on screen now.
     func republishCachedLibrary() async {
         await ready()
         let (cached, snapshotPrint) = await Self.cachedSnapshot()
@@ -411,13 +334,6 @@ final class MediaLibrary: ObservableObject {
         await Work.background(.userInitiated) { fingerprint(of: tracks) }
     }
 
-    /// Album tiles and headers show the cover of the disc chosen in Settings
-    /// (default: the first disc, which is already what the disc-first sorted
-    /// rows point at). Now Playing is untouched — each song keeps its own
-    /// disc's cover.
-    /// Group + apply the album-view-disc artwork off the main actor. Both are
-    /// pure (no UI state), so this keeps the main thread free while a large
-    /// cached library is prepared.
     private static func groupAndApplyAlbumArt(_ tracks: [MediaItem]) async -> [LocalAlbum] {
         return await Work.background(.userInitiated) {
             applyAlbumViewArtwork(Self.group(intoAlbums: tracks))
@@ -425,12 +341,9 @@ final class MediaLibrary: ObservableObject {
     }
 
     private nonisolated static func applyAlbumViewArtwork(_ albums: [LocalAlbum]) -> [LocalAlbum] {
-        // One read of the choices for the whole pass — asking per album
-        // re-reads + re-decodes the JSON once per album.
         let viewDiscs = ArtworkStore.albumViewDiscs()
         return albums.map { album in
             let composite = ArtworkStore.albumKey(title: album.title, artist: album.artistName)
-            // Pre-composite choices were title-only: read fallback, never written.
             let disc = viewDiscs[composite] ?? viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
             guard disc > 1 else { return album }
             guard let art = album.tracks
@@ -441,28 +354,16 @@ final class MediaLibrary: ObservableObject {
         }
     }
 
-    /// Identity + every grouping/display tag. Two snapshots with equal
-    /// fingerprints group identically, so refresh can safely skip.
     nonisolated static func fingerprint(of tracks: [MediaItem]) -> Set<String> {
-        // Whole-row hash: every field counts (genre/year edits used to be
-        // skipped). Grouping inputs are display inputs too, so the key rides along.
         var keys = Set(tracks.map { "\($0.hashValue)\0\(Self.groupingKey(for: $0))" })
         keys.insert("viewDiscs\0\(ArtworkStore.albumViewDiscs().sorted { $0.key < $1.key })")
         return keys
     }
 
-    /// Whether the full incremental folder scan ran this session.
     private var hasScannedOnce = false
-    /// When the last incremental scan finished (redundant-force-scan guard).
     private var lastScanFinished: Date?
-    /// Track ids currently represented by `albums`, plus every tag the
-    /// grid shows — so a refresh that finds the same files with CHANGED
-    /// tags (merge, unmerge, retitle, trim) regroups instead of skipping on
-    /// an id-only diff. (Merges used to silently no-op: same ids, skipped
-    /// regroup, suggestion still listed.)
     private var publishedFingerprint: Set<String> = []
 
-    /// Import one or more picked/dropped audio files, folders, or .zip archives, then refresh.
     func importFiles(at urls: [URL]) async {
         var failed = 0
         for url in urls {
@@ -478,17 +379,10 @@ final class MediaLibrary: ObservableObject {
         await refresh(forceScan: true)
     }
 
-    /// Files dropped *from within the app's own music folder* (e.g. local
-    /// re-arrangement) are already imported — just rescan.
     func rescanIfNeeded(urls: [URL]) async {
         await refresh()
     }
 
-    // MARK: - Grouping
-
-    /// Parent-folder album name for untagged tracks. Nil for module tracks
-    /// and for files sitting directly in the library root (no folder to
-    /// name them) — those keep the "Unknown Album" bucket.
     nonisolated static func folderAlbumName(for item: MediaItem) -> String? {
         guard let url = item.localFileURL else { return nil }
         let parent = url.deletingLastPathComponent()
@@ -498,10 +392,6 @@ final class MediaLibrary: ObservableObject {
         return name.isEmpty ? nil : name
     }
 
-    /// Artist from the folder above the album folder (`Artist/Album/`).
-    /// Leak folders carry this structure while their files carry no tags —
-    /// without it those albums credit "Various Artists". Nil for module
-    /// tracks and for albums sitting directly in the library root.
     nonisolated static func folderAlbumArtist(for item: MediaItem) -> String? {
         guard let url = item.localFileURL else { return nil }
         let albumFolder = url.deletingLastPathComponent()
@@ -513,12 +403,6 @@ final class MediaLibrary: ObservableObject {
         return name.isEmpty ? nil : name
     }
 
-    /// The one grouping key. Files at curated Artist/Album depth join the
-    /// folder (artist + album folder — two artists' "Greatest Hits"
-    /// folders stay two albums); shallower files group by the composite
-    /// title+artist tag key. Same namespace throughout, so folder and
-    /// tag-agreeing files of one album always merge. A file in the WRONG
-    /// folder joins that folder (owner's curation wins over tags).
     nonisolated static func groupingKey(for item: MediaItem) -> String {
         if let ov = DatabaseStore.tagOverride(for: item), ov.albumTitle != nil {
             let merged = DatabaseStore.applyingOverride(
@@ -626,33 +510,10 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
-        // Dedup by track id BEFORE grouping: the incremental-scan accumulator
-        // seeds with the cached rows, then the progress callback appends
-        // re-parsed batches of the SAME files during a first-launch forceScan,
-        // so the growing list transiently holds each track twice (the final
-        // result is keyed by path and comes out clean, but the intermediate
-        // publish — what the user sees when they tap into an album — shows
-        // two of every song). Collapse to one row per id so the grid and
-        // album detail never show the SAME FILE twice. (Scan hygiene, not
-        // the duplicate-song feature: a file that legitimately also lives in
-        // another album is `duplicateGroups(in:)`' territory, below.)
-        ArtistCredits.learn(from: tracks) // before any albumKey: keys depend on it
+        ArtistCredits.learn(from: tracks)
         var seen = Set<String>()
         let deduped = tracks.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 
-        // A downloaded album is ONE album: the files the downloader wrote and
-        // the streaming rows they replaced must never list side by side. The
-        // download retires its stream row, but a row can outlive that (the
-        // batch flushed it differently, it was re-added afterwards, or it was
-        // carried in from an older database) — and then the album tiles
-        // twice, the dead stream copy failing offline right next to the file
-        // that works. A stream row whose remote id already resolves to a
-        // downloaded file is that dead twin; the file's own row is the album.
-        // `localURL` stats the file, so deleting a download puts its stream
-        // row straight back.
-        // One decode of the index for the whole pass, and one stat per
-        // DISTINCT file: the per-id `localURL` accessor re-decodes the entire
-        // UserDefaults plist on every call, which cost ~1.6ms per row here.
         let downloadIndex = OfflineDownloadManager.remoteIDIndexSnapshot()
         var liveDownloadFiles: [String: Bool] = [:]
         let unshadowed = deduped.filter { item in
@@ -665,18 +526,6 @@ final class MediaLibrary: ObservableObject {
             return !live
         }
 
-        // Group by ArtworkStore.albumKey — the single canonical grouping key
-        // (album title alone, trimmed + lowercased) — so the grid, cached
-        // covers, and artwork pickers always agree. Tracks with NO album tag
-        // (leaks usually carry none) fall back to their parent folder name,
-        // so a folder of loose tracks groups as its own album instead of
-        // one giant "Unknown Album" — same key namespace as tags, so
-        // tagged + untagged files of one album merge. Curated-folder
-        // override (groupingKey): a tagged file sitting in an Artist/Album
-        // folder with a different name joins the folder — leak files carry
-        // junk embedded tags (song-title-as-album like "XTCY"), the folder
-        // structure is the owner's real curation. Files sitting directly
-        // in the library root have no folder to name them and keep "".
         let grouped = Self.mergingGuestCredits(Self.mergingSameTagFolders(
             Dictionary(grouping: Self.fillingAlbumArtist(unshadowed)) { Self.groupingKey(for: $0) }))
         let albums = grouped.values.map { albumTracks in
@@ -688,7 +537,6 @@ final class MediaLibrary: ObservableObject {
                 title = folderAlbumName(for: albumTracks[0])
                     ?? MediaItem.unknownAlbum
             }
-            // Features ("A, B" on one track) must not make the album multi-artist.
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
             let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty }.map { ArtistCredits.primary($0) })
             let artistName: String
@@ -697,17 +545,12 @@ final class MediaLibrary: ObservableObject {
             } else if trackArtists.count == 1, let artist = trackArtists.first {
                 artistName = artist
             } else {
-                // Multi-artist album (no single album artist): mirror Apple —
-                // list the contributing artists in track order; the tile's
-                // lineLimit truncates the tail.
                 var seen: [String] = []
                 for t in albumTracks {
                     let a = ArtistCredits.primary(t.artistName)
                     if !a.isEmpty && !seen.contains(a) { seen.append(a) }
                 }
                 artistName = seen.isEmpty
-                    // Untagged leak folders carry no artist tags at all —
-                    // credit the Artist/Album folder instead of "Various".
                     ? folderAlbumArtist(for: albumTracks[0]) ?? "Various Artists"
                     : seen.joined(separator: ", ")
             }
@@ -715,10 +558,6 @@ final class MediaLibrary: ObservableObject {
                 if $0.discNumber != $1.discNumber {
                     return ($0.discNumber ?? 1) < ($1.discNumber ?? 1)
                 }
-                // Numbered tracks stay in number order; a track with no number
-                // tag must not interleave by TITLE among numbered ones (it
-                // used to land wherever its alphabet put it). Unnumbered rows
-                // go after the numbered block of their disc, title-ordered.
                 switch ($0.trackNumber, $1.trackNumber) {
                 case let (a?, b?) where a != b:
                     return a < b
@@ -730,12 +569,7 @@ final class MediaLibrary: ObservableObject {
                     return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
                 }
             }
-            // Id embeds the full grouping key so two artists' same-titled
-            // albums stay distinct (the key carries the artist half).
             let key = Self.groupingKey(for: albumTracks[0])
-            // The cover is the art MOST rows carry, not simply the first
-            // row's: one file with different embedded art used to become the
-            // album's cover (I AM MUSIC [V3] showed an art no other row had).
             var artCounts: [URL: Int] = [:]
             for url in sorted.compactMap(\.artworkURL) { artCounts[url, default: 0] += 1 }
             return LocalAlbum(
@@ -750,15 +584,6 @@ final class MediaLibrary: ObservableObject {
             .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
     }
 
-    /// Drop a streaming-only album when a file-backed album of the same name
-    /// is already in the grid — the second half of the downloaded-album
-    /// identity rule above. The two can land in DIFFERENT groups even when
-    /// they are one album: downloaded files group under their Artist/Album
-    /// folder while catalog rows group by their album tag, so the keys differ
-    /// while the title does not. Titles are folded (case + diacritics) and an
-    /// artist must be shared when both sides name one, so two different
-    /// artists' same-titled releases stay two tiles. A partly-downloaded
-    /// album is already a single mixed tile and is left alone.
     private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
         func isFileBacked(_ album: LocalAlbum) -> Bool { album.tracks.allSatisfy { $0.source.isLocalFile } }
         func songKey(_ item: MediaItem) -> String {
@@ -777,10 +602,6 @@ final class MediaLibrary: ObservableObject {
                 return foldedAlbumIdentity(local.title) == title
                     && (localArtists.isEmpty || artists.isEmpty || !localArtists.isDisjoint(with: artists))
             }) else { continue }
-            // A partly downloaded album is two tiles (files group by folder, streams
-            // by tags). Its not-yet-downloaded songs used to vanish with the stream
-            // tile, and Auto Download never saw them again (review PR #7). Fold them
-            // into the downloaded tile instead; songs already on disk aren't doubled.
             let local = result[li]
             let have = Set(local.tracks.map(songKey))
             let missing = result[i].tracks.filter { !have.contains(songKey($0)) }
@@ -802,8 +623,6 @@ final class MediaLibrary: ObservableObject {
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 
-    /// The artists an album credits, folded and split so a track list joined
-    /// with ", " still compares against a single album artist.
     private nonisolated static func foldedAlbumArtists(_ album: LocalAlbum) -> Set<String> {
         Set(album.artistName.split(separator: ",")
             .map { foldedAlbumIdentity(String($0)) }
@@ -811,22 +630,12 @@ final class MediaLibrary: ObservableObject {
     }
 }
 
-// MARK: - Duplicate songs (same recording in more than one album)
-
 extension MediaLibrary {
-    /// One same-song copy living in another album: the copy's backend id (to
-    /// archive it from this row's menu) and the album it lives in (for the
-    /// "Also in:" line). Consumed by AlbumDetailView.SongDuplicate.
     struct DuplicateCopy: Sendable, Equatable {
         let sourceID: String
         let albumTitle: String
     }
 
-    /// Normalize a tag for comparison: trim, case-fold, then strip
-    /// diacritics ("Beyoncé" == "Beyonce", "Café" == "Cafe"). The rest of
-    /// the library folds with trim + lowercase (ArtworkStore.albumKey,
-    /// LocalSearchIndex); this is that fold plus the diacritic pass, so a
-    /// compilation whose tags disagree only on accents still matches.
     private nonisolated static func duplicateFold(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let folded = trimmed.folding(options: [.diacriticInsensitive, .caseInsensitive],
@@ -834,9 +643,6 @@ extension MediaLibrary {
         return folded
     }
 
-    /// Identity key of a recording: folded title + folded primary artist.
-    /// Songs with no artist never match ("" would make every untagged song a
-    /// "duplicate" of every other); their key is nil and they are skipped.
     private nonisolated static func duplicateKey(of track: MediaItem) -> String? {
         let title = duplicateFold(track.title)
         let artist = duplicateFold(track.artistName)
