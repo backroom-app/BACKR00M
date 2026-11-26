@@ -58,17 +58,26 @@ final class CreateService: ObservableObject {
 
     @Published private(set) var session: Session?
 
-    private enum Key {
-        static let session = "create.session"
-        static let email = "create.email"
-        static let password = "create.password"
+    private struct Keys {
+        let session: String
+        let email: String
+        let password: String
+
+        init(prefix: String) {
+            session = prefix + "session"
+            email = prefix + "email"
+            password = prefix + "password"
+        }
     }
 
-    private init() {
-        KeychainStore.forgetLeftovers([Key.session, Key.email], unless: KeychainStore.installMarker)
-        KeychainStore.moveFileValueToKeychain(account: Key.session)
-        KeychainStore.moveFileValueToKeychain(account: Key.email)
-        if let raw = KeychainStore.rawRead(account: Key.session),
+    private let key: Keys
+
+    init(keychainPrefix: String = "create.") {
+        key = Keys(prefix: keychainPrefix)
+        KeychainStore.forgetLeftovers([key.session, key.email], unless: KeychainStore.installMarker)
+        KeychainStore.moveFileValueToKeychain(account: key.session)
+        KeychainStore.moveFileValueToKeychain(account: key.email)
+        if let raw = KeychainStore.rawRead(account: key.session),
            let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
             session = saved
         }
@@ -99,7 +108,7 @@ final class CreateService: ObservableObject {
         session = s
         callbackError = nil
         if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Key.session)
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
         }
     }
 
@@ -117,19 +126,19 @@ final class CreateService: ObservableObject {
         remember(email: email, password: password)
     }
 
-    var savedEmail: String { KeychainStore.rawRead(account: Key.email) ?? "" }
+    var savedEmail: String { KeychainStore.rawRead(account: key.email) ?? "" }
     var savedPassword: String {
         #if DEBUG
-        KeychainStore.read(account: Key.password) ?? ""
+        KeychainStore.read(account: key.password) ?? ""
         #else
         ""
         #endif
     }
 
     func remember(email: String, password: String? = nil) {
-        KeychainStore.rawSave(email, account: Key.email)
+        KeychainStore.rawSave(email, account: key.email)
         #if DEBUG
-        if let password { KeychainStore.save(password, account: Key.password) }
+        if let password { KeychainStore.save(password, account: key.password) }
         #endif
     }
 
@@ -150,7 +159,7 @@ final class CreateService: ObservableObject {
         let token = session?.accessToken
         let email = session?.email
         session = nil
-        KeychainStore.rawDelete(account: Key.session)
+        KeychainStore.rawDelete(account: key.session)
         if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
             Task { _ = try? await URLSession.shared.data(for: req) }
         }
@@ -194,8 +203,8 @@ final class CreateService: ObservableObject {
     }
 
     private func forgetSavedLogin() {
-        KeychainStore.rawDelete(account: Key.email)
-        KeychainStore.delete(account: Key.password)
+        KeychainStore.rawDelete(account: key.email)
+        KeychainStore.delete(account: key.password)
     }
 
     func store(tokenResponse data: Data, email: String?) throws {
@@ -212,7 +221,7 @@ final class CreateService: ObservableObject {
                         email: t.user?.email ?? email ?? session?.email)
         session = s
         if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Key.session)
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
         }
     }
 
