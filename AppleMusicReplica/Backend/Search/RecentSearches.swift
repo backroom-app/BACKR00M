@@ -9,7 +9,8 @@ enum RecentSearches {
     }
 
     static func remembering(_ text: String, in raw: String) -> String? {
-        let term = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let term = text.split(whereSeparator: \.isNewline).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
         guard term.count >= SearchQuery.minimumLength else { return nil }
         let rest = list(from: raw).filter { $0.caseInsensitiveCompare(term) != .orderedSame }
         return ([term] + rest).prefix(limit).joined(separator: "\n")
