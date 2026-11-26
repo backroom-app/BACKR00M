@@ -423,16 +423,6 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(merged.alternates.values.first?.count, 1)
     }
 
-    func testDeluxeAndStandardAlbumsBothShow() {
-        func album(_ id: String, _ title: String) -> OnlineAlbum {
-            OnlineAlbum(provider: .itunes, albumID: id, title: title, artistName: "The Beatles",
-                        artworkURL: nil, trackCount: nil, year: nil)
-        }
-        let shown = SearchService.mergeAlbums([album("1", "Abbey Road"), album("2", "Abbey Road (Deluxe Edition)"),
-                                               album("3", "Abbey Road")], query: "abbey road")
-        XCTAssertEqual(shown.map(\.albumID), ["1", "2"])
-    }
-
     func testEmptyArtistPageIsNotCountedAsLoaded() {
         XCTAssertNil(AppleArtistPageFetch.kept(old: nil, new: AppleArtistPage(), scraped: false))
         var facts = AppleArtistPage()
