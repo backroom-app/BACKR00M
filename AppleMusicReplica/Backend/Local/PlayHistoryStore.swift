@@ -86,8 +86,6 @@ final class PlayHistoryStore: ObservableObject {
         Self.file.save(entries)
     }
 
-    // MARK: - stats.fm Analytics Engine
-
     enum StatsWindow: String, CaseIterable, Identifiable {
         case days7 = "7 Days"
         case months1 = "1 Month"
