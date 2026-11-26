@@ -10,7 +10,7 @@ enum StartPlayback {
             do {
                 try await player.play(items[first], queue: items, shuffle: shuffled ? true : nil)
             } catch {
-                onError?(error)
+                if let onError { onError(error) } else { player.reportPlayFailure(error, for: items[first]) }
             }
         }
     }
