@@ -134,6 +134,37 @@ final class PlaybackCoordinator: ObservableObject {
         NotificationCenter.default.publisher(for: .AMRNetworkPathChanged)
             .sink { [weak self] _ in self?.pumpCache() }
             .store(in: &settingsBag)
+        NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] note in self?.handleInterruption(note) }
+            .store(in: &settingsBag)
+    }
+
+    private var pausedByInterruption = false
+
+    private func handleInterruption(_ note: Notification) {
+        guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+        switch type {
+        case .began:
+            pausedByInterruption = isPlaying
+            pause()
+        case .ended:
+            guard pausedByInterruption else { return }
+            pausedByInterruption = false
+            let options = AVAudioSession.InterruptionOptions(
+                rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+            guard options.contains(.shouldResume) else { return }
+            do {
+                try configureAudioSession()
+            } catch {
+                Self.log.error("Resume after interruption failed: \(String(describing: error), privacy: .public)")
+                return
+            }
+            setPlaying(true)
+        @unknown default:
+            break
+        }
     }
 
     @Published private(set) var currentTrackMissing = false
