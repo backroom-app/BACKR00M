@@ -34,4 +34,10 @@ final class UserPlaylistTests: XCTestCase {
         _ = list.remove(itemID: "a")
         XCTAssertEqual(list.items.map(\.id), ["b"])
     }
+
+    func testAppendingTheSameSongTwiceInOneGoKeepsOne() {
+        var list = playlist([])
+        _ = list.append([song("a"), song("a"), song("b")])
+        XCTAssertEqual(list.items.map(\.id), ["a", "b"])
+    }
 }
