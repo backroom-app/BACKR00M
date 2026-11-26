@@ -47,7 +47,7 @@ final class StoreTests: XCTestCase {
         let directory = scratch()
         let writer = makeStore(directory)
         writer.put(5, for: "k")
-        await writer.flush()
+        await Work.io.flush()
         let reader = makeStore(directory)
         XCTAssertNil(reader.cached("k").value)
         XCTAssertEqual(writer.cached("k").value, 5)
@@ -58,7 +58,7 @@ final class StoreTests: XCTestCase {
         let writer = makeStore(directory)
         writer.put(7, for: "k")
         writer.put(8, for: "k")
-        await writer.flush()
+        await Work.io.flush()
         let counter = Counter()
         let reader = makeStore(directory)
         let value = try await reader.value("k") { _ in
@@ -73,9 +73,66 @@ final class StoreTests: XCTestCase {
         let directory = scratch()
         let writer = makeStore(directory, version: 1)
         writer.put(7, for: "k")
-        await writer.flush()
+        await Work.io.flush()
         let reader = makeStore(directory, version: 2)
         let value = try await reader.value("k") { _ in 9 }
         XCTAssertEqual(value, 9)
+    }
+
+    private struct Broken: Error {}
+
+    private func staleStore(_ directory: URL) -> Store<String, Int> {
+        Store(StorePolicy(name: "StoreTests", version: 1, memoryLimit: 4, isFresh: { _, _ in false }),
+              directory: directory)
+    }
+
+    func testValueNotWorthSavingStaysOffDisk() async throws {
+        let directory = scratch()
+        let writer = Store<String, Int>(StorePolicy(name: "StoreTests", version: 1, memoryLimit: 4,
+                                                    isFresh: { _, age in age < 60 }, shouldSave: { _ in false }),
+                                        directory: directory)
+        writer.put(4, for: "k")
+        await Work.io.flush()
+        let value = try await makeStore(directory).value("k") { _ in 9 }
+        XCTAssertEqual(value, 9)
+    }
+
+    func testInvalidateRemovesTheSavedCopy() async throws {
+        let directory = scratch()
+        let writer = makeStore(directory)
+        writer.put(7, for: "k")
+        await Work.io.flush()
+        writer.invalidate("k")
+        await Work.io.flush()
+        let value = try await makeStore(directory).value("k") { _ in 9 }
+        XCTAssertEqual(value, 9)
+    }
+
+    func testOldSavedValueShowsWhileTheLoaderRuns() async throws {
+        let directory = scratch()
+        let writer = staleStore(directory)
+        writer.put(3, for: "k")
+        await Work.io.flush()
+        var shown: [Int] = []
+        let value = try await staleStore(directory).value("k", onUpdate: { shown.append($0) }) { _ in 4 }
+        XCTAssertEqual(value, 4)
+        XCTAssertEqual(shown, [3])
+    }
+
+    func testFailedLoadIsForgotten() async throws {
+        let store = makeStore(scratch())
+        do {
+            _ = try await store.value("k") { _ in throw Broken() }
+            XCTFail("the load should throw")
+        } catch {}
+        XCTAssertFalse(store.isLoading("k"))
+        let value = try await store.value("k") { _ in 2 }
+        XCTAssertEqual(value, 2)
+    }
+
+    func testLookupValue() {
+        XCTAssertEqual(StoreLookup<Int>.fresh(1).value, 1)
+        XCTAssertEqual(StoreLookup<Int>.stale(2).value, 2)
+        XCTAssertNil(StoreLookup<Int>.notReady.value)
     }
 }
