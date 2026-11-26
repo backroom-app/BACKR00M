@@ -16,6 +16,7 @@ final class ModuleEngine {
         var timers: [Int: DispatchWorkItem] = [:]
         var nextTimerID = 1
         var isStopped = false
+        var lastException: String?
         let session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration)
 
         func stop() {
@@ -57,8 +58,9 @@ final class ModuleEngine {
     private func makeContext(namespace: ModuleRuntime) -> JSContext {
         let context = JSContext()!
         context.name = "8SPINE Module Engine"
-        context.exceptionHandler = { _, exception in
+        context.exceptionHandler = { [weak namespace] _, exception in
             let message = exception?.toString() ?? "unknown JS error"
+            namespace?.lastException = message
             os_log(.error, "[Modules] JS exception: %{public}@", message)
         }
         installHostBridges(in: context, namespace: namespace)
@@ -349,7 +351,7 @@ final class ModuleEngine {
         })()
         """
         guard let result = context.evaluateScript(wrapper), !result.isUndefined, !result.isNull else {
-            throw ModuleError.loadFailed("Module evaluated to nothing (bad `return { ... }`?).")
+            throw ModuleError.loadFailed(namespace.lastException ?? "Module evaluated to nothing (bad `return { ... }`?).")
         }
         guard let moduleID = result.text("id"),
               !moduleID.isEmpty else {
