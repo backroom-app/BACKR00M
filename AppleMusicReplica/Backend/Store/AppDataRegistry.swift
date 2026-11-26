@@ -1,14 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// The one list of app-data files that live in the Files folder, plus the
-/// check that notices when the user changed one while the app was closed.
-/// A new data file joins the check by adding its name to `tracked`.
-/// The manifest and the backup copies live OUTSIDE Documents (Application
-/// Support), so deleting everything in Files can't delete the evidence.
 enum AppDataRegistry {
-    /// Names in `DatabaseStore.folder`. Audio, artwork images and lyrics are
-    /// left out on purpose (big, rebuildable).
     static let tracked: [String] = [
         "Library Database.json", "Tag Overrides.json",
         "Merge Groups.json", "Playlists.json", "Play History.json",
@@ -25,13 +18,19 @@ enum AppDataRegistry {
 
     private static let lock = Locked(())
 
-    private static var support: URL {
+    private static var outsideFiles: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("AppData", isDirectory: true)
     }
-    private static var manifestURL: URL { support.appendingPathComponent("manifest.json") }
+    private static var manifestURL: URL { outsideFiles.appendingPathComponent("manifest.json") }
+    private static var backupFolder: URL { outsideFiles.appendingPathComponent("backup", isDirectory: true) }
     static func backupURL(_ name: String) -> URL {
-        support.appendingPathComponent("backup", isDirectory: true).appendingPathComponent(name)
+        backupFolder.appendingPathComponent(name)
+    }
+
+    static func isTracked(_ url: URL) -> Bool {
+        tracked.contains(url.lastPathComponent)
+            && url.deletingLastPathComponent().standardizedFileURL.path == DatabaseStore.folder.standardizedFileURL.path
     }
     private static func fileURL(_ name: String) -> URL { DatabaseStore.folder.appendingPathComponent(name) }
 
@@ -46,6 +45,12 @@ enum AppDataRegistry {
         return digest(data)
     }
 
+    private static func record(_ name: String, _ data: Data, in m: inout [String: Entry]) {
+        m[name] = Entry(sha256: digest(data))
+        try? FileManager.default.createDirectory(at: backupFolder, withIntermediateDirectories: true)
+        try? data.write(to: backupURL(name), options: .atomic)
+    }
+
     private static func manifest() -> [String: Entry] {
         guard let data = try? Data(contentsOf: manifestURL) else { return [:] }
         return (try? JSONDecoder().decode([String: Entry].self, from: data)) ?? [:]
@@ -56,7 +61,6 @@ enum AppDataRegistry {
         if let data = try? StableJSON.encoder().encode(m) { try? data.write(to: manifestURL, options: .atomic) }
     }
 
-    /// Files that differ from the last `snapshot()`. Empty on first launch.
     static func changes() -> [Change] {
         manifest().compactMap { name, entry in
             guard let now = hash(fileURL(name)) else { return Change(name: name, kind: .deleted) }
@@ -64,18 +68,12 @@ enum AppDataRegistry {
         }
     }
 
-    /// Record the current files as the accepted state and copy them to backup.
-    /// Call after the user accepts the changes (or on a quiet launch).
     static func snapshot() {
         lock.withLock { _ in
             var m: [String: Entry] = [:]
-            let fm = FileManager.default
-            try? fm.createDirectory(at: backupURL("x").deletingLastPathComponent(), withIntermediateDirectories: true)
             for name in tracked {
-                guard let h = hash(fileURL(name)) else { continue }
-                m[name] = Entry(sha256: h)
-                try? fm.removeItem(at: backupURL(name))
-                try? fm.copyItem(at: fileURL(name), to: backupURL(name))
+                guard let data = try? Data(contentsOf: fileURL(name)) else { continue }
+                record(name, data, in: &m)
             }
             saveManifest(m)
         }
@@ -83,20 +81,14 @@ enum AppDataRegistry {
 
     static func write(_ data: Data, to url: URL) throws {
         try data.write(to: url, options: .atomic)
-        let name = url.lastPathComponent
-        guard tracked.contains(name),
-              url.deletingLastPathComponent().standardizedFileURL.path == DatabaseStore.folder.standardizedFileURL.path
-        else { return }
+        guard isTracked(url) else { return }
         lock.withLock { _ in
             var m = manifest()
-            m[name] = Entry(sha256: digest(data))
+            record(url.lastPathComponent, data, in: &m)
             saveManifest(m)
-            try? FileManager.default.createDirectory(at: backupURL(name).deletingLastPathComponent(), withIntermediateDirectories: true)
-            try? data.write(to: backupURL(name), options: .atomic)
         }
     }
 
-    /// Put the backed-up copy back. Returns false when there is no backup.
     @discardableResult
     static func revert(_ name: String) -> Bool {
         let fm = FileManager.default

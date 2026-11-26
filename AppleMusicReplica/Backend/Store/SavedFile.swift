@@ -72,8 +72,7 @@ final class SavedFile<Value>: @unchecked Sendable {
         self.url = url
         self.backupURL = backupURL
         self.format = format
-        registered = AppDataRegistry.tracked.contains(url.lastPathComponent)
-            && url.deletingLastPathComponent().standardizedFileURL.path == DatabaseStore.folder.standardizedFileURL.path
+        registered = AppDataRegistry.isTracked(url)
             && backupURL == AppDataRegistry.backupURL(url.lastPathComponent)
     }
 
