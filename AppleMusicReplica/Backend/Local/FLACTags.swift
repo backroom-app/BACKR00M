@@ -33,6 +33,13 @@ enum FLACMetadata {
             if head & 0x80 != 0 { return (blocks, offset) }
         }
     }
+
+    static func bitsPerSample(_ data: Data) -> Int? {
+        let bytes = data.startIndex == 0 ? data : Data(data)
+        guard let info = blocks(bytes)?.blocks.first, info.type == 0, info.body.count == 34 else { return nil }
+        let at = info.body.lowerBound
+        return (Int(bytes[at + 12] & 0x01) << 4 | Int(bytes[at + 13] >> 4)) + 1
+    }
 }
 
 struct FLACTags {

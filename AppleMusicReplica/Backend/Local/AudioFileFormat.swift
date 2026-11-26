@@ -18,15 +18,19 @@ struct AudioFileFormat: Sendable {
         case kAudioFormatFLAC: "FLAC"
         case kAudioFormatAppleLossless: "ALAC"
         case kAudioFormatMPEGLayer3: "MP3"
-        case kAudioFormatMPEG4AAC: "AAC"
+        case kAudioFormatMPEG4AAC, kAudioFormatMPEG4AAC_HE, kAudioFormatMPEG4AAC_HE_V2, kAudioFormatMPEG4AAC_LD,
+             kAudioFormatMPEG4AAC_ELD, kAudioFormatMPEG4AAC_ELD_SBR, kAudioFormatMPEG4AAC_ELD_V2: "AAC"
         default: fileExtension.uppercased()
         }
     }
 
     var bitDepth: Int? {
-        let depth = formatID == kAudioFormatAppleLossless
-            ? Self.alacSourceDepth(formatFlags) ?? Int(bitsPerChannel)
-            : Int(bitsPerChannel)
+        let depth: Int
+        switch formatID {
+        case kAudioFormatAppleLossless: depth = Self.alacSourceDepth(formatFlags) ?? Int(bitsPerChannel)
+        case kAudioFormatFLAC: depth = flacSourceBits ?? Int(bitsPerChannel)
+        default: depth = Int(bitsPerChannel)
+        }
         return depth > 0 ? depth : nil
     }
 
