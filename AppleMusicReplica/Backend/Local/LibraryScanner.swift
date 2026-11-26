@@ -360,7 +360,6 @@ enum LibraryScanner {
         let fileDates = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
         let dateAdded = fileDates?.creationDate ?? fileDates?.contentModificationDate
 
-        // Common metadata (works across m4a/mp3/flac).
         var title: String?
         var artist: String?
         var album: String?
@@ -418,6 +417,17 @@ enum LibraryScanner {
                 || identifier.contains("date") || identifier.contains("day") {
                 year = await releaseYear(from: item)
             }
+        }
+        if url.pathExtension.lowercased() == "flac", let tags = FLACTags.read(url) {
+            title = MediaItem.nonBlank(title) ?? tags["TITLE"]
+            artist = MediaItem.nonBlank(artist) ?? tags["ARTIST"]
+            album = MediaItem.nonBlank(album) ?? tags["ALBUM"]
+            albumArtist = MediaItem.nonBlank(albumArtist) ?? tags["ALBUMARTIST", "ALBUM ARTIST", "ALBUM_ARTIST"]
+            trackNumber = trackNumber ?? leadingNumber(tags["TRACKNUMBER"])
+            discNumber = discNumber ?? leadingNumber(tags["DISCNUMBER"])
+            genre = genre ?? tags["GENRE"].flatMap { isNumericGenreCode($0) ? nil : $0 }
+            year = year ?? releaseYear(fromString: tags["DATE", "YEAR", "ORIGINALDATE"])
+            artworkData = artworkData ?? tags.picture
         }
         if let y = year {
             let thisYear = Calendar(identifier: .gregorian).component(.year, from: Date())
@@ -677,6 +687,10 @@ enum LibraryScanner {
         return releaseYear(fromString: string)
     }
 
+    private static func leadingNumber(_ text: String?) -> Int? {
+        text?.split(whereSeparator: { $0 == "/" || $0 == " " }).first.flatMap { Int($0) }
+    }
+
     private static func releaseYear(fromString string: String?) -> Int? {
         guard let string else { return nil }
         let prefix = string.prefix(4)
@@ -689,8 +703,7 @@ enum LibraryScanner {
             return numberValue.intValue
         }
         if let string = try? await item.load(.stringValue) {
-            let first = string.split(whereSeparator: { $0 == "/" || $0 == " " }).first
-            if let value = first.flatMap({ Int($0) }) {
+            if let value = leadingNumber(string) {
                 return value
             }
         }
