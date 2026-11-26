@@ -138,11 +138,11 @@ final class PlaybackCoordinator: ObservableObject {
     /// iOS 26 animated lock-screen artwork (an `MPMediaItemAnimatedArtwork`
     /// cached by AnimatedArtworkService). Asked on EVERY now-playing push so a
     /// system strip is re-injected within a tick.
-    var animatedArtworkProvider: (@MainActor (MediaItem) -> MPMediaItemAnimatedArtwork?)?
+    var animatedArtworkProvider: (@MainActor (PlaybackCoordinator, MediaItem) -> MPMediaItemAnimatedArtwork?)?
 
     /// Fired when a track actually starts (local or module). MusicBackend uses
     /// it to kick the async animated-artwork resolution, then republish.
-    var onPlaybackStarted: (@MainActor (MediaItem) -> Void)?
+    var onPlaybackStarted: (@MainActor (PlaybackCoordinator, MediaItem) -> Void)?
 
     private var avPlayer: AVPlayer?
     private var avEndObserver: AnyCancellable?
@@ -321,7 +321,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     @discardableResult
-    func restoreLastSession() -> Bool {
+    private func restoreLastSession() -> Bool {
         // Never clobber a live session (e.g. warmUp racing an early play).
         guard currentTrack == nil, queue.isEmpty else { return false }
         guard let saved = PlaybackSessionStore.shared.load() else { return false }
@@ -439,7 +439,7 @@ final class PlaybackCoordinator: ObservableObject {
         wireRemoteCommandsIfNeeded()
         startTicker()
         scrobbles.playbackStarted(track: track)
-        onPlaybackStarted?(track)
+        onPlaybackStarted?(self, track)
         // Remember the session: without this, a relaunch comes back with an
         // empty bar and the song you were on is gone. Saved after the engine
         // is up, so a failed play never overwrites a good session.
@@ -562,7 +562,7 @@ final class PlaybackCoordinator: ObservableObject {
         isPlaying = true
         updateNowPlayingInfo(rate: 1)
         scrobbles.playbackStarted(track: st.track)
-        onPlaybackStarted?(st.track)
+        onPlaybackStarted?(self, st.track)
     }
 
     /// Tick-side driver: start the auto overlap in the last 5s, progress a
@@ -1845,7 +1845,7 @@ final class PlaybackCoordinator: ObservableObject {
         // a no-op to the system. The provider still runs each push so the
         // drift anchor stays fresh.)
         if let provider = animatedArtworkProvider,
-           let animated = provider(track),
+           let animated = provider(self, track),
            let key = Self.preferredAnimatedArtworkKey {
             info[key] = animated
             noteLockScreen("animated yes \(track.id)")
