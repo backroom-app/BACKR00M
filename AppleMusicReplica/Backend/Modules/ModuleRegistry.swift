@@ -310,8 +310,8 @@ final class ModuleRegistry: ObservableObject {
                                           moduleID: moduleID,
                                           trackID: trackID,
                                           quality: quality)
-        streamCache["\(moduleID):\(trackID)"] = playable
-        return playable
+        if playable.checked { streamCache["\(moduleID):\(trackID)"] = playable.url }
+        return playable.url
     }
 
     /// The URL to hand the player.
@@ -326,7 +326,7 @@ final class ModuleRegistry: ObservableObject {
     private func wholeFileURL(_ stream: URL,
                               moduleID: String,
                               trackID: String,
-                              quality: String?) async -> URL {
+                              quality: String?) async -> (url: URL, checked: Bool) {
         let fallback = Task { @MainActor [engine] () -> URL? in
             guard let download = try? await engine.downloadURL(moduleID: moduleID,
                                                                 trackID: trackID,
@@ -337,15 +337,15 @@ final class ModuleRegistry: ObservableObject {
         if await StreamAssetLoader.servesWholeFile(stream) {
             fallback.cancel()
             cappedModules.remove(moduleID)
-            return stream
+            return (stream, true)
         }
         if let download = await fallback.value {
             cappedModules.insert(moduleID)
             os_log(.info, "[Stream] %{public}@ capped by the CDN — falling back to the module's whole-file URL",
                    trackID)
-            return download
+            return (download, true)
         }
-        return stream
+        return (stream, false)
     }
 
     private var streamCache: [String: URL] = [:]
