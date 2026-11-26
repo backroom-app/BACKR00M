@@ -9,7 +9,6 @@ final class ModuleRegistry: ObservableObject {
 
     @Published private(set) var installed: [ModuleInfo] = []
     @Published private(set) var isBusy = false
-    @Published private(set) var lastError: String?
     @Published private(set) var failedToLoad: [FailedModule] = []
 
     struct FailedModule: Identifiable, Sendable {
@@ -20,7 +19,6 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private let engine = ModuleEngine.shared
-    private var storedScripts: [String: String] = [:]
 
     private static var scriptsFolder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -32,8 +30,6 @@ final class ModuleRegistry: ObservableObject {
     private struct StoredRecord: Codable, Sendable {
         let url: String
         let moduleID: String
-        let installedAt: Date
-        var enabled: Bool
     }
 
     private init() {}
@@ -43,26 +39,20 @@ final class ModuleRegistry: ObservableObject {
         let name: String
         let kind: String
         let roles: [ModuleRole]
-        let source: String
         let description: String
         let url: URL
-        let verified: Bool
     }
 
     #if DEBUG
     static let catalog: [CatalogEntry] = [
         CatalogEntry(name: "YouTube Music Direct",
                      kind: "Source", roles: [.streaming],
-                     source: "backroom-app/streaming (GitHub)",
                      description: "YouTube Music search with direct audio playback + download support.",
-                     url: URL(string: ModuleMoves.youtubeMusicDirect)!,
-                     verified: true),
+                     url: URL(string: ModuleMoves.youtubeMusicDirect)!),
         CatalogEntry(name: "Web Catalog",
                      kind: "Web", roles: [.catalog, .lyrics, .trackers],
-                     source: "gliddd4/web-catalog (GitHub)",
                      description: "Catalog pages and API, synced lyrics + meanings, and community trackers in one module.",
-                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!,
-                     verified: true),
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!),
     ]
     #else
     static let catalog: [CatalogEntry] = []
@@ -70,25 +60,28 @@ final class ModuleRegistry: ObservableObject {
 
     func warmUp() {
         guard installed.isEmpty else { return }
-        let stored = loadRecords()
+        let stored = Self.recordsFile.value ?? []
         for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
             try? FileManager.default.removeItem(at: scriptURL(id: record.moduleID))
         }
         let records = stored.filter { !ModuleMoves.blocked(url: $0.url, moduleID: $0.moduleID) }.map { record in
-            StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID,
-                         installedAt: record.installedAt, enabled: record.enabled)
+            StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID)
         }
-        if records.map(\.url) != stored.map(\.url) { saveRecords(records) }
+        if records.map(\.url) != stored.map(\.url) { Self.recordsFile.save(records) }
         var failed: [FailedModule] = []
         for record in records {
+            guard let sourceURL = URL(string: record.url) else {
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
+                                           reason: "Its address can't be read. Remove it and add it again."))
+                continue
+            }
             guard let script = loadScript(id: record.moduleID) else {
                 failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
                                            reason: "Its file is missing. Remove it and add it again."))
                 continue
             }
             do {
-                let info = try engine.install(script: script, sourceURL: URL(string: record.url) ?? URL(string: "bundled://\(record.moduleID)")!)
-                storedScripts[info.moduleID] = script
+                let info = try engine.install(script: script, sourceURL: sourceURL)
                 installed.append(info)
             } catch {
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@",
@@ -104,43 +97,33 @@ final class ModuleRegistry: ObservableObject {
     func installModule(from url: URL) async throws -> ModuleInfo {
         isBusy = true
         defer { isBusy = false }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            guard let script = String(data: data, encoding: .utf8) else {
-                throw ModuleError.loadFailed("Downloaded file isn't UTF-8 text.")
-            }
-            let info = try engine.install(script: script, sourceURL: url)
-            guard !ModuleMoves.blocked(url: url.absoluteString, moduleID: info.moduleID) else {
-                engine.remove(moduleID: info.moduleID)
-                throw ModuleError.loadFailed("This module isn't available in Backroom.")
-            }
-            try? FileManager.default.createDirectory(at: Self.scriptsFolder,
-                                                     withIntermediateDirectories: true)
-            saveScript(info.moduleID, script)
-            var records = loadRecords()
-            records.removeAll { $0.moduleID == info.moduleID }
-            records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID,
-                                        installedAt: Date(), enabled: true))
-            saveRecords(records)
-            if !installed.contains(where: { $0.moduleID == info.moduleID }) {
-                installed.append(info)
-            }
-            applyTracker()
-            lastError = nil
-            return info
-        } catch {
-            lastError = "Install failed: \(error.localizedDescription)"
-            throw error
+        let (data, _) = try await URLSession.shared.data(from: url)
+        guard let script = String(data: data, encoding: .utf8) else {
+            throw ModuleError.loadFailed("Downloaded file isn't UTF-8 text.")
         }
+        let info = try engine.install(script: script, sourceURL: url)
+        guard !ModuleMoves.blocked(url: url.absoluteString, moduleID: info.moduleID) else {
+            engine.remove(moduleID: info.moduleID)
+            throw ModuleError.loadFailed("This module isn't available in Backroom.")
+        }
+        try? FileManager.default.createDirectory(at: Self.scriptsFolder,
+                                                 withIntermediateDirectories: true)
+        saveScript(info.moduleID, script)
+        Self.recordsFile.update(default: []) { records in
+            records.removeAll { $0.moduleID == info.moduleID }
+            records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID))
+        }
+        if !installed.contains(where: { $0.moduleID == info.moduleID }) {
+            installed.append(info)
+        }
+        applyTracker()
+        return info
     }
 
     func uninstall(moduleID: String) {
         engine.remove(moduleID: moduleID)
-        storedScripts[moduleID] = nil
         try? FileManager.default.removeItem(at: scriptURL(id: moduleID))
-        var records = loadRecords()
-        records.removeAll { $0.moduleID == moduleID }
-        saveRecords(records)
+        Self.recordsFile.update(default: []) { records in records.removeAll { $0.moduleID == moduleID } }
         installed.removeAll { $0.moduleID == moduleID }
         failedToLoad.removeAll { $0.moduleID == moduleID }
         ModuleRoles.forget(moduleID)
@@ -157,9 +140,9 @@ final class ModuleRegistry: ObservableObject {
         return try await installModule(from: url)
     }
 
-    static let retiredModuleIDs: Set<String> = ["internet-archive-audio"]
+    private static let retiredModuleIDs: Set<String> = ["internet-archive-audio"]
 
-    var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
+    private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
 
     func lyricsSheets(_ query: [String: Any]) async -> [[String: Any]] {
         warmUp()
@@ -195,7 +178,7 @@ final class ModuleRegistry: ObservableObject {
         TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleID: id, urls) }
     }
 
-    func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
+    private func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
         let resolved = try? await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
         return (resolved as? String).flatMap(URL.init(string:))
     }
@@ -240,7 +223,7 @@ final class ModuleRegistry: ObservableObject {
         ModuleRoles.active(.streaming, in: installed).filter { !Self.retiredModuleIDs.contains($0.moduleID) }
     }
 
-    static let preferredPlaybackIDs = [
+    private static let preferredPlaybackIDs = [
         "youtube-music-direct",
         "youtube-music",
         "ytm-instant",
@@ -358,20 +341,11 @@ final class ModuleRegistry: ObservableObject {
         streamCache.removeAll()
     }
 
-    private func loadRecords() -> [StoredRecord] {
-        Self.recordsFile.value ?? []
-    }
-
-    private func saveRecords(_ records: [StoredRecord]) {
-        Self.recordsFile.save(records)
-    }
-
     private func scriptURL(id: String) -> URL {
         Self.scriptsFolder.appendingPathComponent("\(id).js")
     }
 
     private func saveScript(_ id: String, _ script: String) {
-        storedScripts[id] = script
         try? script.write(to: scriptURL(id: id), atomically: true, encoding: .utf8)
     }
 
