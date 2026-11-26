@@ -295,8 +295,7 @@ final class PlaybackCoordinator: ObservableObject {
                                  queue: queue.isEmpty ? [track] : queue,
                                  queuePosition: queue.isEmpty ? 0 : queuePosition,
                                  elapsed: clock.time,
-                                 queueDuration: duration > 0 ? duration : nil,
-                                 wasPlaying: isPlaying)
+                                 queueDuration: duration > 0 ? duration : nil)
         )
     }
 

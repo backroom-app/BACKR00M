@@ -268,7 +268,7 @@ final class LibraryContainerTests: XCTestCase {
     func testSessionFromOldContainerLoadsAsCurrentDocuments() {
         let old = item("/var/mobile/Containers/Data/Application/OLD-UUID/Documents/x.flac")
         let session = SavedPlaybackSession(track: old, queue: [old], queuePosition: 0,
-                                           elapsed: 0, queueDuration: nil, wasPlaying: false)
+                                           elapsed: 0, queueDuration: nil)
         let restored = session.rebasedToCurrentContainer()
         let expected = DatabaseStore.folder.appendingPathComponent("x.flac").path
         XCTAssertEqual(restored.track.localFileURL?.path, expected)
