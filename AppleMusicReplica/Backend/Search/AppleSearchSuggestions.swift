@@ -195,7 +195,7 @@ final class AppleSearchSuggestions {
 
     nonisolated static func plainMarkdown(_ html: String) -> String {
         HTMLText.decodingEntities(
-            html.replacingOccurrences(of: "</?(i|em)>", with: "*", options: .regularExpression)
+            html.replacingOccurrences(of: "</?(i|em)(\\s[^>]*)?>", with: "*", options: .regularExpression)
                 .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
                 .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
         ).trimmingCharacters(in: .whitespacesAndNewlines)
