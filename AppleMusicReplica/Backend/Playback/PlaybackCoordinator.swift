@@ -25,6 +25,7 @@ final class PlaybackCoordinator: ObservableObject {
     @Published private(set) var volume: Float = 1
     @Published private(set) var repeatMode: RepeatMode = .off
     @Published private(set) var isShuffled = false
+    private var listOrder: [MediaItem] = []
     private static let crossfadeKey = "AMRCrossfadeEnabled"
     @Published private(set) var isCrossfadeEnabled: Bool =
         FileDefaults.shared.bool(forKey: PlaybackCoordinator.crossfadeKey)
@@ -321,6 +322,7 @@ final class PlaybackCoordinator: ObservableObject {
         defer { finishResolving(myGen) }
         if let shuffle { isShuffled = shuffle }
         if let newQueue {
+            listOrder = newQueue
             queue = PlaybackRules.queueOrder(newQueue, startingWith: track, shuffled: isShuffled)
             queuePosition = queue.firstIndex(where: { $0.id == track.id }) ?? 0
         } else if queue.isEmpty {
@@ -331,6 +333,7 @@ final class PlaybackCoordinator: ObservableObject {
            !FileManager.default.fileExists(atPath: url.path) {
             if let twin = Self.libraryTwin(for: track, in: LocalSearchIndex.shared.songs) {
                 queue = queue.map { $0.id == track.id ? twin : $0 }
+                listOrder = listOrder.map { $0.id == track.id ? twin : $0 }
                 track = twin
             } else {
                 queue.removeAll { $0.id == track.id && $0.source.isLocalFile }
@@ -1120,7 +1123,12 @@ final class PlaybackCoordinator: ObservableObject {
 
     func toggleShuffle() {
         isShuffled.toggle()
-        if isShuffled { queue = PlaybackRules.shuffleUpNext(queue, after: queuePosition) }
+        if isShuffled {
+            listOrder = queue
+            queue = PlaybackRules.shuffleUpNext(queue, after: queuePosition)
+        } else {
+            (queue, queuePosition) = PlaybackRules.unshuffled(queue, original: listOrder, position: queuePosition)
+        }
         cancelOverlap()
         schedulePreload()
     }
