@@ -79,7 +79,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Modules and repos
 - [ ] Move built-in sources into 4 modules; users add trackers by link (waiting on your go).
-- [ ] (?) Web Catalog link still points to the old personal GitHub: OK to create a public backroom-app/web-catalog repo and move it?
+- [x] Web Catalog and Trackers moved to the Backroom account; installed copies switch address on launch (needs a phone build).
 - [ ] (?) Which "geo"/"body" modules to remove; delete leftover Audius file?
 - [ ] Remove the old Google key from git history.
 
