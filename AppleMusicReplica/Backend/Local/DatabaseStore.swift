@@ -1063,6 +1063,8 @@ final class OfflineDownloadManager: ObservableObject {
     private static nonisolated(unsafe) let bracketVersionMarker = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: [])
     private static nonisolated(unsafe) let bareVersionMarker = try? NSRegularExpression(pattern: "(?i)(?:^|[\\s_-])+v\\d+(?:$|[\\s_-])+", options: [])
     private static nonisolated(unsafe) let whitespaceRun = try? NSRegularExpression(pattern: "\\s{2,}", options: [])
+    private static nonisolated(unsafe) let parentheticalRun = try? NSRegularExpression(pattern: "\\([^)]*\\)", options: [])
+    private static nonisolated(unsafe) let singleTokenBracket = try? NSRegularExpression(pattern: "\\[[^\\s\\]]+\\]", options: [])
     private static nonisolated(unsafe) let versionNumberRegex = try? NSRegularExpression(pattern: "(?i)v\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?", options: [])
 
     /// Strip `[v#]` markers + emoji/pictographs from a title for *downloaded* metadata.
@@ -1268,13 +1270,13 @@ final class OfflineDownloadManager: ObservableObject {
     /// artist half of the prefix guard honest).
     nonisolated static func titleTokens(_ title: String) -> Set<String> {
         var key = versionBaseKey(title)
-        if let rx = try? NSRegularExpression(pattern: "\\([^)]*\\)", options: []) {
+        if let rx = parentheticalRun {
             key = rx.stringByReplacingMatches(in: key, options: [], range: NSRange(key.startIndex..., in: key), withTemplate: " ")
         }
         // Drop single-token bracket residue: [v15-v18] → "v15v18" after
         // the alnum filter below, which would poison every comparison.
         // Multi-word brackets ("[Kanye West Collaborations]") survive.
-        if let rx = try? NSRegularExpression(pattern: "\\[[^\\s\\]]+\\]", options: []) {
+        if let rx = singleTokenBracket {
             key = rx.stringByReplacingMatches(in: key, options: [], range: NSRange(key.startIndex..., in: key), withTemplate: " ")
         }
         var out = Set<String>()
