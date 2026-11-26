@@ -865,7 +865,11 @@ final class OfflineDownloadManager: ObservableObject {
 
     static func filterLatestVersions(_ items: [MediaItem]) -> [MediaItem] {
         guard ModSettings.shared.downloadLatestVersion else { return items }
-        return winnersWithSongDates(items, leakForID: [:], fileForID: [:]).map(\.item)
+        return latestTrackerVersions(items)
+    }
+
+    static func latestTrackerVersions(_ items: [MediaItem]) -> [MediaItem] {
+        winnersWithSongDates(items, leakForID: [:], fileForID: [:]).map(\.item)
     }
 
     static func winnersWithSongDates(_ items: [MediaItem], leakForID: [String: Date], fileForID: [String: Date]) -> [(item: MediaItem, songDate: Date?)] {
