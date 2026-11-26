@@ -231,10 +231,8 @@ enum LibraryScanner {
         }
 
         if changed || oldEntries.isEmpty {
-            if DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts) {
-                ArtworkStore.removeUnreferencedArtwork(
-                    referenced: ArtworkStore.artworkKeepSet(entries: byPath))
-            }
+            DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
+            ArtworkStore.removeUnreferencedArtwork(referenced: ArtworkStore.artworkKeepSet(entries: byPath))
         }
         return byPath.values.map(\.item)
     }
