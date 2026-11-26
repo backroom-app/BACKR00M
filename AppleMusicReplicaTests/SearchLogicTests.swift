@@ -406,4 +406,14 @@ final class SearchLogicTests: XCTestCase {
                                                   artworkURL: nil, url: nil, key: "igor|tyler", isExplicit: true)
         XCTAssertEqual(SearchService.shared.album(for: item).artistName, "Tyler, The Creator")
     }
+
+    func testGoToAlbumPicksTheSongsOwnEdition() {
+        var track = song("Style", "Taylor Swift")
+        track.albumTitle = "1989 (Deluxe Edition)"
+        let standard = OnlineAlbum(provider: .itunes, albumID: "1", title: "1989", artistName: "Taylor Swift",
+                                   artworkURL: nil, trackCount: nil, year: nil)
+        let deluxe = OnlineAlbum(provider: .itunes, albumID: "2", title: "1989 (Deluxe Edition)", artistName: "Taylor Swift",
+                                 artworkURL: nil, trackCount: nil, year: nil)
+        XCTAssertEqual(CatalogMerge.album(for: track, in: [standard, deluxe])?.albumID, "2")
+    }
 }
