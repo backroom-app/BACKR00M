@@ -237,7 +237,8 @@ final class ImageStore: Sendable {
                _ work: @escaping @Sendable () async -> ImageResult?) -> Task<ImagePayload?, Never> {
         state.withLock { s in
             if let existing = s.inFlight[key] { return existing.task }
-            if let hit = s.counted(s.touch(key)) { return Task { hit } }
+            let found = s.touch(key)
+            if let hit = s.counted(found) { return Task { hit } }
             s.misses += 1
             s.clock += 1
             let id = s.clock
