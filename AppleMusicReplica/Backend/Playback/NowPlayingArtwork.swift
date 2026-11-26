@@ -15,7 +15,7 @@ import UIKit
 /// for another, the Control Center tile for a third. Returning a fixed image
 /// and ignoring the request is how art ends up missing or blurry.
 enum NowPlayingArtwork {
-    static let maxPixel: CGFloat = 1200
+    static let maxPixel = 1200
 
     static func artwork(for image: UIImage) -> MPMediaItemArtwork {
         MPMediaItemArtwork(boundsSize: image.size) { requested in
@@ -48,8 +48,8 @@ enum NowPlayingArtwork {
         }
     }
 
-    static func downsample(_ data: Data, maxPixel: CGFloat = maxPixel) -> UIImage? {
-        ImageStore.decode(data, maxPixel: Int(maxPixel))
+    static func downsample(_ data: Data) -> UIImage? {
+        ImageStore.decode(data, maxPixel: maxPixel)
     }
 }
 
@@ -85,7 +85,7 @@ final class NowPlayingArtworkStore {
     private var failed: Set<String> = []
 
     private static func key(_ track: MediaItem) -> ImageKey {
-        ImageKey(source: .id(track.id), pixels: Int(NowPlayingArtwork.maxPixel), variant: .lockScreen)
+        ImageKey(source: .id(track.id), pixels: NowPlayingArtwork.maxPixel, variant: .lockScreen)
     }
 
     func artwork(for track: MediaItem) -> MPMediaItemArtwork? {
@@ -115,12 +115,13 @@ final class NowPlayingArtworkStore {
         let origin: ImageOrigin
         if url.isFileURL {
             guard let data = try? Data(contentsOf: url), let decoded = NowPlayingArtwork.downsample(data) else {
+                log.error("cover not available: \(url.lastPathComponent, privacy: .public)")
                 return nil
             }
             image = decoded
             origin = .decode
         } else {
-            guard let fetched = await ImageStore.fetchRemote(url, maxPixel: Int(NowPlayingArtwork.maxPixel),
+            guard let fetched = await ImageStore.fetchRemote(url, maxPixel: NowPlayingArtwork.maxPixel,
                                                              keepOnDisk: true) else {
                 log.error("cover not available: \(url.absoluteString, privacy: .public)")
                 return nil
