@@ -1,17 +1,14 @@
 import os
 
 final class Locked<Value>: @unchecked Sendable {
-    private let lock = OSAllocatedUnfairLock()
-    private var value: Value
+    private let lock: OSAllocatedUnfairLock<Value>
 
     init(_ value: Value) {
-        self.value = value
+        lock = OSAllocatedUnfairLock(uncheckedState: value)
     }
 
     func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result {
-        lock.lock()
-        defer { lock.unlock() }
-        return try body(&value)
+        try lock.withLockUnchecked(body)
     }
 
     var current: Value {
