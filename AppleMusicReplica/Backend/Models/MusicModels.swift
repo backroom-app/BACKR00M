@@ -115,11 +115,14 @@ extension MediaItem {
     static let unknownArtist = "Unknown Artist"
     static let unknownAlbum = "Unknown Album"
 
-    static func artistOrUnknown(_ raw: String?) -> String {
-        guard let r = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !r.isEmpty else { return unknownArtist }
-        return r
+    static let unknownTitle = "Unknown Title"
+
+    static func nonBlank(_ raw: String?) -> String? {
+        let text = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text?.isEmpty == false ? text : nil
     }
+
+    static func artistOrUnknown(_ raw: String?) -> String { nonBlank(raw) ?? unknownArtist }
 
     static func coalesce(_ values: String?...) -> String? {
         for v in values {
@@ -128,26 +131,16 @@ extension MediaItem {
         return nil
     }
 
-    var displayTitle: String {
-        let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.isEmpty ? "Unknown Title" : t
-    }
+    var displayTitle: String { Self.nonBlank(title) ?? Self.unknownTitle }
     var displayArtist: String { Self.artistOrUnknown(artistName) }
 
     var localFileURL: URL? { source.localFileURL }
-    var displayAlbum: String {
-        guard let a = albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !a.isEmpty else { return Self.unknownAlbum }
-        return a
-    }
-    var displayAlbumArtist: String {
-        guard let a = albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !a.isEmpty else { return displayArtist }
-        return a
-    }
+    var displayAlbum: String { Self.nonBlank(albumTitle) ?? Self.unknownAlbum }
+    var displayAlbumArtist: String { Self.nonBlank(albumArtistName) ?? displayArtist }
 }
 
 struct LyricWord: Identifiable, Hashable, Sendable, Codable {
+    private enum CodingKeys: String, CodingKey { case start, end, text }
     let id = UUID()
     let start: TimeInterval
     let end: TimeInterval
@@ -155,6 +148,7 @@ struct LyricWord: Identifiable, Hashable, Sendable, Codable {
 }
 
 struct LyricLine: Identifiable, Hashable, Sendable, Codable {
+    private enum CodingKeys: String, CodingKey { case time, text, words, meaning, translation }
     let id = UUID()
     let time: TimeInterval?
     let text: String
@@ -164,7 +158,7 @@ struct LyricLine: Identifiable, Hashable, Sendable, Codable {
 }
 
 struct Lyrics: Hashable, Sendable, Codable {
-    let lines: [LyricLine]
+    var lines: [LyricLine]
     var isSynced: Bool { lines.contains { $0.time != nil } }
     var isWordSynced: Bool { lines.contains { !$0.words.isEmpty } }
     var source: String = ""

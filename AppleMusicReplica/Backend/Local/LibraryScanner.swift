@@ -533,7 +533,7 @@ enum LibraryScanner {
             if genre == nil,
                identifier.contains("genre") || identifier.contains("gnre")
                 || identifier.contains("tcon") || identifier.contains("©gen") {
-                let value = trimmed(try? await item.load(.stringValue))
+                let value = MediaItem.nonBlank(try? await item.load(.stringValue))
                 if let value, !value.allSatisfy({ $0.isNumber || $0 == "(" || $0 == ")" }) {
                     genre = value
                 }
@@ -568,11 +568,11 @@ enum LibraryScanner {
         // present so multi-disc albums with per-disc covers keep them.
         var parsedItem = MediaItem(
             id: DatabaseStore.localID(url),
-            title: trimmed(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
+            title: MediaItem.nonBlank(title).map { stripTrackNumberPrefix($0, trackNumber: trackNumber) }
                 ?? stripTrackNumberPrefix(fallbackTitle, trackNumber: nil),
-            artistName: trimmed(artist) ?? "",
-            albumTitle: trimmed(album),
-            albumArtistName: trimmed(albumArtist),
+            artistName: MediaItem.nonBlank(artist) ?? "",
+            albumTitle: MediaItem.nonBlank(album),
+            albumArtistName: MediaItem.nonBlank(albumArtist),
             duration: duration.isFinite ? duration : nil,
             artworkURL: nil,
             source: .localFile(fileURL: url),
@@ -873,11 +873,6 @@ enum LibraryScanner {
             }
         }
         return nil
-    }
-
-    private static func trimmed(_ value: String?) -> String? {
-        let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return (trimmed?.isEmpty ?? true) ? nil : trimmed
     }
 }
 
