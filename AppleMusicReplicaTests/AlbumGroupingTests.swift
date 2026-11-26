@@ -19,8 +19,12 @@ final class AlbumGroupingTests: XCTestCase {
             albumArtistName: albumArtist,
             duration: 180,
             artworkURL: nil,
-            source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/x.m4a"))
+            source: .localFile(fileURL: Self.looseFile())
         )
+    }
+
+    private static func looseFile() -> URL {
+        DatabaseStore.folder.appendingPathComponent("\(UUID().uuidString).m4a")
     }
 
     // MARK: - albumKey (grouping)
@@ -316,9 +320,10 @@ final class AlbumGroupingTests: XCTestCase {
                   source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/x.mp3")))
     }
 
-    private func track(_ title: String, disc: Int?, number: Int?, path: String = "/tmp/x.m4a") -> MediaItem {
+    private func track(_ title: String, disc: Int?, number: Int?, path: String? = nil) -> MediaItem {
+        let file = path.map { URL(fileURLWithPath: $0) } ?? Self.looseFile()
         var t = MediaItem(id: title, title: title, artistName: "Artist", albumTitle: "Album", albumArtistName: "Artist",
-                          duration: 180, artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: path)))
+                          duration: 180, artworkURL: nil, source: .localFile(fileURL: file))
         t.discNumber = disc
         t.trackNumber = number
         return t
