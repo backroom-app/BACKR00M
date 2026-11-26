@@ -140,10 +140,10 @@ final class PlaybackResolver {
         // Catalog titles/artists are canonical, so this is a much better query
         // than whatever the user typed.
         let query = "\(item.artistName) \(item.title)"
-        let result = try await engine.searchTracks(moduleID: module.moduleID,
+        let tracks = try await engine.searchTracks(moduleID: module.moduleID,
                                                    query: query,
                                                    limit: 8)
-        guard let match = bestMatch(for: item, in: result.tracks) else {
+        guard let match = bestMatch(for: item, in: tracks) else {
             throw ResolveError.noMatch
         }
 
