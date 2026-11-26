@@ -1,12 +1,6 @@
 import Foundation
 
 enum LyricMatch {
-    static func firstLine(in lines: [String], matching query: String) -> String? {
-        let needle = fold(query)
-        guard !needle.isEmpty else { return nil }
-        return lines.first { fold($0).contains(needle) }
-    }
-
     static func fold(_ text: String) -> String {
         let plain = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
         let kept = plain.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }
@@ -16,13 +10,13 @@ enum LyricMatch {
 }
 
 struct LyricSearchIndex: Sendable {
-    struct Song: Sendable {
+    private struct Song: Sendable {
         let lines: [String]
         let folded: [String]
         let name: String
     }
 
-    let songs: [Song]
+    private let songs: [Song]
 
     init(songs: [(name: String, lines: [String])]) {
         self.songs = songs.map { Song(lines: $0.lines, folded: $0.lines.map(LyricMatch.fold), name: LyricMatch.fold($0.name)) }
