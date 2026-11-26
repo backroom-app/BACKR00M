@@ -157,3 +157,9 @@ custom_rules:
     excluded: "Backend/Support/Work\\.swift"
     message: "Use Work.deadline (Backend/Support/Work.swift) so every timeout is one tested piece."
     severity: error
+  one_search_address:
+    name: "Search address built without plus escaping"
+    regex: "components\\??\\.(url\\b|percentEncodedQuery\\s*[,)])"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Build query addresses with components.plusSafeURL / plusSafeQuery (SearchProvider.swift) so a plus sign is not read as a space."
+    severity: error

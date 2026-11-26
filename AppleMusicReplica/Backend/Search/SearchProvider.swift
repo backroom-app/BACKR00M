@@ -192,7 +192,7 @@ enum SearchError: LocalizedError {
 }
 
 extension URLComponents {
-    var plusSafeQuery: String? { percentEncodedQuery }
+    var plusSafeQuery: String? { percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B") }
 
     var plusSafeURL: URL? {
         var copy = self
