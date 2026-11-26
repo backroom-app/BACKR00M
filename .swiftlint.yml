@@ -135,3 +135,9 @@ custom_rules:
     regex: "SystemVolume\\.isAvailable\\s*\\?|if SystemVolume\\.isAvailable"
     message: "Use SystemVolume.playerVolume(for:)."
     severity: error
+  one_range_header:
+    name: "Hand-built range header"
+    regex: "forHTTPHeaderField: \"Range\""
+    excluded: "Backend/Playback/HTTPRange\\.swift"
+    message: "Use URLRequest(url:bytes:); these hosts only serve closed ranges."
+    severity: error
