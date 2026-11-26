@@ -138,8 +138,6 @@ final class PlaybackResolver {
             artistName: item.artistName,
             albumTitle: item.albumTitle,
             albumArtistName: item.albumArtistName,
-            // YouTube search does not report length, so the catalog's duration
-            // (which is accurate) is the one we keep.
             duration: (match.duration ?? 0) > 0 ? match.duration : item.duration,
             artworkURL: item.artworkURL ?? match.artworkURL,
             source: .moduleTrack(moduleID: module.moduleID, trackID: match.id),
@@ -194,7 +192,6 @@ final class PlaybackResolver {
         var score = 0
         score += queryTitle.intersection(candidateTitle).count
         score += queryArtist.intersection(candidateArtist).count * 2
-        // YouTube often carries the artist only in the title.
         score += queryArtist.intersection(candidateTitle).count * 2
 
         let queried = queryTitle.union(queryArtist)
