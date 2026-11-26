@@ -671,10 +671,8 @@ enum LibraryScanner {
 
             if method == zipStoredMethod {
                 let slice = Data(bytes[dataStart..<(dataStart + compressedSize)])
-                writeImported(slice, to: outURL)
-                if isAudio { extractedAudioCount += 1 }
+                if writeImported(slice, to: outURL), isAudio { extractedAudioCount += 1 }
             } else if method == zipDeflateMethod && uncompressedSize > 0 && uncompressedSize <= 250_000_000 {
-                // DEFLATE (raw deflate stream via COMPRESSION_ZLIB)
                 var outBuffer = [UInt8](repeating: 0, count: uncompressedSize)
                 let decodedSize = bytes[dataStart..<(dataStart + compressedSize)].withUnsafeBufferPointer { srcPtr -> Int in
                     guard let base = srcPtr.baseAddress else { return 0 }
@@ -687,19 +685,25 @@ enum LibraryScanner {
                         COMPRESSION_ZLIB
                     )
                 }
-                if decodedSize > 0 {
-                    writeImported(Data(outBuffer.prefix(decodedSize)), to: outURL)
-                    if isAudio { extractedAudioCount += 1 }
+                if decodedSize == uncompressedSize, writeImported(Data(outBuffer), to: outURL), isAudio {
+                    extractedAudioCount += 1
                 }
             }
         }
         return extractedAudioCount
     }
 
-    private static func writeImported(_ data: Data, to wanted: URL) {
+    private static func writeImported(_ data: Data, to wanted: URL) -> Bool {
         let fm = FileManager.default
-        if fm.fileExists(atPath: wanted.path), (try? Data(contentsOf: wanted, options: .alwaysMapped)) == data { return }
-        try? data.write(to: fm.unusedURL(for: wanted), options: .atomic)
+        if fm.fileExists(atPath: wanted.path), (try? Data(contentsOf: wanted, options: .alwaysMapped)) == data { return true }
+        do {
+            try data.write(to: fm.unusedURL(for: wanted), options: .atomic)
+            return true
+        } catch {
+            SavedFiles.report("import write failed \(wanted.lastPathComponent)",
+                              "\(wanted.lastPathComponent) could not be saved: \(error.localizedDescription)")
+            return false
+        }
     }
 
     private static func releaseYear(from item: AVMetadataItem) async -> Int? {
