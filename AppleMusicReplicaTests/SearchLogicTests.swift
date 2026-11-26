@@ -439,4 +439,11 @@ final class SearchLogicTests: XCTestCase {
         facts.origin = "Toronto"
         XCTAssertEqual(AppleArtistPageFetch.kept(old: nil, new: facts, scraped: false)?.origin, "Toronto")
     }
+
+    func testApplesChosenReleaseLeadsEvenWhenSearchAlsoFoundIt() {
+        let ranked = catalogRow(.itunes, "2")
+        let searched = [catalogRow(.itunes, "1"), catalogRow(.itunes, "2")]
+        let rows = CatalogMerge.merge(SearchService.appleFirst([ranked], searched)).rows
+        XCTAssertEqual(rows.map(\.id), [ranked.id])
+    }
 }
