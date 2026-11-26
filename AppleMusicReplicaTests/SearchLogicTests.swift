@@ -368,4 +368,14 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertNotEqual(CatalogMerge.matchKey(title: "Song (Nightcore)", artist: "Artist"),
                           CatalogMerge.matchKey(title: "Song", artist: "Artist"))
     }
+
+    func testCatalogSongKeepsExplicitDiscAndTrack() {
+        let entry: [String: Any] = ["trackId": 1, "trackName": "Song", "artistName": "A", "collectionName": "Album",
+                                    "previewUrl": "https://example.com/1.m4a", "trackExplicitness": "explicit",
+                                    "discNumber": 2, "trackNumber": 7]
+        let item = ITunesProvider.item(from: entry)
+        XCTAssertEqual(item?.isExplicit, true)
+        XCTAssertEqual(item?.discNumber, 2)
+        XCTAssertEqual(item?.trackNumber, 7)
+    }
 }
