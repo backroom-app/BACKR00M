@@ -722,7 +722,7 @@ enum DatabaseStore {
             var entries = loadEntries()
             let before = entries.count
             entries = entries.filter { _, entry in
-                guard entry.item.source.isCatalogTrack || entry.item.source.isModuleTrack else {
+                guard entry.item.source.isStream else {
                     return true // local rows stay
                 }
                 return OfflineDownloadManager.libraryURL(forRemoteID: entry.item.id) == nil
@@ -1322,14 +1322,14 @@ final class OfflineDownloadManager: ObservableObject {
         let anyCopy = Self.localURL(forRemoteID: item.id)
         if let done = destination == .favorites ? anyCopy : Self.libraryURL(forRemoteID: item.id) {
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: done))
-            if item.source.isCatalogTrack || item.source.isModuleTrack { writes?.retiredIDs.insert(item.id) }
+            if item.source.isStream { writes?.retiredIDs.insert(item.id) }
             return done
         }
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
 
         if writes == nil { Self.uncancel(ids: [item.id]) } // explicit single download
         guard !Self.isCancelled(item.id) else { return nil }
-        if writes == nil, destination == .library, item.source.isCatalogTrack || item.source.isModuleTrack {
+        if writes == nil, destination == .library, item.source.isStream {
             DatabaseStore.addToLibrary([item])
         }
         setJob(id: item.id, JobProgress(progress: 0.02, isCompleted: false))
@@ -1427,7 +1427,7 @@ final class OfflineDownloadManager: ObservableObject {
                 title: cleanTitle,
                 artistName: item.artistName,
                 albumTitle: item.albumTitle ?? albumFolder,
-                albumArtistName: item.albumArtistName ?? item.artistName,
+                albumArtistName: item.coverArtist,
                 discNumber: item.discNumber,
                 trackNumber: item.trackNumber,
                 genre: item.genre,
@@ -1478,7 +1478,7 @@ final class OfflineDownloadManager: ObservableObject {
             // two same-titled albums — the dead stream one silently failing
             // offline (or on an expired link) while the download sits there.
             // The local scan re-adds the file under its own id right after.
-            if destination == .library, item.source.isCatalogTrack || item.source.isModuleTrack {
+            if destination == .library, item.source.isStream {
                 // Keep the row's data first: Remove Download restores it, so
                 // deleting the files can never take the album with them.
                 Self.stashRetiredStreamRow(item)
@@ -1675,7 +1675,7 @@ final class OfflineDownloadManager: ObservableObject {
         // downloaded are skipped (their stream row would only be retired).
         let index = Self.loadRemap()
         DatabaseStore.addToLibrary(items.filter { item in
-            guard item.source.isCatalogTrack || item.source.isModuleTrack else { return false }
+            guard item.source.isStream else { return false }
             guard let path = index[item.id] else { return true }
             return !FileManager.default.fileExists(atPath: path)
         })

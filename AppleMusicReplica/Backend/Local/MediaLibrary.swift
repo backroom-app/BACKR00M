@@ -609,7 +609,7 @@ final class MediaLibrary: ObservableObject {
                   let title = first.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
                   !title.isEmpty
             else { return nil }
-            let credit = first.albumArtistName ?? first.artistName
+            let credit = first.coverArtist
             return Described(key: key, title: title, names: creditNames(credit))
         }
         var merged = groups
@@ -656,7 +656,7 @@ final class MediaLibrary: ObservableObject {
         let downloadIndex = OfflineDownloadManager.remoteIDIndexSnapshot()
         var liveDownloadFiles: [String: Bool] = [:]
         let unshadowed = deduped.filter { item in
-            guard item.source.isCatalogTrack || item.source.isModuleTrack,
+            guard item.source.isStream,
                   let path = downloadIndex[item.id]
             else { return true }
             if let live = liveDownloadFiles[path] { return !live }
