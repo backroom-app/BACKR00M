@@ -20,7 +20,7 @@ extension KeyedDecodingContainer {
 }
 
 struct MediaItem: Identifiable, Hashable, Sendable, Codable {
-    let id: String
+    var id: String
     var title: String
     var artistName: String
     var albumTitle: String?

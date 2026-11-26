@@ -246,24 +246,20 @@ enum LibraryScanner {
                (trackWithOverride.albumTitle?.isEmpty != false
                 || trackWithOverride.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
                old.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
-                trackWithOverride = MediaItem(
-                    id: old.id,
-                    title: old.title,
-                    artistName: MediaItem.coalesce(old.artistName, trackWithOverride.artistName)
-                        ?? trackWithOverride.artistName,
-                    albumTitle: MediaItem.coalesce(old.albumTitle, trackWithOverride.albumTitle),
-                    albumArtistName: MediaItem.coalesce(old.albumArtistName, trackWithOverride.albumArtistName),
-                    duration: trackWithOverride.duration,
-                    artworkURL: old.artworkURL ?? trackWithOverride.artworkURL,
-                    source: trackWithOverride.source,
-                    discNumber: old.discNumber ?? trackWithOverride.discNumber,
-                    trackNumber: old.trackNumber ?? trackWithOverride.trackNumber,
-                    genre: old.genre ?? trackWithOverride.genre,
-                    year: old.year ?? trackWithOverride.year,
-                    dateAdded: old.dateAdded,
-                    isExplicit: old.isExplicit,
-                    isrc: old.isrc ?? trackWithOverride.isrc
-                )
+                let parsed = trackWithOverride
+                var kept = old
+                kept.artistName = MediaItem.coalesce(old.artistName, parsed.artistName) ?? parsed.artistName
+                kept.albumTitle = MediaItem.coalesce(old.albumTitle, parsed.albumTitle)
+                kept.albumArtistName = MediaItem.coalesce(old.albumArtistName, parsed.albumArtistName)
+                kept.duration = parsed.duration
+                kept.artworkURL = old.artworkURL ?? parsed.artworkURL
+                kept.source = parsed.source
+                kept.discNumber = old.discNumber ?? parsed.discNumber
+                kept.trackNumber = old.trackNumber ?? parsed.trackNumber
+                kept.genre = old.genre ?? parsed.genre
+                kept.year = old.year ?? parsed.year
+                kept.isrc = old.isrc ?? parsed.isrc
+                trackWithOverride = kept
             }
             let entry = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
                                                     item: trackWithOverride,

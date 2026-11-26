@@ -165,13 +165,10 @@ enum DatabaseStore {
         else { return item }
         let live = canonicalLocalPath(documents) + "/" + url.path[docs.upperBound...]
         guard live != url.path else { return item }
-        return MediaItem(
-            id: item.id == "local.\(url.path)" ? "local.\(live)" : item.id,
-            title: item.title, artistName: item.artistName, albumTitle: item.albumTitle,
-            albumArtistName: item.albumArtistName, duration: item.duration,
-            artworkURL: item.artworkURL, source: .localFile(fileURL: URL(fileURLWithPath: live)),
-            discNumber: item.discNumber, trackNumber: item.trackNumber, genre: item.genre,
-            year: item.year, dateAdded: item.dateAdded, isExplicit: item.isExplicit, isrc: item.isrc)
+        var out = item
+        if item.id == "local.\(url.path)" { out.id = "local.\(live)" }
+        out.source = .localFile(fileURL: URL(fileURLWithPath: live))
+        return out
     }
 
     /// Last path component WITHOUT `URL(fileURLWithPath:)` — that
@@ -1737,25 +1734,24 @@ final class OfflineDownloadManager: ObservableObject {
         guard needsRepair else { return nil }
         let mtime = (try? savedURL.resourceValues(forKeys: [.contentModificationDateKey]))
             .flatMap { $0.contentModificationDate?.timeIntervalSinceReferenceDate } ?? 0
-        let repaired = MediaItem(
-            id: existing?.id ?? DatabaseStore.localID(savedURL),
-            title: cleanTitle,
-            artistName: (item.artistName.isEmpty ? (existing?.artistName ?? "") : item.artistName),
-            albumTitle: repairedAlbum,
-            albumArtistName: MediaItem.coalesce(item.albumArtistName,
-                                                  item.artistName.isEmpty ? nil : item.artistName,
-                                                  existing?.albumArtistName),
-            duration: existing?.duration ?? item.duration,
-            artworkURL: repairedArt ?? existing?.artworkURL,
-            source: .localFile(fileURL: savedURL),
-            discNumber: item.discNumber ?? existing?.discNumber,
-            trackNumber: item.trackNumber ?? existing?.trackNumber,
-            genre: MediaItem.coalesce(item.genre, existing?.genre),
-            year: item.year ?? existing?.year,
-            dateAdded: existing?.dateAdded ?? Date(),
-            isExplicit: existing?.isExplicit ?? item.isExplicit,
-            isrc: item.isrc ?? existing?.isrc
-        )
+        var repaired = item
+        repaired.id = existing?.id ?? DatabaseStore.localID(savedURL)
+        repaired.title = cleanTitle
+        repaired.artistName = item.artistName.isEmpty ? (existing?.artistName ?? "") : item.artistName
+        repaired.albumTitle = repairedAlbum
+        repaired.albumArtistName = MediaItem.coalesce(item.albumArtistName,
+                                                      item.artistName.isEmpty ? nil : item.artistName,
+                                                      existing?.albumArtistName)
+        repaired.duration = existing?.duration ?? item.duration
+        repaired.artworkURL = repairedArt ?? existing?.artworkURL
+        repaired.source = .localFile(fileURL: savedURL)
+        repaired.discNumber = item.discNumber ?? existing?.discNumber
+        repaired.trackNumber = item.trackNumber ?? existing?.trackNumber
+        repaired.genre = MediaItem.coalesce(item.genre, existing?.genre)
+        repaired.year = item.year ?? existing?.year
+        repaired.dateAdded = existing?.dateAdded ?? Date()
+        repaired.isExplicit = existing?.isExplicit ?? item.isExplicit
+        repaired.isrc = item.isrc ?? existing?.isrc
         return (repaired, mtime)
     }
 
