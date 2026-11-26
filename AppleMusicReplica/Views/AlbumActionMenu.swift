@@ -364,6 +364,12 @@ struct LocalAlbumMenu: View {
                 Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
             }
             Button { start(shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
+            if let lock = AlbumFocus.shared.active {
+                Button {} label: { Label("Focused until \(lock.endTime)", systemImage: "lock.fill") }
+                    .disabled(true)
+            } else {
+                Button { AlbumFocus.shared.ask(album) } label: { Label("Focus album", systemImage: "lock") }
+            }
             Divider()
             Button { onAddToPlaylist(album.tracks) } label: {
                 Label("Add to Playlist…", systemImage: "text.badge.plus")

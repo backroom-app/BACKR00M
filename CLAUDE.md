@@ -38,7 +38,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
 | Arrow popovers never get universal/accent buttons; steps use `PopoverStepButtonStyle` | `scripts/popover-no-universal.py` + test (gate) |
-| Sheets and popovers (see-through backgrounds) never get accent buttons; use `.glassPill` / `.glassPillCompact` | `scripts/sheet-no-accent.py` + test (gate) |
+| Sheets and popovers (see-through backgrounds) never get accent buttons; use `.glassPill` / `.glassPillCompact` (one exception, owner Nov 25: the Focus album confirm uses a universal button) | `scripts/sheet-no-accent.py` + test (gate) |
 | A section holding only one button uses `ListActionSection` (no box around a lone button) | `scripts/lone-button-section.py` + test (gate) |
 | Action buttons never sit inside a list box: they go in a `ListActionSection` above or below it; red buttons are the system `DestructiveButton` | `scripts/button-outside-box.py` + test (gate) |
 | No Done buttons: name the action (Save) or let the sheet close by swiping down | `scripts/no-done-button.sh` + test (gate) |

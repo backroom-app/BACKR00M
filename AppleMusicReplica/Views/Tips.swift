@@ -108,6 +108,14 @@ struct ModuleSwipeTip: Tip {
     var image: Image? { Image(systemName: "hand.draw") }
 }
 
+struct LibraryHeaderToolsTip: Tip {
+    var toolsHidden = true
+    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
+    var title: Text { Text(toolsHidden ? "Click to show buttons" : "Click to hide buttons") }
+    var message: Text? { nil }
+    var image: Image? { Image(systemName: "hand.tap") }
+}
+
 /// TipKit's default layout pins the icon to the top, beside the title; this keeps
 /// the same pieces but centres the icon vertically against both lines (owner).
 struct CenteredIconTipStyle: TipViewStyle {

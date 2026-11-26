@@ -15,6 +15,7 @@
 		06EFCD5891DB59FD4A23CCC2 /* NativeMorphDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6453DDD262808FBDBC515CFE /* NativeMorphDriver.swift */; };
 		0738E3051FBC7ECF3D4D6985 /* StreamedFavoriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE8CD7079A10272D8C2AC12 /* StreamedFavoriteTests.swift */; };
 		078C70C538B363379C2D272B /* StartPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2396C52007F6FA23474084 /* StartPlayback.swift */; };
+		AF0C05A1B2C3D4E5F6A7B801 /* AlbumFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0C05A1B2C3D4E5F6A7B802 /* AlbumFocus.swift */; };
 		0891588B3A6CE00A3499A5E1 /* AlbumPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE3FBE3F7C6709A05A7AF17 /* AlbumPresentation.swift */; };
 		08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D6D2693AEB3398966117F1D /* PreloadStore.swift */; };
 		0984BB60F19A692B06B77DD3 /* MCUIMarqueeParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504CBCB753272BAAA284EC25 /* MCUIMarqueeParts.swift */; };
@@ -184,6 +185,7 @@
 		9D0732D08E6E07D11EAD0339 /* LegalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0AB65522E34F7D102B7F63 /* LegalView.swift */; };
 		9DDEB69237B7F84892592606 /* MCUINowPlayingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5EE8406A42D566CCE49AE36 /* MCUINowPlayingController.swift */; };
 		A0386F02608BDF301E31068F /* Tips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B1C1EB27CF857EDB50F506 /* Tips.swift */; };
+		AF0C05A1B2C3D4E5F6A7B803 /* FocusAlbumSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF0C05A1B2C3D4E5F6A7B804 /* FocusAlbumSheet.swift */; };
 		A1AF5F8CB8C5288B3E0AEDED /* MCUIControllerViewLoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBDDB4A455342E21B6877EE /* MCUIControllerViewLoad.swift */; };
 		A533C4C81C47699DB0CEFA6D /* LyricLockScreenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A931E79D5CF12E9774B3EC3 /* LyricLockScreenService.swift */; };
 		A622A0956F7FDDF0453BC92F /* MCUIFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF81E407FD02CD009788E09E /* MCUIFrameTests.swift */; };
@@ -326,6 +328,7 @@
 		09BA562ADA25B0DE0594DB21 /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
 		0A687A94908C5DF71D02EB85 /* PullDownToOpen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullDownToOpen.swift; sourceTree = "<group>"; };
 		0B2396C52007F6FA23474084 /* StartPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartPlayback.swift; sourceTree = "<group>"; };
+		AF0C05A1B2C3D4E5F6A7B802 /* AlbumFocus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumFocus.swift; sourceTree = "<group>"; };
 		0BE8CD7079A10272D8C2AC12 /* StreamedFavoriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamedFavoriteTests.swift; sourceTree = "<group>"; };
 		0D1D0AAE703FC8AE85498827 /* SearchProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchProvider.swift; sourceTree = "<group>"; };
 		0E598B9EE24FFD857429E43F /* MusicModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicModels.swift; sourceTree = "<group>"; };
@@ -347,6 +350,7 @@
 		1782376483DE12700D2D6044 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		17842FDD434EFE4394FB6347 /* LibraryJump.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryJump.swift; sourceTree = "<group>"; };
 		17B1C1EB27CF857EDB50F506 /* Tips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tips.swift; sourceTree = "<group>"; };
+		AF0C05A1B2C3D4E5F6A7B804 /* FocusAlbumSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusAlbumSheet.swift; sourceTree = "<group>"; };
 		18218D5312B7B7E8CE9C3B2D /* LNPopupSkipInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LNPopupSkipInstaller.swift; sourceTree = "<group>"; };
 		19600D3C36C0CDF706D4B840 /* LaunchHooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchHooks.swift; sourceTree = "<group>"; };
 		1C768CE1E2B2D19293EE2EA3 /* .swiftlint.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .swiftlint.yml; sourceTree = "<group>"; };
@@ -743,6 +747,7 @@
 				93E495D46B06DCB123B169CF /* SwipePager.swift */,
 				1E1889D74AFCB2B7BDEB70D2 /* TagEditorPopoverView.swift */,
 				17B1C1EB27CF857EDB50F506 /* Tips.swift */,
+				AF0C05A1B2C3D4E5F6A7B804 /* FocusAlbumSheet.swift */,
 				1DE8587E3225908E2B324033 /* ToolbarChrome.swift */,
 				1FE05A94AC9E58692B300A51 /* TouchLog.swift */,
 				53C408719628A8A507817EB9 /* Tour.swift */,
@@ -944,6 +949,7 @@
 				3D6D2693AEB3398966117F1D /* PreloadStore.swift */,
 				ED5DDCB3E8AFE0ABABD4773B /* RangedDownload.swift */,
 				0B2396C52007F6FA23474084 /* StartPlayback.swift */,
+				AF0C05A1B2C3D4E5F6A7B802 /* AlbumFocus.swift */,
 				8A5C577EB64B96C78D7076BE /* StreamAssetLoader.swift */,
 				5495E3A0D289EC8B59E1C1CC /* SystemVolume.swift */,
 			);
@@ -1487,6 +1493,7 @@
 				F38564B4C2C640D2F8B87210 /* SpotifyClient.swift in Sources */,
 				A757C6A0AFE42465F83E52DA /* SpotifySettings.swift in Sources */,
 				078C70C538B363379C2D272B /* StartPlayback.swift in Sources */,
+				AF0C05A1B2C3D4E5F6A7B801 /* AlbumFocus.swift in Sources */,
 				6F1CAF2C7016E70B64225349 /* Store.swift in Sources */,
 				D50D2F978742F1283995A465 /* StoreDisk.swift in Sources */,
 				2972FBC111B92BC83880CFA7 /* StreamAssetLoader.swift in Sources */,
@@ -1496,6 +1503,7 @@
 				DE4CB08823E3C57BE0B473EB /* TagEditorPopoverView.swift in Sources */,
 				74A52167B88D51437C67D1B9 /* Theme.swift in Sources */,
 				A0386F02608BDF301E31068F /* Tips.swift in Sources */,
+				AF0C05A1B2C3D4E5F6A7B803 /* FocusAlbumSheet.swift in Sources */,
 				25C1B57892D501B66C4E67D5 /* ToolbarChrome.swift in Sources */,
 				96BD3B1E191366EF58A30807 /* TouchLog.swift in Sources */,
 				73AD33289CF3E5032DF43851 /* Tour.swift in Sources */,

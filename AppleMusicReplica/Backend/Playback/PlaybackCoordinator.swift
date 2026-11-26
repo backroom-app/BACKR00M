@@ -389,8 +389,12 @@ final class PlaybackCoordinator: ObservableObject {
         defer { LaunchProbe.signposter.endInterval("Play start", signpost) }
         // Now Playing reads the row's artwork: swap in the album's saved cover.
         amrCoverLog("SKIP play() start \(track.title)")
+        guard AlbumFocus.shared.allows(track) else {
+            AlbumFocus.shared.refuse()
+            throw PlaybackError(reason: "Album focus is on.")
+        }
         var track = AlbumFactsStore.resolved(track)
-        let newQueue = newQueue.map(AlbumFactsStore.resolved)
+        let newQueue = newQueue.map { AlbumFocus.shared.allowed(AlbumFactsStore.resolved($0)) }
         playGeneration += 1
         overlapGeneration += 1 // a tap cancels a pending overlap resolve
         let myGen = playGeneration
@@ -1104,6 +1108,9 @@ final class PlaybackCoordinator: ObservableObject {
             isPlaying = false
             updateNowPlayingInfo(rate: 0)
         } else {
+            if let track = currentTrack, !AlbumFocus.shared.allows(track) {
+                return AlbumFocus.shared.refuse()
+            }
             currentPlayerItem?.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
             player.playImmediately(atRate: playbackRate)
             overlap?.incoming.playImmediately(atRate: playbackRate)
@@ -1271,8 +1278,8 @@ final class PlaybackCoordinator: ObservableObject {
     /// shuffle the item may not be the immediate next pick until the order is
     /// rebuilt (acceptable: Apple's own shuffle treats Play Next loosely).
     func playNext(_ items: [MediaItem]) {
-        let items = AlbumFactsStore.resolved(items)
-        guard !items.isEmpty else { return }
+        let items = AlbumFocus.shared.allowed(AlbumFactsStore.resolved(items))
+        guard !items.isEmpty else { return AlbumFocus.shared.refuse() }
         guard currentTrack != nil, !queue.isEmpty else {
             Task { try? await play(items[0], queue: items) }
             return
@@ -1287,8 +1294,8 @@ final class PlaybackCoordinator: ObservableObject {
     /// Next's insert directly after the playing track. With nothing playing
     /// it just starts.
     func playAfter(_ items: [MediaItem]) {
-        let items = AlbumFactsStore.resolved(items)
-        guard !items.isEmpty else { return }
+        let items = AlbumFocus.shared.allowed(AlbumFactsStore.resolved(items))
+        guard !items.isEmpty else { return AlbumFocus.shared.refuse() }
         guard currentTrack != nil, !queue.isEmpty else {
             Task { try? await play(items[0], queue: items) }
             return
@@ -1402,7 +1409,8 @@ final class PlaybackCoordinator: ObservableObject {
     /// through the shuffled order like the rest (Apple's Play Last is likewise
     /// loose under shuffle).
     func playLast(_ items: [MediaItem]) {
-        guard !items.isEmpty else { return }
+        let items = AlbumFocus.shared.allowed(items)
+        guard !items.isEmpty else { return AlbumFocus.shared.refuse() }
         guard currentTrack != nil, !queue.isEmpty else {
             Task { try? await play(items[0], queue: items) }
             return
@@ -1475,6 +1483,9 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func setQueue(_ tracks: [MediaItem], position: Int) {
+        let keptID = tracks.indices.contains(position) ? tracks[position].id : nil
+        let tracks = AlbumFocus.shared.allowed(tracks)
+        let position = keptID.flatMap { id in tracks.firstIndex { $0.id == id } } ?? position
         queue = tracks
         queuePosition = min(max(position, 0), max(tracks.count - 1, 0))
         shuffleNext = nil
