@@ -58,8 +58,11 @@ final class ModuleRegistry: ObservableObject {
     static let catalog: [CatalogEntry] = []
     #endif
 
+    private var isLoaded = false
+
     func warmUp() {
-        guard installed.isEmpty else { return }
+        guard !isLoaded else { return }
+        isLoaded = true
         let stored = Self.recordsFile.value ?? []
         for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
             try? FileManager.default.removeItem(at: scriptURL(id: record.moduleID))
@@ -95,6 +98,7 @@ final class ModuleRegistry: ObservableObject {
     }
 
     func installModule(from url: URL) async throws -> ModuleInfo {
+        warmUp()
         isBusy = true
         defer { isBusy = false }
         let (data, response) = try await URLSession.shared.data(from: url)
