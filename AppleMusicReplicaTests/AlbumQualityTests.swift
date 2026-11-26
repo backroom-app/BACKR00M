@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Backroom
 
@@ -28,5 +29,20 @@ final class AlbumQualityTests: XCTestCase {
                              dateAdded: Date(timeIntervalSince1970: 1_000))
         }
         XCTAssertEqual(AlbumQualityScanner.key([song("OLD")]), AlbumQualityScanner.key([song("NEW")]))
+    }
+
+    func testEveryAACVariantIsLabelledAAC() {
+        for id in [kAudioFormatMPEG4AAC, kAudioFormatMPEG4AAC_HE, kAudioFormatMPEG4AAC_HE_V2, kAudioFormatMPEG4AAC_LD,
+                   kAudioFormatMPEG4AAC_ELD, kAudioFormatMPEG4AAC_ELD_SBR, kAudioFormatMPEG4AAC_ELD_V2] {
+            let format = AudioFileFormat(formatID: id, formatFlags: 0, bitsPerChannel: 0, sampleRate: 44_100,
+                                         fileExtension: "m4a")
+            XCTAssertEqual(format.codec, "AAC")
+        }
+    }
+
+    func testFlacBitDepthComesFromItsStreamInfo() {
+        let format = AudioFileFormat(formatID: kAudioFormatFLAC, formatFlags: 0, bitsPerChannel: 0, sampleRate: 44_100,
+                                     fileExtension: "flac", flacSourceBits: 24)
+        XCTAssertEqual(format.bitDepth, 24)
     }
 }

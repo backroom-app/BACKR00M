@@ -128,48 +128,23 @@ enum AlbumQualityScanner {
         guard let audio = (try? await asset.loadTracks(withMediaType: .audio))?.first,
               let desc = (try? await audio.load(.formatDescriptions))?.first,
               let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(desc)?.pointee else { return nil }
-        let rate = asbd.mSampleRate
-        let kHz = String(format: "%.1f kHz", rate / 1000)
-        switch asbd.mFormatID {
-        case kAudioFormatFLAC, kAudioFormatAppleLossless, kAudioFormatLinearPCM:
-            let name: String
-            switch asbd.mFormatID {
-            case kAudioFormatFLAC: name = "FLAC"
-            case kAudioFormatAppleLossless: name = "ALAC"
-            default: name = url.pathExtension.uppercased()
-            }
-            let depth = asbd.mFormatID == kAudioFormatAppleLossless
-                ? alacSourceDepth(asbd.mFormatFlags) ?? Int(asbd.mBitsPerChannel)
-                : Int(asbd.mBitsPerChannel)
-            return (losslessLabel(sampleRate: rate, bitDepth: depth),
-                    "\(name) · \(kHz)" + (depth > 0 ? " · \(depth)-bit" : ""))
-        default:
-            let codec: String
-            switch asbd.mFormatID {
-            case kAudioFormatMPEGLayer3: codec = "MP3"
-            case kAudioFormatMPEG4AAC: codec = "AAC"
-            default: codec = url.pathExtension.uppercased()
-            }
-            var detail = "\(codec) · \(kHz)"
-            let seconds = (try? await asset.load(.duration).seconds) ?? 0
-            if let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, seconds > 0.5 {
-                detail += " · \(Int((Double(size) * 8 / seconds / 1000).rounded())) kbps"
-            }
-            return (codec, detail)
+        let format = AudioFileFormat(formatID: asbd.mFormatID, formatFlags: asbd.mFormatFlags,
+                                     bitsPerChannel: asbd.mBitsPerChannel, sampleRate: asbd.mSampleRate,
+                                     fileExtension: url.pathExtension)
+        if format.isLossless {
+            let depth = format.bitDepth
+            return (losslessLabel(sampleRate: format.sampleRate, bitDepth: depth ?? 0),
+                    "\(format.codec) · \(format.sampleRateText)" + (depth.map { " · \($0)-bit" } ?? ""))
         }
+        var detail = "\(format.codec) · \(format.sampleRateText)"
+        let seconds = (try? await asset.load(.duration).seconds) ?? 0
+        if let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, seconds > 0.5 {
+            detail += " · \(Int((Double(size) * 8 / seconds / 1000).rounded())) kbps"
+        }
+        return (format.codec, detail)
     }
 
     nonisolated static func losslessLabel(sampleRate: Double, bitDepth: Int) -> String {
         sampleRate > 48_000 ? "Hi-Res Lossless" : "Lossless"
-    }
-
-    nonisolated private static func alacSourceDepth(_ flags: AudioFormatFlags) -> Int? {
-        switch flags {
-        case kAppleLosslessFormatFlag_16BitSourceData: 16
-        case kAppleLosslessFormatFlag_20BitSourceData: 20
-        case kAppleLosslessFormatFlag_24BitSourceData: 24
-        case kAppleLosslessFormatFlag_32BitSourceData: 32
-        default: nil
-        }
     }
 }
