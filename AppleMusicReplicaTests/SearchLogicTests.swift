@@ -385,4 +385,13 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertNil(AppleArtistPageFetch.parseArtistLogo(noLogo).template)
         XCTAssertEqual(AppleArtistPageFetch.parseGenres(#"{"genre":["Pop","R&B/Soul"],"x":1}"#), ["Pop", "R&B/Soul"])
     }
+
+    func testSongWordsAreNotErased() {
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Video Games", artist: "Lana Del Rey"),
+                          CatalogMerge.matchKey(title: "Games", artist: "Lana Del Rey"))
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Stereo Love", artist: "Edward Maya"),
+                          CatalogMerge.matchKey(title: "Love", artist: "Edward Maya"))
+        XCTAssertEqual(CatalogMerge.matchKey(title: "Video Games Official Music Video", artist: "Lana Del Rey"),
+                       CatalogMerge.matchKey(title: "Video Games", artist: "Lana Del Rey"))
+    }
 }
