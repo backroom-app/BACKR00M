@@ -56,14 +56,17 @@ final class PlaybackResolver {
         }
 
         let start = CFAbsoluteTimeGetCurrent()
-        if case .fresh(let hit) = matches.cached(item.id) {
+        registry.warmUp()
+        guard let module = registry.playbackSource else { throw ResolveError.noSource }
+        let key = "\(module.moduleID) \(item.id)"
+        if case .fresh(let hit) = matches.cached(key) {
             logSource(item, "memory", start)
             return hit
         }
-        var source = matches.isLoading(item.id) ? "network" : "disk"
-        let resolved = try await matches.value(item.id) { _ in
+        var source = matches.isLoading(key) ? "network" : "disk"
+        let resolved = try await matches.value(key) { _ in
             source = "network"
-            return try await self.resolveLive(item)
+            return try await self.resolveLive(item, via: module)
         }
         logSource(item, source, start)
         return resolved
@@ -73,10 +76,7 @@ final class PlaybackResolver {
         TouchLog.log("stream match \(item.id) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
     }
 
-    private func resolveLive(_ item: MediaItem) async throws -> MediaItem {
-        registry.warmUp()
-        guard let module = registry.playbackSource else { throw ResolveError.noSource }
-
+    private func resolveLive(_ item: MediaItem, via module: ModuleInfo) async throws -> MediaItem {
         var failure: Error?
         for candidate in SearchService.shared.playbackCandidates(for: item) {
             do {
