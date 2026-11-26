@@ -1,6 +1,10 @@
 import Foundation
 import UIKit
 
+enum SearchQuery {
+    static let minimumLength = 2
+}
+
 enum SearchProviderID: String, CaseIterable, Sendable, Codable {
     case itunes
     case deezer
