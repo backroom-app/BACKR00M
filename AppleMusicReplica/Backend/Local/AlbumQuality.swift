@@ -131,8 +131,7 @@ enum AlbumQualityScanner {
             let depth = asbd.mFormatID == kAudioFormatAppleLossless
                 ? alacSourceDepth(asbd.mFormatFlags) ?? Int(asbd.mBitsPerChannel)
                 : Int(asbd.mBitsPerChannel)
-            let hiRes = rate > 48_000 || depth > 16
-            return (hiRes ? "Hi-Res Lossless" : "Lossless",
+            return (losslessLabel(sampleRate: rate, bitDepth: depth),
                     "\(name) · \(kHz)" + (depth > 0 ? " · \(depth)-bit" : ""))
         default:
             let codec: String
@@ -148,6 +147,10 @@ enum AlbumQualityScanner {
             }
             return (codec, detail)
         }
+    }
+
+    nonisolated static func losslessLabel(sampleRate: Double, bitDepth: Int) -> String {
+        sampleRate > 48_000 || bitDepth > 16 ? "Hi-Res Lossless" : "Lossless"
     }
 
     nonisolated private static func alacSourceDepth(_ flags: AudioFormatFlags) -> Int? {
