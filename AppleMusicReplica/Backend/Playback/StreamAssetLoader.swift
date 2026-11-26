@@ -18,7 +18,7 @@ import UniformTypeIdentifiers
 ///    answers `206`, every range past it `403`, on a fresh URL and however the
 ///    requests are ordered. `servesWholeFile(_:)` detects that, so the caller
 ///    can swap in a URL that is not capped instead of playing half a song.
-final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
+final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable {
     static let shared = StreamAssetLoader()
 
     private static let lane = Work.Lane("app.amr.stream-asset-loader")
@@ -28,7 +28,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
 
     private static let gatedHostSuffixes = ["googlevideo.com"]
 
-    private static let cappedLength: Int64 = 1024 * 1024
+    private static let cdnPrefixCap: Int64 = 1024 * 1024
 
     private static let fallbackContentType = "public.mpeg-4-audio"
 
@@ -42,8 +42,8 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     /// here. The original string is therefore carried verbatim and decoded
     /// byte for byte on the way back.
     static func localURL(for remote: URL) -> URL? {
-        guard isGated(remote),
-              let token = token(from: Data(remote.absoluteString.utf8)) else { return nil }
+        guard isGated(remote) else { return nil }
+        let token = base64URLToken(Data(remote.absoluteString.utf8))
         return URL(string: "\(scheme)://stream/\(token)")
     }
 
@@ -59,7 +59,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
         return gatedHostSuffixes.contains { host.hasSuffix($0) }
     }
 
-    private static func token(from data: Data) -> String? {
+    private static func base64URLToken(_ data: Data) -> String {
         data.base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
@@ -69,7 +69,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
 
     static func servesWholeFile(_ url: URL) async -> Bool {
         guard let total = await length(of: url) else { return false }
-        guard total > cappedLength else { return true }
+        guard total > cdnPrefixCap else { return true }
         var request = URLRequest(url: url, bytes: (total - 1)...(total - 1))
         request.timeoutInterval = 20
         guard let (_, response) = try? await URLSession.shared.data(for: request),
@@ -102,7 +102,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     }
     private let state = Locked(State())
 
-    private lazy var session: URLSession = {
+    private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 3600
