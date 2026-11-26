@@ -616,8 +616,11 @@ enum DatabaseStore {
                                          to fresh: [String: StoredEntry],
                                          fileExists: (String) -> Bool) -> [String: StoredEntry] {
         var out = fresh
-        for path in removed { out.removeValue(forKey: path) }
-        for (path, entry) in upserted { out[path] = entry }
+        for path in removed where !fileExists(path) { out.removeValue(forKey: path) }
+        for (path, entry) in upserted {
+            let alive = path.hasPrefix("/") ? fileExists(path) : fresh[path] != nil
+            if alive { out[path] = entry }
+        }
         return out
     }
 
