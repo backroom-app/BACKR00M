@@ -46,4 +46,14 @@ extension CatalogMerge {
     static func matchKey(_ item: MediaItem) -> String {
         matchKey(title: item.title, artist: item.artistName)
     }
+
+    static func matchKey(_ album: OnlineAlbum) -> String {
+        matchKey(title: album.title, artist: album.artistName)
+    }
+
+    static func album(for song: MediaItem, in albums: [OnlineAlbum]) -> OnlineAlbum? {
+        guard let title = song.albumTitle, !title.isEmpty else { return nil }
+        let key = matchKey(title: title, artist: song.artistName)
+        return albums.first { matchKey($0) == key }
+    }
 }
