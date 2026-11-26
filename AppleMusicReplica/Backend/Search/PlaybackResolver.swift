@@ -28,7 +28,6 @@ final class PlaybackResolver {
         isFresh: { _, _ in true },
         discardAfter: 365 * 24 * 60 * 60
     ))
-    private let engine = ModuleEngine.shared
     private let registry = ModuleRegistry.shared
 
     private init() {}
@@ -125,9 +124,7 @@ final class PlaybackResolver {
         guard let module = playbackModule() else { throw ResolveError.noSource }
 
         let query = "\(item.artistName) \(item.title)"
-        let tracks = try await engine.searchTracks(moduleID: module.moduleID,
-                                                   query: query,
-                                                   limit: 8)
+        let tracks = try await registry.tracks(query: query, module: module, limit: 8)
         guard let match = bestMatch(for: item, in: tracks) else {
             throw ResolveError.noMatch
         }
