@@ -38,6 +38,34 @@ final class PlaybackRulesTests: XCTestCase {
         }
     }
 
+    func testTurningShuffleOffGoesBackToTheListOrderFromThePlayingSong() {
+        let items = songs
+        let shuffled = [7, 2, 9, 0, 5, 1, 8, 3, 6, 4].map { items[$0] }
+        let back = PlaybackRules.unshuffled(shuffled, original: items, position: 4)
+        XCTAssertEqual(back.queue.map(\.id), items.map(\.id))
+        XCTAssertEqual(back.position, 5)
+    }
+
+    func testTurningShuffleOffKeepsAddedSongsRightAfterThePlayingSong() {
+        let items = songs
+        let shuffled = [7, 2, 5].map { items[$0] } + [song("added")] + [9, 0, 1, 8, 3, 6, 4].map { items[$0] }
+        let back = PlaybackRules.unshuffled(shuffled, original: items, position: 2)
+        XCTAssertEqual(back.queue.map(\.id), ["s0", "s1", "s2", "s3", "s4", "s5", "added", "s6", "s7", "s8", "s9"])
+        XCTAssertEqual(back.position, 5)
+    }
+
+    func testShuffleOnThenOffPutsTheListBackInOrder() {
+        let player = PlaybackCoordinator(scrobbles: ScrobbleService())
+        let items = songs
+        player.setQueue(items, position: 2)
+        if player.isShuffled { player.toggleShuffle() }
+        player.toggleShuffle()
+        player.toggleShuffle()
+        XCTAssertFalse(player.isShuffled)
+        XCTAssertEqual(player.queue.map(\.id), items.map(\.id))
+        XCTAssertEqual(player.queuePosition, 2)
+    }
+
     func testSleepTimerWaitsForTheSongToEnd() {
         XCTAssertEqual(PlaybackRules.sleepEnding(songRemaining: 120), .stopAtSongEnd)
         XCTAssertEqual(PlaybackRules.sleepEnding(songRemaining: 300), .stopAtSongEnd)
