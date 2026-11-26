@@ -87,11 +87,11 @@ final class PlayHistoryTallyTests: XCTestCase {
 
     func testTiedRowsKeepOneOrder() {
         let now = Date()
-        let entries = ["A", "B", "C", "D", "E", "F"].map { entry($0, artist: $0, album: $0, secs: 60, at: now) }
-        let first = PlayHistoryStore.tally(entries: entries, window: .lifetime, sortBy: .streams, now: now)
-        let again = PlayHistoryStore.tally(entries: entries.reversed(), window: .lifetime, sortBy: .streams, now: now)
-        XCTAssertEqual(first.topSongs.map(\.id), again.topSongs.map(\.id))
-        XCTAssertEqual(first.topArtists.map(\.id), again.topArtists.map(\.id))
-        XCTAssertEqual(first.topAlbums.map(\.id), again.topAlbums.map(\.id))
+        let names = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"]
+        let entries = names.reversed().map { entry($0, artist: $0, album: $0, secs: 60, at: now) }
+        let summary = PlayHistoryStore.tally(entries: entries, window: .lifetime, sortBy: .streams, now: now)
+        XCTAssertEqual(summary.topSongs.map(\.id), names.map { "local./\($0).mp3" })
+        XCTAssertEqual(summary.topArtists.map(\.id), names.map { $0.lowercased() })
+        XCTAssertEqual(summary.topAlbums.map(\.albumTitle), names)
     }
 }
