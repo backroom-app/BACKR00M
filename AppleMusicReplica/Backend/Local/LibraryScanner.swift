@@ -300,12 +300,16 @@ enum LibraryScanner {
         let needsScope = sourceURL.startAccessingSecurityScopedResource()
         defer { if needsScope { sourceURL.stopAccessingSecurityScopedResource() } }
 
-        let destination = folder.appendingPathComponent(sourceURL.lastPathComponent)
-        if sourceURL != destination {
-            do {
-                try FileManager.default.copyReplacing(from: sourceURL, to: destination)
-            } catch {
-                throw ImportError.copyFailed
+        let existing = folder.appendingPathComponent(sourceURL.lastPathComponent)
+        var destination = existing
+        if sourceURL.standardizedFileURL != existing.standardizedFileURL {
+            if let free = FileManager.default.importDestination(for: sourceURL, in: folder) {
+                do {
+                    try FileManager.default.copyItem(at: sourceURL, to: free)
+                } catch {
+                    throw ImportError.copyFailed
+                }
+                destination = free
             }
         }
         return try await track(for: destination,
@@ -543,10 +547,13 @@ enum LibraryScanner {
                     count += (try? extractZIPArchive(at: fileURL, into: targetRoot)) ?? 0
                 } else if supportedExtensions.contains(ext) || lyricExtensions.contains(ext) {
                     let rel = fileURL.path.replacingOccurrences(of: sourceURL.path + "/", with: "")
-                    let dest = targetRoot.appendingPathComponent(rel)
-                    try? fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    if (try? fm.copyReplacing(from: fileURL, to: dest)) != nil,
-                       supportedExtensions.contains(ext) {
+                    let wanted = targetRoot.appendingPathComponent(rel)
+                    try? fm.createDirectory(at: wanted.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    guard let dest = fm.importDestination(for: fileURL, in: wanted.deletingLastPathComponent()) else {
+                        if supportedExtensions.contains(ext) { count += 1 }
+                        continue
+                    }
+                    if (try? fm.copyItem(at: fileURL, to: dest)) != nil, supportedExtensions.contains(ext) {
                         count += 1
                     }
                 }
@@ -643,7 +650,7 @@ enum LibraryScanner {
 
             if method == zipStoredMethod {
                 let slice = Data(bytes[dataStart..<(dataStart + compressedSize)])
-                try? slice.write(to: outURL, options: .atomic)
+                writeImported(slice, to: outURL)
                 if isAudio { extractedAudioCount += 1 }
             } else if method == zipDeflateMethod && uncompressedSize > 0 && uncompressedSize <= 250_000_000 {
                 // DEFLATE (raw deflate stream via COMPRESSION_ZLIB)
@@ -660,13 +667,18 @@ enum LibraryScanner {
                     )
                 }
                 if decodedSize > 0 {
-                    let outData = Data(outBuffer.prefix(decodedSize))
-                    try? outData.write(to: outURL, options: .atomic)
+                    writeImported(Data(outBuffer.prefix(decodedSize)), to: outURL)
                     if isAudio { extractedAudioCount += 1 }
                 }
             }
         }
         return extractedAudioCount
+    }
+
+    private static func writeImported(_ data: Data, to wanted: URL) {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: wanted.path), (try? Data(contentsOf: wanted, options: .alwaysMapped)) == data { return }
+        try? data.write(to: fm.unusedURL(for: wanted), options: .atomic)
     }
 
     private static func releaseYear(from item: AVMetadataItem) async -> Int? {
@@ -726,7 +738,10 @@ extension FileManager {
     }
 
     func importDestination(for source: URL, named name: String? = nil, in folder: URL) -> URL? {
-        folder.appendingPathComponent(name ?? source.lastPathComponent)
+        let wanted = folder.appendingPathComponent(name ?? source.lastPathComponent)
+        guard fileExists(atPath: wanted.path) else { return wanted }
+        if contentsEqual(atPath: source.path, andPath: wanted.path) { return nil }
+        return unusedURL(for: wanted)
     }
 
     func copyReplacing(from source: URL, to destination: URL) throws {
