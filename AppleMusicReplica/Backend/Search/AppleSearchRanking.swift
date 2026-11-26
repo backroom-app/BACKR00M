@@ -234,6 +234,12 @@ final class AppleSearchRanking {
         return subtitle.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    nonisolated static func ogImage(in html: String) -> String? {
+        guard let range = html.range(of: "property=\"og:image\" content=\"") else { return nil }
+        let rest = html[range.upperBound...]
+        return rest.firstIndex(of: "\"").map { String(rest[..<$0]) }
+    }
+
     nonisolated static func payload(in html: String) -> Data? {
         let marker = "id=\"serialized-server-data\""
         guard let markerRange = html.range(of: marker) else { return nil }
