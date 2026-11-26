@@ -597,8 +597,9 @@ final class MediaLibrary: ObservableObject {
         }
         return Self.applyingAlbumViewDiscs(Self.droppingStreamTwins(albums), viewDiscs)
             .sorted {
-                let order = $0.title.localizedCaseInsensitiveCompare($1.title)
-                return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+                if AlbumOrder.titleBefore($0.title, $1.title) { return true }
+                if AlbumOrder.titleBefore($1.title, $0.title) { return false }
+                return $0.id < $1.id
             }
     }
 
@@ -673,7 +674,7 @@ extension MediaLibrary {
         var copies: [String: [DuplicateCopy]] = [:]
         for (_, group) in byKey where group.count > 1 {
             let sortedAlbums = group.sorted {
-                $0.albumTitle.localizedCaseInsensitiveCompare($1.albumTitle) == .orderedAscending
+                AlbumOrder.titleBefore($0.albumTitle, $1.albumTitle)
             }
             for entry in group {
                 copies[entry.track.id] = sortedAlbums
