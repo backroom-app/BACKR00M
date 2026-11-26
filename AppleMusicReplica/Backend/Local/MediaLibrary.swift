@@ -463,7 +463,7 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func leadCredit(_ credits: Set<String>) -> String? {
-        guard let shortest = credits.min(by: { creditNames($0).count < creditNames($1).count })
+        guard let shortest = credits.sorted().min(by: { creditNames($0).count < creditNames($1).count })
         else { return nil }
         let lead = creditNames(shortest)
         return credits.allSatisfy { creditNames($0).starts(with: lead) } ? shortest : nil
@@ -519,7 +519,7 @@ final class MediaLibrary: ObservableObject {
                 $0.key != group.key && $0.title == group.title
                     && $0.names.count < group.names.count && group.names.starts(with: $0.names)
             }
-            guard let base = bases.min(by: { $0.names.count < $1.names.count }) else { continue }
+            guard let base = bases.min(by: { ($0.names.count, $0.key) < ($1.names.count, $1.key) }) else { continue }
             let moved = merged.removeValue(forKey: group.key) ?? []
             merged[base.key, default: []] += moved
         }
@@ -530,7 +530,7 @@ final class MediaLibrary: ObservableObject {
                                   viewDiscs: [String: Int] = ArtworkStore.albumViewDiscs()) -> [LocalAlbum] {
         ArtistCredits.learn(from: tracks)
         var seen = Set<String>()
-        let deduped = tracks.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
+        let deduped = tracks.sorted { $0.id < $1.id }.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 
         let downloadIndex = OfflineDownloadManager.loadRemap()
         var liveDownloadFiles: [String: Bool] = [:]
@@ -546,7 +546,7 @@ final class MediaLibrary: ObservableObject {
 
         let grouped = Self.mergingGuestCredits(Self.mergingSameTagFolders(
             Dictionary(grouping: Self.fillingAlbumArtist(unshadowed)) { Self.groupingKey(for: $0) }))
-        let albums = grouped.values.map { albumTracks in
+        let albums = grouped.keys.sorted().compactMap { grouped[$0] }.map { albumTracks in
             let title: String
             if let tag = albumTagTitle(albumTracks[0]),
                albumTracks.allSatisfy({ albumTagTitle($0)?.lowercased() == tag.lowercased() }) {
@@ -555,6 +555,7 @@ final class MediaLibrary: ObservableObject {
                 title = folderAlbumName(for: albumTracks[0])
                     ?? MediaItem.unknownAlbum
             }
+            let sorted = TrackOrder.sorted(albumTracks)
             let albumArtist = Set(albumTracks.compactMap(\.albumArtistName))
             let trackArtists = Set(albumTracks.map(\.artistName).filter { !$0.isEmpty }.map { ArtistCredits.primary($0) })
             let artistName: String
@@ -564,7 +565,7 @@ final class MediaLibrary: ObservableObject {
                 artistName = artist
             } else {
                 var seen: [String] = []
-                for t in albumTracks {
+                for t in sorted {
                     let a = ArtistCredits.primary(t.artistName)
                     if !a.isEmpty && !seen.contains(a) { seen.append(a) }
                 }
@@ -572,20 +573,23 @@ final class MediaLibrary: ObservableObject {
                     ? folderAlbumArtist(for: albumTracks[0]) ?? MediaItem.unknownArtist
                     : seen.joined(separator: ", ")
             }
-            let sorted = TrackOrder.sorted(albumTracks)
             let key = Self.groupingKey(for: albumTracks[0])
             var artCounts: [URL: Int] = [:]
             for url in sorted.compactMap(\.artworkURL) { artCounts[url, default: 0] += 1 }
+            let topCount = artCounts.values.max()
             return LocalAlbum(
                 id: LocalAlbum.id(forKey: key.isEmpty ? title.lowercased() : key),
                 title: title,
                 artistName: artistName,
-                artworkURL: artCounts.max { $0.value < $1.value }?.key,
+                artworkURL: sorted.compactMap(\.artworkURL).first { artCounts[$0] == topCount },
                 tracks: sorted
             )
         }
         return Self.applyingAlbumViewDiscs(Self.droppingStreamTwins(albums), viewDiscs)
-            .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            .sorted {
+                let order = $0.title.localizedCaseInsensitiveCompare($1.title)
+                return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+            }
     }
 
     private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
