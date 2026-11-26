@@ -27,14 +27,23 @@ final class PlayHistoryStore: ObservableObject {
     @Published private(set) var entries: [PlayHistoryEntry] = []
 
     private static let maxEntries = 50_000
-    private static let file = SavedFile<[PlayHistoryEntry]>("Play History.json", format: .json)
+    private let file: SavedFile<[PlayHistoryEntry]>
+    private let settings: FileDefaults
 
     @Published private(set) var statsRevision = 0
 
-    private init() {
-        let stored = Self.file.value ?? []
+    var statsEntries: [PlayHistoryEntry] { entries }
+
+    private convenience init() {
+        self.init(file: SavedFile("Play History.json", format: .json), settings: .shared)
+    }
+
+    init(file: SavedFile<[PlayHistoryEntry]>, settings: FileDefaults) {
+        self.file = file
+        self.settings = settings
+        let stored = file.value ?? []
         entries = Self.restoredEntries(stored)
-        if entries != stored { Self.file.save(entries) }
+        if entries != stored { file.save(entries) }
     }
 
     nonisolated static func restoredEntries(_ entries: [PlayHistoryEntry]) -> [PlayHistoryEntry] {
@@ -83,7 +92,7 @@ final class PlayHistoryStore: ObservableObject {
         if next.count > Self.maxEntries { next.removeLast(next.count - Self.maxEntries) }
         entries = next
         statsRevision += 1
-        Self.file.save(entries)
+        file.save(entries)
     }
 
     enum StatsWindow: String, CaseIterable, Identifiable {
