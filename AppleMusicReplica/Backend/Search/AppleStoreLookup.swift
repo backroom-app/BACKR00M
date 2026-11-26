@@ -43,11 +43,8 @@ final class AppleStoreLookup {
     private func fetch(_ ids: [String]) async -> [String: MediaItem] {
         var found: [String: MediaItem] = [:]
         for batch in stride(from: 0, to: ids.count, by: 50).map({ Array(ids[$0..<min($0 + 50, ids.count)]) }) {
-            var components = URLComponents(string: "https://itunes.apple.com/lookup")!
-            components.queryItems = [URLQueryItem(name: "id", value: batch.joined(separator: ","))]
-            guard let url = components.plusSafeURL,
-                  let payload = try? await SearchHTTP.jsonObject(url) as? [String: Any],
-                  let results = payload["results"] as? [[String: Any]] else { continue }
+            guard let results = try? await ITunesProvider.results(
+                .lookup, ["id": batch.joined(separator: ",")], what: "store ids") else { continue }
 
             for entry in results {
                 guard (entry["kind"] as? String) == "song",

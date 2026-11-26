@@ -144,10 +144,7 @@ final class AppleSearchSuggestions {
     }
 
     func albumFacts(forTrackID trackID: String) async -> AlbumFacts? {
-        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(trackID)"),
-              let (data, _) = try? await URLSession.shared.data(from: url),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let entry = (root["results"] as? [[String: Any]])?.first,
+        guard let entry = (try? await ITunesProvider.results(.lookup, ["id": trackID], what: "track"))?.first,
               let collection = entry["collectionId"] as? Int else { return nil }
         var facts = await albumFacts(albumID: String(collection))
         if facts == nil {
@@ -172,10 +169,8 @@ final class AppleSearchSuggestions {
     /// The artist's catalog lists every edition of an album; the title search
     /// does not (Pink Tape's explicit edition never comes back from it).
     private func siblingEditionNotes(title: String, artistID: Int, excluding id: Int) async -> (notes: String, art: String?)? {
-        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(artistID)&entity=album&limit=200"),
-              let (data, _) = try? await URLSession.shared.data(from: url),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let results = root["results"] as? [[String: Any]] else { return nil }
+        guard let results = try? await ITunesProvider.results(
+            .lookup, ["id": String(artistID), "entity": "album", "limit": "200"], what: "artist editions") else { return nil }
         let editions = results.filter {
             ($0["collectionId"] as? Int).map { $0 != id } == true
                 && ($0["collectionName"] as? String)?.caseInsensitiveCompare(title) == .orderedSame

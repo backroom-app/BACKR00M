@@ -182,6 +182,12 @@ custom_rules:
     included: "Backend/(Search|Modules|Create|Support)/"
     message: "Use amrTimingLog (debug builds only, BackroomApp.swift)."
     severity: error
+  one_itunes_api:
+    name: "Hand-built iTunes request"
+    regex: "itunes\\.apple\\.com/(search|lookup)"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    message: "Call ITunesProvider.results (CatalogProviders.swift) so every Apple lookup shares one timeout, status check and encoding."
+    severity: error
   one_html_text:
     name: "Hand-decoded web text"
     regex: "&(amp|quot|lt|gt|apos|#39|#x27);"

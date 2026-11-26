@@ -6,37 +6,47 @@ import Foundation
 struct ITunesProvider: SearchProvider {
     let id = SearchProviderID.itunes
 
-    func search(_ query: String, limit: Int) async throws -> [MediaItem] {
-        var components = URLComponents(string: "https://itunes.apple.com/search")!
-        components.queryItems = [
-            URLQueryItem(name: "term", value: query),
-            URLQueryItem(name: "media", value: "music"),
-            URLQueryItem(name: "entity", value: "song"),
-            URLQueryItem(name: "limit", value: String(max(1, min(limit, 50)))),
-        ]
-        guard let url = components.plusSafeURL else { throw SearchError.malformed("query") }
+    enum Endpoint: String {
+        case search, lookup
+    }
 
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
+    static func results(_ endpoint: Endpoint, _ query: [String: String],
+                                what: String) async throws -> [[String: Any]] {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "itunes.apple.com"
+        components.path = "/" + endpoint.rawValue
+        components.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
+        guard let url = components.plusSafeURL else { throw SearchError.malformed(what) }
+        guard let root = try await SearchHTTP.jsonObject(url) as? [String: Any],
               let results = root["results"] as? [[String: Any]] else {
-            throw SearchError.malformed("itunes results")
+            throw SearchError.malformed("itunes \(what)")
         }
+        return results
+    }
 
-        return results.compactMap(Self.item(from:))
+    private static func artwork(_ entry: [String: Any]) -> URL? {
+        SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"), scaleUpFrom: "100x100", to: "1400x1400")
+    }
+
+    private static func year(_ entry: [String: Any]) -> Int? {
+        entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
+    }
+
+    private static func streamURL(_ entry: [String: Any]) -> URL? {
+        entry.string("previewUrl").flatMap(URL.init(string:))
+    }
+
+    func search(_ query: String, limit: Int) async throws -> [MediaItem] {
+        try await Self.results(.search, ["term": query, "media": "music", "entity": "song",
+                                         "limit": String(max(1, min(limit, 50)))], what: "results")
+            .compactMap(Self.item(from:))
     }
 
     static func item(from entry: [String: Any]) -> MediaItem? {
         guard let trackID = entry.int("trackId"),
               let title = entry.string("trackName"),
-              let preview = entry.string("previewUrl"),
-              let streamURL = URL(string: preview) else { return nil }
-
-        let artwork = SearchHTTP.upsizedArtwork(
-            entry.string("artworkUrl100"),
-            scaleUpFrom: "100x100",
-            to: "1400x1400"
-        )
-
+              let streamURL = streamURL(entry) else { return nil }
         return MediaItem.catalog(
             provider: .itunes,
             trackID: String(trackID),
@@ -44,216 +54,106 @@ struct ITunesProvider: SearchProvider {
             artist: MediaItem.artistOrUnknown(entry.string("artistName")),
             album: entry.string("collectionName"),
             duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
-            artworkURL: artwork,
+            artworkURL: artwork(entry),
             streamURL: streamURL,
             genre: entry.string("primaryGenreName"),
-            year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
+            year: year(entry)
+        )
+    }
+
+    private func album(from entry: [String: Any]) -> OnlineAlbum? {
+        guard let albumID = entry.int("collectionId"),
+              let title = entry.string("collectionName") else { return nil }
+        return OnlineAlbum(
+            provider: id,
+            albumID: String(albumID),
+            title: title,
+            artistName: MediaItem.artistOrUnknown(entry.string("artistName")),
+            artworkURL: Self.artwork(entry),
+            trackCount: entry.int("trackCount"),
+            year: Self.year(entry),
+            isExplicit: entry.string("collectionExplicitness") == "explicit",
+            collectionType: entry.string("collectionType")
         )
     }
 
     func searchAlbums(_ query: String, limit: Int) async throws -> [OnlineAlbum] {
-        var components = URLComponents(string: "https://itunes.apple.com/search")!
-        components.queryItems = [
-            URLQueryItem(name: "term", value: query),
-            URLQueryItem(name: "media", value: "music"),
-            URLQueryItem(name: "entity", value: "album"),
-            URLQueryItem(name: "limit", value: String(max(1, min(limit, 25)))),
-        ]
-        guard let url = components.plusSafeURL else { throw SearchError.malformed("query") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let results = root["results"] as? [[String: Any]] else {
-            throw SearchError.malformed("itunes albums")
-        }
-
-        return results.compactMap { entry in
-            guard let albumID = entry.int("collectionId"),
-                  let title = entry.string("collectionName") else { return nil }
-            return OnlineAlbum(
-                provider: id,
-                albumID: String(albumID),
-                title: title,
-                artistName: MediaItem.artistOrUnknown(entry.string("artistName")),
-                artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "1400x1400"),
-                trackCount: entry.int("trackCount"),
-                year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) },
-                isExplicit: entry.string("collectionExplicitness") == "explicit",
-                collectionType: entry.string("collectionType")
-            )
-        }
+        try await Self.results(.search, ["term": query, "media": "music", "entity": "album",
+                                         "limit": String(max(1, min(limit, 25)))], what: "albums")
+            .compactMap(album(from:))
     }
 
-    /// `lookup` with `entity=song` answers with the collection itself first,
-    /// then its tracks, so the collection entry is filtered out and
-    /// `wrapperType` is what distinguishes them.
     func albumTracks(_ album: OnlineAlbum) async throws -> [MediaItem] {
-        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
-        components.queryItems = [
-            URLQueryItem(name: "id", value: album.albumID),
-            URLQueryItem(name: "entity", value: "song"),
-            URLQueryItem(name: "limit", value: "200"),
-        ]
-        guard let url = components.plusSafeURL else { throw SearchError.malformed("album id") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let results = root["results"] as? [[String: Any]] else {
-            throw SearchError.malformed("itunes lookup")
-        }
-
-        return results.compactMap { entry in
-            guard entry.string("wrapperType") == "track",
-                  let trackID = entry.int("trackId"),
-                  let title = entry.string("trackName"),
-                  let preview = entry.string("previewUrl"),
-                  let streamURL = URL(string: preview) else { return nil }
-
-            var item = MediaItem.catalog(
-                provider: id,
-                trackID: String(trackID),
-                title: title,
-                artist: entry.string("artistName") ?? album.artistName,
-                album: entry.string("collectionName") ?? album.title,
-                duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
-                artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "1400x1400")
-                    ?? album.artworkURL,
-                streamURL: streamURL,
-                genre: entry.string("primaryGenreName"),
-                year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
-            )
-            item.discNumber = entry.int("discNumber")
-            item.trackNumber = entry.int("trackNumber")
-            return item
-        }
+        try await Self.results(.lookup, ["id": album.albumID, "entity": "song", "limit": "200"], what: "lookup")
+            .compactMap { entry in
+                guard entry.string("wrapperType") == "track",
+                      let trackID = entry.int("trackId"),
+                      let title = entry.string("trackName"),
+                      let streamURL = Self.streamURL(entry) else { return nil }
+                var item = MediaItem.catalog(
+                    provider: id,
+                    trackID: String(trackID),
+                    title: title,
+                    artist: entry.string("artistName") ?? album.artistName,
+                    album: entry.string("collectionName") ?? album.title,
+                    duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
+                    artworkURL: Self.artwork(entry) ?? album.artworkURL,
+                    streamURL: streamURL,
+                    genre: entry.string("primaryGenreName"),
+                    year: Self.year(entry)
+                )
+                item.discNumber = entry.int("discNumber")
+                item.trackNumber = entry.int("trackNumber")
+                return item
+            }
     }
 
     func artistSongs(_ artistID: String) async throws -> [MediaItem] {
-        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
-        components.queryItems = [
-            URLQueryItem(name: "id", value: artistID),
-            URLQueryItem(name: "entity", value: "song"),
-            URLQueryItem(name: "limit", value: "15"),
-        ]
-        guard let url = components.plusSafeURL else { throw SearchError.malformed("artist id") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let results = root["results"] as? [[String: Any]] else {
-            throw SearchError.malformed("itunes artist songs")
-        }
-
-        // First entry is the artist wrapper; the rest are top songs in order.
-        return results.compactMap { entry in
-            guard entry.string("wrapperType") == "track",
-                  let trackID = entry.int("trackId"),
-                  let title = entry.string("trackName"),
-                  let preview = entry.string("previewUrl"),
-                  let streamURL = URL(string: preview) else { return nil }
-            var item = MediaItem.catalog(
-                provider: id,
-                trackID: String(trackID),
-                title: title,
-                artist: MediaItem.artistOrUnknown(entry.string("artistName")),
-                album: entry.string("collectionName"),
-                duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
-                artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "1400x1400"),
-                streamURL: streamURL,
-                genre: entry.string("primaryGenreName"),
-                year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
-            )
-            item.trackNumber = entry.int("trackNumber")
-            item.isExplicit = entry.string("trackExplicitness") == "explicit"
-            return item
-        }
+        try await Self.results(.lookup, ["id": artistID, "entity": "song", "limit": "15"], what: "artist songs")
+            .compactMap { entry in
+                guard entry.string("wrapperType") == "track", var item = Self.item(from: entry) else { return nil }
+                item.trackNumber = entry.int("trackNumber")
+                item.isExplicit = entry.string("trackExplicitness") == "explicit"
+                return item
+            }
     }
 
     func artistAlbums(_ artistID: String) async throws -> [OnlineAlbum] {
-        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
-        components.queryItems = [
-            URLQueryItem(name: "id", value: artistID),
-            URLQueryItem(name: "entity", value: "album"),
-            URLQueryItem(name: "limit", value: "25"),
-        ]
-        guard let url = components.plusSafeURL else { throw SearchError.malformed("artist id") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let results = root["results"] as? [[String: Any]] else {
-            throw SearchError.malformed("itunes artist albums")
-        }
-
-        return results.compactMap { entry in
-            guard entry.string("wrapperType") == "collection",
-                  let albumID = entry.int("collectionId"),
-                  let title = entry.string("collectionName") else { return nil }
-            return OnlineAlbum(
-                provider: id,
-                albumID: String(albumID),
-                title: title,
-                artistName: MediaItem.artistOrUnknown(entry.string("artistName")),
-                artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "1400x1400"),
-                trackCount: entry.int("trackCount"),
-                year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) },
-                isExplicit: entry.string("collectionExplicitness") == "explicit",
-                collectionType: entry.string("collectionType")
-            )
-        }
+        try await Self.results(.lookup, ["id": artistID, "entity": "album", "limit": "25"], what: "artist albums")
+            .compactMap { $0.string("wrapperType") == "collection" ? album(from: $0) : nil }
     }
 
     static func musicVideo(id: String) async -> MediaItem? {
-        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
-        components.queryItems = [
-            URLQueryItem(name: "id", value: id),
-            URLQueryItem(name: "entity", value: "musicVideo"),
-        ]
-        guard let url = components.plusSafeURL,
-              let payload = try? await SearchHTTP.jsonObject(url),
-              let root = payload as? [String: Any],
-              let results = root["results"] as? [[String: Any]] else { return nil }
-        return results.compactMap(Self.item(from:)).first
+        do {
+            return try await results(.lookup, ["id": id, "entity": "musicVideo"], what: "music video")
+                .compactMap(item(from:)).first
+        } catch {
+            return nil
+        }
     }
 
     func artistVideos(_ artistID: String) async throws -> [OnlineVideo] {
-        var components = URLComponents(string: "https://itunes.apple.com/lookup")!
-        components.queryItems = [
-            URLQueryItem(name: "id", value: artistID),
-            URLQueryItem(name: "entity", value: "musicVideo"),
-            URLQueryItem(name: "limit", value: "10"),
-        ]
-        guard let url = components.plusSafeURL else { throw SearchError.malformed("artist id") }
-
-        let payload = try await SearchHTTP.jsonObject(url)
-        guard let root = payload as? [String: Any],
-              let results = root["results"] as? [[String: Any]] else {
-            throw SearchError.malformed("itunes artist videos")
-        }
-
-        return results.compactMap { entry in
-            guard let title = entry.string("trackName") else { return nil }
-            let videoID: String
-            if let trackID = entry.int("trackId") {
-                videoID = String(trackID)
-            } else if let collectionID = entry.int("collectionId") {
-                videoID = String(collectionID)
-            } else {
-                return nil
+        try await Self.results(.lookup, ["id": artistID, "entity": "musicVideo", "limit": "10"], what: "artist videos")
+            .compactMap { entry in
+                guard let title = entry.string("trackName") else { return nil }
+                let videoID: String
+                if let trackID = entry.int("trackId") {
+                    videoID = String(trackID)
+                } else if let collectionID = entry.int("collectionId") {
+                    videoID = String(collectionID)
+                } else {
+                    return nil
+                }
+                return OnlineVideo(
+                    provider: id,
+                    videoID: videoID,
+                    title: title,
+                    artworkURL: Self.artwork(entry),
+                    year: Self.year(entry),
+                    url: entry.string("trackViewUrl").flatMap(URL.init(string:))
+                        ?? entry.string("collectionViewUrl").flatMap(URL.init(string:))
+                )
             }
-            return OnlineVideo(
-                provider: id,
-                videoID: videoID,
-                title: title,
-                artworkURL: SearchHTTP.upsizedArtwork(entry.string("artworkUrl100"),
-                                                      scaleUpFrom: "100x100", to: "1400x1400"),
-                year: entry.string("releaseDate").flatMap { Int($0.prefix(4)) },
-                url: entry.string("trackViewUrl").flatMap(URL.init(string:))
-                    ?? entry.string("collectionViewUrl").flatMap(URL.init(string:))
-            )
-        }
     }
 }
 
