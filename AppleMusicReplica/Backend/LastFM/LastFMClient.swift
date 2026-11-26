@@ -143,7 +143,7 @@ actor LastFMClient {
     nonisolated static func signature(for params: [String: String], secret: String) -> String {
         let sorted = params.keys.sorted()
         let concat = sorted.reduce(into: "") { $0 += $1 + params[$1]! }
-        let digest = Insecure.MD5.hash(data: Data((secret + concat).utf8))
+        let digest = Insecure.MD5.hash(data: Data((concat + secret).utf8))
         return digest.hex
     }
 
