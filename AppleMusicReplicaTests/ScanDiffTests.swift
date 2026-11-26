@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Backroom
 
@@ -370,5 +371,12 @@ final class LibraryContainerTests: XCTestCase {
         let keptTitle = LibraryScanner.mergingReparse(untitled, over: old, fallbackTitle: "01 file").item
         XCTAssertEqual(keptTitle.title, "Old Title")
         XCTAssertEqual(keptTitle.artistName, "Old Artist")
+    }
+
+    func testItunesGenreTagIsRead() {
+        for id in [AVMetadataIdentifier.iTunesMetadataUserGenre, .id3MetadataContentType] {
+            XCTAssertTrue(LibraryScanner.isGenreIdentifier(id.rawValue.lowercased()), id.rawValue)
+        }
+        XCTAssertFalse(LibraryScanner.isGenreIdentifier(AVMetadataIdentifier.iTunesMetadataSongName.rawValue.lowercased()))
     }
 }
