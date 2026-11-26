@@ -3,7 +3,7 @@ import Foundation
 @MainActor
 enum AlbumDownloads {
     static func isStream(_ item: MediaItem) -> Bool {
-        item.source.isCatalogTrack || item.source.isModuleTrack
+        item.source.isStream
     }
 
     static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus] {

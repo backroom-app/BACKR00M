@@ -77,6 +77,13 @@ enum TrackSource: Hashable, Sendable, Codable {
         return false
     }
 
+    var isStream: Bool {
+        switch self {
+        case .moduleTrack, .catalogTrack: true
+        case .localFile, .createTrack: false
+        }
+    }
+
     var isCreateTrack: Bool {
         if case .createTrack = self { return true }
         return false
@@ -137,6 +144,7 @@ extension MediaItem {
     var localFileURL: URL? { source.localFileURL }
     var displayAlbum: String { Self.nonBlank(albumTitle) ?? Self.unknownAlbum }
     var displayAlbumArtist: String { Self.nonBlank(albumArtistName) ?? displayArtist }
+    var coverArtist: String { albumArtistName ?? artistName }
 }
 
 struct LyricWord: Identifiable, Hashable, Sendable, Codable {
