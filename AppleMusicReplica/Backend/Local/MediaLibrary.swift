@@ -255,7 +255,7 @@ final class MediaLibrary: ObservableObject {
             await self.publishAlbumIndex(index)
         }
         Work.later(.utility) {
-            AlbumQualityScanner.preload(snapshot.map(\.tracks))
+            await AlbumQualityScanner.preload(snapshot.map(\.tracks))
         }
     }
 
