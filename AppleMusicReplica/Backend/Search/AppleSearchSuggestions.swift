@@ -27,7 +27,7 @@ final class AppleSearchSuggestions {
 
     func suggestions(for rawQuery: String) async -> [String] {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard query.count >= 2 else { return [] }
+        guard query.count >= SearchQuery.minimumLength else { return [] }
         let key = query.lowercased()
         if case .fresh(let hit) = terms.cached(key) { return hit }
         return (try? await terms.value(key) { _ in

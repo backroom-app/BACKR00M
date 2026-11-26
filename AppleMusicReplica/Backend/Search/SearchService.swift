@@ -108,7 +108,7 @@ final class SearchService: ObservableObject {
         albumTask?.cancel()
         albumTask = nil
 
-        guard query.count >= 2 else {
+        guard query.count >= SearchQuery.minimumLength else {
             sections = []
             alternateSources = [:]
             albums = []
