@@ -81,21 +81,9 @@ Do not click **Send layers** for the circle icon. It writes into the app icon.
 
 ## Remake the profile picture
 
-The picture is a Blender render of a sky, recoloured to the app's colours.
+The picture is a Blender render of a sky with the Backroom whole note as a solar eclipse, in the app's colours. `brand/sky/eclipse.py` renders the sky, adds the eclipse, and applies the colours.
 
-To recolour the saved render, run:
-
-```sh
-cd brand/sky
-magick render.png -alpha extract /tmp/alpha.png
-magick render.png -alpha off -channel G -separate +channel -level 3%,97% -gamma 0.78 /tmp/gray.png
-magick xc:'#000000' xc:'#0e0522' xc:'#2e1362' xc:'#7a2078' xc:'#c93c70' xc:'#ff7a66' xc:'#fff1ea' +append -filter triangle -resize '256x1!' /tmp/lut.png
-magick /tmp/gray.png /tmp/lut.png -clut /tmp/alpha.png -alpha off -compose CopyOpacity -composite ../backroom-pfp.png
-```
-
-GitHub accepts files under 1 MB. Make the upload copy with `magick ../backroom-pfp.png -resize 700x700 -strip /tmp/backroom-pfp.png`.
-
-To render the sky again, use a private repository with this workflow. Put the three files from `brand/sky` in a `blender` folder.
+Use a private repository with this workflow. Copy `brand/sky/sky.py` to `blender/real.py`. Copy the other files from `brand/sky` into `blender`.
 
 ```yaml
 name: blender
@@ -112,11 +100,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1
           pip install -q "bpy==4.5.*"
-          python blender/sky.py
+          python blender/eclipse.py
       - uses: actions/upload-artifact@v4
         with:
           name: sky
           path: out
 ```
 
-The script writes `q1.png`, `q2.png`, and `q3.png`, which differ in sun strength. The saved render is a `q2` from before the sun rays were made warmer, so a new render differs slightly.
+The script writes `e1.png`, `e2.png`, and `e3.png`. The profile picture is `e1.png`. Save it as `brand/backroom-pfp.png`.
+
+GitHub accepts files under 1 MB. Make the upload copy with `magick brand/backroom-pfp.png -resize 700x700 -strip /tmp/backroom-pfp.png`.
