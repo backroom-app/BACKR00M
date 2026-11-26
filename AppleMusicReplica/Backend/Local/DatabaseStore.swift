@@ -188,6 +188,12 @@ enum DatabaseStore {
         return String(key[key.index(after: slash)...])
     }
 
+    private static func filePath(ofOverrideKey key: String) -> String? {
+        if key.hasPrefix("/") { return key }
+        guard key.hasPrefix("Documents/") else { return nil }
+        return canonicalLocalPath(folder.deletingLastPathComponent().path) + "/" + key
+    }
+
     static func tagOverride(for item: MediaItem) -> TagOverride? {
         loadTagOverrides()[overrideKey(for: item)]
     }
@@ -374,13 +380,14 @@ enum DatabaseStore {
     static func applyingOverride(to item: MediaItem,
                                  overrides: [String: TagOverride]? = nil,
                                  fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> MediaItem {
-        var item = applyingOverrideRaw(to: item, overrides: overrides)
+        var item = applyingOverrideRaw(to: item, overrides: overrides, fileExists: fileExists)
         item.discNumber = MediaItem.discNumber(item.discNumber)
         return item
     }
 
     private static func applyingOverrideRaw(to item: MediaItem,
-                                            overrides: [String: TagOverride]? = nil) -> MediaItem {
+                                            overrides: [String: TagOverride]?,
+                                            fileExists: (String) -> Bool) -> MediaItem {
         let map = overrides ?? loadTagOverrides()
         let key = overrideKey(for: item)
         var ov = map[key]
@@ -390,6 +397,7 @@ enum DatabaseStore {
                 var hits: [TagOverride] = []
                 hits.reserveCapacity(1)
                 for (k, v) in map where filename(ofOverrideKey: k) == name {
+                    guard let path = filePath(ofOverrideKey: k), !fileExists(path) else { continue }
                     hits.append(v)
                     if hits.count > 1 { break }
                 }
