@@ -686,6 +686,11 @@ extension MediaLibrary {
 }
 
 extension MediaLibrary {
+    func loadedAlbum(_ album: LocalAlbum) async -> LocalAlbum {
+        await ready()
+        return albums.first { $0.id == album.id } ?? album
+    }
+
     func album(containing track: MediaItem) -> LocalAlbum? {
         if let own = albums.first(where: { $0.tracks.contains { $0.id == track.id } }) { return own }
         let key = Self.groupingKey(for: track)
