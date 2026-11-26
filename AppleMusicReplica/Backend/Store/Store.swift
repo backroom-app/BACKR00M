@@ -16,6 +16,12 @@ struct StorePolicy<Value>: Sendable {
     var isFresh: @Sendable (Value, TimeInterval) -> Bool
     var shouldSave: @Sendable (Value) -> Bool = { _ in true }
     var discardAfter: TimeInterval = 30 * 24 * 60 * 60
+    var persistence: StorePersistence = .disk
+}
+
+enum StorePersistence: Sendable {
+    case disk
+    case memory
 }
 
 enum StoreLookup<Value> {
