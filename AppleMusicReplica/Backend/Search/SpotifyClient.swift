@@ -39,8 +39,12 @@ final class SpotifyClient: ObservableObject {
     private init() {}
 
     nonisolated static func pausedUntil(retryAfter: String?, now: Date) -> Date? {
-        nil
+        guard let seconds = retryAfter.flatMap({ TimeInterval($0.trimmingCharacters(in: .whitespaces)) }),
+              seconds > 0 else { return nil }
+        return now.addingTimeInterval(seconds)
     }
+
+    private var pausedUntil: Date?
 
     nonisolated static func searchLimit(_ wanted: Int) -> Int {
         min(max(wanted, 1), maxSearchResults)
@@ -86,6 +90,7 @@ final class SpotifyClient: ObservableObject {
     }
 
     private func request(path: String, query: [URLQueryItem]) async -> Data? {
+        if let pausedUntil, pausedUntil > Date() { return nil }
         guard let token = await accessToken() else { return nil }
 
         var components = URLComponents(string: "https://api.spotify.com/\(path)")
@@ -94,7 +99,7 @@ final class SpotifyClient: ObservableObject {
 
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        guard let (data, status) = await send(request) else { return nil }
+        guard let (data, status, retryAfter) = await send(request) else { return nil }
         switch status {
         case 200...299:
             return data
@@ -103,6 +108,7 @@ final class SpotifyClient: ObservableObject {
             record("Spotify rejected the credentials.")
             return nil
         case 429:
+            pausedUntil = Self.pausedUntil(retryAfter: retryAfter, now: Date())
             record("Spotify is rate limiting this app.")
             return nil
         default:
@@ -111,7 +117,7 @@ final class SpotifyClient: ObservableObject {
         }
     }
 
-    private func send(_ request: URLRequest) async -> (data: Data, status: Int)? {
+    private func send(_ request: URLRequest) async -> (data: Data, status: Int, retryAfter: String?)? {
         var request = request
         request.timeoutInterval = 8
         do {
@@ -120,7 +126,7 @@ final class SpotifyClient: ObservableObject {
                 record("Couldn't reach Spotify.")
                 return nil
             }
-            return (data, http.statusCode)
+            return (data, http.statusCode, http.value(forHTTPHeaderField: "Retry-After"))
         } catch {
             if !error.isCancellation { record("Couldn't reach Spotify.") }
             return nil
@@ -157,7 +163,7 @@ final class SpotifyClient: ObservableObject {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.setValue("Basic \(credentials)", forHTTPHeaderField: "Authorization")
         request.httpBody = Data("grant_type=client_credentials".utf8)
-        guard let (data, status) = await send(request) else { return nil }
+        guard let (data, status, _) = await send(request) else { return nil }
         guard (200...299).contains(status) else {
             record(status == 400 || status == 401
                    ? "Spotify rejected the Client ID or Secret."
