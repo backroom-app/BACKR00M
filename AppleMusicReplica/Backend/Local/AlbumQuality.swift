@@ -2,8 +2,6 @@ import AVFoundation
 import CryptoKit
 import Foundation
 
-/// Audio quality of an album's own files (local / downloaded-offline only:
-/// catalog previews and streams are never scanned or labelled).
 struct AlbumQuality: Codable, Equatable, Sendable {
     struct Row: Codable, Equatable, Sendable {
         let title: String
@@ -35,45 +33,37 @@ enum AlbumQualityScanner {
         files.cached(key(tracks)).value?.quality
     }
 
-    nonisolated static func preload(_ albums: [[MediaItem]]) {
-        let keys = albums.map { key($0) }
-        Task(priority: .utility) { @MainActor in
-            for key in keys {
-                guard case .notReady = files.cached(key) else { continue }
-                _ = try? await files.value(key, load: { _ in throw NothingToScan() })
-            }
+    nonisolated static func preload(_ albums: [[MediaItem]]) async {
+        await warm(albums.map { key($0) })
+    }
+
+    private static func warm(_ keys: [String]) async {
+        for key in keys {
+            guard case .notReady = files.cached(key) else { continue }
+            _ = try? await files.value(key, load: { _ in throw NothingToScan() })
         }
     }
 
-    /// Scan every file-backed track (in the order given) and report the
-    /// majority label. Nil when no track is a readable local file.
-    /// Runs off the main actor: file reads, hashing and JSON happen here.
     static func scan(_ tracks: [MediaItem], albumID: String) async -> AlbumQuality? {
         let start = CFAbsoluteTimeGetCurrent()
         let key = key(tracks)
         var source = files.cached(key).value == nil ? "disk" : "memory"
+        defer { TouchLog.log("album quality \(albumID) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms") }
         let current = await Work.background { signature(tracks) }
         let saved = try? await files.value(key, load: { _ in
             source = "read"
             return try await readOffMain(tracks, signature: current)
         })
         if let saved, saved.signature == current {
-            logSource(albumID, source, start)
             return saved.quality
         }
         source = "read"
         guard let fresh = try? await readOffMain(tracks, signature: current) else {
             files.invalidate(key)
-            logSource(albumID, source, start)
             return nil
         }
         files.put(fresh, for: key)
-        logSource(albumID, source, start)
         return fresh.quality
-    }
-
-    private static func logSource(_ albumID: String, _ source: String, _ start: CFAbsoluteTime) {
-        TouchLog.log("album quality \(albumID) from \(source) \(Int((CFAbsoluteTimeGetCurrent() - start) * 1000))ms")
     }
 
     private static func readOffMain(_ tracks: [MediaItem], signature: String) async throws -> Saved {
@@ -100,22 +90,21 @@ enum AlbumQualityScanner {
     }
 
     nonisolated private static func key(_ tracks: [MediaItem]) -> String {
-        let text = tracks.map { track in
+        digest(tracks.map { track in
             "\(track.id)|\(track.dateAdded?.timeIntervalSince1970 ?? 0)|\(track.duration ?? 0)"
-        }.sorted().joined(separator: "\n")
-        return digest(text)
+        })
     }
 
     nonisolated private static func signature(_ tracks: [MediaItem]) -> String {
-        let text = tracks.map { track -> String in
+        digest(tracks.map { track -> String in
             guard case .localFile(let url) = track.source else { return "-" }
             return stamp(url)
-        }.sorted().joined(separator: "\n")
-        return digest(text)
+        })
     }
 
-    nonisolated private static func digest(_ text: String) -> String {
-        SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+    nonisolated private static func digest(_ lines: [String]) -> String {
+        let text = lines.sorted().joined(separator: "\n")
+        return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     nonisolated private static func stamp(_ url: URL) -> String {
@@ -131,29 +120,43 @@ enum AlbumQualityScanner {
               let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(desc)?.pointee else { return nil }
         let rate = asbd.mSampleRate
         let kHz = String(format: "%.1f kHz", rate / 1000)
-        let result: (String, String)
         switch asbd.mFormatID {
         case kAudioFormatFLAC, kAudioFormatAppleLossless, kAudioFormatLinearPCM:
-            let name = asbd.mFormatID == kAudioFormatFLAC ? "FLAC"
-                : asbd.mFormatID == kAudioFormatAppleLossless ? "ALAC" : url.pathExtension.uppercased()
-            // ALAC keeps its source depth in the format flags, not mBitsPerChannel.
-            var depth = Int(asbd.mBitsPerChannel)
-            if asbd.mFormatID == kAudioFormatAppleLossless {
-                depth = [1: 16, 2: 20, 3: 24, 4: 32][Int(asbd.mFormatFlags)] ?? depth
+            let name: String
+            switch asbd.mFormatID {
+            case kAudioFormatFLAC: name = "FLAC"
+            case kAudioFormatAppleLossless: name = "ALAC"
+            default: name = url.pathExtension.uppercased()
             }
+            let depth = asbd.mFormatID == kAudioFormatAppleLossless
+                ? alacSourceDepth(asbd.mFormatFlags) ?? Int(asbd.mBitsPerChannel)
+                : Int(asbd.mBitsPerChannel)
             let hiRes = rate > 48_000 || depth > 16
-            result = (hiRes ? "Hi-Res Lossless" : "Lossless",
-                      "\(name) · \(kHz)" + (depth > 0 ? " · \(depth)-bit" : ""))
+            return (hiRes ? "Hi-Res Lossless" : "Lossless",
+                    "\(name) · \(kHz)" + (depth > 0 ? " · \(depth)-bit" : ""))
         default:
-            let codec = asbd.mFormatID == kAudioFormatMPEGLayer3 ? "MP3"
-                : asbd.mFormatID == kAudioFormatMPEG4AAC ? "AAC" : url.pathExtension.uppercased()
+            let codec: String
+            switch asbd.mFormatID {
+            case kAudioFormatMPEGLayer3: codec = "MP3"
+            case kAudioFormatMPEG4AAC: codec = "AAC"
+            default: codec = url.pathExtension.uppercased()
+            }
             var detail = "\(codec) · \(kHz)"
             let seconds = (try? await asset.load(.duration).seconds) ?? 0
             if let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, seconds > 0.5 {
                 detail += " · \(Int((Double(size) * 8 / seconds / 1000).rounded())) kbps"
             }
-            result = (codec, detail)
+            return (codec, detail)
         }
-        return result
+    }
+
+    nonisolated private static func alacSourceDepth(_ flags: AudioFormatFlags) -> Int? {
+        switch flags {
+        case kAppleLosslessFormatFlag_16BitSourceData: 16
+        case kAppleLosslessFormatFlag_20BitSourceData: 20
+        case kAppleLosslessFormatFlag_24BitSourceData: 24
+        case kAppleLosslessFormatFlag_32BitSourceData: 32
+        default: nil
+        }
     }
 }
