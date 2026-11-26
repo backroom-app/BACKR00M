@@ -553,12 +553,12 @@ final class SearchService: ObservableObject {
         return ([section], merged.alternates, songs)
     }
 
-    static func appleFirst(_ ranked: [MediaItem], _ searched: [MediaItem]) -> [MediaItem] {
+    nonisolated static func appleFirst(_ ranked: [MediaItem], _ searched: [MediaItem]) -> [MediaItem] {
         let ids = Set(ranked.map(\.id))
         return ranked + searched.filter { !ids.contains($0.id) }
     }
 
-    static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
+    nonisolated static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
         guard !spotifyOrdered else { return songs }
         let asked = versionWords(in: query)
         if !asked.isEmpty {
@@ -570,21 +570,21 @@ final class SearchService: ObservableObject {
         return songs.filter { !demote($0) } + songs.filter(demote)
     }
 
-    static func variantKey(_ song: MediaItem) -> String {
+    nonisolated static func variantKey(_ song: MediaItem) -> String {
         var t = song.title.lowercased()
         t = t.replacingOccurrences(of: #"\s*[\(\[][^\)\]]*[\)\]]"#, with: "", options: .regularExpression)
         if let dash = t.range(of: " - ") { t = String(t[..<dash.lowerBound]) }
         return t.trimmingCharacters(in: .whitespaces) + "|" + song.artistName.lowercased()
     }
 
-    private static let variantWords = CatalogMerge.otherVersionWords.union(["edit"]).sorted()
+    private nonisolated static let variantWords = CatalogMerge.otherVersionWords.union(["edit"]).sorted()
 
-    static func isVariant(_ song: MediaItem) -> Bool {
+    nonisolated static func isVariant(_ song: MediaItem) -> Bool {
         song.title.range(of: #"(?i)[\(\[\-][^\)\]]*\b("# + variantWords.joined(separator: "|") + #")\b"#,
                          options: .regularExpression) != nil
     }
 
-    static func versionWords(in text: String) -> Set<String> {
+    nonisolated static func versionWords(in text: String) -> Set<String> {
         Set(variantWords.filter {
             text.range(of: #"(?i)\b"# + $0 + #"\b"#, options: .regularExpression) != nil
         })
