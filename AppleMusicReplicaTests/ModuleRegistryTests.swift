@@ -10,6 +10,11 @@ final class ModuleRegistryTests: XCTestCase {
         XCTAssertTrue(ModuleRoles.isOn(id, .streaming))
     }
 
+    func testMissingModuleAddressSaysSo() {
+        XCTAssertEqual(ModuleMoves.downloadProblem(status: 404), "That address answered with error 404.")
+        XCTAssertNil(ModuleMoves.downloadProblem(status: 200))
+    }
+
     func testYouTubeShapedIDs() {
         XCTAssertTrue(ModuleRegistry.isYouTubeShaped("youtube-music-direct"))
         XCTAssertTrue(ModuleRegistry.isYouTubeShaped("YTM-instant"))
