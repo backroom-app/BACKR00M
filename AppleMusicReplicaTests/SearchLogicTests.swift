@@ -378,4 +378,11 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(item?.discNumber, 2)
         XCTAssertEqual(item?.trackNumber, 7)
     }
+
+    func testArtistPageFieldsReadOnlyTheirOwnValue() {
+        XCTAssertEqual(AppleArtistPageFetch.parseBio(#"{"bio":"Hi \ud83d\ude00"}"#), "Hi \u{1F600}")
+        let noLogo = #"{"artistLogo":null,"circleArtwork":{"dictionary":{"url":"https://a.example/{w}x{h}.jpg","height":5}}}"#
+        XCTAssertNil(AppleArtistPageFetch.parseArtistLogo(noLogo).template)
+        XCTAssertEqual(AppleArtistPageFetch.parseGenres(#"{"genre":["Pop","R&B/Soul"],"x":1}"#), ["Pop", "R&B/Soul"])
+    }
 }
