@@ -41,6 +41,10 @@ final class CreateService: ObservableObject {
         var errorDescription: String? { message }
 
         static let signInFirst = APIError(message: "Sign in first.")
+
+        static func httpFailure(status: Int, serverText: String?) -> APIError {
+            APIError(message: "Request failed", status: status, serverText: serverText)
+        }
     }
 
     enum AuthAction { case signIn, signUp, reset }
@@ -415,7 +419,7 @@ final class CreateService: ObservableObject {
         }
         guard (200..<300).contains(status) else {
             let serverText = (try? JSONDecoder().decode([String: String].self, from: data))?["error"]
-            throw APIError(message: "Request failed", status: status, serverText: serverText)
+            throw APIError.httpFailure(status: status, serverText: serverText)
         }
         return data
     }
