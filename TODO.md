@@ -36,7 +36,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Go to Album keeps the plain slide in (owner, Nov 24: zoom from the tile undone).
 - [x] Page swipes do nothing on a screen with one page.
 - [ ] Debug builds add 2 placeholder pages to every artist page for testing the swipe (ArtistPagePlaceholders); remove when done.
-- [ ] Placeholder artist pages show only a line of text; owner wants fake content on them (fake albums/songs) like a real page.
+- [x] Placeholder artist pages show fake albums and songs like a real page.
 - [x] Stats, Song Info and artist pages share one page swipe (PageSwipeDrag); artist pages now catch a page mid-slide too.
 - [x] Every sideways page swipe can be swung back and forth in one touch and cancelled by moving back before letting go (tested; gate blocks hand-made sideways swipes). Tour uses the same rule.
 - [ ] (?) Now Playing artwork / mini bar skip swipe has its own rule (Now Playing chat owns it).
