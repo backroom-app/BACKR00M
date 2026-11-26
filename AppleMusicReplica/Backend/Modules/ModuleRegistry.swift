@@ -306,26 +306,18 @@ final class ModuleRegistry: ObservableObject {
         if let cached = streamLinks.link(moduleID: moduleID, trackID: trackID, at: Date()) {
             return cached
         }
-        let info = installed.first { $0.moduleID == moduleID }
-        let quality = ModuleEngine.settingValue(moduleID: moduleID, key: "quality")
-            ?? info?.settings.first { $0.key == "quality" }?.defaultValue
         if cappedModules.contains(moduleID),
-           let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID,
-                                                        quality: quality),
+           let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID),
            await StreamAssetLoader.servesWholeFile(download) {
             streamLinks.keep(download, moduleID: moduleID, trackID: trackID)
             return download
         }
-        let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID,
-                                                quality: quality)
+        let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID)
         if let bitrate = result.bitrate {
             os_log(.info, "[Stream] %{public}@ %{public}@ → %d bps (%{public}@)",
                    moduleID, trackID, bitrate, result.declaredQuality ?? "-")
         }
-        let playable = await wholeFileURL(result.streamURL,
-                                          moduleID: moduleID,
-                                          trackID: trackID,
-                                          quality: quality)
+        let playable = await wholeFileURL(result.streamURL, moduleID: moduleID, trackID: trackID)
         if playable.checked { streamLinks.keep(playable.url, moduleID: moduleID, trackID: trackID) }
         return playable.url
     }
@@ -341,12 +333,9 @@ final class ModuleRegistry: ObservableObject {
     /// stays a fallback rather than the first choice.
     private func wholeFileURL(_ stream: URL,
                               moduleID: String,
-                              trackID: String,
-                              quality: String?) async -> (url: URL, checked: Bool) {
+                              trackID: String) async -> (url: URL, checked: Bool) {
         let fallback = Task { @MainActor [engine] () -> URL? in
-            guard let download = try? await engine.downloadURL(moduleID: moduleID,
-                                                                trackID: trackID,
-                                                                quality: quality),
+            guard let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID),
                   await StreamAssetLoader.servesWholeFile(download) else { return nil }
             return download
         }

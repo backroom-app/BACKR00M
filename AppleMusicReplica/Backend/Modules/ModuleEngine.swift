@@ -504,10 +504,9 @@ final class ModuleEngine {
         return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
     }
 
-    func streamURL(moduleID: String, trackID: String, quality: String?) async throws -> ModuleStreamResult {
+    func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult {
         let object = try moduleObject(moduleID)
-        let requested = quality ?? Self.settingValue(moduleID: moduleID, key: "quality")
-            ?? Self.preferredQuality(for: object) ?? "HIGH"
+        let requested = quality(moduleID, object)
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
         guard let url = result.text("streamUrl").flatMap(Self.webURL) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
@@ -525,12 +524,11 @@ final class ModuleEngine {
                                   declaredQuality: declaredQuality, bitrate: bitrate)
     }
 
-    func downloadURL(moduleID: String, trackID: String, quality: String?) async throws -> URL? {
+    func downloadURL(moduleID: String, trackID: String) async throws -> URL? {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript("getTrackDownloadUrl"),
               !method.isUndefined else { return nil }
-        let requested = quality ?? Self.settingValue(moduleID: moduleID, key: "quality")
-            ?? Self.preferredQuality(for: object) ?? "HIGH"
+        let requested = quality(moduleID, object)
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
             if let url = result.text(key).flatMap(Self.webURL) {
@@ -588,15 +586,14 @@ final class ModuleEngine {
         return object
     }
 
-    private static func preferredQuality(for module: JSValue) -> String? {
-        guard let quality = module.property("settings")?.property("quality") else { return nil }
-        if let defaultString = quality.text("defaultValue") {
-            return defaultString
-        }
-        if let last = Self.rows(quality.property("options")?.toArray()).last?["value"] as? String {
-            return last
-        }
-        return nil
+    static func quality(moduleID: String, declared: [ModuleSetting]) -> String {
+        let setting = declared.first { $0.key == "quality" }
+        return settingValue(moduleID: moduleID, key: "quality")
+            ?? setting?.defaultValue ?? setting?.options.last?.value ?? "HIGH"
+    }
+
+    private func quality(_ moduleID: String, _ object: JSValue) -> String {
+        Self.quality(moduleID: moduleID, declared: Self.settings(from: object.objectForKeyedSubscript("settings")))
     }
 
     private static func decodeTrack(_ dict: [String: Any]) -> ModuleTrack? {
