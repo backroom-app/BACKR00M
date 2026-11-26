@@ -162,6 +162,13 @@ enum DatabaseStore {
         path.hasPrefix("/var/") ? "/private" + path : path
     }
 
+    nonisolated static func pathComponents(of path: String, under root: String) -> [String]? {
+        let base = canonicalLocalPath(root) + "/"
+        let full = canonicalLocalPath(path)
+        guard full.hasPrefix(base) else { return nil }
+        return full.dropFirst(base.count).split(separator: "/").map(String.init)
+    }
+
     nonisolated static func localID(_ url: URL) -> String {
         "local." + canonicalLocalPath(url.path)
     }
