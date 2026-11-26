@@ -22,13 +22,13 @@ final class PlaybackCoordinator: ObservableObject {
     let clock = PlaybackClock()
     var currentTime: TimeInterval { clock.time }
     @Published private(set) var duration: TimeInterval = 0
-    @Published var volume: Float = 1
+    @Published private(set) var volume: Float = 1
     @Published private(set) var repeatMode: RepeatMode = .off
     @Published private(set) var isShuffled = false
+    private static let crossfadeKey = "AMRCrossfadeEnabled"
     @Published private(set) var isCrossfadeEnabled: Bool =
-        FileDefaults.shared.bool(forKey: "AMRCrossfadeEnabled")
+        FileDefaults.shared.bool(forKey: PlaybackCoordinator.crossfadeKey)
     @Published private(set) var playbackRate: Float = 1.0
-    @Published private(set) var pitchFollowsSpeed: Bool = true
 
     enum SleepTimerMode: Equatable {
         case off
@@ -99,7 +99,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     init(scrobbles: ScrobbleService) {
         self.scrobbles = scrobbles
-        _ = restoreLastSession()
+        restoreLastSession()
         LibraryState.shared.watch(.refreshed) { [weak self] in
             guard let self else { return false }
             self.revalidateCurrentTrack()
@@ -236,7 +236,7 @@ final class PlaybackCoordinator: ObservableObject {
             do {
                 try await self.play(track, startAt: resumeAt)
             } catch {
-                NSLog("[AMR] resume of restored session failed: \(error)")
+                Self.log.error("Resume of restored session failed: \(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -246,7 +246,6 @@ final class PlaybackCoordinator: ObservableObject {
               startAt: TimeInterval = 0) async throws {
         let signpost = LaunchProbe.signposter.beginInterval("Play start", id: LaunchProbe.signposter.makeSignpostID())
         defer { LaunchProbe.signposter.endInterval("Play start", signpost) }
-        amrCoverLog("SKIP play() start \(track.title)")
         var track = AlbumFactsStore.resolved(track)
         let newQueue = newQueue.map(AlbumFactsStore.resolved)
         playGeneration += 1
@@ -274,12 +273,10 @@ final class PlaybackCoordinator: ObservableObject {
         }
         let tapAt = CFAbsoluteTimeGetCurrent()
         let url = try await playbackURL(for: track)
-        amrCoverLog("SKIP url ready local=\(url.isFileURL)")
         amrTimingLog("\"\(track.title)\" url in \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms (local=\(url.isFileURL ? 1 : 0))")
         guard myGen == playGeneration else { return }
         cancelOverlap()
         try await startEngine(for: track, url: url, startAt: startAt)
-        amrCoverLog("SKIP engine started")
         amrTimingLog("\"\(track.title)\" engine started at \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms")
         timingTapAt = tapAt
         guard myGen == playGeneration else { return }
@@ -308,10 +305,9 @@ final class PlaybackCoordinator: ObservableObject {
         if consumePeek { shuffleNext = nil }
         try configureAudioSession()
         let item = makePlayerItem(for: url)
-        item.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
+        item.audioTimePitchAlgorithm = .varispeed
         let player = AVPlayer(playerItem: item)
         player.allowsExternalPlayback = false
-        player.usesExternalPlaybackWhileExternalScreenIsActive = false
         player.volume = 0
         overlapEndObserver = NotificationCenter.default
             .publisher(for: AVPlayerItem.didPlayToEndTimeNotification, object: item)
@@ -446,11 +442,11 @@ final class PlaybackCoordinator: ObservableObject {
         }
         if !bypassPreload, !track.source.isLocalFile {
             if let file = await PreloadStore.fileURLInBackground(for: track.id) {
-                NSLog("[AMR][preload] DISK HIT for \"%@\"", track.title)
+                Self.log.debug("Preload disk hit for \(track.title, privacy: .private)")
                 return file
             }
             if let hit = freshPreload(track.id) {
-                NSLog("[AMR][preload] USED resolved link for \"%@\"", track.title)
+                Self.log.debug("Preload used resolved link for \(track.title, privacy: .private)")
                 return hit.url
             }
         }
@@ -481,7 +477,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func makePlayerItem(for url: URL) -> AVPlayerItem {
         if let asset = preloaded.values.first(where: { $0.url == url })?.asset {
-            NSLog("[AMR][preload] USED loaded asset %@", url.lastPathComponent)
+            Self.log.debug("Preload used loaded asset \(url.lastPathComponent, privacy: .private)")
             return AVPlayerItem(asset: asset)
         }
         guard let local = StreamAssetLoader.localURL(for: url) else {
@@ -497,7 +493,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func freshPreload(_ id: String) -> Preloaded? {
         guard let hit = preloaded[id] else { return nil }
         if hit.url.isFileURL { return FileManager.default.fileExists(atPath: hit.url.path) ? hit : nil }
-        return Date().timeIntervalSince(hit.at) < 300 ? hit : nil
+        return Date().timeIntervalSince(hit.at) < Self.resolvedLinkLifetime ? hit : nil
     }
 
     private func windowTracks() -> (ahead: [MediaItem], behind: [MediaItem]) {
@@ -583,9 +579,7 @@ final class PlaybackCoordinator: ObservableObject {
         let name = "\"\(track.title)\""
         let art = await ArtworkLoader.uiImage(from: track.artworkURL)
         let cover = await NowPlayingArtworkStore.shared.prepare(for: track)
-        NSLog("[AMR][preload] %@ art=%@ lockCover=%@ +%dms", name,
-              art != nil ? "ok" : "none", cover ? "fetched" : "cached/none",
-              Int(Date().timeIntervalSince(t0) * 1000))
+        Self.log.debug("Preload \(name, privacy: .private) art=\(art != nil ? "ok" : "none") lockCover=\(cover ? "fetched" : "cached/none") +\(Int(Date().timeIntervalSince(t0) * 1000))ms")
         guard !Task.isCancelled, !isTrackMissing(track), avPlayer != nil else { return }
         await warmEnvelope(for: track)
     }
@@ -597,8 +591,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard let url else { return }
         let t0 = Date()
         let env = await AudioEnvelope.load(url: url)
-        NSLog("[AMR][preload] \"%@\" envelope %@ +%dms", track.title, env != nil ? "ready" : "failed",
-              Int(Date().timeIntervalSince(t0) * 1000))
+        Self.log.debug("Preload \(track.title, privacy: .private) envelope \(env != nil ? "ready" : "failed") +\(Int(Date().timeIntervalSince(t0) * 1000))ms")
     }
 
 
@@ -624,7 +617,7 @@ final class PlaybackCoordinator: ObservableObject {
             let removed = await Work.background(.utility) {
                 PreloadStore.prune(keeping: keepIDs, protecting: inUse)
             }
-            if removed > 0 { NSLog("[AMR][preload] evicted %d cached file(s) not in this session's window", removed) }
+            if removed > 0 { Self.log.debug("Preload evicted \(removed) cached file(s) outside the window") }
             self?.pumpCache()
         }
     }
@@ -700,21 +693,20 @@ final class PlaybackCoordinator: ObservableObject {
             let playable = (try? await asset.load(.isPlayable)) ?? false
             let seconds = (try? await asset.load(.duration).seconds) ?? 0
             guard playable, seconds.isFinite, seconds > 0 else {
-                NSLog("[AMR][preload] \"%@\" downloaded file is not playable; discarded", name)
+                Self.log.error("Preload of \(name, privacy: .private) is not playable; discarded")
                 PreloadStore.remove(saved)
                 return .skip
             }
             preloaded[track.id] = Preloaded(url: saved, asset: asset, at: Date())
             let bytes = (try? saved.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            NSLog("[AMR][preload] \"%@\" cached to disk (%.1f MB) +%dms", name, Double(bytes) / 1_000_000,
-                  Int(Date().timeIntervalSince(t0) * 1000))
+            Self.log.debug("Preload \(name, privacy: .private) cached to disk (\(Double(bytes) / 1_000_000) MB) +\(Int(Date().timeIntervalSince(t0) * 1000))ms")
             await warmEnvelope(for: track)
             return .done
         } catch {
             if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
                 return .cancelled
             }
-            NSLog("[AMR][preload] \"%@\" disk cache failed: %@", name, String(describing: error))
+            Self.log.error("Preload of \(name, privacy: .private) failed: \(String(describing: error), privacy: .public)")
             return .retry
         }
     }
@@ -731,7 +723,6 @@ final class PlaybackCoordinator: ObservableObject {
         }
         currentTrackListenedSeconds = 0
         currentTrack = track
-        amrCoverLog("SKIP currentTrack set")
         revalidateCurrentTrack()
         duration = track.duration ?? 0
         let start = max(0, startAt)
@@ -740,13 +731,12 @@ final class PlaybackCoordinator: ObservableObject {
 
         try configureAudioSession()
         let item = makePlayerItem(for: url)
-        item.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
+        item.audioTimePitchAlgorithm = .varispeed
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): audio-only route. External playback (allowed by
         // default) makes picking a Mac open QuickTime with an audio
         // placeholder instead of streaming plain AirPlay audio.
         player.allowsExternalPlayback = false
-        player.usesExternalPlaybackWhileExternalScreenIsActive = false
         player.automaticallyWaitsToMinimizeStalling = false
         avPlayer = player
         currentPlayerItem = item
@@ -790,7 +780,6 @@ final class PlaybackCoordinator: ObservableObject {
             isPlaying = false
             updateNowPlayingInfo(rate: 0)
         } else {
-            currentPlayerItem?.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
             player.playImmediately(atRate: playbackRate)
             overlap?.incoming.playImmediately(atRate: playbackRate)
             isPlaying = true
@@ -838,7 +827,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard let current = reported ?? SystemVolume.current else { return }
         guard abs(current - volume) > 0.005,
               Date().timeIntervalSince(lastUserVolumeAt) > 0.5 else { return }
-        NSLog("[AMR][volume] bar %.3f -> device %.3f", volume, current)
+        Self.log.debug("Volume bar \(self.volume) -> device \(current)")
         withAnimation(.easeOut(duration: 0.3)) { volume = current }
     }
     private var lastUserVolumeAt = Date.distantPast
@@ -871,7 +860,7 @@ final class PlaybackCoordinator: ObservableObject {
     func skipToPrevious() {
         guard !currentTrackMissing else { return }
         guard !queue.isEmpty else { return }
-        if currentTime > 3.0 && queuePosition < queue.count {
+        if currentTime > Self.restartThreshold && queuePosition < queue.count {
             seek(to: 0)
             scrobbles.playbackEnded(completed: false)
             return
@@ -899,6 +888,8 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private static let log = Logger(subsystem: "backroom", category: "Playback")
+    private static let resolvedLinkLifetime: TimeInterval = 300
+    private static let restartThreshold: TimeInterval = 3
 
     private func playQueueEntry(at index: Int, rollbackTo oldPosition: Int) {
         let item = queue[index]
@@ -915,13 +906,16 @@ final class PlaybackCoordinator: ObservableObject {
         }
     }
 
+    private func startIfIdle(_ items: [MediaItem]) -> Bool {
+        guard currentTrack == nil || queue.isEmpty else { return false }
+        Task { try? await play(items[0], queue: items) }
+        return true
+    }
+
     func playNext(_ items: [MediaItem]) {
         let items = AlbumFactsStore.resolved(items)
         guard !items.isEmpty else { return }
-        guard currentTrack != nil, !queue.isEmpty else {
-            Task { try? await play(items[0], queue: items) }
-            return
-        }
+        if startIfIdle(items) { return }
         let at = min(queuePosition + 1, queue.count)
         queue.insert(contentsOf: items, at: at)
         schedulePreload()
@@ -930,36 +924,8 @@ final class PlaybackCoordinator: ObservableObject {
     func playAfter(_ items: [MediaItem]) {
         let items = AlbumFactsStore.resolved(items)
         guard !items.isEmpty else { return }
-        guard currentTrack != nil, !queue.isEmpty else {
-            Task { try? await play(items[0], queue: items) }
-            return
-        }
+        if startIfIdle(items) { return }
         queue.append(contentsOf: items)
-        cancelOverlap()
-        shuffleNext = nil
-        ensureShuffleNext()
-        persistSession()
-    }
-
-    func moveUpNext(fromOffsets: IndexSet, toOffset: Int) {
-        let nextStart = queuePosition + 1
-        guard queue.indices.contains(nextStart) else { return }
-        var upcoming = Array(queue[nextStart...])
-        upcoming.move(fromOffsets: fromOffsets, toOffset: toOffset)
-        queue.replaceSubrange(nextStart..<queue.count, with: upcoming)
-        cancelOverlap()
-        shuffleNext = nil
-        ensureShuffleNext()
-        persistSession()
-    }
-
-    func swapUpNext(from sourceIndex: Int, to destIndex: Int) {
-        let nextStart = queuePosition + 1
-        let a = nextStart + sourceIndex
-        let b = nextStart + destIndex
-        guard a != b, queue.indices.contains(a), queue.indices.contains(b) else { return }
-        let item = queue.remove(at: a)
-        queue.insert(item, at: b)
         cancelOverlap()
         shuffleNext = nil
         ensureShuffleNext()
@@ -993,19 +959,11 @@ final class PlaybackCoordinator: ObservableObject {
     func setPlaybackRate(_ newRate: Float) {
         let clamped = min(max((newRate * 20).rounded() / 20, 0.5), 2.0)
         playbackRate = clamped
-        currentPlayerItem?.audioTimePitchAlgorithm = pitchFollowsSpeed ? .varispeed : .spectral
         if isPlaying {
             avPlayer?.rate = clamped
             overlap?.incoming.rate = clamped
         }
         updateNowPlayingInfo(rate: isPlaying ? clamped : 0)
-    }
-
-    func setPitchFollowsSpeed(_ follows: Bool) {
-        pitchFollowsSpeed = follows
-        let algo: AVAudioTimePitchAlgorithm = follows ? .varispeed : .spectral
-        currentPlayerItem?.audioTimePitchAlgorithm = algo
-        overlap?.incomingItem.audioTimePitchAlgorithm = algo
     }
 
     func setSleepTimer(minutes: Int?) {
@@ -1028,17 +986,6 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
     }
 
-    func playLast(_ items: [MediaItem]) {
-        guard !items.isEmpty else { return }
-        guard currentTrack != nil, !queue.isEmpty else {
-            Task { try? await play(items[0], queue: items) }
-            return
-        }
-        queue.append(contentsOf: items)
-        schedulePreload()
-    }
-
-
     private func ensureShuffleNext() {
         defer { schedulePreload() }
         if !isShuffled { shuffleNext = nil; return }
@@ -1055,7 +1002,7 @@ final class PlaybackCoordinator: ObservableObject {
         return s
     }
 
-    func upcomingIndex() -> Int? {
+    private func upcomingIndex() -> Int? {
         guard !queue.isEmpty else { return nil }
         if repeatMode == .one { return nil }
         if isShuffled { return validatedShuffleNext() }
@@ -1092,15 +1039,6 @@ final class PlaybackCoordinator: ObservableObject {
         ensureShuffleNext()
     }
 
-    func toggleRepeat() {
-        switch repeatMode {
-        case .off: repeatMode = .all
-        case .all: repeatMode = .one
-        case .one: repeatMode = .off
-        }
-        schedulePreload()
-    }
-
     func toggleShuffle() {
         isShuffled.toggle()
         if isShuffled, let track = currentTrack {
@@ -1117,7 +1055,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func toggleCrossfade() {
         isCrossfadeEnabled.toggle()
-        FileDefaults.shared.set(isCrossfadeEnabled, forKey: "AMRCrossfadeEnabled")
+        FileDefaults.shared.set(isCrossfadeEnabled, forKey: Self.crossfadeKey)
     }
 
     func setRepeatMode(_ mode: RepeatMode) {
@@ -1334,18 +1272,17 @@ final class PlaybackCoordinator: ObservableObject {
 
     func republishNowPlaying() {
         guard currentTrack != nil else { return }
-        lastNPushSecond = -1
-        updateNowPlayingInfo(rate: avPlayer?.rate ?? 0)
+        updateNowPlayingInfo(rate: avPlayer?.rate ?? 0, force: true)
     }
 
     private var lastNPushSecond = -1
     private var lastNPushTrackID: String?
     private var lastNPushRate: Float = -1
 
-    private func updateNowPlayingInfo(rate: Float) {
+    private func updateNowPlayingInfo(rate: Float, force: Bool = false) {
         guard let track = currentTrack else { return }
         let second = Int(currentTime)
-        if track.id == lastNPushTrackID, second == lastNPushSecond, rate == lastNPushRate { return }
+        if !force, track.id == lastNPushTrackID, second == lastNPushSecond, rate == lastNPushRate { return }
         lastNPushSecond = second
         lastNPushTrackID = track.id
         lastNPushRate = rate
@@ -1385,15 +1322,11 @@ final class PlaybackCoordinator: ObservableObject {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
-    static let animated3x4Key = "MPNowPlayingInfoProperty3x4AnimatedArtwork"
-    static let animated1x1Key = "MPNowPlayingInfoProperty1x1AnimatedArtwork"
+    static let animated3x4Key = MPNowPlayingInfoProperty3x4AnimatedArtwork
+    static let animated1x1Key = MPNowPlayingInfoProperty1x1AnimatedArtwork
 
     static var preferredAnimatedArtworkKey: String? {
-        let center = MPNowPlayingInfoCenter.self
-        let selector = Selector(("supportedAnimatedArtworkKeys"))
-        guard center.responds(to: selector) else { return nil }
-        guard let raw = center.perform(selector) else { return nil }
-        guard let keys = raw.takeUnretainedValue() as? [String] else { return nil }
+        let keys = MPNowPlayingInfoCenter.supportedAnimatedArtworkKeys
         if keys.contains(animated3x4Key) { return animated3x4Key }
         if keys.contains(animated1x1Key) { return animated1x1Key }
         return keys.first
