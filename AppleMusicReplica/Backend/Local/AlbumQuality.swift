@@ -24,7 +24,7 @@ enum AlbumQualityScanner {
 
     private static let files = Store<String, Saved>(StorePolicy(
         name: "AlbumQuality",
-        version: 2,
+        version: 3,
         memoryLimit: 4000,
         isFresh: { _, _ in true },
         discardAfter: .infinity
@@ -95,7 +95,7 @@ enum AlbumQualityScanner {
 
     nonisolated static func key(_ tracks: [MediaItem]) -> String {
         digest(tracks.map { track in
-            "\(track.id)|\(track.dateAdded?.timeIntervalSince1970 ?? 0)|\(track.duration ?? 0)"
+            "\(DatabaseStore.overrideKey(for: track))|\(track.dateAdded?.timeIntervalSince1970 ?? 0)|\(track.duration ?? 0)"
         })
     }
 
