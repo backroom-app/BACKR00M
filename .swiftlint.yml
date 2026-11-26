@@ -85,6 +85,12 @@ custom_rules:
     regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
     message: "Filter tracker rows with TrackerRules.keeps(_:)."
     severity: error
+  one_feature_credit_pattern:
+    name: "Second featured-artist pattern"
+    regex: "featuring\\)"
+    excluded: "TrackerRules\\+Text\\.swift"
+    message: "Split featured artists with TrackerRules.splitTitleFeature; a second pattern cut names like Daft Punk."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"

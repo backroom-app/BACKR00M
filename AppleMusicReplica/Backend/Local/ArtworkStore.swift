@@ -199,9 +199,7 @@ enum ArtworkStore {
         let raw = item.albumArtistName
             ?? folderKeyArtist(for: item)
             ?? item.artistName
-        let stripped = raw.replacingOccurrences(
-            of: #"[\s\(\[]*(feat\.?|ft\.?|featuring)\s+[^\]\)]+[\]\)]?\s*$"#,
-            with: "", options: [.regularExpression, .caseInsensitive])
+        let stripped = TrackerRules.splitTitleFeature(raw).title
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: ",;-/\\"))
             .trimmingCharacters(in: .whitespacesAndNewlines)
