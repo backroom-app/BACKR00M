@@ -20,6 +20,11 @@ final class SearchLogicTests: XCTestCase {
         )
     }
 
+    func testArtworkTemplateFillsEverySlot() {
+        let filled = SearchHTTP.artworkSized("https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/{w}x{h}{c}.{f}", to: 600)
+        XCTAssertEqual(filled?.absoluteString, "https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/600x600bb.jpg")
+    }
+
     func testStorefrontFollowsTheCountry() {
         XCTAssertEqual(AppleStorefront.code(region: "GB"), "gb")
         XCTAssertEqual(AppleStorefront.code(region: "JP"), "jp")
