@@ -506,4 +506,11 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(SearchService.SearchSnapshot(results: [:], albums: nil).filling(from: saved).albums?.map(\.albumID), ["1"])
         XCTAssertEqual(SearchService.SearchSnapshot(results: [:], albums: []).filling(from: saved).albums?.count, 0)
     }
+
+    func testArtworkGrowsTheLastSizeAndKeepsAQualitySuffix() {
+        XCTAssertEqual(SearchHTTP.artworkSized("https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/296x296cc-60.jpg", to: 1400)?.absoluteString,
+                       "https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/1400x1400cc-60.jpg")
+        XCTAssertEqual(SearchHTTP.artworkSized("https://x.example/11x22bb.jpg/asset/296x296bb.jpg", to: 1400)?.absoluteString,
+                       "https://x.example/11x22bb.jpg/asset/1400x1400bb.jpg")
+    }
 }
