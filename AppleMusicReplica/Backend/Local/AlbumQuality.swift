@@ -24,7 +24,7 @@ enum AlbumQualityScanner {
 
     private static let files = Store<String, Saved>(StorePolicy(
         name: "AlbumQuality",
-        version: 1,
+        version: 2,
         memoryLimit: 4000,
         isFresh: { _, _ in true }
     ))
@@ -150,7 +150,7 @@ enum AlbumQualityScanner {
     }
 
     nonisolated static func losslessLabel(sampleRate: Double, bitDepth: Int) -> String {
-        sampleRate > 48_000 || bitDepth > 16 ? "Hi-Res Lossless" : "Lossless"
+        sampleRate > 48_000 ? "Hi-Res Lossless" : "Lossless"
     }
 
     nonisolated private static func alacSourceDepth(_ flags: AudioFormatFlags) -> Int? {
