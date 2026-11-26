@@ -67,6 +67,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private let disk: StoreDisk<Key, Value>
     private var hits = 0
     private var misses = 0
+    private var clears = 0
 
     init(_ policy: StorePolicy<Value>, directory: URL? = nil) {
         self.policy = policy
@@ -116,7 +117,14 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     @discardableResult
     func restore(_ key: Key) async -> Value? {
-        nil
+        if policy.persistence == .disk, memory.peek(key) == nil {
+            let disk = disk
+            let before = clears
+            if let saved = await Work.io.read({ disk.read(key) }), before == clears, memory.peek(key) == nil {
+                memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
+            }
+        }
+        return memory.peek(key)?.value
     }
 
     func put(_ value: Value, for key: Key) {
@@ -133,6 +141,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     func invalidate(_ key: Key) {
+        clears += 1
         loads[key] = nil
         memory.removeValue(forKey: key)
         guard policy.persistence == .disk else { return }
