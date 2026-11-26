@@ -903,7 +903,7 @@ final class PlaybackCoordinator: ObservableObject {
     /// whenever one finishes or the window changes, so a slide keeps downloads
     /// that are still wanted.
     private func pumpCache() {
-        if ModSettings.shared.preloadWifiOnly, NetworkPath.isExpensive { return }
+        guard NetworkPath.mayPreload(wifiOnly: ModSettings.shared.preloadWifiOnly) else { return }
         let ids = cacheWanted.map(\.id)
         Task { [weak self] in
             let have = await PreloadStore.idsWithFiles(among: ids)
@@ -912,7 +912,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func startCacheDownloads(checked: Set<String>, have: Set<String>) {
-        if ModSettings.shared.preloadWifiOnly, NetworkPath.isExpensive { return }
+        guard NetworkPath.mayPreload(wifiOnly: ModSettings.shared.preloadWifiOnly) else { return }
         while cacheTasks.count < Self.cacheConcurrency,
               let next = cacheWanted.first(where: {
                   cacheTasks[$0.id] == nil && !cacheSkip.contains($0.id)
