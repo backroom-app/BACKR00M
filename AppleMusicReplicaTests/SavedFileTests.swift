@@ -180,4 +180,21 @@ final class SavedFileTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: paths.url, encoding: .utf8), "[7]")
         XCTAssertEqual(file.value, [7])
     }
+
+    func testSavingOverAnUnreadableCredentialsFileKeepsTheOldBytes() throws {
+        let paths = scratch()
+        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
+        let other = SymmetricKey(data: Data(repeating: 9, count: 32))
+        let writer = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
+                                                 format: CredentialsFile.format(key: { key }))
+        writer.save(["a": "b"])
+        writer.flush()
+        let before = try Data(contentsOf: paths.url)
+        let reader = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
+                                                 format: CredentialsFile.format(key: { other }))
+        XCTAssertNil(reader.value)
+        reader.save(["c": "d"])
+        reader.flush()
+        XCTAssertEqual(try Data(contentsOf: paths.url.appendingPathExtension("unreadable")), before)
+    }
 }
