@@ -23,4 +23,16 @@ final class LatestVersionTests: XCTestCase {
         XCTAssertEqual(kept.filter { $0.hasPrefix("Bloom") }.count, 1)
         XCTAssertTrue(kept.contains("Lose It"))
     }
+
+    func testAWordEndingInVIsNotAVersion() {
+        XCTAssertEqual(OfflineDownloadManager.versionNumber("Live in Kyiv 2019"), 0)
+        XCTAssertEqual(OfflineDownloadManager.versionNumber("Song [v3]"), 3)
+        XCTAssertEqual(OfflineDownloadManager.versionNumber("Song v2-v4"), 4)
+    }
+
+    func testTheGoldenMedalMarksAPreferredTake() {
+        XCTAssertTrue(OfflineDownloadManager.hasPreferredMarker("Song \u{1F947}"))
+        XCTAssertTrue(OfflineDownloadManager.hasPreferredMarker("Song \u{1F3C6}"))
+        XCTAssertFalse(OfflineDownloadManager.hasPreferredMarker("Song"))
+    }
 }
