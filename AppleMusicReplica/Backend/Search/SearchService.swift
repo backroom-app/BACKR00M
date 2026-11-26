@@ -69,7 +69,6 @@ final class SearchService: ObservableObject {
         }
     }
 
-    static let allProviders: [SearchProviderID] = [.itunes, .youtube]
 
     private let providers: [any SearchProvider] = [
         ITunesProvider(),
