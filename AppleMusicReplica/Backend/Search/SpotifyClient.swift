@@ -27,6 +27,9 @@ final class SpotifyClient: ObservableObject {
     private var tokenExpiry: Date?
     private var tokenTask: Task<String?, Never>?
 
+    private static let renewBeforeExpirySeconds = 60
+    private static let shortestTokenLifeSeconds = 30
+
     private init() {}
 
     func ranking(for query: String, limit: Int) async -> [String] {
@@ -153,7 +156,7 @@ final class SpotifyClient: ObservableObject {
         }
         lastError = nil
         token = decoded.access_token
-        tokenExpiry = Date().addingTimeInterval(TimeInterval(max(decoded.expires_in - 60, 30)))
+        tokenExpiry = Date().addingTimeInterval(TimeInterval(max(decoded.expires_in - Self.renewBeforeExpirySeconds, Self.shortestTokenLifeSeconds)))
         return decoded.access_token
     }
 
