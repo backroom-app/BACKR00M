@@ -132,12 +132,44 @@ final class PlaybackCoordinator: ObservableObject {
             .sink { [weak self] _ in self?.pumpCache() }
             .store(in: &settingsBag)
         NotificationCenter.default.publisher(for: .AMRNetworkPathChanged)
-            .sink { [weak self] _ in self?.pumpCache() }
+            .sink { [weak self] _ in self?.networkChanged() }
             .store(in: &settingsBag)
         NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] note in self?.handleInterruption(note) }
             .store(in: &settingsBag)
+    }
+
+    private var waitingForNetwork = false
+
+    private func networkChanged() {
+        if waitingForNetwork, NetworkPath.isOnline == true {
+            waitingForNetwork = false
+            cacheSkip.removeAll()
+            cacheAttempts.removeAll()
+            schedulePreload()
+        }
+        pumpCache()
+    }
+
+    func reportPlayFailure(_ error: Error, for track: MediaItem) {
+        if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
+        let online = NetworkPath.isOnline
+        if online == false || PlainReason.isOffline(error) { waitingForNetwork = true }
+        WarningToast.shared.show(PlainReason.playFailure(error, provider: sourceName(for: track), online: online))
+    }
+
+    private func sourceName(for track: MediaItem) -> String? {
+        switch track.source {
+        case .localFile:
+            return nil
+        case .moduleTrack(let moduleID, _):
+            return ModuleRegistry.shared.installed.first { $0.moduleID == moduleID }?.name ?? "The music source"
+        case .createTrack:
+            return "Create"
+        case .catalogTrack:
+            return "The music source"
+        }
     }
 
     private var pausedByInterruption = false
@@ -508,7 +540,7 @@ final class PlaybackCoordinator: ObservableObject {
             return url
         case .moduleTrack:
             guard let resolver = streamResolver else {
-                throw PlaybackError(reason: "No module stream resolver is set.")
+                throw PlaybackError(reason: "No music source is set up for this song.")
             }
             return try await resolver(track)
         case .createTrack(let trackID):
@@ -522,7 +554,7 @@ final class PlaybackCoordinator: ObservableObject {
             // through the resolver to be matched to a full-length source.
             if MediaItem.isTrackerProvider(provider) { return streamURL }
             guard let resolver = streamResolver else {
-                throw PlaybackError(reason: "No full-length source resolver is set.")
+                throw PlaybackError(reason: "No music source is set up to play the full song.")
             }
             return try await resolver(track)
         }
@@ -949,6 +981,7 @@ final class PlaybackCoordinator: ObservableObject {
                 try await play(item)
             } catch {
                 Self.log.error("Queue entry \(index) \"\(item.title, privacy: .public)\" failed to play: \(String(describing: error), privacy: .public)")
+                reportPlayFailure(error, for: item)
                 if queuePosition == index {
                     queuePosition = oldPosition
                 }
@@ -958,7 +991,9 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func startIfIdle(_ items: [MediaItem]) -> Bool {
         guard currentTrack == nil || queue.isEmpty else { return false }
-        Task { try? await play(items[0], queue: items) }
+        Task {
+            do { try await play(items[0], queue: items) } catch { reportPlayFailure(error, for: items[0]) }
+        }
         return true
     }
 
@@ -1145,7 +1180,9 @@ final class PlaybackCoordinator: ObservableObject {
             guard !queue.isEmpty else { currentTrack = nil; currentTrackMissing = false; pause(); return }
         }
         if repeatMode == .one, let track = currentTrack {
-            Task { try? await play(track) }
+            Task {
+                do { try await play(track) } catch { reportPlayFailure(error, for: track) }
+            }
             return
         }
         guard let nextIndex = upcomingIndex() else {
