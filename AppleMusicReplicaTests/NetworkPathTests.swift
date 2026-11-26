@@ -8,4 +8,9 @@ final class NetworkPathTests: XCTestCase {
         XCTAssertTrue(NetworkPath.mayPreload(wifiOnly: true, metered: false))
         XCTAssertFalse(NetworkPath.mayPreload(wifiOnly: true, metered: true))
     }
+
+    func testUnknownLinkCountsAsMetered() {
+        XCTAssertFalse(NetworkPath.mayPreload(wifiOnly: true, metered: nil))
+        XCTAssertTrue(NetworkPath.mayPreload(wifiOnly: false, metered: nil))
+    }
 }
