@@ -283,7 +283,7 @@ final class SearchService: ObservableObject {
         OnlineAlbum(provider: .itunes,
                     albumID: item.id,
                     title: item.title,
-                    artistName: CatalogMerge.leadingArtist(item.subtitle),
+                    artistName: item.subtitle,
                     artworkURL: item.artworkURL,
                     trackCount: nil,
                     year: nil,
