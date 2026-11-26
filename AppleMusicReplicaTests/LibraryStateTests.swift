@@ -184,6 +184,17 @@ final class LibraryStateTests: XCTestCase {
         XCTAssertEqual(state.song("library-state-ZetaBeta-2")?.artworkURL, cover)
     }
 
+    func testMergeTrimsTheNewNamesAndKeepsTheArtistWhenItIsBlank() throws {
+        let state = makeState()
+        let alpha = try albumID(state, titled: "Zeta Alpha")
+        let beta = try albumID(state, titled: "Zeta Beta")
+        state.apply(.merge(albumIDs: [alpha, beta], title: "  Zeta Padded  ", artist: "   "))
+        XCTAssertEqual(state.album(alpha)?.title, "Zeta Padded")
+        XCTAssertEqual(state.album(alpha)?.artistName, "Probe Artist")
+        state.apply(.merge(albumIDs: [alpha], title: "   ", artist: "Someone"))
+        XCTAssertEqual(state.album(alpha)?.title, "Zeta Padded")
+    }
+
     func testANewCoverFromTheTagEditorShowsAtOnce() throws {
         let state = makeState()
         let cover = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
