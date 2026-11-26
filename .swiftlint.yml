@@ -125,6 +125,13 @@ custom_rules:
     regex: "\\.popover\\(isPresented:[^\\n]*\\{\\s*\\n\\s*TipView\\("
     message: "A tip shows once and then stays empty; for a help button put the text in a popover with arrowPopoverStyle"
     severity: error
+  one_track_order:
+    name: "Second album track order"
+    regex: "trackNumber \\?\\? (Int\\.max|\\.max|9999)|discNumber \\?\\? 1\\) *<|discNumber \\?\\? 1, \\$0\\.trackNumber"
+    included: "Backend/"
+    excluded: "TrackOrder\\.swift"
+    message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
+    severity: error
   tracked_file_write:
     name: "Data file written around SavedFile"
     regex: "AppDataRegistry[^\\n]*\\.write\\("
