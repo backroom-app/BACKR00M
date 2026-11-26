@@ -293,12 +293,8 @@ enum AppleArtistPageFetch {
     /// aspect, so a 2:1 hero filled to 1600x800 is cropped, never squashed. Nil
     /// pieces stay nil — an artist without a wide shot keeps the square banner.
     static func headerBackdrop(_ html: String) -> URL? {
-        guard let json = AppleSearchRanking.payload(in: html),
-              let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
-              let pages = root["data"] as? [[String: Any]] else { return nil }
-        for page in pages {
-            guard let data = page["data"] as? [String: Any],
-                  let sections = data["sections"] as? [[String: Any]] else { continue }
+        for data in AppleSearchRanking.pageData(in: html) {
+            guard let sections = data["sections"] as? [[String: Any]] else { continue }
             for section in sections
             where (section["id"] as? String)?.contains("ArtistDetailHeader") == true {
                 guard let item = (section["items"] as? [[String: Any]])?.first else { continue }
