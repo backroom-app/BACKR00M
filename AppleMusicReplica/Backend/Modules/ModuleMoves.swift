@@ -11,6 +11,11 @@ enum ModuleMoves {
 
     static let hiddenFromSearch: Set<String> = ["internet-archive-audio"]
 
+    static func isSafeID(_ id: String) -> Bool {
+        !id.isEmpty && !id.contains("..")
+            && id.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) && $0.isASCII || "._-".unicodeScalars.contains($0) }
+    }
+
     static func downloadProblem(status: Int) -> String? {
         (200..<300).contains(status) ? nil : "That address answered with error \(status)."
     }
