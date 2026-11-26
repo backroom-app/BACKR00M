@@ -18,14 +18,6 @@ enum SearchProviderID: String, CaseIterable, Sendable, Codable {
         }
     }
 
-    var subtitle: String {
-        switch self {
-        case .itunes: return "Apple's public search API — no key, no account"
-        case .deezer: return "Deezer's public API — no key, no account"
-        case .youtube: return "Full-length audio via a source module you add"
-        }
-    }
-
     var metadataPriority: Int {
         switch self {
         case .itunes: return 0
@@ -38,29 +30,10 @@ enum SearchProviderID: String, CaseIterable, Sendable, Codable {
 enum AudioQuality: Int, Comparable, Sendable {
     case preview = 0
     case lossyLow = 1
-    case lossless = 3
     case localFile = 4
 
     static func < (lhs: AudioQuality, rhs: AudioQuality) -> Bool {
         lhs.rawValue < rhs.rawValue
-    }
-
-    var bitrateLabel: String {
-        switch self {
-        case .preview: return "preview"
-        case .lossyLow: return "~130 kbps"
-        case .lossless: return "lossless"
-        case .localFile: return "local"
-        }
-    }
-
-    var nominalBitrate: Int {
-        switch self {
-        case .preview: return 32_000
-        case .lossyLow: return 131_328
-        case .lossless: return 1_411_200
-        case .localFile: return .max
-        }
     }
 }
 
@@ -169,7 +142,7 @@ enum ArtistLogo {
         guard let (data, response) = try? await URLSession.shared.data(from: url),
               let http = response as? HTTPURLResponse,
               http.statusCode == 200,
-              let image = UIImage(data: data) else {
+              UIImage(data: data) != nil else {
             return nil
         }
         let file = cacheDir.appendingPathComponent("\(artistID).png")
@@ -227,16 +200,9 @@ enum SearchHTTP {
         return URLSession(configuration: configuration)
     }()
 
-    static func jsonObject(
-        _ url: URL,
-        headers: [String: String] = [:],
-        timeout: TimeInterval = 8
-    ) async throws -> Any {
+    static func jsonObject(_ url: URL) async throws -> Any {
         var request = URLRequest(url: url)
-        request.timeoutInterval = timeout
-        for (field, value) in headers {
-            request.setValue(value, forHTTPHeaderField: field)
-        }
+        request.timeoutInterval = 8
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw SearchError.badStatus(http.statusCode)
@@ -337,15 +303,6 @@ extension MediaItem {
         }
     }
 
-    var audioSourceLabel: String {
-        switch source {
-        case .localFile, .moduleTrack, .createTrack:
-            return sourceLabel
-        case .catalogTrack:
-            return SearchProviderID.youtube.displayName
-        }
-    }
-
     var sourceLabel: String {
         switch source {
         case .localFile:
@@ -394,17 +351,6 @@ enum SearchRelevance {
         if title.hasPrefix(needle) { score += 3 } else if title.contains(needle) { score += 1 }
         if artist.contains(needle) { score += 2 }
         return score
-    }
-
-    static func ranked(_ items: [MediaItem], query: String) -> [MediaItem] {
-        items.enumerated()
-            .sorted { lhs, rhs in
-                let l = score(lhs.element, query: query)
-                let r = score(rhs.element, query: query)
-                if l != r { return l > r }
-                return lhs.offset < rhs.offset
-            }
-            .map(\.element)
     }
 
     static func deduped(_ items: [MediaItem]) -> [MediaItem] {
