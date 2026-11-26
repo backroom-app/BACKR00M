@@ -179,10 +179,9 @@ final class PlaybackResolver {
     }
 
     private func sharesArtist(catalog item: MediaItem, candidate: ModuleTrack) -> Bool {
-        let queryArtist = tokens(item.artistName)
-        guard !queryArtist.isEmpty else { return true }
-        return !queryArtist.isDisjoint(with: tokens(candidate.artistName))
-            || !queryArtist.isDisjoint(with: tokens(candidate.title))
+        let leadArtist = tokens(item.primaryArtistName)
+        guard !leadArtist.isEmpty else { return true }
+        return leadArtist.isSubset(of: tokens(candidate.artistName).union(tokens(candidate.title)))
     }
 
     func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {
