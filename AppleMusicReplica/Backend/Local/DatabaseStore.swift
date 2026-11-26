@@ -326,7 +326,7 @@ enum DatabaseStore {
             }
             ov.albumTitle = member.previousAlbumTitle
             ov.albumArtistName = member.previousAlbumArtist
-            updates[canonicalOverrideKey(member.key)] = (ov == TagOverride()) ? nil : ov
+            updates.updateValue(ov == TagOverride() ? nil : ov, forKey: canonicalOverrideKey(member.key))
         }
         return updates
     }
