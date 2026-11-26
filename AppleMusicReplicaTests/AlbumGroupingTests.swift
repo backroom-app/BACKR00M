@@ -361,4 +361,15 @@ final class AlbumGroupingTests: XCTestCase {
         second.discNumber = 2
         XCTAssertEqual(MediaLibrary.fillingAlbumArtist([first, second])[1].albumArtistName, "Artist")
     }
+
+    func testAlbumWhoseSongsHaveNoArtistShowsUnknownArtist() {
+        let root = DatabaseStore.folder.path
+        var first = track("One", disc: 1, number: 1, path: root + "/one.m4a")
+        var second = track("Two", disc: 1, number: 2, path: root + "/two.m4a")
+        first.artistName = ""
+        first.albumArtistName = nil
+        second.artistName = ""
+        second.albumArtistName = nil
+        XCTAssertEqual(MediaLibrary.group(intoAlbums: [first, second]).first?.artistName, MediaItem.unknownArtist)
+    }
 }
