@@ -45,14 +45,7 @@ enum LibraryScanner {
         let cachedContents = isLastFile && canOfferRemoval(of: source)
             ? contentNames(of: source, in: DatabaseStore.loadEntries())
             : nil
-        let stem = url.deletingPathExtension().lastPathComponent
-        let ext = url.pathExtension
-        var dest = archiveFolder.appendingPathComponent(url.lastPathComponent)
-        var n = 2
-        while FileManager.default.fileExists(atPath: dest.path) {
-            dest = archiveFolder.appendingPathComponent("\(stem) \(n).\(ext)")
-            n += 1
-        }
+        let dest = FileManager.default.unusedURL(for: archiveFolder.appendingPathComponent(url.lastPathComponent))
         let info = DatabaseStore.loadEntries()[url.path]?.item
         try FileManager.default.moveItem(at: url, to: dest)
         if let info { saveArchivedInfo(info, for: dest) }
@@ -492,14 +485,7 @@ enum LibraryScanner {
     @discardableResult
     static func restoreArchivedFile(_ url: URL) throws -> URL {
         let fm = FileManager.default
-        let stem = url.deletingPathExtension().lastPathComponent
-        let ext = url.pathExtension
-        var dest = folder.appendingPathComponent(url.lastPathComponent)
-        var n = 2
-        while fm.fileExists(atPath: dest.path) {
-            dest = folder.appendingPathComponent("\(stem) \(n).\(ext)")
-            n += 1
-        }
+        let dest = fm.unusedURL(for: folder.appendingPathComponent(url.lastPathComponent))
         try fm.moveItem(at: url, to: dest)
         return dest
     }
@@ -723,6 +709,19 @@ enum LibraryScanner {
 }
 
 extension FileManager {
+    func unusedURL(for url: URL, alsoTaken: (URL) -> Bool = { _ in false }) -> URL {
+        let folder = url.deletingLastPathComponent()
+        let stem = url.deletingPathExtension().lastPathComponent
+        let ext = url.pathExtension
+        var candidate = url
+        var n = 2
+        while fileExists(atPath: candidate.path) || alsoTaken(candidate) {
+            candidate = folder.appendingPathComponent(ext.isEmpty ? "\(stem) \(n)" : "\(stem) \(n).\(ext)")
+            n += 1
+        }
+        return candidate
+    }
+
     func copyReplacing(from source: URL, to destination: URL) throws {
         guard fileExists(atPath: destination.path) else {
             try copyItem(at: source, to: destination)
