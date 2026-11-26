@@ -15,6 +15,12 @@ enum PlaybackRules {
         return Array(queue[..<upNext]) + queue[upNext...].shuffled()
     }
 
+    enum SleepEnding: Equatable { case stopAtSongEnd, fadeNow }
+
+    static func sleepEnding(songRemaining: TimeInterval?) -> SleepEnding {
+        .fadeNow
+    }
+
     static func upcomingIndex(position: Int, count: Int, repeatMode: PlaybackCoordinator.RepeatMode) -> Int? {
         guard count > 0, repeatMode != .one else { return nil }
         let candidate = position + 1
