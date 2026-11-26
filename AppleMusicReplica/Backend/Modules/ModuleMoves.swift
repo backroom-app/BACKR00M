@@ -11,6 +11,10 @@ enum ModuleMoves {
 
     static let hiddenFromSearch: Set<String> = ["internet-archive-audio"]
 
+    static func downloadProblem(status: Int) -> String? {
+        nil
+    }
+
     static func current(_ url: String) -> String {
         moved[url] ?? url
     }
