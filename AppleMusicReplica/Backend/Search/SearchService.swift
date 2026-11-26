@@ -6,7 +6,6 @@ import os
 final class SearchService: ObservableObject {
     static let shared = SearchService()
 
-    private var lastQuery = ""
 
     struct Section: Identifiable, Sendable {
         let id: String
@@ -122,13 +121,11 @@ final class SearchService: ObservableObject {
             alternateSources = [:]
             albums = []
             rows = []
-            lastQuery = ""
             if !suggestionsArePosed { suggestions = [] }
             isSearching = false
             isShowingCached = false
             return
         }
-        lastQuery = query
         self.albums = []
         let saved = searches.cached(query).value
         if let saved { paint(saved, query: query) }
