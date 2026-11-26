@@ -67,6 +67,12 @@ custom_rules:
     match_kinds: [identifier, typeidentifier]
     message: "Waiting for time hides a timing bug. Await the real event (batch finished, animation completion, state change)."
     severity: error
+  settings_in_settings_file:
+    name: "Setting saved outside settings.json"
+    regex: "\\bUserDefaults\\.standard\\b|@AppStorage\\("
+    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Local/FileDefaults\\.swift"
+    message: "Save settings with FileDefaults.shared or @FileStorage so they live in settings.json."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"
