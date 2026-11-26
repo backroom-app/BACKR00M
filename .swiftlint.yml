@@ -135,6 +135,13 @@ custom_rules:
     regex: "SystemVolume\\.isAvailable\\s*\\?|if SystemVolume\\.isAvailable"
     message: "Use SystemVolume.playerVolume(for:)."
     severity: error
+  one_shuffle_order:
+    name: "Second shuffle order"
+    regex: "\\.shuffle\\(\\)|\\.shuffled\\(\\)|randomElement\\(\\)"
+    included: "Backend/Playback/"
+    excluded: "Backend/Playback/(PlaybackRules|StartPlayback)\\.swift"
+    message: "Shuffle order is the queue itself: build it with PlaybackRules.queueOrder or PlaybackRules.shuffleUpNext."
+    severity: error
   one_range_header:
     name: "Hand-built range header"
     regex: "forHTTPHeaderField: \"Range\""
