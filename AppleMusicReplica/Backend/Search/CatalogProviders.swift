@@ -41,26 +41,30 @@ struct ITunesProvider: SearchProvider {
     func search(_ query: String, limit: Int) async throws -> [MediaItem] {
         try await Self.results(.search, ["term": query, "media": "music", "entity": "song",
                                          "limit": String(max(1, min(limit, 50)))], what: "results")
-            .compactMap(Self.item(from:))
+            .compactMap { Self.item(from: $0) }
     }
 
-    static func item(from entry: [String: Any]) -> MediaItem? {
+    static func item(from entry: [String: Any], in album: OnlineAlbum? = nil) -> MediaItem? {
         guard let trackID = entry.int("trackId"),
               let title = entry.string("trackName"),
               let streamURL = streamURL(entry) else { return nil }
-        return MediaItem.catalog(
+        var item = MediaItem.catalog(
             provider: .itunes,
             trackID: String(trackID),
             title: title,
-            artist: MediaItem.artistOrUnknown(entry.string("artistName")),
-            album: entry.string("collectionName"),
+            artist: MediaItem.artistOrUnknown(entry.string("artistName") ?? album?.artistName),
+            album: entry.string("collectionName") ?? album?.title,
             albumArtist: entry.string("collectionArtistName"),
             duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
-            artworkURL: artwork(entry),
+            artworkURL: artwork(entry) ?? album?.artworkURL,
             streamURL: streamURL,
             genre: entry.string("primaryGenreName"),
             year: year(entry)
         )
+        item.discNumber = entry.int("discNumber")
+        item.trackNumber = entry.int("trackNumber")
+        item.isExplicit = entry.string("trackExplicitness") == "explicit"
+        return item
     }
 
     private func album(from entry: [String: Any]) -> OnlineAlbum? {
@@ -94,35 +98,14 @@ struct ITunesProvider: SearchProvider {
     func albumTracks(_ album: OnlineAlbum) async throws -> [MediaItem] {
         try await Self.results(.lookup, ["id": album.albumID, "entity": "song", "limit": "200"], what: "lookup")
             .compactMap { entry in
-                guard entry.string("wrapperType") == "track",
-                      let trackID = entry.int("trackId"),
-                      let title = entry.string("trackName"),
-                      let streamURL = Self.streamURL(entry) else { return nil }
-                var item = MediaItem.catalog(
-                    provider: id,
-                    trackID: String(trackID),
-                    title: title,
-                    artist: entry.string("artistName") ?? album.artistName,
-                    album: entry.string("collectionName") ?? album.title,
-                    duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
-                    artworkURL: Self.artwork(entry) ?? album.artworkURL,
-                    streamURL: streamURL,
-                    genre: entry.string("primaryGenreName"),
-                    year: Self.year(entry)
-                )
-                item.discNumber = entry.int("discNumber")
-                item.trackNumber = entry.int("trackNumber")
-                return item
+                entry.string("wrapperType") == "track" ? Self.item(from: entry, in: album) : nil
             }
     }
 
     func artistSongs(_ artistID: String) async throws -> [MediaItem] {
         try await Self.results(.lookup, ["id": artistID, "entity": "song", "limit": "15"], what: "artist songs")
             .compactMap { entry in
-                guard entry.string("wrapperType") == "track", var item = Self.item(from: entry) else { return nil }
-                item.trackNumber = entry.int("trackNumber")
-                item.isExplicit = entry.string("trackExplicitness") == "explicit"
-                return item
+                entry.string("wrapperType") == "track" ? Self.item(from: entry) : nil
             }
     }
 
@@ -134,7 +117,7 @@ struct ITunesProvider: SearchProvider {
     static func musicVideo(id: String) async -> MediaItem? {
         do {
             return try await results(.lookup, ["id": id, "entity": "musicVideo"], what: "music video")
-                .compactMap(item(from:)).first
+                .compactMap { item(from: $0) }.first
         } catch {
             return nil
         }
