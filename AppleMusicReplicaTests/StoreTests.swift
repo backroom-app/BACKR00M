@@ -207,4 +207,16 @@ final class StoreTests: XCTestCase {
             XCTAssertTrue(error is StoreGone)
         }
     }
+
+    func testMemoryOnlyStoreNeverReadsTheDisk() async throws {
+        let directory = scratch()
+        let writer = makeStore(directory)
+        writer.put(7, for: "k")
+        await Work.io.flush()
+        let reader = Store<String, Int>(StorePolicy(name: "StoreTests", version: 1, memoryLimit: 4,
+                                                    isFresh: { _, age in age < 60 }, persistence: .memory),
+                                        directory: directory)
+        let value = try await reader.value("k") { _ in 9 }
+        XCTAssertEqual(value, 9)
+    }
 }
