@@ -35,10 +35,7 @@ enum FramedAudioCut {
     }
 
     private static func id3v2Length(_ bytes: [UInt8]) -> Int {
-        guard bytes.count >= 10, bytes[0] == 0x49, bytes[1] == 0x44, bytes[2] == 0x33 else { return 0 }
-        let size = bytes[6...9].reduce(0) { $0 << 7 | Int($1 & 0x7F) }
-        let footer = bytes[5] & 0x10 != 0 ? 10 : 0
-        return min(bytes.count, 10 + size + footer)
+        FLACMetadata.id3v2Length(bytes)
     }
 
     static func crc8(_ bytes: ArraySlice<UInt8>) -> UInt8 {
@@ -117,20 +114,9 @@ enum FramedAudioCut {
 
     private static func cutFLAC(_ bytes: [UInt8], from start: Double, to end: Double) throws -> [UInt8] {
         let prefix = id3v2Length(bytes)
-        guard bytes.count > prefix + 42, Array(bytes[prefix..<(prefix + 4)]) == Array("fLaC".utf8) else {
-            throw Unreadable(why: "not a FLAC file")
-        }
-        var blocks: [(type: UInt8, last: Bool, body: [UInt8])] = []
-        var offset = prefix + 4
-        while true {
-            guard offset + 4 <= bytes.count else { throw Unreadable(why: "FLAC header cut short") }
-            let head = bytes[offset]
-            let length = Int(bytes[offset + 1]) << 16 | Int(bytes[offset + 2]) << 8 | Int(bytes[offset + 3])
-            guard offset + 4 + length <= bytes.count else { throw Unreadable(why: "FLAC header cut short") }
-            blocks.append((head & 0x7F, head & 0x80 != 0, Array(bytes[(offset + 4)..<(offset + 4 + length)])))
-            offset += 4 + length
-            if head & 0x80 != 0 { break }
-        }
+        guard let header = FLACMetadata.blocks(bytes) else { throw Unreadable(why: "not a FLAC file") }
+        let blocks = header.blocks.map { (type: $0.type, last: $0.isLast, body: Array(bytes[$0.body])) }
+        let offset = header.audioStart
         guard let info = blocks.first, info.type == 0, info.body.count == 34 else {
             throw Unreadable(why: "FLAC stream info missing")
         }
