@@ -1,47 +1,32 @@
 import AVFoundation
 import Foundation
+import UniformTypeIdentifiers
 
-/// Dead-air trimmer: finds digital silence at the head/tail of a song file
-/// and cuts it, losslessly when the container allows (passthrough export).
-/// The original always moves to Archive first, so a bad trim is one tap
-/// away from restore.
 enum SilenceTrimmer {
-    /// Seconds of silence are anything quieter than this. Leaks are usually
-    /// true digital zeroes; −45dB keeps tape hiss / vinyl crackle while
-    /// catching real dead air.
-    static let thresholdDB: Float = -45
-    /// Breathing room kept on each side of the first/last audible sample.
-    static let paddingSeconds: Double = 0.05
-    /// Loudness window. ~46ms at 44.1kHz: catches gaps without reacting to
-    /// single-sample clicks.
-    private static let windowSamples = 2048
+    static let rulesVersion = 2
+    private static let loudestSilentSample: Float = 1.0 / 32768
+    private static let paddingSeconds: Double = 0.05
+    private static let windowInterleavedSamples = 2048
 
     struct TrimResult: Equatable, Sendable {
-        /// Seconds to cut off the head.
         let headCut: Double
-        /// Seconds to cut off the tail.
         let tailCut: Double
-        /// Full song duration, for the "−1.2s start · −0.8s end" line.
         let duration: Double
-        /// Cuts under this are inaudible — ignored, not shown, not trimmed.
         static let negligibleCut: Double = 0.1
-        /// The whole file is dead air (head silence ate the duration).
         var isAllSilent: Bool { duration > 0 && headCut >= duration - 0.01 }
         var cutsAnything: Bool {
             !isAllSilent && (headCut > 0 || tailCut > 0)
         }
     }
 
-    /// Probe, don't decode: the head is checked in expanding windows
-    /// (1s → 10s → 60s → rest), the tail mirrored from the end, each in
-    /// its own short reader. A song that starts clean pays for ~1 second
-    /// of decode instead of the whole file; only true dead air pays for
-    /// wider windows. Head probes bail the instant audio is found.
-    /// Runs detached — decodes must never sit on the main thread.
     static func analyze(url: URL) async -> TrimResult? {
-        await Task.detached(priority: .userInitiated) {
+        await Work.background(.userInitiated) {
             await analyzeProbed(url: url)
-        }.value
+        }
+    }
+
+    private static func probeReaches(_ duration: Double) -> [Double] {
+        [1, 10, 60].filter { $0 < duration } + [duration]
     }
 
     private static func analyzeProbed(url: URL) async -> TrimResult? {
@@ -49,63 +34,55 @@ enum SilenceTrimmer {
         let duration = (try? await asset.load(.duration).seconds) ?? 0
         guard duration > 0.2 else { return nil }
         guard let track = try? await asset.loadTracks(withMediaType: .audio).first else { return nil }
-        let rate = sampleRate(of: track) ?? 44100
+        let rate = samplesPerSecond(of: track) ?? 44100
 
-        // HEAD: expanding windows from 0.
-        var headSilence = duration
-        var headFound = false
-        var cursor = 0.0
-        for limit in [1.0, 10.0, 60.0, duration] {
-            let end = min(limit, duration)
-            if end <= cursor { break }
-            if let found = await edge(url: url, from: cursor, to: end,
-                                      rate: rate, findFirst: true) {
-                headSilence = found
-                headFound = true
-                break
-            }
-            cursor = end
-            if end >= duration { break }
-        }
-        if !headFound {
-            // Silent start to finish — nothing trimmable, flag it.
+        guard var headSilence = await headSilence(asset, track, duration: duration, rate: rate) else {
             return TrimResult(headCut: duration, tailCut: 0, duration: duration)
         }
+        let tailSilence = await tailSilence(asset, track, duration: duration, rate: rate)
 
-        // TAIL: expanding windows back from the end.
-        var tailSilence = 0.0
-        var windowEnd = duration
-        for lookback in [1.0, 10.0, 60.0, duration] {
-            let windowStart = max(duration - lookback, 0)
-            if windowStart >= windowEnd { break }
-            if let last = await edge(url: url, from: windowStart, to: windowEnd,
-                                     rate: rate, findFirst: false) {
-                tailSilence = duration - last
-                break
-            }
-            windowEnd = windowStart
-            if windowStart <= 0 { break }
+        if await isRisingIntro(asset, track, headSilence: headSilence) {
+            headSilence = 0
         }
 
-        // Breathing room, then drop the inaudible.
-        let head = SilenceTrimmer.clamp(max(0, headSilence - paddingSeconds))
-        let tail = SilenceTrimmer.clamp(max(0, tailSilence - paddingSeconds))
-        return TrimResult(headCut: head, tailCut: tail, duration: duration)
+        return TrimResult(headCut: cutLength(silence: headSilence),
+                          tailCut: cutLength(silence: tailSilence),
+                          duration: duration)
     }
 
-    private static func clamp(_ cut: Double) -> Double {
-        cut < TrimResult.negligibleCut ? 0 : cut
+    private static func headSilence(_ asset: AVURLAsset, _ track: AVAssetTrack,
+                                    duration: Double, rate: Double) async -> Double? {
+        var cursor = 0.0
+        for end in probeReaches(duration) {
+            if let found = await audibleEdge(asset, track, from: cursor, to: end, rate: rate, findFirst: true) {
+                return found
+            }
+            cursor = end
+        }
+        return nil
     }
 
-    /// First (or last) audible position in `[from, to)`, absolute seconds.
-    /// One short reader over just the window; `findFirst` bails the moment
-    /// audio appears instead of decoding the rest of the window.
-    private static func edge(url: URL, from: Double, to: Double,
-                             rate: Double, findFirst: Bool) async -> Double? {
-        let asset = AVURLAsset(url: url)
-        guard to > from,
-              let track = try? await asset.loadTracks(withMediaType: .audio).first,
-              let reader = try? AVAssetReader(asset: asset) else { return nil }
+    private static func tailSilence(_ asset: AVURLAsset, _ track: AVAssetTrack,
+                                    duration: Double, rate: Double) async -> Double {
+        var windowEnd = duration
+        for lookback in probeReaches(duration) {
+            let windowStart = max(duration - lookback, 0)
+            if let last = await audibleEdge(asset, track, from: windowStart, to: windowEnd, rate: rate, findFirst: false) {
+                return duration - last
+            }
+            windowEnd = windowStart
+        }
+        return 0
+    }
+
+    private static func cutLength(silence: Double) -> Double {
+        let cut = silence - paddingSeconds
+        return cut < TrimResult.negligibleCut ? 0 : cut
+    }
+
+    private static func openReader(_ asset: AVURLAsset, _ track: AVAssetTrack, from: Double, to: Double)
+        -> (reader: AVAssetReader, output: AVAssetReaderTrackOutput)? {
+        guard to > from, let reader = try? AVAssetReader(asset: asset) else { return nil }
         reader.timeRange = CMTimeRange(
             start: CMTime(seconds: from, preferredTimescale: 600),
             duration: CMTime(seconds: to - from, preferredTimescale: 600))
@@ -114,48 +91,74 @@ enum SilenceTrimmer {
         guard reader.canAdd(output) else { return nil }
         reader.add(output)
         guard reader.startReading() else { return nil }
+        return (reader, output)
+    }
+
+    private static func nextShorts(_ output: AVAssetReaderTrackOutput) -> [Int16]? {
+        guard let sample = output.copyNextSampleBuffer(),
+              let block = CMSampleBufferGetDataBuffer(sample) else { return nil }
+        let length = CMBlockBufferGetDataLength(block)
+        var bytes = [UInt8](repeating: 0, count: length)
+        guard CMBlockBufferCopyDataBytes(block, atOffset: 0,
+                                        dataLength: length,
+                                        destination: &bytes) == noErr else { return nil }
+        return bytes.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+    }
+
+    private static func peak(_ samples: ArraySlice<Int16>) -> Float {
+        var peak: Float = 0
+        for s in samples { peak = max(peak, abs(Float(s)) / 32768) }
+        return peak
+    }
+
+    private static func peakLevel(_ asset: AVURLAsset, _ track: AVAssetTrack, from: Double, to: Double) -> Float {
+        guard let opened = openReader(asset, track, from: from, to: to) else { return 0 }
+        defer { opened.reader.cancelReading() }
+        var level: Float = 0
+        while opened.reader.status == .reading, let shorts = nextShorts(opened.output) {
+            level = max(level, peak(shorts[...]))
+        }
+        return level
+    }
+
+    private static func isRisingIntro(_ asset: AVURLAsset, _ track: AVAssetTrack, headSilence: Double) async -> Bool {
+        let probe = min(0.5, headSilence)
+        guard probe > 0 else { return false }
+        let opening = peakLevel(asset, track, from: 0, to: probe)
+        let closing = peakLevel(asset, track, from: headSilence - probe, to: headSilence)
+        return closing > 0 && closing > opening * 2
+    }
+
+    private static func audibleEdge(_ asset: AVURLAsset, _ track: AVAssetTrack, from: Double, to: Double,
+                                    rate: Double, findFirst: Bool) async -> Double? {
+        guard let opened = openReader(asset, track, from: from, to: to) else { return nil }
+        let reader = opened.reader
+        let output = opened.output
         defer { reader.cancelReading() }
 
-        let threshold: Float = pow(10, thresholdDB / 20)
-        var sampleIndex = 0
+        var windowStartSample = 0
         var lastAudible: Int?
         var leftover: [Int16] = []
-        leftover.reserveCapacity(windowSamples)
+        leftover.reserveCapacity(windowInterleavedSamples)
 
         while reader.status == .reading {
-            guard let sample = output.copyNextSampleBuffer(),
-                  let block = CMSampleBufferGetDataBuffer(sample) else { break }
-            let length = CMBlockBufferGetDataLength(block)
-            var bytes = [UInt8](repeating: 0, count: length)
-            guard CMBlockBufferCopyDataBytes(block, atOffset: 0,
-                                            dataLength: length,
-                                            destination: &bytes) == noErr else { break }
-            let shorts = bytes.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
-            var window = leftover + shorts
+            guard let shorts = nextShorts(output) else { break }
+            let window = leftover + shorts
             leftover.removeAll(keepingCapacity: true)
             var offset = 0
-            while offset + windowSamples <= window.count {
-                var peak: Float = 0
-                for i in offset..<(offset + windowSamples) {
-                    let v = abs(Float(window[i])) / 32768
-                    if v > peak { peak = v }
-                }
-                if peak >= threshold {
+            while offset + windowInterleavedSamples <= window.count {
+                if peak(window[offset..<(offset + windowInterleavedSamples)]) > loudestSilentSample {
                     if findFirst {
-                        return from + Double(sampleIndex + offset) / rate
+                        return from + Double(windowStartSample + offset) / rate
                     }
-                    lastAudible = sampleIndex + offset + windowSamples - 1
+                    lastAudible = windowStartSample + offset + windowInterleavedSamples - 1
                 }
-                offset += windowSamples
+                offset += windowInterleavedSamples
             }
             if offset < window.count {
                 leftover = Array(window[offset...])
             }
-            // sampleIndex tracks the absolute position of window[0]: only
-            // `offset` samples were consumed (the rest carries over as
-            // leftover). Advancing by window.count would count the leftover
-            // twice and push every later cut late, growing buffer by buffer.
-            sampleIndex += offset
+            windowStartSample += offset
         }
         guard let last = lastAudible else { return nil }
         return from + Double(last + 1) / rate
@@ -171,18 +174,17 @@ enum SilenceTrimmer {
         ]
     }
 
-    private static func sampleRate(of track: AVAssetTrack) -> Double? {
+    private static func samplesPerSecond(of track: AVAssetTrack) -> Double? {
         for desc in track.formatDescriptions as? [CMFormatDescription] ?? [] {
             if let basic = CMAudioFormatDescriptionGetStreamBasicDescription(desc)?.pointee {
-                if basic.mSampleRate > 0 { return basic.mSampleRate }
+                if basic.mSampleRate > 0 {
+                    return basic.mSampleRate * Double(max(basic.mChannelsPerFrame, 1))
+                }
             }
         }
         return nil
     }
 
-    /// Cut `[headCut, duration − tailCut]` with a passthrough export (no
-    /// re-encode, tags ride along). Returns the finished file in a temp dir;
-    /// the caller archives the original and moves this into place.
     static func trim(url: URL, headCut: Double, tailCut: Double) async throws -> URL {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration)
@@ -191,34 +193,49 @@ enum SilenceTrimmer {
         guard end > start else { throw TrimError.nothingToKeep }
 
         let ext = url.pathExtension.lowercased()
-        let fileType: AVFileType
-        switch ext {
-        case "m4a": fileType = .m4a
-        case "mp3": fileType = .mp3
-        case "wav": fileType = .wav
-        case "aiff", "aif": fileType = .aiff
-        case "caf": fileType = .caf
-        default: throw TrimError.unsupportedFormat(ext)
-        }
-
-        guard let session = AVAssetExportSession(asset: asset,
-                                                presetName: AVAssetExportPresetPassthrough) else {
-            throw TrimError.exportFailed("no export session")
-        }
         let out = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)
             .appendingPathExtension(ext)
-        session.outputURL = out
-        session.outputFileType = fileType
-        session.timeRange = CMTimeRange(start: start, end: end)
-        try await session.export(to: out, as: fileType)
-        // Sanity: a stub file must never replace the original.
-        let size = (try? FileManager.default.attributesOfItem(atPath: out.path)[.size] as? Int) ?? 0
-        guard size > 1024 else {
-            try? FileManager.default.removeItem(at: out)
+        if let fileType = UTType(filenameExtension: ext).map({ AVFileType(rawValue: $0.identifier) }),
+           await AVAssetExportSession.compatibility(ofExportPreset: AVAssetExportPresetPassthrough,
+                                                    with: asset, outputFileType: fileType),
+           let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetPassthrough) {
+            session.timeRange = CMTimeRange(start: start, end: end)
+            try await session.export(to: out, as: fileType)
+        } else {
+            let from = start.seconds
+            let to = end.seconds
+            let data = try await Work.background(.userInitiated) {
+                try FramedAudioCut.cut(Data(contentsOf: url), ext: ext, keepFrom: from, to: to)
+            }
+            try data.write(to: out, options: .atomic)
+        }
+        let kept = try await AVURLAsset(url: out).load(.duration).seconds
+        guard kept.isFinite, kept > 0 else {
+            try FileManager.default.removeItem(at: out)
             throw TrimError.exportFailed("empty output")
         }
         return out
+    }
+
+    @MainActor
+    static func trimInPlace(_ song: MediaItem, result: TrimResult) async throws {
+        guard let url = song.localFileURL else { throw TrimError.exportFailed("not a file on this phone") }
+        let trimmed = try await trim(url: url, headCut: result.headCut, tailCut: result.tailCut)
+        let archived = try LibraryScanner.archiveFile(at: url).archivedURL
+        do {
+            try FileManager.default.moveItem(at: trimmed, to: url)
+        } catch {
+            try FileManager.default.moveItem(at: archived, to: url)
+            throw error
+        }
+        guard result.headCut > 0 else { return }
+        let offset = lyricOffset(was: LyricsService.timingOffset(for: song.id), afterHeadCut: result.headCut)
+        LyricsService.setTimingOffset(offset, for: song.id)
+    }
+
+    static func lyricOffset(was offset: TimeInterval, afterHeadCut headCut: Double) -> TimeInterval {
+        offset + headCut
     }
 
     enum TrimError: LocalizedError, Equatable {

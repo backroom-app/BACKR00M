@@ -1,0 +1,7 @@
+#!/bin/zsh
+cd "${0:A:h}/.."
+fail=0
+out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/good" 2>&1) || { print -r -- "flag file inside #if DEBUG was flagged:"; print -r -- "$out"; fail=1 }
+out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/bad" 2>&1)
+[[ $? -ne 0 && $out == *Hook.swift* ]] || { print -r -- "flag file read outside #if DEBUG was not caught"; fail=1 }
+exit $fail

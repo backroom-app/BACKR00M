@@ -1,5 +1,6 @@
-import ArtistGridKit
+import TrackerKit
 import SwiftUI
+import TipKit
 import UniformTypeIdentifiers
 
 // In-place queue state of Now Playing (Frame 3, ~/Downloads/Frame 3.svg,
@@ -48,7 +49,7 @@ struct QueueHeaderOverlay: View {
     /// on scroll. The overlay's own header text/circles mirror it.
     @Binding var collapsed: Bool
     /// Upcoming queue entries (AFTER the current track), in play order.
-    var upNext: [MediaItem] = []
+    private var upNext: [MediaItem] { LibraryState.shared.upNextSongs }
     /// Source label under "Continue Playing" ("From 16*29", …).
     var sourceLabel: String? = nil
     /// Called with the tapped row's index in `upNext`.
@@ -69,6 +70,8 @@ struct QueueHeaderOverlay: View {
     let clock: PlaybackClock
     /// Tap-a-lyric-line → seek there.
     var onSeek: (TimeInterval) -> Void = { _ in }
+    /// Now Playing's Go to Album / Go to Artist rows, so this ⋯ menu matches its own.
+    var menuNavRows: (() -> [UIMenuElement])? = nil
     /// Live playback state for the mode pills (shuffle / repeat / crossfade).
     @ObservedObject private var player = MusicBackend.shared.player
 
@@ -92,71 +95,31 @@ struct QueueHeaderOverlay: View {
     // live favorite state.
     @ObservedObject private var favorites = FavoritesStore.shared
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var albumSheet: LocalAlbum?
-    @State private var localArtistSheet: String?
-    @State private var onlineArtistSheet: OnlineArtist?
-    /// ArtistGrid tracker destination for "Go to Album" on a streaming row:
+    /// Tracker tracker destination for "Go to Album" on a streaming row:
     /// the linked artist plus the era to jump to once the tracker loads.
-    @State private var artistGridSheet: ArtistGridDestination?
-
-    /// Local row identities for Continue Playing. The player queue can hold
-    /// the same song twice, so rows can't key on item id — and keying on
-    /// offset (the old code) meant reorders swapped content in place with no
-    /// animation and chased stale indices mid-drag, which read as "reorder
-    /// doesn't work". These mirror the player's upNext order exactly (see
-    /// syncQueueRows) and give every row a stable identity, so drags move
-    /// the row the finger holds with real SwiftUI move animations.
-    @State private var queueRows: [QueueRow] = []
-    @State private var draggedRowID: UUID?
-    /// The dragged row's index when the drag STARTED. Steps during the drag
-    /// move local rows only (one cheap array edit + row animation); the
-    /// player — whose every move republishes the queue, rebuilds shuffle
-    /// state, and writes the session to disk — is committed ONCE here on
-    /// release. Committing per step is what made reorder lag while delete
-    /// (one commit by construction) stayed smooth.
-    @State private var dragStartIndex: Int?
-    /// The dragged row's LIVE index, cached at grab and re-based on every
-    /// committed step — so each 120 Hz gesture callback is O(1) instead of
-    /// two O(n) identity scans over the whole up-next list (the per-frame
-    /// hitch behind reorder lag on long queues).
-    @State private var dragCurrentIndex: Int?
-    /// Single-open swipe reveal: only one row's delete may stand open.
-    @State private var openRowID: UUID?
-    /// Gesture translation at the last committed reorder step. Deltas are
-    /// measured against this — not against the gesture start — so each
-    /// 56pt step commits once and exactly once while the finger keeps moving.
-    @State private var dragBaseY: CGFloat = 0
+    @State private var trackerSheet: TrackerDestination?
 
     private var hasUpNext: Bool { !upNext.isEmpty }
 
-    /// The current track's library album, for the menu's Go to Album. Nil for
-    /// streaming rows (they have no local album view to open) — those fall
-    /// through to the ArtistGrid tracker destination below instead.
-    private var currentAlbum: LocalAlbum? {
-        guard let track = currentTrack else { return nil }
-        let key = ArtworkStore.albumKey(for: track) ?? ""
-        return MediaLibrary.shared.albums.first(where: { $0.id == "album.\(key)" })
-    }
-
-    /// One ArtistGrid tracker to open: the linked artist + the era to jump
+    /// One Tracker tracker to open: the linked artist + the era to jump
     /// to. Identifiable so it can own a sheet.
-    private struct ArtistGridDestination: Identifiable {
+    private struct TrackerDestination: Identifiable {
         let artist: Artist
         let eraName: String?
         var id: String { artist.id + "#" + (eraName ?? "") }
     }
 
-    /// True when the playing row is an ArtistGrid stream with a recoverable
+    /// True when the playing row is an Tracker stream with a recoverable
     /// artist link — "Go to Album" stays enabled for it and opens the
     /// artist's tracker at the right era.
-    private var canGoToArtistGrid: Bool {
-        currentTrack?.isArtistGridStream == true
+    private var canGoToTracker: Bool {
+        currentTrack?.isTrackerStream == true
     }
 
     /// "Delete from Library" only applies to the current track when its file
     /// actually lives in the library — streaming/module rows have nothing to
     /// remove, so the menu disables itself for them (the swipe machinery in
-    /// MusicViews follows the same rule).
+    /// LocalAlbumView follows the same rule).
     private var canDeleteCurrent: Bool {
         if case .localFile = currentTrack?.source { return true }
         return false
@@ -196,10 +159,10 @@ struct QueueHeaderOverlay: View {
                     let isFav = currentTrack.map { favorites.isFavorite(songID: $0.id) } ?? false
                     Button {
                         if let track = currentTrack {
-                            favorites.toggle(songID: track.id)
+                            favorites.toggle(track)
                         }
                     } label: {
-                        Image(systemName: isFav ? "star.fill" : "star")
+                        Image(systemName: FavoriteSymbol.state(isFav))
                             .font(.system(size: 17.5))
                             .foregroundStyle(.white)
                             // Queue star = Now Playing star: 17.5pt glyph in
@@ -220,12 +183,13 @@ struct QueueHeaderOverlay: View {
                         favorited: isFav,
                         onToggleFavorite: {
                             if let track = currentTrack {
-                                favorites.toggle(songID: track.id)
+                                favorites.toggle(track)
                             }
                         },
                         onAddToPlaylist: { track in
                             pendingAdd = PendingPlaylistAdd(items: [track])
-                        }
+                        },
+                        navRows: menuNavRows
                     )
                     // Track Info covers tags — the Edit Tags row is gone.
                 }
@@ -389,53 +353,31 @@ struct QueueHeaderOverlay: View {
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
-        .sheet(item: $albumSheet) { local in
-            NavigationStack {
-                LocalAlbumView(album: local)
-            }
-            .preferredColorScheme(.dark)
-        }
-        .sheet(isPresented: Binding(
-            get: { localArtistSheet != nil },
-            set: { if !$0 { localArtistSheet = nil } }
-        )) {
-            if let artistName = localArtistSheet {
-                NavigationStack {
-                    LocalArtistCatalogView(artistName: artistName)
-                }
-                .preferredColorScheme(.dark)
-            }
-        }
-        .sheet(item: $onlineArtistSheet) { online in
-            NavigationStack {
-                OnlineArtistView(artist: online)
-            }
-            .preferredColorScheme(.dark)
-        }
-        .sheet(item: $artistGridSheet) { dest in
+        .sheet(item: $trackerSheet) { dest in
             NavigationStack {
                 ArtistCatalogView(artist: dest.artist, jumpToEra: dest.eraName)
             }
+            .tint(nil)
             .preferredColorScheme(.dark)
         }
     }
 
     // MARK: - Shuffle-pill menu actions
 
-    /// "Go to Album" for an ArtistGrid stream: resolve the linked artist
+    /// "Go to Album" for an Tracker stream: resolve the linked artist
     /// (by sheet id from the row, falling back to a name match over the
     /// cached catalog) and open the tracker, jumping to the row's era.
-    private func openArtistGridForCurrentTrack() async {
-        guard let track = currentTrack, track.isArtistGridStream else { return }
-        let artists = (try? await ArtistGridAPI.shared.fetchArtists()) ?? []
+    private func openTrackerForCurrentTrack() async {
+        guard let track = currentTrack, track.isTrackerStream else { return }
+        let artists = (try? await TrackerAPI.shared.fetchArtists()) ?? []
         guard !artists.isEmpty else { return }
         // Broken into steps on purpose: the one-expression version (nil-
         // coalescing a sheet-id match with a name-match closure) blew the
         // type-checker past its limit on device builds.
-        if let sheet = track.artistGridSheetID,
+        if let sheet = track.trackerSheetID,
            let bySheet = artists.first(where: { $0.sheetId == sheet }) {
-            artistGridSheet = ArtistGridDestination(artist: bySheet,
-                                                    eraName: track.artistGridEraName)
+            trackerSheet = TrackerDestination(artist: bySheet,
+                                                    eraName: track.trackerEraName)
             return
         }
         let names: [String] = [track.albumArtistName, track.artistName].compactMap { $0 }
@@ -447,17 +389,83 @@ struct QueueHeaderOverlay: View {
                 $0.caseInsensitiveCompare(candidate.baseName) == .orderedSame
             })
             if nameHit || baseHit {
-                artistGridSheet = ArtistGridDestination(artist: candidate,
-                                                        eraName: track.artistGridEraName)
+                trackerSheet = TrackerDestination(artist: candidate,
+                                                        eraName: track.trackerEraName)
                 return
             }
         }
     }
 
-    /// Mirror the player's upNext into stable local rows, preserving each
-    /// continuing row's identity so reorders animate instead of swapping
-    /// content in place. New arrivals get fresh identities; departures drop.
-    /// Skipped mid-drag: the drag owns both orders until it ends.
+}
+
+struct UpNextList: View {
+    var onPlayUpNext: (Int) -> Void
+    var onEdges: (Bool, Bool) -> Void = { _, _ in }
+    @ObservedObject private var player = MusicBackend.shared.player
+    private var upNext: [MediaItem] { LibraryState.shared.upNextSongs }
+    @State private var queueRows: [QueueRow] = []
+    @State private var draggedRowID: UUID?
+    @State private var dragStartIndex: Int?
+    @State private var dragCurrentIndex: Int?
+    @State private var openRowID: UUID?
+    @State private var dragBaseY: CGFloat = 0
+
+    static func artistsText(for item: MediaItem) -> String {
+        if !item.artistName.isEmpty { return item.artistName }
+        if let albumArtist = item.albumArtistName, !albumArtist.isEmpty { return albumArtist }
+        return item.displayAlbum
+    }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 0) {
+                ForEach(queueRows) { row in
+                    UpNextInteractiveRow(
+                        item: row.item,
+                        artists: Self.artistsText(for: row.item),
+                        isDragging: draggedRowID == row.uid,
+                        reorderActive: draggedRowID != nil,
+                        dragBase: draggedRowID == row.uid ? dragBaseY : 0,
+                        isOpen: openRowID == row.uid,
+                        onOpenChange: { open in
+                            if open { QueueSwipeTip().invalidate(reason: .actionPerformed) }
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                                if open {
+                                    openRowID = row.uid
+                                } else if openRowID == row.uid {
+                                    openRowID = nil
+                                }
+                            }
+                        },
+                        onTap: {
+                            if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
+                                onPlayUpNext(i)
+                            }
+                        },
+                        onDelete: {
+                            if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
+                                withAnimation(.easeOut(duration: 0.2)) {
+                                    queueRows.remove(at: i)
+                                    player.removeFromUpNext(at: i)
+                                    if openRowID == row.uid { openRowID = nil }
+                                }
+                            }
+                        },
+                        onDragChanged: { dy in queueDragChanged(rowUID: row.uid, dy: dy) },
+                        onDragEnded: { queueDragEnded() },
+                        showSwipeTip: row.uid == queueRows.first?.uid
+                    )
+                    .zIndex(draggedRowID == row.uid ? 10 : 0)
+                }
+            }
+            .padding(.top, 18.7)
+        }
+        .scrollDisabled(draggedRowID != nil)
+        .onAppear { syncQueueRows() }
+        .onChange(of: upNext) { _, _ in syncQueueRows() }
+        .scrollEdgeTracker(onEdgeChange: onEdges)
+    }
+
     private func syncQueueRows() {
         guard draggedRowID == nil else { return }
         var carried = queueRows
@@ -566,29 +574,12 @@ struct QueueHeaderOverlay: View {
 
     /// The player's live up-next length, for validating a drag commit.
     private var playerUpNextCount: Int {
-        max(0, player.queue.count - (player.queuePosition + 1))
+        let state = LibraryState.shared
+        return max(0, state.queue.count - (state.queuePosition + 1))
     }
+}
 
-    private func openArtistForCurrentTrack() {
-        guard let track = currentTrack else { return }
-        let artist = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !artist.isEmpty else { return }
-        let hasLocal = LocalSearchIndex.shared.songs.contains {
-            $0.artistName.caseInsensitiveCompare(artist) == .orderedSame
-            || ($0.albumArtistName?.caseInsensitiveCompare(artist) == .orderedSame)
-        }
-        if hasLocal {
-            localArtistSheet = artist
-        } else {
-            onlineArtistSheet = OnlineArtist(
-                provider: .itunes,
-                artistID: artist,
-                name: artist,
-                artworkURL: track.artworkURL,
-                subtitle: "Artist"
-            )
-        }
-    }
+extension QueueHeaderOverlay {
 
     /// Delete from Library: the app's delete semantic is ARCHIVE — the file
     /// moves to Documents/Archive (never trashed) and the library rescans, so
@@ -597,7 +588,8 @@ struct QueueHeaderOverlay: View {
     private func deleteCurrentFromLibrary() {
         guard let track = currentTrack,
               case .localFile(let fileURL) = track.source,
-              (try? LibraryScanner.archiveFile(at: fileURL)) != nil else { return }
+              let archived = try? LibraryScanner.archiveFile(at: fileURL) else { return }
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolder)
         Task { await MediaLibrary.shared.refresh() }
     }
 
@@ -661,9 +653,10 @@ struct QueueHeaderOverlay: View {
     }
 
     private func clearHistoryButton() -> some View {
-        subheadButton(icon: "trash", title: "Clear", color: Palette.pillIcon) {
-            onClearHistory()
+        Button(action: onClearHistory) {
+            Label("Clear", systemImage: "trash")
         }
+        .buttonStyle(.universalCompact)
         .accessibilityLabel("Clear history")
     }
 
@@ -705,51 +698,10 @@ struct QueueHeaderOverlay: View {
             .animation(.easeOut(duration: 0.22), value: collapsed)
 
             // gap From box bottom ~254.3 -> first row art-top 273 = 18.7
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    ForEach(queueRows) { row in
-                        UpNextInteractiveRow(
-                            item: row.item,
-                            artists: artistsText(for: row.item),                                isDragging: draggedRowID == row.uid,
-                                reorderActive: draggedRowID != nil,
-                                dragBase: draggedRowID == row.uid ? dragBaseY : 0,
-                            isOpen: openRowID == row.uid,
-                            onOpenChange: { open in
-                                withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-                                    if open {
-                                        openRowID = row.uid
-                                    } else if openRowID == row.uid {
-                                        openRowID = nil
-                                    }
-                                }
-                            },
-                            onTap: {
-                                if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
-                                    onPlayUpNext(i)
-                                }
-                            },
-                            onDelete: {
-                                if let i = queueRows.firstIndex(where: { $0.uid == row.uid }) {
-                                    withAnimation(.easeOut(duration: 0.2)) {
-                                        queueRows.remove(at: i)
-                                        player.removeFromUpNext(at: i)
-                                        if openRowID == row.uid { openRowID = nil }
-                                    }
-                                }
-                            },
-                            onDragChanged: { dy in queueDragChanged(rowUID: row.uid, dy: dy) },
-                            onDragEnded: { queueDragEnded() }
-                        )
-                        .zIndex(draggedRowID == row.uid ? 10 : 0)
-                    }
-                }
-                .padding(.top, 18.7)
-            }
-            // A reorder drag owns the vertical axis — the list must not
-            // scroll under the finger mid-drag.
-            .scrollDisabled(draggedRowID != nil)
-            .onAppear { syncQueueRows() }
-            .onChange(of: upNext) { _, _ in syncQueueRows() }
+            UpNextList(onPlayUpNext: onPlayUpNext, onEdges: { top, bottom in
+                self.listAtTop = top
+                self.listAtBottom = bottom
+            })
             // viewport: 273 -> 545 (list cuts off just above the playback
             // bar, which starts ~549); 56pt rows -> ~4.8 rows visible. When
             // the header collapses the viewport grows (rows reachable further
@@ -763,10 +715,6 @@ struct QueueHeaderOverlay: View {
             // the header — the outgoing pane's detector firing mid-transition
             // is what carried a hidden header into lyrics.
             .scrollCollapseDetector(onCollapseChange: { if tab == .queue { self.collapsed = $0 } })
-            .scrollEdgeTracker(onEdgeChange: { top, bottom in
-                self.listAtTop = top
-                self.listAtBottom = bottom
-            })
             .mask(ListFadeMask(atTop: listAtTop, atBottom: listAtBottom))
         }
     }
@@ -836,9 +784,7 @@ struct QueueHeaderOverlay: View {
     // MARK: - Shared helpers
 
     private func artistsText(for item: MediaItem) -> String {
-        if !item.artistName.isEmpty { return item.artistName }
-        if let albumArtist = item.albumArtistName, !albumArtist.isEmpty { return albumArtist }
-        return item.displayAlbum
+        UpNextList.artistsText(for: item)
     }
 
     /// A mode pill: capsule button with active/inactive states and instant
@@ -871,7 +817,8 @@ struct QueueHeaderOverlay: View {
 /// Reports when the user starts scrolling a queue list down (past a 6pt
 /// threshold) so the chrome can collapse; expanding back at the top restores
 /// the compact header. iOS 18 scroll geometry, used on every visible frame.
-private extension View {
+/// (Not private: LyricsPane.swift uses scrollEdgeTracker for the same fade.)
+extension View {
     func scrollCollapseDetector(onCollapseChange: @escaping (Bool) -> Void) -> some View {
         onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.contentOffset.y
@@ -911,6 +858,7 @@ private struct EdgeScrollState: Equatable {
 private struct UpNextRow: View {
     let item: MediaItem
     let artists: String
+    var showSwipeTip: Bool = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -938,6 +886,12 @@ private struct UpNextRow: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .background(alignment: .top) {
+                        Color.clear
+                            .frame(width: 1, height: 1)
+                            .allowsHitTesting(false)
+                            .popoverTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
+                    }
                 Text(artists)
                     .font(.system(size: 13))
                     .foregroundStyle(.white.opacity(0.6))
@@ -1004,10 +958,13 @@ private struct UpNextInteractiveRow: View {
     let onDelete: () -> Void
     let onDragChanged: (CGFloat) -> Void
     let onDragEnded: () -> Void
+    /// Onboarding: this row's song name carries the swipe-to-remove tip.
+    var showSwipeTip: Bool = false
 
     @State private var swipeX: CGFloat = 0
     @State private var swipedOpen = false
     @State private var lastNonTap = Date.distantPast
+    @GestureState private var handleGrabbed = false
     /// The finger's live vertical travel, owned HERE — the parent used to
     /// hold it, which re-rendered the whole list on every frame of travel
     /// (the drag lag + grab stutter). Only this row re-renders now.
@@ -1073,7 +1030,7 @@ private struct UpNextInteractiveRow: View {
                         onTap()
                     }
                 } label: {
-                    UpNextRow(item: item, artists: artists)
+                    UpNextRow(item: item, artists: artists, showSwipeTip: showSwipeTip)
                 }
                 .buttonStyle(.plain)
 
@@ -1084,6 +1041,9 @@ private struct UpNextInteractiveRow: View {
                     .padding(.trailing, 18)
                     .highPriorityGesture(
                         DragGesture(minimumDistance: 2)
+                            .updating($handleGrabbed) { _, grabbed, _ in
+                                grabbed = true
+                            }
                             .onChanged { value in
                                 // A reorder drag is never a tap — stamp it so
                                 // the touch-up can't play the moved song.
@@ -1092,9 +1052,6 @@ private struct UpNextInteractiveRow: View {
                                 }
                                 localY = value.translation.height
                                 onDragChanged(value.translation.height)
-                            }
-                            .onEnded { _ in
-                                onDragEnded()
                             }
                     )
             }
@@ -1175,6 +1132,9 @@ private struct UpNextInteractiveRow: View {
                     onOpenChange(false)
                 }
             }
+            .onChange(of: handleGrabbed) { _, grabbed in
+                if !grabbed { onDragEnded() }
+            }
         }
         .frame(height: 56)
     }
@@ -1219,816 +1179,13 @@ struct ListFadeMask: View {
     }
 }
 
-// MARK: - Lyrics
-
-/// Synced lyrics in the queue/history slot.
-///
-/// The pane observes the playback clock itself (nothing else in the overlay
-/// does) and walks the lyric list instead of running a per-line timer: the
-/// active line is simply the last one whose timestamp has passed, which stays
-/// correct through seeks, pauses and scrubs for free.
-///
-/// Lyrics come from `LyricsService`, which falls through LRCLIB's line-level
-/// entries to Unison's word-level TTML where the community has them. Unsynced
-/// results (plain text, no timestamps) render as a static, dimmed block with no
-/// highlighting.
-///
-/// A second, non-blocking pass (`LyricsService.GeniusMeanings`) stamps Genius
-/// annotations onto the resolved lines: annotated lines get a dotted underline
-/// and tapping one opens the meaning in a bubble instead of seeking.
-///
-/// Unlike the queue and history lists, this pane never collapses the header:
-/// the overlay is opened straight into lyrics and the artwork row is the only
-/// context on screen, so it stays put instead of folding away on scroll.
-private struct LyricsPane: View {
-    let track: MediaItem?
-    // FIX(lyrics-clock): must OBSERVE the clock, not just hold it. As a
-    // plain `let` the pane never subscribed to the 0.2s tick, so activeIndex
-    // (and the per-word fill) only recomputed when something else happened
-    // to re-render the pane — the white highlight froze on stale lines
-    // ("active lyrics don't always update"). Only the pane subscribes: the
-    // header, pills and lists above must NOT re-render 5x a second (that's
-    // the whole point of PlaybackClock being its own ObservableObject).
-    // (Not `private`: the memberwise init must stay callable with `clock:`
-    // from QueueHeaderOverlay — and the struct itself is file-private.)
-    @ObservedObject var clock: PlaybackClock
-    let onSeek: (TimeInterval) -> Void
-    /// Reports scroll edges so the parent's fade mask matches this pane's list.
-    let onEdges: (Bool, Bool) -> Void
-    /// Switch the overlay back to the queue pane.
-    let onBack: () -> Void
-
-    @State private var lyrics: Lyrics?
-    @State private var loading = false
-    /// Distinct provider versions for the refresh button to cycle through
-    /// (grouped by LyricsService — near-identical sheets merged).
-    @State private var candidates: [Lyrics] = []
-    /// True while a refresh is resolving all providers.
-    @State private var refreshing = false
-    @State private var atTop = true
-    @State private var atBottom = false
-    /// True while the finger is on the lyrics (or for a beat after it
-    /// lifts): the autoplay follow stands down so the finger's pan is never
-    /// hijacked by a programmatic scrollTo. FIX(lyrics-tap).
-    @State private var userScrolling = false
-    /// The delayed scrollTo task (activeIndex follow). Cancelled whenever
-    /// the user touches the pane.
-    @State private var followTask: Task<Void, Never>?
-    /// The currently open Genius annotation: which line it hangs under and the
-    /// meaning text. A struct (not the obvious tuple) so it is `Equatable` and
-    /// can drive `.animation(value:)` — only one is ever open, `nil` = closed.
-    @State private var selectedMeaning: OpenMeaning?
-    @State private var showAttachLyrics = false
-    @State private var showOffsetPopover = false
-    @State private var timingOffset: TimeInterval = 0
-    /// 20 Hz mirror of the playback clock for lyric flips (see onReceive).
-    @State private var lyricNow: TimeInterval = 0
-    private let lyricTimer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
-
-    private struct OpenMeaning: Equatable {
-        let lineIndex: Int
-        let text: String
+extension LibraryState {
+    var queueSongs: [MediaItem] {
+        queue.compactMap { song($0) }
     }
 
-    /// Index of the line that should read as "now" — the last line whose
-    /// timestamp has passed. Multilingual and multi-artist tracks interleave
-    /// lines that overlap or start slightly out of order, so this scans the
-    /// whole list rather than stopping at the first line still in the future.
-    private var activeIndex: Int? {
-        guard let lyrics, lyrics.isSynced else { return nil }
-        // Exact data timings (no lookahead): `lyricNow` ticks at 20 Hz, so
-        // flips land within a frame or two of the providers' timestamps.
-        let now = lyricNow
-        var best: (index: Int, time: TimeInterval)?
-        for (index, line) in lyrics.lines.enumerated() {
-            guard let time = line.time, time <= now else { continue }
-            if best == nil || time >= best!.time { best = (index, time) }
-        }
-        return best?.index
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // FIX(lyrics-badge): the "Synced"/"Word-synced" badge is gone —
-            // nothing else in the overlay advertises its data source, and the
-            // word-fill effect speaks for itself.
-            subheadRow(title: lyricsTitle) {
-                HStack(spacing: 12) {
-                    offsetButton
-                    attachButton
-                    refreshButton
-                    starButton
-                }
-            }
-            .padding(.top, 20.3)
-
-            content
-        }
-        .sheet(isPresented: $showAttachLyrics) {
-            if let track {
-                AttachLyricsSheet(track: track) { attached in
-                    lyrics = attached
-                }
-            }
-        }
-        .popover(isPresented: $showOffsetPopover) {
-            if let track {
-                LyricOffsetPopoverView(trackID: track.id, offset: $timingOffset)
-            }
-        }
-        // FIX(lyrics-tap): while the user is actually PANNING the lyrics, the
-        // autoplay follow must stand down — otherwise the 60ms-delayed
-        // scrollTo fired by an activeIndex tick DURING a drag instantly
-        // cancels the finger's pan (the old "can't scroll once lyrics load"
-        // — same touch stealing as the overlay bug). A zero-movement TAP
-        // must NOT stand it down: the tap-to-seek path depends on the
-        // follow scrolling to the tapped line.
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    guard abs(value.translation.width) > 3 || abs(value.translation.height) > 3 else { return }
-                    userScrolling = true
-                    followTask?.cancel()
-                    followTask = nil
-                }
-                .onEnded { _ in
-                    // Stand the follow back down a beat after the finger
-                    // lifts so the settle isn't interrupted mid-flight.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                        userScrolling = false
-                    }
-                }
-        )
-        .task(id: track?.id) { await load() }
-        // 20 Hz lyric clock: the shared playback clock ticks at 5 Hz, which
-        // quantizes every line/word flip to ±0.2 s (the "late" feel). This
-        // mirrors it at 50 ms so flips match the data's exact timings; same
-        // value when paused (no churn), gated to synced sheets only.
-        .onReceive(lyricTimer) { _ in
-            guard lyrics?.isSynced == true else { return }
-            lyricNow = clock.time + timingOffset
-        }
-    }
-
-    /// Refresh: re-resolve every provider and show the next genuinely
-    /// DIFFERENT version (near-identical sheets were merged by the service,
-    /// so each tap is a new text, not the same words from another source).
-    /// The pick sticks for the session; star persists it across launches.
-    private var refreshButton: some View {
-        Button {
-            guard let track else { return }
-            refreshing = true
-            Task {
-                let fresh = await LyricsService.candidates(for: track)
-                candidates = fresh
-                if let current = lyrics,
-                   let i = fresh.firstIndex(where: {
-                       LyricsService.lyricSimilarity($0, current) >= 0.9
-                   }) {
-                    let next = fresh[(i + 1) % fresh.count]
-                    lyrics = next
-                    LyricsService.adoptCandidate(next, for: track)
-                } else if let first = fresh.first {
-                    lyrics = first
-                    LyricsService.adoptCandidate(first, for: track)
-                }
-                refreshing = false
-            }
-        } label: {
-            Image(systemName: "arrow.clockwise")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 22, height: 21, alignment: .trailing)
-                .contentShape(Rectangle())
-                .opacity(refreshing ? 0.4 : 1.0)
-        }
-        .buttonStyle(.plain)
-        .disabled(track == nil || refreshing)
-        .accessibilityLabel("Try different lyrics")
-    }
-
-    /// Star: pin the on-screen sheet for this track forever (e.g. the
-    /// unreleased version's words over the released version's). Tap again
-    /// to unpin and let the provider chain decide.
-    private var starButton: some View {
-        Button {
-            guard let track, let shown = lyrics else { return }
-            if LyricsService.lyricOverride(for: track) != nil {
-                LyricsService.setLyricOverride(nil, for: track)
-                Task { lyrics = await LyricsService.lyrics(for: track) }
-            } else {
-                LyricsService.setLyricOverride(shown, for: track)
-            }
-        } label: {
-            Image(systemName: isStarred ? "star.fill" : "star")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(isStarred ? ModSettings.themePink : .white)
-                .frame(width: 22, height: 21, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(track == nil || lyrics == nil)
-        .accessibilityLabel(isStarred ? "Unpin these lyrics" : "Always use these lyrics")
-    }
-
-    private var isStarred: Bool {
-        guard let track else { return false }
-        return LyricsService.lyricOverride(for: track) != nil
-    }
-
-    /// Attach custom lyrics (.lrc / .ttml file, clipboard paste, or manual query).
-    private var attachButton: some View {
-        Button {
-            showAttachLyrics = true
-        } label: {
-            Image(systemName: "paperclip")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 22, height: 21, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(track == nil)
-        .accessibilityLabel("Attach lyrics to this song")
-    }
-
-    /// Per-track lyric timing offset button (`±s`).
-    private var offsetButton: some View {
-        Button {
-            showOffsetPopover = true
-        } label: {
-            HStack(spacing: 2) {
-                Image(systemName: "timer")
-                    .font(.system(size: 13, weight: .semibold))
-                if abs(timingOffset) >= 0.05 {
-                    Text(String(format: "%+.1fs", timingOffset))
-                        .font(.system(size: 11, weight: .bold))
-                        .monospacedDigit()
-                }
-            }
-            .foregroundStyle(abs(timingOffset) >= 0.05 ? Palette.pillIcon : .white)
-            .frame(height: 21, alignment: .trailing)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(track == nil || lyrics == nil)
-        .accessibilityLabel("Adjust lyric timing offset")
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        if let lyrics, !lyrics.lines.isEmpty {
-            ScrollViewReader { proxy in
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
-                            lyricLine(line, index: index, isActive: index == activeIndex)
-                                .id(index)
-                            // The annotation bubble renders INLINE, right under
-                            // its line, rather than as an overlay pinned over
-                            // the pane: an overlay would have to map the tapped
-                            // row's scrolled position into pane space, fight the
-                            // auto-recenter scroll below, and get clipped by the
-                            // fade mask. Inline content just flows — a card
-                            // taller than the 272pt viewport simply scrolls.
-                            if let selected = selectedMeaning, selected.lineIndex == index {
-                                MeaningBubble(text: selected.text) {
-                                    withAnimation(.easeInOut(duration: 0.18)) {
-                                        selectedMeaning = nil
-                                    }
-                                }
-                                .padding(.top, 2)
-                                .padding(.bottom, 8)
-                                .transition(.opacity)
-                            }
-                        }
-                    }
-                    .padding(.top, 18.7)
-                    .padding(.bottom, 80)
-                    .padding(.leading, 33)
-                    .padding(.trailing, 33)
-                }
-                // FIX(lyrics-cutoff): the pane fills the overlay's remaining
-                // height, so its scroll ran UNDER the playback bar (bar glass
-                // over lyric text, no fade — a clipped line rendered as a
-                // translucent ghost over the bar). Give the lyrics the queue
-                // list's EXACT bottom cutoff: 530 (just above the bar at ~541)
-                // with the same ListFadeMask fade the queue uses. The lyrics
-                // slot has NO pills row (pane sits straight under the header),
-                // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
-                .frame(height: 338, alignment: .top)
-                .scrollEdgeTracker(onEdgeChange: { top, bottom in
-                    atTop = top
-                    atBottom = bottom
-                    onEdges(top, bottom)
-                })
-                .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
-                // "Tap anywhere" dismissal for the annotation bubble: taps on
-                // line Buttons never reach here (buttons consume their own
-                // taps), so this only fires on empty space and padding. One
-                // bubble at a time is enforced by construction — opening
-                // another line replaces the previous one.
-                .onTapGesture {
-                    guard selectedMeaning != nil else { return }
-                    withAnimation(.easeInOut(duration: 0.18)) { selectedMeaning = nil }
-                }
-                // FIX(lyrics-follow): the follow must be armed by a TAP, not
-                // blocked by one. The old guard disabled all follow once the
-                // user had EVER tapped a line, so after a jump the highlight
-                // stayed gray and the view never re-centred. Now every tap
-                // (re)arms: the tapped line renders white immediately (its
-                // time is now), and the next line tick scrolls from it.
-                // Guarded by userScrolling (see the pane's simultaneousGesture)
-                // so a tick landing mid-pan can't cancel the finger's drag.
-                .onChange(of: activeIndex, initial: true) { _, index in
-                    guard let index, !userScrolling else { return }
-                    followTask?.cancel()
-                    followTask = Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(60))
-                        guard !Task.isCancelled else { return }
-                        withAnimation(.easeInOut(duration: 0.35)) {
-                            proxy.scrollTo(index, anchor: .center)
-                        }
-                    }
-                }
-            }
-        } else if loading {
-            placeholder("Looking for lyrics…")
-        } else {
-            VStack(spacing: 14) {
-                placeholder("No lyrics for this song.")
-                if track != nil {
-                    Button {
-                        showAttachLyrics = true
-                    } label: {
-                        Label("Attach Lyrics…", systemImage: "paperclip")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
-                            .background(Capsule().fill(.white.opacity(0.16)))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
-    private func lyricLine(_ line: LyricLine, index: Int, isActive: Bool) -> some View {
-        // Synced lines are tap targets (seek there); a line carrying a Genius
-        // meaning taps to open the annotation bubble INSTEAD of seeking — the
-        // annotation is that line's whole affordance, and "what does this mean"
-        // beats "play from here" for a line someone took the trouble to
-        // annotate. (A long-press alternative was considered and dropped: it is
-        // undiscoverable next to these .plain buttons and duplicates the tap.)
-        // Tapping the open line again closes its bubble. Unsynced text stays
-        // inert unless it carries a meaning.
-        Button {
-            if let meaning = line.meaning {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    selectedMeaning = selectedMeaning?.lineIndex == index
-                        ? nil
-                        : OpenMeaning(lineIndex: index, text: meaning)
-                }
-            } else if let time = line.time {
-                onSeek(time)
-            }
-        } label: {
-            // Background/accent vocals (a line that is entirely parenthesized
-            // like "(808 Mafia)" or bracketed like "[hook]") sit on their
-            // own line, right-aligned — Apple's own backing-vocal treatment.
-            // The line still participates in the normal active/inactive flow;
-            // only the alignment changes.
-            let isBackdrop = Self.isBackdropVocal(line.text)
-            VStack(alignment: isBackdrop ? .trailing : .leading, spacing: 2) {
-                lineText(line, isActive: isActive)
-                    // Word-landing smooth: the sung count ticks per word, so
-                    // the newly-sung word's color + lift interpolate instead
-                    // of snapping (other lines' counts never change, so only
-                    // the active line animates).
-                    .animation(.easeInOut(duration: 0.28), value: sungWordCount(line))
-                    // FIX(lyrics-size): matched to the real app screenshot
-                    // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
-                    // bold, line pitch ~110px → 36.7pt. Every line the same size —
-                    // contrast comes from the accent fill + opacity only.
-                    .font(.system(size: 30, weight: .bold))
-                    .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                // Auto-translation (QQ `trans`, aligned 1:1): a quiet line
-                // under the lyric, never tappable on its own.
-                if let translation = line.translation, !translation.isEmpty {
-                    Text(translation)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
-                        .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: isBackdrop ? .trailing : .leading)
-            .padding(.vertical, 2)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(line.time == nil && line.meaning == nil)
-        .animation(.easeInOut(duration: 0.22), value: isActive)
-        .accessibilityHint(line.meaning == nil ? "" : "Shows what this line means")
-    }
-
-    /// The line as styled text: word-synced fill-in plus the Genius dotted
-    /// underline when the line carries a meaning.
-    private func lineText(_ line: LyricLine, isActive: Bool) -> Text {
-        let base = lineBody(line, isActive: isActive)
-        guard line.meaning != nil else { return base }
-        // Genius annotation: a dotted underline straight from Text.LineStyle
-        // (iOS 16+) — no custom shape needed. It hugs the glyphs and wraps with
-        // them, exactly like Apple Music's own annotation affordance, so it
-        // cannot shift layout. It composes through the per-word spans below
-        // untouched: those override color only. `underlineStyle` is a View
-        // modifier, not a Text one — `underline(_:pattern:)` keeps the
-        // function's `Text` return type intact.
-        return base.underline(true, pattern: .dot)
-    }
-
-    /// The line as styled text. On a word-synced ACTIVE line, each token
-    /// flips from bright white to the accent color and raises a touch as its
-    /// time passes (verified against the real app's recording: sung words
-    /// render in the album accent — pink on GIVĒON — upcoming words stay
-    /// white, past lines sit gray). Non-word-synced active lines are plain
-    /// white; inactive lines are the gray "already sung / not yet" tone.
-    private func lineBody(_ line: LyricLine, isActive: Bool) -> Text {
-        guard isActive, !line.words.isEmpty else {
-            return Text(line.text).foregroundColor(.white.opacity(isActive ? 1 : 0.42))
-        }
-        let now = lyricNow
-        var composed = Text("")
-        for word in line.words {
-            let sung = word.start <= now
-            composed = composed + Text(word.text)
-                // Sung tokens read full white; upcoming ones sit at the
-                // unfocused line tone — the line fills left to right with
-                // light, not color.
-                .foregroundColor(.white.opacity(sung ? 1 : 0.42))
-                // FIX(lyrics-raise): the subtle per-word lift Apple's lyrics
-                // do as each word lands. baselineOffset is a Text-level
-                // attribute, so it composes through the concatenation.
-                .baselineOffset(sung ? 2.5 : 0)
-        }
-        return composed
-    }
-
-    /// The pane header reads the winning provider ("QQ Music • LRCLIB"
-    /// style via altSources) once lyrics arrive — "Lyrics" until then.
-    private var lyricsTitle: String {
-        guard let lyrics, !lyrics.source.isEmpty else { return "Lyrics" }
-        let others = lyrics.altSources.filter { !$0.isEmpty && $0 != lyrics.source }
-        return ([lyrics.source] + others).joined(separator: " • ")
-    }
-
-    /// True when the whole line is a stage direction / backing vocal: fully
-    /// wrapped in parens or brackets after trimming ("(808 Mafia)",
-    /// "[chorus]"). Inline asides ("whoa (yeah)") stay left-aligned.
-    private static func isBackdropVocal(_ text: String) -> Bool {
-        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard t.count >= 2 else { return false }
-        guard let first = t.first, let last = t.last else { return false }
-        return (first == "(" && last == ")") || (first == "[" && last == "]")
-    }
-
-    /// Words already sung in this line (drives the fill animation above).
-    /// Same clock math as `lineBody` so the count ticks exactly when the
-    /// word flips.
-    private func sungWordCount(_ line: LyricLine) -> Int {
-        line.words.filter { $0.start <= lyricNow }.count
-    }
-
-    private func subheadRow(title: String, @ViewBuilder trailing: () -> some View) -> some View {
-        HStack(spacing: 8) {
-            Text(title)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(height: 21, alignment: .top)
-            Spacer(minLength: 8)
-            trailing()
-        }
-        .padding(.horizontal, 33)
-        .frame(height: 21, alignment: .top)
-    }
-
-    private func backButton() -> some View {
-        Button(action: onBack) {
-            HStack(spacing: 3) {
-                Text("Up Next").font(.system(size: 12, weight: .semibold))
-                Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
-            }
-            .foregroundStyle(Palette.secondaryText)
-            .frame(height: 16)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back to Continue Playing")
-    }
-
-    private func placeholder(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 17))
-            .foregroundStyle(.white.opacity(0.65))
-            .frame(maxWidth: .infinity)
-            .padding(.top, 106) // same geometry as the other empty states
-    }
-
-    /// Resolve lyrics for the current track. `LyricsService` caches per track,
-    /// so reopening the pane is instant.
-    private func load() async {
-        guard let track else {
-            lyrics = nil
-            return
-        }
-        lyrics = nil
-        selectedMeaning = nil
-        candidates = []
-        refreshing = false
-        timingOffset = LyricsService.timingOffset(for: track.id)
-        loading = true
-        defer { loading = false }
-        lyrics = await LyricsService.lyrics(for: track)
-        guard let resolved = lyrics else { return }
-        // Meanings are a deliberate SECOND pass (Genius search + referents) and
-        // never hold the lyrics hostage: they arrive when they arrive and
-        // underline lines in place. The Task outlives the pane on purpose — if
-        // the user closes it mid-fetch, the answer still warms GeniusMeanings'
-        // per-track cache for next time. That also means a stale answer can
-        // land after a track change, so it is checked against what's on screen
-        // first: parsed lines get fresh UUIDs on every resolve, and a reset or
-        // replaced `lyrics` means this answer arrived too late and is dropped.
-        Task {
-            guard let marked = await LyricsService.GeniusMeanings.annotated(resolved, for: track)
-            else { return }
-            guard self.lyrics?.lines.first?.id == resolved.lines.first?.id else { return }
-            self.lyrics = marked
-        }
-    }
-}
-
-/// The glass card that shows a Genius annotation under its tapped line. Lives
-/// inline in the pane's scroll content (see LyricsPane) so it scrolls with the
-/// lyrics and can never be clipped by the fixed viewport or the fade mask. The
-/// full annotation text is kept — a long one just makes the card taller inside
-/// the pane's scroll, rather than needing a scroller inside the scroller.
-private struct MeaningBubble: View {
-    let text: String
-    let onClose: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Attribution: the text is Genius's, and the tag quietly explains
-            // where the underlines came from.
-            Text("Genius")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.45))
-            HStack(alignment: .top, spacing: 10) {
-                Text(text)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .lineSpacing(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Button(action: onClose) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.white.opacity(0.55))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close annotation")
-            }
-        }
-        .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-    }
-}
-
-/// Compact popover for adjusting per-track lyric sync offset (`-5.0s ... +5.0s`).
-private struct LyricOffsetPopoverView: View {
-    let trackID: String
-    @Binding var offset: TimeInterval
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Lyrics Timing Offset")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(.white)
-                Spacer()
-                Text(String(format: "%+.2fs", offset))
-                    .font(.system(size: 14, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.pillIcon)
-            }
-            Text("Positive values show lyrics earlier; negative values delay them.")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-
-            HStack(spacing: 8) {
-                ForEach([-0.5, -0.1, 0.0, 0.1, 0.5], id: \.self) { step in
-                    Button {
-                        if step == 0 {
-                            offset = 0
-                        } else {
-                            offset = min(max(offset + step, -5.0), 5.0)
-                        }
-                        LyricsService.setTimingOffset(offset, for: trackID)
-                    } label: {
-                        Text(step == 0 ? "Reset" : String(format: "%+.1fs", step))
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(.white.opacity(0.14)))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-        .padding(16)
-        .frame(width: 290)
-        .background(Color(hex: 0x1C1C1E))
-        .preferredColorScheme(.dark)
-    }
-}
-
-/// Sheet allowing the user to attach lyrics to `track` via:
-/// 1. Importing a `.lrc`, `.ttml`, or `.txt` file from Files
-/// 2. Pasting LRC / TTML / Plain lyrics text
-/// 3. Manually searching LRCLIB + QQ Music with custom Title / Artist fields
-struct AttachLyricsSheet: View {
-    let track: MediaItem
-    let onAttached: (Lyrics) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var pastedText = ""
-    @State private var searchTitle: String
-    @State private var searchArtist: String
-    @State private var searchResults: [Lyrics] = []
-    @State private var isSearching = false
-    @State private var showFileImporter = false
-    @State private var errorMessage: String?
-
-    init(track: MediaItem, onAttached: @escaping (Lyrics) -> Void) {
-        self.track = track
-        self.onAttached = onAttached
-        _searchTitle = State(initialValue: track.title)
-        _searchArtist = State(initialValue: track.artistName)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Button {
-                        showFileImporter = true
-                    } label: {
-                        Label("Import .lrc / .ttml / .txt File…", systemImage: "doc.badge.plus")
-                            .foregroundStyle(Palette.pillIcon)
-                    }
-                } header: {
-                    Text("From File")
-                } footer: {
-                    Text("Imports and pins the lyrics to “\(track.title)”, and saves an offline sidecar copy.")
-                }
-
-                Section {
-                    TextField("Song Title", text: $searchTitle)
-                    TextField("Artist", text: $searchArtist)
-                    Button {
-                        runManualSearch()
-                    } label: {
-                        HStack {
-                            Text(isSearching ? "Searching…" : "Search LRCLIB & QQ Music")
-                            if isSearching {
-                                Spacer()
-                            }
-                        }
-                    }
-                    .disabled(isSearching || searchTitle.trimmingCharacters(in: .whitespaces).isEmpty)
-
-                    ForEach(Array(searchResults.enumerated()), id: \.offset) { _, candidate in
-                        Button {
-                            attach(candidate)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(candidate.source.isEmpty ? "Match" : candidate.source)
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(Palette.pillIcon)
-                                    Text(candidate.isWordSynced ? "• Word-Synced" : (candidate.isSynced ? "• Time-Synced" : "• Plain"))
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(.secondary)
-                                    Spacer()
-                                    Text("\(candidate.lines.count) lines")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                // Three preview lines, all visible: the first
-                                // is usually a credits line, so clamping to
-                                // fewer hides the actual lyrics behind it.
-                                Text(candidate.lines.prefix(3).map(\.text).joined(separator: " / "))
-                                    .font(.caption)
-                                    .foregroundStyle(.white.opacity(0.8))
-                                    .lineLimit(3)
-                            }
-                        }
-                    }
-                } header: {
-                    Text("Manual Online Search")
-                } footer: {
-                    Text("Useful when an unreleased or renamed track needs lyrics from a different title/artist spelling.")
-                }
-
-                Section {
-                    TextEditor(text: $pastedText)
-                        .frame(minHeight: 130)
-                        .font(.system(size: 13, design: .monospaced))
-                    HStack {
-                        Button("Paste from Clipboard") {
-                            if let clip = UIPasteboard.general.string {
-                                pastedText = clip
-                            }
-                        }
-                        Spacer()
-                        Button("Save Pasted Lyrics") {
-                            if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
-                                attach(parsed)
-                            } else {
-                                errorMessage = "Couldn't parse any lyric lines from the text."
-                            }
-                        }
-                        .fontWeight(.semibold)
-                        .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
-                } header: {
-                    Text("Paste LRC / TTML / Plain Text")
-                }
-
-                if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                    }
-                }
-            }
-            .navigationTitle("Attach Lyrics")
-            .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-            }
-            .fileImporter(
-                isPresented: $showFileImporter,
-                allowedContentTypes: [
-                    .plainText,
-                    .xml,
-                    UTType(filenameExtension: "lrc") ?? .plainText,
-                    UTType(filenameExtension: "ttml") ?? .xml,
-                ],
-                allowsMultipleSelection: false
-            ) { result in
-                handleFileImport(result)
-            }
-        }
-        .preferredColorScheme(.dark)
-    }
-
-    private func runManualSearch() {
-        isSearching = true
-        errorMessage = nil
-        Task {
-            let hits = await LyricsService.manualSearch(
-                title: searchTitle.trimmingCharacters(in: .whitespaces),
-                artist: searchArtist.trimmingCharacters(in: .whitespaces),
-                duration: track.duration
-            )
-            searchResults = hits
-            if hits.isEmpty {
-                errorMessage = "No lyrics found for “\(searchTitle)”."
-            }
-            isSearching = false
-        }
-    }
-
-    private func handleFileImport(_ result: Result<[URL], any Error>) {
-        guard case .success(let urls) = result, let url = urls.first else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let text = try? String(contentsOf: url, encoding: .utf8),
-              let parsed = LyricsService.parseUserAttachedText(text, sourceLabel: "File") else {
-            errorMessage = "Could not read or parse the selected lyrics file."
-            return
-        }
-        attach(parsed)
-    }
-
-    private func attach(_ sheet: Lyrics) {
-        LyricsService.setLyricOverride(sheet, for: track)
-        onAttached(sheet)
-        dismiss()
+    var upNextSongs: [MediaItem] {
+        guard queue.indices.contains(queuePosition + 1) else { return [] }
+        return queue[(queuePosition + 1)...].compactMap { song($0) }
     }
 }

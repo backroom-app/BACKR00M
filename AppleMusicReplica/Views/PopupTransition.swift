@@ -1041,11 +1041,11 @@ final class PopupTransitionProgress: ObservableObject {
         MainActor.assumeIsolated {
             if !self.captureConfigured {
                 self.captureConfigured = true
-                if ProcessInfo.processInfo.arguments.contains("-AMR-capture") {
+                if LaunchHooks.argument("-AMR-capture") {
                     self.captureFrames = true
                     TransitionFrameCapture.shared.enabled = true
                 }
-                if ProcessInfo.processInfo.arguments.contains("-AMR-slowmo") {
+                if LaunchHooks.argument("-AMR-slowmo") {
                     // DEBUG: run every animation on the key window at a quarter
                     // speed. An OPEN is animated by the framework (only a
                     // dismissal is dragged 1:1 by the finger), so this is the
@@ -1054,7 +1054,11 @@ final class PopupTransitionProgress: ObservableObject {
                     // unattended open/dismiss/open run.
                     UIApplication.shared.connectedScenes
                         .compactMap { $0 as? UIWindowScene }
-                        .first?.keyWindow?.layer.speed = 0.25
+                        // `-AMR-slowmo 0.02` picks the speed; a bare flag / YES = quarter speed.
+                        .first?.keyWindow?.layer.speed = {
+                            let s = LaunchHooks.double("AMR-slowmo")
+                            return Float(s > 0 && s < 1 ? s : 0.25)
+                        }()
                 }
             }
             if self.contentView !== contentView {
@@ -3548,7 +3552,7 @@ final class TransitionFrameCapture {
     private var lines: [String] = []
     private var flightDir: URL?
     private let root: URL
-    private let io = DispatchQueue(label: "amr.capture", qos: .userInitiated)
+    private let io = Work.Lane("amr.capture")
 
     private init() {
         root = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -3656,7 +3660,7 @@ final class TransitionFrameCapture {
     private func write(_ image: UIImage, name: String) {
         guard let dir = flightDir, let data = image.pngData() else { return }
         let url = dir.appendingPathComponent(name)
-        io.async { try? data.write(to: url) }
+        io.write { try? data.write(to: url) }
     }
 
     /// Save whatever the current/last flight recorded into Documents (no
@@ -3666,7 +3670,7 @@ final class TransitionFrameCapture {
     func saveLatest() {
         guard !lines.isEmpty else { return }
         let text = lines.joined(separator: "\n") + "\n"
-        io.async {
+        io.write {
             if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                 try? text.write(to: docs.appendingPathComponent("flight-frames.log"), atomically: true, encoding: .utf8)
             }
@@ -3680,11 +3684,11 @@ final class TransitionFrameCapture {
     private func flush() {
         guard let dir = flightDir, !lines.isEmpty else { return }
         let text = lines.joined(separator: "\n") + "\n"
-        io.async { try? text.write(to: dir.appendingPathComponent("frames.log"), atomically: true, encoding: .utf8) }
+        io.write { try? text.write(to: dir.appendingPathComponent("frames.log"), atomically: true, encoding: .utf8) }
         // DEBUG fetch: tmp/ isn't pullable off-device; mirror the latest
         // flight into Documents (overwritten per flight) so devicectl can
         // fetch it. Only runs when a capture ran.
-        io.async {
+        io.write {
             if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                 try? text.write(to: docs.appendingPathComponent("flight-frames.log"), atomically: true, encoding: .utf8)
             }

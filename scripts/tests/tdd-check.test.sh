@@ -1,0 +1,66 @@
+#!/bin/zsh
+here=${0:A:h}/..
+t=$(mktemp -d); trap 'rm -rf $t' EXIT
+fail=0
+g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1 }
+check() { AMR_TDD_ROOT=$t zsh $here/tdd-check.sh 2>&1 }
+red() { AMR_TDD_ROOT=$t zsh $here/tdd-red.sh "$1" 2>&1 }
+expect() {
+  local want=$1 name=$2 code=$3 out=$4 must=$5
+  if [[ $want == pass && $code -ne 0 ]] || [[ $want == fail && $code -eq 0 ]]; then
+    print -r -- "FAIL: $name: expected $want, got exit $code: $out"; fail=1
+  elif [[ -n $must && $out != *$must* ]]; then
+    print -r -- "FAIL: $name: output lacks '$must': $out"; fail=1
+  fi
+}
+newtest() {
+  mkdir -p $t/scripts/tests $t/src
+  print -r -- "#!/bin/zsh
+grep -q $2 \${0:A:h}/../../src/code.txt || { echo 'code.txt lacks $2'; exit 1 }" > $t/scripts/tests/$1.test.sh
+  chmod +x $t/scripts/tests/$1.test.sh
+}
+
+g init -q
+mkdir -p $t/src && print old > $t/src/code.txt
+g add -A && g commit -qm start
+out=$(check); expect pass "first run" $? "$out"
+[[ $(cat $t/.tdd/checked 2>/dev/null) == $(git -C $t rev-parse HEAD) ]] || { print "FAIL: first run did not set the marker to HEAD"; fail=1 }
+
+newtest a fixed-a
+out=$(red scripts/tests/a.test.sh); expect pass "red record for a failing test" $? "$out"
+[[ -n $(print -r -- $t/.tdd/red/*.txt(N)) ]] || { print "FAIL: no red record written"; fail=1 }
+cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'code.txt lacks fixed-a' || { print "FAIL: red record misses the failure output"; fail=1 }
+cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'scripts/tests/a.test.sh' || { print "FAIL: red record misses the test path"; fail=1 }
+print fixed-a > $t/src/code.txt
+out=$(red scripts/tests/a.test.sh); expect fail "red refuses a passing test" $? "$out" "not red"
+g add -A && g commit -qm "fix a"
+out=$(check); expect pass "test with matching red proof" $? "$out"
+[[ $(cat $t/.tdd/checked 2>/dev/null) == $(git -C $t rev-parse HEAD) ]] || { print "FAIL: marker did not advance"; fail=1 }
+
+newtest b fixed-b
+print fixed-a fixed-b > $t/src/code.txt
+g add -A && g commit -qm "b without proof"
+nb=$(git -C $t rev-parse --short HEAD)
+out=$(check); expect fail "test without red proof" $? "$out" "scripts/tests/b.test.sh"
+[[ $out == *$nb* ]] || { print -r -- "FAIL: message does not name commit $nb: $out"; fail=1 }
+[[ $(cat $t/.tdd/checked 2>/dev/null) != $(git -C $t rev-parse HEAD) ]] || { print "FAIL: marker advanced past a failure"; fail=1 }
+g commit -q --amend -m "b without proof" -m "Test-edit: reworded only"
+out=$(check); expect pass "Test-edit trailer accepted" $? "$out" "Test-edit"
+
+print fixed-a > $t/src/code.txt
+newtest c fixed-c
+out=$(red scripts/tests/c.test.sh); expect pass "red record for c" $? "$out"
+print -r -- "echo extra" >> $t/scripts/tests/c.test.sh
+print fixed-a fixed-b fixed-c > $t/src/code.txt
+g add -A && g commit -qm "c edited after proof"
+out=$(check); expect fail "test edited after its red proof" $? "$out" "scripts/tests/c.test.sh"
+
+g reset -q --hard HEAD~1
+print fixed-a fixed-b > $t/src/code.txt
+newtest d fixed-d
+out=$(red scripts/tests/d.test.sh); expect pass "red record for d" $? "$out"
+g add -A && g commit -qm "d proved red but never fixed"
+out=$(check); expect fail "proved test still failing at HEAD" $? "$out" "scripts/tests/d.test.sh"
+
+[[ $fail -eq 0 ]] && echo "tdd-check: ok"
+exit $fail

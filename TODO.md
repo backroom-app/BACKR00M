@@ -1,0 +1,139 @@
+# To do
+
+One list for every chat. When a commit finishes or finds something here, update this file in that commit.
+Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirmed or answered.
+
+## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
+- [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
+- [ ] Scrubber glow (part of the Apple port).
+- [ ] Mini bar on the phone (owner hasn't seen it yet): buttons, expand, appear/disappear, center view.
+- [ ] Phone launch test to find which unported pieces crash the animation (needs the phone free).
+- [ ] Open/close Apple-exact: no black flash, art flies, single glass, correct sizing.
+- [ ] (?) Allow the fixed 0.6 s wait in the view model's flagged branch, or keep it unported?
+- [ ] (?) Private lineHeightMultiple call: add to the private stubs, or keep the stand-in?
+- [ ] Apple's real queue and lyrics in the player (owner, Nov 25): queue pieces ported; lyrics view and the queue's 4 buttons / history swipe come from the Music app (being fetched). Our 4 lyrics header buttons go away for now.
+- [ ] Go to Album / Go to Artist from the new player don't close it.
+- [ ] Add to Playlist from the new player opens full screen, should be half height.
+- [x] Open player grabber and content sat one status bar too low (spacing squeezed); fixed.
+- [ ] Playback bar grow/shrink not as smooth as the volume bar (paused: Apple Music's own scrubber replaces this one).
+
+## Library and album
+- [ ] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
+- [ ] A Queen song from Stats history won't play.
+- [ ] Yellow warnings and "deleted" songs after a fresh install.
+- [ ] (?) Disc album title shows the disc folder name: your library data has the right titles (checked Nov 24); which screen shows it?
+- [x] Album button wheel (Shuffle/Play/Download ↔ Artwork/Edit/Merge), see docs/HANDOFF-2026-11-24-album-wheel.md. Later maybe: free drag.
+- [ ] (?) Album edit draft (Nov 24): owner to review the Edit panel (half/full/dot, Album Info + Trim tabs, reorder, move songs, undo/redo, Save) and the Artwork cover mode (blur + Choose Photo / Paste Image). Not yet: per-disc artwork.
+- [ ] Later: Merge albums moves to Library (owner, Nov 24); the edit panel's merge button and the wheel's Merge go away then.
+- [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
+- [ ] Tag edits, merges and covers only refresh after restart.
+- [x] Files Play/Shuffle use the album view row.
+- [ ] (?) Tighter audio rows in Files: now the album view's row pitch (60.67, was 63). Owner to say if it needs to be tighter still (smaller covers?).
+- [x] Now Playing 3-dot showed a filled star on "Favorite"; every favorite star now comes from FavoriteSymbol (test + gate).
+- [x] Sharing a song or album says "Title: Artist" (was a dash).
+- [x] Stats, Song Info and artist page swipes: a quick flick changes the page (log shows refused swipes).
+- [x] Go to Artist / Album from Now Playing close Now Playing and open the page in Library (owner, Nov 24).
+- [x] Go to Album keeps the plain slide in (owner, Nov 24: zoom from the tile undone).
+- [x] Page swipes do nothing on a screen with one page.
+- [ ] Debug builds add 2 placeholder pages to every artist page for testing the swipe (ArtistPagePlaceholders); remove when done.
+- [x] Placeholder artist pages show fake albums and songs like a real page.
+- [x] Stats, Song Info and artist pages share one page swipe (PageSwipeDrag); artist pages now catch a page mid-slide too.
+- [x] Every sideways page swipe can be swung back and forth in one touch and cancelled by moving back before letting go (tested; gate blocks hand-made sideways swipes). Tour uses the same rule.
+- [ ] (?) Now Playing artwork / mini bar skip swipe has its own rule (Now Playing chat owns it).
+- [ ] After the next install (rides with the other chats' build): pull the phone touch log, rerun the Stats swipe replay, and look for "page swipe lost" lines (sideways swipes that never started).
+- [x] Library: pencil next to Recently Added turns into a checkmark while you drag albums into your own order; a sort button picks Recently Added, Title, Artist, Year or Custom (saved).
+- [x] Dragging an album near the top or bottom of the screen scrolls the Library (owner to check on phone).
+- [x] Favorites are saved in Favorites.json in the Music folder: a plain list of song paths (streamed songs by id).
+- [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
+- [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
+- [x] When an album's folder becomes empty, the app asks whether to delete it (EmptiedFolderPrompt).
+- [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
+- [x] Toolbar buttons are system (owner, Nov 24).
+- [ ] Toolbar spacing differs by screen.
+
+## Lyrics
+- [ ] (?) Owner to check on phone: Now Playing swipes closed (also with the album-page touch watcher on the window); meaning sheet has no repeated meanings and its text reaches the Genius button.
+- [ ] Lyrics load slowly.
+- [ ] Lyric meanings missing (Genius blocks the app): make them work.
+- [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
+
+## Search
+- [x] Search glass is one tested rule (SearchGlassModel): bar, loading circle, small results (keyboard up) or full results (keyboard down); drag bar and scrolling only when there is more to show.
+- [x] Lyrics tab searches lyrics saved for library songs (owner: a). Later: Genius through the Backroom server for all songs (b), library first then Genius (c).
+- [x] YouTube Music Direct installed from the personal GitHub moves to the Backroom account on launch (ModuleMoves), so Modules no longer says "Get" for it.
+- [ ] (?) Owner: "we shouldn't even have modules for that" (Audius / torrent search as search sources). Ask: block such modules, or drop module search sections from Search entirely?
+- [ ] Owner to check on phone: switcher in glass, rounder results glass, drag bar full screen, source titles no longer pinned bars.
+- [x] Custom search tried and dropped (owner, Nov 24): back on the system search bar. Results glass: no dividers, rounder, shows 5 rows; drag bar pulls it to full screen. Colored genre tiles removed.
+- [ ] (?) Modules button location (not beside the field); keyboard opens by default.
+
+## Settings
+- [x] Customization lives under General.
+- [x] Sheets use the system toolbar look (Nov 24).
+- [ ] Release builds show an empty Modules list.
+- [ ] Remove preview divider; system chevron; delete option red with trash icon.
+- [x] "Album artwork" page.
+- [x] Delete All Permanently is the bottom button; Regenerate Database replaces Manage Missing Songs.
+- [ ] (?) Metadata layout: option a or b?
+- [ ] (?) Changelog: delete, or just clean up?
+- [x] Files, Album Artwork, Merge, Deleted Songs and Regenerate Database moved from Settings to the Queue tab; Queue shows app storage (music, artwork, lyrics, caches, saved data, other) and has the Stats look. Owner to check on phone.
+
+## Modules and repos
+- [ ] Move built-in sources into 4 modules; users add trackers by link (waiting on your go).
+- [ ] (?) Web Catalog link still points to the old personal GitHub: OK to create a public backroom-app/web-catalog repo and move it?
+- [ ] (?) Which "geo"/"body" modules to remove; delete leftover Audius file?
+- [ ] Remove the old Google key from git history.
+
+## Create / backend / money
+- [ ] Test sign-up, sign-in, password reset and account deletion with a throwaway user.
+- [ ] Final upload lock: uploads finish through the server (waits on a phone build).
+- [ ] Supabase "Confirm email" and Cloudflare email hiding.
+- [ ] Emailit approval; credit top-up and auto-reload.
+- [ ] 30-day file warning emails and cleanup.
+- [ ] Unsubscribe link in marketing emails.
+- [ ] Later: Stripe, guest pass (30 days Pro, 1 GB), cloud-sync toggle at half price, yearly-default paywall, pay-as-you-go storage, share links, karaoke mode.
+- [ ] 7-day free trial, no card needed.
+- [ ] (?) Founder discount; album cap growing with storage.
+
+## Website (owner, Nov 25)
+- [x] Toolbar links always shown; no menu button.
+- [x] No banner peeking above the floating toolbar while scrolling.
+- [x] Line icons instead of emoji (gate).
+- [x] Dark like the app; system font (SF on Apple devices); glass toolbar shaped like the app's search bar.
+- [x] Download (App Store blue) and Join Discord buttons at Play/Shuffle size; floating support button removed.
+- [x] Join Discord opens the server invite.
+- [x] New site published Nov 26; it no longer shows unstyled to people who visited before.
+- [ ] (?) Where Download points before release.
+- [ ] Replace the "Keep your music close" feature tabs.
+- [x] Carousel instead of "App preview coming soon" (3 phone test screenshots for now).
+- [ ] Swap carousel screens for the owner's recordings (album art in them is real releases).
+- [ ] More sections, fuller like the reference.
+
+## App Store (paid Apple account: do last)
+- [ ] Sign in with Apple, submit, privacy link.
+- [ ] Release still ships the temporary crash capture.
+- [ ] {{EFFECTIVE_DATE}} in the legal files, at release.
+- [ ] (?) Mature-content answers for the age rating.
+
+## Tooling
+- [x] Hand-off reminder at 80% full (handoff-when-full.py).
+- [ ] Cold-read test of each handoff by a fresh Haiku.
+- [x] After each install Claude sends the build time, latest change and a check list (not shown in the app).
+- [ ] Spot stuck helpers (no progress for several minutes).
+- [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
+- [ ] Merge the `side` branch into create-backend.
+
+## Cache
+- [ ] Phone log (Nov 24 night): the library reloads every 1-2 s while nothing changes ("state apply albums" + albumIndexChanged, "album build skipped unchanged"). Find what keeps triggering it.
+- [x] Shared cache, saves, threads and state: 0 old-style places left
+- [ ] Album page: the full page takes 30-150 ms of main-thread work to build (proven Nov 24: a light first frame during the zoom made open "clean"). Find each piece of that work, move it off the main thread or cache it, so even the full page is instant (owner: "thread/cache is fucked up").
+- [ ] Artist pages take forever to load: cache them.
+- [x] Album header file info is cached (shared store, ready on first frame).
+- [ ] Review the whole app cache, including the user tapping immediately before data is ready: what is cached, how long, what happens on edge cases (owner: "the cache system is bad").
+
+## Buttons
+- [x] Standalone text buttons are universal; gate blocks plain ones (text-button-universal.py).
+- [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
+- [ ] Create tab: no button style yet (owner to design; likely black background, no album art). Its accent colors stay until then.
+- [x] No Done buttons; gate blocks them (no-done-button.sh).
+- [x] Song Info editing: Save only, no Cancel (owner, Nov 24).
+- [x] Album artwork listed 16*29 twice: stale artist-variant entries; now only albums with songs in the library show.

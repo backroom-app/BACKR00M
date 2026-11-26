@@ -41,101 +41,17 @@ struct SpeedPitchMenuContent: View {
     }
 }
 
-/// Speed + pitch as a real slider in an arrow-anchored popover. The menu
-/// host renders a Slider's labels but drops its track/thumb, so the
-/// continuous control lives here instead — opened from the 3-dot menus'
-/// Speed row. Same bindings as the menu version.
-struct SpeedPitchPopoverContent: View {
-    @ObservedObject private var player = MusicBackend.shared.player
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Capsule()
-                .fill(.white.opacity(0.35))
-                .frame(width: 36, height: 5)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
-            HStack {
-                Text("Speed")
-                    .font(.system(size: 13, weight: .semibold))
-                Spacer()
-                Text(String(format: "%.2fx", player.playbackRate))
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            Slider(
-                value: Binding(
-                    get: { Double(player.playbackRate) },
-                    set: { player.setPlaybackRate(Float($0)) }
-                ),
-                in: 0.5...2.0,
-                step: 0.05
-            ) {
-                Text("Playback Speed")
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .preferredColorScheme(.dark)
-    }
-}
-
 /// Real draggable sliders inside a context menu via the private
 /// `UICustomViewMenuElement` (the class Apple uses in Messages/Mail —
 /// SwiftUI can only render −/+ steppers in menus, custom views draw blank).
-/// Attach `StarSliderMenuHost` as a `.background` on an ANCESTOR of the
-/// star (its HStack): the interaction's gestures then see the long-press.
 /// NOTE: private API — fine for a personal build, never ship to the store.
-/// The star as a real `UIButton`: tap favorites, long-press shows the slider
-/// context menu. (A `UIContextMenuInteraction` parked on a background view
-/// never sees touches — the SwiftUI Button eats them — so the button itself
-/// must own the menu. `showsMenuAsPrimaryAction = false` keeps tap = toggle.)
+///
 /// "Disable colorful context menus" (default ON) also governs these
 /// UIKit menus: plain = white tint so rows render monochrome like
 /// Apple Music; off = inherit the tab tint (red/blue) again.
 func amrPlainMenusOn() -> Bool {
-    if UserDefaults.standard.object(forKey: "AMRModPlainContextMenus") == nil { return true }
-    return UserDefaults.standard.bool(forKey: "AMRModPlainContextMenus")
-}
-
-struct StarMenuButton: UIViewRepresentable {
-    var filled: Bool
-    var enabled: Bool
-    var onToggle: () -> Void
-
-    func makeUIView(context: Context) -> UIButton {
-        let button = UIButton(type: .system)
-        button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
-        button.backgroundColor = UIColor.white.withAlphaComponent(0.1)
-        button.layer.cornerRadius = 16
-        button.tintColor = amrPlainMenusOn() ? .white : nil
-        button.showsMenuAsPrimaryAction = false
-        button.addTarget(context.coordinator, action: #selector(Coordinator.tapped), for: .touchUpInside)
-        // Built ONCE. The deferred element re-runs its provider at every
-        // presentation, so sliders are always fresh — and, critically,
-        // nothing rebuilds the menu mid-drag (replacing .menu on every
-        // @Published tick is what made the thumb stutter and freeze).
-        button.menu = UIMenu(children: [
-            UIDeferredMenuElement.uncached { completion in
-                completion(SliderMenuBuilder.children())
-            },
-        ])
-        return button
-    }
-    func updateUIView(_ button: UIButton, context: Context) {
-        context.coordinator.onToggle = onToggle
-        let config = UIImage.SymbolConfiguration(pointSize: 17.5, weight: .regular)
-        button.setImage(UIImage(systemName: filled ? "star.fill" : "star", withConfiguration: config), for: .normal)
-        button.isEnabled = enabled
-        button.tintColor = amrPlainMenusOn() ? .white : nil
-    }
-    func makeCoordinator() -> Coordinator { Coordinator(onToggle: onToggle) }
-    final class Coordinator: NSObject {
-        var onToggle: () -> Void
-        init(onToggle: @escaping () -> Void) { self.onToggle = onToggle }
-        @objc func tapped() { onToggle() }
-    }
+    if FileDefaults.shared.object(forKey: "AMRModPlainContextMenus") == nil { return true }
+    return FileDefaults.shared.bool(forKey: "AMRModPlainContextMenus")
 }
 
 /// The full-player 3-dot menu as a real `UIButton` whose `UIMenu` hosts the
@@ -144,6 +60,11 @@ struct StarMenuButton: UIViewRepresentable {
 /// coordinator's latest snapshot — the menu itself is set once, so drags
 /// never stutter. NOTE: private API (`UICustomViewMenuElement`), personal
 /// builds only.
+enum AccessoryCircle {
+    static let fill = UIColor.white.withAlphaComponent(0.1)
+    static let diameter: CGFloat = 32
+}
+
 struct DotMenuButton: UIViewRepresentable {
     var favorited: Bool
     var enabled: Bool
@@ -160,8 +81,8 @@ struct DotMenuButton: UIViewRepresentable {
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
-        if !plain { button.backgroundColor = UIColor.white.withAlphaComponent(0.1) }
-        button.layer.cornerRadius = 16
+        if !plain { button.backgroundColor = AccessoryCircle.fill }
+        button.layer.cornerRadius = AccessoryCircle.diameter / 2
         button.tintColor = amrPlainMenusOn() || plain ? .white : nil
         let config = plain
             ? UIImage.SymbolConfiguration(pointSize: 16, weight: .bold)
@@ -216,13 +137,7 @@ struct DotMenuButton: UIViewRepresentable {
             // Ours first (top): extras, low priority for one-handed use.
             var rows: [UIMenuElement] = SliderMenuBuilder.children()
             let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
-            // A plain row that flips, like Favorite.
-            let animated = ModSettings.shared.animatedCovers
-                ? UIAction(title: "Turn Off Animated Cover", image: UIImage(systemName: "livephoto.slash")) { _ in
-                    ModSettings.shared.animatedCovers = false }
-                : UIAction(title: "Turn On Animated Cover", image: UIImage(systemName: "livephoto")) { _ in
-                    ModSettings.shared.animatedCovers = true }
-            rows.append(UIMenu(options: .displayInline, children: [info, animated]))
+            rows.append(UIMenu(options: .displayInline, children: [info]))
 
             // Apple's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
             // Suggest Less have nothing behind them here yet.
@@ -233,9 +148,8 @@ struct DotMenuButton: UIViewRepresentable {
                                       attributes: inLibrary ? .disabled : []) { _ in
                     DatabaseStore.addToLibrary([track]) })
             }
-            strip.append(self.favorited
-                ? UIAction(title: "Unfavorite", image: UIImage(systemName: "star.slash.fill")) { _ in self.onToggleFavorite() }
-                : UIAction(title: "Favorite", image: UIImage(systemName: "star.fill")) { _ in self.onToggleFavorite() })
+            strip.append(UIAction(title: FavoriteSymbol.actionTitle(self.favorited),
+                                  image: UIImage(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
             if let track {
                 strip.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up.fill")) { _ in
                     ShareKit.present(ShareKit.items(for: track)) })
@@ -307,6 +221,7 @@ struct PlayerDotMenuButton: View {
     var favorited: Bool = false
     var onToggleFavorite: (() -> Void)?
     var onAddToPlaylist: ((MediaItem) -> Void)?
+    var navRows: (() -> [UIMenuElement])? = nil
 
     @State private var infoTrackItem: MediaItem?
 
@@ -320,13 +235,18 @@ struct PlayerDotMenuButton: View {
             },
             onTrackInfo: {
                 if let track { infoTrackItem = track }
-            }
+            },
+            // The same menu as Now Playing's own ⋯ (owner: it looked wrong with the
+            // queue/lyrics open): without the track the Add/Favorite/Share strip
+            // shrank to a lone Favorite, and Go to Album/Artist were missing.
+            track: track,
+            navRows: navRows
         )
         .frame(width: 32, height: 32)
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
         // at the view's ideal size, never openable empty.
         .popover(item: $infoTrackItem) { track in
-            TrackInfoPopoverView(track: track)
+            TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs)
                 .presentationCompactAdaptation(.popover)
         }
     }
@@ -484,145 +404,5 @@ final class MenuSlidersView: UIView {
             player.setSleepTimer(minutes: mins)
         }
         refreshLabels()
-    }
-}
-
-/// Sleep timer slider in an arrow-anchored popover (same reason as speed:
-/// the menu host drops the slider track). Opened from the 3-dot menus'
-/// Sleep Timer row.
-struct SleepTimerPopoverContent: View {
-    @ObservedObject private var player = MusicBackend.shared.player
-
-    private var sliderMinutes: Double {
-        guard case .untilDate = player.sleepTimerMode,
-              let remaining = player.sleepTimerRemainingSeconds else {
-            return 30
-        }
-        return min(max(remaining / 60.0, 5), 240)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Capsule()
-                .fill(.white.opacity(0.35))
-                .frame(width: 36, height: 5)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
-            HStack {
-                Text("Sleep in")
-                    .font(.system(size: 13, weight: .semibold))
-                Spacer()
-                Text(sleepLabel)
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            Slider(
-                value: Binding(
-                    get: { sliderMinutes },
-                    set: { player.setSleepTimer(minutes: Int($0)) }
-                ),
-                in: 5...240,
-                step: 5
-            )
-            Button("End of Current Song") {
-                player.setSleepTimerEndOfTrack()
-            }
-            .font(.system(size: 14, weight: .medium))
-            if player.sleepTimerMode != .off {
-                Button("Turn Off Timer", role: .destructive) {
-                    player.setSleepTimer(minutes: nil)
-                }
-                .font(.system(size: 14, weight: .medium))
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .preferredColorScheme(.dark)
-    }
-
-    private var sleepLabel: String {
-        switch player.sleepTimerMode {
-        case .off:
-            return "off"
-        case .endOfCurrentTrack:
-            return "end of song"
-        case .untilDate:
-            guard let remaining = player.sleepTimerRemainingSeconds else { return "on" }
-            let mins = Int((remaining / 60).rounded())
-            if mins >= 60 {
-                return String(format: "%dh %02dm", mins / 60, mins % 60)
-            }
-            return "\(mins)m"
-        }
-    }
-}
-
-/// Sleep timer as a slider (5–240 min), mirroring the speed/pitch rows.
-/// Still offers End of Current Song + Off — a slider can't say those.
-struct SleepTimerMenuContent: View {
-    @ObservedObject private var player = MusicBackend.shared.player
-
-    private var sliderMinutes: Double {
-        guard case .untilDate = player.sleepTimerMode,
-              let remaining = player.sleepTimerRemainingSeconds else {
-            return 30
-        }
-        return min(max(remaining / 60.0, 5), 240)
-    }
-
-    var body: some View {
-        // Native adaptive Slider + the discrete choices a slider can't say.
-        Section("Minutes") {
-            Slider(
-                value: Binding(
-                    get: { sliderMinutes },
-                    set: { player.setSleepTimer(minutes: Int($0)) }
-                ),
-                in: 5...240,
-                step: 5
-            ) {
-                Text("Sleep in")
-            } minimumValueLabel: {
-                Text("5m")
-            } maximumValueLabel: {
-                Text("4h")
-            }
-            Text(sleepLabel)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
-        }
-        Button {
-            player.setSleepTimerEndOfTrack()
-        } label: {
-            HStack {
-                Text("End of Current Song")
-                Spacer()
-                if player.sleepTimerMode == .endOfCurrentTrack {
-                    Image(systemName: "checkmark")
-                }
-            }
-        }
-        if player.sleepTimerMode != .off {
-            Button("Turn Off Timer", role: .destructive) {
-                player.setSleepTimer(minutes: nil)
-            }
-        }
-    }
-
-    private var sleepLabel: String {
-        switch player.sleepTimerMode {
-        case .off:
-            return "off"
-        case .endOfCurrentTrack:
-            return "end of song"
-        case .untilDate:
-            guard let remaining = player.sleepTimerRemainingSeconds else { return "on" }
-            let mins = Int((remaining / 60).rounded())
-            if mins >= 60 {
-                return String(format: "%dh %02dm", mins / 60, mins % 60)
-            }
-            return "\(mins)m"
-        }
     }
 }

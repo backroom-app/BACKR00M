@@ -195,9 +195,12 @@ enum BackdropTuning {
     ///
     /// Default off. Remove once 45U has a fitted answer.
     nonisolated(unsafe) static let bleedReferenceFill: Bool = {
+        guard LaunchHooks.enabled else { return false }
+        #if DEBUG
         if let v = ProcessInfo.processInfo.environment["AMR_BLEED_REFERENCE_FILL"] {
             return v != "0" && v.lowercased() != "no" && v.lowercased() != "false"
         }
+        #endif
         return UserDefaults.standard.bool(forKey: "bleedReferenceFill")
     }()
     // Per-layer artwork-UV sample centres.
@@ -723,7 +726,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private var rtW = 0
     private var rtH = 0
 
-    private let lock = NSLock()
+    private let lock = Locked(())
     private var viewAspect: Float = 0.4621  // iPhone 13 portrait default
     private var drawableW: Int = 293
     private var drawableH: Int = 633
@@ -837,8 +840,6 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private var artworkMean: SIMD4<Float> = SIMD4(0.3, 0.3, 0.3, 0)
     /// Cached per artwork key, like luminance, so a texture-store hit restores it.
     private var meanByKey: [String: SIMD4<Float>] = [:]
-
-    private let textureStore = BackdropTextureStore()
 
     nonisolated(unsafe) private static var didLogFirstDraw = false
     nonisolated(unsafe) private static var didLogFirstGeometryDraw = false
@@ -1068,40 +1069,44 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// pre-baked — transform-only per frame afterwards).
     func prepareArtwork(key: String, image: UIImage?) {
         print("[BD] prepareArtwork key=\(key.prefix(40)) image=\(image != nil ? "ok" : "NIL")")
-        if let cached = textureStore.texture(for: key) {
+        if let cached = BackdropTextures.cached(key) {
             // Restore the target for a cached artwork, or pass 2 would stay off
             // on every return to a track whose textures are still in the store.
-            lock.lock()
-            if let lum = luminanceByKey[key] {
-                artworkLuminance = lum
-                treatmentTarget = BackdropTuning.treatmentIntensityTarget(forLuminance: lum)
-                let s = BackdropTuning.scrimOpacities(forLuminance: lum)
-                lighteningScrim = s.lighten
-                darkeningScrim = s.darken
-                if let m = meanByKey[key] { artworkMean = m }
+            lock.withLock { _ in
+                if let lum = luminanceByKey[key] {
+                    artworkLuminance = lum
+                    treatmentTarget = BackdropTuning.treatmentIntensityTarget(forLuminance: lum)
+                    let s = BackdropTuning.scrimOpacities(forLuminance: lum)
+                    lighteningScrim = s.lighten
+                    darkeningScrim = s.darken
+                    if let m = meanByKey[key] { artworkMean = m }
+                }
+                if let p = paletteByKey[key] { palette = p }
+                if let v = verticalDeltaByKey[key] { artworkVerticalDelta = v }
             }
-            if let p = paletteByKey[key] { palette = p }
-            if let v = verticalDeltaByKey[key] { artworkVerticalDelta = v }
-            lock.unlock()
             swapTextures(new: cached)
             return
         }
-        DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+        Work.later(.high) { [weak self] in
             guard let self else { return }
             let texs = self.buildBlurredTextures(image: image, key: key)
             print("[BD] blurredTextures result=\(texs != nil ? "ok(3)" : "NIL")")
-            if let texs { self.textureStore.store(texs, for: key) }
+            if let texs { BackdropTextures.put(texs, for: key) }
             let pal = Self.extractPalette(from: image)
             let vd = Self.verticalDelta(from: image)
-            self.lock.lock()
-            self.palette = pal
-            self.paletteByKey[key] = pal
-            self.artworkVerticalDelta = vd
-            self.verticalDeltaByKey[key] = vd
-            if self.paletteByKey.count > 24 { self.paletteByKey.removeAll() }
-            if self.verticalDeltaByKey.count > 24 { self.verticalDeltaByKey.removeAll() }
-            self.lock.unlock()
+            self.storeArtworkAnalysis(key: key, palette: pal, verticalDelta: vd)
             self.swapTextures(new: texs ?? [self.grayTexture, self.grayTexture, self.grayTexture])
+        }
+    }
+
+    private func storeArtworkAnalysis(key: String, palette pal: [SIMD4<Float>], verticalDelta vd: Float) {
+        lock.withLock { _ in
+            palette = pal
+            paletteByKey[key] = pal
+            artworkVerticalDelta = vd
+            verticalDeltaByKey[key] = vd
+            if paletteByKey.count > 24 { paletteByKey.removeAll() }
+            if verticalDeltaByKey.count > 24 { verticalDeltaByKey.removeAll() }
         }
     }
 
@@ -1344,9 +1349,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
 
     /// Real-track spectrum source for the decoded pulse/saturation hooks.
     func setAudioEnvelope(_ e: AudioEnvelope?) {
-        lock.lock()
-        envelope = e
-        lock.unlock()
+        lock.withLock { _ in
+            envelope = e
+        }
     }
 
     /// Playback clock sync from the coordinator (snaps on seeks/track change;
@@ -1355,29 +1360,29 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// so the caller only needs to snap it on a real discontinuity (track
     /// change / seek) rather than feeding it every SwiftUI update.
     func syncPlayback(playing: Bool, time: Double? = nil) {
-        lock.lock()
-        if let time { playbackT = time }
-        playbackActive = playing
-        lock.unlock()
+        lock.withLock { _ in
+            if let time { playbackT = time }
+            playbackActive = playing
+        }
     }
 
     /// Decoded pinch pass driver (pinch_vertex / mask_pinch_fragment).
     /// Sets the TARGET; draw() eases pinchMix toward it (smooth engage +
     /// spring-back on release).
     func setPinchTarget(_ v: Float) {
-        lock.lock()
-        pinchTarget = max(0, min(1, v))
-        lock.unlock()
+        lock.withLock { _ in
+            pinchTarget = max(0, min(1, v))
+        }
     }
 
     private func swapTextures(new: [MTLTexture]) {
-        lock.lock()
-        if texNew.first !== new.first {
-            texOld = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
-            texNew = new
-            transition = 0  // blended_fragment fades old -> new
+        lock.withLock { _ in
+            if texNew.first !== new.first {
+                texOld = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
+                texNew = new
+                transition = 0  // blended_fragment fades old -> new
+            }
         }
-        lock.unlock()
     }
 
     /// Downsample + pre-blur once — Apple's exact pipeline: artwork rastered
@@ -1555,27 +1560,27 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         let scrim = analysisOK
             ? BackdropTuning.scrimOpacities(forLuminance: lum)
             : (lighten: Float(0), darken: Float(0))
-        lock.lock()
-        artworkLuminance = lum
-        treatmentTarget = target
-        lighteningScrim = scrim.lighten
-        darkeningScrim = scrim.darken
-        artworkMean = mean
-        // Cache only ACCEPTED analyses. The texture-store hit path derives the
-        // treatment target straight from the cached value, so caching a rejected
-        // artwork (lum 0) would later restore it as a maximal treatment.
-        if analysisOK {
-            luminanceByKey[key] = lum
-            meanByKey[key] = mean
-        } else {
-            luminanceByKey.removeValue(forKey: key)
-            meanByKey.removeValue(forKey: key)
+        lock.withLock { _ in
+            artworkLuminance = lum
+            treatmentTarget = target
+            lighteningScrim = scrim.lighten
+            darkeningScrim = scrim.darken
+            artworkMean = mean
+            // Cache only ACCEPTED analyses. The texture-store hit path derives the
+            // treatment target straight from the cached value, so caching a rejected
+            // artwork (lum 0) would later restore it as a maximal treatment.
+            if analysisOK {
+                luminanceByKey[key] = lum
+                meanByKey[key] = mean
+            } else {
+                luminanceByKey.removeValue(forKey: key)
+                meanByKey.removeValue(forKey: key)
+            }
+            if luminanceByKey.count > 24 {
+                luminanceByKey.removeAll()
+                meanByKey.removeAll()
+            }
         }
-        if luminanceByKey.count > 24 {
-            luminanceByKey.removeAll()
-            meanByKey.removeAll()
-        }
-        lock.unlock()
         print("[BD-TREAT] artwork luminance=\(String(format: "%.3f", lum)) "
               + "intensityTarget=\(String(format: "%.3f", target)) "
               + "treatSat=\(BackdropTuning.treatmentVibrancy) "
@@ -1673,32 +1678,31 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
         if size.width > 0, size.height > 0 {
-            lock.lock()
-            viewAspect = Float(size.width / size.height)
-            // MEASURED raster: SQUARE (whole cover — no side-crop keeps the
-            // field warm like Apple's 448pt quad), /8 (~148px) + edge-clamp.
-            // Decoded raster: (w+3)>>2, (h+3)>>2 — full-screen aspect at /4
-            // (no square squeeze) so the blurred cover keeps its own colour
-            // layout (top band stays top band) instead of being re-shaped.
-            drawableW = max(48, Int((size.width + 3) / 4))
-            drawableH = max(48, Int((size.height + 3) / 4))
-            lock.unlock()
+            lock.withLock { _ in
+                viewAspect = Float(size.width / size.height)
+                // MEASURED raster: SQUARE (whole cover — no side-crop keeps the
+                // field warm like Apple's 448pt quad), /8 (~148px) + edge-clamp.
+                // Decoded raster: (w+3)>>2, (h+3)>>2 — full-screen aspect at /4
+                // (no square squeeze) so the blurred cover keeps its own colour
+                // layout (top band stays top band) instead of being re-shaped.
+                drawableW = max(48, Int((size.width + 3) / 4))
+                drawableH = max(48, Int((size.height + 3) / 4))
+            }
         }
     }
 
-    func draw(in view: MTKView) {
-        // The panel stays in the view hierarchy while the popup is closed (and
-        // the window survives backgrounding): running the two full-screen
-        // pass-1 renders for a hidden view is pure waste. The engine clocks
-        // still advance (so the field phase and any in-flight artwork
-        // crossfade progress exactly as they did when every frame rendered),
-        // but ALL GPU work is skipped until the view is actually on screen —
-        // LNPopupController unhides the content view the moment a drag/open
-        // starts, so the backdrop is live for the reveal and idle the rest of
-        // the time. MTKView's display link drives draw on the main run loop;
-        // tell the compiler so the UIKit visibility walk is a checked access.
-        let visible = MainActor.assumeIsolated { Self.isVisible(view) }
-        lock.lock()
+    private struct DrawFrame {
+        let u: BackdropUniforms
+        let pbuf: PanacheUniformBuffer
+        let instrumenting: Bool
+        let ovrSig: String
+        let dom: SIMD4<Float>
+        let coverSat: Float
+        let new: [MTLTexture]
+        let old: [MTLTexture]
+    }
+
+    private func drawLocked(in view: MTKView, visible: Bool) -> DrawFrame? {
         // Apple advances the engine clock by exactly 1/60 per frame.
         engineTime += BackdropTuning.fixedDt
         if transition < 1 {
@@ -1710,8 +1714,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
         if playbackActive { playbackT += BackdropTuning.fixedDt }
         guard visible else {
-            lock.unlock()
-            return
+            return nil
         }
         if !Self.didLogFirstDraw {
             Self.didLogFirstDraw = true
@@ -1793,18 +1796,24 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // and showed up as a laggy backdrop. The whole override channel (and the
         // GPU probe below) is now gated behind -AMR-instrument, so a normal run
         // pays nothing for it.
-        let instrumenting = UserDefaults.standard.bool(forKey: "AMR-instrument")
+        #if DEBUG
+        let instrumenting = LaunchHooks.flag("AMR-instrument")
         var ovr: [String: Any] = [:]
         if instrumenting { ovr = UserDefaults.standard.dictionaryRepresentation() }
+        #else
+        let instrumenting = false
+        let ovr: [String: Any] = [:]
+        #endif
         // LIVE OVERRIDE FILE, always available (ROUND 42V). It used to be gated behind
         // -AMR-instrument, so ANY live sweep required a console launch — and killing
         // that launch is what terminated the app and black-screened the phone. Re-read
         // only when the file's mtime changes (a stat every 30 frames is free), and only
         // honour it at all when the file says so itself: a stale file from an old sweep
         // must never quietly change a normal run (that footgun cost a whole round).
+        #if DEBUG
         overrideTick += 1
         if overrideTick % 30 == 0 || !overrideSeen {
-            if let uf = Self.unifOverrideFile,
+            if LaunchHooks.enabled, let uf = Self.unifOverrideFile,
                let attrs = try? FileManager.default.attributesOfItem(atPath: uf.path),
                let stamp = attrs[.modificationDate] as? Date, stamp != lastOverrideStamp {
                 lastOverrideStamp = stamp
@@ -1825,6 +1834,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                 overrideSeen = true
             }
         }
+        #endif
         // time: raw monotonic seconds — Apple feeds a timeline-driven value
         // (TimelinesDriver); raw time is the closest no-guess input.
         pbuf.set(Float(engineTime), PanacheField.time)
@@ -2254,6 +2264,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         //   -AMR-blendWave      V   blend weight override (Wave/Orb/Hero/
         //                            Background/Faded/Refinement)
         // Overrides were read at the top of the fill (launch args + live file).
+        #if DEBUG
         let ovrKeys = ovr.keys.filter { $0.hasPrefix("AMR-") }.sorted()
         let ovrSig = ovrKeys.isEmpty ? "none"
             : ovrKeys.map { "\($0)=\(ovr[$0] as? String ?? "?")" }.joined(separator: " ")
@@ -2279,6 +2290,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                                           "Refinement": PanacheField.blendRefinement]
             if let off = blendMap[String(key.dropFirst("AMR-blend".count))] { pbuf.set(f, off) }
         }
+        #else
+        let ovrSig = "none"
+        #endif
         if !Self.didLogPanacheDraw {
             Self.didLogPanacheDraw = true
             pbuf.withBlockBytes { raw in
@@ -2293,7 +2307,30 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
         let new = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
         let old = texOld.isEmpty ? [grayTexture, grayTexture, grayTexture] : texOld
-        lock.unlock()
+        return DrawFrame(u: u, pbuf: pbuf, instrumenting: instrumenting, ovrSig: ovrSig, dom: dom, coverSat: coverSat, new: new, old: old)
+    }
+
+    func draw(in view: MTKView) {
+        // The panel stays in the view hierarchy while the popup is closed (and
+        // the window survives backgrounding): running the two full-screen
+        // pass-1 renders for a hidden view is pure waste. The engine clocks
+        // still advance (so the field phase and any in-flight artwork
+        // crossfade progress exactly as they did when every frame rendered),
+        // but ALL GPU work is skipped until the view is actually on screen —
+        // LNPopupController unhides the content view the moment a drag/open
+        // starts, so the backdrop is live for the reveal and idle the rest of
+        // the time. MTKView's display link drives draw on the main run loop;
+        // tell the compiler so the UIKit visibility walk is a checked access.
+        let visible = MainActor.assumeIsolated { Self.isVisible(view) }
+        guard let frame = lock.withLock({ _ in drawLocked(in: view, visible: visible) }) else { return }
+        let u = frame.u
+        let pbuf = frame.pbuf
+        let instrumenting = frame.instrumenting
+        let ovrSig = frame.ovrSig
+        let dom = frame.dom
+        let coverSat = frame.coverSat
+        let new = frame.new
+        let old = frame.old
 
         guard let commandBuffer = queue.makeCommandBuffer() else { return }
         var uniforms = u
@@ -2301,7 +2338,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // ---- PANACHE DIRECT PATH (ROUND 40): Apple's own gs4 shaders, verbatim
         // metallib, 688-byte uniform block at reflected offsets. One fullscreen
         // draw straight to the drawable; no artwork texture anywhere in the path.
-        if BackdropTuning.panacheEnabled, !(instrumenting && UserDefaults.standard.bool(forKey: "AMR-nopanache")), let direct = panacheDirectPipeline {
+        if BackdropTuning.panacheEnabled, !(instrumenting && LaunchHooks.flag("AMR-nopanache")), let direct = panacheDirectPipeline {
             if let drawable = view.currentDrawable {
                 let rp = MTLRenderPassDescriptor()
                 rp.colorAttachments[0].texture = drawable.texture
@@ -2507,28 +2544,23 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     }
 }
 
-/// Small LRU-ish cache of pre-blurred backdrop textures (bounded: a 256x256
-/// rgba texture is 256KB, so even 12 entries are trivial).
-final class BackdropTextureStore: @unchecked Sendable {
-    private let lock = NSLock()
-    private var order: [String] = []
-    private var cache: [String: [MTLTexture]] = [:]
-    private let capacity = 12
-
-    func texture(for key: String) -> [MTLTexture]? {
-        lock.lock(); defer { lock.unlock() }
-        return cache[key]
+enum BackdropTextures {
+    private final class Box {
+        let textures: [MTLTexture]
+        init(_ textures: [MTLTexture]) { self.textures = textures }
     }
 
-    func store(_ tex: [MTLTexture], for key: String) {
-        lock.lock(); defer { lock.unlock() }
-        if cache[key] == nil {
-            order.append(key)
-            while order.count > capacity {
-                cache.removeValue(forKey: order.removeFirst())
-            }
-        }
-        cache[key] = tex
+    private static func key(_ name: String) -> ImageKey {
+        ImageKey(source: .id(name), pixels: 0, variant: .backdropTextures)
+    }
+
+    static func cached(_ name: String) -> [MTLTexture]? {
+        (ImageStore.shared.cached(key(name))?.object as? Box)?.textures
+    }
+
+    static func put(_ textures: [MTLTexture], for name: String) {
+        let cost = textures.reduce(0) { $0 + $1.allocatedSize }
+        ImageStore.shared.put(ImagePayload(object: Box(textures), cost: cost), for: key(name))
     }
 }
 
@@ -2644,7 +2676,7 @@ struct AppleBackdropView: UIViewRepresentable {
             let build = BackdropBuildInput(device: device,
                                            pixelFormat: pixelFormat,
                                            displayScale: displayScale)
-            Task.detached(priority: .userInitiated) {
+            Work.later(.userInitiated) {
                 let renderer = build.device.flatMap {
                     BackdropRenderer(device: $0, pixelFormat: build.pixelFormat,
                                      displayScale: build.displayScale)
@@ -2709,7 +2741,7 @@ struct AppleBackdropView: UIViewRepresentable {
             // A restored session keeps the cover path from a previous install's data
             // container; rebase it onto the live Artwork folder (else: gray default).
             if let url = ArtworkStore.rebasedArtworkURL(url), url.isFileURL {
-                return UIImage(contentsOfFile: url.path)
+                return await ArtworkLoader.uiImage(from: url)
             }
             if key == fallback, !fallback.isEmpty, let asset = UIImage(named: fallback) {
                 return asset
@@ -2767,13 +2799,13 @@ struct AppleBackdropView: UIViewRepresentable {
                   let urlA = URL(string: a), let urlB = URL(string: b) else {
                 return false
             }
-            return await Task.detached(priority: .utility) { () -> Bool in
+            return await Work.background(.utility) { () -> Bool in
                 guard let dataA = try? Data(contentsOf: urlA),
                       let dataB = try? Data(contentsOf: urlB) else {
                     return false
                 }
                 return dataA == dataB
-            }.value
+            }
         }
     }
 }

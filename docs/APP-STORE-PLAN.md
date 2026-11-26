@@ -10,15 +10,18 @@ Date: Nov 8, 2026. Status: plan only, nothing built yet.
   build this means:
   - the bundled `youtubeMusicDirect` module moves out of the binary into a repo;
   - the Home tab's tracker data (ArtistGrid) becomes a repo;
-  - the core features that call Apple's private web API need either the official Apple Music API
-    (developer token, MusicKit) or a repo. Those are search suggestions, album facts and notes, and
-    animated covers.
+  - **everything in the Search tab becomes an importable repo (decided Nov 12 2026).** That covers all
+    the Apple private web API uses (search suggestions, search ranking, artist pages, playlist pages,
+    artist logos, album and artist facts, animated covers) and every catalog source behind Search
+    (Apple/iTunes lookup, Deezer, Audius, Genius bios). The store build with no repos installed searches
+    only the local library. The module contract needs new host calls first: today it supports only
+    `searchTracks`, stream/download URLs and animated artwork.
 - **Private APIs: accepted risk** (owner's call). Note that App Review checks with an automated symbol
   scan, so intent doesn't factor in. If a build is rejected under 2.5.1, the LNPopup obfuscated names and
   `_UIPortalView` are where to look first.
 - **JSON presets: far future.** Out of scope for now.
 
-## 1. Read this first: review blockers
+## 1. Review blockers
 
 These are the things App Review is most likely to reject on, in order of risk. The backend work below
 doesn't fix any of them, so decide on these (or on a different distribution path) before building it.
@@ -61,9 +64,11 @@ doesn't fix any of them, so decide on these (or on a different distribution path
 - [ ] Sign in with Apple. Required if any other social login is offered (4.8). Also the simplest primary login.
 - [ ] In-app account deletion (5.1.1(v)). Deletes the Supabase user and their R2 objects through an Edge Function.
 - [ ] `ITSAppUsesNonExemptEncryption = NO` (HTTPS only).
-- [ ] A real bundle id under team `LZ47QLAB4J` (today it's `music.replica`), app icon, launch screen, version and build numbers.
-- [ ] Release config: strip debug hooks (`AMR_AUTOALBUM`, the snapshot rigs, the `amr-tx.log` and `amr-blink.log` writers, the `DebugSnapshot` gesture).
+- [ ] A real bundle id under team `LZ47QLAB4J` (Release uses `backroom.backroom.backroom`), app icon, launch screen, version and build numbers.
+- [x] Release config: strip debug hooks (`AMR_AUTOALBUM`, the snapshot rigs, the `amr-tx.log` and `amr-blink.log` writers, the `DebugSnapshot` gesture).
 - [ ] The MusicKit entitlement is commented out in `project.yml`. Keep it that way unless MusicKit is actually used.
+- [ ] Global availability (owner, Nov 13 2026). EU listing needs DSA "trader" status once the app earns money, which publishes an address, phone and email on the EU product page: use a virtual-office address and a separate phone/email, never home.
+- [ ] Enroll the developer account as an organization (LLC + free D-U-N-S number) so the store shows the company name, not the owner's legal name. Use a registered-agent address for anything public (DMCA agent, any later EU listing).
 
 ## 3. Backend architecture
 

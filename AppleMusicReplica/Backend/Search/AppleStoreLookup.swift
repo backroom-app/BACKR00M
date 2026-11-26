@@ -1,79 +1,94 @@
 import Foundation
 import os
 
-/// Turns Apple store ids into playable, fully-described rows.
-///
-/// `AppleSearchRanking` reads Apple's own ordering off the server-rendered
-/// search page and hands back the ids in that order — but the page carries
-/// nothing else. Measured on its 493 KB payload: no `previewUrl`, no `.m4a`, no
-/// `playParams`, and no album, year, genre or duration for songs. Only title,
-/// `"Song · Artist"`, artwork and the id.
-///
-/// The public lookup endpoint fills that in — one id becomes a row with album,
-/// duration, genre, year, 600 px artwork and the 30-second preview — and it
-/// takes comma-separated batches, so a whole search page of ids costs a single
-/// request.
-///
-/// This is what makes Apple's *ranking* reachable as Apple's *rows*. The case
-/// that proves it: Apple's page ranks `Blinding Lights` — The Weeknd first, and
-/// it does so using store id `1488408568`, a pressing the search API does not
-/// return at all. The API's own copies of the song sit at positions 8, 9, 13,
-/// 16 and 20, behind a remix and three covers, because its relevance model is
-/// not the app's. So the id Apple actually ranked can only become a row this
-/// way — and its metadata then wins the merged row, because Apple describes a
-/// song better than anyone else we query and `CatalogMerge` picks the row on
-/// metadata. The canonical album, duration and artwork show up, while playback
-/// is still chosen separately by `PlaybackResolver`.
 @MainActor
 final class AppleStoreLookup {
     static let shared = AppleStoreLookup()
 
-    /// Ids repeat heavily across searches (the same song is Apple's top result
-    /// for a dozen queries), so this cache is what keeps the second search free.
-    private var cache = LRUCache<String, MediaItem>(limit: 400)
+    private static let batchSize = 50
+    private nonisolated static let freshFor: TimeInterval = 7 * 24 * 60 * 60
 
-    private init() {}
+    typealias Ask = @MainActor ([String]) async throws -> [[String: Any]]
 
-    /// Rows for these store ids, in the order given. Ids Apple no longer serves
-    /// — pulled releases, other storefronts' exclusives — come back absent
-    /// rather than as an error, and `known` skips ids we already hold a row for.
-    func rows(for ids: [String], excluding known: Set<String> = []) async -> [MediaItem] {
-        let wanted = ids.filter { !$0.isEmpty && !known.contains($0) }
-        let missing = wanted.filter { cache.peek($0) == nil }
-        if !missing.isEmpty {
-            for (id, item) in await fetch(missing) { store(item, for: id) }
-        }
-        return wanted.compactMap { cache.value(for: $0) }
-    }
+    private let items: Store<String, MediaItem?>
+    private let ask: Ask
 
-    private func store(_ item: MediaItem, for id: String) {
-        cache.set(item, for: id)
-    }
+    private struct Unanswered: Error {}
 
-    /// Look the ids up. Batched because the endpoint is happy with far more
-    /// than we ever send — 60 ids in one call was measured at 200 — and because
-    /// requests to Apple are a budget, not a free resource.
-    private func fetch(_ ids: [String]) async -> [String: MediaItem] {
+    private struct Answer {
         var found: [String: MediaItem] = [:]
-        for batch in stride(from: 0, to: ids.count, by: 50).map({ Array(ids[$0..<min($0 + 50, ids.count)]) }) {
-            var components = URLComponents(string: "https://itunes.apple.com/lookup")!
-            components.queryItems = [URLQueryItem(name: "id", value: batch.joined(separator: ","))]
-            guard let url = components.url,
-                  let payload = try? await SearchHTTP.jsonObject(url) as? [String: Any],
-                  let results = payload["results"] as? [[String: Any]] else { continue }
+        var unanswered: Set<String> = []
+    }
+
+    @MainActor
+    private final class Batch {
+        var task: Task<Answer, Never>?
+    }
+
+    private convenience init() {
+        self.init(items: Store(StorePolicy(
+            name: "AppleStoreRows",
+            version: 1,
+            memoryLimit: 400,
+            isFresh: { _, age in age < AppleStoreLookup.freshFor }
+        ))) { ids in
+            try await ITunesProvider.results(.lookup, ["id": ids.joined(separator: ",")], what: "store ids")
+        }
+    }
+
+    init(items: Store<String, MediaItem?>, ask: @escaping Ask) {
+        self.items = items
+        self.ask = ask
+    }
+
+    func rows(for ids: [String]) async -> [MediaItem] {
+        let wanted = ids.filter { !$0.isEmpty }
+        let missing = wanted.filter { id in
+            if case .fresh = items.cached(id) { return false }
+            return !items.isLoading(id)
+        }
+        let batch = Batch()
+        var rows: [String: MediaItem] = [:]
+        for id in wanted {
+            if case .fresh(let hit) = items.cached(id) { rows[id] = hit; continue }
+            do {
+                rows[id] = try await items.value(id) { _ in
+                    if batch.task == nil { batch.task = Task { await self.fetch(missing) } }
+                    let answer = await batch.task?.value ?? Answer()
+                    if answer.unanswered.contains(id) { throw Unanswered() }
+                    return answer.found[id]
+                }
+            } catch is Unanswered {
+                rows[id] = items.cached(id).value ?? nil
+            } catch {
+                continue
+            }
+        }
+        return wanted.compactMap { rows[$0] }
+    }
+
+    private func fetch(_ ids: [String]) async -> Answer {
+        var answer = Answer()
+        for batch in stride(from: 0, to: ids.count, by: Self.batchSize).map({ Array(ids[$0..<min($0 + Self.batchSize, ids.count)]) }) {
+            let results: [[String: Any]]
+            do {
+                results = try await ask(batch)
+            } catch {
+                os_log(.info, "[AppleLookup] lookup failed for %d id(s): %{public}@", batch.count, error.localizedDescription)
+                answer.unanswered.formUnion(batch)
+                continue
+            }
 
             for entry in results {
-                // The lookup happily returns albums and artists too; only songs
-                // are rows.
                 guard (entry["kind"] as? String) == "song",
                       let item = ITunesProvider.item(from: entry),
                       let storeID = item.appleStoreID else { continue }
-                found[storeID] = item
+                answer.found[storeID] = item
             }
         }
-        if found.isEmpty {
+        if answer.found.isEmpty {
             os_log(.info, "[AppleLookup] no rows for %d id(s)", ids.count)
         }
-        return found
+        return answer
     }
 }

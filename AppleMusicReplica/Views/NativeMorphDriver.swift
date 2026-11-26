@@ -153,9 +153,12 @@ import UIKit
     /// it on to A/B it: AMR_ZOOM_OPEN=1, or
     /// `defaults write <bundle> zoomOpen -bool YES`.
     nonisolated(unsafe) static let zoomOpenEnabled: Bool = {
+        guard LaunchHooks.enabled else { return false }
+        #if DEBUG
         if let v = ProcessInfo.processInfo.environment["AMR_ZOOM_OPEN"] {
             return v != "0" && v.lowercased() != "no" && v.lowercased() != "false"
         }
+        #endif
         if UserDefaults.standard.object(forKey: "zoomOpen") != nil {
             return UserDefaults.standard.bool(forKey: "zoomOpen")
         }
@@ -920,6 +923,23 @@ final class AMRFlightCover: NSObject {
 
     @objc static func isFullBleedNow() -> Bool {
         MainActor.assumeIsolated { FrameVideoSource.fullBleedActive }
+    }
+
+    /// The current cover frame's average colour, darkened: what Apple's tall-cover open shows
+    /// beside the narrow art (its blurred backdrop), where ours showed the box's black.
+    @objc static func flightBoxColor() -> UIColor? {
+        MainActor.assumeIsolated {
+            guard let url = flightVideoURL(), let frame = FrameVideoSource.latestFrames[url] else { return nil }
+            var px = [UInt8](repeating: 0, count: 4)
+            guard let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+            ctx.interpolationQuality = .medium
+            ctx.draw(frame, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            let dim: CGFloat = 0.35   // eyeballed against Apple's Pink Tape open, frames 88-95
+            return UIColor(red: CGFloat(px[0]) / 255 * dim, green: CGFloat(px[1]) / 255 * dim,
+                           blue: CGFloat(px[2]) / 255 * dim, alpha: 1)
+        }
     }
 
     @objc static func isPlayingNow() -> Bool {

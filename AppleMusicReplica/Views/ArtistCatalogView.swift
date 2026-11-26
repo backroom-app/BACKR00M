@@ -1,0 +1,925 @@
+import TrackerKit
+import SwiftUI
+
+// MARK: - Artist catalog (tracker)
+
+/// One artist's tracker: the eras of unreleased/comps/yedits as sections of
+/// playable rows. The tracker payload is ~6 MB, so it arrives through the
+/// kit's ETag cache — reopening costs nothing within the freshness window.
+/// Every shown track's link is resolved up front (bounded TaskGroup, cached
+/// by stableID) while a "Checking links i/n…" progress state runs, so the
+/// list only ever shows rows that PLAY; tapping a row starts it instantly.
+struct ArtistCatalogView: View {
+    let artist: Artist
+    /// "Go to Album" from a playing Tracker stream passes the row's era
+    /// here so the tracker jumps straight to it once content loads. Nil =
+    /// normal top-of-tracker entry.
+    var jumpToEra: String? = nil
+
+    @State private var response: V3Response?
+    @State private var loading = true
+    @State private var failure: String?
+    /// The whole-tracker resolve pass (REQ: no unplayable rows on screen).
+    /// It flattens the tracker to ONE list of row keys up front (eras, or the
+    /// flat representation grouped under their era name), resolves every row
+    /// through the bounded TaskGroup, and only when the pass finishes does
+    /// the list appear — EXCLUDING the rows whose resolve failed.
+    @State private var checkedCount = 0
+    @State private var checkingTotal = 0
+    /// stableID → resolved direct audio URL. Lives as long as the screen, so
+    /// re-taps and era switches reuse resolutions instead of re-requesting.
+    @State private var resolvedURLs: [String: URL] = [:]
+    /// stableIDs whose resolve came back dead — those rows are EXCLUDED from
+    /// the list entirely (the REQ's point).
+    @State private var failedTrackIDs: Set<String> = []
+    /// Eras whose per-era resolve pass finished (`eraName` set). The list
+    /// shows ALL era sections instantly on tracker load — every row's true
+    /// state just isn't known yet. Sections resolve lazily: the visible
+    /// ones first (top-down), so a big tracker paints in ~2s and fills in.
+    @State private var resolvedEraNames: Set<String> = []
+    /// stableIDs currently being resolved (started, no answer yet) — rows
+    /// in this state render the spinner row instead of the gray ghost.
+    @State private var resolvingIDs: Set<String> = []
+    /// True only once a resolve pass finished WITHOUT cancellation. Until
+    /// then the list stays hidden: cancelled (or unstarted) rows have no
+    /// URL to play, and the REQ is that nothing on screen can be unplayable.
+    @State private var checkingComplete = false
+    @State private var playbackFailure: String?
+    @ObservedObject private var downloader = OfflineDownloadManager.shared
+    /// This artist's own search. The trackers run to thousands of rows (Kanye
+    /// mints 9,587), so finding one song is scrolling — unless the field is
+    /// pinned above the list, which is what this is: it filters the rows this
+    /// screen already resolved, artist-specific by construction.
+    @State private var filter = ""
+    /// One-shot jump guard: the era scroll fires once when the catalog
+    /// first appears (the resolve pass owns the screen before that).
+    @State private var didJumpToEra = false
+    /// Offline-downloader select mode: a trailing Select button toggles it,
+    /// rows trade their (removed) per-song download buttons for checkmarks,
+    /// and Download exports the checked set. Era "Download Era" buttons stay.
+    @State private var selectMode = false
+    @State private var selectedIDs: Set<String> = []
+    /// Era download confirmation: the era's rows with everything preselected.
+    @State private var eraConfirm: EraDownloadConfirm?
+    @StateObject private var model = CatalogRegroupModel()
+
+    /// One display row of the catalog — an era's track plus the identity
+    /// pieces its UI needs. `id` is the ROW identity (era name + position +
+    /// stableID): Kanye's tracker mints 629 duplicate `stableID`s across 43
+    /// of 48 eras (two versions of one song share a primary LINK → same
+    /// hash), so the stableID alone cannot key a ForEach. Suffixing the era
+    /// and the position within the filtered rows keeps every id unique and
+    /// SURVIVES REORDERS (an inserted row re-keys the rows after it —
+    /// acceptable at load time; the era name anchors it between reloads).
+    struct CatalogRow: Identifiable, Sendable {
+        let eraName: String
+        let coverURL: URL?
+        let track: V3Track
+        let indexInEra: Int
+        var id: String { "\(eraName)#\(indexInEra)#\(track.stableID)" }
+    }
+
+    /// Era download confirmation payload: the era plus its playable rows.
+    /// The confirm sheet preselects every row; Confirm exports the checked set.
+    struct EraDownloadConfirm: Identifiable {
+        let eraName: String
+        let rows: [CatalogRow]
+        var id: String { eraName }
+    }
+
+    var body: some View {
+        let groups = model.output.playable
+        return Group {
+            if loading {
+                VStack(spacing: 10) {
+                    Text("Loading \(artist.name)…")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let failure {
+                Text(failure)
+                    .font(.system(size: 15))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(30)
+            } else if response != nil {
+                ScrollViewReader { proxy in
+                    catalog()
+                        .onAppear { scrollToEra(proxy) }
+                        .overlay(alignment: .top) {
+                            // Slim progress HUD while eras resolve in the
+                            // background — the list is live underneath.
+                            if checkingTotal > 0, !checkingComplete {
+                                HStack(spacing: 8) {
+                                    Text("Checking links \(checkedCount)/\(checkingTotal)…")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(.white.opacity(0.08)))
+                                .padding(.top, 8)
+                            }
+                        }
+                }
+            }
+        }
+        .background(Color.black)
+        .navigationTitle(artist.name)
+        .navigationBarTitleDisplayMode(.large)
+        .usesToolbarBackgroundSetting()
+        .searchable(text: $filter,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search \(artist.name)")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // Era staging + manual link re-check. Entries stage only
+                // playable (resolved) rows to the Library for instant
+                // listening; the Library download button pins them
+                // permanently afterwards. Refresh forgets this artist's
+                // cached links and runs the pass over every row again.
+                Menu {
+                    Button {
+                        Task { await refreshLinks() }
+                    } label: {
+                        Label("Refresh", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(response == nil || (checkingTotal > 0 && !checkingComplete))
+                    Divider()
+                    ForEach(groups) { group in
+                        Button("Download era: \(group.name) (\(group.rows.count))") {
+                            stageRowsToLibrary(group.rows)
+                        }
+                    }
+                    if groups.count > 1 {
+                        Button("Download all eras (\(groups.reduce(0) { $0 + $1.rows.count }))") {
+                            stageRowsToLibrary(groups.flatMap(\.rows))
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .circularEllipsisChrome()
+                }
+                .disabled(response == nil)
+                .plainMenuTint()
+            }
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 16) {
+                    if selectMode, !selectedIDs.isEmpty {
+                        Button("Download (\(selectedIDs.count))") {
+                            downloadSelected()
+                        }
+                    }
+                    Button(selectMode ? "Save" : "Select") {
+                        withAnimation {
+                            selectMode.toggle()
+                            if !selectMode { selectedIDs.removeAll() }
+                        }
+                    }
+                }
+            }
+        }
+        .sheet(item: $eraConfirm) { confirm in
+            EraDownloadConfirmView(eraName: confirm.eraName,
+                                   rows: confirm.rows,
+                                   resolvedURLs: resolvedURLs,
+                                   artistName: artist.name,
+                                   coverURL: confirm.rows.first?.coverURL) { selected in
+                eraConfirm = nil
+                stageRowsToLibrary(selected)
+            }
+        }
+        .onChange(of: filter) { regroup() }
+        .task { await load() }
+        // Leaving the screen (or the tab): the `.task` above is cancelled by
+        // SwiftUI, which propagates into the resolve pass's TaskGroup —
+        // playback never starts from a screen the user walked away from, and
+        // the in-flight work stops. Resolved URLs stay cached; re-entering
+        // restarts the pass over the still-missing rows. Clear the progress
+        // chrome so a stale i/n never owns the screen while away.
+        .onDisappear {
+            checkingTotal = 0
+            checkedCount = 0
+        }
+    }
+
+    private func load() async {
+        if let response {
+            // Re-entered after leaving mid-check (onDisappear cancelled the
+            // pass): finish it over the still-missing rows. A completed pass
+            // makes this a no-op.
+            if !checkingComplete { hydrateLinkCache(); await resolveAll(response) }
+            return
+        }
+        loading = true
+        failure = nil
+        let signpost = LaunchProbe.signposter.beginInterval("artist catalog load", id: LaunchProbe.signposter.makeSignpostID())
+        do {
+            let fetched = try await TrackerAPI.shared.fetchTracker(for: artist)
+            response = fetched
+            model.setResponse(fetched)
+            loading = false
+            LaunchProbe.signposter.endInterval("artist catalog load", signpost)
+            hydrateLinkCache()
+            await resolveAll(fetched)
+        } catch {
+            LaunchProbe.signposter.endInterval("artist catalog load", signpost)
+            if error is CancellationError { loading = false; return }
+            if (error as? URLError)?.code == .cancelled { loading = false; return }
+            failure = "Couldn't load the tracker: \(error.localizedDescription)"
+            loading = false
+        }
+    }
+
+    private func regroup() {
+        model.submit(needle: filter.trimmingCharacters(in: .whitespaces),
+                     failed: failedTrackIDs,
+                     resolved: resolvedURLs)
+    }
+
+    /// The load-time resolve pass now works PER ERA instead of over the
+    /// whole tracker: era sections render instantly on tracker load (their
+    /// rows as gray ghosts + spinner), and each era's links resolve in the
+    /// background, top-down (visible eras first), 8 concurrent overall.
+    /// A row that comes back dead is EXCLUDED from the list — the REQ's
+    /// point. `onDisappear` still cancels the pass; re-entering resumes
+    /// over the still-unresolved eras. Kanye's 6,400-row upfront wait is
+    /// gone: the first era is playable ~seconds after the tracker lands.
+    private func resolveAll(_ response: V3Response) async {
+        let rows = model.allRows
+        let names = CatalogRegroup.eraNames(rows)
+        checkedCount = 0
+        checkingTotal = rows.count
+        let stream = AsyncStream<(String, String, URL?)> { continuation in
+            Task {
+                await withTaskGroup(of: (String, String, URL?).self) { group in
+                    var inFlight = 0
+                    var queues = Dictionary(grouping: rows.filter {
+                        resolvedURLs[$0.track.stableID] == nil
+                            && !failedTrackIDs.contains($0.track.stableID)
+                    }, by: \.eraName)
+                    var cursor = 0
+                    func pump() {
+                        while inFlight < Self.resolveConcurrency, cursor < names.count {
+                            let name = names[cursor]
+                            guard !(queues[name]?.isEmpty ?? true) else { cursor += 1; continue }
+                            let row = queues[name]!.removeFirst()
+                            inFlight += 1
+                            group.addTask {
+                                let url = await TrackLinkResolver.resolve(track: row.track)
+                                return (name, row.track.stableID, url)
+                            }
+                        }
+                    }
+                    pump()
+                    for await (name, stableID, url) in group {
+                        if Task.isCancelled { group.cancelAll(); break }
+                        inFlight -= 1
+                        continuation.yield((name, stableID, url))
+                        if Task.isCancelled { group.cancelAll(); break }
+                        // Advance past drained eras so later ones start.
+                        while cursor < names.count, queues[names[cursor]]?.isEmpty ?? true { cursor += 1 }
+                        pump()
+                        if cursor >= names.count, inFlight == 0 { break }
+                    }
+                    continuation.finish()
+                }
+            }
+        }
+        var completedEraCounts: [String: Int] = [:]
+        let eraSizes = Dictionary(grouping: rows.filter {
+            resolvedURLs[$0.track.stableID] == nil
+                && !failedTrackIDs.contains($0.track.stableID)
+        }, by: \.eraName).mapValues(\.count)
+        var completed = 0
+        func apply(_ results: [(String, String, URL?)]) {
+            for (name, stableID, url) in results {
+                if let url {
+                    resolvedURLs[stableID] = url
+                } else {
+                    failedTrackIDs.insert(stableID)
+                }
+                resolvingIDs.remove(stableID)
+                completed += 1
+                completedEraCounts[name, default: 0] += 1
+                if completedEraCounts[name] == eraSizes[name] {
+                    resolvedEraNames.insert(name)
+                }
+            }
+            checkedCount = completed
+            regroup()
+        }
+        var batch: [(String, String, URL?)] = []
+        for await item in stream {
+            if Task.isCancelled { break }
+            batch.append(item)
+            if batch.count == Self.resolveBatchSize {
+                apply(batch)
+                batch.removeAll(keepingCapacity: true)
+            }
+        }
+        apply(batch)
+        guard !Task.isCancelled else { return }
+        for name in names { resolvedEraNames.insert(name) }
+        // Persist this pass: reopening hydrates from disk and only new
+        // rows cost a resolution (see hydrateLinkCache).
+        DatabaseStore.saveLinkCacheEntry(
+            artistID: artist.id,
+            resolved: resolvedURLs.mapValues(\.absoluteString),
+            failed: failedTrackIDs
+        )
+        checkingTotal = 0
+        checkedCount = 0
+        checkingComplete = true
+    }
+
+    /// Manual re-check from the ellipsis menu: forgets everything for this
+    /// artist (memory + disk) and runs the full pass again. New links for
+    /// previously dead songs come back this way.
+    private func refreshLinks() async {
+        guard let response else { return }
+        resolvedURLs = [:]
+        failedTrackIDs = []
+        resolvedEraNames = []
+        resolvingIDs = []
+        checkingComplete = false
+        regroup()
+        DatabaseStore.saveLinkCacheEntry(artistID: artist.id, resolved: [:], failed: [])
+        await resolveAll(response)
+    }
+
+    /// Prefills this screen from the persisted link cache so reopening an
+    /// artist skips re-checking: the resolve pass only touches rows with
+    /// no cached answer. Tracker edits (new songs) still resolve normally.
+    private func hydrateLinkCache() {
+        let cache = DatabaseStore.linkCacheEntry(for: artist.id)
+        for (stableID, urlString) in cache.resolved {
+            if let url = URL(string: urlString) {
+                resolvedURLs[stableID] = url
+            }
+        }
+        failedTrackIDs = Set(cache.failed)
+        regroup()
+    }
+
+    @ViewBuilder
+    private func catalog() -> some View {
+        ScrollView(showsIndicators: false) {
+            // LAZY SECTIONS (crash fix): the old eager VStack materialized
+            // all 9,587 Kanye rows in one body eval (>30s layout → watchdog
+            // kill). Per-era content inside a LazyVStack builds rows on
+            // demand; the "row" identity is CatalogRow.id (era + position +
+            // stableID), unique everywhere.
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(model.output.eras) { era in
+                    eraSection(name: era.name, rows: era.rows, versions: era.versions)
+                        .id(Self.eraAnchor(era.name))
+                }
+                if model.output.ready, model.output.eras.isEmpty {
+                    Text("No playable tracks survived the link check.")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                        .padding(20)
+                }
+            }
+            .padding(.bottom, 60)
+        }
+    }
+
+    /// Scroll anchor for an era section. Prefixed so it can never collide
+    /// with a row id.
+    static func eraAnchor(_ name: String) -> String { "era::\(name)" }
+
+    /// One-shot jump to the requested era ("Go to Album" entry). Runs on
+    /// the next runloop so the lazy sections have laid out first.
+    private func scrollToEra(_ proxy: ScrollViewProxy) {
+        guard !didJumpToEra,
+              let target = jumpToEra?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !target.isEmpty else { return }
+        didJumpToEra = true
+        DispatchQueue.main.async {
+            withAnimation { proxy.scrollTo(Self.eraAnchor(target), anchor: .top) }
+        }
+    }
+
+    /// One visible version stack: the latest take on top, older takes
+    /// below. Identity is the latest row's id (stable — grouping never
+    /// re-keys rows, it only changes render order).
+    struct VersionGroup: Identifiable, Sendable {
+        let latest: CatalogRow
+        let older: [CatalogRow]
+        var id: String { latest.id }
+    }
+
+    /// Version grouping: rows sharing a sanitized base title (emoji + [v#]
+    /// stripped — the same fold the download filter uses) render as one
+    /// stack, latest take first in white, older takes indented below in
+    /// gray, oldest last. NOTHING is hidden; groups order by first
+    /// appearance, members by version number descending (ties keep tracker
+    /// order). Flat playback queues, selection sets, and downloads all
+    /// still run off the ungrouped rows.
+    static func versionGroups(_ rows: [CatalogRow]) -> [VersionGroup] {
+        CatalogRegroup.versionGroups(rows)
+    }
+
+    private func eraSection(name: String, rows: [CatalogRow], versions: [VersionGroup]) -> some View {
+        Group {
+            if let cover = rows.first?.coverURL {
+                // Album-view header art treatment (REQ: square banner, same
+                // corner radius as AlbumDetailView's 254pt art, hairline
+                // outline, same shadow) — the 320pt banner sits centered.
+                ArtworkView(url: cover, size: 320)
+                    .frame(width: 320, height: 320)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .artworkOutline(size: 320, cornerRadius: 10)
+                    .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 26)
+            }
+            sectionHeader(name, rows: rows)
+            ForEach(versions) { group in
+                trackRow(group.latest, pending: pendingRow(group.latest))
+                ForEach(group.older) { old in
+                    olderVersionRow(old, pending: pendingRow(old))
+                }
+            }
+            // The era's tail state: while its resolve pass is still in
+            // flight, a spinner row holds the section's place in the
+            // scrollat; once done, the dead count (if any) renders once.
+            if !resolvedEraNames.contains(name) {
+                eraPendingRow(rows: rows)
+            } else {
+                let dead = rows.filter { failedTrackIDs.contains($0.track.stableID) }.count
+                if dead > 0 {
+                    Text("\(dead) unavailable \(dead == 1 ? "track" : "tracks") hidden")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, 8)
+                }
+            }
+        }
+        .onAppear { markResolving(rows: rows) }
+    }
+
+    /// A row whose link hasn't resolved yet: spinner (started) or gray
+    /// ghost (queued behind earlier eras). Non-tappable — `play` needs a
+    /// URL. Identity stays the row's, so the swap to the live row is
+    /// in place, no jump.
+    private func pendingRow(_ row: CatalogRow) -> Bool {
+        resolvedURLs[row.track.stableID] == nil
+            && !failedTrackIDs.contains(row.track.stableID)
+    }
+
+    /// Mark an era's rows resolving when its section first appears, so
+    /// queued rows render ghosts (not spinners) until their resolve task
+    /// actually starts. Idempotent — the resolve pass owns the sets.
+    private func markResolving(rows: [CatalogRow]) {
+        for row in rows where resolvedURLs[row.track.stableID] == nil
+            && !failedTrackIDs.contains(row.track.stableID) {
+            resolvingIDs.insert(row.track.stableID)
+        }
+    }
+
+    @ViewBuilder
+    private func eraPendingRow(rows: [CatalogRow]) -> some View {
+        let done = rows.filter { resolvedURLs[$0.track.stableID] != nil }.count
+        HStack(spacing: 10) {
+            Text("Checking \(done)/\(rows.count)…")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.vertical, 10)
+    }
+
+    /// An older take under its latest: same row geometry, number included
+    /// and grayed like the latest row's number (owner: no indent). Only the
+    /// title differs (gray instead of white).
+    private func olderVersionRow(_ row: CatalogRow, pending: Bool = false) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 13) {
+                if pending {
+                    pendingRowBody(row)
+                } else {
+                Button {
+                    if selectMode { toggleSelected(row) } else { play(row) }
+                } label: {
+                    HStack(spacing: 13) {
+                        Text("\(row.indexInEra + 1)")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Palette.trackNumber)
+                            .frame(minWidth: 14, alignment: .center)
+                        Text(row.track.name.title)
+                            .font(.system(size: 17))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        if selectMode {
+                            SelectionMark(isOn: selectedIDs.contains(row.id))
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selectMode && selectedIDs.contains(row.id) ? .isSelected : [])
+                }
+            }
+            .padding(.top, 15.21)
+            .padding(.bottom, 15.43667)
+            .padding(.leading, 24)
+            .padding(.trailing, 20)
+
+            Rectangle()
+                .fill(Palette.separator)
+                .frame(height: 1)
+                .padding(.leading, 51)
+                .padding(.trailing, 20)
+        }
+        .contextMenu {
+            Button {
+                play(row)
+            } label: {
+                Label("Play", systemImage: "play.fill")
+            }
+            Button {
+                guard let url = resolvedURLs[row.track.stableID] else { return }
+                let item = makeItem(row, url: url)
+                Task { await downloader.download(item, resolvedStreamURL: url) }
+            } label: {
+                Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+            }
+        }
+        .plainMenuTint()
+    }
+
+    /// Ghost row for an unresolved link: same geometry as the live rows
+    /// (number, title, tokens, divider, pads) so the swap-in doesn't move
+    /// layout. Queued rows render the title dimmed; rows whose resolve
+    /// task started get the spinner. Never tappable — guarded at the
+    /// call site by `pending`.
+    @ViewBuilder
+    private func pendingRowBody(_ row: CatalogRow) -> some View {
+        HStack(spacing: 13) {
+            Text("\(row.indexInEra + 1)")
+                .font(.system(size: 16))
+                .foregroundStyle(Palette.trackNumber)
+                .frame(minWidth: 14, alignment: .center)
+            if resolvingIDs.contains(row.track.stableID) {
+                Color.clear.frame(width: 20, height: 20)
+            }
+            Text(row.track.name.title)
+                .font(.system(size: 17))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .contentShape(Rectangle())
+    }
+
+    /// Era descriptions by name, so the section can render its text without
+    /// threading the whole V3Era through CatalogRow.
+    private var eraDescriptions: [String: String] {
+        var out: [String: String] = [:]
+        for era in response?.eras ?? [] { out[era.name] = era.description ?? "" }
+        return out
+    }
+
+    /// Era name, ALWAYS white (REQ — the old era-color tint is gone), with a
+    /// trailing 1-Tap "Download Era" button that stages every playable track
+    /// in the era to the Library for instant listening (files follow from
+    /// the Library download button).
+    private func sectionHeader(_ text: String, rows: [CatalogRow]) -> some View {
+        let items = rows.compactMap { row -> MediaItem? in
+            guard let url = resolvedURLs[row.track.stableID] else { return nil }
+            return makeItem(row, url: url)
+        }
+        return ArtistSectionHeader(title: text, subtitle: eraDescriptions[text]) {
+            EraActionRow(items: items,
+                         downloadItems: OfflineDownloadManager.filterLatestVersions(items),
+                         onDownload: { downloadEra(name: text, rows: rows) })
+        }
+    }
+
+    /// "Download Era" opens the confirm popover — the era's rows with every
+    /// song preselected — instead of staging blind. Confirm stages the
+    /// checked set through the latest-version filter.
+    private func downloadEra(name: String, rows: [CatalogRow]) {
+        let playable = rows.filter { resolvedURLs[$0.track.stableID] != nil }
+        eraConfirm = EraDownloadConfirm(eraName: name, rows: playable)
+    }
+
+    private func toggleSelected(_ row: CatalogRow) {
+        if selectedIDs.contains(row.id) {
+            selectedIDs.remove(row.id)
+        } else {
+            selectedIDs.insert(row.id)
+        }
+    }
+
+    /// Select-mode staging: the checked rows across all eras land in the
+    /// Library instantly; the Library download button pins them after.
+    private func downloadSelected() {
+        guard response != nil else { return }
+        let rows = model.allRows.filter { selectedIDs.contains($0.id) }
+        selectMode = false
+        selectedIDs.removeAll()
+        stageRowsToLibrary(rows)
+    }
+
+    /// Stage rows in the Library (no files yet): builds the same MediaItems
+    /// playback uses — full tracker metadata, embedded stream URLs — and
+    /// persists them, so the set is instantly playable in the Library.
+    /// The Library download button pins it permanently file-by-file
+    /// afterwards. Runs through the existing latest-version filter.
+    private func stageRowsToLibrary(_ rows: [CatalogRow]) {
+        let items: [MediaItem] = rows.compactMap { r in
+            guard let url = resolvedURLs[r.track.stableID] else { return nil }
+            return makeItem(r, url: url)
+        }
+        let filtered = OfflineDownloadManager.filterLatestVersions(items)
+        DatabaseStore.addToLibrary(filtered)
+    }
+
+    /// "#rrggbb" from the tracker's era fields → Color. (Kept for the era
+    /// banner's future accents; headers no longer tint with it.)
+    static func hex(_ string: String) -> Color? {
+        let value = string.trimmingCharacters(in: .whitespaces).dropFirst(0)
+        guard value.hasPrefix("#"), value.count == 7,
+              let scalar = UInt(value.dropFirst(), radix: 16) else { return nil }
+        return Color(hex: scalar)
+    }
+
+    /// Album-view SongRow metrics, read straight from AlbumDetailView.swift:
+    /// 16pt number centered in a minWidth-14 box (#808080), 13pt stack gap
+    /// (title column starts at 51pt), 17pt white single-line title, 1pt
+    /// divider inset to the title column, 15.21/15.43667 vertical pads so
+    /// the 52pt pitch matches the traced album rows exactly.
+    private func trackRow(_ row: CatalogRow, pending: Bool = false) -> some View {
+        return VStack(spacing: 0) {
+            HStack(spacing: 13) {
+                if pending {
+                    pendingRowBody(row)
+                } else {
+                Button {
+                    if selectMode { toggleSelected(row) } else { play(row) }
+                } label: {
+                    HStack(spacing: 13) {
+                        Text("\(row.indexInEra + 1)")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Palette.trackNumber) // #808080
+                            .frame(minWidth: 14, alignment: .center)
+                        Text(row.track.name.title)
+                            .font(.system(size: 17))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        if selectMode {
+                            SelectionMark(isOn: selectedIDs.contains(row.id))
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selectMode && selectedIDs.contains(row.id) ? .isSelected : [])
+                }
+            }
+            .padding(.top, 15.21)
+            .padding(.bottom, 15.43667)
+            .padding(.leading, 24)
+            .padding(.trailing, 20)
+
+            Rectangle()
+                .fill(Palette.separator)
+                .frame(height: 1)
+                .padding(.leading, 51)
+                .padding(.trailing, 20)
+        }
+        .contextMenu {
+            Button {
+                play(row)
+            } label: {
+                Label("Play", systemImage: "play.fill")
+            }
+            Button {
+                guard let url = resolvedURLs[row.track.stableID] else { return }
+                let item = makeItem(row, url: url)
+                Task { await downloader.download(item, resolvedStreamURL: url) }
+            } label: {
+                Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+            }
+        }
+        .plainMenuTint()
+    }
+
+    /// Link resolutions in flight at once. The hosts sit on community
+    /// mirrors (pillows, the artistgrid proxy, imgur.gg) that rate-limit, so
+    /// the group is capped well below a typical era's size.
+    /// Link-check workers: 8 concurrent tracks. The pass is network-bound
+    /// (most tracks resolve with no request at all), so this is cheap —
+    /// and the old value of 4 is what made big trackers crawl.
+    private static let resolveConcurrency = 8
+    private static let resolveBatchSize = 25
+
+    /// Era-wide queue on tap = that era's playable rows starting at the
+    /// tapped one. The URLs are ALREADY resolved (the load-time pass put
+    /// them in `resolvedURLs`) — a tap here does zero network work. Rows
+    /// that failed the pass aren't on screen at all.
+    private func play(_ row: CatalogRow) {
+        playbackFailure = nil
+        guard response != nil else { return }
+        let eraRows = model.allRows
+            .filter { $0.eraName == row.eraName }
+        let queueItems = eraRows.compactMap { r -> MediaItem? in
+            guard let url = resolvedURLs[r.track.stableID] else { return nil }
+            return makeItem(r, url: url)
+        }
+        guard let tappedURL = resolvedURLs[row.track.stableID] else {
+            // Unreachable while the pass owns the list, but safe: say so.
+            playbackFailure = "No working link for “\(row.track.name.title)”."
+            return
+        }
+        Task {
+            try? await MusicBackend.shared.player.play(makeItem(row, url: tappedURL),
+                                                       queue: queueItems)
+        }
+    }
+
+    /// The tracker row as a player item. Artwork = the row's era cover
+    /// (REQ 8), threaded through CatalogRow at row construction.
+    private func makeItem(_ row: CatalogRow, url: URL) -> MediaItem {
+        MediaItem(
+            id: "tracker.\(artist.sheetId).\(row.track.stableID)",
+            title: TrackerRules.cleanTrackTitle(row.track.name.title),
+            artistName: TrackerRules.trackArtistName(row.track, trackerArtist: artist.name),
+            albumTitle: row.eraName,
+            albumArtistName: artist.name,
+            duration: TrackerRules.seconds(row.track.trackLength),
+            artworkURL: row.coverURL,
+            source: .catalogTrack(provider: "tracker",
+                                  trackID: row.track.stableID,
+                                  streamURL: url),
+            trackNumber: row.indexInEra + 1,
+            year: TrackerRules.trackYear(row.track))
+    }
+}
+
+// MARK: - Era download confirmation
+
+/// "Download Era" confirmation popover: the era's album view (cover,
+/// artist, era name) with every song preselected, so the owner confirms
+/// the export set before anything downloads. Uncheck stragglers, hit
+/// Download — the parent exports the checked rows through the
+/// latest-version filter.
+private struct EraDownloadConfirmView: View {
+    typealias Row = ArtistCatalogView.CatalogRow
+
+    let eraName: String
+    let rows: [Row]
+    let resolvedURLs: [String: URL]
+    let artistName: String
+    let coverURL: URL?
+    /// The checked rows to export. Empty = dismissed without confirming.
+    let onDone: ([Row]) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection: Set<String> = []
+
+    /// Album-view styling (mirrors AlbumDetailView's header: centered 254
+    /// art w/ shadow, 22 bold title, 20 artist, 11 semibold metadata,
+    /// divider, then album-metric rows) with a checkmark per row and the
+    /// same version stacks as the tracker (latest white, older indented
+    /// gray). Preselects everything: confirmation, not picking.
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    if let coverURL {
+                        ArtworkView(url: coverURL, size: 254)
+                            .artworkOutline(size: 254, cornerRadius: 10)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+                            .padding(.top, 15)
+                    }
+                    ArtistEraTitle(text: eraName)
+                        .padding(.top, 22)
+                        .padding(.horizontal, 20)
+                    Text(artistName)
+                        .font(.system(size: 20))
+                        .foregroundStyle(Palette.secondaryText)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .padding(.top, 14)
+                        .padding(.horizontal, 20)
+                    Text("\(rows.count) songs · \(selection.count) selected")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Palette.secondaryText)
+                        .padding(.top, 13.7)
+                    Rectangle()
+                        .fill(Palette.separator)
+                        .frame(height: 1)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 23)
+                        .padding(.bottom, 8)
+                    ForEach(ArtistCatalogView.versionGroups(rows)) { group in
+                        confirmRow(group.latest, indented: false)
+                        ForEach(group.older) { old in
+                            confirmRow(old, indented: true)
+                        }
+                    }
+                }
+                .padding(.bottom, 40)
+            }
+            .background(Color.black)
+            .navigationBarTitleDisplayMode(.inline)
+            .usesToolbarBackgroundSetting()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Download (\(selection.count))") {
+                        let picked = rows.filter { selection.contains($0.id) }
+                        onDone(picked)
+                        dismiss()
+                    }
+                    .disabled(selection.isEmpty)
+                }
+            }
+            .onAppear {
+                if selection.isEmpty { selection = Set(rows.map(\.id)) }
+            }
+        }
+        .tint(nil)
+        .sheetHeights([.medium, .large])
+        .preferredColorScheme(.dark)
+    }
+
+    private func confirmRow(_ row: Row, indented: Bool) -> some View {
+        VStack(spacing: 0) {
+            Button {
+                if selection.contains(row.id) {
+                    selection.remove(row.id)
+                } else {
+                    selection.insert(row.id)
+                }
+            } label: {
+                HStack(spacing: 13) {
+                    Text("\(row.indexInEra + 1)")
+                        .font(.system(size: 16))
+                        .foregroundStyle(Palette.trackNumber)
+                        .frame(minWidth: 14, alignment: .center)
+                    Text(row.track.name.title)
+                        .font(.system(size: 17))
+                        .foregroundStyle(indented ? Palette.trackNumber : .white)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    SelectionMark(isOn: selection.contains(row.id))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selection.contains(row.id) ? .isSelected : [])
+            .padding(.top, 15.21)
+            .padding(.bottom, 15.43667)
+            .padding(.leading, 24)
+            .padding(.trailing, 20)
+            Rectangle()
+                .fill(Palette.separator)
+                .frame(height: 1)
+                .padding(.leading, 51)
+                .padding(.trailing, 20)
+        }
+    }
+}
+
+struct SelectionMark: View {
+    let isOn: Bool
+
+    var body: some View {
+        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+            .font(.title3)
+            .foregroundStyle(isOn ? Palette.pillIcon : .secondary)
+            .accessibilityHidden(true)
+    }
+}

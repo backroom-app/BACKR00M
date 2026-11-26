@@ -40,6 +40,29 @@ struct OnlineArtistView: View {
     /// gates this any more; a miss keeps the plain name (the feature spec's
     /// fallback). Cached on disk per artist ID.
     @State private var logoFile: URL?
+    @State private var logoImage: UIImage?
+
+    private static func logoKey(_ file: URL) -> ImageKey {
+        ImageKey(source: ImageSource(file), pixels: 0, variant: .plain)
+    }
+
+    init(artist: OnlineArtist) {
+        self.artist = artist
+        let saved = SearchService.shared.cachedArtistContent(for: artist).value
+        #if DEBUG
+        TouchLog.log("artist init cached=\(saved != nil)")
+        #endif
+        guard let content = saved else { return }
+        _songs = State(initialValue: content.songs)
+        _albums = State(initialValue: content.albums)
+        _videos = State(initialValue: content.videos)
+        _bannerURL = State(initialValue: content.bannerURL)
+        _page = State(initialValue: content.page)
+        let cachedLogo = ArtistLogo.cachedFile(artistID: artist.artistID)
+        _logoFile = State(initialValue: cachedLogo)
+        _logoImage = State(initialValue: cachedLogo.flatMap { ImageStore.shared.image(Self.logoKey($0)) })
+        _isLoading = State(initialValue: false)
+    }
 
     // MARK: - Section data (page-first, iTunes fallback)
 
@@ -128,6 +151,7 @@ struct OnlineArtistView: View {
         // declared on this pushed screen duplicates it on iOS 18+.
         .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
         .task { await load() }
+        .task(id: logoFile) { await loadLogoImage() }
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .usesToolbarBackgroundSetting()
     }
@@ -170,13 +194,13 @@ struct OnlineArtistView: View {
                 // Always on (owner decision): the artist's own lettering is
                 // not a feature you can switch off, so the only condition
                 // left is whether we HAVE a logo file.
-                if let logoFile {
+                if let logoImage {
                     // The artist's own lettering (same asset Apple Music
                     // shows). Cap the visual width at the trace text slot so
                     // a wide wordmark never collides with the play FAB; the
                     // lettering itself keeps its true aspect. Crossfades in —
                     // the plain name below never disappears first.
-                    Image(uiImage: UIImage(contentsOfFile: logoFile.path) ?? UIImage())
+                    Image(uiImage: logoImage)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 44)
@@ -203,20 +227,13 @@ struct OnlineArtistView: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                Button { playFirst() } label: {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(ModSettings.themePink, in: Circle())
-                }
-                .buttonStyle(.plain)
+                ArtistPlayButton { playFirst() }
                 .padding(.trailing, 20)
                 .padding(.bottom, 22)
             }
         }
         // Logo arrival crossfade (downloads land after the page paints).
-        .animation(.easeInOut(duration: 0.3), value: logoFile)
+        .animation(.easeInOut(duration: 0.3), value: logoImage)
         .frame(height: 390)
         .clipped()
         .ignoresSafeArea(edges: .top)
@@ -318,7 +335,7 @@ struct OnlineArtistView: View {
                                 Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
                                     Label("Add to Playlist…", systemImage: "text.badge.plus")
                                 }
-                                Button { ShareKit.present(["\(song.title) — \(song.artistName)"]) } label: {
+                                Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
                                     Label("Share…", systemImage: "square.and.arrow.up")
                                 }
                             }
@@ -828,71 +845,76 @@ struct OnlineArtistView: View {
     // MARK: - Loading & playback
 
     private func load() async {
-        guard songs.isEmpty, albums.isEmpty else { return }
-        isLoading = true
+        if songs.isEmpty, albums.isEmpty, videos.isEmpty, page == nil { isLoading = true }
         failure = nil
         do {
-            let content = try await SearchService.shared.artistContent(for: artist)
-            songs = content.songs
-            albums = content.albums
-            videos = content.videos
-            bannerURL = content.bannerURL
-            page = content.page
-            let hasShelves = !(content.page.shelves.isEmpty)
+            let content = try await SearchService.shared.artistContent(for: artist) { apply($0) }
+            apply(content)
+            let hasShelves = !(content.page?.shelves.isEmpty ?? true)
             if songs.isEmpty, albums.isEmpty, videos.isEmpty, !hasShelves {
                 failure = "Nothing found for this artist."
             }
-            // EVERY picture on this screen, fetched before it is drawn. The
-            // page is a photograph, an avatar row and four rails of covers,
-            // all of which arrive in one payload: leaving them to `AsyncImage`
-            // means the artist's face and every cover fade in card by card, on
-            // the one screen that is made of them. `ArtworkCache` holds the
-            // result, so `ArtworkView` draws from memory on the first frame.
-            // Artwork preload is the LAST step and it no longer holds the
-            // page's first paint:
-            //
-            // The header, rails and rows are all drawn from the answer we
-            // already have — the only thing a cold image cache costs is a
-            // frame of fade-in. Waiting here instead meant an artist page
-            // sat on its spinner until every cover in the page had decoded,
-            // which is exactly the "artist pages take forever" complaint.
-            // The rows keep their own fade-in URLs, so the page paints now
-            // and sharpens as the cache warms.
-            //
-            // Why fire it at all: it claims one 1200/600 px fetch per url so
-            // that the scroll, not the network, is the only remaining cost.
-            // The logo block is pure decoration on top of the same idea.
-            let warmups = Task.detached(priority: .utility) {
-                await preloadArtwork(
-                    page: content.page,
-                    songs: content.songs,
-                    albums: content.albums,
-                    videos: content.videos,
-                    banner: content.bannerURL
-                )
-            }
-            _ = warmups
-            // The logo no longer blocks this await either — it is decoration
-            // on top of the header, and the plain name stays until it lands
-            // (spec fallback). Warming it in the same utility task keeps the
-            // disk-cache read on the main actor out of the critical path.
-            logoFetcher = Task.detached(priority: .utility) {
-                if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
-                    await MainActor.run { logoFile = cached }
-                    return
-                }
-                guard let template = content.page.artistLogoTemplate else { return }
-                let url = await ArtistLogo.fetchPNG(
-                    from: template,
-                    sourceHeight: content.page.artistLogoHeight,
-                    artistID: artist.artistID
-                )
-                if let url { await MainActor.run { logoFile = url } }
-            }
         } catch {
-            failure = error.localizedDescription
+            if songs.isEmpty, albums.isEmpty, videos.isEmpty, page == nil {
+                failure = error.localizedDescription
+            }
         }
         isLoading = false
+    }
+
+    private func apply(_ content: SearchService.ArtistContent) {
+        songs = content.songs
+        albums = content.albums
+        videos = content.videos
+        bannerURL = content.bannerURL
+        page = content.page
+        isLoading = false
+        warmArtwork(content)
+    }
+
+    private func warmArtwork(_ content: SearchService.ArtistContent) {
+        Work.later(.utility) {
+            await preloadArtwork(
+                page: content.page,
+                songs: content.songs,
+                albums: content.albums,
+                videos: content.videos,
+                banner: content.bannerURL
+            )
+        }
+        guard let apple = content.page, logoFile == nil else { return }
+        logoFetcher?.cancel()
+        logoFetcher = Work.later(.utility) {
+            if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
+                await MainActor.run { logoFile = cached }
+                return
+            }
+            guard let template = apple.artistLogoTemplate else { return }
+            let url = await ArtistLogo.fetchPNG(
+                from: template,
+                sourceHeight: apple.artistLogoHeight,
+                artistID: artist.artistID
+            )
+            if let url { await MainActor.run { logoFile = url } }
+        }
+    }
+
+    private func loadLogoImage() async {
+        guard let file = logoFile else {
+            logoImage = nil
+            return
+        }
+        let key = Self.logoKey(file)
+        if let hit = ImageStore.shared.image(key) {
+            logoImage = hit
+            return
+        }
+        let payload = await ImageStore.shared.load(key) {
+            guard let image = UIImage(contentsOfFile: file.path) else { return nil }
+            return ImageResult(ImagePayload(image), from: .disk)
+        }
+        guard !Task.isCancelled else { return }
+        logoImage = payload?.image
     }
 
     private func play(_ song: MediaItem) {

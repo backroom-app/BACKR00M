@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backroom - Your music. Your room.</title>
+  <meta name="description" content="Backroom is a music app where you keep your own library, upload your own edits and share them.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta property="og:site_name" content="Backroom">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://joinbackroom.app/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:title" content="Backroom - Your music. Your room.">
+  <meta property="og:description" content="Backroom is a music app where you keep your own library, upload your own edits and share them.">
+  <link rel="stylesheet" href="styles.css?v=3ce6d069">
+</head>
+<body ondragstart="return false">
+  <div class="top-blur" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+  <header class="site-header">
+    <div class="site-header-wrap">
+      <div class="site-header-bar">
+        <div class="site-header-row">
+          <a class="wordmark" href="index.html"><img class="wordmark-icon" src="img/icon.webp" alt="" width="28" height="28">Backroom</a>
+          <nav class="nav-center" aria-label="Main">
+            <ul class="nav-list">
+              <li><a href="features.html">Features</a></li>
+              <li><a href="support.html">Support</a></li>
+              <li><a href="terms.html">TOS</a></li>
+            </ul>
+          </nav>
+          <div class="nav-actions">
+            <a class="action-pill action-download action-compact" href="#download"><svg aria-hidden="true"><use href="img/icons.svg?v=722ce498#appstore"/></svg><span>Download</span></a>
+            <a class="action-pill action-discord action-compact" href="https://discord.gg/NNmT28P62"><svg aria-hidden="true"><use href="img/icons.svg?v=722ce498#discord"/></svg><span>Join Discord</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero wrap">
+      <div class="hero-title">
+        <h1><img class="hero-icon" src="img/icon.webp" alt="" width="128" height="128">Your music. Your <em>room</em>.</h1>
+        <div class="stage" aria-hidden="true">
+          <div class="stage-spectrum"></div>
+        </div>
+      </div>
+      <p class="lead">Keep your own library, upload your own edits, and share them.</p>
+      <div class="action-row">
+        <a class="action-pill action-download" href="#download"><svg aria-hidden="true"><use href="img/icons.svg?v=722ce498#appstore"/></svg><span>Download</span></a>
+        <a class="action-pill action-discord" href="https://discord.gg/NNmT28P62"><svg aria-hidden="true"><use href="img/icons.svg?v=722ce498#discord"/></svg><span>Join Discord</span></a>
+      </div>
+      <div class="carousel" aria-roledescription="carousel" aria-label="App preview">
+        <div class="carousel-track">
+          <figure class="slide"><img src="img/preview/library.webp" alt="Library tab" loading="lazy"></figure>
+          <figure class="slide"><img src="img/preview/album.webp" alt="Album page" loading="lazy"></figure>
+          <figure class="slide"><img src="img/preview/search.webp" alt="Search" loading="lazy"></figure>
+        </div>
+        <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="carousel-arrow carousel-next" aria-label="Next"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="carousel-dots" role="tablist" aria-label="Choose slide"></div>
+      </div>
+    </section>
+
+    <section class="features wrap" aria-labelledby="features-title">
+      <p class="eyebrow">Features</p>
+      <h2 class="section-title" id="features-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg> Everything in one room</h2>
+      <p class="section-lead">Your library, your uploads and your share links, in one app.</p>
+      <div class="media" role="tabpanel" id="feature-panel" aria-labelledby="tab-local">
+        <p>Keep your music close. Your library stays on your device.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Features">
+        <button type="button" class="tab" role="tab" id="tab-local" aria-controls="feature-panel" aria-selected="true" tabindex="0" data-description="Keep your music close. Your library stays on your device.">Local library</button>
+        <button type="button" class="tab" role="tab" id="tab-uploads" aria-controls="feature-panel" aria-selected="false" data-description="Add your own versions and keep them with the rest of your music.">Uploads</button>
+        <button type="button" class="tab" role="tab" id="tab-share" aria-controls="feature-panel" aria-selected="false" data-description="Send a link to something you uploaded.">Share links</button>
+        <button type="button" class="tab" role="tab" id="tab-lyrics" aria-controls="feature-panel" aria-selected="false" data-description="Follow along while a song plays.">Lyrics</button>
+        <button type="button" class="tab" role="tab" id="tab-now" aria-controls="feature-panel" aria-selected="false" data-description="A Now Playing player for your music.">Now Playing</button>
+      </div>
+    </section>
+
+    <section class="private wrap" aria-labelledby="private-title">
+      <h2 class="section-title" id="private-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Your data, your say</h2>
+      <ul class="points">
+        <li>Your library stays on your device</li>
+        <li>We don't sell personal data</li>
+        <li>Takedown requests go to <a href="mailto:support@joinbackroom.app">support@joinbackroom.app</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-wrap">
+      <div class="foot-grid">
+        <div class="foot-a">
+          <span class="wordmark">Backroom</span>
+          <p class="copy">&copy; 2026 Backroom. All rights reserved.</p>
+        </div>
+        <div class="foot-b">
+          <h6>Legal</h6>
+          <ul>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="copyright.html">Copyright</a></li>
+            <li><a href="guidelines.html">Community Guidelines</a></li>
+            <li><a href="mailto:support@joinbackroom.app">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="site.js?v=4c66f14a"></script>
+</body>
+</html>

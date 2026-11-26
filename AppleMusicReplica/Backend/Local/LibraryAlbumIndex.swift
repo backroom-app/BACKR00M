@@ -1,0 +1,102 @@
+import Foundation
+
+struct LibraryAlbumIndex: Sendable {
+    let version: Int
+    private static let railLimit = 10
+    private let byID: [String: LocalAlbum]
+    private let byArtist: [String: [LocalAlbum]]
+    private let byFoldedTitle: [String: [LocalAlbum]]
+    private let copies: [String: [MediaLibrary.DuplicateCopy]]
+
+    static let empty = LibraryAlbumIndex(albums: [], version: -1)
+
+    init(albums: [LocalAlbum], version: Int) {
+        var byID: [String: LocalAlbum] = [:]
+        var byArtist: [String: [LocalAlbum]] = [:]
+        var byFoldedTitle: [String: [LocalAlbum]] = [:]
+        for album in albums {
+            if byID[album.id] == nil { byID[album.id] = album }
+            if let artist = Self.artistKey(album.artistName) { byArtist[artist, default: []].append(album) }
+            let edition = AlbumEditionKey.key(album.title)
+            if !edition.isEmpty { byFoldedTitle[edition, default: []].append(album) }
+        }
+        self.version = version
+        self.byID = byID
+        self.byArtist = byArtist
+        self.byFoldedTitle = byFoldedTitle
+        self.copies = MediaLibrary.computeDuplicateCopies(in: albums)
+    }
+
+    private static func artistKey(_ name: String) -> String? {
+        let key = name.tagFolded
+        guard !key.isEmpty, key != "various artists" else { return nil }
+        return key
+    }
+
+    private static func artistKeys(_ name: String) -> Set<String> {
+        Set(ArtistCredits.names(name).compactMap(artistKey))
+    }
+
+    func album(id: String) -> LocalAlbum? { byID[id] }
+
+    private func others(_ list: [LocalAlbum]?, than id: String) -> [LocalAlbum] {
+        Array((list ?? []).lazy.filter { $0.id != id }.prefix(Self.railLimit))
+    }
+
+    func sameArtist(as album: LocalAlbum) -> [LocalAlbum] {
+        guard let artist = Self.artistKey(album.artistName) else { return [] }
+        return others(byArtist[artist], than: album.id)
+    }
+
+    func sameTitle(as album: LocalAlbum) -> [LocalAlbum] {
+        let artists = Self.artistKeys(album.artistName)
+        guard !artists.isEmpty else { return [] }
+        let versions = byFoldedTitle[AlbumEditionKey.key(album.title)]?.filter {
+            !Self.artistKeys($0.artistName).isDisjoint(with: artists)
+        }
+        return others(versions, than: album.id)
+    }
+
+    func copies(of tracks: [MediaItem]) -> [String: [MediaLibrary.DuplicateCopy]] {
+        var found: [String: [MediaLibrary.DuplicateCopy]] = [:]
+        for track in tracks {
+            if let hit = copies[track.id] { found[track.id] = hit }
+        }
+        return found
+    }
+}
+
+enum AlbumEditionKey {
+    private static let editionWords: Set<String> = [
+        "deluxe", "edition", "expanded", "remaster", "remastered", "anniversary", "bonus", "special",
+        "collector", "collectors", "super", "explicit", "clean", "version", "reissue", "extended",
+    ]
+
+    private static let separateRecordWords: Set<String> = [
+        "part", "pt", "vol", "volume", "mixed", "mix", "remix", "remixes", "live", "acoustic",
+        "instrumental", "instrumentals", "chapter", "act", "disc", "cd", "side",
+    ]
+
+    private static func namesOnlyAnEdition(_ text: Substring) -> Bool {
+        let words = text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        return words.contains(where: editionWords.contains) && !words.contains(where: separateRecordWords.contains)
+    }
+
+    static func key(_ title: String) -> String {
+        var kept = ""
+        var rest = Substring(title)
+        while let open = rest.firstIndex(where: { $0 == "(" || $0 == "[" }) {
+            let closing: Character = rest[open] == "(" ? ")" : "]"
+            guard let close = rest[open...].firstIndex(of: closing) else { break }
+            kept += rest[..<open]
+            let inner = rest[rest.index(after: open)..<close]
+            if !namesOnlyAnEdition(inner) { kept += " \(inner) " }
+            rest = rest[rest.index(after: close)...]
+        }
+        kept += rest
+        if let dash = kept.range(of: " - ", options: .backwards), namesOnlyAnEdition(kept[dash.upperBound...]) {
+            kept = String(kept[..<dash.lowerBound])
+        }
+        return kept.tagFolded.filter { $0.isLetter || $0.isNumber }
+    }
+}

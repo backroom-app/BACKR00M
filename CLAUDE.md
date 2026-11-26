@@ -1,0 +1,89 @@
+# AppleMusicReplica (Backroom)
+
+Commit right away; `./gate.sh` runs in the background after each reply, and a failure comes back to fix. Build and install only with `scripts/sign-install.sh`.
+
+## Rules and what enforces them
+
+| Rule | Enforced by |
+|---|---|
+| Action buttons use `.buttonStyle(.universal)` or `.universalCompact` | swiftlint `one_action_button` |
+| Settings rows use the default chevron (`RowChevron` or `NavigationLink`) | swiftlint `no_custom_row_chevron` |
+| A setting and its description sit in `SettingRow` | swiftlint `one_setting_row` |
+| No "leak" wording in app text | swiftlint `no_leak_wording` |
+| No waiting a fixed time to cover timing bugs | swiftlint `no_delayed_call`, `no_timer`, `no_task_sleep` (existing sleeps in `.swiftlint-baseline.json`; Chroma and Apple Now Playing ports exempt; the Apple port also keeps its force tries and casts) |
+| A player's volume (full when the phone's volume slider is found, else the app volume) comes from `SystemVolume.playerVolume(for:)` | swiftlint `one_player_volume` |
+| Byte-range requests are built with `URLRequest(url:bytes:)` (closed ranges only; one piece size `URLRequest.rangePiece`) | swiftlint `one_range_header` |
+| Debug hooks (launch arguments, env, Documents flag files) are read only in Debug builds | `scripts/amr-env-debug-only.sh` + `scripts/tests/amr-env-debug-only.test.sh` (gate) |
+| No hiding glitches with alpha 0 | swiftlint `no_hide_by_invisibility` |
+| Colors come from the shared app colors | swiftlint `no_raw_color` |
+| Accent color only for toggles, selection and the universal button fill: no accent text, no tinted toolbars or popups (existing cases in `scripts/toolbar-no-tint.baseline`; the literal Apple Now Playing port in Views/MCUI is exempt) | `scripts/toolbar-no-tint.sh` + `scripts/tests/toolbar-no-tint.test.sh` (gate) |
+| Text buttons outside toolbars, menus and popups use `.universal` / `.universalCompact` | `scripts/text-button-universal.py` + test (gate) |
+| Caches go through the shared `Store` (Backend/Store/, see docs/STORE.md): no new `NSCache`, `LRUCache` or JSON files in Caches (existing cases in `scripts/one-store.baseline`) | `scripts/one-store.sh` + `scripts/tests/one-store.test.sh` (gate) |
+| Saved user data in Documents (library extras, playlists, history, favorites, settings) goes through `SavedFile` (Backend/Store/, see docs/STORE.md; many small files in one folder, like saved lyrics or deleted-song details, go through `SavedFolder`, which keeps no backup): no new JSON encoding next to a Documents write (existing cases in `scripts/one-file-store.baseline`) | `scripts/one-file-store.sh` + `scripts/tests/one-file-store.test.sh` (gate) |
+| Background work goes through `Work.background` / `Work.later` (Backend/Support/Work.swift): no new `Task.detached`, `DispatchQueue(label:)`, `DispatchQueue.global`, `OperationQueue`, `Thread.detachNewThread`, `NSLock()`, `os_unfair_lock`, `OSAllocatedUnfairLock`, `NSRecursiveLock`, `NSCondition`, `pthread_mutex` or `Mutex` outside Backend/Store/ (use `Locked`) (existing cases in `scripts/one-work.baseline`; the literal Apple Now Playing port in Views/MCUI is exempt) | `scripts/one-work.sh` + `scripts/tests/one-work.test.sh` (gate) |
+| Library data (albums, songs, favorites, playlists, downloads, queue) changes only through `LibraryState.apply` (Backend/State/, see docs/STATE.md): no new library-change notifications, `albumIndexDidChange` listeners, or tag/merge/playlist/favorite writes outside it (existing cases in `scripts/one-state.baseline`) | `scripts/one-state.sh` + `scripts/tests/one-state.test.sh` (gate) |
+| Song ids for files come only from `DatabaseStore.localID(url)` (one spelling of the folder, so scans and saved data agree) | `scripts/one-local-id.sh` + `scripts/tests/one-local-id.test.sh` (gate) |
+| TODO.md states how many old-style cache, save, thread and state places are left (sum of the four baselines) | `scripts/shared-pieces-left.sh` + `scripts/tests/shared-pieces-left.test.sh` (gate) |
+| Play / Shuffle start only through `StartPlayback.album` | `scripts/one-start-playback.sh` + test (gate) |
+| Shuffle is the queue order (shuffled once, played top to bottom): shuffled orders come only from `PlaybackRules.queueOrder` / `PlaybackRules.shuffleUpNext` | swiftlint `one_shuffle_order` |
+| Artist pages use `ArtistSectionHeader`, `EraActionRow` and `ArtistPlayButton` | `scripts/artist-header-one-path.sh`, `scripts/artist-play-one-path.sh` + tests (gate) |
+| Favorite stars (menus and star buttons) come only from `FavoriteSymbol` | `scripts/favorite-symbol-one-path.sh` + `scripts/tests/favorite-symbol*.test.sh` (gate) |
+| Favorites live in `Favorites.json` (Music folder), a plain list of song paths; read and written only by `FavoritesFile` | `scripts/tests/favorites-file.test.sh` (gate) |
+| Shared text is "Title: Artist" from `ShareText.card` / `ShareText.album` | `scripts/share-text-one-path.sh` + `scripts/tests/share-text*.test.sh` (gate) |
+| Sideways swipes that switch things (Stats, Song Info, artist pages, search scopes, album wheel, lyrics, tour) go through the shared `PageSwipeDrag`; the Now Playing skip swipe is Apple's own `MCUIMiniSwipe` (exempt by name) / `PageSwipeLanding.target`: where they land depends only on where the finger is and which way it moves when let go, so they can be swung back and forth and cancelled, and a page mid-slide can be caught | `scripts/page-swipe-one-path.sh` + `scripts/tests/page-swipe*.test.sh` (gate) |
+| Go to Album / Go to Artist close Now Playing and open the page in Library (`LibraryJump`) | `scripts/library-jump-one-path.sh` + `scripts/tests/library-jump.test.sh` (gate) |
+| No touch-down drag running alongside other gestures (it holds the finger, so Now Playing can't be swiped closed); read the touch point from `LastTouch` |  `scripts/np-no-touch-trackers.sh` + test (gate) |
+| Now Playing's close swipe never waits on screen-wide (window) touch watchers | `scripts/tests/np-close-window-watchers.test.sh` (gate) |
+| Lyric lines sharing one meaning show one page in the meaning sheet (`MeaningPages`) | `scripts/tests/meaning-pages.test.sh` (gate) |
+| Finding the scroll view a view sits in goes through `UIView.enclosingScrollView` | `scripts/one-enclosing-scroll.sh` + test (gate) |
+| Library custom-order drag scrolls the page near the top or bottom edge (`AlbumOrder.edgeScrollSpeed`, `DragEdgeScroller`) | `scripts/tests/album-order.test.sh` (gate) |
+| "Did the list change" memos use `VersionedMemo` keyed on `LibraryState.contentVersion`: no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
+| Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
+| Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
+| Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
+| Arrow popovers never get universal/accent buttons; steps use `PopoverStepButtonStyle` | `scripts/popover-no-universal.py` + test (gate) |
+| Sheets and popovers (see-through backgrounds) never get accent buttons; use `.glassPill` / `.glassPillCompact` | `scripts/sheet-no-accent.py` + test (gate) |
+| A section holding only one button uses `ListActionSection` (no box around a lone button) | `scripts/lone-button-section.py` + test (gate) |
+| Action buttons never sit inside a list box: they go in a `ListActionSection` above or below it; red buttons are the system `DestructiveButton` | `scripts/button-outside-box.py` + test (gate) |
+| No Done buttons: name the action (Save) or let the sheet close by swiping down | `scripts/no-done-button.sh` + test (gate) |
+| Swipe actions show the icon only and go through `deleteSwipeAction` / `iconSwipeAction` (ToolbarChrome.swift): no direct `swipeActions`, `onDelete` or `swipeToDelete` | `scripts/delete-swipe-one-way.sh` + `scripts/tests/delete-swipe.test.sh` (gate) |
+| Glass buttons keep the system liquid glass press (swell); never shrink a button on press (Now Playing transport glyphs exempt) | `scripts/no-press-shrink.sh` + `scripts/tests/no-press-shrink.test.sh` (gate) |
+| Sheet heights only through `.sheetHeights(...)`: the drag bar shows only when the sheet can go from half to full screen | `scripts/sheet-heights.sh` + test (gate) |
+| Website pages load styles, script and icons with the current version tag, so saved browser copies never break a new publish (`scripts/website-asset-version.sh website --stamp`) | `scripts/website-asset-version.sh` + `scripts/tests/website-asset-version.test.sh` (gate) |
+| The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
+| Now Playing port passes the phone build's Swift 6 data-race check (a plain typecheck misses it) and names fields with Apple's names, never `f_0x` | `scripts/mcui-strict-check.sh`, `scripts/mcui-no-placeholder-fields.sh` + test (gate) |
+| The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
+| The key window comes from `UIApplication.shared.appKeyWindow`; the Documents folder from `DatabaseStore.folder`; free space from `DiskSpace.free()` (Backend Search, Modules, Create, Support so far) | swiftlint `one_key_window`, `one_documents_folder`, `one_free_space_read` |
+| Timeouts go through `Work.deadline` (Backend Search, Modules, Create, Support so far) | swiftlint `one_timeout_race` |
+| Search addresses escape the plus sign: build them with `plusSafeURL` / `plusSafeQuery` (Backend Search, Modules, Create, Support) | swiftlint `one_search_address` |
+| Modules are searched through `ModuleRegistry.shared.search` / `.tracks`, never the engine directly (Backend Search, Create, Support) | swiftlint `module_search_through_registry` |
+| Provider lists come from `SearchProviderID.allCases`; timing logs go through `amrTimingLog` (Backend Search, Modules, Create, Support) | swiftlint `no_hand_provider_list`, `one_timing_log` |
+| iTunes search and lookup requests go through `ITunesProvider.results` (Backend Search, Modules, Create, Support) | swiftlint `one_itunes_api` |
+| Apple artwork templates are filled only by `SearchHTTP.filled` (Backend Search, Modules, Create, Support) | swiftlint `one_artwork_template` |
+| Search's same-recording rules live in the Foundation-only `CatalogIdentity.swift` | `scripts/tests/catalog-identity.test.sh` (gate) |
+| Tests never touch the real Create sign-in: they build `CreateService(keychainPrefix:)` with a test prefix | `scripts/tests-no-live-signin.sh` (gate) |
+| Module text values are read with `JSValue.text` / `.property` (Backend/Modules/JSValueReading.swift), never `objectForKeyedSubscript(...).toString()` | swiftlint `one_js_text_read` |
+| Lists from modules are read with `ModuleEngine.rows(_:)`, so one bad entry is skipped instead of dropping the list | swiftlint `one_module_rows` |
+| A cancelled request is not a failure: check it with `error.isCancellation` (Backend Search, Modules, Create, Support) | swiftlint `one_cancellation_check` |
+| A module's quality is picked only by `ModuleEngine.quality` (saved choice, then the module's default, then its last option) | swiftlint `one_module_quality` |
+| The cut lead-artist name (`CatalogMerge.leadingArtist`, `MediaItem.primaryArtistName`) is only for matching; screens show the full artist credit | swiftlint `cut_artist_only_for_matching` |
+| Waiting for a task with a time limit goes through `Work.value(of:within:)` (it gives up at the limit even when the task cannot be cancelled); no sleep-polling loops (Backend Search, Modules, Create, Support) | swiftlint `no_sleep_poll` |
+| Search results reach the screen only through `SearchService.paint` (saved copy, first paint, early paint and both publishes); gaps are filled from the saved search by `SearchSnapshot.filling(from:)` | `scripts/one-search-paint.sh` + `scripts/tests/one-search-paint.test.sh` (gate) |
+| Words that mark another version of a song (remix, live, unplugged, ...) live only in `CatalogMerge.otherVersionWords` (CatalogIdentity.swift); callers add extras with `.union` (Backend Search, Modules, Create, Support) | swiftlint `one_version_words` |
+| Web text scraped from pages is cleaned only by `HTMLText` (Backend Search, Modules, Create, Support) | swiftlint `one_html_text` |
+| No new code comments | pre-write hook; swiftlint `no_comments_in_cleaned_files` for the Backend files already cleaned (Create, Support, most of Search and Modules) |
+| Phone builds and tests queue on their own lock (`/tmp/amr-phone.lockfile` in `sign-install.sh` / `unit-tests.sh`): never wait with a `while pgrep` loop (the loops match each other and wait forever) | `scripts/no-build-wait-loops.sh` + test (gate) |
+| Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |
+| After a phone install, the owner gets "Build <time> is on your phone (latest change: ...)" plus a numbered check list | `scripts/hooks/after-install.py` + same test (gate) |
+| At about 80% context, one reminder to write `docs/HANDOFF-<date>-<topic>.md` (skip if the owner said to stay in this chat) | `scripts/hooks/handoff-when-full.py` + same test (gate) |
+| Settings are saved in settings.json through `FileDefaults.shared` or `@FileStorage`: no new `UserDefaults.standard` or `@AppStorage` (existing cases in `.swiftlint-baseline.json`) | swiftlint `settings_in_settings_file` |
+| Settings preview cards read app settings from `FileDefaults` | `SettingsPreviewTests` (needs device test signing; not run yet) |
+| Views/Settings/Chroma is a literal port of Chroma's compiled settings code | judgment: port from the disassembly, don't redesign |
+| Notes have one start point (the 'Start here' file below), no old bundle id, and no links to missing notes; every build script mounts the Metal tools first | `scripts/notes-check.sh` (run by `gate.sh`) |
+| Bug fixes land with a test proven red first (`scripts/tdd-red.sh <test>` before the fix; `Closes-bug: <words of the report>` or `No-test: <why>` on the fix commit) | `scripts/tdd-check.sh` + `scripts/tests/tdd-*.test.sh` (gate), `scripts/hooks/tdd-open-bugs.py` |
+| Finish every item of a multi-item request before reporting | judgment: checklist with every ask, report only when all are done |
+
+Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
+Buttons/favorites/swipe work: `docs/HANDOFF-2026-11-24-night.md`
+
+@TODO.md

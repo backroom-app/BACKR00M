@@ -11,23 +11,23 @@ import MediaCoreUI // interface-only stub in Stubs/, weak-linked (project.yml)
 enum NativeBackdrop {
     static let available: Bool = {
         let symbols = [
-            "$s11MediaCoreUI12BackdropViewV05SwiftC00E0AAMc",
-            "$s11MediaCoreUI12BackdropViewV5image7useMaskACSo7UIImageCSg_SbtcfC",
-            "$s11MediaCoreUI12BackdropViewVMa",
-            "$s11MediaCoreUI12BackdropViewVMn",
+            privateSymbol("$s11MediaCoreUI12BackdropViewV05SwiftC00E0AAMc"),
+            privateSymbol("$s11MediaCoreUI12BackdropViewV5image7useMaskACSo7UIImageCSg_SbtcfC"),
+            privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
+            privateSymbol("$s11MediaCoreUI12BackdropViewVMn"),
         ]
-        let ok = symbols.allSatisfy { dlsym(UnsafeMutableRawPointer(bitPattern: -2), $0) != nil } // RTLD_DEFAULT
-        print("[BD] backdrop path: \(ok ? "APPLE MediaCoreUI" : "replica (MediaCoreUI symbols missing)")")
+        let ok = symbols.allSatisfy { $0 != nil }
+        print("[BD] backdrop path: \(ok ? "APPLE MediaCoreUI" : "fallback (MediaCoreUI symbols missing)")")
         return ok
     }()
 
     /// Checked apart from `available`: a missing modifier should lose only the intensity, not the whole backdrop.
     static let hasIntensity: Bool = {
         let symbols = [
-            "$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfF",
-            "$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfFQOMQ",
+            privateSymbol("$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfF"),
+            privateSymbol("$s7SwiftUI4ViewP09MediaCoreB0E17backdropIntensityyQrSfFQOMQ"),
         ]
-        let ok = symbols.allSatisfy { dlsym(UnsafeMutableRawPointer(bitPattern: -2), $0) != nil } // RTLD_DEFAULT
+        let ok = symbols.allSatisfy { $0 != nil }
         print("[BD] intensity modifier: \(ok ? "available" : "MISSING, running at the wrapper's default")")
         return ok
     }()
@@ -38,9 +38,9 @@ enum NativeBackdrop {
 
     // AnyView on purpose: BackdropView's metadata is only touched when this runs,
     // never merely by `body` type-checking a branch (a missing weak symbol would crash).
-    @MainActor fileprivate static func make(_ image: UIImage?) -> AnyView {
-        let view = BackdropView(image: image, useMask: UserDefaults.standard.bool(forKey: "AMR-bdmask")) // launch arg `-AMR-bdmask YES` to A/B
-        guard hasIntensity, !UserDefaults.standard.bool(forKey: "AMR-bdnointensity") else { return AnyView(view) }
+    @MainActor static func make(_ image: UIImage?) -> AnyView {
+        let view = BackdropView(image: image, useMask: LaunchHooks.flag("AMR-bdmask")) // launch arg `-AMR-bdmask YES` to A/B
+        guard hasIntensity, !LaunchHooks.flag("AMR-bdnointensity") else { return AnyView(view) }
         return AnyView(view.backdropIntensity(intensity))
     }
 
@@ -56,7 +56,7 @@ private struct NowPlayingGradient: UIViewRepresentable {
     func makeUIView(context: Context) -> V {
         let v = V()
         v.isUserInteractionEnabled = false
-        let alphas: [CGFloat] = UserDefaults.standard.bool(forKey: "AMR-bdlegib") ? [0.1, 0.5] : [0, 0.4]
+        let alphas: [CGFloat] = LaunchHooks.flag("AMR-bdlegib") ? [0.1, 0.5] : [0, 0.4]
         let g = v.layer as! CAGradientLayer
         g.locations = [0.5, 1]
         g.colors = alphas.map { UIColor.black.withAlphaComponent($0).cgColor }
@@ -76,11 +76,11 @@ struct NativeBackdropView: View {
             // (ChoreographedBackdrop's overscan, kept for the replica) and runs past the bottom, so place them
             // back on the screen. The slot's black still covers anything a transition reveals.
             // `-AMR-bdoverscan YES` restores the old slot-sized host to A/B.
-            let overscan = UserDefaults.standard.bool(forKey: "AMR-bdoverscan")
+            let overscan = LaunchHooks.flag("AMR-bdoverscan")
             let size = overscan ? g.size : NativeBackdrop.screenSize ?? g.size
             ZStack {
                 NativeBackdrop.make(image)
-                if !UserDefaults.standard.bool(forKey: "AMR-bdnogradient") { NowPlayingGradient() }
+                if !LaunchHooks.flag("AMR-bdnogradient") { NowPlayingGradient() }
             }
             .frame(width: size.width, height: size.height)
             .position(x: g.size.width / 2, y: overscan ? g.size.height / 2 : 40 + size.height / 2)
@@ -90,35 +90,38 @@ struct NativeBackdropView: View {
             .overlay {
                 // EXPERIMENT `-AMR-bdfx YES`: Apple's own NowPlayingArtworkBackgroundEffect.EffectLayer
                 // (variable blur + gradient colour adjustments) over the field. padding cancels the +80pt host frame.
-                if UserDefaults.standard.bool(forKey: "AMR-bdfx") { AppleEffectOverlay().padding(40).allowsHitTesting(false) }
+                if LaunchHooks.flag("AMR-bdfx") { AppleEffectOverlay().padding(40).allowsHitTesting(false) }
             }
             .task(id: artworkURL?.absoluteString ?? fallbackName) {
                 let full = await AppleBackdropView.Coordinator.loadImage(
                     url: artworkURL, fallback: fallbackName,
                     key: artworkURL?.absoluteString ?? fallbackName)
                 // EXPERIMENT: `-AMR-bdsize N` feeds an N-pt-wide copy (what size does Music hand it?).
-                let n = CGFloat(UserDefaults.standard.integer(forKey: "AMR-bdsize"))
+                let n = CGFloat(LaunchHooks.int("AMR-bdsize"))
                 if let full, n > 0 {
                     let sz = CGSize(width: n, height: n * full.size.height / full.size.width)
                     let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
                     image = UIGraphicsImageRenderer(size: sz, format: fmt).image { _ in full.draw(in: CGRect(origin: .zero, size: sz)) }
                 } else { image = full }
-                if UserDefaults.standard.object(forKey: "AMR-bdpinch") != nil || UserDefaults.standard.object(forKey: "AMR-bdwarp") != nil {
+                #if DEBUG
+                if LaunchHooks.object("AMR-bdpinch") != nil || LaunchHooks.object("AMR-bdwarp") != nil {
                     try? await Task.sleep(nanoseconds: 5_000_000_000)
                     BackdropDump.poke()   // EXPERIMENT: write the renderer's own pinchMix / warpMix ivars
                 }
-                if UserDefaults.standard.bool(forKey: "AMR-bdspec") {
+                if LaunchHooks.flag("AMR-bdspec") {
                     try? await Task.sleep(nanoseconds: 3_000_000_000)
                     await BackdropDump.logSpectrum()
                 }
-                if UserDefaults.standard.bool(forKey: "AMR-bddump") {
+                if LaunchHooks.flag("AMR-bddump") {
                     try? await Task.sleep(nanoseconds: 6_000_000_000)
                     BackdropDump.run()
                 }
+                #endif
             }
     }
 }
 
+#if DEBUG
 // Diagnostic only (`-AMR-bddump YES`): what the phone's OWN MediaCoreUI builds for the hosted view.
 @MainActor enum BackdropDump {
     static func run() {
@@ -134,19 +137,19 @@ struct NativeBackdropView: View {
         }
         dumpImageSegments()
         dumpClasses()
-        if UserDefaults.standard.bool(forKey: "AMR-bdlayer") { probeEffectLayer() }
-        if UserDefaults.standard.bool(forKey: "AMR-bdmem") { readMemoryList() }
-        if UserDefaults.standard.bool(forKey: "AMR-bdsyms") {
+        if LaunchHooks.flag("AMR-bdlayer") { probeEffectLayer() }
+        if LaunchHooks.flag("AMR-bdmem") { readMemoryList() }
+        if LaunchHooks.flag("AMR-bdsyms") {
             // Real iOS 27.0.1 addresses of SwiftUI's gradient APIs, so BL targets in the code dump can be matched to them.
-            for n in ["$s7SwiftUI14LinearGradientV8gradient10startPoint03endG0AcA0D0V_AA04UnitG0VAJtcfC",
-                      "$s7SwiftUI8GradientV4StopV5color8locationAeA5ColorV_12CoreGraphics7CGFloatVtcfC",
-                      "$s7SwiftUI8GradientV5stopsACSayAC4StopVG_tcfC",
-                      "$s7SwiftUI8GradientV6colorsACSayAA5ColorVG_tcfC"] {
-                let a = dlsym(UnsafeMutableRawPointer(bitPattern: -2), n).map { UInt(bitPattern: $0) & 0x7FFFFFFFFF }
+            for (n, p) in [("$s7SwiftUI14LinearGradientV8gradient10startPoint03endG0AcA0D0V_AA04UnitG0VAJtcfC", privateSymbol("$s7SwiftUI14LinearGradientV8gradient10startPoint03endG0AcA0D0V_AA04UnitG0VAJtcfC")),
+                           ("$s7SwiftUI8GradientV4StopV5color8locationAeA5ColorV_12CoreGraphics7CGFloatVtcfC", privateSymbol("$s7SwiftUI8GradientV4StopV5color8locationAeA5ColorV_12CoreGraphics7CGFloatVtcfC")),
+                           ("$s7SwiftUI8GradientV5stopsACSayAC4StopVG_tcfC", privateSymbol("$s7SwiftUI8GradientV5stopsACSayAC4StopVG_tcfC")),
+                           ("$s7SwiftUI8GradientV6colorsACSayAA5ColorVG_tcfC", privateSymbol("$s7SwiftUI8GradientV6colorsACSayAA5ColorVG_tcfC"))] {
+                let a = p.map { UInt(bitPattern: $0) & 0x7FFFFFFFFF }
                 print("[BDSYM] \(a.map { "0x" + String($0, radix: 16) } ?? "nil") \(n)")
             }
         }
-        if let a = UserDefaults.standard.string(forKey: "AMR-bdaddrs") {   // e.g. "1d72441f0,1d7247550"
+        if LaunchHooks.enabled, let a = UserDefaults.standard.string(forKey: "AMR-bdaddrs") {   // e.g. "1d72441f0,1d7247550"
             for h in a.split(separator: ",") {
                 guard let v = UInt(h, radix: 16), let p = UnsafeRawPointer(bitPattern: v) else { continue }
                 var i = Dl_info()
@@ -155,7 +158,7 @@ struct NativeBackdropView: View {
             }
         }
         var info = Dl_info()
-        if let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "$s11MediaCoreUI12BackdropViewVMa"),
+        if let sym = privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
            dladdr(sym, &info) != 0, let img = info.dli_fname {
             print("[BDDUMP] image \(String(cString: img))")
             var n: UInt32 = 0
@@ -172,7 +175,7 @@ struct NativeBackdropView: View {
     /// cache and exists nowhere on disk) to Documents. Copy-only, never overwrites; unreadable pages are skipped.
     private static func dumpImageSegments() {
         var info = Dl_info()
-        guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "$s11MediaCoreUI12BackdropViewVMa"),
+        guard let sym = privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
               dladdr(sym, &info) != 0, let base = info.dli_fbase else { return }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let hdr = base.assumingMemoryBound(to: mach_header_64.self)
@@ -215,7 +218,7 @@ struct NativeBackdropView: View {
     /// Methods (with live code addresses), ivars and superclass of the scrim/blur/effect classes.
     private static func dumpClasses() {
         var info = Dl_info()
-        guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "$s11MediaCoreUI12BackdropViewVMa"),
+        guard let sym = privateSymbol("$s11MediaCoreUI12BackdropViewVMa"),
               dladdr(sym, &info) != 0, let img = info.dli_fname else { return }
         var n: UInt32 = 0
         guard let names = objc_copyClassNamesForImage(img, &n) else { return }
@@ -281,7 +284,7 @@ struct NativeBackdropView: View {
 
     /// `-AMR-bdspec YES`: prints the renderer's on-screen frame, aspect and live uniforms (time, warp, pinch, scrims, spectrum) once a second.
     static func logSpectrum() async {
-        let secs = max(25, UserDefaults.standard.integer(forKey: "AMR-bdspec"))   // `-AMR-bdspec 90` logs 90 s
+        let secs = max(25, LaunchHooks.int("AMR-bdspec"))   // `-AMR-bdspec 90` logs 90 s
         for _ in 0..<secs {
             func walk(_ v: UIView) {
                 if let m = v as? MTKView, let d = m.delegate {
@@ -368,6 +371,7 @@ struct NativeBackdropView: View {
         }
     }
 }
+#endif
 
 
 /// Hosts Apple's own EffectLayer (private class instantiated by name; its ivars 48/49 are isBlurEnabled / isColorAdjustmentEnabled).

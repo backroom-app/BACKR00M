@@ -55,7 +55,7 @@ struct OnlinePlaylistView: View {
                             DatabaseStore.addToLibrary(tracks)
                         },
                         AlbumMenuAction(title: "Download Offline",
-                                        systemImage: "arrow.down.circle") {
+                                        systemImage: DownloadMenuSymbol.name) {
                             let items = tracks
                             let title = page?.title ?? playlist.title
                             Task {
@@ -91,6 +91,7 @@ struct OnlinePlaylistView: View {
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
         .task { await load() }
+        .onChange(of: tracks) { LibraryState.shared.apply(.remember(tracks)) }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
@@ -119,10 +120,7 @@ struct OnlinePlaylistView: View {
     }
 
     private func start(shuffled: Bool) {
-        guard !tracks.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
-        Task { try? await player.play(tracks[first], queue: tracks) }
+        StartPlayback.album(tracks, shuffled: shuffled)
     }
 
     private func play(at index: Int) {
@@ -137,6 +135,6 @@ struct OnlinePlaylistView: View {
     private var sharePayload: any Sendable {
         if let url = page?.url ?? playlist.url { return url }
         if let url = ApplePlaylistStore.pageURL(id: playlist.id) { return url }
-        return "\(page?.title ?? playlist.title) — \(page?.curator ?? playlist.curator ?? "Apple Music")"
+        return ShareText.card(page?.title ?? playlist.title, page?.curator ?? playlist.curator ?? "Apple Music")
     }
 }

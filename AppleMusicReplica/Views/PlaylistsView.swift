@@ -10,7 +10,8 @@ import SwiftUI
 // MARK: - Library → Playlists
 
 struct PlaylistsView: View {
-    @ObservedObject private var store = PlaylistStore.shared
+    private let state = LibraryState.shared
+    private let store = PlaylistStore.shared
     @State private var creating = false
     @State private var draftName = ""
 
@@ -23,11 +24,11 @@ struct PlaylistsView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 0) {
                 newPlaylistTile
-                ForEach(store.playlists) { playlist in
+                ForEach(state.playlistIDs.compactMap(UUID.init(uuidString:)), id: \.self) { id in
                     NavigationLink {
-                        PlaylistDetailView(playlistID: playlist.id)
+                        PlaylistDetailView(playlistID: id)
                     } label: {
-                        playlistCell(playlist)
+                        playlistCell(id)
                     }
                     .buttonStyle(.plain)
                 }
@@ -78,15 +79,16 @@ struct PlaylistsView: View {
         .buttonStyle(.plain)
     }
 
-    private func playlistCell(_ playlist: UserPlaylist) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MosaicArtworkView(items: playlist.items, size: 169)
-            Text(playlist.name)
+    private func playlistCell(_ id: UUID) -> some View {
+        let items = state.playlistSongs(id.uuidString)
+        return VStack(alignment: .leading, spacing: 0) {
+            MosaicArtworkView(items: items, size: 169)
+            Text(state.playlistNames[id.uuidString] ?? "")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .padding(.top, 8)
-            Text(playlistSubtitle(playlist))
+            Text(playlistSubtitle(items.count))
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.gridSubtitle)
                 .lineLimit(1)
@@ -96,9 +98,8 @@ struct PlaylistsView: View {
         .padding(.bottom, 18)
     }
 
-    private func playlistSubtitle(_ playlist: UserPlaylist) -> String {
-        let count = playlist.items.count
-        return count == 0 ? "No songs" : "\(count) \(count == 1 ? "song" : "songs")"
+    private func playlistSubtitle(_ count: Int) -> String {
+        count == 0 ? "No songs" : "\(count) \(count == 1 ? "song" : "songs")"
     }
 }
 
@@ -106,26 +107,27 @@ struct PlaylistsView: View {
 
 struct PlaylistDetailView: View {
     let playlistID: UUID
-    @ObservedObject private var store = PlaylistStore.shared
+    private let state = LibraryState.shared
+    private let store = PlaylistStore.shared
     @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var draftName = ""
     @State private var confirmDelete = false
 
-    private var playlist: UserPlaylist? {
-        store.playlists.first { $0.id == playlistID }
+    private var playlistName: String? {
+        state.playlistNames[playlistID.uuidString]
     }
 
     var body: some View {
         Group {
-            if let playlist {
-                let items = playlist.items
+            if let playlistName {
+                let items = state.playlistSongs(playlistID.uuidString)
                 // Playlist rows are numbered by position and never show disc
                 // headers — see AlbumPresentation.makePlaylistAlbum.
                 let display = AlbumPresentation.makePlaylistAlbum(
-                    name: playlist.name,
-                    artworkURL: playlist.artworkURL,
+                    name: playlistName,
+                    artworkURL: items.first(where: { $0.artworkURL != nil })?.artworkURL,
                     tracks: items
                 )
                 AlbumDetailView(
@@ -135,7 +137,7 @@ struct PlaylistDetailView: View {
                     onSelectSong: { index in playAt(items, index) },
                     menuActions: [
                         AlbumMenuAction(title: "Rename", systemImage: "pencil") {
-                            draftName = playlist.name
+                            draftName = playlistName
                             renaming = true
                         },
                         AlbumMenuAction(title: "Delete Playlist",
@@ -176,15 +178,12 @@ struct PlaylistDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(playlist.map { "\"\($0.name)\" and its \($0.items.count) songs will be removed. Your music files stay untouched." } ?? "")
+            Text(playlistName.map { "\"\($0)\" and its \(state.playlistSongs(playlistID.uuidString).count) songs will be removed. Your music files stay untouched." } ?? "")
         }
     }
 
     private func start(_ items: [MediaItem], shuffled: Bool) {
-        guard !items.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<items.count) : 0
-        Task { try? await player.play(items[first], queue: items) }
+        StartPlayback.album(items, shuffled: shuffled)
     }
 
     private func playAt(_ items: [MediaItem], _ index: Int) {
@@ -196,6 +195,15 @@ struct PlaylistDetailView: View {
 /// Identifiable wrapper so `.sheet(item:)` can present an "add these tracks to
 /// a playlist" flow with a non-Identifiable payload (used by album row menus,
 /// search result rows, and playlist screens).
+///
+/// Every screen that offers "Add to Playlist…" keeps its own
+/// `@State pendingAdd: PendingPlaylistAdd?` and its own
+/// `.sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }`.
+/// `id` is a fresh UUID per value, so each request is its own sheet item.
+///
+/// When the trigger is a menu action, set it one main-queue turn later (see
+/// `presentAddToPlaylist` in LibraryView / SearchView / RadioView):
+/// presenting on the same tick is cancelled by the menu's own dismissal.
 struct PendingPlaylistAdd: Identifiable {
     let id = UUID()
     let items: [MediaItem]
@@ -272,48 +280,59 @@ struct MosaicArtworkView: View {
 struct AddToPlaylistSheet: View {
     let items: [MediaItem]
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject private var store = PlaylistStore.shared
+    private let state = LibraryState.shared
+    private let store = PlaylistStore.shared
     @State private var creating = false
     @State private var draftName = ""
+    @State private var query = ""
+
+    private var filtered: [UUID] {
+        let ids = state.playlistIDs.compactMap(UUID.init(uuidString:))
+        guard !query.isEmpty else { return ids }
+        return ids.filter { (state.playlistNames[$0.uuidString] ?? "").localizedCaseInsensitiveContains(query) }
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                if store.playlists.isEmpty {
-                    Section {
-                        Text("No playlists yet. Create one to save these songs.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                if !state.playlistIDs.isEmpty {
+                    Section("All Playlists") {
+                        ForEach(filtered, id: \.self) { id in
+                            Button {
+                                add(to: id)
+                            } label: {
+                                playlistRow(id)
+                            }
+                            .contextMenu {
+                                Button("Add to Playlist", systemImage: "text.badge.plus") { add(to: id) }
+                            }
+                        }
                     }
-                    .listRowBackground(Color.clear)
-                }
-                ForEach(store.playlists) { playlist in
-                    Button {
-                        add(to: playlist)
-                    } label: {
-                        playlistRow(playlist)
-                    }
-                    .buttonStyle(.plain)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                }
-                Section {
-                    Button {
-                        creating = true
-                    } label: {
-                        Label("New Playlist…", systemImage: "plus")
-                            .foregroundStyle(Palette.pillIcon)
-                    }
-                    .listRowBackground(Color.clear)
                 }
             }
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .overlay {
+                if state.playlistIDs.isEmpty {
+                    ContentUnavailableView("No Playlists", systemImage: "music.note.list", description: Text(items.count == 1 ? "Create one to add this song." : "Create one to add \(items.count) songs."))
+                } else if filtered.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                }
+            }
             .navigationTitle(addTitle)
             .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find in Playlists")
             .usesToolbarBackgroundSetting()
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Cancel") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("New Playlist", systemImage: "text.badge.plus") { creating = true }
+                    } label: {
+                        Label("New", systemImage: "plus")
+                    }
                 }
             }
             .alert("New Playlist", isPresented: $creating) {
@@ -327,7 +346,9 @@ struct AddToPlaylistSheet: View {
                 Button("Cancel", role: .cancel) { draftName = "" }
             }
         }
-        .presentationDetents([.medium, .large])
+        .tint(nil)
+        .sheetHeights([.medium, .large])
+        .glassPresentationBackground()
         .preferredColorScheme(.dark)
     }
 
@@ -335,48 +356,43 @@ struct AddToPlaylistSheet: View {
         items.count == 1 ? "Add to Playlist" : "Add \(items.count) Songs to Playlist"
     }
 
-    private func add(to playlist: UserPlaylist) {
-        store.add(items, to: playlist.id)
+    private func add(to id: UUID) {
+        store.add(items, to: id)
         dismiss()
     }
 
-    private func playlistRow(_ playlist: UserPlaylist) -> some View {
-        HStack(spacing: 12) {
-            // Small square tile (mosaic of up to four covers, or the empty
-            // playlist glyph).
-            MosaicArtworkView(items: playlist.items, size: 44)
+    private func playlistRow(_ id: UUID) -> some View {
+        let songs = state.playlistSongs(id.uuidString)
+        return HStack(spacing: 13) {
+            MosaicArtworkView(items: songs, size: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(playlist.name)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text(rowSubtitle(playlist))
-                    .font(.caption)
+                Text(state.playlistNames[id.uuidString] ?? "")
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                Text(rowSubtitle(songs))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-            Spacer(minLength: 4)
-            if playlistContainsAll(playlist) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Palette.pillIcon)
-            }
+            Spacer(minLength: 0)
         }
         .contentShape(Rectangle())
     }
 
-    private func rowSubtitle(_ playlist: UserPlaylist) -> String {
-        let count = playlist.items.count
-        let base = count == 0 ? "No songs" : "\(count) \(count == 1 ? "song" : "songs")"
-        if playlistContainsAll(playlist) {
-            return base + " — already added"
+    private func rowSubtitle(_ songs: [MediaItem]) -> String {
+        if playlistContainsAll(songs) {
+            return "Songs already in playlist"
         }
-        return base
+        let count = songs.count
+        return count == 0 ? "No songs" : "\(count) \(count == 1 ? "song" : "songs")"
     }
 
     /// True when every item is already in the playlist (nothing more to add).
-    private func playlistContainsAll(_ playlist: UserPlaylist) -> Bool {
+    private func playlistContainsAll(_ songs: [MediaItem]) -> Bool {
         guard !items.isEmpty else { return true }
-        let ids = Set(playlist.items.map(\.id))
+        let ids = Set(songs.map(\.id))
         return items.allSatisfy { ids.contains($0.id) }
     }
 }

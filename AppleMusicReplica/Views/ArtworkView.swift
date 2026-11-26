@@ -1,0 +1,355 @@
+import SwiftUI
+
+// MARK: - Square cover artwork (file URL or remote catalog art)
+
+struct ArtworkView: View {
+    let url: URL?
+    let size: CGFloat
+    /// Corner-radius override. Defaults to the proportional `size * 0.04`
+    /// (Apple's continuous-corner ratio); library grid tiles pass an explicit
+    /// value because the trace measures ~1pt rounder than the ratio at 169pt.
+    var cornerRadius: CGFloat? = nil
+    /// Circle crop (artist rows) instead of the rounded rect.
+    var circular: Bool = false
+    var showsAnyCachedSizeFirst: Bool = false
+
+    private var radius: CGFloat { cornerRadius ?? size * 0.04 }
+
+    private static var holdLastShown: [URL: UIImage] = [:]
+
+    private static func lastShownFor(_ u: URL?) -> UIImage? {
+        guard let u else { return nil }
+        return holdLastShown[u]
+    }
+
+    @State private var loadedImage: UIImage?
+    @State private var remoteImage: UIImage?
+
+    private static var loggedArtFailures: Set<String> = []
+
+    nonisolated private static func fileKey(_ url: URL, bucket: Int) -> ImageKey {
+        ImageKey(source: .file(url.path), pixels: bucket, variant: .plain)
+    }
+
+    nonisolated private static func liveFile(_ url: URL) -> URL? {
+        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+        return FileManager.default.fileExists(atPath: live.path) ? live : nil
+    }
+
+    private static func fileStillThere(_ url: URL) async -> Bool {
+        await Work.background(.userInitiated) { liveFile(url) != nil }
+    }
+
+    private static func forgetFile(_ url: URL) {
+        ImageStore.shared.remove(.file(url.path))
+        holdLastShown.removeValue(forKey: url)
+    }
+
+    static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) async -> UIImage? {
+        let bucket = max(64, Int(maxPixel.rounded(.up)))
+        guard await fileStillThere(url) else {
+            forgetFile(url)
+            if loggedArtFailures.insert(url.path).inserted {
+                ArtworkDiary.note("ArtworkView file gone: \(url.lastPathComponent)")
+            }
+            return nil
+        }
+        let found = await ImageStore.shared.load(fileKey(url, bucket: bucket)) {
+            guard let live = liveFile(url),
+                  let image = ImageStore.decodeFile(atPath: live.path, maxPixel: bucket) else { return nil }
+            return ImageResult(ImagePayload(image), from: .decode)
+        }
+        if let image = found?.image { return image }
+        if loggedArtFailures.insert(url.path).inserted {
+            let live = ArtworkStore.rebasedArtworkURL(url) ?? url
+            ArtworkDiary.note("ArtworkView file miss: \(live.lastPathComponent) stored=\(url.path)")
+        }
+        return nil
+    }
+
+    private var image: UIImage? {
+        guard let url, url.isFileURL else { return nil }
+        let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
+        guard let resolved = Self.cachedFileImage(url, maxPixel: maxPixel)
+                ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil) else {
+            Self.holdLastShown.removeValue(forKey: url)
+            return nil
+        }
+        return resolved
+    }
+
+    static let albumHeaderSide: CGFloat = 254
+
+    static func warmFile(_ url: URL, size: CGFloat) {
+        guard url.isFileURL else { return }
+        let maxPixel = CGFloat(max(64, ArtworkCache.pixels(for: size)))
+        guard cachedFileImage(url, maxPixel: maxPixel) == nil else { return }
+        Task { _ = await resolvedFileImage(url, maxPixel: maxPixel) }
+    }
+
+    static func cachedFileImage(_ url: URL, maxPixel: CGFloat) -> UIImage? {
+        ImageStore.shared.image(fileKey(url, bucket: max(64, Int(maxPixel.rounded(.up)))))
+    }
+
+    static func largestCachedFileImage(_ url: URL) -> UIImage? {
+        ImageStore.shared.largest(.file(url.path), .plain)?.payload.image
+    }
+
+    /// The effective image for this pass. Local: sync fast path. Remote:
+    /// cache-first, then the retry-task image, then the STATIC hold while
+    /// this url's own art still resolves.
+    private var shownImage: UIImage? {
+        guard let url else { return nil }
+        if url.isFileURL { return loadedImage ?? image }
+        if let cached = ArtworkCache.shared.image(for: url) { return cached }
+        if let remoteImage { return remoteImage }
+        // The hold: an image another pass/identity showed for a DIFFERENT
+        // url (a skip), or for this url before an identity rebuild (never
+        // a live miss for the same url — those arrive via remoteImage).
+        if let held = Self.lastShownFor(url) { return held }
+        return nil
+    }
+
+    var body: some View {
+        Group {
+            if let shown = shownImage {
+                Image(uiImage: shown)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+            } else {
+                // Remote misses load through the retry task below (shared,
+                // de-duplicated cache). An AsyncImage here fetched every cover
+                // a second time, per view.
+                placeholder
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(circular ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: radius)))
+        .overlay(artworkHairline)
+        // HOLD WIRING: record what rendered THIS pass (under the CURRENT
+        // url), so a future url switch holds it. Local file path included.
+        .onChange(of: url) { oldURL, newURL in
+            guard let newURL else {
+                if let oldURL { Self.holdLastShown.removeValue(forKey: oldURL) }
+                return
+            }
+            // Seed the hold for the incoming URL from whatever this
+            // identity currently shows (old-identity @State is still alive
+            // here; body switches next pass). Covers state, both caches,
+            // and the previous hold — whichever actually rendered.
+            if let img = loadedImage ?? remoteImage {
+                Self.holdLastShown[newURL] = img
+            } else if let oldURL,
+                      let img = ArtworkCache.shared.image(for: oldURL)
+                      ?? Self.cachedFileImage(oldURL, maxPixel: CGFloat(ArtworkCache.pixels(for: size)))
+                      ?? Self.lastShownFor(oldURL) {
+                Self.holdLastShown[newURL] = img
+            }
+        }
+        .onChange(of: loadedImage) { _, img in
+            if let img, let url { Self.holdLastShown[url] = img }
+        }
+        .onChange(of: remoteImage) { _, img in
+            if let img, let url { Self.holdLastShown[url] = img }
+        }
+        // First-scan case: the cover file may be written a moment after this
+        // row first renders (a growing scan). Re-check so the art appears as
+        // soon as it exists rather than leaving the placeholder.
+        // Keyed on the size bucket too: a tile that grows (grid 4 -> 2 columns,
+        // rotation) re-decodes sharp instead of upscaling the small bitmap
+        // (review PR #8).
+        .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
+            guard let url, url.isFileURL else { return }
+            let maxPixel = max(64, ArtworkCache.pixels(for: size))
+            if let hit = Self.cachedFileImage(url, maxPixel: CGFloat(maxPixel)) {
+                loadedImage = hit
+                guard !(await Self.fileStillThere(url)), !Task.isCancelled else { return }
+                Self.forgetFile(url)
+                loadedImage = nil
+                return
+            }
+            let decoded = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel))
+            guard !Task.isCancelled else { return }
+            if let decoded {
+                loadedImage = decoded
+                return
+            }
+            // Not on disk yet: retry briefly, exactly as the old poll did.
+            for _ in 0..<30 {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                if Task.isCancelled { return }
+                if let img = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel)) {
+                    loadedImage = img
+                    return
+                }
+            }
+        }
+        // Remote retry: AsyncImage never retries, so one failed fetch
+        // meant a permanently empty frame (the "art sometimes doesn't
+        // load" bug, everywhere incl. the bar). Four attempts with
+        // backoff fill the shared cache; a hit sets state to redraw.
+        // Size-aware: a smaller cached rendering does NOT stand the task
+        // down — a 48 pt row's 144 px bitmap must not pin the 254 pt
+        // header to an upscale (the "blurry until you move" bug: the move
+        // only upgraded it via a later prefetch overwrite).
+        .task(id: url) {
+            guard let url, !url.isFileURL else { return }
+            let need = ArtworkCache.pixels(for: size)
+            // NO clearing of remoteImage/hold on URL change: body already
+            // switched to hold the previous art; the clearing WAS the
+            // desync. both are maintained by the onChange hooks above.
+            if ArtworkCache.shared.isCached(url, minPixels: need) { return }
+            for attempt in 0..<4 {
+                if attempt > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
+                }
+                await ArtworkCache.shared.remember(url, pixels: need)
+                if let img = ArtworkCache.shared.image(for: url) {
+                    remoteImage = img
+                    return
+                }
+            }
+        }
+        // Remount per URL: `loadedImage` otherwise survives song switches and
+        // takes precedence over the new cover (the "stale art on skip" bug).
+        // The HOLD state is STATIC and survives exactly this remount.
+        .id(url)
+    }
+
+    /// Inside 1 px hairline matching the Search genre grid: rounded-rect or
+    /// circular to follow the clip.
+    @ViewBuilder
+    private var artworkHairline: some View {
+        if circular {
+            Circle()
+                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
+                .padding(1.0 / 6.0)
+        } else {
+            RoundedRectangle(cornerRadius: max(0, radius - 1.0 / 6.0))
+                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
+                .padding(1.0 / 6.0)
+        }
+    }
+
+    private var placeholder: some View {
+        Group {
+            if circular {
+                Circle().fill(Palette.controlBackground)
+            } else {
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(Palette.controlBackground)
+            }
+        }
+        .overlay(Image(systemName: "music.note")
+            .font(.system(size: size * 0.3))
+            .foregroundStyle(.white.opacity(0.4)))
+    }
+}
+
+/// Loads a track's cover art into a UIImage (for places that need one — the
+/// popup bar item, the Now Playing palette background). File URLs load
+/// synchronously; remote catalog URLs fetch over the network. Cached per URL.
+@MainActor
+enum ArtworkLoader {
+    static func uiImage(from url: URL?) async -> UIImage? {
+        guard let url else { return nil }
+        if url.isFileURL { return await ArtworkView.resolvedFileImage(url) }
+        let key = ImageKey(source: .remote(url), pixels: 1400, variant: .plain)
+        for attempt in 0..<3 {
+            if attempt > 0 {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+            }
+            let found = await ImageStore.shared.load(key) {
+                guard let fetched = await ImageStore.fetchRemote(url, maxPixel: 1400, keepOnDisk: true) else { return nil }
+                return ImageResult(ImagePayload(fetched.image), from: fetched.origin)
+            }
+            if let image = found?.image { return image }
+        }
+        return nil
+    }
+
+    /// Popup-bar art: the raw cover baked to a 90px square with the traced
+    /// music-bar treatment, because the bar's image view is
+    /// framework-rendered and can't take a SwiftUI overlay. Reference is the
+    /// trace's 88-unit art (rx16, 1-unit centered white-5% stroke), scaled to
+    /// px. If LNPopup's own clip radius eats the baked corners, shrink the
+    /// baked radius — device check, one number.
+    static func barImage(from url: URL?) async -> UIImage? {
+        guard let src = await uiImage(from: url) else { return nil }
+        return bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90")
+    }
+
+    /// Sync bake of an already-decoded image (the fullscreen/grid cache's
+    /// copy) into the 90px bar treatment. Lets the bar reuse whatever the
+    /// other pipelines decoded when its own load failed.
+    static func bakedBar(src: UIImage, key: String) -> UIImage {
+        let stored = ImageKey(source: .id(key), pixels: 90, variant: .bar)
+        if let cached = ImageStore.shared.image(stored) { return cached }
+        let px: CGFloat = 90
+        let radius = 16.0 / 88.0 * px
+        let line = 1.0 / 88.0 * px
+        var format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let baked = UIGraphicsImageRenderer(
+            size: CGSize(width: px, height: px), format: format
+        ).image { _ in
+            let full = CGRect(x: 0, y: 0, width: px, height: px)
+            let path = UIBezierPath(
+                roundedRect: full.insetBy(dx: line / 2, dy: line / 2),
+                cornerRadius: radius
+            )
+            path.addClip()
+            let s = src.size
+            guard s.width > 0, s.height > 0 else { return }
+            let m = max(px / s.width, px / s.height)
+            let w = s.width * m, h = s.height * m
+            src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h))
+            path.lineWidth = line
+            UIColor.white.withAlphaComponent(0.05).setStroke()
+            path.stroke()
+        }
+        ImageStore.shared.put(ImagePayload(baked), for: stored)
+        return baked
+    }
+
+    /// Placeholder glyph used before artwork loads (SF Symbol as an image).
+    static var notePlaceholder: UIImage {
+        UIImage(systemName: "music.note")?.withTintColor(.white) ?? UIImage()
+    }
+
+    /// No-art tile for the popup bar: the same placeholder every other
+    /// surface shows (controlBackground tile + 40%-white note), baked to
+    /// the bar's 90px treatment — not the bare SF glyph.
+    static var barPlaceholder: UIImage {
+        let stored = ImageKey(source: .id(".barPlaceholder90"), pixels: 90, variant: .bar)
+        if let cached = ImageStore.shared.image(stored) { return cached }
+        let px: CGFloat = 90
+        let radius = 16.0 / 88.0 * px
+        let line = 1.0 / 88.0 * px
+        var format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let baked = UIGraphicsImageRenderer(
+            size: CGSize(width: px, height: px), format: format
+        ).image { _ in
+            let full = CGRect(x: 0, y: 0, width: px, height: px)
+            let path = UIBezierPath(
+                roundedRect: full.insetBy(dx: line / 2, dy: line / 2),
+                cornerRadius: radius
+            )
+            UIColor(red: CGFloat(0x1C) / 255, green: CGFloat(0x1C) / 255, blue: CGFloat(0x1E) / 255, alpha: 1).setFill()
+            path.fill()
+            if let glyph = UIImage(systemName: "music.note")?
+                .withTintColor(UIColor.white.withAlphaComponent(0.4)) {
+                let s = px * 0.3
+                glyph.draw(in: CGRect(x: (px - s) / 2, y: (px - s) / 2, width: s, height: s))
+            }
+            path.lineWidth = line
+            UIColor.white.withAlphaComponent(0.05).setStroke()
+            path.stroke()
+        }
+        ImageStore.shared.put(ImagePayload(baked), for: stored)
+        return baked
+    }
+}

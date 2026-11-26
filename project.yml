@@ -31,28 +31,36 @@ packages:
   # against Packages/ before any update.
   LNPopupUI:
     path: Packages/LNPopupUI
-  # The ArtistGrid tracker client (catalog CSV, per-artist trackers, fuzzy
+  # The Tracker tracker client (catalog CSV, per-artist trackers, fuzzy
   # search, link resolver, ETag cache). VENDORED, not referenced from a sibling
-  # checkout: it used to be `path: ../ArtistGridKit`, which meant a fresh clone
+  # checkout: it used to be `path: ../TrackerKit`, which meant a fresh clone
   # of this repo could not build, and the package itself was in no repository at
-  # all. Source lives in Packages/ArtistGridKit with its own README.
-  ArtistGridKit:
-    path: Packages/ArtistGridKit
+  # all. Source lives in Packages/TrackerKit with its own README.
+  TrackerKit:
+    path: Packages/TrackerKit
 targets:
   AppleMusicReplica:
     type: application
     platform: iOS
     sources:
-      - AppleMusicReplica
+      - path: AppleMusicReplica
+      # The legal docs ship as-is so the app and the hosted pages never drift.
+      - path: docs/legal
+        buildPhase: resources
+        excludes: [README.md]
+    postBuildScripts:
+      - name: Stamp build commit and time
+        script: '"$SRCROOT/scripts/stamp-build.sh"'
+        basedOnDependencyAnalysis: false
     dependencies:
       - package: LNPopupUI
         product: LNPopupUI
         embed: true   # required — without this dyld kills the app at launch
-      - package: ArtistGridKit
-        product: ArtistGridKit
+      - package: TrackerKit
+        product: TrackerKit
         # NOT embedded: the kit builds as a static library, so there is no
         # product file for an embed phase to copy — `embed: true` failed the
-        # build with "lstat(...ArtistGridKit): No such file or directory".
+        # build with "lstat(...TrackerKit): No such file or directory".
         # Static linking is the default and what we want.
     settings:
       base:
@@ -64,23 +72,30 @@ targets:
         # id suffix (verified on device 2026-10-11 with `music.test`). So this
         # id gets its own container and leaves Spotify alone. Do not change it
         # back without a dedicated profile + a new App ID.
-        PRODUCT_BUNDLE_IDENTIFIER: music.replica
+        # Nov 11 2026: that profile (Ms Ruoyu Ma) expired and music.replica can't move to
+        # the owner's team, so Debug now signs normally under LZ47QLAB4J with its own App ID
+        # (owner's choice; new container, empty library). Install with xcodebuild
+        # -allowProvisioningUpdates + devicectl, not sign-install.sh's re-signing.
+        PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica
         PRODUCT_NAME: AppleMusicReplica
-        INFOPLIST_KEY_CFBundleDisplayName: Replica
+        # Swift module name (shows in the binary's symbols); the Debug .app keeps its old file name.
+        PRODUCT_MODULE_NAME: Backroom
+        INFOPLIST_KEY_CFBundleDisplayName: BACKROOM
         SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
         # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
         # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app
         # still launches and AnimatedArtworkBackground falls back to the Metal replica.
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
-        OTHER_LDFLAGS: [-weak_framework, MediaCoreUI]
+        OTHER_LDFLAGS: [-weak_framework, MediaCoreUI, -weak_framework, AccessibilityUtilities, -weak_framework, _SwiftMedia_SwiftUI, -weak_framework, ObservationPrivate, -weak_framework, iTunesCloud, -weak_framework, _AppIntents_SwiftUI]
         GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         INFOPLIST_KEY_UIRequiresFullScreen: NO
         TARGETED_DEVICE_FAMILY: "1,2"
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: Backroom
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       configs:
         Debug:
@@ -90,7 +105,17 @@ targets:
           SWIFT_COMPILATION_MODE: incremental
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
           ONLY_ACTIVE_ARCH: YES
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG MCUI_LIVE MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL"
         Release:
+          # The real App Store identity (owner, Nov 9 2026). Debug keeps the sideload id
+          # above so the on-device library/container is untouched; Sign in with Apple only
+          # works under the owner's own team with this App ID's capability enabled.
+          PRODUCT_BUNDLE_IDENTIFIER: backroom.backroom.backroom
+          # The shipped binary is Backroom.app.
+          PRODUCT_NAME: Backroom
+          # Vitrine is a GPL-3.0 port: Debug only, never in a store build. Animated covers in
+          # Release come from AnimatedArtworkService + an artwork module.
+          EXCLUDED_SOURCE_FILE_NAMES: "Vitrine* README.md"
           # Incremental even in Release: whole-module made every one-file edit
           # recompile all ~84 files in ONE single-threaded frontend (5-10 min,
           # and it is why a stray brace cost a full build). -O stays on; only
@@ -108,6 +133,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica.tests
+        # `@testable import AppleMusicReplica` re-resolves the app's imports,
+        # including the stub-only MediaCoreUI module (see the app target).
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
         # MusicKit: uncomment CODE_SIGN_ENTITLEMENTS below ONLY after enabling

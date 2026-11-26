@@ -77,6 +77,7 @@ struct OnlineAlbumView: View {
             } else {
                 AlbumDetailView(
                     album: displayAlbum,
+                    opensArtistPage: false,
                     onPlay: { start(shuffled: false) },
                     onShuffle: { start(shuffled: true) },
                     onSelectSong: { index in play(at: index) },
@@ -90,7 +91,7 @@ struct OnlineAlbumView: View {
                             DatabaseStore.addToLibrary(tracks)
                         },
                         AlbumMenuAction(title: "Download Offline",
-                                        systemImage: "arrow.down.circle") {
+                                        systemImage: DownloadMenuSymbol.name) {
                             let items = tracks
                             let title = album.title
                             Task {
@@ -142,8 +143,11 @@ struct OnlineAlbumView: View {
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
         .task { await load() }
-        .onChange(of: tracks) { refreshInLibrary() }
-        .onReceive(NotificationCenter.default.publisher(for: .AMRLibraryDidRefresh)) { _ in refreshInLibrary() }
+        .onChange(of: tracks) {
+            refreshInLibrary()
+            LibraryState.shared.apply(.remember(tracks))
+        }
+        .onChange(of: LibraryState.shared.contentVersion) { refreshInLibrary() }
         .task {
             // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.
             guard album.provider == .itunes, AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil else { return }
@@ -184,10 +188,7 @@ struct OnlineAlbumView: View {
     }
 
     private func start(shuffled: Bool) {
-        guard !tracks.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<tracks.count) : 0
-        Task { try? await player.play(tracks[first], queue: tracks) }
+        StartPlayback.album(tracks, shuffled: shuffled)
     }
 
     private func play(at index: Int) {
@@ -205,13 +206,9 @@ struct OnlineAlbumView: View {
             if let url = URL(string: "https://music.apple.com/us/album/\(album.albumID)") {
                 return url
             }
-        case .deezer:
-            if let url = URL(string: "https://www.deezer.com/album/\(album.albumID)") {
-                return url
-            }
         default:
             break
         }
-        return "\(album.title) — \(album.artistName)"
+        return ShareText.card(album.title, album.artistName)
     }
 }

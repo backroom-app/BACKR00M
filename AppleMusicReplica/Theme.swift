@@ -2,8 +2,9 @@ import SwiftUI
 
 enum Palette {
     static let accent = Color(hex: 0xFF0040)
-    /// Redesign red; basic SwiftUI blue when the redesign is off.
-    static var pillIcon: Color { ModSettings.isRedesignHidden() ? Color(hex: 0xFA2D48) : .blue }
+    static let success = Color.green
+    /// The user's accent (Settings > Accent Color; red by default).
+    static var pillIcon: Color { ModSettings.accent }
     static let controlBackground = Color(hex: 0x1C1C1E)
     static let secondaryText = Color(hex: 0x8D8D94)
     /// Track numbers in the album song list (#808080 per trace eyedropper).
@@ -17,6 +18,7 @@ enum Palette {
     // The previously coded #2A2A2C was a trace overlay guess; #2A2A2B is the
     // actual rendered pixel.
     static let separator = Color(hex: 0x2A2A2B)
+    static let albumArtworkMultiplier = Color(hex: 0x616161)
 }
 
 extension Color {

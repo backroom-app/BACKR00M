@@ -5,9 +5,10 @@ import Foundation
 /// shapes), so the polished screens run on real data without being redrawn.
 enum AlbumPresentation {
     static func makeSong(from track: MediaItem, index: Int, albumArtists: String? = nil) -> Song {
-        Song(
+        let row = rowTitleAndArtists(track: track, albumArtists: albumArtists)
+        return Song(
             number: track.trackNumber ?? index + 1,
-            title: track.title,
+            title: row.title,
             durationSeconds: Int((track.duration ?? 0).rounded()),
             backendIndex: index,
             sourceID: track.id,
@@ -26,8 +27,7 @@ enum AlbumPresentation {
             // only when they differ from the album's (a bare album-artist
             // track shows no subtitle at all). Nil albumArtists (playlists)
             // always shows the track artist.
-            artists: Self.featureSubtitle(trackArtist: track.artistName,
-                                          albumArtists: albumArtists),
+            artists: row.artists,
             isMusicVideo: track.isMusicVideo,
             // Already on disk = already downloaded. Local files are offline
             // by definition; catalog tracks are offline only once their
@@ -37,27 +37,34 @@ enum AlbumPresentation {
         )
     }
 
-    /// Nil when the track is just the album artist (no subtitle); the
-    /// track's own artist string otherwise. Comparison is folded and
-    /// "contains"-tolerant: "Playboi Carti" vs "Playboi Carti, Lil Uzi
-    /// Vert" still reads as the album artist plus features.
-    private static func featureSubtitle(trackArtist: String,
-                                        albumArtists: String?) -> String? {
-        let track = trackArtist.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !track.isEmpty else { return nil }
-        guard let album = albumArtists?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !album.isEmpty else { return track }
-        let fold: (String) -> String = {
-            $0.folding(options: [.diacriticInsensitive, .caseInsensitive],
-                       locale: .current).lowercased()
-        }
-        let ft = fold(track), fa = fold(album)
-        if ft == fa { return nil }
-        // "A & B" where the album artist leads (or trails) reads as the
-        // album artist plus features — still a feature subtitle, not a bare
-        // repeat. A track crediting ONLY the album artist is covered above.
-        if ft.hasPrefix(fa) || ft.hasSuffix(fa) { return track }
-        return track
+    private static func rowTitleAndArtists(track: MediaItem, albumArtists: String?)
+        -> (title: String, artists: String?) {
+        let split = TrackerRules.splitTitleFeature(track.title)
+        let host = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let credited = creditNames(host) + creditNames(split.featured ?? "")
+        let album = albumArtists?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let known = Set((album.isEmpty ? creditNames(host) : creditNames(album)).map(creditKey))
+        var seen = known
+        let guests = credited.filter { seen.insert(creditKey($0)).inserted }
+        let guestNames = guests.isEmpty ? nil : guests.joined(separator: ", ")
+        guard album.isEmpty, !host.isEmpty else { return (split.title, guestNames) }
+        return (split.title, guestNames.map { "\(host), \($0)" } ?? host)
+    }
+
+    private static func creditNames(_ credit: String) -> [String] {
+        credit
+            .replacingOccurrences(of: #"[,&;/()\[\]]"#, with: " | ", options: .regularExpression)
+            .replacingOccurrences(of: #"(?:^|\s)(?:and|x|feat\.?|ft\.?|featuring|with)(?=\s)"#,
+                                  with: " | ", options: [.regularExpression, .caseInsensitive])
+            .components(separatedBy: "|")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static func creditKey(_ name: String) -> String {
+        name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .lowercased()
+            .filter { !$0.isWhitespace }
     }
 
     /// Canonical album play order: disc number, then track number, then
@@ -135,7 +142,7 @@ enum AlbumPresentation {
         let songs = tracks.enumerated().map { index, track in
             Song(
                 number: index + 1,
-                title: track.title,
+                title: rowTitleAndArtists(track: track, albumArtists: nil).title,
                 durationSeconds: Int((track.duration ?? 0).rounded()),
                 backendIndex: index,
                 sourceID: track.id,
@@ -144,8 +151,7 @@ enum AlbumPresentation {
                 isExplicit: track.isExplicit,
                 // Playlists always name the artist (no album artist to
                 // compare against).
-                artists: featureSubtitle(trackArtist: track.artistName,
-                                         albumArtists: nil),
+                artists: rowTitleAndArtists(track: track, albumArtists: nil).artists,
                 isMusicVideo: track.isMusicVideo
             )
         }

@@ -1,17 +1,10 @@
+import CryptoKit
 import Foundation
 import Security
 
-/// The platform secret store for user-typed credentials (Last.fm session
-/// key + API secret, Spotify client secret). UserDefaults travels in device
-/// backups and has no per-item access control; anything here is a
-/// long-lived credential that can act as the user, so it lives in Keychain
-/// under the app's service with one account per secret.
-///
-/// Non-credential flags (enabled toggles, public IDs, usernames) stay in
-/// UserDefaults — only secrets move here.
 enum KeychainStore {
     private static var service: String {
-        Bundle.main.bundleIdentifier ?? "music.replica"
+        Bundle.main.bundleIdentifier ?? "backroom"
     }
 
     private static func query(account: String) -> [String: Any] {
@@ -20,7 +13,7 @@ enum KeychainStore {
          kSecAttrAccount as String: account]
     }
 
-    static func read(account: String) -> String? {
+    static func rawRead(account: String) -> String? {
         var query = query(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -31,9 +24,9 @@ enum KeychainStore {
         return (value?.isEmpty ?? true) ? nil : value
     }
 
-    static func save(_ value: String, account: String) {
-        guard !value.isEmpty else { delete(account: account); return }
-        guard let data = value.data(using: .utf8) else { return }
+    static func rawSave(_ value: String, account: String) {
+        guard !value.isEmpty else { rawDelete(account: account); return }
+        let data = Data(value.utf8)
         var query = query(account: account)
         let status = SecItemCopyMatching(query as CFDictionary, nil)
         if status == errSecSuccess {
@@ -45,14 +38,84 @@ enum KeychainStore {
         }
     }
 
-    static func delete(account: String) {
+    static func rawDelete(account: String) {
         SecItemDelete(query(account: account) as CFDictionary)
     }
 
-    /// One-time move of a secret out of UserDefaults (builds ≤ 23 stored
-    /// them there). Returns the migrated value or "" when there was none.
+    static var installMarker: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("KeychainInstall.marker")
+    }
+
+    static func forgetLeftovers(_ accounts: [String], unless marker: URL) {
+        guard !FileManager.default.fileExists(atPath: marker.path) else { return }
+        accounts.forEach { rawDelete(account: $0) }
+        try? FileManager.default.createDirectory(at: marker.deletingLastPathComponent(),
+                                                 withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: marker.path, contents: Data())
+    }
+
+    private static let masterAccount = "credentials.masterkey"
+    private static let lock = Locked(())
+
+    private static let file = SavedFile<[String: String]>(
+        CredentialsFile.name, format: CredentialsFile.format(key: { masterKey }))
+
+    private static var masterKey: SymmetricKey {
+        if let b64 = rawRead(account: masterAccount), let d = Data(base64Encoded: b64), d.count == 32 {
+            return SymmetricKey(data: d)
+        }
+        let key = SymmetricKey(size: .bits256)
+        rawSave(key.withUnsafeBytes { Data($0) }.base64EncodedString(), account: masterAccount)
+        return key
+    }
+
+    private static func store(_ dict: [String: String]) {
+        _ = masterKey
+        file.save(dict)
+    }
+
+    static func read(account: String) -> String? {
+        lock.withLock { _ in
+            var dict = file.value ?? [:]
+            if let v = dict[account], !v.isEmpty { return v }
+            guard let old = rawRead(account: account) else { return nil }
+            dict[account] = old
+            store(dict)
+            rawDelete(account: account)
+            return old
+        }
+    }
+
+    static func save(_ value: String, account: String) {
+        lock.withLock { _ in
+            var dict = file.value ?? [:]
+            if value.isEmpty {
+                rawDelete(account: account)
+                guard dict.removeValue(forKey: account) != nil else { return }
+            } else {
+                guard dict[account] != value else { return }
+                dict[account] = value
+            }
+            store(dict)
+        }
+    }
+
+    static func delete(account: String) {
+        save("", account: account)
+    }
+
+    static func moveFileValueToKeychain(account: String) {
+        lock.withLock { _ in
+            var dict = file.value ?? [:]
+            guard let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
+            if rawRead(account: account) == nil { rawSave(value, account: account) }
+            store(dict)
+        }
+    }
+
     static func migrateFromDefaults(key: String, account: String) -> String {
-        if let current = read(account: account), !current.isEmpty { return current }
+        if let current = read(account: account) { return current }
         let legacy = UserDefaults.standard.string(forKey: key) ?? ""
         if !legacy.isEmpty {
             save(legacy, account: account)

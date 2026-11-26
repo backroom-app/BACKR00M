@@ -16,6 +16,8 @@
 + (BOOL)isPlayingNow;
 // Now Playing shows a full-screen tall cover: no square art to fly, it rides the content box.
 + (BOOL)isFullBleedNow;
+// Fill for the flying box beside a tall cover (Apple shows its tinted blur there, not black), or nil.
++ (UIColor * _Nullable)flightBoxColor;
 // Visual scale of the Now Playing art vs its layout frame (342/249.33 while playing in portrait).
 + (CGFloat)playZoom;
 @end

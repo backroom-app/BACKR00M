@@ -1,21 +1,7 @@
 import SwiftUI
 
-// MARK: - Album download phase
-
-/// The header download circle's four states, traced from the 2026-10-28
-/// screen recording (00:01:23 ring, 00:01:53 ring + square, 00:44:24 full
-/// ring, 00:46:30 checkmark):
-///   idle        — the plain down arrow (before anything is downloaded)
-///   estimating  — a 25% arc spinning while the app works out how long the
-///                 download will take (the App Store's own download spinner)
-///   downloading — ring + the rounded square, arc bound to real progress
-///                 (never below 25%, where it always starts)
-///   downloaded  — ring and square gone, checkmark drawn on left to right
-enum AlbumDownloadPhase: Equatable {
-    case idle
-    case estimating
-    case downloading
-    case downloaded
+enum DownloadMenuSymbol {
+    static let name = "arrow.down"
 }
 
 // MARK: - Header download control
@@ -46,7 +32,7 @@ struct AlbumDownloadControl: View {
             ZStack {
                 switch phase {
                 case .idle:
-                    Image(systemName: "arrow.down")
+                    Image(systemName: DownloadMenuSymbol.name)
                         // Same 19pt semibold glyph the circle carried before
                         // (traced against the reference's own arrow).
                         .font(.system(size: 19, weight: .semibold))
@@ -77,8 +63,7 @@ struct AlbumDownloadControl: View {
                 }
             }
             .frame(width: 48, height: 48)
-            .background(Color(hex: 0x454545))
-            .clipShape(Circle())
+            .actionGlass(in: Circle())
         }
         .buttonStyle(.plain)
         .onChange(of: phase) { _, new in
@@ -161,7 +146,9 @@ struct RowDownloadRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .frame(width: 12.67, height: 12.67)
-        .frame(width: 32, height: 32)
+        // Same slot as the downloaded disc (12.5 wide): the old 32pt cell centred the
+        // ring ~10pt left of where the disc lands (owner).
+        .frame(width: 12.5, height: 32)
         .accessibilityLabel("Downloading for offline")
     }
 }
@@ -177,10 +164,12 @@ struct DownloadedTrackDisc: View {
             .fill(Color(white: 0.52))
             .frame(width: 12.5, height: 12.5)
             .overlay {
-                Image(systemName: "arrow.down")
+                Image(systemName: DownloadMenuSymbol.name)
                     .font(.system(size: 7.4, weight: .bold))
                     .foregroundStyle(.black)
                     .blendMode(.destinationOut)
+                    // The glyph's ink sat 1px left and 0.5px low of the disc's centre (measured @3x).
+                    .offset(x: 1.0 / 3, y: -0.5 / 3)
             }
             .compositingGroup()
     }
@@ -236,18 +225,73 @@ enum AlbumOfflineCopies {
             restoreIDs.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
         }
         var removedPaths: [String] = []
+        var emptiedFolders: [LibraryScanner.EmptiedFolder] = []
         for path in paths {
             // Never touch anything outside the app's own Documents tree.
             guard path.contains("/Documents/") else { continue }
+            // Archive, not delete: older builds recorded fuzzy matches against
+            // the owner's OWN imports in the download index, and those entries
+            // can't be told apart now. Archive keeps any such file restorable
+            // (Settings > Archived Songs), where it can also be deleted for good.
+            guard let archived = try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path)) else { continue }
             removedPaths.append(path)
+            emptiedFolders += [archived.emptiedFolder].compactMap { $0 }
             OfflineDownloadManager.forgetDownload(localPath: path)
-            try? FileManager.default.removeItem(atPath: path)
         }
+        EmptiedFolderPrompt.shared.offer(emptiedFolders)
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        // The user chose streaming for these: Auto Download must not re-fetch them.
+        AutoLibraryDownloader.optOut(ids: restoreIDs)
         let retired = OfflineDownloadManager.takeRetiredStreamRows(matching: restoreIDs)
         if !retired.isEmpty { DatabaseStore.addToLibrary(retired) }
         guard !removedPaths.isEmpty else { return }
         await MediaLibrary.shared.refresh(forceScan: true)
+    }
+}
+
+@MainActor
+final class EmptiedFolderPrompt: ObservableObject {
+    static let shared = EmptiedFolderPrompt()
+
+    @Published private(set) var pending: [LibraryScanner.EmptiedFolder] = []
+
+    func offer(_ folders: [LibraryScanner.EmptiedFolder]) {
+        pending += folders
+    }
+
+    func offer(_ folder: LibraryScanner.EmptiedFolder?) {
+        offer(folder.map { [$0] } ?? [])
+    }
+
+    func resolveFirst() {
+        if !pending.isEmpty { pending.removeFirst() }
+    }
+}
+
+extension View {
+    func emptiedFolderAlert() -> some View {
+        modifier(EmptiedFolderAlert())
+    }
+}
+
+private struct EmptiedFolderAlert: ViewModifier {
+    @ObservedObject private var prompt = EmptiedFolderPrompt.shared
+
+    func body(content: Content) -> some View {
+        content.alert(
+            prompt.pending.first.map { "Would you like to delete the empty folder “\($0.name)”?" } ?? "",
+            isPresented: Binding(
+                get: { !prompt.pending.isEmpty },
+                set: { if !$0 { prompt.resolveFirst() } }),
+            presenting: prompt.pending.first
+        ) { folder in
+            Button("Delete Folder", role: .destructive) {
+                LibraryScanner.removeEmptiedFolder(folder)
+            }
+            Button("Keep", role: .cancel) {}
+        } message: { folder in
+            Text(folder.message)
+        }
     }
 }
 
@@ -262,7 +306,7 @@ final class AlbumPinStore: ObservableObject {
     private static let defaultsKey = "amr.pinnedAlbums.v1"
 
     @Published private(set) var pinned: Set<String> =
-        Set(UserDefaults.standard.stringArray(forKey: AlbumPinStore.defaultsKey) ?? [])
+        Set(FileDefaults.shared.stringArray(forKey: AlbumPinStore.defaultsKey) ?? [])
 
     static func key(title: String, artists: String) -> String {
         "\(title)|\(artists)"
@@ -276,7 +320,7 @@ final class AlbumPinStore: ObservableObject {
         } else {
             pinned.insert(key)
         }
-        UserDefaults.standard.set(Array(pinned), forKey: Self.defaultsKey)
+        FileDefaults.shared.set(Array(pinned), forKey: Self.defaultsKey)
     }
 }
 
@@ -310,11 +354,7 @@ struct LocalAlbumMenu: View {
     private let player = MusicBackend.shared.player
 
     private func start(shuffled: Bool) {
-        guard !album.tracks.isEmpty else { return }
-        if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<album.tracks.count) : 0
-        let tracks = album.tracks
-        Task { try? await player.play(tracks[first], queue: tracks) }
+        StartPlayback.album(album.tracks, shuffled: shuffled)
     }
 
     var body: some View {
@@ -332,27 +372,27 @@ struct LocalAlbumMenu: View {
             // entry deletes those copies and puts the album back to
             // streaming, instead of downloading what is already on disk.
             let downloadIDs = album.tracks.map(\.id)
-            if AlbumOfflineCopies.hasDownloads(downloadIDs) {
-                Button {
-                    Task { await AlbumOfflineCopies.remove(downloadIDs) }
-                } label: {
-                    Label("Delete download", systemImage: "arrow.down.circle.fill")
-                }
-            } else {
-                Button {
-                    let tracks = album.tracks, title = album.title
-                    Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) }
-                } label: {
-                    Label("Download Offline", systemImage: "arrow.down.circle")
+            if album.sourceState() == .streamed {
+                if AlbumOfflineCopies.hasDownloads(downloadIDs) {
+                    Button {
+                        Task { await AlbumOfflineCopies.remove(downloadIDs) }
+                    } label: {
+                        Label("Delete download", systemImage: DownloadMenuSymbol.name)
+                    }
+                } else {
+                    Button {
+                        let tracks = album.tracks, title = album.title
+                        Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) }
+                    } label: {
+                        Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+                    }
                 }
             }
             Button {
                 // No vendor link exists for a local album — share a text card
                 // with the FULL numbered tracklist in canonical play order.
-                let list = AlbumPresentation.canonicalOrder(album.tracks).enumerated()
-                    .map { "\($0.offset + 1). \($0.element.title)" }
-                    .joined(separator: "\n")
-                ShareKit.present(["\(album.title) — \(album.artistName)\n\n\(list)"])
+                ShareKit.present([ShareText.album(album.title, album.artistName,
+                                                  trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
             } label: {
                 Label("Share Album", systemImage: "square.and.arrow.up")
             }
@@ -401,8 +441,9 @@ private struct AlbumDeleteAlerts: ViewModifier {
 
     private func delete(_ album: LocalAlbum) {
         if LibraryScanner.albumHasLocalFiles(album.tracks) {
-            let moved = LibraryScanner.archiveAlbum(tracks: album.tracks)
-            if moved.isEmpty { nothingFound = true; return }
+            let archived = LibraryScanner.archiveAlbum(tracks: album.tracks)
+            EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+            if archived.moved.isEmpty { nothingFound = true; return }
             // Every row of the album goes, not just the archived files': the
             // not-yet-downloaded stream rows stayed and auto-download fetched
             // them straight back.

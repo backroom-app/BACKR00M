@@ -1,328 +1,289 @@
+import TrackerKit
 import Combine
 import Foundation
 import os
 
-/// Owns the module catalog + installed modules for the app: fetching module
-/// scripts, keeping them on disk, loading them into `ModuleEngine`, and
-/// exposing the consumers (Search → stream, animated artwork).
-///
-/// The catalog ships with the plaintext modules verified open-source in the
-/// community (module index.json mirrors + GitHub); users can also add any
-/// `.8spine`/module JS URL.
 @MainActor
 final class ModuleRegistry: ObservableObject {
     static let shared = ModuleRegistry()
 
     @Published private(set) var installed: [ModuleInfo] = []
-    @Published private(set) var isBusy = false
-    @Published private(set) var lastError: String?
+    @Published private var installsRunning = 0
+    var isBusy: Bool { installsRunning > 0 }
+    @Published private(set) var failedToLoad: [FailedModule] = []
+
+    struct FailedModule: Identifiable, Sendable {
+        var id: String { moduleID }
+        let moduleID: String
+        let url: String
+        let reason: String
+    }
 
     private let engine = ModuleEngine.shared
-    private var storedScripts: [String: String] = [:] // moduleID -> script text
 
     private static var scriptsFolder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Modules", isDirectory: true)
     }
 
-    /// User-visible record (Documents root, alongside the DB files).
-    private static var recordsURL: URL {
-        DatabaseStore.folder.appendingPathComponent("Modules.json")
-    }
+    private static let recordsFile = SavedFile<[StoredRecord]>("Modules.json", format: .json)
 
-    private struct StoredRecord: Codable {
+    private struct StoredRecord: Codable, Sendable {
         let url: String
-        let moduleID: String // real engine id, known after first install
-        let installedAt: Date
-        var enabled: Bool
+        let moduleID: String
     }
 
     private init() {}
 
-    // MARK: - Catalog (verified plaintext modules)
-
-    /// Open, plaintext modules verified by fetching + reading each file. Kept
-    /// as suggestions — nothing is installed until the user taps Install.
     struct CatalogEntry: Identifiable, Hashable {
         var id: String { url.absoluteString }
         let name: String
-        let kind: String // "Source" or "Artwork"
-        let source: String
+        let kind: String
+        let roles: [ModuleRole]
         let description: String
         let url: URL
-        /// Hand-verified reachable + plaintext at the time it was added.
-        /// Community/user-added URLs never carry this flag.
-        let verified: Bool
     }
 
-    // MARK: - Bundled modules
-
-    /// Modules that ship inside the app bundle. This is the *playback engine*:
-    /// search rows come from the native catalog providers, but a whole song has
-    /// to come from a source that serves full-length audio, and YouTube is the
-    /// only free one. Bundling it means a fresh install can play a search
-    /// result immediately, and — unlike every remote catalog entry — it cannot
-    /// 404, be renamed, or turn into an `8SM1.` blob the engine can't read.
-    private struct BundledModule {
-        /// Resource name (no extension) inside `Resources/BundledModules`.
-        let resource: String
-        /// What the UI calls it when Settings lists it.
-        let name: String
-        /// Module id declared by the script, used to recognise it after the
-        /// user installs a newer copy from the catalog.
-        let moduleID: String
-    }
-
-    private static let bundledModules: [BundledModule] = [
-        BundledModule(resource: "youtubeMusicDirect",
-                      name: "YouTube Music Direct (bundled)",
-                      moduleID: "youtube-music-direct"),
-    ]
-
-    /// Resource names the user explicitly removed; respected so a deleted
-    /// bundled module does not silently reappear on the next launch.
-    private static var disabledBundledURL: URL {
-        DatabaseStore.folder.appendingPathComponent("Bundled Modules Disabled.json")
-    }
-
-    private func loadDisabledBundled() -> Set<String> {
-        guard let data = try? Data(contentsOf: Self.disabledBundledURL),
-              let names = try? JSONDecoder().decode([String].self, from: data) else { return [] }
-        return Set(names)
-    }
-
-    private func setBundledDisabled(_ resource: String, disabled: Bool) {
-        var names = loadDisabledBundled()
-        if disabled { names.insert(resource) } else { names.remove(resource) }
-        if let data = try? JSONEncoder().encode(Array(names).sorted()) {
-            try? data.write(to: Self.disabledBundledURL, options: .atomic)
-        }
-    }
-
-    /// Modules offered in the Modules screen. Every entry here was checked
-    /// against its live backend, not just its download URL — a module file can
-    /// keep returning 200 long after the service it talks to has gone. The
-    /// five community sources that used to be listed here (Qobuz via
-    /// squid.wtf, Cerberus, SpotiFLAC Bridge/MusicDL, Invidious and
-    /// All-In-One) all failed that check and were removed:
-    ///
-    /// * squid.wtf no longer resolves at all.
-    /// * Cerberus races ~23 endpoints; all of them return either a DNS failure,
-    ///   a "Technical Problems" page, a redirect to nowhere, or a Tidal token
-    ///   refusal (401 from auth.tidal.com).
-    /// * musicdl returns 404 on every path it exposes.
-    /// * Invidious only 303s to an HTML "select an instance" page — there is
-    ///   no API behind it any more.
-    /// * All-In-One's download URL is itself 404.
-    ///
-    /// What is left is what actually works: the artwork module, the bundled
-    /// playback module, and TorBox (account-gated but alive — not dead, just
-    /// paid).
-    ///
-    /// There is deliberately no lyrics module here. The community lyrics
-    /// modules (including `lrcib-lyrics`) are thin wrappers around
-    /// lrclib.net, which `LyricsService` already calls directly — routing that
-    /// through a downloadable script would add a failure mode and no data.
+    #if DEBUG
     static let catalog: [CatalogEntry] = [
-        CatalogEntry(name: "Apple Music Animated (Web Scraper)",
-                     kind: "Artwork",
-                     source: "8SPINE module library (official)",
-                     description: "Animated Apple Music album + artist artwork (editorialVideo motion) for the lock screen and Now Playing.",
-                     url: URL(string: "https://8spine-modules.vercel.app/artworks-modules/apple_music_animated.8spine")!,
-                     verified: true),
-        CatalogEntry(name: "TorBox (Torrent / Usenet)",
-                     kind: "Source",
-                     source: "Jawsh777/8spine-modules (GitHub)",
-                     description: "Debrid search + streaming. Needs a TorBox account, but the service is up.",
-                     url: URL(string: "https://raw.githubusercontent.com/Jawsh777/8spine-modules/main/dist/torbox.8spine")!,
-                     verified: true),
         CatalogEntry(name: "YouTube Music Direct",
-                     kind: "Source",
-                     source: "nvmindl/8spine-ytmusic (GitHub)",
+                     kind: "Source", roles: [.streaming],
                      description: "YouTube Music search with direct audio playback + download support.",
-                     url: URL(string: "https://raw.githubusercontent.com/nvmindl/8spine-ytmusic/main/modules/youtubeMusicDirect.8spine")!,
-                     verified: true),
+                     url: URL(string: ModuleMoves.youtubeMusicDirect)!),
+        CatalogEntry(name: "Web Catalog",
+                     kind: "Web", roles: [.catalog, .lyrics, .trackers],
+                     description: "Catalog pages and API, synced lyrics + meanings, and community trackers in one module.",
+                     url: URL(string: "https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js")!),
     ]
+    #else
+    static let catalog: [CatalogEntry] = []
+    #endif
 
-    // MARK: - Install lifecycle
+    private var isLoaded = false
 
-    /// Load previously installed modules (scripts are on disk) into the
-    /// engine. Called lazily — first time the Modules UI or search asks.
     func warmUp() {
-        guard installed.isEmpty else { return }
-        for record in loadRecords() {
-            guard let script = loadScript(id: record.moduleID) else { continue }
+        guard !isLoaded else { return }
+        isLoaded = true
+        let stored = Self.recordsFile.value ?? []
+        for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
+            try? FileManager.default.removeItem(at: scriptURL(id: record.moduleID))
+        }
+        let records = stored.filter { !ModuleMoves.blocked(url: $0.url, moduleID: $0.moduleID) }.map { record in
+            StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID)
+        }
+        if records.map(\.url) != stored.map(\.url) { Self.recordsFile.save(records) }
+        var failed: [FailedModule] = []
+        for record in records {
+            guard let sourceURL = URL(string: record.url) else {
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
+                                           reason: "Its address can't be read. Remove it and add it again."))
+                continue
+            }
+            guard let script = loadScript(id: record.moduleID) else {
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
+                                           reason: "Its file is missing. Remove it and add it again."))
+                continue
+            }
             do {
-                let info = try engine.install(script: script, sourceURL: URL(string: record.url) ?? URL(string: "bundled://\(record.moduleID)")!)
-                storedScripts[info.moduleID] = script
+                let info = try engine.install(script: script, sourceURL: sourceURL)
                 installed.append(info)
             } catch {
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@",
                        record.url, error.localizedDescription)
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
+                                           reason: error.localizedDescription))
             }
         }
-        installBundledModules()
+        failedToLoad = failed
+        applyTracker()
     }
 
-    /// Install any bundled playback module that is not already present. Runs
-    /// on every launch, so a module the user never installed still works — the
-    /// point is that full-length playback is never a scavenger hunt.
-    private func installBundledModules() {
-        let disabled = loadDisabledBundled()
-        for bundled in Self.bundledModules where !disabled.contains(bundled.resource) {
-            if installed.contains(where: { $0.moduleID == bundled.moduleID }) { continue }
-            guard let url = Bundle.main.url(forResource: bundled.resource, withExtension: "js"),
-                  let script = try? String(contentsOf: url, encoding: .utf8) else {
-                os_log(.error, "[Modules] bundled module missing from bundle: %{public}@",
-                       bundled.resource)
-                continue
-            }
-            do {
-                let source = URL(string: "bundled://\(bundled.resource)")!
-                let info = try engine.install(script: script, sourceURL: source)
-                saveScript(info.moduleID, script)
-                var records = loadRecords()
-                records.removeAll { $0.moduleID == info.moduleID }
-                records.append(StoredRecord(url: source.absoluteString,
-                                            moduleID: info.moduleID,
-                                            installedAt: Date(),
-                                            enabled: true))
-                saveRecords(records)
-                installed.append(info)
-                os_log(.info, "[Modules] installed bundled source %{public}@", info.moduleID)
-            } catch {
-                os_log(.error, "[Modules] bundled install failed for %{public}@: %{public}@",
-                       bundled.resource, error.localizedDescription)
-            }
+    func installModule(from given: URL) async throws -> ModuleInfo {
+        guard let url = ModuleMoves.admit(given.absoluteString) else {
+            throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
-    }
-
-    /// True when this module came from the app bundle rather than a URL.
-    func isBundled(moduleID: String) -> Bool {
-        Self.bundledModules.contains { $0.moduleID == moduleID }
-    }
-
-    /// Fetch + install a module from a URL. Persists the script and record so
-    /// relaunch rehydrates without the network.
-    func installModule(from url: URL) async throws -> ModuleInfo {
-        isBusy = true
-        defer { isBusy = false }
+        warmUp()
+        installsRunning += 1
+        defer { installsRunning -= 1 }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
+            throw ModuleError.loadFailed(problem)
+        }
+        guard let script = String(data: data, encoding: .utf8) else {
+            throw ModuleError.loadFailed("Downloaded file isn't UTF-8 text.")
+        }
+        let prepared = try engine.prepare(script: script, sourceURL: url)
+        let info = prepared.info
+        guard !ModuleMoves.blocked(url: url.absoluteString, moduleID: info.moduleID) else {
+            throw ModuleError.loadFailed("This module isn't available in Backroom.")
+        }
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            guard let script = String(data: data, encoding: .utf8) else {
-                throw ModuleError.loadFailed("Downloaded file isn't UTF-8 text.")
-            }
-            let info = try engine.install(script: script, sourceURL: url)
-            try? FileManager.default.createDirectory(at: Self.scriptsFolder,
-                                                     withIntermediateDirectories: true)
-            saveScript(info.moduleID, script)
-            var records = loadRecords()
-            records.removeAll { $0.moduleID == info.moduleID }
-            records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID,
-                                        installedAt: Date(), enabled: true))
-            saveRecords(records)
-            if !installed.contains(where: { $0.moduleID == info.moduleID }) {
-                installed.append(info)
-            }
-            lastError = nil
-            return info
+            try saveScript(info.moduleID, script)
         } catch {
-            lastError = "Install failed: \(error.localizedDescription)"
-            throw error
+            throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
         }
+        engine.activate(prepared)
+        Self.recordsFile.update(default: []) { records in
+            records.removeAll { $0.moduleID == info.moduleID }
+            records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID))
+        }
+        if let index = installed.firstIndex(where: { $0.moduleID == info.moduleID }) {
+            installed[index] = info
+        } else {
+            installed.append(info)
+        }
+        applyTracker()
+        return info
     }
 
     func uninstall(moduleID: String) {
         engine.remove(moduleID: moduleID)
-        storedScripts[moduleID] = nil
         try? FileManager.default.removeItem(at: scriptURL(id: moduleID))
-        var records = loadRecords()
-        records.removeAll { $0.moduleID == moduleID }
-        saveRecords(records)
+        Self.recordsFile.update(default: []) { records in records.removeAll { $0.moduleID == moduleID } }
         installed.removeAll { $0.moduleID == moduleID }
-        // Remember the choice: a bundled module must not silently reinstall
-        // itself behind the user's back on the next launch.
-        if let bundled = Self.bundledModules.first(where: { $0.moduleID == moduleID }) {
-            setBundledDisabled(bundled.resource, disabled: true)
-        }
+        failedToLoad.removeAll { $0.moduleID == moduleID }
+        ModuleRoles.forget(moduleID)
+        streamLinks.forget(moduleID: moduleID)
+        cappedModules.remove(moduleID)
+        applyTracker()
     }
 
-    /// Install by pasteable module URL; simple validation that it resolved.
     func addModule(urlString: String) async throws -> ModuleInfo {
-        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.scheme == "https" else {
-            // Remote module scripts are third-party code executed inside
-            // the app: http would let a hostile network replace the
-            // script in transit. Bundled/local installs take no URL.
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
         return try await installModule(from: url)
     }
 
-    // MARK: - Search (source modules)
+    private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
 
-    /// Community modules deliberately dropped from Search. They are not
-    /// removed from disk behind the user's back — they stay installed and
-    /// listed in Modules so they can be uninstalled there — but Search no
-    /// longer fans out to them and the catalog no longer offers them.
-    ///
-    /// Internet Archive Audio is here because it answers queries with
-    /// public-domain speech, radio and podcasts, which is noise in a music
-    /// catalog: the shelf filled up with recordings that were not songs.
-    static let retiredModuleIDs: Set<String> = ["internet-archive-audio"]
-
-    /// Source modules the Search tab offers (any module with a search
-    /// capability — modules whose strict install check required `searchTracks`).
-    var searchSources: [ModuleInfo] {
-        installed.filter { $0.hasCapability("search") && !Self.retiredModuleIDs.contains($0.moduleID) }
+    func lyricsSheets(_ query: [String: Any]) async -> [[String: Any]] {
+        warmUp()
+        var out: [[String: Any]] = []
+        for module in lyricsSources {
+            out += ModuleEngine.rows(await answer(from: module, method: "getLyrics", args: [query]))
+        }
+        return out
     }
 
-    /// Module IDs preferred for full-length audio, best first. The bundled
-    /// YouTube module ships inside the app bundle, so this resolves on a fresh
-    /// install with no network fetch.
-    static let preferredPlaybackIDs = [
+    private func answer(from module: ModuleInfo, method: String, args: [Any]) async -> Any? {
+        do {
+            return try await engine.callAny(moduleID: module.moduleID, method: method, args: args)
+        } catch ModuleError.methodMissing {
+            return nil
+        } catch {
+            os_log(.error, "[Modules] %{public}@ %{public}@ failed: %{public}@",
+                   module.moduleID, method, error.localizedDescription)
+            return nil
+        }
+    }
+
+    private func firstAnswer<T>(_ modules: [ModuleInfo], method: String, args: [Any],
+                                _ read: (Any?) -> T?) async -> T? {
+        warmUp()
+        for module in modules {
+            if let value = read(await answer(from: module, method: method, args: args)) { return value }
+        }
+        return nil
+    }
+
+    private func catalogModules(with capability: String) -> [ModuleInfo] {
+        ModuleRoles.active(.catalog, in: installed).filter { $0.hasCapability(capability) }
+    }
+
+    private static func text(_ reply: Any?) -> String? {
+        (reply as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    func rolesChanged() {
+        applyTracker()
+        objectWillChange.send()
+    }
+
+    private func applyTracker() {
+        guard let module = ModuleRoles.active(.trackers, in: installed).first,
+              engine.isInstalled(module.moduleID) else {
+            TrackerAPI.shared = TrackerAPI()
+            TrackLinkResolver.linkResolver = nil
+            return
+        }
+        func url(_ key: String) -> URL? {
+            engine.text(moduleID: module.moduleID, key: key).flatMap(URL.init(string:))
+        }
+        TrackerAPI.shared = TrackerAPI(configuration: .init(
+            trackerBaseURL: url("trackerBaseURL"),
+            artistsCSVURL: url("artistsCSVURL"),
+            assetsBaseURL: url("assetsBaseURL")))
+        let id = module.moduleID
+        TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleID: id, urls) }
+    }
+
+    private func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
+        let resolved = try? await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
+        return (resolved as? String).flatMap(URL.init(string:))
+    }
+
+    func webPage(_ path: String) async -> String? {
+        await webCall("applePage", path)
+    }
+
+    func ampGet(_ pathAndQuery: String) async -> Data? {
+        await webCall("ampGet", pathAndQuery).map { Data($0.utf8) }
+    }
+
+    private func webCall(_ method: String, _ arg: String) async -> String? {
+        await firstAnswer(catalogModules(with: "web"), method: method, args: [arg], Self.text)
+    }
+
+    func artistBio(_ name: String) async -> String? {
+        await firstAnswer(catalogModules(with: "artistBio"), method: "getArtistBio", args: [["name": name]], Self.text)
+    }
+
+    func meanings(_ query: [String: Any]) async -> [[String: Any]] {
+        await firstAnswer(lyricsSources, method: "getMeanings", args: [query]) { reply in
+            let rows = ModuleEngine.rows(reply)
+            return rows.isEmpty ? nil : rows
+        } ?? []
+    }
+
+    var searchSources: [ModuleInfo] {
+        ModuleRoles.active(.streaming, in: installed).filter { !ModuleMoves.hiddenFromSearch.contains($0.moduleID) }
+    }
+
+    private static let preferredPlaybackIDs = [
         "youtube-music-direct",
         "youtube-music",
         "ytm-instant",
     ]
 
-    /// The module used to play whole songs. Search and the playback resolver
-    /// both go through this, so they can never disagree about which source is
-    /// providing full-length audio — if they did, a row could merge under one
-    /// provider and then fail to resolve under another.
     var playbackSource: ModuleInfo? {
+        if ModuleRoles.hasOrder(.streaming), let top = searchSources.first { return top }
         for id in Self.preferredPlaybackIDs {
             if let module = searchSources.first(where: { $0.moduleID == id }) { return module }
         }
-        // Anything YouTube-shaped beats an arbitrary source, which might be one
-        // of the dead catalog entries.
         return searchSources.first { Self.isYouTubeShaped($0.moduleID) }
             ?? searchSources.first
     }
 
-    /// Module IDs that name a YouTube/YTMusic provider. Such modules are all
-    /// alternative routes to the same catalogue, so they are folded into the
-    /// one merged list rather than each getting a section of its own.
     static func isYouTubeShaped(_ moduleID: String) -> Bool {
         let id = moduleID.lowercased()
         return id.contains("youtube") || id.contains("ytm")
     }
 
-    /// True when this module supplies full-length playback, and therefore
-    /// already appears inside the merged Search list.
     func isPlaybackSource(moduleID: String) -> Bool {
-        Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
+        moduleID == playbackSource?.moduleID
+            || Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
+    }
+
+    func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack] {
+        try await engine.searchTracks(moduleID: module.moduleID, query: query, limit: limit)
     }
 
     func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem] {
-        let result = try await engine.searchTracks(moduleID: module.moduleID,
-                                                   query: query, limit: limit)
-        return result.tracks.map { mediaItem(from: $0, moduleID: module.moduleID) }
+        try await tracks(query: query, module: module, limit: limit).map { mediaItem(from: $0, moduleID: module.moduleID) }
     }
 
-    /// A module search hit mapped into the app's MediaItem. Stream URLs are
-    /// resolved lazily at playback (see `resolvePlaybackURL`).
-    func mediaItem(from track: ModuleTrack, moduleID: String) -> MediaItem {
+    private func mediaItem(from track: ModuleTrack, moduleID: String) -> MediaItem {
         MediaItem(
             id: "module.\(moduleID):\(track.id)",
             title: track.title,
@@ -335,11 +296,6 @@ final class ModuleRegistry: ObservableObject {
         )
     }
 
-    // MARK: - Playback
-
-    /// Given a module-backed MediaItem, ask its module for the playable URL.
-    /// Resolved URLs are cached per (module, track) — modules are queried once
-    /// per track per session (their stream URLs are stable short-term).
     func resolvePlaybackURL(for item: MediaItem) async throws -> URL {
         guard case .moduleTrack(let moduleID, let trackID) = item.source else {
             throw PlaybackCoordinator.PlaybackError(reason: "Not a module track.")
@@ -347,25 +303,23 @@ final class ModuleRegistry: ObservableObject {
         if !engine.isInstalled(moduleID) {
             warmUp()
         }
-        if let cached = streamCache["\(moduleID):\(trackID)"] {
+        if let cached = streamLinks.link(moduleID: moduleID, trackID: trackID, at: Date()) {
             return cached
         }
-        let info = installed.first { $0.moduleID == moduleID }
-        // The user's pick wins; the module's declared default otherwise.
-        let quality = ModuleEngine.settingValue(moduleID: moduleID, key: "quality")
-            ?? info?.settings.first { $0.key == "quality" }?.defaultValue
-        let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID,
-                                                quality: quality)
+        if cappedModules.contains(moduleID),
+           let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID),
+           await StreamAssetLoader.servesWholeFile(download) {
+            streamLinks.keep(download, moduleID: moduleID, trackID: trackID)
+            return download
+        }
+        let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID)
         if let bitrate = result.bitrate {
             os_log(.info, "[Stream] %{public}@ %{public}@ → %d bps (%{public}@)",
                    moduleID, trackID, bitrate, result.declaredQuality ?? "-")
         }
-        let playable = await wholeFileURL(result.streamURL,
-                                          moduleID: moduleID,
-                                          trackID: trackID,
-                                          quality: quality)
-        streamCache["\(moduleID):\(trackID)"] = playable
-        return playable
+        let playable = await wholeFileURL(result.streamURL, moduleID: moduleID, trackID: trackID)
+        if playable.checked { streamLinks.keep(playable.url, moduleID: moduleID, trackID: trackID) }
+        return playable.url
     }
 
     /// The URL to hand the player.
@@ -379,50 +333,44 @@ final class ModuleRegistry: ObservableObject {
     /// stays a fallback rather than the first choice.
     private func wholeFileURL(_ stream: URL,
                               moduleID: String,
-                              trackID: String,
-                              quality: String?) async -> URL {
-        if await StreamAssetLoader.servesWholeFile(stream) { return stream }
-        if let download = try? await engine.downloadURL(moduleID: moduleID,
-                                                       trackID: trackID,
-                                                       quality: quality),
-           await StreamAssetLoader.servesWholeFile(download) {
-            os_log(.info, "[Stream] %{public}@ capped by the CDN — falling back to the module's whole-file URL",
-                   trackID)
+                              trackID: String) async -> (url: URL, checked: Bool) {
+        let fallback = Task { @MainActor [engine] () -> URL? in
+            guard let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID),
+                  await StreamAssetLoader.servesWholeFile(download) else { return nil }
             return download
         }
-        // Nothing better to offer: the player surfaces the failure itself.
-        return stream
+        if await StreamAssetLoader.servesWholeFile(stream) {
+            fallback.cancel()
+            cappedModules.remove(moduleID)
+            return (stream, true)
+        }
+        if let download = await fallback.value {
+            cappedModules.insert(moduleID)
+            os_log(.info, "[Stream] %{public}@ capped by the CDN — falling back to the module's whole-file URL",
+                   trackID)
+            return (download, true)
+        }
+        return (stream, false)
     }
 
-    private var streamCache: [String: URL] = [:]
+    private var streamLinks = ModuleStreamLinks()
+    private var cappedModules: Set<String> = []
+
+    func streamLinkFailed(_ url: URL) {
+        streamLinks.forget(url)
+    }
 
     func clearStreamCache() {
-        streamCache.removeAll()
-    }
-
-    // MARK: - Persistence helpers
-
-    private func loadRecords() -> [StoredRecord] {
-        guard let data = try? Data(contentsOf: Self.recordsURL),
-              let records = try? JSONDecoder().decode([StoredRecord].self, from: data) else {
-            return []
-        }
-        return records
-    }
-
-    private func saveRecords(_ records: [StoredRecord]) {
-        if let data = try? JSONEncoder().encode(records) {
-            try? data.write(to: Self.recordsURL, options: .atomic)
-        }
+        streamLinks.removeAll()
     }
 
     private func scriptURL(id: String) -> URL {
         Self.scriptsFolder.appendingPathComponent("\(id).js")
     }
 
-    private func saveScript(_ id: String, _ script: String) {
-        storedScripts[id] = script
-        try? script.write(to: scriptURL(id: id), atomically: true, encoding: .utf8)
+    private func saveScript(_ id: String, _ script: String) throws {
+        try FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
+        try script.write(to: scriptURL(id: id), atomically: true, encoding: .utf8)
     }
 
     private func loadScript(id: String) -> String? {

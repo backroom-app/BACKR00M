@@ -1,6 +1,6 @@
 import AVFoundation
-import CoreImage
 import SwiftUI
+import VideoToolbox
 
 /// At most this many cached covers play at once (grids, rails); the rest stay
 /// static. Prominent covers (album page) are exempt: there is one on screen.
@@ -88,9 +88,12 @@ private struct AnimatedCoverModifier: ViewModifier {
                     if fetch { shown = activeNow }
                     return
                 }
-                // New album: drop the previous one's video before resolving this one.
+                // New album: drop the previous one's video (and its pool slot: a tile
+                // that changes album while on screen re-acquired without releasing,
+                // and after 4 leaks no grid cover animated again, review PR #8).
                 url = nil
                 shown = false
+                if holdsSlot { AnimatedCoverPool.active -= 1; holdsSlot = false }
                 let found = fetch
                     ? await service.albumMotionVideo(albumTitle: album, artist: artist, storeID: storeID)
                     : service.cachedAlbumMotionVideo(albumTitle: album, artist: artist)
@@ -132,6 +135,20 @@ func amrCoverLog(_ line: @autoclosure () -> String) {
 }
 
 /// Muted, looping, aspect-fill video (the animated cover).
+/// Where each cover video was when its player went away, so a cover that leaves the
+/// screen (tab switch, back) resumes there instead of restarting (owner: like Now Playing).
+@MainActor enum CoverPlayhead {
+    static var times: [URL: CMTime] = [:]
+    static func save(_ player: AVPlayer, for url: URL) {
+        let t = player.currentTime()
+        if t.isValid, t.seconds > 0 { times[url] = t }
+    }
+    static func restore(_ player: AVPlayer, for url: URL) {
+        guard let t = times[url] else { return }
+        player.seek(to: t, toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+}
+
 struct LoopingVideoView: UIViewRepresentable {
     let url: URL
 
@@ -154,12 +171,19 @@ struct LoopingVideoView: UIViewRepresentable {
         let layer = view.layer as! AVPlayerLayer
         layer.player = player
         layer.videoGravity = .resizeAspectFill
+        CoverPlayhead.restore(player, for: url)
         player.play()
         view.watchForeground()
         return view
     }
 
     func updateUIView(_ view: PlayerView, context: Context) {}
+
+    static func dismantleUIView(_ view: PlayerView, coordinator: ()) {
+        guard let player = (view.layer as? AVPlayerLayer)?.player,
+              let url = (player.currentItem?.asset as? AVURLAsset)?.url else { return }
+        CoverPlayhead.save(player, for: url)
+    }
 }
 
 /// Looping video drawn as a SwiftUI image (AVPlayerItemVideoOutput -> CGImage on a
@@ -167,18 +191,33 @@ struct LoopingVideoView: UIViewRepresentable {
 /// so scale/clip/opacity animations (Now Playing's play-zoom) apply to it exactly
 /// as they do to the static cover.
 final class FrameVideoSource: ObservableObject {
-    private static let context = CIContext()
     /// Last decoded frame per video file, so a flight can show the cover without a player.
     @MainActor static var latestFrames: [URL: CGImage] = [:]
+    /// Most recent last: the cache keeps 4 videos' frames. Dropping a frame when its
+    /// player went away (review PR #8) left a rebuilt cover blank until its first
+    /// decode, a one-frame blink on tap (owner); a small cap bounds memory instead.
+    @MainActor private static var frameOrder: [URL] = []
+    @MainActor static func storeFrame(_ frame: CGImage, for url: URL) {
+        latestFrames[url] = frame
+        frameOrder.removeAll { $0 == url }
+        frameOrder.append(url)
+        while frameOrder.count > 4 { latestFrames[frameOrder.removeFirst()] = nil }
+    }
     /// Now Playing's source: the flight draws its frames from this running player.
     @MainActor static weak var nowPlaying: FrameVideoSource?
     /// Now Playing is showing a full-screen tall cover, so there is no square art to fly.
     @MainActor static var fullBleedActive = false
     let url: URL
     private let player = AVPlayer()
-    private let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+    private let output = AVPlayerItemVideoOutput(outputSettings: [
         kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        AVVideoColorPropertiesKey: [
+            AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+            AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+            AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
+        ],
     ])
+    private static let displaySpace = CGColorSpace(name: CGColorSpace.sRGB)!
     private var last: CGImage?
     private var endObserver: NSObjectProtocol?
     private var lifecycleObservers: [NSObjectProtocol] = []
@@ -193,6 +232,8 @@ final class FrameVideoSource: ObservableObject {
         player.isMuted = true
         player.actionAtItemEnd = .none
         player.replaceCurrentItem(with: item)
+        nonisolated(unsafe) let fresh = player  // not yet shared: init runs on main
+        MainActor.assumeIsolated { CoverPlayhead.restore(fresh, for: url) }
         endObserver = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main
         ) { [weak self] _ in
@@ -215,8 +256,11 @@ final class FrameVideoSource: ObservableObject {
     }
 
     deinit {
+        let key0 = url
         amrCoverLog("source deinit \(url.lastPathComponent)")
         player.pause()
+        let player = player
+        Task { @MainActor in CoverPlayhead.save(player, for: key0) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         lifecycleObservers.forEach(NotificationCenter.default.removeObserver)
     }
@@ -224,18 +268,30 @@ final class FrameVideoSource: ObservableObject {
     func setPaused(_ paused: Bool) {
         if paused != heldPaused { amrCoverLog("source paused=\(paused) \(url.lastPathComponent)") }
         heldPaused = paused
-        paused ? player.pause() : player.play()
+        if paused {
+            player.pause()
+            // Keep the decoder primed while paused, so resuming shows motion at once
+            // instead of after a warm-up (owner: delay before the tall art resumes).
+            if player.currentItem?.status == .readyToPlay { player.preroll(atRate: 1) }
+        } else {
+            player.playImmediately(atRate: 1)
+        }
     }
 
     func frame() -> CGImage? {
         let time = output.itemTime(forHostTime: CACurrentMediaTime())
         if output.hasNewPixelBuffer(forItemTime: time),
            let buffer = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) {
-            let image = CIImage(cvPixelBuffer: buffer)
-            last = Self.context.createCGImage(image, from: image.extent)
-            if let frame = last {
+            // Wraps the decoded frame as-is. CIContext.createCGImage rendered it on the GPU and
+            // read it back to the CPU on the main thread, 30 times a second: on a full-screen
+            // tall cover that starved Now Playing's open flight (owner: "horrible vs static").
+            var image: CGImage?
+            VTCreateCGImageFromCVPixelBuffer(buffer, options: nil, imageOut: &image)
+            image = image?.copy(colorSpace: Self.displaySpace) ?? image
+            last = image ?? last
+            if let frame = image {
                 let key = url
-                Task { @MainActor in Self.latestFrames[key] = frame }
+                Task { @MainActor in Self.storeFrame(frame, for: key) }
             }
         }
         return last

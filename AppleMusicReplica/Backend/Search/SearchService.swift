@@ -2,72 +2,28 @@ import Combine
 import Foundation
 import os
 
-/// Aggregated catalog search across every native provider.
-///
-/// Design rules — these are the "won't die easily" contract:
-///
-/// 1. **Fan out, never chain.** Providers are queried concurrently and a slow
-///    one is abandoned at a hard timeout; it can never hold up the others.
-/// 2. **No single point of failure.** One vendor having a bad day thins the
-///    catalog. The Search tab still returns results.
-/// 3. **Bench, don't hammer.** A provider that fails repeatedly is skipped for
-///    a short window (then retried), so a dead vendor does not tax every
-///    keystroke.
-/// 4. **Cache last-known-good.** Repeating a query is instant, and if every
-///    provider is down the last results still render instead of a blank tab.
-/// 5. **Surface the failure.** Per-provider health is published so the UI can
-///    say "Unavailable" rather than silently looking empty.
-/// 6. **One catalog, no overlap.** Apple, Deezer, the full-length YouTube
-///    module and Audius all resolve to a single ranked list with one row per
-///    recording (see `CatalogMerge`); the runner-up sources are kept as
-///    alternates rather than shown as duplicates.
 @MainActor
 final class SearchService: ObservableObject {
     static let shared = SearchService()
 
-    /// The query the current publish targets. `publish` is called twice per
-    /// search (songs first, albums second) and needs the cache key the task
-    /// body already computed; `store` refuses a stale one.
-    private var lastQuery = ""
 
-    /// One result section. Today there is exactly one — the merged catalog —
-    /// but the shape is kept so a future provider that genuinely is its own
-    /// world can get its own list without disturbing this one.
     struct Section: Identifiable, Sendable {
         let id: String
         let name: String
-        /// Providers whose hits are in this section, best first.
         let providers: [SearchProviderID]
         let hits: [MediaItem]
     }
 
     @Published private(set) var sections: [Section] = []
     @Published private(set) var isSearching = false
-    /// True when the shown sections came from cache because every live query
-    /// failed — the UI shows a "showing last results" note.
     @Published private(set) var isShowingCached = false
-    @Published private(set) var health: [SearchProviderID: ProviderHealth] = [:]
+    private var health: [SearchProviderID: ProviderHealth] = [:]
 
-    /// Other sources carrying the same recording, keyed by the id of the row
-    /// that leads the merged group. Populated by `CatalogMerge`.
     @Published private(set) var alternateSources: [String: [MediaItem]] = [:]
 
-    /// Album rows for the current query. Albums come from the same providers as
-    /// tracks and are de-duplicated and ranked by the same rules, but they
-    /// carry no track list: a search page does not need one, and fetching it
-    /// for every album would be dozens of requests per keystroke. The tracks
-    /// are pulled on demand by `tracks(for:)` when an album is opened.
     @Published private(set) var albums: [OnlineAlbum] = []
 
-    /// The one list the Search tab draws: songs, albums, singles, playlists,
-    /// artists and music videos interleaved in Apple's own order.
-    ///
-    /// This replaced two sections — an "Albums" block and a separate results
-    /// block — because the Music app shows one list, and `top-search-section`
-    /// is already a single ranked order across all those kinds.
     @Published private(set) var rows: [SearchRow] = [] {
-        // Covers reveal top to bottom; started here, before any row's own
-        // loader, so the rows join these ordered downloads.
         didSet {
             guard rows != oldValue else { return }
             ArtworkCache.shared.loadInOrder(rows.compactMap(\.artworkURL),
@@ -75,48 +31,24 @@ final class SearchService: ObservableObject {
         }
     }
 
-    /// Search suggestions — the terms Apple Music prints above the results.
-    ///
-    /// For a long time this stayed empty because every source probed was dead
-    /// or unauthorised; `AppleSearchSuggestions` now reads them from the same
-    /// API the web player uses, which needed its bearer token (see that file
-    /// for the route and the two parameter traps). For `music` Apple returns
-    /// "music videos", "musicals", "musica cristiana" — the trace's own three
-    /// rows, which is how we know the design was drawn from this endpoint.
-    /// Still empty when Apple is unreachable, and the strip draws nothing.
     @Published private(set) var suggestions: [String] = []
 
-    /// Set when the snapshot rig has posed its own terms: live ones must not
-    /// then replace them mid-capture. Never set outside Debug.
     private var suggestionsArePosed = false
 
     #if DEBUG
-    /// Snapshot hook for the comparison rig: pose rows carrying the trace's own
-    /// strings. Two different strings can't be compared glyph by glyph, so
-    /// type and layout can only be tuned against it by borrowing its text.
     func setRowsForSnapshot(_ posed: [SearchRow]) { rows = posed }
     #endif
 
     #if DEBUG
-    /// Snapshot hook for the comparison rig: pose the strip, for measuring its
-    /// rows when the live terms are not the trace's. Called from the
-    /// launch-argument block in `SearchView`.
     func setSuggestionsForSnapshot(_ terms: [String]) {
         suggestions = terms
         suggestionsArePosed = true
     }
     #endif
 
-    /// One row in the unified list.
     enum SearchRow: Identifiable, Equatable {
-        /// Playable. Tapping plays it and queues every other song in the list.
         case song(MediaItem)
-        /// Navigable: opens the album screen, which fetches its track list.
         case album(OnlineAlbum)
-        /// Descriptive only — an artist, playlist or music video Apple ranked.
-        /// Its title, subtitle and artwork come from the page we already fetch,
-        /// but we have nothing to play for it yet, so the row carries a menu
-        /// rather than pretending to be tappable.
         case ranked(AppleSearchRanking.CatalogItem)
 
         var artworkURL: URL? {
@@ -136,138 +68,109 @@ final class SearchService: ObservableObject {
         }
     }
 
-    /// Everything the Settings → Sources list renders. `.youtube` is in here
-    /// because the bundled playback module is a first-class source, not a
-    /// private implementation detail of the resolver.
-    static let allProviders: [SearchProviderID] = [.itunes, .deezer, .youtube, .audius]
 
-    /// Providers queried over HTTP. YouTube is queried through the module
-    /// engine instead (see `moduleHits`), and Audius serves whole songs
-    /// directly — all four land in the same merged list.
     private let providers: [any SearchProvider] = [
         ITunesProvider(),
-        DeezerProvider(),
-        AudiusProvider(),
     ]
 
-    /// Last-known-good results per query, so the tab survives an outage.
-    private struct Cached {
+    struct SearchSnapshot: Codable, Sendable {
         var results: [SearchProviderID: [MediaItem]]
-        /// The ordering authority's verdict for this query, cached alongside so
-        /// the instant cached paint keeps the same ranking as the fresh one.
-        var ranking: AppleSearchRanking.Order
-        /// Albums and the ranked list travel with the results, so a cached
-        /// paint rebuilds the same one list rather than only the song half.
-        var albums: [OnlineAlbum] = []
+        var ranking = AppleSearchRanking.Order()
+        var albums: [OnlineAlbum]?
         var ranked: [AppleSearchRanking.CatalogItem] = []
+
+        func filling(from saved: SearchSnapshot?) -> SearchSnapshot {
+            guard let saved else { return self }
+            var out = self
+            for (id, hits) in saved.results where out.results[id] == nil { out.results[id] = hits }
+            if out.ranking.isEmpty { out.ranking = saved.ranking }
+            if out.albums == nil { out.albums = saved.albums }
+            if out.ranked.isEmpty { out.ranked = saved.ranked }
+            return out
+        }
     }
-    private var cache = LRUCache<String, Cached>(limit: 20)
+
+    static func showsSavedNote(roundFinished: Bool, liveIsEmpty: Bool, usedSaved: Bool) -> Bool {
+        roundFinished && liveIsEmpty && usedSaved
+    }
+
+    private let searches = Store<String, SearchSnapshot>(StorePolicy(
+        name: "SearchResults",
+        version: 1,
+        memoryLimit: 20,
+        isFresh: { _, _ in true },
+        shouldSave: { _ in false }
+    ))
     private var searchTask: Task<Void, Never>?
 
     private init() {}
 
-    // MARK: - Search
+    private static func appleRanked(_ query: String) async -> (AppleSearchRanking.Snapshot, [MediaItem]) {
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let snapshot = await AppleSearchRanking.shared.snapshot(for: query)
+        amrTimingLog("search apple order alone \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
+        return (snapshot, await AppleStoreLookup.shared.rows(for: snapshot.order.appleIDs))
+    }
 
-    /// Run a search. Cancels any in-flight one (typing is a stream of these).
     func search(_ rawQuery: String, limit: Int = 25) {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         searchTask?.cancel()
 
-        guard query.count >= 2 else {
+        guard query.count >= SearchQuery.minimumLength else {
             sections = []
             alternateSources = [:]
             albums = []
             rows = []
-            lastQuery = ""
             if !suggestionsArePosed { suggestions = [] }
             isSearching = false
             isShowingCached = false
             return
         }
-        lastQuery = query
-        // A new query starts with NO albums: the first paint below must
-        // never show the previous query's rows (the cached branch refills
-        // this when it has that query's albums).
         self.albums = []
-
-        // Paint cached results immediately if we have them; the fresh pass
-        // below replaces them when it lands.
-        if let cached = cache.value(for: query) {
-            let built = Self.buildSections(from: cached.results,
-                                           query: query,
-                                           ranking: cached.ranking)
-            sections = built.sections
-            alternateSources = built.alternates
-            rows = Self.buildRows(ranked: visible(cached.ranked),
-                                  songs: built.songs,
-                                  albums: cached.albums)
-            self.albums = cached.albums
-            isShowingCached = true
-        }
+        let saved = searches.cached(query).value
+        if let saved { paint(saved, query: query) }
+        isShowingCached = false
         isSearching = true
 
         searchTask = Task { [weak self] in
             guard let self else { return }
-            // Debounce: typing is a stream of changes, and the public APIs
-            // have real budgets (iTunes allows roughly 20 requests/minute).
-            // Cancellation from the next keystroke ends this sleep, so only
-            // the last query in a burst actually hits the network.
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(nanoseconds: 200_000_000)
             guard !Task.isCancelled else { return }
 
-            // The ordering authority is fetched alongside the catalog rather
-            // than before it, so ranking never delays the results themselves.
-            // It supplies no rows — only the order they appear in.
-            async let appleOrder = AppleSearchRanking.shared.order(for: query)
+            let appleTask = Task { await Self.appleRanked(query) }
+            defer { appleTask.cancel() }
             async let spotifyOrder = SpotifyClient.shared.ranking(for: query, limit: limit)
-            // Suggestions are the terms printed above the results, so they are
-            // fetched alongside everything else and replaced when they land —
-            // never awaited before the results, which must not wait on them.
-            async let appleSuggestions = AppleSearchSuggestions.shared.suggestions(for: query)
+            async let strip: Void = self.showSuggestions(for: query)
+            async let albumHits = self.albumFanOut(query: query, limit: limit)
 
-            let outcomes = await self.fanOut(query: query, limit: limit)
-            guard !Task.isCancelled else { return }
-
-            // Apple's ranking is awaited here rather than later so its ids can
-            // start resolving rows while the album search is still in flight;
-            // the lookup then costs no wall-clock time of its own.
-            let apple = await appleOrder
-            async let rankedRows = AppleStoreLookup.shared.rows(
-                for: apple.appleIDs,
-                // Every id Apple's *search* API already returned is a row we
-                // already have, byte for byte — both surfaces map through the
-                // same `ITunesProvider.item`. Only the ids search missed are
-                // worth a request, and when nothing is missing, none is made.
-                excluding: Set((outcomes.first { $0.id == .itunes }?.hits ?? [])
-                    .compactMap(\.appleStoreID))
-            )
-
-            async let albumResults = self.albumFanOut(query: query, limit: limit)
-            // Rows are painted BEFORE the albums land. The album search is the
-            // slowest pass in the chain (up to 8s, by design, per provider),
-            // and every row it can contribute is an album row that Apple's
-            // ranked list — or the songs that arrive first — already covers.
-            // Holding the whole result set behind it is what made search feel
-            // like it "takes forever to load". Structured (async let) so a
-            // superseded keystroke cancels the fan-out with the search task
-            // instead of leaving 2-3 provider requests running per character.
-            let ranked = await rankedRows
-
-            // Spotify wins when it is configured, because setting it up was a
-            // deliberate act; otherwise Apple's own app ordering leads.
-            let spotify = await spotifyOrder
-            var ranking = apple
-            if !spotify.isEmpty {
-                // Apple's ids still ride along: they are what the rows are
-                // resolved from, while Spotify supplies the order.
-                ranking = AppleSearchRanking.Order(appleIDs: apple.appleIDs, keys: spotify)
+            let t0 = CFAbsoluteTimeGetCurrent()
+            func lap(_ step: String) { amrTimingLog("search \(step) at \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
+            var painted = false
+            let outcomes = await self.fanOut(query: query, limit: limit) { outcome in
+                guard !painted, !Task.isCancelled, let hits = outcome.hits, !hits.isEmpty else { return }
+                painted = true
+                self.paint(SearchSnapshot(results: [outcome.id: hits]).filling(from: saved), query: query)
+                lap("first paint \(outcome.id)")
             }
-
-            // Superseded while the ordering awaits ran: stop here. A stale
-            // round must not write the newer query's state — and its
-            // cancellation-induced provider failures must not bench those
-            // providers for the round that replaced it.
+            lap("providers")
             guard !Task.isCancelled else { return }
+
+            let landed = await Work.value(of: appleTask, within: .milliseconds(250)) != nil
+            if !landed, !Task.isCancelled {
+                var quick: [SearchProviderID: [MediaItem]] = [:]
+                for outcome in outcomes { if let hits = outcome.hits, !hits.isEmpty { quick[outcome.id] = hits } }
+                if !quick.isEmpty {
+                    self.paint(SearchSnapshot(results: quick).filling(from: saved), query: query)
+                    lap("early paint")
+                }
+            }
+            let (appleSnapshot, rankedAll) = await withTaskCancellationHandler {
+                await appleTask.value
+            } onCancel: { appleTask.cancel() }
+            lap("appleOrder")
+            guard !Task.isCancelled else { return }
+
+            let ranking = appleSnapshot.order
 
             var fresh: [SearchProviderID: [MediaItem]] = [:]
             for outcome in outcomes {
@@ -279,103 +182,77 @@ final class SearchService: ObservableObject {
                 }
             }
 
-            // Merge with cached results for providers that are benched/failed
-            // this round, so one bad vendor does not blank part of the list.
-            // A genuine use of the query — touches recency.
-            var merged = fresh
-            if let cached = self.cache.value(for: query) {
-                for (id, hits) in cached.results where merged[id] == nil { merged[id] = hits }
+            var full = SearchSnapshot(results: fresh, ranking: ranking, ranked: appleSnapshot.items).filling(from: saved)
+            let usedSaved = full.results.keys.contains { fresh[$0] == nil }
+            let searched = full.results[.itunes] ?? []
+            func ordered(_ order: AppleSearchRanking.Order) -> [MediaItem]? {
+                rankedAll.isEmpty ? nil : Self.demoteVariants(Self.appleFirst(rankedAll, searched),
+                                                              query: query, spotifyOrdered: order.spotifyWins)
             }
+            if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
 
-            // Apple ranked these songs, so they belong in the results with
-            // Apple's own metadata even when Apple's search API never returned
-            // them — and they go *first*, because `CatalogMerge` keeps the first
-            // best-metadata row per recording, so the ranked release rather than
-            // some other pressing becomes the row.
-            if !ranked.isEmpty {
-                merged[.itunes] = ranked + (merged[.itunes] ?? [])
-            }
-
-            guard !merged.isEmpty else {
-                // Nothing at all: keep whatever was on screen, flag it.
-                self.isShowingCached = !self.sections.isEmpty
+            guard !full.results.isEmpty else {
+                self.sections = []
+                self.alternateSources = [:]
+                self.rows = []
+                self.isShowingCached = false
                 self.isSearching = false
+                await strip
                 return
             }
 
-            // A missing ranking (offline, unconfigured, markup moved) must not
-            // downgrade the cached one. Peek, don't touch: this is a fallback
-            // read, not a use of the query.
-            let order = ranking.isEmpty ? (self.cache.peek(query)?.ranking ?? ranking) : ranking
+            amrTimingLog("search merged \(full.results.values.reduce(0) { $0 + $1.count }) rows for \(query)")
+            self.publish(full, query: query, roundFinished: false, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
 
-            let rankedList = await AppleSearchRanking.shared.list(for: query)
-            // Cancelled during the ranked-list fetch: the newer query owns the
-            // screen — never publish over it.
+            let albums = await albumHits
             guard !Task.isCancelled else { return }
+            full.albums = albums ?? full.albums
+            self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
 
-            // PAINT NOW: the song half is complete and it is what fills the
-            // screen. The album half (the slowest pass in the chain) is NOT
-            // awaited before this — it arrives through `albumTask` above and
-            // republishes when it lands, so every album row still shows
-            // without making the user wait for the slowest provider. This is
-            // the "search takes forever to load" fix.
-            self.publish(merged, ranking: order, rankedList: rankedList,
-                         albums: self.albums, isShowingCached: fresh.isEmpty,
-                         stillSearching: true)
+            let spotify = await spotifyOrder
+            lap("spotify")
+            if !spotify.isEmpty, !Task.isCancelled {
+                full.ranking = appleSnapshot.order.preferring(spotify)
+                if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
+                self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
+            }
 
-            // Album pass finished: merge and repaint.
-            let albums = await albumResults
-            guard !Task.isCancelled else { return }
-            self.publish(merged, ranking: order, rankedList: rankedList,
-                         albums: albums, isShowingCached: fresh.isEmpty,
-                         stillSearching: false)
-            self.albums = albums
-            self.isSearching = false
-
-            // Last, because nothing on screen depends on it: the strip simply
-            // fills in when Apple answers. A posed set (the snapshot rig) is
-            // never overwritten, or a capture would show live terms where the
-            // trace's own were asked for.
-            let terms = await appleSuggestions
-            // Superseded: the newer query's own terms land later; stale ones
-            // must not overwrite the strip in between.
-            guard !Task.isCancelled else { return }
-            if !self.suggestionsArePosed { self.suggestions = terms }
+            await strip
         }
     }
 
-    /// Store + rebuild + push to the UI in one step. Called twice per search:
-    /// once as soon as the songs are ready, once when the albums land.
-    @MainActor
-    private func publish(_ merged: [SearchProviderID: [MediaItem]],
-                         ranking: AppleSearchRanking.Order,
-                         rankedList: [AppleSearchRanking.CatalogItem],
-                         albums: [OnlineAlbum],
-                         isShowingCached: Bool,
-                         stillSearching: Bool) {
-        self.store(merged, ranking: ranking, albums: albums,
-                   ranked: rankedList, for: lastQuery)
-        let built = Self.buildSections(from: merged, query: lastQuery, ranking: ranking)
-        self.sections = built.sections
-        self.alternateSources = built.alternates
-        self.rows = Self.buildRows(ranked: visible(rankedList),
-                                   songs: built.songs, albums: albums)
-        self.isShowingCached = isShowingCached
-        // Rows are on screen but the album pass is still running: keep the
-        // "Searching online…" line so the UI is honest, while the list itself
-        // is already usable. Cleared when the second publish lands.
-        self.isSearching = stillSearching
+    private func showSuggestions(for query: String) async {
+        let terms = await AppleSearchSuggestions.shared.suggestions(for: query)
+        guard !Task.isCancelled, !suggestionsArePosed else { return }
+        suggestions = terms
     }
 
-    /// An album row's destination when the row came from Apple's *ranked* list
-    /// rather than the album search. The ranked payload carries the store id,
-    /// title, artist and artwork but not a track count or year, so the detail
-    /// screen fills those in when it loads.
+    private func publish(_ snapshot: SearchSnapshot, query: String,
+                         roundFinished: Bool, liveIsEmpty: Bool, usedSaved: Bool) {
+        searches.put(snapshot, for: query)
+        paint(snapshot, query: query)
+        isShowingCached = Self.showsSavedNote(roundFinished: roundFinished, liveIsEmpty: liveIsEmpty, usedSaved: usedSaved)
+        isSearching = !roundFinished
+    }
+
+    private func paint(_ snapshot: SearchSnapshot, query: String) {
+        let built = Self.buildSections(from: snapshot.results, query: query, ranking: snapshot.ranking)
+        let albums = snapshot.albums ?? []
+        sections = built.sections
+        alternateSources = built.alternates
+        rows = Self.buildRows(ranked: visible(snapshot.ranked), songs: built.songs, albums: albums, query: query)
+        self.albums = albums
+    }
+
     func album(for item: AppleSearchRanking.CatalogItem) -> OnlineAlbum {
+        Self.rankedAlbum(item)
+    }
+
+    static func rankedAlbum(_ item: AppleSearchRanking.CatalogItem) -> OnlineAlbum {
         OnlineAlbum(provider: .itunes,
                     albumID: item.id,
                     title: item.title,
-                    artistName: CatalogMerge.leadingArtist(item.subtitle),
+                    artistName: AppleSearchRanking.artist(from: item.subtitle),
                     artworkURL: item.artworkURL,
                     trackCount: nil,
                     year: nil,
@@ -383,16 +260,11 @@ final class SearchService: ObservableObject {
     }
 
     #if DEBUG
-    /// Snapshot hook: ranked kinds to leave out of the list. Apple's #1 for
-    /// `music` is the playlist "Today's Hits", which puts every row one position
-    /// below the trace — and the trace starts at the album. Dropping the kind
-    /// lets a capture line up row-for-row with it. Debug only.
     private var hiddenSnapshotKinds: Set<String> = []
 
     func setHiddenKindsForSnapshot(_ kinds: Set<String>) { hiddenSnapshotKinds = kinds }
     #endif
 
-    /// The ranked list as the list should draw it — unchanged in Release.
     private func visible(_ ranked: [AppleSearchRanking.CatalogItem]) -> [AppleSearchRanking.CatalogItem] {
         #if DEBUG
         if !hiddenSnapshotKinds.isEmpty {
@@ -402,25 +274,16 @@ final class SearchService: ObservableObject {
         return ranked
     }
 
-    /// Other sources carrying the same recording as this row, best audio
-    /// first — empty when only one source has it. Lets the UI offer
-    /// "Play from …" without the row list showing duplicates.
     func alternates(for item: MediaItem) -> [MediaItem] {
         alternateSources[item.id] ?? []
     }
 
-    /// Every source for this recording in **playback order** — the row itself
-    /// plus its alternates, best audio first. This is what the resolver walks,
-    /// so the audio comes from the best source available even though the row
-    /// on screen is whichever source describes the song best.
     func playbackCandidates(for item: MediaItem) -> [MediaItem] {
-        let alternates = alternateSources[item.id] ?? []
+        let alternates = self.alternates(for: item)
         guard !alternates.isEmpty else { return [item] }
         return CatalogMerge.audioOrder([item] + alternates)
     }
 
-    /// The track list behind an album row, fetched only when the album is
-    /// actually opened.
     func tracks(for album: OnlineAlbum) async throws -> [MediaItem] {
         guard let provider = providers.first(where: { $0.id == album.provider }) else {
             throw SearchError.unavailable(album.provider.displayName)
@@ -428,29 +291,117 @@ final class SearchService: ObservableObject {
         return try await provider.albumTracks(album)
     }
 
-    /// Top songs + albums + header banner behind an artist row, loaded on
-    /// demand and fanned out together so the artist screen fills in one pass.
-    /// The banner is Apple's own page header (nil keeps the catalog thumb).
-    func artistContent(for artist: OnlineArtist) async throws -> (songs: [MediaItem], albums: [OnlineAlbum], videos: [OnlineVideo], bannerURL: URL?, page: AppleArtistPage) {
+    struct ArtistContent: Codable, Sendable {
+        var songs: [MediaItem] = []
+        var albums: [OnlineAlbum] = []
+        var videos: [OnlineVideo] = []
+        var page: AppleArtistPage?
+        var partial: Bool?
+
+        var bannerURL: URL? { page?.bannerURL }
+        var hasData: Bool { !songs.isEmpty || !albums.isEmpty || !videos.isEmpty || page != nil }
+    }
+
+    private let artistPages = Store<String, ArtistContent>(StorePolicy(
+        name: "ArtistPages",
+        version: 1,
+        memoryLimit: 30,
+        isFresh: { content, age in content.page != nil && content.partial != true && age < 30 * 60 },
+        shouldSave: { content in content.hasData }
+    ))
+
+    private static func artistKey(_ artist: OnlineArtist) -> String {
+        "\(artist.provider.rawValue)|\(artist.artistID)"
+    }
+
+    func cachedArtistContent(for artist: OnlineArtist) -> StoreLookup<ArtistContent> {
+        artistPages.cached(Self.artistKey(artist))
+    }
+
+    func artistContent(for artist: OnlineArtist,
+                       progress: (@MainActor (ArtistContent) -> Void)? = nil) async throws -> ArtistContent {
+        try await artistPages.value(Self.artistKey(artist), onUpdate: progress) { load in
+            try await self.fetchArtistContent(for: artist, load: load)
+        }
+    }
+
+    private func fetchArtistContent(for artist: OnlineArtist, load: StoreLoad<ArtistContent>) async throws -> ArtistContent {
         guard let provider = providers.first(where: { $0.id == artist.provider }) else {
             throw SearchError.unavailable(artist.provider.displayName)
         }
-        async let songs = provider.artistSongs(artist.artistID)
-        async let albums = provider.artistAlbums(artist.artistID)
-        async let videos = provider.artistVideos(artist.artistID)
-        async let page = AppleArtistPageFetch.fetch(artistID: artist.artistID, artistName: artist.name)
-        let (s, a, v, p) = try await (songs, albums, videos, page)
-        return (reorder(songs: s, to: p.topSongOrder), a, v, p.bannerURL, p)
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let since: @Sendable () -> Int = { Int((CFAbsoluteTimeGetCurrent() - t0) * 1000) }
+        var content = load.current ?? ArtistContent()
+        var songList = content.songs
+        var failed = false
+        var firstError: Error?
+        var landedParts = 0
+        var firstPaint = false
+
+        func publishPart(_ part: String) {
+            amrTimingLog("artist part \(part) \(since())ms")
+            content.songs = Self.reorder(songs: songList, to: content.page?.topSongOrder ?? [])
+            load.publish(content)
+            if !firstPaint {
+                firstPaint = true
+                amrTimingLog("artist first paint \(since())ms")
+            }
+        }
+
+        let artistID = artist.artistID
+        let artistName = artist.name
+        await withTaskGroup(of: ArtistPart.self) { group in
+            group.addTask {
+                let fetched = await AppleArtistPageFetch.fetch(artistID: artistID, artistName: artistName)
+                return .page(fetched.page, scraped: fetched.scraped)
+            }
+            group.addTask { .songs(await Self.settle { try await provider.artistSongs(artistID) }) }
+            group.addTask { .albums(await Self.settle { try await provider.artistAlbums(artistID) }) }
+            group.addTask { .videos(await Self.settle { try await provider.artistVideos(artistID) }) }
+            for await part in group {
+                switch part {
+                case .songs(.success(let value)):
+                    songList = value
+                    landedParts += 1
+                    publishPart("songs")
+                case .albums(.success(let value)):
+                    content.albums = value
+                    landedParts += 1
+                    publishPart("albums")
+                case .videos(.success(let value)):
+                    content.videos = value
+                    landedParts += 1
+                    publishPart("videos")
+                case .songs(.failure(let error)), .albums(.failure(let error)), .videos(.failure(let error)):
+                    failed = true
+                    firstError = firstError ?? error
+                case .page(let applePage, let scraped):
+                    content.page = AppleArtistPageFetch.kept(old: content.page, new: applePage, scraped: scraped)
+                    if !scraped { failed = true }
+                    publishPart("page")
+                }
+            }
+        }
+        if landedParts == 0, let firstError { throw firstError }
+        content.songs = Self.reorder(songs: songList, to: content.page?.topSongOrder ?? [])
+        content.partial = failed ? true : nil
+        return content
     }
 
-    /// iTunes lookup returns session order, not chart order. The page's Top
-    /// Songs shelf is Apple's ranking — re-sort matched titles into it.
-    /// Unmatched songs keep lookup order at the tail.
-    func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
+    private static func settle<T: Sendable>(_ work: @Sendable () async throws -> T) async -> Result<T, Error> {
+        do { return .success(try await work()) } catch { return .failure(error) }
+    }
+
+    private enum ArtistPart: Sendable {
+        case songs(Result<[MediaItem], Error>)
+        case albums(Result<[OnlineAlbum], Error>)
+        case videos(Result<[OnlineVideo], Error>)
+        case page(AppleArtistPage, scraped: Bool)
+    }
+
+    static func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
         guard !order.isEmpty else { return songs }
-        func key(_ s: String) -> String {
-            s.lowercased().filter { $0.isLetter || $0.isNumber }
-        }
+        let key = CatalogMerge.normalizedTitle
         var byKey: [String: [MediaItem]] = [:]
         for song in songs { byKey[key(song.title), default: []].append(song) }
         var out: [MediaItem] = []
@@ -464,141 +415,90 @@ final class SearchService: ObservableObject {
         return out
     }
 
-    func clear() {
-        searchTask?.cancel()
-        sections = []
-        alternateSources = [:]
-        albums = []
-        isSearching = false
-        isShowingCached = false
-    }
-
-    // MARK: - Fan-out
-
     private struct Outcome: Sendable {
         let id: SearchProviderID
         let hits: [MediaItem]?
         let error: String?
     }
 
-    /// Query every non-benched provider concurrently, each behind a hard
-    /// timeout. Results are left in the provider's own order and de-duped; see
-    /// `SearchRelevance` for why we no longer re-sort them here.
-    private func fanOut(query: String, limit: Int) async -> [Outcome] {
-        let active = providers.filter { !(health[$0.id]?.isBenched ?? false) }
-
+    private func fanOut(query: String, limit: Int, onEach: (Outcome) -> Void = { _ in }) async -> [Outcome] {
         return await withTaskGroup(of: Outcome.self) { group in
-            for provider in active {
+            for provider in activeProviders {
                 group.addTask {
-                    do {
-                        let hits = try await Self.withTimeout(seconds: 10) {
-                            try await provider.search(query, limit: limit)
-                        }
-                        return Outcome(
-                            id: provider.id,
-                            // Left in the provider's own order. Apple's API and
-                            // Deezer's both rank by a real relevance model;
-                            // ours is a string comparison. Ordering them here
-                            // was us overruling a search engine with a
-                            // `.contains` check — and getting it wrong on
-                            // punctuation, where "1-2-3-4-5-6" should still
-                            // match the query "1 2 3 4 5 6".
-                            hits: SearchRelevance.deduped(hits),
-                            error: nil
-                        )
-                    } catch {
-                        return Outcome(id: provider.id, hits: nil, error: Self.describe(error))
-                    }
+                    await Self.outcome(provider.id, within: .seconds(10)) { try await provider.search(query, limit: limit) }
+                }
+            }
+            if !isBenched(.youtube) {
+                group.addTask {
+                    await Self.outcome(.youtube, within: .seconds(15)) { try await Self.moduleHits(query: query, limit: limit) }
                 }
             }
 
-            // The full-length module runs alongside the native providers and
-            // reports as `.youtube`, so its rows merge into the one catalog
-            // instead of forming a second list of the same songs. It gets a
-            // longer budget than a plain HTTP call: it is a JS search plus a
-            // network round trip inside the module.
-            group.addTask {
-                do {
-                    let hits = try await Self.withTimeout(seconds: 15) {
-                        try await Self.moduleHits(query: query, limit: limit)
-                    }
-                    return Outcome(
-                        id: .youtube,
-                        hits: SearchRelevance.deduped(hits),
-                        error: nil
-                    )
-                } catch {
-                    return Outcome(id: .youtube, hits: nil, error: Self.describe(error))
-                }
-            }
-
+            let started = CFAbsoluteTimeGetCurrent()
             var collected: [Outcome] = []
-            for await outcome in group { collected.append(outcome) }
+            for await outcome in group {
+                amrTimingLog("search provider \(outcome.id) \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000))ms \(outcome.hits.map { "\($0.count) hits" } ?? outcome.error ?? "failed")")
+                onEach(outcome)
+                collected.append(outcome)
+            }
             return collected
         }
     }
 
-    /// Full-length search through the bundled source module. Exposed as the
-    /// `.youtube` provider so it is merged, cached and health-tracked exactly
-    /// like a native provider.
     private static func moduleHits(query: String, limit: Int) async throws -> [MediaItem] {
         let registry = ModuleRegistry.shared
         registry.warmUp()
         guard let module = registry.playbackSource else {
-            throw SearchError.unavailable("No full-length source")
+            throw SearchError.unavailable("A full-length source")
         }
         do {
-            let result = try await ModuleEngine.shared.searchTracks(moduleID: module.moduleID,
-                                                                    query: query,
-                                                                    limit: limit)
-            return result.tracks.map { registry.mediaItem(from: $0, moduleID: module.moduleID) }
+            return try await registry.search(query: query, module: module, limit: limit)
+        } catch let error where error.isCancellation {
+            throw error
         } catch {
             throw SearchError.unavailable(module.name)
         }
     }
 
-    /// Race the work against a sleep so a hung socket cannot stall Search.
-    /// `nonisolated`: it is called from the off-actor provider tasks.
-    nonisolated private static func withTimeout<T: Sendable>(
-        seconds: TimeInterval,
-        _ work: @escaping @Sendable () async throws -> T
-    ) async throws -> T {
-        try await withThrowingTaskGroup(of: T.self) { group in
-            group.addTask { try await work() }
-            group.addTask {
-                try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                throw SearchError.timedOut
-            }
-            guard let first = try await group.next() else { throw SearchError.timedOut }
-            group.cancelAll()
-            return first
+    private func isBenched(_ id: SearchProviderID) -> Bool {
+        health[id]?.isBenched ?? false
+    }
+
+    private var activeProviders: [any SearchProvider] {
+        providers.filter { !isBenched($0.id) }
+    }
+
+    nonisolated private static func outcome(_ id: SearchProviderID, within limit: Duration,
+                                            _ work: @escaping @Sendable () async throws -> [MediaItem]) async -> Outcome {
+        do {
+            let hits = try await Work.deadline(limit, work)
+            return Outcome(id: id, hits: hits, error: nil)
+        } catch {
+            return Outcome(id: id, hits: nil, error: describe(error))
         }
     }
 
-    /// Album search across the providers that have albums. Failures are
-    /// silent: an album shelf is a bonus, and one provider having a bad day
-    /// must not affect the track results at all.
-    private func albumFanOut(query: String, limit: Int) async -> [OnlineAlbum] {
-        let active = providers.filter { !(health[$0.id]?.isBenched ?? false) }
-        guard !active.isEmpty else { return [] }
+    private func albumFanOut(query: String, limit: Int) async -> [OnlineAlbum]? {
+        let active = activeProviders
+        guard !active.isEmpty else { return nil }
 
-        return await withTaskGroup(of: [OnlineAlbum].self) { group in
+        return await withTaskGroup(of: [OnlineAlbum]?.self) { group in
             for provider in active {
                 group.addTask {
-                    (try? await Self.withTimeout(seconds: 8) {
+                    try? await Work.deadline(.seconds(8)) {
                         try await provider.searchAlbums(query, limit: limit)
-                    }) ?? []
+                    }
                 }
             }
-            var collected: [OnlineAlbum] = []
-            for await hits in group { collected.append(contentsOf: hits) }
-            return Self.mergeAlbums(collected, query: query)
+            var collected: [OnlineAlbum]?
+            for await hits in group {
+                guard let hits else { continue }
+                collected = (collected ?? []) + hits
+            }
+            return collected.map { Self.mergeAlbums($0, query: query) }
         }
     }
 
-    /// Rank albums against the query, then keep one row per release. Better
-    /// metadata wins ties, so Apple's real track count and release year are
-    /// what the row shows when both providers have the album.
     private static func mergeAlbums(_ albums: [OnlineAlbum], query: String) -> [OnlineAlbum] {
         let needle = query.lowercased()
         let ranked = albums.enumerated().sorted { lhs, rhs in
@@ -614,7 +514,7 @@ final class SearchService: ObservableObject {
         var seen = Set<String>()
         var output: [OnlineAlbum] = []
         for album in ranked {
-            let key = CatalogMerge.matchKey(title: album.title, artist: album.artistName)
+            let key = CatalogMerge.matchKey(album)
             if seen.insert(key).inserted { output.append(album) }
         }
         return output
@@ -630,25 +530,19 @@ final class SearchService: ObservableObject {
         return score
     }
 
-    // MARK: - Health
-
     private static func buildSections(
         from results: [SearchProviderID: [MediaItem]],
         query: String,
         ranking: AppleSearchRanking.Order = AppleSearchRanking.Order()
     ) -> (sections: [Section], alternates: [String: [MediaItem]], songs: [MediaItem]) {
-        // Every provider, one list, one row per recording. Providers are fed in
-        // metadata-priority order (Apple, Deezer, YouTube, Audius) so that when
-        // two sources carry the same recording at the same quality, the one
-        // that *describes* the song best leads and the other becomes an
-        // alternate.
-        let order: [SearchProviderID] = [.itunes, .deezer, .youtube, .audius]
+        let order = SearchProviderID.allCases
         let combined = order.flatMap { results[$0] ?? [] }
         guard !combined.isEmpty else { return ([], [:], []) }
 
-        let merged = CatalogMerge.merge(combined, query: query)
+        let merged = CatalogMerge.merge(combined)
         let contributing = order.filter { !(results[$0]?.isEmpty ?? true) }
-        let songs = rank(merged.rows, query: query, ranking: ranking)
+        let songs = demoteVariants(rank(merged.rows, query: query, ranking: ranking), query: query,
+                                   spotifyOrdered: ranking.spotifyWins)
 
         let section = Section(
             id: "catalog",
@@ -659,24 +553,47 @@ final class SearchService: ObservableObject {
         return ([section], merged.alternates, songs)
     }
 
-    /// Assemble the one list.
-    ///
-    /// Apple's ranked page is the spine, because it is the only source that
-    /// puts songs, albums, playlists, artists and videos in a single order —
-    /// and that order is what the app's screen *is*. Our own rows are matched
-    /// onto it by store id first (exact) and identity key second, so a ranked
-    /// slot is filled by something we can actually act on whenever we have it.
-    ///
-    /// A ranked song we cannot play is dropped rather than shown: Apple may
-    /// rank a pressing we have no row for, and a dead song row in the middle of
-    /// a list of playable ones is worse than a gap.
-    ///
-    /// Whatever the spine did not cover follows in provider order, because a
-    /// playable row of ours should never be hidden merely because Apple's page
-    /// stops at 21 items.
+    nonisolated static func appleFirst(_ ranked: [MediaItem], _ searched: [MediaItem]) -> [MediaItem] {
+        let ids = Set(ranked.map(\.id))
+        return ranked + searched.filter { !ids.contains($0.id) }
+    }
+
+    nonisolated static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
+        guard !spotifyOrdered else { return songs }
+        let asked = versionWords(in: query)
+        if !asked.isEmpty {
+            let wanted = { (s: MediaItem) in isVariant(s) && !versionWords(in: s.title).isDisjoint(with: asked) }
+            return songs.filter(wanted) + songs.filter { !wanted($0) }
+        }
+        let plain = Set(songs.filter { !isVariant($0) }.map(variantKey))
+        let demote = { (s: MediaItem) in isVariant(s) && plain.contains(variantKey(s)) }
+        return songs.filter { !demote($0) } + songs.filter(demote)
+    }
+
+    nonisolated static func variantKey(_ song: MediaItem) -> String {
+        var t = song.title.lowercased()
+        t = t.replacingOccurrences(of: #"\s*[\(\[][^\)\]]*[\)\]]"#, with: "", options: .regularExpression)
+        if let dash = t.range(of: " - ") { t = String(t[..<dash.lowerBound]) }
+        return t.trimmingCharacters(in: .whitespaces) + "|" + song.artistName.lowercased()
+    }
+
+    private nonisolated static let variantWords = CatalogMerge.otherVersionWords.union(["edit"]).sorted()
+
+    nonisolated static func isVariant(_ song: MediaItem) -> Bool {
+        song.title.range(of: #"(?i)[\(\[\-][^\)\]]*\b("# + variantWords.joined(separator: "|") + #")\b"#,
+                         options: .regularExpression) != nil
+    }
+
+    nonisolated static func versionWords(in text: String) -> Set<String> {
+        Set(variantWords.filter {
+            text.range(of: #"(?i)\b"# + $0 + #"\b"#, options: .regularExpression) != nil
+        })
+    }
+
     static func buildRows(ranked: [AppleSearchRanking.CatalogItem],
                           songs: [MediaItem],
-                          albums: [OnlineAlbum]) -> [SearchRow] {
+                          albums: [OnlineAlbum],
+                          query: String = "") -> [SearchRow] {
         var songsByStore: [String: MediaItem] = [:]
         var songsByKey: [String: MediaItem] = [:]
         for song in songs {
@@ -687,7 +604,7 @@ final class SearchService: ObservableObject {
         var albumsByKey: [String: OnlineAlbum] = [:]
         for album in albums {
             albumsByID[album.albumID] = album
-            albumsByKey[CatalogMerge.matchKey(title: album.title, artist: album.artistName)] = album
+            albumsByKey[CatalogMerge.matchKey(album)] = album
         }
 
         var rows: [SearchRow] = []
@@ -697,19 +614,24 @@ final class SearchService: ObservableObject {
         for item in ranked {
             switch item.kind {
             case "song":
-                guard let song = songsByStore[item.id] ?? songsByKey[item.key],
-                      usedSongs.insert(song.id).inserted else { continue }
+                guard var song = songsByStore[item.id] ?? songsByKey[item.key] else { continue }
+                if isVariant(song), versionWords(in: query).isEmpty, let twin = songs.first(where: {
+                    !isVariant($0) && variantKey($0) == variantKey(song) && !usedSongs.contains($0.id)
+                }) { song = twin }
+                guard usedSongs.insert(song.id).inserted else { continue }
                 rows.append(.song(song))
             case "album":
-                guard let album = albumsByID[item.id] ?? albumsByKey[item.key],
-                      usedAlbums.insert(album.id).inserted else { continue }
-                // The E badge is a property of the *release*, and one recording
-                // has several. For "music" the album search returns MUSIC at
-                // 727466171 with no advisory while Apple's ranked page lists the
-                // same album at 1804427542 with `showExplicitBadge: true`. The
-                // screen is drawn in the ranked page's order, so its verdict wins
-                // here instead of being dropped when the two are merged — which is
-                // exactly why the badge never appeared on this row.
+                let byKey = albumsByKey[item.key]
+                let album: OnlineAlbum
+                if let byID = albumsByID[item.id] {
+                    album = byID
+                } else if let byKey, byKey.isExplicit || !item.isExplicit {
+                    album = byKey
+                } else {
+                    album = rankedAlbum(item)
+                    if let byKey { usedAlbums.insert(byKey.id) }
+                }
+                guard usedAlbums.insert(album.id).inserted else { continue }
                 var resolved = album
                 if item.isExplicit { resolved.isExplicit = true }
                 rows.append(.album(resolved))
@@ -723,23 +645,6 @@ final class SearchService: ObservableObject {
         return rows
     }
 
-    /// Reorder the merged rows by the ordering authority's verdict.
-    ///
-    /// Every row survives — this only decides the order they appear in, because
-    /// the rows are exactly the recordings our own providers can play. A track
-    /// only the authority knows about is a track this app cannot play, so it is
-    /// never added.
-    ///
-    /// Apple rows match by **store id**, which is exact: the ranking carries the
-    /// same `storeAdamID` we indexed the row under, so "the Weeknd's Blinding
-    /// Lights" is the row Apple ranked first rather than whatever fuzzy title
-    /// match happened to agree. Deezer/YouTube/Audius rows fall back to
-    /// `CatalogMerge`'s identity key.
-    ///
-    /// Rows the authority didn't return keep their own relevance order and
-    /// follow the matched ones: it is better at ordering songs it knows than at
-    /// judging ones it has never heard of, and a local or obscure recording
-    /// should not be demoted for being unknown to it.
     static func rank(_ rows: [MediaItem],
                      query: String,
                      ranking: AppleSearchRanking.Order) -> [MediaItem] {
@@ -760,8 +665,6 @@ final class SearchService: ObservableObject {
             case (nil, nil):
                 break
             }
-            // Both unmatched (or the same ranking position): keep the order
-            // `SearchRelevance` already established.
             let leftScore = SearchRelevance.score(lhs.element, query: query)
             let rightScore = SearchRelevance.score(rhs.element, query: query)
             if leftScore != rightScore { return leftScore > rightScore }
@@ -782,33 +685,18 @@ final class SearchService: ObservableObject {
 
     private func record(failure id: SearchProviderID, error: String) {
         var entry = health[id] ?? .healthy
-        entry.lastFailure = Date()
-        entry.consecutiveFailures += 1
-        entry.lastError = error
-        if entry.consecutiveFailures >= 3 {
-            entry.benchedUntil = Date().addingTimeInterval(60)
-        }
+        entry.recordFailure(error, at: Date())
         health[id] = entry
         os_log(.info, "[Search] %{public}@ failed (%{public}@), failures=%d",
                id.rawValue, error, entry.consecutiveFailures)
     }
 
     nonisolated private static func describe(_ error: Error) -> String {
-        if let searchError = error as? SearchError {
-            return searchError.errorDescription ?? "error"
-        }
+        if error.isCancellation { return "cancelled" }
+        if error is Work.DeadlinePassed { return SearchError.timedOut.logDetail }
+        if let searchError = error as? SearchError { return searchError.logDetail }
         let nsError = error as NSError
         if nsError.domain == NSURLErrorDomain { return "network" }
         return "error"
-    }
-
-    // MARK: - Cache
-
-    private func store(_ results: [SearchProviderID: [MediaItem]],
-                       ranking: AppleSearchRanking.Order,
-                       albums: [OnlineAlbum],
-                       ranked: [AppleSearchRanking.CatalogItem],
-                       for query: String) {
-        cache.set(Cached(results: results, ranking: ranking, albums: albums, ranked: ranked), for: query)
     }
 }

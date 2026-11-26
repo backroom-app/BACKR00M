@@ -1,0 +1,12 @@
+test: scripts/tests/tdd-open-bugs.test.sh
+time: 2026-11-25T18:49:06Z
+head: 2213186b51bab0e9e3d2c3af91d0e03f8b37685a
+exit: 1
+failure:
+FAIL: expected 1 open bug, got ''
+FAIL: bug text not saved
+FAIL: no reminder after an app fix without a red test: ''
+FAIL: rerun changed open bugs to ''
+FAIL: red-proved test quoting the bug did not close it ('' open)
+FAIL: new bug not added or old bug reopened ('' open)
+FAIL: No-test trailer did not close the bug

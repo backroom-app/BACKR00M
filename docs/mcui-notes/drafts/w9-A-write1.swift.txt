@@ -1,0 +1,80 @@
+// ---- 1cdec849c (part A): 11 sub-objects stored at vm offsets 0x10-0x80 (none at 0x48/0x50); inits run only for 0x10, 0x20, 0x40, 0x68; stores below are by byte offset from vm
+// 0x1cdec849c-0x1cdec84b4: prologue and frame setup, skipped as plumbing
+let vm = self   // 0x1cdec84b8 (x20 on entry, copied to x19; all stores go to vm)
+// 0x1cdec84bc-0x1cdec84cc: metadata for PrimaryMetadata, alloc size 0x53 align 7
+let primaryMetadata = PrimaryMetadata()   // 0x1cdec84d4 (init 0x1cdeb147c)
+vm[0x10] = primaryMetadata   // 0x1cdec84d8
+// 0x1cdec84dc-0x1cdec84ec: metadata for Metrics; alloc size and align read from that metadata
+let metrics = Metrics()   // 0x1cdec84ec (no init call; fields written inline below)
+// UNREAD 0x1cdec84f8: call 0x1cdeee5d4 returns metadata of a class with no symbol here
+let metricsInner = ClassAt_0x1cdeee5d4()   // 0x1cdec8504 (alloc size 0x18 align 7; no init call)
+// UNREAD 0x1cdec8518: call 0x1cdef0360 on class ref loaded at 0x1cdec8510 (label dyld_v1); result stored at 0x1cdec851c
+metricsInner[0x10] = UNREAD_0x1cdef0360   // 0x1cdec851c
+metrics[0x10] = metricsInner   // 0x1cdec8520
+// UNREAD 0x1cdec8528: field offset read from data 0x1e790f000+0x938, value not read
+metrics[UNREAD_off938] = Observation.Registrar()   // 0x1cdec8530
+vm[0x18] = metrics   // 0x1cdec8534
+// 0x1cdec8538-0x1cdec8548: metadata for Presentation; alloc size and align read from that metadata
+let presentation = Presentation()   // 0x1cdec8550 (init 0x1cdee7020)
+vm[0x20] = presentation   // 0x1cdec8554
+// UNREAD 0x1cdec855c: call 0x1cdee9f48 returns metadata of a class with no symbol here
+let objAt28 = ClassAt_0x1cdee9f48()   // 0x1cdec8568 (alloc size and align read from metadata; no init call)
+objAt28[0x10] = 5   // 0x1cdec8574 (byte store)
+// UNREAD 0x1cdec857c: field offset read from data 0x1e790f000+0x778, value not read
+objAt28[UNREAD_off778] = Observation.Registrar()   // 0x1cdec8584
+vm[0x28] = objAt28   // 0x1cdec8588
+// UNREAD 0x1cdec8590: call 0x1cdeeebbc returns metadata of a class with no symbol here
+let objAt30 = ClassAt_0x1cdeeebbc()   // 0x1cdec859c (alloc size and align read from metadata; no init call)
+// UNREAD 0x1cdec85a8: field offset read from data 0x1e790d000+0x6c8, value not read
+let slotAt6c8 = objAt30.address(UNREAD_off6c8)   // 0x1cdec85ac
+// UNREAD 0x1cdec85b4: raw value read from data 0x1e0169000+0x458, stored to temp sp+0x30; value not read
+let initialValueE = UNREAD_slot458   // 0x1cdec85b8
+// UNREAD 0x1cdec85cc: call 0x1cdeb0b54 with args 0x1e790c208 and 0x1ce215b70; result passed to Published init as x1
+slotAt6c8 = Published(initialValue: initialValueE)   // 0x1cdec85dc (init 0x1d0147580, in place via x8 at 0x1cdec85d8)
+vm[0x30] = objAt30   // 0x1cdec85e0
+// UNREAD 0x1cdec85e8: call 0x1cdee62dc returns metadata of a class with no symbol here
+let objAt38 = ClassAt_0x1cdee62dc()   // 0x1cdec85f4 (alloc size and align read from metadata; no init call)
+// UNREAD 0x1cdec8600: field offset read from data 0x1e7910000+0xd90, value not read
+let slotAtD90 = objAt38.address(UNREAD_offD90)   // 0x1cdec8604
+var tempSp30 = zeroBytes(40)   // 0x1cdec8610 (str xzr at 0x1cdec8608; movi and stp q0,q0 at 0x1cdec860c-0x1cdec8610 zero sp+0x30..0x57)
+// UNREAD 0x1cdec8634: call 0x1cdf257ac with (&sp+0x30, &sp+8, 0x1e790c010, 0x1ce1f53e0); effect not read
+// UNREAD 0x1cdec8640: call 0x1cdeb0b54 with args 0x1e790c010 and 0x1ce1f53e0; result passed to Published init as x1
+// UNREAD 0x1cdec8648: value at sp+8 as left by 0x1cdf257ac; not read
+let initialValueF = UNREAD_sp8   // 0x1cdec8648
+slotAtD90 = Published(initialValue: initialValueF)   // 0x1cdec8650 (init 0x1d0147580, in place via x8 at 0x1cdec864c)
+// UNREAD 0x1cdec8660: call 0x1cdebd834 with (&sp+0x30, 0x1e790c010, 0x1ce1f53e0); effect not read
+vm[0x38] = objAt38   // 0x1cdec8664
+// UNREAD 0x1cdec866c: call 0x1cdee6518 returns metadata of a class with no symbol here
+let objAt40 = ClassAt_0x1cdee6518()   // 0x1cdec8680 (alloc size and align read from metadata; init 0x1cdee05a8)
+vm[0x40] = objAt40   // 0x1cdec8684
+// UNREAD 0x1cdec868c: call 0x1cded00f8 returns metadata of a class with no symbol here
+let objH = ClassAt_0x1cded00f8()   // 0x1cdec8698 (alloc size 0x48 align 7; no init call)
+objH[0x10] = 0   // 0x1cdec86a0 (byte store)
+// UNREAD 0x1cdec86a8: field offset read from data 0x1e7910000+0xa28, value not read
+// 0x1cdec86b0: branch on that value; the not-equal case leaves for 0x1cdec8a7c, outside this range; the code below is the equal case
+// UNREAD 0x1cdec86bc: two words read from data 0x1e7926888 into x9 and x22; values not read
+objH[0x18] = UNREAD_0x1e7926888_0   // 0x1cdec86c0
+objH[0x20] = UNREAD_0x1e7926888_8   // 0x1cdec86c0
+objH[0x28] = 0   // 0x1cdec86c4
+objH[0x30] = 0   // 0x1cdec86c4
+objH[0x38] = 0x2fe   // 0x1cdec86cc (16-bit store)
+objH[0x3a] = 1   // 0x1cdec86d4 (byte store)
+// UNREAD 0x1cdec86dc: call 0x1cdef0260 on class ref from 0x1cdec8510; result stored at 0x1cdec86e0
+objH[0x40] = UNREAD_0x1cdef0260   // 0x1cdec86e0
+vm[0x58] = objH   // 0x1cdec86e4
+// UNREAD 0x1cdec86ec: call 0x1cdedd664 returns metadata of a class with no symbol here
+let objI = ClassAt_0x1cdedd664()   // 0x1cdec86f8 (alloc size and align read from metadata; no init call)
+objI[0x10] = 0   // 0x1cdec8700 (byte store)
+// UNREAD 0x1cdec8708: field offset read from data 0x1e7910000+0xe58, value not read
+let slotAtE58 = objI.address(UNREAD_offE58)   // 0x1cdec870c
+// 0x1cdec8710-0x1cdec8714: retain of the value in x22, skipped as plumbing; x22 is not stored in this range
+slotAtE58 = Observation.Registrar()   // 0x1cdec871c
+vm[0x60] = objI   // 0x1cdec8720
+// UNREAD 0x1cdec8728: call 0x1cdeee720 returns metadata of a class with no symbol here
+let objJ = ClassAt_0x1cdeee720()   // 0x1cdec873c (alloc size and align read from metadata; init 0x1cdee451c)
+vm[0x68] = objJ   // 0x1cdec8740
+// UNREAD 0x1cdec8748: call 0x1ce11a3d8 returns metadata of a class with no symbol here
+let objK = ClassAt_0x1ce11a3d8()   // 0x1cdec8754 (alloc size 0x11 align 7; no init call)
+objK[0x10] = 0   // 0x1cdec8758 (byte store)
+vm[0x80] = objK   // 0x1cdec875c
+// 0x1cdec8760-0x1cdec876c: metadata request for the next object (0x1cdee9300); its allocation at 0x1cdec8770 is part B, not ported here

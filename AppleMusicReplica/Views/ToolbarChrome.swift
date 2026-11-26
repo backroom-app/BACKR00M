@@ -65,15 +65,6 @@ extension View {
 /// state: nothing ever rendered from it, and scheduling the old main-queue
 /// hop on every fade flip cost a frame of chrome work).
 ///
-/// SCROLL FADE (liquid-glass behavior): when the setting leaves the
-/// background visible, screens that opt in pass `scrolledDown` from their
-/// own ScrollView geometry (offset past top). While scrolled down the edge
-/// effect hides and the bar goes clean; back at top it returns. The caller
-/// sets the state inside `withAnimation` so the system cross-fades the edge
-/// effect instead of popping it (if the OS does not animate it, it simply
-/// hides — same end state). Never pass `true` while the setting hides the
-/// background: there is nothing to fade and the branch below already covers
-/// it.
 /// "Disable colorful context menus" (default ON): menus render monochrome
 /// white like Apple Music instead of inheriting the tab tint (red with
 /// the redesign, basic blue without). Off = menus take the tab tint again.
@@ -86,11 +77,7 @@ extension View {
 struct PlainMenuTintModifier: ViewModifier {
     @ObservedObject private var mod = ModSettings.shared
     func body(content: Content) -> some View {
-        if mod.plainContextMenus {
-            content.tint(.white)
-        } else {
-            content
-        }
+        content.tint(mod.plainContextMenus ? .white : nil)
     }
 }
 
@@ -99,46 +86,42 @@ extension View {
     func plainMenuTint() -> some View {
         modifier(PlainMenuTintModifier())
     }
+
+    func controlAccent() -> some View {
+        tint(ModSettings.accent)
+    }
+
+    func deleteSwipeAction(_ action: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing) {
+            Button(role: .destructive, action: action) {
+                Label("Delete", systemImage: "trash")
+                    .labelStyle(.iconOnly)
+            }
+            .tint(.red)
+        }
+    }
+
+    func iconSwipeAction(_ title: String, icon: String, edge: HorizontalEdge, tint: Color,
+                         _ action: @escaping () -> Void) -> some View {
+        swipeActions(edge: edge) {
+            Button(action: action) {
+                Label(title, systemImage: icon)
+                    .labelStyle(.iconOnly)
+            }
+            .tint(tint)
+        }
+    }
 }
 
 struct ToolbarBackgroundSettingModifier: ViewModifier {
     @ObservedObject private var mod = ModSettings.shared
-    var scrolledDown = false
-    var hideScrollBlur = false
-    /// Full hide (bar background AND scroll-edge blur) vs readable hide
-    /// (bar background only — scrolled content still blurs under the bar).
-    /// Pushed screens keep the blur so titles stay readable over artwork;
-    /// the main tabs hide everything.
 
     func body(content: Content) -> some View {
         // Off = no change at all: whoever calls this keeps whatever
         // toolbarBackgroundVisibility they already set.
-        Group {
-            if mod.hideToolbarBackground {
-                content
-                    // Layer 1: the bar's own background. The tabs already
-                    // hide this, so on its own it changes nothing on screen.
-                    .toolbarBackgroundVisibility(
-                        .hidden, for: .navigationBar
-                    )
-                    // Layer 2 — what actually paints on iOS 27: the
-                    // scroll-edge effect, hard by default there. See the
-                    // note above. Kept unless the caller asks: it is the
-                    // blur that keeps titles readable over artwork.
-                    .scrollEdgeEffectHidden(hideScrollBlur, for: .top)
-                    // The iOS 27 "box" IS the hard edge style; hiding the
-                    // background means the iOS 26 soft fade, on every screen
-                    // (pushed screens kept the hard box, so the toggle looked dead).
-                    .scrollEdgeEffectStyle(.soft, for: .top)
-            } else if scrolledDown {
-                // Setting leaves the background up, but the user scrolled:
-                // fade the rectangle out until they return to the top.
-                content
-                    .scrollEdgeEffectHidden(true, for: .top)
-            } else {
-                content
-            }
-        }
+        content
+            .toolbarBackgroundVisibility(mod.hideToolbarBackground ? .hidden : .automatic, for: .navigationBar)
+            .scrollEdgeEffectStyle(.soft, for: .top)
     }
 }
 
@@ -146,15 +129,8 @@ extension View {
     /// Applies the "hide the iOS 27 toolbar background" setting to a tab's
     /// NavigationStack content (layer 1: the bar itself).
     ///
-    /// Pass the screen's scrolled-down state to fade the background out on
-    /// scroll (liquid glass) instead of leaving the rectangle up. Defaults
-    /// to `false` = today's behavior.
-    ///
-    /// Pass `hideScrollBlur: true` only where the design wants zero chrome
-    /// (the main tabs over black). Everywhere else the scroll blur stays so
-    /// titles stay readable over scrolled-under artwork.
-    func usesToolbarBackgroundSetting(scrolledDown: Bool = false, hideScrollBlur: Bool = false) -> some View {
-        modifier(ToolbarBackgroundSettingModifier(scrolledDown: scrolledDown, hideScrollBlur: hideScrollBlur))
+    func usesToolbarBackgroundSetting() -> some View {
+        modifier(ToolbarBackgroundSettingModifier())
     }
 }
 
@@ -184,5 +160,84 @@ extension ToolbarContent {
         self.sharedBackgroundVisibility(
             ModSettings.shared.hideToolbarBackground ? .hidden : .visible
         )
+    }
+}
+
+struct DoneCheckBadge: View {
+    var body: some View {
+        Color.clear
+            .frame(width: 26, height: 26)
+            .glassEffect(.regular.tint(Palette.success), in: CircleWithTickCutOut())
+    }
+}
+
+private struct CircleWithTickCutOut: Shape {
+    func path(in rect: CGRect) -> Path {
+        let size = min(rect.width, rect.height)
+        let font = UIFont.systemFont(ofSize: size * 0.62, weight: .bold) as CTFont
+        let characters = Array("\u{100185}".utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        guard CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count),
+              let glyphPath = CTFontCreatePathForGlyph(font, glyphs[0], nil)
+        else { return Path(ellipseIn: rect) }
+        let bounds = glyphPath.boundingBox
+        let transform = CGAffineTransform(scaleX: 1, y: -1)
+            .translatedBy(x: rect.midX - bounds.midX, y: -rect.midY - bounds.midY)
+        return Path(ellipseIn: rect).subtracting(Path(glyphPath).applying(transform))
+    }
+}
+
+struct HeaderTrailingIcon: View {
+    let systemName: String
+    var tint: Color = .white
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HeaderTrailingGlyph(systemName: systemName, tint: tint)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct HeaderTrailingGlyph: View {
+    let systemName: String
+    var tint: Color = .white
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(tint)
+            .frame(width: 22, height: 21, alignment: .trailing)
+            .tapZone(growBy: 11)
+    }
+}
+
+extension View {
+    /// The one card surface: Liquid Glass in a 14 pt continuous rounded
+    /// rectangle, optionally tinted.
+    func glassCardSurface(tint: Color? = nil, cornerRadius: CGFloat = 14) -> some View {
+        let glass: Glass = (tint.map { Glass.regular.tint($0) } ?? .regular).interactive()
+        return glassEffect(glass, in: .rect(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
+
+enum GlassField {
+    static let height: CGFloat = 44
+    static let inset: CGFloat = 8
+    static var barHeight: CGFloat { height + inset * 2 }
+    static var textInset: CGFloat { inset + 16 }
+    static let listFirstBoxTop: CGFloat = 3
+}
+
+struct GlassFieldBox<Field: View>: View {
+    var filled = true
+    @ViewBuilder let field: () -> Field
+
+    var body: some View {
+        field()
+            .padding(.horizontal, 16)
+            .frame(height: GlassField.height)
+            .background(.fill.tertiary.opacity(filled ? 1 : 0), in: Capsule())
     }
 }

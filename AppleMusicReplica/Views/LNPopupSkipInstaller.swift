@@ -116,9 +116,11 @@ final class SkipDragRecognizer: UIGestureRecognizer {
             guard magnitude >= 5 else { return } // too small to judge yet
             if abs(dx) >= abs(dy) * 1.3 {
                 state = .began // horizontal intent — popup must fail
+                TouchLog.log("skip drag began dx=\(Int(dx)) dy=\(Int(dy))")
             } else if abs(dy) > abs(dx) {
                 // Vertical: hand the touch back to the popup's dismiss pan.
                 state = .failed
+                TouchLog.log("skip drag failed vertical dx=\(Int(dx)) dy=\(Int(dy))")
                 gate.dragging = false
                 return
             } else if magnitude >= 8 {
@@ -229,5 +231,25 @@ struct SkipSwipeAnchor: UIViewRepresentable {
     final class Coordinator {
         var gate: LNPopupSkipGate?
         weak var recognizer: SkipDragRecognizer?
+    }
+}
+@MainActor
+final class PopupCloseProbe: NSObject {
+    static let shared = PopupCloseProbe()
+    private weak var watched: UIGestureRecognizer?
+
+    func watch(_ contentView: LNPopupContentView) {
+        let pan = contentView.popupInteractionGestureRecognizer
+        guard watched !== pan else { return }
+        watched = pan
+        pan.addTarget(self, action: #selector(changed(_:)))
+        TouchLog.log("popup close pan attached enabled=\(pan.isEnabled)")
+    }
+
+    @objc private func changed(_ pan: UIPanGestureRecognizer) {
+        guard pan.state != .changed else { return }
+        let t = pan.translation(in: pan.view)
+        let v = pan.velocity(in: pan.view)
+        TouchLog.log("popup close pan state=\(pan.state.rawValue) enabled=\(pan.isEnabled) dy=\(Int(t.y)) vy=\(Int(v.y)) open=\(AppRouter.shared.isPopupOpen)")
     }
 }

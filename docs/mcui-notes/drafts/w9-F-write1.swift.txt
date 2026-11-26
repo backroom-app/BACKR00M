@@ -1,0 +1,48 @@
+// ---- 1cdee451c: unidentified NowPlayingViewModel sub-object init (class not identified: no strings or type names in this disassembly); stores 2 Combine subjects, 1 Observation registrar, and an inner object with its own registrar; no @Published
+init() { // 0x1cdee451c
+    let x19 = self // 0x1cdee4530
+    self.field0x10 = false // 0x1cdee4534 (Bool)
+    let q0: (UInt64, UInt64) = (0, 0) // 0x1cdee4538
+    self.field0x18 = q0 // 0x1cdee453c (16 zero bytes, type unread)
+    self.field0x28 = q0 // 0x1cdee4540 (16 zero bytes, type unread)
+    self.field0x38 = q0 // 0x1cdee4544 (16 zero bytes, type unread)
+    self.field0x48 = 2 // 0x1cdee454c (UInt8 enum case 2)
+    self.field0x50 = 0 // 0x1cdee4550 (8 zero bytes, type unread)
+    self.field0x58 = true // 0x1cdee4558 (Bool)
+    // UNREAD 0x1cdee4560: bl 0x1ce132ff4 with x0=0 returns metadata for the class of the object stored at 0x60; the instance size and alignment are read from it at 0x1cdee4564-0x1cdee4568
+    let obj60 = swiftAllocObject(meta60) // 0x1cdee456c
+    // UNREAD 0x1cdee4574: bl 0x1ce131c20 with x0=obj60 (init of the new object; result not used)
+    self.field0x60 = obj60 // 0x1cdee4578 (class instance, class unread)
+    // UNREAD 0x1cdee4588: bl 0x1ce14e320 with x0=0x1ee6b4770 returns a type metadata value stored at 0x68
+    self.field0x68 = unread_1cdee4588 // 0x1cdee45a8 (metadata value, type unread)
+    // UNREAD 0x1cdee45a4: bl 0x1cdebd834 with x0=0x1ee6b4790, x1=0x1e790de40, x2=0x1ce20eb78; result discarded
+    // UNREAD 0x1cdee45bc: bl 0x1cdeb0b54 with x0=0x1e790d108, x1=0x1ce20eb80 returns the metadata for PassthroughSubject generic args
+    self.field0x70 = PassthroughSubject() // 0x1cdee45d4
+    // UNREAD 0x1cdee45ec: bl 0x1cdeb0b54 with x0=0x1e790d0a0, x1=0x1ce215bb0 returns the metadata for PassthroughSubject generic args
+    self.field0x78 = PassthroughSubject() // 0x1cdee4600
+    // UNREAD 0x1cdee4608: bl 0x1ce1e0840 with x0=0 returns metadata for the class of the object at 0x80
+    let obj80 = swiftAllocObject(meta80) // 0x1cdee4618
+    // lazy global once-check: if the token at 0x1e790dbe8 is not -1, swift_once runs first (0x1cdee4628-0x1cdee46cc)
+    let g0 = 0x1e790dbf0 // 0x1cdee4634 (value at this global; type unread)
+    let g0b = 0x1e790dbf8 // 0x1cdee4638 (byte at this global; type unread)
+    obj80.field0x10 = g0 // 0x1cdee463c
+    obj80.field0x18 = g0b // 0x1cdee4640
+    obj80.field0x20 = 0 // 0x1cdee4644
+    obj80.field0x28 = true // 0x1cdee4648
+    obj80.field0x30 = 0 // 0x1cdee464c
+    obj80.field0x38 = 0 // 0x1cdee464c
+    obj80.field0x40 = true // 0x1cdee4650
+    let ref48 = 0x1e0169458 // 0x1cdee465c (reference value; type unread)
+    obj80.field0x48 = ref48 // 0x1cdee465c
+    obj80.field0x50 = 0 // 0x1cdee465c
+    let x21 = obj80 + fieldOffset_0x1e790fa38 // 0x1cdee4668 (address of the registrar stored inside obj80)
+    // UNREAD 0x1cdee4674: bl 0x1d0143960 with x8=x21 initialises Observation.Registrar in place
+    obj80.registrar = Observation.Registrar() // 0x1cdee4674
+    self.field0x80 = obj80 // 0x1cdee4678
+    self.field0x88 = 0 // 0x1cdee4678
+    // UNREAD 0x1cdee4688: bl 0x1cdeb0b54 with x0=0x1e790d098, x1=0x1ce20eb90 returns the metadata for PassthroughSubject generic args
+    self.field0x90 = PassthroughSubject() // 0x1cdee46a4
+    let x8 = self + fieldOffset_0x1e7910c98 // 0x1cdee46b0 (address of the self registrar)
+    self.registrar = Observation.Registrar() // 0x1cdee46b4
+    return self // 0x1cdee46b8
+}

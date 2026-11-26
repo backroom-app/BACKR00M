@@ -1,130 +1,195 @@
 import SwiftUI
 
-/// Module manager sheet (opened from the Search toolbar): installed modules,
-/// the built-in open-source catalog, and paste-a-URL installs.
+/// The Modules screen as a sheet (from Search). Same screen as Settings > Modules.
 struct ModulesView: View {
-    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            ModulesScreen()
+        }
+        .tint(nil)
+        .preferredColorScheme(.dark)
+    }
+}
+
+struct ModulesScreen: View {
     @ObservedObject private var registry = ModuleRegistry.shared
     @State private var customURL = ""
     @State private var installingURL: URL?
     @State private var message: String?
+    @State private var detail: ModuleInfo?
+    @State private var showIcons = false
+    @Environment(\.editMode) private var editMode
+    private let onContentHeight: ((Double) -> Void)?
+    private let focusRequest: Int
+    @FocusState private var urlFocused: Bool
+
+    init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0) {
+        self.onContentHeight = onContentHeight
+        self.focusRequest = focusRequest
+    }
+
+    private var installedInOrder: [ModuleInfo] {
+        var seen = Set<String>()
+        var list: [ModuleInfo] = []
+        for role in ModuleRole.allCases {
+            for module in ModuleRoles.eligible(role, in: registry.installed) where seen.insert(module.moduleID).inserted {
+                list.append(module)
+            }
+        }
+        return list + registry.installed.filter { !seen.contains($0.moduleID) }
+    }
+
+    private var libraryEntries: [ModuleRegistry.CatalogEntry] {
+        ModuleRegistry.catalog.filter { entry in !registry.installed.contains { $0.sourceURL == entry.url } }
+    }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section("Installed") {
-                    if registry.installed.isEmpty {
-                        Text("No modules installed. Pick one from the library below or add a module URL.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(registry.installed) { module in
-                            NavigationLink { ModuleSettingsView(module: module) } label: { moduleRow(module) }
-                                .swipeActions {
-                                    Button(role: .destructive) {
-                                        registry.uninstall(moduleID: module.moduleID)
-                                    } label: {
-                                        Label("Remove", systemImage: "trash")
-                                    }
-                                }
-                        }
-                    }
-                }
-
-                Section {
-                    ForEach(ModuleRegistry.catalog) { entry in
-                        catalogRow(entry)
-                    }
-                } header: {
-                    Text("Module Library")
-                } footer: {
-                    Text("Source modules add search and streaming to the Search tab. Artwork modules provide animated covers.")
-                }
-
-                Section {
-                    TextField("https://…/module.8spine", text: $customURL)
+        List {
+            Section {
+                GlassFieldBox {
+                    TextField("https://…/module.js", text: $customURL)
+                        .focused($urlFocused)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.go)
                         .onSubmit { addCustom() }
-                    Button("Add Module") { addCustom() }
-                    .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty
-                        || registry.isBusy)
-                } header: {
-                    Text("Add by URL")
-                } footer: {
-                    if let message { Text(message) }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            ListActionSection(footer: message) {
+                Button("Add Module") { addCustom() }
+                    .buttonStyle(.universal)
+                    .disabled(customURL.trimmingCharacters(in: .whitespaces).isEmpty || registry.isBusy)
+            }
+
+            Section {
+                ForEach(Array(installedInOrder.enumerated()), id: \.element.moduleID) { index, module in
+                    moduleRow(module, rank: index + 1)
+                }
+                .onMove { from, to in moveModules(from: from, to: to) }
+                ForEach(libraryEntries) { entry in
+                    libraryRow(entry)
                 }
             }
-            .navigationTitle("Modules")
-            .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+        }
+        .listBoxGap()
+        .contentMargins(.top, onContentHeight == nil ? nil : GlassField.inset - GlassField.listFirstBoxTop, for: .scrollContent)
+        .onChange(of: focusRequest) { _, _ in urlFocused = true }
+        .scrollBounceBehavior(.basedOnSize)
+        .onScrollGeometryChange(for: Double.self) { $0.contentSize.height + GlassField.inset - GlassField.listFirstBoxTop + GlassField.inset } action: { _, height in
+            onContentHeight?(height)
+        }
+        .navigationTitle("Modules")
+        .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
+        .navigationDestination(item: $detail) { ModuleSettingsView(module: $0) }
+        .onAppear { registry.warmUp() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showIcons = true } label: {
+                    Image(systemName: "questionmark.circle")
+                }
+                .accessibilityLabel("What the icons mean")
+                .popover(isPresented: $showIcons) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("What the icons mean")
+                            .font(.headline)
+                        Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .arrowPopoverStyle(width: 300)
                 }
             }
-            .onAppear { registry.warmUp() }
-        }
-        .preferredColorScheme(.dark)
-    }
-
-    private func moduleRow(_ module: ModuleInfo) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(module.name)
-            Text(moduleSummary(module))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
         }
     }
 
-    /// "Source · Search, Albums" / "Artwork" — one plain secondary line.
-    private func moduleSummary(_ module: ModuleInfo) -> String {
-        let kind = module.type == "ARTWORK" ? "Artwork" : "Source"
-        let caps = capabilityLabels(module.capabilities).filter { $0 != "Animated" }
-        return caps.isEmpty ? kind : kind + " · " + caps.joined(separator: ", ")
+    private func moduleRow(_ module: ModuleInfo, rank: Int) -> some View {
+        let art = module.hasCapability("animatedArtwork")
+        return HStack(spacing: 10) {
+            Button { detail = module } label: {
+                HStack(spacing: 10) {
+                    Text("\(rank)")
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .frame(width: 18)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(module.name)
+                        descriptionText(summary(module.description, roles: module.roles, art: art))
+                        jobIcons(module.roles, art: art)
+                    }
+                    Spacer(minLength: 8)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if editMode?.wrappedValue.isEditing != true {
+                Toggle("", isOn: Binding(
+                    get: { module.roles.contains { ModuleRoles.isOn(module.moduleID, $0) } },
+                    set: { on in
+                        for role in module.roles {
+                            ModuleRoles.setOn(on, moduleID: module.moduleID, role: role)
+                        }
+                        registry.rolesChanged()
+                    }))
+                    .labelsHidden()
+                    .tint(ModSettings.accent)
+            }
+        }
     }
 
-    private func catalogRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
+    private func libraryRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
-                Text(entry.description)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                descriptionText(entry.description)
+                jobIcons(entry.roles, art: entry.kind == "Artwork")
             }
             Spacer(minLength: 8)
-            if registry.installed.contains(where: { $0.sourceURL == entry.url }) {
-                Text("Installed")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            } else if installingURL == entry.url {
+            if installingURL == entry.url {
                 ProgressView()
             } else {
                 Button("Get") { install(entry.url) }
                     .font(.subheadline.weight(.semibold))
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .tint(.white)
+                    .buttonStyle(.universalCompact)
                     .disabled(installingURL != nil || registry.isBusy)
             }
         }
     }
 
-    /// Human labels for a module's derived capabilities.
-    private func capabilityLabels(_ capabilities: [String]) -> [String] {
-        capabilities.compactMap { cap in
-            switch cap {
-            case "search": return "Search"
-            case "album": return "Albums"
-            case "artist": return "Artists"
-            case "playlist": return "Playlists"
-            case "animatedArtwork": return "Animated"
-            default: return nil
-            }
+    private func moveModules(from: IndexSet, to: Int) {
+        var ids = installedInOrder.map(\.moduleID)
+        ids.move(fromOffsets: from, toOffset: to)
+        for role in ModuleRole.allCases {
+            let roleIDs = Set(ModuleRoles.eligible(role, in: registry.installed).map(\.moduleID))
+            ModuleRoles.setOrder(ids.filter { roleIDs.contains($0) }, role: role)
         }
+        registry.rolesChanged()
+    }
+
+    private func summary(_ description: String?, roles: [ModuleRole], art: Bool) -> String {
+        if let description, !description.isEmpty { return description }
+        return (roles.map(\.shortName) + (art ? ["Album art"] : [])).joined(separator: ", ")
+    }
+
+    private func descriptionText(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .lineLimit(2)
+    }
+
+    private func jobIcons(_ roles: [ModuleRole], art: Bool) -> some View {
+        HStack(spacing: 6) {
+            ForEach(roles) { Image(systemName: $0.icon) }
+            if art { Image(systemName: "photo") }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 
     private func install(_ url: URL) {
@@ -158,13 +223,30 @@ struct ModulesView: View {
     }
 }
 
+private extension ModuleRole {
+    var shortName: String {
+        switch self {
+        case .catalog: "Search"
+        case .streaming: "Streaming"
+        case .lyrics: "Lyrics"
+        case .trackers: "Trackers"
+        }
+    }
+}
+
+extension ModuleInfo {
+    /// Every job this module can do.
+    var roles: [ModuleRole] {
+        ModuleRole.allCases.filter { !$0.capabilities.isDisjoint(with: Set(capabilities)) }
+    }
+}
+
 
 /// A module's declared settings, rendered by type and handed back to the
 /// module on every call as `context.settings.<key>.value`.
 private struct ModuleSettingsView: View {
     let module: ModuleInfo
     @State private var values: [String: String] = [:]
-    @State private var verifyResult: [String: String] = [:]
 
     @Environment(\.dismiss) private var dismiss
 
@@ -183,10 +265,9 @@ private struct ModuleSettingsView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if let description = module.description, !description.isEmpty { Text(description) }
-                    // The source as a plain footer link in the app accent.
                     if let web = webPage(for: module.sourceURL) {
-                        Link("View source on \(web.host ?? "the web")", destination: web)
-                            .tint(ModSettings.themeRed)
+                        Text(.init("[View source on \(web.host ?? "the web")](\(web.absoluteString))"))
+                            .tint(ModSettings.accent)
                     }
                 }
             }
@@ -195,20 +276,20 @@ private struct ModuleSettingsView: View {
                 Section {
                     control(for: setting)
                 } footer: {
-                    if setting.description != nil || verifyResult[setting.key] != nil {
-                        Text([setting.description, verifyResult[setting.key]]
-                            .compactMap { $0 }.joined(separator: "\n"))
+                    if let description = setting.description {
+                        Text(description)
                     }
                 }
             }
 
-            Section {
-                Button("Remove Module", role: .destructive) {
+            ListActionSection {
+                DestructiveButton("Remove Module") {
                     ModuleRegistry.shared.uninstall(moduleID: module.moduleID)
                     dismiss()
                 }
             }
         }
+        .listBoxGap()
         .navigationTitle(module.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -234,7 +315,7 @@ private struct ModuleSettingsView: View {
     }
 
     private func binding(_ key: String) -> Binding<String> {
-        Binding(get: { values[key] ?? "" }, set: { new in
+        return Binding(get: { values[key] ?? "" }, set: { new in
             values[key] = new
             ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key)
             ModuleRegistry.shared.clearStreamCache() // e.g. a new quality must re-resolve
@@ -252,14 +333,6 @@ private struct ModuleSettingsView: View {
             TextField(setting.label, text: binding(setting.key))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-        case "debrid":
-            SecureField(setting.label, text: binding(setting.key))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            if let action = setting.verifyAction {
-                Button("Verify") { verify(setting, action: action) }
-                    .disabled((values[setting.key] ?? "").isEmpty)
-            }
         default: // "selector" and anything unknown that ships options
             if setting.options.isEmpty {
                 TextField(setting.label, text: binding(setting.key))
@@ -267,21 +340,6 @@ private struct ModuleSettingsView: View {
                 Picker(setting.label, selection: binding(setting.key)) {
                     ForEach(setting.options, id: \.value) { Text($0.label).tag($0.value) }
                 }
-            }
-        }
-    }
-
-    private func verify(_ setting: ModuleSetting, action: String) {
-        let key = values[setting.key] ?? ""
-        verifyResult[setting.key] = "Checking…"
-        Task { @MainActor in
-            do {
-                let result = try await ModuleEngine.shared.callAny(
-                    moduleID: module.moduleID, method: action, args: [key])
-                let ok = (result as? Bool) ?? ((result as? [String: Any])?["valid"] as? Bool) ?? (result != nil)
-                verifyResult[setting.key] = ok ? "Key verified." : "The module rejected this key."
-            } catch {
-                verifyResult[setting.key] = error.localizedDescription
             }
         }
     }
