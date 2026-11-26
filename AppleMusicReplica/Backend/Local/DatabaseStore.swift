@@ -1485,28 +1485,37 @@ final class OfflineDownloadManager: ObservableObject {
         let t0 = CFAbsoluteTimeGetCurrent()
         #endif
         DatabaseStore.dbWriteLock.withLock { _ in
-            var entries = DatabaseStore.loadEntries()
-            if !retiredIDs.isEmpty {
-                entries = entries.filter { _, entry in !retiredIDs.contains(entry.item.id) }
-            }
-            for r in repairs {
-                let existing = entries[r.savedURL.path]?.item
-                guard let built = Self.makeRepairedItem(savedURL: r.savedURL,
-                                                   cleanTitle: r.cleanTitle,
-                                                   item: r.item,
-                                                   repairedAlbum: r.repairedAlbum,
-                                                   repairedArt: r.repairedArt,
-                                                   existing: existing) else { continue }
-                entries[r.savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
-                                                        item: built.item,
-                                                        version: DatabaseStore.databaseVersion,
-                                                    ownTags: DatabaseStore.OwnTags(built.item))
-            }
+            let entries = Self.applyingBatchWrites(to: DatabaseStore.loadEntries(), repairs: repairs, retiredIDs: retiredIDs,
+                                                   isCancelled: { _ in false })
             DatabaseStore.persist(entries: entries)
             #if DEBUG
             TouchLog.log("database batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             #endif
         }
+    }
+
+    nonisolated static func applyingBatchWrites(to entries: [String: DatabaseStore.StoredEntry],
+                                                repairs: [DownloadBatchWrites.PendingRepair],
+                                                retiredIDs: Set<String>,
+                                                isCancelled: (String) -> Bool) -> [String: DatabaseStore.StoredEntry] {
+        var entries = entries
+        if !retiredIDs.isEmpty {
+            entries = entries.filter { _, entry in !retiredIDs.contains(entry.item.id) }
+        }
+        for r in repairs {
+            let existing = entries[r.savedURL.path]?.item
+            guard let built = Self.makeRepairedItem(savedURL: r.savedURL,
+                                               cleanTitle: r.cleanTitle,
+                                               item: r.item,
+                                               repairedAlbum: r.repairedAlbum,
+                                               repairedArt: r.repairedArt,
+                                               existing: existing) else { continue }
+            entries[r.savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
+                                                    item: built.item,
+                                                    version: DatabaseStore.databaseVersion,
+                                                    ownTags: DatabaseStore.OwnTags(built.item))
+        }
+        return entries
     }
 
     private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> Bool {
