@@ -100,4 +100,11 @@ final class ResolverMatchTests: XCTestCase {
         let studio = candidate(title: "Love Story", artist: "Taylor Swift")
         XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [live, studio])?.id, studio.id)
     }
+
+    func testUnpluggedTakeIsAnotherVersion() {
+        let item = catalog(title: "Layla", artist: "Eric Clapton")
+        let unplugged = candidate(title: "Eric Clapton - Layla (Unplugged)", artist: "Eric Clapton")
+        let studio = candidate(title: "Layla", artist: "Eric Clapton")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [unplugged, studio])?.id, studio.id)
+    }
 }
