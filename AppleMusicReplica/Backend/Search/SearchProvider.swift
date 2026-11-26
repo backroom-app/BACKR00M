@@ -221,14 +221,6 @@ enum SearchHTTP {
         }
     }
 
-    static func upsizedArtwork(_ raw: String?, scaleUpFrom: String, to: String) -> URL? {
-        guard var text = raw, !text.isEmpty else { return nil }
-        if text.contains(scaleUpFrom) {
-            text = text.replacingOccurrences(of: scaleUpFrom, with: to)
-        }
-        return URL(string: text)
-    }
-
     static func filled(_ template: String, width: Int, height: Int, format: String = "jpg") -> URL? {
         let decoded = template.removingPercentEncoding ?? template
         return URL(string: decoded
