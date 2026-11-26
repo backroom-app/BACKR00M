@@ -30,27 +30,34 @@ enum AlbumFactsStore {
         return false
     }
 
-    private static func key(for item: MediaItem) -> String? {
-        guard isCatalog(item), let album = item.albumTitle else { return nil }
+    private static func key(for item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> String? {
+        guard isCatalog(item), !hasOwnCover(item, overrides: overrides), let album = item.albumTitle else { return nil }
         return key(title: album, artist: item.albumArtistName ?? item.artistName)
     }
 
     static func hasOwnCover(_ item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> Bool {
-        false
+        overrides[DatabaseStore.overrideKey(for: item)]?.customArtworkPath?.isEmpty == false
     }
 
-    private static func savedCover(for item: MediaItem) -> URL? {
-        guard let name = key(for: item).flatMap({ cache[$0]?.artworkFile }) else { return nil }
+    private static func savedCover(for item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> URL? {
+        guard let name = key(for: item, overrides: overrides).flatMap({ cache[$0]?.artworkFile }) else { return nil }
         let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
         return FileManager.default.fileExists(atPath: file.path) ? file : nil
     }
 
     static func resolved(_ item: MediaItem) -> MediaItem {
-        guard let cover = savedCover(for: item), item.artworkURL != cover else { return item }
-        return item.withArtwork(cover)
+        resolved(item, overrides: DatabaseStore.loadTagOverrides())
     }
 
-    static func resolved(_ items: [MediaItem]) -> [MediaItem] { items.map(resolved) }
+    static func resolved(_ items: [MediaItem]) -> [MediaItem] {
+        let overrides = DatabaseStore.loadTagOverrides()
+        return items.map { resolved($0, overrides: overrides) }
+    }
+
+    private static func resolved(_ item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> MediaItem {
+        guard let cover = savedCover(for: item, overrides: overrides), item.artworkURL != cover else { return item }
+        return item.withArtwork(cover)
+    }
 
     static func applyArtwork(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async {
         guard let remote = facts.artworkURL.flatMap(URL.init(string:)),
@@ -62,7 +69,8 @@ enum AlbumFactsStore {
         updated.artworkFile = file.lastPathComponent
         save(updated, title: title, artist: artist)
         let wanted = key(title: title, artist: artist)
-        let belongs: @MainActor @Sendable (MediaItem) -> Bool = { item in key(for: item) == wanted }
+        let overrides = DatabaseStore.loadTagOverrides()
+        let belongs: @MainActor @Sendable (MediaItem) -> Bool = { item in key(for: item, overrides: overrides) == wanted }
         DatabaseStore.replaceArtwork(file: file, where: belongs)
         LibraryState.shared.apply(.playlistArtwork(file: file, where: belongs))
     }
