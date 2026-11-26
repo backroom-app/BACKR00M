@@ -1264,6 +1264,12 @@ final class LyricVideoStore {
     /// wordless animated cover out of the slot while the render runs, which is
     /// what used to put album art with no words on the lock screen (full
     /// screen) a beat before the lyrics arrived.
+    func slotArtwork(for track: MediaItem, at time: TimeInterval,
+                     lyrics: Lyrics?, playing: Bool) -> MPMediaItemAnimatedArtwork? {
+        if playing { return artwork(for: track, at: time, lyrics: lyrics) }
+        return heldArtwork(for: track, at: time, lyrics: lyrics) ?? artwork(for: track, at: time, lyrics: lyrics)
+    }
+
     func ownsAnimatedSlot(lyrics: Lyrics?) -> Bool {
         guard ModSettings.shared.lockScreenLyrics, let lyrics, lyrics.isSynced else { return false }
         return !LyricVideoRenderer.timeline(lyrics).isEmpty
