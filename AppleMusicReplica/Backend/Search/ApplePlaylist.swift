@@ -140,9 +140,6 @@ final class ApplePlaylistStore {
         page.trackIDs.append(storeID)
     }
 
-    /// The footer's `description` is a string on the playlists that have one,
-    /// but Apple has shipped it as a dictionary before — take either rather
-    /// than dropping the blurb on a shape change.
     private nonisolated static func text(_ raw: Any?) -> String? {
         if let text = raw as? String, !text.isEmpty { return text }
         if let dict = raw as? [String: Any] {
