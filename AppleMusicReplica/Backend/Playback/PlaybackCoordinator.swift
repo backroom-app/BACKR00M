@@ -306,6 +306,17 @@ final class PlaybackCoordinator: ObservableObject {
         scrobbles.playbackStarted(track: track)
     }
 
+    private func stopAtQueueEnd() {
+        if let track = currentTrack { recordListen(of: track) }
+        cancelOverlap()
+        avPlayer?.pause()
+        isPlaying = false
+        seek(to: 0)
+        listen = ListenClock()
+        updateNowPlayingInfo(rate: 0)
+        persistSession()
+    }
+
     private func finishResolving(_ gen: Int) {
         guard resolvingPlayGeneration == gen else { return }
         resolvingPlayGeneration = nil
@@ -860,8 +871,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard !queue.isEmpty else { return }
         let isLast = repeatMode == .off && queuePosition >= queue.count - 1
         if isLast {
-            seek(to: 0)
-            pause()
+            stopAtQueueEnd()
             return
         }
         advance()
@@ -1108,8 +1118,7 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         guard let nextIndex = upcomingIndex() else {
-            pause()
-            clock.time = duration
+            stopAtQueueEnd()
             return
         }
         playQueueEntry(at: nextIndex, rollbackTo: queuePosition)
