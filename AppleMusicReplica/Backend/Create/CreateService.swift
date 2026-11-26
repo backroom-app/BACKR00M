@@ -235,23 +235,24 @@ final class CreateService: ObservableObject {
         }
     }
 
-    private var refreshing: Task<Void, Error>?
+    private var refreshing: (token: String, task: Task<Void, Error>)?
 
     private func refresh() async throws {
-        if let refreshing { return try await refreshing.value }
         guard let token = session?.refreshToken else { throw APIError.signInFirst }
+        if let refreshing, refreshing.token == token { return try await refreshing.task.value }
         let task = Task { @MainActor in
-            defer { self.refreshing = nil }
+            defer { if self.refreshing?.token == token { self.refreshing = nil } }
             do {
                 let data = try await self.call("auth/v1/token?grant_type=refresh_token",
                                                 body: ["refresh_token": token], auth: false)
+                guard self.session?.refreshToken == token else { return }
                 try self.store(tokenResponse: data, email: nil)
             } catch let e as APIError where e.status == 400 || e.status == 401 {
-                self.signOut(purge: false)
+                if self.session?.refreshToken == token { self.signOut(purge: false) }
                 throw e
             }
         }
-        refreshing = task
+        refreshing = (token, task)
         try await task.value
     }
 
