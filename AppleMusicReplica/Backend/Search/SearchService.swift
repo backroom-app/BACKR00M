@@ -91,11 +91,11 @@ final class SearchService: ObservableObject {
 
     private init() {}
 
-    private static func appleRanked(_ query: String) async -> (AppleSearchRanking.Order, [MediaItem]) {
+    private static func appleRanked(_ query: String) async -> (AppleSearchRanking.Snapshot, [MediaItem]) {
         let t0 = CFAbsoluteTimeGetCurrent()
-        let order = await AppleSearchRanking.shared.order(for: query)
+        let snapshot = await AppleSearchRanking.shared.snapshot(for: query)
         amrTimingLog("search apple order alone \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
-        return (order, await AppleStoreLookup.shared.rows(for: order.appleIDs))
+        return (snapshot, await AppleStoreLookup.shared.rows(for: snapshot.order.appleIDs))
     }
 
     func search(_ rawQuery: String, limit: Int = 25) {
@@ -175,7 +175,7 @@ final class SearchService: ObservableObject {
                     lap("early paint")
                 }
             }
-            let (apple, rankedAll) = await withTaskCancellationHandler {
+            let (appleSnapshot, rankedAll) = await withTaskCancellationHandler {
                 await appleTask.value
             } onCancel: { appleTask.cancel() }
             lap("appleOrder")
@@ -184,7 +184,7 @@ final class SearchService: ObservableObject {
 
             let spotify = await spotifyOrder
             lap("spotify")
-            let ranking = apple.preferring(spotify)
+            let ranking = appleSnapshot.order.preferring(spotify)
 
             guard !Task.isCancelled else { return }
 
@@ -220,8 +220,7 @@ final class SearchService: ObservableObject {
 
             let order = ranking.isEmpty ? (self.searches.cached(query).value?.ranking ?? ranking) : ranking
 
-            let rankedList = await AppleSearchRanking.shared.list(for: query)
-            lap("rankedList")
+            let rankedList = appleSnapshot.items
             amrTimingLog("search merged \(merged.values.reduce(0) { $0 + $1.count }) rows for \(query)")
             guard !Task.isCancelled else { return }
 
