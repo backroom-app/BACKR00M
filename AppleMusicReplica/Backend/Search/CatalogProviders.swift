@@ -37,8 +37,6 @@ struct ITunesProvider: SearchProvider {
             to: "1400x1400"
         )
 
-        // NOTE: iTunes payloads carry no ISRC (verified live) — those rows
-        // resolve it via the Deezer fallback in LyricsService.
         return MediaItem.catalog(
             provider: .itunes,
             trackID: String(trackID),
