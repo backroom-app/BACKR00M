@@ -115,9 +115,16 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
                subject: String? = nil,
                onUpdate: (@MainActor (Value) -> Void)? = nil,
                load: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
+        try await answer(key, subject: subject, onUpdate: onUpdate, load: load).value
+    }
+
+    func answer(_ key: Key,
+                subject: String? = nil,
+                onUpdate: (@MainActor (Value) -> Void)? = nil,
+                load: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> (value: Value, origin: StoreOrigin) {
         if loads[key] == nil, case .fresh(let hit) = lookup(key) {
             hits += 1
-            return hit
+            return (hit, .memory)
         }
         let running = loads[key] ?? start(key, subject, load)
         let token = UUID()
@@ -126,14 +133,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
             if let current = running.load.current { onUpdate(current) }
         }
         defer { running.load.listeners[token] = nil }
-        return try await running.task.value
-    }
-
-    func answer(_ key: Key,
-                subject: String? = nil,
-                onUpdate: (@MainActor (Value) -> Void)? = nil,
-                load: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> (value: Value, origin: StoreOrigin) {
-        (try await value(key, subject: subject, onUpdate: onUpdate, load: load), .loaded)
+        let value = try await running.task.value
+        return (value, running.load.fromDisk ? .disk : .loaded)
     }
 
     @discardableResult
