@@ -2,9 +2,6 @@ import MediaPlayer
 import OSLog
 import UIKit
 
-/// Builds the artwork the system draws on the lock screen, in the Dynamic
-/// Island, in Control Center and in CarPlay.
-///
 /// MediaPlayer asks artwork handlers for image data on a BACKGROUND queue, but
 /// a closure formed inside `PlaybackCoordinator` (a @MainActor type) is
 /// main-actor isolated — Swift 6 then traps the off-main call (EXC_BREAKPOINT
@@ -18,8 +15,6 @@ import UIKit
 /// for another, the Control Center tile for a third. Returning a fixed image
 /// and ignoring the request is how art ends up missing or blurry.
 enum NowPlayingArtwork {
-    /// Longest edge we hand the system. The lock-screen tile is ~400 pt, so
-    /// 1200 px covers it at 3× with headroom for CarPlay.
     static let maxPixel: CGFloat = 1200
 
     static func artwork(for image: UIImage) -> MPMediaItemArtwork {
@@ -28,10 +23,6 @@ enum NowPlayingArtwork {
         }
     }
 
-    /// Aspect-fill `image` into exactly `requested` points, never upscaling
-    /// past the source's own resolution — upscaling would only add blur, and
-    /// the system is free to scale the result itself. Called off the main
-    /// thread, so it touches no actor state.
     static func render(_ image: UIImage, at requested: CGSize) -> UIImage {
         let width = max(1, requested.width.rounded())
         let height = max(1, requested.height.rounded())
@@ -57,9 +48,6 @@ enum NowPlayingArtwork {
         }
     }
 
-    /// Decode image data capped at `maxPixel` on the long edge. Covers range
-    /// from a 40 KB JPEG to a multi-megabyte embedded PNG; decoding the latter
-    /// at full size for a 400 pt tile wastes tens of megabytes.
     static func downsample(_ data: Data, maxPixel: CGFloat = maxPixel) -> UIImage? {
         ImageStore.decode(data, maxPixel: Int(maxPixel))
     }
