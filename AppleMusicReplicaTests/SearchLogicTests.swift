@@ -394,4 +394,10 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(CatalogMerge.matchKey(title: "Video Games Official Music Video", artist: "Lana Del Rey"),
                        CatalogMerge.matchKey(title: "Video Games", artist: "Lana Del Rey"))
     }
+
+    func testSymbolTitlesAndWordOnlyNamesStayApart() {
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "+", artist: "Ed Sheeran"), CatalogMerge.matchKey(title: "\u{F7}", artist: "Ed Sheeran"))
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "(Untitled)", artist: "X"), CatalogMerge.matchKey(title: "?", artist: "X"))
+        XCTAssertNotEqual(CatalogMerge.matchKey(title: "Song", artist: "The The"), CatalogMerge.matchKey(title: "Song", artist: "A"))
+    }
 }
