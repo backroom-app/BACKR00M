@@ -52,7 +52,25 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
 | Now Playing port passes the phone build's Swift 6 data-race check (a plain typecheck misses it) and names fields with Apple's names, never `f_0x` | `scripts/mcui-strict-check.sh`, `scripts/mcui-no-placeholder-fields.sh` + test (gate) |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
-| No new code comments | pre-write hook |
+| The key window comes from `UIApplication.shared.appKeyWindow`; the Documents folder from `DatabaseStore.folder`; free space from `DiskSpace.free()` (Backend Search, Modules, Create, Support so far) | swiftlint `one_key_window`, `one_documents_folder`, `one_free_space_read` |
+| Timeouts go through `Work.deadline` (Backend Search, Modules, Create, Support so far) | swiftlint `one_timeout_race` |
+| Search addresses escape the plus sign: build them with `plusSafeURL` / `plusSafeQuery` (Backend Search, Modules, Create, Support) | swiftlint `one_search_address` |
+| Modules are searched through `ModuleRegistry.shared.search` / `.tracks`, never the engine directly (Backend Search, Create, Support) | swiftlint `module_search_through_registry` |
+| Provider lists come from `SearchProviderID.allCases`; timing logs go through `amrTimingLog` (Backend Search, Modules, Create, Support) | swiftlint `no_hand_provider_list`, `one_timing_log` |
+| iTunes search and lookup requests go through `ITunesProvider.results` (Backend Search, Modules, Create, Support) | swiftlint `one_itunes_api` |
+| Apple artwork templates are filled only by `SearchHTTP.filled` (Backend Search, Modules, Create, Support) | swiftlint `one_artwork_template` |
+| Search's same-recording rules live in the Foundation-only `CatalogIdentity.swift` | `scripts/tests/catalog-identity.test.sh` (gate) |
+| Tests never touch the real Create sign-in: they build `CreateService(keychainPrefix:)` with a test prefix | `scripts/tests-no-live-signin.sh` (gate) |
+| Module text values are read with `JSValue.text` / `.property` (Backend/Modules/JSValueReading.swift), never `objectForKeyedSubscript(...).toString()` | swiftlint `one_js_text_read` |
+| Lists from modules are read with `ModuleEngine.rows(_:)`, so one bad entry is skipped instead of dropping the list | swiftlint `one_module_rows` |
+| A cancelled request is not a failure: check it with `error.isCancellation` (Backend Search, Modules, Create, Support) | swiftlint `one_cancellation_check` |
+| A module's quality is picked only by `ModuleEngine.quality` (saved choice, then the module's default, then its last option) | swiftlint `one_module_quality` |
+| The cut lead-artist name (`CatalogMerge.leadingArtist`, `MediaItem.primaryArtistName`) is only for matching; screens show the full artist credit | swiftlint `cut_artist_only_for_matching` |
+| Waiting for a task with a time limit goes through `Work.value(of:within:)` (it gives up at the limit even when the task cannot be cancelled); no sleep-polling loops (Backend Search, Modules, Create, Support) | swiftlint `no_sleep_poll` |
+| Search results reach the screen only through `SearchService.paint` (saved copy, first paint, early paint and both publishes); gaps are filled from the saved search by `SearchSnapshot.filling(from:)` | `scripts/one-search-paint.sh` + `scripts/tests/one-search-paint.test.sh` (gate) |
+| Words that mark another version of a song (remix, live, unplugged, ...) live only in `CatalogMerge.otherVersionWords` (CatalogIdentity.swift); callers add extras with `.union` (Backend Search, Modules, Create, Support) | swiftlint `one_version_words` |
+| Web text scraped from pages is cleaned only by `HTMLText` (Backend Search, Modules, Create, Support) | swiftlint `one_html_text` |
+| No new code comments | pre-write hook; swiftlint `no_comments_in_cleaned_files` for the Backend files already cleaned (Create, Support, most of Search and Modules) |
 | Phone builds and tests queue on their own lock (`/tmp/amr-phone.lockfile` in `sign-install.sh` / `unit-tests.sh`): never wait with a `while pgrep` loop (the loops match each other and wait forever) | `scripts/no-build-wait-loops.sh` + test (gate) |
 | Usually one phone install per batch: a second install before the owner replies is stopped once, then allowed | `scripts/hooks/one-install-per-batch.py` + `scripts/tests/workflow-hooks.test.sh` (gate) |
 | After a phone install, the owner gets "Build <time> is on your phone (latest change: ...)" plus a numbered check list | `scripts/hooks/after-install.py` + same test (gate) |

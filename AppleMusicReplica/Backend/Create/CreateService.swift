@@ -1,15 +1,11 @@
 import AVFoundation
+import CryptoKit
 import Foundation
 
-/// The Create tab's backend: Supabase Auth, its REST API and the three Edge
-/// Functions (`sign-upload`, `sign-play`, `delete-account`), over plain
-/// URLSession — the whole contract is a handful of JSON calls, so no SDK.
-/// Audio lives in Cloudflare R2; the functions hand out short-lived URLs.
 @MainActor
 final class CreateService: ObservableObject {
     static let shared = CreateService()
 
-    // Public by design: RLS on every table is what protects the data.
     private let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
     private let apiKey = "sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb"
 
@@ -23,8 +19,7 @@ final class CreateService: ObservableObject {
     struct Drop: Codable, Identifiable, Hashable {
         let id: String
         var title: String
-        /// PostgREST embedded count of uploaded tracks: `[{"count": n}]`.
-        var tracks: [Count]? = nil
+        var tracks: [Count]?
         struct Count: Codable, Hashable { let count: Int }
         var trackCount: Int { tracks?.first?.count ?? 0 }
     }
@@ -35,13 +30,43 @@ final class CreateService: ObservableObject {
         let title: String
         let artist_text: String?
         let duration_s: Double?
+
+        var itemID: String { "create.\(id)" }
     }
 
     struct APIError: LocalizedError {
         let message: String
-        var status: Int? = nil
-        var serverText: String? = nil
+        var status: Int?
+        var serverText: String?
+        var code: String?
         var errorDescription: String? { message }
+
+        static let signInFirst = APIError(message: "Sign in first.")
+
+        static let somethingWentWrong = "Something went wrong. Try again."
+
+        static func httpFailure(status: Int, body: Data) -> APIError {
+            struct Body: Decodable {
+                let error: String?
+                let error_code: String?
+            }
+            let parsed = try? JSONDecoder().decode(Body.self, from: body)
+            var failure = httpFailure(status: status, serverText: parsed?.error)
+            failure.code = parsed?.error_code
+            return failure
+        }
+
+        static func httpFailure(status: Int, serverText: String?) -> APIError {
+            let shown: String
+            if status == 413 {
+                shown = serverText?.hasPrefix("storage quota") == true
+                    ? "Your Create storage is full. Delete some uploads to make room."
+                    : "This file is too big to upload."
+            } else {
+                shown = somethingWentWrong
+            }
+            return APIError(message: shown, status: status, serverText: serverText)
+        }
     }
 
     enum AuthAction { case signIn, signUp, reset }
@@ -49,6 +74,12 @@ final class CreateService: ObservableObject {
     static func friendlyMessage(for error: Error, action: AuthAction) -> String {
         if let api = error as? APIError, api.status == nil { return api.message }
         let status = (error as? APIError)?.status
+        switch (error as? APIError)?.code {
+        case "invalid_credentials": return "Wrong email or password."
+        case "otp_expired": return "That code has expired or is wrong. Send a new one."
+        case "weak_password": return "That password is too short. Use at least 6 characters."
+        default: break
+        }
         if status == 429 { return "Too many attempts. Try again in a few minutes." }
         if action == .signIn, status == 400 { return "Wrong email or password." }
         switch action {
@@ -58,12 +89,45 @@ final class CreateService: ObservableObject {
         }
     }
 
-    @Published private(set) var session: Session?
+    @Published private(set) var session: Session? {
+        didSet { persistSession() }
+    }
 
-    private static let keychainAccount = "create.session"
+    private func persistSession() {
+        guard let session else {
+            KeychainStore.rawDelete(account: key.session)
+            return
+        }
+        callbackError = nil
+        if let json = try? JSONEncoder().encode(session) {
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
+        }
+    }
 
-    private init() {
-        if let raw = Self.keychainString(Self.keychainAccount),
+    private struct Keys {
+        let session: String
+        let email: String
+        let password: String
+        let linkRequest: String
+        let usedLinks: String
+
+        init(prefix: String) {
+            session = prefix + "session"
+            email = prefix + "email"
+            password = prefix + "password"
+            linkRequest = prefix + "linkRequest"
+            usedLinks = prefix + "usedLinks"
+        }
+    }
+
+    private let key: Keys
+
+    init(keychainPrefix: String = "create.") {
+        key = Keys(prefix: keychainPrefix)
+        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks], unless: KeychainStore.installMarker)
+        KeychainStore.moveFileValueToKeychain(account: key.session)
+        KeychainStore.moveFileValueToKeychain(account: key.email)
+        if let raw = KeychainStore.rawRead(account: key.session),
            let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
             session = saved
         }
@@ -71,42 +135,48 @@ final class CreateService: ObservableObject {
 
     var isSignedIn: Bool { session != nil }
 
-    private static func keychainString(_ account: String) -> String? {
-        KeychainStore.moveFileValueToKeychain(account: account)
-        return KeychainStore.rawRead(account: account)
-    }
-
-    // MARK: - Auth (email one-time code)
-
-    /// `create: false` for sign-in, so a typo'd address doesn't make a new account.
     func sendCode(to email: String, create: Bool = true) async throws {
         _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
                            body: ["email": email, "create_user": create], auth: false)
+        noteLinkRequested(for: email)
     }
 
-    /// Where the email's link lands: Auth verifies it, then redirects here
-    /// with the session in the fragment (allow-listed in Auth → URL Configuration).
     static let callback = "backroom://auth-callback"
     @Published var callbackError: String?
 
+    func noteLinkRequested(for email: String) {
+        KeychainStore.rawSave(email, account: key.linkRequest)
+    }
+
     func handleCallback(_ url: URL) {
+        guard url.host == URL(string: Self.callback)?.host, session == nil,
+              let requested = KeychainStore.rawRead(account: key.linkRequest) else { return }
         var f = URLComponents()
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
             ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
         guard let access = v("access_token"), let refresh = v("refresh_token") else {
-            callbackError = v("error_description") ?? "That sign-in link didn't work. Send a new one."
+            callbackError = "That sign-in link didn't work. Send a new one."
             return
         }
+        guard markLinkUsed(refresh) else { return }
         let s = Session(accessToken: access, refreshToken: refresh,
                         expiresAt: Date().addingTimeInterval(Double(v("expires_in") ?? "") ?? 3600),
-                        email: nil)
+                        email: requested)
+        KeychainStore.rawDelete(account: key.linkRequest)
         session = s
-        callbackError = nil
-        if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
-        }
     }
+
+    private func markLinkUsed(_ refreshToken: String) -> Bool {
+        let mark = SHA256.hash(data: Data(refreshToken.utf8)).map { String(format: "%02x", $0) }.joined()
+        var used = (KeychainStore.rawRead(account: key.usedLinks) ?? "").split(separator: "\n").map(String.init)
+        guard !used.contains(mark) else { return false }
+        used = Array((used + [mark]).suffix(Self.usedLinksKept))
+        KeychainStore.rawSave(used.joined(separator: "\n"), account: key.usedLinks)
+        return true
+    }
+
+    private static let usedLinksKept = 50
 
     func verify(email: String, code: String) async throws {
         let token = code.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -122,29 +192,26 @@ final class CreateService: ObservableObject {
         remember(email: email, password: password)
     }
 
-    /// Pre-fills the sign-in form with the last credentials that worked.
-    /// The password is kept only in Debug builds (a testing convenience).
-    var savedEmail: String { Self.keychainString("create.email") ?? "" }
+    var savedEmail: String { KeychainStore.rawRead(account: key.email) ?? "" }
     var savedPassword: String {
         #if DEBUG
-        KeychainStore.read(account: "create.password") ?? ""
+        KeychainStore.read(account: key.password) ?? ""
         #else
         ""
         #endif
     }
 
     func remember(email: String, password: String? = nil) {
-        KeychainStore.rawSave(email, account: "create.email")
+        KeychainStore.rawSave(email, account: key.email)
         #if DEBUG
-        if let password { KeychainStore.save(password, account: "create.password") }
+        if let password { KeychainStore.save(password, account: key.password) }
         #endif
     }
 
-    /// With "Confirm email" off in Auth (no mail needed while testing) the
-    /// response carries a session; with it on, the user must confirm first.
     func signUp(email: String, password: String) async throws {
         let data = try await call("auth/v1/signup", body: ["email": email, "password": password], auth: false)
-        guard (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["access_token"] != nil else {
+        struct Reply: Decodable { let access_token: String? }
+        guard try JSONDecoder().decode(Reply.self, from: data).access_token != nil else {
             throw APIError(message: "Check your email to confirm the account, then sign in.")
         }
         try store(tokenResponse: data, email: email)
@@ -155,34 +222,23 @@ final class CreateService: ObservableObject {
         _ = try await call("auth/v1/recover", body: ["email": email], auth: false)
     }
 
-    /// `purge: false` is for an expired session: the user didn't ask to leave,
-    /// so their history and playlists stay as they are.
     func signOut(purge: Bool = true) {
         let token = session?.accessToken
-        let email = session?.email
         session = nil
-        KeychainStore.rawDelete(account: Self.keychainAccount)
-        if let token {
-            // Not `call`: it refreshes an expiring token, and refresh() calls signOut() on failure.
-            var req = URLRequest(url: URL(string: "auth/v1/logout?scope=local", relativeTo: base)!)
-            req.httpMethod = "POST"
-            req.setValue(apiKey, forHTTPHeaderField: "apikey")
-            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            Task { [req] in _ = try? await URLSession.shared.data(for: req) } // best effort, never blocks sign-out
+        if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
+            Task { _ = try? await URLSession.shared.data(for: req) }
         }
-        if purge { purgeLocalCreateData(artist: email) }
+        if purge { purgeLocalCreateData() }
     }
 
-    /// Removes this account's uploads from the device: queue, saved session,
-    /// history, playlists, cached audio and queued scrobbles. Playback stops
-    /// first if it is an upload.
-    func purgeLocalCreateData(artist email: String?) {
+    func purgeLocalCreateData() {
         let player = MusicBackend.shared.player
         let isCreate: (MediaItem) -> Bool = { $0.source.isCreateTrack }
 
         let known: [MediaItem] = player.queue + PlayHistoryStore.shared.entries.map(\.item)
         let playlistItems: [MediaItem] = PlaylistStore.shared.playlists.flatMap(\.items)
-        for id in Set((known + playlistItems).filter(isCreate).map(\.id)) {
+        let favorites = FavoritesStore.shared.storedItems.filter(isCreate)
+        for id in Set((known + playlistItems + favorites).filter(isCreate).map(\.id)) {
             if let file = PreloadStore.fileURL(for: id) { PreloadStore.remove(file) }
         }
 
@@ -203,15 +259,33 @@ final class CreateService: ObservableObject {
                 LibraryState.shared.apply(.playlistItemRemoved(itemID: item.id, playlistID: playlist.id))
             }
         }
-        // Only the old email-as-artist scrobbles can be told apart in the queue.
-        if let email { MusicBackend.shared.scrobbleService.dropPending(artist: email) }
+        for item in favorites {
+            removeDownloadedCopy(of: item)
+            LibraryState.shared.apply(.favorite(item, false))
+        }
     }
 
-    /// App Review 5.1.1(v): removes the R2 audio, the auth user and (by
-    /// cascade) every row, then forgets the local session.
+    private func removeDownloadedCopy(of item: MediaItem) {
+        defer { OfflineDownloadManager.forgetDownload(remoteID: item.id) }
+        guard let copy = OfflineDownloadManager.localURL(forRemoteID: item.id),
+              OfflineDownloadManager.isDownloadedCopy(localPath: copy.path) else { return }
+        do {
+            try FileManager.default.removeItem(at: copy)
+            OfflineDownloadManager.forgetDownload(localPath: copy.path)
+        } catch {
+            NSLog("Create sign-out could not delete %@: %@", copy.lastPathComponent, error.localizedDescription)
+        }
+    }
+
     func deleteAccount() async throws {
         _ = try await call("functions/v1/delete-account", body: [String: String]())
         signOut()
+        forgetSavedLogin()
+    }
+
+    private func forgetSavedLogin() {
+        KeychainStore.rawDelete(account: key.email)
+        KeychainStore.delete(account: key.password)
     }
 
     func store(tokenResponse data: Data, email: String?) throws {
@@ -227,34 +301,28 @@ final class CreateService: ObservableObject {
                         expiresAt: Date().addingTimeInterval(t.expires_in),
                         email: t.user?.email ?? email ?? session?.email)
         session = s
-        if let json = try? JSONEncoder().encode(s) {
-            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: Self.keychainAccount)
-        }
     }
 
-    private var refreshing: Task<Void, Error>?
+    private var refreshing: (token: String, task: Task<Void, Error>)?
 
-    /// One refresh at a time: concurrent calls wait on the same task, because
-    /// Supabase rotates refresh tokens and a second use of the old one fails.
     private func refresh() async throws {
-        if let refreshing { return try await refreshing.value }
-        guard let token = session?.refreshToken else { throw APIError(message: "Sign in first.") }
+        guard let token = session?.refreshToken else { throw APIError.signInFirst }
+        if let refreshing, refreshing.token == token { return try await refreshing.task.value }
         let task = Task { @MainActor in
-            defer { self.refreshing = nil }
+            defer { if self.refreshing?.token == token { self.refreshing = nil } }
             do {
                 let data = try await self.call("auth/v1/token?grant_type=refresh_token",
                                                 body: ["refresh_token": token], auth: false)
+                guard self.session?.refreshToken == token else { return }
                 try self.store(tokenResponse: data, email: nil)
             } catch let e as APIError where e.status == 400 || e.status == 401 {
-                self.signOut(purge: false) // refresh token revoked or expired: back to the sign-in screen
+                if self.session?.refreshToken == token { self.signOut(purge: false) }
                 throw e
             }
         }
-        refreshing = task
+        refreshing = (token, task)
         try await task.value
     }
-
-    // MARK: - Data
 
     func drops() async throws -> [Drop] {
         try await get("rest/v1/drops?select=id,title,tracks(count)&tracks.uploaded=eq.true"
@@ -265,9 +333,21 @@ final class CreateService: ObservableObject {
         _ = try await call("rest/v1/drops?id=eq.\(id)", method: "PATCH", body: ["title": title])
     }
 
-    /// Files a report (App Store 1.2); `reports` is insert-only under RLS.
     func report(trackID: String, reason: String) async throws {
-        _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": String(reason.prefix(1000))])
+        _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": Self.reportReason(reason)])
+    }
+
+    nonisolated static let reportLimit = 1000
+
+    nonisolated static func reportReason(_ text: String) -> String {
+        var kept = ""
+        var used = 0
+        for character in text {
+            used += character.unicodeScalars.count
+            guard used <= reportLimit else { break }
+            kept.append(character)
+        }
+        return kept
     }
 
     func createDrop(title: String) async throws -> Drop {
@@ -284,7 +364,6 @@ final class CreateService: ObservableObject {
                       + "&drop_id=eq.\(dropID)&uploaded=eq.true&removed_at=is.null&order=created_at")
     }
 
-    /// Audio types `sign-upload` accepts, keyed by file extension.
     static let mimeByExtension = ["mp3": "audio/mpeg", "m4a": "audio/mp4", "aac": "audio/aac",
                                   "wav": "audio/wav", "flac": "audio/flac",
                                   "aiff": "audio/aiff", "aif": "audio/aiff"]
@@ -309,8 +388,8 @@ final class CreateService: ObservableObject {
         put.httpMethod = "PUT"
         put.setValue(mime, forHTTPHeaderField: "Content-Type")
         let (_, response) = try await URLSession.shared.upload(for: put, fromFile: url)
-        guard (response as? HTTPURLResponse)?.statusCode ?? 0 < 300 else {
-            throw APIError(message: "The upload failed (\((response as? HTTPURLResponse)?.statusCode ?? 0)).")
+        guard Self.isSuccess(response) else {
+            throw APIError(message: "The upload failed. Try again.", status: (response as? HTTPURLResponse)?.statusCode)
         }
 
         try await finishUpload(trackID: signed.track_id)
@@ -325,13 +404,9 @@ final class CreateService: ObservableObject {
             _ = try await call("functions/v1/finish-upload", body: ["track_id": trackID])
         } catch let error as APIError where error.status == 409 {
             throw APIError(message: "The upload didn't match the file size. Please try again.", status: 409)
-        } catch let error as APIError where error.status == 413 {
-            throw APIError(message: error.serverText ?? "Request failed", status: 413)
         }
     }
 
-    /// A fresh presigned GET (valid one hour), fetched at play time so a queue
-    /// left paused overnight never hands the player an expired link.
     func playURL(trackID: String) async throws -> URL {
         struct Play: Decodable { let play_url: URL }
         let data = try await call("functions/v1/sign-play", body: ["track_id": trackID])
@@ -339,46 +414,62 @@ final class CreateService: ObservableObject {
     }
 
     func mediaItem(_ track: Track, dropTitle: String) -> MediaItem {
-        MediaItem(id: "create.\(track.id)", title: track.title,
+        MediaItem(id: track.itemID, title: track.title,
                   artistName: track.artist_text ?? "Me",
                   albumTitle: dropTitle, albumArtistName: nil,
                   duration: track.duration_s, artworkURL: nil,
                   source: .createTrack(trackID: track.id))
     }
 
-    // MARK: - HTTP
+    private func request(_ path: String, method: String, bearer: String) -> URLRequest? {
+        guard let url = URL(string: path, relativeTo: base) else { return nil }
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.setValue(apiKey, forHTTPHeaderField: "apikey")
+        req.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+        return req
+    }
+
+    private nonisolated static func status(of response: URLResponse) -> Int {
+        (response as? HTTPURLResponse)?.statusCode ?? 0
+    }
+
+    private nonisolated static func isSuccess(_ response: URLResponse) -> Bool {
+        (200..<300).contains(status(of: response))
+    }
 
     private func get<T: Decodable>(_ path: String) async throws -> T {
         try JSONDecoder().decode(T.self, from: try await call(path, method: "GET", body: nil))
     }
 
-    /// One request with the API key and (when `auth`) the user's bearer token,
-    /// refreshed first when it is about to expire and once more on a 401.
     private func call(_ path: String, method: String = "POST", body: Any?,
                       auth: Bool = true, extraHeaders: [String: String] = [:],
                       retried: Bool = false) async throws -> Data {
         if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
-        if auth, session == nil { throw APIError(message: "Sign in first.") }
-
-        var req = URLRequest(url: URL(string: path, relativeTo: base)!)
-        req.httpMethod = method
-        req.setValue(apiKey, forHTTPHeaderField: "apikey")
-        req.setValue("Bearer \(auth ? session!.accessToken : apiKey)", forHTTPHeaderField: "Authorization")
+        let bearer: String
+        if auth {
+            guard let session else { throw APIError.signInFirst }
+            bearer = session.accessToken
+        } else {
+            bearer = apiKey
+        }
+        guard var req = request(path, method: method, bearer: bearer) else {
+            throw APIError(message: APIError.somethingWentWrong)
+        }
         for (k, v) in extraHeaders { req.setValue(v, forHTTPHeaderField: k) }
         if let body {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
         let (data, response) = try await URLSession.shared.data(for: req)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let status = Self.status(of: response)
         if status == 401, auth, !retried {
             try await refresh()
             return try await call(path, method: method, body: body, auth: auth,
                                   extraHeaders: extraHeaders, retried: true)
         }
-        guard (200..<300).contains(status) else {
-            let serverText = (try? JSONDecoder().decode([String: String].self, from: data))?["error"]
-            throw APIError(message: "Request failed", status: status, serverText: serverText)
+        guard Self.isSuccess(response) else {
+            throw APIError.httpFailure(status: status, body: data)
         }
         return data
     }
