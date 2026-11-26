@@ -711,12 +711,7 @@ final class SearchService: ObservableObject {
 
     private func record(failure id: SearchProviderID, error: String) {
         var entry = health[id] ?? .healthy
-        entry.lastFailure = Date()
-        entry.consecutiveFailures += 1
-        entry.lastError = error
-        if entry.consecutiveFailures >= 3 {
-            entry.benchedUntil = Date().addingTimeInterval(60)
-        }
+        entry.recordFailure(error, at: Date())
         health[id] = entry
         os_log(.info, "[Search] %{public}@ failed (%{public}@), failures=%d",
                id.rawValue, error, entry.consecutiveFailures)
