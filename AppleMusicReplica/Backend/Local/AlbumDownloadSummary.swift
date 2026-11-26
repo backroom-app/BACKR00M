@@ -19,6 +19,8 @@ enum TrackDownloadStatus: Equatable {
     case notDownloaded
     case skipped
 
+    var isDownloading: Bool { if case .downloading = self { true } else { false } }
+
     static func make(isOffline: Bool, job: DownloadJobSnapshot?, skipped: Bool = false) -> TrackDownloadStatus {
         if skipped { return .skipped }
         if isOffline { return .offline }
@@ -29,16 +31,34 @@ enum TrackDownloadStatus: Equatable {
     }
 }
 
+enum AlbumDownloadTap: Equatable {
+    case start
+    case cancel
+    case confirmRemove
+}
+
 enum AlbumDownloadSummary {
+    static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap {
+        switch phase {
+        case .idle: .start
+        case .estimating, .downloading: .cancel
+        case .downloaded: .confirmRemove
+        }
+    }
+
+    private static func counted(_ statuses: [TrackDownloadStatus]) -> [TrackDownloadStatus] {
+        statuses.filter { $0 != .skipped }
+    }
+
     static func phase(_ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
-        let counted = statuses.filter { $0 != .skipped }
-        if counted.contains(where: { if case .downloading = $0 { return true } else { return false } }) { return .downloading }
+        let counted = Self.counted(statuses)
+        if counted.contains(where: \.isDownloading) { return .downloading }
         if !counted.isEmpty, counted.allSatisfy({ $0 == .offline }) { return .downloaded }
         return .idle
     }
 
     static func fraction(_ statuses: [TrackDownloadStatus]) -> Double {
-        let counted = statuses.filter { $0 != .skipped }
+        let counted = Self.counted(statuses)
         guard !counted.isEmpty else { return 1 }
         var total = 0.0
         for status in counted {

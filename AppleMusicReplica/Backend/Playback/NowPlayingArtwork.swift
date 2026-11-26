@@ -2,9 +2,6 @@ import MediaPlayer
 import OSLog
 import UIKit
 
-/// Builds the artwork the system draws on the lock screen, in the Dynamic
-/// Island, in Control Center and in CarPlay.
-///
 /// MediaPlayer asks artwork handlers for image data on a BACKGROUND queue, but
 /// a closure formed inside `PlaybackCoordinator` (a @MainActor type) is
 /// main-actor isolated — Swift 6 then traps the off-main call (EXC_BREAKPOINT
@@ -18,9 +15,7 @@ import UIKit
 /// for another, the Control Center tile for a third. Returning a fixed image
 /// and ignoring the request is how art ends up missing or blurry.
 enum NowPlayingArtwork {
-    /// Longest edge we hand the system. The lock-screen tile is ~400 pt, so
-    /// 1200 px covers it at 3× with headroom for CarPlay.
-    static let maxPixel: CGFloat = 1200
+    static let maxPixel = 1200
 
     static func artwork(for image: UIImage) -> MPMediaItemArtwork {
         MPMediaItemArtwork(boundsSize: image.size) { requested in
@@ -28,10 +23,6 @@ enum NowPlayingArtwork {
         }
     }
 
-    /// Aspect-fill `image` into exactly `requested` points, never upscaling
-    /// past the source's own resolution — upscaling would only add blur, and
-    /// the system is free to scale the result itself. Called off the main
-    /// thread, so it touches no actor state.
     static func render(_ image: UIImage, at requested: CGSize) -> UIImage {
         let width = max(1, requested.width.rounded())
         let height = max(1, requested.height.rounded())
@@ -57,11 +48,8 @@ enum NowPlayingArtwork {
         }
     }
 
-    /// Decode image data capped at `maxPixel` on the long edge. Covers range
-    /// from a 40 KB JPEG to a multi-megabyte embedded PNG; decoding the latter
-    /// at full size for a 400 pt tile wastes tens of megabytes.
-    static func downsample(_ data: Data, maxPixel: CGFloat = maxPixel) -> UIImage? {
-        ImageStore.decode(data, maxPixel: Int(maxPixel))
+    static func downsample(_ data: Data) -> UIImage? {
+        ImageStore.decode(data, maxPixel: maxPixel)
     }
 }
 
@@ -96,15 +84,16 @@ final class NowPlayingArtworkStore {
 
     private var failed: Set<String> = []
 
-    private static func key(_ track: MediaItem) -> ImageKey {
-        ImageKey(source: .id(track.id), pixels: Int(NowPlayingArtwork.maxPixel), variant: .lockScreen)
+    private static func key(_ cover: URL) -> ImageKey {
+        ImageKey(source: ImageSource(cover), pixels: NowPlayingArtwork.maxPixel, variant: .lockScreen)
     }
 
     func artwork(for track: MediaItem) -> MPMediaItemArtwork? {
-        if let cached = ImageStore.shared.cached(Self.key(track))?.object as? MPMediaItemArtwork {
+        guard let cover = track.artworkURL else { return nil }
+        if let cached = ImageStore.shared.cached(Self.key(cover))?.object as? MPMediaItemArtwork {
             return cached
         }
-        guard track.artworkURL != nil, !failed.contains(track.id) else { return nil }
+        guard !failed.contains(cover.absoluteString) else { return nil }
         Task {
             if await prepare(for: track) { MusicBackend.shared.player.republishNowPlaying() }
         }
@@ -112,12 +101,12 @@ final class NowPlayingArtworkStore {
     }
 
     func prepare(for track: MediaItem) async -> Bool {
-        let key = Self.key(track)
-        guard ImageStore.shared.cached(key) == nil, !ImageStore.shared.isLoading(key),
-              let stored = track.artworkURL else { return false }
+        guard let stored = track.artworkURL else { return false }
+        let key = Self.key(stored)
+        guard ImageStore.shared.cached(key) == nil, !ImageStore.shared.isLoading(key) else { return false }
         let title = track.title
         let built = await ImageStore.shared.load(key) { await Self.build(stored, title: title) }
-        if built == nil { failed.insert(track.id) }
+        if built == nil { failed.insert(stored.absoluteString) }
         return built != nil
     }
 
@@ -127,12 +116,13 @@ final class NowPlayingArtworkStore {
         let origin: ImageOrigin
         if url.isFileURL {
             guard let data = try? Data(contentsOf: url), let decoded = NowPlayingArtwork.downsample(data) else {
+                log.error("cover not available: \(url.lastPathComponent, privacy: .public)")
                 return nil
             }
             image = decoded
             origin = .decode
         } else {
-            guard let fetched = await ImageStore.fetchRemote(url, maxPixel: Int(NowPlayingArtwork.maxPixel),
+            guard let fetched = await ImageStore.fetchRemote(url, maxPixel: NowPlayingArtwork.maxPixel,
                                                              keepOnDisk: true) else {
                 log.error("cover not available: \(url.absoluteString, privacy: .public)")
                 return nil

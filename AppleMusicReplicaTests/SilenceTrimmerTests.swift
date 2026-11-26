@@ -84,4 +84,22 @@ final class SilenceTrimmerTests: XCTestCase {
         let result = try XCTUnwrap(analyzed)
         XCTAssertEqual(result.headCut, 2.95, accuracy: 0.05)
     }
+
+    func testQuietInstrumentalIntroIsNotTrimmed() async throws {
+        let url = try makeFile("silence-trim-quiet-intro", { t in
+            tone(at: t, amplitude: pow(10, (t < 3 ? -84.0 : -6.0) / 20))
+        }, seconds: 8)
+        let analyzed = try await SilenceTrimmer.analyze(url: url)
+        let result = try XCTUnwrap(analyzed)
+        XCTAssertLessThan(result.headCut, SilenceTrimmer.TrimResult.negligibleCut,
+                          "a quiet intro is music, not silence")
+    }
+
+    func testScanResultsSavedUnderOlderRulesAreDropped() {
+        let old = DatabaseStore.SilenceCacheEntry(headCut: 2, tailCut: 0, duration: 10, fileSize: 1, modifiedAt: 1)
+        var current = old
+        current.rules = SilenceTrimmer.rulesVersion
+        let kept = DatabaseStore.currentSilenceEntries(["/old.m4a": old, "/new.m4a": current])
+        XCTAssertEqual(Set(kept.keys), ["/new.m4a"])
+    }
 }

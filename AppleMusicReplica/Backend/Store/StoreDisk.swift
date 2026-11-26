@@ -30,9 +30,24 @@ final class StoreDisk<Key: StoreKey, Value: Codable & Sendable>: Sendable {
     }
 
     func write(_ value: Value, key: Key, savedAt: Date) {
-        guard let data = try? JSONEncoder().encode(Saved(version: version, savedAt: savedAt, value: value)) else { return }
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try? data.write(to: fileURL(key), options: .atomic)
+        do {
+            let data = try JSONEncoder().encode(Saved(version: version, savedAt: savedAt, value: value))
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try data.write(to: fileURL(key), options: .atomic)
+        } catch {
+            SavedFiles.report("cache write failed \(directory.lastPathComponent)", "\(directory.lastPathComponent) cache was not saved: \(error.localizedDescription)")
+        }
+    }
+
+    func prune() {
+        let files = FileManager.default
+        guard let names = try? files.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])
+        else { return }
+        for url in names where url.pathExtension == "json" {
+            guard let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+                  Date().timeIntervalSince(modified) >= discardAfter else { continue }
+            try? files.removeItem(at: url)
+        }
     }
 
     func remove(_ key: Key) {
