@@ -315,7 +315,7 @@ final class LibraryState {
         var touched: Set<String> = []
         for (songID, override) in edits {
             guard let old = songs[songID] else { continue }
-            let new = DatabaseStore.applyingFields(override, to: old)
+            let new = DatabaseStore.applyingFields(override, to: DatabaseStore.applyingCustomArtwork(override, to: old))
             guard new != old else { continue }
             songs[songID] = new
             if let owner = albumOfSong[songID] { touched.insert(owner) }
