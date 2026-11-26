@@ -139,4 +139,10 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(StoreLookup<Int>.stale(2).value, 2)
         XCTAssertNil(StoreLookup<Int>.notReady.value)
     }
+
+    func testDiskNamesAreUniqueAndShort() {
+        XCTAssertNotEqual("Queen/A.b".fileName, "Queen.A/b".fileName)
+        let long = "local./var/mobile/Containers/Data/Application/" + String(repeating: "Ólafur Arnalds ", count: 40)
+        XCTAssertLessThanOrEqual((long.fileName + ".json").utf8.count, 255)
+    }
 }
