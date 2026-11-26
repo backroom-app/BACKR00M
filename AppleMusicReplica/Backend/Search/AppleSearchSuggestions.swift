@@ -13,7 +13,7 @@ final class AppleSearchSuggestions {
         isFresh: { _, _ in true },
         shouldSave: { _ in false }
     ))
-    private let storefront = "us"
+    private var storefront: String { AppleStorefront.code }
     private let language = "en-US"
 
     private nonisolated static let suggestionTypes = [

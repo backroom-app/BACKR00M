@@ -170,7 +170,7 @@ final class AppleSearchRanking {
         var components = URLComponents()
         components.queryItems = [URLQueryItem(name: "term", value: query)]
         guard let q = components.plusSafeQuery,
-              let html = await ModuleRegistry.shared.webPage("us/search?\(q)") else { return nil }
+              let html = await ModuleRegistry.shared.webPage("\(AppleStorefront.code)/search?\(q)") else { return nil }
         return Self.snapshot(in: html)
     }
 
