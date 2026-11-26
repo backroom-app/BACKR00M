@@ -52,4 +52,11 @@ final class SpotifySettingsTests: XCTestCase {
         XCTAssertEqual(SpotifyClient.searchLimit(3), 3)
         XCTAssertEqual(SpotifyClient.searchLimit(0), 1)
     }
+
+    func testRateLimitPausesForRetryAfterSeconds() {
+        let now = Date(timeIntervalSince1970: 1000)
+        XCTAssertEqual(SpotifyClient.pausedUntil(retryAfter: "30", now: now), Date(timeIntervalSince1970: 1030))
+        XCTAssertNil(SpotifyClient.pausedUntil(retryAfter: nil, now: now))
+        XCTAssertNil(SpotifyClient.pausedUntil(retryAfter: "soon", now: now))
+    }
 }
