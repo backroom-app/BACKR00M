@@ -499,6 +499,21 @@ enum ArtistPagePlaceholders {
     #else
     static let count = 0
     #endif
+
+    static func sections(page: Int, artist: String, cover: URL?) -> [LocalArtistSection] {
+        (0..<2).map { album in
+            let name = "Placeholder Album \(page * 2 + album + 1)"
+            let tracks = (0..<(album == 0 ? 8 : 4)).map { song in
+                MediaItem(id: "placeholder.\(page).\(album).\(song)", title: "Placeholder Song \(song + 1)",
+                          artistName: artist, albumTitle: name, albumArtistName: artist,
+                          duration: TimeInterval(150 + song * 17), artworkURL: cover,
+                          source: .moduleTrack(moduleID: "placeholder", trackID: "\(page).\(album).\(song)"))
+            }
+            return LocalArtistSection(id: "placeholder.\(page).\(album)", name: name,
+                                      subtitle: "\(2020 + album) · \(tracks.count) songs", coverURL: cover,
+                                      tracks: tracks, group: .albums, albumID: nil)
+        }
+    }
 }
 
 enum ArtistPage: Hashable {
@@ -649,8 +664,8 @@ struct LocalArtistCatalogView: View {
         case .custom(let id):
             let ids = Set(customStore.groups(for: artistName).first { $0.id == id }?.albumIDs ?? [])
             return all.filter { $0.albumID.map(ids.contains) ?? false }
-        case .placeholder:
-            return []
+        case .placeholder(let n):
+            return ArtistPagePlaceholders.sections(page: n, artist: artistName, cover: all.first?.coverURL)
         }
     }
 
@@ -680,12 +695,7 @@ struct LocalArtistCatalogView: View {
                 ForEach(list) { section in
                     eraSectionView(section)
                 }
-                if case .placeholder(let n) = page {
-                    Text("Placeholder page \(n + 1)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .padding(20)
-                } else if list.isEmpty {
+                if list.isEmpty {
                     Text(filter.isEmpty ? "No songs for this artist." : "No tracks matched “\(filter)”.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
