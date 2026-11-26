@@ -29,7 +29,7 @@ final class ApplePlaylistStore {
 
     private let pages = Store<String, ApplePlaylist>(StorePolicy(
         name: "ApplePlaylists",
-        version: 1,
+        version: 2,
         memoryLimit: 12,
         isFresh: { _, age in age < 60 * 60 }
     ))
@@ -75,7 +75,7 @@ final class ApplePlaylistStore {
 
     nonisolated static func parse(_ html: String, id: String) -> ApplePlaylist? {
         var page = ApplePlaylist(id: id)
-        var sawHeader = false
+        var readable = false
         for data in AppleSearchRanking.pageData(in: html) {
             if page.url == nil, let canonical = data["canonicalURL"] as? String {
                 page.url = URL(string: canonical)
@@ -84,18 +84,15 @@ final class ApplePlaylistStore {
                 let items = (section["items"] as? [[String: Any]]) ?? []
                 switch sectionKind(section["id"] as? String) {
                 case "playlist-detail-header-section":
-                    if let item = items.first {
-                        header(item, into: &page)
-                        sawHeader = true
-                    }
+                    if let item = items.first { header(item, into: &page) }
                 case "track-list":
-                    for item in items { append(item, to: &page) }
+                    for item in items { readable = append(item, to: &page) || readable }
                 default:
                     break
                 }
             }
         }
-        guard sawHeader || !page.trackIDs.isEmpty else { return nil }
+        guard readable else { return nil }
         return page
     }
 
@@ -112,12 +109,13 @@ final class ApplePlaylistStore {
         }
     }
 
-    private nonisolated static func append(_ item: [String: Any], to page: inout ApplePlaylist) {
+    private nonisolated static func append(_ item: [String: Any], to page: inout ApplePlaylist) -> Bool {
         guard let descriptor = item["contentDescriptor"] as? [String: Any],
-              (descriptor["kind"] as? String) == "song",
               let identifiers = descriptor["identifiers"] as? [String: Any],
-              let storeID = identifiers["storeAdamID"] as? String, !storeID.isEmpty,
-              !page.trackIDs.contains(storeID) else { return }
-        page.trackIDs.append(storeID)
+              let storeID = identifiers["storeAdamID"] as? String, !storeID.isEmpty else { return false }
+        if (descriptor["kind"] as? String) == "song", !page.trackIDs.contains(storeID) {
+            page.trackIDs.append(storeID)
+        }
+        return true
     }
 }
