@@ -22,6 +22,10 @@ final class AlbumFactsTests: XCTestCase {
         XCTAssertEqual(Apple.notesMarkdown(#"<i class="x">Utopia</i>"#), "*Utopia*")
     }
 
+    func testLiteralStarsInNotesStayStars() {
+        XCTAssertEqual(Apple.notesMarkdown("Rated 5 * of 5 &#42; <i>Live</i>"), #"Rated 5 \* of 5 \* *Live*"#)
+    }
+
     func testPageNotesEmptyIsNil() {
         XCTAssertNil(Apple.pageNotes(in: #"<p data-testid="truncate-text"> </p>"#))
     }
