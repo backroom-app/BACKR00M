@@ -303,4 +303,25 @@ final class LibraryContainerTests: XCTestCase {
         let merged = LibraryScanner.mergingProgress([item("/docs/a.mp3")], with: [item("/docs/b.mp3")])
         XCTAssertEqual(merged.count, 2)
     }
+
+    func testScanCommitKeepsChangesMadeWhileTheScanRan() {
+        func entry(_ path: String, modified: TimeInterval) -> DatabaseStore.StoredEntry {
+            DatabaseStore.StoredEntry(modified: modified, item: item(path), version: DatabaseStore.databaseVersion)
+        }
+        let fresh = [
+            "/music/kept.mp3": entry("/music/kept.mp3", modified: 1),
+            "/music/back.mp3": entry("/music/back.mp3", modified: 5),
+        ]
+        let upserted = [
+            "/music/deleted.mp3": entry("/music/deleted.mp3", modified: 1),
+            "/music/kept.mp3": entry("/music/kept.mp3", modified: 2),
+        ]
+        let onDisk: Set<String> = ["/music/kept.mp3", "/music/back.mp3"]
+        let out = DatabaseStore.applyingScan(removed: ["/music/back.mp3", "/music/gone.mp3"], upserted: upserted,
+                                             to: fresh, fileExists: { onDisk.contains($0) })
+        XCTAssertNil(out["/music/deleted.mp3"])
+        XCTAssertEqual(out["/music/kept.mp3"]?.modified, 2)
+        XCTAssertEqual(out["/music/back.mp3"]?.modified, 5)
+        XCTAssertNil(out["/music/gone.mp3"])
+    }
 }
