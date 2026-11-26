@@ -1,15 +1,6 @@
 import CryptoKit
 import Foundation
 
-/// Minimal Last.fm (Audioscrobbler 2.0) write client.
-///
-/// Behavior follows the Scrobbling 2.0 + mobile auth specs exactly:
-/// - every method is an authenticated POST of form-urlencoded params;
-/// - the `api_sig` is md5(api_secret + sorted "keyvalue" concatenation);
-/// - the body must be inspected even on HTTP 200 (`lfm status`);
-/// - updateNowPlaying failures are never retried;
-/// - scrobble error 9 = reauthenticate, 11/16 = retryable, everything else =
-///   don't retry; corrections are never applied automatically.
 actor LastFMClient {
     static let endpoint = URL(string: "https://ws.audioscrobbler.com/2.0/")!
 
@@ -33,15 +24,11 @@ actor LastFMClient {
         let ignored: Int
     }
 
-    /// Keychain accounts for the two secrets; the username stays in
-    /// UserDefaults (not a credential) so UI code reads it cheaply.
     private enum Secret {
         static let sessionKey = "lastfm.session.key"
         static let sessionName = "lastfm.session.name"
     }
 
-    /// Credentials are user-set in Settings: the public API key lives in
-    /// UserDefaults (LastFMSettings owns the UI), the secret in Keychain.
     nonisolated static func storedAPIKey() -> String? {
         let value = UserDefaults.standard.string(forKey: LastFMSettings.Keys.apiKey)
         return (value?.isEmpty ?? true) ? nil : value
@@ -51,9 +38,6 @@ actor LastFMClient {
         KeychainStore.read(account: LastFMSettings.Keys.apiSecret)
     }
 
-    /// Persisted session — written by `authenticate`, cleared by `signOut`.
-    /// The key is a long-lived credential: Keychain. The username stays in
-    /// UserDefaults so non-async UI code can read the status cheaply.
     nonisolated static func storedSession() -> Session? {
         let key = KeychainStore.read(account: Secret.sessionKey)
             ?? KeychainStore.migrateFromDefaults(key: Secret.sessionKey,
@@ -63,10 +47,7 @@ actor LastFMClient {
         return Session(username: name, key: key)
     }
 
-    // MARK: - Auth (mobile session)
 
-    /// `auth.getMobileSession` — the flow mobile apps use when the user types
-    /// their Last.fm password.
     func authenticate(username: String, password: String) async throws -> Session {
         let response = try await perform(
             method: "auth.getMobileSession",
@@ -87,10 +68,7 @@ actor LastFMClient {
         UserDefaults.standard.removeObject(forKey: Secret.sessionName)
     }
 
-    // MARK: - Scrobbling
 
-    /// `track.updateNowPlaying` — call when a track starts. NOT retried on
-    /// failure (per spec).
     func updateNowPlaying(_ item: ScrobbleItem) async throws {
         var params = playParams(item)
         if let duration = item.duration {
@@ -134,7 +112,6 @@ actor LastFMClient {
         return params
     }
 
-    // MARK: - Transport
 
     private func perform(method: String,
                          params: [String: String],
@@ -167,7 +144,6 @@ actor LastFMClient {
         return FMResponse(data: data)
     }
 
-    /// api_sig = md5(secret + concatenation of sorted "keyvalue" pairs).
     private func signature(for params: [String: String], secret: String) -> String {
         let sorted = params.keys.sorted()
         let concat = sorted.reduce(into: "") { $0 += $1 + params[$1]! }
@@ -179,12 +155,6 @@ actor LastFMClient {
         Self.urlEncodedBody(for: params)
     }
 
-    /// application/x-www-form-urlencoded body. `& = +` are DELIMITERS and must
-    /// be percent-encoded; `.urlQueryAllowed` keeps them legal (that set is for
-    /// URL query components, not form bodies — "Earth, Wind & Fire" would
-    /// truncate its parameter and "+" would decode as a space). Keys are ours
-    /// ("artist[0]" etc.) and stay raw. Internal so tests can lock the
-    /// encoding against every reserved character.
     static func urlEncodedBody(for params: [String: String]) -> Data? {
         let allowed = CharacterSet(charactersIn:
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
@@ -199,17 +169,9 @@ actor LastFMClient {
     }
 }
 
-// MARK: - Minimal XML response
 
-/// Subset of the Last.fm XML envelope we actually read:
-/// `<lfm status>`, `<error code>`, `<session><name>/<key>`, and the
-/// `<scrobbles accepted ignored>` counters. Internal so the classification
-/// rules (transport garbage vs genuine API errors) are unit-testable.
 struct FMResponse {
     let status: String
-    /// True when the body actually contained an `<lfm>` envelope (parser saw
-    /// the root element). A body without one is transport garbage — a CDN
-    /// 502 HTML page, a captive portal, a proxy error — NOT a Last.fm verdict.
     let sawEnvelope: Bool
     let errorCode: Int?
     let errorMessage: String?
@@ -232,10 +194,6 @@ struct FMResponse {
 
     var error: LastFMClient.LastFMError? {
         guard status == "failed" else { return nil }
-        // Only a real envelope carries a genuine API verdict. Anything that
-        // failed to parse or never produced an <error code="N"> is a
-        // transport problem → retryable, never a permanent rejection. This is
-        // what keeps an outage from wiping the offline scrobble cache.
         guard sawEnvelope, let code = errorCode else {
             return .retryable(code: 0,
                               message: "Unreadable Last.fm response (network or service issue)")
