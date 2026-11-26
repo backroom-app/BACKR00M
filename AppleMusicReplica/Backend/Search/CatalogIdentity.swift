@@ -2,7 +2,7 @@ import Foundation
 
 enum CatalogMerge {
     static func matchKey(title: String, artist: String) -> String {
-        "\(normalizedTitle(title))|\(words(folded(leadingArtist(artist))).joined(separator: " "))"
+        "\(normalizedTitle(title))|\(key(folded(leadingArtist(artist)), fallback: artist))"
     }
 
     static func folded(_ raw: String) -> String {
@@ -27,7 +27,14 @@ enum CatalogMerge {
               namesOnlyARelease(text[dash.upperBound...]) {
             text = String(text[..<dash.lowerBound])
         }
-        return words(text).joined(separator: " ")
+        return key(text, fallback: raw)
+    }
+
+    private static func key(_ cut: String, fallback raw: String) -> String {
+        let kept = words(cut)
+        if !kept.isEmpty { return kept.joined(separator: " ") }
+        let rest = cut.trimmingCharacters(in: .whitespacesAndNewlines)
+        return rest.isEmpty ? folded(raw).trimmingCharacters(in: .whitespacesAndNewlines) : rest
     }
 
     private static func droppingReleaseParentheticals(in text: String) -> String {
