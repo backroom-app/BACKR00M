@@ -307,8 +307,7 @@ final class LibraryState {
             return track
         }
         var next = albums
-        next[id] = LocalAlbum(id: album.id, title: album.title, artistName: album.artistName,
-                              artworkURL: url, tracks: tracks)
+        next[id] = album.replacing(tracks: tracks).replacing(artworkURL: url)
         commit(next, order: albumIDs)
     }
 
