@@ -368,18 +368,13 @@ final class SearchService: ObservableObject {
         var landedParts = 0
         var firstPaint = false
 
-        func publish(_ part: String) {
-            #if DEBUG
-            TouchLog.log("artist part \(part) \(since())ms")
-            #endif
-            content.songs = reorder(songs: songList, to: content.page?.topSongOrder ?? [])
+        func publishPart(_ part: String) {
+            amrTimingLog("artist part \(part) \(since())ms")
+            content.songs = Self.reorder(songs: songList, to: content.page?.topSongOrder ?? [])
             load.publish(content)
             if !firstPaint {
                 firstPaint = true
-                NSLog("[AMR-PERF] artist call first paint published at %dms", since())
-                #if DEBUG
-                TouchLog.log("artist first paint \(since())ms")
-                #endif
+                amrTimingLog("artist first paint \(since())ms")
             }
         }
 
@@ -395,27 +390,27 @@ final class SearchService: ObservableObject {
                 case .songs(.success(let value)):
                     songList = value
                     landedParts += 1
-                    publish("songs")
+                    publishPart("songs")
                 case .albums(.success(let value)):
                     content.albums = value
                     landedParts += 1
-                    publish("albums")
+                    publishPart("albums")
                 case .videos(.success(let value)):
                     content.videos = value
                     landedParts += 1
-                    publish("videos")
+                    publishPart("videos")
                 case .songs(.failure(let error)), .albums(.failure(let error)), .videos(.failure(let error)):
                     failed = true
                     firstError = firstError ?? error
                 case .page(let applePage):
                     let landed = applePage.bannerURL != nil || !applePage.shelves.isEmpty || applePage.bio != nil
                     if landed || content.page == nil { content.page = applePage }
-                    publish("page")
+                    publishPart("page")
                 }
             }
         }
         if landedParts == 0, let firstError { throw firstError }
-        content.songs = reorder(songs: songList, to: content.page?.topSongOrder ?? [])
+        content.songs = Self.reorder(songs: songList, to: content.page?.topSongOrder ?? [])
         content.partial = failed ? true : nil
         return content
     }
@@ -431,7 +426,7 @@ final class SearchService: ObservableObject {
         case page(AppleArtistPage)
     }
 
-    func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
+    static func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
         guard !order.isEmpty else { return songs }
         func key(_ s: String) -> String {
             s.lowercased().filter { $0.isLetter || $0.isNumber }
@@ -569,7 +564,7 @@ final class SearchService: ObservableObject {
         query: String,
         ranking: AppleSearchRanking.Order = AppleSearchRanking.Order()
     ) -> (sections: [Section], alternates: [String: [MediaItem]], songs: [MediaItem]) {
-        let order: [SearchProviderID] = [.itunes, .deezer, .youtube]
+        let order = SearchProviderID.allCases
         let combined = order.flatMap { results[$0] ?? [] }
         guard !combined.isEmpty else { return ([], [:], []) }
 
