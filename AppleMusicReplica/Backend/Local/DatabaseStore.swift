@@ -437,7 +437,11 @@ enum DatabaseStore {
     fileprivate static let dbWriteLock = Locked(())
 
     static func migrateTrackNumberPrefixes() {
-        var entries = loadEntries()
+        if let cleaned = trackNumberCleanup(loadEntries(), overrides: loadTagOverrides()) { persist(entries: cleaned) }
+    }
+
+    static func trackNumberCleanup(_ entries: [String: StoredEntry], overrides: [String: TagOverride]) -> [String: StoredEntry]? {
+        var entries = entries
         var changed = false
         for (key, entry) in entries where entry.item.trackNumber == nil {
             let clean = TrackNumberPrefix.stripped(entry.item.title)
@@ -448,7 +452,7 @@ enum DatabaseStore {
                 changed = true
             }
         }
-        if changed { persist(entries: entries) }
+        return changed ? entries : nil
     }
 
     static func cachedTracks() -> [MediaItem] {

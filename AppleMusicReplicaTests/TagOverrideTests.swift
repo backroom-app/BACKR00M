@@ -35,4 +35,28 @@ final class TagOverrideTests: XCTestCase {
         XCTAssertEqual(edited.albumTitle, "Other")
         XCTAssertEqual(edited.title, "Song")
     }
+
+    private func row(_ title: String, source: TrackSource) -> DatabaseStore.StoredEntry {
+        let item = MediaItem(id: "row.\(title)", title: title, artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
+                             duration: 200, artworkURL: nil, source: source)
+        return DatabaseStore.StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion, ownTags: DatabaseStore.OwnTags(item))
+    }
+
+    func testLaunchCleanUpLeavesTypedAndStreamedTitlesAlone() {
+        let url = URL(fileURLWithPath: "/Music/Artist/Album/Home.mp3")
+        let typed = row("05 - Home", source: .localFile(fileURL: url))
+        let streamed = row("05 - Away", source: .catalogTrack(provider: "apple", trackID: "1", streamURL: URL(string: "https://example.com/1")!))
+        let entries = ["typed": typed, "streamed": streamed]
+        let overrides = [DatabaseStore.overrideKey(for: typed.item): DatabaseStore.TagOverride(title: "05 - Home")]
+        let cleaned = DatabaseStore.trackNumberCleanup(entries, overrides: overrides) ?? entries
+        XCTAssertEqual(cleaned["typed"]?.item.title, "05 - Home")
+        XCTAssertEqual(cleaned["streamed"]?.item.title, "05 - Away")
+    }
+
+    func testLaunchCleanUpStillCutsAFileNamesTrackNumber() {
+        let plain = row("03 - Song", source: .localFile(fileURL: URL(fileURLWithPath: "/Music/Artist/Album/03 - Song.mp3")))
+        let cleaned = DatabaseStore.trackNumberCleanup(["plain": plain], overrides: [:])
+        XCTAssertEqual(cleaned?["plain"]?.item.title, "Song")
+        XCTAssertEqual(cleaned.flatMap { DatabaseStore.reapplying($0["plain"]!, overrides: [:]).item.title }, "Song")
+    }
 }
