@@ -124,35 +124,27 @@ actor LastFMClient {
             all["sk"] = session.key
         }
         for (k, v) in params { all[k] = v }
-        all["api_sig"] = signature(for: all, secret: apiSecret)
+        all["api_sig"] = Self.signature(for: all, secret: apiSecret)
 
         var request = URLRequest(url: Self.endpoint)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.httpBody = body(for: all)
+        request.httpBody = Self.urlEncodedBody(for: all)
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, _) = try await URLSession.shared.data(for: request)
         // HTTP status alone is not the answer: Last.fm reports API errors as
         // HTTP 200 + an `lfm status="failed"` XML envelope, while CDN/edge
         // failures come back as non-200 HTML. FMResponse distinguishes the
         // two by whether a real envelope parsed — transport garbage must not
         // be classified as a permanent API rejection (see FMResponse.error).
-        if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            // Fall through: the body decides. A 200-with-XML body from an edge
-            // proxy still parses; HTML does not and is treated as retryable.
-        }
         return FMResponse(data: data)
     }
 
-    private func signature(for params: [String: String], secret: String) -> String {
+    nonisolated static func signature(for params: [String: String], secret: String) -> String {
         let sorted = params.keys.sorted()
         let concat = sorted.reduce(into: "") { $0 += $1 + params[$1]! }
         let digest = Insecure.MD5.hash(data: Data((secret + concat).utf8))
         return digest.hex
-    }
-
-    private func body(for params: [String: String]) -> Data? {
-        Self.urlEncodedBody(for: params)
     }
 
     static func urlEncodedBody(for params: [String: String]) -> Data? {
