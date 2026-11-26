@@ -40,7 +40,7 @@ final class PlaybackCoordinator: ObservableObject {
     private var sleepFadeStartedAt: Date?
     private static let sleepFadeLength: TimeInterval = 5
 
-    private var currentTrackListenedSeconds: TimeInterval = 0
+    private var listen = ListenClock()
     private var playGeneration = 0
     private var resolvingPlayGeneration: Int?
     private var endHeldDuringResolve: AVPlayerItem?
@@ -91,7 +91,6 @@ final class PlaybackCoordinator: ObservableObject {
     private var avEndObserver: AnyCancellable?
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
-    private var lastReportedTime: TimeInterval = 0
     private var lastSessionSaveAt = Date.distantPast
     private var lastSessionFingerprint = ""
     private var pendingSeekTarget: TimeInterval?
@@ -225,7 +224,7 @@ final class PlaybackCoordinator: ObservableObject {
         clock.time = elapsed
         duration = knownDuration
         isPlaying = false
-        lastReportedTime = elapsed
+        listen = ListenClock(at: elapsed)
         wireRemoteCommandsIfNeeded()
         republishNowPlaying()
         return true
@@ -292,6 +291,21 @@ final class PlaybackCoordinator: ObservableObject {
         persistSession()
     }
 
+    private func recordListen(of track: MediaItem) {
+        let length = duration > 0 ? duration : track.duration
+        guard let heard = listen.take(duration: length) else { return }
+        playHistory.record(track, secondsListened: heard, completed: true)
+    }
+
+    private func restartCurrent() {
+        guard let track = currentTrack else { return }
+        recordListen(of: track)
+        seek(to: 0)
+        listen = ListenClock()
+        scrobbles.playbackEnded(completed: false)
+        scrobbles.playbackStarted(track: track)
+    }
+
     private func finishResolving(_ gen: Int) {
         guard resolvingPlayGeneration == gen else { return }
         resolvingPlayGeneration = nil
@@ -340,12 +354,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard let st = overlap else { return }
         overlap = nil
         overlapEndObserver = nil
-        if let prev = currentTrack, prev.id != st.track.id {
-            playHistory.record(prev,
-                               secondsListened: max(currentTrackListenedSeconds, clock.time),
-                               completed: true)
-        }
-        currentTrackListenedSeconds = 0
+        if let prev = currentTrack { recordListen(of: prev) }
         scrobbles.playbackEnded(completed: true)
         avPlayer?.pause()
         avPlayer = st.incoming
@@ -355,7 +364,7 @@ final class PlaybackCoordinator: ObservableObject {
         queuePosition = st.index
         duration = st.track.duration ?? 0
         clock.time = st.incoming.currentTime().seconds
-        lastReportedTime = currentTime
+        listen = ListenClock(at: currentTime)
         pendingSeekTarget = nil
         seekIssuedAt = nil
         schedulePreload()
@@ -721,20 +730,14 @@ final class PlaybackCoordinator: ObservableObject {
     private func startEngine(for track: MediaItem, url: URL,
                              startAt: TimeInterval = 0) async throws {
         let previous = currentTrack
-        let prevListened = max(currentTrackListenedSeconds, clock.time)
         pauseEngineOnly()
-        if let previous, previous.id != track.id, prevListened >= 3 {
-            playHistory.record(previous,
-                               secondsListened: prevListened,
-                               completed: prevListened >= (previous.duration ?? 180) * 0.5)
-        }
-        currentTrackListenedSeconds = 0
+        if let previous { recordListen(of: previous) }
         currentTrack = track
         revalidateCurrentTrack()
         duration = track.duration ?? 0
         let start = max(0, startAt)
         clock.time = start
-        lastReportedTime = start
+        listen = ListenClock(at: start)
 
         try configureAudioSession()
         let item = makePlayerItem(for: url)
@@ -816,6 +819,7 @@ final class PlaybackCoordinator: ObservableObject {
         let clamped = max(0, min(time, duration))
         player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
         clock.time = clamped
+        listen.jumped(to: clamped)
         pendingSeekTarget = clamped
         seekIssuedAt = Date()
         updateNowPlayingInfo(rate: player.rate)
@@ -867,8 +871,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard !currentTrackMissing else { return }
         guard !queue.isEmpty else { return }
         if currentTime > Self.restartThreshold && queuePosition < queue.count {
-            seek(to: 0)
-            scrobbles.playbackEnded(completed: false)
+            restartCurrent()
             return
         }
         scrobbles.playbackEnded(completed: false)
@@ -1077,12 +1080,7 @@ final class PlaybackCoordinator: ObservableObject {
             endHeldDuringResolve = currentPlayerItem
             return
         }
-        if let track = currentTrack {
-            playHistory.record(track,
-                               secondsListened: max(currentTrackListenedSeconds, duration),
-                               completed: true)
-        }
-        currentTrackListenedSeconds = 0
+        if let track = currentTrack { recordListen(of: track) }
         scrobbles.playbackEnded(completed: true)
         if sleepTimerMode == .endOfCurrentTrack {
             pause()
@@ -1181,13 +1179,12 @@ final class PlaybackCoordinator: ObservableObject {
         }
 
         if isPlaying {
-            let delta = currentTime - lastReportedTime
-            if delta >= 0, delta < 20 {
-                scrobbles.playbackProgress(secondsPlayed: delta)
-                currentTrackListenedSeconds += delta
-            }
+            let before = listen.heard
+            listen.played(to: currentTime)
+            if listen.heard > before { scrobbles.playbackProgress(secondsPlayed: listen.heard - before) }
+        } else {
+            listen.jumped(to: currentTime)
         }
-        lastReportedTime = currentTime
 
         switch sleepTimerMode {
         case .off:
