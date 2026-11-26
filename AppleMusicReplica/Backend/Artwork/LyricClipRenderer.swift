@@ -308,7 +308,7 @@ enum LyricClipRenderer {
             }
         }
         input.markAsFinished()
-        await LyricVideoRenderer.finish(writer)
+        await writer.finishWriting()
         guard writer.status == .completed else {
             try? FileManager.default.removeItem(at: staging)
             return false

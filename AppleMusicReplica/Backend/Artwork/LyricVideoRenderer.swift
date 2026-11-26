@@ -12,15 +12,6 @@ enum LyricVideoRenderer {
     enum Background: Sendable {
         case motion(URL)
         case cover(URL?)
-        case none
-
-        var key: String {
-            switch self {
-            case .motion: return "motion"
-            case .cover: return "cover"
-            case .none: return "none"
-            }
-        }
 
         var isMoving: Bool {
             if case .motion = self { return true }
@@ -192,7 +183,7 @@ enum LyricVideoRenderer {
             ArtworkDiary.note("render aborted \(destination.lastPathComponent) \(appended)/\(frameCount) \(stop) rd=\(String(format: "%.1f", tReader))s dw=\(String(format: "%.1f", tDraw))s en=\(String(format: "%.1f", tEncode))s writer=\(writer.status.rawValue):\(err?.domain ?? "-"):\(err?.code ?? 0)")
             return (nil, hadArt)
         }
-        await finish(writer)
+        await writer.finishWriting()
         guard writer.status == .completed else {
             try? FileManager.default.removeItem(at: staging)
             ArtworkDiary.note("render failed \(destination.lastPathComponent) status=\(writer.status.rawValue) \(writer.error?.localizedDescription ?? "-")")
@@ -352,7 +343,6 @@ enum LyricVideoRenderer {
             context.restoreGState()
         } else if let still {
             let rect = Self.fill(CGSize(width: still.width, height: still.height), into: size)
-            ArtworkDiary.note("frame art \(still.width)x\(still.height) -> rect \(Int(rect.width))x\(Int(rect.height)) at \(Int(rect.minX)),\(Int(rect.minY))")
             context.saveGState()
             context.translateBy(x: 0, y: rect.midY * 2)
             context.scaleBy(x: 1, y: -1)
@@ -591,13 +581,6 @@ enum LyricVideoRenderer {
         }
         return best?.index
     }
-
-    nonisolated static func finish(_ writer: AVAssetWriter) async {
-        await withCheckedContinuation { continuation in
-            writer.finishWriting { continuation.resume() }
-        }
-    }
-
 
     private final class MotionFrames: @unchecked Sendable {
         private let asset: AVURLAsset?
@@ -982,10 +965,6 @@ final class LyricVideoStore {
         return !LyricVideoRenderer.timeline(lyrics).isEmpty
     }
 
-    private var servedCut: (trackID: String, start: TimeInterval, playhead: TimeInterval, at: Date)?
-
-    private static let cutDriftTolerance: TimeInterval = 2.5
-
     private func sweepMastersIfNeeded() {
         guard !sweptMasters else { return }
         sweptMasters = true
@@ -1088,13 +1067,6 @@ final class LyricVideoStore {
         MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
 
-    private func resolvedCut(track: MediaItem, natural: TimeInterval, at time: TimeInterval) -> TimeInterval {
-        guard let served = servedCut, served.trackID == track.id else { return natural }
-        let expected = served.playhead + Date().timeIntervalSince(served.at)
-        if abs(time - expected) <= Self.cutDriftTolerance { return served.start }
-        return natural
-    }
-
     func renderUnlessReady(track: MediaItem,
                            lyrics: Lyrics,
                            duration: TimeInterval,
@@ -1111,14 +1083,6 @@ final class LyricVideoStore {
         if seg.last + 1 < lines.count {
             ensureClip(track: track, lines: lines, index: seg.last + 1, motion: motion)
         }
-    }
-
-    func render(track: MediaItem,
-                lyrics: Lyrics,
-                duration: TimeInterval,
-                motion: URL?,
-                attempt: Int = 0) {
-        renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: motion)
     }
 
     private func ensureClip(track: MediaItem,
@@ -1140,7 +1104,7 @@ final class LyricVideoStore {
         // older in-flight motion clip yields to the newer kick. Cover windows
         // bake fine in parallel and are left alone.
         if motion != nil, let mine = Self.clipLine(name) {
-            let prefix = "\(Self.safe(track.id))-"
+            let prefix = "\(LyricClipRenderer.safe(track.id))-"
             for (key, h) in rendering where key != name && key.hasPrefix(prefix) && key.contains("-motion-") {
                 if let other = Self.clipLine(key), other < mine {
                     ArtworkDiary.note("clip supersede \(key)")
@@ -1203,7 +1167,7 @@ final class LyricVideoStore {
     }
 
     func cancel(exceptTrackIDs keep: Set<String>) {
-        let prefixes = (keep + [servingID, preloadID].compactMap { $0 }).map { "\(Self.safe($0))-" }
+        let prefixes = (keep + [servingID, preloadID].compactMap { $0 }).map { "\(LyricClipRenderer.safe($0))-" }
         for (name, handle) in rendering where !prefixes.contains(where: { name.hasPrefix($0) }) {
             ArtworkDiary.note("clip cancel \(name) keep=\(keep)")
             handle.cancel()
@@ -1235,79 +1199,6 @@ final class LyricVideoStore {
         guard FileManager.default.fileExists(atPath: candidate.path),
               LyricVideoRenderer.isPlayableM4V(candidate) else { return nil }
         return candidate
-    }
-
-    nonisolated private static func lengthSidecar(_ master: URL) -> URL {
-        master.appendingPathExtension("len")
-    }
-
-    nonisolated private static func matchesExpectedLength(_ master: URL, track: MediaItem) -> Bool {
-        guard let expected = track.duration, expected > 1 else { return true }
-        guard let text = try? String(contentsOf: lengthSidecar(master), encoding: .utf8),
-              let value = TimeInterval(text.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            return false
-        }
-        return abs(value - expected) <= 1.5
-    }
-
-    private static let renderVersion = "v6"
-
-    private func masterURL(track: MediaItem, key: String) -> URL {
-        folder.appendingPathComponent("\(Self.safe(track.id))-\(Self.renderVersion)-\(key).m4v")
-    }
-
-    nonisolated private static func safe(_ id: String) -> String {
-        id.map { $0.isLetter || $0.isNumber ? $0 : "_" }.reduce(into: "") { $0.append($1) }
-    }
-
-    nonisolated private static func slice(master: URL, from: TimeInterval, into folder: URL) async -> URL? {
-        guard from > 0.3 else { return master }
-        let asset = AVURLAsset(url: master)
-        guard let duration = try? await asset.load(.duration), duration.seconds > from + 0.5 else {
-            return master
-        }
-        let name = "cut-\(safe(master.deletingPathExtension().lastPathComponent))-\(Int(from.rounded())).m4v"
-        let output = folder.appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: output.path) { return output }
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let staging = folder.appendingPathComponent(name.replacingOccurrences(of: ".m4v", with: ".partial.m4v"))
-        try? FileManager.default.removeItem(at: staging)
-
-        guard let session = AVAssetExportSession(asset: asset,
-                                                 presetName: AVAssetExportPresetPassthrough) else {
-            return master
-        }
-        session.outputURL = staging
-        session.outputFileType = .m4v
-        session.timeRange = CMTimeRange(start: CMTime(seconds: from, preferredTimescale: 600),
-                                        duration: CMTimeSubtract(duration,
-                                                                 CMTime(seconds: from, preferredTimescale: 600)))
-        do {
-            try await session.export(to: staging, as: .m4v)
-        } catch {
-            try? FileManager.default.removeItem(at: staging)
-            return master
-        }
-        try? FileManager.default.removeItem(at: output)
-        guard (try? FileManager.default.moveItem(at: staging, to: output)) != nil else { return master }
-        pruneCuts(for: master, keeping: output, in: folder)
-        return output
-    }
-
-    nonisolated private static func pruneCuts(for master: URL, keeping output: URL, in folder: URL) {
-        let prefix = "cut-\(safe(master.deletingPathExtension().lastPathComponent))-"
-        let cutoff = Date().addingTimeInterval(-300)
-        guard let entries = try? FileManager.default.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
-        for entry in entries {
-            let name = entry.lastPathComponent
-            let stale = (try? entry.resourceValues(forKeys: [.contentModificationDateKey]))?
-                .contentModificationDate.map { $0 < cutoff } ?? false
-            guard stale else { continue }
-            if entry != output && (name.hasPrefix(prefix) || name.contains(".partial.m4v")) {
-                try? FileManager.default.removeItem(at: entry)
-            }
-        }
     }
 
     nonisolated private static func previewFrame(of master: URL, at time: TimeInterval) -> UIImage? {

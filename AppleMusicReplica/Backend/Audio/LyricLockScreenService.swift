@@ -66,19 +66,19 @@ final class LyricLockScreenService {
             // for the first several seconds of every song.
             if let synced {
                 let duration = track.duration ?? player.duration
-                LyricVideoStore.shared.render(track: track,
-                                              lyrics: synced,
-                                              duration: duration,
-                                              motion: nil)
+                LyricVideoStore.shared.renderUnlessReady(track: track,
+                                                         lyrics: synced,
+                                                         duration: duration,
+                                                         motion: nil)
                 // The motion asset may already be local (prepare won the race
                 // against the lyrics fetch). Same song, different file, no
                 // conflict — and the moment the motion master lands it is
                 // preferred, so the art starts moving under the words.
                 if let motion = AnimatedArtworkService.shared.motionAssetURL(for: track) {
-                    LyricVideoStore.shared.render(track: track,
-                                                  lyrics: synced,
-                                                  duration: duration,
-                                                  motion: motion)
+                    LyricVideoStore.shared.renderUnlessReady(track: track,
+                                                             lyrics: synced,
+                                                             duration: duration,
+                                                             motion: motion)
                 }
             }
             // The clock drives line changes; the subscription lives until the
