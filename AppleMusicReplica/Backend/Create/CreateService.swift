@@ -387,8 +387,8 @@ final class CreateService: ObservableObject {
         put.httpMethod = "PUT"
         put.setValue(mime, forHTTPHeaderField: "Content-Type")
         let (_, response) = try await URLSession.shared.upload(for: put, fromFile: url)
-        guard (response as? HTTPURLResponse)?.statusCode ?? 0 < 300 else {
-            throw APIError(message: "The upload failed (\((response as? HTTPURLResponse)?.statusCode ?? 0)).")
+        guard Self.isSuccess(response) else {
+            throw APIError(message: "The upload failed. Try again.", status: (response as? HTTPURLResponse)?.statusCode)
         }
 
         try await finishUpload(trackID: signed.track_id)
@@ -429,6 +429,14 @@ final class CreateService: ObservableObject {
         return req
     }
 
+    private nonisolated static func status(of response: URLResponse) -> Int {
+        (response as? HTTPURLResponse)?.statusCode ?? 0
+    }
+
+    private nonisolated static func isSuccess(_ response: URLResponse) -> Bool {
+        (200..<300).contains(status(of: response))
+    }
+
     private func get<T: Decodable>(_ path: String) async throws -> T {
         try JSONDecoder().decode(T.self, from: try await call(path, method: "GET", body: nil))
     }
@@ -453,13 +461,13 @@ final class CreateService: ObservableObject {
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
         let (data, response) = try await URLSession.shared.data(for: req)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let status = Self.status(of: response)
         if status == 401, auth, !retried {
             try await refresh()
             return try await call(path, method: method, body: body, auth: auth,
                                   extraHeaders: extraHeaders, retried: true)
         }
-        guard (200..<300).contains(status) else {
+        guard Self.isSuccess(response) else {
             throw APIError.httpFailure(status: status, body: data)
         }
         return data
