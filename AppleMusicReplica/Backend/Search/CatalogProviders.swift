@@ -191,6 +191,10 @@ struct AppleArtistPage: Sendable, Codable {
     var artistLogoTemplate: URL? = nil
     var artistLogoHeight: Int? = nil
 
+    var hasContent: Bool {
+        bannerURL != nil || !shelves.isEmpty || bio != nil || bornDate != nil || origin != nil
+    }
+
     func cards(for heading: String) -> [ApplePageCard] {
         shelves.first { $0.heading.lowercased() == heading.lowercased() }?.cards ?? []
     }
@@ -206,7 +210,8 @@ struct AppleArtistPage: Sendable, Codable {
 
 enum AppleArtistPageFetch {
     static func kept(old: AppleArtistPage?, new: AppleArtistPage, scraped: Bool) -> AppleArtistPage? {
-        scraped || old == nil ? new : old
+        if scraped { return new }
+        return old ?? (new.hasContent ? new : nil)
     }
 
     static func html(artistID: String) async -> String? {
