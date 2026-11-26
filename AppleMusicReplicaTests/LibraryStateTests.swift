@@ -452,4 +452,20 @@ final class LibraryStateChangeTests: XCTestCase {
         state.apply(.queue([outside], position: 0))
         XCTAssertEqual(state.song(outside.id)?.title, "Fixed Title")
     }
+
+    func testFavoriteSavedUnderAnOldPathIsListedOnceAsTheLibrarySong() {
+        let state = makeState()
+        let base = "/var/mobile/Containers/Data/Application/"
+        let newURL = URL(fileURLWithPath: base + "NEW/Documents/Music/Fav/1.m4a")
+        let library = MediaItem(id: "local." + newURL.path, title: "Fav Song", artistName: "Fav Artist",
+                                albumTitle: "Fav Album", albumArtistName: "Fav Artist", duration: 100, artworkURL: nil,
+                                source: .localFile(fileURL: newURL))
+        var saved = library
+        saved.id = "local." + base + "OLD/Documents/Music/Fav/1.m4a"
+        saved.source = .localFile(fileURL: URL(fileURLWithPath: base + "OLD/Documents/Music/Fav/1.m4a"))
+        state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks + [library])))
+        let gone = song("Gone Album", 1)
+        state.apply(.favorites([FavoritesStore.stableKey(saved.id), FavoritesStore.stableKey(gone.id)], kept: [saved]))
+        XCTAssertEqual(state.favoriteSongs.map(\.id), [library.id])
+    }
 }
