@@ -125,7 +125,7 @@ final class CreateService: ObservableObject {
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
             ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
         guard let access = v("access_token"), let refresh = v("refresh_token") else {
-            callbackError = v("error_description") ?? "That sign-in link didn't work. Send a new one."
+            callbackError = "That sign-in link didn't work. Send a new one."
             return
         }
         guard markLinkUsed(refresh) else { return }
