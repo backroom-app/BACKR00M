@@ -7,6 +7,7 @@ final class AutoLibraryDownloader {
     static let shared = AutoLibraryDownloader()
 
     private var task: Task<Void, Never>?
+    private var runID = 0
     private var pendingKick: Task<Void, Never>?
     private var bag = Set<AnyCancellable>()
     private var started = false
@@ -54,6 +55,7 @@ final class AutoLibraryDownloader {
         pendingKick?.cancel()
         task?.cancel()
         task = nil
+        runID += 1
         OfflineDownloadManager.discardAutomaticBatches()
     }
 
@@ -79,9 +81,11 @@ final class AutoLibraryDownloader {
         pendingKick = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             guard !Task.isCancelled, let self, self.task == nil else { return }
+            self.runID += 1
+            let mine = self.runID
             self.task = Task { [weak self] in
                 await self?.run()
-                self?.task = nil
+                if let self, self.runID == mine { self.task = nil }
             }
         }
     }
