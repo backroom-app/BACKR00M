@@ -16,6 +16,10 @@ final class LocalSearchIndex: ObservableObject {
     }
 
     func search(_ raw: String) -> (songs: [MediaItem], albums: [LocalAlbum]) {
+        Self.hits(raw, songs: songs, albums: albums)
+    }
+
+    nonisolated static func hits(_ raw: String, songs: [MediaItem], albums: [LocalAlbum]) -> (songs: [MediaItem], albums: [LocalAlbum]) {
         let query = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !query.isEmpty else { return (songs, albums) }
         func matches(_ value: String) -> Bool { value.lowercased().contains(query) }
