@@ -55,7 +55,8 @@ struct LibraryWriter: Sendable {
         },
         playlistArtwork: { file, match in
             PlaylistStore.shared.replaceArtwork(file: file, where: match)
-        })
+        },
+        override: { DatabaseStore.tagOverride(for: $0) })
 }
 
 extension LibraryChange {
@@ -269,8 +270,11 @@ final class LibraryState {
     }
 
     private func keep(_ items: [MediaItem]) {
-        for item in items where songs[item.id] == nil && kept[item.id] != item {
-            kept[item.id] = item
+        for item in items where songs[item.id] == nil {
+            let shown = writer.override(item).map {
+                DatabaseStore.applyingFields($0, to: DatabaseStore.applyingCustomArtwork($0, to: item))
+            } ?? item
+            if kept[item.id] != shown { kept[item.id] = shown }
         }
     }
 
@@ -315,9 +319,13 @@ final class LibraryState {
     private func retag(_ edits: [String: DatabaseStore.TagOverride]) {
         var touched: Set<String> = []
         for (songID, override) in edits {
-            guard let old = songs[songID] else { continue }
+            guard let old = songs[songID] ?? kept[songID] else { continue }
             let new = DatabaseStore.applyingFields(override, to: DatabaseStore.applyingCustomArtwork(override, to: old))
             guard new != old else { continue }
+            guard songs[songID] != nil else {
+                kept[songID] = new
+                continue
+            }
             songs[songID] = new
             if let owner = albumOfSong[songID] { touched.insert(owner) }
         }
