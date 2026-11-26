@@ -31,4 +31,15 @@ final class ModuleEngineTests: XCTestCase {
         task.cancel()
         await fulfillment(of: [ended], timeout: 2)
     }
+    func testFetchThatCannotConnectRejects() async throws {
+        let id = "test-offline-\(UUID().uuidString)"
+        try install(id, searchBody: """
+        return fetch('http://127.0.0.1:1/none').then(
+          function (r) { return { tracks: [{ id: 'status' + r.status, title: 'x', artist: 'y' }] }; },
+          function (e) { return { tracks: [{ id: 'rejected', title: 'x', artist: 'y' }] }; });
+        """)
+        defer { ModuleEngine.shared.remove(moduleID: id) }
+        let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")
+        XCTAssertEqual(tracks.map(\.id), ["rejected"])
+    }
 }
