@@ -86,6 +86,12 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertEqual(first.id, live.id)
     }
 
+    func testSpotifyOrderBeatsAppleIDPositions() {
+        let order = AppleSearchRanking.Order(appleIDs: ["a", "b"], keys: ["ka", "kb"]).preferring(["kb", "ka"])
+        XCTAssertEqual(order.position(appleID: "a", key: "ka"), 1)
+        XCTAssertEqual(order.position(appleID: "b", key: "kb"), 0)
+    }
+
     // MARK: CatalogMerge identity
 
     func testLeadingArtist() {
