@@ -38,6 +38,7 @@ final class CreateService: ObservableObject {
         let message: String
         var status: Int?
         var serverText: String?
+        var code: String?
         var errorDescription: String? { message }
 
         static let signInFirst = APIError(message: "Sign in first.")
