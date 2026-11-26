@@ -107,4 +107,15 @@ final class ResolverMatchTests: XCTestCase {
         let studio = candidate(title: "Layla", artist: "Eric Clapton")
         XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: item, in: [unplugged, studio])?.id, studio.id)
     }
+
+    func testNamesMadeOfCommonWordsStillMatch() {
+        let music = catalog(title: "Music", artist: "Madonna")
+        let frozen = candidate(title: "Frozen", artist: "Madonna")
+        let right = candidate(title: "Music", artist: "Madonna")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: music, in: [frozen, right])?.id, right.id)
+        let hello = candidate(title: "Hello", artist: "The Music")
+        XCTAssertEqual(PlaybackResolver.shared.bestMatch(for: catalog(title: "Hello", artist: "The Music"), in: [hello])?.id, hello.id)
+        let stranger = candidate(title: "Take Me Home", artist: "Cover Band")
+        XCTAssertNil(PlaybackResolver.shared.bestMatch(for: catalog(title: "Take Me Home", artist: "The The"), in: [stranger]))
+    }
 }
