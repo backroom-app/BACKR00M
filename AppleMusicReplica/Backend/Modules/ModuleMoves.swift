@@ -40,7 +40,16 @@ struct ModuleStreamLinks {
     private var links: [String: URL] = [:]
 
     func link(moduleID: String, trackID: String, at now: Date) -> URL? {
-        links["\(moduleID):\(trackID)"]
+        guard let url = links["\(moduleID):\(trackID)"] else { return nil }
+        if let expiry = Self.expiry(of: url), expiry <= now { return nil }
+        return url
+    }
+
+    static func expiry(of url: URL) -> Date? {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard let text = items.first(where: { $0.name == "expire" })?.value,
+              let seconds = TimeInterval(text) else { return nil }
+        return Date(timeIntervalSince1970: seconds)
     }
 
     mutating func keep(_ url: URL, moduleID: String, trackID: String) {
