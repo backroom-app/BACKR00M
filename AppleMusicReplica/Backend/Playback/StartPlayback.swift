@@ -6,7 +6,7 @@ enum StartPlayback {
         guard !items.isEmpty else { return }
         let player = MusicBackend.shared.player
         if shuffled && !player.isShuffled { player.toggleShuffle() }
-        let first = shuffled ? Int.random(in: 0..<items.count) : 0
+        let first = firstIndex(in: items, shuffled: shuffled, isMissing: player.isTrackMissing)
         Task {
             do {
                 try await player.play(items[first], queue: items)
@@ -14,5 +14,10 @@ enum StartPlayback {
                 onError?(error)
             }
         }
+    }
+
+    static func firstIndex(in items: [MediaItem], shuffled: Bool,
+                           isMissing: (MediaItem) -> Bool) -> Int {
+        shuffled ? Int.random(in: 0..<items.count) : 0
     }
 }
