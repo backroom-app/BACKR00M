@@ -194,6 +194,7 @@ struct BackroomApp: App {
                 ContentView()
                     .preferredColorScheme(.dark)
                     .emptiedFolderAlert()
+                    .albumFocusPrompts()
                     .fullScreenCover(isPresented: $showOnboarding) {
                         FirstLaunchView {
                             showOnboarding = false
