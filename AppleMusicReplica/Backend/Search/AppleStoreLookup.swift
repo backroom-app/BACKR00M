@@ -5,11 +5,14 @@ import os
 final class AppleStoreLookup {
     static let shared = AppleStoreLookup()
 
+    private static let batchSize = 50
+    private static let freshFor: TimeInterval = 7 * 24 * 60 * 60
+
     private let items = Store<String, MediaItem>(StorePolicy(
         name: "AppleStoreRows",
         version: 1,
         memoryLimit: 400,
-        isFresh: { _, age in age < 7 * 24 * 60 * 60 }
+        isFresh: { _, age in age < AppleStoreLookup.freshFor }
     ))
 
     private struct Absent: Error {}
@@ -42,7 +45,7 @@ final class AppleStoreLookup {
 
     private func fetch(_ ids: [String]) async -> [String: MediaItem] {
         var found: [String: MediaItem] = [:]
-        for batch in stride(from: 0, to: ids.count, by: 50).map({ Array(ids[$0..<min($0 + 50, ids.count)]) }) {
+        for batch in stride(from: 0, to: ids.count, by: Self.batchSize).map({ Array(ids[$0..<min($0 + Self.batchSize, ids.count)]) }) {
             guard let results = try? await ITunesProvider.results(
                 .lookup, ["id": batch.joined(separator: ",")], what: "store ids") else { continue }
 
