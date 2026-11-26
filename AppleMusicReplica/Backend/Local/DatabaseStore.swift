@@ -101,10 +101,10 @@ enum DatabaseStore {
     }
 
     static func reapplying(_ entry: StoredEntry, overrides: [String: TagOverride]) -> StoredEntry {
-        entry.with(item: applyingOverride(to: entry.item, overrides: overrides))
+        entry.with(item: applyingOverride(to: entry.ownTags?.applied(to: entry.item) ?? entry.item, overrides: overrides))
     }
 
-    static let databaseVersion = 4
+    static let databaseVersion = 5
 
     private static let tagOverridesFile = SavedFile<[String: TagOverride]>(tagOverridesURL.lastPathComponent, format: .json(
         as: [String: TagOverride].self, save: { $0 }, load: { DatabaseStore.canonicalOverrides($0) }))
@@ -224,9 +224,9 @@ enum DatabaseStore {
             let map = loadTagOverrides()
             var entries = loadEntries()
             for (pathKey, entry) in entries {
-                let updated = applyingOverride(to: entry.item, overrides: map)
-                if updated != entry.item {
-                    entries[pathKey] = entry.with(item: updated)
+                let updated = reapplying(entry, overrides: map)
+                if updated.item != entry.item {
+                    entries[pathKey] = updated
                 }
             }
             persist(entries: entries)
@@ -462,8 +462,8 @@ enum DatabaseStore {
             let overrides = loadTagOverrides()
             var keyed: [String: StoredEntry] = [:]
             for entry in rows {
-                let itemWithOverride = applyingOverride(to: entry.item, overrides: overrides)
-                let updatedEntry = entry.with(item: itemWithOverride)
+                let updatedEntry = reapplying(entry, overrides: overrides)
+                let itemWithOverride = updatedEntry.item
                 switch itemWithOverride.source {
                 case .localFile(let url):
                     keyed[url.path] = updatedEntry
@@ -485,7 +485,7 @@ enum DatabaseStore {
                 var known = Set(rows.map(\.item.id))
                 var changed = false
                 for item in items where known.insert(item.id).inserted {
-                    rows.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion))
+                    rows.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion, ownTags: OwnTags(item)))
                     changed = true
                 }
                 guard changed else { return }
@@ -1453,7 +1453,8 @@ final class OfflineDownloadManager: ObservableObject {
                                                              existing: existing) else { return }
             entries[savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
                                                                 item: built.item,
-                                                                version: DatabaseStore.databaseVersion)
+                                                                version: DatabaseStore.databaseVersion,
+                                                    ownTags: DatabaseStore.OwnTags(built.item))
             DatabaseStore.persist(entries: entries)
         }
     }
@@ -1479,7 +1480,8 @@ final class OfflineDownloadManager: ObservableObject {
                                                    existing: existing) else { continue }
                 entries[r.savedURL.path] = DatabaseStore.StoredEntry(modified: built.modified,
                                                         item: built.item,
-                                                        version: DatabaseStore.databaseVersion)
+                                                        version: DatabaseStore.databaseVersion,
+                                                    ownTags: DatabaseStore.OwnTags(built.item))
             }
             DatabaseStore.persist(entries: entries)
             #if DEBUG
