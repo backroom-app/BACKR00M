@@ -12,10 +12,7 @@ enum LibraryChange: Sendable {
     case favorite(MediaItem, Bool)
     case favorites(Set<String>, kept: [MediaItem])
     case remember([MediaItem])
-    case playlist(UserPlaylist)
-    case playlistDeleted(String)
     case playlists([UserPlaylist])
-    case download(String, OfflineDownloadManager.JobProgress?)
     case downloads([String: OfflineDownloadManager.JobProgress])
     case queue([MediaItem], position: Int)
     case refreshed
@@ -27,10 +24,11 @@ struct LibraryWriter: Sendable {
     var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
     var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
-    var remember: @MainActor @Sendable ([MediaItem]) -> Void = { _ in }
-    var unmerge: @Sendable (String) -> Void = { _ in }
-    var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void = { _, _ in }
-    var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void = { _, _ in }
+    var remember: @MainActor @Sendable ([MediaItem]) -> Void
+    var unmerge: @Sendable (String) -> Void
+    var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
+    var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+    var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
 
@@ -57,11 +55,13 @@ struct LibraryWriter: Sendable {
         },
         playlistArtwork: { file, match in
             PlaylistStore.shared.replaceArtwork(file: file, where: match)
-        })
-
-    static let memoryOnly = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in })
+        },
+        override: { DatabaseStore.tagOverride(for: $0) })
 }
 
+extension LibraryChange {
+    var name: String { Mirror(reflecting: self).children.first?.label ?? "\(self)" }
+}
 
 @MainActor
 @Observable
@@ -74,6 +74,7 @@ final class LibraryState {
     private(set) var kept: [String: MediaItem] = [:]
     private(set) var versions: [String: Int] = [:]
     private(set) var listVersion = 0
+    private(set) var contentVersion = 0
     private(set) var renamed: [String: String] = [:]
     private(set) var favorites: Set<String> = []
     private(set) var favoriteOrder: [String] = []
@@ -88,6 +89,8 @@ final class LibraryState {
     private(set) var albumIndexes = 0
 
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
+    @ObservationIgnored private var libraryIDByKey: [String: String] = [:]
+    @ObservationIgnored private var songPlace: [String: Int] = [:]
     @ObservationIgnored private let writer: LibraryWriter
     #if DEBUG
     @ObservationIgnored private var launchLogged = false
@@ -118,13 +121,6 @@ final class LibraryState {
         versions[resolve(albumID)] ?? 0
     }
 
-    var contentVersion: Int {
-        var hasher = Hasher()
-        hasher.combine(listVersion)
-        hasher.combine(versions.values.reduce(0, +))
-        return hasher.finalize()
-    }
-
     func isFavorite(_ songID: String) -> Bool {
         favorites.contains(FavoritesStore.stableKey(songID))
     }
@@ -133,25 +129,18 @@ final class LibraryState {
         var listed = Set<String>()
         var result: [MediaItem] = []
         for id in favoriteOrder where isFavorite(id) {
-            guard let item = song(id), listed.insert(item.id).inserted else { continue }
+            let key = FavoritesStore.stableKey(id)
+            guard !listed.contains(key),
+                  let item = libraryIDByKey[key].flatMap({ songs[$0] }) ?? song(id) else { continue }
+            listed.insert(key)
             result.append(item)
         }
-        guard result.count < favorites.count else { return result }
-        for album in albumIDs.compactMap({ albums[$0] }) {
-            for track in album.tracks where isFavorite(track.id) && !listed.contains(track.id) {
-                listed.insert(track.id)
-                result.append(songs[track.id] ?? track)
-            }
-        }
-        return result
+        let leftover = favorites.subtracting(listed).compactMap { libraryIDByKey[$0] }
+        return result + leftover.sorted { songPlace[$0] ?? .max < songPlace[$1] ?? .max }.compactMap { songs[$0] }
     }
 
     func playlistSongs(_ id: String) -> [MediaItem] {
         (playlists[id] ?? []).compactMap(song)
-    }
-
-    func download(_ songID: String) -> OfflineDownloadManager.JobProgress? {
-        downloads[songID]
     }
 
     var nowPlaying: MediaItem? {
@@ -164,8 +153,7 @@ final class LibraryState {
         defer {
             let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
             if ms >= 2 {
-                let name = String(describing: change).prefix { $0 != "(" }
-                TouchLog.log("state apply \(name) \(ms)ms")
+                TouchLog.log("state apply \(change.name) \(ms)ms")
             }
         }
         #endif
@@ -203,12 +191,6 @@ final class LibraryState {
             if favoriteOrder != order { favoriteOrder = order }
         case .remember(let items):
             writer.remember(items)
-        case .playlist(let playlist):
-            store(playlist)
-        case .playlistDeleted(let id):
-            playlists[id] = nil
-            playlistNames[id] = nil
-            playlistIDs.removeAll { $0 == id }
         case .playlists(let all):
             for playlist in all { store(playlist) }
             let ids = all.map(\.id.uuidString)
@@ -217,8 +199,6 @@ final class LibraryState {
                 playlistNames[id] = nil
             }
             if playlistIDs != ids { playlistIDs = ids }
-        case .download(let id, let progress):
-            if downloads[id] != progress { downloads[id] = progress }
         case .downloads(let all):
             if downloads != all { downloads = all }
         case .queue(let items, let position):
@@ -257,12 +237,6 @@ final class LibraryState {
             note("New cover for", .text(album(id)?.title ?? "an album"), nil)
         case .favorite(let item, let on):
             note(on ? "Favorite" : "Unfavorite", .text(item.title), nil)
-        case .playlist(let playlist):
-            let id = playlist.id.uuidString
-            guard playlistNames[id] != playlist.name || playlists[id] != playlist.items.map(\.id) else { return }
-            note("Playlist", .text(playlist.name), "\(playlist.items.count) songs")
-        case .playlistDeleted(let id):
-            note("Deleting playlist", .text(playlistNames[id] ?? ""), nil)
         case .queue(let items, _):
             guard queue.count != items.count || queue != items.map(\.id) else { return }
             note("Queue", .text("\(items.count) songs"), nil)
@@ -270,7 +244,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .favorites, .remember, .playlists, .download, .downloads, .refreshed:
+        case .favorites, .remember, .playlists, .downloads, .refreshed:
             break
         }
     }
@@ -285,23 +259,21 @@ final class LibraryState {
             }
         } onChange: {
             Task { @MainActor in
-                if action() {
+                let keepWatching = action()
                 #if DEBUG
-                TouchLog.log("state watch fired \(signal)")
+                TouchLog.log("state watch \(keepWatching ? "fired" : "stopped") \(signal)")
                 #endif
-                self.watch(signal, action)
-            } else {
-                #if DEBUG
-                TouchLog.log("state watch stopped \(signal)")
-                #endif
-            }
+                if keepWatching { self.watch(signal, action) }
             }
         }
     }
 
     private func keep(_ items: [MediaItem]) {
-        for item in items where songs[item.id] == nil && kept[item.id] != item {
-            kept[item.id] = item
+        for item in items where songs[item.id] == nil {
+            let shown = writer.override(item).map {
+                DatabaseStore.applyingFields($0, to: DatabaseStore.applyingCustomArtwork($0, to: item))
+            } ?? item
+            if kept[item.id] != shown { kept[item.id] = shown }
         }
     }
 
@@ -322,11 +294,11 @@ final class LibraryState {
 
     private func applyMerge(_ ids: [String], title: String, artist: String?) {
         let sources = ids.compactMap(album)
-        guard !sources.isEmpty else { return }
+        guard !sources.isEmpty, let fields = DatabaseStore.mergeFields(title: title, artist: artist) else { return }
         writer.merge(sources, title, artist)
         var edits: [String: DatabaseStore.TagOverride] = [:]
         for track in sources.flatMap(\.tracks) {
-            edits[track.id] = DatabaseStore.TagOverride(albumTitle: title, albumArtistName: artist)
+            edits[track.id] = fields
         }
         retag(edits)
     }
@@ -334,22 +306,25 @@ final class LibraryState {
     private func applyCover(_ id: String, _ url: URL?) {
         guard let album = albums[id] else { return }
         let tracks = album.tracks.map { track -> MediaItem in
-            var track = songs[track.id] ?? track
+            var track = current(track)
             track.artworkURL = url
             return track
         }
         var next = albums
-        next[id] = LocalAlbum(id: album.id, title: album.title, artistName: album.artistName,
-                              artworkURL: url, tracks: tracks)
+        next[id] = album.replacing(tracks: tracks).replacing(artworkURL: url)
         commit(next, order: albumIDs)
     }
 
     private func retag(_ edits: [String: DatabaseStore.TagOverride]) {
         var touched: Set<String> = []
         for (songID, override) in edits {
-            guard let old = songs[songID] else { continue }
-            let new = DatabaseStore.applyingFields(override, to: old)
+            guard let old = songs[songID] ?? kept[songID] else { continue }
+            let new = DatabaseStore.applyingFields(override, to: DatabaseStore.applyingCustomArtwork(override, to: old))
             guard new != old else { continue }
+            guard songs[songID] != nil else {
+                kept[songID] = new
+                continue
+            }
             songs[songID] = new
             if let owner = albumOfSong[songID] { touched.insert(owner) }
         }
@@ -357,7 +332,11 @@ final class LibraryState {
     }
 
     private func currentTracks(of ids: Set<String>) -> [MediaItem] {
-        ids.flatMap { id in albums[id]?.tracks.map { songs[$0.id] ?? $0 } ?? [] }
+        ids.flatMap { id in albums[id]?.tracks.map(current) ?? [] }
+    }
+
+    private func current(_ track: MediaItem) -> MediaItem {
+        songs[track.id] ?? track
     }
 
     private func regroup(_ ids: Set<String>) {
@@ -374,7 +353,7 @@ final class LibraryState {
         var order = albumIDs.filter { next[$0] != nil }
         for album in rebuilt where !order.contains(album.id) {
             let at = order.firstIndex { id in
-                next[id].map { album.title.localizedCaseInsensitiveCompare($0.title) == .orderedAscending } ?? false
+                next[id].map { AlbumOrder.titleBefore(album.title, $0.title) } ?? false
             } ?? order.endIndex
             order.insert(album.id, at: at)
         }
@@ -421,7 +400,15 @@ final class LibraryState {
         }
         for id in albums.keys where next[id] == nil { nextVersions[id] = nil }
 
+        if albums != next || albumIDs != order { contentVersion += 1 }
         albumOfSong = owner
+        libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
+                                    uniquingKeysWith: { first, second in min(first, second) })
+        var place: [String: Int] = [:]
+        for track in order.compactMap({ next[$0] }).flatMap(\.tracks) where place[track.id] == nil {
+            place[track.id] = place.count
+        }
+        songPlace = place
         if songs != nextSongs { songs = nextSongs }
         if kept != nextKept { kept = nextKept }
         if albums != next { albums = next }

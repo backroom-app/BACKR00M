@@ -23,6 +23,15 @@ func run() -> Int32 {
     source = [5]
     expect(read(3, key: "other"), [10], "new version drops every key")
     expect(read(3), [10], "old key rebuilt after the drop")
+    source = [7]
+    expect(read(2), [14], "a lower version rebuilds too")
+    let empty = VersionedMemo<Int?>()
+    var emptyBuilds = 0
+    for _ in 0..<2 {
+        let hit = empty.value(version: 1) { emptyBuilds += 1; return nil }
+        if hit != nil { print("FAIL empty answer came back as \(String(describing: hit))"); failures += 1 }
+    }
+    if emptyBuilds != 1 { print("FAIL empty answer rebuilt: \(emptyBuilds)"); failures += 1 }
     return failures
 }
 exit(MainActor.assumeIsolated { run() })
