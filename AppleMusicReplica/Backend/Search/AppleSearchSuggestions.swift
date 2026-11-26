@@ -192,14 +192,35 @@ final class AppleSearchSuggestions {
         return nil
     }
 
+    private struct CatalogReply<Attributes: Decodable>: Decodable {
+        struct Resource: Decodable { let attributes: Attributes? }
+        let data: [Resource]?
+
+        static func first(in json: Data) -> Attributes? {
+            (try? JSONDecoder().decode(Self.self, from: json))?.data?.first?.attributes
+        }
+    }
+
+    private struct AlbumAttributes: Decodable {
+        struct Notes: Decodable {
+            let standard: String?
+            let short: String?
+        }
+        let genreNames: [String]?
+        let releaseDate: String?
+        let editorialNotes: Notes?
+    }
+
+    private struct ArtistAttributes: Decodable {
+        let bornOrFormed: String?
+        let origin: String?
+    }
+
     nonisolated static func albumFacts(in data: Data) -> AlbumFacts? {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let attributes = ((root["data"] as? [[String: Any]])?.first)?["attributes"] as? [String: Any]
-        else { return nil }
-        let genre = (attributes["genreNames"] as? [String])?.first { $0 != "Music" }
-        let editorial = attributes["editorialNotes"] as? [String: Any]
-        let raw = (editorial?["standard"] as? String) ?? (editorial?["short"] as? String)
-        return AlbumFacts(headerLine: headerLine(genre: genre, releaseDate: attributes["releaseDate"] as? String),
+        guard let attributes = CatalogReply<AlbumAttributes>.first(in: data) else { return nil }
+        let genre = attributes.genreNames?.first { $0 != "Music" }
+        let raw = attributes.editorialNotes?.standard ?? attributes.editorialNotes?.short
+        return AlbumFacts(headerLine: headerLine(genre: genre, releaseDate: attributes.releaseDate),
                           notes: raw.map(notesMarkdown).flatMap { $0.isEmpty ? nil : $0 })
     }
 
@@ -216,10 +237,8 @@ final class AppleSearchSuggestions {
     }
 
     nonisolated static func artistFacts(in data: Data) -> (born: String?, from: String?) {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let artist = (root["data"] as? [[String: Any]])?.first,
-              let attributes = artist["attributes"] as? [String: Any] else { return (nil, nil) }
-        return (attributes["bornOrFormed"] as? String, attributes["origin"] as? String)
+        let attributes = CatalogReply<ArtistAttributes>.first(in: data)
+        return (attributes?.bornOrFormed, attributes?.origin)
     }
 
 }
