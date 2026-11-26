@@ -432,4 +432,11 @@ final class SearchLogicTests: XCTestCase {
                                                album("3", "Abbey Road")], query: "abbey road")
         XCTAssertEqual(shown.map(\.albumID), ["1", "2"])
     }
+
+    func testEmptyArtistPageIsNotCountedAsLoaded() {
+        XCTAssertNil(AppleArtistPageFetch.kept(old: nil, new: AppleArtistPage(), scraped: false))
+        var facts = AppleArtistPage()
+        facts.origin = "Toronto"
+        XCTAssertEqual(AppleArtistPageFetch.kept(old: nil, new: facts, scraped: false)?.origin, "Toronto")
+    }
 }
