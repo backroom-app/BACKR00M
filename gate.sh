@@ -31,6 +31,7 @@ scripts/settings-dropdown-animation.sh || exit 1
 scripts/settings-dropdown-no-animation.sh || exit 1
 scripts/preview-no-divider.sh || exit 1
 scripts/amr-env-debug-only.sh || exit 1
+scripts/tests/amr-env-debug-only.test.sh || exit 1
 scripts/create-audio-types-match.sh || exit 1
 scripts/home-grid-one-path.sh || exit 1
 scripts/search-field-one-path.sh || exit 1
