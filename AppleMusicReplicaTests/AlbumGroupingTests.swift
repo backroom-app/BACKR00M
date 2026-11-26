@@ -433,4 +433,12 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertNil(MediaLibrary.folderAlbumName(for: file("/tmp/elsewhere/a.m4a")))
         XCTAssertNil(MediaLibrary.folderAlbumArtist(for: file("/tmp/elsewhere/deeper/a.m4a")))
     }
+
+    func testRenamingAnUntaggedSongKeepsItInItsFolderAlbum() {
+        var song = foldered("Some Artist/Untagged Folder/a.m4a", album: "", artist: "Some Artist")
+        song.albumTitle = nil
+        let renamed = DatabaseStore.TagOverride(title: "New Name", albumTitle: "")
+        XCTAssertEqual(MediaLibrary.groupingKey(for: song, override: renamed),
+                       MediaLibrary.groupingKey(for: song, override: nil))
+    }
 }

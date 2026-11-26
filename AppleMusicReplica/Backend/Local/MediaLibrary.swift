@@ -410,7 +410,11 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func groupingKey(for item: MediaItem) -> String {
-        if let ov = DatabaseStore.tagOverride(for: item), ov.albumTitle != nil {
+        groupingKey(for: item, override: DatabaseStore.tagOverride(for: item))
+    }
+
+    nonisolated static func groupingKey(for item: MediaItem, override: DatabaseStore.TagOverride?) -> String {
+        if let ov = override, ov.albumTitle != nil {
             return ArtworkStore.albumKey(for: DatabaseStore.applyingFields(ov, to: item)) ?? ""
         }
         if let folder = folderAlbumName(for: item),
