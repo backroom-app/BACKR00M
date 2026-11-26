@@ -18,6 +18,7 @@ enum StartPlayback {
 
     static func firstIndex(in items: [MediaItem], shuffled: Bool,
                            isMissing: (MediaItem) -> Bool) -> Int {
-        shuffled ? Int.random(in: 0..<items.count) : 0
+        let playable = items.indices.filter { !isMissing(items[$0]) }
+        return (shuffled ? playable.randomElement() : playable.first) ?? 0
     }
 }
