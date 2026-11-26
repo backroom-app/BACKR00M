@@ -839,6 +839,11 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
+    private static func retire(_ item: MediaItem, writes: DownloadBatchWrites) {
+        stashRetiredStreamRow(item)
+        writes.retiredIDs.insert(item.id)
+    }
+
     nonisolated static func takeRetiredStreamRows(matching ids: [String]) -> [MediaItem] {
         guard !ids.isEmpty else { return [] }
         return remapLock.withLock { _ in
@@ -1111,7 +1116,7 @@ final class OfflineDownloadManager: ObservableObject {
         let anyCopy = Self.localURL(forRemoteID: item.id)
         if let done = destination == .favorites ? anyCopy : Self.libraryURL(forRemoteID: item.id) {
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: done))
-            if item.source.isStream { writes?.retiredIDs.insert(item.id) }
+            if item.source.isStream, let writes { Self.retire(item, writes: writes) }
             return done
         }
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
@@ -1249,10 +1254,10 @@ final class OfflineDownloadManager: ObservableObject {
                 try? FileManager.default.removeItem(at: replacedFavoriteCopy)
             }
             if destination == .library, item.source.isStream {
-                Self.stashRetiredStreamRow(item)
                 if let writes {
-                    writes.retiredIDs.insert(item.id)
+                    Self.retire(item, writes: writes)
                 } else {
+                    Self.stashRetiredStreamRow(item)
                     DatabaseStore.deleteFromDatabase(itemIDs: [item.id], cancellingDownloads: false)
                 }
             }
