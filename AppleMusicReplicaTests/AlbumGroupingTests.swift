@@ -414,4 +414,23 @@ final class AlbumGroupingTests: XCTestCase {
         XCTAssertEqual(forward.map(\.artworkURL), backward.map(\.artworkURL))
         XCTAssertEqual(forward.first { $0.title == "Order Tie" }?.artistName, "Beta Band, Alpha Band")
     }
+
+    private func file(_ path: String) -> MediaItem {
+        MediaItem(id: UUID().uuidString, title: "Song", artistName: "Artist", albumTitle: nil,
+                  albumArtistName: nil, duration: 180, artworkURL: nil,
+                  source: .localFile(fileURL: URL(fileURLWithPath: path)))
+    }
+
+    func testFolderNamesComeOnlyFromInsideTheMusicFolderWhateverItsSpelling() {
+        let root = DatabaseStore.folder.path
+        let spellings = [root, DatabaseStore.canonicalLocalPath(root)]
+        for base in spellings {
+            XCTAssertNil(MediaLibrary.folderAlbumName(for: file(base + "/loose.m4a")), base)
+            XCTAssertEqual(MediaLibrary.folderAlbumName(for: file(base + "/Album/a.m4a")), "Album", base)
+            XCTAssertNil(MediaLibrary.folderAlbumArtist(for: file(base + "/Album/a.m4a")), base)
+            XCTAssertEqual(MediaLibrary.folderAlbumArtist(for: file(base + "/Artist/Album/a.m4a")), "Artist", base)
+        }
+        XCTAssertNil(MediaLibrary.folderAlbumName(for: file("/tmp/elsewhere/a.m4a")))
+        XCTAssertNil(MediaLibrary.folderAlbumArtist(for: file("/tmp/elsewhere/deeper/a.m4a")))
+    }
 }
