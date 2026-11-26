@@ -29,7 +29,7 @@ final class PlaybackResolver {
         discardAfter: 365 * 24 * 60 * 60
     ))
     private let registry = ModuleRegistry.shared
-    private nonisolated static let matchRulesVersion = 2
+    private nonisolated static let matchRulesVersion = 3
 
     private init() {}
 
@@ -180,8 +180,7 @@ final class PlaybackResolver {
 
         var score = 0
         score += queryTitle.intersection(candidateTitle).count
-        score += queryArtist.intersection(candidateArtist).count * 2
-        score += queryArtist.intersection(candidateTitle).count * 2
+        score += queryArtist.intersection(candidateArtist.union(candidateTitle)).count * 2
 
         let queried = queryTitle.union(queryArtist)
         for word in candidateTitle where Self.versionNoise.contains(word) && !queried.contains(word) {
