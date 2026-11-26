@@ -14,11 +14,12 @@ expect(FavoritesFile.key(forEntry: "module.tidal:123"), "module.tidal:123", "a s
 expect(FavoritesFile.key(forEntry: FavoritesFile.entry(forKey: "local./tmp/x.mp3")), "local./tmp/x.mp3", "a path outside the app folder survives")
 
 let keys: Set<String> = ["local.Documents/B/b.mp3", "local.Documents/A/a.flac", "catalog.42"]
-let data = FavoritesFile.encode(keys: keys)
+let data = try FavoritesFile.encode(keys: keys)
 expect(FavoritesFile.decode(data), keys, "the file reads back the same favorites")
 let text = String(decoding: data, as: UTF8.self)
 expect(text.contains("\"A/a.flac\""), true, "the file is a plain list of paths a person can read")
 expect(text.contains("\\/"), false, "slashes are not escaped")
+expect(text, "[\n  \"A/a.flac\",\n  \"B/b.mp3\",\n  \"catalog.42\"\n]", "the saved bytes are a sorted, indented list")
 expect(FavoritesFile.decode(Data("not json".utf8)) == nil, true, "a broken file is not read as no favorites")
 
 if failures > 0 { exit(1) }
