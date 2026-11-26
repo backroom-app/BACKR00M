@@ -6,14 +6,6 @@ import os
 final class SpotifyClient: ObservableObject {
     static let shared = SpotifyClient()
 
-    struct Track: Sendable {
-        let id: String
-        let title: String
-        let artist: String
-        let album: String?
-        let duration: TimeInterval?
-    }
-
     @Published private(set) var lastError: String?
 
     private struct TokenResponse: Decodable {
@@ -25,12 +17,8 @@ final class SpotifyClient: ObservableObject {
         struct Tracks: Decodable { let items: [Item]? }
         struct Item: Decodable {
             struct Artist: Decodable { let name: String? }
-            struct Album: Decodable { let name: String? }
-            let id: String
             let name: String?
             let artists: [Artist]?
-            let album: Album?
-            let duration_ms: Int?
         }
         let tracks: Tracks?
     }
@@ -41,7 +29,7 @@ final class SpotifyClient: ObservableObject {
 
     private init() {}
 
-    func ranking(for query: String, limit: Int = 25) async -> [String] {
+    func ranking(for query: String, limit: Int) async -> [String] {
         guard SpotifySettings.shared.isConfigured else { return [] }
         let tracks = await search(query, limit: limit)
         guard !tracks.isEmpty else { return [] }
@@ -55,7 +43,7 @@ final class SpotifyClient: ObservableObject {
         return keys
     }
 
-    func search(_ query: String, limit: Int = 25) async -> [Track] {
+    private func search(_ query: String, limit: Int) async -> [(title: String, artist: String)] {
         guard let data = await request(
             path: "v1/search",
             query: [
@@ -72,17 +60,11 @@ final class SpotifyClient: ObservableObject {
         lastError = nil
 
         return (decoded.tracks?.items ?? []).map { item in
-            Track(
-                id: item.id,
-                title: item.name ?? "",
-                artist: (item.artists ?? []).compactMap(\.name).joined(separator: ", "),
-                album: item.album?.name,
-                duration: item.duration_ms.map { Double($0) / 1000 }
-            )
+            (title: item.name ?? "", artist: (item.artists ?? []).compactMap(\.name).joined(separator: ", "))
         }
     }
 
-    func invalidateToken() {
+    private func invalidateToken() {
         token = nil
         tokenExpiry = nil
     }
@@ -96,27 +78,33 @@ final class SpotifyClient: ObservableObject {
 
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.timeoutInterval = 8
+        guard let (data, status) = await send(request) else { return nil }
+        switch status {
+        case 200...299:
+            return data
+        case 401:
+            invalidateToken()
+            record("Spotify rejected the credentials.")
+            return nil
+        case 429:
+            record("Spotify is rate limiting this app.")
+            return nil
+        default:
+            record("Spotify returned HTTP \(status).")
+            return nil
+        }
+    }
 
+    private func send(_ request: URLRequest) async -> (data: Data, status: Int)? {
+        var request = request
+        request.timeoutInterval = 8
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse else { return nil }
-            switch http.statusCode {
-            case 200...299:
-                return data
-            case 401:
-                // Token died mid-flight (revoked key, or a clock skew past
-                // expiry): drop it and let the caller's next attempt re-mint.
-                invalidateToken()
-                record("Spotify rejected the credentials.")
-                return nil
-            case 429:
-                record("Spotify is rate limiting this app.")
-                return nil
-            default:
-                record("Spotify returned HTTP \(http.statusCode).")
+            guard let http = response as? HTTPURLResponse else {
+                record("Couldn't reach Spotify.")
                 return nil
             }
+            return (data, http.statusCode)
         } catch {
             record("Couldn't reach Spotify.")
             return nil
@@ -124,8 +112,7 @@ final class SpotifyClient: ObservableObject {
     }
 
     func connect() async -> Bool {
-        token = nil
-        tokenExpiry = nil
+        invalidateToken()
         return await accessToken() != nil
     }
 
@@ -133,10 +120,9 @@ final class SpotifyClient: ObservableObject {
         if let token, let expiry = tokenExpiry, expiry > Date() { return token }
         if let inFlight = tokenTask { return await inFlight.value }
 
-        let task = Task<String?, Never> { [weak self] in
-            guard let self else { return nil }
-            let minted = await self.mintToken()
-            await MainActor.run { [weak self] in self?.tokenTask = nil }
+        let task = Task {
+            let minted = await mintToken()
+            tokenTask = nil
             return minted
         }
         tokenTask = task
@@ -154,29 +140,21 @@ final class SpotifyClient: ObservableObject {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.setValue("Basic \(credentials)", forHTTPHeaderField: "Authorization")
         request.httpBody = Data("grant_type=client_credentials".utf8)
-        request.timeoutInterval = 8
-
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-                let status = (response as? HTTPURLResponse)?.statusCode ?? -1
-                record(status == 400 || status == 401
-                       ? "Spotify rejected the Client ID or Secret."
-                       : "Spotify sign-in failed (HTTP \(status)).")
-                return nil
-            }
-            guard let decoded = try? JSONDecoder().decode(TokenResponse.self, from: data) else {
-                record("Unexpected token response from Spotify.")
-                return nil
-            }
-            lastError = nil
-            token = decoded.access_token
-            tokenExpiry = Date().addingTimeInterval(TimeInterval(max(decoded.expires_in - 60, 30)))
-            return decoded.access_token
-        } catch {
-            record("Couldn't reach Spotify.")
+        guard let (data, status) = await send(request) else { return nil }
+        guard (200...299).contains(status) else {
+            record(status == 400 || status == 401
+                   ? "Spotify rejected the Client ID or Secret."
+                   : "Spotify sign-in failed (HTTP \(status)).")
             return nil
         }
+        guard let decoded = try? JSONDecoder().decode(TokenResponse.self, from: data) else {
+            record("Unexpected token response from Spotify.")
+            return nil
+        }
+        lastError = nil
+        token = decoded.access_token
+        tokenExpiry = Date().addingTimeInterval(TimeInterval(max(decoded.expires_in - 60, 30)))
+        return decoded.access_token
     }
 
     private func record(_ message: String) {
