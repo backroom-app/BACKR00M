@@ -135,10 +135,7 @@ enum ArtistLogo {
                          artistID: String) async -> URL? {
         guard template.host?.hasSuffix("mzstatic.com") == true else { return nil }
         let height = max(1, sourceHeight ?? 314)
-        let raw = template.absoluteString.removingPercentEncoding ?? template.absoluteString
-        let filled = raw
-            .replacingOccurrences(of: "{w}x{h}{c}.{f}", with: "1200x\(height)bb.png")
-        guard let url = URL(string: filled) else { return nil }
+        guard let url = SearchHTTP.filled(template.absoluteString, width: 1200, height: height, format: "png") else { return nil }
         guard let (data, response) = try? await URLSession.shared.data(from: url),
               let http = response as? HTTPURLResponse,
               http.statusCode == 200,
@@ -232,16 +229,19 @@ enum SearchHTTP {
         return URL(string: text)
     }
 
+    static func filled(_ template: String, width: Int, height: Int, format: String = "jpg") -> URL? {
+        let decoded = template.removingPercentEncoding ?? template
+        return URL(string: decoded
+            .replacingOccurrences(of: "{w}", with: String(width))
+            .replacingOccurrences(of: "{h}", with: String(height))
+            .replacingOccurrences(of: "{c}", with: "bb")
+            .replacingOccurrences(of: "{f}", with: format))
+    }
+
     static func artworkSized(_ raw: String?, to size: Int) -> URL? {
         guard var text = raw, !text.isEmpty else { return nil }
-        if text.contains("{w}") || text.contains("{h}")
-            || text.contains("%7Bw%7D") || text.contains("%7Bh%7D") {
-            text = text.replacingOccurrences(of: "{w}", with: "\(size)")
-                .replacingOccurrences(of: "{h}", with: "\(size)")
-                .replacingOccurrences(of: "%7Bw%7D", with: "\(size)")
-                .replacingOccurrences(of: "%7Bh%7D", with: "\(size)")
-                .replacingOccurrences(of: "%7bW%7d", with: "\(size)")
-            return URL(string: text)
+        if let decoded = text.removingPercentEncoding, decoded.contains("{w}") || decoded.contains("{h}") {
+            return filled(decoded, width: size, height: size)
         }
         guard let range = text.range(of: "[0-9]{1,5}x[0-9]{1,5}[a-z]{2}\\.(jpg|jpeg|png|webp)",
                                      options: [.regularExpression, .backwards]) else {

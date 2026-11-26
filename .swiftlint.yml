@@ -195,6 +195,14 @@ custom_rules:
     match_kinds: [comment, doccomment]
     message: "No code comments. Name or type the code instead."
     severity: error
+  one_artwork_template:
+    name: "Hand-filled artwork template"
+    regex: "\\{[whcf]\\}|%7[Bb][wWhH]%7[Dd]"
+    included: "Backend/(Search|Modules|Create|Support)/"
+    excluded: "Backend/Search/SearchProvider\\.swift"
+    match_kinds: [string]
+    message: "Fill Apple artwork templates with SearchHTTP.filled (SearchProvider.swift)."
+    severity: error
   one_html_text:
     name: "Hand-decoded web text"
     regex: "&(amp|quot|lt|gt|apos|#39|#x27);"
