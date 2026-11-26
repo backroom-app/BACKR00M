@@ -481,26 +481,7 @@ final class AnimatedArtworkService {
         return output
     }
 
-    nonisolated private static func pruneCache(in folder: URL, limit: Int = 200_000_000) {
-        let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
-        guard let files = try? FileManager.default.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: keys
-        ) else { return }
-
-        var entries: [(url: URL, size: Int, date: Date)] = []
-        var total = 0
-        for file in files {
-            let values = try? file.resourceValues(forKeys: Set(keys))
-            let size = values?.fileSize ?? 0
-            total += size
-            entries.append((file, size, values?.contentModificationDate ?? .distantPast))
-        }
-        guard total > limit else { return }
-
-        for entry in entries.sorted(by: { $0.date < $1.date }) {
-            guard total > limit else { continue }
-            try? FileManager.default.removeItem(at: entry.url)
-            total -= entry.size
-        }
+    nonisolated private static func pruneCache(in folder: URL) {
+        FolderTrim.trim(folder, limit: 200_000_000)
     }
 }
