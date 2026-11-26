@@ -25,6 +25,16 @@ final class ModuleEngineTests: XCTestCase {
                                                              sourceURL: URL(string: "https://example.invalid/no-id.js")!))
     }
 
+    func testStreamLinkMustBeAWebAddress() async throws {
+        let id = "test-file-link-\(UUID().uuidString)"
+        _ = try ModuleEngine.shared.install(
+            script: "return { id: '\(id)', searchTracks: function () { return { tracks: [] }; }, getTrackStreamUrl: function () { return { streamUrl: 'file:///private/var/mobile/x.m4a' }; } };",
+            sourceURL: URL(string: "https://example.invalid/\(id).js")!)
+        defer { ModuleEngine.shared.remove(moduleID: id) }
+        let result = try? await ModuleEngine.shared.streamURL(moduleID: id, trackID: "1", quality: "HIGH")
+        XCTAssertNil(result)
+    }
+
     func testModuleFetchesKeepTheirOwnCookies() {
         let storage = ModuleEngine.moduleFetchConfiguration.httpCookieStorage
         XCTAssertNotNil(storage)
