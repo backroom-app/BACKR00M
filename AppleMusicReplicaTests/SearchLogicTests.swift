@@ -299,4 +299,14 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertNotEqual(CatalogMerge.matchKey(title: "Song (Pt. 2)", artist: "Artist"),
                           CatalogMerge.matchKey(title: "Song", artist: "Artist"))
     }
+
+    func testSearchErrorsReadPlainly() {
+        let shown = [SearchError.badStatus(503), .malformed("itunes lookup"), .timedOut, .unavailable("Apple Music")]
+            .map { $0.errorDescription ?? "" }
+        for text in shown {
+            XCTAssertFalse(text.contains("HTTP") || text.contains("503") || text.contains("itunes") || text.contains("Unexpected"), text)
+            XCTAssertTrue(text.hasSuffix("."), text)
+            XCTAssertEqual(text.first?.isUppercase, true, text)
+        }
+    }
 }
