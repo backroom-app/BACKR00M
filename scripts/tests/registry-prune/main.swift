@@ -18,5 +18,12 @@ expect(RegistryPrune.keepingLive(registry, liveKeys: live),
 expect(RegistryPrune.keepingLive(registry, liveKeys: []), registry,
        "an empty library never wipes the covers")
 
+func expectList(_ actual: [String], _ expected: [String], _ name: String) {
+    if actual != expected { print("FAIL \(name): got \(actual), expected \(expected)"); failures += 1 }
+}
+expectList(RegistryPrune.listed(["b", "old", "a"], withRows: ["a", "b"]), ["a", "b"],
+           "the artwork list shows only albums with songs, in key order")
+expectList(RegistryPrune.listed(["old"], withRows: []), [], "an album with no songs is not listed")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: registry prune")
