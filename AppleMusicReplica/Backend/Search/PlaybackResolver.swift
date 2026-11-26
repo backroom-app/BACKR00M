@@ -153,14 +153,15 @@ final class PlaybackResolver {
     func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack? {
         var best: (track: ModuleTrack, score: Int)?
         let queryTitle = tokens(item.title)
-        for candidate in candidates where queryTitle.isEmpty || !queryTitle.isDisjoint(with: tokens(candidate.title)) {
+        for candidate in candidates
+        where (queryTitle.isEmpty || !queryTitle.isDisjoint(with: tokens(candidate.title)))
+            && sharesArtist(catalog: item, candidate: candidate) {
             let score = matchScore(catalog: item, candidate: candidate)
             if score > (best?.score ?? Int.min) {
                 best = (candidate, score)
             }
         }
-        guard let best, best.score >= 3,
-              sharesArtist(catalog: item, candidate: best.track) else { return nil }
+        guard let best, best.score >= 3 else { return nil }
         return best.track
     }
 
