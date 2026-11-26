@@ -24,4 +24,18 @@ final class ApplePlaylistTests: XCTestCase {
     func testParseWithoutHeaderOrSongsIsNil() {
         XCTAssertNil(ApplePlaylistStore.parse(page(#"{"data":[{"data":{"sections":[]}}]}"#), id: "pl.1"))
     }
+
+    func testHeaderWithoutReadableSongsIsNil() {
+        let json = #"{"data":[{"data":{"sections":["#
+            + #"{"id":"playlist-detail-header-section - a","items":[{"title":"Hits"}]},"#
+            + #"{"id":"track-list - b","items":[{"contentDescriptor":{"kind":"song"}}]}]}}]}"#
+        XCTAssertNil(ApplePlaylistStore.parse(page(json), id: "pl.1"))
+    }
+
+    func testVideoOnlyPlaylistIsReadable() {
+        let json = #"{"data":[{"data":{"sections":["#
+            + #"{"id":"playlist-detail-header-section - a","items":[{"title":"Clips"}]},"#
+            + #"{"id":"track-list - b","items":[{"contentDescriptor":{"kind":"musicVideo","identifiers":{"storeAdamID":"9"}}}]}]}}]}"#
+        XCTAssertEqual(ApplePlaylistStore.parse(page(json), id: "pl.1")?.trackIDs, [])
+    }
 }
