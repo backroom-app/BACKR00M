@@ -338,8 +338,17 @@ final class CreateService: ObservableObject {
         _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": Self.reportReason(reason)])
     }
 
+    nonisolated static let reportLimit = 1000
+
     nonisolated static func reportReason(_ text: String) -> String {
-        String(text.prefix(1000))
+        var kept = ""
+        var used = 0
+        for character in text {
+            used += character.unicodeScalars.count
+            guard used <= reportLimit else { break }
+            kept.append(character)
+        }
+        return kept
     }
 
     func createDrop(title: String) async throws -> Drop {
