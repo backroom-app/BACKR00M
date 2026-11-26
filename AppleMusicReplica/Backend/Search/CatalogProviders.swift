@@ -54,6 +54,7 @@ struct ITunesProvider: SearchProvider {
             title: title,
             artist: MediaItem.artistOrUnknown(entry.string("artistName")),
             album: entry.string("collectionName"),
+            albumArtist: entry.string("collectionArtistName"),
             duration: entry.int("trackTimeMillis").map { TimeInterval($0) / 1000 },
             artworkURL: artwork(entry),
             streamURL: streamURL,
