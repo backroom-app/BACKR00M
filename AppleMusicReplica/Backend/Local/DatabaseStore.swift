@@ -76,10 +76,13 @@ enum DatabaseStore {
     static func canonicalOverrides(_ raw: [String: TagOverride]) -> [String: TagOverride] {
         var map: [String: TagOverride] = [:]
         map.reserveCapacity(raw.count)
-        for (k, v) in raw {
+        for (k, v) in raw.sorted(by: { $0.key < $1.key }) where canonicalOverrideKey(k) != k {
             let ck = canonicalOverrideKey(k)
             if let held = map[ck], held.filledFieldCount >= v.filledFieldCount { continue }
             map[ck] = v
+        }
+        for (k, v) in raw where canonicalOverrideKey(k) == k {
+            map[k] = v
         }
         return map
     }
