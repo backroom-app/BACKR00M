@@ -569,14 +569,13 @@ enum DatabaseStore {
     }
 
     static func rowsKeptByRegenerate(_ entries: [String: StoredEntry]) -> [String: StoredEntry] {
-        [:]
+        entries.filter { !$0.value.item.source.isLocalFile }
     }
 
     static func regenerateDatabase() {
         ArtworkStore.wipeExtractedFiles()
-        decodedByPath.withLock { decodedByPath in
-            databaseFile.remove()
-            decodedByPath = nil
+        dbWriteLock.withLock { _ in
+            persist(entries: rowsKeptByRegenerate(loadEntries()))
         }
     }
 }
