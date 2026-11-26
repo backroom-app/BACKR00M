@@ -422,7 +422,16 @@ enum AppleArtistPageFetch {
         return out
     }
 
-    static func parseTopSongs(_ html: String) -> [String] {
+    static func topSongsSegment(_ html: String) -> String {
+        let heads = headings(in: html)
+        guard let n = heads.firstIndex(where: { $0.name.lowercased() == "top songs" }) else { return html }
+        let start = html.index(html.startIndex, offsetBy: heads[n].end)
+        let end = n + 1 < heads.count ? html.index(html.startIndex, offsetBy: heads[n + 1].pos) : html.endIndex
+        return String(html[start..<end])
+    }
+
+    static func parseTopSongs(_ page: String) -> [String] {
+        let html = topSongsSegment(page)
         var out: [String] = []
         var i = html.startIndex
         while let a = html.range(of: "<a", range: i..<html.endIndex) {
