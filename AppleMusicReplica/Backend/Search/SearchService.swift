@@ -144,6 +144,7 @@ final class SearchService: ObservableObject {
             defer { appleTask.cancel() }
             async let spotifyOrder = SpotifyClient.shared.ranking(for: query, limit: limit)
             async let appleSuggestions = AppleSearchSuggestions.shared.suggestions(for: query)
+            async let albumHits = self.albumFanOut(query: query, limit: limit)
 
             let t0 = CFAbsoluteTimeGetCurrent()
             func lap(_ step: String) { amrTimingLog("search \(step) at \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
@@ -179,7 +180,6 @@ final class SearchService: ObservableObject {
             } onCancel: { appleTask.cancel() }
             lap("appleOrder")
             guard !Task.isCancelled else { return }
-            async let albumHits = self.albumFanOut(query: query, limit: limit)
             lap("rankedRows")
 
             let spotify = await spotifyOrder
