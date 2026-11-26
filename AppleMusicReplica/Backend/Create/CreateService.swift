@@ -223,15 +223,14 @@ final class CreateService: ObservableObject {
 
     func signOut(purge: Bool = true) {
         let token = session?.accessToken
-        let email = session?.email
         session = nil
         if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
             Task { _ = try? await URLSession.shared.data(for: req) }
         }
-        if purge { purgeLocalCreateData(artist: email) }
+        if purge { purgeLocalCreateData() }
     }
 
-    func purgeLocalCreateData(artist email: String?) {
+    func purgeLocalCreateData() {
         let player = MusicBackend.shared.player
         let isCreate: (MediaItem) -> Bool = { $0.source.isCreateTrack }
 
@@ -263,7 +262,6 @@ final class CreateService: ObservableObject {
             removeDownloadedCopy(of: item)
             LibraryState.shared.apply(.favorite(item, false))
         }
-        if let email { MusicBackend.shared.scrobbleService.dropPending(artist: email) }
     }
 
     private func removeDownloadedCopy(of item: MediaItem) {
