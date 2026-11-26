@@ -195,15 +195,7 @@ enum ArtworkStore {
     }
 
     private static func folderKeyArtist(for item: MediaItem) -> String? {
-        guard let url = item.localFileURL,
-              url.path.hasPrefix(DatabaseStore.folder.path) else { return nil }
-        let albumFolder = url.deletingLastPathComponent()
-        guard albumFolder.path != DatabaseStore.folder.path else { return nil }
-        let artistFolder = albumFolder.deletingLastPathComponent()
-        guard artistFolder.path != DatabaseStore.folder.path else { return nil }
-        let name = artistFolder.lastPathComponent.trimmingCharacters(
-            in: .whitespacesAndNewlines)
-        return name.isEmpty ? nil : name
+        MediaLibrary.folderAlbumArtist(for: item)
     }
 
     static func reconcileArtwork(_ entries: inout [String: DatabaseStore.StoredEntry]) -> Bool {
