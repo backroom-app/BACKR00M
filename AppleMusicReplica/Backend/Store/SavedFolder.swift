@@ -31,10 +31,7 @@ final class SavedFolder<Value: Codable & Sendable>: Sendable {
         do {
             return try format.decode(data)
         } catch {
-            SavedFiles.log.error("\(name, privacy: .public) is unreadable: \(error.localizedDescription, privacy: .public)")
-            #if DEBUG
-            TouchLog.log("saved unreadable \(name)")
-            #endif
+            SavedFiles.report("saved unreadable \(name)", "\(name) is unreadable: \(error.localizedDescription)")
             return nil
         }
     }
@@ -91,10 +88,7 @@ final class SavedFolder<Value: Codable & Sendable>: Sendable {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                 try data.write(to: target, options: .atomic)
             } catch {
-                SavedFiles.log.error("\(target.lastPathComponent, privacy: .public) was not saved: \(error.localizedDescription, privacy: .public)")
-                #if DEBUG
-                TouchLog.log("saved write failed \(target.lastPathComponent)")
-                #endif
+                SavedFiles.report("saved write failed \(target.lastPathComponent)", "\(target.lastPathComponent) was not saved: \(error.localizedDescription)")
             }
         }
     }

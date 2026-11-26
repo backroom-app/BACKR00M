@@ -35,10 +35,7 @@ final class StoreDisk<Key: StoreKey, Value: Codable & Sendable>: Sendable {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try data.write(to: fileURL(key), options: .atomic)
         } catch {
-            SavedFiles.log.error("\(self.directory.lastPathComponent, privacy: .public) cache was not saved: \(error.localizedDescription, privacy: .public)")
-            #if DEBUG
-            TouchLog.log("cache write failed \(directory.lastPathComponent)")
-            #endif
+            SavedFiles.report("cache write failed \(directory.lastPathComponent)", "\(directory.lastPathComponent) cache was not saved: \(error.localizedDescription)")
         }
     }
 

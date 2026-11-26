@@ -73,7 +73,6 @@ final class FileDefaults: @unchecked Sendable {
     }
     func removeObject(forKey key: String) { set(nil, forKey: key) }
 
-    func flush() { file.flush() }
 }
 
 @propertyWrapper

@@ -49,19 +49,29 @@ enum SavedMoveLog {
 
 enum SavedFiles {
     static let log = Logger(subsystem: "AppleMusicReplica", category: "SavedFile")
+
+    static func report(_ short: String, _ detail: String) {
+        log.error("\(detail, privacy: .public)")
+        #if DEBUG
+        TouchLog.log(short)
+        #endif
+    }
 }
 
-final class SavedFile<Value>: @unchecked Sendable {
+final class SavedFile<Value>: Sendable {
+    private struct State {
+        var memory: Value?
+        var isLoaded = false
+        var pending: Value?
+        var isQueued = false
+    }
+
     let url: URL
     let backupURL: URL
     private let format: SavedFileFormat<Value>
     private let registered: Bool
-    private let lock = NSLock()
-    private let diskLock = NSLock()
-    private var memory: Value?
-    private var isLoaded = false
-    private var pending: Value?
-    private var isQueued = false
+    private let state = Locked(State())
+    private let disk = Locked(())
 
     convenience init(_ name: String, format: SavedFileFormat<Value>) {
         self.init(url: DatabaseStore.folder.appendingPathComponent(name),
@@ -77,67 +87,55 @@ final class SavedFile<Value>: @unchecked Sendable {
     }
 
     var value: Value? {
-        lock.lock(); defer { lock.unlock() }
-        return loaded()
-    }
-
-    func preload() {
-        DispatchQueue.global(qos: .userInitiated).async { _ = self.value }
+        state.withLock { loaded(&$0) }
     }
 
     func save(_ value: Value) {
-        lock.lock()
-        isLoaded = true
-        memory = value
-        let start = stage(value)
-        lock.unlock()
-        if start { startWrite() }
-    }
-
-    @discardableResult
-    func update<Result>(default empty: @autoclosure () -> Value, _ body: (inout Value) throws -> Result) rethrows -> Result {
-        lock.lock()
-        var current = loaded() ?? empty()
-        memory = nil
-        let result: Result
-        do {
-            result = try body(&current)
-        } catch {
-            memory = current
-            lock.unlock()
-            throw error
+        let start = state.withLock { s in
+            s.isLoaded = true
+            s.memory = value
+            return Self.stage(value, in: &s)
         }
-        memory = current
-        let start = stage(current)
-        lock.unlock()
         if start { startWrite() }
-        return result
     }
 
-    func flush() { Work.io.flushBlocking() }
+    func update(default empty: @autoclosure () -> Value, _ body: (inout Value) -> Void) {
+        let start = state.withLock { s in
+            var current = loaded(&s) ?? empty()
+            s.memory = nil
+            body(&current)
+            s.memory = current
+            return Self.stage(current, in: &s)
+        }
+        if start { startWrite() }
+    }
 
     func reload() {
-        diskLock.lock(); defer { diskLock.unlock() }
-        lock.lock(); defer { lock.unlock() }
-        memory = pending
-        isLoaded = pending != nil
+        disk.withLock { _ in
+            state.withLock { s in
+                s.memory = s.pending
+                s.isLoaded = s.pending != nil
+            }
+        }
     }
 
     func remove() {
-        diskLock.lock(); defer { diskLock.unlock() }
-        lock.lock(); defer { lock.unlock() }
-        pending = nil
-        memory = nil
-        isLoaded = true
-        try? FileManager.default.removeItem(at: url)
+        disk.withLock { _ in
+            state.withLock { s in
+                s.pending = nil
+                s.memory = nil
+                s.isLoaded = true
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
     }
 
-    private func loaded() -> Value? {
-        if !isLoaded {
-            memory = read()
-            isLoaded = true
+    private func loaded(_ s: inout State) -> Value? {
+        if !s.isLoaded {
+            s.memory = read()
+            s.isLoaded = true
         }
-        return memory
+        return s.memory
     }
 
     private func read() -> Value? {
@@ -146,25 +144,19 @@ final class SavedFile<Value>: @unchecked Sendable {
             return try format.decode(data)
         } catch {
             let name = url.lastPathComponent
-            guard let backup = try? Data(contentsOf: backupURL), let value = try? format.decode(backup) else {
-                SavedFiles.log.error("\(name, privacy: .public) is unreadable and has no readable backup: \(error.localizedDescription, privacy: .public)")
-                #if DEBUG
-                TouchLog.log("saved unreadable \(name)")
-                #endif
-                return nil
+            if let backup = try? Data(contentsOf: backupURL), let value = try? format.decode(backup) {
+                SavedFiles.report("saved read backup \(name)", "\(name) is unreadable, loaded the backup copy: \(error.localizedDescription)")
+                return value
             }
-            SavedFiles.log.error("\(name, privacy: .public) is unreadable, loaded the backup copy: \(error.localizedDescription, privacy: .public)")
-            #if DEBUG
-            TouchLog.log("saved read backup \(name)")
-            #endif
-            return value
+            SavedFiles.report("saved unreadable \(name)", "\(name) is unreadable and has no readable backup: \(error.localizedDescription)")
+            return nil
         }
     }
 
-    private func stage(_ value: Value) -> Bool {
-        pending = value
-        guard !isQueued else { return false }
-        isQueued = true
+    private static func stage(_ value: Value, in s: inout State) -> Bool {
+        s.pending = value
+        guard !s.isQueued else { return false }
+        s.isQueued = true
         return true
     }
 
@@ -184,31 +176,30 @@ final class SavedFile<Value>: @unchecked Sendable {
             if ms >= 50 { TouchLog.log("saved slow \(url.lastPathComponent) \(ms)ms") }
         }
         #endif
-        diskLock.lock(); defer { diskLock.unlock() }
-        lock.lock()
-        let next = pending
-        pending = nil
-        isQueued = false
-        lock.unlock()
-        guard let next else { return }
-        let token = Activity.begin(.saving, "", .url(url))
-        defer { Activity.end(token) }
-        do {
-            let data = try format.encode(next)
-            if registered {
-                try AppDataRegistry.write(data, to: url)
-            } else {
-                let fm = FileManager.default
-                try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try data.write(to: url, options: .atomic)
-                try fm.createDirectory(at: backupURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try data.write(to: backupURL, options: .atomic)
+        disk.withLock { _ in
+            let next = state.withLock { s -> Value? in
+                let next = s.pending
+                s.pending = nil
+                s.isQueued = false
+                return next
             }
-        } catch {
-            SavedFiles.log.error("\(self.url.lastPathComponent, privacy: .public) was not saved: \(error.localizedDescription, privacy: .public)")
-            #if DEBUG
-            TouchLog.log("saved write failed \(self.url.lastPathComponent)")
-            #endif
+            guard let next else { return }
+            let token = Activity.begin(.saving, "", .url(url))
+            defer { Activity.end(token) }
+            do {
+                let data = try format.encode(next)
+                if registered {
+                    try AppDataRegistry.write(data, to: url)
+                } else {
+                    let fm = FileManager.default
+                    try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try data.write(to: url, options: .atomic)
+                    try fm.createDirectory(at: backupURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try data.write(to: backupURL, options: .atomic)
+                }
+            } catch {
+                SavedFiles.report("saved write failed \(url.lastPathComponent)", "\(url.lastPathComponent) was not saved: \(error.localizedDescription)")
+            }
         }
     }
 }
