@@ -145,6 +145,11 @@ extension MediaItem {
     var displayAlbum: String { Self.nonBlank(albumTitle) ?? Self.unknownAlbum }
     var displayAlbumArtist: String { Self.nonBlank(albumArtistName) ?? displayArtist }
     var coverArtist: String { albumArtistName ?? artistName }
+
+    var remoteIDs: [String] {
+        guard case .catalogTrack(_, let trackID, _) = source, trackID != id else { return [id] }
+        return [id, trackID]
+    }
 }
 
 struct LyricWord: Identifiable, Hashable, Sendable, Codable {
