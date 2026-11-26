@@ -2,7 +2,7 @@ import XCTest
 @testable import Backroom
 
 final class AudioEnvelopeTests: XCTestCase {
-    private let envelope = AudioEnvelope(hop: 0.1, low: [0, 1], mid: [1, 0], high: [0.5, 0.5],
+    private let envelope = AudioEnvelope(secondsPerSample: 0.1, low: [0, 1], mid: [1, 0], high: [0.5, 0.5],
                                          rawRMS: 0, rawPeak: 0, waveformBars: [])
 
     func testPowersInterpolatesBetweenSamples() {
@@ -15,12 +15,12 @@ final class AudioEnvelopeTests: XCTestCase {
     }
 
     func testPowersOfEmptyEnvelopeIsZero() {
-        let empty = AudioEnvelope(hop: 0.1, low: [], mid: [], high: [], rawRMS: 0, rawPeak: 0, waveformBars: [])
+        let empty = AudioEnvelope(secondsPerSample: 0.1, low: [], mid: [], high: [], rawRMS: 0, rawPeak: 0, waveformBars: [])
         XCTAssertEqual(empty.powers(at: 1), .zero)
     }
 
     func testBarsScaleFromFloorToOne() {
-        let bars = AudioEnvelope.buildBars(from: [0, 0.25, 1, 1])
+        let bars = AudioEnvelope.scrubberBars(from: [0, 0.25, 1, 1])
         XCTAssertEqual(bars.count, 68)
         XCTAssertEqual(bars[0], 0.18, accuracy: 0.001)
         XCTAssertEqual(bars[17], 0.59, accuracy: 0.001)
