@@ -114,7 +114,7 @@ final class ModuleEngine {
             DispatchQueue.main.async { callbackBox.value.call(withArguments: answer) }
         }
         let nativeGet: @convention(block) (String, JSValue) -> Void = { key, callback in
-            storage(key, callback) { full in [NSNull(), (defaults.string(forKey: full) ?? "") as NSString] }
+            storage(key, callback) { full in [NSNull(), defaults.string(forKey: full).map { $0 as Any } ?? NSNull()] }
         }
         context.setObject(nativeGet, forKeyedSubscript: "__nativeGet" as NSString)
 
@@ -329,7 +329,7 @@ final class ModuleEngine {
               return new Promise(function (resolve, reject) {
                 __nativeGet(String(key), function (err, value) {
                   if (err && err !== null) { reject(new Error(String(err))); return; }
-                  resolve(value === '' || value == null ? null : value);
+                  resolve(value == null ? null : value);
                 });
               });
             },
