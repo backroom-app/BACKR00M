@@ -26,7 +26,7 @@ enum LyricsService {
     }
     static let availability = Availability()
 
-    static func cachedLyrics(for track: MediaItem) -> StoreLookup<Lyrics?> {
+    private static func cachedLyrics(for track: MediaItem) -> StoreLookup<Lyrics?> {
         if let pinned = lyricOverride(for: track) { return .fresh(pinned) }
         return sheets.cached(track.id)
     }
@@ -96,19 +96,19 @@ enum LyricsService {
         if case .localFile = track.source, let embedded = await embeddedLyrics(track) {
             return embedded
         }
-        if let saved = loadAutoSavedLyrics(for: track) {
+        if let saved = loadAutoSavedLyrics(forID: track.id) {
             return saved
         }
         if track.localFileURL != nil,
-           !(FileDefaults.shared.object(forKey: "AMRModFetchOfflineLyrics") as? Bool ?? true) { return nil }
+           !ModSettings.shared.fetchOfflineLyrics { return nil }
         return await moduleSheets(track, mode: "best").first
     }
 
-    static func savedLyrics(for track: MediaItem) async -> Lyrics? {
+    private static func savedLyrics(for track: MediaItem) async -> Lyrics? {
         if let pinned = lyricOverride(for: track) { return pinned }
         if case .localFile(let url) = track.source, let sidecar = sidecar(for: url) { return sidecar }
         if case .localFile = track.source, let embedded = await embeddedLyrics(track) { return embedded }
-        return loadAutoSavedLyrics(for: track)
+        return loadAutoSavedLyrics(forID: track.id)
     }
 
     static func libraryLyricsIndex() async -> [LyricIndexEntry] {
@@ -121,7 +121,6 @@ enum LyricsService {
         }
         return index
     }
-
 
     static func candidates(for track: MediaItem) async -> [Lyrics] {
         var out: [Lyrics] = []
@@ -140,7 +139,7 @@ enum LyricsService {
     static nonisolated func groupCandidates(_ sheets: [Lyrics]) -> [Lyrics] {
         var groups: [Lyrics] = []
         for var sheet in sheets {
-            if let i = groups.firstIndex(where: { lyricSimilarity($0, sheet) >= 0.9 }) {
+            if let i = groups.firstIndex(where: { isSameSheet($0, sheet) }) {
                 if !sheet.source.isEmpty, !groups[i].source.isEmpty,
                    groups[i].source != sheet.source,
                    !groups[i].altSources.contains(sheet.source) {
@@ -155,6 +154,10 @@ enum LyricsService {
             }
         }
         return groups
+    }
+
+    static nonisolated func isSameSheet(_ a: Lyrics, _ b: Lyrics) -> Bool {
+        lyricSimilarity(a, b) >= 0.9
     }
 
     static nonisolated func lyricSimilarity(_ a: Lyrics, _ b: Lyrics) -> Double {
@@ -222,7 +225,6 @@ enum LyricsService {
         availability.resolved()
     }
 
-
     private static let lyricFiles = SavedFolder<Lyrics>(
         directory: DatabaseStore.folder.appendingPathComponent("Lyrics", isDirectory: true))
 
@@ -237,7 +239,7 @@ enum LyricsService {
         return String(format: "lyrics_%016llx", hash)
     }
 
-    static func autoSaveLyrics(_ sheet: Lyrics, for track: MediaItem, forceSidecarOverwrite: Bool = false) {
+    private static func autoSaveLyrics(_ sheet: Lyrics, for track: MediaItem, forceSidecarOverwrite: Bool = false) {
         guard !sheet.lines.isEmpty else { return }
         lyricFiles.save(sheet, as: lyricFileName(for: track.id))
         if case .localFile(let audioURL) = track.source {
@@ -247,10 +249,6 @@ enum LyricsService {
                 try? lrcText.write(to: lrcURL, atomically: true, encoding: .utf8)
             }
         }
-    }
-
-    private static func loadAutoSavedLyrics(for track: MediaItem) -> Lyrics? {
-        loadAutoSavedLyrics(forID: track.id)
     }
 
     private static func loadAutoSavedLyrics(forID id: String) -> Lyrics? {
@@ -351,7 +349,6 @@ enum LyricsService {
         return parsed.lines.isEmpty ? nil : parsed
     }
 
-
     private static func embeddedLyrics(_ track: MediaItem) async -> Lyrics? {
         guard case .localFile(let url) = track.source else { return nil }
         let asset = AVURLAsset(url: url)
@@ -384,7 +381,6 @@ enum LyricsService {
         return nil
     }
 
-
     static nonisolated func stripVersionTag(_ raw: String) -> String {
         var out = raw
         out = out.replacingOccurrences(of: #"[\(\[{]\s*v\s*\d+\s*[\)\]}]"#,
@@ -412,58 +408,6 @@ enum LyricsService {
                                           options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
-
-    static nonisolated func versionGroupKey(title: String, artist: String) -> String {
-        func fold(_ s: String) -> String {
-            sanitizeTrackQuery(s)
-                .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-                .lowercased()
-                .filter { $0.isLetter || $0.isNumber }
-        }
-        return fold(title) + "|" + fold(artist)
-    }
-
-    static nonisolated func versionNumber(of title: String) -> Int {
-        let pattern = #"v\s*(\d+)"#
-        guard let range = title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) else {
-            return 0
-        }
-        let digits = title[range].filter(\.isNumber)
-        return Int(digits) ?? 0
-    }
-
-
-    static func hasOfflineLyrics(for track: MediaItem) -> Bool {
-        if case .localFile(let url) = track.source,
-           FileManager.default.fileExists(
-               atPath: url.deletingPathExtension().appendingPathExtension("lrc").path) {
-            return true
-        }
-        return lyricFiles.exists(lyricFileName(for: track.id))
-    }
-
-    static func prefetchMissingLibraryLyrics(_ tracks: [MediaItem], limit: Int = 120) {
-        let missing = tracks.filter {
-            sheets.cached($0.id).value == nil && !hasOfflineLyrics(for: $0)
-        }
-        guard !missing.isEmpty else { return }
-        Task {
-            var budget = min(limit, missing.count)
-            await withTaskGroup(of: Void.self) { group in
-                var iterator = missing.makeIterator()
-                for _ in 0..<min(4, budget) {
-                    guard let next = iterator.next() else { break }
-                    group.addTask { _ = await lyrics(for: next) }
-                }
-                while await group.next() != nil {
-                    budget -= 1
-                    guard budget > 0, let next = iterator.next() else { break }
-                    group.addTask { _ = await lyrics(for: next) }
-                }
-            }
-        }
-    }
-
 
     private static func moduleSheets(_ track: MediaItem, mode: String) async -> [Lyrics] {
         let query: [String: Any] = [
@@ -512,26 +456,10 @@ enum LyricsService {
         return id
     }
 
-
-
-
     private static nonisolated func normalized(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
     }
-
-    private static let titleVariantWords: Set<String> = [
-        "remix", "feat", "featuring", "with", "live", "version", "edit",
-        "explicit", "clean", "radio", "demo", "acoustic", "instrumental",
-        "bonus", "deluxe", "extended", "pt", "part", "mix", "bootleg",
-        "cover", "karaoke", "sped", "slowed", "reverb", "interlude",
-    ]
-
-
-
-
-
-
 
     static nonisolated func parseLRC(_ text: String) -> Lyrics {
         var lines: [LyricLine] = []
@@ -559,7 +487,6 @@ enum LyricsService {
         }
         return Lyrics(lines: lines)
     }
-
 
     @MainActor
     enum GeniusMeanings {
@@ -610,7 +537,6 @@ enum LyricsService {
                     return Referent(fragment: fragment, meaning: meaning)
                 }
         }
-
 
         private nonisolated static let maxWindow = 4
 
