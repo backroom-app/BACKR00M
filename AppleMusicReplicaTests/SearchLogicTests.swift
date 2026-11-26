@@ -20,6 +20,13 @@ final class SearchLogicTests: XCTestCase {
         )
     }
 
+    func testStorefrontFollowsTheCountry() {
+        XCTAssertEqual(AppleStorefront.code(region: "GB"), "gb")
+        XCTAssertEqual(AppleStorefront.code(region: "JP"), "jp")
+        XCTAssertEqual(AppleStorefront.code(region: nil), "us")
+        XCTAssertEqual(AppleStorefront.code(region: "001"), "us")
+    }
+
     func testTopSongsOrderIgnoresFeaturedCredit() {
         let alpha = song("Alpha")
         let beta = song("Beta (feat. Someone)")
