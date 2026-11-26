@@ -719,7 +719,7 @@ final class SearchService: ObservableObject {
     }
 
     nonisolated private static func describe(_ error: Error) -> String {
-        if error is CancellationError { return "cancelled" }
+        if error.isCancellation { return "cancelled" }
         if error is Work.DeadlinePassed { return SearchError.timedOut.errorDescription ?? "error" }
         if let searchError = error as? SearchError {
             return searchError.errorDescription ?? "error"

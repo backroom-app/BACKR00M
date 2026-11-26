@@ -114,7 +114,7 @@ final class SpotifyClient: ObservableObject {
             }
             return (data, http.statusCode)
         } catch {
-            record("Couldn't reach Spotify.")
+            if !error.isCancellation { record("Couldn't reach Spotify.") }
             return nil
         }
     }
