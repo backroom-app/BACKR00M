@@ -501,7 +501,7 @@ final class ModuleEngine {
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
-        Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
+        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
     }
 
     func streamURL(moduleID: String, trackID: String, quality: String?) async throws -> ModuleStreamResult {
