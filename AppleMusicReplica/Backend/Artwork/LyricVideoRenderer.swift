@@ -991,8 +991,11 @@ final class LyricVideoStore {
 
     nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) -> URL? {
         let url = folder.appendingPathComponent("\(LyricClipRenderer.safe(trackID))-cover.jpg")
-        if FileManager.default.fileExists(atPath: url.path) { return url }
-        guard let artURL, let data = try? Data(contentsOf: artURL) else { return nil }
+        if FileManager.default.fileExists(atPath: url.path) {
+            if UIImage(contentsOfFile: url.path) != nil { return url }
+            try? FileManager.default.removeItem(at: url)
+        }
+        guard let artURL, let data = try? Data(contentsOf: artURL), UIImage(data: data) != nil else { return nil }
         try? data.write(to: url, options: .atomic)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
