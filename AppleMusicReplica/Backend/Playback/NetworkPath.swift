@@ -2,7 +2,7 @@ import Foundation
 import Network
 
 enum NetworkPath {
-    private static let expensive = Locked(false)
+    private static let expensive = Locked<Bool?>(false)
     private static let lane = Work.Lane("app.amr.network-path")
     private static let monitor = NWPathMonitor()
     private static let watching: Void = {
@@ -21,8 +21,8 @@ enum NetworkPath {
         monitor.start(queue: lane.queue)
     }()
 
-    static func mayPreload(wifiOnly: Bool, metered: Bool) -> Bool {
-        !(wifiOnly && metered)
+    static func mayPreload(wifiOnly: Bool, metered: Bool?) -> Bool {
+        !(wifiOnly && (metered ?? false))
     }
 
     static func mayPreload(wifiOnly: Bool) -> Bool {
