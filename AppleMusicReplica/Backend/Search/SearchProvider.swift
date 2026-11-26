@@ -191,6 +191,16 @@ enum SearchError: LocalizedError {
     }
 }
 
+extension URLComponents {
+    var plusSafeQuery: String? { percentEncodedQuery }
+
+    var plusSafeURL: URL? {
+        var copy = self
+        copy.percentEncodedQuery = plusSafeQuery
+        return copy.url
+    }
+}
+
 enum SearchHTTP {
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral

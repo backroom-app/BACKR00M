@@ -169,7 +169,7 @@ final class AppleSearchRanking {
     private func scrape(_ query: String) async -> Snapshot? {
         var components = URLComponents()
         components.queryItems = [URLQueryItem(name: "term", value: query)]
-        guard let q = components.percentEncodedQuery,
+        guard let q = components.plusSafeQuery,
               let html = await ModuleRegistry.shared.webPage("us/search?\(q)") else { return nil }
         return Self.snapshot(in: html)
     }

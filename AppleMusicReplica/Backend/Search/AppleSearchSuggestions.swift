@@ -38,7 +38,7 @@ final class AppleSearchSuggestions {
     private func fetch(query: String) async -> [String]? {
         var components = URLComponents()
         components.queryItems = Self.queryItems(for: query, language: language)
-        guard let q = components.percentEncodedQuery,
+        guard let q = components.plusSafeQuery,
               let data = await ModuleRegistry.shared.ampGet("\(storefront)/search/suggestions?\(q)") else { return nil }
         return Self.terms(in: data)
     }

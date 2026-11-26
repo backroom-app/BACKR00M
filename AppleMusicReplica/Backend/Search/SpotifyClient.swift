@@ -94,7 +94,7 @@ final class SpotifyClient: ObservableObject {
 
         var components = URLComponents(string: "https://api.spotify.com/\(path)")
         components?.queryItems = query
-        guard let url = components?.url else { return nil }
+        guard let url = components?.plusSafeURL else { return nil }
 
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
