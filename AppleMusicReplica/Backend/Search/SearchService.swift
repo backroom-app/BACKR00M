@@ -566,7 +566,7 @@ final class SearchService: ObservableObject {
         let combined = order.flatMap { results[$0] ?? [] }
         guard !combined.isEmpty else { return ([], [:], []) }
 
-        let merged = CatalogMerge.merge(combined, query: query)
+        let merged = CatalogMerge.merge(combined)
         let contributing = order.filter { !(results[$0]?.isEmpty ?? true) }
         let songs = demoteVariants(rank(merged.rows, query: query, ranking: ranking), query: query)
 
