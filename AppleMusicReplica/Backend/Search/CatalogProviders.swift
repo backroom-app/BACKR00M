@@ -284,9 +284,7 @@ enum AppleArtistPageFetch {
         guard let u = seg.range(of: "\"url\":\"https://") else { return nil }
         let rest = String(seg[u.upperBound...].prefix(400))
         guard let end = rest.firstIndex(of: "\"") else { return nil }
-        var template = "https://" + String(rest[..<end])
-        template = template.replacingOccurrences(of: "{w}x{h}{c}.{f}", with: "1080x1080bb.jpg")
-        return URL(string: template)
+        return SearchHTTP.filled("https://" + String(rest[..<end]), width: 1080, height: 1080)
     }
 
     /// The artist page's own backdrop, read out of the SSR payload
@@ -309,20 +307,18 @@ enum AppleArtistPageFetch {
             for section in sections
             where (section["id"] as? String)?.contains("ArtistDetailHeader") == true {
                 guard let item = (section["items"] as? [[String: Any]])?.first else { continue }
-                let wide = filled(item["wideArtwork"], size: "1600x800bb.jpg")
-                let square = filled(item["colorBackdropArtwork"] ?? item["artwork"],
-                                    size: "1200x1200bb.jpg")
+                let wide = filled(item["wideArtwork"], width: 1600, height: 800)
+                let square = filled(item["colorBackdropArtwork"] ?? item["artwork"], width: 1200, height: 1200)
                 return wide ?? square
             }
         }
         return nil
     }
 
-    static func filled(_ raw: Any?, size: String) -> URL? {
+    static func filled(_ raw: Any?, width: Int, height: Int) -> URL? {
         guard let dictionary = (raw as? [String: Any])?["dictionary"] as? [String: Any],
               let template = dictionary["url"] as? String else { return nil }
-        let decoded = template.removingPercentEncoding ?? template
-        return URL(string: decoded.replacingOccurrences(of: "{w}x{h}{c}.{f}", with: size))
+        return SearchHTTP.filled(template, width: width, height: height)
     }
 
     static func parseArtistLogo(_ html: String) -> (template: URL?, height: Int?) {
