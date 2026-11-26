@@ -346,20 +346,17 @@ enum DatabaseStore {
                 if hits.count == 1 { ov = hits[0] }
             }
         }
-        var customArtURL = item.artworkURL
-        if let ov {
-            if let artPath = ov.customArtworkPath, !artPath.isEmpty,
-               let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath)) {
-                if FileManager.default.fileExists(atPath: url.path) {
-                    customArtURL = url
-                }
-            }
-        }
-        customArtURL = ArtworkStore.rebasedArtworkURL(customArtURL)
         var out = item
-        out.artworkURL = customArtURL
+        out.artworkURL = ArtworkStore.rebasedArtworkURL(item.artworkURL)
         guard let ov else { return out }
-        return applyingFields(ov, to: out)
+        return applyingFields(ov, to: applyingCustomArtwork(ov, to: out))
+    }
+
+    static func applyingCustomArtwork(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
+        guard let artPath = ov.customArtworkPath, !artPath.isEmpty,
+              let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath)),
+              FileManager.default.fileExists(atPath: url.path) else { return item }
+        return item.withArtwork(url)
     }
 
     static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
