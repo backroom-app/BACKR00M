@@ -672,15 +672,33 @@ final class OfflineDownloadManager: ObservableObject {
             guard map.removeValue(forKey: remoteID) != nil else { return }
             storeRemap(map)
         }
+        forgetJobs([remoteID])
     }
 
     nonisolated static func forgetDownload(localPath: String) {
         guard !localPath.isEmpty else { return }
-        remapLock.withLock { _ in
+        let forgotten = remapLock.withLock { _ -> Set<String> in
             let map = loadRemap()
             let kept = map.filter { $0.value != localPath }
-            guard kept.count != map.count else { return }
+            guard kept.count != map.count else { return [] }
             storeRemap(kept)
+            return Set(map.keys).subtracting(kept.keys)
+        }
+        forgetJobs(forgotten)
+    }
+
+    private nonisolated static func forgetJobs(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { shared.dropJobs(ids) }
+        } else {
+            Task { @MainActor in shared.dropJobs(ids) }
+        }
+    }
+
+    private func dropJobs(_ ids: Set<String>) {
+        jobsLock.withLock { _ in
+            for id in ids { jobs.removeValue(forKey: id) }
         }
     }
 
@@ -1039,16 +1057,20 @@ final class OfflineDownloadManager: ObservableObject {
                     OfflineDownloadManager.shared.updateProgress(id: itemID, fraction: fraction)
                 }
             }
-            let savedURL: URL
-            if let preloaded {
-                try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
-                try FileManager.default.copyReplacing(from: preloaded, to: destURL)
-                savedURL = destURL
-            } else if gated {
-                savedURL = try await RangedDownload.download(from: streamURL, to: destURL, progress: onProgress)
-            } else {
-                savedURL = try await TrackDownloader.download(from: streamURL, to: destURL, progress: onProgress)
+            let transfer = Task<URL, Error> {
+                if let preloaded {
+                    try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
+                    try FileManager.default.copyReplacing(from: preloaded, to: destURL)
+                    return destURL
+                } else if gated {
+                    return try await RangedDownload.download(from: streamURL, to: destURL, progress: onProgress)
+                } else {
+                    return try await TrackDownloader.download(from: streamURL, to: destURL, progress: onProgress)
+                }
             }
+            transfers[item.id] = transfer
+            defer { if transfers[item.id] == transfer { transfers[item.id] = nil } }
+            let savedURL = try await transfer.value
 
             if Self.isRemovedFromLibrary(item.id) {
                 try? FileManager.default.removeItem(at: savedURL)
@@ -1141,7 +1163,11 @@ final class OfflineDownloadManager: ObservableObject {
             }
             return savedURL
         } catch {
-            setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription))
+            if Self.isRemovedFromLibrary(item.id) {
+                clearJobs([item.id])
+            } else {
+                setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription))
+            }
             return nil
         }
     }
@@ -1217,6 +1243,15 @@ final class OfflineDownloadManager: ObservableObject {
             return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic)
         })
         Task { @MainActor in shared.clearJobs(ids) }
+    }
+
+    private var transfers: [String: Task<URL, Error>] = [:]
+
+    func cancel(ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        Self.cancelDownloads(ids: ids)
+        for id in ids { transfers.removeValue(forKey: id)?.cancel() }
+        clearJobs(ids)
     }
 
     nonisolated static func uncancel(ids: [String]) {
