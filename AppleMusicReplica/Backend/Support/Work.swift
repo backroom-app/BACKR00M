@@ -85,6 +85,27 @@ enum Work {
         }
     }
 
+    static func value<T: Sendable>(of task: Task<T, Never>, within limit: Duration) async -> T? {
+        let pending = Locked<CheckedContinuation<T?, Never>?>(nil)
+        return await withCheckedContinuation { continuation in
+            pending.set(continuation)
+            let finish: @Sendable (T?) -> Void = { value in
+                pending.withLock { waiting in
+                    waiting?.resume(returning: value)
+                    waiting = nil
+                }
+            }
+            let timer = Task {
+                try? await Task.sleep(for: limit)
+                finish(nil)
+            }
+            Task {
+                finish(await task.value)
+                timer.cancel()
+            }
+        }
+    }
+
     static func watchMainThread(
         limit: TimeInterval,
         interval: TimeInterval,
