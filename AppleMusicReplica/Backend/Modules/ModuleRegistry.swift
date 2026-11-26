@@ -112,17 +112,17 @@ final class ModuleRegistry: ObservableObject {
         guard let script = String(data: data, encoding: .utf8) else {
             throw ModuleError.loadFailed("Downloaded file isn't UTF-8 text.")
         }
-        let info = try engine.install(script: script, sourceURL: url)
+        let prepared = try engine.prepare(script: script, sourceURL: url)
+        let info = prepared.info
         guard !ModuleMoves.blocked(url: url.absoluteString, moduleID: info.moduleID) else {
-            engine.remove(moduleID: info.moduleID)
             throw ModuleError.loadFailed("This module isn't available in Backroom.")
         }
         do {
             try saveScript(info.moduleID, script)
         } catch {
-            engine.remove(moduleID: info.moduleID)
             throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
         }
+        engine.activate(prepared)
         Self.recordsFile.update(default: []) { records in
             records.removeAll { $0.moduleID == info.moduleID }
             records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID))

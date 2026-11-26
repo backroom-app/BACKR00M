@@ -11,7 +11,7 @@ final class ModuleEngine {
     private var moduleObjects: [String: JSValue] = [:]
     private var contexts: [String: JSContext] = [:]
 
-    @MainActor private final class ModuleRuntime {
+    @MainActor fileprivate final class ModuleRuntime {
         var prefix: String?
         var timers: [Int: DispatchWorkItem] = [:]
         var nextTimerID = 1
@@ -315,11 +315,29 @@ final class ModuleEngine {
         }
     }
 
-    func prepare(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
-        try install(script: rawScript, sourceURL: sourceURL)
+    struct Prepared {
+        let info: ModuleInfo
+        fileprivate let object: JSValue
+        fileprivate let context: JSContext
+        fileprivate let runtime: ModuleRuntime
     }
 
     func install(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
+        activate(try prepare(script: rawScript, sourceURL: sourceURL))
+    }
+
+    @discardableResult
+    func activate(_ module: Prepared) -> ModuleInfo {
+        let moduleID = module.info.moduleID
+        let origin = SHA256.hash(data: Data(module.info.sourceURL.absoluteString.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
+        module.runtime.prefix = "\(moduleID)@\(origin)."
+        moduleObjects[moduleID] = module.object
+        contexts[moduleID] = module.context
+        runtimes.updateValue(module.runtime, forKey: moduleID)?.stop()
+        return module.info
+    }
+
+    func prepare(script rawScript: String, sourceURL: URL) throws -> Prepared {
         let code = Self.unwrapModuleScript(rawScript)
         let namespace = ModuleRuntime()
         let context = makeContext(namespace: namespace)
@@ -385,12 +403,7 @@ final class ModuleEngine {
             throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
 
-        let origin = SHA256.hash(data: Data(sourceURL.absoluteString.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
-        namespace.prefix = "\(moduleID)@\(origin)."
-        moduleObjects[moduleID] = result
-        contexts[moduleID] = context
-        runtimes.updateValue(namespace, forKey: moduleID)?.stop()
-        return ModuleInfo(
+        let info = ModuleInfo(
             moduleID: moduleID,
             name: name,
             version: result.text("version") ?? "0",
@@ -400,6 +413,7 @@ final class ModuleEngine {
             sourceURL: sourceURL,
             settings: Self.settings(from: result.objectForKeyedSubscript("settings"))
         )
+        return Prepared(info: info, object: result, context: context, runtime: namespace)
     }
 
     private static func capabilities(of object: JSValue) -> [String] {
