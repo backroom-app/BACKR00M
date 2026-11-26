@@ -85,7 +85,7 @@ final class ModuleRegistry: ObservableObject {
                      kind: "Source", roles: [.streaming],
                      source: "backroom-app/streaming (GitHub)",
                      description: "YouTube Music search with direct audio playback + download support.",
-                     url: URL(string: "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js")!,
+                     url: URL(string: ModuleMoves.youtubeMusicDirect)!,
                      verified: true),
         CatalogEntry(name: "Web Catalog",
                      kind: "Web", roles: [.catalog, .lyrics, .trackers],
