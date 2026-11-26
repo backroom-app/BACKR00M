@@ -150,7 +150,7 @@ final class AnimatedArtworkService {
 
     private static let albumMotionKey = "AMRAlbumMotion.v1"
     private static var enabled: Bool {
-        ModSettings.shared.animatedCovers && PlaybackCoordinator.preferredAnimatedArtworkKey != nil
+        PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
     private var noMotion: [String: Date] = [:]
     private static let missLifetime: TimeInterval = 15 * 60
