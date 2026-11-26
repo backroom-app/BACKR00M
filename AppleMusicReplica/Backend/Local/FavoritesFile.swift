@@ -4,6 +4,7 @@ enum FavoritesFile {
     static let name = "Favorites.json"
     private static let localPrefix = "local."
     private static let documentsPrefix = "Documents/"
+    private static let streamedPrefixes = ["module.", "catalog.", "create.", "tracker.", "manual."]
 
     static func entry(forKey key: String) -> String {
         guard key.hasPrefix(localPrefix) else { return key }
@@ -17,11 +18,9 @@ enum FavoritesFile {
         return localPrefix + documentsPrefix + entry
     }
 
-    static let streamedPrefixes = ["module.", "catalog.", "create.", "tracker.", "manual."]
-
-    static func encode(keys: Set<String>) -> Data {
+    static func encode(keys: Set<String>) throws -> Data {
         let entries = keys.map(entry(forKey:)).sorted()
-        return (try? JSONSerialization.data(withJSONObject: entries, options: [.prettyPrinted, .withoutEscapingSlashes])) ?? Data("[]".utf8)
+        return try JSONSerialization.data(withJSONObject: entries, options: [.prettyPrinted, .withoutEscapingSlashes])
     }
 
     static func decode(_ data: Data) -> Set<String>? {

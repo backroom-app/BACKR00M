@@ -3,7 +3,7 @@ import Foundation
 
 extension FavoritesFile {
     static let format = SavedFileFormat<Set<String>>(
-        encode: { FavoritesFile.encode(keys: $0) },
+        encode: { try FavoritesFile.encode(keys: $0) },
         decode: { data in
             guard let keys = FavoritesFile.decode(data) else { throw SavedFileUnreadable() }
             return keys
