@@ -105,4 +105,15 @@ final class LibraryFirstScreenTests: XCTestCase {
         XCTAssertEqual(shelf.albums.map(\.year), full.map(\.year))
         XCTAssertFalse(full.allSatisfy { $0.year == nil })
     }
+
+    func testCoverPathKeepsItsPrivateSpellingAcrossTheSave() {
+        let spelled = URL(fileURLWithPath: "/private\(oldHome)/Documents/Artwork/a.jpg", isDirectory: false)
+        let key = LibraryFirstScreen.artworkKey(spelled, home: oldHome)
+        XCTAssertEqual(LibraryFirstScreen.artworkURL(key, home: newHome)?.path, "/private\(newHome)/Documents/Artwork/a.jpg")
+        let short = URL(fileURLWithPath: "\(oldHome)/Documents/Artwork/b.jpg", isDirectory: false)
+        XCTAssertEqual(LibraryFirstScreen.artworkURL(LibraryFirstScreen.artworkKey(short, home: oldHome), home: newHome)?.path,
+                       "\(newHome)/Documents/Artwork/b.jpg")
+        XCTAssertEqual(LibraryFirstScreen.artworkURL("~/Documents/Artwork/c.jpg", home: newHome)?.path,
+                       "\(newHome)/Documents/Artwork/c.jpg")
+    }
 }
