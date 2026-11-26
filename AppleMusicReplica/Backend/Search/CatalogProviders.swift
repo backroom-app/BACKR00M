@@ -447,6 +447,7 @@ enum AppleArtistPageFetch {
     static func parseCards(_ seg: String) -> [ApplePageCard] {
         var out: [ApplePageCard] = []
         var seen = Set<String>()
+        let starts = cardStarts(in: seg)
         var i = seg.startIndex
         while let a = seg.range(of: "<a", range: i..<seg.endIndex) {
             guard let tagEnd = seg.range(of: ">", range: a.lowerBound..<seg.endIndex) else { break }
@@ -467,8 +468,9 @@ enum AppleArtistPageFetch {
             guard let close = seg.range(of: "</a>", range: tagEnd.upperBound..<seg.endIndex) else { break }
             var title = HTMLText.plain(String(seg[tagEnd.upperBound..<close.lowerBound]))
             let linkEnd = close.upperBound
+            let slice = cardSlice(at: a.lowerBound, starts: starts, in: seg)
             if title.isEmpty {
-                let ahead = String(seg[linkEnd..<seg.index(linkEnd, offsetBy: min(3000, seg.distance(from: linkEnd, to: seg.endIndex)))])
+                let ahead = slice.endIndex > linkEnd ? String(seg[linkEnd..<slice.endIndex]) : ""
                 if let t = firstMatch(ahead, start: "product-lockup__title", end: "</").map(HTMLText.plain),
                    !t.isEmpty { title = t }
                 else if let t = firstMatch(ahead, start: "vertical-video-title", end: "</a>").map(HTMLText.plain),
@@ -479,14 +481,11 @@ enum AppleArtistPageFetch {
                 continue
             }
             seen.insert(href)
-            let lo = seg.index(a.lowerBound, offsetBy: -min(4000, seg.distance(from: seg.startIndex, to: a.lowerBound)))
-            let hi = seg.index(linkEnd, offsetBy: min(6000, seg.distance(from: linkEnd, to: seg.endIndex)))
-            let window = String(seg[lo..<hi])
+            let window = String(slice)
             let card = String(seg[a.lowerBound..<linkEnd])
-            let forwardWindow = String(seg[a.lowerBound..<hi])
             out.append(ApplePageCard(
                 title: title,
-                subtitle: subtitle(near: forwardWindow),
+                subtitle: subtitle(near: window),
                 artworkURL: artwork(near: card) ?? artwork(near: window),
                 url: URL(string: href),
                 isExplicit: window.contains("explicit-badge") || window.lowercased().contains("aria-label=\"explicit"),
@@ -495,6 +494,17 @@ enum AppleArtistPageFetch {
             i = linkEnd
         }
         return out
+    }
+
+    static func cardStarts(in seg: String) -> [String.Index] {
+        let items = seg.ranges(of: #/<li class="(?:shelf-grid__list-item|grid-item)[ "]/#).map(\.lowerBound)
+        return items.isEmpty ? seg.ranges(of: "<a ").map(\.lowerBound) : items
+    }
+
+    static func cardSlice(at index: String.Index, starts: [String.Index], in seg: String) -> Substring {
+        let from = starts.last { $0 <= index } ?? seg.startIndex
+        let to = starts.first { $0 > index } ?? seg.endIndex
+        return seg[from..<to]
     }
 
     static func storeID(from href: String) -> String? {
