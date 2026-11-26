@@ -62,7 +62,7 @@ final class ModSettings: ObservableObject {
         }
     }
 
-    static func applyWindowTint() {
+    private static func applyWindowTint() {
         let tint = UIColor(accent)
         UIWindow.appearance().tintColor = tint
         for scene in UIApplication.shared.connectedScenes {
@@ -135,10 +135,8 @@ final class ModSettings: ObservableObject {
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         hideToolbarBackground = defaults.bool(forKey: Key.hideToolbarBackground)
-        defaults.removeObject(forKey: "AMRConnectedSearchTab")
         accentColor = Self.accent
         Self.applyWindowTint()
-        defaults.removeObject(forKey: "AMRHideRedesign")   // the old red/blue switch
         waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
         autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)
         let savedWindow = defaults.object(forKey: Key.preloadWindow) as? Int ?? 5
