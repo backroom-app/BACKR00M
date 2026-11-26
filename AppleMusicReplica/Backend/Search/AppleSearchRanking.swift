@@ -13,7 +13,7 @@ final class AppleSearchRanking {
         var isEmpty: Bool { appleIDs.isEmpty && keys.isEmpty }
 
         func preferring(_ other: [String]) -> Order {
-            other.isEmpty ? self : Order(appleIDs: appleIDs, keys: other)
+            other.isEmpty ? self : Order(appleIDs: [], keys: other)
         }
 
         func position(appleID: String?, key: String) -> Int? {
