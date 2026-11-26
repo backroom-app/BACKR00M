@@ -585,7 +585,12 @@ final class ModuleEngine {
         return context
     }
 
-    func moduleObject(_ moduleID: String) throws -> JSValue {
+    func text(moduleID: String, key: String) -> String? {
+        guard let value = moduleObjects[moduleID]?.objectForKeyedSubscript(key), value.isString else { return nil }
+        return value.toString()
+    }
+
+    private func moduleObject(_ moduleID: String) throws -> JSValue {
         guard let object = moduleObjects[moduleID] else {
             throw ModuleError.notInstalled(moduleID)
         }
