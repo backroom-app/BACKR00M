@@ -97,7 +97,10 @@ final class ModuleRegistry: ObservableObject {
     func installModule(from url: URL) async throws -> ModuleInfo {
         isBusy = true
         defer { isBusy = false }
-        let (data, _) = try await URLSession.shared.data(from: url)
+        let (data, response) = try await URLSession.shared.data(from: url)
+        if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
+            throw ModuleError.loadFailed(problem)
+        }
         guard let script = String(data: data, encoding: .utf8) else {
             throw ModuleError.loadFailed("Downloaded file isn't UTF-8 text.")
         }
