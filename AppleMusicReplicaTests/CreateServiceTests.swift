@@ -189,3 +189,16 @@ final class CreateAuthMessageTests: XCTestCase {
         XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Wrong email or password.")
     }
 }
+
+final class CreateReportTests: XCTestCase {
+    func testLongReportFitsTheServerLimit() {
+        let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"
+        let cut = CreateService.reportReason(String(repeating: family, count: 300))
+        XCTAssertLessThanOrEqual(cut.unicodeScalars.count, 1000)
+        XCTAssertFalse(cut.isEmpty)
+    }
+
+    func testShortReportIsKept() {
+        XCTAssertEqual(CreateService.reportReason("Not mine"), "Not mine")
+    }
+}

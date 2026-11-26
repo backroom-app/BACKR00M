@@ -335,7 +335,11 @@ final class CreateService: ObservableObject {
     }
 
     func report(trackID: String, reason: String) async throws {
-        _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": String(reason.prefix(1000))])
+        _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": Self.reportReason(reason)])
+    }
+
+    nonisolated static func reportReason(_ text: String) -> String {
+        String(text.prefix(1000))
     }
 
     func createDrop(title: String) async throws -> Drop {
