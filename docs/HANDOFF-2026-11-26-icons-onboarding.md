@@ -16,10 +16,8 @@ Open: ask the owner to save the cover to Downloads so the colours can be matched
 - Sources saved here: `brand/sky/` (`sky.py`, `eclipse.py` which runs on top of `sky.py` saved as `real.py`, sample points, sun rays). Guide: `brand/README.md`.
 - Owner rule: new file name for every try; never overwrite a picture they have seen; no unasked tweaks.
 
-## Profile picture
-- Chosen sky: `brand/backroom-pfp.png`. It is on GitHub (backroom-app) now.
-- Eclipse variant: owner likes version 1 of the first curved set, `~/Downloads/backroom-eclipse-warp1-1.png` ("i like 1", "its already clean asf"). Their one remark: a real eclipse does not spill light onto the moon that much. The blacker-moon version `backroom-eclipse-warp2-1.png` was shown beside it (`backroom-eclipse-old-vs-new.png`); waiting for the pick.
-- Not yet applied anywhere. Once the final one is picked: GitHub, Discord bot and server (other chat, told to hold), owner changes their own Discord picture, save in `brand/` and update the guide.
+## Profile picture (done)
+- Final: eclipse picture, `brand/backroom-pfp.png` (`~/Downloads/backroom-pfp-eclipse.png`). On GitHub. Sent to the Discord chat for the bot and server. The owner changes their own Discord picture.
 
 ## Other open items
 - Website: new iOS 27 icon saved, not published; owner has not answered whether to publish or push.
