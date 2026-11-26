@@ -496,7 +496,7 @@ enum AppleArtistPageFetch {
               let close = html.range(of: "</h2>", range: h.lowerBound..<html.endIndex),
               let tagEnd = html.range(of: ">", range: h.lowerBound..<close.lowerBound) {
             let inner = String(html[tagEnd.upperBound..<close.lowerBound])
-            let name = stripTags(inner).replacingOccurrences(of: "&amp;", with: "&").trimmingCharacters(in: .whitespacesAndNewlines)
+            let name = HTMLText.plain(inner)
             if !name.isEmpty {
                 out.append((html.distance(from: html.startIndex, to: h.lowerBound),
                             html.distance(from: html.startIndex, to: close.upperBound), name))
@@ -541,8 +541,7 @@ enum AppleArtistPageFetch {
             let hrefRest = tag[hrefStart.upperBound...]
             guard hrefRest.contains("music.apple.com") else { i = tagEnd.upperBound; continue }
             guard let close = html.range(of: "</a>", range: tagEnd.upperBound..<html.endIndex) else { break }
-            let title = stripTags(String(html[tagEnd.upperBound..<close.lowerBound]))
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let title = HTMLText.plain(String(html[tagEnd.upperBound..<close.lowerBound]))
             if !title.isEmpty, title.count < 120, !out.contains(title) { out.append(title) }
             i = close.upperBound
             if out.count >= 12 { break }
@@ -571,17 +570,14 @@ enum AppleArtistPageFetch {
             }
             if seen.contains(href) { i = tagEnd.upperBound; continue }
             guard let close = seg.range(of: "</a>", range: tagEnd.upperBound..<seg.endIndex) else { break }
-            var title = stripTags(String(seg[tagEnd.upperBound..<close.lowerBound]))
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            var title = HTMLText.plain(String(seg[tagEnd.upperBound..<close.lowerBound]))
             let linkEnd = close.upperBound
             if title.isEmpty {
                 let ahead = String(seg[linkEnd..<seg.index(linkEnd, offsetBy: min(3000, seg.distance(from: linkEnd, to: seg.endIndex)))])
-                if let t = firstMatch(ahead, start: "product-lockup__title", end: "</"),
+                if let t = firstMatch(ahead, start: "product-lockup__title", end: "</").map(HTMLText.plain),
                    !t.isEmpty { title = t }
-                else if let t = firstMatch(ahead, start: "vertical-video-title", end: "</a>"),
-                          !stripTags(t).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    title = stripTags(t).trimmingCharacters(in: .whitespacesAndNewlines)
-                }
+                else if let t = firstMatch(ahead, start: "vertical-video-title", end: "</a>").map(HTMLText.plain),
+                        !t.isEmpty { title = t }
             }
             if title.isEmpty || title == "Previous Page" || title == "Next Page" || title.count > 140 {
                 i = linkEnd
@@ -627,13 +623,13 @@ enum AppleArtistPageFetch {
     }
 
     static func subtitle(near window: String) -> String? {
-        if let t = firstMatch(window, start: "product-lockup__subtitle", end: "</"),
-           !stripTags(t).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return stripTags(t).trimmingCharacters(in: .whitespacesAndNewlines)
+        if let t = firstMatch(window, start: "product-lockup__subtitle", end: "</").map(HTMLText.plain),
+           !t.isEmpty {
+            return t
         }
-        if let t = firstMatch(window, start: "vertical-video-subtitle", end: "</p>") {
-            let clean = stripTags(t).trimmingCharacters(in: .whitespacesAndNewlines)
-            if !clean.isEmpty { return clean }
+        if let t = firstMatch(window, start: "vertical-video-subtitle", end: "</p>").map(HTMLText.plain),
+           !t.isEmpty {
+            return t
         }
         return nil
     }
@@ -644,14 +640,6 @@ enum AppleArtistPageFetch {
         let seg = String(s[a.upperBound..<b.lowerBound])
         guard let gt = seg.firstIndex(of: ">") else { return seg }
         return String(seg[seg.index(after: gt)...])
-    }
-
-    static func stripTags(_ s: String) -> String {
-        var out = s
-        while let a = out.firstIndex(of: "<"), let b = out[a...].firstIndex(of: ">") {
-            out.removeSubrange(a...b)
-        }
-        return out
     }
 }
 
@@ -667,5 +655,4 @@ extension Dictionary where Key == String, Value == Any {
         if let text = self[key] as? String { return Int(text) }
         return nil
     }
-
 }
