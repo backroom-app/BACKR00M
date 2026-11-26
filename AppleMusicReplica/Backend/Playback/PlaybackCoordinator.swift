@@ -960,14 +960,8 @@ final class PlaybackCoordinator: ObservableObject {
             if url.isFileURL { return .skip } // already offline
             // A skip before the file lands can still start from this resolved link.
             preloaded[track.id] = Preloaded(url: url, asset: nil, at: Date())
-            // googlevideo only serves closed byte ranges (itag 140 = AAC in MP4);
-            // everything else is a plain GET.
-            let gated = StreamAssetLoader.localURL(for: url) != nil
-            let dest = PreloadStore.destination(
-                for: track.id, ext: gated ? "m4a" : TrackDownloader.fileExtension(for: url))
-            let saved = gated
-                ? try await RangedDownload.download(from: url, to: dest)
-                : try await TrackDownloader.download(from: url, to: dest)
+            let dest = PreloadStore.destination(for: track.id, ext: SongDownload.fileExtension(for: url))
+            let saved = try await SongDownload.file(from: url, to: dest)
             // The window may have moved while this was downloading.
             guard cacheWanted.contains(where: { $0.id == track.id }) else {
                 PreloadStore.remove(saved)
