@@ -42,4 +42,28 @@ final class ModuleEngineTests: XCTestCase {
         let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")
         XCTAssertEqual(tracks.map(\.id), ["rejected"])
     }
+    func testOneModuleCannotCancelAnotherModulesTimer() async throws {
+        let a = "test-timer-a-\(UUID().uuidString)"
+        let b = "test-timer-b-\(UUID().uuidString)"
+        try install(a, searchBody: """
+        return new Promise(function (ok) { setTimeout(function () { ok({ tracks: [{ id: 'a', title: 'x', artist: 'y' }] }); }, 100); });
+        """)
+        try install(b, searchBody: """
+        for (var i = 0; i < 100000; i++) { clearTimeout(i); }
+        return { tracks: [] };
+        """)
+        defer {
+            ModuleEngine.shared.remove(moduleID: a)
+            ModuleEngine.shared.remove(moduleID: b)
+        }
+        let answered = expectation(description: "module A's timer fired")
+        let task = Task {
+            let tracks = try? await ModuleEngine.shared.searchTracks(moduleID: a, query: "q")
+            if tracks?.map(\.id) == ["a"] { answered.fulfill() }
+        }
+        await Task.yield()
+        _ = try await ModuleEngine.shared.searchTracks(moduleID: b, query: "q")
+        await fulfillment(of: [answered], timeout: 2)
+        task.cancel()
+    }
 }
