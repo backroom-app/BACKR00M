@@ -794,7 +794,7 @@ final class LyricVideoStore {
         }
         let clip = folder.appendingPathComponent(
             LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex))
-        sweepMastersIfNeeded()
+        sweepMastersIfNeeded(keeping: track.id)
         servingID = track.id
         ensureClip(track: track, lines: lines, index: index, motion: motion)
         if index + 1 < lines.count {
@@ -965,11 +965,18 @@ final class LyricVideoStore {
         return !LyricVideoRenderer.timeline(lyrics).isEmpty
     }
 
-    private func sweepMastersIfNeeded() {
+    private static let folderLimit = 200_000_000
+
+    private func sweepMastersIfNeeded(keeping trackID: String) {
         guard !sweptMasters else { return }
         sweptMasters = true
         let folder = folder
-        Work.later(.utility) { LyricClipRenderer.sweepMasters(in: folder) }
+        let playing = "\(LyricClipRenderer.safe(trackID))-"
+        let limit = Self.folderLimit
+        Work.later(.utility) {
+            LyricClipRenderer.sweepMasters(in: folder)
+            FolderTrim.trim(folder, limit: limit) { $0.lastPathComponent.hasPrefix(playing) }
+        }
     }
 
     /// A clip URL is only servable when the file is actually there: handing
@@ -1074,7 +1081,7 @@ final class LyricVideoStore {
         guard ModSettings.shared.lockScreenLyrics, lyrics.isSynced else { return }
         let lines = LyricVideoRenderer.timeline(lyrics)
         guard !lines.isEmpty else { return }
-        sweepMastersIfNeeded()
+        sweepMastersIfNeeded(keeping: track.id)
         ensureClip(track: track, lines: lines, index: 0, motion: motion)
         if lines.count > 1 {
             ensureClip(track: track, lines: lines, index: 1, motion: motion)
