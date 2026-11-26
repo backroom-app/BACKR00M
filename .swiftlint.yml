@@ -48,6 +48,18 @@ custom_rules:
     excluded: "MusicModels\\.swift"
     message: "Copy a track with `var out = item` and change what differs; listing fields drops new ones."
     severity: error
+  one_stream_check:
+    name: "Hand-spelled stream check"
+    regex: "isCatalogTrack\\s*\\|\\|\\s*[\\w.$]*isModuleTrack"
+    excluded: "MusicModels\\.swift"
+    message: "Use source.isStream (Backend/Models/MusicModels.swift)."
+    severity: error
+  one_cover_artist:
+    name: "Hand-spelled album artist fallback"
+    regex: "albumArtistName\\s*\\?\\?\\s*[\\w.?]*artistName"
+    excluded: "MusicModels\\.swift"
+    message: "Use MediaItem.coverArtist."
+    severity: error
   no_raw_color:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded color"

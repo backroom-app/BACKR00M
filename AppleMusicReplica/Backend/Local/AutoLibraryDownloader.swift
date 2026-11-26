@@ -155,7 +155,7 @@ final class AutoLibraryDownloader {
         let optedOut = Set(FileDefaults.shared.stringArray(forKey: Self.optOutKey) ?? [])
         let manager = OfflineDownloadManager.shared
         func consider(_ item: MediaItem) {
-            guard item.source.isCatalogTrack || item.source.isModuleTrack,
+            guard item.source.isStream,
                   !item.isMusicVideo,
                   !failed.contains(item.id),
                   // Deleted from the library (a playlist copy brought them back),
