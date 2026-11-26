@@ -203,13 +203,11 @@ final class AppleSearchSuggestions {
     }
 
     nonisolated static func plainMarkdown(_ html: String) -> String {
-        html.replacingOccurrences(of: "</?(i|em)>", with: "*", options: .regularExpression)
-            .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
-            .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
-            .replacingOccurrences(of: "&amp;", with: "&")
-            .replacingOccurrences(of: "&quot;", with: "\"")
-            .replacingOccurrences(of: "&#39;", with: "'")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        HTMLText.decodingEntities(
+            html.replacingOccurrences(of: "</?(i|em)>", with: "*", options: .regularExpression)
+                .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
+                .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        ).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     nonisolated static func facts(in data: Data) -> (born: String?, from: String?) {
