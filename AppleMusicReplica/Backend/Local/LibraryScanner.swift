@@ -357,6 +357,11 @@ enum LibraryScanner {
         return values?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
     }
 
+    static func isGenreIdentifier(_ identifier: String) -> Bool {
+        identifier.contains("genre") || identifier.contains("gnre")
+            || identifier.contains("tcon") || identifier.contains("©gen")
+    }
+
     static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration).seconds
@@ -406,9 +411,7 @@ enum LibraryScanner {
                 || identifier.contains("disc") {
                 discNumber = await number(from: item)
             }
-            if genre == nil,
-               identifier.contains("genre") || identifier.contains("gnre")
-                || identifier.contains("tcon") || identifier.contains("©gen") {
+            if genre == nil, isGenreIdentifier(identifier) {
                 let value = MediaItem.nonBlank(try? await item.load(.stringValue))
                 if let value, !isNumericGenreCode(value) {
                     genre = value
