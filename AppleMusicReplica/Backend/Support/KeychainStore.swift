@@ -42,7 +42,17 @@ enum KeychainStore {
         SecItemDelete(query(account: account) as CFDictionary)
     }
 
+    static var installMarker: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("KeychainInstall.marker")
+    }
+
     static func forgetLeftovers(_ accounts: [String], unless marker: URL) {
+        guard !FileManager.default.fileExists(atPath: marker.path) else { return }
+        accounts.forEach { rawDelete(account: $0) }
+        try? FileManager.default.createDirectory(at: marker.deletingLastPathComponent(),
+                                                 withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: marker.path, contents: Data())
     }
 
     private static let masterAccount = "credentials.masterkey"
