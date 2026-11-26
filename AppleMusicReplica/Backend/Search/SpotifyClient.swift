@@ -37,8 +37,6 @@ final class SpotifyClient: ObservableObject {
 
     private var token: String?
     private var tokenExpiry: Date?
-    /// Single-flight token minting: a burst of keystrokes must not mint a token
-    /// per request. Spotify's client-credentials tokens last an hour.
     private var tokenTask: Task<String?, Never>?
 
     private init() {}

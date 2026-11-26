@@ -431,9 +431,6 @@ final class SearchService: ObservableObject {
         case page(AppleArtistPage)
     }
 
-    /// iTunes lookup returns session order, not chart order. The page's Top
-    /// Songs shelf is Apple's ranking — re-sort matched titles into it.
-    /// Unmatched songs keep lookup order at the tail.
     func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
         guard !order.isEmpty else { return songs }
         func key(_ s: String) -> String {
