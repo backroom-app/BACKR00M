@@ -86,6 +86,15 @@ final class ModuleEngineTests: XCTestCase {
         XCTAssertEqual(tracks.map(\.id), ["running"])
     }
 
+    func testModuleSeesItsStorageWhileLoading() async throws {
+        let id = "test-storage-load-\(UUID().uuidString)"
+        let script = "var seen = typeof AsyncStorage; return { id: '\(id)', searchTracks: function () { return { tracks: [{ id: seen, title: 'x', artist: 'y' }] }; } };"
+        _ = try ModuleEngine.shared.install(script: script, sourceURL: URL(string: "https://example.invalid/\(id).js")!)
+        defer { ModuleEngine.shared.remove(moduleID: id) }
+        let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")
+        XCTAssertEqual(tracks.map(\.id), ["object"])
+    }
+
     func testReplyThatResolvesTwiceSettlesOnce() async throws {
         let id = "test-twice-\(UUID().uuidString)"
         try install(id, searchBody: """
