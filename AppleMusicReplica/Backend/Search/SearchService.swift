@@ -542,7 +542,7 @@ final class SearchService: ObservableObject {
         var seen = Set<String>()
         var output: [OnlineAlbum] = []
         for album in ranked {
-            let key = CatalogMerge.matchKey(title: album.title, artist: album.artistName)
+            let key = CatalogMerge.matchKey(album)
             if seen.insert(key).inserted { output.append(album) }
         }
         return output
@@ -628,7 +628,7 @@ final class SearchService: ObservableObject {
         var albumsByKey: [String: OnlineAlbum] = [:]
         for album in albums {
             albumsByID[album.albumID] = album
-            albumsByKey[CatalogMerge.matchKey(title: album.title, artist: album.artistName)] = album
+            albumsByKey[CatalogMerge.matchKey(album)] = album
         }
 
         var rows: [SearchRow] = []
