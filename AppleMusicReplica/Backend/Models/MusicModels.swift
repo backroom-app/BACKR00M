@@ -146,6 +146,10 @@ extension MediaItem {
     var displayAlbumArtist: String { Self.nonBlank(albumArtistName) ?? displayArtist }
     var coverArtist: String { albumArtistName ?? artistName }
 
+    static func discNumber(_ raw: Int?) -> Int? {
+        raw.flatMap { $0 >= 1 ? $0 : nil }
+    }
+
     var remoteIDs: [String] {
         guard case .catalogTrack(_, let trackID, _) = source, trackID != id else { return [id] }
         return [id, trackID]
