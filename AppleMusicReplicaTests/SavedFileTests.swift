@@ -73,7 +73,7 @@ final class SavedFileTests: XCTestCase {
         XCTAssertEqual(file.value, keys)
         file.save(keys)
         file.flush()
-        XCTAssertEqual(try Data(contentsOf: paths.url), FavoritesFile.encode(keys: keys))
+        XCTAssertEqual(try Data(contentsOf: paths.url), today)
     }
 
     private func databaseRow(_ id: String, source: TrackSource) -> DatabaseStore.StoredEntry {
@@ -121,7 +121,7 @@ final class SavedFileTests: XCTestCase {
         let secrets = ["lastfm.session": "abc", "spotify.secret": "xyz"]
         let sealed = try XCTUnwrap(AES.GCM.seal(StableJSON.encoder().encode(secrets), using: key, nonce: nonce).combined)
         let today = try JSONSerialization.data(
-            withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted])
+            withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted, .sortedKeys])
         try today.write(to: paths.url)
         let format = CredentialsFile.format(key: { key }, nonce: nonce)
         let file = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup, format: format)
@@ -155,5 +155,54 @@ final class SavedFileTests: XCTestCase {
         file.save([2])
         file.flush()
         XCTAssertEqual(SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json).value, [2])
+    }
+
+    func testADamagedFileIsKeptBesideTheNewSave() throws {
+        let paths = scratch()
+        try Data("{ not json".utf8).write(to: paths.url)
+        let file = SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json)
+        XCTAssertNil(file.value)
+        file.save([1])
+        file.flush()
+        let aside = paths.url.appendingPathExtension("unreadable")
+        XCTAssertEqual(try String(contentsOf: aside, encoding: .utf8), "{ not json")
+        XCTAssertEqual(SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json).value, [1])
+    }
+
+    func testAFileThatCannotBeOpenedIsNeverWrittenOver() throws {
+        let paths = scratch()
+        try Data("[7]".utf8).write(to: paths.url)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: paths.url.path)
+        let file = SavedFile<[Int]>(url: paths.url, backupURL: paths.backup, format: .json)
+        file.update(default: []) { $0.append(1) }
+        file.flush()
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: paths.url.path)
+        XCTAssertEqual(try String(contentsOf: paths.url, encoding: .utf8), "[7]")
+        XCTAssertEqual(file.value, [7])
+    }
+
+    func testSavingOverAnUnreadableCredentialsFileKeepsTheOldBytes() throws {
+        let paths = scratch()
+        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
+        let other = SymmetricKey(data: Data(repeating: 9, count: 32))
+        let writer = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
+                                                 format: CredentialsFile.format(key: { key }))
+        writer.save(["a": "b"])
+        writer.flush()
+        let before = try Data(contentsOf: paths.url)
+        let reader = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
+                                                 format: CredentialsFile.format(key: { other }))
+        XCTAssertNil(reader.value)
+        reader.save(["c": "d"])
+        reader.flush()
+        XCTAssertEqual(try Data(contentsOf: paths.url.appendingPathExtension("unreadable")), before)
+    }
+
+    func testRegenerateKeepsStreamedSongsAndRereadsFiles() {
+        let streamed = databaseRow("catalog.123", source: .catalogTrack(provider: "apple", trackID: "123",
+                                                                       streamURL: URL(string: "https://example.com/a.m4a")!))
+        let file = databaseRow("local./x.flac", source: .localFile(fileURL: URL(fileURLWithPath: "/x.flac")))
+        let kept = DatabaseStore.rowsKeptByRegenerate(["catalog.123": streamed, "/x.flac": file])
+        XCTAssertEqual(Array(kept.keys), ["catalog.123"])
     }
 }

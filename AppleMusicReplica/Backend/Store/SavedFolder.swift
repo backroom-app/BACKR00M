@@ -1,15 +1,25 @@
 import Foundation
 
-final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
+final class SavedFolder<Value: Codable & Sendable>: Sendable {
     private enum Change {
         case save(Value)
         case remove
     }
 
-    let directory: URL
+    private struct Staged {
+        let change: Change
+        let ticket: Int
+    }
+
+    private struct State {
+        var pending: [String: Staged] = [:]
+        var clearing = 0
+        var tickets = 0
+    }
+
+    private let directory: URL
     private let format: SavedFileFormat<Value>
-    private let pending = Locked<[String: Change]>([:])
-    private let clearing = Locked(0)
+    private let state = Locked(State())
 
     init(directory: URL, format: SavedFileFormat<Value> = .json) {
         self.directory = directory
@@ -21,27 +31,32 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
     }
 
     func value(_ name: String) -> Value? {
-        switch pending.withLock({ $0[name] }) {
+        let (staged, clearing) = state.withLock { ($0.pending[name]?.change, $0.clearing) }
+        switch staged {
         case .save(let value): return value
         case .remove: return nil
         case nil: break
         }
-        if clearing.current > 0 { return nil }
+        if clearing > 0 { return nil }
         guard let data = try? Data(contentsOf: url(name)) else { return nil }
-        guard let decoded = try? format.decode(data) else {
-            #if DEBUG
-            TouchLog.log("saved unreadable \(name)")
-            #endif
+        do {
+            return try format.decode(data)
+        } catch {
+            SavedFiles.report("saved unreadable \(name)", "\(name) is unreadable: \(error.localizedDescription)")
             return nil
         }
-        return decoded
+    }
+
+    func load(_ name: String) async -> Value? {
+        await Work.background(.userInitiated) { self.value(name) }
     }
 
     func exists(_ name: String) -> Bool {
-        switch pending.withLock({ $0[name] }) {
+        let (staged, clearing) = state.withLock { ($0.pending[name]?.change, $0.clearing) }
+        switch staged {
         case .save: return true
         case .remove: return false
-        case nil: return clearing.current == 0 && FileManager.default.fileExists(atPath: url(name).path)
+        case nil: return clearing == 0 && FileManager.default.fileExists(atPath: url(name).path)
         }
     }
 
@@ -54,31 +69,38 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
     }
 
     func removeAll() {
-        pending.withLock { staged in
-            for name in staged.keys { staged[name] = .remove }
+        state.withLock { state in
+            for (name, staged) in state.pending { state.pending[name] = Staged(change: .remove, ticket: staged.ticket) }
+            state.clearing += 1
         }
-        clearing.withLock { $0 += 1 }
         let directory = directory
-        let clearing = clearing
+        let state = state
         Work.io.write {
             try? FileManager.default.removeItem(at: directory)
-            clearing.withLock { $0 -= 1 }
+            state.withLock { $0.clearing -= 1 }
         }
     }
 
     private func stage(_ change: Change, for name: String) {
-        pending.withLock { $0[name] = change }
-        if Work.io.isCurrent {
-            write(name)
+        let (ticket, clearing) = state.withLock { state in
+            state.tickets += 1
+            state.pending[name] = Staged(change: change, ticket: state.tickets)
+            return (state.tickets, state.clearing)
+        }
+        if Work.io.isCurrent && clearing == 0 {
+            write(name, ticket)
         } else {
-            Work.io.write { self.write(name) }
+            Work.io.write { self.write(name, ticket) }
         }
     }
 
-    private func write(_ name: String) {
-        guard let change = pending.withLock({ $0.removeValue(forKey: name) }) else { return }
+    private func write(_ name: String, _ ticket: Int) {
+        guard let staged = state.withLock({ $0.pending[name] }), staged.ticket == ticket else { return }
+        defer {
+            state.withLock { if $0.pending[name]?.ticket == ticket { $0.pending[name] = nil } }
+        }
         let target = url(name)
-        switch change {
+        switch staged.change {
         case .remove:
             try? FileManager.default.removeItem(at: target)
         case .save(let value):
@@ -89,10 +111,7 @@ final class SavedFolder<Value: Codable & Sendable>: @unchecked Sendable {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                 try data.write(to: target, options: .atomic)
             } catch {
-                SavedFiles.log.error("\(target.lastPathComponent, privacy: .public) was not saved: \(error.localizedDescription, privacy: .public)")
-                #if DEBUG
-                TouchLog.log("saved write failed \(target.lastPathComponent)")
-                #endif
+                SavedFiles.report("saved write failed \(target.lastPathComponent)", "\(target.lastPathComponent) was not saved: \(error.localizedDescription)")
             }
         }
     }

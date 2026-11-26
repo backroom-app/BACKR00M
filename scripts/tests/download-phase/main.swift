@@ -29,5 +29,10 @@ expect(AlbumDownloadSummary.fraction([.offline, .notDownloaded]), 0.5, "half don
 expect(AlbumDownloadSummary.fraction([.downloading(0), .offline]), 0.51, "a started download never reads zero")
 expect(AlbumDownloadSummary.fraction([.skipped, .offline]), 1.0, "skipped rows are not counted")
 
+expect(AlbumDownloadSummary.tap(.idle), .start, "the arrow starts the download")
+expect(AlbumDownloadSummary.tap(.estimating), .cancel, "the spinner cancels the download")
+expect(AlbumDownloadSummary.tap(.downloading), .cancel, "the progress ring cancels the download")
+expect(AlbumDownloadSummary.tap(.downloaded), .confirmRemove, "the check asks before removing")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: download phase")

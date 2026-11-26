@@ -7,7 +7,12 @@ for snippet in 'func probe() { Task.detached(priority: .utility) { } }' \
   'let probeOps = OperationQueue()' \
   'func probe() { Thread.detachNewThread { } }' \
   'let probeLock = NSLock()' \
-  'var probeLock = os_unfair_lock()'; do
+  'var probeLock = os_unfair_lock()' \
+  'let probeLock = OSAllocatedUnfairLock()' \
+  'let probeLock = NSRecursiveLock()' \
+  'let probeLock = NSCondition()' \
+  'var probeLock = pthread_mutex_t()' \
+  'let probeLock = Mutex(0)'; do
   probe_run scripts/one-work.sh ZZWorkProbe.swift "$snippet"
   [[ $code -ne 0 ]] || { print -r -- "one-work guard missed: $snippet"; exit 1 }
 done

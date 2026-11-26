@@ -25,9 +25,15 @@ struct AlbumSortKeys {
 }
 
 enum AlbumOrder {
-    static func arrange<T>(_ recent: [T], sort: AlbumSort, saved: [String], keys: (T) -> AlbumSortKeys) -> [T] {
+    static func titleBefore(_ l: String, _ r: String) -> Bool {
+        l.localizedStandardCompare(r) == .orderedAscending
+    }
+
+    static func arrange<T>(_ recent: [T], sort: AlbumSort, saved: [String],
+                           resolve: (String) -> String = { $0 }, keys: (T) -> AlbumSortKeys) -> [T] {
+        guard sort != .recentlyAdded else { return recent }
         let keyed = recent.map { (item: $0, key: keys($0)) }
-        func before(_ l: String, _ r: String) -> Bool { l.localizedStandardCompare(r) == .orderedAscending }
+        let before = titleBefore
         switch sort {
         case .recentlyAdded:
             return recent
@@ -48,10 +54,11 @@ enum AlbumOrder {
         case .year:
             return keyed.sorted { ($0.key.year ?? .min) > ($1.key.year ?? .min) }.map(\.item)
         case .custom:
-            let rank = Dictionary(saved.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+            let rank = Dictionary(saved.enumerated().map { (resolve($1), $0) }, uniquingKeysWith: { first, _ in first })
             let unsaved = keyed.filter { rank[$0.key.id] == nil }
-            let placed = keyed.filter { rank[$0.key.id] != nil }.sorted { rank[$0.key.id]! < rank[$1.key.id]! }
-            return (unsaved + placed).map(\.item)
+            let placed = keyed.compactMap { entry in rank[entry.key.id].map { (item: entry.item, rank: $0) } }
+                .sorted { $0.rank < $1.rank }
+            return unsaved.map(\.item) + placed.map(\.item)
         }
     }
 
