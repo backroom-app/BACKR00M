@@ -20,6 +20,7 @@ final class ScrobbleService: ObservableObject {
     private var cache: [ScrobbleItem] = []
     private var active: ActivePlay?
     private var isFlushing = false
+    private let isSignedIn: @MainActor () -> Bool
 
     private struct ActivePlay {
         let item: ScrobbleItem
@@ -29,15 +30,17 @@ final class ScrobbleService: ObservableObject {
     }
 
     init(client: LastFMClient = LastFMClient(),
-         cacheURL: URL? = nil) {
+         cacheURL: URL? = nil,
+         isSignedIn: @escaping @MainActor () -> Bool = { LastFMClient.storedSession() != nil }) {
         self.client = client
+        self.isSignedIn = isSignedIn
         file = cacheURL.map { SavedFile(url: $0, backupURL: $0.appendingPathExtension("backup"), format: .json) }
             ?? SavedFile("Scrobble Queue.json", format: .json)
         loadCache()
     }
 
     var isConfigured: Bool { LastFMSettings.shared.isConfigured }
-    var isAuthenticated: Bool { LastFMClient.storedSession() != nil }
+    var isAuthenticated: Bool { isSignedIn() }
     var username: String? { LastFMClient.storedSession()?.username }
 
 
