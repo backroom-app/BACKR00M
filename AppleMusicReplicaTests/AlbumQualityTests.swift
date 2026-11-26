@@ -19,4 +19,14 @@ final class AlbumQualityTests: XCTestCase {
         XCTAssertEqual(AlbumQualityScanner.majorityLabel(["MP3": 2, "Lossless": 2]), "Lossless")
         XCTAssertEqual(AlbumQualityScanner.majorityLabel(["MP3": 3, "Lossless": 2]), "MP3")
     }
+
+    func testSavedQualityKeyIgnoresTheAppFolderMove() {
+        func song(_ app: String) -> MediaItem {
+            let url = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/\(app)/Documents/Music/A/B/1.flac")
+            return MediaItem(id: DatabaseStore.localID(url), title: "One", artistName: "A", albumTitle: "B",
+                             albumArtistName: nil, duration: 200, artworkURL: nil, source: .localFile(fileURL: url),
+                             dateAdded: Date(timeIntervalSince1970: 1_000))
+        }
+        XCTAssertEqual(AlbumQualityScanner.key([song("OLD")]), AlbumQualityScanner.key([song("NEW")]))
+    }
 }

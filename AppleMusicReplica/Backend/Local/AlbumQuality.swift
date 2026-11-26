@@ -93,7 +93,7 @@ enum AlbumQualityScanner {
         })?.key
     }
 
-    nonisolated private static func key(_ tracks: [MediaItem]) -> String {
+    nonisolated static func key(_ tracks: [MediaItem]) -> String {
         digest(tracks.map { track in
             "\(track.id)|\(track.dateAdded?.timeIntervalSince1970 ?? 0)|\(track.duration ?? 0)"
         })
