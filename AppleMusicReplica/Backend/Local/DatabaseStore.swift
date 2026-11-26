@@ -646,13 +646,16 @@ enum DatabaseStore {
 }
 
 struct BatchStatusLines: Equatable, Sendable {
-    private var only: String?
+    private var order: [UUID] = []
+    private var text: [UUID: String] = [:]
 
-    mutating func set(_ text: String?, for batch: UUID) {
-        only = text
+    mutating func set(_ line: String?, for batch: UUID) {
+        order.removeAll { $0 == batch }
+        text[batch] = line
+        if line != nil { order.append(batch) }
     }
 
-    var shown: String? { only }
+    var shown: String? { order.last.flatMap { text[$0] } }
 }
 
 enum DownloadDestination {
@@ -673,6 +676,9 @@ final class OfflineDownloadManager: ObservableObject {
 
     @Published private(set) var jobs: [String: JobProgress] = [:]
     @Published private(set) var activeBatchStatus: String?
+    private var batchStatus = BatchStatusLines() {
+        didSet { activeBatchStatus = batchStatus.shown }
+    }
 
     private let jobsLock = Locked(())
     private nonisolated static let remapLock = Locked(())
@@ -1404,7 +1410,7 @@ final class OfflineDownloadManager: ObservableObject {
         let writes = DownloadBatchWrites()
         var completed = 0
         var succeeded = 0
-        activeBatchStatus = "Downloading \(label) (0/\(items.count))…"
+        batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
         await withTaskGroup(of: Bool.self) { group in
             var upcoming = items.makeIterator()
             for _ in 0..<Self.downloadConcurrency {
@@ -1415,13 +1421,13 @@ final class OfflineDownloadManager: ObservableObject {
                 if Task.isCancelled { group.cancelAll(); break }
                 if ok { succeeded += 1 }
                 completed += 1
-                activeBatchStatus = "Downloading \(label) (\(completed)/\(items.count))…"
+                batchStatus.set("Downloading \(label) (\(completed)/\(items.count))…", for: batchID)
                 if let next = upcoming.next() {
                     group.addTask { await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes) }
                 }
             }
         }
-        activeBatchStatus = nil
+        batchStatus.set(nil, for: batchID)
         if !Task.isCancelled { Self.removePendingBatch(batchID) }
         Self.flushBatchWrites(repairs: writes.repairs, retiredIDs: writes.retiredIDs)
         if refreshAfter {
