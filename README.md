@@ -1,126 +1,91 @@
-# AppleMusicReplica
+# Backroom, a dark music player for iPhone
 
-A SwiftUI rebuild of the Apple Music app for iOS 26, traced from Apple's own
-screenshots, screen recordings and reverse-engineered bytes rather than redesigned.
-The product name is **Backroom** (bundle display name `BACKROOM`); the repository and
-Xcode target are `AppleMusicReplica`.
+Backroom is a music player for iPhone that plays your own music files and searches online catalogs, always in dark mode. Its screens follow the layout of Apple Music. It is for people who collect music and want one dark place to play and find it.
 
-Numbers come from Apple's own code or measurements, never invented tuning values.
+It is a personal build, not yet on the App Store, and it needs iOS 26 or later.
 
-## Status
+## Five tabs cover the main jobs
 
-- Personal sideload project, not on the App Store yet. Store preparation is tracked in
-  `docs/APP-STORE-PLAN.md`.
-- Dark mode only (`.preferredColorScheme(.dark)`); the traced screens assume black
-  backgrounds.
-- Plays the user's own files from a local library scan.
-- Catalog search, artwork and previews come from key-free providers (iTunes Search and
-  store lookup, Deezer, Audius) plus a web module (see *Data sources*).
+The app has five tabs along the bottom of the screen.
 
-## Requirements
+- **Trackers.** Browse a community archive of artist trackers, such as eras, unreleased songs, compilations and edits. Download an era from an artist's page.
+- **Stats.** See your totals and your top artists, albums and songs, counted from plays you make in the app.
+- **Library.** Play your own audio files by album, artist, song, playlist or favorite. Search opens from here and finds songs, albums, artists and playlists in your library and online.
+- **Create.** Sign in with an emailed code, make folders, and upload your own audio into them. Only you can see your uploads for now.
+- **Queue.** See what plays next, downloads in progress, and how much space downloads use.
 
-- Xcode 26 or later, iOS 26 SDK (deployment target iOS 26.0), Swift 6.
-- [xcodegen](https://github.com/yonaskolb/XcodeGen) if you change `project.yml`.
-- A development team that can sign the app for a device. The project is built against
-  its own team and sideload profile; change `DEVELOPMENT_TEAM` in `project.yml` and
-  `AMR_TEAM` in the scripts to your own.
+## Now Playing has the controls and extras
 
-## Build and run
+Tap the mini player above the tab bar to open Now Playing, and drag it down to close. Now Playing offers these features:
+
+- Swipe left or right on the artwork to skip songs.
+- Playback speed, AirPlay and a sleep timer.
+- Crossfade between songs, turned on from the menu.
+- Lyrics that follow the song, with meanings under the lines they explain.
+- Go to Album and Go to Artist from the menu.
+
+## The Library imports, edits and keeps songs offline
+
+The Library has these tools:
+
+- Import audio files from the Files app.
+- Edit song and album details, change artwork, and merge albums that were split in two.
+- Download an album or song for offline play from its menu.
+- Auto Download Library saves songs in the background and stops when free space runs low.
+- Mark favorite songs, and keep your own playlists.
+
+## Settings connect your accounts and add sources
+
+Open Settings from the menu on the Trackers, Stats or Library tab. It has these sections:
+
+- **Last.fm.** Logs each song you play to your Last.fm profile, with an API key and secret you create yourself.
+- **Spotify.** Sorts search results the way Spotify ranks them. Nothing plays from Spotify. Needs a client ID and secret you create yourself.
+- **Modules.** Add a source by pasting its web address. A module is a small JavaScript file that adds search, playback, lyrics or tracker data.
+- **General.** Accent color, lock screen lyrics, look options, and the legal pages: terms, privacy policy, copyright and takedown, and community guidelines.
+
+## The first launch runs in three steps
+
+The first launch asks you to do these things in order:
+
+1. Accept the Terms of Use and Privacy Policy.
+2. Swipe through three welcome pages.
+3. Follow a short guided tour of the tabs.
+
+## Planned features are not in the app yet
+
+These features are planned and not built:
+
+- Sharing a private link to your uploads, with report and block tools for listeners.
+- Reordering albums in the Library with an edit mode.
+- An animated first-launch scene, with still pictures made first.
+- An App Store version without the built-in online sources, which users would add as modules.
+
+## Your library stays on your phone
+
+The privacy policy in the app says your library, play history, playlists, settings and added modules stay on your device. The app connects to these services:
+
+- Apple's public iTunes lookup, for search results.
+- Apple's web pages and catalog data, through a web module that is not built into the app.
+- The community tracker archive, for the Trackers tab.
+- Last.fm and Spotify, with the credentials you enter.
+- Backroom's sign-in and upload service, when you use Create.
+- Modules, including lyric meanings and any module address you add.
+
+## Build and install on your own phone
+
+Read these notes before you build the app:
+
+- Xcode 26 or later with the iOS 26 SDK, Swift 6, and deployment target iOS 26.0.
+- [xcodegen](https://github.com/yonaskolb/XcodeGen) if you change `project.yml`, and a development team that can sign the app for a device. Change `DEVELOPMENT_TEAM` in `project.yml` and `AMR_TEAM` in the scripts to your own.
+- New `.swift` files must be added to the Xcode project by hand or with `xcodegen generate`, which overwrites hand-made project edits.
+- Unit tests live in `AppleMusicReplicaTests/` and run from Xcode. The architecture notes in `docs/ARCHITECTURE.md` map the subsystems.
 
 ```bash
 # Simulator compile check (no signing)
-xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
-  -destination 'generic/platform=iOS Simulator' -configuration Debug build \
-  CODE_SIGNING_ALLOWED=NO
+xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica -destination 'generic/platform=iOS Simulator' -configuration Debug build CODE_SIGNING_ALLOWED=NO
 
-# Device: Release build, sign, install and launch (takes several minutes)
+# Device: build, sign, install and launch (takes several minutes)
 AMR_SKIP_METAL=1 ./scripts/sign-install.sh
 ```
 
-`scripts/sign-install.sh` uses Xcode-managed signing and installs to the connected
-device. Pass `--no-build` to reinstall the last build, or set `CONFIG=Release`.
-Derived data is kept under `~/Library/Developer/Xcode/DerivedData/amr-device`, outside
-`/tmp`, so incremental builds stay fast across reboots.
-
-### Adding a source file
-
-The app target lists its sources explicitly in `AppleMusicReplica.xcodeproj/project.pbxproj`.
-It is not a filesystem-synced group, so a new `.swift` file needs a `PBXBuildFile`, a
-`PBXFileReference`, an entry in its group and an entry in the Sources build phase.
-Running `xcodegen generate` does this too, but it overwrites hand-made project edits.
-
-## Layout
-
-```
-AppleMusicReplica/         the app target
-  BackroomApp.swift        @main; sideload-only launch hooks and crash handler
-  ContentView.swift        root TabView (Home, Stats, Library, Create, Search)
-                           and the LNPopupUI mini bar and Now Playing popup
-  LaunchHooks.swift        test hooks that need the tab, player or popup
-  Backend/                 everything that is not a View; plain Sendable models
-    Models/                MediaItem, TrackSource and friends
-    Playback/, Audio/      player engine and coordinator
-    Modules/               ModuleRegistry: web and catalog modules loaded at runtime
-    Search/, Artwork/, Lyrics/, LastFM/, Tracker/, Local/, Create/, Support/
-  Views/                   one screen (or shared piece) per file
-    MCUI/                  Now Playing controls and the mini player
-    Settings/              settings screens
-  Vitrine/                 ported animated now-playing engine
-  Resources/               bundled JavaScript modules and Apple's Panache metallib
-AppleMusicReplicaTests/    unit tests (search, lyrics, tracker rules, Vitrine, scans)
-MenuLabUITests/            UI test target
-Packages/                  vendored SPM packages, see below
-docs/                      architecture, debug hooks, feature specs, legal pages
-scripts/                   device install, icon lab, snapshot and pixel-comparison rigs
-re/, reverse/              reverse-engineering notes and decoders
-```
-
-Start with `docs/ARCHITECTURE.md` for the subsystem map. `PROJECT.md` has the per-file
-inventory, though some of its tab names predate the current `ContentView`.
-
-## Vendored packages
-
-These are vendored so they can be patched, and a fresh clone builds without a sibling
-checkout.
-
-| Package | What it is |
-|---|---|
-| `LNPopupController` | LNPopupController 4.5.9. Presents the mini bar and the Now Playing popup. Patched in place for this app's transition timing; see `project.yml` before re-vendoring, since an upstream update reverts those patches. |
-| `LNPopupUI` | SwiftUI layer over the popup controller (`.popup(isBarPresented:isPopupOpen:)`). |
-| `LNSwiftUIUtils`, `LNSystemMarqueeLabel` | Small SwiftUI helpers and the marquee label for long titles. |
-| `TrackerKit` | The app's own client for the artist catalog CSV, per-artist tracker sheets, fuzzy track search and link resolution, with an ETag-revalidated cache. Its own README is in `Packages/TrackerKit`. |
-
-## Data sources and privacy
-
-- The app makes no request to Apple's own music endpoints and holds no Apple Music
-  token. Apple web pages and the catalog API go through a web module, loaded by
-  `ModuleRegistry` (`webPage` and `ampGet`), and not built into the app.
-- Public iTunes lookups are built in.
-- Other third-party services are built in today: Genius artist bios, Deezer, Audius,
-  animated covers, and Last.fm or Spotify with the user's own credentials.
-- By default the app fetches nothing third-party beyond those. Additional sources are
-  JavaScript modules that users add by URL.
-- Legal pages in `docs/legal` ship inside the app and are published from the same files.
-
-## Tests
-
-Unit tests live in `AppleMusicReplicaTests/`. Run them from Xcode, or:
-
-```bash
-xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
-  -destination 'platform=iOS Simulator,name=<any iOS 26 simulator>' test CODE_SIGNING_ALLOWED=NO
-```
-
-Device-level checks (launch hooks, pixel comparison) are described in
-`docs/DEBUG-HOOKS.md` and `scripts/trace-compare`.
-
-## Invariants
-
-- The `TabView` role setting is fixed when the view is built, so changing it requires a
-  relaunch.
-- A `.searchable` field lives in the navigation bar. Hide only that bar's background,
-  not the bar itself, or the field is drawn but dead.
-- iOS 27 draws the top-bar background from the scroll-edge effect, not
-  `toolbarBackgroundVisibility`.
-
-More in `PROJECT.md` §8.
+`scripts/sign-install.sh` uses Xcode-managed signing and installs to the connected device. Pass `--no-build` to reinstall the last build, or set `CONFIG=Release`. Derived data stays under `~/Library/Developer/Xcode/DerivedData/amr-device`, outside `/tmp`, so incremental builds stay fast across reboots.
