@@ -215,7 +215,7 @@ enum PageSwipeHaptic {
     }
 
     static func fire() {
-        generator.impactOccurred(intensity: 0.5)
+        generator.impactOccurred(intensity: 0.75)
         generator.prepare()
     }
 
