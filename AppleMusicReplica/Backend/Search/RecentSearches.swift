@@ -2,6 +2,8 @@ import Foundation
 
 enum RecentSearches {
     static let storageKey = "amr.recentSearches.v1"
+    static let libraryStorageKey = "amr.recentSearches.library.v1"
+    static let lyricsStorageKey = "amr.recentSearches.lyrics.v1"
     static let limit = 50
 
     static func list(from raw: String) -> [String] {
