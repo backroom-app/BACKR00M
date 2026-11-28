@@ -1,0 +1,588 @@
+13:25:47  Acquired tunnel connection to device.
+13:25:47  Enabling developer disk image services.
+13:25:47  Acquired usage assertion.
+Launched application with com.thirdparty.musicreplica bundle identifier.
+Waiting for the application to terminate…
+2026-11-28 13:25:48.309 AppleMusicReplica[54957:10148638] [AMR][launch] app init at +41ms
+[touch] touchlog started 2026-11-28T18:25:48Z Build 8e601ee0+dirty · Nov 28 1:25 PM
+[BD-BLEEDREF] launch: bleedReferenceFill=false
+2026-11-28 13:25:48.446 AppleMusicReplica[54957:10148638] [AMR][launch] first content body at +179ms
+[touch] library albums changed n=9 of 9 was 0 first=16*29 what=added by $s8Backroom12MediaLibraryCACyc33_44F0CBC26EAF3855FC8E68A47DF19DAFLlfc < $s8Backroom12MediaLibraryCACyc33_44F0CBC26EAF3855FC8E68A47DF19DAFLlfC < $s8Backroom12MediaLibraryC6shared_WZ
+2026-11-28 13:25:48.458 AppleMusicReplica[54957:10148638] [AMR][launch] library albums published (9) at +191ms
+[touch] state launch albums=9 songs=0 favorites=15 playlists=0 queue=43
+[touch] library first screen 8 albums=9
+[touch] album build index 0 off-main albums=9
+[touch] album build index 0 off-main albums=9
+[touch] mcui track changed accessory=false apple=false size=<w: 0.0; h: 0.0> installed=false
+[touch] popup close pan attached enabled=true
+[touch] mcui attach reached tabs=UIKitTabBarController same=false accessory=true
+[touch] mcui feed time push reason=state elapsed=239.877 rate=0.00 dur=547.7 stamp=817583148.524 drift=0.000 playing=0 stalled=0 newTrack=1
+[touch] mcui feed current item set=true id=Optional("catalog.itunes:1440742918") art=true
+[touch] mcui feed transport playing=false vm=false back=true forward=true
+[touch] mcui feed art base=external("catalog.itunes:1440742918") displayed=Optional(Backroom.MCUI.NowPlayingLookupID.ID.external("catalog.itunes:1440742918"))
+[touch] mcui metrics view=GeometryTrackingView size=390.0x844.0 window=<w: 390.0; h: 844.0> safe=UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0) mode=0 sizeClass=class3 grabber=0.0 leadingBar=(0.0, 14.0, 48.0, 816.0) bottomBar=(14.0, 796.0, 362.0, 48.0) trailingBar=(342.0, 14.0, 48.0, 816.0) margins=top 17.0 leading 32.0 bottom 31.0 trailing 32.0
+[touch] mcui metrics view=GeometryTrackingView size=390.0x844.0 window=<w: 390.0; h: 844.0> safe=UIEdgeInsets(top: 47.0, left: 0.0, bottom: 34.0, right: 0.0) mode=0 sizeClass=class3 grabber=0.0 leadingBar=(0.0, 47.0, 48.0, 763.0) bottomBar=(14.0, 762.0, 362.0, 48.0) trailingBar=(342.0, 47.0, 48.0, 763.0) margins=top 17.0 leading 32.0 bottom 23.0 trailing 32.0
+[touch] mcui install done npvcParent=true phase=collapsed
+[touch] mcui showMiniPlayer accessory=true apple=true size=<w: 348.0; h: 48.0> installed=true
+[touch] mcui swipe installed on=MiniPlayerContainer size=<w: 348.0; h: 48.0>
+[touch] mcui metrics view=GeometryTrackingView size=390.0x844.0 window=<w: 390.0; h: 844.0> safe=UIEdgeInsets(top: 47.0, left: 0.0, bottom: 34.0, right: 0.0) mode=0 sizeClass=class3 grabber=0.0 leadingBar=(0.0, 47.0, 48.0, 763.0) bottomBar=(14.0, 762.0, 362.0, 48.0) trailingBar=(342.0, 47.0, 48.0, 763.0) margins=top 17.0 leading 32.0 bottom 23.0 trailing 32.0
+[touch] mcui backdrop layout bounds=(0.0, 0.0, 0.0, 0.0) host=(inf, inf, 0.0, 0.0) inWindow=true superview=PassthroughView index=0 top=BackdropView hostHidden=true hostAlpha=-1.0
+[touch] mcui lookup id=NowPlayingLookupID(id: Backroom.MCUI.NowPlayingLookupID.ID.external("catalog.itunes:1440742918")) found=true index=1
+[touch] mcui artwork view appear geometry=primary placement=miniPlayer style=mini primary=Optional(Backroom.MCUI.NowPlayingLookupID(id: Backroom.MCUI.NowPlayingLookupID.ID.external("catalog.itunes:1440742918")))
+[touch] mcui art tile appear id=Optional("catalog.itunes:1440742918") url=true size=<w: 30.0; h: 30.0>
+[touch] mcui backdrop layout bounds=(0.0, 0.0, 348.0, 48.0) host=(inf, inf, 0.0, 0.0) inWindow=true superview=PassthroughView index=0 top=BackdropView hostHidden=true hostAlpha=-1.0
+2026-11-28 13:25:48.748 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 439ms at +481ms
+[touch] mcui backdrop image arrived image=false size=<w: 0.0; h: 0.0> host=false
+[touch] stats dots anchorY=685 bar=(21.0, 705.0, 348.0, 48.0) originY=0 h=844 barView=win=true hidden=false alpha=1.0
+[BD] backdrop path: APPLE MediaCoreUI
+[touch] image plain 3xgA4Z8XB9NdHj65ueDFr70xaljUD26TLxxCTvHRH3Mg5ch0XiUbV1R0T4P_mfvFjKos48VDy-2cmHA=w544-h544-l90-rj@1400 from disk 7ms
+[touch] image plain 1400x1400bb.jpg@1400 from disk 46ms
+[touch] image plain 1400x1400bb.jpg@168 from decode 38ms
+[touch] image plain 1400x1400bb.jpg@168 from decode 39ms
+[touch] image plain 1400x1400bb.jpg@168 from decode 39ms
+[touch] image plain 1400x1400bb.jpg@168 from decode 39ms
+[touch] image lock-screen 1400x1400bb.jpg@1200 from disk 88ms
+[touch] image plain 1400x1400bb.jpg@748 from decode 86ms
+[touch] mcui feed backdrop image=true url=true size=<w: 1400.0; h: 1400.0>
+[touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@168 from decode 24ms
+2026-11-28 13:25:48.933 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 63ms at +613ms
+[touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@168 from decode 18ms
+[touch] image plain Whole Lotta Red V1 - Disc 1 - 29vb6foq18vxt.png@168 from decode 49ms
+[touch] image plain Whole Lotta Red V1 - Disc 1 - 29vb6foq18vxt.png@168 from decode 51ms
+[touch] image plain Eternal Atake V3 - Disc 1 - ehhli98jkdye.png@168 from decode 54ms
+[touch] image plain Eternal Atake V3 - Disc 1 - ehhli98jkdye.png@168 from decode 54ms
+[touch] image plain Eternal Atake V1 - Disc 1 - 2nm2m9256wcfp.png@168 from decode 12ms
+[touch] image plain 16-29 - Disc 1 - 10gdvkgz08mbx.jpg@168 from decode 10ms
+[touch] image plain Die Lit Deluxe - Disc 1 - 25fa7ytef77mg.jpg@168 from decode 13ms
+[touch] image lock-screen 3xgA4Z8XB9NdHj65ueDFr70xaljUD26TLxxCTvHRH3Mg5ch0XiUbV1R0T4P_mfvFjKos48VDy-2cmHA=w544-h544-l90-rj@1200 from disk 4ms
+[touch] image plain 16-29 - Disc 2 - 26bvifgvio775.jpg@168 from decode 9ms
+[touch] mcui backdrop image arrived image=true size=<w: 1400.0; h: 1400.0> host=false
+[touch] image plain Whole Lotta Red V1 - Disc 1 - 29vb6foq18vxt.png@168 from decode 38ms
+[touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@168 from decode 22ms
+[touch] library albums changed n=9 of 9 was 9 first=16*29 what=track count 0 -> 25 by $s8Backroom12MediaLibraryC16loadInBackground33_44F0CBC26EAF3855FC8E68A47DF19DAFLLyyYaFTY2_ < $s8Backroom12MediaLibraryCACyc33_44F0CBC26EAF3855FC8E68A47DF19DAFLlfcyyYacfU_TQ0_ < $s8Backroom12MediaLibraryCACyc33_44F0CBC26EAF3855FC8E68A47DF19DAFLlfcyyYacfU_TATQ0_
+[touch] state apply albums 3ms
+[touch] library launch load 344 albums=9 off-main
+[touch] album build index 2 off-main albums=9
+[touch] image plain Whole Lotta Red V2 - Disc 1 - 1bouelrx3tr3a.png@168 from decode 190ms
+2026-11-28 13:25:49.149 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 42ms at +881ms
+[touch] window touch-down (387, 751) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
+[touch] window touch-down (248, 446) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=93 vy=426
+[AMR-FILELIST] wrote 308 audio files to /private/var/mobile/Containers/Data/Application/0A2090D6-5A5F-41B1-B449-C561FE9840DD/tmp/amr-filelist.txt
+2026-11-28 13:25:54.963 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 108ms at +6695ms
+[touch] window touch-down (198, 782) ignoringEvents=false  hit=_UITabButton hidden=false alpha=1.00 uie=true supers=[ContentView,_UITabBarItemPlatterView,UITabBar,_UITabBarContainerView] navTransition=false anims=0
+[touch] album tile APPEAR Eternal Atake 2
+[touch] album tile APPEAR 16*29
+[touch] album tile APPEAR Whole Lotta Red V2
+[touch] album tile APPEAR Eternal Atake V3
+[touch] album tile APPEAR Whole Lotta Red V1
+[touch] album tile APPEAR Eternal Atake V1
+[touch] album tile APPEAR Eternal Atake V2
+[touch] album tile APPEAR Die Lit Deluxe
+[touch] album tile APPEAR I AM MUSIC
+2026-11-28 13:25:55.359 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 121ms at +7092ms
+[touch] image plain 16-29 - Disc 1 - 10gdvkgz08mbx.jpg@326 from decode 6ms
+[touch] image plain Eternal Atake 2 - Disc 1 - 1x7l2eksn25hu.jpg@188 from decode 6ms
+[touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@326 from decode 15ms
+[touch] image plain 16-29 - Disc 1 - 10gdvkgz08mbx.jpg@188 from decode 5ms
+[touch] image plain Eternal Atake V2 - Disc 1 - 1gidivqnbk0t.png@326 from decode 28ms
+[touch] image plain Eternal Atake V3 - Disc 1 - ehhli98jkdye.png@326 from decode 32ms
+[touch] image plain Whole Lotta Red V1 - Disc 1 - 29vb6foq18vxt.png@188 from decode 34ms
+[touch] image plain Whole Lotta Red V1 - Disc 1 - 29vb6foq18vxt.png@326 from decode 20ms
+[touch] image plain Eternal Atake V3 - Disc 1 - ehhli98jkdye.png@188 from decode 37ms
+[touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@188 from decode 15ms
+[touch] image plain Eternal Atake 2 - Disc 1 - 1x7l2eksn25hu.jpg@326 from decode 9ms
+[touch] image plain Die Lit Deluxe - Disc 1 - 25fa7ytef77mg.jpg@326 from decode 6ms
+[touch] image plain Eternal Atake V1 - Disc 1 - 2nm2m9256wcfp.png@326 from decode 10ms
+[touch] image plain Eternal Atake V2 - Disc 1 - 1gidivqnbk0t.png@188 from decode 26ms
+[touch] image plain Whole Lotta Red V2 - Disc 1 - 1bouelrx3tr3a.png@326 from decode 139ms
+[touch] artwork reconcile 349 rows in 8ms
+[touch] library reload asked by $s8Backroom13DatabaseStoreO7persist33_5E7EB76E5A8FC9969B99167142D4C425LL7entriesySDySSAC11StoredEntryVG_tFZ < $s8Backroom13DatabaseStoreO6mutateySbySDySSAC11StoredEntryVGzXEFZSbytz_tXEfU_ < $s8Backroom13DatabaseStoreO6mutateySbySDySSAC11StoredEntryVGzXEFZSbytz_tXEfU_TA < $s2os21OSAllocatedUnfairLockV04withD17UncheckedInternal4bodyqd__qd__xzKXE_tKlFqd__SpyxG_SpySo0A14_unfair_lock_sVGtKXEfU_
+[touch] database persist 349 rows in 8ms
+[touch] state watch fired refreshed
+[touch] state watch fired refreshed
+[touch] library albums changed n=1 of 9 was 9 first=Eternal Atake 2 what=track EA2 (The Beginning of the Era) field artworkURL by $s8Backroom12MediaLibraryC19publishFromDatabase33_44F0CBC26EAF3855FC8E68A47DF19DAFLLyyYaFTY4_ < $s8Backroom12MediaLibraryC8scanOnce33_44F0CBC26EAF3855FC8E68A47DF19DAFLLyyYaFTQ3_ < $s8Backroom12MediaLibraryC7refresh9forceScanySb_tYaFyyYacfU_TQ1_
+[touch] state apply albums 4ms
+[touch] library incremental scan finished: 349 tracks -> 9 albums
+[touch] album build index 1 off-main albums=9
+[touch] state watch fired refreshed
+[touch] state watch fired refreshed
+[touch] window touch-down (289, 359) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] library pull phase idle -> tracking
+[touch] library pull phase tracking -> peeking
+[touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
+2026-11-28 13:25:56.065 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 62ms at +7797ms
+[touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
+2026-11-28 13:25:56.132 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 54ms at +7865ms
+[touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
+[touch] library pull released, opening search
+[touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+[touch] library pull phase peeking -> idle
+[touch] search view appear
+[touch] search mini bar none
+[touch] search mini bar none
+[touch] search glass top 38 content top 0 focused false keyboard top 844
+[touch] search glass results(listHeight: 0.0, scrolls: true) room -41 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 191 content top 153 focused false keyboard top 844
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 616 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 85 content top 47 focused false keyboard top 844
+[touch] keyboard peek field resigned
+2026-11-28 13:25:57.364 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 143ms at +9096ms
+[touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+[touch] keyboard peek hand-off done
+2026-11-28 13:25:57.411 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 41ms at +9144ms
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (261, 471) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
+[touch] search dissolve
+2026-11-28 13:25:58.656 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 54ms at +10389ms
+[touch] search glass top 87 content top 47 focused false keyboard top 9999
+[touch] search glass top 86 content top 47 focused false keyboard top 9999
+[touch] search glass top 85 content top 47 focused false keyboard top 9999
+[touch] search glass top 84 content top 47 focused false keyboard top 9999
+[touch] search glass top 83 content top 47 focused false keyboard top 9999
+[touch] search glass top 82 content top 47 focused false keyboard top 9999
+[touch] search glass top 81 content top 47 focused false keyboard top 9999
+[touch] search glass top 80 content top 47 focused false keyboard top 9999
+[touch] search glass top 78 content top 47 focused false keyboard top 9999
+[touch] search glass top 77 content top 47 focused false keyboard top 9999
+[touch] search glass top 75 content top 47 focused false keyboard top 9999
+[touch] search glass top 74 content top 47 focused false keyboard top 9999
+[touch] search glass top 72 content top 47 focused false keyboard top 9999
+[touch] search glass top 70 content top 47 focused false keyboard top 9999
+[touch] search glass top 68 content top 47 focused false keyboard top 9999
+[touch] search glass top 66 content top 47 focused false keyboard top 9999
+[touch] search glass top 64 content top 47 focused false keyboard top 9999
+[touch] search glass top 62 content top 47 focused false keyboard top 9999
+[touch] search glass top 60 content top 47 focused false keyboard top 9999
+[touch] search glass top 58 content top 47 focused false keyboard top 9999
+[touch] search glass top 56 content top 47 focused false keyboard top 9999
+[touch] search glass top 53 content top 47 focused false keyboard top 9999
+2026-11-28 13:25:59.136 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 65ms at +10869ms
+[touch] search view disappear
+[touch] window touch-down (261, 374) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] library pull phase idle -> tracking
+[touch] library pull phase tracking -> peeking
+[touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
+[touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
+2026-11-28 13:25:59.609 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 52ms at +11342ms
+[touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
+[touch] library pull released, opening search
+[touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+[touch] library pull phase peeking -> idle
+[touch] search view appear
+[touch] search mini bar none
+[touch] search mini bar none
+[touch] search glass top 38 content top 0 focused false keyboard top 844
+[touch] search glass results(listHeight: 0.0, scrolls: true) room -41 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 191 content top 153 focused false keyboard top 844
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 616 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 85 content top 47 focused false keyboard top 844
+[touch] keyboard peek field resigned
+[touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+2026-11-28 13:26:00.263 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 90ms at +11996ms
+[touch] keyboard peek hand-off done
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+2026-11-28 13:26:00.328 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 58ms at +12061ms
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (265, 444) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
+[touch] search dissolve
+2026-11-28 13:26:01.141 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 50ms at +12873ms
+[touch] search glass top 87 content top 47 focused false keyboard top 9999
+[touch] search glass top 86 content top 47 focused false keyboard top 9999
+[touch] search glass top 85 content top 47 focused false keyboard top 9999
+[touch] search glass top 84 content top 47 focused false keyboard top 9999
+[touch] search glass top 83 content top 47 focused false keyboard top 9999
+[touch] search glass top 82 content top 47 focused false keyboard top 9999
+[touch] search glass top 81 content top 47 focused false keyboard top 9999
+[touch] search glass top 79 content top 47 focused false keyboard top 9999
+[touch] search glass top 78 content top 47 focused false keyboard top 9999
+[touch] search glass top 76 content top 47 focused false keyboard top 9999
+[touch] search glass top 75 content top 47 focused false keyboard top 9999
+[touch] search glass top 73 content top 47 focused false keyboard top 9999
+[touch] search glass top 71 content top 47 focused false keyboard top 9999
+[touch] search glass top 70 content top 47 focused false keyboard top 9999
+[touch] search glass top 68 content top 47 focused false keyboard top 9999
+[touch] search glass top 66 content top 47 focused false keyboard top 9999
+[touch] search glass top 64 content top 47 focused false keyboard top 9999
+[touch] search glass top 62 content top 47 focused false keyboard top 9999
+[touch] search glass top 60 content top 47 focused false keyboard top 9999
+[touch] search glass top 57 content top 47 focused false keyboard top 9999
+[touch] search glass top 55 content top 47 focused false keyboard top 9999
+[touch] search glass top 53 content top 47 focused false keyboard top 9999
+2026-11-28 13:26:01.632 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 57ms at +13365ms
+[touch] search view disappear
+[touch] window touch-down (261, 373) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] library pull phase idle -> tracking
+[touch] library pull phase tracking -> peeking
+[touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
+[touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
+[touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
+2026-11-28 13:26:01.920 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 53ms at +13653ms
+[touch] library pull released, opening search
+[touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+[touch] library pull phase peeking -> idle
+[touch] search view appear
+[touch] search mini bar none
+[touch] search mini bar none
+[touch] search glass top 38 content top 0 focused false keyboard top 844
+[touch] search glass results(listHeight: 0.0, scrolls: true) room -41 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 191 content top 153 focused false keyboard top 844
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 616 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 85 content top 47 focused false keyboard top 844
+[touch] keyboard peek field resigned
+2026-11-28 13:26:02.595 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 92ms at +14328ms
+[touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+[touch] keyboard peek hand-off done
+2026-11-28 13:26:02.653 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 51ms at +14386ms
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (264, 459) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
+[touch] search dissolve
+2026-11-28 13:26:03.489 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 53ms at +15222ms
+[touch] search glass top 87 content top 47 focused false keyboard top 9999
+[touch] search glass top 86 content top 47 focused false keyboard top 9999
+[touch] search glass top 85 content top 47 focused false keyboard top 9999
+[touch] search glass top 84 content top 47 focused false keyboard top 9999
+[touch] search glass top 83 content top 47 focused false keyboard top 9999
+[touch] search glass top 82 content top 47 focused false keyboard top 9999
+[touch] search glass top 81 content top 47 focused false keyboard top 9999
+[touch] search glass top 79 content top 47 focused false keyboard top 9999
+[touch] search glass top 78 content top 47 focused false keyboard top 9999
+[touch] search glass top 76 content top 47 focused false keyboard top 9999
+[touch] search glass top 75 content top 47 focused false keyboard top 9999
+[touch] search glass top 73 content top 47 focused false keyboard top 9999
+[touch] search glass top 71 content top 47 focused false keyboard top 9999
+[touch] search glass top 70 content top 47 focused false keyboard top 9999
+[touch] search glass top 68 content top 47 focused false keyboard top 9999
+[touch] search glass top 66 content top 47 focused false keyboard top 9999
+[touch] search glass top 64 content top 47 focused false keyboard top 9999
+[touch] search glass top 62 content top 47 focused false keyboard top 9999
+[touch] search glass top 60 content top 47 focused false keyboard top 9999
+[touch] search glass top 57 content top 47 focused false keyboard top 9999
+[touch] search glass top 55 content top 47 focused false keyboard top 9999
+[touch] search glass top 53 content top 47 focused false keyboard top 9999
+2026-11-28 13:26:03.974 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 55ms at +15707ms
+[touch] search view disappear
+2026-11-28 13:26:17.187 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 64ms at +28920ms
+2026-11-28 13:26:23.536 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 57ms at +35268ms
+[touch] artwork reconcile 349 rows in 6ms
+[touch] library incremental scan finished: 349 tracks -> 9 albums
+[touch] state watch fired refreshed
+[touch] state watch fired refreshed
+[touch] window touch-down (383, 583) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] image blurred-backdrop Eternal Atake V2 - Disc 1 - 1gidivqnbk0t.png@128 from decode 5ms
+[touch] library pull phase idle -> tracking
+[touch] image plain Eternal Atake V2 - Disc 1 - 1gidivqnbk0t.png@762 from decode 41ms
+[touch] library pull phase tracking -> idle
+[touch] window touch-down (261, 453) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] image blurred-backdrop Eternal Atake V3 - Disc 1 - ehhli98jkdye.png@128 from decode 4ms
+[touch] image plain Eternal Atake V3 - Disc 1 - ehhli98jkdye.png@762 from decode 51ms
+[touch] window touch-down (264, 455) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] library pull phase idle -> tracking
+[touch] library pull phase tracking -> peeking
+[touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
+[touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
+[touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
+[touch] library pull released, opening search
+[touch] keyboard peek release start host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
+[touch] library pull phase peeking -> idle
+[touch] search view appear
+[touch] search mini bar none
+[touch] search mini bar none
+[touch] search glass top 38 content top 0 focused false keyboard top 844
+[touch] search glass results(listHeight: 0.0, scrolls: true) room -41 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 191 content top 153 focused false keyboard top 844
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 616 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 85 content top 47 focused false keyboard top 844
+[touch] keyboard peek field resigned
+2026-11-28 13:26:48.075 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 126ms at +59808ms
+[touch] keyboard peek release end host UIInputSetHostView frame (0.0, 0.0, 390.0, 0.0) transform ty 0 window none
+[touch] keyboard peek hand-off done
+2026-11-28 13:26:48.124 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 42ms at +59856ms
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (248, 463) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=7 vy=-471
+[touch] window touch-down (236, 402) ignoringEvents=false  hit=UpdateCoalescingCollectionView hidden=false alpha=1.00 uie=true supers=[UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>,_UIInheritedView,_UIInheritedView,_UIInheritedView] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=134 vy=-479
+[touch] search pull vertical from x 236
+[touch] search glass top 76 content top 47 focused true keyboard top 516
+[touch] search glass top 68 content top 47 focused true keyboard top 516
+[touch] search glass top 60 content top 47 focused true keyboard top 516
+[touch] search glass top 52 content top 47 focused true keyboard top 516
+[touch] search glass top 46 content top 47 focused true keyboard top 516
+[touch] search glass top 39 content top 47 focused true keyboard top 516
+[touch] search pull up dissolves
+[touch] search dissolve
+[touch] search glass top 35 content top 47 focused true keyboard top 516
+[touch] search glass top 34 content top 47 focused false keyboard top 9999
+[touch] search glass top 33 content top 47 focused false keyboard top 9999
+[touch] search glass top 32 content top 47 focused false keyboard top 9999
+[touch] search glass top 31 content top 47 focused false keyboard top 9999
+[touch] search glass top 30 content top 47 focused false keyboard top 9999
+[touch] search glass top 28 content top 47 focused false keyboard top 9999
+[touch] search glass top 27 content top 47 focused false keyboard top 9999
+[touch] search glass top 26 content top 47 focused false keyboard top 9999
+[touch] search glass top 24 content top 47 focused false keyboard top 9999
+[touch] search glass top 23 content top 47 focused false keyboard top 9999
+[touch] search glass top 21 content top 47 focused false keyboard top 9999
+[touch] search glass top 19 content top 47 focused false keyboard top 9999
+[touch] search glass top 17 content top 47 focused false keyboard top 9999
+[touch] search glass top 15 content top 47 focused false keyboard top 9999
+[touch] search glass top 13 content top 47 focused false keyboard top 9999
+[touch] search glass top 11 content top 47 focused false keyboard top 9999
+[touch] search glass top 9 content top 47 focused false keyboard top 9999
+[touch] search glass top 7 content top 47 focused false keyboard top 9999
+[touch] search glass top 5 content top 47 focused false keyboard top 9999
+[touch] search glass top 3 content top 47 focused false keyboard top 9999
+[touch] search glass top 0 content top 47 focused false keyboard top 9999
+2026-11-28 13:26:50.557 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 61ms at +62290ms
+[touch] search view disappear
+[touch] window touch-down (244, 345) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
+[touch] library pull phase idle -> tracking
+[touch] library pull phase tracking -> peeking
+[touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
+[touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
+2026-11-28 13:26:50.748 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 45ms at +62481ms
+[touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
+[touch] library pull released, opening search
+[touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+[touch] library pull phase peeking -> idle
+[touch] search view appear
+[touch] search mini bar none
+[touch] search mini bar none
+[touch] search glass top 38 content top 0 focused false keyboard top 844
+[touch] search glass results(listHeight: 0.0, scrolls: true) room -41 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 191 content top 153 focused false keyboard top 844
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 616 keyboard over 0
+[touch] search mini bar none
+[touch] search glass top 85 content top 47 focused false keyboard top 844
+[touch] keyboard peek field resigned
+[touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
+2026-11-28 13:26:50.834 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 79ms at +62567ms
+[touch] keyboard peek hand-off done
+2026-11-28 13:26:50.882 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 41ms at +62615ms
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (276, 346) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=-359 vy=573
+[touch] search pull vertical from x 276
+[touch] search glass top 102 content top 47 focused true keyboard top 516
+[touch] search glass top 114 content top 47 focused true keyboard top 516
+[touch] search glass top 129 content top 47 focused true keyboard top 516
+[touch] search glass top 149 content top 47 focused true keyboard top 516
+[touch] search glass top 171 content top 47 focused true keyboard top 516
+[touch] search glass top 186 content top 47 focused true keyboard top 516
+[touch] search pull down opens keyboard appleMusic
+[touch] search glass top 193 content top 47 focused true keyboard top 516
+[touch] search glass top 194 content top 47 focused true keyboard top 516
+[touch] search glass top 189 content top 47 focused true keyboard top 516
+[touch] search glass top 178 content top 47 focused true keyboard top 516
+[touch] search glass top 165 content top 47 focused true keyboard top 516
+[touch] search glass top 152 content top 47 focused true keyboard top 516
+[touch] search glass top 139 content top 47 focused true keyboard top 516
+[touch] search glass top 127 content top 47 focused true keyboard top 516
+[touch] search glass top 117 content top 47 focused true keyboard top 516
+[touch] search glass top 109 content top 47 focused true keyboard top 516
+[touch] search glass top 103 content top 47 focused true keyboard top 516
+[touch] search glass top 98 content top 47 focused true keyboard top 516
+[touch] search glass top 94 content top 47 focused true keyboard top 516
+[touch] search glass top 91 content top 47 focused true keyboard top 516
+[touch] search glass top 89 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (300, 328) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=-159 vy=637
+[touch] search pull vertical from x 300
+[touch] search glass top 102 content top 47 focused true keyboard top 516
+[touch] search glass top 112 content top 47 focused true keyboard top 516
+[touch] search glass top 123 content top 47 focused true keyboard top 516
+[touch] search glass top 135 content top 47 focused true keyboard top 516
+[touch] search glass top 149 content top 47 focused true keyboard top 516
+[touch] search glass top 164 content top 47 focused true keyboard top 516
+[touch] search glass top 178 content top 47 focused true keyboard top 516
+[touch] search glass top 195 content top 47 focused true keyboard top 516
+[touch] search glass top 211 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: true) room 722 keyboard over 15
+[touch] search glass top 221 content top 47 focused true keyboard top 516
+[touch] search pull down opens keyboard appleMusic
+[touch] search glass top 224 content top 47 focused true keyboard top 516
+[touch] search glass top 218 content top 47 focused true keyboard top 516
+[touch] search glass top 204 content top 47 focused true keyboard top 516
+[touch] search glass top 188 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 722 keyboard over 0
+[touch] search glass top 170 content top 47 focused true keyboard top 516
+[touch] search glass top 154 content top 47 focused true keyboard top 516
+[touch] search glass top 139 content top 47 focused true keyboard top 516
+[touch] search glass top 126 content top 47 focused true keyboard top 516
+[touch] search glass top 115 content top 47 focused true keyboard top 516
+[touch] search glass top 107 content top 47 focused true keyboard top 516
+[touch] search glass top 100 content top 47 focused true keyboard top 516
+[touch] search glass top 96 content top 47 focused true keyboard top 516
+[touch] search glass top 92 content top 47 focused true keyboard top 516
+[touch] search glass top 90 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] window touch-down (308, 312) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=-186 vy=493
+[touch] search pull vertical from x 308
+[touch] search glass top 99 content top 47 focused true keyboard top 516
+[touch] search glass top 107 content top 47 focused true keyboard top 516
+[touch] search glass top 119 content top 47 focused true keyboard top 516
+[touch] search glass top 137 content top 47 focused true keyboard top 516
+[touch] search glass top 162 content top 47 focused true keyboard top 516
+[touch] search glass top 198 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: true) room 722 keyboard over 2
+[touch] search glass top 236 content top 47 focused true keyboard top 516
+[touch] search pull down opens keyboard appleMusic
+[touch] search glass top 257 content top 47 focused true keyboard top 516
+[touch] search glass top 281 content top 47 focused true keyboard top 516
+[touch] search glass top 277 content top 47 focused true keyboard top 516
+[touch] search glass top 261 content top 47 focused true keyboard top 516
+[touch] search glass top 238 content top 47 focused true keyboard top 516
+[touch] search glass top 213 content top 47 focused true keyboard top 516
+[touch] search glass top 189 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 722 keyboard over 0
+[touch] search glass top 167 content top 47 focused true keyboard top 516
+[touch] search glass top 148 content top 47 focused true keyboard top 516
+[touch] search glass top 132 content top 47 focused true keyboard top 516
+[touch] search glass top 119 content top 47 focused true keyboard top 516
+[touch] search glass top 109 content top 47 focused true keyboard top 516
+[touch] window touch-down (286, 321) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] search glass top 101 content top 47 focused true keyboard top 516
+[touch] page swipe refused (vertical) vx=-252 vy=779
+[touch] search glass top 95 content top 47 focused true keyboard top 516
+[touch] search pull vertical from x 286
+[touch] search glass top 91 content top 47 focused true keyboard top 516
+[touch] search glass top 100 content top 47 focused true keyboard top 516
+[touch] search glass top 112 content top 47 focused true keyboard top 516
+[touch] search glass top 131 content top 47 focused true keyboard top 516
+[touch] search glass top 162 content top 47 focused true keyboard top 516
+[touch] search glass top 209 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: true) room 722 keyboard over 13
+[touch] search pull down opens keyboard appleMusic
+[touch] search glass top 239 content top 47 focused true keyboard top 516
+[touch] search glass top 271 content top 47 focused true keyboard top 516
+[touch] search glass top 272 content top 47 focused true keyboard top 516
+[touch] search glass top 259 content top 47 focused true keyboard top 516
+[touch] search glass top 239 content top 47 focused true keyboard top 516
+[touch] search glass top 215 content top 47 focused true keyboard top 516
+[touch] search glass top 192 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 722 keyboard over 0
+[touch] search glass top 170 content top 47 focused true keyboard top 516
+[touch] search glass top 151 content top 47 focused true keyboard top 516
+[touch] search glass top 134 content top 47 focused true keyboard top 516
+[touch] search glass top 121 content top 47 focused true keyboard top 516
+[touch] search glass top 110 content top 47 focused true keyboard top 516
+[touch] search glass top 102 content top 47 focused true keyboard top 516
+[touch] search glass top 97 content top 47 focused true keyboard top 516
+[touch] search glass top 92 content top 47 focused true keyboard top 516
+[touch] search glass top 89 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] window touch-down (291, 349) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 85 content top 47 focused true keyboard top 516
+[touch] page swipe refused (vertical) vx=-33 vy=253
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search pull vertical from x 291
+[touch] search glass top 122 content top 47 focused true keyboard top 516
+[touch] search glass top 153 content top 47 focused true keyboard top 516
+[touch] search glass top 192 content top 47 focused true keyboard top 516
+[touch] search pull down opens keyboard appleMusic
+[touch] search glass top 225 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: true) room 722 keyboard over 29
+[touch] search glass top 261 content top 47 focused true keyboard top 516
+[touch] search glass top 248 content top 47 focused true keyboard top 516
+[touch] search glass top 228 content top 47 focused true keyboard top 516
+[touch] search glass top 206 content top 47 focused true keyboard top 516
+[touch] search glass top 184 content top 47 focused true keyboard top 516
+[touch] search glass results(listHeight: 260.0, scrolls: false) room 722 keyboard over 0
+[touch] search glass top 164 content top 47 focused true keyboard top 516
+[touch] search glass top 146 content top 47 focused true keyboard top 516
+[touch] search glass top 130 content top 47 focused true keyboard top 516
+[touch] search glass top 118 content top 47 focused true keyboard top 516
+[touch] search glass top 108 content top 47 focused true keyboard top 516
+[touch] search glass top 101 content top 47 focused true keyboard top 516
+[touch] search glass top 96 content top 47 focused true keyboard top 516
+[touch] search glass top 92 content top 47 focused true keyboard top 516
+[touch] search glass top 89 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (320, 323) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=-200 vy=656
+[touch] search pull vertical from x 320
+[touch] search glass top 111 content top 47 focused true keyboard top 516
+[touch] search glass top 129 content top 47 focused true keyboard top 516
+[touch] search glass top 153 content top 47 focused true keyboard top 516
+[touch] search pull down opens keyboard appleMusic
+[touch] search glass top 181 content top 47 focused true keyboard top 516
+[touch] search glass top 176 content top 47 focused true keyboard top 516
+[touch] search glass top 167 content top 47 focused true keyboard top 516
+[touch] search glass top 156 content top 47 focused true keyboard top 516
+[touch] search glass top 144 content top 47 focused true keyboard top 516
+[touch] search glass top 132 content top 47 focused true keyboard top 516
+[touch] search glass top 122 content top 47 focused true keyboard top 516
+[touch] search glass top 114 content top 47 focused true keyboard top 516
+[touch] search glass top 106 content top 47 focused true keyboard top 516
+[touch] search glass top 101 content top 47 focused true keyboard top 516
+[touch] search glass top 96 content top 47 focused true keyboard top 516
+[touch] search glass top 93 content top 47 focused true keyboard top 516
+[touch] search glass top 91 content top 47 focused true keyboard top 516
+[touch] search glass top 89 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 86 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (333, 324) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] page swipe refused (vertical) vx=-240 vy=588
+[touch] search pull vertical from x 333
+[touch] search glass top 102 content top 47 focused true keyboard top 516
+[touch] search glass top 112 content top 47 focused true keyboard top 516
+[touch] search glass top 125 content top 47 focused true keyboard top 516
+[touch] search glass top 142 content top 47 focused true keyboard top 516
+[touch] search pull down opens keyboard appleMusic
+[touch] search glass top 161 content top 47 focused true keyboard top 516
+[touch] search glass top 169 content top 47 focused true keyboard top 516
+[touch] search glass top 165 content top 47 focused true keyboard top 516
+[touch] search glass top 157 content top 47 focused true keyboard top 516
+[touch] search glass top 147 content top 47 focused true keyboard top 516
+[touch] search glass top 137 content top 47 focused true keyboard top 516
+[touch] search glass top 127 content top 47 focused true keyboard top 516
+[touch] search glass top 118 content top 47 focused true keyboard top 516
+[touch] search glass top 110 content top 47 focused true keyboard top 516
+[touch] search glass top 104 content top 47 focused true keyboard top 516
+[touch] search glass top 99 content top 47 focused true keyboard top 516
+[touch] search glass top 95 content top 47 focused true keyboard top 516
+[touch] search glass top 92 content top 47 focused true keyboard top 516
+[touch] search glass top 90 content top 47 focused true keyboard top 516
+[touch] search glass top 89 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] search glass top 87 content top 47 focused true keyboard top 516
+[touch] search glass top 88 content top 47 focused true keyboard top 516
+[touch] window touch-down (266, 361) ignoringEvents=false  hit=CellHostingView<ModifiedContent<_ViewList_View, CollectionViewCellModifier>> hidden=false alpha=1.00 uie=true supers=[_UICollectionViewListCellContentView,ListCollectionViewCell,UpdateCoalescingCollectionView,UIKitPlatformViewHost<ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>>] navTransition=false anims=0
+[touch] search history tap ig moved 380
+[touch] search press ignored moved 380
+App terminated due to signal 15.
