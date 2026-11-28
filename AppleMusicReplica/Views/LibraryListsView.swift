@@ -705,7 +705,6 @@ struct LocalArtistCatalogView: View {
             }
             .padding(.bottom, 60)
         }
-        .id(page)
     }
 
     var body: some View {
@@ -713,14 +712,15 @@ struct LocalArtistCatalogView: View {
         let index = list.firstIndex(of: selected) ?? 0
         let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
         let shownSections = LocalArtistSectionsCache.searched(all, artist: artistName, search: filter).sections
-        let neighborIndex = swipe.neighbor.flatMap { list.indices.contains($0) ? $0 : nil }
         return ZStack {
-            pageScroll(shown ?? .group(.albums), shownSections)
-                .pageSwipeShift(swipe)
-            if let neighborIndex {
-                pageScroll(list[neighborIndex], shownSections)
-                    .pageSwipeShift(swipe, side: neighborIndex > index ? 1 : -1)
-                    .allowsHitTesting(false)
+            if list.isEmpty {
+                pageScroll(.group(.albums), shownSections)
+            }
+            ForEach(Array(list.enumerated()), id: \.element) { position, page in
+                pageScroll(page, shownSections)
+                    .scrollDisabled(position != index)
+                    .allowsHitTesting(position == index)
+                    .pageSwipeShift(swipe, side: CGFloat(position - index))
             }
         }
         .pageSwipe(pageCount: list.count, onChanged: swipeChanged, onEnded: swipeEnded)
