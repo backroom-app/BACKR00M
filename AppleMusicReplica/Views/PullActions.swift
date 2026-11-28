@@ -12,12 +12,12 @@ struct PullAction: Identifiable {
 extension View {
     /// Replaces toolbar buttons with an edge menu.
     ///
-    /// - Menu: drag in from the right edge within a band 1/8 of the screen
-    ///   tall centered vertically. One glass panel opens left of the thumb, a
-    ///   row per action (icon + title), leaving a free column for the thumb.
-    ///   The row level with the thumb is picked (tick per change); release
-    ///   runs it. Back toward the edge, or above/below the panel: nothing is
-    ///   picked and release just closes.
+    /// - Menu: drag in from the right edge within the middle half of the
+    ///   screen. One glass panel opens left of the thumb, centered on where
+    ///   the drag started, a row per action (icon + title). The direction
+    ///   from the start picks the row: up, left or down, each a slice of the
+    ///   half circle (tick per change); release runs it. Back at the start:
+    ///   nothing is picked and release just closes.
     func pullActions(_ actions: [PullAction]) -> some View {
         modifier(PullActionsModifier(actions: actions))
     }
@@ -42,9 +42,6 @@ private struct PullActionsModifier: ViewModifier {
     /// Space between the panel's edge and its rows = the 9pt the music bar
     /// leaves around its artwork (48pt bar, 30pt art). Concentric corners.
     private let inset: CGFloat = 9
-    /// The panel draws this far above the rows' hit bands, so it sits above
-    /// the thumb instead of under it.
-    private let lift: CGFloat = 40
     /// Last picked row, so the lens fades out in place instead of jumping.
     @State private var lastSelected = 0
     /// Free column between the panel and the screen edge for the thumb.
@@ -94,7 +91,7 @@ private struct PullActionsModifier: ViewModifier {
             .glassEffect(.regular, in: .rect(cornerRadius: rowHeight / 2 + inset, style: .continuous))
         }
         .foregroundStyle(.white)
-        .padding(.top, panelTop - inset - lift)
+        .padding(.top, panelTop - inset)
         .padding(.trailing, thumbColumn)
         .scaleEffect(armed ? 1 : 0.85, anchor: .trailing)
         .opacity(armed ? 1 : 0)
@@ -122,8 +119,8 @@ private struct PullActionsModifier: ViewModifier {
 
     /// The row level with the thumb, unless it's back at the edge or outside the panel.
     private func pick(for location: CGPoint) -> Int? {
-        EdgePickerHit.row(at: location, origin: origin, panelTop: panelTop, rowHeight: rowHeight,
-                          count: actions.count, current: selected, threshold: threshold)
+        EdgePickerHit.sector(at: location, origin: origin, count: actions.count,
+                             current: selected, threshold: threshold)
     }
 
     private func ended() {
@@ -139,18 +136,22 @@ private struct PullActionsModifier: ViewModifier {
 
 /// Which row of the edge picker the thumb is on.
 enum EdgePickerHit {
-    static func row(at location: CGPoint, origin: CGPoint, panelTop: CGFloat, rowHeight: CGFloat,
-                    count: Int, current: Int?, threshold: CGFloat) -> Int? {
-        // Once a row is picked, the thumb can drift back toward the edge by
-        // two thirds of the open distance before the pick drops.
-        let inward = current == nil ? threshold : threshold / 3
-        guard count > 0, origin.x - location.x >= inward else { return nil }
-        // The first and last rows reach two rows past the panel, so a quick
-        // flick up or down still lands on them.
-        let reach = rowHeight * 2
-        let y = location.y - panelTop
-        guard y >= -reach, y < rowHeight * CGFloat(count) + reach else { return nil }
-        return min(max(Int(floor(y / rowHeight)), 0), count - 1)
+    /// The half circle left of the start point split into `count` equal
+    /// slices, top to bottom; only the thumb's direction counts. Nothing
+    /// while the thumb is near the start (closer once a row is picked).
+    static func sector(at location: CGPoint, origin: CGPoint, count: Int, current: Int?, threshold: CGFloat) -> Int? {
+        let dx = origin.x - location.x, dy = location.y - origin.y
+        let reach = current == nil ? threshold : threshold / 3
+        guard count > 0, hypot(dx, dy) >= reach else { return nil }
+        // -90 = straight up, 0 = straight left, 90 = straight down.
+        let angle = dx > 0 ? atan2(dy, dx) * 180 / .pi : (dy < 0 ? -90 : 90)
+        return min(max(Int(floor((angle + 90) / (180 / CGFloat(count)))), 0), count - 1)
+    }
+
+    /// Where a pull may start: the right edge, middle half of the screen.
+    static func inStartBand(_ p: CGPoint, bounds: CGRect) -> Bool {
+        p.x > bounds.width - EdgePickerGesture.edgeWidth
+            && abs(p.y - bounds.height / 2) < bounds.height / 4
     }
 }
 
@@ -161,9 +162,7 @@ private final class EdgeBandPan: UIPanGestureRecognizer {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         guard let view, let t = touches.first else { state = .failed; return }
         let p = t.location(in: view)
-        let inBand = p.x > view.bounds.width - EdgePickerGesture.edgeWidth
-            && abs(p.y - view.bounds.height / 2) < view.bounds.height / 16
-        if inBand { super.touchesBegan(touches, with: event) } else { state = .failed }
+        if EdgePickerHit.inStartBand(p, bounds: view.bounds) { super.touchesBegan(touches, with: event) } else { state = .failed }
     }
 }
 
@@ -206,9 +205,7 @@ private struct EdgePickerGesture: UIGestureRecognizerRepresentable {
             let start = pan.location(in: view)
             let v = pan.velocity(in: view)
             let bounds = view.bounds
-            // Edge band: 1/8 of the height, centered on the screen.
-            if start.x > bounds.width - EdgePickerGesture.edgeWidth,
-               abs(start.y - bounds.height / 2) < bounds.height / 16,
+            if EdgePickerHit.inStartBand(start, bounds: bounds),
                v.x < 0, -v.x > abs(v.y) {
                 TouchLog.log("edge menu BEGIN start=(\(Int(start.x)),\(Int(start.y))) v=(\(Int(v.x)),\(Int(v.y)))")
                 return true
