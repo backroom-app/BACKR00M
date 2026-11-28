@@ -172,8 +172,14 @@ struct RadioView: View {
 
     private func swipeChanged(_ dx: CGFloat) {
         if !drag.dragging { PageSwipeHaptic.prepare() }
-        if PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: pageIndex, count: Page.allCases.count) { PageSwipeHaptic.fire() }
+        if PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: pageIndex, count: Page.allCases.count,
+                                onLand: land) { PageSwipeHaptic.fire() }
         syncTitle()
+    }
+
+    private func land(_ target: Int) {
+        page = Page.allCases[target]
+        StatsChromeState.shared.setHidden(false)
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
@@ -181,10 +187,7 @@ struct RadioView: View {
         let index = pageIndex
         let dx = drag.dragX
         let (target, haptic) = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index,
-                                                       count: pages.count, onFrame: syncTitle) { target in
-            page = pages[target]
-            StatsChromeState.shared.setHidden(false)
-        }
+                                                       count: pages.count, onFrame: syncTitle, onLand: land)
         TouchLog.log("stats swipe ended dx=\(Int(dx)) v=\(Int(velocity)) \(index)->\(target)")
         guard target != index else { return }
         StatsSwipeTip().invalidate(reason: .actionPerformed)

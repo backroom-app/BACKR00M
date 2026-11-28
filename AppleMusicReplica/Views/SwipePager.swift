@@ -22,19 +22,22 @@ struct SwipePager<Page: View>: View {
     private func swipeChanged(_ dx: CGFloat) {
         guard enabled else { return }
         if !drag.dragging { PageSwipeHaptic.prepare() }
-        if PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: page, count: count) { PageSwipeHaptic.fire() }
+        if PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: page, count: count, onLand: land) { PageSwipeHaptic.fire() }
         heightDriver.stop()
         heightProgress = drag.pageWidth > 0 ? min(1, abs(drag.dragX) / drag.pageWidth) : 0
+    }
+
+    private func land(_ target: Int) {
+        heightDriver.stop()
+        page = target
+        heightProgress = 0
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
         guard drag.dragging else { return }
         let index = page
-        let (target, haptic) = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index, count: count) { target in
-            heightDriver.stop()
-            page = target
-            heightProgress = 0
-        }
+        let (target, haptic) = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index,
+                                                       count: count, onLand: land)
         if haptic { PageSwipeHaptic.fire() }
         heightDriver.run(from: heightProgress, to: target == index ? 0 : 1, duration: target == index ? 0.3 : 0.2) { heightProgress = $0 }
     }
@@ -91,8 +94,19 @@ final class PageSlideDriver {
 
 @MainActor
 enum PageSwipeMotion {
-    static func grab(_ drag: Binding<PageSwipeDrag>, driver: PageSlideDriver, dx: CGFloat, index: Int, count: Int) -> Bool {
-        if !drag.wrappedValue.dragging { driver.stop() }
+    /// `onLand`: a touch caught a page still sliding in; it is now the current page.
+    static func grab(_ drag: Binding<PageSwipeDrag>, driver: PageSlideDriver, dx: CGFloat, index: Int, count: Int,
+                     onLand: (Int) -> Void) -> Bool {
+        var index = index
+        if !drag.wrappedValue.dragging {
+            driver.stop()
+            if let target = drag.wrappedValue.catchLanding() {
+                var instant = Transaction()
+                instant.disablesAnimations = true
+                withTransaction(instant) { onLand(target) }
+                index = target
+            }
+        }
         return drag.wrappedValue.changed(dx, index: index, count: count)
     }
 
