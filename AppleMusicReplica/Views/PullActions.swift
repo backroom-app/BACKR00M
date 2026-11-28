@@ -152,7 +152,7 @@ private struct PullActionsModifier: ViewModifier {
 /// Which row of the edge picker the thumb is on.
 enum EdgePickerHit {
     /// Slide past this below the start before the first row lights.
-    static let startGap: CGFloat = 20
+    static let startGap: CGFloat = 44
 
     /// How far past the box's left edge a swipe must go to close the menu.
     static let dismissMargin: CGFloat = 60

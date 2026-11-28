@@ -15,23 +15,23 @@ final class EdgePickerHitTests: XCTestCase {
     /// At the start point, or above it: nothing.
     func testStartAndAbovePickNothing() {
         XCTAssertNil(pick(30, 0))
-        XCTAssertNil(pick(30, 10))
+        XCTAssertNil(pick(30, 40))
         XCTAssertNil(pick(30, -80))
     }
 
     /// Each step down picks the next row, past the bottom stays on the last.
     func testSlidingDownStepsThroughRows() {
-        XCTAssertEqual(pick(30, 30), 0)
-        XCTAssertEqual(pick(30, 80), 1)
-        XCTAssertEqual(pick(30, 130), 2)
+        XCTAssertEqual(pick(30, 50), 0)
+        XCTAssertEqual(pick(30, 100), 1)
+        XCTAssertEqual(pick(30, 150), 2)
         XCTAssertEqual(pick(30, 400), 2)
     }
 
     /// Left and right drift don't matter while sliding down.
     func testSidewaysDriftKeepsRow() {
-        XCTAssertEqual(pick(0, 80), 1)
-        XCTAssertEqual(pick(-10, 80), 1)
-        XCTAssertEqual(pick(100, 80), 1)
+        XCTAssertEqual(pick(0, 100), 1)
+        XCTAssertEqual(pick(-10, 100), 1)
+        XCTAssertEqual(pick(100, 100), 1)
     }
 
     /// Only a swipe well past the box's left edge closes it; just left of
