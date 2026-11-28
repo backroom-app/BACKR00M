@@ -1,36 +1,6 @@
 test: scripts/tests/search-swipe.test.sh
-time: 2026-11-28T19:26:42Z
-head: ea4f4f3a041c14959ca931a69e6b7872bc6534b7
+time: 2026-11-28T19:54:38Z
+head: e72be9f391080fbde324d607830026b45d78a7d3
 exit: 1
 failure:
-scripts/tests/search-swipe/main.swift:26:24: error: type 'SearchSwipeModel' has no member 'edgeCloses'
-24 | 
-25 | 
-26 | check(SearchSwipeModel.edgeCloses(pulled: 100, predicted: 100), "an edge swipe pulled far enough closes")
-   |                        `- error: type 'SearchSwipeModel' has no member 'edgeCloses'
-27 | check(SearchSwipeModel.edgeCloses(pulled: 30, predicted: 300), "a quick edge flick closes")
-28 | check(!SearchSwipeModel.edgeCloses(pulled: 40, predicted: 60), "a short slow edge swipe springs back")
-
-scripts/tests/search-swipe/main.swift:27:24: error: type 'SearchSwipeModel' has no member 'edgeCloses'
-25 | 
-26 | check(SearchSwipeModel.edgeCloses(pulled: 100, predicted: 100), "an edge swipe pulled far enough closes")
-27 | check(SearchSwipeModel.edgeCloses(pulled: 30, predicted: 300), "a quick edge flick closes")
-   |                        `- error: type 'SearchSwipeModel' has no member 'edgeCloses'
-28 | check(!SearchSwipeModel.edgeCloses(pulled: 40, predicted: 60), "a short slow edge swipe springs back")
-29 | check(!SearchSwipeModel.edgeCloses(pulled: 120, predicted: -50), "moving back before letting go cancels")
-
-scripts/tests/search-swipe/main.swift:28:25: error: type 'SearchSwipeModel' has no member 'edgeCloses'
-26 | check(SearchSwipeModel.edgeCloses(pulled: 100, predicted: 100), "an edge swipe pulled far enough closes")
-27 | check(SearchSwipeModel.edgeCloses(pulled: 30, predicted: 300), "a quick edge flick closes")
-28 | check(!SearchSwipeModel.edgeCloses(pulled: 40, predicted: 60), "a short slow edge swipe springs back")
-   |                         `- error: type 'SearchSwipeModel' has no member 'edgeCloses'
-29 | check(!SearchSwipeModel.edgeCloses(pulled: 120, predicted: -50), "moving back before letting go cancels")
-30 | 
-
-scripts/tests/search-swipe/main.swift:29:25: error: type 'SearchSwipeModel' has no member 'edgeCloses'
-27 | check(SearchSwipeModel.edgeCloses(pulled: 30, predicted: 300), "a quick edge flick closes")
-28 | check(!SearchSwipeModel.edgeCloses(pulled: 40, predicted: 60), "a short slow edge swipe springs back")
-29 | check(!SearchSwipeModel.edgeCloses(pulled: 120, predicted: -50), "moving back before letting go cancels")
-   |                         `- error: type 'SearchSwipeModel' has no member 'edgeCloses'
-30 | 
-31 | var tap = SearchTapGuard()
+FAIL a long pull never closes Search, it only shows or hides the keyboard
