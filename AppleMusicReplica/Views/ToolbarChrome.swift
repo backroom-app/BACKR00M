@@ -210,8 +210,10 @@ struct HeaderTrailingGlyph: View {
         Image(systemName: systemName)
             .font(.footnote.weight(.semibold))
             .foregroundStyle(tint)
-            .frame(width: 22, height: 21, alignment: .trailing)
-            .tapZone(growBy: 11)
+            .frame(width: 30, height: 30)
+            .contentShape(Circle())
+            .actionGlass(in: Circle())
+            .tapZone(growBy: 7)
     }
 }
 

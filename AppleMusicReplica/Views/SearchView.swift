@@ -74,7 +74,7 @@ struct SearchView: View {
     @State private var contentTop: Double = 0
     @State private var scopeDrag = PageSwipeDrag()
     private let fieldHeight = Double(GlassField.barHeight)
-    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset, bottom: 0, trailing: GlassField.inset)
+    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * 2, bottom: 0, trailing: GlassField.inset * 2)
     @State private var keyboardTop: Double = .infinity
     @State private var lyricIndex: LyricIndex?
     @State private var lyricHits: [LyricHit] = []
@@ -114,13 +114,18 @@ struct SearchView: View {
                     .padding(.bottom, 10)
                     .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
                 if scope == .modules {
-                    ModulesScreen(onContentHeight: { modulesContentHeight = $0 }, focusRequest: modulesFocusRequest)
+                    ModulesScreen(onContentHeight: { height in
+                        guard height != modulesContentHeight else { return }
+                        withAnimation(.spring(duration: 0.5, bounce: 0.18)) {
+                            modulesContentHeight = height
+                            if height > 0 { modulesGrown = true }
+                        }
+                    }, focusRequest: modulesFocusRequest)
                         .fieldBoxList()
                         .frame(height: modulesGrown ? min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)) : fieldHeight, alignment: .top)
                         .clipShape(RoundedRectangle(cornerRadius: modulesGrown ? 34 : fieldHeight / 2, style: .continuous))
                         .glassCardSurface(cornerRadius: modulesGrown ? 34 : fieldHeight / 2)
                         .padding(.horizontal, 12)
-                        .onAppear { withAnimation(.spring(duration: 0.5, bounce: 0.18)) { modulesGrown = true } }
                         .onDisappear { modulesGrown = false }
                 } else {
                     searchGlass
