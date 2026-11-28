@@ -3,40 +3,41 @@ import XCTest
 
 final class EdgePickerHitTests: XCTestCase {
     private let origin = CGPoint(x: 390, y: 400)
-    private func pick(_ dx: CGFloat, _ dy: CGFloat, current: Int? = nil) -> Int? {
-        EdgePickerHit.sector(at: CGPoint(x: origin.x - dx, y: origin.y + dy), origin: origin,
-                             count: 3, current: current, threshold: 24)
+    private func pick(_ dx: CGFloat, _ dy: CGFloat) -> Int? {
+        EdgePickerHit.row(at: CGPoint(x: origin.x - dx, y: origin.y + dy), origin: origin,
+                          count: 3, rowHeight: 48)
+    }
+    private func dismissed(_ dx: CGFloat) -> Bool {
+        EdgePickerHit.dismisses(at: CGPoint(x: origin.x - dx, y: origin.y), origin: origin)
     }
 
-    func testStraightLeftPicksMiddle() {
-        XCTAssertEqual(pick(60, 0), 1)
-        XCTAssertEqual(pick(60, 30), 1)
+    /// At the start point, or above it: nothing.
+    func testStartAndAbovePickNothing() {
+        XCTAssertNil(pick(30, 0))
+        XCTAssertNil(pick(30, 10))
+        XCTAssertNil(pick(30, -80))
     }
 
-    func testUpLeftPicksTop() {
-        XCTAssertEqual(pick(30, -60), 0)
-        XCTAssertEqual(pick(0, -60), 0)
+    /// Each step down picks the next row, past the bottom stays on the last.
+    func testSlidingDownStepsThroughRows() {
+        XCTAssertEqual(pick(30, 30), 0)
+        XCTAssertEqual(pick(30, 80), 1)
+        XCTAssertEqual(pick(30, 130), 2)
+        XCTAssertEqual(pick(30, 400), 2)
     }
 
-    func testDownLeftPicksBottom() {
-        XCTAssertEqual(pick(30, 60), 2)
-        XCTAssertEqual(pick(0, 200), 2)
+    /// Left and right drift don't matter while sliding down.
+    func testSidewaysDriftKeepsRow() {
+        XCTAssertEqual(pick(0, 80), 1)
+        XCTAssertEqual(pick(-10, 80), 1)
+        XCTAssertEqual(pick(100, 80), 1)
     }
 
-    /// Far away still counts: only the direction matters.
-    func testFarAwayKeepsDirection() {
-        XCTAssertEqual(pick(10, 400, current: 2), 2)
-    }
-
-    /// Back at the start point: nothing.
-    func testNearStartPicksNothing() {
-        XCTAssertNil(pick(10, 5))
-        XCTAssertNil(pick(4, 3, current: 1))
-    }
-
-    /// A small drift back toward the start keeps the pick.
-    func testSmallDriftBackKeepsPick() {
-        XCTAssertEqual(pick(14, 0, current: 1), 1)
+    /// Swiping well to the left closes the menu; a normal pull in doesn't.
+    func testFarLeftDismisses() {
+        XCTAssertFalse(dismissed(40))
+        XCTAssertFalse(dismissed(100))
+        XCTAssertTrue(dismissed(160))
     }
 
     /// The pull can start well above or below the middle of the screen.
