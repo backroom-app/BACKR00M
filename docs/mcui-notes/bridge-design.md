@@ -4,7 +4,7 @@ Core idea: there is no "bridge class". The job splits by the knowledge each part
 
 1. **Who is on screen** is one closed enum, `NowPlayingHost` (`.lnPopup | .native | .mcui`), read once at launch. ContentView asks it instead of two booleans. Two hosts showing at once is unrepresentable.
 2. **What MCUI shows** is a pure value, `MCUIFrame`, computed from the player by a pure function. One writer, `MCUIFeed`, applies a frame to Apple's view model. Applying the same frame twice changes nothing.
-3. **What MCUI asks for** (play, stop, skip, seek) goes through `BackroomController`, the only type that conforms to `MCUI.NowPlayingController`. It holds no state. Each of Apple's requests becomes one call on `PlaybackCoordinator`.
+3. **What MCUI asks for** (play, stop, skip, seek) goes through `Backd00rController`, the only type that conforms to `MCUI.NowPlayingController`. It holds no state. Each of Apple's requests becomes one call on `PlaybackCoordinator`.
 4. **How the mini bar gets on screen** follows Apple: find the `UITabBarController` that SwiftUI's TabView already is, and call Apple's own `install(in:configuration:)`. Apple's `CollapsedTabAccessoryViewController` already does `setBottomAccessory(UITabAccessory(...))` (MCUINowPlayingViewController.swift:198-199), which is the same UIKit slot SwiftUI's `tabViewBottomAccessory` uses. A SwiftUI-accessory rung stands in only until Apple's view-controller path stops trapping, and is deleted then.
 
 ---
@@ -157,7 +157,7 @@ extension MCUIFrame {
 // Views/MCUIHost/BackroomController.swift
 /// The only MCUI.NowPlayingController conformance in the app. Holds no playback state:
 /// what it shows comes from feed.viewModel, and what it does goes to the player.
-@MainActor final class BackroomController: MCUI.NowPlayingController {
+@MainActor final class Backd00rController: MCUI.NowPlayingController {
     typealias Lookup = MCUIArtworkLookup
     typealias HostedContent = EmptyView                        // Apple's hosted content (lyrics etc.) is out of scope
 
@@ -198,9 +198,9 @@ struct MCUIArtworkLookup: MCUI.ViewLookup { /* Storage, Lookup, storage, view(at
     enum State {
         case detached
         /// Rung A (temporary): Apple's mini bar view, hosted in SwiftUI's tabViewBottomAccessory.
-        case accessoryLeaf(BackroomController)
+        case accessoryLeaf(Backd00rController)
         /// Rung B (target): Apple's install(in:) on the TabView's own UITabBarController.
-        case installed(BackroomController, MCUI.NowPlayingInstallation<BackroomController>)
+        case installed(Backd00rController, MCUI.NowPlayingInstallation<Backd00rController>)
     }
 
     /// Idempotent: a second call with the same tab bar controller does nothing. That matches Apple's alreadyHosted
@@ -224,7 +224,7 @@ struct TabBarControllerProbe: UIViewRepresentable {
 /// NowPlayingRouteObserver (EnvironmentObject), Lifecycle (EnvironmentObject), \.layout.
 /// Each injection names the Apple read site it satisfies. Nothing else, and no layout or styling.
 struct MCUIEnvironmentScaffold<Content: View>: View {
-    let controller: BackroomController
+    let controller: Backd00rController
     @ViewBuilder let content: Content
     var body: some View { fatalError("not implemented") }
 }
@@ -250,7 +250,7 @@ struct MCUIEnvironmentScaffold<Content: View>: View {
 | scripts/mcui-host-fence.sh (new, run by gate.sh) | — | checks below |
 | AppleMusicReplicaTests/MCUIFrameTests.swift (new) | Debug tests | projection + apply idempotence |
 
-Call chain from a play tap: Apple's `MiniPlayerCenterButton` → `togglePlayback()` (Apple) → `BackroomController.play()` → `PlaybackCoordinator.setPlaying`. From the player to the screen: `PlaybackCoordinator` → `MCUIFeed` (`project`, then `apply`) → Apple's view model. Both chains cross three files or fewer outside MCUI.
+Call chain from a play tap: Apple's `MiniPlayerCenterButton` → `togglePlayback()` (Apple) → `Backd00rController.play()` → `PlaybackCoordinator.setPlaying`. From the player to the screen: `PlaybackCoordinator` → `MCUIFeed` (`project`, then `apply`) → Apple's view model. Both chains cross three files or fewer outside MCUI.
 
 ### Compile flags
 
@@ -283,10 +283,10 @@ Call chain from a play tap: Apple's `MiniPlayerCenterButton` → `togglePlayback
    - Add the project.yml flags and `NowPlayingHost` (switch defaults to `.lnPopup`), and migrate `NativeNowPlaying`.
    - Done when: the Debug build launches on the phone with SwiftUIPrivate linked and the switch off, and the app looks exactly the same.
 2. **Feed + controller, tested headless.**
-   - Write `MCUIFrame.project`/`apply` and BackroomController.
+   - Write `MCUIFrame.project`/`apply` and Backd00rController.
    - Done when: MCUIFrameTests pass. `apply` twice gives the same VM. A track change updates both metadata objects. `isPlaying` maps to center `.pause`/`.play`. A failed play is corrected on the next frame.
 3. **First owner milestone: Apple's mini bar, rung A.**
-   - `.accessoryLeaf`: `tabViewBottomAccessory { MCUIEnvironmentScaffold { MCUI.MiniPlayerContentView<BackroomController>() } }`.
+   - `.accessoryLeaf`: `tabViewBottomAccessory { MCUIEnvironmentScaffold { MCUI.MiniPlayerContentView<Backd00rController>() } }`.
    - Port traps as they fire (likely TrackingHoverState, RegisterExcludedGeometryModifier, ExpandsNowPlayingModifier, CenterView, TransportButton 0x1cdec4104).
    - Done when: the current song shows, play/pause works, and a 2-minute play/pause/skip session on the phone causes no trap.
 4. **Rung B: Apple's install.**
