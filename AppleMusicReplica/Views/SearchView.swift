@@ -237,9 +237,10 @@ struct SearchView: View {
         .ignoresSafeArea(.keyboard)
         .onDisappear { TouchLog.log("search view disappear") }
         .onAppear {
-            TouchLog.log("search view appear")
-            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
+            TouchLog.log("search view appear first=\(dissolving)")
             readMiniBarTop()
+            guard dissolving else { return }
+            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             if let top = KeyboardPeek.shared.keyboardTop { keyboardTop = top }
             searchFocused = true
             DispatchQueue.main.async { searchFocused = true }
@@ -673,8 +674,6 @@ struct SearchView: View {
             let outcome = SearchSwipeModel.pullOutcome(pulled: value.translation.height)
             TouchLog.log("search pull ended \(outcome) pulled \(Int(value.translation.height))")
             switch outcome {
-            case .close:
-                closeByTap()
             case .toggleKeyboard:
                 toggleKeyboard()
                 withAnimation(spring) { pullOffset = 0 }
