@@ -4,6 +4,17 @@ import TipKit
 
 // MARK: - Search (one big search: local library + all online sources together)
 
+@MainActor
+enum SearchSession {
+    static var query = ""
+    static var closedByTap = false
+
+    static func takeCloseReason() -> String {
+        defer { closedByTap = false }
+        return closedByTap ? "other" : "system pop"
+    }
+}
+
 struct SearchView: View {
     /// Which half of search you are looking at. A plain SwiftUI segmented
     /// control switches between them — the online catalog and the device's own
@@ -28,8 +39,8 @@ struct SearchView: View {
     }
 
     @State private var scope: SearchScope = .appleMusic
-    @Binding var query: String
-    @Binding var fieldActive: Bool
+    @State private var query = SearchSession.query
+    @AlbumPageDismiss private var close
     /// Pinned top search (drawer, always visible): bottom placement crowds
     /// the tab bar + mini-player stack, so Search uses the Apple Music top
     /// pattern instead.
@@ -47,17 +58,12 @@ struct SearchView: View {
     @State private var searchTask: Task<Void, Never>?
     @State private var zoomGrid = AlbumZoomGrid()
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var dissolving = true
     @State private var glassBottom: Double = 0
     @State private var modulesContentHeight: Double = 0
     @State private var resultsAtTop = true
     @State private var fieldShown = true
-    @State private var modulesFocusRequest = 0
-    @State private var pullOffset: CGSize = .zero
-    @State private var pullModel = SearchSwipeModel()
     @State private var swipeModel = SearchSwipeModel()
     @State private var tapGuard = SearchTapGuard()
-    @State private var pullStart: CGPoint?
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -83,133 +89,126 @@ struct SearchView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack(alignment: .top) {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture { dissolve() }
-                    .albumZoomProbe(zoomGrid)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                        availableHeight = $0.height
-                        availableWidth = $0.width
-                        contentTop = $0.minY
-                        readMiniBarTop()
-                    }
-                    .overlay(alignment: .top) {
-                VStack(spacing: 0) {
-                    scopeSwitcher
-                        .padding(.bottom, 10)
-                        .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
-                    if scope == .modules {
-                        ModulesScreen(onContentHeight: { modulesContentHeight = $0 }, focusRequest: modulesFocusRequest)
-                            .fieldBoxList()
-                            .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
-                            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                            .glassCardSurface(cornerRadius: 34)
-                            .padding(.horizontal, 12)
-                    } else {
-                        searchGlass
-                            .padding(.horizontal, 12)
-                            .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
-                                TouchLog.log("search glass top \(top) content top \(Int(contentTop)) focused \(searchFocused) keyboard top \(Int(min(keyboardTop, 9999)))")
-                            }
-                    }
+        ZStack(alignment: .top) {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { closeByTap() }
+                .albumZoomProbe(zoomGrid)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    availableHeight = $0.height
+                    availableWidth = $0.width
+                    contentTop = $0.minY
+                    readMiniBarTop()
                 }
-                .opacity(dissolving ? 0 : 1)
-                .scaleEffect(dissolving ? 1.25 : 1)
-                .blur(radius: dissolving ? 24 : 0)
-                .frame(maxWidth: .infinity, alignment: .top)
-                .offset(pullOffset)
-                .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
-                    }
-            }
-            .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
-            .ignoresSafeArea(.keyboard)
-            .toolbar(.hidden, for: .navigationBar)
-            .onChange(of: query) { _, newValue in
-                typingPaused = false
-                apply(newValue)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-                guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-                keyboardTop = frame.minY
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                keyboardTop = .infinity
-            }
-            .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil }
-            .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
-                guard scope == .lyrics, lyricIndex == nil else { return }
-                let built = await LyricsService.libraryLyricsIndex()
-                let search = await Work.background(.userInitiated) {
-                    LyricSearchIndex(songs: built.map { (name: "\($0.track.title) \($0.track.artistName)", lines: $0.lines) })
+                .overlay(alignment: .top) {
+            VStack(spacing: 0) {
+                scopeSwitcher
+                    .padding(.bottom, 10)
+                    .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
+                if scope == .modules {
+                    ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
+                        .fieldBoxList()
+                        .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
+                        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+                        .glassCardSurface(cornerRadius: 34)
+                        .padding(.horizontal, 12)
+                } else {
+                    searchGlass
+                        .padding(.horizontal, 12)
+                        .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
+                            TouchLog.log("search glass top \(top) content top \(Int(contentTop)) focused \(searchFocused) keyboard top \(Int(min(keyboardTop, 9999)))")
+                        }
                 }
-                guard !Task.isCancelled else { return }
-                TouchLog.log("lyrics index \(built.count) songs")
-                lyricIndex = LyricIndex(tracks: built.map(\.track), search: search)
             }
-            .task(id: "\(scope.rawValue) \(query) \(lyricIndex?.tracks.count ?? -1)") {
-                guard scope == .lyrics, let index = lyricIndex else { lyricHits = []; return }
-                let q = query
-                let started = Date()
-                let found = await Work.background(.userInitiated) { index.search.matches(q) }
-                guard !Task.isCancelled else { return }
-                lyricHits = found.map { LyricHit(track: index.tracks[$0.song], line: $0.line) }
-                TouchLog.log("lyrics search \(found.count) hits in \(Int(Date().timeIntervalSince(started) * 1000))ms")
-            }
-            .task(id: query) {
-                try? await Task.sleep(for: .milliseconds(500))
-                if !Task.isCancelled { typingPaused = true }
-            }
-            #if DEBUG
-            .task {
-                guard ProcessInfo.processInfo.environment["AMR_SHOW"] == "recents" else { return }
-                if recentSearches.isEmpty { ["money trees", "blinding lights", "nights"].reversed().forEach(rememberSearch) }
-                try? await Task.sleep(for: .seconds(1))
-                fieldActive = true
-            }
-            #endif
-            .task {
-                #if DEBUG
-                // Snapshot hook: `-snapshotQuery "music"` types a query for us,
-                // so the comparison rig can capture a results screen.
-                if let snapshot = UserDefaults.standard.string(forKey: "snapshotQuery"),
-                   !snapshot.isEmpty {
-                    query = snapshot
+            .frame(maxWidth: .infinity, alignment: .top)
                 }
-                // `-snapshotSuggestions "a,b,c"` poses the suggestion rows,
-                // which have no data source yet (see SearchService.suggestions).
-                if let posed = UserDefaults.standard.string(forKey: "snapshotSuggestions") {
-                    catalog.setSuggestionsForSnapshot(
-                        posed.split(separator: ",").map(String.init))
-                }
-                // `-snapshotHideKinds "playlist"`: leave ranked kinds out so the
-                // capture lines up with the trace, which starts at the album
-                // rather than at Apple's own #1 for the query.
-                if let hidden = UserDefaults.standard.string(forKey: "snapshotHideKinds") {
-                    catalog.setHiddenKindsForSnapshot(Set(
-                        hidden.split(separator: ",").map {
-                            $0.trimmingCharacters(in: .whitespaces)
-                        }))
-                }
-                #endif
-                modules.warmUp()
-                apply(query)
-            }
-            #if DEBUG
-            // `-dumpRows 1`: print what the list is actually made of — kind,
-            // title and explicitness per row. Written after a badge failed to
-            // appear with no way to tell whether the row was an album at all.
-            .onChange(of: catalog.rows) { _, _ in dumpRowsIfAsked() }
-            // Re-pose the rig's rows whenever the live search writes its own.
-            // Timing this instead does not work: a later pass (module search,
-            // cached paint) can land seconds afterwards and win. The work is in
-            // a method because the guard inlined here made the body too big for
-            // the type checker.
-            .onChange(of: catalog.rows) { _, _ in reposeSnapshotRowsIfPosed() }
-            #endif
-            .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         }
+        .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
+        .ignoresSafeArea(.keyboard)
+        .onChange(of: query) { _, newValue in
+            SearchSession.query = newValue
+            typingPaused = false
+            apply(newValue)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            keyboardTop = frame.minY
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardTop = .infinity
+        }
+        .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil }
+        .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
+            guard scope == .lyrics, lyricIndex == nil else { return }
+            let built = await LyricsService.libraryLyricsIndex()
+            let search = await Work.background(.userInitiated) {
+                LyricSearchIndex(songs: built.map { (name: "\($0.track.title) \($0.track.artistName)", lines: $0.lines) })
+            }
+            guard !Task.isCancelled else { return }
+            TouchLog.log("lyrics index \(built.count) songs")
+            lyricIndex = LyricIndex(tracks: built.map(\.track), search: search)
+        }
+        .task(id: "\(scope.rawValue) \(query) \(lyricIndex?.tracks.count ?? -1)") {
+            guard scope == .lyrics, let index = lyricIndex else { lyricHits = []; return }
+            let q = query
+            let started = Date()
+            let found = await Work.background(.userInitiated) { index.search.matches(q) }
+            guard !Task.isCancelled else { return }
+            lyricHits = found.map { LyricHit(track: index.tracks[$0.song], line: $0.line) }
+            TouchLog.log("lyrics search \(found.count) hits in \(Int(Date().timeIntervalSince(started) * 1000))ms")
+        }
+        .task(id: query) {
+            try? await Task.sleep(for: .milliseconds(500))
+            if !Task.isCancelled { typingPaused = true }
+        }
+        #if DEBUG
+        .task {
+            guard ProcessInfo.processInfo.environment["AMR_SHOW"] == "recents" else { return }
+            if recentSearches.isEmpty { ["money trees", "blinding lights", "nights"].reversed().forEach(rememberSearch) }
+            try? await Task.sleep(for: .seconds(1))
+            searchFocused = true
+        }
+        #endif
+        .task {
+            #if DEBUG
+            // Snapshot hook: `-snapshotQuery "music"` types a query for us,
+            // so the comparison rig can capture a results screen.
+            if let snapshot = UserDefaults.standard.string(forKey: "snapshotQuery"),
+               !snapshot.isEmpty {
+                query = snapshot
+            }
+            // `-snapshotSuggestions "a,b,c"` poses the suggestion rows,
+            // which have no data source yet (see SearchService.suggestions).
+            if let posed = UserDefaults.standard.string(forKey: "snapshotSuggestions") {
+                catalog.setSuggestionsForSnapshot(
+                    posed.split(separator: ",").map(String.init))
+            }
+            // `-snapshotHideKinds "playlist"`: leave ranked kinds out so the
+            // capture lines up with the trace, which starts at the album
+            // rather than at Apple's own #1 for the query.
+            if let hidden = UserDefaults.standard.string(forKey: "snapshotHideKinds") {
+                catalog.setHiddenKindsForSnapshot(Set(
+                    hidden.split(separator: ",").map {
+                        $0.trimmingCharacters(in: .whitespaces)
+                    }))
+            }
+            #endif
+            modules.warmUp()
+            apply(query)
+        }
+        #if DEBUG
+        // `-dumpRows 1`: print what the list is actually made of — kind,
+        // title and explicitness per row. Written after a badge failed to
+        // appear with no way to tell whether the row was an album at all.
+        .onChange(of: catalog.rows) { _, _ in dumpRowsIfAsked() }
+        // Re-pose the rig's rows whenever the live search writes its own.
+        // Timing this instead does not work: a later pass (module search,
+        // cached paint) can land seconds afterwards and win. The work is in
+        // a method because the guard inlined here made the body too big for
+        // the type checker.
+        .onChange(of: catalog.rows) { _, _ in reposeSnapshotRowsIfPosed() }
+        #endif
+        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .tint(nil)
         .ignoresSafeArea(.keyboard)
         .onDisappear { TouchLog.log("search view disappear") }
@@ -217,13 +216,8 @@ struct SearchView: View {
             TouchLog.log("search view appear")
             readMiniBarTop()
             if let top = KeyboardPeek.shared.keyboardTop { keyboardTop = top }
-            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
-            fieldActive = true
             searchFocused = true
-            DispatchQueue.main.async {
-                fieldActive = true
-                searchFocused = true
-            }
+            DispatchQueue.main.async { searchFocused = true }
         }
     }
 
@@ -418,37 +412,20 @@ struct SearchView: View {
     private func swipeScope(_ dx: CGFloat) {
         let start = LastTouch.global
         let first = swipeModel.kind == nil
-        let kind = swipeModel.classify(startX: start.x, width: availableWidth, dx: dx, dy: 0)
+        let kind = swipeModel.classify(startX: start.x)
         tapGuard.note(touch: start, moved: abs(dx))
         if first {
             TouchLog.log("search swipe kind \(kind) from x \(Int(start.x))")
             TouchLog.log("search swipe start over \(swipeStartKind(at: start))")
         }
-        switch kind {
-        case .edgeClose:
-            pullOffset = CGSize(width: dx * 0.8, height: 0)
-        case .vertical:
-            break
-        case .tabs:
-            let all = SearchScope.allCases
-            guard let index = all.firstIndex(of: scope) else { return }
-            _ = scopeDrag.changed(dx, index: index, count: all.count)
-        }
+        guard kind == .tabs else { return }
+        let all = SearchScope.allCases
+        guard let index = all.firstIndex(of: scope) else { return }
+        _ = scopeDrag.changed(dx, index: index, count: all.count)
     }
 
     private func endScopeSwipe(_ velocity: CGFloat) {
-        let kind = swipeModel.kind
         swipeModel.end()
-        let spring = Animation.spring(duration: 0.35, bounce: 0.2)
-        if kind == .edgeClose {
-            if !dissolving, SearchSwipeModel.closes(pulled: pullOffset.width, velocity: velocity) {
-                TouchLog.log("search edge swipe dissolves")
-                dissolve()
-            } else if !dissolving {
-                withAnimation(spring) { pullOffset = .zero }
-            }
-            return
-        }
         let all = SearchScope.allCases
         guard scopeDrag.dragging, let index = all.firstIndex(of: scope) else { return }
         let (target, _) = scopeDrag.ended(velocity: velocity, index: index, count: all.count)
@@ -590,62 +567,10 @@ struct SearchView: View {
                 .frame(height: height)
     }
 
-    private static let pullTrigger: CGFloat = 60
-
-    private func pullChanged(_ value: DragGesture.Value) {
-        let dx = value.translation.width
-        let dy = value.translation.height
-        if pullStart != value.startLocation {
-            pullStart = value.startLocation
-            pullModel.end()
-        }
-        tapGuard.note(touch: LastTouch.global, moved: hypot(dx, dy))
-        let first = pullModel.kind == nil
-        let kind = pullModel.classify(startX: value.startLocation.x, width: availableWidth, dx: dx, dy: dy)
-        if first { TouchLog.log("search pull \(kind) from x \(Int(value.startLocation.x))") }
-        switch kind {
-        case .vertical:
-            let allowed = dy > 0 ? resultsAtTop : resultsAtBottom
-            pullOffset = CGSize(width: 0, height: allowed ? dy * 0.45 : 0)
-        case .edgeClose:
-            pullOffset = CGSize(width: dx * 0.8, height: 0)
-        case .tabs:
-            break
-        }
-    }
-
-    private func pullEnded(_ value: DragGesture.Value) {
-        let kind = pullModel.kind
-        pullModel.end()
-        pullStart = nil
-        let pulled = pullOffset
-        let spring = Animation.spring(duration: 0.35, bounce: 0.2)
-        switch kind {
-        case .vertical where pulled.height > Self.pullTrigger * 0.45:
-            TouchLog.log("search pull down opens keyboard \(scope.rawValue)")
-            if scope == .modules { modulesFocusRequest += 1 } else { searchFocused = true }
-            withAnimation(spring) { pullOffset = .zero }
-        case .vertical where pulled.height < -Self.pullTrigger * 0.45:
-            TouchLog.log("search pull up dissolves")
-            dissolve()
-        case .edgeClose where dissolving:
-            break
-        case .edgeClose where abs(pulled.width) > 90 || abs(value.predictedEndTranslation.width) > 240:
-            TouchLog.log("search edge swipe dissolves")
-            dissolve()
-        default:
-            withAnimation(spring) { pullOffset = .zero }
-        }
-    }
-
-    private func dissolve() {
+    private func closeByTap() {
         searchFocused = false
-        TouchLog.log("search dissolve")
-        withAnimation(.easeIn(duration: 0.4)) {
-            dissolving = true
-        } completion: {
-            fieldActive = false
-        }
+        SearchSession.closedByTap = true
+        close()
     }
 
     private var isLanding: Bool {
