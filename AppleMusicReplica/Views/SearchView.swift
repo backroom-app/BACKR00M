@@ -72,6 +72,7 @@ struct SearchView: View {
     @State private var modulesFocusRequest = 0
     @State private var tapGuardBox = SearchTapGuardBox()
     @State private var dissolving = true
+    @State private var keyboardUpBeforeEdge = false
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -660,6 +661,8 @@ struct SearchView: View {
             let fromEdge = value.startLocation.x < SearchSwipeModel.edgeZone
             if fromEdge, dx > abs(dy) {
                 pulling = .edge
+                keyboardUpBeforeEdge = keyboardTop.isFinite
+                if keyboardUpBeforeEdge { hideKeyboard() }
             } else if dy > abs(dx), !fromEdge || dy > abs(dx) * 2, resultsAtTop {
                 pulling = .down
             } else {
@@ -684,6 +687,7 @@ struct SearchView: View {
         case .edge:
             let closes = SearchSwipeModel.edgeCloses(pulled: value.translation.width, predicted: value.predictedEndTranslation.width)
             TouchLog.log("search edge swipe ended closes=\(closes) pulled \(Int(value.translation.width))")
+            if SearchSwipeModel.keyboardAfterEdgeSwipe(wasUp: keyboardUpBeforeEdge, closed: closes) { searchFocused = true }
             if close.follows {
                 if closes {
                     searchFocused = false
@@ -710,10 +714,14 @@ struct SearchView: View {
         }
     }
 
+    private func hideKeyboard() {
+        searchFocused = false
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
     private func toggleKeyboard() {
         if keyboardTop.isFinite {
-            searchFocused = false
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            hideKeyboard()
         } else if scope == .modules {
             modulesFocusRequest += 1
         } else {
