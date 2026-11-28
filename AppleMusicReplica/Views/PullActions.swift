@@ -12,8 +12,8 @@ struct PullAction: Identifiable {
 extension View {
     /// Replaces toolbar buttons with an edge menu.
     ///
-    /// - Menu: drag in from the right edge within the middle half of the
-    ///   screen. One glass panel drops down left of and just below the
+    /// - Menu: drag in from the right edge, between a quarter of the way
+    ///   down and the middle of the screen. One glass panel drops down left of and just below the
     ///   thumb, a row per action (icon + title). Sliding down steps through
     ///   the rows (tick per change); release runs the lit one. At or above
     ///   the start nothing is lit and release just closes; a swipe well to
@@ -169,10 +169,11 @@ enum EdgePickerHit {
         origin.x - location.x >= panelReach + dismissMargin
     }
 
-    /// Where a pull may start: the right edge, middle half of the screen.
+    /// Where a pull may start: the right edge, from a quarter of the way
+    /// down to the middle of the screen; never the bottom half.
     static func inStartBand(_ p: CGPoint, bounds: CGRect) -> Bool {
         p.x > bounds.width - EdgePickerGesture.edgeWidth
-            && abs(p.y - bounds.height / 2) < bounds.height / 4
+            && p.y > bounds.height / 4 && p.y < bounds.height / 2
     }
 }
 
