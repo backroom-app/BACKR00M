@@ -75,7 +75,8 @@ private struct PullDownProbe: UIViewRepresentable {
                 switch phase {
                 case .tracking where atTop(view) && pulled > distance:
                     phase = .peeking
-                    if !KeyboardPeek.shared.peek(in: view) {
+                    KeyboardPeek.shared.peek(in: view) { [weak self] in
+                        guard let self, phase == .peeking else { return }
                         phase = .idle
                         TouchLog.log("library pull to search (no keyboard peek)")
                         onPull()
@@ -113,6 +114,9 @@ final class KeyboardPeek {
     private var generation = 0
     private var frameWatch: NSObjectProtocol?
     private var editWatch: NSObjectProtocol?
+    private var keyboardWatches: [NSObjectProtocol] = []
+    private var waitingForHost = false
+    private var onNoHost: () -> Void = {}
 
     private init() {
         field.textColor = .clear
@@ -134,6 +138,26 @@ final class KeyboardPeek {
             let other = (note.object as AnyObject?).map(ObjectIdentifier.init)
             MainActor.assumeIsolated { KeyboardPeek.shared.otherFieldFocused(other) }
         }
+        let events: [(Notification.Name, String)] = [
+            (UIResponder.keyboardWillShowNotification, "keyboard will show"),
+            (UIResponder.keyboardWillChangeFrameNotification, "keyboard will change frame"),
+            (UIWindow.didBecomeVisibleNotification, "window visible"),
+            (UIResponder.keyboardDidShowNotification, "keyboard did show"),
+        ]
+        keyboardWatches = events.map { name, event in
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { KeyboardPeek.shared.keyboardEvent(event, last: name == UIResponder.keyboardDidShowNotification) }
+            }
+        }
+    }
+
+    private func keyboardEvent(_ event: String, last: Bool) {
+        guard waitingForHost else { return }
+        if placeHost(after: event) { return }
+        guard last else { return }
+        waitingForHost = false
+        TouchLog.log("keyboard peek: no host after \(event) windows \(Self.windowNames()) tree \(Self.keyboardTree())")
+        onNoHost()
     }
 
     private func otherFieldFocused(_ other: ObjectIdentifier?) {
@@ -149,16 +173,31 @@ final class KeyboardPeek {
         }
     }
 
-    func peek(in view: UIView) -> Bool {
+    func peek(in view: UIView, onNoHost: @escaping () -> Void) {
         generation += 1
+        host = nil
+        self.onNoHost = onNoHost
         if field.superview !== view { view.addSubview(field) }
         field.focusAllowed = true
+        waitingForHost = true
         Self.withoutKeyboardAnimations { _ = field.becomeFirstResponder() }
-        guard field.isFirstResponder, let host = Self.findHost() else {
-            TouchLog.log("keyboard peek: no host (first responder \(field.isFirstResponder)) windows \(Self.windowNames())")
-            return false
+        guard waitingForHost else { return }
+        guard field.isFirstResponder else {
+            waitingForHost = false
+            TouchLog.log("keyboard peek: field refused focus windows \(Self.windowNames())")
+            onNoHost()
+            return
         }
+        if !placeHost(after: "focus") {
+            TouchLog.log("keyboard peek waiting for the keyboard windows \(Self.windowNames())")
+        }
+    }
+
+    private func placeHost(after event: String) -> Bool {
+        guard let host = Self.findHost() else { return false }
+        waitingForHost = false
         self.host = host
+        TouchLog.log("keyboard peek host found after \(event): \(Self.chain(of: host))")
         let drop = max(0, host.bounds.height - visibleHeight)
         UIView.performWithoutAnimation {
             CATransaction.begin()
@@ -172,6 +211,7 @@ final class KeyboardPeek {
 
     func release() {
         generation += 1
+        waitingForHost = false
         guard let host else { return }
         log("release start", host)
         UIView.animate(withDuration: 0.35, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
@@ -193,6 +233,7 @@ final class KeyboardPeek {
 
     func cancel() {
         generation += 1
+        waitingForHost = false
         let token = generation
         guard let host else {
             giveUpFocus()
@@ -216,9 +257,43 @@ final class KeyboardPeek {
     }
 
     private static func keyboardWindows() -> [UIWindow] {
-        UIApplication.shared.connectedScenes
+        var windows = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
+        for window in internalWindows() where !windows.contains(where: { $0 === window }) { windows.append(window) }
+        return windows
+    }
+
+    private static func internalWindows() -> [UIWindow] {
+        let selector = NSSelectorFromString("allWindowsIncludingInternalWindows:onlyVisibleWindows:")
+        guard let method = class_getClassMethod(UIWindow.self, selector) else { return [] }
+        typealias Lister = @convention(c) (AnyClass, Selector, Bool, Bool) -> Unmanaged<NSArray>?
+        let lister = unsafeBitCast(method_getImplementation(method), to: Lister.self)
+        return (lister(UIWindow.self, selector, true, false)?.takeUnretainedValue() as? [UIWindow]) ?? []
+    }
+
+    private static func chain(of view: UIView) -> String {
+        var names: [String] = []
+        var current: UIView? = view
+        while let node = current {
+            names.append("\(type(of: node))(\(Int(node.bounds.height)))")
+            current = node.superview
+        }
+        return names.joined(separator: " < ")
+    }
+
+    private static func keyboardTree() -> String {
+        var lines: [String] = []
+        func walk(_ view: UIView, depth: Int) {
+            guard depth <= 5, lines.count < 60 else { return }
+            lines.append(String(repeating: ".", count: depth) + "\(type(of: view))(\(Int(view.bounds.height)))")
+            view.subviews.forEach { walk($0, depth: depth + 1) }
+        }
+        for window in keyboardWindows() {
+            let name = NSStringFromClass(type(of: window))
+            if name.contains("TextEffects") || name.contains("Keyboard") { walk(window, depth: 0) }
+        }
+        return lines.joined(separator: " ")
     }
 
     private static func windowNames() -> String {
@@ -230,6 +305,8 @@ final class KeyboardPeek {
             NSStringFromClass(type(of: lhs)).contains("RemoteKeyboard") && !NSStringFromClass(type(of: rhs)).contains("RemoteKeyboard")
         }
         for window in windows {
+            let name = NSStringFromClass(type(of: window))
+            guard name.contains("TextEffects") || name.contains("Keyboard") else { continue }
             if let host = firstView(named: "UIInputSetHostView", in: window), host.bounds.height > 0 { return host }
         }
         return nil
