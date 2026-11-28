@@ -15,6 +15,7 @@ struct SwipePager<Page: View>: View {
     let count: Int
     @Binding var page: Int
     var enabled = true
+    var dots = false
     var onProgress: (PagerProgress) -> Void = { _ in }
     var onSlide: (PageTitleSwipe.Slide) -> Void = { _ in }
     @ViewBuilder let content: (Int) -> Page
@@ -80,6 +81,9 @@ struct SwipePager<Page: View>: View {
         }
         .clipShape(SidesOnlyClip())
         .pageSwipe(pageCount: count, onChanged: swipeChanged, onEnded: swipeEnded)
+        .overlay {
+            if dots && count > 1 { StatsPageDots(count: count, index: swipe.pending ?? page) }
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { swipe.drag.pageWidth = $0 }
         .onChange(of: neighborIndex, initial: true) { report() }
         .onDisappear { heightDriver.stop(); swipe.stop() }
