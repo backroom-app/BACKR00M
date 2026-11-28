@@ -57,6 +57,13 @@ enum AlbumDownloadSummary {
         return .idle
     }
 
+    static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        let real = phase(statuses)
+        guard let started else { return real }
+        if started == .downloading, real == .downloaded { return .downloaded }
+        return started
+    }
+
     static func fraction(_ statuses: [TrackDownloadStatus]) -> Double {
         let counted = Self.counted(statuses)
         guard !counted.isEmpty else { return 1 }

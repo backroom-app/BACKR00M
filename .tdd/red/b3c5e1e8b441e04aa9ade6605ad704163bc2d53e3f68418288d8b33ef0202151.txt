@@ -1,0 +1,45 @@
+test: scripts/tests/download-phase.test.sh
+time: 2026-11-28T19:30:00Z
+head: c97dbb574fdc07aef563c4351066e18ab750be7e
+exit: 1
+failure:
+
+scripts/tests/download-phase/main.swift:39:77: error: type 'Equatable' has no member 'estimating'
+37 | expect(AlbumDownloadSummary.shown(started: .downloading, [.offline, .notDownloaded]), .downloading, "a started download keeps its ring while songs are still missing, however long it takes")
+38 | expect(AlbumDownloadSummary.shown(started: .downloading, [.offline, .offline]), .downloaded, "the check shows once every song is on the phone")
+39 | expect(AlbumDownloadSummary.shown(started: .estimating, [.notDownloaded]), .estimating, "the spinner holds before the first song starts")
+   |                                                                             `- error: type 'Equatable' has no member 'estimating'
+40 | expect(AlbumDownloadSummary.shown(started: nil, [.offline, .notDownloaded]), .idle, "an album not started shows what is on the phone")
+41 | expect(AlbumDownloadSummary.shown(started: .idle, [.offline, .offline]), .idle, "removed downloads show the arrow until the files are gone")
+
+scripts/tests/download-phase/main.swift:40:29: error: type 'AlbumDownloadSummary' has no member 'shown'
+38 | expect(AlbumDownloadSummary.shown(started: .downloading, [.offline, .offline]), .downloaded, "the check shows once every song is on the phone")
+39 | expect(AlbumDownloadSummary.shown(started: .estimating, [.notDownloaded]), .estimating, "the spinner holds before the first song starts")
+40 | expect(AlbumDownloadSummary.shown(started: nil, [.offline, .notDownloaded]), .idle, "an album not started shows what is on the phone")
+   |                             `- error: type 'AlbumDownloadSummary' has no member 'shown'
+41 | expect(AlbumDownloadSummary.shown(started: .idle, [.offline, .offline]), .idle, "removed downloads show the arrow until the files are gone")
+42 | 
+
+scripts/tests/download-phase/main.swift:40:79: error: type 'Equatable' has no member 'idle'
+38 | expect(AlbumDownloadSummary.shown(started: .downloading, [.offline, .offline]), .downloaded, "the check shows once every song is on the phone")
+39 | expect(AlbumDownloadSummary.shown(started: .estimating, [.notDownloaded]), .estimating, "the spinner holds before the first song starts")
+40 | expect(AlbumDownloadSummary.shown(started: nil, [.offline, .notDownloaded]), .idle, "an album not started shows what is on the phone")
+   |                                                                               `- error: type 'Equatable' has no member 'idle'
+41 | expect(AlbumDownloadSummary.shown(started: .idle, [.offline, .offline]), .idle, "removed downloads show the arrow until the files are gone")
+42 | 
+
+scripts/tests/download-phase/main.swift:41:29: error: type 'AlbumDownloadSummary' has no member 'shown'
+39 | expect(AlbumDownloadSummary.shown(started: .estimating, [.notDownloaded]), .estimating, "the spinner holds before the first song starts")
+40 | expect(AlbumDownloadSummary.shown(started: nil, [.offline, .notDownloaded]), .idle, "an album not started shows what is on the phone")
+41 | expect(AlbumDownloadSummary.shown(started: .idle, [.offline, .offline]), .idle, "removed downloads show the arrow until the files are gone")
+   |                             `- error: type 'AlbumDownloadSummary' has no member 'shown'
+42 | 
+43 | if failures > 0 { print("\(failures) failed"); exit(1) }
+
+scripts/tests/download-phase/main.swift:41:75: error: type 'Equatable' has no member 'idle'
+39 | expect(AlbumDownloadSummary.shown(started: .estimating, [.notDownloaded]), .estimating, "the spinner holds before the first song starts")
+40 | expect(AlbumDownloadSummary.shown(started: nil, [.offline, .notDownloaded]), .idle, "an album not started shows what is on the phone")
+41 | expect(AlbumDownloadSummary.shown(started: .idle, [.offline, .offline]), .idle, "removed downloads show the arrow until the files are gone")
+   |                                                                           `- error: type 'Equatable' has no member 'idle'
+42 | 
+43 | if failures > 0 { print("\(failures) failed"); exit(1) }
