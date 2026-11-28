@@ -106,7 +106,7 @@ private struct LibraryImportErrorText: View {
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
-    @State private var showSettings = false
+    @State private var libraryPage = 0
     @ObservedObject private var mod = ModSettings.shared
     // Timed chrome (matches Apple: fixed-length fade fired by scroll start —
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
@@ -155,92 +155,36 @@ struct LibraryView: View {
 
     var body: some View {
         return NavigationStack {
-            ScrollView {
-                VStack(spacing: 0) {
-                    navRows
-                    albumsSection
+            SwipePager(count: 2, page: $libraryPage) { index in
+                if index == 0 {
+                    libraryScroll
+                } else {
+                    BackendSettingsView(embedded: true)
                 }
-                .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
             }
             .background(Color.black)
-            .ignoresSafeArea(.keyboard)
             .modifier(LibraryJumpDestination())
-            // Files-app folder drops happen while the app is backgrounded or
-            // the Files sheet is up — rescan every time we come back to the
-            // foreground (cheap: reads tags of new files only when seen).
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
-                    // Returning from Files: pick up anything newly dropped.
                     Task { await library.refresh(forceScan: true) }
                 }
             }
-            // "Open in Music" from Files/Share sheet:
             .onOpenURL { url in
-                guard url.isFileURL else { return } // backroom:// links are sign-in, handled in ContentView
+                guard url.isFileURL else { return }
                 Task {
                     await library.importFiles(at: [url])
                     await library.refresh()
                 }
             }
-            // Fixed-length fade fired by scroll start: identical every time, at
-            // any drag speed. Fast-attack easeOut reads from the first frame.
-            // Opacity-only: Apple mid-fade ghosts stay crisp-edged (no blur).
-            // No full-width bar ever (Apple: pure black behind title, glass
-            // lives only in the two trailing circles). Trailing items use the
-            // system default background (separate circles, fading with content).
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .usesToolbarBackgroundSetting()   // layer 2: the shared glass
-            .onScrollGeometryChange(for: CGFloat.self) {
-                $0.contentOffset.y + $0.contentInsets.top
-            } action: { _, offset in
-                let hidden = offset > fadeTriggerPts
-                // Animated (not just the chrome above): the title/3-dot
-                // carry their own explicit animation, and this transaction
-                // is what cross-fades the iOS 27 edge effect instead of
-                // popping it.
-                //
-                // Assigning through the object invalidates only the two
-                // toolbar item subviews that OBSERVE it. This body holds a
-                // plain `let` reference, not a `@StateObject`: a `@StateObject`
-                // owner is itself subscribed to `objectWillChange`, so every
-                // fade flip re-ran this body and rebuilt all the album cells
-                // (measured: one body eval + ~8 cell evals per threshold
-                // crossing, 500-1200ms of main-thread stall in each
-                // direction — the top-of-Library scroll lag).
-                chrome.setHidden(hidden, duration: fadeSeconds)
-            }
+            .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     LibraryTitleItem(chrome: chrome, fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
-                // Title keeps its own hidden background (unchanged).
                 .sharedBackgroundVisibility(.hidden)
-                // Edit / Settings moved to the pull-down actions below.
             }
-            .pullActions([
-                PullAction(id: "edit", title: "Edit Library", systemImage: "list.bullet") { showRowEditor = true },
-                PullAction(id: "add", title: "Add Music", systemImage: "plus") { showAddMusic = true },
-                PullAction(id: "settings", title: "Settings", systemImage: "gearshape") { showSettings = true },
-            ])
-            .fileImporter(isPresented: $showAddMusic, allowedContentTypes: [.audio],
-                          allowsMultipleSelection: true) { result in
-                if case .success(let urls) = result {
-                    Task {
-                        await library.importFiles(at: urls)
-                        await library.refresh()
-                    }
-                }
-            }
-            .sheet(isPresented: $showSettings) {
-                BackendSettingsView()
-            }
-            .sheet(isPresented: $showRowEditor) {
-                LibraryRowEditor(orderRaw: $rowOrderRaw)
-            }
-            #if DEBUG
-            .task { if ProcessInfo.processInfo.environment["AMR_SHOW"] == "libedit" { showRowEditor = true } }
-            #endif
             .albumDeleteAlerts($albumPendingDeletion)
             .albumMergeAlert($pendingMerge)
             .sheet(item: $pendingAdd) { add in
@@ -249,6 +193,23 @@ struct LibraryView: View {
             .task { await library.refresh() }
         }
         .tint(nil)
+    }
+
+    private var libraryScroll: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                navRows
+                albumsSection
+            }
+            .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
+        }
+        .background(Color.black)
+        .ignoresSafeArea(.keyboard)
+        .onScrollGeometryChange(for: CGFloat.self) {
+            $0.contentOffset.y + $0.contentInsets.top
+        } action: { _, offset in
+            chrome.setHidden(offset > fadeTriggerPts, duration: fadeSeconds)
+        }
     }
 
     // MARK: - nav rows (Playlists / Artists / Albums / Songs / Favorites)
@@ -265,8 +226,6 @@ struct LibraryView: View {
         AlbumOrder.arrange(library.recentAlbums, sort: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
     }
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
-    @State private var showRowEditor = false
-    @State private var showAddMusic = false
 
     private func openSearch() {
         let page = NavigationStack { SearchView().toolbar(.hidden, for: .navigationBar) }
@@ -278,7 +237,20 @@ struct LibraryView: View {
         TouchLog.log("search open zoom source found=\(found)")
     }
 
+    @ViewBuilder
     private var navRows: some View {
+        if editingAlbums {
+            ReorderGrid(items: rowOrder, columns: [GridItem(.flexible(), spacing: 0)], spacing: 0,
+                        onReorder: { rowOrderRaw = $0.joined(separator: ",") }) { row in
+                navRowContent(icon: row.icon, label: row.title, reordering: true)
+                    .background(Color.black)
+            }
+        } else {
+            navLinks
+        }
+    }
+
+    private var navLinks: some View {
         VStack(spacing: 0) {
             ForEach(rowOrder) { row in
                 // Every row Apple Music's Library tab owns pushes a real list.
@@ -305,7 +277,7 @@ struct LibraryView: View {
         .buttonStyle(.plain)
     }
 
-    private func navRowContent(icon: String, label: String, withDivider: Bool = true) -> some View {
+    private func navRowContent(icon: String, label: String, withDivider: Bool = true, reordering: Bool = false) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 // ALL FIVE icons: 22pt regular (trace boxes ~66px @3x);
@@ -327,7 +299,7 @@ struct LibraryView: View {
                     .padding(.leading, 7)
                 Spacer(minLength: 0)
                 // arrow box 21x36 px = 7x12
-                Image(systemName: "chevron.right")
+                Image(systemName: reordering ? "line.3.horizontal" : "chevron.right")
                     .font(.system(size: 13.66, weight: .semibold))
                     .foregroundStyle(Palette.secondaryText)
                     .frame(width: 7, height: 12)
@@ -360,7 +332,7 @@ struct LibraryView: View {
             if library.albums.isEmpty {
                 emptyAlbumsHint
             } else if editingAlbums {
-                AlbumReorderGrid(albums: shownAlbums, columns: gridColumns, spacing: MediaGrid.gap,
+                ReorderGrid(items: shownAlbums, columns: gridColumns, spacing: MediaGrid.gap,
                                  onReorder: { albumOrderRaw = AlbumOrder.encode($0) },
                                  onMerge: { dragged, into in pendingMerge = PendingAlbumMerge(dragged: dragged, into: into) }) { album in
                     albumCell(album)
@@ -488,40 +460,5 @@ enum LibraryRow: String, CaseIterable, Identifiable {
         case .songs: "music.note"
         case .favorites: "star"
         }
-    }
-}
-
-private struct LibraryRowEditor: View {
-    @Binding var orderRaw: String
-    @Environment(\.dismiss) private var dismiss
-    @State private var rows: [LibraryRow] = []
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(rows) { row in
-                    Label(row.title, systemImage: row.icon)
-                }
-                .onMove { rows.move(fromOffsets: $0, toOffset: $1) }
-            }
-            .listBoxGap()
-            .environment(\.editMode, .constant(.active))
-            .navigationTitle("Library")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        orderRaw = rows.map(\.rawValue).joined(separator: ",")
-                        dismiss()
-                    }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Reset") { rows = LibraryRow.allCases }
-                }
-            }
-            .onAppear { rows = LibraryRow.order(from: orderRaw) }
-        }
-        .tint(nil)
-        .sheetHeights([.medium])
     }
 }

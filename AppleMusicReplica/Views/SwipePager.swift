@@ -23,6 +23,11 @@ struct SwipePager<Page: View>: View {
 
     private var neighborIndex: Int? { swipe.neighbor }
 
+    private var builtPages: [Int] {
+        guard count > 0 else { return [] }
+        return Array(max(0, page - 1)...min(count - 1, page + 1))
+    }
+
     private func swipeChanged(_ dx: CGFloat) {
         guard enabled else { return }
         if !swipe.dragging { PageSwipeHaptic.prepare() }
@@ -59,12 +64,10 @@ struct SwipePager<Page: View>: View {
 
     var body: some View {
         ZStack {
-            content(page)
-                .pageSwipeShift(swipe)
-            if let neighbor = neighborIndex {
-                content(neighbor)
-                    .allowsHitTesting(false)
-                    .pageSwipeShift(swipe, side: neighbor > page ? 1 : -1)
+            ForEach(builtPages, id: \.self) { index in
+                content(index)
+                    .allowsHitTesting(index == page)
+                    .pageSwipeShift(swipe, side: CGFloat(index - page))
             }
         }
         .clipShape(SidesOnlyClip())
