@@ -5,11 +5,15 @@ struct PageSlide {
     var to: CGFloat = 0
     var start = Date.distantPast
     var landsPage = false
+    var velocity: CGFloat = 0
 
     private var spring: Spring { landsPage ? PageSwipeLanding.slideSpring : PageSwipeLanding.settleSpring }
 
     func offset(at now: Date) -> CGFloat {
-        from + CGFloat(spring.value(target: Double(to - from), time: max(0, now.timeIntervalSince(start))))
+        let time = max(0, now.timeIntervalSince(start))
+        let moved = from + CGFloat(spring.value(target: Double(to - from), initialVelocity: Double(velocity), time: time))
+        guard landsPage else { return moved }
+        return to < from ? max(to, moved) : min(to, moved)
     }
 
     func moving(at now: Date) -> Bool {
@@ -21,8 +25,8 @@ enum PageSwipeLanding {
     static let flickSpeed: CGFloat = 400
     static let backSpeed: CGFloat = 150
     static let armShare: CGFloat = 0.15
-    static let slideSpring = Spring(response: 0.55, dampingRatio: 0.9)
-    static let settleSpring = Spring(response: 0.45, dampingRatio: 0.85)
+    static let slideSpring = Spring(response: 0.35, dampingRatio: 0.9)
+    static let settleSpring = Spring(response: 0.3, dampingRatio: 0.85)
     static let slide = Animation.spring(slideSpring)
 
     static func target(index: Int, count: Int, position: CGFloat, velocity: CGFloat, pageWidth: CGFloat) -> Int {
@@ -91,10 +95,11 @@ struct PageSwipeDrag {
         let haptic = target != index && takeHaptic()
         if target == index {
             held = neighbor(of: index, count: count)
-            slide = PageSlide(from: dragX, to: 0, start: now)
+            slide = PageSlide(from: dragX, to: 0, start: now, velocity: velocity)
         } else {
             pending = target
-            slide = PageSlide(from: dragX, to: (target > index ? -1 : 1) * pageWidth, start: now, landsPage: true)
+            slide = PageSlide(from: dragX, to: (target > index ? -1 : 1) * pageWidth, start: now,
+                              landsPage: true, velocity: velocity)
         }
         dragging = false
         armed = false
