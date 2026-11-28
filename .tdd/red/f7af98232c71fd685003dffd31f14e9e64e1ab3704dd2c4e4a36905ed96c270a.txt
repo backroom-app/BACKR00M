@@ -1,0 +1,36 @@
+test: scripts/tests/downloaded-videos.test.sh
+time: 2026-11-28T19:37:32Z
+head: a39c5bbd6b81613938ce015802f0a169b6b32bd4
+exit: 1
+failure:
+scripts/tests/downloaded-videos/main.swift:10:28: error: type 'DownloadedVideos' has no member 'localIDs'
+ 8 | let remap = ["itunes.vid": "/Docs/Carti/04 - EVIL J0RDAN.m4a", "itunes.song": "/Docs/Carti/35 - EVIL J0RDAN.mp3"]
+ 9 | let videoRows = ["itunes.vid": true, "itunes.song": false]
+10 | let ids = DownloadedVideos.localIDs(remap: remap, isVideo: { videoRows[$0] == true }, localID: { "local." + $0 })
+   |                            `- error: type 'DownloadedVideos' has no member 'localIDs'
+11 | 
+12 | check(ids == ["local./Docs/Carti/04 - EVIL J0RDAN.m4a"], "a downloaded music video is known by its file")
+
+scripts/tests/downloaded-videos/main.swift:14:24: error: type 'DownloadedVideos' has no member 'localIDs'
+12 | check(ids == ["local./Docs/Carti/04 - EVIL J0RDAN.m4a"], "a downloaded music video is known by its file")
+13 | check(!ids.contains("local./Docs/Carti/35 - EVIL J0RDAN.mp3"), "the downloaded song is not a video")
+14 | check(DownloadedVideos.localIDs(remap: remap, isVideo: { _ in false }, localID: { $0 }).isEmpty, "no videos, nothing marked")
+   |                        `- error: type 'DownloadedVideos' has no member 'localIDs'
+15 | 
+16 | check(DownloadedVideos.countsAsDuplicate(isVideo: false), "songs are checked for duplicates")
+
+scripts/tests/downloaded-videos/main.swift:16:24: error: type 'DownloadedVideos' has no member 'countsAsDuplicate'
+14 | check(DownloadedVideos.localIDs(remap: remap, isVideo: { _ in false }, localID: { $0 }).isEmpty, "no videos, nothing marked")
+15 | 
+16 | check(DownloadedVideos.countsAsDuplicate(isVideo: false), "songs are checked for duplicates")
+   |                        `- error: type 'DownloadedVideos' has no member 'countsAsDuplicate'
+17 | check(!DownloadedVideos.countsAsDuplicate(isVideo: true), "a music video is never a duplicate of its song")
+18 | 
+
+scripts/tests/downloaded-videos/main.swift:17:25: error: type 'DownloadedVideos' has no member 'countsAsDuplicate'
+15 | 
+16 | check(DownloadedVideos.countsAsDuplicate(isVideo: false), "songs are checked for duplicates")
+17 | check(!DownloadedVideos.countsAsDuplicate(isVideo: true), "a music video is never a duplicate of its song")
+   |                         `- error: type 'DownloadedVideos' has no member 'countsAsDuplicate'
+18 | 
+19 | if failures == 0 { print("downloaded videos ok") }

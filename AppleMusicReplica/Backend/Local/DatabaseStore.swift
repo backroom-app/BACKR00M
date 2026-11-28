@@ -714,6 +714,19 @@ final class OfflineDownloadManager: ObservableObject {
     private nonisolated static func storeRemap(_ value: [String: String]) {
         FileDefaults.shared.set(value, forKey: remapKey)
         remapCache.set(nil)
+        videoIDsCache.set(nil)
+    }
+
+    private nonisolated static let videoIDsCache = Locked<Set<String>?>(nil)
+
+    nonisolated static func downloadedMusicVideoIDs() -> Set<String> {
+        if let cached = videoIDsCache.withLock({ $0 }) { return cached }
+        let rows = retiredRows()
+        let built = DownloadedVideos.localIDs(remap: loadRemap(), isVideo: { rows[$0]?.isMusicVideo == true }) {
+            DatabaseStore.localID(URL(fileURLWithPath: $0))
+        }
+        videoIDsCache.set(built)
+        return built
     }
 
     private nonisolated static func buildRemap() -> [String: String] {
@@ -851,6 +864,7 @@ final class OfflineDownloadManager: ObservableObject {
             var map = retiredRows()
             map[item.id] = item
             retiredRowsFile.save(map)
+            videoIDsCache.set(nil)
         }
     }
 
@@ -1622,4 +1636,10 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     private nonisolated static let maxNameBytes = 200
+}
+
+extension MediaItem {
+    var listsAsMusicVideo: Bool {
+        isMusicVideo || OfflineDownloadManager.downloadedMusicVideoIDs().contains(id)
+    }
 }
