@@ -153,7 +153,7 @@ struct LibraryView: View {
 
     var body: some View {
         return NavigationStack {
-            SwipePager(count: 2, page: $libraryPage, onSlide: { slide in
+            SwipePager(count: 2, page: $libraryPage, dots: true, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
             }) { index in
                 if index == 0 {
