@@ -4,7 +4,7 @@ enum SearchGlassPhase: Equatable {
     case hidden
     case bar
     case loadingCircle
-    case results(listHeight: Double, scrolls: Bool, grabber: Bool)
+    case results(listHeight: Double, scrolls: Bool)
 
     var isResults: Bool {
         if case .results = self { return true }
@@ -26,7 +26,6 @@ struct SearchGlassInput: Equatable {
 }
 
 enum SearchGlassModel {
-    static let grabberHeight = 22.0
     static let suggestionRowHeight = 52.0
     static let topMargin = 0.0
     static let smallResultRows = 5
@@ -40,11 +39,10 @@ enum SearchGlassModel {
         let content = suggestions + Double(input.resultRows) * input.resultRowHeight
         let small = suggestions + Double(min(input.resultRows, smallResultRows)) * input.resultRowHeight
         let hasMore = input.resultRows > smallResultRows
-        let grabber = hasMore && input.keyboardUp
-        let room = max(0, input.availableHeight - input.barHeight - (grabber ? grabberHeight : 0))
+        let room = max(0, input.availableHeight - input.barHeight)
         let list = min(input.keyboardUp || !hasMore ? small : content, room)
         let visible = list - (input.keyboardUp ? input.keyboardOverlap : 0)
-        return .results(listHeight: list, scrolls: content > visible + 0.5, grabber: grabber)
+        return .results(listHeight: list, scrolls: content > visible + 0.5)
     }
 
     static func nextStep(from shown: SearchGlassPhase, toward target: SearchGlassPhase) -> SearchGlassPhase {
