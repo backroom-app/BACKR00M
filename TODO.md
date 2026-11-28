@@ -61,7 +61,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Search
 - [ ] (?) Owner to check on phone (Nov 28): Library shows behind Search (no shrink), no back arrow, left-edge swipe closes, pencil edits recent searches (per tab), rows line up with the bar, Modules glass grows, no loading circle on a search already done, no swipe-delete on albums not in the library.
-- [ ] Next install (Nov 28): album download check waits for every song; in-library albums from Search open as the library page (button wheel).
+- [ ] (?) Owner to check on phone (Nov 28, 2nd build): album download check waits for every song; in-library albums from Search open as the library page (button wheel); music videos show the TV icon; left-edge swipe shrinks Search into the Library title with the finger.
+- [ ] (?) Should album downloads skip music videos (one was only a 30 s preview)?
 - [x] Search glass is one tested rule (SearchGlassModel): bar, loading circle, small results (keyboard up) or full results (keyboard down); drag bar and scrolling only when there is more to show.
 - [x] Lyrics tab searches lyrics saved for library songs (owner: a). Later: Genius through the Backroom server for all songs (b), library first then Genius (c).
 - [x] YouTube Music Direct installed from the personal GitHub moves to the Backroom account on launch (ModuleMoves), so Modules no longer says "Get" for it.
