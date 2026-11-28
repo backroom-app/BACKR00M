@@ -162,6 +162,8 @@ struct RadioView: View {
         drag.neighbor(of: pageIndex, count: Page.allCases.count).map { Page.allCases[$0] }
     }
 
+    private var shownPages: [Page] { [page] + (neighborPage.map { [$0] } ?? []) }
+
     private var pendingPage: Page? { drag.pending.map { Page.allCases[$0] } }
 
     private func syncTitle() {
@@ -250,28 +252,24 @@ struct RadioView: View {
             // toolbar fade, safe-area hacks, black band under the bar). Now
             // one page shows at a time and a horizontal swipe changes it.
             ZStack {
-                ScrollView(showsIndicators: false) {
-                    currentPage(summary, page)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .id(page) // each page is its own scroll position, opening at the top
-                // On the scroll view ITSELF: attached to a view inside it, this
-                // watched nothing (that's why the toolbar never faded).
-                .onScrollGeometryChange(for: CGFloat.self) {
-                    $0.contentOffset.y + $0.contentInsets.top
-                } action: { _, offset in setToolbarScrolled(offset > 4) }
-                .offset(x: drag.dragX)
-                // The neighbour rides beside it during a drag (both lists
-                // visible), at its own top — exactly where it lands.
-                if let neighbor = neighborPage {
-                    let side: CGFloat = (Page.allCases.firstIndex(of: neighbor) ?? 0) > pageIndex ? 1 : -1
+                // The current page and, during a swipe, its neighbour, keyed
+                // by page: when the neighbour becomes current (or back) it is
+                // the same view moving, not a rebuilt one, so fast back and
+                // forth swipes don't stall.
+                ForEach(shownPages, id: \.self) { shown in
+                    let isCurrent = shown == page
+                    let side = CGFloat((Page.allCases.firstIndex(of: shown) ?? 0) - pageIndex)
                     ScrollView(showsIndicators: false) {
-                        currentPage(summary, neighbor)
+                        currentPage(summary, shown)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .id("neighbor-\(neighbor.rawValue)")
-                    .scrollDisabled(true)
-                    .allowsHitTesting(false)
+                    // On the scroll view ITSELF: attached to a view inside it, this
+                    // watched nothing (that's why the toolbar never faded).
+                    .onScrollGeometryChange(for: CGFloat.self) {
+                        $0.contentOffset.y + $0.contentInsets.top
+                    } action: { _, offset in if isCurrent { setToolbarScrolled(offset > 4) } }
+                    .scrollDisabled(!isCurrent)
+                    .allowsHitTesting(isCurrent)
                     .offset(x: drag.dragX + side * drag.pageWidth)
                     .transition(.identity)
                 }
@@ -981,6 +979,11 @@ struct StatsPageDots: View {
             // Always visible; rides down and up with the bar (owner).
             .animation(.smooth(duration: 0.35), value: anchorY)
             .animation(.snappy(duration: 0.2), value: index)
+            #if DEBUG
+            .task(id: anchorY) {
+                TouchLog.log("stats dots anchorY=\(Int(anchorY)) bar=\(bar.frame) originY=\(Int(origin.y)) h=\(Int(geo.size.height)) barView=\(bar.bar.map { "win=\($0.window != nil) hidden=\($0.isHidden) alpha=\($0.alpha)" } ?? "nil")")
+            }
+            #endif
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
