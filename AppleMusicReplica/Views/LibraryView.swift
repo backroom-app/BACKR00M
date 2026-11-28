@@ -270,6 +270,7 @@ struct LibraryView: View {
 
     private func openSearch() {
         let page = NavigationStack { SearchView().toolbar(.hidden, for: .navigationBar) }
+            .tint(nil)
             .ignoresSafeArea(.keyboard)
         let found = zoomGrid.cover(id: LibraryTitleItem.zoomID, page: page) {
             TouchLog.log("search closed by \(SearchSession.takeCloseReason())")
