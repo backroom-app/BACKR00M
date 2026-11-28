@@ -19,6 +19,9 @@ struct OnlineAlbumView: View {
     /// means "the list is settled" (success or failure).
     @State private var status: LoadStatus = .pending
     @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var foundArtistID: String?
+
+    private var artistID: String? { album.artistID ?? foundArtistID }
 
     /// The album's fetch state, kept separate from `tracks` on purpose.
     ///
@@ -77,7 +80,14 @@ struct OnlineAlbumView: View {
             } else {
                 AlbumDetailView(
                     album: displayAlbum,
-                    opensArtistPage: false,
+                    artistTarget: { name in
+                        AlbumArtistTarget.resolve(tapped: name,
+                                                  credits: ArtistCredits.names(album.artistName),
+                                                  artistID: artistID) { inLibrary in
+                            LibraryListsMemo.shared.artists(LibraryState.shared)
+                                .contains { $0.name.caseInsensitiveCompare(inLibrary) == .orderedSame }
+                        }
+                    },
                     onPlay: { start(shuffled: false) },
                     onShuffle: { start(shuffled: true) },
                     onSelectSong: { index in play(at: index) },
@@ -143,6 +153,10 @@ struct OnlineAlbumView: View {
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()
         .task { await load() }
+        .task {
+            guard album.artistID == nil, album.provider == .itunes else { return }
+            foundArtistID = await ITunesProvider.artistID(forAlbum: album.albumID)
+        }
         .onChange(of: tracks) {
             refreshInLibrary()
             LibraryState.shared.apply(.remember(tracks))

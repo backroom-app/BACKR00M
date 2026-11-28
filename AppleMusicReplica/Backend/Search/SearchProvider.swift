@@ -77,6 +77,7 @@ struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
     let year: Int?
     var isExplicit: Bool = false
     var collectionType: String? = nil
+    var artistID: String? = nil
 
     var id: String { "album.\(provider.rawValue):\(albumID)" }
 

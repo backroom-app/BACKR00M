@@ -37,6 +37,7 @@ struct AlbumDetailView: View {
     /// have no header menu yet); playlists pass Rename/Delete here.
     var menuActions: [AlbumMenuAction] = []
     var opensArtistPage: Bool = true
+    var artistTarget: ((String) -> AlbumArtistTarget)? = nil
     /// When set, row 3-dot / long-press menus gain "Add to Playlist…"
     /// (albums bound to the live library).
     var onAddSongToPlaylist: ((Song) -> Void)? = nil
@@ -162,6 +163,7 @@ struct AlbumDetailView: View {
 
     init(album: Album,
          opensArtistPage: Bool = true,
+         artistTarget: ((String) -> AlbumArtistTarget)? = nil,
          onPlay: (() -> Void)? = nil,
          onShuffle: (() -> Void)? = nil,
          onPlayAfter: (() -> Void)? = nil,
@@ -195,6 +197,7 @@ struct AlbumDetailView: View {
         youMightAlsoLike: [RelatedAlbum]? = nil) {
         self.album = album
         self.opensArtistPage = opensArtistPage
+        self.artistTarget = artistTarget
         self.onPlay = onPlay
         self.onShuffle = onShuffle
         self.onPlayAfter = onPlayAfter
@@ -788,12 +791,20 @@ struct AlbumDetailView: View {
                 .popover(isPresented: $showArtists) {
                     AlbumArtistsPopover(names: ArtistCredits.names(album.artists)) { name in
                         showArtists = false
-                        artistPage = name
+                        openArtist(name)
                     }
                     .presentationCompactAdaptation(.popover)
                 }
                 .albumPageDestination(item: $artistPage) { name in
-                    LocalArtistCatalogView(artistName: name)
+                    switch resolvedTarget(name) {
+                    case .online(let id, let name):
+                        OnlineArtistView(artist: OnlineArtist(provider: .itunes, artistID: id, name: name,
+                                                              artworkURL: nil, subtitle: "Artist"))
+                    case .library(let name):
+                        LocalArtistCatalogView(artistName: name)
+                    case .none:
+                        EmptyView()
+                    }
                 }
         } else {
             artistsLine
@@ -828,8 +839,17 @@ struct AlbumDetailView: View {
         if names.count > 1 {
             showArtists = true
         } else if let name = names.first {
-            artistPage = name
+            openArtist(name)
         }
+    }
+
+    private func resolvedTarget(_ name: String) -> AlbumArtistTarget {
+        artistTarget?(name) ?? .library(name)
+    }
+
+    private func openArtist(_ name: String) {
+        if case .none = resolvedTarget(name) { return }
+        artistPage = name
     }
 
     private var metadataText: some View {
