@@ -187,7 +187,7 @@ final class AlbumZoomGrid {
         }
         let host = ZoomCoverHost(rootView: AnyView(EmptyView()))
         let closer = AlbumPageCloser(
-            close: { [weak host] in host?.dismiss(animated: true) },
+            close: { [weak host] in host?.dismiss(animated: false) },
             follow: { [weak host] moved in host?.follow(moved) },
             release: { [weak host] closes in host?.release(closes: closes) }
         )
@@ -195,9 +195,8 @@ final class AlbumZoomGrid {
         host.onClosed = onClosed
         let zoom = anchors[id]?.view?.window != nil
         host.grow = ZoomCoverGrow { [weak self] in self?.anchors[id]?.view }
-        host.transitioningDelegate = host.grow
         host.modalPresentationStyle = .overFullScreen
-        from.present(host, animated: true)
+        from.present(host, animated: false)
         return zoom
     }
 
@@ -621,53 +620,12 @@ final class AlbumPageHost: UIHostingController<AnyView> {
     }
 }
 
-final class ZoomCoverGrow: NSObject, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning {
+@MainActor
+final class ZoomCoverGrow {
     private let source: @MainActor () -> UIView?
-    private var presenting = true
 
     init(source: @escaping @MainActor () -> UIView?) {
         self.source = source
-    }
-
-    func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
-        self.presenting = true
-        return self
-    }
-
-    func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning? {
-        presenting = false
-        return self
-    }
-
-    func transitionDuration(using transitionContext: UIViewControllerContextTransitioning?) -> TimeInterval { 0.42 }
-
-    func animateTransition(using context: UIViewControllerContextTransitioning) {
-        let key: UITransitionContextViewKey = presenting ? .to : .from
-        guard let page = context.view(forKey: key) else {
-            context.completeTransition(!context.transitionWasCancelled)
-            return
-        }
-        if presenting {
-            page.frame = context.finalFrame(for: context.viewController(forKey: .to)!)
-            context.containerView.addSubview(page)
-        }
-        let shrunk = shrunkTransform(for: page, in: context.containerView)
-        let opening = presenting
-        if opening {
-            page.transform = shrunk
-            page.alpha = 0
-        }
-        let animator = UIViewPropertyAnimator(duration: transitionDuration(using: context), dampingRatio: opening ? 0.86 : 1)
-        animator.addAnimations {
-            page.transform = opening ? .identity : shrunk
-            page.alpha = opening ? 1 : 0
-        }
-        animator.addCompletion { _ in
-            page.transform = .identity
-            if !opening { page.removeFromSuperview() }
-            context.completeTransition(!context.transitionWasCancelled)
-        }
-        animator.startAnimation()
     }
 
     static func followTransform(moved: CGSize, width: CGFloat) -> CGAffineTransform {

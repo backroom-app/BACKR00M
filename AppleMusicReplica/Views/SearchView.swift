@@ -69,6 +69,7 @@ struct SearchView: View {
     @State private var edgeOffset: CGFloat = 0
     @State private var modulesFocusRequest = 0
     @State private var tapGuardBox = SearchTapGuardBox()
+    @State private var dissolving = true
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -137,6 +138,9 @@ struct SearchView: View {
             }
             .frame(maxWidth: .infinity, alignment: .top)
             .offset(x: edgeOffset, y: pullOffset)
+            .opacity(dissolving ? 0 : 1)
+            .scaleEffect(dissolving ? 1.25 : 1)
+            .blur(radius: dissolving ? 24 : 0)
                 }
         }
         .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
@@ -234,6 +238,7 @@ struct SearchView: View {
         .onDisappear { TouchLog.log("search view disappear") }
         .onAppear {
             TouchLog.log("search view appear")
+            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             readMiniBarTop()
             if let top = KeyboardPeek.shared.keyboardTop { keyboardTop = top }
             searchFocused = true
@@ -695,7 +700,11 @@ struct SearchView: View {
     private func closeByTap() {
         searchFocused = false
         SearchSession.closedByTap = true
-        close()
+        withAnimation(.easeIn(duration: 0.4)) {
+            dissolving = true
+        } completion: {
+            close()
+        }
     }
 
     private var isLanding: Bool {
