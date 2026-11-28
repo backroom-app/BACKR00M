@@ -186,7 +186,11 @@ final class AlbumZoomGrid {
             return false
         }
         let host = ZoomCoverHost(rootView: AnyView(EmptyView()))
-        let closer = AlbumPageCloser { [weak host] in host?.dismiss(animated: true) }
+        let closer = AlbumPageCloser(
+            close: { [weak host] in host?.dismiss(animated: true) },
+            follow: { [weak host] moved in host?.follow(moved) },
+            release: { [weak host] closes in host?.release(closes: closes) }
+        )
         host.rootView = AnyView(page.tint(nil).environment(\.albumPageCloser, closer))
         host.onClosed = onClosed
         let zoom = anchors[id]?.view?.window != nil
@@ -258,10 +262,10 @@ struct AlbumPageNavigator {
 
     func makeHost<Page: View>(_ page: Page, name: String = "", zoomSource: (@MainActor () -> UIView?)? = nil) -> AlbumPageHost {
         let ref = AlbumPageHostRef()
-        let closer = AlbumPageCloser { [weak nav, ref] in
+        let closer = AlbumPageCloser(close: { [weak nav, ref] in
             guard let nav, let host = ref.host, let index = nav.viewControllers.firstIndex(of: host), index > 0 else { return }
             nav.popToViewController(nav.viewControllers[index - 1], animated: true)
-        }
+        })
         let activity = AlbumPageActivity()
         let host = AlbumPageHost(rootView: AnyView(page
             .tint(nil)
@@ -666,7 +670,13 @@ final class ZoomCoverGrow: NSObject, UIViewControllerTransitioningDelegate, UIVi
         animator.startAnimation()
     }
 
-    private func shrunkTransform(for page: UIView, in container: UIView) -> CGAffineTransform {
+    static func followTransform(moved: CGSize, width: CGFloat) -> CGAffineTransform {
+        let progress = min(max(moved.width / max(width, 1), 0), 1)
+        let scale = 1 - 0.3 * progress
+        return CGAffineTransform(translationX: max(0, moved.width) * 0.7, y: moved.height * 0.4).scaledBy(x: scale, y: scale)
+    }
+
+    func shrunkTransform(for page: UIView, in container: UIView) -> CGAffineTransform {
         let bounds = page.bounds
         guard let anchor = source(), anchor.window != nil, bounds.width > 0, bounds.height > 0 else {
             return CGAffineTransform(scaleX: 0.9, y: 0.9)
@@ -693,6 +703,41 @@ final class ZoomCoverHost: UIHostingController<AnyView> {
         view.endEditing(true)
     }
 
+    func follow(_ moved: CGSize) {
+        view.layer.cornerCurve = .continuous
+        view.layer.cornerRadius = min(44, max(0, moved.width) * 0.3)
+        view.layer.masksToBounds = true
+        view.transform = ZoomCoverGrow.followTransform(moved: moved, width: view.bounds.width)
+    }
+
+    func release(closes: Bool) {
+        guard closes else {
+            let back = UIViewPropertyAnimator(duration: 0.35, dampingRatio: 0.85) {
+                self.view.transform = .identity
+                self.view.layer.cornerRadius = 0
+            }
+            back.addCompletion { _ in self.view.layer.masksToBounds = false }
+            back.startAnimation()
+            return
+        }
+        view.endEditing(true)
+        let shrunk: CGAffineTransform
+        if let grow, let container = view.superview {
+            let current = view.transform
+            view.transform = .identity
+            shrunk = grow.shrunkTransform(for: view, in: container)
+            view.transform = current
+        } else {
+            shrunk = CGAffineTransform(scaleX: 0.5, y: 0.5)
+        }
+        let away = UIViewPropertyAnimator(duration: 0.36, dampingRatio: 1) {
+            self.view.transform = shrunk
+            self.view.alpha = 0
+        }
+        away.addCompletion { _ in self.dismiss(animated: false) }
+        away.startAnimation()
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         TouchLog.log("zoom cover shown, page behind in window=\(presentingViewController?.view.window != nil)")
@@ -708,6 +753,8 @@ final class ZoomCoverHost: UIHostingController<AnyView> {
 
 struct AlbumPageCloser {
     let close: @MainActor () -> Void
+    var follow: (@MainActor (CGSize) -> Void)?
+    var release: (@MainActor (Bool) -> Void)?
 }
 
 extension EnvironmentValues {
@@ -733,6 +780,12 @@ struct AlbumPageDismissAction {
     @MainActor func callAsFunction() {
         if let closer { closer.close() } else { dismiss() }
     }
+
+    var follows: Bool { closer?.follow != nil }
+
+    @MainActor func follow(_ moved: CGSize) { closer?.follow?(moved) }
+
+    @MainActor func release(closes: Bool) { closer?.release?(closes) }
 }
 
 struct AlbumPageLink<Destination: View, Label: View>: View {

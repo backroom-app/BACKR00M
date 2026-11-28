@@ -633,7 +633,8 @@ struct SearchView: View {
         }
         switch pulling {
         case .down: pullOffset = max(0, dy) * 0.45
-        case .edge: edgeOffset = max(0, dx)
+        case .edge:
+            if close.follows { close.follow(value.translation) } else { edgeOffset = max(0, dx) }
         default: break
         }
     }
@@ -647,7 +648,17 @@ struct SearchView: View {
         case .edge:
             let closes = SearchSwipeModel.edgeCloses(pulled: value.translation.width, predicted: value.predictedEndTranslation.width)
             TouchLog.log("search edge swipe ended closes=\(closes) pulled \(Int(value.translation.width))")
-            if closes { closeByTap() } else { withAnimation(spring) { edgeOffset = 0 } }
+            if close.follows {
+                if closes {
+                    searchFocused = false
+                    SearchSession.closedByTap = true
+                }
+                close.release(closes: closes)
+            } else if closes {
+                closeByTap()
+            } else {
+                withAnimation(spring) { edgeOffset = 0 }
+            }
         case .down:
             let outcome = SearchSwipeModel.pullOutcome(pulled: value.translation.height)
             TouchLog.log("search pull ended \(outcome) pulled \(Int(value.translation.height))")
