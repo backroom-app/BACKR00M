@@ -23,16 +23,21 @@ struct NativeDotsMenu: UIViewRepresentable {
         button.setImage(UIImage(systemName: "ellipsis"), for: .normal)
         button.tintColor = amrPlainMenusOn() ? .white : nil
         button.showsMenuAsPrimaryAction = true
-        button.menu = makeMenu(context: context)
+        let coordinator = context.coordinator
+        button.menu = UIMenu(children: [
+            UIDeferredMenuElement.uncached { [weak coordinator] completion in
+                guard let coordinator else { return completion([]) }
+                completion(coordinator.parent.makeMenu(coordinator).children)
+            }
+        ])
         return button
     }
 
     func updateUIView(_ button: UIButton, context: Context) {
         context.coordinator.parent = self
-        button.menu = makeMenu(context: context)
     }
 
-    private func makeMenu(context: Context) -> UIMenu {
+    private func makeMenu(_ coordinator: Coordinator) -> UIMenu {
         // Catalog spec (search rows): [Add to Library | Share] side by side —
         // a .displayInline section is how UIKit renders the horizontal strip
         // Apple's own menus use — then Go to Album.
@@ -62,7 +67,7 @@ struct NativeDotsMenu: UIViewRepresentable {
             if hasAlbum {
                 children.append(
                     UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
-                        context.coordinator.parent.onGoToAlbum()
+                        coordinator.parent.onGoToAlbum()
                     }
                 )
             }
@@ -71,19 +76,19 @@ struct NativeDotsMenu: UIViewRepresentable {
         // Legacy (artist Popular rows): play first — the row body seeks.
         var children = [
             UIAction(title: "Play", image: UIImage(systemName: "play.fill")) { _ in
-                context.coordinator.parent.onPlay()
+                coordinator.parent.onPlay()
             }
         ]
         if hasAlbum {
             children.append(
                 UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
-                    context.coordinator.parent.onGoToAlbum()
+                    coordinator.parent.onGoToAlbum()
                 }
             )
         }
         children.append(
             UIAction(title: "Add to Playlist…", image: UIImage(systemName: "text.badge.plus")) { _ in
-                context.coordinator.parent.onAddToPlaylist()
+                coordinator.parent.onAddToPlaylist()
             }
         )
         return UIMenu(children: children)
