@@ -78,3 +78,29 @@ func releaseIsSeamless() {
 func mid(_ atOldSpeed: Double) -> Double {
     atOldSpeed * PageSwipeLanding.slideSpring.response / 0.35
 }
+
+func flickCarriesSpeed() {
+    let t = Date()
+    var hard = PageSwipeDrag()
+    _ = hard.changed(-60, index: 1, count: 4, now: t)
+    _ = hard.ended(velocity: -3000, index: 1, count: 4, now: t)
+    var soft = PageSwipeDrag()
+    _ = soft.changed(-60, index: 1, count: 4, now: t)
+    _ = soft.ended(velocity: -500, index: 1, count: 4, now: t)
+    let early = t.addingTimeInterval(0.03)
+    let hardMoved = -60 - hard.slideOffset(at: early)
+    let softMoved = -60 - soft.slideOffset(at: early)
+    if !(hardMoved > softMoved * 1.5) {
+        print("FAIL a hard flick sends the page off faster than a soft one: hard \(Int(hardMoved)) pt, soft \(Int(softMoved)) pt")
+        failures += 1
+    }
+    if !(abs(hardMoved - 3000 * 0.03) < 40) {
+        print("FAIL the page leaves at the finger's speed: moved \(Int(hardMoved)) pt in 30 ms, finger would move 90")
+        failures += 1
+    }
+    var worst: CGFloat = 0
+    for ms in stride(from: 0, through: 1000, by: 5) {
+        worst = min(worst, hard.slideOffset(at: t.addingTimeInterval(Double(ms) / 1000)) + 390)
+    }
+    if worst < -0.5 { print("FAIL a hard flick never slides past the next page: \(Int(worst)) pt past"); failures += 1 }
+}
