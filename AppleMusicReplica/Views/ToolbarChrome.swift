@@ -91,13 +91,15 @@ extension View {
         tint(ModSettings.accent)
     }
 
-    func deleteSwipeAction(_ action: @escaping () -> Void) -> some View {
+    func deleteSwipeAction(enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
         swipeActions(edge: .trailing) {
-            Button(role: .destructive, action: action) {
-                Label("Delete", systemImage: "trash")
-                    .labelStyle(.iconOnly)
+            if enabled {
+                Button(role: .destructive, action: action) {
+                    Label("Delete", systemImage: "trash")
+                        .labelStyle(.iconOnly)
+                }
+                .tint(.red)
             }
-            .tint(.red)
         }
     }
 

@@ -1297,7 +1297,7 @@ struct AlbumDetailView: View {
         .alignmentGuide(.listRowSeparatorTrailing) { d in
             dividerStyle == .full ? d.width : d.width - 20.33
         }
-        .deleteSwipeAction {
+        .deleteSwipeAction(enabled: isPlaylist || onArchiveSong != nil) {
             TrackSwipeTip().invalidate(reason: .actionPerformed)
             songPendingDeletion = song
         }
