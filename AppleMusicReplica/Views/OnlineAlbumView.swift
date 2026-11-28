@@ -15,6 +15,7 @@ struct OnlineAlbumView: View {
     /// Every track is in the library (as a row or a download). Drives
     /// Apple's flow: + until added, then the download circle.
     @State private var inLibrary = false
+    @State private var libraryAlbum: LocalAlbum?
     /// Nil while the tracklist has not been asked for yet; a non-nil value
     /// means "the list is settled" (success or failure).
     @State private var status: LoadStatus = .pending
@@ -67,13 +68,22 @@ struct OnlineAlbumView: View {
         let rows = Set(DatabaseStore.cachedTracks().map(\.id))
         let downloaded = OfflineDownloadManager.loadRemap()
         inLibrary = !tracks.isEmpty && tracks.allSatisfy { rows.contains($0.id) || downloaded[$0.id] != nil }
+        guard inLibrary else {
+            libraryAlbum = nil
+            return
+        }
+        let ids = Set(tracks.map(\.id) + tracks.compactMap { downloaded[$0.id] })
+        libraryAlbum = MediaLibrary.shared.albums.first { $0.tracks.contains { ids.contains($0.id) } }
+        TouchLog.log("online album \(album.title) in library, library page found=\(libraryAlbum != nil)")
     }
 
     var body: some View {
         // `.pending` no longer means "spinner": it means "the header is ready,
         // the tracklist is still in flight" (see the row-level placeholder).
         Group {
-            if case .failed(let message) = status {
+            if let libraryAlbum {
+                LocalAlbumView(album: libraryAlbum)
+            } else if case .failed(let message) = status {
                 ContentUnavailableView("Album unavailable",
                                        systemImage: "exclamationmark.triangle",
                                        description: Text(message))
@@ -162,6 +172,7 @@ struct OnlineAlbumView: View {
             LibraryState.shared.apply(.remember(tracks))
         }
         .onChange(of: LibraryState.shared.contentVersion) { refreshInLibrary() }
+        .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in refreshInLibrary() }
         .task {
             // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.
             guard album.provider == .itunes, AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil else { return }
