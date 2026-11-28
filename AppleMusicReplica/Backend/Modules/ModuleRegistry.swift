@@ -115,7 +115,7 @@ final class ModuleRegistry: ObservableObject {
         let prepared = try engine.prepare(script: script, sourceURL: url)
         let info = prepared.info
         guard !ModuleMoves.blocked(url: url.absoluteString, moduleID: info.moduleID) else {
-            throw ModuleError.loadFailed("This module isn't available in Backroom.")
+            throw ModuleError.loadFailed("This module isn't available in BACKD00R.")
         }
         do {
             try saveScript(info.moduleID, script)
