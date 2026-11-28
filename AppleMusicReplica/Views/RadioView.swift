@@ -131,6 +131,7 @@ struct RadioView: View {
     @State private var page: Page = .overview
     @State private var summary = PlayHistoryStore.StatsSummary.empty
     @State private var summaryLoaded = false
+    @State private var summaryVersion = 0
     @State private var window: PlayHistoryStore.StatsWindow = .months1
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
@@ -259,8 +260,11 @@ struct RadioView: View {
                     let isCurrent = shown == page
                     let side = CGFloat((Page.allCases.firstIndex(of: shown) ?? 0) - pageIndex)
                     ScrollView(showsIndicators: false) {
-                        currentPage(summary, shown)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        StatsPageBody(key: pageKey(shown)) {
+                            currentPage(summary, shown)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .equatable()
                     }
                     // On the scroll view ITSELF: attached to a view inside it, this
                     // watched nothing (that's why the toolbar never faded).
@@ -314,6 +318,19 @@ struct RadioView: View {
         .tint(nil)
     }
 
+    private func pageKey(_ shown: Page) -> StatsPageKey {
+        let layout: PageLayout? = switch shown {
+        case .overview: nil
+        case .artists: artistsLayout
+        case .albums: albumsLayout
+        case .songs: songsLayout
+        }
+        return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
+                            summary: summaryVersion, history: history.statsRevision,
+                            library: LibraryState.shared.contentVersion, playError: playError,
+                            linked: shown == .overview && isStatsAccountLinked)
+    }
+
     private struct StatsKey: Equatable {
         let window: PlayHistoryStore.StatsWindow
         let revision: Int
@@ -332,6 +349,7 @@ struct RadioView: View {
         guard !Task.isCancelled else { return }
         summary = result
         summaryLoaded = true
+        summaryVersion += 1
     }
 
     /// The period switcher trailing each ranked page's layout control: a
@@ -989,4 +1007,24 @@ struct StatsPageDots: View {
         .accessibilityElement()
         .accessibilityLabel("Page \(index + 1) of \(count)")
     }
+}
+
+nonisolated private struct StatsPageKey: Equatable, Sendable {
+    let page: String
+    let layout: String?
+    let window: String
+    let summary: Int
+    let history: Int
+    let library: Int
+    let playError: String?
+    let linked: Bool
+}
+
+private struct StatsPageBody<Content: View>: View, Equatable {
+    let key: StatsPageKey
+    @ViewBuilder let content: () -> Content
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+
+    var body: some View { content() }
 }
