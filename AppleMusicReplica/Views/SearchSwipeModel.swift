@@ -26,6 +26,10 @@ struct SearchSwipeModel {
         return .stay
     }
 
+    static func keyboardAfterEdgeSwipe(wasUp: Bool, closed: Bool) -> Bool {
+        wasUp && !closed
+    }
+
     static func edgeCloses(pulled: CGFloat, predicted: CGFloat) -> Bool {
         guard predicted > 0 else { return false }
         return pulled > 90 || predicted > 240

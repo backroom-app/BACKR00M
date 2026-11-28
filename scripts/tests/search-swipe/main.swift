@@ -26,6 +26,9 @@ check(SearchSwipeModel.edgeCloses(pulled: 100, predicted: 100), "an edge swipe p
 check(SearchSwipeModel.edgeCloses(pulled: 30, predicted: 300), "a quick edge flick closes")
 check(!SearchSwipeModel.edgeCloses(pulled: 40, predicted: 60), "a short slow edge swipe springs back")
 check(!SearchSwipeModel.edgeCloses(pulled: 120, predicted: -50), "moving back before letting go cancels")
+check(SearchSwipeModel.keyboardAfterEdgeSwipe(wasUp: true, closed: false), "a cancelled edge swipe brings the keyboard back")
+check(!SearchSwipeModel.keyboardAfterEdgeSwipe(wasUp: true, closed: true), "a finished edge swipe keeps the keyboard down")
+check(!SearchSwipeModel.keyboardAfterEdgeSwipe(wasUp: false, closed: false), "a cancelled edge swipe keeps a hidden keyboard hidden")
 
 var tap = SearchTapGuard()
 let down = CGPoint(x: 120, y: 300)
