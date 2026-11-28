@@ -113,10 +113,7 @@ struct HomeExploreView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Text("Trackers")
-                    .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(.white)
-                    .fixedSize()
+                PageTitleText(text: "Trackers")
                     // Fade on scroll like Library (the field has none here
                     // — pinned search lives in the drawer on this tab).
                     .opacity(toolbarScrolledDown ? 0 : 1)

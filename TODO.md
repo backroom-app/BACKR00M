@@ -52,6 +52,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [x] Toolbar buttons are system (owner, Nov 24).
 - [ ] Toolbar spacing differs by screen.
+- [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats; pencil drags the 5 rows. Page dots too?
 
 ## Lyrics
 - [ ] (?) Owner to check on phone: Now Playing swipes closed (also with the album-page touch watcher on the window); meaning sheet has no repeated meanings and its text reaches the Genius button.

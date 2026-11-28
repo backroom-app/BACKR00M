@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct PagerProgress: Equatable {
     var neighbor: Int?
@@ -15,6 +16,7 @@ struct SwipePager<Page: View>: View {
     @Binding var page: Int
     var enabled = true
     var onProgress: (PagerProgress) -> Void = { _ in }
+    var onSlide: (PageTitleSwipe.Slide) -> Void = { _ in }
     @ViewBuilder let content: (Int) -> Page
 
     @State private var height = PagerHeight()
@@ -34,6 +36,11 @@ struct SwipePager<Page: View>: View {
         if swipe.grab(dx: dx, index: page, count: count, onLand: land) { PageSwipeHaptic.fire() }
         heightDriver.stop()
         setHeight(swipe.drag.pageWidth > 0 ? min(1, abs(swipe.drag.dragX) / swipe.drag.pageWidth) : 0)
+        slide()
+    }
+
+    private func slide() {
+        onSlide(PageTitleSwipe.Slide(neighbor: swipe.neighbor, drag: swipe.drag))
     }
 
     private func setHeight(_ fraction: CGFloat) {
@@ -57,7 +64,8 @@ struct SwipePager<Page: View>: View {
     private func swipeEnded(_ velocity: CGFloat) {
         guard swipe.dragging else { return }
         let index = page
-        let (target, haptic) = swipe.release(velocity: velocity, index: index, count: count, onLand: land)
+        let (target, haptic) = swipe.release(velocity: velocity, index: index, count: count,
+                                             onFrame: slide, onLand: land)
         if haptic { PageSwipeHaptic.fire() }
         heightDriver.run(from: height.fraction, to: target == index ? 0 : 1, duration: target == index ? 0.3 : 0.2) { setHeight($0) }
     }
@@ -250,5 +258,82 @@ final class FrameDriver {
         let eased = curve(t)
         onFrame?(from + (to - from) * CGFloat(eased))
         if t >= 1 { stop() }
+    }
+}
+
+final class PageTitleSwipe: ObservableObject, @unchecked Sendable {
+    struct Slide {
+        var neighbor: Int?
+        var progress: CGFloat
+        var pageWidth: CGFloat
+
+        init(neighbor: Int?, drag: PageSwipeDrag) {
+            self.neighbor = neighbor
+            pageWidth = drag.pageWidth
+            progress = drag.pageWidth > 0 ? max(-1, min(1, drag.dragX / drag.pageWidth)) : 0
+        }
+    }
+
+    static let stats = PageTitleSwipe()
+    static let library = PageTitleSwipe()
+
+    @Published var progress: CGFloat = 0
+    @Published var neighborTitle: String?
+    var pageWidth: CGFloat = 390
+
+    func follow(_ slide: Slide, title: (Int) -> String) {
+        let next = slide.neighbor.map(title)
+        if neighborTitle != next { neighborTitle = next }
+        if slide.pageWidth > 0 { pageWidth = slide.pageWidth }
+        if progress != slide.progress { progress = slide.progress }
+    }
+}
+
+struct SlidingPageTitle: View {
+    @ObservedObject var swipe: PageTitleSwipe
+    let title: String
+    var tip: (any Tip)?
+    @State private var originX: CGFloat = 16
+    private static let edgeFade: CGFloat = 28
+
+    var body: some View {
+        let travel = swipe.pageWidth
+        let x = swipe.progress * travel
+        let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
+        ZStack(alignment: .leading) {
+            titleText(title)
+                .popoverTip(tip, arrowEdge: .top)
+                .offset(x: x)
+            if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
+                titleText(neighbor).offset(x: x + (swipe.progress < 0 ? travel : -travel))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .mask(alignment: .leading) {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [edge, .black], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Self.edgeFade)
+                Color.black
+                LinearGradient(colors: [.black, edge], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Self.edgeFade)
+            }
+            .frame(width: swipe.pageWidth)
+            .offset(x: -originX)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { originX = $0 }
+        .transaction(value: title) { $0.animation = nil }
+    }
+
+    private func titleText(_ text: String) -> some View { PageTitleText(text: text) }
+}
+
+struct PageTitleText: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.largeTitle.bold())
+            .foregroundStyle(.white)
+            .fixedSize()
     }
 }

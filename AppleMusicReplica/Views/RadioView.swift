@@ -15,70 +15,14 @@ final class StatsChromeState: ObservableObject, @unchecked Sendable {
     }
 }
 
-/// Title swipe, Now Playing style: the current title rides the finger and
-/// the incoming one follows beside it. Observed only by the title item, so a
-/// drag never re-renders the toolbar.
-final class StatsSwipeState: ObservableObject, @unchecked Sendable {
-    static let shared = StatsSwipeState()
-    /// -1...1: fraction of a full page swipe (negative = toward next).
-    @Published var progress: CGFloat = 0
-    @Published var neighborTitle: String?
-    /// Screen width, so titles travel edge to edge like the pages do.
-    var pageWidth: CGFloat = 390
-}
-
-/// Stats toolbar items, built exactly like Library's: each item is a small
-/// VIEW that observes the fade state itself (a ToolbarContent observing it
-/// never re-rendered the items, so nothing faded).
 private struct StatsTitleItem: View {
-    @ObservedObject var swipe = StatsSwipeState.shared
     let title: String
     let hidden: Bool
-    /// The title's own screen x, so the edge fades sit on the screen edges.
-    @State private var originX: CGFloat = 16
-    private static let edgeFade: CGFloat = 28
 
     var body: some View {
-        // Travel = a full page, so the titles move exactly with their pages.
-        let travel = swipe.pageWidth
-        let x = swipe.progress * travel
-        // The edge fades show only while swiping: at rest the left one dimmed the
-        // title's first letters (owner). Full width, ramping in over 10% of a swipe.
-        let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
-        ZStack(alignment: .leading) {
-            titleText(title)
-                // Onboarding: points at the page title (on the page body it covered the bars).
-                .popoverTip(hidden ? nil : StatsSwipeTip(), arrowEdge: .top)
-                .offset(x: x)
-            if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
-                titleText(neighbor).offset(x: x + (swipe.progress < 0 ? travel : -travel))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // Soft fades at BOTH screen edges (Now Playing's text window), drawn
-        // in screen space so text never hard-cuts at the item's bounds.
-        .mask(alignment: .leading) {
-            HStack(spacing: 0) {
-                LinearGradient(colors: [edge, .black], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: Self.edgeFade)
-                Color.black
-                LinearGradient(colors: [.black, edge], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: Self.edgeFade)
-            }
-            .frame(width: swipe.pageWidth)
-            .offset(x: -originX)
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { originX = $0 }
-        .transaction(value: title) { $0.animation = nil } // page switch: instant
-        .opacity(hidden ? 0 : 1)
-        .animation(.easeOut(duration: 0.15), value: hidden)
-    }
-
-    private func titleText(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 34, weight: .bold))
-            .foregroundStyle(.white)
-            .fixedSize()
+        SlidingPageTitle(swipe: .stats, title: title, tip: hidden ? nil : StatsSwipeTip())
+            .opacity(hidden ? 0 : 1)
+            .animation(.easeOut(duration: 0.15), value: hidden)
     }
 }
 
@@ -157,18 +101,10 @@ struct RadioView: View {
 
     private var pageIndex: Int { Page.allCases.firstIndex(of: page) ?? 0 }
 
-    private var neighborPage: Page? {
-        swipe.neighbor.map { Page.allCases[$0] }
-    }
-
     private var pendingPage: Page? { swipe.pending.map { Page.allCases[$0] } }
 
     private func syncTitle() {
-        let titles = StatsSwipeState.shared
-        let drag = swipe.drag
-        let neighborTitle = neighborPage.map(title(of:))
-        if titles.neighborTitle != neighborTitle { titles.neighborTitle = neighborTitle }
-        titles.progress = drag.pageWidth > 0 ? max(-1, min(1, drag.dragX / drag.pageWidth)) : 0
+        PageTitleSwipe.stats.follow(.init(neighbor: swipe.neighbor, drag: swipe.drag)) { title(of: Page.allCases[$0]) }
     }
 
     private func swipeChanged(_ dx: CGFloat) {
@@ -233,15 +169,6 @@ struct RadioView: View {
         }
     }
 
-    private var pageTitle: String {
-        switch page {
-        case .overview: "Stats"
-        case .artists: "Artists"
-        case .albums: "Albums"
-        case .songs: "Songs"
-        }
-    }
-
     var body: some View {
         // Ranked pages always order by scrobbles (most-played first).
         return NavigationStack {
@@ -280,12 +207,12 @@ struct RadioView: View {
                                      index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
                 swipe.drag.pageWidth = $0
-                StatsSwipeState.shared.pageWidth = $0
+                PageTitleSwipe.stats.pageWidth = $0
             }
             .background(Color.black.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                StatsToolbar(title: pageTitle, hidden: chrome.hidden,
+                StatsToolbar(title: title(of: page), hidden: chrome.hidden,
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
             }
