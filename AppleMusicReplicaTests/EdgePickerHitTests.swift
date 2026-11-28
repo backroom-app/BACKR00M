@@ -7,8 +7,9 @@ final class EdgePickerHitTests: XCTestCase {
         EdgePickerHit.row(at: CGPoint(x: origin.x - dx, y: origin.y + dy), origin: origin,
                           count: 3, rowHeight: 48)
     }
-    private func dismissed(_ dx: CGFloat) -> Bool {
-        EdgePickerHit.dismisses(at: CGPoint(x: origin.x - dx, y: origin.y), origin: origin)
+    /// The box's left edge sits 260pt left of the start.
+    private func dismissed(_ dx: CGFloat, _ dy: CGFloat = 0) -> Bool {
+        EdgePickerHit.dismisses(at: CGPoint(x: origin.x - dx, y: origin.y + dy), origin: origin, panelReach: 260)
     }
 
     /// At the start point, or above it: nothing.
@@ -33,11 +34,13 @@ final class EdgePickerHitTests: XCTestCase {
         XCTAssertEqual(pick(100, 80), 1)
     }
 
-    /// Swiping well to the left closes the menu; a normal pull in doesn't.
-    func testFarLeftDismisses() {
-        XCTAssertFalse(dismissed(40))
+    /// Only a swipe well past the box's left edge closes it; just left of
+    /// the box, even far down, keeps it open.
+    func testOnlyFarPastTheBoxDismisses() {
         XCTAssertFalse(dismissed(100))
-        XCTAssertTrue(dismissed(160))
+        XCTAssertFalse(dismissed(290))
+        XCTAssertFalse(dismissed(290, 200))
+        XCTAssertTrue(dismissed(340))
     }
 
     /// The pull can start well above or below the middle of the screen.

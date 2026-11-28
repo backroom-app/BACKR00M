@@ -48,6 +48,8 @@ private struct PullActionsModifier: ViewModifier {
 
     /// Set once a swipe to the left closes the menu; the rest of that drag is ignored.
     @State private var dismissed = false
+    /// The box's width, so closing starts past its left edge.
+    @State private var panelWidth: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
@@ -91,6 +93,7 @@ private struct PullActionsModifier: ViewModifier {
             .padding(inset)
             .fixedSize()
             .glassEffect(.regular, in: .rect(cornerRadius: rowHeight / 2 + inset, style: .continuous))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { panelWidth = $0 }
         }
         .foregroundStyle(.white)
         .padding(.top, panelTop - inset)
@@ -112,7 +115,7 @@ private struct PullActionsModifier: ViewModifier {
             withAnimation(.spring(duration: 0.3, bounce: 0.25)) { armed = true }
         }
         guard armed else { return }
-        if EdgePickerHit.dismisses(at: location, origin: origin) {
+        if EdgePickerHit.dismisses(at: location, origin: origin, panelReach: thumbColumn + panelWidth) {
             dismissed = true
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             withAnimation(.spring(duration: 0.25)) {
@@ -151,8 +154,8 @@ enum EdgePickerHit {
     /// Slide past this below the start before the first row lights.
     static let startGap: CGFloat = 20
 
-    /// How far left of the start a swipe closes the menu.
-    static let dismissDistance: CGFloat = 140
+    /// How far past the box's left edge a swipe must go to close the menu.
+    static let dismissMargin: CGFloat = 60
 
     /// Only how far the thumb has slid down counts; past the bottom stays on the last row.
     static func row(at location: CGPoint, origin: CGPoint, count: Int, rowHeight: CGFloat) -> Int? {
@@ -161,8 +164,9 @@ enum EdgePickerHit {
         return min(Int(floor(down / rowHeight)), count - 1)
     }
 
-    static func dismisses(at location: CGPoint, origin: CGPoint) -> Bool {
-        origin.x - location.x >= dismissDistance
+    /// `panelReach`: how far left of the start the box's left edge is.
+    static func dismisses(at location: CGPoint, origin: CGPoint, panelReach: CGFloat) -> Bool {
+        origin.x - location.x >= panelReach + dismissMargin
     }
 
     /// Where a pull may start: the right edge, middle half of the screen.
