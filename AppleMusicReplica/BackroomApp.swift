@@ -172,6 +172,11 @@ struct BackroomApp: App {
 
     var body: some Scene {
         WindowGroup {
+            app.modifier(TestRunScreen())
+        }
+    }
+
+    @ViewBuilder private var app: some View {
             // Menu-slider rendering lab for the MenuLabUITests suite (see
             // MenuLabView). Release-safe: inert without the argument.
             if LaunchHooks.argument("-AMR-menu-lab") {
@@ -217,6 +222,25 @@ struct BackroomApp: App {
                     #if DEBUG
                     .background(TouchLogProbe())
                     #endif
+            }
+    }
+}
+
+/// Unit tests run inside the app on the phone; while they do, the whole
+/// screen is red so it's clear the app isn't usable.
+private struct TestRunScreen: ViewModifier {
+    private static let active = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if Self.active {
+                ZStack {
+                    Color.red
+                    Text("Running tests")
+                        .font(.title.weight(.bold))
+                        .foregroundStyle(.white)
+                }
+                .ignoresSafeArea()
             }
         }
     }
