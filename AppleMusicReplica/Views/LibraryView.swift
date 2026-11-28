@@ -65,14 +65,12 @@ private struct LibraryTitleItem: View {
     static let zoomID = "library-title"
 
     @ObservedObject var chrome: LibraryChromeState
+    let title: String
     let fadeSeconds: Double
     let zoomGrid: AlbumZoomGrid
 
     var body: some View {
-        Text("Library")
-            .font(.system(size: 34, weight: .bold))
-            .foregroundStyle(.white)
-            .fixedSize()
+        SlidingPageTitle(swipe: .library, title: title)
             .albumZoomAnchor(id: Self.zoomID, in: zoomGrid)
             .opacity(chrome.hidden ? 0 : 1)
             // Not strictly needed now that setHidden opens the transaction,
@@ -155,7 +153,9 @@ struct LibraryView: View {
 
     var body: some View {
         return NavigationStack {
-            SwipePager(count: 2, page: $libraryPage) { index in
+            SwipePager(count: 2, page: $libraryPage, onSlide: { slide in
+                PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
+            }) { index in
                 if index == 0 {
                     libraryScroll
                 } else {
@@ -163,6 +163,7 @@ struct LibraryView: View {
                 }
             }
             .background(Color.black)
+            .onChange(of: libraryPage) { chrome.setHidden(false, duration: fadeSeconds) }
             .modifier(LibraryJumpDestination())
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
@@ -181,7 +182,7 @@ struct LibraryView: View {
             .usesToolbarBackgroundSetting()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    LibraryTitleItem(chrome: chrome, fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
+                    LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
             }
@@ -194,6 +195,8 @@ struct LibraryView: View {
         }
         .tint(nil)
     }
+
+    private static func pageTitle(_ index: Int) -> String { index == 0 ? "Library" : "Settings" }
 
     private var libraryScroll: some View {
         ScrollView {
