@@ -79,8 +79,14 @@ struct ITunesProvider: SearchProvider {
             trackCount: entry.int("trackCount"),
             year: Self.year(entry),
             isExplicit: entry.string("collectionExplicitness") == "explicit",
-            collectionType: Self.collectionType(title: title, declared: entry.string("collectionType"))
+            collectionType: Self.collectionType(title: title, declared: entry.string("collectionType")),
+            artistID: entry.int("artistId").map(String.init)
         )
+    }
+
+    static func artistID(forAlbum albumID: String) async -> String? {
+        let entry = try? await results(.lookup, ["id": albumID], what: "album artist").first
+        return entry?.int("artistId").map(String.init)
     }
 
     static func collectionType(title: String, declared: String?) -> String? {

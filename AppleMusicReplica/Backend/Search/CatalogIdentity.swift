@@ -91,3 +91,17 @@ enum CatalogMerge {
         tokens(text).filter { !fillerWords.contains($0) }
     }
 }
+
+enum AlbumArtistTarget: Equatable {
+    case online(id: String, name: String)
+    case library(String)
+    case none
+
+    static func resolve(tapped: String, credits: [String], artistID: String?,
+                        inLibrary: (String) -> Bool) -> AlbumArtistTarget {
+        let isLead = credits.count <= 1
+            || credits.first.map { CatalogMerge.folded($0) == CatalogMerge.folded(tapped) } == true
+        if isLead, let artistID, !artistID.isEmpty { return .online(id: artistID, name: tapped) }
+        return inLibrary(tapped) ? .library(tapped) : .none
+    }
+}
