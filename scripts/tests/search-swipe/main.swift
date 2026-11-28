@@ -5,41 +5,27 @@ func check(_ ok: Bool, _ name: String) {
     if !ok { print("FAIL \(name)"); failures += 1 }
 }
 
-let width: CGFloat = 390
 var m = SearchSwipeModel()
 
-check(m.classify(startX: 200, width: width, dx: 3, dy: 40) == .vertical, "a downward pull is vertical")
-m.end()
-check(m.classify(startX: 210, width: width, dx: 40, dy: 3) == .tabs, "a sideways swipe after a finished vertical pull is a tab swipe")
-check(m.allowsTabs, "tabs allowed for the tab swipe")
-m.end()
-
-check(m.classify(startX: 6, width: width, dx: 40, dy: 3) == .edgeClose, "a swipe starting at the left edge closes")
-check(!m.allowsTabs, "edge-start swipe never scrolls the tabs")
-m.end()
-check(m.classify(startX: width - 8, width: width, dx: -40, dy: 3) == .edgeClose, "right edge start also closes")
-m.end()
-
-check(m.classify(startX: 6, width: width, dx: 3, dy: 40) == .vertical, "a vertical drag from the edge zone is a pull, not a close")
-m.end()
-
-check(m.classify(startX: 200, width: width, dx: 40, dy: 3) == .tabs, "first classification")
-check(m.classify(startX: 200, width: width, dx: 5, dy: 90) == .tabs, "kind holds for the rest of one gesture")
+check(m.classify(startX: 200) == .tabs, "a swipe from the middle switches tabs")
+check(m.classify(startX: 6) == .tabs, "kind holds for the rest of one gesture")
 m.end()
 check(m.kind == nil, "end clears the kind")
-check(m.classify(startX: 200, width: width, dx: 3, dy: 40) == .vertical, "next gesture classified fresh after end")
+check(m.classify(startX: 6) == .backEdge, "a swipe from the left edge is the close swipe")
+m.end()
+check(m.classify(startX: 30) == .tabs, "x equal to the edge zone is inside, not edge")
 m.end()
 
-check(m.classify(startX: 100, width: width, dx: 30, dy: 0) == .tabs, "a page swipe reports no vertical movement and is tabs")
-m.end()
-check(m.classify(startX: 30, width: width, dx: 30, dy: 0) == .tabs, "x equal to the edge zone is inside, not edge")
-m.end()
-check(m.classify(startX: 29.9, width: width, dx: 30, dy: 0) == .edgeClose, "just inside the edge zone is edge")
-m.end()
+check(SearchSwipeModel.pullOutcome(pulled: 20) == .stay, "a short pull does nothing")
+check(SearchSwipeModel.pullOutcome(pulled: -120) == .stay, "pulling up does nothing")
+check(SearchSwipeModel.pullOutcome(pulled: 80) == .toggleKeyboard, "a medium pull shows or hides the keyboard")
+check(SearchSwipeModel.pullOutcome(pulled: 199) == .toggleKeyboard, "just short of the close distance still toggles the keyboard")
+check(SearchSwipeModel.pullOutcome(pulled: 200) == .close, "a long pull closes Search")
 
-check(SearchSwipeModel.closes(pulled: 100, velocity: 0), "pulled far enough closes")
-check(SearchSwipeModel.closes(pulled: 20, velocity: 1200), "a fast flick closes")
-check(!SearchSwipeModel.closes(pulled: 20, velocity: 100), "a short slow pull does not close")
+check(SearchSwipeModel.edgeCloseBegins(x: 12, vx: 400, vy: 40), "a rightward swipe at the left edge starts the close")
+check(!SearchSwipeModel.edgeCloseBegins(x: 12, vx: 20, vy: 500), "a downward drag at the edge is the pull, not the close")
+check(!SearchSwipeModel.edgeCloseBegins(x: 200, vx: 500, vy: 0), "a sideways swipe in the middle switches tabs")
+check(!SearchSwipeModel.edgeCloseBegins(x: 12, vx: -400, vy: 0), "a leftward swipe at the edge does not close")
 
 var tap = SearchTapGuard()
 let down = CGPoint(x: 120, y: 300)

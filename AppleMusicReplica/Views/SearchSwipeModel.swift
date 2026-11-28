@@ -2,6 +2,8 @@ import CoreGraphics
 
 enum SearchSwipeKind { case tabs, backEdge }
 
+enum SearchPullOutcome { case stay, toggleKeyboard, close }
+
 struct SearchSwipeModel {
     static let edgeZone: CGFloat = 30
 
@@ -16,6 +18,19 @@ struct SearchSwipeModel {
     }
 
     mutating func end() { kind = nil }
+
+    static let keyboardPull: CGFloat = 60
+    static let closePull: CGFloat = 200
+
+    static func pullOutcome(pulled: CGFloat) -> SearchPullOutcome {
+        if pulled >= closePull { return .close }
+        if pulled >= keyboardPull { return .toggleKeyboard }
+        return .stay
+    }
+
+    static func edgeCloseBegins(x: CGFloat, vx: CGFloat, vy: CGFloat) -> Bool {
+        x < edgeZone * 2 && vx > 0 && vx > abs(vy)
+    }
 }
 
 struct SearchTapGuard {

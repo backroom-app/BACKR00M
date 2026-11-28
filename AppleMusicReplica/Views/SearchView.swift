@@ -63,6 +63,10 @@ struct SearchView: View {
     @State private var resultsAtTop = true
     @State private var fieldShown = true
     @State private var swipeModel = SearchSwipeModel()
+    @State private var pullOffset: CGFloat = 0
+    @State private var pullStart: CGPoint?
+    @State private var pulling: Bool?
+    @State private var modulesFocusRequest = 0
     @State private var tapGuard = SearchTapGuard()
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
@@ -106,7 +110,7 @@ struct SearchView: View {
                     .padding(.bottom, 10)
                     .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
                 if scope == .modules {
-                    ModulesScreen(onContentHeight: { modulesContentHeight = $0 })
+                    ModulesScreen(onContentHeight: { modulesContentHeight = $0 }, focusRequest: modulesFocusRequest)
                         .fieldBoxList()
                         .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
                         .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
@@ -121,8 +125,11 @@ struct SearchView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .top)
+            .offset(y: pullOffset)
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
                 }
         }
+        .containerBackground(.clear, for: .navigation)
         .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
         .ignoresSafeArea(.keyboard)
         .onChange(of: query) { _, newValue in
@@ -565,6 +572,51 @@ struct SearchView: View {
                 }
                 .mask(ListFadeMask(atTop: resultsAtTop, atBottom: resultsAtBottom || !scrolls))
                 .frame(height: height)
+    }
+
+    private func pullChanged(_ value: DragGesture.Value) {
+        let dx = value.translation.width
+        let dy = value.translation.height
+        if pullStart != value.startLocation {
+            pullStart = value.startLocation
+            pulling = nil
+        }
+        tapGuard.note(touch: LastTouch.global, moved: hypot(dx, dy))
+        if pulling == nil {
+            pulling = dy > abs(dx) && value.startLocation.x >= SearchSwipeModel.edgeZone && resultsAtTop
+            TouchLog.log("search pull down=\(pulling == true) keyboard up=\(keyboardTop.isFinite)")
+        }
+        guard pulling == true else { return }
+        pullOffset = max(0, dy) * 0.45
+    }
+
+    private func pullEnded(_ value: DragGesture.Value) {
+        let wasPulling = pulling == true
+        pulling = nil
+        pullStart = nil
+        guard wasPulling else { return }
+        let outcome = SearchSwipeModel.pullOutcome(pulled: value.translation.height)
+        TouchLog.log("search pull ended \(outcome) pulled \(Int(value.translation.height))")
+        switch outcome {
+        case .close:
+            closeByTap()
+        case .toggleKeyboard:
+            toggleKeyboard()
+            withAnimation(.spring(duration: 0.35, bounce: 0.2)) { pullOffset = 0 }
+        case .stay:
+            withAnimation(.spring(duration: 0.35, bounce: 0.2)) { pullOffset = 0 }
+        }
+    }
+
+    private func toggleKeyboard() {
+        if keyboardTop.isFinite {
+            searchFocused = false
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        } else if scope == .modules {
+            modulesFocusRequest += 1
+        } else {
+            searchFocused = true
+        }
     }
 
     private func closeByTap() {

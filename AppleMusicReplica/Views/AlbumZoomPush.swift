@@ -175,6 +175,34 @@ final class AlbumZoomGrid {
         return zoom
     }
 
+    @discardableResult
+    func cover<Page: View>(
+        id: String,
+        page: Page,
+        closeSwipeBegins: @escaping @MainActor (CGPoint, CGVector) -> Bool,
+        onClosed: @escaping @MainActor () -> Void
+    ) -> Bool {
+        guard let from = probe?.navigationController ?? probe else {
+            TouchLog.log("zoom cover presenter found=false")
+            return false
+        }
+        let host = ZoomCoverHost(rootView: AnyView(EmptyView()))
+        let closer = AlbumPageCloser { [weak host] in host?.dismiss(animated: true) }
+        host.rootView = AnyView(page.tint(nil).environment(\.albumPageCloser, closer))
+        host.onClosed = onClosed
+        let zoom = anchors[id]?.view?.window != nil
+        if zoom {
+            let options = UIViewController.Transition.ZoomOptions()
+            options.interactiveDismissShouldBegin = { context in
+                MainActor.assumeIsolated { closeSwipeBegins(context.location, context.velocity) }
+            }
+            host.preferredTransition = .zoom(options: options) { [weak self] _ in self?.anchors[id]?.view }
+        }
+        host.modalPresentationStyle = .overFullScreen
+        from.present(host, animated: true)
+        return zoom
+    }
+
     private func makeHost(_ album: LocalAlbum, nav: UINavigationController, builtBeforeOpen: Bool = false) -> AlbumPageHost {
         let id = album.id
         let title = album.title
@@ -592,6 +620,33 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         #if DEBUG
         TouchLog.log("album page takes taps=\(takes)")
         #endif
+    }
+}
+
+final class ZoomCoverHost: UIHostingController<AnyView> {
+    var onClosed: (@MainActor () -> Void)?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .clear
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        guard isBeingDismissed else { return }
+        view.endEditing(true)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        TouchLog.log("zoom cover shown, page behind in window=\(presentingViewController?.view.window != nil)")
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isBeingDismissed else { return }
+        onClosed?()
+        onClosed = nil
     }
 }
 
