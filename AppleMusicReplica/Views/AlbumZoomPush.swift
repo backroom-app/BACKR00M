@@ -684,7 +684,6 @@ final class ZoomCoverHost: UIHostingController<AnyView> {
         }
         let away = UIViewPropertyAnimator(duration: 0.36, dampingRatio: 1) {
             self.view.transform = shrunk
-            self.view.alpha = 0
         }
         away.addCompletion { _ in self.dismiss(animated: false) }
         away.startAnimation()
