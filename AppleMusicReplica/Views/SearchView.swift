@@ -54,7 +54,8 @@ struct SearchView: View {
     @State private var fieldShown = true
     @State private var modulesFocusRequest = 0
     @State private var pullOffset: CGSize = .zero
-    @State private var pullMode = PullMode.none
+    @State private var pullModel = SearchSwipeModel()
+    @State private var swipeModel = SearchSwipeModel()
     @State private var pullStart: CGPoint?
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
@@ -391,20 +392,37 @@ struct SearchView: View {
     }
 
     private func swipeScope(_ dx: CGFloat) {
-        guard pullMode != .edge, pullMode != .vertical else { return }
-        let all = SearchScope.allCases
-        guard let index = all.firstIndex(of: scope) else { return }
-        _ = scopeDrag.changed(dx, index: index, count: all.count)
+        let start = LastTouch.global
+        let first = swipeModel.kind == nil
+        let kind = swipeModel.classify(startX: start.x, width: availableWidth, dx: dx, dy: 0)
+        if first { TouchLog.log("search swipe kind \(kind) from x \(Int(start.x))") }
+        switch kind {
+        case .edgeClose:
+            pullOffset = CGSize(width: dx * 0.8, height: 0)
+        case .vertical:
+            break
+        case .tabs:
+            let all = SearchScope.allCases
+            guard let index = all.firstIndex(of: scope) else { return }
+            _ = scopeDrag.changed(dx, index: index, count: all.count)
+        }
     }
 
     private func endScopeSwipe(_ velocity: CGFloat) {
-        let all = SearchScope.allCases
-        guard scopeDrag.dragging, let index = all.firstIndex(of: scope) else { return }
-        guard pullMode != .edge else {
-            scopeDrag.dragX = 0
-            scopeDrag.settled()
+        let kind = swipeModel.kind
+        swipeModel.end()
+        let spring = Animation.spring(duration: 0.35, bounce: 0.2)
+        if kind == .edgeClose {
+            if !dissolving, SearchSwipeModel.closes(pulled: pullOffset.width, velocity: velocity) {
+                TouchLog.log("search edge swipe dissolves")
+                dissolve()
+            } else if !dissolving {
+                withAnimation(spring) { pullOffset = .zero }
+            }
             return
         }
+        let all = SearchScope.allCases
+        guard scopeDrag.dragging, let index = all.firstIndex(of: scope) else { return }
         let (target, _) = scopeDrag.ended(velocity: velocity, index: index, count: all.count)
         scopeDrag.dragX = 0
         _ = scopeDrag.landed(target)
@@ -544,9 +562,6 @@ struct SearchView: View {
                 .frame(height: height)
     }
 
-    private enum PullMode { case none, vertical, edge, tabs }
-
-    private static let edgeZone: CGFloat = 30
     private static let pullTrigger: CGFloat = 60
 
     private func pullChanged(_ value: DragGesture.Value) {
@@ -554,26 +569,29 @@ struct SearchView: View {
         let dy = value.translation.height
         if pullStart != value.startLocation {
             pullStart = value.startLocation
-            let fromEdge = value.startLocation.x < Self.edgeZone || value.startLocation.x > availableWidth - Self.edgeZone
-            pullMode = abs(dy) > abs(dx) ? .vertical : (fromEdge ? .edge : .tabs)
-            TouchLog.log("search pull \(pullMode) from x \(Int(value.startLocation.x))")
+            pullModel.end()
         }
-        switch pullMode {
+        let first = pullModel.kind == nil
+        let kind = pullModel.classify(startX: value.startLocation.x, width: availableWidth, dx: dx, dy: dy)
+        if first { TouchLog.log("search pull \(kind) from x \(Int(value.startLocation.x))") }
+        switch kind {
         case .vertical:
             let allowed = dy > 0 ? resultsAtTop : resultsAtBottom
             pullOffset = CGSize(width: 0, height: allowed ? dy * 0.45 : 0)
-        case .edge:
+        case .edgeClose:
             pullOffset = CGSize(width: dx * 0.8, height: 0)
-        case .none, .tabs:
+        case .tabs:
             break
         }
     }
 
     private func pullEnded(_ value: DragGesture.Value) {
-        let mode = pullMode
+        let kind = pullModel.kind
+        pullModel.end()
+        pullStart = nil
         let pulled = pullOffset
         let spring = Animation.spring(duration: 0.35, bounce: 0.2)
-        switch mode {
+        switch kind {
         case .vertical where pulled.height > Self.pullTrigger * 0.45:
             TouchLog.log("search pull down opens keyboard \(scope.rawValue)")
             if scope == .modules { modulesFocusRequest += 1 } else { searchFocused = true }
@@ -581,7 +599,9 @@ struct SearchView: View {
         case .vertical where pulled.height < -Self.pullTrigger * 0.45:
             TouchLog.log("search pull up dissolves")
             dissolve()
-        case .edge where abs(pulled.width) > 90 || abs(value.predictedEndTranslation.width) > 240:
+        case .edgeClose where dissolving:
+            break
+        case .edgeClose where abs(pulled.width) > 90 || abs(value.predictedEndTranslation.width) > 240:
             TouchLog.log("search edge swipe dissolves")
             dissolve()
         default:
