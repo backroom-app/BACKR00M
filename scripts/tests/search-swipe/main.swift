@@ -19,8 +19,7 @@ m.end()
 check(SearchSwipeModel.pullOutcome(pulled: 20) == .stay, "a short pull does nothing")
 check(SearchSwipeModel.pullOutcome(pulled: -120) == .stay, "pulling up does nothing")
 check(SearchSwipeModel.pullOutcome(pulled: 80) == .toggleKeyboard, "a medium pull shows or hides the keyboard")
-check(SearchSwipeModel.pullOutcome(pulled: 199) == .toggleKeyboard, "just short of the close distance still toggles the keyboard")
-check(SearchSwipeModel.pullOutcome(pulled: 200) == .close, "a long pull closes Search")
+check(SearchSwipeModel.pullOutcome(pulled: 600) == .toggleKeyboard, "a long pull never closes Search, it only shows or hides the keyboard")
 
 
 check(SearchSwipeModel.edgeCloses(pulled: 100, predicted: 100), "an edge swipe pulled far enough closes")
