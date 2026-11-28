@@ -101,6 +101,19 @@ struct PageSwipeDrag {
         return (target, haptic)
     }
 
+    /// A new touch on a page still sliding in: the page it's heading to
+    /// becomes the current one (returned), so the next swipe counts from it.
+    mutating func catchLanding(now: Date = Date()) -> Int? {
+        guard !dragging, let target = pending else { return nil }
+        // Same spot on screen, measured from the target page instead.
+        let rebased = slide.offset(at: now) - slide.to
+        pending = nil
+        held = nil
+        dragX = rebased
+        slide = PageSlide(from: rebased, to: 0, start: now)
+        return target
+    }
+
     mutating func landed(_ target: Int) -> Bool {
         guard pending == target else { return false }
         pending = nil
