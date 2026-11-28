@@ -54,13 +54,14 @@ try:
 except (OSError, ValueError):
     bugs = []
 known = {(b["time"], b["text"]) for b in bugs}
+session = data.get("session_id", "x")
 for e in entries(data["transcript_path"]):
     if not is_owner_message(e):
         continue
     text = text_of(e)
     t = epoch(e.get("timestamp"))
     if BUG.search(text.lower().replace("’", "'")) and (t, text) not in known:
-        bugs.append({"text": text, "time": t, "closed": None})
+        bugs.append({"text": text, "time": t, "closed": None, "session": session})
         known.add((t, text))
 
 commits = []
@@ -93,11 +94,11 @@ for h, ct in commits:
     if any(not f.startswith(PORTS) for f in files):
         app_time = ct
         break
-late = [b for b in bugs if not b.get("closed") and b["time"] < app_time]
+late = [b for b in bugs if not b.get("closed") and b.get("session") == session and b["time"] < app_time]
 if not late:
     sys.exit(0)
-key = hashlib.sha1(("%d|" % app_time + "|".join(b["text"] for b in late)).encode()).hexdigest()[:12]
-if not warn_once("tdd-%s-%s" % (data.get("session_id", "x"), key)):
+key = hashlib.sha1("|".join(b["text"] for b in late).encode()).hexdigest()[:12]
+if not warn_once("tdd-%s-%s" % (session, key)):
     sys.exit(0)
 listed = "; ".join('"%s"' % b["text"][:80] for b in late)
 print(json.dumps({"decision": "block", "reason": "App code changed after these owner bug reports, with no test proven red for them: %s. If it can be tested in code: write the test, run scripts/tdd-red.sh <test> before the fix, then commit with a 'Closes-bug: <a few words of the report>' line. If it can't (looks, animation), add 'No-test: <a few words of the report>, <why>' to the fix commit. This reminder shows once." % listed}))
