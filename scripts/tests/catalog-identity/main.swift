@@ -28,5 +28,19 @@ expect(CatalogMerge.leadingArtist("Drake feat. Future"), "Drake", "feat. ends th
 expect(CatalogMerge.leadingArtist("Daft Punk"), "Daft Punk", "a name with ft inside is whole")
 expect(CatalogMerge.leadingArtist("A FEAT. B"), "A", "markers ignore case")
 
+func target(_ tapped: String, _ credits: [String], id: String?, library: Set<String> = []) -> AlbumArtistTarget {
+    AlbumArtistTarget.resolve(tapped: tapped, credits: credits, artistID: id) { library.contains($0) }
+}
+func expectTarget(_ actual: AlbumArtistTarget, _ expected: AlbumArtistTarget, _ name: String) {
+    if actual != expected { print("FAIL \(name): got \(actual), expected \(expected)"); failures += 1 }
+}
+expectTarget(target("Drake", ["Drake"], id: "271256"), .online(id: "271256", name: "Drake"), "one credit with an id opens the catalog artist")
+expectTarget(target("drake", ["Drake", "Future"], id: "271256"), .online(id: "271256", name: "drake"), "the first credit gets the album's artist id")
+expectTarget(target("Future", ["Drake", "Future"], id: "271256", library: ["Future"]), .library("Future"), "another credit opens the library artist when saved")
+expectTarget(target("Future", ["Drake", "Future"], id: "271256"), .none, "another credit with no library copy stays closed")
+expectTarget(target("Drake", ["Drake"], id: nil, library: ["Drake"]), .library("Drake"), "no id falls back to the library artist")
+expectTarget(target("Drake", ["Drake"], id: nil), .none, "no id and not in the library stays closed")
+expectTarget(target("Drake", ["Drake"], id: ""), .none, "an empty id counts as no id")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: catalog identity")
