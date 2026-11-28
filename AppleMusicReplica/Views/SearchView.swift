@@ -56,6 +56,7 @@ struct SearchView: View {
     @State private var pullOffset: CGSize = .zero
     @State private var pullModel = SearchSwipeModel()
     @State private var swipeModel = SearchSwipeModel()
+    @State private var tapGuard = SearchTapGuard()
     @State private var pullStart: CGPoint?
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
@@ -120,9 +121,9 @@ struct SearchView: View {
                 .frame(maxWidth: .infinity, alignment: .top)
                 .offset(pullOffset)
                 .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
-                .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
                     }
             }
+            .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
             .ignoresSafeArea(.keyboard)
             .toolbar(.hidden, for: .navigationBar)
             .onChange(of: query) { _, newValue in
@@ -295,9 +296,12 @@ struct SearchView: View {
         Section {
             ForEach(recentSearches, id: \.self) { term in
                 Button {
-                    query = term
-                    catalog.search(term)
-                    rememberSearch(term)
+                    TouchLog.log("search history tap \(term) moved \(Int(tapGuard.moved(of: LastTouch.global)))")
+                    press {
+                        query = term
+                        catalog.search(term)
+                        rememberSearch(term)
+                    }
                 } label: {
                     HStack(spacing: 9) {
                         Image(systemName: "clock.arrow.circlepath")
@@ -391,11 +395,35 @@ struct SearchView: View {
         TouchLog.log("search mini bar top \(Int(miniBarTop)) content top \(Int(contentTop))")
     }
 
+    private func press(_ action: () -> Void) {
+        let touch = LastTouch.global
+        guard tapGuard.allows(touch: touch) else {
+            TouchLog.log("search press ignored moved \(Int(tapGuard.moved(of: touch)))")
+            return
+        }
+        action()
+    }
+
+    private func swipeStartKind(at point: CGPoint) -> String {
+        var view = UIApplication.shared.appKeyWindow?.hitTest(point, with: nil)
+        while let current = view {
+            if current is UITextField || current is UITextView { return "field" }
+            if current is UIControl { return "button" }
+            if current is UICollectionViewCell || current is UITableViewCell { return "row" }
+            view = current.superview
+        }
+        return "gap"
+    }
+
     private func swipeScope(_ dx: CGFloat) {
         let start = LastTouch.global
         let first = swipeModel.kind == nil
         let kind = swipeModel.classify(startX: start.x, width: availableWidth, dx: dx, dy: 0)
-        if first { TouchLog.log("search swipe kind \(kind) from x \(Int(start.x))") }
+        tapGuard.note(touch: start, moved: abs(dx))
+        if first {
+            TouchLog.log("search swipe kind \(kind) from x \(Int(start.x))")
+            TouchLog.log("search swipe start over \(swipeStartKind(at: start))")
+        }
         switch kind {
         case .edgeClose:
             pullOffset = CGSize(width: dx * 0.8, height: 0)
@@ -571,6 +599,7 @@ struct SearchView: View {
             pullStart = value.startLocation
             pullModel.end()
         }
+        tapGuard.note(touch: LastTouch.global, moved: hypot(dx, dy))
         let first = pullModel.kind == nil
         let kind = pullModel.classify(startX: value.startLocation.x, width: availableWidth, dx: dx, dy: dy)
         if first { TouchLog.log("search pull \(kind) from x \(Int(value.startLocation.x))") }
@@ -659,7 +688,7 @@ struct SearchView: View {
     private var lyricSection: some View {
         Section {
             ForEach(lyricHits) { hit in
-                Button { playLocal(hit.track) } label: {
+                Button { press { playLocal(hit.track) } } label: {
                     HStack(spacing: 12) {
                         ArtworkView(url: hit.track.artworkURL, size: 56)
                         VStack(alignment: .leading, spacing: 2) {
@@ -803,9 +832,11 @@ struct SearchView: View {
             // The keyboard is deliberately NOT dismissed: Apple Music keeps
             // the field focused when a suggestion is tapped, and dropping it
             // here slammed the keyboard shut on every tap.
-            query = term
-            catalog.search(term)
-            rememberSearch(term)
+            press {
+                query = term
+                catalog.search(term)
+                rememberSearch(term)
+            }
         } label: {
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass")
@@ -881,7 +912,7 @@ struct SearchView: View {
             // dots sit beside the play button. Same 56 art, 15.0/12.6 type
             // and 76 pt pitch as featureRow via the shared featureTexts.
             HStack(spacing: 12) {
-                Button { playCatalog(song, queue: playableSongs) } label: {
+                Button { press { playCatalog(song, queue: playableSongs) } } label: {
                     HStack(spacing: 12) {
                         ArtworkView(url: song.artworkURL, size: 56)
                         featureTexts(title: song.title,
@@ -937,7 +968,7 @@ struct SearchView: View {
             // Sibling tap zones, never nested (see .song above): the dots sit
             // beside the open-album button, matching song rows.
             HStack(spacing: 12) {
-                Button { openOnline(album, zoomID: "album:\(album.id)") } label: {
+                Button { press { openOnline(album, zoomID: "album:\(album.id)") } } label: {
                     featureRow(artworkURL: album.artworkURL,
                                title: album.title,
                                subtitle: albumRowSubtitle(album),
@@ -955,7 +986,7 @@ struct SearchView: View {
             // found them — Apple's ranked list or the album search.
             // Same sibling dots menu as plain album rows.
             HStack(spacing: 12) {
-                Button { openOnline(catalog.album(for: item), zoomID: "ranked:\(item.id)") } label: {
+                Button { press { openOnline(catalog.album(for: item), zoomID: "ranked:\(item.id)") } } label: {
                     featureRow(artworkURL: item.artworkURL,
                                title: item.title,
                                subtitle: item.subtitle,
@@ -969,7 +1000,7 @@ struct SearchView: View {
             }
 
         case .ranked(let item) where item.kind == "artist":
-            Button { openOnlineArtist(item) } label: {
+            Button { press { openOnlineArtist(item) } } label: {
                 featureRow(artworkURL: item.artworkURL,
                            title: item.title,
                            subtitle: item.subtitle,
@@ -980,7 +1011,7 @@ struct SearchView: View {
             .buttonStyle(.plain)
 
         case .ranked(let item) where item.kind == "playlist":
-            Button { openOnlinePlaylist(item) } label: {
+            Button { press { openOnlinePlaylist(item) } } label: {
                 featureRow(artworkURL: item.artworkURL,
                            title: item.title,
                            subtitle: item.subtitle,
@@ -1075,7 +1106,7 @@ struct SearchView: View {
             Section {
                 sectionTitle("Library — Albums")
                 ForEach(albumHits) { album in
-                    Button { zoomGrid.open(album) } label: {
+                    Button { press { zoomGrid.open(album) } } label: {
                         HStack(spacing: 12) {
                             resultRow(artworkURL: album.artworkURL,
                                       title: album.title,
@@ -1107,7 +1138,7 @@ struct SearchView: View {
             Section {
                 sectionTitle("Library — Songs")
                 ForEach(songHits) { song in
-                    Button { playLocal(song) } label: {
+                    Button { press { playLocal(song) } } label: {
                         resultRow(artworkURL: song.artworkURL,
                                   title: song.title,
                                   subtitle: kindSubtitle("Song", artist: song.artistName))
@@ -1158,7 +1189,7 @@ struct SearchView: View {
             Section {
                 sectionTitle(section.name)
                 ForEach(section.hits) { song in
-                    Button { playModule(song, in: section) } label: {
+                    Button { press { playModule(song, in: section) } } label: {
                         resultRow(artworkURL: song.artworkURL,
                                   title: song.title,
                                   subtitle: kindSubtitle("Song", artist: song.artistName))
