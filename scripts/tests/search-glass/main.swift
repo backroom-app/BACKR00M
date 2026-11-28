@@ -71,10 +71,11 @@ check(scrolls(covered), "results under the keyboard can be scrolled into view")
 check(listHeight(covered) == SearchGlassModel.topMargin + 5 * 76, "the keyboard does not shrink the glass")
 
 let results = SearchGlassPhase.results(listHeight: 390, scrolls: true)
-expect(SearchGlassModel.nextStep(from: .bar, toward: results), .loadingCircle, "bar goes through the circle before results")
-expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results), results, "circle opens into results")
-expect(SearchGlassModel.nextStep(from: results, toward: .bar), .bar, "results close straight back to the bar")
-expect(SearchGlassModel.nextStep(from: .hidden, toward: results), results, "poofing in shows results directly")
+expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: true), .loadingCircle, "a newly typed search goes through the circle before results")
+expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: false), results, "going back to a search already done shows its results right away")
+expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results, newQuery: true), results, "circle opens into results")
+expect(SearchGlassModel.nextStep(from: results, toward: .bar, newQuery: true), .bar, "results close straight back to the bar")
+expect(SearchGlassModel.nextStep(from: .hidden, toward: results, newQuery: true), results, "poofing in shows results directly")
 
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: search glass")

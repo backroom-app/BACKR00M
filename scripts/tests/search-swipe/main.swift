@@ -22,10 +22,11 @@ check(SearchSwipeModel.pullOutcome(pulled: 80) == .toggleKeyboard, "a medium pul
 check(SearchSwipeModel.pullOutcome(pulled: 199) == .toggleKeyboard, "just short of the close distance still toggles the keyboard")
 check(SearchSwipeModel.pullOutcome(pulled: 200) == .close, "a long pull closes Search")
 
-check(SearchSwipeModel.edgeCloseBegins(x: 12, vx: 400, vy: 40), "a rightward swipe at the left edge starts the close")
-check(!SearchSwipeModel.edgeCloseBegins(x: 12, vx: 20, vy: 500), "a downward drag at the edge is the pull, not the close")
-check(!SearchSwipeModel.edgeCloseBegins(x: 200, vx: 500, vy: 0), "a sideways swipe in the middle switches tabs")
-check(!SearchSwipeModel.edgeCloseBegins(x: 12, vx: -400, vy: 0), "a leftward swipe at the edge does not close")
+
+check(SearchSwipeModel.edgeCloses(pulled: 100, predicted: 100), "an edge swipe pulled far enough closes")
+check(SearchSwipeModel.edgeCloses(pulled: 30, predicted: 300), "a quick edge flick closes")
+check(!SearchSwipeModel.edgeCloses(pulled: 40, predicted: 60), "a short slow edge swipe springs back")
+check(!SearchSwipeModel.edgeCloses(pulled: 120, predicted: -50), "moving back before letting go cancels")
 
 var tap = SearchTapGuard()
 let down = CGPoint(x: 120, y: 300)

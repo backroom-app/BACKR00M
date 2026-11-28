@@ -28,9 +28,11 @@ struct SearchSwipeModel {
         return .stay
     }
 
-    static func edgeCloseBegins(x: CGFloat, vx: CGFloat, vy: CGFloat) -> Bool {
-        x < edgeZone * 2 && vx > 0 && vx > abs(vy)
+    static func edgeCloses(pulled: CGFloat, predicted: CGFloat) -> Bool {
+        guard predicted > 0 else { return false }
+        return pulled > 90 || predicted > 240
     }
+
 }
 
 struct SearchTapGuard {

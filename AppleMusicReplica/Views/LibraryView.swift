@@ -271,9 +271,7 @@ struct LibraryView: View {
     private func openSearch() {
         let page = NavigationStack { SearchView().toolbar(.hidden, for: .navigationBar) }
             .ignoresSafeArea(.keyboard)
-        let found = zoomGrid.cover(id: LibraryTitleItem.zoomID, page: page) { location, velocity in
-            SearchSwipeModel.edgeCloseBegins(x: location.x, vx: velocity.dx, vy: velocity.dy)
-        } onClosed: {
+        let found = zoomGrid.cover(id: LibraryTitleItem.zoomID, page: page) {
             TouchLog.log("search closed by \(SearchSession.takeCloseReason())")
         }
         TouchLog.log("search open zoom source found=\(found)")

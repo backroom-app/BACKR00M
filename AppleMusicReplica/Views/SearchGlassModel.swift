@@ -45,8 +45,8 @@ enum SearchGlassModel {
         return .results(listHeight: list, scrolls: content > visible + 0.5)
     }
 
-    static func nextStep(from shown: SearchGlassPhase, toward target: SearchGlassPhase) -> SearchGlassPhase {
-        if shown == .bar, target.isResults { return .loadingCircle }
+    static func nextStep(from shown: SearchGlassPhase, toward target: SearchGlassPhase, newQuery: Bool) -> SearchGlassPhase {
+        if shown == .bar, target.isResults, newQuery { return .loadingCircle }
         return target
     }
 }

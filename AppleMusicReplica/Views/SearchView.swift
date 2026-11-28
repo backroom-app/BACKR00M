@@ -65,7 +65,8 @@ struct SearchView: View {
     @State private var swipeModel = SearchSwipeModel()
     @State private var pullOffset: CGFloat = 0
     @State private var pullStart: CGPoint?
-    @State private var pulling: Bool?
+    @State private var pulling: SearchPullKind?
+    @State private var edgeOffset: CGFloat = 0
     @State private var modulesFocusRequest = 0
     @State private var tapGuard = SearchTapGuard()
     @State private var resultsAtBottom = true
@@ -73,6 +74,7 @@ struct SearchView: View {
     @State private var contentTop: Double = 0
     @State private var scopeDrag = PageSwipeDrag()
     private let fieldHeight = Double(GlassField.barHeight)
+    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset, bottom: 0, trailing: GlassField.inset)
     @State private var keyboardTop: Double = .infinity
     @State private var lyricIndex: LyricIndex?
     @State private var lyricHits: [LyricHit] = []
@@ -81,6 +83,8 @@ struct SearchView: View {
     @State private var shownPhase: SearchGlassPhase = .hidden
     @State private var switcherHeight: Double = 0
     @State private var morphing = false
+    @State private var queryIsNew = false
+    @State private var modulesGrown = false
     @State private var availableHeight: CGFloat = 0
 
     private var scopeSwitcher: some View {
@@ -112,10 +116,12 @@ struct SearchView: View {
                 if scope == .modules {
                     ModulesScreen(onContentHeight: { modulesContentHeight = $0 }, focusRequest: modulesFocusRequest)
                         .fieldBoxList()
-                        .frame(height: min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)))
-                        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                        .glassCardSurface(cornerRadius: 34)
+                        .frame(height: modulesGrown ? min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)) : fieldHeight, alignment: .top)
+                        .clipShape(RoundedRectangle(cornerRadius: modulesGrown ? 34 : fieldHeight / 2, style: .continuous))
+                        .glassCardSurface(cornerRadius: modulesGrown ? 34 : fieldHeight / 2)
                         .padding(.horizontal, 12)
+                        .onAppear { withAnimation(.spring(duration: 0.5, bounce: 0.18)) { modulesGrown = true } }
+                        .onDisappear { modulesGrown = false }
                 } else {
                     searchGlass
                         .padding(.horizontal, 12)
@@ -125,15 +131,17 @@ struct SearchView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .top)
-            .offset(y: pullOffset)
-            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
+            .offset(x: edgeOffset, y: pullOffset)
                 }
         }
+        .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
+        .onChange(of: scope) { _, _ in editingRecents = false }
         .containerBackground(.clear, for: .navigation)
         .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
         .ignoresSafeArea(.keyboard)
         .onChange(of: query) { _, newValue in
             SearchSession.query = newValue
+            queryIsNew = true
             typingPaused = false
             apply(newValue)
         }
@@ -282,7 +290,26 @@ struct SearchView: View {
     }
 
     /// Last 50 searches, newest first (owner): shown while the field is up and empty.
-    @FileStorage(RecentSearches.storageKey) private var recentSearchesRaw = ""
+    @FileStorage(RecentSearches.storageKey) private var recentOnlineRaw = ""
+    @FileStorage(RecentSearches.libraryStorageKey) private var recentLibraryRaw = ""
+    @FileStorage(RecentSearches.lyricsStorageKey) private var recentLyricsRaw = ""
+    @State private var editingRecents = false
+    private var recentSearchesRaw: String {
+        get {
+            switch scope {
+            case .library: recentLibraryRaw
+            case .lyrics: recentLyricsRaw
+            case .appleMusic, .modules: recentOnlineRaw
+            }
+        }
+        nonmutating set {
+            switch scope {
+            case .library: recentLibraryRaw = newValue
+            case .lyrics: recentLyricsRaw = newValue
+            case .appleMusic, .modules: recentOnlineRaw = newValue
+            }
+        }
+    }
     private var recentSearches: [String] {
         RecentSearches.list(from: recentSearchesRaw)
     }
@@ -314,19 +341,26 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .deleteSwipeAction {
-                    recentSearchesRaw = recentSearches.filter { $0 != term }.joined(separator: "\n")
+                .disabled(editingRecents)
+                .overlay(alignment: .trailing) {
+                    if editingRecents {
+                        HeaderTrailingIcon(systemName: "xmark") {
+                            recentSearchesRaw = RecentSearches.removing(term, from: recentSearchesRaw)
+                            if recentSearches.isEmpty { editingRecents = false }
+                        }
+                    }
                 }
             }
-            .listRowInsets(EdgeInsets(top: 0, leading: GlassField.textInset, bottom: 0, trailing: GlassField.textInset))
         } header: {
             HStack {
                 Text("Recent Searches")
                 Spacer()
-                Button("Clear") { recentSearchesRaw = "" }
-                    .buttonStyle(.universalCompact)
+                HeaderTrailingIcon(systemName: editingRecents ? "checkmark" : "pencil") {
+                    editingRecents.toggle()
+                    TouchLog.log("search recents edit \(editingRecents ? "began" : "ended")")
+                }
             }
-            .listRowInsets(EdgeInsets(top: 0, leading: GlassField.textInset, bottom: 0, trailing: GlassField.inset))
+            .listRowInsets(Self.rowInsets)
         }
     }
 
@@ -449,7 +483,8 @@ struct SearchView: View {
     private func morph(toward target: SearchGlassPhase) {
         guard !morphing, target != shownPhase else { return }
         morphing = true
-        let step = SearchGlassModel.nextStep(from: shownPhase, toward: target)
+        let step = SearchGlassModel.nextStep(from: shownPhase, toward: target, newQuery: queryIsNew)
+        if step.isResults { queryIsNew = false }
         if step == .loadingCircle {
             withAnimation(.spring(duration: 0.5, bounce: 0.18)) { fieldShown = false }
         }
@@ -543,6 +578,7 @@ struct SearchView: View {
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
+                .listRowInsets(Self.rowInsets)
                 }
                 // A plain list: no grouped grey container behind the rows. The
                 // rows themselves already draw no background, so this is what
@@ -574,6 +610,8 @@ struct SearchView: View {
                 .frame(height: height)
     }
 
+    private enum SearchPullKind { case down, edge, other }
+
     private func pullChanged(_ value: DragGesture.Value) {
         let dx = value.translation.width
         let dy = value.translation.height
@@ -583,28 +621,47 @@ struct SearchView: View {
         }
         tapGuard.note(touch: LastTouch.global, moved: hypot(dx, dy))
         if pulling == nil {
-            pulling = dy > abs(dx) && value.startLocation.x >= SearchSwipeModel.edgeZone && resultsAtTop
-            TouchLog.log("search pull down=\(pulling == true) keyboard up=\(keyboardTop.isFinite)")
+            let fromEdge = value.startLocation.x < SearchSwipeModel.edgeZone
+            if fromEdge, dx > abs(dy) {
+                pulling = .edge
+            } else if dy > abs(dx), !fromEdge || dy > abs(dx) * 2, resultsAtTop {
+                pulling = .down
+            } else {
+                pulling = .other
+            }
+            TouchLog.log("search pull \(pulling.map { "\($0)" } ?? "") from x \(Int(value.startLocation.x)) keyboard up=\(keyboardTop.isFinite)")
         }
-        guard pulling == true else { return }
-        pullOffset = max(0, dy) * 0.45
+        switch pulling {
+        case .down: pullOffset = max(0, dy) * 0.45
+        case .edge: edgeOffset = max(0, dx)
+        default: break
+        }
     }
 
     private func pullEnded(_ value: DragGesture.Value) {
-        let wasPulling = pulling == true
+        let kind = pulling
         pulling = nil
         pullStart = nil
-        guard wasPulling else { return }
-        let outcome = SearchSwipeModel.pullOutcome(pulled: value.translation.height)
-        TouchLog.log("search pull ended \(outcome) pulled \(Int(value.translation.height))")
-        switch outcome {
-        case .close:
-            closeByTap()
-        case .toggleKeyboard:
-            toggleKeyboard()
-            withAnimation(.spring(duration: 0.35, bounce: 0.2)) { pullOffset = 0 }
-        case .stay:
-            withAnimation(.spring(duration: 0.35, bounce: 0.2)) { pullOffset = 0 }
+        let spring = Animation.spring(duration: 0.35, bounce: 0.2)
+        switch kind {
+        case .edge:
+            let closes = SearchSwipeModel.edgeCloses(pulled: value.translation.width, predicted: value.predictedEndTranslation.width)
+            TouchLog.log("search edge swipe ended closes=\(closes) pulled \(Int(value.translation.width))")
+            if closes { closeByTap() } else { withAnimation(spring) { edgeOffset = 0 } }
+        case .down:
+            let outcome = SearchSwipeModel.pullOutcome(pulled: value.translation.height)
+            TouchLog.log("search pull ended \(outcome) pulled \(Int(value.translation.height))")
+            switch outcome {
+            case .close:
+                closeByTap()
+            case .toggleKeyboard:
+                toggleKeyboard()
+                withAnimation(spring) { pullOffset = 0 }
+            case .stay:
+                withAnimation(spring) { pullOffset = 0 }
+            }
+        default:
+            break
         }
     }
 
@@ -682,7 +739,6 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
             }
         }
     }
@@ -836,7 +892,6 @@ struct SearchView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
         // Without this a plain list insets the separator to the row's text
         // (x=45.3 here); the trace's dividers start at the row's own leading
         // inset, x=20.
@@ -1155,8 +1210,7 @@ struct SearchView: View {
                 rowView(row)
                     // The trace has rows starting at 20 pt (artwork at x=60 px);
                     // a plain list insets to 16.
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-            }
+                }
         }
     }
 
