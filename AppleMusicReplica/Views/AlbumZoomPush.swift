@@ -157,6 +157,14 @@ final class AlbumZoomGrid {
         noteAlbumDraw("tap end")
     }
 
+    func open<Page: View>(id: String, title: String, page: Page) {
+        guard let nav = probe?.navigationController else {
+            return TouchLog.log("album push nav found=false")
+        }
+        let zoom = anchors[id]?.view?.window != nil
+        AlbumPageNavigator(nav: nav).push(makeHost(page, id: id, title: title, zoom: zoom))
+    }
+
     private func makeHost(_ album: LocalAlbum, nav: UINavigationController, builtBeforeOpen: Bool = false) -> AlbumPageHost {
         let id = album.id
         let title = album.title
@@ -171,7 +179,16 @@ final class AlbumZoomGrid {
                 TouchLog.log("album page DISAPPEAR \(title)")
                 noteAlbumDraw("page disappear \(title)")
             }
-        let host = AlbumPageNavigator(nav: nav).makeHost(page, name: title) { [weak self] in
+        let host = makeHost(page, id: id, title: title, nav: nav)
+        host.onClosed = { [weak self] closedHost in self?.keepClosed(closedHost, albumID: id) }
+        #if DEBUG
+        host.drawGeneration = AlbumDrawClock.generation
+        #endif
+        return host
+    }
+
+    private func makeHost<Page: View>(_ page: Page, id: String, title: String, nav: UINavigationController? = nil, zoom: Bool = true) -> AlbumPageHost {
+        let anchorView: @MainActor () -> UIView? = { [weak self] in
             let view = self?.anchors[id]?.view
             noteAlbumDraw("zoom source asked")
             #if DEBUG
@@ -182,11 +199,8 @@ final class AlbumZoomGrid {
             #endif
             return view
         }
-        host.onClosed = { [weak self] closedHost in self?.keepClosed(closedHost, albumID: id) }
-        #if DEBUG
-        host.drawGeneration = AlbumDrawClock.generation
-        #endif
-        return host
+        let source = zoom ? anchorView : nil
+        return AlbumPageNavigator(nav: nav ?? probe?.navigationController).makeHost(page, name: title, zoomSource: source)
     }
 }
 
@@ -589,10 +603,19 @@ struct AlbumPageLink<Destination: View, Label: View>: View {
 
 extension View {
     @ViewBuilder
+    func albumZoomAnchor(id: String, in grid: AlbumZoomGrid?, side: CGFloat) -> some View {
+        if let grid {
+            AlbumZoomSource(id: id, grid: grid, content: self)
+                .frame(width: side, height: side)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
     func albumZoomSource(_ album: LocalAlbum, in grid: AlbumZoomGrid?, side: CGFloat) -> some View {
         if let grid {
-            AlbumZoomSource(id: album.id, grid: grid, content: self)
-                .frame(width: side, height: side)
+            albumZoomAnchor(id: album.id, in: grid, side: side)
                 .overlay {
                     Color.clear
                         .contentShape(Rectangle())
