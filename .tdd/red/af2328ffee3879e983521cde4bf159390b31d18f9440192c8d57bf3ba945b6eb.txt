@@ -1,0 +1,44 @@
+test: scripts/tests/search-glass.test.sh
+time: 2026-11-28T19:26:40Z
+head: ea4f4f3a041c14959ca931a69e6b7872bc6534b7
+exit: 1
+failure:
+scripts/tests/search-glass/main.swift:74:73: error: extra argument 'newQuery' in call
+72 | 
+73 | let results = SearchGlassPhase.results(listHeight: 390, scrolls: true)
+74 | expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: true), .loadingCircle, "a newly typed search goes through the circle before results")
+   |                                                                         `- error: extra argument 'newQuery' in call
+75 | expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: false), results, "going back to a search already done shows its results right away")
+76 | expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results, newQuery: true), results, "circle opens into results")
+
+scripts/tests/search-glass/main.swift:75:73: error: extra argument 'newQuery' in call
+73 | let results = SearchGlassPhase.results(listHeight: 390, scrolls: true)
+74 | expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: true), .loadingCircle, "a newly typed search goes through the circle before results")
+75 | expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: false), results, "going back to a search already done shows its results right away")
+   |                                                                         `- error: extra argument 'newQuery' in call
+76 | expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results, newQuery: true), results, "circle opens into results")
+77 | expect(SearchGlassModel.nextStep(from: results, toward: .bar, newQuery: true), .bar, "results close straight back to the bar")
+
+scripts/tests/search-glass/main.swift:76:83: error: extra argument 'newQuery' in call
+74 | expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: true), .loadingCircle, "a newly typed search goes through the circle before results")
+75 | expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: false), results, "going back to a search already done shows its results right away")
+76 | expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results, newQuery: true), results, "circle opens into results")
+   |                                                                                   `- error: extra argument 'newQuery' in call
+77 | expect(SearchGlassModel.nextStep(from: results, toward: .bar, newQuery: true), .bar, "results close straight back to the bar")
+78 | expect(SearchGlassModel.nextStep(from: .hidden, toward: results, newQuery: true), results, "poofing in shows results directly")
+
+scripts/tests/search-glass/main.swift:77:73: error: extra argument 'newQuery' in call
+75 | expect(SearchGlassModel.nextStep(from: .bar, toward: results, newQuery: false), results, "going back to a search already done shows its results right away")
+76 | expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results, newQuery: true), results, "circle opens into results")
+77 | expect(SearchGlassModel.nextStep(from: results, toward: .bar, newQuery: true), .bar, "results close straight back to the bar")
+   |                                                                         `- error: extra argument 'newQuery' in call
+78 | expect(SearchGlassModel.nextStep(from: .hidden, toward: results, newQuery: true), results, "poofing in shows results directly")
+79 | 
+
+scripts/tests/search-glass/main.swift:78:76: error: extra argument 'newQuery' in call
+76 | expect(SearchGlassModel.nextStep(from: .loadingCircle, toward: results, newQuery: true), results, "circle opens into results")
+77 | expect(SearchGlassModel.nextStep(from: results, toward: .bar, newQuery: true), .bar, "results close straight back to the bar")
+78 | expect(SearchGlassModel.nextStep(from: .hidden, toward: results, newQuery: true), results, "poofing in shows results directly")
+   |                                                                            `- error: extra argument 'newQuery' in call
+79 | 
+80 | if failures > 0 { print("\(failures) failed"); exit(1) }
