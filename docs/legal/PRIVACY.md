@@ -1,8 +1,8 @@
-# Backroom Privacy Policy
+# BACKD00R Privacy Policy
 
 Effective {{EFFECTIVE_DATE}}
 
-Backroom ("we") runs Backroom. Contact: backr00m@proton.me.
+BACKD00R ("we") runs BACKD00R. Contact: backr00m@proton.me.
 
 ## What we collect
 
