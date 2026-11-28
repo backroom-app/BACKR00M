@@ -663,8 +663,9 @@ extension MediaLibrary {
 
     nonisolated static func computeDuplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
         var byKey: [String: [(albumID: String, albumTitle: String, track: MediaItem)]] = [:]
+        let videos = OfflineDownloadManager.downloadedMusicVideoIDs()
         for album in albums {
-            for track in album.tracks {
+            for track in album.tracks where DownloadedVideos.countsAsDuplicate(isVideo: track.isMusicVideo || videos.contains(track.id)) {
                 if let key = Self.duplicateKey(of: track) {
                     byKey[key, default: []].append((album.id, album.title, track))
                 }

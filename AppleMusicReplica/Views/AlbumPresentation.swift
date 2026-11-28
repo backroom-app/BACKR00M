@@ -28,7 +28,7 @@ enum AlbumPresentation {
             // track shows no subtitle at all). Nil albumArtists (playlists)
             // always shows the track artist.
             artists: row.artists,
-            isMusicVideo: track.isMusicVideo,
+            isMusicVideo: track.listsAsMusicVideo,
             // Already on disk = already downloaded. Local files are offline
             // by definition; catalog tracks are offline only once their
             // download recorded a remote->local path.
@@ -152,7 +152,7 @@ enum AlbumPresentation {
                 // Playlists always name the artist (no album artist to
                 // compare against).
                 artists: rowTitleAndArtists(track: track, albumArtists: nil).artists,
-                isMusicVideo: track.isMusicVideo
+                isMusicVideo: track.listsAsMusicVideo
             )
         }
         return Album(
