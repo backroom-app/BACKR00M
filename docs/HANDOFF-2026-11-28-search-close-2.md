@@ -21,3 +21,6 @@ Goal: Search feels like Library album pages (opens out of the "Library" title ov
 - Phone touch log: devicectl copy truncates at 10 MB; I replaced it with an empty file, but the app keeps writing to the old one until relaunch (the install relaunches it).
 - Stats chat (applemusicreplica-f8) shares the repo and phone; tell it when you install. Its uncommitted pbxproj changes are not ours.
 - Later (TODO): combine song + music video into one row with an audio switch.
+
+## Owner feedback after handoff
+- Left-edge swipe works, but the animation isn't like before (before = the system zoom close from cba42f6e: page follows finger and shrinks back into the Library title interactively). Ours just slides sideways, then fades/shrinks on release. Make the edge swipe drive an interactive shrink into the title (UIPercentDrivenInteractiveTransition on ZoomCoverGrow, or scale+move with the finger).
