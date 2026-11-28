@@ -78,3 +78,12 @@ enum AlbumDownloadSummary {
         return min(1, total / Double(counted.count))
     }
 }
+
+
+enum DownloadedVideos {
+    static func localIDs(remap: [String: String], isVideo: (String) -> Bool, localID: (String) -> String) -> Set<String> {
+        Set(remap.compactMap { streamID, path in isVideo(streamID) ? localID(path) : nil })
+    }
+
+    static func countsAsDuplicate(isVideo: Bool) -> Bool { !isVideo }
+}
