@@ -173,6 +173,7 @@ struct Backd00rApp: App {
     var body: some Scene {
         WindowGroup {
             app.modifier(TestRunScreen())
+                .background(LastTouch.Probe())
         }
     }
 
