@@ -910,7 +910,10 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
 
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
         switch pan.state {
-        case .began, .changed: onChanged(pan.translation(in: pan.view).x)
+        case .began:
+            TouchLog.log("page swipe action began")
+            onChanged(pan.translation(in: pan.view).x)
+        case .changed: onChanged(pan.translation(in: pan.view).x)
         case .ended: onEnded(pan.velocity(in: pan.view).x)
         case .cancelled, .failed:
             TouchLog.log("page swipe \(pan.state == .failed ? "failed" : "cancelled")")
@@ -953,7 +956,21 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
             if state == .began || state == .changed { began = true }
         }
 
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            TouchLog.log("page swipe touches cancelled state=\(state.rawValue) began=\(began)")
+            super.touchesCancelled(touches, with: event)
+        }
+
+        override func canBePrevented(by preventing: UIGestureRecognizer) -> Bool {
+            let prevented = super.canBePrevented(by: preventing)
+            if prevented, state == .possible {
+                TouchLog.log("page swipe can be stopped by \(type(of: preventing)) on \(preventing.view.map { "\(type(of: $0))" } ?? "none")")
+            }
+            return prevented
+        }
+
         override func reset() {
+            TouchLog.log("page swipe reset state=\(state.rawValue) began=\(began) dx=\(Int(last.x - (start?.x ?? last.x)))")
             if let start, !began {
                 let dx = last.x - start.x, dy = last.y - start.y
                 if last != .zero, abs(dx) >= 30, abs(dx) > abs(dy) {

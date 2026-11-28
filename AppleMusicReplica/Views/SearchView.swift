@@ -474,7 +474,10 @@ struct SearchView: View {
             TouchLog.log("search swipe kind \(kind) from x \(Int(start.x))")
             TouchLog.log("search swipe start over \(swipeStartKind(at: start))")
         }
-        guard kind == .tabs else { return }
+        guard kind == .tabs else {
+            if first { TouchLog.log("search swipe ignored, edge swipe") }
+            return
+        }
         let all = SearchScope.allCases
         guard let index = all.firstIndex(of: scope) else { return }
         _ = scopeDrag.changed(dx, index: index, count: all.count)
