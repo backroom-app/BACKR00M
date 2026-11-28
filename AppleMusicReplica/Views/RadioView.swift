@@ -39,9 +39,8 @@ private struct StatsTitleItem: View {
     private static let edgeFade: CGFloat = 28
 
     var body: some View {
-        // Travel = from here to the right screen edge: the incoming title
-        // enters from the edge (under the toolbar glass), not mid-screen.
-        let travel = swipe.pageWidth - originX
+        // Travel = a full page, so the titles move exactly with their pages.
+        let travel = swipe.pageWidth
         let x = swipe.progress * travel
         // The edge fades show only while swiping: at rest the left one dimmed the
         // title's first letters (owner). Full width, ramping in over 10% of a swipe.
