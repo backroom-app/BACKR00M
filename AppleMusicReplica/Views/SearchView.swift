@@ -126,6 +126,7 @@ struct SearchView: View {
                         }
                     }, focusRequest: modulesFocusRequest)
                         .fieldBoxList()
+                        .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
                         .frame(height: modulesGrown ? min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)) : fieldHeight, alignment: .top)
                         .clipShape(RoundedRectangle(cornerRadius: modulesGrown ? 34 : fieldHeight / 2, style: .continuous))
                         .glassCardSurface(cornerRadius: modulesGrown ? 34 : fieldHeight / 2)
@@ -625,6 +626,7 @@ struct SearchView: View {
                 // makes the results read like a library list on black rather
                 // than like a settings screen.
                 .listStyle(.plain)
+                .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
                 .scrollContentBackground(.hidden)
                 // A drag moves the keyboard with the list instead of
                 // dismissing it outright (Apple Music's behaviour), so the
