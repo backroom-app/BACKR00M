@@ -45,10 +45,7 @@ struct SearchView: View {
     @State private var resolvingItemID: String?
     @State private var playbackError: String?
     @State private var searchTask: Task<Void, Never>?
-    /// Set by an album row's Button; the destination itself hangs off the List
-    /// (see `navigationDestination` there) rather than off the row, which is
-    /// where SwiftUI wants it.
-    @State private var openAlbum: OnlineAlbum?
+    @State private var zoomGrid = AlbumZoomGrid()
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var dissolving = true
     @State private var glassBottom: Double = 0
@@ -89,6 +86,7 @@ struct SearchView: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture { dissolve() }
+                    .albumZoomProbe(zoomGrid)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
                         availableHeight = $0.height
                         availableWidth = $0.width
@@ -526,10 +524,6 @@ struct SearchView: View {
                 // field cannot silently lose focus on a small scroll.
                 .scrollDismissesKeyboard(.immediately)
                 .ignoresSafeArea(.keyboard)
-                // Where an album row's Button sends you. Attached to the List
-                // rather than to the row: a destination inside a lazy container
-                // is not supported.
-                .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
                 // The scope switcher floats over the results in Liquid Glass:
                 // a safe-area inset keeps it pinned while rows scroll
                 // underneath it, blurring behind the glass like Apple Music.
@@ -837,10 +831,10 @@ struct SearchView: View {
     /// album, so the menu is Add to Library / Download / Share — the same
     /// catalog-spec strip as song rows. Track fetches happen inside each
     /// action (user-initiated, infrequent); album rows carry no tracks.
-    private func albumDotsMenu(_ album: OnlineAlbum) -> some View {
+    private func albumDotsMenu(_ album: OnlineAlbum, zoomID: String) -> some View {
         NativeDotsMenu(
             hasAlbum: false,
-            onPlay: { openAlbum = album },
+            onPlay: { openOnline(album, zoomID: zoomID) },
             onGoToAlbum: {},
             onAddToPlaylist: {},
             addToLibrary: {
@@ -893,7 +887,7 @@ struct SearchView: View {
                     NativeDotsMenu(
                         hasAlbum: true,
                         onPlay: { playCatalog(song, queue: playableSongs) },
-                        onGoToAlbum: { openAlbum = dotsAlbum },
+                        onGoToAlbum: { openOnline(dotsAlbum, zoomID: dotsAlbum.id) },
                         onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) },
                         addToLibrary: { DatabaseStore.addToLibrary([song]) },
                         downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
@@ -927,16 +921,17 @@ struct SearchView: View {
             // Sibling tap zones, never nested (see .song above): the dots sit
             // beside the open-album button, matching song rows.
             HStack(spacing: 12) {
-                Button { openAlbum = album } label: {
+                Button { openOnline(album, zoomID: "album:\(album.id)") } label: {
                     featureRow(artworkURL: album.artworkURL,
                                title: album.title,
                                subtitle: albumRowSubtitle(album),
-                               isExplicit: album.isExplicit) {
+                               isExplicit: album.isExplicit,
+                               zoomID: "album:\(album.id)") {
                         chevron()
                     }
                 }
                 .buttonStyle(.plain)
-                albumDotsMenu(album)
+                albumDotsMenu(album, zoomID: "album:\(album.id)")
             }
 
         case .ranked(let item) where item.kind == "album":
@@ -944,16 +939,17 @@ struct SearchView: View {
             // found them — Apple's ranked list or the album search.
             // Same sibling dots menu as plain album rows.
             HStack(spacing: 12) {
-                Button { openAlbum = catalog.album(for: item) } label: {
+                Button { openOnline(catalog.album(for: item), zoomID: "ranked:\(item.id)") } label: {
                     featureRow(artworkURL: item.artworkURL,
                                title: item.title,
                                subtitle: item.subtitle,
-                               isExplicit: item.isExplicit) {
+                               isExplicit: item.isExplicit,
+                               zoomID: "ranked:\(item.id)") {
                         chevron()
                     }
                 }
                 .buttonStyle(.plain)
-                albumDotsMenu(catalog.album(for: item))
+                albumDotsMenu(catalog.album(for: item), zoomID: "ranked:\(item.id)")
             }
 
         case .ranked(let item) where item.kind == "artist":
@@ -1081,13 +1077,18 @@ struct SearchView: View {
             Section {
                 sectionTitle("Library — Albums")
                 ForEach(albumHits) { album in
-                    NavigationLink {
-                        LocalAlbumView(album: album)
-                    } label: {
-                        resultRow(artworkURL: album.artworkURL,
-                                  title: album.title,
-                                  subtitle: kindSubtitle("Album", artist: album.artistName))
+                    Button { zoomGrid.open(album) } label: {
+                        HStack(spacing: 12) {
+                            resultRow(artworkURL: album.artworkURL,
+                                      title: album.title,
+                                      subtitle: kindSubtitle("Album", artist: album.artistName),
+                                      zoomID: album.id)
+                            Spacer(minLength: 8)
+                            chevron()
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .contextMenu {
                         addToPlaylistButton(album.tracks)
                         // Same text card the album screen shares (title line
@@ -1226,6 +1227,10 @@ struct SearchView: View {
     ///
     /// Shared, so an album row and a ranked *album* row are the same glyph in the
     /// same place.
+    private func openOnline(_ album: OnlineAlbum, zoomID: String) {
+        zoomGrid.open(id: zoomID, title: album.title, page: OnlineAlbumView(album: album))
+    }
+
     private func chevron() -> some View {
         Image(systemName: "chevron.right")
             .font(.system(size: 14, weight: .medium))
@@ -1258,9 +1263,11 @@ struct SearchView: View {
                                             subtitle: String,
                                             isExplicit: Bool = false,
                                             circularArtwork: Bool = false,
+                                            zoomID: String? = nil,
                                             @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack(spacing: 12) {
             ArtworkView(url: artworkURL, size: 56, circular: circularArtwork)
+                .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
             featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit)
             Spacer(minLength: 8)
             trailing()
@@ -1277,9 +1284,10 @@ struct SearchView: View {
 
     /// Library and module rows in this tab: same 56 art as the feature rows so
     /// every result in Search shares one artwork size.
-    private func resultRow(artworkURL: URL?, title: String, subtitle: String) -> some View {
+    private func resultRow(artworkURL: URL?, title: String, subtitle: String, zoomID: String? = nil) -> some View {
         HStack(spacing: 12) {
             ArtworkView(url: artworkURL, size: 56)
+                .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(.white).lineLimit(1)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
