@@ -41,5 +41,20 @@ check(SearchSwipeModel.closes(pulled: 100, velocity: 0), "pulled far enough clos
 check(SearchSwipeModel.closes(pulled: 20, velocity: 1200), "a fast flick closes")
 check(!SearchSwipeModel.closes(pulled: 20, velocity: 100), "a short slow pull does not close")
 
+var tap = SearchTapGuard()
+let down = CGPoint(x: 120, y: 300)
+check(tap.allows(touch: down), "a plain tap opens the row")
+tap.note(touch: down, moved: 4)
+check(tap.allows(touch: down), "a tap that stayed inside the slop opens the row")
+tap.note(touch: down, moved: 38)
+check(!tap.allows(touch: down), "a touch that was pulled down does not open the row")
+check(abs(tap.moved(of: down) - 38) < 0.001, "the moved distance is reported for the log")
+tap.note(touch: down, moved: 5)
+check(!tap.allows(touch: down), "the largest movement of the touch is kept")
+check(tap.allows(touch: CGPoint(x: 121, y: 300)), "the next touch is a fresh tap")
+check(tap.moved(of: CGPoint(x: 121, y: 300)) == 0, "a fresh touch has moved nothing")
+tap.note(touch: CGPoint(x: 50, y: 80), moved: 20)
+check(tap.allows(touch: down), "a new touch replaces the old one")
+
 if failures == 0 { print("search swipe ok") }
 exit(failures == 0 ? 0 : 1)
