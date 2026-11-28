@@ -13,11 +13,11 @@ extension View {
     /// Replaces toolbar buttons with an edge menu.
     ///
     /// - Menu: drag in from the right edge within the middle half of the
-    ///   screen. One glass panel opens left of the thumb, centered on where
-    ///   the drag started, a row per action (icon + title). The direction
-    ///   from the start picks the row: up, left or down, each a slice of the
-    ///   half circle (tick per change); release runs it. Back at the start:
-    ///   nothing is picked and release just closes.
+    ///   screen. One glass panel drops down left of and just below the
+    ///   thumb, a row per action (icon + title). Sliding down steps through
+    ///   the rows (tick per change); release runs the lit one. At or above
+    ///   the start nothing is lit and release just closes; a swipe well to
+    ///   the left closes it at once.
     func pullActions(_ actions: [PullAction]) -> some View {
         modifier(PullActionsModifier(actions: actions))
     }
@@ -30,12 +30,11 @@ private struct PullActionsModifier: ViewModifier {
     @State private var armed = false
     /// Picked row; nil = nothing (release closes).
     @State private var selected: Int?
-    /// Where the edge drag started; the panel is centered on its height.
+    /// Where the edge drag started; the panel drops down from just below it.
     @State private var origin: CGPoint = .zero
     @State private var viewHeight: CGFloat = 0
 
-    /// Inward drag that opens the panel; also how far from the edge the thumb
-    /// must stay for a row to count.
+    /// Inward drag that opens the panel.
     private let threshold: CGFloat = 24
     /// The music bar's height (LNPopup floating-compact bar, LNPopupBar.mm).
     private let rowHeight: CGFloat = 48
@@ -47,6 +46,9 @@ private struct PullActionsModifier: ViewModifier {
     /// Free column between the panel and the screen edge for the thumb.
     private let thumbColumn: CGFloat = 64
 
+    /// Set once a swipe to the left closes the menu; the rest of that drag is ignored.
+    @State private var dismissed = false
+
     func body(content: Content) -> some View {
         content
             .gesture(EdgePickerGesture(onChange: changed, onEnd: ended))
@@ -56,10 +58,10 @@ private struct PullActionsModifier: ViewModifier {
 
     // MARK: Panel
 
-    /// Top of the rows: centered on the drag's start, kept on screen.
+    /// Top of the rows: just below the drag's start, kept on screen.
     private var panelTop: CGFloat {
         let height = rowHeight * CGFloat(actions.count)
-        return min(max(origin.y - height / 2, 12 + inset), max(12 + inset, viewHeight - height - 12 - inset))
+        return min(max(origin.y + EdgePickerHit.startGap, 12 + inset), max(12 + inset, viewHeight - height - 12 - inset))
     }
 
     /// Built like the tab bar: rows in one glass capsule-cornered panel, the
@@ -102,6 +104,7 @@ private struct PullActionsModifier: ViewModifier {
     // MARK: Gesture
 
     private func changed(_ translation: CGPoint, _ location: CGPoint) {
+        guard !dismissed else { return }
         origin = CGPoint(x: location.x - translation.x, y: location.y - translation.y)
         pull = max(0, -translation.x)
         if !armed, pull >= threshold {
@@ -109,6 +112,15 @@ private struct PullActionsModifier: ViewModifier {
             withAnimation(.spring(duration: 0.3, bounce: 0.25)) { armed = true }
         }
         guard armed else { return }
+        if EdgePickerHit.dismisses(at: location, origin: origin) {
+            dismissed = true
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(.spring(duration: 0.25)) {
+                armed = false
+                selected = nil
+            }
+            return
+        }
         let new = pick(for: location)
         if new != selected {
             UISelectionFeedbackGenerator().selectionChanged()
@@ -117,15 +129,15 @@ private struct PullActionsModifier: ViewModifier {
         }
     }
 
-    /// The row level with the thumb, unless it's back at the edge or outside the panel.
+    /// The row the thumb has slid down to; nil at or above the start.
     private func pick(for location: CGPoint) -> Int? {
-        EdgePickerHit.sector(at: location, origin: origin, count: actions.count,
-                             current: selected, threshold: threshold)
+        EdgePickerHit.row(at: location, origin: origin, count: actions.count, rowHeight: rowHeight)
     }
 
     private func ended() {
         TouchLog.log("edge menu END armed=\(armed) selected=\(selected.map(String.init) ?? "none")")
         if armed, let selected, actions.indices.contains(selected) { actions[selected].perform() }
+        dismissed = false
         withAnimation(.spring(duration: 0.25)) {
             armed = false
             pull = 0
@@ -136,16 +148,21 @@ private struct PullActionsModifier: ViewModifier {
 
 /// Which row of the edge picker the thumb is on.
 enum EdgePickerHit {
-    /// The half circle left of the start point split into `count` equal
-    /// slices, top to bottom; only the thumb's direction counts. Nothing
-    /// while the thumb is near the start (closer once a row is picked).
-    static func sector(at location: CGPoint, origin: CGPoint, count: Int, current: Int?, threshold: CGFloat) -> Int? {
-        let dx = origin.x - location.x, dy = location.y - origin.y
-        let reach = current == nil ? threshold : threshold / 3
-        guard count > 0, hypot(dx, dy) >= reach else { return nil }
-        // -90 = straight up, 0 = straight left, 90 = straight down.
-        let angle = dx > 0 ? atan2(dy, dx) * 180 / .pi : (dy < 0 ? -90 : 90)
-        return min(max(Int(floor((angle + 90) / (180 / CGFloat(count)))), 0), count - 1)
+    /// Slide past this below the start before the first row lights.
+    static let startGap: CGFloat = 20
+
+    /// How far left of the start a swipe closes the menu.
+    static let dismissDistance: CGFloat = 140
+
+    /// Only how far the thumb has slid down counts; past the bottom stays on the last row.
+    static func row(at location: CGPoint, origin: CGPoint, count: Int, rowHeight: CGFloat) -> Int? {
+        let down = location.y - origin.y - startGap
+        guard count > 0, down >= 0 else { return nil }
+        return min(Int(floor(down / rowHeight)), count - 1)
+    }
+
+    static func dismisses(at location: CGPoint, origin: CGPoint) -> Bool {
+        origin.x - location.x >= dismissDistance
     }
 
     /// Where a pull may start: the right edge, middle half of the screen.
