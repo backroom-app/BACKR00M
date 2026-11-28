@@ -73,6 +73,7 @@ struct SearchView: View {
     @State private var tapGuardBox = SearchTapGuardBox()
     @State private var dissolving = true
     @State private var keyboardUpBeforeEdge = false
+    @State private var edgeHeldGlass: SearchGlassInput?
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -519,7 +520,7 @@ struct SearchView: View {
         }
     }
 
-    private var glassPhase: SearchGlassPhase { SearchGlassModel.phase(for: glassInput) }
+    private var glassPhase: SearchGlassPhase { SearchGlassModel.phase(for: edgeHeldGlass ?? glassInput) }
 
     private func morph(toward target: SearchGlassPhase) {
         guard !morphing, !switchingScope, target != shownPhase else { return }
@@ -666,6 +667,7 @@ struct SearchView: View {
             let fromEdge = value.startLocation.x < SearchSwipeModel.edgeZone
             if fromEdge, dx > abs(dy) {
                 pulling = .edge
+                edgeHeldGlass = glassInput
                 keyboardUpBeforeEdge = keyboardTop.isFinite
                 if keyboardUpBeforeEdge { hideKeyboard() }
             } else if dy > abs(dx), !fromEdge || dy > abs(dx) * 2, resultsAtTop {
@@ -692,11 +694,13 @@ struct SearchView: View {
         case .edge:
             let closes = SearchSwipeModel.edgeCloses(pulled: value.translation.width, predicted: value.predictedEndTranslation.width)
             TouchLog.log("search edge swipe ended closes=\(closes) pulled \(Int(value.translation.width))")
+            if !closes { edgeHeldGlass = nil }
             if SearchSwipeModel.keyboardAfterEdgeSwipe(wasUp: keyboardUpBeforeEdge, closed: closes) { searchFocused = true }
             if close.follows {
                 if closes {
                     searchFocused = false
                     SearchSession.closedByTap = true
+                    withAnimation(.easeIn(duration: 0.36)) { dissolving = true }
                 }
                 close.release(closes: closes)
             } else if closes {
