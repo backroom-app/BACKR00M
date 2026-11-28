@@ -35,6 +35,10 @@ struct SearchSwipeModel {
 
 }
 
+final class SearchTapGuardBox {
+    var `guard` = SearchTapGuard()
+}
+
 struct SearchTapGuard {
     static let slop: CGFloat = 10
 

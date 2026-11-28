@@ -68,7 +68,7 @@ struct SearchView: View {
     @State private var pulling: SearchPullKind?
     @State private var edgeOffset: CGFloat = 0
     @State private var modulesFocusRequest = 0
-    @State private var tapGuard = SearchTapGuard()
+    @State private var tapGuardBox = SearchTapGuardBox()
     @State private var resultsAtBottom = true
     @State private var miniBarTop: Double = .infinity
     @State private var contentTop: Double = 0
@@ -324,7 +324,7 @@ struct SearchView: View {
         Section {
             ForEach(recentSearches, id: \.self) { term in
                 Button {
-                    TouchLog.log("search history tap \(term) moved \(Int(tapGuard.moved(of: LastTouch.global)))")
+                    TouchLog.log("search history tap \(term) moved \(Int(tapGuardBox.guard.moved(of: LastTouch.global)))")
                     press {
                         query = term
                         catalog.search(term)
@@ -432,8 +432,8 @@ struct SearchView: View {
 
     private func press(_ action: () -> Void) {
         let touch = LastTouch.global
-        guard tapGuard.allows(touch: touch) else {
-            TouchLog.log("search press ignored moved \(Int(tapGuard.moved(of: touch)))")
+        guard tapGuardBox.guard.allows(touch: touch) else {
+            TouchLog.log("search press ignored moved \(Int(tapGuardBox.guard.moved(of: touch)))")
             return
         }
         action()
@@ -454,7 +454,7 @@ struct SearchView: View {
         let start = LastTouch.global
         let first = swipeModel.kind == nil
         let kind = swipeModel.classify(startX: start.x)
-        tapGuard.note(touch: start, moved: abs(dx))
+        tapGuardBox.guard.note(touch: start, moved: abs(dx))
         if first {
             TouchLog.log("search swipe kind \(kind) from x \(Int(start.x))")
             TouchLog.log("search swipe start over \(swipeStartKind(at: start))")
@@ -619,7 +619,7 @@ struct SearchView: View {
             pullStart = value.startLocation
             pulling = nil
         }
-        tapGuard.note(touch: LastTouch.global, moved: hypot(dx, dy))
+        tapGuardBox.guard.note(touch: LastTouch.global, moved: hypot(dx, dy))
         if pulling == nil {
             let fromEdge = value.startLocation.x < SearchSwipeModel.edgeZone
             if fromEdge, dx > abs(dy) {

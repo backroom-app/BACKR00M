@@ -704,20 +704,14 @@ final class ZoomCoverHost: UIHostingController<AnyView> {
     }
 
     func follow(_ moved: CGSize) {
-        view.layer.cornerCurve = .continuous
-        view.layer.cornerRadius = min(44, max(0, moved.width) * 0.3)
-        view.layer.masksToBounds = true
         view.transform = ZoomCoverGrow.followTransform(moved: moved, width: view.bounds.width)
     }
 
     func release(closes: Bool) {
         guard closes else {
-            let back = UIViewPropertyAnimator(duration: 0.35, dampingRatio: 0.85) {
+            UIViewPropertyAnimator(duration: 0.35, dampingRatio: 0.85) {
                 self.view.transform = .identity
-                self.view.layer.cornerRadius = 0
-            }
-            back.addCompletion { _ in self.view.layer.masksToBounds = false }
-            back.startAnimation()
+            }.startAnimation()
             return
         }
         view.endEditing(true)
