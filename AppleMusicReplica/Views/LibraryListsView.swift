@@ -677,7 +677,9 @@ struct LocalArtistCatalogView: View {
 
     private func swipeChanged(_ dx: CGFloat) {
         let list = pages
-        _ = PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: list.firstIndex(of: selected) ?? 0, count: list.count)
+        _ = PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: list.firstIndex(of: selected) ?? 0, count: list.count) { target in
+            selected = list[target]
+        }
     }
 
     private func swipeEnded(_ velocity: CGFloat) {
