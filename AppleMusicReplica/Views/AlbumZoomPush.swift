@@ -157,12 +157,22 @@ final class AlbumZoomGrid {
         noteAlbumDraw("tap end")
     }
 
-    func open<Page: View>(id: String, title: String, page: Page) {
+    @discardableResult
+    func open<Page: View>(id: String, title: String, page: Page, onClosed: (@MainActor () -> Void)? = nil) -> Bool {
         guard let nav = probe?.navigationController else {
-            return TouchLog.log("album push nav found=false")
+            TouchLog.log("album push nav found=false")
+            return false
         }
         let zoom = anchors[id]?.view?.window != nil
-        AlbumPageNavigator(nav: nav).push(makeHost(page, id: id, title: title, zoom: zoom))
+        let host = makeHost(page, id: id, title: title, zoom: zoom)
+        if let onClosed {
+            host.onClosed = { closedHost in
+                onClosed()
+                AlbumPageRetirement.shared.retire(closedHost)
+            }
+        }
+        AlbumPageNavigator(nav: nav).push(host)
+        return zoom
     }
 
     private func makeHost(_ album: LocalAlbum, nav: UINavigationController, builtBeforeOpen: Bool = false) -> AlbumPageHost {
@@ -474,6 +484,31 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         activity?.resume()
     }
 
+    private func yieldPageSwipesToBackEdge() {
+        guard let nav = navigationController else { return }
+        var edges: [UIGestureRecognizer] = nav.interactivePopGestureRecognizer.map { [$0] } ?? []
+        var ancestor: UIView? = view
+        while let current = ancestor {
+            for gesture in current.gestureRecognizers ?? [] where gesture is UIScreenEdgePanGestureRecognizer && !edges.contains(gesture) {
+                edges.append(gesture)
+            }
+            ancestor = current.superview
+        }
+        var swipes: [UIGestureRecognizer] = []
+        var queue: [UIView] = [view]
+        while !queue.isEmpty {
+            let next = queue.removeFirst()
+            swipes += (next.gestureRecognizers ?? []).filter { $0 is HorizontalPageSwipe.LostSwipeLoggingPan }
+            queue.append(contentsOf: next.subviews)
+        }
+        for swipe in swipes {
+            for edge in edges { swipe.require(toFail: edge) }
+        }
+        #if DEBUG
+        TouchLog.log("album page \(name) page swipes \(swipes.count) wait for back edge swipes \(edges.count)")
+        #endif
+    }
+
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         noteAlbumDraw("host isAppearing")
@@ -518,6 +553,7 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         AlbumOpenClock.finished()
         #endif
         AlbumPageRetirement.shared.noteActivity()
+        yieldPageSwipesToBackEdge()
         if let nav = navigationController, !nav.isNavigationBarHidden {
             let barTop = max(nav.view.safeAreaInsets.top, nav.navigationBar.frame.minY)
             Self.landedBarHeight = view.safeAreaInsets.top - barTop
@@ -540,6 +576,7 @@ final class AlbumPageHost: UIHostingController<AnyView> {
         super.viewWillDisappear(animated)
         guard isMovingFromParent else { return }
         noteAlbumDraw("old page closing")
+        view.endEditing(true)
         setTakesTaps(false)
         activity?.pause()
         transitionCoordinator?.notifyWhenInteractionChanges { [weak self] context in
@@ -610,6 +647,10 @@ extension View {
         } else {
             self
         }
+    }
+
+    func albumZoomAnchor(id: String, in grid: AlbumZoomGrid) -> some View {
+        AlbumZoomSource(id: id, grid: grid, content: self, fitsContent: true)
     }
 
     @ViewBuilder
@@ -772,6 +813,13 @@ private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
     let id: String
     let grid: AlbumZoomGrid
     let content: Content
+    var fitsContent = false
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView container: UIView, context: Context) -> CGSize? {
+        guard fitsContent, let hosted = container.subviews.first else { return nil }
+        let room = CGSize(width: proposal.width ?? .greatestFiniteMagnitude, height: proposal.height ?? .greatestFiniteMagnitude)
+        return hosted.sizeThatFits(room)
+    }
 
     func makeUIView(context: Context) -> UIView {
         let container = UIView()

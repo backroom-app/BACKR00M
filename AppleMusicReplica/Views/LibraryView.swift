@@ -50,32 +50,30 @@ final class LibraryChromeState: ObservableObject, @unchecked Sendable {
     static let shared = LibraryChromeState()
 
     @Published private(set) var scrolledAway = false
-    @Published private(set) var searchOpen = false
 
-    var hidden: Bool { scrolledAway || searchOpen }
+    var hidden: Bool { scrolledAway }
 
     func setHidden(_ newValue: Bool, duration: Double) {
         guard newValue != scrolledAway else { return }
         withAnimation(.easeOut(duration: duration)) { scrolledAway = newValue }
-    }
-
-    func setSearchOpen(_ newValue: Bool, duration: Double) {
-        guard newValue != searchOpen else { return }
-        withAnimation(.easeOut(duration: duration)) { searchOpen = newValue }
     }
 }
 
 /// Leading "Library" title. Isolated so the fade observation stops here
 /// instead of reaching LibraryView.body.
 private struct LibraryTitleItem: View {
+    static let zoomID = "library-title"
+
     @ObservedObject var chrome: LibraryChromeState
     let fadeSeconds: Double
+    let zoomGrid: AlbumZoomGrid
 
     var body: some View {
         Text("Library")
             .font(.system(size: 34, weight: .bold))
             .foregroundStyle(.white)
             .fixedSize()
+            .albumZoomAnchor(id: Self.zoomID, in: zoomGrid)
             .opacity(chrome.hidden ? 0 : 1)
             // Not strictly needed now that setHidden opens the transaction,
             // but harmless and keeps the fade correct if the value ever
@@ -162,15 +160,7 @@ struct LibraryView: View {
                     navRows
                     albumsSection
                 }
-                .pullDownToOpen(distance: pullSearchDistance) {
-                    guard !showSearch else { return }
-                    var instant = Transaction()
-                    instant.disablesAnimations = true
-                    withTransaction(instant) {
-                        searchFieldActive = true
-                        showSearch = true
-                    }
-                }
+                .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
             }
             .background(Color.black)
             .ignoresSafeArea(.keyboard)
@@ -222,7 +212,7 @@ struct LibraryView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    LibraryTitleItem(chrome: chrome, fadeSeconds: fadeSeconds)
+                    LibraryTitleItem(chrome: chrome, fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 // Title keeps its own hidden background (unchanged).
                 .sharedBackgroundVisibility(.hidden)
@@ -244,21 +234,6 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
-            }
-            .fullScreenCover(isPresented: $showSearch) {
-                SearchView(query: $searchQuery, fieldActive: $searchFieldActive)
-                    .ignoresSafeArea(.keyboard)
-                    .presentationBackground(.clear)
-            }
-            .onChange(of: showSearch) { _, open in
-                chrome.setSearchOpen(open, duration: fadeSeconds)
-            }
-            .onChange(of: searchFieldActive) { _, active in
-                if !active {
-                    var instant = Transaction()
-                    instant.disablesAnimations = true
-                    withTransaction(instant) { showSearch = false }
-                }
             }
             .sheet(isPresented: $showRowEditor) {
                 LibraryRowEditor(orderRaw: $rowOrderRaw)
@@ -292,9 +267,13 @@ struct LibraryView: View {
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
     @State private var showRowEditor = false
     @State private var showAddMusic = false
-    @State private var showSearch = false
-    @State private var searchQuery = ""
-    @State private var searchFieldActive = false
+
+    private func openSearch() {
+        let found = zoomGrid.open(id: LibraryTitleItem.zoomID, title: "Search", page: SearchView().ignoresSafeArea(.keyboard)) {
+            TouchLog.log("search closed by \(SearchSession.takeCloseReason())")
+        }
+        TouchLog.log("search open zoom source found=\(found)")
+    }
 
     private var navRows: some View {
         VStack(spacing: 0) {
