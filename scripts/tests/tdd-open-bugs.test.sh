@@ -36,6 +36,10 @@ out=$(hook)
 out=$(hook)
 [[ -z $out ]] || { print -r -- "FAIL: same reminder shown twice: $out"; fail=1 }
 [[ $(bugs) == 1 ]] || { print -r -- "FAIL: rerun changed open bugs to '$(bugs)'"; fail=1 }
+print c > $t/AppleMusicReplica/Views/Other.swift
+commit $((day+350)) "another chat's app change"
+out=$(hook)
+[[ -z $out ]] || { print -r -- "FAIL: same bugs reminded again after another app commit: $out"; fail=1 }
 
 mkdir -p $t/scripts/tests $t/.tdd/red
 print -r -- 'exit 0' > $t/scripts/tests/play.test.sh
@@ -53,6 +57,15 @@ commit $((day+700)) "Bigger lyrics" "No-test: lyrics are still too small is a lo
 out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: No-test trailer did not close the bug"; fail=1 }
 [[ -z $out ]] || { print -r -- "FAIL: reminded after the bug was closed: $out"; fail=1 }
+
+other=tdo$$$RANDOM
+trap 'rm -rf $t ${TMPDIR:-/tmp}/amr-warned-tdd-$sid*(N) ${TMPDIR:-/tmp}/amr-warned-tdd-$other*(N)' EXIT
+owner 2026-01-01T00:20:00Z "the ladder doesn't look real" > $t/other.jsonl
+print -r -- "{\"session_id\":\"$other\",\"transcript_path\":\"$t/other.jsonl\"}" | CLAUDE_PROJECT_DIR=$t python3 $here/hooks/tdd-open-bugs.py >/dev/null 2>&1
+print d > $t/AppleMusicReplica/Views/Stats.swift
+commit $((day+1500)) "Stats swipe"
+out=$(hook)
+[[ -z $out ]] || { print -r -- "FAIL: reminded about another chat's report: $out"; fail=1 }
 
 [[ $fail -eq 0 ]] && echo "tdd-open-bugs: ok"
 exit $fail
