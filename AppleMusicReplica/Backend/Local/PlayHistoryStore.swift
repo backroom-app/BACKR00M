@@ -93,6 +93,7 @@ final class PlayHistoryStore: ObservableObject {
         let newest = statsEntries.first?.playedAt ?? Date()
         settings.set(max(newest, Date()).timeIntervalSinceReferenceDate, forKey: Self.queueClearedKey)
         entries = []
+        statsRevision += 1
     }
 
     func removeEntries(where isRemoved: (PlayHistoryEntry) -> Bool) {
