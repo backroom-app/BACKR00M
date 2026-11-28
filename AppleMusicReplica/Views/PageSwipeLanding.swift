@@ -25,7 +25,7 @@ enum PageSwipeLanding {
     static let flickSpeed: CGFloat = 400
     static let backSpeed: CGFloat = 150
     static let armShare: CGFloat = 0.15
-    static let slideSpring = Spring(response: 0.35, dampingRatio: 0.9)
+    static let slideSpring = Spring(response: 0.33, dampingRatio: 0.9)
     static let settleSpring = Spring(response: 0.3, dampingRatio: 0.85)
     static let slide = Animation.spring(slideSpring)
 
