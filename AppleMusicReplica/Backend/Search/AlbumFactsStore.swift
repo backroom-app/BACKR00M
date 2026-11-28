@@ -55,7 +55,7 @@ enum AlbumFactsStore {
 
     private static func key(for item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> String? {
         guard isCatalog(item), !hasOwnCover(item, overrides: overrides), let album = item.albumTitle else { return nil }
-        return key(title: album, artist: item.albumArtistName ?? item.artistName)
+        return key(title: album, artist: item.coverArtist)
     }
 
     static func hasOwnCover(_ item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> Bool {

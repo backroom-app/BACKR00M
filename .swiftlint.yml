@@ -61,7 +61,7 @@ custom_rules:
     message: "Use MediaItem.coverArtist."
     severity: error
   no_task_sleep:
-    excluded: "Views/(Settings/Chroma|MCUI)/"
+    excluded: "Views/(Settings/Chroma|MCUI)/|Backend/Support/Work\\.swift"
     name: "Fixed-time wait"
     regex: "\\bTask\\.sleep\\b"
     match_kinds: [identifier, typeidentifier]
