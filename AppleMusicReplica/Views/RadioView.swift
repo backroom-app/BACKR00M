@@ -152,29 +152,29 @@ struct RadioView: View {
     /// Horizontal page swipe: the page follows the finger, then slides out
     /// and the neighbour slides in. Only clearly horizontal drags count, so
     /// vertical scrolling is untouched.
-    @State private var drag = PageSwipeDrag()
-    @State private var slider = PageSlideDriver()
+    @State private var swipe = PageSwipeState()
 
     private var pageIndex: Int { Page.allCases.firstIndex(of: page) ?? 0 }
 
     private var neighborPage: Page? {
-        drag.neighbor(of: pageIndex, count: Page.allCases.count).map { Page.allCases[$0] }
+        swipe.neighbor.map { Page.allCases[$0] }
     }
 
     private var shownPages: [Page] { [page] + (neighborPage.map { [$0] } ?? []) }
 
-    private var pendingPage: Page? { drag.pending.map { Page.allCases[$0] } }
+    private var pendingPage: Page? { swipe.pending.map { Page.allCases[$0] } }
 
     private func syncTitle() {
-        let swipe = StatsSwipeState.shared
-        swipe.neighborTitle = neighborPage.map(title(of:))
-        swipe.progress = drag.pageWidth > 0 ? max(-1, min(1, drag.dragX / drag.pageWidth)) : 0
+        let titles = StatsSwipeState.shared
+        let drag = swipe.drag
+        let neighborTitle = neighborPage.map(title(of:))
+        if titles.neighborTitle != neighborTitle { titles.neighborTitle = neighborTitle }
+        titles.progress = drag.pageWidth > 0 ? max(-1, min(1, drag.dragX / drag.pageWidth)) : 0
     }
 
     private func swipeChanged(_ dx: CGFloat) {
-        if !drag.dragging { PageSwipeHaptic.prepare() }
-        if PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: pageIndex, count: Page.allCases.count,
-                                onLand: land) { PageSwipeHaptic.fire() }
+        if !swipe.dragging { PageSwipeHaptic.prepare() }
+        if swipe.grab(dx: dx, index: pageIndex, count: Page.allCases.count, onLand: land) { PageSwipeHaptic.fire() }
         syncTitle()
     }
 
@@ -186,9 +186,9 @@ struct RadioView: View {
     private func swipeEnded(_ velocity: CGFloat) {
         let pages = Page.allCases
         let index = pageIndex
-        let dx = drag.dragX
-        let (target, haptic) = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index,
-                                                       count: pages.count, onFrame: syncTitle, onLand: land)
+        let dx = swipe.drag.dragX
+        let (target, haptic) = swipe.release(velocity: velocity, index: index, count: pages.count,
+                                             onFrame: syncTitle, onLand: land)
         TouchLog.log("stats swipe ended dx=\(Int(dx)) v=\(Int(velocity)) \(index)->\(target)")
         guard target != index else { return }
         StatsSwipeTip().invalidate(reason: .actionPerformed)
@@ -269,7 +269,7 @@ struct RadioView: View {
                     } action: { _, offset in if isCurrent { setToolbarScrolled(offset > 4) } }
                     .scrollDisabled(!isCurrent)
                     .allowsHitTesting(isCurrent)
-                    .offset(x: drag.dragX + side * drag.pageWidth)
+                    .pageSwipeShift(swipe, side: side)
                     .transition(.identity)
                 }
             }
@@ -281,7 +281,7 @@ struct RadioView: View {
             .overlay { StatsPageDots(count: Page.allCases.count,
                                      index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
-                drag.pageWidth = $0
+                swipe.drag.pageWidth = $0
                 StatsSwipeState.shared.pageWidth = $0
             }
             .background(Color.black.ignoresSafeArea())

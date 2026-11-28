@@ -636,8 +636,7 @@ struct LocalArtistCatalogView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var selected: ArtistPage = .group(.albums)
     @State private var showNewGroup = false
-    @State private var drag = PageSwipeDrag()
-    @State private var slider = PageSlideDriver()
+    @State private var swipe = PageSwipeState()
 
     @State private var model: (artist: String, sections: LocalArtistSections)?
 
@@ -677,7 +676,7 @@ struct LocalArtistCatalogView: View {
 
     private func swipeChanged(_ dx: CGFloat) {
         let list = pages
-        _ = PageSwipeMotion.grab($drag, driver: slider, dx: dx, index: list.firstIndex(of: selected) ?? 0, count: list.count) { target in
+        _ = swipe.grab(dx: dx, index: list.firstIndex(of: selected) ?? 0, count: list.count) { target in
             selected = list[target]
         }
     }
@@ -685,7 +684,7 @@ struct LocalArtistCatalogView: View {
     private func swipeEnded(_ velocity: CGFloat) {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
-        _ = PageSwipeMotion.release($drag, driver: slider, velocity: velocity, index: index, count: list.count) { target in
+        _ = swipe.release(velocity: velocity, index: index, count: list.count) { target in
             selected = list[target]
         }
     }
@@ -714,13 +713,13 @@ struct LocalArtistCatalogView: View {
         let index = list.firstIndex(of: selected) ?? 0
         let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
         let shownSections = LocalArtistSectionsCache.searched(all, artist: artistName, search: filter).sections
-        let neighborIndex = drag.neighbor(of: index, count: list.count)
+        let neighborIndex = swipe.neighbor.flatMap { list.indices.contains($0) ? $0 : nil }
         return ZStack {
             pageScroll(shown ?? .group(.albums), shownSections)
-                .offset(x: drag.dragX)
+                .pageSwipeShift(swipe)
             if let neighborIndex {
                 pageScroll(list[neighborIndex], shownSections)
-                    .offset(x: drag.dragX + (neighborIndex > index ? 1 : -1) * drag.pageWidth)
+                    .pageSwipeShift(swipe, side: neighborIndex > index ? 1 : -1)
                     .allowsHitTesting(false)
             }
         }
@@ -730,7 +729,7 @@ struct LocalArtistCatalogView: View {
                 StatsPageDots(count: list.count, index: index)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { drag.pageWidth = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { swipe.drag.pageWidth = $0 }
         .task(id: "\(state.contentVersion)|\(artistName)") {
             let artist = artistName
             model = (artist, await LocalArtistSectionsCache.load(artist: artist, state: state))
