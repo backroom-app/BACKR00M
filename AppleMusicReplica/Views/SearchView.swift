@@ -969,41 +969,23 @@ struct SearchView: View {
             }
 
         case .ranked(let item) where item.kind == "artist":
-            // Direct destination link: opens the artist screen. The system
-            // chevron is the row's only chevron.
-            NavigationLink {
-                OnlineArtistView(artist: OnlineArtist(provider: .itunes,
-                                                      artistID: item.id,
-                                                      name: item.title,
-                                                      artworkURL: item.artworkURL,
-                                                      subtitle: item.subtitle))
-            } label: {
+            Button { openOnlineArtist(item) } label: {
                 featureRow(artworkURL: item.artworkURL,
                            title: item.title,
                            subtitle: item.subtitle,
                            circularArtwork: true) {
-                    EmptyView()
+                    chevron()
                 }
             }
+            .buttonStyle(.plain)
 
         case .ranked(let item) where item.kind == "playlist":
-            // Playlists open the playlist screen: the row's own id (Apple's
-            // `pl.…`) is what the page and its track list key on, and the
-            // tracks are the ordinary catalog rows, so a playlist is as
-            // playable as an album. It used to be a dead tap with a chevron.
-            NavigationLink {
-                OnlinePlaylistView(playlist: OnlinePlaylist(id: item.id,
-                                                            title: item.title,
-                                                            curator: AppleSearchRanking.artist(from: item.subtitle),
-                                                            subtitle: item.subtitle,
-                                                            artworkURL: item.artworkURL,
-                                                            url: item.url,
-                                                            isExplicit: item.isExplicit))
-            } label: {
+            Button { openOnlinePlaylist(item) } label: {
                 featureRow(artworkURL: item.artworkURL,
                            title: item.title,
                            subtitle: item.subtitle,
-                           isExplicit: item.isExplicit) {
+                           isExplicit: item.isExplicit,
+                           zoomID: "ranked:\(item.id)") {
                     chevron()
                 }
             }
@@ -1245,6 +1227,26 @@ struct SearchView: View {
     /// same place.
     private func openOnline(_ album: OnlineAlbum, zoomID: String) {
         zoomGrid.open(id: zoomID, title: album.title, page: OnlineAlbumView(album: album))
+    }
+
+    private func openOnlineArtist(_ item: AppleSearchRanking.CatalogItem) {
+        let artist = OnlineArtist(provider: .itunes,
+                                  artistID: item.id,
+                                  name: item.title,
+                                  artworkURL: item.artworkURL,
+                                  subtitle: item.subtitle)
+        zoomGrid.open(id: "artist:\(item.id)", title: item.title, page: OnlineArtistView(artist: artist))
+    }
+
+    private func openOnlinePlaylist(_ item: AppleSearchRanking.CatalogItem) {
+        let playlist = OnlinePlaylist(id: item.id,
+                                      title: item.title,
+                                      curator: AppleSearchRanking.artist(from: item.subtitle),
+                                      subtitle: item.subtitle,
+                                      artworkURL: item.artworkURL,
+                                      url: item.url,
+                                      isExplicit: item.isExplicit)
+        zoomGrid.open(id: "ranked:\(item.id)", title: item.title, page: OnlinePlaylistView(playlist: playlist))
     }
 
     private func chevron() -> some View {
