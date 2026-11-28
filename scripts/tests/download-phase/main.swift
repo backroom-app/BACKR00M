@@ -34,5 +34,11 @@ expect(AlbumDownloadSummary.tap(.estimating), .cancel, "the spinner cancels the 
 expect(AlbumDownloadSummary.tap(.downloading), .cancel, "the progress ring cancels the download")
 expect(AlbumDownloadSummary.tap(.downloaded), .confirmRemove, "the check asks before removing")
 
+expect(AlbumDownloadSummary.shown(started: .downloading, [.offline, .notDownloaded]), .downloading, "a started download keeps its ring while songs are still missing, however long it takes")
+expect(AlbumDownloadSummary.shown(started: .downloading, [.offline, .offline]), .downloaded, "the check shows once every song is on the phone")
+expect(AlbumDownloadSummary.shown(started: .estimating, [.notDownloaded]), .estimating, "the spinner holds before the first song starts")
+expect(AlbumDownloadSummary.shown(started: nil, [.offline, .notDownloaded]), .idle, "an album not started shows what is on the phone")
+expect(AlbumDownloadSummary.shown(started: .idle, [.offline, .offline]), .idle, "removed downloads show the arrow until the files are gone")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: download phase")

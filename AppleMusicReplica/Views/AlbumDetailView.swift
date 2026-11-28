@@ -576,7 +576,7 @@ struct AlbumDetailView: View {
             // both routes delete exactly the same files and restore the same
             // retired stream rows.
             await AlbumOfflineCopies.remove(ids)
-            withAnimation(.easeOut(duration: 0.2)) { downloadPhase = .idle }
+            withAnimation(.easeOut(duration: 0.2)) { downloadPhase = nil }
         }
     }
 
@@ -594,16 +594,6 @@ struct AlbumDetailView: View {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             if Task.isCancelled { return }
             withAnimation(.easeOut(duration: 0.15)) { downloadPhase = .downloading }
-            var waited = 0.0
-            while liveDownloadFraction < 1 && waited < 90 {
-                try? await Task.sleep(nanoseconds: 100_000_000)
-                if Task.isCancelled { return }
-                waited += 0.1
-            }
-            // Hold the completed ring briefly before swapping to the tick.
-            try? await Task.sleep(nanoseconds: 400_000_000)
-            if Task.isCancelled { return }
-            withAnimation(.easeOut(duration: 0.22)) { downloadPhase = .downloaded }
         }
     }
 
@@ -2334,7 +2324,7 @@ private struct AlbumDownloadHost: View {
 
     var body: some View {
         let statuses = AlbumRowDownload.statuses(songs)
-        let shown = phase ?? AlbumDownloadSummary.phase(statuses)
+        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
         AlbumDownloadControl(phase: shown, fraction: AlbumDownloadSummary.fraction(statuses)) {
             action(shown)
         }
