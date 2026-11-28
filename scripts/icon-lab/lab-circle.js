@@ -1,4 +1,4 @@
-// Backroom icon lab: the song's spectrogram (or static), balloon-warped, fanning out off the bottom
+// BACKD00R icon lab: the song's spectrogram (or static), balloon-warped, fanning out off the bottom
 // edge, frosted more and more toward the bottom; a glass whole note on top; dark glass behind.
 const S = 1024, CY = S/2;
 const $ = id => document.getElementById(id);
