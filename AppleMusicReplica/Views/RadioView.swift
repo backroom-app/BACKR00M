@@ -161,8 +161,6 @@ struct RadioView: View {
         swipe.neighbor.map { Page.allCases[$0] }
     }
 
-    private var shownPages: [Page] { [page] + (neighborPage.map { [$0] } ?? []) }
-
     private var pendingPage: Page? { swipe.pending.map { Page.allCases[$0] } }
 
     private func syncTitle() {
@@ -252,11 +250,7 @@ struct RadioView: View {
             // toolbar fade, safe-area hacks, black band under the bar). Now
             // one page shows at a time and a horizontal swipe changes it.
             ZStack {
-                // The current page and, during a swipe, its neighbour, keyed
-                // by page: when the neighbour becomes current (or back) it is
-                // the same view moving, not a rebuilt one, so fast back and
-                // forth swipes don't stall.
-                ForEach(shownPages, id: \.self) { shown in
+                ForEach(Page.allCases, id: \.self) { shown in
                     let isCurrent = shown == page
                     let side = CGFloat((Page.allCases.firstIndex(of: shown) ?? 0) - pageIndex)
                     ScrollView(showsIndicators: false) {
