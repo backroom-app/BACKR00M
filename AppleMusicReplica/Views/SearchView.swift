@@ -447,15 +447,15 @@ struct SearchView: View {
             width = fieldHeight
             height = fieldHeight
             radius = fieldHeight / 2
-        case .results(let list, _, let grabber):
+        case .results(let list, _):
             width = full
-            height = fieldHeight + list + (grabber ? SearchGlassModel.grabberHeight : 0)
+            height = fieldHeight + list
             radius = 34
         }
         return VStack(spacing: 0) {
             searchBar
-            if case .results(let list, let scrolls, let grabber) = glassPhase {
-                resultsList(height: list, scrolls: scrolls, grabber: grabber)
+            if case .results(let list, let scrolls) = glassPhase {
+                resultsList(height: list, scrolls: scrolls)
                     .opacity(fieldShown ? 1 : 0)
             }
         }
@@ -475,7 +475,7 @@ struct SearchView: View {
         searchFocused ? max(0, glassBottom - keyboardTop) : 0
     }
 
-    private func resultsList(height: Double, scrolls: Bool, grabber: Bool) -> some View {
+    private func resultsList(height: Double, scrolls: Bool) -> some View {
                     List {
                 Group {
                 if isLanding { recentSection }
@@ -541,11 +541,6 @@ struct SearchView: View {
                 }
                 .mask(ListFadeMask(atTop: resultsAtTop, atBottom: resultsAtBottom || !scrolls))
                 .frame(height: height)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if grabber {
-                        SearchPanelGrabber(expanded: Binding(get: { !searchFocused }, set: { if $0 { searchFocused = false } }))
-                    }
-                }
     }
 
     private enum PullMode { case none, vertical, edge, tabs }
