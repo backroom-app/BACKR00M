@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 // MARK: - Last.fm settings (credentials set by the user, persisted)
 
 struct BackendSettingsView: View {
+    var embedded = false
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var settings = LastFMSettings.shared
     @ObservedObject private var scrobbles = MusicBackend.shared.scrobbleService
@@ -34,7 +35,14 @@ struct BackendSettingsView: View {
     @State private var showAlbumMergerSheet = false
 
     var body: some View {
-        NavigationStack {
+        if embedded {
+            settingsForm
+        } else {
+            NavigationStack { settingsForm }
+        }
+    }
+
+    private var settingsForm: some View {
             Form {
                 Section {
                     settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
@@ -73,6 +81,7 @@ struct BackendSettingsView: View {
                 showFileImporter = true
             }
             .toolbar {
+                if !embedded {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
@@ -80,6 +89,7 @@ struct BackendSettingsView: View {
                             // that painted it red).
                             .foregroundStyle(.white)
                     }
+                }
                 }
             }
             .alert("Last.fm", isPresented: Binding(
@@ -116,7 +126,6 @@ struct BackendSettingsView: View {
             .sheet(isPresented: $showAlbumMergerSheet) {
                 AlbumMergerSheet(sourceAlbum: nil)
             }
-        }
         .tint(nil)
         .preferredColorScheme(.dark)
     }
