@@ -1,8 +1,8 @@
-# Backroom Terms of Use
+# BACKD00R Terms of Use
 
 Effective {{EFFECTIVE_DATE}}
 
-These terms are an agreement between you and Backroom ("we", "us") about the Backroom app and its
+These terms are an agreement between you and BACKD00R ("we", "us") about the BACKD00R app and its
 online services (the "Service"). By using the Service you accept them, our [Privacy Policy](PRIVACY.md),
 [Community Guidelines](COMMUNITY-GUIDELINES.md) and [Copyright Policy](COPYRIGHT.md). If you don't
 accept them, don't use the Service.
