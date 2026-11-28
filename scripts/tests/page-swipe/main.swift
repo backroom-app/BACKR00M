@@ -20,23 +20,23 @@ expect(land(dragX: -50, velocity: -900), 2, "a fast swipe on caught while the pa
 expect(land(dragX: -40, velocity: 50), 1, "a slow small touch on a page springing back stays")
 let t0 = Date()
 let settling = PageSlide(from: -80, to: 0, start: t0, landsPage: false)
-let live = settling.offset(at: t0.addingTimeInterval(0.05))
+let live = settling.offset(at: t0.addingTimeInterval(mid(0.05)))
 if !(live < -20 && live > -80) { print("FAIL a page springing back is caught where it is: got \(live)"); failures += 1 }
 if settling.moving(at: t0.addingTimeInterval(1)) { print("FAIL a finished spring back is not caught"); failures += 1 }
 var drag = PageSwipeDrag()
 let start = Date()
 _ = drag.changed(-20, index: 1, count: 4, now: start)
 expect(drag.ended(velocity: -50, index: 1, count: 4, now: start).target, 1, "a slow short drag stays (ping pong setup)")
-_ = drag.changed(10, index: 1, count: 4, now: start.addingTimeInterval(0.03))
+_ = drag.changed(10, index: 1, count: 4, now: start.addingTimeInterval(mid(0.03)))
 if !(drag.dragX < 10) { print("FAIL the next drag starts where the springing page is, not at the finger: dragX \(drag.dragX)"); failures += 1 }
-_ = drag.changed(40, index: 1, count: 4, now: start.addingTimeInterval(0.06))
-expect(drag.ended(velocity: 900, index: 1, count: 4, now: start.addingTimeInterval(0.06)).target, 0,
+_ = drag.changed(40, index: 1, count: 4, now: start.addingTimeInterval(mid(0.06)))
+expect(drag.ended(velocity: 900, index: 1, count: 4, now: start.addingTimeInterval(mid(0.06))).target, 0,
        "ping pong: a fast swipe back while the page springs back lands the previous page")
 var forward = PageSwipeDrag()
 _ = forward.changed(-30, index: 1, count: 4, now: start)
 expect(forward.ended(velocity: -900, index: 1, count: 4, now: start).target, 2, "a flick left lands the next page")
-_ = forward.changed(20, index: 1, count: 4, now: start.addingTimeInterval(0.05))
-expect(forward.ended(velocity: 600, index: 1, count: 4, now: start.addingTimeInterval(0.05)).target, 1,
+_ = forward.changed(20, index: 1, count: 4, now: start.addingTimeInterval(mid(0.05)))
+expect(forward.ended(velocity: 600, index: 1, count: 4, now: start.addingTimeInterval(mid(0.05))).target, 1,
        "ping pong: catching that slide and flicking back keeps the page")
 fidget()
 caughtWhereSeen()

@@ -25,17 +25,17 @@ func fidget() {
 
     var e = PageSwipeDrag()
     _ = finger([-30], release: -900, drag: &e, at: t)
-    expect(finger([200, 50], release: -200, drag: &e, at: t.addingTimeInterval(0.07)), 2,
+    expect(finger([200, 50], release: -200, drag: &e, at: t.addingTimeInterval(mid(0.07))), 2,
            "catching a slide to the next page, pulling it back, then pushing it on again lands the next page")
 
     var f = PageSwipeDrag()
     _ = finger([-30], release: -900, drag: &f, at: t)
-    expect(finger([-50, 150], release: 250, drag: &f, at: t.addingTimeInterval(0.07)), 1,
+    expect(finger([-50, 150], release: 250, drag: &f, at: t.addingTimeInterval(mid(0.07))), 1,
            "catching a slide to the next page and moving it back when let go stays")
 
     var g = PageSwipeDrag()
     _ = finger([-40], release: 0, drag: &g, at: t)
-    expect(finger([-30, 40, -60], release: -300, drag: &g, at: t.addingTimeInterval(0.05)), 2,
+    expect(finger([-30, 40, -60], release: -300, drag: &g, at: t.addingTimeInterval(mid(0.05))), 2,
            "catching a page springing back and wiggling it, then moving on when let go lands the next page")
 
     var h = PageSwipeDrag()
@@ -51,11 +51,11 @@ func fidget() {
 
 func caughtWhereSeen() {
     let t = Date()
-    for (landsPage, spring, name) in [(true, Spring(response: 0.35, dampingRatio: 0.9), "slide"),
-                                      (false, Spring(response: 0.3, dampingRatio: 0.85), "spring back")] {
+    for (landsPage, spring, name) in [(true, PageSwipeLanding.slideSpring, "slide"),
+                                      (false, PageSwipeLanding.settleSpring, "spring back")] {
         let slide = PageSlide(from: -60, to: landsPage ? -390 : 0, start: t, landsPage: landsPage)
         var worst: CGFloat = 0
-        for ms in stride(from: 0, through: 600, by: 10) {
+        for ms in stride(from: 0, through: 1000, by: 10) {
             let time = Double(ms) / 1000
             let seen = -60 + CGFloat(spring.value(target: Double(slide.to + 60), time: time))
             worst = max(worst, abs(slide.offset(at: t.addingTimeInterval(time)) - seen))
@@ -73,4 +73,8 @@ func releaseIsSeamless() {
     if drag.slideOffset(at: t.addingTimeInterval(2)) != -390 || drag.sliding(at: t.addingTimeInterval(2)) {
         print("FAIL the slide ends exactly one page over"); failures += 1
     }
+}
+
+func mid(_ atOldSpeed: Double) -> Double {
+    atOldSpeed * PageSwipeLanding.slideSpring.response / 0.35
 }
