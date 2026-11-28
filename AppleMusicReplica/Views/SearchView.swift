@@ -39,6 +39,8 @@ struct SearchView: View {
     }
 
     @State private var scope: SearchScope = .appleMusic
+    @State private var pickedScope: SearchScope = .appleMusic
+    @State private var switchingScope = false
     @State private var query = SearchSession.query
     @AlbumPageDismiss private var close
     /// Pinned top search (drawer, always visible): bottom placement crowds
@@ -89,7 +91,7 @@ struct SearchView: View {
     @State private var availableHeight: CGFloat = 0
 
     private var scopeSwitcher: some View {
-        Picker("Search scope", selection: $scope) {
+        Picker("Search scope", selection: Binding(get: { pickedScope }, set: { switchScope(to: $0) })) {
             ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
@@ -395,6 +397,7 @@ struct SearchView: View {
                 .fixedSize(horizontal: !fieldShown, vertical: false)
                 .frame(maxWidth: .infinity, alignment: fieldShown ? .leading : .center)
                 .opacity(fieldShown ? 1 : 0)
+                .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
         }
         .padding(GlassField.inset)
         .frame(height: fieldHeight)
@@ -486,13 +489,35 @@ struct SearchView: View {
         scopeDrag.settled()
         guard target != index else { return }
         TouchLog.log("search scope swipe \(all[index].rawValue) -> \(all[target].rawValue)")
-        withAnimation(PageSwipeLanding.slide) { scope = all[target] }
+        switchScope(to: all[target])
+    }
+
+    private func switchScope(to next: SearchScope) {
+        pickedScope = next
+        guard next != scope else { return }
+        let collapse = Animation.spring(duration: 0.3, bounce: 0)
+        let finish = {
+            switchingScope = false
+            let target = pickedScope
+            guard target != scope else { return morph(toward: glassPhase) }
+            shownPhase = .bar
+            scope = target
+            morph(toward: glassPhase)
+        }
+        switchingScope = true
+        if scope == .modules, modulesGrown {
+            withAnimation(collapse) { modulesGrown = false } completion: { finish() }
+        } else if shownPhase.isResults {
+            withAnimation(collapse) { shownPhase = .bar } completion: { finish() }
+        } else {
+            finish()
+        }
     }
 
     private var glassPhase: SearchGlassPhase { SearchGlassModel.phase(for: glassInput) }
 
     private func morph(toward target: SearchGlassPhase) {
-        guard !morphing, target != shownPhase else { return }
+        guard !morphing, !switchingScope, target != shownPhase else { return }
         morphing = true
         let step = SearchGlassModel.nextStep(from: shownPhase, toward: target, newQuery: queryIsNew)
         if step.isResults { queryIsNew = false }
