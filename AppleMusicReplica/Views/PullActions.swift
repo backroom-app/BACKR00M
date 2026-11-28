@@ -122,9 +122,8 @@ private struct PullActionsModifier: ViewModifier {
 
     /// The row level with the thumb, unless it's back at the edge or outside the panel.
     private func pick(for location: CGPoint) -> Int? {
-        guard origin.x - location.x >= threshold else { return nil }
-        let row = Int(floor((location.y - panelTop) / rowHeight))
-        return actions.indices.contains(row) ? row : nil
+        EdgePickerHit.row(at: location, origin: origin, panelTop: panelTop, rowHeight: rowHeight,
+                          count: actions.count, current: selected, threshold: threshold)
     }
 
     private func ended() {
@@ -135,6 +134,23 @@ private struct PullActionsModifier: ViewModifier {
             pull = 0
             selected = nil
         }
+    }
+}
+
+/// Which row of the edge picker the thumb is on.
+enum EdgePickerHit {
+    static func row(at location: CGPoint, origin: CGPoint, panelTop: CGFloat, rowHeight: CGFloat,
+                    count: Int, current: Int?, threshold: CGFloat) -> Int? {
+        // Once a row is picked, the thumb can drift back toward the edge by
+        // two thirds of the open distance before the pick drops.
+        let inward = current == nil ? threshold : threshold / 3
+        guard count > 0, origin.x - location.x >= inward else { return nil }
+        // The first and last rows reach two rows past the panel, so a quick
+        // flick up or down still lands on them.
+        let reach = rowHeight * 2
+        let y = location.y - panelTop
+        guard y >= -reach, y < rowHeight * CGFloat(count) + reach else { return nil }
+        return min(max(Int(floor(y / rowHeight)), 0), count - 1)
     }
 }
 
