@@ -214,6 +214,7 @@ struct SearchView: View {
         .onAppear {
             TouchLog.log("search view appear")
             readMiniBarTop()
+            if let top = KeyboardPeek.shared.keyboardTop { keyboardTop = top }
             withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             fieldActive = true
             searchFocused = true
