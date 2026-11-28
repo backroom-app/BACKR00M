@@ -1,0 +1,6 @@
+test: scripts/tests/search-swipe.test.sh
+time: 2026-11-28T18:04:23Z
+head: 09641899efe143883420d5bd77bb513a83560adc
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'AppleMusicReplica/Views/SearchSwipeModel.swift' (No such file or directory)
