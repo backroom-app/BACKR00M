@@ -64,15 +64,15 @@ struct LibraryAlbumsHeader: View {
     }
 }
 
-struct AlbumReorderGrid<Cell: View>: View {
-    let albums: [LocalAlbum]
+struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String {
+    let items: [Item]
     let columns: [GridItem]
     let spacing: CGFloat
     let onReorder: ([String]) -> Void
-    var onMerge: (_ dragged: String, _ into: String) -> Void = { _, _ in }
-    @ViewBuilder let cell: (LocalAlbum) -> Cell
+    var onMerge: ((_ dragged: String, _ into: String) -> Void)?
+    @ViewBuilder let cell: (Item) -> Cell
 
-    @State private var order: [LocalAlbum] = []
+    @State private var order: [Item] = []
     @State private var frames: [String: CGRect] = [:]
     @State private var dragging: String?
     @State private var grab: CGPoint = .zero
@@ -82,11 +82,11 @@ struct AlbumReorderGrid<Cell: View>: View {
     @State private var dwell = FrameDriver()
     @State private var edge = DragEdgeScroller()
 
-    private static var space: String { "albumReorderGrid" }
+    private static var space: String { "libraryReorderGrid" }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: spacing) {
-            ForEach(order.isEmpty ? albums : order) { album in
+            ForEach(order.isEmpty ? items : order) { album in
                 let lifted = dragging == album.id
                 cell(album)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[album.id] = $0 }
@@ -101,7 +101,7 @@ struct AlbumReorderGrid<Cell: View>: View {
         .coordinateSpace(.named(Self.space))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[""] = $0 }
         .background(DragEdgeScroller.Probe(scroller: edge))
-        .onAppear { order = albums }
+        .onAppear { order = items }
         .onDisappear { edge.stop(); dwell.stop() }
     }
 
@@ -121,7 +121,7 @@ struct AlbumReorderGrid<Cell: View>: View {
                     PageSwipeHaptic.prepare()
                     PageSwipeHaptic.tick()
                     withAnimation(.snappy(duration: 0.2)) { dragging = id }
-                    TouchLog.log("library album lifted \(id)")
+                    TouchLog.log("library reorder lifted \(id)")
                 }
                 var instant = Transaction()
                 instant.disablesAnimations = true
@@ -139,8 +139,8 @@ struct AlbumReorderGrid<Cell: View>: View {
             endHover()
             return
         }
-        let zone = AlbumOrder.dropZone(x: (point.x - frame.minX) / max(frame.width, 1),
-                                       y: (point.y - frame.minY) / max(frame.height, 1))
+        let zone: AlbumOrder.DropZone = onMerge == nil ? .move : AlbumOrder.dropZone(x: (point.x - frame.minX) / max(frame.width, 1),
+                                                                y: (point.y - frame.minY) / max(frame.height, 1))
         switch zone {
         case .merge:
             guard hovering != hit else { return }
@@ -172,10 +172,10 @@ struct AlbumReorderGrid<Cell: View>: View {
         endHover()
         withAnimation(.snappy(duration: 0.25)) { dragging = nil }
         guard order.contains(where: { $0.id == id }) else { return }
-        if let into, into != id {
+        if let into, into != id, let onMerge {
             onMerge(id, into)
         } else {
-            TouchLog.log("library album order saved")
+            TouchLog.log("library order saved")
             onReorder(order.map(\.id))
         }
     }
