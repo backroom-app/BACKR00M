@@ -27,3 +27,22 @@ struct SearchSwipeModel {
         abs(pulled) > closeDistance || abs(pulled + velocity * flickSeconds) > closeReach
     }
 }
+
+struct SearchTapGuard {
+    static let slop: CGFloat = 10
+
+    private var touch: CGPoint?
+    private var movedMax: CGFloat = 0
+
+    mutating func note(touch point: CGPoint, moved: CGFloat) {
+        if touch != point {
+            touch = point
+            movedMax = 0
+        }
+        movedMax = max(movedMax, moved)
+    }
+
+    func moved(of point: CGPoint) -> CGFloat { touch == point ? movedMax : 0 }
+
+    func allows(touch point: CGPoint) -> Bool { moved(of: point) <= Self.slop }
+}
