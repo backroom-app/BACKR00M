@@ -189,14 +189,19 @@ private struct CircleWithTickCutOut: Shape {
     }
 }
 
+enum HeaderIconGlass {
+    case none, clear, blue
+}
+
 struct HeaderTrailingIcon: View {
     let systemName: String
     var tint: Color = .white
+    var glass: HeaderIconGlass = .none
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HeaderTrailingGlyph(systemName: systemName, tint: tint)
+            HeaderTrailingGlyph(systemName: systemName, tint: tint, glass: glass)
         }
         .buttonStyle(.plain)
     }
@@ -205,15 +210,26 @@ struct HeaderTrailingIcon: View {
 struct HeaderTrailingGlyph: View {
     let systemName: String
     var tint: Color = .white
+    var glass: HeaderIconGlass = .none
 
     var body: some View {
-        Image(systemName: systemName)
+        shaped.tapZone(growBy: glass == .none ? 11 : 7)
+    }
+
+    @ViewBuilder private var shaped: some View {
+        let icon = Image(systemName: systemName)
             .font(.footnote.weight(.semibold))
             .foregroundStyle(tint)
-            .frame(width: 30, height: 30)
-            .contentShape(Circle())
-            .actionGlass(in: Circle())
-            .tapZone(growBy: 7)
+        switch glass {
+        case .none:
+            icon.frame(width: 22, height: 21, alignment: .trailing)
+        case .clear:
+            icon.frame(width: 30, height: 30).contentShape(Circle())
+                .glassEffect(.clear.interactive(), in: Circle())
+        case .blue:
+            icon.frame(width: 30, height: 30).contentShape(Circle())
+                .glassEffect(.regular.tint(.blue).interactive(), in: Circle())
+        }
     }
 }
 

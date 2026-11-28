@@ -32,9 +32,6 @@ struct LibraryAlbumsHeader: View {
                 tools
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             }
-            HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
-                .opacity(editing ? 0.3 : 1)
-                .disabled(editing)
         }
     }
 
@@ -60,6 +57,9 @@ struct LibraryAlbumsHeader: View {
                 }
                 TouchLog.log("library album edit \(editing ? "began" : "ended")")
             }
+            HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
+                .opacity(editing ? 0.3 : 1)
+                .disabled(editing)
         }
     }
 }

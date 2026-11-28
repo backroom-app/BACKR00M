@@ -359,7 +359,7 @@ struct SearchView: View {
                 .disabled(editingRecents)
                 .overlay(alignment: .trailing) {
                     if editingRecents {
-                        HeaderTrailingIcon(systemName: "xmark") {
+                        HeaderTrailingIcon(systemName: "xmark", glass: .clear) {
                             recentSearchesRaw = RecentSearches.removing(term, from: recentSearchesRaw)
                             if recentSearches.isEmpty { editingRecents = false }
                         }
@@ -370,7 +370,7 @@ struct SearchView: View {
             HStack {
                 Text("Recent Searches")
                 Spacer()
-                HeaderTrailingIcon(systemName: editingRecents ? "checkmark" : "pencil") {
+                HeaderTrailingIcon(systemName: editingRecents ? "checkmark" : "pencil", glass: .blue) {
                     editingRecents.toggle()
                     TouchLog.log("search recents edit \(editingRecents ? "began" : "ended")")
                 }
