@@ -108,10 +108,11 @@ final class KeyboardPeek {
 
     var visibleHeight: CGFloat = 60
     private(set) var keyboardTop: CGFloat?
-    private let field = UITextField(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+    private let field = PeekField(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
     private weak var host: UIView?
     private var generation = 0
     private var frameWatch: NSObjectProtocol?
+    private var editWatch: NSObjectProtocol?
 
     private init() {
         field.textColor = .clear
@@ -127,11 +128,31 @@ final class KeyboardPeek {
             let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
             MainActor.assumeIsolated { KeyboardPeek.shared.keyboardTop = frame?.minY }
         }
+        editWatch = NotificationCenter.default.addObserver(
+            forName: UITextField.textDidBeginEditingNotification, object: nil, queue: .main
+        ) { note in
+            let other = (note.object as AnyObject?).map(ObjectIdentifier.init)
+            MainActor.assumeIsolated { KeyboardPeek.shared.otherFieldFocused(other) }
+        }
+    }
+
+    private func otherFieldFocused(_ other: ObjectIdentifier?) {
+        guard other != ObjectIdentifier(field), field.focusAllowed else { return }
+        giveUpFocus()
+    }
+
+    private func giveUpFocus() {
+        if field.isFirstResponder { Self.withoutKeyboardAnimations { _ = field.resignFirstResponder() } }
+        if field.focusAllowed {
+            field.focusAllowed = false
+            TouchLog.log("keyboard peek field resigned")
+        }
     }
 
     func peek(in view: UIView) -> Bool {
         generation += 1
         if field.superview !== view { view.addSubview(field) }
+        field.focusAllowed = true
         Self.withoutKeyboardAnimations { _ = field.becomeFirstResponder() }
         guard field.isFirstResponder, let host = Self.findHost() else {
             TouchLog.log("keyboard peek: no host (first responder \(field.isFirstResponder)) windows \(Self.windowNames())")
@@ -174,7 +195,7 @@ final class KeyboardPeek {
         generation += 1
         let token = generation
         guard let host else {
-            Self.withoutKeyboardAnimations { _ = field.resignFirstResponder() }
+            giveUpFocus()
             return
         }
         log("cancel", host)
@@ -182,7 +203,7 @@ final class KeyboardPeek {
             host.transform = CGAffineTransform(translationX: 0, y: host.bounds.height)
         } completion: { [weak self] _ in
             guard let self, token == generation else { return }
-            Self.withoutKeyboardAnimations { _ = self.field.resignFirstResponder() }
+            self.giveUpFocus()
             host.transform = .identity
             self.host = nil
             TouchLog.log("keyboard peek cancel done")
@@ -244,6 +265,21 @@ final class KeyboardPeek {
         guard let method = class_getInstanceMethod(type, selector) else { return }
         typealias Call = @convention(c) (AnyObject, Selector) -> Void
         unsafeBitCast(method_getImplementation(method), to: Call.self)(target, selector)
+    }
+}
+
+private final class PeekField: UITextField {
+    var focusAllowed = false
+
+    override var canBecomeFirstResponder: Bool { focusAllowed && super.canBecomeFirstResponder }
+
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        if resigned, focusAllowed {
+            focusAllowed = false
+            TouchLog.log("keyboard peek field resigned")
+        }
+        return resigned
     }
 }
 
