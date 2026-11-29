@@ -27,7 +27,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Later: Merge albums moves to Library (owner, Nov 24); the edit panel's merge button and the wheel's Merge go away then.
 - [ ] Later (owner, Nov 28): combine a song and its music video into one row with a switch for the audio.
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
-- [ ] Tag edits, merges and covers only refresh after restart.
+- [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
 - [x] Files Play/Shuffle use the album view row.
 - [ ] (?) Tighter audio rows in Files: now the album view's row pitch (60.67, was 63). Owner to say if it needs to be tighter still (smaller covers?).
 - [x] Now Playing 3-dot showed a filled star on "Favorite"; every favorite star now comes from FavoriteSymbol (test + gate).
@@ -80,8 +80,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 ## Settings
 - [x] Customization lives under General.
 - [x] Sheets use the system toolbar look (Nov 24).
-- [ ] Release builds show an empty Modules list.
-- [ ] Remove preview divider; system chevron; delete option red with trash icon.
+- [ ] (?) Release builds show an empty Modules list: on purpose since Nov 9 (App Store rule: no third-party modules listed in store builds). Now that both modules are on the Backroom account, list them in release too?
+- [ ] (?) Preview divider removed (Nov 23) and system chevron enforced; "delete option red with trash icon": which delete option?
 - [x] "Album artwork" page.
 - [x] Delete All Permanently is the bottom button; Regenerate Database replaces Manage Missing Songs.
 - [ ] (?) Metadata layout: option a or b?
