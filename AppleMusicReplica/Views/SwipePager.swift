@@ -92,7 +92,8 @@ struct SwipePager<Page: View>: View {
                         .environment(\.pagerShowsPage, index == page)
                         .environment(\.pagerDrawsBackground, background != nil)
                         .allowsHitTesting(index == page)
-                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page), height: pageHeight))
+                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page), height: pageHeight,
+                                           towardPage: swipe.neighbor != nil))
                 } else {
                     content(index)
                         .allowsHitTesting(index == page)
@@ -244,6 +245,7 @@ struct PageCard: ViewModifier {
     let drag: PageSwipeDrag
     let side: CGFloat
     var height: CGFloat = 0
+    var towardPage = true
 
     static let scale: CGFloat = 0.71
     static let gap: CGFloat = 28
@@ -262,7 +264,7 @@ struct PageCard: ViewModifier {
     func body(content: Content) -> some View {
         let width = drag.pageWidth
         let progress = width > 0 ? drag.dragX / width : 0
-        let shrink = Self.shrink(progress: progress)
+        let shrink = towardPage ? Self.shrink(progress: progress) : 0
         let spacing = width * (1 - shrink) + (width * Self.scale + Self.gap) * shrink
         let tall = Self.revealedHeight(screen: height, moving: drag.dragging || drag.dragX != 0)
         content
