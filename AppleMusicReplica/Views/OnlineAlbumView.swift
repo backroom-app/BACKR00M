@@ -8,7 +8,11 @@ import SwiftUI
 /// the source of the tracks differs — these are catalog rows, so playback goes
 /// through the full-length resolver the same way a search hit does.
 struct OnlineAlbumView: View {
-    let album: OnlineAlbum
+    @State private var album: OnlineAlbum
+
+    init(album: OnlineAlbum) {
+        _album = State(initialValue: album)
+    }
 
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var tracks: [MediaItem] = []
