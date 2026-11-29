@@ -875,3 +875,17 @@ struct LocalArtistCatalogView: View {
         }
     }
 }
+
+struct FittedMarquee: View {
+    let text: String
+    let size: CGFloat
+    let weight: Font.Weight
+    let color: Color
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: width, edgeFade: 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
