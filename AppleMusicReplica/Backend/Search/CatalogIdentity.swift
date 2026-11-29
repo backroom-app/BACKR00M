@@ -198,3 +198,131 @@ enum AlbumEditions {
         }
     }
 }
+
+enum RecordingPick {
+    static let rulesVersion = 5
+    static let lengthSlack: TimeInterval = 2
+
+    struct Song {
+        let title: String
+        let artist: String
+        var album: String? = nil
+        var duration: TimeInterval? = nil
+    }
+
+    struct Result {
+        let index: Int
+        let ownVersion: Bool
+        let audios: Int
+    }
+
+    static func otherVersion(_ wantedSong: Song, _ candidate: Song) -> Bool {
+        switch lengthFits(wantedSong, candidate) {
+        case true?: return false
+        case false?: return true
+        case nil:
+            let a = albumName(wantedSong.album), b = albumName(candidate.album)
+            return !a.isEmpty && !b.isEmpty && a != b
+        }
+    }
+
+    static func otherEdition(_ wantedAlbum: String?, _ album: String?, editionKey: (String) -> String) -> Bool {
+        let a = albumName(wantedAlbum), b = albumName(album)
+        guard !a.isEmpty, !b.isEmpty, a != b else { return false }
+        let key = editionKey(wantedAlbum ?? "")
+        return !key.isEmpty && key == editionKey(album ?? "")
+    }
+
+    private static func lengthFits(_ wantedSong: Song, _ candidate: Song) -> Bool? {
+        guard let a = wantedSong.duration, let b = candidate.duration, a > 0, b > 0 else { return nil }
+        return abs(a - b) <= lengthSlack
+    }
+
+    private static func albumName(_ title: String?) -> String {
+        CatalogMerge.folded(title ?? "")
+            .replacingOccurrences(of: #"\s+-\s+(single|ep)\s*$"#, with: "", options: .regularExpression)
+            .split { !$0.isLetter && !$0.isNumber }
+            .joined(separator: " ")
+    }
+
+    private static func sameAlbum(_ wantedSong: Song, _ candidate: Song) -> Bool {
+        let a = albumName(wantedSong.album)
+        return !a.isEmpty && a == albumName(candidate.album)
+    }
+
+    private static func versionPoints(_ wantedSong: Song, _ candidate: Song) -> Int {
+        let album = sameAlbum(wantedSong, candidate) ? 2 : 0
+        guard let fits = lengthFits(wantedSong, candidate) else { return album }
+        return album + (fits ? 3 : -3)
+    }
+
+    private static let versionNoise = CatalogMerge.otherVersionWords.union([
+        "lyric", "lyrics", "reaction", "tutorial", "edit", "mix", "teaser", "trailer",
+    ])
+
+    private static let stopWords: Set<String> = [
+        "the", "a", "an", "and", "of", "feat", "ft", "featuring", "with",
+        "official", "video", "audio", "hd", "hq", "mv", "topic", "provided",
+        "auto", "generated", "by", "records", "music",
+    ]
+
+    static func pick(_ wantedSong: Song, from candidates: [Song]) -> Result? {
+        let queryTitle = wanted(wantedSong.title)
+        let wholeTitle = words(CatalogMerge.normalizedTitle(wantedSong.title))
+        var best: (index: Int, rank: (Int, Int, Int, Int))?
+        var audios = 0
+        for (index, candidate) in candidates.enumerated()
+        where (queryTitle.isEmpty || !queryTitle.isDisjoint(with: words(candidate.title)))
+            && sharesArtist(wantedSong, candidate) {
+            let score = score(wantedSong, candidate)
+            guard score >= 3 else { continue }
+            let whole = wholeTitle.isSubset(of: words(CatalogMerge.normalizedTitle(candidate.title)))
+            let clean = unwantedWords(wantedSong, candidate) == 0
+            if whole && clean { audios += 1 }
+            let rank = (whole ? 1 : 0, clean ? 1 : 0, versionPoints(wantedSong, candidate), score)
+            if best.map({ rank > $0.rank }) ?? true {
+                best = (index, rank)
+            }
+        }
+        guard let best else { return nil }
+        let chosen = candidates[best.index]
+        let fits = lengthFits(wantedSong, chosen)
+        let ownVersion = fits ?? sameAlbum(wantedSong, chosen)
+        return Result(index: best.index, ownVersion: ownVersion, audios: audios)
+    }
+
+    private static func sharesArtist(_ song: Song, _ candidate: Song) -> Bool {
+        let leadArtist = wanted(CatalogMerge.leadingArtist(song.artist))
+        guard !leadArtist.isEmpty else { return true }
+        return leadArtist.isSubset(of: words(candidate.artist).union(words(candidate.title)))
+    }
+
+    private static func score(_ song: Song, _ candidate: Song) -> Int {
+        let queryTitle = wanted(song.title)
+        let queryArtist = wanted(song.artist)
+        let candidateTitle = words(candidate.title)
+        let candidateArtist = words(candidate.artist)
+
+        var score = 0
+        score += queryTitle.intersection(candidateTitle).count
+        score += queryArtist.intersection(candidateArtist.union(candidateTitle)).count * 2
+
+        return score - unwantedWords(song, candidate) * 3
+    }
+
+    private static func unwantedWords(_ song: Song, _ candidate: Song) -> Int {
+        let queried = wanted(song.title).union(wanted(song.artist))
+        return words(candidate.title).filter { versionNoise.contains($0) && !queried.contains($0) }.count
+    }
+
+    private static func words(_ text: String) -> Set<String> {
+        let lowered = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+        return Set(lowered.split { !$0.isLetter && !$0.isNumber }.map(String.init))
+    }
+
+    private static func wanted(_ text: String) -> Set<String> {
+        let all = words(text)
+        let kept = all.subtracting(stopWords)
+        return kept.isEmpty ? all : kept
+    }
+}

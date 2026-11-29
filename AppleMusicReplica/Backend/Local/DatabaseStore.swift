@@ -755,7 +755,7 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
-    private nonisolated static let fallbackKey = "amr.offlineFallbackMatch.v1"
+    private nonisolated static let fallbackKey = "amr.offlineFallbackMatch.v2"
 
     nonisolated static func recordFallbackMatch(remoteID: String, localURL: URL) {
         guard !remoteID.isEmpty else { return }
@@ -917,7 +917,9 @@ final class OfflineDownloadManager: ObservableObject {
                 guard case .localFile(let url) = local.source else { continue }
                 let localTitle = sanitizedDownloadTitle(local.title)
                     .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-                guard localTitle == wantTitle else { continue }
+                guard localTitle == wantTitle,
+                      !RecordingPick.otherEdition(item.albumTitle, local.albumTitle,
+                                                  editionKey: AlbumEditionKey.key) else { continue }
                 let localVersion = versionNumber(local.title)
                 if wantVersion > 0, localVersion > 0, wantVersion != localVersion { continue }
                 if wantArtists.isEmpty { return url }
@@ -1281,6 +1283,7 @@ final class OfflineDownloadManager: ObservableObject {
                 DatabaseStore.setTagOverrides([savedURL.path: override])
             }
 
+            SameRecording.fileReplaced(DatabaseStore.localID(savedURL))
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: savedURL))
             LyricsService.carryLyrics(fromItemID: item.id, toLocalAudio: savedURL)
             if case .catalogTrack(_, let trackID, _) = item.source {

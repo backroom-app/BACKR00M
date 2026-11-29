@@ -82,8 +82,20 @@ enum SameRecording {
         isFresh: { _, _ in true }
     ))
 
+    private static let replacedKey = "amr.soundMatch.replacedFiles.v1"
+    private static var replaced = FileDefaults.shared.dictionary(forKey: replacedKey) as? [String: Int] ?? [:]
+
+    static func fileReplaced(_ id: String) {
+        replaced[id, default: 0] += 1
+        FileDefaults.shared.set(replaced, forKey: replacedKey)
+    }
+
     private static func key(_ a: String, _ b: String, titleIsNew: Bool) -> String {
-        "\(a)|\(b)|\(titleIsNew ? 1 : 0)"
+        "\(stamped(a))|\(stamped(b))|\(titleIsNew ? 1 : 0)"
+    }
+
+    private static func stamped(_ id: String) -> String {
+        replaced[id].map { "\(id)#\($0)" } ?? id
     }
 
     static func known(_ a: String, _ b: String, titleIsNew: Bool = false) -> Bool? {
