@@ -28,6 +28,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Song and its music video in one row with a TV button (owner checked, Nov 28).
 - [ ] Social (owner, Nov 28): profile, Friends page (listening now + activity), Send to Friend from the 3-dot menu; uses the Create account. Draft: https://claude.ai/artifact/4NkeL53CmPPw9SXk7f4PNG. (?) Owner to approve before building. Draft was not from ChatGPT; ChatGPT adds: Airbuds-style feed with real playback, and social not in the first core release.
 - [ ] Regular + deluxe as one album everywhere (owner, Nov 28): album page swipes between versions; the deluxe page shows only songs whose sound differs (sound checker built: SoundMatch); clean/explicit switch at the bottom next to the description. Search grouping is with the Search chat. Tuning waits on Bully and an Ariana deluxe pair being downloadable.
+- [ ] (?) Bully split into 5 Library albums (music videos and guest songs carried the guest in the album artist), so its page showed only videos, the wheel looked stuck and its tiles all opened Bully: fixed Nov 28, owner to check on phone.
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
 - [x] Files Play/Shuffle use the album view row.
