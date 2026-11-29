@@ -1,0 +1,7 @@
+test: scripts/tests/catalog-identity.test.sh
+time: 2026-11-29T06:25:00Z
+head: 72f8a36d4086b95b7dafea90fb233c7d9e5dbacd
+exit: 1
+failure:
+FAIL More by leaves out the albums already under Other Versions: got ["BULLY|Ye", "Donda|Ye", "BULLY (Live)|Ye", "BULLY|Someone Else"]
+1 failed

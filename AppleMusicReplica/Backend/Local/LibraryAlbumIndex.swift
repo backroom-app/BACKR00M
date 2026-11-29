@@ -45,7 +45,10 @@ struct LibraryAlbumIndex: Sendable {
 
     func sameArtist(as album: LocalAlbum) -> [LocalAlbum] {
         guard let artist = Self.artistKey(album.artistName) else { return [] }
-        return others(byArtist[artist], than: album.id)
+        let unrelated = AlbumEditions.otherAlbums(byArtist[artist] ?? [], besides: album, title: \.title,
+                                                  artists: { Self.artistKeys($0.artistName) },
+                                                  editionKey: AlbumEditionKey.key)
+        return others(unrelated, than: album.id)
     }
 
     func sameTitle(as album: LocalAlbum) -> [LocalAlbum] {

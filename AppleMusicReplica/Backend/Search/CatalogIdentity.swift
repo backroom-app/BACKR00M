@@ -177,6 +177,13 @@ enum AlbumEditions {
         }
     }
 
+    static func otherAlbums<Item>(_ items: [Item], besides album: Item, title: (Item) -> String,
+                                  artists: (Item) -> Set<String>, editionKey: (String) -> String) -> [Item] {
+        let key = editionKey(title(album)), credits = artists(album)
+        guard !key.isEmpty, !credits.isEmpty else { return items }
+        return items.filter { editionKey(title($0)) != key || artists($0).isDisjoint(with: credits) }
+    }
+
     static func distinct<Item>(_ items: [Item], title: (Item) -> String, artist: (Item) -> String,
                                isExplicit: (Item) -> Bool, source: (Item) -> String) -> [Item] {
         var sources: [String: String] = [:]
