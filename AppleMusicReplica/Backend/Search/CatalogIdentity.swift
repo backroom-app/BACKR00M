@@ -105,3 +105,32 @@ enum AlbumArtistTarget: Equatable {
         return inLibrary(tapped) ? .library(tapped) : .none
     }
 }
+
+enum SongVideoPairs {
+    static func partners(titles: [String], isVideo: [Bool]) -> [Int: Int] {
+        let keys = titles.map(CatalogMerge.normalizedTitle)
+        var freeVideos: [String: [Int]] = [:]
+        for index in titles.indices where isVideo[index] { freeVideos[keys[index], default: []].append(index) }
+        var pairs: [Int: Int] = [:]
+        for index in titles.indices where !isVideo[index] {
+            guard var videos = freeVideos[keys[index]], !videos.isEmpty else { continue }
+            pairs[index] = videos.removeFirst()
+            freeVideos[keys[index]] = videos
+        }
+        return pairs
+    }
+
+    static func queue(titles: [String], isVideo: [Bool], videoPicked: (Int) -> Bool,
+                      tapped: Int?) -> (kept: [Int], tapped: Int?) {
+        let pairs = partners(titles: titles, isVideo: isVideo)
+        let pairedVideos = Set(pairs.values)
+        var kept: [Int] = []
+        var start: Int?
+        for index in titles.indices where !pairedVideos.contains(index) {
+            let chosen = pairs[index].flatMap { videoPicked(index) ? $0 : nil } ?? index
+            if index == tapped { start = kept.count }
+            kept.append(chosen)
+        }
+        return (kept, start)
+    }
+}
