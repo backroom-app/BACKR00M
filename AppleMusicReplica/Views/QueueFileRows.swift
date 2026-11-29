@@ -2,6 +2,7 @@ import SwiftUI
 
 struct QueueFileRows: View {
     @ObservedObject private var library = MediaLibrary.shared
+    @ObservedObject private var duplicates = DuplicateLibrary.shared
     @State private var missingTracks: [MediaItem] = []
     @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
     @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
@@ -31,6 +32,10 @@ struct QueueFileRows: View {
                     linkRow("Merge split albums…", icon: "arrow.triangle.merge",
                             detail: "\(mergeSuggestionGroups.count) potential")
                 }
+            }
+            NavigationLink { DuplicatesView() } label: {
+                linkRow("Duplicates", icon: "square.on.square",
+                        detail: duplicates.groups.isEmpty ? "" : "\(duplicates.groups.count)")
             }
             NavigationLink { ArchiveView() } label: {
                 linkRow("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)")

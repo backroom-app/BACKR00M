@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreAudioTypes
 import Foundation
 
@@ -46,5 +47,21 @@ struct AudioFileFormat: Sendable {
         case kAppleLosslessFormatFlag_32BitSourceData: 32
         default: nil
         }
+    }
+}
+
+extension AudioFileFormat {
+    nonisolated static func read(_ url: URL, asset: AVURLAsset? = nil) async -> AudioFileFormat? {
+        let asset = asset ?? AVURLAsset(url: url)
+        guard let audio = (try? await asset.loadTracks(withMediaType: .audio))?.first,
+              let desc = (try? await audio.load(.formatDescriptions))?.first,
+              let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(desc)?.pointee else { return nil }
+        var format = AudioFileFormat(formatID: asbd.mFormatID, formatFlags: asbd.mFormatFlags,
+                                     bitsPerChannel: asbd.mBitsPerChannel, sampleRate: asbd.mSampleRate,
+                                     fileExtension: url.pathExtension)
+        if asbd.mFormatID == kAudioFormatFLAC, let data = try? Data(contentsOf: url, options: .alwaysMapped) {
+            format.flacSourceBits = FLACMetadata.bitsPerSample(data)
+        }
+        return format
     }
 }
