@@ -26,7 +26,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Album edit draft (Nov 24): owner to review the Edit panel (half/full/dot, Album Info + Trim tabs, reorder, move songs, undo/redo, Save) and the Artwork cover mode (blur + Choose Photo / Paste Image). Not yet: per-disc artwork.
 - [ ] Later: Merge albums moves to Library (owner, Nov 24); the edit panel's merge button and the wheel's Merge go away then.
 - [x] Song and its music video in one row with a TV button (owner checked, Nov 28).
-- [ ] Social (owner, Nov 28): profile, Friends page (listening now + activity), Send to Friend from the 3-dot menu; uses the Create account. Draft: https://claude.ai/artifact/4NkeL53CmPPw9SXk7f4PNG. (?) Owner to approve before building.
+- [ ] Social (owner, Nov 28): profile, Friends page (listening now + activity), Send to Friend from the 3-dot menu; uses the Create account. Draft: https://claude.ai/artifact/4NkeL53CmPPw9SXk7f4PNG. (?) Owner to approve before building. Draft was not from ChatGPT; ChatGPT adds: Airbuds-style feed with real playback, and social not in the first core release.
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
 - [x] Files Play/Shuffle use the album view row.
