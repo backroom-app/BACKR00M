@@ -473,10 +473,11 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func leadCredit(_ credits: Set<String>) -> String? {
-        guard let shortest = credits.sorted().min(by: { creditNames($0).count < creditNames($1).count })
+        let names: (String) -> [String] = { creditNames($0).flatMap { $0.components(separatedBy: " & ") } }
+        guard let shortest = credits.sorted().min(by: { names($0).count < names($1).count })
         else { return nil }
-        let lead = creditNames(shortest)
-        return credits.allSatisfy { creditNames($0).starts(with: lead) } ? shortest : nil
+        let lead = names(shortest)
+        return credits.allSatisfy { names($0).starts(with: lead) } ? shortest : nil
     }
 
     nonisolated static func albumTagTitle(_ item: MediaItem) -> String? {
@@ -582,7 +583,7 @@ final class MediaLibrary: ObservableObject {
                 }
                 artistName = seen.isEmpty
                     ? folderAlbumArtist(for: albumTracks[0]) ?? MediaItem.unknownArtist
-                    : seen.joined(separator: ", ")
+                    : Self.leadCredit(Set(seen)) ?? seen.joined(separator: ", ")
             }
             let key = Self.groupingKey(for: albumTracks[0])
             var artCounts: [URL: Int] = [:]
