@@ -185,12 +185,17 @@ struct LibraryView: View {
 
     var body: some View {
         return NavigationStack {
-            SwipePager(count: 2, page: $libraryPage, dots: true, onSlide: { slide in
+            SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
             }) { index in
-                if index == 0 {
+                switch HomePage.shown[index] {
+                case .library:
                     libraryScroll
-                } else {
+                case .social:
+                    #if DEBUG
+                    SocialView().modifier(fadesTitle)
+                    #endif
+                case .settings:
                     BackendSettingsView(embedded: true)
                         .modifier(fadesTitle)
                 }
@@ -235,7 +240,7 @@ struct LibraryView: View {
         .tint(nil)
     }
 
-    private static func pageTitle(_ index: Int) -> String { index == 0 ? "Library" : "Settings" }
+    private static func pageTitle(_ index: Int) -> String { HomePage.shown[index].title }
 
     private var libraryScroll: some View {
         ScrollView {
