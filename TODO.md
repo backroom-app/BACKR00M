@@ -62,7 +62,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Reorder drag follows the finger and glides into place (albums and the 5 rows); page dots follow swipes and the music bar; Zoom Lab removed (owner checked, Nov 28).
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
 - [x] Dots glass stays pill-sized while turning; Import audio starts full width and the pill pushes it narrower (owner checked, Nov 29).
-- [ ] (?) Owner to check (build 12:04am): library artist list 3-dot → Open Artist Page opens the real artist page, instantly the second time.
+- [x] Library artist list 3-dot → Open Artist Page opens the real artist page, instant the second time; music bar shrinks on that list (owner checked, Nov 29).
 
 ## Lyrics
 - [ ] (?) Owner to check on phone: Now Playing swipes closed (also with the album-page touch watcher on the window); meaning sheet has no repeated meanings and its text reaches the Genius button.
@@ -89,7 +89,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 - [ ] (?) Owner to check (Nov 28, f0156a4f): selected tab text white, swipe on the switcher (bubble follows the finger's direction), slower shrink/grow that turns back smoothly.
 - [ ] (?) Search left close swipe ran at ~19 fps (11:52pm log: every frame ~53 ms; the mini bar lookup walked the whole screen each frame). Fixed in efcaceb5: pull the log after the owner swipes to confirm.
-- [ ] (?) Artist page deluxe cards carry every version (934241a7): owner to check a deluxe card on Ye's page swipes to the regular.
+- [x] Artist page shows deluxe and regular together (934241a7; owner checked on Ye's page, Nov 29).
 
 ## Settings
 - [x] Customization lives under General.
