@@ -1,0 +1,410 @@
+diff --git a/AppleMusicReplica/Views/BottomStack.swift b/AppleMusicReplica/Views/BottomStack.swift
+new file mode 100644
+index 00000000..0bdf9e81
+--- /dev/null
++++ b/AppleMusicReplica/Views/BottomStack.swift
+@@ -0,0 +1,40 @@
++import CoreGraphics
++
++enum BottomStack {
++    struct Lane: Equatable {
++        var minX: CGFloat
++        var maxX: CGFloat
++        var maxY: CGFloat
++    }
++
++    struct Insets: Equatable {
++        var leading: CGFloat
++        var trailing: CGFloat
++        var bottom: CGFloat
++    }
++
++    static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {
++        guard shown(bar), shown(tabBar) else { return nil }
++        let gap = tabBar.minY - bar.maxY
++        return gap > 0 ? gap : nil
++    }
++
++    static func lane(bar: CGRect, tabBar: CGRect, screen: CGRect, remembered: CGFloat?) -> Lane? {
++        let parts = [bar, tabBar].filter(shown)
++        guard let highest = parts.min(by: { $0.minY < $1.minY }) else { return nil }
++        let top = parts.filter { $0.minY < highest.maxY }.reduce(CGRect.null) { $0.union($1) }
++        let fallback = shown(tabBar) ? screen.maxY - tabBar.maxY : nil
++        guard let gap = measuredGap(bar: bar, tabBar: tabBar) ?? remembered ?? fallback.flatMap({ $0 > 0 ? $0 : nil }) else {
++            return nil
++        }
++        return Lane(minX: top.minX, maxX: top.maxX, maxY: top.minY - gap)
++    }
++
++    static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets {
++        Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
++    }
++
++    private static func shown(_ frame: CGRect) -> Bool {
++        !frame.isNull && frame.width > 0 && frame.height > 0
++    }
++}
+diff --git a/AppleMusicReplica/Views/PageDotsPlacement.swift b/AppleMusicReplica/Views/PageDotsPlacement.swift
+index d68cfb9a..831cdf69 100644
+--- a/AppleMusicReplica/Views/PageDotsPlacement.swift
++++ b/AppleMusicReplica/Views/PageDotsPlacement.swift
+@@ -3,7 +3,6 @@ import CoreGraphics
+ enum PageDotsPlacement {
+     static let gap: CGFloat = 8
+     static let pillHeight: CGFloat = 23
+-    static let buttonInset: CGFloat = 16
+     static let besideRoom: CGFloat = pillHeight + gap
+ 
+     struct Spot: Equatable {
+@@ -11,18 +10,17 @@ enum PageDotsPlacement {
+         var degrees: CGFloat
+     }
+ 
+-    static func turn(container: CGRect, button: CGRect) -> CGFloat {
+-        guard !button.isNull, container.width > 0 else { return 0 }
+-        let settledMaxX = container.maxX - buttonInset
+-        return max(0, min(1, 1 - abs(button.maxX - settledMaxX) / container.width))
++    static func turn(container: CGRect, lane: BottomStack.Lane?, button: CGRect) -> CGFloat {
++        guard let lane, !button.isNull, container.width > 0 else { return 0 }
++        return max(0, min(1, 1 - abs(button.maxX - lane.maxX) / container.width))
+     }
+ 
+-    static func spot(container: CGRect, bar: CGRect, button: CGRect) -> Spot {
+-        let underBar = bar.isNull ? container.height - 96 : bar.minY - container.minY - gap - pillHeight / 2
+-        let home = CGPoint(x: container.width / 2, y: underBar)
+-        let progress = turn(container: container, button: button)
+-        guard progress > 0 else { return Spot(center: home, degrees: 0) }
+-        let beside = CGPoint(x: buttonInset + pillHeight / 2,
++    static func spot(container: CGRect, lane: BottomStack.Lane?, button: CGRect) -> Spot {
++        let restY = lane.map { $0.maxY - container.minY - pillHeight / 2 } ?? container.height - 96
++        let home = CGPoint(x: container.width / 2, y: restY)
++        let progress = turn(container: container, lane: lane, button: button)
++        guard let lane, progress > 0 else { return Spot(center: home, degrees: 0) }
++        let beside = CGPoint(x: lane.minX - container.minX + pillHeight / 2,
+                              y: button.midY - container.minY)
+         return Spot(center: CGPoint(x: home.x + (beside.x - home.x) * progress,
+                                     y: home.y + (beside.y - home.y) * progress),
+diff --git a/AppleMusicReplica/Views/RadioView.swift b/AppleMusicReplica/Views/RadioView.swift
+index 27fc5171..541675f8 100644
+--- a/AppleMusicReplica/Views/RadioView.swift
++++ b/AppleMusicReplica/Views/RadioView.swift
+@@ -919,7 +919,7 @@ struct StatsPageDots: View {
+     var body: some View {
+         GeometryReader { geo in
+             let origin = geo.frame(in: .global).origin
+-            let spot = PageDotsPlacement.spot(container: geo.frame(in: .global), bar: bar.frame, button: floating.frame)
++            let spot = PageDotsPlacement.spot(container: geo.frame(in: .global), lane: bar.lane, button: floating.frame)
+             let anchorY = spot.center.y
+             let pill = PageDotsPlacement.pillSize(count: count)
+             let box = PageDotsPlacement.turnedBounds(pill, degrees: spot.degrees)
+diff --git a/AppleMusicReplica/Views/TabBarStripBlocker.swift b/AppleMusicReplica/Views/TabBarStripBlocker.swift
+index efaec67c..b82e572e 100644
+--- a/AppleMusicReplica/Views/TabBarStripBlocker.swift
++++ b/AppleMusicReplica/Views/TabBarStripBlocker.swift
+@@ -64,6 +64,7 @@ struct TabBarStripBlocker: ViewModifier {
+ 
+     @MainActor private static func install(on tabs: UITabBarController) {
+         let tabBar = tabs.tabBar
++        MiniBarFrame.shared.tabBar = tabBar
+         guard let parent = tabBar.superview else { return }
+         if parent.subviews.contains(where: { $0 is TabBarStripBlockerView }) { return }
+         let blocker = TabBarStripBlockerView(frame: parent.bounds)
+diff --git a/AppleMusicReplica/Views/Tips.swift b/AppleMusicReplica/Views/Tips.swift
+index b2f1bb95..bfcf4849 100644
+--- a/AppleMusicReplica/Views/Tips.swift
++++ b/AppleMusicReplica/Views/Tips.swift
+@@ -211,6 +211,10 @@ final class MiniBarFrame: ObservableObject {
+         didSet { if minimized != oldValue { DispatchQueue.main.async { self.update() } } }
+     }
+     weak var bar: UIView? { didSet { start() } }
++    weak var tabBar: UIView? { didSet { start() } }
++    @Published private(set) var tabFrame: CGRect = .null
++    @Published private(set) var lane: BottomStack.Lane?
++    private var stackGap: CGFloat?
+     private var timer: Timer?
+ 
+     private func start() {
+@@ -229,6 +233,7 @@ final class MiniBarFrame: ObservableObject {
+     private var follower = BarFollow()
+ 
+     private func update() {
++        defer { refreshStack() }
+         guard let bar, bar.window != nil, !bar.isHidden, bar.alpha > 0.01 else {
+             stopFollowing()
+             if !frame.isNull { frame = .null }
+@@ -252,6 +257,7 @@ final class MiniBarFrame: ObservableObject {
+     }
+ 
+     private func tick() -> Bool {
++        defer { refreshStack() }
+         guard let bar, let window = bar.window, !bar.isHidden, bar.alpha > 0.01 else {
+             if !frame.isNull { frame = .null }
+             return true
+@@ -262,6 +268,24 @@ final class MiniBarFrame: ObservableObject {
+         return done
+     }
+ 
++    private func refreshStack() {
++        let window = bar?.window ?? tabBar?.window
++        var tab = CGRect.null
++        if let tabBar, let window, tabBar.window != nil, !tabBar.isHidden, tabBar.alpha > 0.01 {
++            let shown = tabBar.convert(tabBar.bounds, to: nil).integral
++            if shown.minY < window.bounds.maxY { tab = shown }
++        }
++        if tab != tabFrame { tabFrame = tab }
++        if let gap = BottomStack.measuredGap(bar: frame, tabBar: tab) { stackGap = gap }
++        let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: stackGap) }
++        if next != lane {
++            lane = next
++            #if DEBUG
++            TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(stackGap.map { "\($0)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
++            #endif
++        }
++    }
++
+     private static func liveFrame(of view: UIView, in window: UIWindow) -> CGRect? {
+         guard let layer = view.layer.presentation(), let root = window.layer.presentation() else { return nil }
+         return layer.convert(layer.bounds, to: root).integral
+diff --git a/AppleMusicReplica/Views/UniversalButton.swift b/AppleMusicReplica/Views/UniversalButton.swift
+index 88c9cc45..452dde48 100644
+--- a/AppleMusicReplica/Views/UniversalButton.swift
++++ b/AppleMusicReplica/Views/UniversalButton.swift
+@@ -127,7 +127,6 @@ struct UniversalButtonPair: View {
+ }
+ 
+ private let universalButtonRowInset: CGFloat = 8
+-private let floatingButtonInset = PageDotsPlacement.buttonInset
+ 
+ @MainActor
+ final class FloatingButtonFrame: ObservableObject {
+@@ -162,17 +161,19 @@ private struct FloatingUniversalButton: ViewModifier {
+     let action: () -> Void
+     @ObservedObject private var bar = MiniBarFrame.shared
+     @ObservedObject private var floating = FloatingButtonFrame.shared
+-    @State private var bottomY: CGFloat = 0
+-    @State private var laneMinX: CGFloat = 0
++    @State private var page: CGRect = .null
++    @State private var buttonHeight: CGFloat = 0
+ 
+-    private var lift: CGFloat {
+-        guard inTab, !bar.frame.isNull, bottomY > 0 else { return 0 }
+-        return max(0, bottomY - bar.frame.minY + 8 - floatingButtonInset)
++    private var insets: BottomStack.Insets? {
++        guard let lane = bar.lane, !page.isNull else { return nil }
++        let push = inTab ? PageDotsPlacement.push(pillMaxX: floating.dotsMaxX, laneMinX: page.minX + lane.minX) : 0
++        return BottomStack.insets(lane: lane, page: page, push: push)
+     }
+ 
+     func body(content: Content) -> some View {
+-        content
+-            .contentMargins(.bottom, 72 + lift, for: .scrollContent)
++        let insets = insets
++        return content
++            .contentMargins(.bottom, insets.map { $0.bottom + buttonHeight + PageDotsPlacement.gap } ?? 72, for: .scrollContent)
+             .overlay {
+                 VStack(spacing: 0) {
+                     Spacer(minLength: 0)
+@@ -184,17 +185,32 @@ private struct FloatingUniversalButton: ViewModifier {
+                                 .buttonStyle(.universal)
+                         }
+                     }
+-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingButtonFrame.shared.set($0) }
++                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
++                        FloatingButtonFrame.shared.set($0)
++                        buttonHeight = $0.height
++                    }
+                     .onDisappear { FloatingButtonFrame.shared.set(.null) }
+-                    .padding(.leading, inTab ? PageDotsPlacement.push(pillMaxX: floating.dotsMaxX, laneMinX: laneMinX + floatingButtonInset) : 0)
+-                    .padding(.horizontal, floatingButtonInset)
+-                    .padding(.bottom, floatingButtonInset + lift)
+-                }
+-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+-                    bottomY = $0.maxY
+-                    laneMinX = $0.minX
++                    .modifier(FloatingRowPlacement(insets: insets))
+                 }
+-                .ignoresSafeArea(.container, edges: inTab ? [] : .bottom)
++                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
++                .ignoresSafeArea(.container, edges: .bottom)
+             }
+     }
+ }
++
++private struct FloatingRowPlacement: ViewModifier {
++    let insets: BottomStack.Insets?
++
++    func body(content: Content) -> some View {
++        if let insets {
++            content
++                .padding(.leading, insets.leading)
++                .padding(.trailing, insets.trailing)
++                .padding(.bottom, insets.bottom)
++        } else {
++            content
++                .padding([.horizontal, .bottom])
++                .safeAreaPadding(.bottom)
++        }
++    }
++}
+diff --git a/scripts/tests/bottom-stack.test.sh b/scripts/tests/bottom-stack.test.sh
+new file mode 100755
+index 00000000..ad765811
+--- /dev/null
++++ b/scripts/tests/bottom-stack.test.sh
+@@ -0,0 +1,5 @@
++#!/bin/zsh
++cd "${0:A:h}/../.."
++tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
++swiftc -o "$tmpdir/bottom-stack-test" AppleMusicReplica/Views/BottomStack.swift AppleMusicReplica/Views/PageDotsPlacement.swift scripts/tests/bottom-stack/main.swift 2>&1 || exit 1
++"$tmpdir/bottom-stack-test"
+diff --git a/scripts/tests/bottom-stack/main.swift b/scripts/tests/bottom-stack/main.swift
+new file mode 100644
+index 00000000..c8df2d18
+--- /dev/null
++++ b/scripts/tests/bottom-stack/main.swift
+@@ -0,0 +1,70 @@
++import CoreGraphics
++import Foundation
++
++var failed = false
++func check(_ ok: Bool, _ what: String) {
++    print(ok ? "ok   \(what)" : "FAIL \(what)")
++    if !ok { failed = true }
++}
++func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.01 }
++
++struct Device {
++    let name: String
++    let size: CGSize
++    let barInset: CGFloat
++    let stackGap: CGFloat
++    let tabHeight: CGFloat
++    let bottomMargin: CGFloat
++}
++
++let devices = [
++    Device(name: "small, no home indicator", size: CGSize(width: 375, height: 667), barInset: 12, stackGap: 6, tabHeight: 49, bottomMargin: 0),
++    Device(name: "standard", size: CGSize(width: 390, height: 844), barInset: 21, stackGap: 8, tabHeight: 62, bottomMargin: 21),
++    Device(name: "Pro", size: CGSize(width: 402, height: 874), barInset: 22, stackGap: 8, tabHeight: 62, bottomMargin: 22),
++    Device(name: "Plus", size: CGSize(width: 430, height: 932), barInset: 25, stackGap: 9, tabHeight: 62, bottomMargin: 25),
++    Device(name: "Pro Max", size: CGSize(width: 440, height: 956), barInset: 26, stackGap: 10, tabHeight: 62, bottomMargin: 26),
++]
++
++let buttonHeight: CGFloat = 50
++let pill = PageDotsPlacement.pillSize(count: 2)
++
++for d in devices {
++    let screen = CGRect(origin: .zero, size: d.size)
++    let tab = CGRect(x: d.barInset, y: d.size.height - d.bottomMargin - d.tabHeight,
++                     width: d.size.width - 2 * d.barInset, height: d.tabHeight)
++    let bar = CGRect(x: d.barInset, y: tab.minY - d.stackGap - 48, width: tab.width, height: 48)
++
++    check(BottomStack.measuredGap(bar: bar, tabBar: tab).map { near($0, d.stackGap) } == true,
++          "\(d.name): the gap between music bar and tab bar is measured from the bars")
++    guard let lane = BottomStack.lane(bar: bar, tabBar: tab, screen: screen, remembered: nil) else {
++        check(false, "\(d.name): a lane above the music bar"); continue
++    }
++    let push = PageDotsPlacement.push(pillMaxX: lane.minX + pill.height, laneMinX: lane.minX)
++    let inset = BottomStack.insets(lane: lane, page: screen, push: push)
++    let button = CGRect(x: inset.leading, y: screen.maxY - inset.bottom - buttonHeight,
++                        width: screen.width - inset.leading - inset.trailing, height: buttonHeight)
++    check(near(bar.minY - button.maxY, tab.minY - bar.maxY),
++          "\(d.name): Import audio sits as far above the music bar as the music bar sits above the tab bar (got \(bar.minY - button.maxY) vs \(tab.minY - bar.maxY))")
++    check(near(button.maxX, bar.maxX), "\(d.name): Import audio's right edge lines up with the music bar's (got \(button.maxX) vs \(bar.maxX))")
++
++    let spot = PageDotsPlacement.spot(container: screen, lane: lane, button: button)
++    check(spot.degrees == 90, "\(d.name): settled on Settings the pill stands upright")
++    check(near(spot.center.x - pill.height / 2, bar.minX), "\(d.name): the upright pill's left edge lines up with the music bar's (got \(spot.center.x - pill.height / 2) vs \(bar.minX))")
++    check(near(spot.center.y, button.midY), "\(d.name): the pill is centered on Import audio's line")
++    check(near(button.minX - (spot.center.x + pill.height / 2), PageDotsPlacement.gap), "\(d.name): one gap between the pill and Import audio")
++
++    let flat = PageDotsPlacement.spot(container: screen, lane: lane, button: .null)
++    check(near(bar.minY - (flat.center.y + pill.height / 2), tab.minY - bar.maxY),
++          "\(d.name): on other pages the flat dots sit one stack gap above the music bar")
++
++    let docked = CGRect(x: tab.minX + 120, y: tab.minY + 7, width: 140, height: 48)
++    let dockedLane = BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: d.stackGap)
++    check(dockedLane.map { near($0.minX, tab.minX) && near($0.maxX, tab.maxX) && near($0.maxY, tab.minY - d.stackGap) } == true,
++          "\(d.name): with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it")
++
++    let tabOnly = BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: d.stackGap)
++    check(tabOnly.map { near($0.minX, tab.minX) && near($0.maxX, tab.maxX) && near($0.maxY, tab.minY - d.stackGap) } == true,
++          "\(d.name): with nothing playing the row lines up with the tab bar, one stack gap above it")
++}
++
++exit(failed ? 1 : 0)
+diff --git a/scripts/tests/page-dots.test.sh b/scripts/tests/page-dots.test.sh
+index e03402aa..3d6b9bac 100755
+--- a/scripts/tests/page-dots.test.sh
++++ b/scripts/tests/page-dots.test.sh
+@@ -2,5 +2,5 @@
+ cd "${0:A:h}/../.."
+ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+ out=$tmpdir/page-dots-test
+-swiftc -o "$out" AppleMusicReplica/Views/PageDotsPlacement.swift scripts/tests/page-dots/main.swift 2>&1 || exit 1
++swiftc -o "$out" AppleMusicReplica/Views/BottomStack.swift AppleMusicReplica/Views/PageDotsPlacement.swift scripts/tests/page-dots/main.swift 2>&1 || exit 1
+ "$out"
+diff --git a/scripts/tests/page-dots/main.swift b/scripts/tests/page-dots/main.swift
+index 69740f8e..ddb0f334 100644
+--- a/scripts/tests/page-dots/main.swift
++++ b/scripts/tests/page-dots/main.swift
+@@ -9,35 +9,36 @@ func check(_ ok: Bool, _ what: String) {
+ 
+ let pager = CGRect(x: 0, y: 0, width: 390, height: 844)
+ let bar = CGRect(x: 16, y: 700, width: 358, height: 56)
++let lane = BottomStack.Lane(minX: bar.minX, maxX: bar.maxX, maxY: bar.minY - 8)
+ let room = PageDotsPlacement.besideRoom
+ let settled = CGRect(x: 16 + room, y: 640, width: 358 - room, height: 50)
+ func shifted(_ dx: CGFloat) -> CGRect { settled.offsetBy(dx: dx, dy: 0) }
+ 
+-let home = PageDotsPlacement.spot(container: pager, bar: bar, button: .null)
++let home = PageDotsPlacement.spot(container: pager, lane: lane, button: .null)
+ check(abs(home.center.y - (700 - 8 - 11.5)) < 0.01, "with no floating button the dots sit just above the music bar")
+ check(abs(home.center.x - 195) < 0.01 && home.degrees == 0, "with no floating button the dots lie flat in the middle")
+ 
+-let there = PageDotsPlacement.spot(container: pager, bar: bar, button: settled)
++let there = PageDotsPlacement.spot(container: pager, lane: lane, button: settled)
+ check(there.degrees == 90, "on the page with the button the pill stands upright (got \(there.degrees))")
+ check(abs(there.center.x - (settled.minX - 8 - 11.5)) < 0.01, "the upright pill sits one gap left of the button")
+ check(abs(there.center.y - settled.midY) < 0.01, "the upright pill is centered on the button's line")
+ check(there.center.x - 11.5 >= 16 - 0.01, "the upright pill keeps the screen-edge inset")
+ 
+-let away = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(390))
++let away = PageDotsPlacement.spot(container: pager, lane: lane, button: shifted(390))
+ check(away == home, "a button one page away leaves the dots flat at home")
+ 
+-let half = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(195))
++let half = PageDotsPlacement.spot(container: pager, lane: lane, button: shifted(195))
+ check(abs(half.degrees - 45) < 0.01, "halfway through the swipe the pill is turned halfway (got \(half.degrees))")
+ check(abs(half.center.x - (home.center.x + there.center.x) / 2) < 0.5, "halfway through the swipe the pill is halfway to its spot")
+ 
+ for step in stride(from: 0.0, through: 1.0, by: 0.1) {
+-    let s = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(390 * (1 - step)))
++    let s = PageDotsPlacement.spot(container: pager, lane: lane, button: shifted(390 * (1 - step)))
+     let slid = (s.center.x - home.center.x) / (there.center.x - home.center.x)
+     if abs(slid - s.degrees / 90) > 0.001 { check(false, "turn and slide end together (at \(step): slid \(slid), turned \(s.degrees / 90))") }
+ }
+ check(true, "turn and slide move together the whole way")
+ 
+-let back = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(-195))
++let back = PageDotsPlacement.spot(container: pager, lane: lane, button: shifted(-195))
+ check(abs(back.degrees - 45) < 0.01, "swiping either way turns the pill by how far the button is from its spot")
+ 
+ let pill = PageDotsPlacement.pillSize(count: 3)
+@@ -50,11 +51,11 @@ let capsuleReach = (pill.width - pill.height) * cos(.pi / 4) + pill.height
+ check(abs(glass.boundingBoxOfPath.width - capsuleReach) < 0.5 && abs(glass.boundingBoxOfPath.height - capsuleReach) < 0.5 && capsuleReach <= turned.width, "mid-turn the glass is the pill's own outline, not a box around it")
+ check(!glass.contains(CGPoint(x: 1, y: 1)), "mid-turn the glass leaves the box corners empty")
+ 
+-let lane: CGFloat = 16
+-check(PageDotsPlacement.push(pillMaxX: nil, laneMinX: lane) == 0, "with no dots the button is full width")
+-check(PageDotsPlacement.push(pillMaxX: lane - 20, laneMinX: lane) == 0, "a pill far from the button leaves it full width")
+-check(PageDotsPlacement.push(pillMaxX: lane - PageDotsPlacement.gap, laneMinX: lane) == 0, "the button starts shrinking only when the pill reaches its gap")
+-check(abs(PageDotsPlacement.push(pillMaxX: lane + 5, laneMinX: lane) - (5 + PageDotsPlacement.gap)) < 0.01, "past the gap the pill pushes the button's edge along")
++let edge: CGFloat = 16
++check(PageDotsPlacement.push(pillMaxX: nil, laneMinX: edge) == 0, "with no dots the button is full width")
++check(PageDotsPlacement.push(pillMaxX: edge - 20, laneMinX: edge) == 0, "a pill far from the button leaves it full width")
++check(PageDotsPlacement.push(pillMaxX: edge - PageDotsPlacement.gap, laneMinX: edge) == 0, "the button starts shrinking only when the pill reaches its gap")
++check(abs(PageDotsPlacement.push(pillMaxX: edge + 5, laneMinX: edge) - (5 + PageDotsPlacement.gap)) < 0.01, "past the gap the pill pushes the button's edge along")
+ check(abs(PageDotsPlacement.push(pillMaxX: 16 + 23, laneMinX: 16) - room) < 0.01, "settled upright beside it, the button leaves exactly the pill and a gap")
+ 
+ exit(failed ? 1 : 0)
