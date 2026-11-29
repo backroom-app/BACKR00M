@@ -49,7 +49,7 @@ struct SongVideoSwitchButton: View {
 private struct TVCapsuleToggle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Image(systemName: "tv")
-            .font(.system(size: 13, weight: .semibold))
+            .font(.footnote.weight(.semibold))
             .foregroundStyle(.white)
             .frame(width: 34, height: 26)
             .background(Capsule().fill(configuration.isOn ? ModSettings.accent : Palette.controlBackground))

@@ -110,7 +110,6 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Mature-content answers for the age rating.
 
 ## Tooling
-- [ ] The gate's lint step fails on SongVideoSwitch.swift:52 (hard-coded 13 pt font, from edd53569); needs the song/music video row's owner.
 - [ ] Cold-read test of each handoff by a fresh Haiku.
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
