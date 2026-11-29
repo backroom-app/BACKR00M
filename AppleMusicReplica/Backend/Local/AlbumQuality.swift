@@ -125,15 +125,7 @@ enum AlbumQualityScanner {
 
     nonisolated private static func quality(of url: URL) async -> (label: String, detail: String)? {
         let asset = AVURLAsset(url: url)
-        guard let audio = (try? await asset.loadTracks(withMediaType: .audio))?.first,
-              let desc = (try? await audio.load(.formatDescriptions))?.first,
-              let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(desc)?.pointee else { return nil }
-        var format = AudioFileFormat(formatID: asbd.mFormatID, formatFlags: asbd.mFormatFlags,
-                                     bitsPerChannel: asbd.mBitsPerChannel, sampleRate: asbd.mSampleRate,
-                                     fileExtension: url.pathExtension)
-        if asbd.mFormatID == kAudioFormatFLAC, let data = try? Data(contentsOf: url, options: .alwaysMapped) {
-            format.flacSourceBits = FLACMetadata.bitsPerSample(data)
-        }
+        guard let format = await AudioFileFormat.read(url, asset: asset) else { return nil }
         if format.isLossless {
             let depth = format.bitDepth
             return (losslessLabel(sampleRate: format.sampleRate, bitDepth: depth ?? 0),

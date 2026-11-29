@@ -1,45 +1,38 @@
 test: scripts/tests/version-duplicates.test.sh
-time: 2026-11-29T05:31:28Z
-head: 3eda61bc4f61856646aa64bb62600ee951a0b4fd
+time: 2026-11-29T05:37:35Z
+head: c14affab1e37c1af93bf0685c07dd5f50f2a530c
 exit: 1
 failure:
-
-scripts/tests/version-duplicates/main.swift:23:25: error: 'Any' cannot be constructed because it has no accessible initializers
-21 | check(copies["a2"]?.isEmpty ?? true, "a song only on the regular and deluxe of one album gets no warning")
-22 | check(copies["b2"]?.isEmpty ?? true, "same song on the deluxe gets no warning")
-23 | check(copies["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy on a different album still warns, naming only that album")
-   |                         `- error: 'Any' cannot be constructed because it has no accessible initializers
-24 | check(copies["c1"]?.count == 2, "the other album still lists both Bully copies")
-25 | check(copies["m1"] == [], "a song twice in one album is still marked")
-
-scripts/tests/version-duplicates/main.swift:28:46: error: extra argument 'same' in call
-26 | let heard: Set<String> = ["a1|c1", "c1|a1"]
-27 | let bySound = VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 },
-28 |                                        same: { heard.contains("\($0)|\($1)") })
-   |                                              `- error: extra argument 'same' in call
-29 | check(bySound["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy the sound check confirms warns")
-30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
-
-scripts/tests/version-duplicates/main.swift:29:26: error: 'Any' cannot be constructed because it has no accessible initializers
-27 | let bySound = VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 },
-28 |                                        same: { heard.contains("\($0)|\($1)") })
-29 | check(bySound["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy the sound check confirms warns")
-   |                          `- error: 'Any' cannot be constructed because it has no accessible initializers
-30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
-31 | check(bySound["m1"] == nil, "same name twice in one album but different sound gets no warning")
-
-scripts/tests/version-duplicates/main.swift:30:26: error: 'Any' cannot be constructed because it has no accessible initializers
-28 |                                        same: { heard.contains("\($0)|\($1)") })
-29 | check(bySound["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy the sound check confirms warns")
-30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
-   |                          `- error: 'Any' cannot be constructed because it has no accessible initializers
-31 | check(bySound["m1"] == nil, "same name twice in one album but different sound gets no warning")
+scripts/tests/version-duplicates/main.swift:34:36: error: type 'VersionDuplicates' has no member 'recordings'
 32 | check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
-
-scripts/tests/version-duplicates/main.swift:32:91: error: extra argument 'same' in call
-30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
-31 | check(bySound["m1"] == nil, "same name twice in one album but different sound gets no warning")
-32 | check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
-   |                                                                                           `- error: extra argument 'same' in call
 33 |       "names and tags alone never make a duplicate")
-34 | exit(failed ? 1 : 0)
+34 | let recordings = VersionDuplicates.recordings(entries, release: release, same: { _, _ in true }).map(Set.init)
+   |                                    `- error: type 'VersionDuplicates' has no member 'recordings'
+35 | check(recordings.contains(["a1", "b1", "c1"]), "copies on other albums join one recording, carrying the deluxe copy along")
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+
+scripts/tests/version-duplicates/main.swift:34:102: error: generic parameter 'Element' could not be inferred
+32 | check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
+33 |       "names and tags alone never make a duplicate")
+34 | let recordings = VersionDuplicates.recordings(entries, release: release, same: { _, _ in true }).map(Set.init)
+   |                                                                                                      |- error: generic parameter 'Element' could not be inferred
+   |                                                                                                      `- note: explicitly specify the generic arguments to fix this issue
+35 | check(recordings.contains(["a1", "b1", "c1"]), "copies on other albums join one recording, carrying the deluxe copy along")
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+
+scripts/tests/version-duplicates/main.swift:38:41: error: type 'VersionDuplicates' has no member 'recordings'
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+37 | check(!recordings.contains { $0.contains("a2") }, "a song only on the regular and deluxe is no duplicate")
+38 | let heardRecordings = VersionDuplicates.recordings(entries, release: release, same: { heard.contains("\($0)|\($1)") }).map(Set.init)
+   |                                         `- error: type 'VersionDuplicates' has no member 'recordings'
+39 | check(heardRecordings == [["a1", "c1"]], "only copies the sound check confirms form a recording")
+40 | exit(failed ? 1 : 0)
+
+scripts/tests/version-duplicates/main.swift:38:124: error: generic parameter 'Element' could not be inferred
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+37 | check(!recordings.contains { $0.contains("a2") }, "a song only on the regular and deluxe is no duplicate")
+38 | let heardRecordings = VersionDuplicates.recordings(entries, release: release, same: { heard.contains("\($0)|\($1)") }).map(Set.init)
+   |                                                                                                                            |- error: generic parameter 'Element' could not be inferred
+   |                                                                                                                            `- note: explicitly specify the generic arguments to fix this issue
+39 | check(heardRecordings == [["a1", "c1"]], "only copies the sound check confirms form a recording")
+40 | exit(failed ? 1 : 0)

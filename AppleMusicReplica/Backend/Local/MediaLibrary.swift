@@ -663,6 +663,11 @@ extension MediaLibrary {
         let byTrack: [String: [VersionDuplicates.Entry]]
         let release: [String: Int]
 
+        var allEntries: [VersionDuplicates.Entry] {
+            var seen = Set<String>()
+            return byTrack.keys.sorted().flatMap { byTrack[$0] ?? [] }.filter { seen.insert($0.trackID).inserted }
+        }
+
         func entries(for tracks: [MediaItem]) -> [VersionDuplicates.Entry] {
             var seen = Set<String>()
             var entries: [VersionDuplicates.Entry] = []
@@ -691,6 +696,16 @@ extension MediaLibrary {
             }
         }
         return found
+    }
+
+    func duplicateRecordings() -> [[String]] {
+        guard !isScanning, hasScannedOnce else { return [] }
+        return albumIndex.recordings { SameRecording.known($0, $1) == true }
+    }
+
+    func uncheckedDuplicatePairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
+        guard !isScanning, hasScannedOnce else { return [] }
+        return albumIndex.allSoundPairs().filter { SameRecording.known($0.0.trackID, $0.1.trackID) == nil }
     }
 
     nonisolated static func duplicateCandidates(in albums: [LocalAlbum]) -> DuplicateCandidates {

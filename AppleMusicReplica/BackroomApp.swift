@@ -200,6 +200,7 @@ struct Backd00rApp: App {
                 ContentView()
                     .preferredColorScheme(.dark)
                     .emptiedFolderAlert()
+                    .duplicateOffer()
                     .fullScreenCover(isPresented: $showOnboarding) {
                         FirstLaunchView {
                             showOnboarding = false

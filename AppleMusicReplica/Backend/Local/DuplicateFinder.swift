@@ -39,4 +39,25 @@ enum DuplicateFinder {
     static func archiveCount(_ groups: [Group]) -> Int {
         groups.reduce(0) { $0 + $1.archive.count }
     }
+    struct Review: Sendable, Equatable {
+        let cards: [String]
+        private(set) var position = 0
+        private(set) var archived: [String] = []
+
+        init(_ groups: [Group]) {
+            cards = groups.flatMap(\.archive)
+        }
+
+        var current: String? { cards.indices.contains(position) ? cards[position] : nil }
+        var next: String? { cards.indices.contains(position + 1) ? cards[position + 1] : nil }
+        var done: Bool { position >= cards.count }
+        var shown: Int { min(position + 1, cards.count) }
+        var remaining: [String] { Array(cards.dropFirst(position)) }
+
+        mutating func decide(keep: Bool) {
+            guard let card = current else { return }
+            if !keep { archived.append(card) }
+            position += 1
+        }
+    }
 }

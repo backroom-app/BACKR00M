@@ -1,0 +1,12 @@
+test: scripts/tests/bar-follow.test.sh
+time: 2026-11-29T03:42:45Z
+head: 5b925f39fc48f37a4082020aa89749615938147d
+exit: 1
+failure:
+FAIL when the bar starts moving the dots stay where the bar is now (got (16.0, 760.0, 358.0, 40.0))
+FAIL following keeps going while the bar has not reached its end
+FAIL mid-move the dots use the bar's live spot, not its end spot (got (16.0, 760.0, 358.0, 40.0))
+FAIL still moving
+FAIL arrived; waits one more frame to be sure it stopped
+ok   stops following once the bar sits still at its end
+FAIL a bar whose move has not begun yet is not skipped ahead
