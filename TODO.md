@@ -80,8 +80,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 ## Settings
 - [x] Customization lives under General.
 - [x] Sheets use the system toolbar look (Nov 24).
-- [ ] (?) Release builds show an empty Modules list: on purpose since Nov 9 (App Store rule: no third-party modules listed in store builds). Now that both modules are on the Backroom account, list them in release too?
-- [ ] (?) Preview divider removed (Nov 23) and system chevron enforced; "delete option red with trash icon": which delete option?
+- [x] Release builds keep an empty Modules list (owner, Nov 28): users add modules by link.
+- [x] Preview divider removed, system chevron, delete option fine (owner, Nov 28).
 - [x] "Album artwork" page.
 - [x] Delete All Permanently is the bottom button; Regenerate Database replaces Manage Missing Songs.
 - [ ] (?) Metadata layout: option a or b?
