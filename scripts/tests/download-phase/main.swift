@@ -40,5 +40,10 @@ expect(AlbumDownloadSummary.shown(started: .estimating, [.notDownloaded]), .esti
 expect(AlbumDownloadSummary.shown(started: nil, [.offline, .notDownloaded]), .idle, "an album not started shows what is on the phone")
 expect(AlbumDownloadSummary.shown(started: .idle, [.offline, .offline]), .idle, "removed downloads show the arrow until the files are gone")
 
+expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .idle), nil, "every song failed: the arrow comes back instead of a stuck ring")
+expect(AlbumDownloadSummary.started(.estimating, from: .downloading, to: .downloaded), nil, "songs copied in a blink show the check")
+expect(AlbumDownloadSummary.started(.estimating, from: .idle, to: .idle), .estimating, "the spinner holds until the first song starts")
+expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .downloading), .downloading, "the ring holds while songs download")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: download phase")

@@ -64,6 +64,10 @@ enum AlbumDownloadSummary {
         return started
     }
 
+    static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase? {
+        old == .downloading && new != .downloading ? nil : started
+    }
+
     static func fraction(_ statuses: [TrackDownloadStatus]) -> Double {
         let counted = Self.counted(statuses)
         guard !counted.isEmpty else { return 1 }
