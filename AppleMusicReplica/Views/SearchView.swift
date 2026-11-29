@@ -106,12 +106,13 @@ struct SearchView: View {
                     availableHeight = $0.height
                     availableWidth = $0.width
                     contentTop = $0.minY
-                    readMiniBarTop()
+                    if pulling != .edge, !dissolving { readMiniBarTop() }
                 }
                 .overlay(alignment: .top) {
             searchGlass
                 .padding(.horizontal, 12)
                 .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
+                    guard pulling != .edge, !dissolving else { return }
                     TouchLog.log("search glass top \(top) content top \(Int(contentTop)) focused \(searchFocused) keyboard top \(Int(min(keyboardTop, 9999)))")
                 }
             .frame(maxWidth: .infinity, alignment: .top)
@@ -438,13 +439,16 @@ struct SearchView: View {
     }
 
     private func readMiniBarTop() {
-        guard let bar = Self.visiblePopupBar() else {
+        let started = CACurrentMediaTime()
+        let found = Self.visiblePopupBar()
+        let cost = Int((CACurrentMediaTime() - started) * 1000)
+        guard let bar = found else {
             miniBarTop = .infinity
-            TouchLog.log("search mini bar none")
+            TouchLog.log("search mini bar none (\(cost) ms)")
             return
         }
         miniBarTop = bar.convert(bar.bounds, to: nil).minY
-        TouchLog.log("search mini bar top \(Int(miniBarTop)) content top \(Int(contentTop))")
+        TouchLog.log("search mini bar top \(Int(miniBarTop)) content top \(Int(contentTop)) (\(cost) ms)")
     }
 
     private func press(_ action: () -> Void) {
