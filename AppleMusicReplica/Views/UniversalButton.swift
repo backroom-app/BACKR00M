@@ -160,6 +160,21 @@ extension View {
         })
     }
 
+    func floatingCircleButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
+        modifier(FloatingBottomRow(inTab: true, contentEndsAbove: false) {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                Button(action: action) {
+                    Image(systemName: systemImage)
+                        .font(.title3.weight(.semibold))
+                        .frame(width: 40, height: 40)
+                }
+                .buttonStyle(.universalCircle)
+                .accessibilityLabel(label)
+            }
+        })
+    }
+
     func floatingRowBelowContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
         modifier(FloatingBottomRow(inTab: false, contentEndsAbove: true, row: row))
     }

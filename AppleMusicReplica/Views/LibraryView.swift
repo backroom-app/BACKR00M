@@ -112,6 +112,26 @@ final class LibraryAlbumsFeed: ObservableObject {
     }
 }
 
+private struct LibraryEditItem: View {
+    @ObservedObject var chrome: LibraryChromeState
+    @Binding var editing: Bool
+    let fadeSeconds: Double
+
+    var body: some View {
+        Button {
+            withAnimation(.smooth(duration: 0.3)) { editing.toggle() }
+            TouchLog.log("library pins edit \(editing ? "began" : "ended")")
+        } label: {
+            Image(systemName: editing ? "checkmark" : "pencil")
+        }
+        .circularEllipsisChrome()
+        .accessibilityLabel(editing ? "Finish Editing" : "Edit")
+        .opacity(chrome.hidden && !editing ? 0 : 1)
+        .opacity(chrome.searchCovering ? 0 : 1)
+        .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
+    }
+}
+
 private struct LibraryImportErrorText: View {
     @ObservedObject private var library = MediaLibrary.shared
 
@@ -126,7 +146,6 @@ struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
     @State private var libraryPage = 0
-    @ObservedObject private var mod = ModSettings.shared
     // Timed chrome (matches Apple: fixed-length fade fired by scroll start —
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
     // immediately (easeInOut's slow attack reads as holding then flipping).
@@ -144,14 +163,12 @@ struct LibraryView: View {
     /// here subscribes LibraryView to every fade flip, which is the stall.
     private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
-    @State private var pendingMerge: PendingAlbumMerge?
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     private let pullSearchDistance: CGFloat = 60
     private let library = MediaLibrary.shared
     @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.verticalSizeClass) private var vSize
     // ALBUM MENU: the grid cells get Apple's long-press album menu (play /
     // play next / play last / shuffle / playlist / share), so the view needs
     // the live player and the same deferred playlist-add sheet SearchView
@@ -164,12 +181,6 @@ struct LibraryView: View {
     private let player = MusicBackend.shared.player
     private let downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
-    /// REAL grid content width, measured on the LazyVGrid itself. UIScreen
-    /// width is not it: landscape safe-area insets (~47pt/side) shrink the
-    /// grid below the screen, and a screen-derived tile then overflowed its
-    /// flexible column — the "albums overlap" in landscape. Zero until the
-    /// first layout pass.
-    @State private var gridWidth: CGFloat = 0
     @State private var zoomGrid = AlbumZoomGrid()
 
     var body: some View {
@@ -207,9 +218,15 @@ struct LibraryView: View {
                     LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
+                if libraryPage == 0 {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        LibraryEditItem(chrome: chrome, editing: $editingPins, fadeSeconds: fadeSeconds)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
             }
+            .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .albumDeleteAlerts($albumPendingDeletion)
-            .albumMergeAlert($pendingMerge)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
@@ -223,39 +240,26 @@ struct LibraryView: View {
     private var libraryScroll: some View {
         ScrollView {
             VStack(spacing: 0) {
-                navRows
-                albumsSection
+                if library.albums.isEmpty {
+                    emptyAlbumsHint
+                }
+                LibraryHome(editing: editingPins, zoomGrid: zoomGrid, onAddToPlaylist: presentAddToPlaylist,
+                            onDelete: { albumPendingDeletion = $0 })
             }
             .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
         }
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
         .modifier(fadesTitle)
+        .floatingCircleButton(systemImage: FavoriteSymbol.state(true), label: "Favorites") { showFavorites = true }
     }
 
     private var fadesTitle: LibraryTitleScrollFade {
         LibraryTitleScrollFade(chrome: chrome, trigger: fadeTriggerPts, seconds: fadeSeconds)
     }
 
-    // MARK: - nav rows (Playlists / Artists / Albums / Songs / Favorites)
-
-    /// The five rows in the owner's order (Edit in the toolbar reorders them).
-    @FileStorage("amr.libraryRowOrder.v1") private var rowOrderRaw = LibraryRow.defaultOrder
-    @FileStorage("amr.albumSort.v1") private var albumSortRaw = AlbumSort.recentlyAdded.rawValue
-    @FileStorage("amr.albumCustomOrder.v1") private var albumOrderRaw = "[]"
-    @State private var editingAlbums = false
-    @ObservedObject private var coverColors = CoverColors.shared
-    private var albumSort: Binding<AlbumSortChoice> {
-        Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
-    }
-    private static let foldedAlbums = VersionedMemo<[LocalAlbum]>()
-    private var shownAlbums: [LocalAlbum] {
-        let folded = Self.foldedAlbums.value(version: LibraryState.shared.contentVersion) {
-            AlbumVersions.folded(library.recentAlbums)
-        }
-        return AlbumOrder.arrange(folded, choice: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
-    }
-    private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
+    @State private var editingPins = false
+    @State private var showFavorites = false
 
     private func openSearch() {
         let page = NavigationStack { SearchView().toolbar(.hidden, for: .navigationBar) }
@@ -275,135 +279,6 @@ struct LibraryView: View {
         }
     }
 
-    @ViewBuilder
-    private var navRows: some View {
-        if editingAlbums {
-            ReorderGrid(items: rowOrder, columns: [GridItem(.flexible(), spacing: 0)], spacing: 0,
-                        onReorder: { rowOrderRaw = $0.joined(separator: ",") }) { row in
-                navRowContent(icon: row.icon, label: row.title, reordering: true)
-                    .background(Color.black)
-            }
-        } else {
-            navLinks
-        }
-    }
-
-    private var navLinks: some View {
-        VStack(spacing: 0) {
-            ForEach(rowOrder) { row in
-                // Every row Apple Music's Library tab owns pushes a real list.
-                NavigationLink {
-                    switch row {
-                    case .playlists: PlaylistsView()
-                    case .artists: LibraryArtistsView()
-                    case .albums: LibraryAlbumsView()
-                    case .songs: LibrarySongsView()
-                    case .favorites: FavoritesView()
-                    }
-                } label: {
-                    navRowContent(icon: row.icon, label: row.title)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func navButton(icon: String, label: String) -> some View {
-        Button(action: {}) {
-            navRowContent(icon: icon, label: label)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func navRowContent(icon: String, label: String, withDivider: Bool = true, reordering: Bool = false) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                // ALL FIVE icons: 22pt regular (trace boxes ~66px @3x);
-                // 44pt touch zone centered on the glyph
-                Image(systemName: icon)
-                    .font(.system(size: 22))
-                    .foregroundStyle(mod.accentColor)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-                    .padding(.leading, 10) // glyph left edge lands x21
-                // label LEFT-ALIGNED right after the icon (trace x62.33),
-                // vertically CENTERED against the icon glyph: the label
-                // box is a full 44pt-tall box (like the icon), so both
-                // glyphs sit on the row's vertical center line
-                Text(label)
-                    .font(.system(size: 17))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 160, height: 44, alignment: .leading)
-                    .padding(.leading, 7)
-                Spacer(minLength: 0)
-                // arrow box 21x36 px = 7x12
-                Image(systemName: reordering ? "line.3.horizontal" : "chevron.right")
-                    .font(.system(size: 13.66, weight: .semibold))
-                    .foregroundStyle(Palette.secondaryText)
-                    .frame(width: 7, height: 12)
-                    .offset(y: 1.0 / 3.0) // trace: glyph sits 1px (1/3pt) below the 12pt box centre
-                    .padding(.trailing, 23.67) // arrow right edge 367.33pt
-            }
-            .frame(height: 51) // 52pt row pitch incl. 1pt divider
-            if withDivider {
-                // divider: 1pt (42,42,43)=#2A2A2B, x61 -> 374 (w313)
-                Rectangle()
-                    .fill(Palette.separator)
-                    .frame(height: 1)
-                    .padding(.leading, 61)
-                    .padding(.trailing, 16)
-            }
-        }
-    }
-
-    // MARK: - Albums (local library)
-
-    private var albumsSection: some View {
-        VStack(spacing: 0) {
-            // gap Downloads divider(361) -> header box top(391) = 30
-            LibraryAlbumsHeader(choice: albumSort, editing: $editingAlbums,
-                                onBeginEditing: { albumOrderRaw = AlbumOrder.encode(shownAlbums.map(\.id)); albumSortRaw = AlbumSort.custom.rawValue },
-                                onReload: { Task { await library.refresh(forceScan: true) } })
-            .padding(.top, 25.0)
-            .padding(.horizontal, 20.0)
-
-            if library.albums.isEmpty {
-                emptyAlbumsHint
-            } else if editingAlbums {
-                ReorderGrid(items: shownAlbums, columns: gridColumns, spacing: MediaGrid.gap,
-                                 onReorder: { albumOrderRaw = AlbumOrder.encode($0) },
-                                 onMerge: { dragged, into in pendingMerge = PendingAlbumMerge(dragged: dragged, into: into) }) { album in
-                    albumCell(album)
-                }
-                .padding(.top, 13.0)
-                .padding(.horizontal, 20.0)
-            } else {
-                LazyVGrid(columns: gridColumns, spacing: MediaGrid.gap) {
-                    ForEach(shownAlbums) { album in
-                        albumCell(album, zoom: zoomGrid)
-                            .logsTileLifecycle(album.title)
-                        // UI lift, not an image card: no custom preview (the
-                        // platter rounds it like a photo). The lift silhouette
-                        // is squared so the art's top corners read square.
-                        .contentShape(.contextMenuPreview, Rectangle())
-                        .contextMenu {
-                            LocalAlbumMenu(album: album, onAddToPlaylist: presentAddToPlaylist,
-                                           onDelete: { albumPendingDeletion = $0 })
-                        }
-                        .plainMenuTint()
-                    }
-                }
-                // Measured BEFORE the padding modifiers: this reports the grid
-                // content width the flexible columns actually divide up.
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
-                .padding(.top, 13.0)
-                .padding(.horizontal, 20.0)
-            }
-        }
-        .albumZoomProbe(zoomGrid)
-        .task(id: LibraryState.shared.contentVersion) { coverColors.warm(shownAlbums.map(\.artworkURL)) }
-    }
-
     private var emptyAlbumsHint: some View {
         VStack(spacing: 6) {
             Text("No music yet")
@@ -420,42 +295,7 @@ struct LibraryView: View {
         .padding(.horizontal, 32)
     }
 
-    /// Albums grid density from Settings (2, 3 or 4 columns). Landscape
-    /// (compact height) doubles it (cap 6). Labels follow tile size:
-    /// landscape 4-wide tiles are ~190pt and keep names; portrait 4-wide
-    /// ~78pt tiles keep mini names too.
-    private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
-    private var effectiveColumnCount: Int {
-        vSize == .compact ? min(gridColumnCount * 2, 6) : gridColumnCount
-    }
-    private var gridColumns: [GridItem] {
-        Array(
-            repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .topLeading),
-            count: effectiveColumnCount
-        )
-    }
-    private var albumCellWidth: CGFloat {
-        // Measure the grid, never the screen: the columns are `.flexible()`, so
-        // the tile must be exactly the width SwiftUI hands the column. The
-        // screen fallback only covers the first pass (gridWidth == 0).
-        let spacing = MediaGrid.gap * CGFloat(effectiveColumnCount - 1)
-        let available = gridWidth > 1 ? gridWidth : (UIScreen.main.bounds.width - 40.0)
-        return (available - spacing) / CGFloat(effectiveColumnCount)
-    }
-
-    private func albumCell(_ album: LocalAlbum, zoom: AlbumZoomGrid? = nil) -> some View {
-        // 4-column portrait tiles (~78pt) keep mini names; hide only below 70pt.
-        LibraryAlbumCell(album: album, width: albumCellWidth, showLabels: albumCellWidth >= 70, zoom: zoom)
-    }
-
     // MARK: - Album cell context menu (long-press)
-
-    /// Play (or shuffle-play) an album's tracks in order — same semantics as
-    /// the album view's own start (shuffle reorders the queue, then a random
-    /// first track lands).
-    private func start(_ tracks: [MediaItem], shuffled: Bool) {
-        StartPlayback.album(tracks, shuffled: shuffled)
-    }
 
     /// Presenting a sheet from inside a `.contextMenu` action is unreliable
     /// on iOS — the menu's own dismissal cancels same-tick presentation.
@@ -464,40 +304,6 @@ struct LibraryView: View {
     private func presentAddToPlaylist(_ items: [MediaItem]) {
         DispatchQueue.main.async {
             pendingAdd = PendingPlaylistAdd(items: items)
-        }
-    }
-}
-
-
-/// The Library tab's five rows (owner: reorderable from the toolbar's Edit).
-enum LibraryRow: String, CaseIterable, Identifiable {
-    case playlists, artists, albums, songs, favorites
-    var id: String { rawValue }
-    static let defaultOrder = allCases.map(\.rawValue).joined(separator: ",")
-    /// Stored order, healed: unknown keys dropped, missing rows appended.
-    static func order(from raw: String) -> [LibraryRow] {
-        var rows: [LibraryRow] = []
-        for key in raw.split(separator: ",") {
-            if let row = LibraryRow(rawValue: String(key)), !rows.contains(row) { rows.append(row) }
-        }
-        return rows + allCases.filter { !rows.contains($0) }
-    }
-    var title: String {
-        switch self {
-        case .playlists: "Playlists"
-        case .artists: "Artists"
-        case .albums: "Albums"
-        case .songs: "Songs"
-        case .favorites: "Favorites"
-        }
-    }
-    var icon: String {
-        switch self {
-        case .playlists: "music.note.list"
-        case .artists: "music.mic"
-        case .albums: "square.stack"
-        case .songs: "music.note"
-        case .favorites: "star"
         }
     }
 }

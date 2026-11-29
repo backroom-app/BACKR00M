@@ -372,6 +372,7 @@ struct LocalAlbumMenu: View {
             }
             Button { start(shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
             Divider()
+            PinMenuItem(pin: LibraryPin(kind: .album, key: album.id), spot: .pin)
             Button { onAddToPlaylist(album.tracks) } label: {
                 Label("Add to Playlist…", systemImage: "text.badge.plus")
             }
@@ -405,6 +406,7 @@ struct LocalAlbumMenu: View {
             }
             Divider()
             Button(role: .destructive) { onDelete(album) } label: { DeleteFromLibraryLabel() }
+            PinMenuItem(pin: LibraryPin(kind: .album, key: album.id), spot: .unpin)
         }
     }
 }

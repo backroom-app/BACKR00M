@@ -37,8 +37,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [ ] Toolbar spacing differs by screen.
-- [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
+- [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots.
 - [x] Bottom stack (owner, Nov 29, 1b4506f6): Import audio + dots line up with the music bar's edges and sit the same gap above it as the music bar above the tab bar, every phone size (shared BottomStack, gate). Owner checked Nov 29 ("looks great").
+- [ ] (?) Pinned Library (owner, Nov 29): Library page is now fixed sections (Pinned 4x2, Playlists, Recently Added, Artists, Songs in sideways pages of 4), each with See All; pencil turns into a checkmark and lets you drag albums, playlists and artists into Pinned; Pin/Unpin in album, playlist and artist menus; blue Favorites circle bottom right; sort only in Albums See All; "Regenerate Database" is now "Reload Library". Not built yet: the circle turning into the Import audio pill while swiping to Settings. Owner to check on phone.
 - [ ] (?) Duplicate Finder (owner via ab-17, Nov 29): built (04c113fc): launch half sheet (Review / Keep Best), swipe review cards. Since then: no more false "No duplicates" right after launch; fade above the sheet's buttons, bottom spacing like Lyric Meanings, sheet stays half height, cards follow the finger any direction, success buzz; the Queue › Duplicates page is the same design full screen; a copy swiped right stays safe from Keep Best and is remembered after the app is closed (chosen by the go-between chat ab-17 for the owner; sample songs forget on relaunch). Sample songs are switched on on the owner's phone. Owner to check on phone; the Keep/Archive badge on the card is a placeholder until the owner shows a storage cleaner app's look.
 
 ## Lyrics

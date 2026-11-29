@@ -21,29 +21,13 @@ extension AlbumOrder {
     }
 }
 
-struct LibraryAlbumsHeader: View {
+struct LibraryAlbumsTools: View {
     @Binding var choice: AlbumSortChoice
     @Binding var editing: Bool
     let onBeginEditing: () -> Void
-    let onReload: () -> Void
-    @State private var toolsHidden = false
 
     var body: some View {
-        HStack(spacing: 18) {
-            Text(choice.sort == .recentlyAdded ? AlbumSort.recentlyAdded.label : "Albums")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(.white)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    guard !editing else { return }
-                    withAnimation(.smooth(duration: 0.25)) { toolsHidden.toggle() }
-                }
-            Spacer()
-            if !toolsHidden || editing {
-                tools
-                    .transition(.opacity.combined(with: .scale(scale: 0.8)))
-            }
-        }
+        tools
     }
 
     @ViewBuilder
@@ -78,9 +62,6 @@ struct LibraryAlbumsHeader: View {
                 }
                 TouchLog.log("library album edit \(editing ? "began" : "ended")")
             }
-            HeaderTrailingIcon(systemName: "arrow.clockwise", action: onReload)
-                .opacity(editing ? 0.3 : 1)
-                .disabled(editing)
         }
     }
 }

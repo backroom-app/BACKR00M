@@ -290,6 +290,8 @@ struct LibraryArtistsView: View {
                             }
                             .contentShape(Rectangle())
                         }
+                        .contextMenu { ArtistMenu(name: row.name) }
+                        .plainMenuTint()
                         .listRowBackground(Color.clear)
                     }
                 }
@@ -308,11 +310,23 @@ struct LibraryArtistsView: View {
 
 // MARK: - Albums
 
-/// The full album grid (Library's "Recently Added" shows a subset, newest
-/// first) — this view is ALL albums, alphabetized, zooming into the same
-/// LocalAlbumView the grid does.
 struct LibraryAlbumsView: View {
     private let state = LibraryState.shared
+    @FileStorage("amr.albumSort.v1") private var albumSortRaw = AlbumSort.recentlyAdded.rawValue
+    @FileStorage("amr.albumCustomOrder.v1") private var albumOrderRaw = "[]"
+    @State private var editing = false
+    @State private var pendingMerge: PendingAlbumMerge?
+    @ObservedObject private var coverColors = CoverColors.shared
+    private static let foldedAlbums = VersionedMemo<[LocalAlbum]>()
+    private var albumSort: Binding<AlbumSortChoice> {
+        Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
+    }
+    private var shownAlbums: [LocalAlbum] {
+        let folded = Self.foldedAlbums.value(version: state.contentVersion) {
+            AlbumVersions.folded(MediaLibrary.shared.recentAlbums)
+        }
+        return AlbumOrder.arrange(folded, choice: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
+    }
     @ObservedObject private var mod = ModSettings.shared
     @State private var zoomGrid = AlbumZoomGrid()
     @Environment(\.verticalSizeClass) private var vSize
@@ -348,11 +362,21 @@ struct LibraryAlbumsView: View {
     }
 
     var body: some View {
-        let sortedAlbums = LibraryListsMemo.shared.albumIDsByTitle(state).compactMap { state.album($0) }
+        let sortedAlbums = shownAlbums
         return Group {
             if sortedAlbums.isEmpty {
                 ContentUnavailableView("No Albums", systemImage: "square.stack",
                                        description: Text("Import music to see albums here."))
+            } else if editing {
+                ScrollView {
+                    ReorderGrid(items: sortedAlbums, columns: gridColumns, spacing: MediaGrid.gap,
+                                onReorder: { albumOrderRaw = AlbumOrder.encode($0) },
+                                onMerge: { dragged, into in pendingMerge = PendingAlbumMerge(dragged: dragged, into: into) }) { album in
+                        LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                }
             } else {
                 let firstAlbumID = sortedAlbums.first?.id
                 ScrollView {
@@ -388,7 +412,17 @@ struct LibraryAlbumsView: View {
         }
         .background(Color.black)
         .albumDeleteAlerts($removeSaved)
+        .albumMergeAlert($pendingMerge)
         .sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                LibraryAlbumsTools(choice: albumSort, editing: $editing, onBeginEditing: {
+                    albumOrderRaw = AlbumOrder.encode(shownAlbums.map(\.id))
+                    albumSortRaw = AlbumSort.custom.rawValue
+                })
+            }
+        }
+        .task(id: state.contentVersion) { coverColors.warm(shownAlbums.map(\.artworkURL)) }
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
         .usesToolbarBackgroundSetting()

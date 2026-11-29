@@ -43,11 +43,11 @@ struct QueueFileRows: View {
             regenerateRows
         }
         .buttonStyle(.plain)
-        .alert("Regenerate Database?", isPresented: $confirmRegenerate) {
-            Button("Regenerate", role: .destructive) { regenerate() }
+        .alert("Reload Library?", isPresented: $confirmRegenerate) {
+            Button("Reload", role: .destructive) { regenerate() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Re-reads every audio file's tags from scratch and rebuilds Library Database.json. Albums already on screen stay visible while the background scan runs.")
+            Text("Reads every song's details again from its file. Your albums stay on screen while it runs.")
         }
         .tint(.primary)
         .alert("Database", isPresented: Binding(
@@ -88,7 +88,7 @@ struct QueueFileRows: View {
         Button {
             confirmRegenerate = true
         } label: {
-            StatsRow(icon: "arrow.clockwise", title: "Regenerate Database") {
+            StatsRow(icon: "arrow.clockwise", title: "Reload Library") {
                 if !missingTracks.isEmpty { Text("\(missingTracks.count) missing") }
             }
         }

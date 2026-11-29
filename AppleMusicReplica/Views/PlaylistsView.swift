@@ -31,6 +31,8 @@ struct PlaylistsView: View {
                         playlistCell(id)
                     }
                     .buttonStyle(.plain)
+                    .contextMenu { PlaylistMenu(id: id.uuidString) }
+                    .plainMenuTint()
                 }
             }
             .padding(.horizontal, 21.33)
