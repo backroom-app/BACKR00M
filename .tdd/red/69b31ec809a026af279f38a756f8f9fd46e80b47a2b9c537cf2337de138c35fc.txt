@@ -1,17 +1,45 @@
 test: scripts/tests/version-duplicates.test.sh
-time: 2026-11-29T04:57:43Z
-head: 8f83361e9a5f82c2d60d3f5cc1aa2905232f4fc8
+time: 2026-11-29T05:31:28Z
+head: 3eda61bc4f61856646aa64bb62600ee951a0b4fd
 exit: 1
 failure:
-/var/folders/mg/z_3g4h6j3k1b8xd01dj5g1pw0000gq/T/version-duplicates.swift:33:23: warning: code after 'return' will never be executed
-31 | 
-32 |     private static func sameRelease(_ a: String, _ b: String, _ release: [String: Int]) -> Bool {
-33 |         return false; guard let left = release[a] else { return false }
-   |                       `- warning: code after 'return' will never be executed
-34 |         return left == release[b]
-35 |     }
-FAIL: a song only on the regular and deluxe of one album gets no warning
-FAIL: same song on the deluxe gets no warning
-FAIL: a copy on a different album still warns, naming only that album
-ok: the other album still lists both Bully copies
-ok: a song twice in one album is still marked
+
+scripts/tests/version-duplicates/main.swift:23:25: error: 'Any' cannot be constructed because it has no accessible initializers
+21 | check(copies["a2"]?.isEmpty ?? true, "a song only on the regular and deluxe of one album gets no warning")
+22 | check(copies["b2"]?.isEmpty ?? true, "same song on the deluxe gets no warning")
+23 | check(copies["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy on a different album still warns, naming only that album")
+   |                         `- error: 'Any' cannot be constructed because it has no accessible initializers
+24 | check(copies["c1"]?.count == 2, "the other album still lists both Bully copies")
+25 | check(copies["m1"] == [], "a song twice in one album is still marked")
+
+scripts/tests/version-duplicates/main.swift:28:46: error: extra argument 'same' in call
+26 | let heard: Set<String> = ["a1|c1", "c1|a1"]
+27 | let bySound = VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 },
+28 |                                        same: { heard.contains("\($0)|\($1)") })
+   |                                              `- error: extra argument 'same' in call
+29 | check(bySound["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy the sound check confirms warns")
+30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
+
+scripts/tests/version-duplicates/main.swift:29:26: error: 'Any' cannot be constructed because it has no accessible initializers
+27 | let bySound = VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 },
+28 |                                        same: { heard.contains("\($0)|\($1)") })
+29 | check(bySound["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy the sound check confirms warns")
+   |                          `- error: 'Any' cannot be constructed because it has no accessible initializers
+30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
+31 | check(bySound["m1"] == nil, "same name twice in one album but different sound gets no warning")
+
+scripts/tests/version-duplicates/main.swift:30:26: error: 'Any' cannot be constructed because it has no accessible initializers
+28 |                                        same: { heard.contains("\($0)|\($1)") })
+29 | check(bySound["a1"] == [.init(sourceID: "c1", albumTitle: "Other Album")], "a copy the sound check confirms warns")
+30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
+   |                          `- error: 'Any' cannot be constructed because it has no accessible initializers
+31 | check(bySound["m1"] == nil, "same name twice in one album but different sound gets no warning")
+32 | check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
+
+scripts/tests/version-duplicates/main.swift:32:91: error: extra argument 'same' in call
+30 | check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the copy that sounds the same is listed")
+31 | check(bySound["m1"] == nil, "same name twice in one album but different sound gets no warning")
+32 | check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
+   |                                                                                           `- error: extra argument 'same' in call
+33 |       "names and tags alone never make a duplicate")
+34 | exit(failed ? 1 : 0)
