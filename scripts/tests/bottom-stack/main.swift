@@ -40,7 +40,10 @@ for d in devices {
         check(false, "\(d.name): a lane above the music bar"); continue
     }
     let push = PageDotsPlacement.push(pillMaxX: lane.minX + pill.height, laneMinX: lane.minX)
-    let inset = BottomStack.insets(lane: lane, page: screen, push: push)
+    let settled: BottomStack.Insets? = BottomStack.insets(lane: lane, page: screen, push: push)
+    guard let inset = settled else {
+        check(false, "\(d.name): the row is placed from a lane that fits the screen"); continue
+    }
     let button = CGRect(x: inset.leading, y: screen.maxY - inset.bottom - buttonHeight,
                         width: screen.width - inset.leading - inset.trailing, height: buttonHeight)
     check(near(bar.minY - button.maxY, tab.minY - bar.maxY),
@@ -66,5 +69,23 @@ for d in devices {
     check(tabOnly.map { near($0.minX, tab.minX) && near($0.maxX, tab.maxX) && near($0.maxY, tab.minY - d.stackGap) } == true,
           "\(d.name): with nothing playing the row lines up with the tab bar, one stack gap above it")
 }
+
+let upright = CGRect(x: 0, y: 0, width: 390, height: 844)
+let sideways = CGRect(x: 0, y: 0, width: 844, height: 390)
+let uprightLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
+let sidewaysLane = BottomStack.Lane(minX: 102, maxX: 742, maxY: 262)
+
+func placed(_ lane: BottomStack.Lane, on page: CGRect) -> BottomStack.Insets? {
+    BottomStack.insets(lane: lane, page: page, push: 0)
+}
+
+check(placed(uprightLane, on: upright) != nil, "an upright lane places the row on an upright screen")
+check(placed(sidewaysLane, on: sideways) != nil, "a sideways lane places the row on a sideways screen")
+check(placed(sidewaysLane, on: upright) == nil,
+      "right after turning back upright, the sideways bar position is not used (it left no room for the list)")
+check(placed(uprightLane, on: sideways) == nil,
+      "right after turning sideways, the upright bar position is not used")
+check(placed(BottomStack.Lane(minX: 21, maxX: 823, maxY: -172), on: upright) == nil,
+      "a half-turned bar position above the top of the screen is not used")
 
 exit(failed ? 1 : 0)

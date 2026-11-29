@@ -30,8 +30,9 @@ enum BottomStack {
         return Lane(minX: top.minX, maxX: top.maxX, maxY: top.minY - gap)
     }
 
-    static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets {
-        Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
+    static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets? {
+        guard lane.maxX <= page.width + 0.5, lane.maxY <= page.maxY + 0.5, lane.maxY > page.minY else { return nil }
+        return Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
     }
 
     private static func shown(_ frame: CGRect) -> Bool {

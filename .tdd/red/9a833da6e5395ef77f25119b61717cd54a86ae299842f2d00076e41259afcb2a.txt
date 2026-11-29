@@ -1,45 +1,45 @@
 test: scripts/tests/bottom-stack.test.sh
-time: 2026-11-29T05:59:38Z
-head: a5011414d8bfdfdbe67c221e54ea75cf8deab77b
+time: 2026-11-29T08:04:08Z
+head: aa92a6c05fa3c28c1d20e3d8340dd76f008f03a3
 exit: 1
 failure:
-FAIL standard: the gap between music bar and tab bar is measured from the bars
-ok   standard: Import audio sits as far above the music bar as the music bar sits above the tab bar (got 8.0 vs 8.0)
-FAIL standard: Import audio's right edge lines up with the music bar's (got 374.0 vs 369.0)
-ok   standard: settled on Settings the pill stands upright
-FAIL standard: the upright pill's left edge lines up with the music bar's (got 16.0 vs 21.0)
 ok   standard: the pill is centered on Import audio's line
 ok   standard: one gap between the pill and Import audio
 ok   standard: on other pages the flat dots sit one stack gap above the music bar
-FAIL standard: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
-FAIL standard: with nothing playing the row lines up with the tab bar, one stack gap above it
-FAIL Pro: the gap between music bar and tab bar is measured from the bars
+ok   standard: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
+ok   standard: with nothing playing the row lines up with the tab bar, one stack gap above it
+ok   Pro: the gap between music bar and tab bar is measured from the bars
 ok   Pro: Import audio sits as far above the music bar as the music bar sits above the tab bar (got 8.0 vs 8.0)
-FAIL Pro: Import audio's right edge lines up with the music bar's (got 386.0 vs 380.0)
+ok   Pro: Import audio's right edge lines up with the music bar's (got 380.0 vs 380.0)
 ok   Pro: settled on Settings the pill stands upright
-FAIL Pro: the upright pill's left edge lines up with the music bar's (got 16.0 vs 22.0)
+ok   Pro: the upright pill's left edge lines up with the music bar's (got 22.0 vs 22.0)
 ok   Pro: the pill is centered on Import audio's line
 ok   Pro: one gap between the pill and Import audio
 ok   Pro: on other pages the flat dots sit one stack gap above the music bar
-FAIL Pro: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
-FAIL Pro: with nothing playing the row lines up with the tab bar, one stack gap above it
-FAIL Plus: the gap between music bar and tab bar is measured from the bars
-FAIL Plus: Import audio sits as far above the music bar as the music bar sits above the tab bar (got 8.0 vs 9.0)
-FAIL Plus: Import audio's right edge lines up with the music bar's (got 414.0 vs 405.0)
+ok   Pro: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
+ok   Pro: with nothing playing the row lines up with the tab bar, one stack gap above it
+ok   Plus: the gap between music bar and tab bar is measured from the bars
+ok   Plus: Import audio sits as far above the music bar as the music bar sits above the tab bar (got 9.0 vs 9.0)
+ok   Plus: Import audio's right edge lines up with the music bar's (got 405.0 vs 405.0)
 ok   Plus: settled on Settings the pill stands upright
-FAIL Plus: the upright pill's left edge lines up with the music bar's (got 16.0 vs 25.0)
+ok   Plus: the upright pill's left edge lines up with the music bar's (got 25.0 vs 25.0)
 ok   Plus: the pill is centered on Import audio's line
 ok   Plus: one gap between the pill and Import audio
-FAIL Plus: on other pages the flat dots sit one stack gap above the music bar
-FAIL Plus: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
-FAIL Plus: with nothing playing the row lines up with the tab bar, one stack gap above it
-FAIL Pro Max: the gap between music bar and tab bar is measured from the bars
-FAIL Pro Max: Import audio sits as far above the music bar as the music bar sits above the tab bar (got 8.0 vs 10.0)
-FAIL Pro Max: Import audio's right edge lines up with the music bar's (got 424.0 vs 414.0)
+ok   Plus: on other pages the flat dots sit one stack gap above the music bar
+ok   Plus: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
+ok   Plus: with nothing playing the row lines up with the tab bar, one stack gap above it
+ok   Pro Max: the gap between music bar and tab bar is measured from the bars
+ok   Pro Max: Import audio sits as far above the music bar as the music bar sits above the tab bar (got 10.0 vs 10.0)
+ok   Pro Max: Import audio's right edge lines up with the music bar's (got 414.0 vs 414.0)
 ok   Pro Max: settled on Settings the pill stands upright
-FAIL Pro Max: the upright pill's left edge lines up with the music bar's (got 16.0 vs 26.0)
+ok   Pro Max: the upright pill's left edge lines up with the music bar's (got 26.0 vs 26.0)
 ok   Pro Max: the pill is centered on Import audio's line
 ok   Pro Max: one gap between the pill and Import audio
-FAIL Pro Max: on other pages the flat dots sit one stack gap above the music bar
-FAIL Pro Max: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
-FAIL Pro Max: with nothing playing the row lines up with the tab bar, one stack gap above it
+ok   Pro Max: on other pages the flat dots sit one stack gap above the music bar
+ok   Pro Max: with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it
+ok   Pro Max: with nothing playing the row lines up with the tab bar, one stack gap above it
+ok   an upright lane places the row on an upright screen
+ok   a sideways lane places the row on a sideways screen
+FAIL right after turning back upright, the sideways bar position is not used (it left no room for the list)
+FAIL right after turning sideways, the upright bar position is not used
+FAIL a half-turned bar position above the top of the screen is not used
