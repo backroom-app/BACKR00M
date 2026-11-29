@@ -13,8 +13,8 @@ Owner picked option A from https://claude.ai/artifact/Eq7wFpsLEdrowxN9XAmoEK: wh
 - StartPlayback.album (now @MainActor), LocalAlbumView.playAt and OnlineAlbumView.play(at:) build the queue through `SongVideoChoice.shared.queue`.
 
 ## Next
-1. Run scripts/app-typecheck.sh (the last run passed before the StartPlayback / playAt edits). Fix errors (StartPlayback.album callers off the main actor, if any).
-2. Add "Play Music Video" / "Play Song" to the row's 3-dot menu (rowActions in AlbumDetailView).
+1. Done: app compiles.
+2. Done: 3-dot menu has "Play Music Video" / "Play Song" (picks and plays).
 3. Install once the phone is on; owner checks an album with a song and its video. Away from the Mac: use AltStore/Anisette (memory remote-install-altstore).
 4. Owner still to answer: social draft https://claude.ai/artifact/4NkeL53CmPPw9SXk7f4PNG.
 5. Owner asked to ask ChatGPT in their browser what features they discussed: the Chrome extension was not connected; retry when it is.
