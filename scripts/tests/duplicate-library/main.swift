@@ -68,6 +68,32 @@ func expect(_ ok: Bool, _ what: String) {
     duplicates.keepBest()
     expect(LibraryScanner.archivedIDs == ["mp3"], "after the sample switch is off, Keep Best archives real copies")
 
+    func installed(_ install: String) -> [MediaItem] {
+        ["flac", "mp3"].map { ext -> MediaItem in
+            let documents = folder.appendingPathComponent("Containers/Data/Application/\(install)/Documents")
+            try! FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
+            let url = documents.appendingPathComponent("kept.\(ext)")
+            try! Data(repeating: 0, count: 1000).write(to: url)
+            return MediaItem(id: "\(install).\(ext)", title: "Kept", artistName: "Artist", albumTitle: ext, albumArtistName: nil,
+                             duration: 1, artworkURL: nil, source: .localFile(fileURL: url))
+        }
+    }
+    media.albums = [LocalAlbum(tracks: installed("first"))]
+    duplicates.refresh()
+    await settle()
+    expect(duplicates.found.count == 1, "the extra copy is listed before it is swiped to keep")
+    duplicates.keep("first.mp3")
+    expect(duplicates.found.isEmpty, "a song with every extra copy kept is no longer listed")
+    media.albums = [LocalAlbum(tracks: installed("second"))]
+    let reopened = DuplicateLibrary()
+    LibraryScanner.archivedIDs = []
+    reopened.refresh(offering: true)
+    await settle()
+    expect(reopened.found.isEmpty, "a song swiped to keep stays kept after the app is installed and opened again")
+    expect(!reopened.offerShown, "the launch sheet stays away when every extra copy was kept")
+    reopened.keepBest()
+    expect(LibraryScanner.archivedIDs.isEmpty, "Keep Best never removes a kept song after reopening")
+
     exit(failures == 0 ? 0 : 1)
 }
 
