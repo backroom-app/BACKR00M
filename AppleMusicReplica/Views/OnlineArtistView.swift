@@ -149,7 +149,7 @@ struct OnlineArtistView: View {
         // it, and the search list's rows do too. Album cards push through
         // closure links instead (see `pageAlbumCell`): a `navigationDestination`
         // declared on this pushed screen duplicates it on iOS 18+.
-        .navigationDestination(item: $openAlbum) { OnlineAlbumView(album: $0) }
+        .navigationDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
         .task { await load() }
         .task(id: logoFile) { await loadLogoImage() }
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
@@ -303,7 +303,7 @@ struct OnlineArtistView: View {
             // cards on this page are closure links and have always navigated
             // correctly; the album cards now do the same.
             if let a = album(for: card) {
-                NavigationLink { OnlineAlbumView(album: a) } label: { row }.buttonStyle(.plain)
+                NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { row }.buttonStyle(.plain)
             } else if let url = card.url {
                 Link(destination: url) { row }.buttonStyle(.plain)
             }
@@ -480,7 +480,7 @@ struct OnlineArtistView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(albums) { album in
-                            NavigationLink { OnlineAlbumView(album: album) } label: {
+                            NavigationLink { OnlineAlbumVersionsPage(album: album) } label: {
                                 railCard(album)
                             }
                             .buttonStyle(.plain)
@@ -567,7 +567,7 @@ struct OnlineArtistView: View {
             }
             .buttonStyle(.plain)
         } else if let a = album(for: card) {
-            NavigationLink { OnlineAlbumView(album: a) } label: { artView }.buttonStyle(.plain)
+            NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { artView }.buttonStyle(.plain)
         } else if let url = card.url {
             Link(destination: url) { artView }.buttonStyle(.plain)
         } else {
