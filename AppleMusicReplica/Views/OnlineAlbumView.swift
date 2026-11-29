@@ -238,3 +238,23 @@ struct OnlineAlbumView: View {
         return ShareText.card(album.title, album.artistName)
     }
 }
+
+struct OnlineAlbumVersionsPage: View {
+    let album: OnlineAlbum
+    @State private var page: Int
+
+    init(album: OnlineAlbum) {
+        self.album = album
+        _page = State(initialValue: album.versions?.firstIndex { $0.id == album.id } ?? 0)
+    }
+
+    var body: some View {
+        if let versions = album.versions, versions.count > 1 {
+            SwipePager(count: versions.count, page: $page, cards: true) { index in
+                OnlineAlbumView(album: versions[index])
+            }
+        } else {
+            OnlineAlbumView(album: album)
+        }
+    }
+}

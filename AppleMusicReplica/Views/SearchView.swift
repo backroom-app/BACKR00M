@@ -1355,7 +1355,7 @@ struct SearchView: View {
     /// Shared, so an album row and a ranked *album* row are the same glyph in the
     /// same place.
     private func openOnline(_ album: OnlineAlbum, zoomID: String) {
-        zoomGrid.open(id: zoomID, title: album.title, page: OnlineAlbumView(album: album))
+        zoomGrid.open(id: zoomID, title: album.title, page: OnlineAlbumVersionsPage(album: album))
     }
 
     private func openOnlineArtist(_ item: AppleSearchRanking.CatalogItem) {
