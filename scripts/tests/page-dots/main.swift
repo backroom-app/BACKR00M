@@ -58,4 +58,14 @@ check(PageDotsPlacement.push(pillMaxX: edge - PageDotsPlacement.gap, laneMinX: e
 check(abs(PageDotsPlacement.push(pillMaxX: edge + 5, laneMinX: edge) - (5 + PageDotsPlacement.gap)) < 0.01, "past the gap the pill pushes the button's edge along")
 check(abs(PageDotsPlacement.push(pillMaxX: 16 + 23, laneMinX: 16) - room) < 0.01, "settled upright beside it, the button leaves exactly the pill and a gap")
 
+let circle = CGRect(x: bar.maxX - 50, y: 640, width: 50, height: 50)
+let onLibrary = PageDotsPlacement.spot(container: pager, lane: lane, button: circle)
+check(onLibrary == home, "the round Favorites button on Library leaves the dots flat in the middle (got \(onLibrary.degrees))")
+let morphing = CGRect(x: (circle.minX + settled.minX) / 2, y: 640, width: bar.maxX - (circle.minX + settled.minX) / 2, height: 50)
+let midMorph = PageDotsPlacement.spot(container: pager, lane: lane, button: morphing)
+check(abs(midMorph.degrees - 45) < 0.5, "halfway from circle to pill the dots are turned halfway (got \(midMorph.degrees))")
+
+check(HomePage.shown.map { HomePage.floatingPill(on: $0) } == HomePage.shown.map { $0 == .settings ? 1 : 0 }, "only Settings turns the Favorites circle into the Import audio pill")
+check(HomePage.shown.firstIndex(of: .settings) == HomePage.shown.count - 1, "Settings is the last home page")
+
 exit(failed ? 1 : 0)
