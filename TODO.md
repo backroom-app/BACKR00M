@@ -18,7 +18,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Playback bar grow/shrink not as smooth as the volume bar (paused: Apple Music's own scrubber replaces this one).
 
 ## Library and album
-- [ ] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
+- [x] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
 - [ ] A Queen song from Stats history won't play.
 - [ ] Yellow warnings and "deleted" songs after a fresh install.
 - [ ] (?) Disc album title shows the disc folder name: your library data has the right titles (checked Nov 24); which screen shows it?
@@ -62,7 +62,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Lyrics
 - [ ] (?) Owner to check on phone: Now Playing swipes closed (also with the album-page touch watcher on the window); meaning sheet has no repeated meanings and its text reaches the Genius button.
-- [ ] Lyrics load slowly.
+- [x] Lyrics load slowly.
 - [ ] Lyric meanings missing (Genius blocks the app): make them work.
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
 
@@ -160,7 +160,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Merge the `side` branch into create-backend.
 
 ## Cache
-- [ ] Phone log (Nov 24 night): the library reloads every 1-2 s while nothing changes ("state apply albums" + albumIndexChanged, "album build skipped unchanged"). Find what keeps triggering it.
+- [x] Phone log (Nov 24 night): the library reloads every 1-2 s while nothing changes ("state apply albums" + albumIndexChanged, "album build skipped unchanged"). Find what keeps triggering it. Closed Nov 29: owner says fixed; 11:52pm log shows reloads only in a few bursts over 6 minutes.
 - [x] Shared cache, saves, threads and state: 0 old-style places left
 - [ ] Album page: the full page takes 30-150 ms of main-thread work to build (proven Nov 24: a light first frame during the zoom made open "clean"). Find each piece of that work, move it off the main thread or cache it, so even the full page is instant (owner: "thread/cache is fucked up").
 - [ ] Artist pages take forever to load: cache them.
