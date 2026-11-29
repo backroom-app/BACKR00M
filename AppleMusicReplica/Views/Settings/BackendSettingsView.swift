@@ -34,6 +34,7 @@ struct BackendSettingsView: View {
             settingsForm
         } else {
             NavigationStack { settingsForm }
+                .tint(nil)
         }
     }
 

@@ -36,20 +36,25 @@ struct SongVideoSwitchButton: View {
     var body: some View {
         if song.videoBackendIndex != nil, !song.pending {
             let on = choice.wantsVideo(song)
-            Button {
-                choice.toggle(song)
-            } label: {
-                Image(systemName: "tv")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 26)
-                    .background(Capsule().fill(on ? ModSettings.accent : Palette.controlBackground))
-            }
-            .buttonStyle(.plain)
-            .frame(width: 40, height: 44)
-            .contentShape(Rectangle())
-            .accessibilityLabel(on ? "Playing the music video" : "Playing the song")
-            .sensoryFeedback(.selection, trigger: on)
+            Toggle("Music video", isOn: Binding(get: { on }, set: { _ in choice.toggle(song) }))
+                .toggleStyle(TVCapsuleToggle())
+                .frame(width: 40, height: 44)
+                .contentShape(Rectangle())
+                .accessibilityLabel(on ? "Playing the music video" : "Playing the song")
+                .sensoryFeedback(.selection, trigger: on)
         }
+    }
+}
+
+private struct TVCapsuleToggle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Image(systemName: "tv")
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 34, height: 26)
+            .background(Capsule().fill(configuration.isOn ? ModSettings.accent : Palette.controlBackground))
+            .contentShape(Rectangle())
+            .onTapGesture { configuration.isOn.toggle() }
+            .accessibilityAddTraits(.isButton)
     }
 }
