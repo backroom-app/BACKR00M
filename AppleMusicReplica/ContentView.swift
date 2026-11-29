@@ -273,7 +273,7 @@ struct ContentView: View {
         // (router.isPopupOpen), and neither do other tabs.
         .onChange(of: LibraryState.shared.downloadBatches) {
             guard router.tab == .library, !router.isPopupOpen else { return }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
         }
         // Onboarding: on the TAB view, outside the popup. Inside the popup content
         // this overlay's empty popup-items preference overwrote the real ones and
