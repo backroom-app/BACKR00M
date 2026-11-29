@@ -17,6 +17,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 ## Library and album
 - [ ] (?) Album sort (Nov 29): tap the picked option again to flip it (chevron), Most Listened, Color (black, gray, white, rainbow). Owner to check on phone.
 - [ ] A Queen song from Stats history won't play.
+- [ ] Freeze after turning the phone to landscape on Library and back (1:57am hang, build 1:39am, from 37's overnight sweep): check whether the new Library page still does it (docs/HANDOFF-2026-11-29-pinned-library-3.md).
 - [ ] Yellow warnings and "deleted" songs after a fresh install.
 - [ ] (?) Disc album title shows the disc folder name: your library data has the right titles (checked Nov 24); which screen shows it?
 - [ ] (?) Album edit draft (Nov 24): owner to review the Edit panel (half/full/dot, Album Info + Trim tabs, reorder, move songs, undo/redo, Save) and the Artwork cover mode (blur + Choose Photo / Paste Image). Not yet: per-disc artwork.
