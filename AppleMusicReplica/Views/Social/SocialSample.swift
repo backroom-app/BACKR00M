@@ -68,6 +68,43 @@ struct SocialCover: View {
     }
 }
 
+struct SocialDayHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal)
+            .padding(.top, 12)
+            .padding(.bottom, 2)
+    }
+}
+
+struct SocialPersonRow<Trailing: View>: View {
+    let person: SocialPerson
+    let headline: String
+    let detail: String
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SocialAvatar(person: person)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(headline).font(.body.weight(.semibold)).lineLimit(1)
+                Text(detail).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            trailing
+        }
+        .padding(.horizontal)
+        .frame(minHeight: 62)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Palette.separator).frame(height: 1 / 3).padding(.leading, 74)
+        }
+    }
+}
+
 struct SocialComment: Identifiable, Hashable {
     let id = UUID()
     let person: SocialPerson?
