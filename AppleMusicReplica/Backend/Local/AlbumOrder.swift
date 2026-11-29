@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 enum AlbumSort: String, CaseIterable, Identifiable {
-    case recentlyAdded, title, artist, year, custom
+    case recentlyAdded, title, artist, year, mostListened, color, custom
 
     var id: String { rawValue }
 
@@ -12,8 +12,98 @@ enum AlbumSort: String, CaseIterable, Identifiable {
         case .title: "Title"
         case .artist: "Artist"
         case .year: "Year"
+        case .mostListened: "Most Listened"
+        case .color: "Color"
         case .custom: "Custom"
         }
+    }
+
+    var startsUp: Bool {
+        switch self {
+        case .title, .artist, .color, .custom: true
+        case .recentlyAdded, .year, .mostListened: false
+        }
+    }
+}
+
+struct AlbumSortChoice: Equatable {
+    var sort: AlbumSort
+    var flipped = false
+
+    private static let flippedSuffix = ".flipped"
+
+    init(sort: AlbumSort, flipped: Bool = false) {
+        self.sort = sort
+        self.flipped = flipped
+    }
+
+    init(raw: String) {
+        let isFlipped = raw.hasSuffix(Self.flippedSuffix)
+        let name = isFlipped ? String(raw.dropLast(Self.flippedSuffix.count)) : raw
+        if let sort = AlbumSort(rawValue: name) {
+            self.init(sort: sort, flipped: isFlipped)
+        } else {
+            self.init(sort: .recentlyAdded)
+        }
+    }
+
+    var raw: String { sort.rawValue + (flipped ? Self.flippedSuffix : "") }
+
+    func tapped(_ picked: AlbumSort) -> AlbumSortChoice {
+        picked == sort ? AlbumSortChoice(sort: picked, flipped: !flipped) : AlbumSortChoice(sort: picked)
+    }
+
+    var arrowSymbol: String { sort.startsUp != flipped ? "chevron.up" : "chevron.down" }
+}
+
+struct CoverShade: Codable, Equatable, Sendable {
+    enum Group: Int, Codable, CaseIterable, Sendable {
+        case black, gray, white, red, orange, yellow, green, blue, purple
+
+        var name: String { String(describing: self) }
+    }
+
+    let group: Group
+    let tone: Double
+
+    var rank: Double { Double(group.rawValue) * 1000 + tone }
+
+    static func of(pixels: [(Double, Double, Double)]) -> CoverShade? {
+        var counts: [Group: Int] = [:]
+        var tones: [Group: Double] = [:]
+        for (r, g, b) in pixels {
+            let (group, tone) = classify(r, g, b)
+            counts[group, default: 0] += 1
+            tones[group, default: 0] += tone
+        }
+        guard let top = counts.max(by: { $0.value != $1.value ? $0.value < $1.value : $0.key.rawValue > $1.key.rawValue }) else { return nil }
+        return CoverShade(group: top.key, tone: (tones[top.key] ?? 0) / Double(top.value))
+    }
+
+    private static func classify(_ r: Double, _ g: Double, _ b: Double) -> (Group, Double) {
+        let high = max(r, g, b), low = min(r, g, b)
+        let chroma = high - low
+        if high < 0.18 { return (.black, high) }
+        if chroma < 0.12 || chroma / high < 0.18 { return (high > 0.85 ? .white : .gray, high) }
+        var hue: Double
+        if high == r {
+            hue = 60 * ((g - b) / chroma)
+        } else if high == g {
+            hue = 60 * ((b - r) / chroma + 2)
+        } else {
+            hue = 60 * ((r - g) / chroma + 4)
+        }
+        if hue < 0 { hue += 360 }
+        if hue >= 315 { hue -= 360 }
+        let group: Group = switch hue {
+        case ..<15: .red
+        case ..<40: .orange
+        case ..<70: .yellow
+        case ..<165: .green
+        case ..<255: .blue
+        default: .purple
+        }
+        return (group, hue)
     }
 }
 
@@ -23,6 +113,8 @@ struct AlbumSortKeys {
     let artist: String
     let year: Int?
     var collaborators: [String] = []
+    var plays = 0
+    var shade: CoverShade?
 }
 
 enum AlbumOrder {
@@ -30,16 +122,16 @@ enum AlbumOrder {
         l.localizedStandardCompare(r) == .orderedAscending
     }
 
-    static func arrange<T>(_ recent: [T], sort: AlbumSort, saved: [String],
+    static func arrange<T>(_ recent: [T], sort: AlbumSort, flipped: Bool = false, saved: [String],
                            resolve: (String) -> String = { $0 }, keys: (T) -> AlbumSortKeys) -> [T] {
-        guard sort != .recentlyAdded else { return recent }
         let keyed = recent.map { (item: $0, key: keys($0)) }
         let before = titleBefore
+        func ordered(_ l: String, _ r: String) -> Bool { flipped ? before(r, l) : before(l, r) }
         switch sort {
         case .recentlyAdded:
-            return recent
+            return flipped ? recent.reversed() : recent
         case .title:
-            return keyed.sorted { before($0.key.title, $1.key.title) }.map(\.item)
+            return keyed.sorted { ordered($0.key.title, $1.key.title) }.map(\.item)
         case .artist:
             func place(_ key: AlbumSortKeys) -> (artist: String, afterSolo: Bool) {
                 guard key.collaborators.count == 2 else { return (key.artist, false) }
@@ -48,18 +140,40 @@ enum AlbumOrder {
             }
             return keyed.sorted {
                 let l = place($0.key), r = place($1.key)
-                if l.artist != r.artist { return before(l.artist, r.artist) }
+                if l.artist != r.artist { return ordered(l.artist, r.artist) }
                 if l.afterSolo != r.afterSolo { return !l.afterSolo }
                 return before($0.key.title, $1.key.title)
             }.map(\.item)
         case .year:
-            return keyed.sorted { ($0.key.year ?? .min) > ($1.key.year ?? .min) }.map(\.item)
+            return keyed.sorted {
+                switch ($0.key.year, $1.key.year) {
+                case let (l?, r?) where l != r: return flipped ? l < r : l > r
+                case (nil, _?): return false
+                case (_?, nil): return true
+                default: return before($0.key.title, $1.key.title)
+                }
+            }.map(\.item)
+        case .mostListened:
+            return keyed.sorted {
+                if $0.key.plays != $1.key.plays { return flipped ? $0.key.plays < $1.key.plays : $0.key.plays > $1.key.plays }
+                return before($0.key.title, $1.key.title)
+            }.map(\.item)
+        case .color:
+            return keyed.sorted {
+                switch ($0.key.shade?.rank, $1.key.shade?.rank) {
+                case let (l?, r?) where l != r: return flipped ? l > r : l < r
+                case (nil, _?): return false
+                case (_?, nil): return true
+                default: return before($0.key.title, $1.key.title)
+                }
+            }.map(\.item)
         case .custom:
             let rank = Dictionary(saved.enumerated().map { (resolve($1), $0) }, uniquingKeysWith: { first, _ in first })
             let unsaved = keyed.filter { rank[$0.key.id] == nil }
             let placed = keyed.compactMap { entry in rank[entry.key.id].map { (item: entry.item, rank: $0) } }
                 .sorted { $0.rank < $1.rank }
-            return unsaved.map(\.item) + placed.map(\.item)
+            let mine = unsaved.map(\.item) + placed.map(\.item)
+            return flipped ? mine.reversed() : mine
         }
     }
 

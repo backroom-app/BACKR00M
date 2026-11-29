@@ -268,6 +268,7 @@
 		A18F48865625731CDFC6C376 /* QueueFileRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE58DD0883771B40290D8E1E /* QueueFileRows.swift */; };
 		A19D63B97A35EBFBA488BCFA /* DiskSpace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590F13F46875E0202B90EDB8 /* DiskSpace.swift */; };
 		A1AF5F8CB8C5288B3E0AEDED /* MCUIControllerViewLoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBDDB4A455342E21B6877EE /* MCUIControllerViewLoad.swift */; };
+		A21420DDFB95DB57C67303E8 /* CoverColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6249A13A3AD10CD792FAC4B3 /* CoverColors.swift */; };
 		A4975818EEA07646597E378E /* WorkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2A455A1AEDC984AEDECA9D /* WorkTests.swift */; };
 		A533C4C81C47699DB0CEFA6D /* LyricLockScreenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A931E79D5CF12E9774B3EC3 /* LyricLockScreenService.swift */; };
 		A5956EADD9FBF5933DA3A05A /* TabBarStripBlocker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A9DE61AC63814449C8C2D4B /* TabBarStripBlocker.swift */; };
@@ -591,6 +592,7 @@
 		5FCFB16064D0AFEF3B199EB0 /* AppleStorefront.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStorefront.swift; sourceTree = "<group>"; };
 		5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSearchSuggestions.swift; sourceTree = "<group>"; };
 		6080EF9E1F8CD01621E5C3E6 /* ArtworkManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkManagerView.swift; sourceTree = "<group>"; };
+		6249A13A3AD10CD792FAC4B3 /* CoverColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverColors.swift; sourceTree = "<group>"; };
 		63813ABE2E7F8750254FD72F /* ModuleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleEngine.swift; sourceTree = "<group>"; };
 		6439D60C6AC4C7476B0D135D /* TrackerKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TrackerKit; path = Packages/TrackerKit; sourceTree = SOURCE_ROOT; };
 		6453DDD262808FBDBC515CFE /* NativeMorphDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMorphDriver.swift; sourceTree = "<group>"; };
@@ -1440,6 +1442,7 @@
 				D40D00962D272FE6DA77BA9B /* ArtworkStore.swift */,
 				3835707B3A1823C9DD433694 /* AudioFileFormat.swift */,
 				74205E47A5568B25846324EC /* AutoLibraryDownloader.swift */,
+				6249A13A3AD10CD792FAC4B3 /* CoverColors.swift */,
 				CB73847BF4B413782E3D6F8C /* DatabaseStore.swift */,
 				769AEB2BAEBB2B9B763AC608 /* FavoritesFile.swift */,
 				973799A401D9151923DFDCCB /* FavoritesStore.swift */,
@@ -1718,6 +1721,7 @@
 				C1BA69BC6BCE2D59FA45F008 /* CatalogMerge.swift in Sources */,
 				F07822D96DFCCFC07BBFB17B /* CatalogProviders.swift in Sources */,
 				BFEDBB190B75D3720338FEC1 /* ContentView.swift in Sources */,
+				A21420DDFB95DB57C67303E8 /* CoverColors.swift in Sources */,
 				2C36189CB3D539D5E67D2266 /* CreateService.swift in Sources */,
 				EF43A41B3341F04BF899FED0 /* CreateView.swift in Sources */,
 				BD8FD609EB76C4D14AECEC21 /* CredentialsFile.swift in Sources */,
