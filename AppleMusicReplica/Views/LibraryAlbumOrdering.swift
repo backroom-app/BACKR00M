@@ -73,6 +73,7 @@ enum ReorderLock {
 final class ReorderDrag {
     var lifted: String?
     var mergeTarget: String?
+    var raised = false
     var finger: CGPoint = .zero
     @ObservationIgnored var grab: CGPoint = .zero
     @ObservationIgnored var size: CGSize = .zero
@@ -83,16 +84,14 @@ final class ReorderDrag {
 private struct LiftedTile<Content: View>: View {
     let drag: ReorderDrag
     let content: Content
-    @State private var raised = false
 
     var body: some View {
         content
             .frame(width: drag.size.width, height: drag.size.height)
-            .scaleEffect(drag.mergeTarget == nil ? (raised ? 1.06 : 1) : 1)
-            .shadow(color: .black.opacity(raised ? 0.45 : 0), radius: 16, y: 8)
+            .scaleEffect(drag.mergeTarget == nil && drag.raised ? 1.06 : 1)
+            .shadow(color: .black.opacity(drag.raised ? 0.45 : 0), radius: 16, y: 8)
             .offset(x: drag.finger.x - drag.grab.x, y: drag.finger.y - drag.grab.y)
             .allowsHitTesting(false)
-            .onAppear { withAnimation(.snappy(duration: 0.2)) { raised = true } }
     }
 }
 
@@ -186,6 +185,7 @@ struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String
         PageSwipeHaptic.prepare()
         PageSwipeHaptic.tick()
         drag.lifted = id
+        withAnimation(.snappy(duration: 0.2)) { drag.raised = true }
         TouchLog.log("library reorder lifted \(id)")
     }
 
@@ -232,7 +232,8 @@ struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String
         guard let id = drag.lifted else { return }
         release()
         let into = drag.mergeTarget
-        endHover()
+        dwell.stop()
+        drag.hovering = nil
         let home = drag.slots.frames[id].map { CGPoint(x: $0.minX + drag.grab.x, y: $0.minY + drag.grab.y) } ?? drag.finger
         if let into, into != id, let onMerge {
             onMerge(id, into)
@@ -242,6 +243,8 @@ struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String
         }
         withAnimation(.snappy(duration: 0.22), completionCriteria: .logicallyComplete) {
             drag.finger = home
+            drag.raised = false
+            drag.mergeTarget = nil
         } completion: {
             drag.lifted = nil
         }
