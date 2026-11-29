@@ -127,7 +127,7 @@ struct UniversalButtonPair: View {
 }
 
 private let universalButtonRowInset: CGFloat = 8
-private let floatingButtonInset: CGFloat = 16
+private let floatingButtonInset = PageDotsPlacement.buttonInset
 
 @MainActor
 final class FloatingButtonFrame: ObservableObject {
@@ -179,6 +179,7 @@ private struct FloatingUniversalButton: ViewModifier {
                     }
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingButtonFrame.shared.set($0) }
                     .onDisappear { FloatingButtonFrame.shared.set(.null) }
+                    .padding(.leading, inTab ? PageDotsPlacement.besideRoom : 0)
                     .padding(.horizontal, floatingButtonInset)
                     .padding(.bottom, floatingButtonInset + lift)
                 }
