@@ -78,6 +78,7 @@ struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
     var isExplicit: Bool = false
     var collectionType: String? = nil
     var artistID: String? = nil
+    var versions: [OnlineAlbum]? = nil
 
     var id: String { "album.\(provider.rawValue):\(albumID)" }
 
@@ -88,6 +89,16 @@ struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
         if let year { parts.append(String(year)) }
         if let trackCount { parts.append("\(trackCount) song\(trackCount == 1 ? "" : "s")") }
         return parts.joined(separator: " · ")
+    }
+
+    static func editions(_ albums: [OnlineAlbum]) -> [OnlineAlbum] {
+        let distinct = AlbumEditions.distinct(albums, title: \.title, artist: \.artistName, isExplicit: \.isExplicit)
+        return AlbumEditions.group(distinct, title: \.title, artists: { LibraryAlbumIndex.artistKeys($0.artistName) },
+                                   trackCount: \.trackCount, id: \.id, editionKey: AlbumEditionKey.key).map { list in
+            var kept = list[0]
+            kept.versions = list.count > 1 ? list.map { var plain = $0; plain.versions = nil; return plain } : nil
+            return kept
+        }
     }
 }
 

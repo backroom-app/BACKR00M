@@ -370,7 +370,7 @@ final class SearchService: ObservableObject {
                     landedParts += 1
                     publishPart("songs")
                 case .albums(.success(let value)):
-                    content.albums = value
+                    content.albums = OnlineAlbum.editions(value)
                     landedParts += 1
                     publishPart("albums")
                 case .videos(.success(let value)):
@@ -516,13 +516,7 @@ final class SearchService: ObservableObject {
             return lhs.offset < rhs.offset
         }.map(\.element)
 
-        var seen = Set<String>()
-        var output: [OnlineAlbum] = []
-        for album in ranked {
-            let key = CatalogMerge.matchKey(album)
-            if seen.insert(key).inserted { output.append(album) }
-        }
-        return output
+        return OnlineAlbum.editions(ranked)
     }
 
     private static func albumScore(_ album: OnlineAlbum, needle: String) -> Int {
