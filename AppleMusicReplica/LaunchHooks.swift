@@ -57,6 +57,14 @@ enum LaunchHooks {
         #endif
     }
 
+    static var homePage: String? {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["AMR_HOME_PAGE"]
+        #else
+        return nil
+        #endif
+    }
+
     static var tab: AppTab? {
         #if DEBUG
         // AMR_TAB=home|radio|library|create opens that tab (hands-off screenshots).
