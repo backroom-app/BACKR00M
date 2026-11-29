@@ -26,7 +26,6 @@ struct SearchView: View {
         case appleMusic
         case library
         case lyrics
-        case modules
 
         var id: String { rawValue }
 
@@ -35,7 +34,6 @@ struct SearchView: View {
             case .appleMusic: return "Search"
             case .library: return "Library"
             case .lyrics: return "Lyrics"
-            case .modules: return "Modules"
             }
         }
     }
@@ -63,7 +61,6 @@ struct SearchView: View {
     @State private var zoomGrid = AlbumZoomGrid()
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var glassBottom: Double = 0
-    @State private var modulesContentHeight: Double = 0
     @State private var resultsAtTop = true
     @State private var fieldShown = true
     @State private var swipeModel = SearchSwipeModel()
@@ -71,7 +68,6 @@ struct SearchView: View {
     @State private var pullStart: CGPoint?
     @State private var pulling: SearchPullKind?
     @State private var edgeOffset: CGFloat = 0
-    @State private var modulesFocusRequest = 0
     @State private var tapGuardBox = SearchTapGuardBox()
     @State private var dissolving = true
     @State private var keyboardUpBeforeEdge = false
@@ -91,7 +87,6 @@ struct SearchView: View {
     @State private var switcherHeight: Double = 0
     @State private var morphing = false
     @State private var queryIsNew = false
-    @State private var modulesGrown = false
     @State private var availableHeight: CGFloat = 0
 
     private var scopeSwitcher: some View {
@@ -116,38 +111,24 @@ struct SearchView: View {
                     readMiniBarTop()
                 }
                 .overlay(alignment: .top) {
-            VStack(spacing: 0) {
-                scopeSwitcher
-                    .padding(.bottom, 10)
-                    .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
-                if scope == .modules {
-                    ModulesScreen(onContentHeight: { height in
-                        guard height != modulesContentHeight else { return }
-                        withAnimation(.spring(duration: 0.5, bounce: 0.18)) {
-                            modulesContentHeight = height
-                            if height > 0 { modulesGrown = true }
-                        }
-                    }, focusRequest: modulesFocusRequest)
-                        .fieldBoxList()
-                        .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
-                        .frame(height: modulesGrown ? min(max(modulesContentHeight, 52), max(0, availableHeight - switcherHeight)) : fieldHeight, alignment: .top)
-                        .clipShape(RoundedRectangle(cornerRadius: modulesGrown ? 34 : fieldHeight / 2, style: .continuous))
-                        .glassCardSurface(cornerRadius: modulesGrown ? 34 : fieldHeight / 2)
-                        .padding(.horizontal, 12)
-                        .onDisappear { modulesGrown = false }
-                } else {
-                    searchGlass
-                        .padding(.horizontal, 12)
-                        .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
-                            TouchLog.log("search glass top \(top) content top \(Int(contentTop)) focused \(searchFocused) keyboard top \(Int(min(keyboardTop, 9999)))")
-                        }
+            searchGlass
+                .padding(.horizontal, 12)
+                .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
+                    TouchLog.log("search glass top \(top) content top \(Int(contentTop)) focused \(searchFocused) keyboard top \(Int(min(keyboardTop, 9999)))")
                 }
-            }
             .frame(maxWidth: .infinity, alignment: .top)
             .offset(x: edgeOffset, y: pullOffset)
             .opacity(dissolving ? 0 : 1)
             .scaleEffect(dissolving ? 1.25 : 1)
             .blur(radius: dissolving ? 24 : 0)
+                }
+                .overlay(alignment: .top) {
+            scopeSwitcher
+                .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
+                .offset(x: edgeOffset, y: max(0, switcherBottom - switcherHeight))
+                .animation(.spring(duration: 0.35, bounce: 0), value: switcherBottom)
+                .opacity(dissolving ? 0 : 1)
+                .blur(radius: dissolving ? 24 : 0)
                 }
         }
         .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
@@ -325,14 +306,14 @@ struct SearchView: View {
             switch scope {
             case .library: recentLibraryRaw
             case .lyrics: recentLyricsRaw
-            case .appleMusic, .modules: recentOnlineRaw
+            case .appleMusic: recentOnlineRaw
             }
         }
         nonmutating set {
             switch scope {
             case .library: recentLibraryRaw = newValue
             case .lyrics: recentLyricsRaw = newValue
-            case .appleMusic, .modules: recentOnlineRaw = newValue
+            case .appleMusic: recentOnlineRaw = newValue
             }
         }
     }
@@ -395,7 +376,6 @@ struct SearchView: View {
         case .appleMusic: "Search online"
         case .library: "Search your library"
         case .lyrics: "Search your lyrics"
-        case .modules: ""
         }
     }
 
@@ -434,7 +414,14 @@ struct SearchView: View {
 
     private var roomBelowSwitcher: Double {
         let bottom = searchFocused ? availableHeight : min(availableHeight, miniBarTop - contentTop - 12)
-        return max(0, bottom - switcherHeight)
+        return max(0, bottom - switcherHeight - 10)
+    }
+
+    /// The switcher rides on top of the keyboard, or above the mini player
+    /// when the keyboard is down.
+    private var switcherBottom: Double {
+        if searchFocused, keyboardTop.isFinite { return keyboardTop - contentTop - 8 }
+        return min(availableHeight, miniBarTop - contentTop - 12)
     }
 
     private static func visiblePopupBar() -> UIView? {
@@ -521,9 +508,7 @@ struct SearchView: View {
             morph(toward: glassPhase)
         }
         switchingScope = true
-        if scope == .modules, modulesGrown {
-            withAnimation(collapse) { modulesGrown = false } completion: { finish() }
-        } else if shownPhase.isResults {
+        if shownPhase.isResults {
             withAnimation(collapse) { shownPhase = .bar } completion: { finish() }
         } else {
             finish()
@@ -590,7 +575,7 @@ struct SearchView: View {
     }
 
     private var keyboardOverlap: Double {
-        searchFocused ? max(0, glassBottom - keyboardTop) : 0
+        searchFocused ? max(0, glassBottom - (keyboardTop - switcherHeight - 10)) : 0
     }
 
     private func resultsList(height: Double, scrolls: Bool) -> some View {
@@ -688,7 +673,7 @@ struct SearchView: View {
             TouchLog.log("search pull \(pulling.map { "\($0)" } ?? "") from x \(Int(value.startLocation.x)) keyboard up=\(keyboardTop.isFinite)")
         }
         switch pulling {
-        case .down: pullOffset = max(0, dy) * 0.45
+        case .down: pullOffset = SearchSwipeModel.pullOffset(dragged: dy)
         case .edge:
             if close.follows { close.follow(value.translation) } else { edgeOffset = max(0, dx) }
         default: break
@@ -741,8 +726,6 @@ struct SearchView: View {
     private func toggleKeyboard() {
         if keyboardTop.isFinite {
             hideKeyboard()
-        } else if scope == .modules {
-            modulesFocusRequest += 1
         } else {
             searchFocused = true
         }
@@ -778,8 +761,6 @@ struct SearchView: View {
                 + moduleSections.reduce(0) { $0 + $1.hits.count }
         case .lyrics:
             return lyricHits.count
-        case .modules:
-            return 0
         }
     }
 
