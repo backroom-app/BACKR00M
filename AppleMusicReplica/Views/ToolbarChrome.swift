@@ -261,3 +261,38 @@ struct GlassFieldBox<Field: View>: View {
             .background(.fill.tertiary.opacity(filled ? 1 : 0), in: Capsule())
     }
 }
+
+struct GlassSwitcher<Option: Hashable & Identifiable>: View {
+    let options: [Option]
+    let selection: Option
+    let title: (Option) -> String
+    let onSelect: (Option) -> Void
+
+    @Namespace private var bubble
+
+    var body: some View {
+        GlassEffectContainer(spacing: 0) {
+            HStack(spacing: 0) {
+                ForEach(options) { option in
+                    Text(title(option))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(option == selection ? Color.primary : Palette.secondaryText)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background {
+                            if option == selection {
+                                Color.clear
+                                    .glassEffect(.regular.interactive(), in: .capsule)
+                                    .glassEffectID("bubble", in: bubble)
+                            }
+                        }
+                        .contentShape(Capsule())
+                        .onTapGesture { onSelect(option) }
+                }
+            }
+            .padding(4)
+        }
+        .glassCardSurface(cornerRadius: 22)
+        .animation(.spring(duration: 0.35, bounce: 0.15), value: selection)
+    }
+}
