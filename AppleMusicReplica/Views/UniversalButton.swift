@@ -127,7 +127,6 @@ struct UniversalButtonPair: View {
 }
 
 private let universalButtonRowInset: CGFloat = 8
-private let floatingButtonInset = PageDotsPlacement.buttonInset
 
 @MainActor
 final class FloatingButtonFrame: ObservableObject {
@@ -162,17 +161,19 @@ private struct FloatingUniversalButton: ViewModifier {
     let action: () -> Void
     @ObservedObject private var bar = MiniBarFrame.shared
     @ObservedObject private var floating = FloatingButtonFrame.shared
-    @State private var bottomY: CGFloat = 0
-    @State private var laneMinX: CGFloat = 0
+    @State private var page: CGRect = .null
+    @State private var buttonHeight: CGFloat = 0
 
-    private var lift: CGFloat {
-        guard inTab, !bar.frame.isNull, bottomY > 0 else { return 0 }
-        return max(0, bottomY - bar.frame.minY + 8 - floatingButtonInset)
+    private var insets: BottomStack.Insets? {
+        guard let lane = bar.lane, !page.isNull else { return nil }
+        let push = inTab ? PageDotsPlacement.push(pillMaxX: floating.dotsMaxX, laneMinX: page.minX + lane.minX) : 0
+        return BottomStack.insets(lane: lane, page: page, push: push)
     }
 
     func body(content: Content) -> some View {
-        content
-            .contentMargins(.bottom, 72 + lift, for: .scrollContent)
+        let insets = insets
+        return content
+            .contentMargins(.bottom, insets.map { $0.bottom + buttonHeight + PageDotsPlacement.gap } ?? 72, for: .scrollContent)
             .overlay {
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
@@ -184,17 +185,32 @@ private struct FloatingUniversalButton: ViewModifier {
                                 .buttonStyle(.universal)
                         }
                     }
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingButtonFrame.shared.set($0) }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                        FloatingButtonFrame.shared.set($0)
+                        buttonHeight = $0.height
+                    }
                     .onDisappear { FloatingButtonFrame.shared.set(.null) }
-                    .padding(.leading, inTab ? PageDotsPlacement.push(pillMaxX: floating.dotsMaxX, laneMinX: laneMinX + floatingButtonInset) : 0)
-                    .padding(.horizontal, floatingButtonInset)
-                    .padding(.bottom, floatingButtonInset + lift)
+                    .modifier(FloatingRowPlacement(insets: insets))
                 }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                    bottomY = $0.maxY
-                    laneMinX = $0.minX
-                }
-                .ignoresSafeArea(.container, edges: inTab ? [] : .bottom)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
+                .ignoresSafeArea(.container, edges: .bottom)
             }
+    }
+}
+
+private struct FloatingRowPlacement: ViewModifier {
+    let insets: BottomStack.Insets?
+
+    func body(content: Content) -> some View {
+        if let insets {
+            content
+                .padding(.leading, insets.leading)
+                .padding(.trailing, insets.trailing)
+                .padding(.bottom, insets.bottom)
+        } else {
+            content
+                .padding([.horizontal, .bottom])
+                .safeAreaPadding(.bottom)
+        }
     }
 }

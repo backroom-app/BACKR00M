@@ -211,6 +211,10 @@ final class MiniBarFrame: ObservableObject {
         didSet { if minimized != oldValue { DispatchQueue.main.async { self.update() } } }
     }
     weak var bar: UIView? { didSet { start() } }
+    weak var tabBar: UIView? { didSet { start() } }
+    @Published private(set) var tabFrame: CGRect = .null
+    @Published private(set) var lane: BottomStack.Lane?
+    private var stackGap: CGFloat?
     private var timer: Timer?
 
     private func start() {
@@ -229,6 +233,7 @@ final class MiniBarFrame: ObservableObject {
     private var follower = BarFollow()
 
     private func update() {
+        defer { refreshStack() }
         guard let bar, bar.window != nil, !bar.isHidden, bar.alpha > 0.01 else {
             stopFollowing()
             if !frame.isNull { frame = .null }
@@ -252,6 +257,7 @@ final class MiniBarFrame: ObservableObject {
     }
 
     private func tick() -> Bool {
+        defer { refreshStack() }
         guard let bar, let window = bar.window, !bar.isHidden, bar.alpha > 0.01 else {
             if !frame.isNull { frame = .null }
             return true
@@ -260,6 +266,24 @@ final class MiniBarFrame: ObservableObject {
         let done = follower.step(live: Self.liveFrame(of: bar, in: window) ?? target, target: target)
         if follower.shown != frame { frame = follower.shown }
         return done
+    }
+
+    private func refreshStack() {
+        let window = bar?.window ?? tabBar?.window
+        var tab = CGRect.null
+        if let tabBar, let window, tabBar.window != nil, !tabBar.isHidden, tabBar.alpha > 0.01 {
+            let shown = tabBar.convert(tabBar.bounds, to: nil).integral
+            if shown.minY < window.bounds.maxY { tab = shown }
+        }
+        if tab != tabFrame { tabFrame = tab }
+        if let gap = BottomStack.measuredGap(bar: frame, tabBar: tab) { stackGap = gap }
+        let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: stackGap) }
+        if next != lane {
+            lane = next
+            #if DEBUG
+            TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(stackGap.map { "\($0)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
+            #endif
+        }
     }
 
     private static func liveFrame(of view: UIView, in window: UIWindow) -> CGRect? {
