@@ -6,7 +6,9 @@ enum PageDotsPlacement {
 
     static func centerY(container: CGRect, bar: CGRect, button: CGRect) -> CGFloat {
         let underBar = bar.isNull ? container.height - 96 : bar.minY - container.minY - gap - pillHeight / 2
-        guard !button.isNull, button.midX > container.minX, button.midX < container.maxX else { return underBar }
-        return min(underBar, button.minY - container.minY - gap - pillHeight / 2)
+        guard !button.isNull, container.width > 0 else { return underBar }
+        let shown = max(0, 1 - abs(button.midX - container.midX) / container.width)
+        let aboveButton = min(underBar, button.minY - container.minY - gap - pillHeight / 2)
+        return underBar + (aboveButton - underBar) * shown
     }
 }
