@@ -1,0 +1,6 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+out=${TMPDIR:-/tmp}/track-downloader-file-test
+kit=Packages/TrackerKit/Sources/TrackerKit
+swiftc -o "$out" $kit/TrackDownloader.swift $kit/Models.swift scripts/tests/track-downloader-file/main.swift 2>&1 || exit 1
+"$out"
