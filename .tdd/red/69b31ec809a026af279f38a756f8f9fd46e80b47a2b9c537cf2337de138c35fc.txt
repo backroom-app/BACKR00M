@@ -1,0 +1,17 @@
+test: scripts/tests/version-duplicates.test.sh
+time: 2026-11-29T04:57:43Z
+head: 8f83361e9a5f82c2d60d3f5cc1aa2905232f4fc8
+exit: 1
+failure:
+/var/folders/mg/z_3g4h6j3k1b8xd01dj5g1pw0000gq/T/version-duplicates.swift:33:23: warning: code after 'return' will never be executed
+31 | 
+32 |     private static func sameRelease(_ a: String, _ b: String, _ release: [String: Int]) -> Bool {
+33 |         return false; guard let left = release[a] else { return false }
+   |                       `- warning: code after 'return' will never be executed
+34 |         return left == release[b]
+35 |     }
+FAIL: a song only on the regular and deluxe of one album gets no warning
+FAIL: same song on the deluxe gets no warning
+FAIL: a copy on a different album still warns, naming only that album
+ok: the other album still lists both Bully copies
+ok: a song twice in one album is still marked

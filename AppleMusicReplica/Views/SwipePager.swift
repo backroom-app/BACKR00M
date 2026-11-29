@@ -17,6 +17,7 @@ struct SwipePager<Page: View>: View {
     var enabled = true
     var dots = false
     var cards = false
+    var background: ((Int) -> AnyView)? = nil
     var onProgress: (PagerProgress) -> Void = { _ in }
     var onSlide: (PageTitleSwipe.Slide) -> Void = { _ in }
     @ViewBuilder let content: (Int) -> Page
@@ -24,6 +25,7 @@ struct SwipePager<Page: View>: View {
     @State private var height = PagerHeight()
     @State private var heightDriver = FrameDriver()
     @State private var swipe = PageSwipeState()
+    @State private var shown = PagerProgress()
 
     private var neighborIndex: Int? { swipe.neighbor }
 
@@ -54,6 +56,7 @@ struct SwipePager<Page: View>: View {
         let progress = PagerProgress(neighbor: swipe.neighbor, fraction: height.fraction)
         guard progress != height.reported else { return }
         height.reported = progress
+        if background != nil { shown = progress }
         onProgress(progress)
     }
 
@@ -77,6 +80,7 @@ struct SwipePager<Page: View>: View {
             ForEach(builtPages, id: \.self) { index in
                 if cards {
                     content(index)
+                        .environment(\.pagerShowsPage, index == page)
                         .allowsHitTesting(index == page)
                         .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page)))
                 } else {
@@ -87,6 +91,17 @@ struct SwipePager<Page: View>: View {
             }
         }
         .clipShape(SidesOnlyClip())
+        .background {
+            if let background {
+                ZStack {
+                    background(page)
+                    if let neighbor = shown.neighbor {
+                        background(neighbor).opacity(shown.fraction)
+                    }
+                }
+                .ignoresSafeArea()
+            }
+        }
         .tabBarFollowsShownPage(page)
         .pageSwipe(pageCount: count, onChanged: swipeChanged, onEnded: swipeEnded)
         .overlay {
@@ -204,6 +219,10 @@ extension View {
     func pageSwipeShift(_ state: PageSwipeState, side: CGFloat = 0) -> some View {
         modifier(PageSwipeShift(state: state, side: side))
     }
+}
+
+extension EnvironmentValues {
+    @Entry var pagerShowsPage = true
 }
 
 struct PageCard: ViewModifier {

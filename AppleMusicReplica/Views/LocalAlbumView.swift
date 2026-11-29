@@ -364,7 +364,7 @@ struct LocalAlbumView: View {
             // button). Fully-local files no-op inside download() while
             // stream tracks in the album actually fetch.
             onDownloadAlbum: {
-                let items = tracks
+                let items = AlbumVersions.versions(of: currentAlbum, in: library.albums).flatMap(\.tracks)
                 let title = currentAlbum.title
                 Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
             },
@@ -790,7 +790,8 @@ struct AlbumVersionsPage: View {
         if versions.count < 2 {
             LocalAlbumView(album: album)
         } else {
-            SwipePager(count: versions.count, page: $page, cards: true) { index in
+            SwipePager(count: versions.count, page: $page, cards: true,
+                       background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) }) { index in
                 LocalAlbumView(album: versions[index], onlyTracks: index == 0 ? nil : extras[versions[index].id])
             }
             .task(id: versions.map(\.id)) {
