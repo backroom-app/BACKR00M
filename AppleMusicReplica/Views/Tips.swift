@@ -214,7 +214,7 @@ final class MiniBarFrame: ObservableObject {
     weak var tabBar: UIView? { didSet { start() } }
     @Published private(set) var tabFrame: CGRect = .null
     @Published private(set) var lane: BottomStack.Lane?
-    private var stackGap: CGFloat?
+    private var rest: BottomStack.Rest?
     private var timer: Timer?
 
     private func start() {
@@ -281,12 +281,12 @@ final class MiniBarFrame: ObservableObject {
             if let tabBar { Self.logTabParts(tabBar) }
             #endif
         }
-        if let gap = BottomStack.measuredGap(bar: frame, tabBar: tab) { stackGap = gap }
-        let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: stackGap) }
+        if let seen = window.flatMap({ BottomStack.rest(bar: frame, tabBar: tab, screen: $0.bounds) }) { rest = seen }
+        let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: rest) }
         if next != lane {
             lane = next
             #if DEBUG
-            TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(stackGap.map { "\($0)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
+            TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(rest.map { "\($0.gap)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
             #endif
         }
     }

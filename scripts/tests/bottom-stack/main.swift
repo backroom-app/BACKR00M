@@ -30,9 +30,9 @@ let pill = PageDotsPlacement.pillSize(count: 2)
 
 for d in devices {
     let screen = CGRect(origin: .zero, size: d.size)
-    let tab = CGRect(x: d.barInset, y: d.size.height - d.bottomMargin - d.tabHeight,
-                     width: d.size.width - 2 * d.barInset, height: d.tabHeight)
-    let bar = CGRect(x: d.barInset, y: tab.minY - d.stackGap - 48, width: tab.width, height: 48)
+    let tab = CGRect(x: 0, y: d.size.height - d.bottomMargin - d.tabHeight,
+                     width: d.size.width, height: d.tabHeight + d.bottomMargin)
+    let bar = CGRect(x: d.barInset, y: tab.minY - d.stackGap - 48, width: d.size.width - 2 * d.barInset, height: 48)
 
     check(BottomStack.measuredGap(bar: bar, tabBar: tab).map { near($0, d.stackGap) } == true,
           "\(d.name): the gap between music bar and tab bar is measured from the bars")
@@ -60,14 +60,36 @@ for d in devices {
     check(near(bar.minY - (flat.center.y + pill.height / 2), tab.minY - bar.maxY),
           "\(d.name): on other pages the flat dots sit one stack gap above the music bar")
 
-    let docked = CGRect(x: tab.minX + 120, y: tab.minY + 7, width: 140, height: 48)
-    let dockedLane = BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: d.stackGap)
-    check(dockedLane.map { near($0.minX, tab.minX) && near($0.maxX, tab.maxX) && near($0.maxY, tab.minY - d.stackGap) } == true,
-          "\(d.name): with the music bar docked in the tab bar the row lines up with the tab bar, one stack gap above it")
+    let seen = BottomStack.rest(bar: bar, tabBar: tab, screen: screen)
+    check(seen != nil, "\(d.name): the resting music bar is remembered")
+    func keepsBarEdges(_ lane: BottomStack.Lane?, above y: CGFloat) -> Bool {
+        lane.map { near($0.minX, bar.minX) && near($0.maxX, bar.maxX) && near($0.maxY, y - d.stackGap) } == true
+    }
 
-    let tabOnly = BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: d.stackGap)
-    check(tabOnly.map { near($0.minX, tab.minX) && near($0.maxX, tab.maxX) && near($0.maxY, tab.minY - d.stackGap) } == true,
-          "\(d.name): with nothing playing the row lines up with the tab bar, one stack gap above it")
+    let docked = CGRect(x: d.barInset + 70, y: tab.minY + 7, width: 140, height: 48)
+    check(keepsBarEdges(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: seen), above: tab.minY),
+          "\(d.name): with the music bar docked in the tab bar the row keeps the music bar's edges, one stack gap above the tab bar")
+
+    check(keepsBarEdges(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: seen), above: tab.minY),
+          "\(d.name): with nothing playing the row keeps the music bar's edges, one stack gap above the tab bar")
+
+    let sinking = CGRect(x: d.barInset + 37, y: tab.minY - 20, width: bar.width - 50, height: 48)
+    check(keepsBarEdges(BottomStack.lane(bar: sinking, tabBar: tab, screen: screen, remembered: seen), above: sinking.minY),
+          "\(d.name): while the music bar slides into the tab bar the row follows it down without changing width")
+
+    let nearlyDown = CGRect(x: d.barInset + 20, y: tab.minY - 49, width: bar.width - 33, height: 48)
+    check(BottomStack.rest(bar: nearlyDown, tabBar: tab, screen: screen) == nil,
+          "\(d.name): a music bar still moving is not remembered (it left a 1 point gap)")
+
+    check(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil) == nil,
+          "\(d.name): before any music bar was seen the row is not stretched to the full-width tab bar")
+    check(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: nil) == nil,
+          "\(d.name): a docked music bar never seen at rest does not stretch the row either")
+
+    let turned = CGRect(x: 0, y: 0, width: d.size.height, height: d.size.width)
+    let turnedTab = CGRect(x: 0, y: turned.maxY - 64, width: turned.width, height: 64)
+    check(BottomStack.lane(bar: .null, tabBar: turnedTab, screen: turned, remembered: seen) == nil,
+          "\(d.name): edges remembered upright are not used sideways")
 }
 
 let upright = CGRect(x: 0, y: 0, width: 390, height: 844)
@@ -87,5 +109,18 @@ check(placed(uprightLane, on: sideways) == nil,
       "right after turning sideways, the upright bar position is not used")
 check(placed(BottomStack.Lane(minX: 21, maxX: 823, maxY: -172), on: upright) == nil,
       "a half-turned bar position above the top of the screen is not used")
+
+let uprightTab = CGRect(x: 0, y: 761, width: 390, height: 83)
+for half in [CGRect(x: 21, y: 270, width: 802, height: 49), CGRect(x: 21, y: 681, width: 373, height: 49)] {
+    check(BottomStack.rest(bar: half, tabBar: uprightTab, screen: upright) == nil,
+          "a bar position logged while the phone was turning (\(half)) is not remembered")
+}
+
+let uprightBar = CGRect(x: 21, y: 705, width: 348, height: 48)
+let uprightRest = BottomStack.rest(bar: uprightBar, tabBar: uprightTab, screen: upright)
+let leftOver = BottomStack.lane(bar: CGRect(x: 21, y: 270, width: 802, height: 49), tabBar: uprightTab,
+                                screen: upright, remembered: uprightRest)
+check(leftOver == BottomStack.Lane(minX: 21, maxX: 369, maxY: 753),
+      "a bar position left over from before the turn does not pull the row up the screen (got \(String(describing: leftOver)))")
 
 exit(failed ? 1 : 0)
