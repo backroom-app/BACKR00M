@@ -3,6 +3,10 @@ import Foundation
 
 enum PreloadStore {
     static var folder: URL {
+        URL.cachesDirectory.appendingPathComponent("PreloadSlots-\(RecordingPick.rulesVersion)", isDirectory: true)
+    }
+
+    private static var oldFolder: URL {
         URL.cachesDirectory.appendingPathComponent("PreloadSlots", isDirectory: true)
     }
 
@@ -41,6 +45,7 @@ enum PreloadStore {
 
     @discardableResult
     static func prune(keeping ids: Set<String>, protecting paths: Set<String>) -> Int {
+        try? FileManager.default.removeItem(at: oldFolder)
         let keep = Set(ids.map(stableStem))
         let files = (try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: nil)) ?? []
