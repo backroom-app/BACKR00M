@@ -27,6 +27,8 @@ struct OnlineAlbumView: View {
     @State private var foundArtistID: String?
 
     private var artistID: String? { album.artistID ?? foundArtistID }
+    @Environment(\.albumVersionsShown) private var shownVersions
+    private var versionPartners: [OnlineAlbum] { shownVersions.filter { $0.id != album.id } }
 
     /// The album's fetch state, kept separate from `tracks` on purpose.
     ///
@@ -147,12 +149,16 @@ struct OnlineAlbumView: View {
                     onDownloadAlbum: inLibrary ? {
                         let items = tracks
                         let title = album.title
+                        let partners = versionPartners
                         Task {
-                            await OfflineDownloadManager.shared.downloadBatch(items, label: title)
+                            let all = await items + OnlineAlbumVersionsPage.tracks(of: partners)
+                            await OfflineDownloadManager.shared.downloadBatch(all, label: title)
                         }
                     } : nil,
                     onAddAlbumToLibrary: inLibrary ? nil : {
                         DatabaseStore.addToLibrary(tracks)
+                        let partners = versionPartners
+                        Task { DatabaseStore.addToLibrary(await OnlineAlbumVersionsPage.tracks(of: partners)) }
                     },
                     onShareAlbum: {
                         ShareKit.present([sharePayload])
@@ -255,11 +261,25 @@ struct OnlineAlbumVersionsPage: View {
 
     var body: some View {
         if let versions = album.versions, versions.count > 1 {
-            SwipePager(count: versions.count, page: $page, cards: true) { index in
+            SwipePager(count: versions.count, page: $page, cards: true,
+                       background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) }) { index in
                 OnlineAlbumView(album: versions[index])
             }
+            .environment(\.albumVersionsShown, versions)
         } else {
             OnlineAlbumView(album: album)
         }
     }
+
+    static func tracks(of versions: [OnlineAlbum]) async -> [MediaItem] {
+        var all: [MediaItem] = []
+        for version in versions {
+            if let fetched = try? await SearchService.shared.tracks(for: version) { all += fetched }
+        }
+        return all
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var albumVersionsShown: [OnlineAlbum] = []
 }
