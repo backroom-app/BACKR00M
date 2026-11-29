@@ -93,6 +93,9 @@ scripts/one-file-store.sh || exit 1
 scripts/tests/one-file-store.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
+scripts/tests/library-pins.test.sh || exit 1
+scripts/song-pages-one-path.sh || exit 1
+scripts/tests/song-pages.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1
 scripts/tests/music-models.test.sh || exit 1
 scripts/tests/tracker-text.test.sh || exit 1
