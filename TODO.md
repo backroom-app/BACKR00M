@@ -53,6 +53,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [x] Toolbar buttons are system (owner, Nov 24).
 - [ ] Toolbar spacing differs by screen.
+- [ ] (?) Owner to check (build 10:33pm, Nov 28): reorder drag follows the finger with no freeze (albums and the 5 rows); title fades when scrolling Settings and isn't cut off mid-slide; dots sit above Import audio.
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
 
 ## Lyrics
