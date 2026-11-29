@@ -919,7 +919,7 @@ struct StatsPageDots: View {
     var body: some View {
         GeometryReader { geo in
             let origin = geo.frame(in: .global).origin
-            let spot = PageDotsPlacement.spot(container: geo.frame(in: .global), bar: bar.frame, button: floating.frame)
+            let spot = PageDotsPlacement.spot(container: geo.frame(in: .global), lane: bar.lane, button: floating.frame)
             let anchorY = spot.center.y
             let pill = PageDotsPlacement.pillSize(count: count)
             let box = PageDotsPlacement.turnedBounds(pill, degrees: spot.degrees)

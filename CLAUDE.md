@@ -37,6 +37,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Lyric lines sharing one meaning show one page in the meaning sheet (`MeaningPages`) | `scripts/tests/meaning-pages.test.sh` (gate) |
 | Finding the scroll view a view sits in goes through `UIView.enclosingScrollView` | `scripts/one-enclosing-scroll.sh` + test (gate) |
 | Big page titles (Library, Stats, Trackers) come from `PageTitleText`; titles that slide with a page swipe go through `SlidingPageTitle` / `PageTitleSwipe` | `scripts/one-sliding-title.sh` + test (gate) |
+| Floating bottom rows (Import audio + page dots) line up with the music bar's edges and sit one music-bar-to-tab-bar gap above it on every phone: placement comes only from `BottomStack` (measured music bar and tab bar), no hand-set insets or gaps | `scripts/floating-row-one-layout.sh` + `scripts/tests/floating-row-one-layout.test.sh`, `scripts/tests/bottom-stack.test.sh` (gate) |
 | Pages that swipe between scrolling lists let the music bar shrink on scroll through `tabBarFollowsShownPage` | `scripts/tests/tab-bar-follows-page.test.sh` (gate) |
 | Library custom-order drag scrolls the page near the top or bottom edge (`AlbumOrder.edgeScrollSpeed`, `DragEdgeScroller`) | `scripts/tests/album-order.test.sh` (gate) |
 | "Did the list change" memos use `VersionedMemo` keyed on `LibraryState.contentVersion`: no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
