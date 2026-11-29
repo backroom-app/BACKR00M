@@ -133,9 +133,14 @@ private let floatingButtonInset = PageDotsPlacement.buttonInset
 final class FloatingButtonFrame: ObservableObject {
     static let shared = FloatingButtonFrame()
     @Published private(set) var frame: CGRect = .null
+    @Published private(set) var dotsMaxX: CGFloat?
 
     func set(_ newValue: CGRect) {
         if frame != newValue { frame = newValue }
+    }
+
+    func setDots(_ maxX: CGFloat?) {
+        if dotsMaxX != maxX { dotsMaxX = maxX }
     }
 }
 
@@ -156,7 +161,9 @@ private struct FloatingUniversalButton: ViewModifier {
     let inTab: Bool
     let action: () -> Void
     @ObservedObject private var bar = MiniBarFrame.shared
+    @ObservedObject private var floating = FloatingButtonFrame.shared
     @State private var bottomY: CGFloat = 0
+    @State private var laneMinX: CGFloat = 0
 
     private var lift: CGFloat {
         guard inTab, !bar.frame.isNull, bottomY > 0 else { return 0 }
@@ -179,11 +186,14 @@ private struct FloatingUniversalButton: ViewModifier {
                     }
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingButtonFrame.shared.set($0) }
                     .onDisappear { FloatingButtonFrame.shared.set(.null) }
-                    .padding(.leading, inTab ? PageDotsPlacement.besideRoom : 0)
+                    .padding(.leading, inTab ? PageDotsPlacement.push(pillMaxX: floating.dotsMaxX, laneMinX: laneMinX + floatingButtonInset) : 0)
                     .padding(.horizontal, floatingButtonInset)
                     .padding(.bottom, floatingButtonInset + lift)
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottomY = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    bottomY = $0.maxY
+                    laneMinX = $0.minX
+                }
                 .ignoresSafeArea(.container, edges: inTab ? [] : .bottom)
             }
     }

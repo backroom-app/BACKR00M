@@ -907,6 +907,8 @@ struct StatsPageDots: View {
             let origin = geo.frame(in: .global).origin
             let spot = PageDotsPlacement.spot(container: geo.frame(in: .global), bar: bar.frame, button: floating.frame)
             let anchorY = spot.center.y
+            let pill = PageDotsPlacement.pillSize(count: count)
+            let box = PageDotsPlacement.turnedBounds(pill, degrees: spot.degrees)
             HStack(spacing: 7) {
                 ForEach(0..<count, id: \.self) { i in
                     Circle()
@@ -914,13 +916,16 @@ struct StatsPageDots: View {
                         .frame(width: 7, height: 7)
                 }
             }
-            .padding(.horizontal, 11)
-            .padding(.vertical, 8)
-            .glassEffect(.regular, in: .capsule)
+            .frame(width: pill.width, height: pill.height)
             .rotationEffect(.degrees(spot.degrees))
+            .frame(width: box.width, height: box.height)
+            .glassEffect(.regular, in: TurnedPill(pill: pill, degrees: spot.degrees))
             .position(spot.center)
             // Always visible; rides down and up with the bar (owner).
             .animation(.snappy(duration: 0.2), value: index)
+            .onChange(of: origin.x + spot.center.x + box.width / 2, initial: true) { _, maxX in
+                floating.setDots(spot.degrees > 0 ? maxX : nil)
+            }
             #if DEBUG
             .task(id: anchorY) {
                 TouchLog.log("stats dots anchorY=\(Int(anchorY)) bar=\(bar.frame) originY=\(Int(origin.y)) h=\(Int(geo.size.height)) barView=\(bar.bar.map { "win=\($0.window != nil) hidden=\($0.isHidden) alpha=\($0.alpha)" } ?? "nil")")
@@ -929,8 +934,18 @@ struct StatsPageDots: View {
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
+        .onDisappear { floating.setDots(nil) }
         .accessibilityElement()
         .accessibilityLabel("Page \(index + 1) of \(count)")
+    }
+}
+
+private struct TurnedPill: Shape {
+    let pill: CGSize
+    let degrees: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        Path(PageDotsPlacement.glassPath(pill, degrees: degrees, in: rect))
     }
 }
 
