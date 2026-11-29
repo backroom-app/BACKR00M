@@ -41,17 +41,12 @@ private struct StatsToolbar: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItemGroup(placement: .topBarTrailing) {
-            // Plain symbols: iOS sizes and spaces them itself (custom label
-            // views threw the pill's padding off).
-            Button(action: share) { Image(systemName: "square.and.arrow.up").foregroundStyle(.white) }
-                .accessibilityLabel("Share Stats")
+            TopBarButton(systemName: "square.and.arrow.up", label: "Share Stats", action: share)
                 .opacity(hidden ? 0 : 1)
-            Button(action: openSettings) { Image(systemName: "ellipsis").foregroundStyle(.white) }
-                .accessibilityLabel("Settings")
+            TopBarButton(systemName: "ellipsis", label: "Settings", action: openSettings)
                 .opacity(hidden ? 0 : 1)
         }
         .sharedBackgroundVisibility(hidden ? .hidden : .visible)
-        // Tab tint is red; these stay white.
     }
 }
 
@@ -469,29 +464,16 @@ struct RadioView: View {
     }
 
     private func artistsGrid(top: [PlayHistoryStore.ArtistStats]) -> some View {
-        let cell = (UIScreen.main.bounds.width - 64) / 3
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-        return LazyVGrid(columns: columns, spacing: 16) {
+        let cell = TileGrid.side()
+        return TileGridView {
             ForEach(Array(top.prefix(60))) { artist in
                 NavigationLink(value: artist.artistName) {
-                    VStack(spacing: 6) {
-                        ArtworkView(url: artist.artworkURL, size: cell, circular: true)
-                        Text(artist.artistName)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                            .frame(width: cell)
-                        Text("\(artist.playCount) scrobbles")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .frame(width: cell)
-                    }
+                    ArtworkGridTile(url: artist.artworkURL, title: artist.artistName,
+                                    subtitle: "\(artist.playCount) scrobbles", side: cell, round: true)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
     }
 
     private func artistsList(top: [PlayHistoryStore.ArtistStats]) -> some View {
@@ -542,9 +524,8 @@ struct RadioView: View {
     }
 
     private func albumsGrid(top: [PlayHistoryStore.AlbumStats]) -> some View {
-        let cell = (UIScreen.main.bounds.width - 64) / 3
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-        return LazyVGrid(columns: columns, spacing: 16) {
+        let cell = TileGrid.side()
+        return TileGridView {
             ForEach(Array(top.prefix(60))) { stat in
                 Group {
                     if let matched = localAlbumTitled(stat.albumTitle) {
@@ -560,23 +541,10 @@ struct RadioView: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
     }
 
     private func albumGridTile(stat: PlayHistoryStore.AlbumStats, cell: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ArtworkView(url: stat.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
-            Text(stat.albumTitle)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .padding(.top, 6)
-            Text("\(stat.playCount) scrobbles")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        ArtworkGridTile(url: stat.artworkURL, title: stat.albumTitle, subtitle: "\(stat.playCount) scrobbles", side: cell)
     }
 
     private func albumsList(top: [PlayHistoryStore.AlbumStats]) -> some View {
@@ -684,39 +652,20 @@ struct RadioView: View {
     }
 
     private func songsGrid(top: [PlayHistoryStore.SongStats]) -> some View {
-        let cell = (UIScreen.main.bounds.width - 64) / 3
+        let cell = TileGrid.side()
         let queue = Array(top.prefix(60)).map(\.track)
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-        return LazyVGrid(columns: columns, spacing: 16) {
+        return TileGridView {
             ForEach(Array(top.prefix(60))) { row in
                 Button {
                     playStatsSong(row.track, queue: queue)
                 } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ArtworkView(url: row.track.artworkURL, size: cell, cornerRadius: cell * 0.04 + 1)
-                        Text(row.track.displayTitle)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                            .padding(.top, 6)
-                        Text("\(row.playCount) scrobbles")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    ArtworkGridTile(url: row.track.artworkURL, title: row.track.displayTitle,
+                                    subtitle: "\(row.playCount) scrobbles", side: cell)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
     }
-
-
-
-
-
-
 
     /// Newest-first recent plays under the overview totals — the search-row
     /// format (56 art, 15.0/12.6 texts, white dots), with the played time
