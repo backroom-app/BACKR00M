@@ -185,14 +185,19 @@ struct LibraryView: View {
 
     var body: some View {
         return NavigationStack {
-            SwipePager(count: 2, page: $libraryPage, dots: true, onProgress: { progress in
+            SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onProgress: { progress in
                 morph.set(Self.pill(libraryPage, progress))
             }, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
             }) { index in
-                if index == 0 {
+                switch HomePage.shown[index] {
+                case .library:
                     libraryScroll
-                } else {
+                case .social:
+                    #if DEBUG
+                    SocialView().modifier(fadesTitle)
+                    #endif
+                case .settings:
                     BackendSettingsView(embedded: true, importing: $importing)
                         .modifier(fadesTitle)
                 }
@@ -229,7 +234,7 @@ struct LibraryView: View {
                     LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                if libraryPage == 0 {
+                if HomePage.shown[libraryPage] == .library {
                     ToolbarItem(placement: .topBarTrailing) {
                         LibraryEditItem(chrome: chrome, editing: $editingPins, fadeSeconds: fadeSeconds)
                     }
@@ -246,7 +251,7 @@ struct LibraryView: View {
         .tint(nil)
     }
 
-    private static func pageTitle(_ index: Int) -> String { index == 0 ? "Library" : "Settings" }
+    private static func pageTitle(_ index: Int) -> String { HomePage.shown[index].title }
 
     private var libraryScroll: some View {
         ScrollView {
@@ -274,9 +279,9 @@ struct LibraryView: View {
     @StateObject private var morph = FloatingMorph()
 
     private static func pill(_ page: Int, _ progress: PagerProgress) -> CGFloat {
-        let here: CGFloat = page == 0 ? 0 : 1
+        let here = CGFloat(HomePage.floatingPill(on: HomePage.shown[page]))
         guard let neighbor = progress.neighbor else { return here }
-        let there: CGFloat = neighbor == 0 ? 0 : 1
+        let there = CGFloat(HomePage.floatingPill(on: HomePage.shown[neighbor]))
         return here + (there - here) * progress.fraction
     }
 

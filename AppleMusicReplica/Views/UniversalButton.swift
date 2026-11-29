@@ -162,7 +162,7 @@ extension View {
 
     func floatingMorphButton(_ morph: FloatingMorph, systemImage: String, label: String, title: String,
                              onCircle: @escaping () -> Void, onPill: @escaping () -> Void) -> some View {
-        modifier(FloatingBottomRow(inTab: true, contentEndsAbove: false) {
+        modifier(FloatingBottomRow(inTab: true, contentEndsAbove: false, reportsRowFrame: false) {
             FloatingMorphButton(morph: morph, systemImage: systemImage, label: label, title: title,
                                 onCircle: onCircle, onPill: onPill)
         })
@@ -218,6 +218,8 @@ private struct FloatingMorphButton: View {
                                                useFullWidth: false,
                                                padding: circlePadding + (pillPadding - circlePadding) * t))
             .accessibilityLabel(isPill ? title : label)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingButtonFrame.shared.set($0) }
+            .onDisappear { FloatingButtonFrame.shared.set(.null) }
         }
         .frame(height: circle + 2 * circlePadding, alignment: .bottom)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
@@ -227,6 +229,7 @@ private struct FloatingMorphButton: View {
 private struct FloatingBottomRow<Row: View>: ViewModifier {
     let inTab: Bool
     let contentEndsAbove: Bool
+    var reportsRowFrame = true
     @ViewBuilder let row: Row
     @ObservedObject private var bar = MiniBarFrame.shared
     @ObservedObject private var floating = FloatingButtonFrame.shared
@@ -259,10 +262,10 @@ private struct FloatingBottomRow<Row: View>: ViewModifier {
                     row
                 }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                    FloatingButtonFrame.shared.set($0)
+                    if reportsRowFrame { FloatingButtonFrame.shared.set($0) }
                     rowHeight = $0.height
                 }
-                .onDisappear { FloatingButtonFrame.shared.set(.null) }
+                .onDisappear { if reportsRowFrame { FloatingButtonFrame.shared.set(.null) } }
                 .modifier(FloatingRowPlacement(insets: insets))
             }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }

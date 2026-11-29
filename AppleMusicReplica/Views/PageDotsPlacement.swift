@@ -12,7 +12,11 @@ enum PageDotsPlacement {
 
     static func turn(container: CGRect, lane: BottomStack.Lane?, button: CGRect) -> CGFloat {
         guard let lane, !button.isNull, container.width > 0 else { return 0 }
-        return max(0, min(1, 1 - abs(button.maxX - lane.maxX) / container.width))
+        let near = max(0, min(1, 1 - abs(button.maxX - lane.maxX) / container.width))
+        let widest = lane.maxX - lane.minX - besideRoom - button.height
+        guard widest > 0 else { return near }
+        let wide = max(0, min(1, (button.width - button.height) / widest))
+        return near * wide
     }
 
     static func spot(container: CGRect, lane: BottomStack.Lane?, button: CGRect) -> Spot {
