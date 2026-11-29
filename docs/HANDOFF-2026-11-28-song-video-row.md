@@ -17,5 +17,5 @@ Owner picked option A from https://claude.ai/artifact/Eq7wFpsLEdrowxN9XAmoEK: wh
 2. Done: 3-dot menu has "Play Music Video" / "Play Song" (picks and plays).
 3. Install once the phone is on; owner checks an album with a song and its video. Away from the Mac: use AltStore/Anisette (memory remote-install-altstore).
 4. Owner still to answer: social draft https://claude.ai/artifact/4NkeL53CmPPw9SXk7f4PNG.
-5. Owner asked to ask ChatGPT what features they discussed: use the owner's Helium browser (Chromium; chatgpt.com already open there), not Chrome. Ask it, then add the features to TODO.md.
+5. Done: ChatGPT feature list asked; unbuilt items are in TODO.md.
 6. Music bar fix (docs/HANDOFF-2026-11-28-music-bar-and-remote-install.md) still waits for a phone check.
