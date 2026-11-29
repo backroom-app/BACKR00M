@@ -100,6 +100,8 @@ scripts/top-bar-one-button.sh || exit 1
 scripts/tests/top-bar-one-button.test.sh || exit 1
 scripts/tile-grid-one-path.sh || exit 1
 scripts/tests/tile-grid-one-path.test.sh || exit 1
+scripts/one-song-length.sh || exit 1
+scripts/tests/one-song-length.test.sh || exit 1
 scripts/song-pages-one-path.sh || exit 1
 scripts/tests/song-pages.test.sh || exit 1
 scripts/tests/music-folder-change.test.sh || exit 1
