@@ -30,13 +30,15 @@ final class ArtworkCache {
         storedPixels(for: url) >= minPixels
     }
 
-    func remember(_ url: URL, pixels: Int) async {
+    func remember(_ url: URL, pixels: Int, keepsOnDisk: Bool = false) async {
         guard storedPixels(for: url) < pixels else { return }
         if let running = ImageStore.shared.running(.remote(url), .plain, atLeast: pixels) {
             _ = await running.value
             return
         }
-        _ = await ImageStore.shared.load(Self.key(url, pixels: pixels)) { await Self.fetch(url, pixels: pixels) }
+        _ = await ImageStore.shared.load(Self.key(url, pixels: pixels)) {
+            await Self.fetch(url, pixels: pixels, keepsOnDisk: keepsOnDisk)
+        }
     }
 
     func loadInOrder(_ urls: [URL], pixels: Int) {
@@ -82,11 +84,11 @@ final class ArtworkCache {
         claimed.subtract(wanted)
     }
 
-    private nonisolated static func fetch(_ url: URL, pixels: Int) async -> ImageResult? {
-        var request = URLRequest(url: shrunkForFetch(url, pixels: pixels))
+    private nonisolated static func fetch(_ url: URL, pixels: Int, keepsOnDisk: Bool = false) async -> ImageResult? {
+        var request = URLRequest(url: keepsOnDisk ? url : shrunkForFetch(url, pixels: pixels))
         request.timeoutInterval = 8
         request.cachePolicy = .returnCacheDataElseLoad
-        guard let fetched = await ImageStore.fetchRemote(url, request: request, maxPixel: pixels, keepOnDisk: false) else {
+        guard let fetched = await ImageStore.fetchRemote(url, request: request, maxPixel: pixels, keepOnDisk: keepsOnDisk) else {
             return nil
         }
         return ImageResult(ImagePayload(fetched.image), from: fetched.origin)
