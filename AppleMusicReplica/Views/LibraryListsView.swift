@@ -631,6 +631,8 @@ struct LocalArtistCatalogView: View {
     @State private var filter = ""
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var selected: ArtistPage = .group(.albums)
+    @State private var linkedArtist: OnlineArtist?
+    @State private var openArtistPage: OnlineArtist?
     @State private var showNewGroup = false
     @State private var swipe = PageSwipeState()
 
@@ -744,23 +746,36 @@ struct LocalArtistCatalogView: View {
                 .accessibilityLabel("New Group")
             }
             .usesToolbarBackgroundSetting()
-            if let customID = shown?.customID {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button {
+                        openArtistPage = linkedArtist
+                    } label: {
+                        Label("Open Artist Page", systemImage: "music.mic")
+                    }
+                    .disabled(linkedArtist == nil)
+                    if let customID = shown?.customID {
                         Button(role: .destructive) {
                             customStore.remove(id: customID, for: artistName)
                             selected = .group(.albums)
                         } label: {
                             Label("Delete Group", systemImage: "trash")
                         }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .circularEllipsisChrome()
                     }
-                    .plainMenuTint()
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .circularEllipsisChrome()
                 }
-                .usesToolbarBackgroundSetting()
+                .plainMenuTint()
             }
+            .usesToolbarBackgroundSetting()
+        }
+        .navigationDestination(item: $openArtistPage) { OnlineArtistView(artist: $0) }
+        .task(id: artistName) {
+            linkedArtist = ArtistPageLink.cached(artistName)
+            let name = artistName
+            linkedArtist = await ArtistPageLink.find(name) ?? linkedArtist
+            await ArtistPageLink.warm(name)
         }
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
