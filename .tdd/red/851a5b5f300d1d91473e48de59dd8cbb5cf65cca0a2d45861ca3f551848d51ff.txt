@@ -1,0 +1,8 @@
+test: scripts/tests/album-order.test.sh
+time: 2026-11-29T03:28:05Z
+head: 245d03516d45132243aba5132db9445a190944c7
+exit: 1
+failure:
+FAIL more finger moves in the same spot don't swap the tiles back and forth: got ["b", "a", "c", "d"], expected ["b", "c", "a", "d"]
+FAIL after the move the spot under the finger is a's own slot: got ["c"], expected []
+2 failed

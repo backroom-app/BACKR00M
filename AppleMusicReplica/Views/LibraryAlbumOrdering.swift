@@ -64,6 +64,38 @@ struct LibraryAlbumsHeader: View {
     }
 }
 
+@MainActor
+enum ReorderLock {
+    static var held = false
+}
+
+@MainActor @Observable
+final class ReorderDrag {
+    var lifted: String?
+    var mergeTarget: String?
+    var finger: CGPoint = .zero
+    @ObservationIgnored var grab: CGPoint = .zero
+    @ObservationIgnored var size: CGSize = .zero
+    @ObservationIgnored var slots = AlbumOrder.Slots(ids: [])
+    @ObservationIgnored var hovering: String?
+}
+
+private struct LiftedTile<Content: View>: View {
+    let drag: ReorderDrag
+    let content: Content
+    @State private var raised = false
+
+    var body: some View {
+        content
+            .frame(width: drag.size.width, height: drag.size.height)
+            .scaleEffect(drag.mergeTarget == nil ? (raised ? 1.06 : 1) : 1)
+            .shadow(color: .black.opacity(raised ? 0.45 : 0), radius: 16, y: 8)
+            .offset(x: drag.finger.x - drag.grab.x, y: drag.finger.y - drag.grab.y)
+            .allowsHitTesting(false)
+            .onAppear { withAnimation(.snappy(duration: 0.2)) { raised = true } }
+    }
+}
+
 struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String {
     let items: [Item]
     let columns: [GridItem]
@@ -73,69 +105,94 @@ struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String
     @ViewBuilder let cell: (Item) -> Cell
 
     @State private var order: [Item] = []
-    @State private var frames: [String: CGRect] = [:]
-    @State private var dragging: String?
-    @State private var grab: CGPoint = .zero
-    @State private var finger: CGPoint = .zero
-    @State private var hovering: String?
-    @State private var mergeTarget: String?
+    @State private var drag = ReorderDrag()
     @State private var dwell = FrameDriver()
     @State private var edge = DragEdgeScroller()
+    @GestureState private var touching = false
 
     private static var space: String { "libraryReorderGrid" }
 
+    private var shown: [Item] { order.isEmpty ? items : order }
+
     var body: some View {
         LazyVGrid(columns: columns, spacing: spacing) {
-            ForEach(order.isEmpty ? items : order) { album in
-                let lifted = dragging == album.id
-                cell(album)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[album.id] = $0 }
-                    .scaleEffect(mergeTarget == album.id ? 1.12 : (lifted ? 1.06 : 1))
-                    .shadow(color: .black.opacity(lifted ? 0.45 : 0), radius: 16, y: 8)
-                    .offset(lifted ? liftOffset(album.id) : .zero)
-                    .zIndex(lifted ? 1 : 0)
-                    .animation(.snappy(duration: 0.22), value: mergeTarget)
-                    .gesture(lift(album.id))
+            ForEach(shown) { album in
+                slot(album)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { drag.slots.frames[album.id] = $0 }
+                    .scaleEffect(drag.mergeTarget == album.id ? 1.12 : 1)
+                    .animation(.snappy(duration: 0.22), value: drag.mergeTarget)
             }
         }
         .coordinateSpace(.named(Self.space))
+        .overlay(alignment: .topLeading) {
+            if let id = drag.lifted, let item = shown.first(where: { $0.id == id }) {
+                LiftedTile(drag: drag, content: cell(item))
+            }
+        }
+        .contentShape(Rectangle())
+        .gesture(lift)
+        .onChange(of: touching) { _, now in
+            if !now, drag.lifted != nil { drop() }
+        }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { edge.frames[""] = $0 }
         .background(DragEdgeScroller.Probe(scroller: edge))
         .onAppear { order = items }
-        .onDisappear { edge.stop(); dwell.stop() }
+        .onChange(of: items.map(\.id)) { _, ids in
+            guard drag.lifted == nil else { return }
+            let kept = AlbumOrder.reconciled(order.map(\.id), ids)
+            let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            order = kept.compactMap { byID[$0] }
+        }
+        .onDisappear { release() }
     }
 
-    private func liftOffset(_ id: String) -> CGSize {
-        guard let frame = frames[id] else { return .zero }
-        return CGSize(width: finger.x - grab.x - frame.minX, height: finger.y - grab.y - frame.minY)
+    @ViewBuilder
+    private func slot(_ album: Item) -> some View {
+        if drag.lifted == album.id {
+            Color.clear.frame(width: drag.size.width, height: drag.size.height)
+        } else {
+            cell(album)
+        }
     }
 
-    private func lift(_ id: String) -> some Gesture {
+    private var lift: some Gesture {
         LongPressGesture(minimumDuration: 0.25)
             .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space)))
-            .onChanged { value in
-                guard case .second(true, let drag?) = value else { return }
-                if dragging == nil {
-                    let frame = frames[id] ?? .zero
-                    grab = CGPoint(x: drag.startLocation.x - frame.minX, y: drag.startLocation.y - frame.minY)
-                    PageSwipeHaptic.prepare()
-                    PageSwipeHaptic.tick()
-                    withAnimation(.snappy(duration: 0.2)) { dragging = id }
-                    TouchLog.log("library reorder lifted \(id)")
-                }
-                var instant = Transaction()
-                instant.disablesAnimations = true
-                withTransaction(instant) { finger = drag.location }
-                edge.finger(at: drag.location, in: "")
-                track(id, at: drag.location)
+            .updating($touching) { value, state, _ in
+                if case .second(true, _) = value { state = true }
             }
-            .onEnded { _ in drop(id) }
+            .onChanged { value in
+                guard case .second(true, let touch?) = value else { return }
+                if drag.lifted == nil { begin(at: touch.startLocation) }
+                guard drag.lifted != nil else { return }
+                drag.finger = touch.location
+                edge.finger(at: touch.location, in: "")
+                track()
+            }
     }
 
-    private func track(_ id: String, at point: CGPoint) {
-        let ids = order.map(\.id)
-        guard let hit = ids.first(where: { $0 != id && (frames[$0]?.contains(point) ?? false) }),
-              let frame = frames[hit] else {
+    private func begin(at point: CGPoint) {
+        drag.slots = AlbumOrder.Slots(ids: shown.map(\.id), frames: drag.slots.frames)
+        guard let id = drag.slots.hit(point, excluding: ""), let frame = drag.slots.frames[id] else { return }
+        drag.grab = CGPoint(x: point.x - frame.minX, y: point.y - frame.minY)
+        drag.size = frame.size
+        drag.finger = point
+        order = shown
+        ReorderLock.held = true
+        edge.begin { dy in
+            drag.finger.y += dy
+            track()
+        }
+        PageSwipeHaptic.prepare()
+        PageSwipeHaptic.tick()
+        drag.lifted = id
+        TouchLog.log("library reorder lifted \(id)")
+    }
+
+    private func track() {
+        guard let id = drag.lifted else { return }
+        let point = drag.finger
+        guard let hit = drag.slots.hit(point, excluding: id), let frame = drag.slots.frames[hit] else {
             endHover()
             return
         }
@@ -143,40 +200,50 @@ struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String
                                                                 y: (point.y - frame.minY) / max(frame.height, 1))
         switch zone {
         case .merge:
-            guard hovering != hit else { return }
+            guard drag.hovering != hit else { return }
             endHover()
-            hovering = hit
+            drag.hovering = hit
             dwell.run(from: 0, to: 1, duration: 0.5) { progress in
-                guard progress >= 1, hovering == hit else { return }
-                mergeTarget = hit
+                guard progress >= 1, drag.hovering == hit else { return }
+                drag.mergeTarget = hit
                 PageSwipeHaptic.tick()
             }
         case .move:
             endHover()
-            let moved = AlbumOrder.moving(ids, id, to: hit)
-            guard moved != ids else { return }
+            guard drag.slots.move(id, over: hit) else { return }
             let byID = Dictionary(order.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            withAnimation(.snappy(duration: 0.25)) { order = moved.compactMap { byID[$0] } }
+            withAnimation(.snappy(duration: 0.25)) { order = drag.slots.ids.compactMap { byID[$0] } }
         }
     }
 
     private func endHover() {
         dwell.stop()
-        hovering = nil
-        mergeTarget = nil
+        drag.hovering = nil
+        drag.mergeTarget = nil
     }
 
-    private func drop(_ id: String) {
-        edge.stop()
-        let into = mergeTarget
+    private func release() {
+        edge.end()
+        dwell.stop()
+        ReorderLock.held = false
+    }
+
+    private func drop() {
+        guard let id = drag.lifted else { return }
+        release()
+        let into = drag.mergeTarget
         endHover()
-        withAnimation(.snappy(duration: 0.25)) { dragging = nil }
-        guard order.contains(where: { $0.id == id }) else { return }
+        let home = drag.slots.frames[id].map { CGPoint(x: $0.minX + drag.grab.x, y: $0.minY + drag.grab.y) } ?? drag.finger
         if let into, into != id, let onMerge {
             onMerge(id, into)
         } else {
             TouchLog.log("library order saved")
             onReorder(order.map(\.id))
+        }
+        withAnimation(.snappy(duration: 0.22), completionCriteria: .logicallyComplete) {
+            drag.finger = home
+        } completion: {
+            drag.lifted = nil
         }
     }
 }
@@ -188,7 +255,18 @@ final class DragEdgeScroller {
     private var link: CADisplayLink?
     private var speed: CGFloat = 0
     private var lastFrame: CFTimeInterval = 0
-    private var lastSeen: CFTimeInterval = 0
+    private var onScroll: ((CGFloat) -> Void)?
+
+    func begin(onScroll: @escaping (CGFloat) -> Void) {
+        self.onScroll = onScroll
+        scroll?.panGestureRecognizer.isEnabled = false
+    }
+
+    func end() {
+        stop()
+        onScroll = nil
+        scroll?.panGestureRecognizer.isEnabled = true
+    }
 
     func finger(at local: CGPoint, in key: String) {
         guard let frame = frames[key], let scroll, let window = scroll.window else { return }
@@ -196,7 +274,6 @@ final class DragEdgeScroller {
         let y = frame.minY + local.y
         speed = AlbumOrder.edgeScrollSpeed(y: y, top: visible.minY + scroll.adjustedContentInset.top,
                                            bottom: visible.maxY - scroll.adjustedContentInset.bottom)
-        lastSeen = CACurrentMediaTime()
         if speed == 0 { stop() } else { start() }
     }
 
@@ -217,12 +294,14 @@ final class DragEdgeScroller {
     @objc private func tick() {
         let now = CACurrentMediaTime()
         defer { lastFrame = now }
-        guard let scroll, now - lastSeen < 0.6 else { return stop() }
+        guard let scroll else { return stop() }
         let top = -scroll.adjustedContentInset.top
         let bottom = max(top, scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height)
         let y = min(bottom, max(top, scroll.contentOffset.y + speed * CGFloat(now - lastFrame)))
-        guard y != scroll.contentOffset.y else { return }
+        let moved = y - scroll.contentOffset.y
+        guard moved != 0 else { return }
         scroll.contentOffset.y = y
+        onScroll?(moved)
     }
 
     struct Probe: UIViewRepresentable {
