@@ -63,6 +63,19 @@ expect(onActionRow(Node(Node(headerRow)), pager), 0,
        "the album header and description are list rows without swipe actions: a left swipe there turns the page")
 expect(onActionRow(Node(Node(songRow)), pager), 1, "a song row with a delete action keeps the left swipe")
 expect(onActionRow(Node(pager), pager), 0, "outside any row the pager takes the swipe")
+func edgeDrag(_ dx: CGFloat, index: Int, count: Int) -> CGFloat {
+    var drag = PageSwipeDrag()
+    drag.pageWidth = 390
+    _ = drag.changed(dx, index: index, count: count)
+    return drag.dragX
+}
+expect(edgeDrag(400, index: 0, count: 2) <= PageSwipeDrag.edgeStretch ? 1 : 0, 1,
+       "on the first version a long drag toward no page only gives a small rubber band")
+expect(edgeDrag(-400, index: 1, count: 2) >= -PageSwipeDrag.edgeStretch ? 1 : 0, 1,
+       "on the last version a long drag past the end only gives a small rubber band")
+expect(edgeDrag(20, index: 0, count: 2) > 0 ? 1 : 0, 1, "a short drag at the end still gives a little give")
+expect(PageSwipeDrag.edgeStretch <= 30 ? 1 : 0, 1, "the rubber band stays small")
+expect(edgeDrag(-200, index: 0, count: 2) == -200 ? 1 : 0, 1, "toward the version that exists the page follows the finger")
 caughtWhereSeen()
 releaseIsSeamless()
 flickCarriesSpeed()
