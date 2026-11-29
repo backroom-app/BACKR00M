@@ -1,23 +1,5 @@
 import SwiftUI
 
-enum HomePage {
-    case library, social, settings
-
-    #if DEBUG
-    static let shown: [HomePage] = [.library, .social, .settings]
-    #else
-    static let shown: [HomePage] = [.library, .settings]
-    #endif
-
-    var title: String {
-        switch self {
-        case .library: "Library"
-        case .social: "Social"
-        case .settings: "Settings"
-        }
-    }
-}
-
 #if DEBUG
 enum SocialSection: String, CaseIterable, Identifiable {
     case listening = "Listening Now"
