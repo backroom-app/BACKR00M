@@ -49,6 +49,16 @@ enum PageSwipeStart {
         guard abs(vx) > abs(vy) else { return false }
         return !(onRowWithTrailingActions && vx < 0)
     }
+
+    static func onRowWithTrailingActions<Node: AnyObject>(_ start: Node?, top: Node, parent: (Node) -> Node?,
+                                                          isRow: (Node) -> Bool, hasActions: (Node) -> Bool) -> Bool {
+        var node = start
+        while let current = node, current !== top {
+            if isRow(current) { return hasActions(current) }
+            node = parent(current)
+        }
+        return false
+    }
 }
 
 struct PageSwipeDrag {

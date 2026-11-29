@@ -101,6 +101,7 @@ extension View {
                 .tint(.red)
             }
         }
+        .background { if enabled { TrailingSwipeMarker() } }
     }
 
     func iconSwipeAction(_ title: String, icon: String, edge: HorizontalEdge, tint: Color,
@@ -112,7 +113,24 @@ extension View {
             }
             .tint(tint)
         }
+        .background { if edge == .trailing { TrailingSwipeMarker() } }
     }
+}
+
+struct TrailingSwipeMarker: UIViewRepresentable {
+    final class View: UIView {
+        static func isInside(_ root: UIView) -> Bool {
+            root is View || root.subviews.contains { isInside($0) }
+        }
+    }
+
+    func makeUIView(context: Context) -> View {
+        let view = View()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: View, context: Context) {}
 }
 
 struct ToolbarBackgroundSettingModifier: ViewModifier {
