@@ -8,6 +8,8 @@ import TipKit
 enum SearchSession {
     static var query = ""
     static var closedByTap = false
+    static var moduleRepeat = SearchRepeat()
+    static var moduleSections: [ModuleSearchSection] = []
 
     static func takeCloseReason() -> String {
         defer { closedByTap = false }
@@ -52,7 +54,7 @@ struct SearchView: View {
     @ObservedObject private var catalog = SearchService.shared
     @State private var songHits: [MediaItem] = []
     @State private var albumHits: [LocalAlbum] = []
-    @State private var moduleSections: [ModuleSearchSection] = []
+    @State private var moduleSections: [ModuleSearchSection] = SearchSession.moduleSections
     @State private var moduleSearching = false
     /// Catalog row currently being matched to a full-length source.
     @State private var resolvingItemID: String?
@@ -290,8 +292,14 @@ struct SearchView: View {
         // covers every YouTube-shaped module, not just the one being used.
         let sources = modules.searchSources.filter { !modules.isPlaybackSource(moduleID: $0.moduleID) }
         guard !trimmed.isEmpty, !sources.isEmpty else {
+            _ = SearchSession.moduleRepeat.begin("")
             searchTask?.cancel()
             moduleSections = []
+            SearchSession.moduleSections = []
+            moduleSearching = false
+            return
+        }
+        guard SearchSession.moduleRepeat.begin(trimmed) else {
             moduleSearching = false
             return
         }
@@ -301,6 +309,8 @@ struct SearchView: View {
         searchTask = Task {
             guard let collected = await modules.searchSections(query: trimmed, sources: sources) else { return }
             moduleSections = collected
+            SearchSession.moduleSections = collected
+            SearchSession.moduleRepeat.finish(trimmed)
             moduleSearching = false
         }
     }
