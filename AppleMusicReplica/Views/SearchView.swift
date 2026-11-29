@@ -90,12 +90,9 @@ struct SearchView: View {
     @State private var availableHeight: CGFloat = 0
 
     private var scopeSwitcher: some View {
-        Picker("Search scope", selection: Binding(get: { pickedScope }, set: { switchScope(to: $0) })) {
-            ForEach(SearchScope.allCases) { Text($0.title).tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .padding(.horizontal, 20)
+        GlassSwitcher(options: SearchScope.allCases, selection: pickedScope, title: \.title, onSelect: switchScope(to:))
+            .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
+            .padding(.horizontal, 20)
     }
 
     var body: some View {
@@ -420,7 +417,6 @@ struct SearchView: View {
 
     private var keyboardShown: Bool { searchFocused && keyboardTop.isFinite }
 
-    /// The switcher rides on top of the keyboard and hides with it.
     private var switcherBottom: Double {
         keyboardShown ? keyboardTop - contentTop - 8 : glassRoom
     }
