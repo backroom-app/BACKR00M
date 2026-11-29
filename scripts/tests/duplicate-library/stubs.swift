@@ -68,6 +68,9 @@ final class FileDefaults: @unchecked Sendable {
     private var values: [String: String] = [:]
     func string(forKey key: String) -> String? { values[key] }
     func set(_ value: String, forKey key: String) { values[key] = value }
+    private var lists: [String: [String]] = [:]
+    func stringArray(forKey key: String) -> [String]? { lists[key] }
+    func set(_ value: [String], forKey key: String) { lists[key] = value }
 }
 
 @MainActor
