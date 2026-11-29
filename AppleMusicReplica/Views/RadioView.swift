@@ -202,6 +202,7 @@ struct RadioView: View {
             // horizontal drag and then CANCELS the touch in the rows (no
             // accidental taps); a vertical drag makes it fail at once, so the
             // scroll view keeps vertical scrolling.
+            .tabBarFollowsShownPage(pageIndex)
             .pageSwipe(pageCount: Page.allCases.count, onChanged: swipeChanged, onEnded: swipeEnded)
             .overlay { StatsPageDots(count: Page.allCases.count,
                                      index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }

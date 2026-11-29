@@ -80,6 +80,7 @@ struct SwipePager<Page: View>: View {
             }
         }
         .clipShape(SidesOnlyClip())
+        .tabBarFollowsShownPage(page)
         .pageSwipe(pageCount: count, onChanged: swipeChanged, onEnded: swipeEnded)
         .overlay {
             if dots && count > 1 { StatsPageDots(count: count, index: swipe.pending ?? page) }
@@ -339,5 +340,75 @@ struct PageTitleText: View {
             .font(.largeTitle.bold())
             .foregroundStyle(.white)
             .fixedSize()
+    }
+}
+
+extension View {
+    func tabBarFollowsShownPage(_ page: Int) -> some View {
+        background(ShownPageScrollTracker(page: page))
+    }
+}
+
+private struct ShownPageScrollTracker: UIViewRepresentable {
+    let page: Int
+
+    func makeUIView(context: Context) -> TrackerView { TrackerView() }
+
+    func updateUIView(_ view: TrackerView, context: Context) {
+        view.page = page
+    }
+
+    final class TrackerView: UIView {
+        var page = -1 { didSet { if page != oldValue { setNeedsLayout() } } }
+        private weak var applied: UIScrollView?
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            setNeedsLayout()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            apply()
+        }
+
+        private var owner: UIViewController? {
+            var responder: UIResponder? = self
+            while let next = responder?.next {
+                if let controller = next as? UIViewController { return controller }
+                responder = next
+            }
+            return nil
+        }
+
+        private func apply() {
+            guard let window, let owner, let root = owner.view else { return }
+            let screen = window.bounds
+            var best: UIScrollView?
+            var bestArea: CGFloat = 0
+            var stack: [UIView] = [root]
+            while let view = stack.popLast() {
+                if let scroll = view as? UIScrollView, !scroll.isHidden {
+                    let frame = scroll.convert(scroll.bounds, to: window)
+                    let visible = frame.intersection(screen)
+                    let area = visible.isNull ? 0 : visible.width * visible.height
+                    if area > bestArea { best = scroll; bestArea = area }
+                    continue
+                }
+                stack.append(contentsOf: view.subviews)
+            }
+            guard let best, best !== applied else { return }
+            applied = best
+            owner.setContentScrollView(best, for: .bottom)
+            owner.navigationController?.setContentScrollView(best, for: .bottom)
+            owner.navigationController?.topViewController?.setContentScrollView(best, for: .bottom)
+        }
     }
 }
