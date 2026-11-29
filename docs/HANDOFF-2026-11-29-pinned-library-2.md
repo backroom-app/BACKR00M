@@ -9,6 +9,9 @@ Current batch the owner asked for (via ab-17), all to ship together:
 4. Edit mode: ONE dashed drop box instead of 8 spots, lights blue while dragging over it, drop anywhere pins it; pinned items still reorder (max 8).
 5. Drag-to-pin never worked on the phone. The log has no drop, and settings.json has no amr.libraryPins.v1. Most likely the dashed outlines only caught drops on the stroke. New logic test is red-proven and now green. The box now logs drag began / box entered/left / drop.
 6. NEW, not started: the music bar shrinks on scroll but no longer grows back at the top. Probably the new Library page and See All pages aren't hooked into the shared music-bar scroll tracking. Failing test if possible, fix with the shared piece.
+7. CORRECTION to 6: the music bar never shrinks at all on the new Library page (so it never grows either). Hook the page's scroll into the shared music-bar scroll tracking. Check the See All pages too.
+8. Songs See All must use the same compact song row as the Library page's Songs section (LibrarySongRow in LibraryHome.swift): one shared row piece.
+9. BEFORE asking 37 to install (owner is frustrated: "jeez this is so bad"; don't use the owner as the tester): compare the new Library page with the old one (git show 2033d067^:AppleMusicReplica/Views/LibraryView.swift) for every behavior: music bar collapse/expand, swiping between pages (no freeze), context menus, See All lists, reordering. Mark each one same or different. Take screenshots of the Library page and Songs See All next to Stats (verify skill / phone screen capture). Send ab-17 that list together with the install request.
 Dropped by the owner: album/artist reorder changes (reordering stays exactly as it was).
 
 ## Owner's last 10 messages (word for word)
