@@ -2,14 +2,13 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 d=$(mktemp -d "$tmpdir/amr-leave.XXXXXX") || exit 1
-trap 'rm -rf "$d"' EXIT
 a=AppleMusic; a+=Replica/
 bad=(
   "f=${a}Views/ZZProbe.swift"
   "print x > ${a}Views/ZZProbe.swift"
   "echo x >> \"\$PWD/${a}Views/ZZProbe.swift\""
   "touch ${a}Views/ZZProbe.swift"
-  "cp /tmp/probe.swift ${a}Views/ZZProbe.swift"
+  "cp probe.swift ${a}Views/ZZProbe.swift"
   "rm -f ${a}Views/ZZProbe.swift"
 )
 for line in $bad; do

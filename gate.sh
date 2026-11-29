@@ -114,6 +114,7 @@ scripts/shared-pieces-left.sh || exit 1
 scripts/tests/shared-pieces-left.test.sh || exit 1
 scripts/tests/one-state.test.sh || exit 1
 scripts/no-build-wait-loops.sh || exit 1
+scripts/tests-own-temp.sh || exit 1
 scripts/np-no-touch-trackers.sh || exit 1
 scripts/tests/np-close-window-watchers.test.sh || exit 1
 scripts/tests/np-no-touch-trackers.test.sh || exit 1
@@ -123,6 +124,7 @@ scripts/one-sliding-title.sh || exit 1
 scripts/tests/one-sliding-title.test.sh || exit 1
 scripts/tests/one-enclosing-scroll.test.sh || exit 1
 scripts/tests/no-build-wait-loops.test.sh || exit 1
+scripts/tests/tests-own-temp.test.sh || exit 1
 scripts/mcui-no-placeholder-fields.sh || exit 1
 scripts/tests/mcui-no-placeholder-fields.test.sh || exit 1
 scripts/tests/tdd-check.test.sh || exit 1

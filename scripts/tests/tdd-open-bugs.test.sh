@@ -3,7 +3,7 @@ here=${0:A:h}/..
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 t=$(mktemp -d)
 sid=tdd$$$RANDOM
-trap 'rm -rf $t $tmpdir/amr-warned-tdd-$sid*(N)' EXIT
+trap 'rm -rf $t "$tmpdir"' EXIT
 fail=0
 day=1767225600
 g() { GIT_AUTHOR_DATE="@$2 +0000" GIT_COMMITTER_DATE="@$2 +0000" git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false ${@:3} >/dev/null 2>&1 }
@@ -60,7 +60,7 @@ out=$(hook)
 [[ -z $out ]] || { print -r -- "FAIL: reminded after the bug was closed: $out"; fail=1 }
 
 other=tdo$$$RANDOM
-trap 'rm -rf $t $tmpdir/amr-warned-tdd-$sid*(N) $tmpdir/amr-warned-tdd-$other*(N)' EXIT
+trap 'rm -rf $t "$tmpdir"' EXIT
 owner 2026-01-01T00:20:00Z "the ladder doesn't look real" > $t/other.jsonl
 print -r -- "{\"session_id\":\"$other\",\"transcript_path\":\"$t/other.jsonl\"}" | CLAUDE_PROJECT_DIR=$t python3 $here/hooks/tdd-open-bugs.py >/dev/null 2>&1
 print d > $t/AppleMusicReplica/Views/Stats.swift
