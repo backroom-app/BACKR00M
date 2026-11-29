@@ -328,45 +328,22 @@ struct OnlineArtistView: View {
                 sectionHeaderLink("Top Songs") {
                     TopSongsSeeAllView(artistName: artist.name, songs: songs)
                 }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 0) {
-                        ForEach(topSongPages, id: \.self) { songPage in
-                            VStack(alignment: .leading, spacing: 0) {
-                        ForEach(songPage, id: \.id) { song in
-                            Button { play(song) } label: {
-                                topSongRow(song)
-                            }
-                            .buttonStyle(.plain)
-                            // Same row menu the album screen's song rows
-                            // carry — a top-song row is a song.
-                            .contextMenu {
-                                Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
-                                    Label("Add to Playlist…", systemImage: "text.badge.plus")
-                                }
-                                Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                                    Label("Share…", systemImage: "square.and.arrow.up")
-                                }
-                            }
-                            .plainMenuTint()
+                SongPages(items: Array(songs.prefix(10))) { song in
+                    Button { play(song) } label: {
+                        topSongRow(song)
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
+                            Label("Add to Playlist…", systemImage: "text.badge.plus")
                         }
-                            }
-                            .frame(width: UIScreen.main.bounds.width - 40)
-                            .padding(.trailing, 20)
+                        Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
+                            Label("Share…", systemImage: "square.and.arrow.up")
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .scrollTargetLayout()
+                    .plainMenuTint()
                 }
-                .scrollTargetBehavior(.paging)
             }
-        }
-    }
-
-    /// Top-10 chunked into pages of 4: [4, 4, 2].
-    private var topSongPages: [[MediaItem]] {
-        let top = Array(songs.prefix(10))
-        return stride(from: 0, to: top.count, by: 4).map {
-            Array(top[$0..<min($0 + 4, top.count)])
         }
     }
 

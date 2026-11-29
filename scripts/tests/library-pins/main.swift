@@ -1,0 +1,34 @@
+import Foundation
+
+var failures = 0
+func expect(_ actual: [String], _ expected: [String], _ name: String) {
+    if actual != expected { print("FAIL \(name): got \(actual), expected \(expected)"); failures += 1 }
+}
+func ids(_ pins: [LibraryPin]) -> [String] { pins.map(\.id) }
+
+let album = LibraryPin(kind: .album, key: "a1")
+let playlist = LibraryPin(kind: .playlist, key: "p1")
+let artist = LibraryPin(kind: .artist, key: "Lizzo: Live")
+
+var pins = LibraryPinList.pinning(album, in: [])
+pins = LibraryPinList.pinning(playlist, in: pins)
+pins = LibraryPinList.pinning(artist, in: pins)
+expect(ids(pins), ["album:a1", "playlist:p1", "artist:Lizzo: Live"], "pins keep pin order and mix kinds")
+expect(ids(LibraryPinList.pinning(album, in: pins)), ids(pins), "pinning twice keeps one")
+expect(ids(LibraryPinList.decode(LibraryPinList.encode(pins))), ids(pins), "saved list reads back, colons in names kept")
+expect(ids(LibraryPinList.decode(["album:a1", "junk", "song:s1", "album:a1", "artist:"])), ["album:a1"], "unknown, repeated and empty entries dropped")
+
+var full: [LibraryPin] = []
+for n in 1...10 { full = LibraryPinList.pinning(LibraryPin(kind: .album, key: "x\(n)"), in: full) }
+expect(ids(full), (1...8).map { "album:x\($0)" }, "at most 8 pins")
+if LibraryPinList.canPin(full) { print("FAIL canPin is false at 8"); failures += 1 }
+expect(ids(LibraryPinList.decode((1...10).map { "album:y\($0)" })), (1...8).map { "album:y\($0)" }, "saved list over 8 is cut to 8")
+
+expect(ids(LibraryPinList.unpinning(playlist, in: pins)), ["album:a1", "artist:Lizzo: Live"], "unpin removes only that one")
+expect(ids(LibraryPinList.moving(artist, to: 0, in: pins)), ["artist:Lizzo: Live", "album:a1", "playlist:p1"], "drag moves a pin")
+expect(ids(LibraryPinList.moving(album, to: 99, in: pins)), ["playlist:p1", "artist:Lizzo: Live", "album:a1"], "drag past the end lands last")
+expect(ids(LibraryPinList.pinning(LibraryPin(kind: .album, key: "new"), in: pins, at: 1)), ["album:a1", "album:new", "playlist:p1", "artist:Lizzo: Live"], "drop into a spot pins it there")
+expect(ids(LibraryPinList.keeping(pins) { $0.kind != .playlist }), ["album:a1", "artist:Lizzo: Live"], "pins whose item is gone are dropped")
+
+if failures > 0 { exit(1) }
+print("library pins: ok")
