@@ -664,27 +664,21 @@ extension MediaLibrary {
     }
 
     nonisolated static func computeDuplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
-        var byKey: [String: [(albumID: String, albumTitle: String, track: MediaItem)]] = [:]
         let videos = OfflineDownloadManager.downloadedMusicVideoIDs()
+        var entries: [VersionDuplicates.Entry] = []
         for album in albums {
             for track in album.tracks where DownloadedVideos.countsAsDuplicate(isVideo: track.isMusicVideo || videos.contains(track.id)) {
                 if let key = Self.duplicateKey(of: track) {
-                    byKey[key, default: []].append((album.id, album.title, track))
+                    entries.append(.init(albumID: album.id, albumTitle: album.title, trackID: track.id, key: key))
                 }
             }
         }
-        var copies: [String: [DuplicateCopy]] = [:]
-        for (_, group) in byKey where group.count > 1 {
-            let sortedAlbums = group.sorted {
-                AlbumOrder.titleBefore($0.albumTitle, $1.albumTitle)
-            }
-            for entry in group {
-                copies[entry.track.id] = sortedAlbums
-                    .filter { $0.albumID != entry.albumID }
-                    .map { DuplicateCopy(sourceID: $0.track.id, albumTitle: $0.albumTitle) }
-            }
+        var release: [String: Int] = [:]
+        for (index, group) in AlbumVersions.groups(albums).enumerated() where group.count > 1 {
+            for album in group { release[album.id] = index }
         }
-        return copies
+        return VersionDuplicates.copies(entries, release: release, titleBefore: AlbumOrder.titleBefore)
+            .mapValues { $0.map { DuplicateCopy(sourceID: $0.sourceID, albumTitle: $0.albumTitle) } }
     }
 }
 

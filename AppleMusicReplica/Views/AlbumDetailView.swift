@@ -122,6 +122,7 @@ struct AlbumDetailView: View {
     /// (no navigation target, e.g. online pages).
     var relatedDestination: ((RelatedAlbum) -> AnyView)? = nil
     @Environment(\.editMode) private var editMode
+    @Environment(\.pagerShowsPage) private var shownInPager
     // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
     // the owner to (playlists). Resynced whenever the owner passes a new
     // `album` (see onChange below) so store-driven changes always land.
@@ -313,12 +314,14 @@ struct AlbumDetailView: View {
             songs = newSongs
         }
         .toolbar {
-            if onReorderSongs != nil {
-                ToolbarItem(placement: .topBarLeading) {
-                    EditButton()
+            if shownInPager {
+                if onReorderSongs != nil {
+                    ToolbarItem(placement: .topBarLeading) {
+                        EditButton()
+                    }
                 }
+                headerTrailingMenu
             }
-            headerTrailingMenu
         }
         .confirmationDialog(
             deletePromptTitle,

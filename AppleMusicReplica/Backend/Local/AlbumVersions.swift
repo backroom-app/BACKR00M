@@ -55,8 +55,17 @@ enum AlbumVersions {
         return kept
     }
 
+    nonisolated static func complete(_ album: LocalAlbum) -> Bool {
+        album.tracks.allSatisfy { track in
+            guard let url = track.source.localFileURL else { return false }
+            return FileManager.default.fileExists(atPath: url.path)
+        }
+    }
+
     static func extras(of version: LocalAlbum, beside regular: LocalAlbum) async -> [MediaItem] {
         guard version.id != regular.id else { return version.tracks }
+        let ready = await Work.background(.utility) { complete(version) && complete(regular) }
+        guard ready else { return version.tracks }
         let regularTitles = Set(regular.tracks.map { songKey($0.title) })
         var kept: [MediaItem] = []
         for track in version.tracks {
@@ -66,7 +75,8 @@ enum AlbumVersions {
             for other in candidates(for: track, in: regular) {
                 guard let otherURL = other.source.localFileURL else { continue }
                 let isSame = (try? await verdicts.value(pairKey(track, other, titleIsNew: titleIsNew)) { _ in
-                    await sameSound(url, otherURL, titleIsNew: titleIsNew)
+                    guard let same = await sameSound(url, otherURL, titleIsNew: titleIsNew) else { throw CancellationError() }
+                    return same
                 }) ?? false
                 if isSame { same = true; break }
             }
@@ -75,10 +85,47 @@ enum AlbumVersions {
         return kept
     }
 
-    nonisolated private static func sameSound(_ a: URL, _ b: URL, titleIsNew: Bool) async -> Bool {
+    nonisolated private static func sameSound(_ a: URL, _ b: URL, titleIsNew: Bool) async -> Bool? {
         await Work.background(.utility) {
-            guard let first = await SoundMatch.load(a), let second = await SoundMatch.load(b) else { return false }
+            guard let first = await SoundMatch.load(a), let second = await SoundMatch.load(b) else { return nil }
             return SoundMatch.compare(first, second, titleIsNew: titleIsNew).isSame
         }
+    }
+}
+
+enum VersionDuplicates {
+    struct Entry {
+        let albumID: String
+        let albumTitle: String
+        let trackID: String
+        let key: String
+    }
+
+    struct Copy: Equatable {
+        let sourceID: String
+        let albumTitle: String
+    }
+
+    static func copies(_ entries: [Entry], release: [String: Int],
+                       titleBefore: (String, String) -> Bool) -> [String: [Copy]] {
+        var byKey: [String: [Entry]] = [:]
+        for entry in entries { byKey[entry.key, default: []].append(entry) }
+        var copies: [String: [Copy]] = [:]
+        for (_, group) in byKey where group.count > 1 {
+            let sorted = group.sorted { titleBefore($0.albumTitle, $1.albumTitle) }
+            for entry in group {
+                let others = sorted
+                    .filter { $0.albumID != entry.albumID && !sameRelease($0.albumID, entry.albumID, release) }
+                    .map { Copy(sourceID: $0.trackID, albumTitle: $0.albumTitle) }
+                let onlyVersions = others.isEmpty && group.contains { $0.albumID != entry.albumID }
+                if !onlyVersions { copies[entry.trackID] = others }
+            }
+        }
+        return copies
+    }
+
+    private static func sameRelease(_ a: String, _ b: String, _ release: [String: Int]) -> Bool {
+        guard let left = release[a] else { return false }
+        return left == release[b]
     }
 }
