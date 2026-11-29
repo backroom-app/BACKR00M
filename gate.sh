@@ -18,7 +18,9 @@ scripts/download-menu-symbol.sh || exit 1
 scripts/header-trailing-icon-one-path.sh || exit 1
 scripts/header-icon-glass-search-only.sh || exit 1
 scripts/tests/tap-zone.test.sh || exit 1
-scripts/artist-avatar-one-path.sh || exit 1
+scripts/artist-photo-one-path.sh || exit 1
+scripts/tests/artist-photo-one-path.test.sh || exit 1
+scripts/tests/artist-photo.test.sh || exit 1
 scripts/artist-credit-one-splitter.sh || exit 1
 scripts/action-pill-one-path.sh || exit 1
 scripts/delete-all-floating.sh || exit 1
