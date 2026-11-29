@@ -2,5 +2,5 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/page-dots-test
-swiftc -o "$out" AppleMusicReplica/Views/PageDotsPlacement.swift scripts/tests/page-dots/main.swift 2>&1 || exit 1
+swiftc -o "$out" AppleMusicReplica/Views/BottomStack.swift AppleMusicReplica/Views/PageDotsPlacement.swift scripts/tests/page-dots/main.swift 2>&1 || exit 1
 "$out"
