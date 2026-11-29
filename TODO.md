@@ -46,6 +46,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Owner to check on phone: Now Playing swipes closed (also with the album-page touch watcher on the window); meaning sheet has no repeated meanings and its text reaches the Genius button.
 - [ ] Lyric meanings missing (Genius blocks the app): make them work.
 - [ ] (?) Meaning popover and button gap should sit like Settings; "Open in Genius" blue or white?
+- [ ] Artist pictures show album art instead of the real artist photo (owner, Nov 29, docs/briefs/artist-photos.md): shared photo view written, not committed (docs/HANDOFF-2026-11-29-artist-photos.md). Two gate checks fail before it: one-work (music folder watcher) and artist-avatar-one-path.
 
 ## Search
 - [ ] (?) Owner to check on phone (Nov 28): Library shows behind Search (no shrink), no back arrow, left-edge swipe closes, pencil edits recent searches (per tab), rows line up with the bar, Modules glass grows, no loading circle on a search already done, no swipe-delete on albums not in the library.
