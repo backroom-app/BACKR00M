@@ -513,6 +513,7 @@ final class MediaLibrary: ObservableObject {
         struct Described {
             let key: String
             let title: String
+            let credit: String
             let names: [String]
         }
         let described: [Described] = groups.compactMap { key, tracks in
@@ -521,13 +522,14 @@ final class MediaLibrary: ObservableObject {
                   !title.isEmpty
             else { return nil }
             let credit = first.coverArtist
-            return Described(key: key, title: title, names: creditNames(credit))
+            return Described(key: key, title: title, credit: credit, names: creditNames(credit))
         }
         var merged = groups
         for group in described {
-            let bases = described.filter {
-                $0.key != group.key && $0.title == group.title
-                    && $0.names.count < group.names.count && group.names.starts(with: $0.names)
+            let sameTitle = described.filter { $0.key != group.key && $0.title == group.title }
+            let lead = CatalogMerge.guestCreditBase(of: group.credit, among: sameTitle.map(\.credit))
+            let bases = sameTitle.filter {
+                ($0.names.count < group.names.count && group.names.starts(with: $0.names)) || $0.credit == lead
             }
             guard let base = bases.min(by: { ($0.names.count, $0.key) < ($1.names.count, $1.key) }) else { continue }
             let moved = merged.removeValue(forKey: group.key) ?? []
