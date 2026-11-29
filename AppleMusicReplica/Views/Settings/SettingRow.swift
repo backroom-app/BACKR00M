@@ -31,17 +31,31 @@ struct SettingsSongRow<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Group {
-                if let artwork {
-                    ArtworkView(url: artwork, size: 44, cornerRadius: 6)
-                } else {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(.quaternary)
-                        .overlay(Image(systemName: "music.note").foregroundStyle(.secondary))
-                }
+        SettingsArtRow(title: title, subtitle: subtitle) {
+            if let artwork {
+                ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide, cornerRadius: 6)
+            } else {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(.quaternary)
+                    .overlay(Image(systemName: "music.note").foregroundStyle(.secondary))
             }
-            .frame(width: 44, height: 44)
+        } trailing: {
+            trailing
+        }
+    }
+}
+
+struct SettingsArtRow<Art: View, Trailing: View>: View {
+    static var artSide: CGFloat { 44 }
+    let title: String
+    let subtitle: String
+    @ViewBuilder let art: () -> Art
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            art()
+                .frame(width: Self.artSide, height: Self.artSide)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body)
@@ -53,10 +67,16 @@ struct SettingsSongRow<Trailing: View>: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
-            trailing
+            trailing()
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: Self.artSide)
         .padding(.vertical, 4)
+    }
+}
+
+extension SettingsArtRow where Trailing == EmptyView {
+    init(title: String, subtitle: String, @ViewBuilder art: @escaping () -> Art) {
+        self.init(title: title, subtitle: subtitle, art: art) { EmptyView() }
     }
 }
 
