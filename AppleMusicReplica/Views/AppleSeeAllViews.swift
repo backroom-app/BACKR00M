@@ -90,11 +90,6 @@ struct TopSongsSeeAllView: View {
         Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
     }
 
-    private func time(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-
     /// 12×12 rounded badge, fill #8E8E8E with knocked-out E (same as the rail).
     private func explicitBadge() -> some View {
         Text("E")

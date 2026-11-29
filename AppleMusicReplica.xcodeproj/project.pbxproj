@@ -45,6 +45,7 @@
 		15564E0C50D6556C7EF96BBF /* MCUIFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE7E32CF7600923263589820 /* MCUIFrame.swift */; };
 		163F3DCCADC4475489983E5F /* SongVideoSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19EEEEB75A2BFDDD340783F /* SongVideoSwitch.swift */; };
 		16459A87AF677E6BBE4B5670 /* LibraryImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C407A4909C94EFAA398640 /* LibraryImportTests.swift */; };
+		16BC0F6824AFF356F3CDD0A4 /* SongLength.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2934B3BE64866FFB294E2 /* SongLength.swift */; };
 		171E4C6129977C591D3772C8 /* ListenClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5DC63E086DFEF2A7303E35E /* ListenClock.swift */; };
 		17BDE4BF7B1E0995EC2812DC /* RangedDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5DDCB3E8AFE0ABABD4773B /* RangedDownload.swift */; };
 		1807652C4F1FE72564C0A595 /* BackdropShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */; };
@@ -722,6 +723,7 @@
 		A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStoreLookup.swift; sourceTree = "<group>"; };
 		A164FAB65E611D5840E975B2 /* FavoritesKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesKeyTests.swift; sourceTree = "<group>"; };
 		A16B1BD7EB1642FC60CCE3C8 /* StatsLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsLook.swift; sourceTree = "<group>"; };
+		A2C2934B3BE64866FFB294E2 /* SongLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongLength.swift; sourceTree = "<group>"; };
 		A33133941297DA23F69F5A27 /* PlaybackRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackRules.swift; sourceTree = "<group>"; };
 		A38DBBEA5E2711E1EADC94A0 /* MCUIHostedViewControllerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIHostedViewControllerRepresentable.swift; sourceTree = "<group>"; };
 		A3B82FFECCE923FFE99C0A72 /* MCUIMarquee.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIMarquee.swift; sourceTree = "<group>"; };
@@ -1043,6 +1045,7 @@
 				80297E9F5F25D1E953C5E704 /* ShareKit.swift */,
 				14361A8A187A6E3695C02D68 /* ShareText.swift */,
 				D34341BDA74AFB4C431F74ED /* SheetHeights.swift */,
+				A2C2934B3BE64866FFB294E2 /* SongLength.swift */,
 				C1E99FB4A7D69B85CDCC5AC9 /* SongPages.swift */,
 				F19EEEEB75A2BFDDD340783F /* SongVideoSwitch.swift */,
 				A16B1BD7EB1642FC60CCE3C8 /* StatsLook.swift */,
@@ -2011,6 +2014,7 @@
 				300A7051FEB704AC29404057 /* SocialListeningNow.swift in Sources */,
 				94015E851208A787E40F3564 /* SocialSample.swift in Sources */,
 				FA0BF041229C22DDD9A4A6FA /* SocialView.swift in Sources */,
+				16BC0F6824AFF356F3CDD0A4 /* SongLength.swift in Sources */,
 				BC05BFBC994927052A63C6EE /* SongPages.swift in Sources */,
 				163F3DCCADC4475489983E5F /* SongVideoSwitch.swift in Sources */,
 				9142D55F6487AD86CE9A739A /* SoundMatch.swift in Sources */,

@@ -48,6 +48,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Pages that swipe between scrolling lists let the music bar shrink on scroll through `tabBarFollowsShownPage` | `scripts/tests/tab-bar-follows-page.test.sh` (gate) |
 | Library custom-order drag scrolls the page near the top or bottom edge (`AlbumOrder.edgeScrollSpeed`, `DragEdgeScroller`) | `scripts/tests/album-order.test.sh` (gate) |
 | "Did the list change" memos use `VersionedMemo` keyed on `LibraryState.contentVersion`: no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
+| Song lengths and play times are written only by `SongLength.text` / `SongLength.clock` (Views/SongLength.swift; the Now Playing port and Chroma are exempt) | `scripts/one-song-length.sh` + `scripts/tests/one-song-length.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Download progress is the shared `DownloadRing`, never a bar or slider | `scripts/download-ring-only.sh` + `scripts/tests/download-ring-only.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
