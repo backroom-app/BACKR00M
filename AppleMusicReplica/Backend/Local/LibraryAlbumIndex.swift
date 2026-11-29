@@ -6,7 +6,7 @@ struct LibraryAlbumIndex: Sendable {
     private let byID: [String: LocalAlbum]
     private let byArtist: [String: [LocalAlbum]]
     private let byFoldedTitle: [String: [LocalAlbum]]
-    private let copies: [String: [MediaLibrary.DuplicateCopy]]
+    private let candidates: MediaLibrary.DuplicateCandidates
 
     static let empty = LibraryAlbumIndex(albums: [], version: -1)
 
@@ -24,7 +24,7 @@ struct LibraryAlbumIndex: Sendable {
         self.byID = byID
         self.byArtist = byArtist
         self.byFoldedTitle = byFoldedTitle
-        self.copies = MediaLibrary.computeDuplicateCopies(in: albums)
+        self.candidates = MediaLibrary.duplicateCandidates(in: albums)
     }
 
     private static func artistKey(_ name: String) -> String? {
@@ -57,12 +57,28 @@ struct LibraryAlbumIndex: Sendable {
         return others(versions, than: album.id)
     }
 
-    func copies(of tracks: [MediaItem]) -> [String: [MediaLibrary.DuplicateCopy]] {
-        var found: [String: [MediaLibrary.DuplicateCopy]] = [:]
-        for track in tracks {
-            if let hit = copies[track.id] { found[track.id] = hit }
+    func copies(of tracks: [MediaItem], same: (String, String) -> Bool) -> [String: [MediaLibrary.DuplicateCopy]] {
+        let entries = candidates.entries(for: tracks)
+        guard !entries.isEmpty else { return [:] }
+        let wanted = Set(tracks.map(\.id))
+        return VersionDuplicates.copies(entries, release: candidates.release, titleBefore: AlbumOrder.titleBefore, same: same)
+            .filter { wanted.contains($0.key) }
+            .mapValues { $0.map { MediaLibrary.DuplicateCopy(sourceID: $0.sourceID, albumTitle: $0.albumTitle) } }
+    }
+
+    func soundPairs(of tracks: [MediaItem]) -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
+        let wanted = Set(tracks.map(\.id))
+        let entries = candidates.entries(for: tracks)
+        var pairs: [(VersionDuplicates.Entry, VersionDuplicates.Entry)] = []
+        for group in VersionDuplicates.candidates(entries) {
+            for mine in group where wanted.contains(mine.trackID) {
+                for other in group where other.trackID != mine.trackID
+                    && !(wanted.contains(other.trackID) && other.trackID < mine.trackID) {
+                    pairs.append((mine, other))
+                }
+            }
         }
-        return found
+        return pairs
     }
 }
 

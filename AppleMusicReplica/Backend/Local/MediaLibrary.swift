@@ -659,18 +659,48 @@ extension MediaLibrary {
         return title + "\n" + artist
     }
 
-    func duplicateCopies(of tracks: [MediaItem]) -> [String: [DuplicateCopy]] {
-        guard !isScanning, hasScannedOnce else { return [:] }
-        return albumIndex.copies(of: tracks)
+    struct DuplicateCandidates: Sendable {
+        let byTrack: [String: [VersionDuplicates.Entry]]
+        let release: [String: Int]
+
+        func entries(for tracks: [MediaItem]) -> [VersionDuplicates.Entry] {
+            var seen = Set<String>()
+            var entries: [VersionDuplicates.Entry] = []
+            for track in tracks {
+                for entry in byTrack[track.id] ?? [] where seen.insert(entry.trackID).inserted {
+                    entries.append(entry)
+                }
+            }
+            return entries
+        }
     }
 
-    nonisolated static func computeDuplicateCopies(in albums: [LocalAlbum]) -> [String: [DuplicateCopy]] {
+    func duplicateCopies(of tracks: [MediaItem]) -> [String: [DuplicateCopy]] {
+        guard !isScanning, hasScannedOnce else { return [:] }
+        return albumIndex.copies(of: tracks) { SameRecording.known($0, $1) == true }
+    }
+
+    func checkDuplicateSounds(of tracks: [MediaItem]) async -> Bool {
+        guard !isScanning, hasScannedOnce else { return false }
+        var found = false
+        for (mine, other) in albumIndex.soundPairs(of: tracks) where SameRecording.known(mine.trackID, other.trackID) == nil {
+            guard !Task.isCancelled else { return found }
+            guard let a = mine.path, let b = other.path else { continue }
+            if await SameRecording.check(mine.trackID, URL(fileURLWithPath: a), other.trackID, URL(fileURLWithPath: b)) {
+                found = true
+            }
+        }
+        return found
+    }
+
+    nonisolated static func duplicateCandidates(in albums: [LocalAlbum]) -> DuplicateCandidates {
         let videos = OfflineDownloadManager.downloadedMusicVideoIDs()
         var entries: [VersionDuplicates.Entry] = []
         for album in albums {
             for track in album.tracks where DownloadedVideos.countsAsDuplicate(isVideo: track.isMusicVideo || videos.contains(track.id)) {
                 if let key = Self.duplicateKey(of: track) {
-                    entries.append(.init(albumID: album.id, albumTitle: album.title, trackID: track.id, key: key))
+                    entries.append(.init(albumID: album.id, albumTitle: album.title, trackID: track.id, key: key,
+                                         path: track.source.localFileURL?.path))
                 }
             }
         }
@@ -678,8 +708,11 @@ extension MediaLibrary {
         for (index, group) in AlbumVersions.groups(albums).enumerated() where group.count > 1 {
             for album in group { release[album.id] = index }
         }
-        return VersionDuplicates.copies(entries, release: release, titleBefore: AlbumOrder.titleBefore)
-            .mapValues { $0.map { DuplicateCopy(sourceID: $0.sourceID, albumTitle: $0.albumTitle) } }
+        var byTrack: [String: [VersionDuplicates.Entry]] = [:]
+        for group in VersionDuplicates.candidates(entries) {
+            for entry in group { byTrack[entry.trackID] = group }
+        }
+        return DuplicateCandidates(byTrack: byTrack, release: release)
     }
 }
 

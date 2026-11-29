@@ -473,6 +473,9 @@ struct LocalAlbumView: View {
             page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks), albumID: album.id))
         }
         .task(id: page.tracksRevision) {
+            if await MediaLibrary.shared.checkDuplicateSounds(of: page.snapshot.tracks) { page.refresh() }
+        }
+        .task(id: page.tracksRevision) {
             let revision = page.tracksRevision
             let current = page.snapshot.tracks
             let found = await Work.background(.utility) {
