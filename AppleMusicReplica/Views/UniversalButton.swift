@@ -160,23 +160,67 @@ extension View {
         })
     }
 
-    func floatingCircleButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
+    func floatingMorphButton(_ morph: FloatingMorph, systemImage: String, label: String, title: String,
+                             onCircle: @escaping () -> Void, onPill: @escaping () -> Void) -> some View {
         modifier(FloatingBottomRow(inTab: true, contentEndsAbove: false) {
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                Button(action: action) {
-                    Image(systemName: systemImage)
-                        .font(.title3.weight(.semibold))
-                        .frame(width: 40, height: 40)
-                }
-                .buttonStyle(.universalCircle)
-                .accessibilityLabel(label)
-            }
+            FloatingMorphButton(morph: morph, systemImage: systemImage, label: label, title: title,
+                                onCircle: onCircle, onPill: onPill)
         })
     }
 
     func floatingRowBelowContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
         modifier(FloatingBottomRow(inTab: false, contentEndsAbove: true, row: row))
+    }
+}
+
+@MainActor
+final class FloatingMorph: ObservableObject {
+    @Published private(set) var pill: CGFloat = 0
+
+    func set(_ value: CGFloat) {
+        let clamped = min(1, max(0, value))
+        if pill != clamped { pill = clamped }
+    }
+}
+
+private struct FloatingMorphButton: View {
+    @ObservedObject var morph: FloatingMorph
+    let systemImage: String
+    let label: String
+    let title: String
+    let onCircle: () -> Void
+    let onPill: () -> Void
+    @State private var rowWidth: CGFloat = 0
+    private let circle: CGFloat = 40
+    private let circlePadding: CGFloat = 8
+    private let pillPadding: CGFloat = 14
+
+    var body: some View {
+        let t = morph.pill
+        let pillLabel = max(circle, rowWidth - 2 * pillPadding)
+        let isPill = t >= 0.5
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            Button(action: isPill ? onPill : onCircle) {
+                Text(title)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .opacity(t)
+                    .frame(width: circle + (pillLabel - circle) * t)
+                    .frame(minHeight: circle * (1 - t))
+                    .overlay {
+                        Image(systemName: systemImage)
+                            .font(.title3.weight(.semibold))
+                            .opacity(1 - t)
+                    }
+            }
+            .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(),
+                                               useFullWidth: false,
+                                               padding: circlePadding + (pillPadding - circlePadding) * t))
+            .accessibilityLabel(isPill ? title : label)
+        }
+        .frame(height: circle + 2 * circlePadding, alignment: .bottom)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
     }
 }
 
