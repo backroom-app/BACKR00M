@@ -25,8 +25,10 @@ Continue the Nov 29 Bully handoff (owner via ab-17, the go-between; reply to ab-
 
 ## Next
 1. applemusicreplica-23 (Duplicate Finder chat) owns the remaining uncommitted CardSwipe edits in Views/PageSwipeLanding.swift and scripts/tests/page-swipe/main.swift (they go with its SwipeDeckCard.swift). A stop hook asked the last chat to commit them; they are not ours. Tell applemusicreplica-23 to commit them (that message was blocked by the handoff hook, not sent). Do not commit them.
-2. Wait for the owner's answers (via ab-17): A) downloads pick the upload whose length matches that edition, or B) leave it; and which artist page showed regular BULLY.
-3. If A: test first on PlaybackResolver.bestMatch (length breaks ties / rejects far-off lengths), then fix. Matches are saved per module + song id and old "same" sound checks are saved (SameRecording), so check that a re-download doesn't reuse old answers.
+2. DO NOW. The owner answered A, relayed by ab-17 after the first handoff. ab-17's message, word for word:
+> The owner's answer on Bully (A, firmly): "downloading regular shouldn't give you the deluxe album. They're meant to be different. There's no guarantee they use identical audio, which they don't, which is why I picked Bully specifically."
+> So downloading a version must get THAT version's own audio. Match on the album and version too (song lengths per version), not just artist + title. Never reuse the other version's file unless the sound check proves they're the same recording. This is a bug: write the failing test first (two versions, same title, different lengths, so it must pick different audio), then fix it. If the source really has only one audio for a song, mark it in the touch log and say so. Don't fake a match. When it's done, ask applemusicreplica-37 to install, then tell me so the owner can re-download and you can run the sound check. Reply in 4 lines at most.
+3. Start at PlaybackResolver.bestMatch / resolveViaModule. Matches are saved per module + song id (PlaybackResolver.matches), old "same" sound checks are saved (SameRecording), and playback preloads (PreloadStore) can feed a download, so check that a re-download reuses none of these. The artist page question (which page showed regular BULLY) is still unanswered.
 4. applemusicreplica-37 confirmed build 1:39am has 40600e09 + d2e18eee and is sending the check list to ab-17; don't resend it.
 
 ## Owner checks waiting
