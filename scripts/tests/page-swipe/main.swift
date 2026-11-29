@@ -39,6 +39,13 @@ _ = forward.changed(20, index: 1, count: 4, now: start.addingTimeInterval(mid(0.
 expect(forward.ended(velocity: 600, index: 1, count: 4, now: start.addingTimeInterval(mid(0.05))).target, 1,
        "ping pong: catching that slide and flicking back keeps the page")
 fidget()
+func takes(_ vx: CGFloat, _ vy: CGFloat, row: Bool) -> Int {
+    PageSwipeStart.pagerTakes(vx: vx, vy: vy, onRowWithTrailingActions: row) ? 1 : 0
+}
+expect(takes(-900, 40, row: true), 0, "swiping left on a song row opens the row's actions, not the next page")
+expect(takes(900, 40, row: true), 1, "swiping right on a song row turns the page (rows have no left-side actions)")
+expect(takes(-900, 40, row: false), 1, "swiping left outside a row turns the page")
+expect(takes(100, 900, row: false), 0, "an up-down swipe scrolls instead")
 caughtWhereSeen()
 releaseIsSeamless()
 flickCarriesSpeed()
