@@ -116,7 +116,7 @@ struct ITunesProvider: SearchProvider {
     }
 
     func artistAlbums(_ artistID: String) async throws -> [OnlineAlbum] {
-        try await Self.results(.lookup, ["id": artistID, "entity": "album", "limit": "25"], what: "artist albums")
+        try await Self.results(.lookup, ["id": artistID, "entity": "album", "limit": "200"], what: "artist albums")
             .compactMap { $0.string("wrapperType") == "collection" ? album(from: $0) : nil }
     }
 

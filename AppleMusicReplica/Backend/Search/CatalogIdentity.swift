@@ -142,35 +142,41 @@ enum SongVideoPairs {
 }
 
 enum AlbumEditions {
-    struct Group<Item> {
-        let kept: Item
-        let versions: [Item]
+    static func group<Item>(_ items: [Item], title: (Item) -> String, artists: (Item) -> Set<String>,
+                            trackCount: (Item) -> Int?, id: (Item) -> String,
+                            editionKey: (String) -> String) -> [[Item]] {
+        var groups: [[Item]] = []
+        var byTitle: [String: [Int]] = [:]
+        for item in items {
+            let key = editionKey(title(item))
+            let credits = artists(item)
+            let match = key.isEmpty || credits.isEmpty ? nil : byTitle[key]?.first { index in
+                !artists(groups[index][0]).isDisjoint(with: credits)
+            }
+            if let match {
+                groups[match].append(item)
+            } else {
+                byTitle[key, default: []].append(groups.count)
+                groups.append([item])
+            }
+        }
+        return groups.map { list in
+            list.sorted { a, b in
+                let left = trackCount(a) ?? .max, right = trackCount(b) ?? .max
+                if left != right { return left < right }
+                if title(a).count != title(b).count { return title(a).count < title(b).count }
+                return id(a) < id(b)
+            }
+        }
     }
 
-    static func group<Item>(_ items: [Item], title: (Item) -> String, artist: (Item) -> String,
-                            trackCount: (Item) -> Int?, isExplicit: (Item) -> Bool, editionKey: (String) -> String) -> [Group<Item>] {
-        var order: [String] = []
-        var members: [String: [Item]] = [:]
-        var seenEditions = Set<String>()
-        for item in items {
+    static func distinct<Item>(_ items: [Item], title: (Item) -> String, artist: (Item) -> String,
+                               isExplicit: (Item) -> Bool) -> [Item] {
+        var seen = Set<String>()
+        return items.filter { item in
             let lead = CatalogMerge.folded(CatalogMerge.leadingArtist(artist(item))).lowercased()
             let full = CatalogMerge.folded(title(item)).lowercased()
-            guard seenEditions.insert(lead + "\u{1}" + full + (isExplicit(item) ? "\u{1}e" : "")).inserted else { continue }
-            let family = editionKey(title(item))
-            let key = lead + "\u{1}" + (family.isEmpty ? full : family)
-            if members[key] == nil { order.append(key) }
-            members[key, default: []].append(item)
-        }
-        return order.compactMap { key in
-            guard let list = members[key] else { return nil }
-            let regular = list.indices.min { lhs, rhs in
-                let left = title(list[lhs]).count, right = title(list[rhs]).count
-                if left != right { return left < right }
-                return (trackCount(list[lhs]) ?? .max) < (trackCount(list[rhs]) ?? .max)
-            } ?? 0
-            var versions = [list[regular]]
-            versions += list.indices.filter { $0 != regular }.map { list[$0] }
-            return Group(kept: list[regular], versions: versions)
+            return seen.insert([lead, full, isExplicit(item) ? "e" : ""].joined(separator: "\u{1}")).inserted
         }
     }
 }

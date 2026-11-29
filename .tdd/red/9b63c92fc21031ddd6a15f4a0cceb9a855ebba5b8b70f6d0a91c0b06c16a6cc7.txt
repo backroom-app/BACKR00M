@@ -1,0 +1,10 @@
+test: scripts/tests/catalog-identity.test.sh
+time: 2026-11-29T04:19:29Z
+head: 235c34f0e335977aff2d0eb9832008d9c6838aa3
+exit: 1
+failure:
+FAIL deluxe and regular are one row showing the regular: got ["BULLY - DELUXE"] [1], expected ["BULLY"] [2]
+FAIL slightly deluxe joins the regular: got ["eternal sunshine (slightly deluxe)"] [1], expected ["eternal sunshine"] [2]
+FAIL the same edition from two sources counts once: got ["BULLY"] [1], expected ["BULLY"] [2]
+FAIL clean and explicit sit with the deluxe: got ["Album"] [1], expected ["Album"] [3]
+4 failed
