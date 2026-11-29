@@ -1,0 +1,44 @@
+test: scripts/tests/download-reuse.test.sh
+time: 2026-11-29T05:34:02Z
+head: 4221ebbfe784069a05928f13f81c2badba5de5da
+exit: 1
+failure:
+scripts/tests/download-reuse/main.swift:14:8: error: cannot find 'DownloadReuse' in scope
+12 | let remote = URL(string: "https://example.com/a.m4a")!
+13 | 
+14 | check(!DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: nil),
+   |        `- error: cannot find 'DownloadReuse' in scope
+15 |       "the deluxe file is never copied into the regular before the sound check")
+16 | check(!DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: false),
+
+scripts/tests/download-reuse/main.swift:16:8: error: cannot find 'DownloadReuse' in scope
+14 | check(!DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: nil),
+15 |       "the deluxe file is never copied into the regular before the sound check")
+16 | check(!DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: false),
+   |        `- error: cannot find 'DownloadReuse' in scope
+17 |       "a deluxe file that sounds different is never copied into the regular")
+18 | check(DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: true),
+
+scripts/tests/download-reuse/main.swift:18:7: error: cannot find 'DownloadReuse' in scope
+16 | check(!DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: false),
+17 |       "a deluxe file that sounds different is never copied into the regular")
+18 | check(DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: true),
+   |       `- error: cannot find 'DownloadReuse' in scope
+19 |       "a deluxe file the sound check calls the same recording may be reused")
+20 | check(DownloadReuse.allowed(source: ownFile, into: regular, soundSame: nil),
+
+scripts/tests/download-reuse/main.swift:20:7: error: cannot find 'DownloadReuse' in scope
+18 | check(DownloadReuse.allowed(source: deluxeFile, into: regular, soundSame: true),
+19 |       "a deluxe file the sound check calls the same recording may be reused")
+20 | check(DownloadReuse.allowed(source: ownFile, into: regular, soundSame: nil),
+   |       `- error: cannot find 'DownloadReuse' in scope
+21 |       "the version's own file is kept")
+22 | check(DownloadReuse.allowed(source: remote, into: regular, soundSame: nil),
+
+scripts/tests/download-reuse/main.swift:22:7: error: cannot find 'DownloadReuse' in scope
+20 | check(DownloadReuse.allowed(source: ownFile, into: regular, soundSame: nil),
+21 |       "the version's own file is kept")
+22 | check(DownloadReuse.allowed(source: remote, into: regular, soundSame: nil),
+   |       `- error: cannot find 'DownloadReuse' in scope
+23 |       "a web address is downloaded as usual")
+24 | exit(failed ? 1 : 0)

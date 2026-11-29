@@ -1167,7 +1167,15 @@ final class OfflineDownloadManager: ObservableObject {
             } else if let resolvedStreamURL {
                 streamURL = resolvedStreamURL
             } else {
-                streamURL = try await MusicBackend.shared.player.resolveStreamURL(for: item)
+                let found = try await MusicBackend.shared.player.resolveStreamURL(for: item)
+                let home = (destination == .favorites ? DatabaseStore.favoritesFolder : DatabaseStore.folder)
+                    .appendingPathComponent(Self.artistFolderName(item.displayAlbumArtist), isDirectory: true)
+                    .appendingPathComponent(Self.sanitizePathComponent(MediaItem.coalesce(item.albumTitle) ?? "Singles"),
+                                            isDirectory: true)
+                let same = found.isFileURL ? await SameRecording.known(item.id, Self.localID(found)) : nil
+                streamURL = DownloadReuse.allowed(source: found, into: home, soundSame: same)
+                    ? found
+                    : try await MusicBackend.shared.player.resolveStreamURL(for: item, fromWeb: true)
             }
 
             // googlevideo answers 403 to a plain GET and only serves closed byte

@@ -502,13 +502,14 @@ final class PlaybackCoordinator: ObservableObject {
         }
     }
 
-    func resolveStreamURL(for track: MediaItem) async throws -> URL {
-        try await playbackURL(for: track, bypassPreload: true, localMatches: false)
+    func resolveStreamURL(for track: MediaItem, fromWeb: Bool = false) async throws -> URL {
+        try await playbackURL(for: track, bypassPreload: true, localMatches: false, fromWeb: fromWeb)
     }
 
-    private func playbackURL(for track: MediaItem, bypassPreload: Bool = false, localMatches: Bool = true) async throws -> URL {
-        if !localMatches {
-            if case .catalogTrack(_, let trackID, _) = track.source,
+    private func playbackURL(for track: MediaItem, bypassPreload: Bool = false, localMatches: Bool = true,
+                             fromWeb: Bool = false) async throws -> URL {
+        if fromWeb || !localMatches {
+            if !fromWeb, case .catalogTrack(_, let trackID, _) = track.source,
                let own = OfflineDownloadManager.localURL(forRemoteID: trackID) {
                 return own
             }
