@@ -1,0 +1,6 @@
+test: scripts/tests/music-folder-change.test.sh
+time: 2026-11-29T07:45:37Z
+head: 9852baee23f42a992676011adf5a3ec058cc8c8f
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'AppleMusicReplica/Backend/Local/MusicFolderChange.swift' (No such file or directory)

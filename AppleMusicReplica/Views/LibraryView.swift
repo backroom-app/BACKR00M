@@ -114,20 +114,19 @@ final class LibraryAlbumsFeed: ObservableObject {
 
 private struct LibraryEditItem: View {
     @ObservedObject var chrome: LibraryChromeState
+    @ObservedObject var shown: FloatingMorph
     @Binding var editing: Bool
     let fadeSeconds: Double
 
     var body: some View {
-        Button {
+        TopBarButton(systemName: editing ? "checkmark" : "pencil", label: editing ? "Finish Editing" : "Edit") {
             withAnimation(.smooth(duration: 0.3)) { editing.toggle() }
             TouchLog.log("library pins edit \(editing ? "began" : "ended")")
-        } label: {
-            Image(systemName: editing ? "checkmark" : "pencil")
         }
-        .circularEllipsisChrome()
-        .accessibilityLabel(editing ? "Finish Editing" : "Edit")
         .opacity(chrome.hidden && !editing ? 0 : 1)
         .opacity(chrome.searchCovering ? 0 : 1)
+        .opacity(shown.pill)
+        .disabled(shown.pill < 0.5)
         .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
     }
 }
@@ -187,6 +186,7 @@ struct LibraryView: View {
         return NavigationStack {
             SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onProgress: { progress in
                 morph.set(Self.pill(libraryPage, progress))
+                pencil.set(Self.pencilShown(libraryPage, progress))
             }, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
             }) { index in
@@ -208,6 +208,7 @@ struct LibraryView: View {
             .onChange(of: libraryPage) {
                 chrome.setHidden(false, duration: fadeSeconds)
                 morph.set(Self.pill(libraryPage, PagerProgress()))
+                pencil.set(Self.pencilShown(libraryPage, PagerProgress()))
             }
             .modifier(LibraryJumpDestination())
             .onChange(of: scenePhase) { _, phase in
@@ -234,12 +235,10 @@ struct LibraryView: View {
                     LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                if HomePage.shown[libraryPage] == .library {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        LibraryEditItem(chrome: chrome, editing: $editingPins, fadeSeconds: fadeSeconds)
-                    }
-                    .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) {
+                    LibraryEditItem(chrome: chrome, shown: pencil, editing: $editingPins, fadeSeconds: fadeSeconds)
                 }
+                .sharedBackgroundVisibility((chrome.hidden && !editingPins) || pencil.pill < 0.5 ? .hidden : .visible)
             }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .albumDeleteAlerts($albumPendingDeletion)
@@ -278,11 +277,14 @@ struct LibraryView: View {
     @State private var importing = false
     @StateObject private var morph = FloatingMorph()
 
+    @StateObject private var pencil = FloatingMorph(1)
+
     private static func pill(_ page: Int, _ progress: PagerProgress) -> CGFloat {
-        let here = CGFloat(HomePage.floatingPill(on: HomePage.shown[page]))
-        guard let neighbor = progress.neighbor else { return here }
-        let there = CGFloat(HomePage.floatingPill(on: HomePage.shown[neighbor]))
-        return here + (there - here) * progress.fraction
+        progress.blend(on: page) { CGFloat(HomePage.floatingPill(on: HomePage.shown[$0])) }
+    }
+
+    private static func pencilShown(_ page: Int, _ progress: PagerProgress) -> CGFloat {
+        1 - progress.blend(on: page) { HomePage.shown[$0] == .library ? 0 : 1 }
     }
 
     private func openSearch() {

@@ -51,6 +51,15 @@ enum LibraryPinList {
         return next
     }
 
+    static func accepts(_ payloads: [String], in pins: [LibraryPin]) -> Bool {
+        dropping(payloads, in: pins) != pins
+    }
+
+    static func dropping(_ payloads: [String], in pins: [LibraryPin]) -> [LibraryPin] {
+        guard let pin = payloads.lazy.compactMap(LibraryPin.init(id:)).first else { return pins }
+        return pinning(pin, in: pins)
+    }
+
     static func unpinning(_ pin: LibraryPin, in pins: [LibraryPin]) -> [LibraryPin] {
         pins.filter { $0 != pin }
     }

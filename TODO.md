@@ -118,7 +118,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Merge the `side` branch into create-backend.
 
 ## Cache
-- [x] Shared cache, saves, threads and state: 0 old-style places left
+- [ ] Shared cache, saves, threads and state: 1 old-style places left
 - [ ] Album page: the full page takes 30-150 ms of main-thread work to build (proven Nov 24: a light first frame during the zoom made open "clean"). Find each piece of that work, move it off the main thread or cache it, so even the full page is instant (owner: "thread/cache is fucked up").
 - [ ] Artist pages take forever to load: cache them.
 - [ ] Review the whole app cache, including the user tapping immediately before data is ready: what is cached, how long, what happens on edge cases (owner: "the cache system is bad").

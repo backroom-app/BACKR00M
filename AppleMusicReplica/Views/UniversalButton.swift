@@ -175,7 +175,9 @@ extension View {
 
 @MainActor
 final class FloatingMorph: ObservableObject {
-    @Published private(set) var pill: CGFloat = 0
+    @Published private(set) var pill: CGFloat
+
+    init(_ start: CGFloat = 0) { pill = start }
 
     func set(_ value: CGFloat) {
         let clamped = min(1, max(0, value))

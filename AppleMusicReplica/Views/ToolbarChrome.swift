@@ -207,6 +207,28 @@ private struct CircleWithTickCutOut: Shape {
     }
 }
 
+struct TopBarButton: View {
+    let systemName: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { Image(systemName: systemName).foregroundStyle(.white) }
+            .accessibilityLabel(label)
+    }
+}
+
+struct TopBarMenu<Content: View>: View {
+    let systemName: String
+    let label: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Menu(content: content) { Image(systemName: systemName).foregroundStyle(.white) }
+            .accessibilityLabel(label)
+    }
+}
+
 enum HeaderIconGlass {
     case none, clear, blue
 }
