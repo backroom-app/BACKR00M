@@ -1,8 +1,45 @@
 test: scripts/tests/album-order.test.sh
-time: 2026-11-29T03:28:05Z
-head: 245d03516d45132243aba5132db9445a190944c7
+time: 2026-11-29T05:05:07Z
+head: ad7624563055a00e79425b69e6e151cecc6c3427
 exit: 1
 failure:
-FAIL more finger moves in the same spot don't swap the tiles back and forth: got ["b", "a", "c", "d"], expected ["b", "c", "a", "d"]
-FAIL after the move the spot under the finger is a's own slot: got ["c"], expected []
-2 failed
+
+scripts/tests/album-order/main.swift:113:98: error: cannot infer key path type from context; consider explicitly specifying a root type
+111 |        ["black", "gray", "white", "red", "orange", "yellow", "green", "blue", "purple", "none"],
+112 |        "color goes black, gray, white, then the rainbow; a cover with no color yet sits last")
+113 | expect(AlbumOrder.arrange(swatches, sort: .color, flipped: true, saved: [], keys: colorKeys).map(\.id),
+    |                                                                                                  `- error: cannot infer key path type from context; consider explicitly specifying a root type
+114 |        ["purple", "blue", "green", "yellow", "orange", "red", "white", "gray", "black", "none"],
+115 |        "color flipped runs the other way; no color still sits last")
+
+scripts/tests/album-order/main.swift:117:9: error: cannot find 'CoverShade' in scope
+115 |        "color flipped runs the other way; no color still sits last")
+116 | let mostlyBlack = Array(repeating: (0.02, 0.02, 0.02), count: 6) + Array(repeating: (0.9, 0.1, 0.1), count: 4)
+117 | expect([CoverShade.of(pixels: mostlyBlack)?.group.name ?? "none"], ["black"], "the color covering most of the cover wins")
+    |         `- error: cannot find 'CoverShade' in scope
+118 | expect([shade(0.9, 0.1, 0.45)?.group.name ?? "none"], ["red"], "pink counts as red")
+119 | expect([CoverShade.of(pixels: [])?.group.name ?? "none"], ["none"], "an empty cover has no color")
+
+scripts/tests/album-order/main.swift:119:9: error: cannot find 'CoverShade' in scope
+117 | expect([CoverShade.of(pixels: mostlyBlack)?.group.name ?? "none"], ["black"], "the color covering most of the cover wins")
+118 | expect([shade(0.9, 0.1, 0.45)?.group.name ?? "none"], ["red"], "pink counts as red")
+119 | expect([CoverShade.of(pixels: [])?.group.name ?? "none"], ["none"], "an empty cover has no color")
+    |         `- error: cannot find 'CoverShade' in scope
+120 | 
+121 | if failures > 0 { print("\(failures) failed"); exit(1) }
+
+scripts/tests/album-order/main.swift:70:53: error: extra argument 'flipped' in call
+ 68 | 
+ 69 | func flippedIDs(_ sort: AlbumSort) -> [String] {
+ 70 |     AlbumOrder.arrange(recent, sort: sort, flipped: true, saved: [], keys: keys).map(\.id)
+    |                                                     `- error: extra argument 'flipped' in call
+ 71 | }
+ 72 | expect(flippedIDs(.title), ["c", "b", "a"], "title flipped is Z to A")
+
+scripts/tests/album-order/main.swift:102:68: error: cannot find 'CoverShade' in scope
+100 | expect([AlbumSortChoice(sort: .title, flipped: true).arrowSymbol], ["chevron.down"], "a flipped sort turns its chevron over")
+101 | 
+102 | func shade(_ r: Double, _ g: Double, _ b: Double) -> CoverShade? { CoverShade.of(pixels: Array(repeating: (r, g, b), count: 10)) }
+    |                                                                    `- error: cannot find 'CoverShade' in scope
+103 | let swatches: [(String, CoverShade?)] = [
+104 |     ("purple", shade(0.5, 0.1, 0.8)), ("white", shade(0.97, 0.96, 0.95)), ("green", shade(0.1, 0.7, 0.2)),

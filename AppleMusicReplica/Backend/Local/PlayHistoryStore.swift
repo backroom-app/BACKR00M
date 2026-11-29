@@ -101,6 +101,18 @@ final class PlayHistoryStore: ObservableObject {
         change { $0.removeAll(where: isRemoved) }
     }
 
+    private var albumPlays: (revision: Int, counts: [String: Int])?
+
+    func albumPlayCounts() -> [String: Int] {
+        if let albumPlays, albumPlays.revision == statsRevision { return albumPlays.counts }
+        var counts: [String: Int] = [:]
+        for entry in statsEntries {
+            if let key = ArtworkStore.albumKey(for: entry.item) { counts[key, default: 0] += 1 }
+        }
+        albumPlays = (statsRevision, counts)
+        return counts
+    }
+
     private func change(_ body: (inout [PlayHistoryEntry]) -> Void) {
         var next = statsEntries
         body(&next)

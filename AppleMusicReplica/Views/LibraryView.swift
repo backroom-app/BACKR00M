@@ -244,15 +244,16 @@ struct LibraryView: View {
     @FileStorage("amr.albumSort.v1") private var albumSortRaw = AlbumSort.recentlyAdded.rawValue
     @FileStorage("amr.albumCustomOrder.v1") private var albumOrderRaw = "[]"
     @State private var editingAlbums = false
-    private var albumSort: Binding<AlbumSort> {
-        Binding(get: { AlbumSort(rawValue: albumSortRaw) ?? .recentlyAdded }, set: { albumSortRaw = $0.rawValue })
+    @ObservedObject private var coverColors = CoverColors.shared
+    private var albumSort: Binding<AlbumSortChoice> {
+        Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
     }
     private static let foldedAlbums = VersionedMemo<[LocalAlbum]>()
     private var shownAlbums: [LocalAlbum] {
         let folded = Self.foldedAlbums.value(version: LibraryState.shared.contentVersion) {
             AlbumVersions.folded(library.recentAlbums)
         }
-        return AlbumOrder.arrange(folded, sort: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
+        return AlbumOrder.arrange(folded, choice: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
     }
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
 
@@ -360,7 +361,7 @@ struct LibraryView: View {
     private var albumsSection: some View {
         VStack(spacing: 0) {
             // gap Downloads divider(361) -> header box top(391) = 30
-            LibraryAlbumsHeader(sort: albumSort, editing: $editingAlbums,
+            LibraryAlbumsHeader(choice: albumSort, editing: $editingAlbums,
                                 onBeginEditing: { albumOrderRaw = AlbumOrder.encode(shownAlbums.map(\.id)); albumSortRaw = AlbumSort.custom.rawValue },
                                 onReload: { Task { await library.refresh(forceScan: true) } })
             .padding(.top, 25.0)
@@ -400,6 +401,7 @@ struct LibraryView: View {
             }
         }
         .albumZoomProbe(zoomGrid)
+        .task(id: LibraryState.shared.contentVersion) { coverColors.warm(shownAlbums.map(\.artworkURL)) }
     }
 
     private var emptyAlbumsHint: some View {

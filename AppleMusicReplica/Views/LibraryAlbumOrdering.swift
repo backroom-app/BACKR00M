@@ -1,17 +1,28 @@
 import SwiftUI
 
 extension AlbumOrder {
+    @MainActor
     static func arrange(_ recent: [LocalAlbum], sort: AlbumSort, saved: [String]) -> [LocalAlbum] {
-        arrange(recent, sort: sort, saved: saved) {
-            AlbumSortKeys(id: $0.id, title: $0.title, artist: $0.artistName,
-                          year: $0.tracks.compactMap(\.year).max(),
-                          collaborators: ArtistCredits.names($0.artistName))
+        arrange(recent, choice: AlbumSortChoice(sort: sort), saved: saved)
+    }
+
+    @MainActor
+    static func arrange(_ recent: [LocalAlbum], choice: AlbumSortChoice, saved: [String]) -> [LocalAlbum] {
+        let plays = choice.sort == .mostListened ? PlayHistoryStore.shared.albumPlayCounts() : [:]
+        let colors = CoverColors.shared
+        return arrange(recent, sort: choice.sort, flipped: choice.flipped, saved: saved) { album in
+            AlbumSortKeys(id: album.id, title: album.title, artist: album.artistName,
+                          year: album.tracks.compactMap(\.year).max(),
+                          collaborators: ArtistCredits.names(album.artistName),
+                          plays: plays.isEmpty ? 0 : Set(album.tracks.compactMap(ArtworkStore.albumKey(for:)))
+                              .reduce(0) { $0 + (plays[$1] ?? 0) },
+                          shade: choice.sort == .color ? colors.shade(for: album.artworkURL) : nil)
         }
     }
 }
 
 struct LibraryAlbumsHeader: View {
-    @Binding var sort: AlbumSort
+    @Binding var choice: AlbumSortChoice
     @Binding var editing: Bool
     let onBeginEditing: () -> Void
     let onReload: () -> Void
@@ -19,7 +30,7 @@ struct LibraryAlbumsHeader: View {
 
     var body: some View {
         HStack(spacing: 18) {
-            Text(sort == .recentlyAdded ? AlbumSort.recentlyAdded.label : "Albums")
+            Text(choice.sort == .recentlyAdded ? AlbumSort.recentlyAdded.label : "Albums")
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.white)
                 .contentShape(Rectangle())
@@ -39,12 +50,22 @@ struct LibraryAlbumsHeader: View {
     private var tools: some View {
         HStack(spacing: 18) {
             Menu {
-                Picker("Sort", selection: $sort) {
-                    ForEach(AlbumSort.allCases) { Text($0.label).tag($0) }
+                ForEach(AlbumSort.allCases) { option in
+                    Button {
+                        withAnimation(.smooth(duration: 0.45)) { choice = choice.tapped(option) }
+                    } label: {
+                        if option == choice.sort {
+                            Label(option.label, systemImage: choice.arrowSymbol)
+                        } else {
+                            Text(option.label)
+                        }
+                    }
                 }
             } label: {
                 HeaderTrailingGlyph(systemName: "arrow.up.arrow.down")
             }
+            .menuActionDismissBehavior(.disabled)
+            .sensoryFeedback(.selection, trigger: choice)
             .plainMenuTint()
             .opacity(editing ? 0.3 : 1)
             .disabled(editing)
