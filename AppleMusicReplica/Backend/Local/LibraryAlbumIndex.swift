@@ -33,7 +33,7 @@ struct LibraryAlbumIndex: Sendable {
         return key
     }
 
-    private static func artistKeys(_ name: String) -> Set<String> {
+    static func artistKeys(_ name: String) -> Set<String> {
         Set(ArtistCredits.names(name).compactMap(artistKey))
     }
 
