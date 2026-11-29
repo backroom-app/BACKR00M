@@ -60,7 +60,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Owner to check (Nov 28, 4th build): Library title fades out as Search opens; reopening Search on a finished search shows its results with no lag (no new search).
 
 - [ ] (?) Owner to check (Nov 28, f0156a4f): selected tab text white, swipe on the switcher (bubble follows the finger's direction), slower shrink/grow that turns back smoothly.
-- [ ] (?) Search left close swipe ran at ~19 fps (11:52pm log: every frame ~53 ms; the mini bar lookup walked the whole screen each frame). Fixed in efcaceb5: pull the log after the owner swipes to confirm.
+- [ ] (?) Search left close swipe: now smooth (efcaceb5 confirmed in the Nov 29 log), except one 46-76 ms freeze right at the start in 14 of 15 swipes, all with the keyboard up; likely the keyboard dropping (940db408), not proven (no keyboard-down swipe to compare). A similar freeze follows a cancelled swipe as the keyboard comes back. Waiting on the owner: A) keyboard drops only on let-go, B) keep it and try to make the drop cheaper.
 
 ## Settings
 - [ ] (?) Metadata layout: option a or b?
