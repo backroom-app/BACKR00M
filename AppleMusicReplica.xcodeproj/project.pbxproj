@@ -41,6 +41,7 @@
 		1335BA0730035B63AF5AE002 /* SavedFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3515F97E023B7726D1D4B45 /* SavedFile.swift */; };
 		14B4F6BC26A06A7E6F141E07 /* VitrineFluidClip.m in Sources */ = {isa = PBXBuildFile; fileRef = FB6FAA985FE66FA2529E690D /* VitrineFluidClip.m */; };
 		15564E0C50D6556C7EF96BBF /* MCUIFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE7E32CF7600923263589820 /* MCUIFrame.swift */; };
+		163F3DCCADC4475489983E5F /* SongVideoSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19EEEEB75A2BFDDD340783F /* SongVideoSwitch.swift */; };
 		16459A87AF677E6BBE4B5670 /* LibraryImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C407A4909C94EFAA398640 /* LibraryImportTests.swift */; };
 		171E4C6129977C591D3772C8 /* ListenClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5DC63E086DFEF2A7303E35E /* ListenClock.swift */; };
 		17BDE4BF7B1E0995EC2812DC /* RangedDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5DDCB3E8AFE0ABABD4773B /* RangedDownload.swift */; };
@@ -812,6 +813,7 @@
 		F0A796FA2519CD68C758F796 /* NetworkPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkPath.swift; sourceTree = "<group>"; };
 		F115176EA4FB9D48745C1F0B /* MCUINowPlayingController+Installation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MCUINowPlayingController+Installation.swift"; sourceTree = "<group>"; };
 		F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F19EEEEB75A2BFDDD340783F /* SongVideoSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongVideoSwitch.swift; sourceTree = "<group>"; };
 		F2D72C04F644977931BD1309 /* TagOverrideTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagOverrideTests.swift; sourceTree = "<group>"; };
 		F3B21A26141F4CD1BA0587D3 /* FramedAudioCut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FramedAudioCut.swift; sourceTree = "<group>"; };
 		F57CC766C4B2D13462272556 /* FavoriteSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteSymbol.swift; sourceTree = "<group>"; };
@@ -983,6 +985,7 @@
 				80297E9F5F25D1E953C5E704 /* ShareKit.swift */,
 				14361A8A187A6E3695C02D68 /* ShareText.swift */,
 				D34341BDA74AFB4C431F74ED /* SheetHeights.swift */,
+				F19EEEEB75A2BFDDD340783F /* SongVideoSwitch.swift */,
 				A16B1BD7EB1642FC60CCE3C8 /* StatsLook.swift */,
 				93E495D46B06DCB123B169CF /* SwipePager.swift */,
 				6A9DE61AC63814449C8C2D4B /* TabBarStripBlocker.swift */,
@@ -1901,6 +1904,7 @@
 				C7492E4B9D84DC861DBD97AB /* ShareText.swift in Sources */,
 				26850B438FFCE57D1FB3DDEB /* SheetHeights.swift in Sources */,
 				8B0245443A9F101EBE542888 /* SilenceTrimmer.swift in Sources */,
+				163F3DCCADC4475489983E5F /* SongVideoSwitch.swift in Sources */,
 				2005CE98C2DE33DBD095F98F /* SourceState.swift in Sources */,
 				F38564B4C2C640D2F8B87210 /* SpotifyClient.swift in Sources */,
 				A757C6A0AFE42465F83E52DA /* SpotifySettings.swift in Sources */,
