@@ -77,3 +77,6 @@ Not pushed:
     88be5d8f Yellow duplicate warnings show only when the sound check says two same-name songs are the same recording; the album page runs the check and updates when it finishes; one shared sound-check memory (SameRecording) for versions and duplicates
     4221ebbf Album version swipe: swiping left on a song row opens its delete action instead of turning the page; swiping right still turns it
     9909fc96 TODO: Duplicate Finder status
+
+## Also waiting
+- ab-17 asked (after this was written): which Duplicate Finder changes are in the latest build, how the owner turns on sample duplicates, what we need from the owner. Reply in 4 lines: check if the build has d657a724 (progress text) or only 04c113fc; sample needs Documents/sample-duplicates-flag.txt copied by devicectl (no switch on the phone); need the owner's a/b on regular-vs-deluxe and later the storage cleaner look.
