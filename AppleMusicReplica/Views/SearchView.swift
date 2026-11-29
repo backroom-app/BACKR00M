@@ -405,7 +405,7 @@ struct SearchView: View {
             suggestionRows: isLanding ? (recentSearches.isEmpty ? 0 : 1) : suggestions,
             resultRows: isLanding ? recentSearches.count : (nothingFound ? 1 : resultRowCount - suggestions),
             barHeight: fieldHeight,
-            resultRowHeight: isLanding ? 52 : 76,
+            resultRowHeight: isLanding ? 52 : (nothingFound ? noResultsHeight : 76),
             keyboardOverlap: keyboardOverlap,
             availableHeight: glassRoom
         )
@@ -413,6 +413,11 @@ struct SearchView: View {
 
     private var glassRoom: Double {
         max(0, searchFocused ? availableHeight : min(availableHeight, miniBarTop - contentTop - 12))
+    }
+
+    private var noResultsHeight: Double {
+        let bottom = keyboardShown ? switcherBottom - switcherHeight - 10 : glassRoom
+        return max(76, bottom - fieldHeight)
     }
 
     private var keyboardShown: Bool { searchFocused && keyboardTop.isFinite }
@@ -606,7 +611,7 @@ struct SearchView: View {
                         Text("No results")
                             .font(.body)
                             .foregroundStyle(Palette.secondaryText)
-                            .frame(maxWidth: .infinity, minHeight: 76)
+                            .frame(maxWidth: .infinity, minHeight: noResultsHeight)
                     }
                 }
                 if let error = playbackError {
@@ -1212,15 +1217,12 @@ struct SearchView: View {
 
     private func libraryAlbumRow(_ album: LocalAlbum) -> some View {
         Button { press { zoomGrid.open(album) } } label: {
-            HStack(spacing: 12) {
-                resultRow(artworkURL: album.artworkURL,
-                          title: album.title,
-                          subtitle: kindSubtitle("Album", artist: album.artistName),
-                          zoomID: album.id)
-                Spacer(minLength: 8)
+            featureRow(artworkURL: album.artworkURL,
+                       title: album.title,
+                       subtitle: kindSubtitle("Album", artist: album.artistName),
+                       zoomID: album.id) {
                 chevron()
             }
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -1239,9 +1241,9 @@ struct SearchView: View {
 
     private func librarySongRow(_ song: MediaItem) -> some View {
         Button { press { playLocal(song) } } label: {
-            resultRow(artworkURL: song.artworkURL,
-                      title: song.title,
-                      subtitle: kindSubtitle("Song", artist: song.artistName))
+            featureRow(artworkURL: song.artworkURL,
+                       title: song.title,
+                       subtitle: kindSubtitle("Song", artist: song.artistName)) {}
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
@@ -1286,9 +1288,9 @@ struct SearchView: View {
                 sectionTitle(section.name)
                 ForEach(section.hits) { song in
                     Button { press { playModule(song, in: section) } } label: {
-                        resultRow(artworkURL: song.artworkURL,
-                                  title: song.title,
-                                  subtitle: kindSubtitle("Song", artist: song.artistName))
+                        featureRow(artworkURL: song.artworkURL,
+                                   title: song.title,
+                                   subtitle: kindSubtitle("Song", artist: song.artistName)) {}
                     }
                     .buttonStyle(.plain)
                     .contentShape(Rectangle())
@@ -1426,29 +1428,5 @@ struct SearchView: View {
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .contentShape(Rectangle())
     }
-
-    /// Library and module rows in this tab: same 56 art as the feature rows so
-    /// every result in Search shares one artwork size.
-    private func resultRow(artworkURL: URL?, title: String, subtitle: String, zoomID: String? = nil) -> some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: artworkURL, size: 56)
-                .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(.white).lineLimit(1)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-        }
-        .contentShape(Rectangle())
-    }
 }
 
-extension View {
-    func fieldBoxList() -> some View {
-        scrollContentBackground(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            .contentMargins(.vertical, GlassField.inset, for: .scrollContent)
-            .contentMargins(.horizontal, GlassField.inset, for: .scrollContent)
-            .environment(\.defaultMinListHeaderHeight, 0)
-            .listBoxGap()
-    }
-}

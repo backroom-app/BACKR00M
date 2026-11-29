@@ -72,6 +72,7 @@ scripts/tests/page-dots.test.sh || exit 1
 scripts/tests/bar-follow.test.sh || exit 1
 scripts/tests/search-repeat.test.sh || exit 1
 scripts/search-glass-one-path.sh || exit 1
+scripts/search-one-row.sh || exit 1
 scripts/tests/archive-title.test.sh || exit 1
 scripts/list-action-row.sh || exit 1
 scripts/tests/list-action-row.test.sh || exit 1
