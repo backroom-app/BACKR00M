@@ -71,12 +71,14 @@ expect(CatalogMerge.guestCreditBase(of: "Kanye West", among: bullyCredits) ?? "n
 expect(CatalogMerge.guestCreditBase(of: "Someone Else & Kanye West", among: bullyCredits) ?? "none", "none", "a guest spot by the lead artist is another album")
 
 typealias Release = (title: String, artist: String, tracks: Int?, explicit: Bool)
-func editions(_ list: [Release]) -> [AlbumEditions.Group<Release>] {
-    AlbumEditions.group(list, title: \.title, artist: \.artist, trackCount: \.tracks, isExplicit: \.explicit, editionKey: AlbumEditionKey.key)
+func editions(_ list: [Release]) -> [[Release]] {
+    let distinct = AlbumEditions.distinct(list, title: \.title, artist: \.artist, isExplicit: \.explicit)
+    return AlbumEditions.group(distinct, title: \.title, artists: { [$0.artist.lowercased()] }, trackCount: \.tracks,
+                               id: { "\($0.title)\($0.explicit)" }, editionKey: AlbumEditionKey.key)
 }
 func expectEditions(_ plain: [(String, String, Int?)], explicit: Set<Int> = [], kept: [String], versions: [Int], _ name: String) {
     let groups = editions(plain.enumerated().map { ($1.0, $1.1, $1.2, explicit.contains($0)) })
-    let keptTitles = groups.map(\.kept.title), counts = groups.map(\.versions.count)
+    let keptTitles = groups.map { $0[0].title }, counts = groups.map(\.count)
     if keptTitles != kept || counts != versions {
         print("FAIL \(name): got \(keptTitles) \(counts), expected \(kept) \(versions)"); failures += 1
     }
@@ -92,7 +94,7 @@ expectEditions([("Album", "A", 12), ("Album", "B", 10)], kept: ["Album", "Album"
                "another artist is another album")
 expectEditions([("Album (Live)", "A", 12), ("Album", "A", 10)], kept: ["Album (Live)", "Album"], versions: [1, 1],
                "a live album stays its own row")
-expectEditions([("Album", "A", 12), ("Album", "A", 14), ("Album (Deluxe)", "A", 20)], explicit: [1], kept: ["Album"], versions: [3],
+expectEditions([("Album (Deluxe)", "A", 20), ("Album", "A", 12), ("Album", "A", 14)], explicit: [2], kept: ["Album"], versions: [3],
                "clean and explicit sit with the deluxe")
 
 if failures > 0 { print("\(failures) failed"); exit(1) }
