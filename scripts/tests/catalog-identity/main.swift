@@ -128,5 +128,63 @@ expectArtist("Beyonce", [("9", "Beyoncé")], "9", "accents don't matter when fin
 expectArtist("Ye", [("1", "Kanye West Tribute")], nil, "no artist page when no name matches")
 expectArtist("A$AP Rocky", [(nil, "A$AP Rocky"), ("25", "a$ap rocky")], "25", "rows without an id are skipped")
 
+typealias Song = RecordingPick.Song
+func expectPick(_ wanted: Song, _ uploads: [Song], _ want: Int, _ name: String) {
+    let got = RecordingPick.pick(wanted, from: uploads)?.index
+    if got != want { print("FAIL \(name): picked \(got.map(String.init) ?? "nothing"), expected \(want)"); failures += 1 }
+}
+let byLength = [Song(title: "I Can't Wait", artist: "Ye", duration: 138),
+                Song(title: "I Can't Wait", artist: "Ye", duration: 128)]
+expectPick(Song(title: "I Can't Wait", artist: "Ye", duration: 127), byLength, 1,
+           "the regular gets the upload with the regular's length")
+expectPick(Song(title: "I Can't Wait", artist: "Ye", duration: 137), byLength, 0,
+           "the deluxe gets the upload with the deluxe's length")
+let byAlbum = [Song(title: "I CAN’T WAIT (feat. Ms. Lauryn Hill)", artist: "Kanye West, Ye & Ms. Lauryn Hill", album: "BULLY - DELUXE"),
+               Song(title: "I CAN’T WAIT", artist: "Kanye West & Ye", album: "BULLY")]
+expectPick(Song(title: "I CAN’T WAIT", artist: "Kanye West", album: "BULLY", duration: 127), byAlbum, 1,
+           "the regular gets the upload from the regular album")
+expectPick(Song(title: "I CAN’T WAIT", artist: "Kanye West & Lauryn Hill", album: "BULLY - DELUXE", duration: 137), byAlbum, 0,
+           "the deluxe gets the upload from the deluxe album")
+let breath = [Song(title: "LAST BREATH", artist: "Ye & Kanye West", album: "BULLY", duration: 143),
+              Song(title: "LAST BREATH (feat. Peso Pluma)", artist: "Kanye West & Ye", album: "BULLY", duration: 187)]
+expectPick(Song(title: "LAST BREATH", artist: "Kanye West", album: "BULLY", duration: 186.3), breath, 1,
+           "two uploads on one album: the length decides")
+let otherSong = [Song(title: "THIS ONE HERE", artist: "Kanye West", album: "BULLY - DELUXE"),
+                 Song(title: "THIS A MUST", artist: "Kanye West", album: "BULLY")]
+expectPick(Song(title: "THIS A MUST", artist: "Kanye West", album: "BULLY - DELUXE", duration: 86.7), otherSong, 1,
+           "another song on the right album never wins over the right song")
+let remixOnAlbum = [Song(title: "Circles (Remix)", artist: "Ye", album: "BULLY"),
+                    Song(title: "Circles", artist: "Ye", album: "BULLY - DELUXE")]
+expectPick(Song(title: "Circles", artist: "Ye", album: "BULLY", duration: 91), remixOnAlbum, 1,
+           "a remix on the right album never wins over the song itself")
+
+func check(_ ok: Bool, _ name: String) {
+    if !ok { print("FAIL \(name)"); failures += 1 }
+}
+let oneAudio = [Song(title: "CIRCLES", artist: "Kanye West & Ye", album: "BULLY - DELUXE"),
+                Song(title: "LAST BREATH", artist: "Ye & Kanye West", album: "BULLY")]
+let circles = RecordingPick.pick(Song(title: "CIRCLES", artist: "Kanye West", album: "BULLY", duration: 91.7), from: oneAudio)
+check(circles?.index == 0 && circles?.ownVersion == false && circles?.audios == 1,
+      "a song the source holds once is used and marked as not this version's own audio")
+let own = RecordingPick.pick(Song(title: "I CAN’T WAIT", artist: "Kanye West", album: "BULLY", duration: 127), from: byAlbum)
+check(own?.ownVersion == true && own?.audios == 2, "the version's own upload is marked as its own")
+let single = RecordingPick.pick(Song(title: "Mercy", artist: "Kanye West", album: "Mercy - Single"),
+                                from: [Song(title: "Mercy", artist: "Kanye West", album: "Mercy")])
+check(single?.ownVersion == true, "a single's album name matches without the Single suffix")
+
+let regularSong = Song(title: "I CAN’T WAIT", artist: "Kanye West", album: "BULLY", duration: 127)
+check(RecordingPick.otherVersion(regularSong, byAlbum[0]), "a deluxe copy never stands in for the regular song")
+check(!RecordingPick.otherVersion(regularSong, byAlbum[1]), "the regular copy stands in for the regular song")
+check(RecordingPick.otherVersion(regularSong, Song(title: "I CAN’T WAIT", artist: "Kanye West", duration: 137)),
+      "a copy with another length never stands in")
+check(!RecordingPick.otherVersion(regularSong, Song(title: "I CAN’T WAIT", artist: "Kanye West")),
+      "a copy that says nothing about its version may stand in")
+
+check(RecordingPick.otherEdition("BULLY", "BULLY - DELUXE", editionKey: AlbumEditionKey.key),
+      "a downloaded deluxe file is another edition of the regular")
+check(!RecordingPick.otherEdition("BULLY", "Bully", editionKey: AlbumEditionKey.key), "the same album is not another edition")
+check(!RecordingPick.otherEdition("BULLY", "Donda", editionKey: AlbumEditionKey.key), "another album is not an edition")
+check(!RecordingPick.otherEdition(nil, "BULLY", editionKey: AlbumEditionKey.key), "an unknown album is not an edition")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: catalog identity")
