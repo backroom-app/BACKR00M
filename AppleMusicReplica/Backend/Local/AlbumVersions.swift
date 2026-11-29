@@ -142,6 +142,34 @@ enum VersionDuplicates {
         return copies
     }
 
+    static func recordings(_ entries: [Entry], release: [String: Int],
+                           same: (String, String) -> Bool) -> [[String]] {
+        var result: [[String]] = []
+        for group in candidates(entries) {
+            var root = Dictionary(uniqueKeysWithValues: group.map { ($0.trackID, $0.trackID) })
+            func top(_ id: String) -> String {
+                var id = id
+                while let up = root[id], up != id { id = up }
+                return id
+            }
+            var linked = Set<String>()
+            for (i, a) in group.enumerated() {
+                for b in group[(i + 1)...] where a.trackID != b.trackID {
+                    let otherRelease = a.albumID != b.albumID && !sameRelease(a.albumID, b.albumID, release)
+                    guard a.albumID == b.albumID || otherRelease, same(a.trackID, b.trackID) else { continue }
+                    root[top(b.trackID)] = top(a.trackID)
+                    linked.formUnion([a.trackID, b.trackID])
+                }
+            }
+            var clusters: [String: [String]] = [:]
+            for entry in group where linked.contains(entry.trackID) {
+                clusters[top(entry.trackID), default: []].append(entry.trackID)
+            }
+            result += clusters.values.filter { $0.count > 1 }
+        }
+        return result
+    }
+
     static func candidates(_ entries: [Entry]) -> [[Entry]] {
         var byKey: [String: [Entry]] = [:]
         for entry in entries { byKey[entry.key, default: []].append(entry) }

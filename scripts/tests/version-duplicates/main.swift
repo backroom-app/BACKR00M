@@ -31,4 +31,10 @@ check(bySound["c1"] == [.init(sourceID: "a1", albumTitle: "BULLY")], "only the c
 check(bySound["m1"] == nil, "same name twice in one album but different sound gets no warning")
 check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
       "names and tags alone never make a duplicate")
+let recordings = VersionDuplicates.recordings(entries, release: release, same: { _, _ in true }).map(Set.init)
+check(recordings.contains(["a1", "b1", "c1"]), "copies on other albums join one recording, carrying the deluxe copy along")
+check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+check(!recordings.contains { $0.contains("a2") }, "a song only on the regular and deluxe is no duplicate")
+let heardRecordings = VersionDuplicates.recordings(entries, release: release, same: { heard.contains("\($0)|\($1)") }).map(Set.init)
+check(heardRecordings == [["a1", "c1"]], "only copies the sound check confirms form a recording")
 exit(failed ? 1 : 0)
