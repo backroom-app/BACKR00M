@@ -1,0 +1,6 @@
+test: scripts/tests/search-repeat.test.sh
+time: 2026-11-29T00:46:24Z
+head: 87fa7d4a98828f5a901e65fd4b639e3644288183
+exit: 1
+failure:
+FAIL reopening Search on a finished search keeps its results instead of searching again

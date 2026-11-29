@@ -1,0 +1,12 @@
+test: scripts/tests/duplicate-finder.test.sh
+time: 2026-11-29T05:39:43Z
+head: cf63dbd91da0035d5c6d6690d7b4f037a147dba2
+exit: 1
+failure:
+scripts/tests/duplicate-finder/main.swift:32:30: error: type 'DuplicateFinder' has no member 'Review'
+30 | check(byKeep["r2"]!.keeping(["r1", "r2"]).archive == ["r3"], "keeping two copies archives only the third")
+31 | check(byKeep["r2"]!.keeping([]).archive.isEmpty, "keeping none archives nothing (the button is off)")
+32 | var review = DuplicateFinder.Review(groups)
+   |                              `- error: type 'DuplicateFinder' has no member 'Review'
+33 | check(review.cards == ["n2", "r3", "r1", "s1"], "review shows every copy that would be archived, never the best copy")
+34 | check(review.current == "n2" && review.next == "r3", "the first card is up and the next waits under it")

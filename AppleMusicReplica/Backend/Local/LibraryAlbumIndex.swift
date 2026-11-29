@@ -66,6 +66,18 @@ struct LibraryAlbumIndex: Sendable {
             .mapValues { $0.map { MediaLibrary.DuplicateCopy(sourceID: $0.sourceID, albumTitle: $0.albumTitle) } }
     }
 
+    func recordings(same: (String, String) -> Bool) -> [[String]] {
+        VersionDuplicates.recordings(candidates.allEntries, release: candidates.release, same: same)
+    }
+
+    func allSoundPairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
+        VersionDuplicates.candidates(candidates.allEntries).flatMap { group in
+            group.enumerated().flatMap { i, a in group[(i + 1)...].map { (a, $0) } }
+        }.filter { a, b in
+            a.albumID == b.albumID || candidates.release[a.albumID] == nil || candidates.release[a.albumID] != candidates.release[b.albumID]
+        }
+    }
+
     func soundPairs(of tracks: [MediaItem]) -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
         let wanted = Set(tracks.map(\.id))
         let entries = candidates.entries(for: tracks)
