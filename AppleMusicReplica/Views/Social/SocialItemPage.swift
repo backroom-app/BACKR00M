@@ -17,12 +17,8 @@ struct SocialItemPage: View {
     var body: some View {
         List {
             Section {
-                HStack(spacing: 12) {
-                    SocialArtView(art: item.art, side: 56)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.song?.title ?? item.title).font(.body).lineLimit(1)
-                        Text(detailLine).font(.caption).foregroundStyle(Palette.secondaryText).lineLimit(1)
-                    }
+                SettingsArtRow(title: item.song?.title ?? item.title, subtitle: detailLine) {
+                    SocialArtView(art: item.art, side: SettingsArtRow<EmptyView, EmptyView>.artSide)
                 }
                 if let note = item.note {
                     Text("“\(note)”").foregroundStyle(Palette.secondaryText)
@@ -42,7 +38,9 @@ struct SocialItemPage: View {
             }
             Section {
                 ForEach(comments) { comment in
-                    LabeledContent(comment.name, value: comment.text)
+                    SettingRow(title: comment.name) {
+                        Text(comment.text).font(.footnote).foregroundStyle(Palette.secondaryText)
+                    }
                 }
                 TextField("Add a comment", text: $draft)
                     .submitLabel(.send)
@@ -64,6 +62,8 @@ struct SocialItemPage: View {
         .listBoxGap()
         .navigationTitle(item.title)
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
+        .preferredColorScheme(.dark)
     }
 
     private var detailLine: String {
@@ -87,7 +87,9 @@ struct SocialChat: View {
     var body: some View {
         List {
             ForEach(Array((SocialSample.chat + mine.map { (true, $0) }).enumerated()), id: \.offset) { _, message in
-                LabeledContent(message.fromMe ? "You" : person.name, value: message.text)
+                SettingRow(title: message.fromMe ? "You" : person.name) {
+                    Text(message.text).font(.footnote).foregroundStyle(Palette.secondaryText)
+                }
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -96,12 +98,14 @@ struct SocialChat: View {
                 .onSubmit(send)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .glassEffect(.regular, in: Capsule())
+                .glassEffect(.regular, in: .capsule)
                 .padding(.horizontal)
                 .padding(.bottom, 8)
         }
         .navigationTitle(person.name)
         .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
+        .preferredColorScheme(.dark)
     }
 
     private func send() {
