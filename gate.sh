@@ -134,6 +134,9 @@ scripts/tests/tdd-check.test.sh || exit 1
 scripts/tests/tdd-open-bugs.test.sh || exit 1
 scripts/db-flush-outside-lock.sh || exit 1
 scripts/tests/db-flush-outside-lock.test.sh || exit 1
+zsh scripts/tests/duplicate-finder.test.sh || exit 1
+zsh scripts/tests/version-duplicates.test.sh || exit 1
+zsh scripts/tests/duplicate-library.test.sh || exit 1
 scripts/tdd-check.sh || exit 1
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json || exit 1
 scripts/website-no-placeholders.sh || exit 1
