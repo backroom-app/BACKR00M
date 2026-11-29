@@ -25,11 +25,6 @@ struct BackendSettingsView: View {
     @State private var spotifyBusy = false
 
     @ObservedObject private var library = MediaLibrary.shared
-    /// TEMP DEBUG (owner): one-tap staging of the problem-era list.
-    /// Delete with the debug Section + DebugEraStaging.swift.
-    /// Not private: stageDebugEras() in that file writes them.
-    @State var debugEraBusy = false
-    @State var debugEraStatus: String?
     @State private var databaseMessage: String?
     @State private var showFileImporter = false
     @State private var showAlbumMergerSheet = false
@@ -59,25 +54,12 @@ struct BackendSettingsView: View {
                 } footer: {
                     Text(BuildStamp.text)
                 }
-                Section {
-                    Button(debugEraBusy ? "Staging debug eras…" : "DEBUG: Stage problem eras (offline)") {
-                        stageDebugEras()
-                    }
-                    .disabled(debugEraBusy)
-                    if let debugEraStatus {
-                        Text(debugEraStatus)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                } header: {
-                    Text("TEMP DEBUG — delete me")
-                }
             }
             .listBoxGap()
-            .navigationTitle("Settings")
+            .navigationTitle(embedded ? "" : "Settings")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
-            .floatingUniversalButton("Import audio") {
+            .floatingUniversalButton("Import audio", inTab: embedded) {
                 showFileImporter = true
             }
             .toolbar {

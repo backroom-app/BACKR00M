@@ -134,19 +134,28 @@ extension View {
         listRowInsets(EdgeInsets(top: 6, leading: universalButtonRowInset, bottom: 6, trailing: universalButtonRowInset))
     }
 
-    func floatingUniversalButton(_ title: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
-        modifier(FloatingUniversalButton(title: title, role: role, action: action))
+    func floatingUniversalButton(_ title: String, role: ButtonRole? = nil, inTab: Bool = false,
+                                 action: @escaping () -> Void) -> some View {
+        modifier(FloatingUniversalButton(title: title, role: role, inTab: inTab, action: action))
     }
 }
 
 private struct FloatingUniversalButton: ViewModifier {
     let title: String
     let role: ButtonRole?
+    let inTab: Bool
     let action: () -> Void
+    @ObservedObject private var bar = MiniBarFrame.shared
+    @State private var bottomY: CGFloat = 0
+
+    private var lift: CGFloat {
+        guard inTab, !bar.frame.isNull, bottomY > 0 else { return 0 }
+        return max(0, bottomY - bar.frame.minY + 8 - floatingButtonInset)
+    }
 
     func body(content: Content) -> some View {
         content
-            .contentMargins(.bottom, 72, for: .scrollContent)
+            .contentMargins(.bottom, 72 + lift, for: .scrollContent)
             .overlay {
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
@@ -159,9 +168,10 @@ private struct FloatingUniversalButton: ViewModifier {
                         }
                     }
                     .padding(.horizontal, floatingButtonInset)
-                    .padding(.bottom, floatingButtonInset)
+                    .padding(.bottom, floatingButtonInset + lift)
                 }
-                .ignoresSafeArea(.container, edges: .bottom)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottomY = $0 }
+                .ignoresSafeArea(.container, edges: inTab ? [] : .bottom)
             }
     }
 }
