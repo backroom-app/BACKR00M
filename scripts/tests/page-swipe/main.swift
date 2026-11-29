@@ -46,6 +46,23 @@ expect(takes(-900, 40, row: true), 0, "swiping left on a song row opens the row'
 expect(takes(900, 40, row: true), 1, "swiping right on a song row turns the page (rows have no left-side actions)")
 expect(takes(-900, 40, row: false), 1, "swiping left outside a row turns the page")
 expect(takes(100, 900, row: false), 0, "an up-down swipe scrolls instead")
+final class Node {
+    let parent: Node?
+    let isRow: Bool
+    let hasActions: Bool
+    init(_ parent: Node?, row: Bool = false, actions: Bool = false) { self.parent = parent; isRow = row; hasActions = actions }
+}
+func onActionRow(_ start: Node, _ top: Node) -> Int {
+    PageSwipeStart.onRowWithTrailingActions(start, top: top, parent: { $0.parent },
+                                            isRow: { $0.isRow }, hasActions: { $0.hasActions }) ? 1 : 0
+}
+let pager = Node(nil)
+let headerRow = Node(pager, row: true)
+let songRow = Node(pager, row: true, actions: true)
+expect(onActionRow(Node(Node(headerRow)), pager), 0,
+       "the album header and description are list rows without swipe actions: a left swipe there turns the page")
+expect(onActionRow(Node(Node(songRow)), pager), 1, "a song row with a delete action keeps the left swipe")
+expect(onActionRow(Node(pager), pager), 0, "outside any row the pager takes the swipe")
 caughtWhereSeen()
 releaseIsSeamless()
 flickCarriesSpeed()
