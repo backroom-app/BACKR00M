@@ -42,6 +42,23 @@ public enum TrackDownloader {
         session: URLSession = .shared,
         progress: (@Sendable (Double) -> Void)? = nil
     ) async throws -> URL {
+        if url.isFileURL {
+            try FileManager.default.createDirectory(
+                at: destination.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            if url.standardizedFileURL != destination.standardizedFileURL {
+                let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                try FileManager.default.copyItem(at: url, to: copy)
+                if FileManager.default.fileExists(atPath: destination.path) {
+                    _ = try FileManager.default.replaceItemAt(destination, withItemAt: copy)
+                } else {
+                    try FileManager.default.moveItem(at: copy, to: destination)
+                }
+            }
+            progress?(1)
+            return destination
+        }
         let delegate: DownloadProgressDelegate? = progress.map { handler in
             DownloadProgressDelegate { written, total in
                 guard total > 0 else { return }

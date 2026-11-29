@@ -1,0 +1,6 @@
+test: scripts/tests/track-downloader-file.test.sh
+time: 2026-11-29T05:09:54Z
+head: 3a0f029b97297be6039e5ecadce6f8e9e886563f
+exit: 1
+failure:
+FAIL: a song already on the phone failed to download: The server returned HTTP -1.
