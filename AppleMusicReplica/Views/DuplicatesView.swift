@@ -114,9 +114,8 @@ struct DuplicateOverview: View {
     }
 
     private var found: some View {
-        let songs = library.groups.filter { !$0.archive.isEmpty }.count
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("\(DuplicateText.songs(songs)) saved more than once. The best copy of each stays; \(DuplicateText.going(library.archiveCount)) to Deleted Songs (\(DuplicateText.size(library.archiveBytes))).")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("\(DuplicateText.songs(library.found.count)) saved more than once. The best copy of each stays; \(DuplicateText.going(library.archiveCount)) to Deleted Songs (\(DuplicateText.size(library.archiveBytes))).")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 20)
