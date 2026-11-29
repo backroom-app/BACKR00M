@@ -87,6 +87,20 @@ private struct LibraryTitleItem: View {
     }
 }
 
+private struct LibraryTitleScrollFade: ViewModifier {
+    let chrome: LibraryChromeState
+    let trigger: CGFloat
+    let seconds: Double
+
+    func body(content: Content) -> some View {
+        content.onScrollGeometryChange(for: CGFloat.self) {
+            $0.contentOffset.y + $0.contentInsets.top
+        } action: { _, offset in
+            chrome.setHidden(offset > trigger, duration: seconds)
+        }
+    }
+}
+
 @MainActor
 final class LibraryAlbumsFeed: ObservableObject {
     private var subscription: AnyCancellable?
@@ -167,6 +181,7 @@ struct LibraryView: View {
                     libraryScroll
                 } else {
                     BackendSettingsView(embedded: true)
+                        .modifier(fadesTitle)
                 }
             }
             .background(Color.black)
@@ -215,11 +230,11 @@ struct LibraryView: View {
         }
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
-        .onScrollGeometryChange(for: CGFloat.self) {
-            $0.contentOffset.y + $0.contentInsets.top
-        } action: { _, offset in
-            chrome.setHidden(offset > fadeTriggerPts, duration: fadeSeconds)
-        }
+        .modifier(fadesTitle)
+    }
+
+    private var fadesTitle: LibraryTitleScrollFade {
+        LibraryTitleScrollFade(chrome: chrome, trigger: fadeTriggerPts, seconds: fadeSeconds)
     }
 
     // MARK: - nav rows (Playlists / Artists / Albums / Songs / Favorites)

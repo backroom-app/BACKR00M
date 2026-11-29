@@ -943,7 +943,7 @@ private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView {
         let container = UIView()
         container.isUserInteractionEnabled = false
-        container.clipsToBounds = true
+        container.clipsToBounds = !fitsContent
         let hosted = configuration(context).makeContentView()
         hosted.frame = container.bounds
         hosted.autoresizingMask = [.flexibleWidth, .flexibleHeight]
