@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail=0
 t=$(mktemp -d)
 sid=test$$$RANDOM
@@ -38,5 +39,5 @@ out=$(print -r -- '{"tool_input":{"command":"scripts/sign-install.sh"}}' | CLAUD
 [[ $out == *"is on your phone (latest change:"* && $out == *"check list"* ]] || { print -r -- "after-install: missing stamp or check list: $out"; fail=1 }
 out=$(print -r -- '{"tool_input":{"command":"ls"}}' | hooks/after-install.py)
 [[ -z $out ]] || { print -r -- "after-install: spoke on a non-install command"; fail=1 }
-rm -rf $t ${TMPDIR:-/tmp}/amr-warned-$sid*(N)
+rm -rf $t $tmpdir/amr-warned-$sid*(N)
 exit $fail
