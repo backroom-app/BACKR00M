@@ -292,10 +292,13 @@ struct LibraryAlbumTile: View {
 
     var body: some View {
         let corner = TileGrid.corner(side)
-        GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side) {
+        GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side,
+                 badgeWidth: AlbumDownloadIcon.side) {
             ArtworkView(url: album.artworkURL, size: side, cornerRadius: corner)
                 .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
                 .albumZoomSource(album, in: zoom, side: side)
+        } badge: {
+            AlbumDownloadIcon(tracks: album.tracks, label: album.title)
         }
         .frame(width: side, alignment: .leading)
         .albumZoomTap(album, in: zoom)
@@ -346,8 +349,19 @@ struct LibrarySongRow: View {
                 FittedMarquee(text: song.displayArtist, size: Self.artistSize, weight: .regular, color: Palette.secondaryText)
             }
             Spacer(minLength: 8)
+            if let length = SongLength.text(song.duration) {
+                Text(length).font(.caption).foregroundStyle(Palette.secondaryText)
+            }
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+    }
+}
+
+enum SongLength {
+    static func text(_ seconds: TimeInterval?) -> String? {
+        guard let seconds, seconds > 0 else { return nil }
+        let total = Int(seconds.rounded())
+        return String(format: "%d:%02d", total / 60, total % 60)
     }
 }
