@@ -135,9 +135,20 @@ struct RowDownloadRing: View {
     let progress: Double
 
     var body: some View {
+        DownloadRing(progress: progress, diameter: 12.67)
+        // Same slot as the downloaded disc (12.5 wide): the old 32pt cell centred the
+        // ring ~10pt left of where the disc lands (owner).
+        .frame(width: 12.5, height: 32)
+        .accessibilityLabel("Downloading for offline")
+    }
+}
+
+struct DownloadRing: View {
+    let progress: Double
+    let diameter: CGFloat
+
+    var body: some View {
         ZStack {
-            // 116 grey over the row's #2D2D2D (45) = white at 0.34; the header
-            // ring's track reads 0.30 over its lighter #454545 button.
             Circle()
                 .stroke(.white.opacity(0.34), lineWidth: 2)
             Circle()
@@ -145,11 +156,7 @@ struct RowDownloadRing: View {
                 .stroke(.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
-        .frame(width: 12.67, height: 12.67)
-        // Same slot as the downloaded disc (12.5 wide): the old 32pt cell centred the
-        // ring ~10pt left of where the disc lands (owner).
-        .frame(width: 12.5, height: 32)
-        .accessibilityLabel("Downloading for offline")
+        .frame(width: diameter, height: diameter)
     }
 }
 
