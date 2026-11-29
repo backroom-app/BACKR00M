@@ -3,22 +3,8 @@ import Foundation
 @MainActor
 enum AlbumVersions {
     nonisolated static func groups(_ albums: [LocalAlbum]) -> [[LocalAlbum]] {
-        var groups: [[LocalAlbum]] = []
-        var byTitle: [String: [Int]] = [:]
-        for album in albums {
-            let title = AlbumEditionKey.key(album.title)
-            let artists = LibraryAlbumIndex.artistKeys(album.artistName)
-            let match = title.isEmpty || artists.isEmpty ? nil : byTitle[title]?.first { index in
-                !LibraryAlbumIndex.artistKeys(groups[index][0].artistName).isDisjoint(with: artists)
-            }
-            if let match {
-                groups[match].append(album)
-            } else {
-                byTitle[title, default: []].append(groups.count)
-                groups.append([album])
-            }
-        }
-        return groups.map { $0.sorted(by: regularFirst) }
+        AlbumEditions.group(albums, title: \.title, artists: { LibraryAlbumIndex.artistKeys($0.artistName) },
+                            trackCount: { $0.tracks.count }, id: \.id, editionKey: AlbumEditionKey.key)
     }
 
     nonisolated static func folded(_ albums: [LocalAlbum]) -> [LocalAlbum] {
@@ -27,12 +13,6 @@ enum AlbumVersions {
 
     nonisolated static func versions(of album: LocalAlbum, in albums: [LocalAlbum]) -> [LocalAlbum] {
         groups(albums).first { $0.contains { $0.id == album.id } } ?? [album]
-    }
-
-    nonisolated private static func regularFirst(_ a: LocalAlbum, _ b: LocalAlbum) -> Bool {
-        if a.tracks.count != b.tracks.count { return a.tracks.count < b.tracks.count }
-        if a.title.count != b.title.count { return a.title.count < b.title.count }
-        return a.id < b.id
     }
 
     private static let verdicts = Store<String, Bool>(StorePolicy(
