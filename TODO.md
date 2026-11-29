@@ -84,7 +84,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Owner to check (Nov 28, 4th build): Library title fades out as Search opens; reopening Search on a finished search shows its results with no lag (no new search).
 
 - [ ] (?) Owner to check (Nov 28, f0156a4f): selected tab text white, swipe on the switcher (bubble follows the finger's direction), slower shrink/grow that turns back smoothly.
-- [ ] Search left swipe feels laggy since the glass switcher: old logs have no frame times; next build logs "search edge swipe frames" / "search tab swipe frames". Pull the log after the owner swipes, then fix.
+- [ ] (?) Search left close swipe ran at ~19 fps (11:52pm log: every frame ~53 ms; the mini bar lookup walked the whole screen each frame). Fixed in efcaceb5: pull the log after the owner swipes to confirm.
+- [ ] (?) Artist page deluxe cards carry every version (934241a7): owner to check a deluxe card on Ye's page swipes to the regular.
 
 ## Settings
 - [x] Customization lives under General.
