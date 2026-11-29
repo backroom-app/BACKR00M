@@ -886,6 +886,7 @@ struct FittedMarquee: View {
     var body: some View {
         MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: width, repeatDelay: 40, edgeFade: 12)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .clipped()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }
