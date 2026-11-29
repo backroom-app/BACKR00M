@@ -66,6 +66,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
 - [x] Dots glass stays pill-sized while turning; Import audio starts full width and the pill pushes it narrower (owner checked, Nov 29).
 - [x] Library artist list 3-dot → Open Artist Page opens the real artist page, instant the second time; music bar shrinks on that list (owner checked, Nov 29).
+- [ ] (?) Bottom stack (owner, Nov 29, 1b4506f6): Import audio + dots line up with the music bar's edges and sit the same gap above it as the music bar above the tab bar, every phone size (shared BottomStack, gate). Owner to check on phone; check the "bottom stack" log lines against a screenshot (the tab bar view may be wider than its glass).
 - [ ] (?) Duplicate Finder (owner via ab-17, Nov 29): built (04c113fc): Queue › Duplicates, launch half sheet (Review / Keep Best), swipe review cards. Owner to check on phone; the Keep/Archive badge on the card is a placeholder until the owner shows a storage cleaner app's look.
 
 ## Lyrics
