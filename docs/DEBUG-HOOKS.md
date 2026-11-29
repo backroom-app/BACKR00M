@@ -74,6 +74,7 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
 | `-AMR-openplayer YES` | Loads the first library track and opens Now Playing. Volume is `-AMR-volume` (default 0, muted). | LaunchHooks.swift |
 | `-AMR-album "<substring>"` | With `-AMR-openplayer`: which album to pick. | LaunchHooks.swift |
 | `-AMR-volume <0...1>` | With `-AMR-openplayer`: playback volume. | LaunchHooks.swift |
+| `-AMR_HOLD_PAGER <0...1>` | Album version pages: holds the swipe that share of the way to the next version (0.5 = mid-swipe), for a still of the zoom-out. Combine with `AMR_AUTOALBUM`. | Views/SwipePager.swift |
 | `-AMR-resume YES` | With `-AMR-openplayer`: make sure playback is running. | LaunchHooks.swift |
 | `-AMR-cycle` | Runs open, dismiss, open, dismiss, open on Now Playing (muted) to exercise the transition unattended. Logs `[AMR-CYCLE]`. | LaunchHooks.swift |
 | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
