@@ -97,6 +97,11 @@ final class AppleSearchSuggestions {
         return Self.artistFacts(in: data)
     }
 
+    func artistPhotoTemplate(artistID: String) async -> String? {
+        guard let data = await ampData("artists/\(artistID)") else { return nil }
+        return ArtistPhotoRules.template(inCatalog: data)
+    }
+
     private func ampData(_ pathAndQuery: String) async -> Data? {
         let sep = pathAndQuery.contains("?") ? "&" : "?"
         return await ModuleRegistry.shared.ampGet("\(storefront)/\(pathAndQuery)\(sep)l=\(language)&platform=web")
