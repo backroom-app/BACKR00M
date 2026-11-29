@@ -2,8 +2,10 @@ import SwiftUI
 
 #if DEBUG
 enum SocialSection: String, CaseIterable, Identifiable {
-    case listening = "Listening Now"
+    case listening = "Now"
+    case activity = "Activity"
     case inbox = "Inbox"
+    case communities = "Communities"
 
     var id: String { rawValue }
 }
@@ -21,7 +23,9 @@ struct SocialView: View {
                 .padding(.horizontal)
                 switch section {
                 case .listening: SocialListeningNow()
+                case .activity: SocialActivity()
                 case .inbox: SocialInbox()
+                case .communities: SocialCommunities()
                 }
             }
         }

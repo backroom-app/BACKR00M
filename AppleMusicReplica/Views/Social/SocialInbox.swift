@@ -29,9 +29,10 @@ struct SocialInbox: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
-            dayHeader("New")
-            InboxRow(item: InboxItem(person: SocialSample.lena, headline: "Lena sent a song",
-                                     detail: "Neon Exit · Lumen · 12 min", colors: SocialSample.neonExit.colors))
+            SocialDayHeader(title: "New")
+            SocialPersonRow(person: SocialSample.lena, headline: "Lena sent a song", detail: "Neon Exit · Lumen · 12 min") {
+                SocialCover(colors: SocialSample.neonExit.colors, size: 44)
+            }
             VStack(alignment: .leading, spacing: 10) {
                 Text("“this is the one from the car”")
                     .font(.subheadline).foregroundStyle(.secondary)
@@ -55,8 +56,12 @@ struct SocialInbox: View {
             .padding(.leading, 74)
             .padding(.trailing)
             .padding(.bottom, 10)
-            dayHeader("Earlier")
-            ForEach(SocialSample.earlier) { InboxRow(item: $0) }
+            SocialDayHeader(title: "Earlier")
+            ForEach(SocialSample.earlier) { item in
+                SocialPersonRow(person: item.person, headline: item.headline, detail: item.detail) {
+                    SocialCover(colors: item.colors, size: 44)
+                }
+            }
         }
         .navigationDestination(isPresented: $chatOpen) { SocialChat(person: SocialSample.lena) }
     }
@@ -67,36 +72,6 @@ struct SocialInbox: View {
             Button(label) { reaction = nil }.buttonStyle(.universalCompact)
         } else {
             Button(label) { reaction = emoji }.buttonStyle(.glassPillCompact)
-        }
-    }
-
-    private func dayHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal)
-            .padding(.top, 12)
-            .padding(.bottom, 2)
-    }
-}
-
-struct InboxRow: View {
-    let item: InboxItem
-
-    var body: some View {
-        HStack(spacing: 12) {
-            SocialAvatar(person: item.person)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.headline).font(.body.weight(.semibold)).lineLimit(1)
-                Text(item.detail).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            SocialCover(colors: item.colors, size: 44)
-        }
-        .padding(.horizontal)
-        .frame(minHeight: 62)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Palette.separator).frame(height: 1 / 3).padding(.leading, 74)
         }
     }
 }
