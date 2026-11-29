@@ -25,7 +25,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Album button wheel (Shuffle/Play/Download ↔ Artwork/Edit/Merge), see docs/HANDOFF-2026-11-24-album-wheel.md. Later maybe: free drag.
 - [ ] (?) Album edit draft (Nov 24): owner to review the Edit panel (half/full/dot, Album Info + Trim tabs, reorder, move songs, undo/redo, Save) and the Artwork cover mode (blur + Choose Photo / Paste Image). Not yet: per-disc artwork.
 - [ ] Later: Merge albums moves to Library (owner, Nov 24); the edit panel's merge button and the wheel's Merge go away then.
-- [ ] (?) Song and its music video in one row (owner picked the TV button, Nov 28): built; TV button only (owner removed the menu item). Owner to check on phone.
+- [x] Song and its music video in one row with a TV button (owner checked, Nov 28).
 - [ ] Social (owner, Nov 28): profile, Friends page (listening now + activity), Send to Friend from the 3-dot menu; uses the Create account. Draft: https://claude.ai/artifact/4NkeL53CmPPw9SXk7f4PNG. (?) Owner to approve before building.
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
@@ -53,7 +53,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [x] Toolbar buttons are system (owner, Nov 24).
 - [ ] Toolbar spacing differs by screen.
-- [ ] (?) Owner to check (build 10:33pm, Nov 28): reorder drag follows the finger with no freeze (albums and the 5 rows); title fades when scrolling Settings and isn't cut off mid-slide; dots sit above Import audio.
+- [x] Reorder drag follows the finger and glides into place (albums and the 5 rows); page dots follow swipes and the music bar; Zoom Lab removed (owner checked, Nov 28).
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
 
 ## Lyrics
