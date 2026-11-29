@@ -27,6 +27,10 @@ Current task from ab-17 (owner): draft Backroom's social features, draft only, n
 - Search close swipe lag: 11:52pm log proved every frame ~53 ms; fixed per-frame mini bar tree walk + logging (efcaceb5). Not yet on phone.
 - TODO closes: album open lag, slow lyrics, library reload loop (93973eb1).
 
+## Latest from ab-17 (12:15am build)
+- Search close swipe: owner says very smooth now (pass), but a small jiggle/catch right at the start, like it sticks for a moment. Likely the keyboard-drop freeze at swipe start (225 ms hitch in the 11:52pm log, from hideKeyboard() in SearchView.pullChanged when the edge swipe begins). Prove with the frame log, then fix.
+- Social: front end only, no backend. Draft the Social tab screens with made-up sample data; send to ab-17, who goes through it with the owner.
+
 ## Next
 1. Build the Social draft artifact (quickstart intent other, then artifact-design), send link to ab-17.
 2. After 0b installs efcaceb5 + 934241a7 and the owner swipes: pull Documents/amr-touch.log (xcrun devicectl device copy from --device abs-iPhone.coredevice.local --domain-type appDataContainer --domain-identifier com.thirdparty.musicreplica --source Documents/amr-touch.log --destination touch.log) and check "search edge swipe frames" (should be ~8-16 ms worst) and "search mini bar ... (N ms)".
