@@ -104,6 +104,7 @@ struct AlbumDetailView: View {
     /// Album-level offline download (online albums): renders the download
     /// circle right of Play. Nil = no circle (local files are already local).
     var onDownloadAlbum: (() -> Void)? = nil
+    var onCancelAlbumDownload: (() -> Void)? = nil
     /// Add-to-library circle (catalog pages show + instead). Nil = hidden.
     /// Download takes precedence when both are set.
     var onAddAlbumToLibrary: (() -> Void)? = nil
@@ -185,6 +186,7 @@ struct AlbumDetailView: View {
         onDeleteAlbumFromLibrary: (() -> Void)? = nil,
         activeSourceID: String? = nil,
         activeIsPlaying: Bool = true,         onDownloadAlbum: (() -> Void)? = nil,
+         onCancelAlbumDownload: (() -> Void)? = nil,
          onAddAlbumToLibrary: (() -> Void)? = nil,
          onShareAlbum: (() -> Void)? = nil,
          editCart: AlbumEditCart? = nil,
@@ -220,6 +222,7 @@ struct AlbumDetailView: View {
         self.activeSourceID = activeSourceID
         self.activeIsPlaying = activeIsPlaying
         self.onDownloadAlbum = onDownloadAlbum
+        self.onCancelAlbumDownload = onCancelAlbumDownload
         self.onAddAlbumToLibrary = onAddAlbumToLibrary
         self.onShareAlbum = onShareAlbum
         self.editCart = editCart
@@ -596,9 +599,24 @@ struct AlbumDetailView: View {
         onDownloadAlbum?()
         downloadTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
-            if Task.isCancelled { return }
+            if Task.isCancelled || downloadPhase != .estimating { return }
             withAnimation(.easeOut(duration: 0.15)) { downloadPhase = .downloading }
         }
+    }
+
+    private func endAlbumDownload() {
+        downloadTask?.cancel()
+        withAnimation(.easeOut(duration: 0.15)) { downloadPhase = nil }
+    }
+
+    private func cancelAlbumDownload() {
+        TouchLog.log("album download cancelled \(album.title)")
+        if let onCancelAlbumDownload {
+            onCancelAlbumDownload()
+        } else {
+            OfflineDownloadManager.shared.cancel(ids: Set(songs.compactMap(\.sourceID)))
+        }
+        endAlbumDownload()
     }
 
     private var ellipsisGlyph: some View {
@@ -1029,17 +1047,11 @@ struct AlbumDetailView: View {
                 // Apple's third circle is stateful: arrow -> spinning ring ->
                 // ring + square (live progress) -> checkmark. Same 48pt
                 // circle in every state, so the row never shifts.
-                AlbumDownloadHost(songs: songs, phase: downloadPhase) { phase in
-                    // A downloaded album's check takes the opposite action,
-                    // same as Apple: remove every offline copy and go back to
-                    // streaming.
-                    if phase == .downloaded {
-                        // Never act on the tap alone: one circle stands for
-                        // both "free the storage" and "lose the album", and
-                        // deleting is irreversible.
-                        confirmRemoveDownload = true
-                    } else {
-                        beginAlbumDownload()
+                AlbumDownloadHost(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { phase in
+                    switch AlbumDownloadSummary.tap(phase) {
+                    case .confirmRemove: confirmRemoveDownload = true
+                    case .start: beginAlbumDownload()
+                    case .cancel: cancelAlbumDownload()
                     }
                 }
                 // Attached to the control itself so the popover's arrow points at it.
@@ -2338,6 +2350,7 @@ private struct AlbumDownloadHost: View {
     @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
+    let onSettled: () -> Void
     let action: (AlbumDownloadPhase) -> Void
 
     var body: some View {
@@ -2345,6 +2358,9 @@ private struct AlbumDownloadHost: View {
         let shown = AlbumDownloadSummary.shown(started: phase, statuses)
         AlbumDownloadControl(phase: shown, fraction: AlbumDownloadSummary.fraction(statuses)) {
             action(shown)
+        }
+        .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
+            if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
         }
         #if DEBUG
         .task(id: Self.trace(phase: phase, shown: shown, statuses: statuses, songs: songs)) {
