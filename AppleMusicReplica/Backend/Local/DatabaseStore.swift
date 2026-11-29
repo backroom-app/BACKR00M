@@ -1299,6 +1299,9 @@ final class OfflineDownloadManager: ObservableObject {
             }
             return savedURL
         } catch {
+            #if DEBUG
+            TouchLog.log("download failed \(item.title) source=\(item.source.isStream ? "stream" : "other") id=\(item.id) error=\(error.localizedDescription) removed=\(Self.isRemovedFromLibrary(item.id))")
+            #endif
             if Self.isRemovedFromLibrary(item.id) {
                 clearJobs([item.id])
             } else {
