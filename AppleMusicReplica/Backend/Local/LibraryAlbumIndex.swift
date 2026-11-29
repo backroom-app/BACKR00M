@@ -71,11 +71,22 @@ struct LibraryAlbumIndex: Sendable {
     }
 
     func allSoundPairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
+        sameNamePairs().filter { !versionsOfOneAlbum($0.0, $0.1) }
+    }
+
+    func versionPairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
+        sameNamePairs().filter { versionsOfOneAlbum($0.0, $0.1) }
+    }
+
+    private func sameNamePairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
         VersionDuplicates.candidates(candidates.allEntries).flatMap { group in
             group.enumerated().flatMap { i, a in group[(i + 1)...].map { (a, $0) } }
-        }.filter { a, b in
-            a.albumID == b.albumID || candidates.release[a.albumID] == nil || candidates.release[a.albumID] != candidates.release[b.albumID]
         }
+    }
+
+    private func versionsOfOneAlbum(_ a: VersionDuplicates.Entry, _ b: VersionDuplicates.Entry) -> Bool {
+        guard a.albumID != b.albumID, let release = candidates.release[a.albumID] else { return false }
+        return release == candidates.release[b.albumID]
     }
 
     func soundPairs(of tracks: [MediaItem]) -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {

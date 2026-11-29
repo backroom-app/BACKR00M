@@ -36,6 +36,15 @@ enum DuplicateFinder {
             .sorted { $0.ids[0] < $1.ids[0] }
     }
 
+    static func songProgress(_ pairs: [(String, String)], done: Int) -> (checked: Int, total: Int) {
+        var last: [String: Int] = [:]
+        for (index, pair) in pairs.enumerated() {
+            last[pair.0] = index
+            last[pair.1] = index
+        }
+        return (last.values.filter { $0 < done }.count, last.count)
+    }
+
     static func archiveCount(_ groups: [Group]) -> Int {
         groups.reduce(0) { $0 + $1.archive.count }
     }

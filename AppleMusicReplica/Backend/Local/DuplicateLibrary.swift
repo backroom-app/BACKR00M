@@ -15,6 +15,7 @@ final class DuplicateLibrary: ObservableObject {
     @Published private(set) var groups: [DuplicateFinder.Group] = []
     @Published private(set) var checked = 0
     @Published private(set) var toCheck = 0
+    @Published private(set) var looking = false
     @Published private(set) var tracks: [String: MediaItem] = [:]
     @Published private(set) var info: [String: Info] = [:]
     @Published var offerShown = false
@@ -23,6 +24,7 @@ final class DuplicateLibrary: ObservableObject {
     private static let dismissedKey = "amr.duplicates.offered.v1"
 
     var isChecking: Bool { toCheck > 0 && checked < toCheck }
+    private var sample = false
     var archiveCount: Int { DuplicateFinder.archiveCount(groups) }
     var archiveBytes: Int64 { groups.flatMap(\.archive).reduce(0) { $0 + (info[$1]?.bytes ?? 0) } }
 
@@ -32,17 +34,34 @@ final class DuplicateLibrary: ObservableObject {
     }
 
     private func run() async {
+        looking = true
+        defer { looking = false }
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["AMR_SAMPLE_DUPLICATES"] != nil
+            || FileManager.default.fileExists(atPath: DatabaseStore.folder.appendingPathComponent("sample-duplicates-flag.txt").path) {
+            showSample()
+            return
+        }
+        #endif
         let library = MediaLibrary.shared
         await library.ready()
+        let versions = library.duplicateVersionPairs()
+        TouchLog.log("duplicates: \(versions.count) same-name pairs skipped as versions of one album")
+        for (a, b) in versions.prefix(20) {
+            TouchLog.log("duplicates: skipped version pair \(a.albumTitle) / \(b.albumTitle): \(a.key.replacingOccurrences(of: "\n", with: " | "))")
+        }
         let pairs = library.uncheckedDuplicatePairs()
-        toCheck = pairs.count
-        checked = 0
-        for (a, b) in pairs {
+        let ids = pairs.map { ($0.0.trackID, $0.1.trackID) }
+        TouchLog.log("duplicates: \(pairs.count) same-name pairs to listen to")
+        (checked, toCheck) = DuplicateFinder.songProgress(ids, done: 0)
+        for (index, pair) in pairs.enumerated() {
             guard !Task.isCancelled else { return }
+            let (a, b) = pair
             if let pathA = a.path, let pathB = b.path {
-                _ = await SameRecording.check(a.trackID, URL(fileURLWithPath: pathA), b.trackID, URL(fileURLWithPath: pathB))
+                let same = await SameRecording.check(a.trackID, URL(fileURLWithPath: pathA), b.trackID, URL(fileURLWithPath: pathB))
+                TouchLog.log("duplicates: \(a.albumTitle) / \(b.albumTitle) \(same ? "same" : "different") recording")
             }
-            checked += 1
+            checked = DuplicateFinder.songProgress(ids, done: index + 1).checked
         }
         let recordings = library.duplicateRecordings()
         let wanted = Set(recordings.joined())
@@ -57,8 +76,43 @@ final class DuplicateLibrary: ObservableObject {
         tracks = byID
         info = read
         groups = DuplicateFinder.groups(recordings, quality: quality)
+        TouchLog.log("duplicates: \(groups.count) songs saved more than once, \(archiveCount) copies to archive")
         offerShown = !groups.isEmpty && FileDefaults.shared.string(forKey: Self.dismissedKey) != offerKey
     }
+
+    #if DEBUG
+    private func showSample() {
+        sample = true
+        let songs: [(String, [(String, String, Bool, Int, Int64, TimeInterval)])] = [
+            ("Nights", [("Blonde", "ALAC", true, 1100, 52_000_000, 307), ("Nights - Single", "AAC 256", false, 256, 9_800_000, 307)]),
+            ("Dreams", [("Rumours", "FLAC", true, 900, 31_000_000, 254), ("Rumours", "MP3 320", false, 320, 9_900_000, 254),
+                        ("Greatest Hits", "MP3 192", false, 192, 6_100_000, 254)]),
+            ("Karma Police", [("OK Computer", "ALAC", true, 1000, 44_000_000, 264), ("OK Computer", "AAC 256", false, 256, 8_500_000, 264)])
+        ]
+        var items: [String: MediaItem] = [:]
+        var details: [String: Info] = [:]
+        var recordings: [[String]] = []
+        for (s, song) in songs.enumerated() {
+            var ids: [String] = []
+            for (c, copy) in song.1.enumerated() {
+                let id = "sample-\(s)-\(c)"
+                ids.append(id)
+                items[id] = MediaItem(id: id, title: song.0, artistName: "Sample", albumTitle: copy.0, albumArtistName: nil,
+                                      duration: copy.5, artworkURL: nil,
+                                      source: .localFile(fileURL: URL(fileURLWithPath: "/sample/\(id).m4a")))
+                details[id] = Info(quality: copy.1, bytes: copy.4, isLossless: copy.2, bitrate: copy.3)
+            }
+            recordings.append(ids)
+        }
+        tracks = items
+        info = details
+        let quality = Dictionary(uniqueKeysWithValues: details.map { id, info in
+            (id, DuplicateFinder.Copy(trackID: id, isLossless: info.isLossless, bitrate: info.bitrate, bytes: info.bytes))
+        })
+        groups = DuplicateFinder.groups(recordings, quality: quality)
+        offerShown = true
+    }
+    #endif
 
     private var offerKey: String { groups.map(\.id).sorted().joined(separator: ",") }
 
@@ -83,15 +137,21 @@ final class DuplicateLibrary: ObservableObject {
     func archive(_ ids: [String]) {
         let items = ids.compactMap { tracks[$0] }
         guard !items.isEmpty else { return }
-        let archived = LibraryScanner.archiveAlbum(tracks: items)
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
-        let gone = Set(archived.moved.map(\.id))
+        let gone: Set<String>
+        if sample {
+            gone = Set(ids)
+        } else {
+            let archived = LibraryScanner.archiveAlbum(tracks: items)
+            EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+            gone = Set(archived.moved.map(\.id))
+        }
         groups = groups.compactMap { group in
             let left = group.ids.filter { !gone.contains($0) }
             guard left.count > 1 else { return nil }
             return DuplicateFinder.Group(ids: left, kept: group.kept.intersection(left).isEmpty ? [left[0]] : group.kept.intersection(left))
         }
         offerShown = false
+        guard !sample else { return }
         Task { await MediaLibrary.shared.refresh(forceScan: true) }
     }
 

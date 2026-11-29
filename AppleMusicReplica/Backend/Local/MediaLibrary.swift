@@ -708,6 +708,10 @@ extension MediaLibrary {
         return albumIndex.allSoundPairs().filter { SameRecording.known($0.0.trackID, $0.1.trackID) == nil }
     }
 
+    func duplicateVersionPairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] {
+        albumIndex.versionPairs()
+    }
+
     nonisolated static func duplicateCandidates(in albums: [LocalAlbum]) -> DuplicateCandidates {
         let videos = OfflineDownloadManager.downloadedMusicVideoIDs()
         var entries: [VersionDuplicates.Entry] = []

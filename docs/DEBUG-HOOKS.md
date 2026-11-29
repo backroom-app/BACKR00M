@@ -58,6 +58,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_NPCAPTURE="<album substring>"` | Plays the album's first track muted, pauses at 0:00 and opens Now Playing, ready for a screenshot. Replaces the queue. | LaunchHooks.swift |
 | `AMR_FREEZEOPEN=1` | Opens Now Playing on the restored track 5 s after launch (flight freeze test). | LaunchHooks.swift |
 | `AMR_HOLD_PAGER=<0...1>` | Album version pages: holds the swipe that share of the way to the next version (0.5 = mid-swipe), for a still of the zoom-out. Combine with `AMR_AUTOALBUM`. | Views/SwipePager.swift |
+| `AMR_SAMPLE_DUPLICATES=1`, or a file `Documents/sample-duplicates-flag.txt` | Fills the Duplicate Finder (launch sheet, Queue › Duplicates, swipe review) with 3 sample songs saved 2 or 3 times. Keep Selected / Keep Best / swipes only remove the samples; no file is touched. Delete the flag file to go back to real duplicates. | Backend/Local/DuplicateLibrary.swift |
 | `AMR_RESET_TIPS=1` | Resets TipKit so every tip shows again. | Views/Tips.swift |
 | `AMR_ZOOM_OPEN=1` | A/B switch for the alternative zoom-open choreography. Also `defaults write <bundle> zoomOpen -bool YES`. | Views/NativeMorphDriver.swift |
 | `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. | Views/BackdropEngine.swift |
