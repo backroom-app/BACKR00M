@@ -127,7 +127,9 @@ struct SearchView: View {
                 .onGeometryChange(for: Double.self) { $0.size.height } action: { switcherHeight = $0 }
                 .offset(x: edgeOffset, y: max(0, switcherBottom - switcherHeight))
                 .animation(.spring(duration: 0.35, bounce: 0), value: switcherBottom)
-                .opacity(dissolving ? 0 : 1)
+                .opacity(dissolving || !keyboardShown ? 0 : 1)
+                .allowsHitTesting(keyboardShown)
+                .animation(.easeOut(duration: 0.2), value: keyboardShown)
                 .blur(radius: dissolving ? 24 : 0)
                 }
         }
@@ -404,24 +406,23 @@ struct SearchView: View {
             loading: !isLanding && (catalog.isSearching || moduleSearching),
             keyboardUp: searchFocused,
             suggestionRows: isLanding ? (recentSearches.isEmpty ? 0 : 1) : suggestions,
-            resultRows: isLanding ? recentSearches.count : resultRowCount - suggestions,
+            resultRows: isLanding ? recentSearches.count : (nothingFound ? 1 : resultRowCount - suggestions),
             barHeight: fieldHeight,
             resultRowHeight: isLanding ? 52 : 76,
             keyboardOverlap: keyboardOverlap,
-            availableHeight: roomBelowSwitcher
+            availableHeight: glassRoom
         )
     }
 
-    private var roomBelowSwitcher: Double {
-        let bottom = searchFocused ? availableHeight : min(availableHeight, miniBarTop - contentTop - 12)
-        return max(0, bottom - switcherHeight - 10)
+    private var glassRoom: Double {
+        max(0, searchFocused ? availableHeight : min(availableHeight, miniBarTop - contentTop - 12))
     }
 
-    /// The switcher rides on top of the keyboard, or above the mini player
-    /// when the keyboard is down.
+    private var keyboardShown: Bool { searchFocused && keyboardTop.isFinite }
+
+    /// The switcher rides on top of the keyboard and hides with it.
     private var switcherBottom: Double {
-        if searchFocused, keyboardTop.isFinite { return keyboardTop - contentTop - 8 }
-        return min(availableHeight, miniBarTop - contentTop - 12)
+        keyboardShown ? keyboardTop - contentTop - 8 : glassRoom
     }
 
     private static func visiblePopupBar() -> UIView? {
@@ -532,6 +533,7 @@ struct SearchView: View {
                 withAnimation(.easeOut(duration: 0.2)) { fieldShown = true }
             }
             morphing = false
+            TouchLog.log("search morph landed \(step) field \(fieldShown)")
             morph(toward: glassPhase)
         }
     }
@@ -569,7 +571,7 @@ struct SearchView: View {
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { glassBottom = $0 }
         .onChange(of: glassPhase, initial: true) { _, phase in
-            TouchLog.log("search glass \(phase) room \(Int(availableHeight - switcherHeight)) keyboard over \(Int(keyboardOverlap))")
+            TouchLog.log("search glass \(phase) room \(Int(glassRoom)) keyboard over \(Int(keyboardOverlap)) shown \(shownPhase) field \(fieldShown) morphing \(morphing) switching \(switchingScope) scope \(scope.rawValue) rows \(catalog.rows.count) suggestions \(catalog.suggestions.count) modules \(moduleSections.count)")
             morph(toward: phase)
         }
     }
@@ -602,6 +604,14 @@ struct SearchView: View {
                     // Failing sources are silently omitted (no error banner —
                     // most community sources are flaky without keys).
                     moduleResultSections
+                }
+                if nothingFound {
+                    Section {
+                        Text("No results")
+                            .font(.body)
+                            .foregroundStyle(Palette.secondaryText)
+                            .frame(maxWidth: .infinity, minHeight: 76)
+                    }
                 }
                 if let error = playbackError {
                     Section { Text(error).font(.footnote).foregroundStyle(.orange) }
@@ -739,6 +749,10 @@ struct SearchView: View {
         } completion: {
             close()
         }
+    }
+
+    private var nothingFound: Bool {
+        !isLanding && typingPaused && resultRowCount == 0 && !(scope == .lyrics && lyricIndex == nil) && !catalog.isSearching && !moduleSearching
     }
 
     private var isLanding: Bool {
@@ -1190,60 +1204,58 @@ struct SearchView: View {
     /// the Apple Music half below.
     @ViewBuilder
     private var librarySections: some View {
-        // Library albums
-        if !albumHits.isEmpty {
-            Section {
-                sectionTitle("Library — Albums")
-                ForEach(albumHits) { album in
-                    Button { press { zoomGrid.open(album) } } label: {
-                        HStack(spacing: 12) {
-                            resultRow(artworkURL: album.artworkURL,
-                                      title: album.title,
-                                      subtitle: kindSubtitle("Album", artist: album.artistName),
-                                      zoomID: album.id)
-                            Spacer(minLength: 8)
-                            chevron()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        addToPlaylistButton(album.tracks)
-                        // Same text card the album screen shares (title line
-                        // + full numbered tracklist in canonical order).
-                        Button {
-                            ShareKit.present([ShareText.album(album.title, album.artistName,
-                                                              trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
-                        } label: {
-                            Label("Share…", systemImage: "square.and.arrow.up")
-                        }
-                    }
-                    .plainMenuTint()
+        Section {
+            ForEach(LocalSearchIndex.combined(query, songs: songHits, albums: albumHits)) { hit in
+                switch hit {
+                case .album(let album): libraryAlbumRow(album)
+                case .song(let song): librarySongRow(song)
                 }
             }
         }
-        // Library songs
-        if !songHits.isEmpty {
-            Section {
-                sectionTitle("Library — Songs")
-                ForEach(songHits) { song in
-                    Button { press { playLocal(song) } } label: {
-                        resultRow(artworkURL: song.artworkURL,
-                                  title: song.title,
-                                  subtitle: kindSubtitle("Song", artist: song.artistName))
-                    }
-                    .buttonStyle(.plain)
-                    .contentShape(Rectangle())
-                    .contextMenu {
-                        addToPlaylistButton([song])
-                        Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                            Label("Share…", systemImage: "square.and.arrow.up")
-                        }
-                    }
-                    .plainMenuTint()
-                }
+    }
+
+    private func libraryAlbumRow(_ album: LocalAlbum) -> some View {
+        Button { press { zoomGrid.open(album) } } label: {
+            HStack(spacing: 12) {
+                resultRow(artworkURL: album.artworkURL,
+                          title: album.title,
+                          subtitle: kindSubtitle("Album", artist: album.artistName),
+                          zoomID: album.id)
+                Spacer(minLength: 8)
+                chevron()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            addToPlaylistButton(album.tracks)
+            // Same text card the album screen shares (title line
+            // + full numbered tracklist in canonical order).
+            Button {
+                ShareKit.present([ShareText.album(album.title, album.artistName,
+                                                  trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
+            } label: {
+                Label("Share…", systemImage: "square.and.arrow.up")
             }
         }
+        .plainMenuTint()
+    }
+
+    private func librarySongRow(_ song: MediaItem) -> some View {
+        Button { press { playLocal(song) } } label: {
+            resultRow(artworkURL: song.artworkURL,
+                      title: song.title,
+                      subtitle: kindSubtitle("Song", artist: song.artistName))
+        }
+        .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .contextMenu {
+            addToPlaylistButton([song])
+            Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
+                Label("Share…", systemImage: "square.and.arrow.up")
+            }
+        }
+        .plainMenuTint()
     }
 
     /// The Apple Music half of the list, in pieces. These were inline in
