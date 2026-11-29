@@ -704,6 +704,7 @@ func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
 /// on completion lives in ContentView, gated on the Library tab being
 /// frontmost with Now Playing closed.
 struct AlbumDownloadIcon: View {
+    static let side: CGFloat = 32
     let tracks: [MediaItem]
     let label: String
     @ObservedObject private var downloader = OfflineDownloadManager.shared

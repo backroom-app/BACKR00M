@@ -5,16 +5,10 @@ enum DuplicateText {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 
-    static func length(_ seconds: TimeInterval?) -> String? {
-        guard let seconds, seconds > 0 else { return nil }
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-
     @MainActor
     static func detail(_ id: String, in library: DuplicateLibrary) -> String {
         let info = library.info[id]
-        return [info?.quality, length(library.tracks[id]?.duration), info.map { size($0.bytes) }]
+        return [info?.quality, SongLength.text(library.tracks[id]?.duration), info.map { size($0.bytes) }]
             .compactMap { $0 }
             .joined(separator: " · ")
     }
