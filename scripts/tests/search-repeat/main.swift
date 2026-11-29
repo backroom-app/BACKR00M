@@ -1,0 +1,20 @@
+import Foundation
+var failures = 0
+func check(_ ok: Bool, _ name: String) {
+    if !ok { print("FAIL \(name)"); failures += 1 }
+}
+
+var r = SearchRepeat()
+check(r.begin("drake"), "a first search runs")
+r.finish("drake")
+check(!r.begin("drake"), "reopening Search on a finished search keeps its results instead of searching again")
+check(r.begin("drak"), "a different query searches")
+check(r.begin("drake"), "coming back to a query after another one started searches again")
+r.finish("drake")
+check(r.begin(""), "clearing the field runs")
+check(r.begin("drake"), "after clearing, the same query searches again")
+var unfinished = SearchRepeat()
+check(unfinished.begin("drake"), "a search runs")
+check(unfinished.begin("drake"), "a search that never finished runs again on reopen")
+if failures > 0 { exit(1) }
+print("search-repeat ok")

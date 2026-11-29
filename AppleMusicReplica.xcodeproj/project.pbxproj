@@ -133,6 +133,7 @@
 		50651613B80B418F8C9C7AD7 /* WorkActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9969A80352B89980F569573 /* WorkActivity.swift */; };
 		5092B6DFC767B8AEAAB116F4 /* ModuleRoles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B568C445171320519257D72 /* ModuleRoles.swift */; };
 		5103C2E1E8CFADF26646468A /* FLACTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9A77F8647EACB4733293C0 /* FLACTags.swift */; };
+		519388EF9441959D917CCD3F /* SearchRepeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FA8C5420C880A49A099F39 /* SearchRepeat.swift */; };
 		525363407182DDBD9084E7D5 /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09BA562ADA25B0DE0594DB21 /* SearchService.swift */; };
 		5292933CDF22457354B79951 /* DirectoryListingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABE297D44AEECD7FC00F8D4C /* DirectoryListingView.swift */; };
 		52B2DC5BD391DABDC4748F64 /* MCUINowPlayingController+Installation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F115176EA4FB9D48745C1F0B /* MCUINowPlayingController+Installation.swift */; };
@@ -637,6 +638,7 @@
 		815F94EEBED0BB9D7E66B3A0 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
 		8596027E32E0FB91A3D28780 /* MenuHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuHealth.swift; sourceTree = "<group>"; };
 		86DDB2D94C2E72406A51325E /* ArchiveTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveTitle.swift; sourceTree = "<group>"; };
+		86FA8C5420C880A49A099F39 /* SearchRepeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchRepeat.swift; sourceTree = "<group>"; };
 		8859A91BBA194026DD8F4229 /* MCUIMetadataCustomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIMetadataCustomView.swift; sourceTree = "<group>"; };
 		893C1B1DC1D5452D5338E1F7 /* LRUCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRUCache.swift; sourceTree = "<group>"; };
 		89432EAED6C44C639F6E9FFA /* BackroomApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackroomApp.swift; sourceTree = "<group>"; };
@@ -1017,6 +1019,7 @@
 				44B015006D84904C819CD941 /* PlaybackResolver.swift */,
 				EABB988564808A0C1F143E11 /* RecentSearches.swift */,
 				0D1D0AAE703FC8AE85498827 /* SearchProvider.swift */,
+				86FA8C5420C880A49A099F39 /* SearchRepeat.swift */,
 				09BA562ADA25B0DE0594DB21 /* SearchService.swift */,
 				E1C541E81A46DE14F416A6CB /* SpotifyClient.swift */,
 				CE543014AEC7BF43598CFF9A /* SpotifySettings.swift */,
@@ -1889,6 +1892,7 @@
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
 				A63A4583C8F7422A08E0FEDA /* SearchGlassModel.swift in Sources */,
 				1AD09EA41E3473B7A365BF9D /* SearchProvider.swift in Sources */,
+				519388EF9441959D917CCD3F /* SearchRepeat.swift in Sources */,
 				525363407182DDBD9084E7D5 /* SearchService.swift in Sources */,
 				9DC7C6B8EEF9C858551BE217 /* SearchSwipeModel.swift in Sources */,
 				FF9E45F733C19C02849C26E4 /* SearchView.swift in Sources */,
