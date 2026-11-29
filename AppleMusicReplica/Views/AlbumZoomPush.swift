@@ -175,6 +175,8 @@ final class AlbumZoomGrid {
         return zoom
     }
 
+    var canCover: Bool { probe != nil }
+
     @discardableResult
     func cover<Page: View>(
         id: String,
