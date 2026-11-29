@@ -124,6 +124,7 @@ struct AlbumDetailView: View {
     var relatedDestination: ((RelatedAlbum) -> AnyView)? = nil
     @Environment(\.editMode) private var editMode
     @Environment(\.pagerShowsPage) private var shownInPager
+    @Environment(\.pagerDrawsBackground) private var pagerDrawsBackground
     // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
     // the owner to (playlists). Resynced whenever the owner passes a new
     // `album` (see onChange below) so store-driven changes always land.
@@ -295,8 +296,10 @@ struct AlbumDetailView: View {
         let _ = AlbumDrawClock.watchCover(album.artworkURL, side: ArtworkView.albumHeaderSide, generation: drawGeneration)
         #endif
         return ZStack {
-            AlbumBackdrop(url: album.artworkURL)
-                .ignoresSafeArea()
+            if !pagerDrawsBackground {
+                AlbumBackdrop(url: album.artworkURL)
+                    .ignoresSafeArea()
+            }
             if showsList {
                 songList
             }
