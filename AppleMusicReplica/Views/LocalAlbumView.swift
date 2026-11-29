@@ -368,6 +368,9 @@ struct LocalAlbumView: View {
                 let title = currentAlbum.title
                 Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
             },
+            onCancelAlbumDownload: {
+                AlbumDownloads.cancel(AlbumVersions.versions(of: currentAlbum, in: library.albums).flatMap(\.tracks))
+            },
             onShareAlbum: {
                 ShareKit.present([shareText(for: display)])
             },
@@ -712,16 +715,8 @@ struct AlbumDownloadIcon: View {
             if let progress = meanDownloadProgress(for: tracks) {
                 // Ring matches the 18pt download glyph it replaces (the
                 // outer 32pt cell stays so the row never shifts mid-download).
-                ZStack {
-                    Circle()
-                        .stroke(.white.opacity(0.25), lineWidth: 2)
-                    Circle()
-                        .trim(from: 0, to: CGFloat(min(max(progress, 0.02), 1)))
-                        .stroke(Palette.pillIcon, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                }
-                .frame(width: 20, height: 20)
-                .frame(width: 32, height: 32)
+                DownloadRing(progress: progress, diameter: 20)
+                    .frame(width: 32, height: 32)
                 .accessibilityLabel("Downloading for offline")
             } else if hasDownloadError {
                 // Failed: orange mark keeps the reason one tap away (the

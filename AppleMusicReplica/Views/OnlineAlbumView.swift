@@ -155,6 +155,11 @@ struct OnlineAlbumView: View {
                             await OfflineDownloadManager.shared.downloadBatch(all, label: title)
                         }
                     } : nil,
+                    onCancelAlbumDownload: {
+                        AlbumDownloads.cancel(tracks)
+                        let partners = versionPartners
+                        Task { AlbumDownloads.cancel(await OnlineAlbumVersionsPage.tracks(of: partners)) }
+                    },
                     onAddAlbumToLibrary: inLibrary ? nil : {
                         DatabaseStore.addToLibrary(tracks)
                         let partners = versionPartners

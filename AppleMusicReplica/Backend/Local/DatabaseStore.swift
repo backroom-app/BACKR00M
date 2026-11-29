@@ -1151,7 +1151,10 @@ final class OfflineDownloadManager: ObservableObject {
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
 
         if writes == nil { Self.userAskedFor(ids: [item.id]) }
-        guard !Self.isRemovedFromLibrary(item.id) else { return nil }
+        guard !Self.isRemovedFromLibrary(item.id) else {
+            clearJobs([item.id])
+            return nil
+        }
         if writes == nil, destination == .library, item.source.isStream {
             DatabaseStore.addToLibrary([item])
         }
@@ -1489,6 +1492,9 @@ final class OfflineDownloadManager: ObservableObject {
             guard let path = index[item.id] else { return true }
             return !FileManager.default.fileExists(atPath: path)
         })
+        for item in items where item.source.isStream && index[item.id] == nil && jobs[item.id]?.isCompleted != true {
+            setJob(id: item.id, JobProgress(progress: 0, isCompleted: false))
+        }
         let writes = DownloadBatchWrites()
         var completed = 0
         var succeeded = 0
