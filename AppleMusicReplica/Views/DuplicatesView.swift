@@ -70,20 +70,22 @@ struct DuplicatesView: View {
 
     var body: some View {
         List {
-            if library.isChecking {
+            if library.isChecking || library.looking {
                 Section {
-                    HStack(spacing: 10) {
-                        Text("Listening for matches")
-                            .foregroundStyle(.secondary)
-                        ProgressView(value: Double(library.checked), total: Double(max(library.toCheck, 1)))
-                        Text("\(library.checked) of \(library.toCheck)")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(library.toCheck > 0 ? "Checking \(library.checked) of \(library.toCheck) songs" : "Looking for songs saved twice")
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                        if library.toCheck > 0 {
+                            ProgressView(value: Double(library.checked), total: Double(library.toCheck))
+                        } else {
+                            ProgressView()
+                        }
                     }
                     .font(.subheadline)
+                    .foregroundStyle(.secondary)
                 }
             }
-            if library.groups.isEmpty, !library.isChecking {
+            if library.groups.isEmpty, !library.isChecking, !library.looking {
                 ContentUnavailableView("No duplicates", systemImage: "square.on.square",
                     description: Text("Songs saved more than once show here."))
                     .listRowBackground(Color.clear)

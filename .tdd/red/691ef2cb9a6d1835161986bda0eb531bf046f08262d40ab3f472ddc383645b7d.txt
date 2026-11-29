@@ -1,0 +1,7 @@
+test: scripts/tests/page-swipe.test.sh
+time: 2026-11-29T05:59:46Z
+head: a5011414d8bfdfdbe67c221e54ea75cf8deab77b
+exit: 1
+failure:
+FAIL on the first version a long drag toward no page only gives a small rubber band: got 0, expected 1
+FAIL on the last version a long drag past the end only gives a small rubber band: got 0, expected 1
