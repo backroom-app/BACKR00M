@@ -1,0 +1,11 @@
+test: scripts/tests/one-song-length.test.sh
+time: 2026-11-29T07:55:21Z
+head: 13aa62151f54eb5ce26da6d8538a124d9d28e029
+exit: 1
+failure:
+Song lengths and play times are written only by SongLength.text / SongLength.clock (Views/SongLength.swift): no own m:ss formatting.
+AppleMusicReplica/Views/AppleSeeAllViews.swift:95:        return String(format: "%d:%02d", total / 60, total % 60)
+AppleMusicReplica/Views/LibraryListsView.swift:811:                            Text(String(format: "%d:%02d", Int(duration) / 60, Int(duration) % 60))
+AppleMusicReplica/Views/NowPlayingView.swift:1901:        return String(format: "%d:%02d", total / 60, total % 60)
+AppleMusicReplica/Views/LibraryHome.swift:365:        return String(format: "%d:%02d", total / 60, total % 60)
+FAIL: the app still writes song lengths its own way

@@ -357,11 +357,3 @@ struct LibrarySongRow: View {
         .contentShape(Rectangle())
     }
 }
-
-enum SongLength {
-    static func text(_ seconds: TimeInterval?) -> String? {
-        guard let seconds, seconds > 0 else { return nil }
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-}
