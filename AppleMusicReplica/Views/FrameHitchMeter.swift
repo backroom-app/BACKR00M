@@ -20,6 +20,7 @@ final class FrameHitchMeter: NSObject {
     }
 
     private var link: CADisplayLink?
+    private var label = "album"
     private var tapAt: CFTimeInterval = 0
     private var firstStamp: CFTimeInterval = 0
     private var lastStamp: CFTimeInterval = 0
@@ -36,8 +37,9 @@ final class FrameHitchMeter: NSObject {
     private var commitsSeen = 0
     private var commitsWanted = 0
 
-    func start() {
+    func start(label: String = "album") {
         link?.invalidate()
+        self.label = label
         tapAt = CACurrentMediaTime()
         firstStamp = 0
         lastStamp = 0
@@ -137,8 +139,8 @@ final class FrameHitchMeter: NSObject {
         let inside = marks.filter { $0.at > start && $0.at <= end }
             .map { "\($0.name) +\(ms($0.at))" }
         let after = before.map { "\($0.name) +\(ms($0.at))" } ?? "none"
-        TouchLog.log(String(format: "album hitch %.0f at +%@ after %@ during [%@]",
-                            gap, ms(start), after, inside.joined(separator: ", ")))
+        TouchLog.log(String(format: "%@ hitch %.0f at +%@ after %@ during [%@]",
+                            label, gap, ms(start), after, inside.joined(separator: ", ")))
     }
 
     private func ms(_ time: CFTimeInterval) -> String {
@@ -148,8 +150,8 @@ final class FrameHitchMeter: NSObject {
     private func summarize(suffix: String) {
         guard link != nil, !summarized else { return }
         summarized = true
-        TouchLog.log(String(format: "album zoom frames %d worst %.1f over33 %d over50 %d%@",
-                            frames, worst, over33, over50, suffix))
+        TouchLog.log(String(format: "%@ frames %d worst %.1f over33 %d over50 %d%@",
+                            label == "album" ? "album zoom" : label, frames, worst, over33, over50, suffix))
     }
 
     private func stop() {
