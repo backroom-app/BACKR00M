@@ -12,8 +12,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Allow the fixed 0.6 s wait in the view model's flagged branch, or keep it unported?
 - [ ] (?) Private lineHeightMultiple call: add to the private stubs, or keep the stand-in?
 - [ ] Apple's real queue and lyrics in the player (owner, Nov 25): queue pieces ported; lyrics view and the queue's 4 buttons / history swipe come from the Music app (being fetched). Our 4 lyrics header buttons go away for now.
-- [ ] Go to Album / Go to Artist from the new player don't close it.
-- [ ] Add to Playlist from the new player opens full screen, should be half height.
+- [x] Go to Album / Go to Artist from the new player close it (Nov 25; owner to check on phone).
+- [x] Add to Playlist from the new player opens half height (Nov 25; owner to check on phone).
 - [x] Open player grabber and content sat one status bar too low (spacing squeezed); fixed.
 - [ ] Playback bar grow/shrink not as smooth as the volume bar (paused: Apple Music's own scrubber replaces this one).
 
