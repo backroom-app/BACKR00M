@@ -179,6 +179,7 @@ final class AlbumZoomGrid {
     func cover<Page: View>(
         id: String,
         page: Page,
+        onClosing: (@MainActor () -> Void)? = nil,
         onClosed: @escaping @MainActor () -> Void
     ) -> Bool {
         guard let from = probe?.navigationController ?? probe else {
@@ -193,6 +194,7 @@ final class AlbumZoomGrid {
         )
         host.rootView = AnyView(page.tint(nil).environment(\.albumPageCloser, closer))
         host.onClosed = onClosed
+        host.onClosing = onClosing
         let zoom = anchors[id]?.view?.window != nil
         host.grow = ZoomCoverGrow { [weak self] in self?.anchors[id]?.view }
         host.modalPresentationStyle = .overFullScreen
@@ -648,6 +650,7 @@ final class ZoomCoverGrow {
 
 final class ZoomCoverHost: UIHostingController<AnyView> {
     var onClosed: (@MainActor () -> Void)?
+    var onClosing: (@MainActor () -> Void)?
     var grow: ZoomCoverGrow?
 
     override func viewDidLoad() {
@@ -673,6 +676,7 @@ final class ZoomCoverHost: UIHostingController<AnyView> {
             return
         }
         view.endEditing(true)
+        onClosing?()
         let shrunk: CGAffineTransform
         if let grow, let container = view.superview {
             let current = view.transform
