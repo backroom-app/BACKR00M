@@ -94,6 +94,25 @@ struct TouchLogProbe: UIViewRepresentable {
             return "  hit=\(type(of: hit)) hidden=\(hit.isHidden) alpha=\(String(format: "%.2f", hit.alpha)) "
                 + "uie=\(hit.isUserInteractionEnabled) supers=[\(chain.joined(separator: ","))] "
                 + "navTransition=\(coordinating) anims=\(anims)"
+                + scrollReport(of: hit)
+                + " presented=[\(presentedNames(from: (w as? UIWindow)?.rootViewController))]"
+        }
+
+        private static func scrollReport(of hit: UIView) -> String {
+            guard let scroll = hit.enclosingScrollView else { return " scroll=none" }
+            let frame = scroll.convert(scroll.bounds, to: nil)
+            return " scroll=(y=\(Int(scroll.contentOffset.y)) top=\(Int(frame.minY)) height=\(Int(frame.height))"
+                + " dragging=\(scroll.isDragging) decelerating=\(scroll.isDecelerating) animating=\(scroll.isScrollAnimating))"
+        }
+
+        private static func presentedNames(from root: UIViewController?) -> String {
+            var names: [String] = []
+            var controller = root?.presentedViewController
+            while let current = controller {
+                names.append(String(String(describing: type(of: current)).prefix(60)))
+                controller = current.presentedViewController
+            }
+            return names.joined(separator: ",")
         }
 
         private static func navigationControllers(in vc: UIViewController?) -> [UINavigationController] {
