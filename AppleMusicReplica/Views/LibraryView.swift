@@ -264,6 +264,10 @@ struct LibraryView: View {
             TouchLog.log("search closed by \(SearchSession.takeCloseReason())")
         }
         TouchLog.log("search open zoom source found=\(found)")
+        if !zoomGrid.canCover {
+            chrome.setSearchCovering(false)
+            KeyboardPeek.shared.cancel()
+        }
     }
 
     @ViewBuilder
@@ -384,7 +388,6 @@ struct LibraryView: View {
                         .plainMenuTint()
                     }
                 }
-                .albumZoomProbe(zoomGrid)
                 // Measured BEFORE the padding modifiers: this reports the grid
                 // content width the flexible columns actually divide up.
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
@@ -392,6 +395,7 @@ struct LibraryView: View {
                 .padding(.horizontal, 20.0)
             }
         }
+        .albumZoomProbe(zoomGrid)
     }
 
     private var emptyAlbumsHint: some View {
