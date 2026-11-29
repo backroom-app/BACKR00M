@@ -36,7 +36,9 @@ struct SocialSeeAll: View {
         }
         .background(Color.black)
         .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .usesToolbarBackgroundSetting()
+        .preferredColorScheme(.dark)
     }
 }
 
