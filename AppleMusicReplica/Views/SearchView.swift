@@ -1150,7 +1150,7 @@ struct SearchView: View {
                 featureRow(artworkURL: item.artworkURL,
                            title: item.title,
                            subtitle: item.subtitle,
-                           circularArtwork: true) {
+                           isArtist: true) {
                     chevron()
                 }
             }
@@ -1445,18 +1445,22 @@ struct SearchView: View {
     /// A 56 pt feature row — albums, songs, singles, playlists, artists and
     /// music videos all share one row: 168 px artwork on a 76 pt pitch.
     /// Albums keep exactly this (correct, untouched); songs were on a smaller
-    /// row before and now match the artist size. `circularArtwork` gives
+    /// row before and now match the artist size. `isArtist` gives
     /// artist rows Apple's circle crop.
     private func featureRow<Trailing: View>(artworkURL: URL?,
                                             title: String,
                                             subtitle: String,
                                             isExplicit: Bool = false,
-                                            circularArtwork: Bool = false,
+                                            isArtist: Bool = false,
                                             zoomID: String? = nil,
                                             @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack(spacing: 12) {
-            ArtworkView(url: artworkURL, size: 56, circular: circularArtwork)
-                .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
+            if isArtist {
+                ArtistPhotoView(name: title, size: 56, known: artworkURL)
+            } else {
+                ArtworkView(url: artworkURL, size: 56)
+                    .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
+            }
             featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit)
             Spacer(minLength: 8)
             trailing()

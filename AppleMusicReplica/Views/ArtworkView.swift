@@ -12,6 +12,7 @@ struct ArtworkView: View {
     /// Circle crop (artist rows) instead of the rounded rect.
     var circular: Bool = false
     var showsAnyCachedSizeFirst: Bool = false
+    var keepsOnDisk: Bool = false
 
     private var radius: CGFloat { cornerRadius ?? size * 0.04 }
 
@@ -203,7 +204,7 @@ struct ArtworkView: View {
                 if attempt > 0 {
                     try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
                 }
-                await ArtworkCache.shared.remember(url, pixels: need)
+                await ArtworkCache.shared.remember(url, pixels: need, keepsOnDisk: keepsOnDisk)
                 if let img = ArtworkCache.shared.image(for: url) {
                     remoteImage = img
                     return

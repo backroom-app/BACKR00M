@@ -727,8 +727,7 @@ struct OnlineArtistView: View {
                                     subtitle: "Artist"))
                             } label: {
                                 VStack(alignment: .center, spacing: 8) {
-                                    ArtworkView(url: card.artworkURL, size: 99)
-                                        .clipShape(Circle())
+                                    ArtistPhotoView(name: card.title, size: 99, known: card.artworkURL)
                                     Text(card.title)
                                         .font(.system(size: 15))
                                         .foregroundStyle(.white)
