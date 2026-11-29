@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 
 struct BackendSettingsView: View {
     var embedded = false
+    var importing: Binding<Bool>?
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var settings = LastFMSettings.shared
     @ObservedObject private var scrobbles = MusicBackend.shared.scrobbleService
@@ -59,9 +60,7 @@ struct BackendSettingsView: View {
             .navigationTitle(embedded ? "" : "Settings")
             .navigationBarTitleDisplayMode(.inline)
             .usesToolbarBackgroundSetting()
-            .floatingUniversalButton("Import audio", inTab: embedded) {
-                showFileImporter = true
-            }
+            .modifier(SettingsImportButton(shown: importing == nil, inTab: embedded) { showFileImporter = true })
             .toolbar {
                 if !embedded {
                 ToolbarItem(placement: .cancellationAction) {
@@ -91,7 +90,7 @@ struct BackendSettingsView: View {
                 Text(databaseMessage ?? "")
             }
             .fileImporter(
-                isPresented: $showFileImporter,
+                isPresented: importing ?? $showFileImporter,
                 allowedContentTypes: [.audio, .zip, .folder],
                 allowsMultipleSelection: true
             ) { result in
@@ -383,6 +382,20 @@ extension BackendSettingsView {
             } catch {
                 message = error.localizedDescription
             }
+        }
+    }
+}
+
+private struct SettingsImportButton: ViewModifier {
+    let shown: Bool
+    let inTab: Bool
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if shown {
+            content.floatingUniversalButton("Import audio", inTab: inTab, action: action)
+        } else {
+            content
         }
     }
 }
