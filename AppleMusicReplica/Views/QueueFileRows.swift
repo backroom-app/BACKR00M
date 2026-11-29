@@ -35,7 +35,7 @@ struct QueueFileRows: View {
             }
             NavigationLink { DuplicatesView() } label: {
                 linkRow("Duplicates", icon: "square.on.square",
-                        detail: duplicates.groups.isEmpty ? "" : "\(duplicates.groups.count)")
+                        detail: duplicates.found.isEmpty ? "" : "\(duplicates.found.count)")
             }
             NavigationLink { ArchiveView() } label: {
                 linkRow("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)")

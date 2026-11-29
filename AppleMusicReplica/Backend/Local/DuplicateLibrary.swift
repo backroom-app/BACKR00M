@@ -25,7 +25,9 @@ final class DuplicateLibrary: ObservableObject {
 
     var isChecking: Bool { toCheck > 0 && checked < toCheck }
     private var sample = false
-    private var keptByHand: Set<String> = []
+    private var keptSamples: Set<String> = []
+    private static let keptKey = "amr.duplicates.kept.v1"
+    var found: [DuplicateFinder.Group] { groups.filter { !$0.archive.isEmpty } }
     var archiveCount: Int { DuplicateFinder.archiveCount(groups) }
     var archiveBytes: Int64 { groups.flatMap(\.archive).reduce(0) { $0 + (info[$1]?.bytes ?? 0) } }
 
@@ -90,7 +92,7 @@ final class DuplicateLibrary: ObservableObject {
         groups = grouped(recordings, quality: quality)
         TouchLog.log("duplicates: \(groups.count) songs saved more than once, \(archiveCount) copies to archive")
         if offering {
-            offerShown = !groups.isEmpty && FileDefaults.shared.string(forKey: Self.dismissedKey) != offerKey
+            offerShown = !found.isEmpty && FileDefaults.shared.string(forKey: Self.dismissedKey) != offerKey
         }
     }
 
@@ -129,10 +131,22 @@ final class DuplicateLibrary: ObservableObject {
     #endif
 
     private func grouped(_ recordings: [[String]], quality: [String: DuplicateFinder.Copy]) -> [DuplicateFinder.Group] {
-        DuplicateFinder.groups(recordings, quality: quality).map { $0.keeping($0.kept.union(keptByHand)) }
+        let saved = savedKeeps
+        return DuplicateFinder.groups(recordings, quality: quality).map { group in
+            let byHand = group.ids.filter { id in
+                sample ? keptSamples.contains(id) : savedKey(id).map(saved.contains) ?? false
+            }
+            return group.keeping(group.kept.union(byHand))
+        }
     }
 
-    private var offerKey: String { groups.map(\.id).sorted().joined(separator: ",") }
+    private var savedKeeps: Set<String> { Set(FileDefaults.shared.stringArray(forKey: Self.keptKey) ?? []) }
+
+    private func savedKey(_ id: String) -> String? {
+        tracks[id]?.localFileURL.map { DatabaseStore.canonicalOverrideKey($0.path) }
+    }
+
+    private var offerKey: String { found.map(\.id).sorted().joined(separator: ",") }
 
     func offerDismissed() {
         FileDefaults.shared.set(offerKey, forKey: Self.dismissedKey)
@@ -140,7 +154,11 @@ final class DuplicateLibrary: ObservableObject {
     }
 
     func keep(_ id: String) {
-        keptByHand.insert(id)
+        if sample {
+            keptSamples.insert(id)
+        } else if let key = savedKey(id) {
+            FileDefaults.shared.set(savedKeeps.union([key]).sorted(), forKey: Self.keptKey)
+        }
         groups = groups.map { $0.ids.contains(id) ? $0.keeping($0.kept.union([id])) : $0 }
     }
 
