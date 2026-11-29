@@ -13,21 +13,34 @@ enum BottomStack {
         var bottom: CGFloat
     }
 
+    struct Rest: Equatable {
+        var minX: CGFloat
+        var maxX: CGFloat
+        var gap: CGFloat
+        var screenWidth: CGFloat
+    }
+
     static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {
         guard shown(bar), shown(tabBar) else { return nil }
         let gap = tabBar.minY - bar.maxY
         return gap > 0 ? gap : nil
     }
 
-    static func lane(bar: CGRect, tabBar: CGRect, screen: CGRect, remembered: CGFloat?) -> Lane? {
-        let parts = [bar, tabBar].filter(shown)
-        guard let highest = parts.min(by: { $0.minY < $1.minY }) else { return nil }
-        let top = parts.filter { $0.minY < highest.maxY }.reduce(CGRect.null) { $0.union($1) }
-        let fallback = shown(tabBar) ? screen.maxY - tabBar.maxY : nil
-        guard let gap = measuredGap(bar: bar, tabBar: tabBar) ?? remembered ?? fallback.flatMap({ $0 > 0 ? $0 : nil }) else {
-            return nil
+    static func rest(bar: CGRect, tabBar: CGRect, screen: CGRect) -> Rest? {
+        guard let gap = measuredGap(bar: bar, tabBar: tabBar), spans(bar, screen),
+              abs((bar.minX - screen.minX) - (screen.maxX - bar.maxX)) <= 2 else { return nil }
+        return Rest(minX: bar.minX, maxX: bar.maxX, gap: gap, screenWidth: screen.width)
+    }
+
+    static func lane(bar: CGRect, tabBar: CGRect, screen: CGRect, remembered: Rest?) -> Lane? {
+        let bar = spans(bar, screen) ? bar : .null
+        guard let top = [bar, tabBar].filter(shown).map(\.minY).min() else { return nil }
+        let kept = remembered?.screenWidth == screen.width ? remembered : nil
+        let moving = measuredGap(bar: bar, tabBar: tabBar).map {
+            Rest(minX: bar.minX, maxX: bar.maxX, gap: $0, screenWidth: screen.width)
         }
-        return Lane(minX: top.minX, maxX: top.maxX, maxY: top.minY - gap)
+        guard let edges = rest(bar: bar, tabBar: tabBar, screen: screen) ?? kept ?? moving else { return nil }
+        return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
     }
 
     static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets? {
@@ -37,5 +50,9 @@ enum BottomStack {
 
     private static func shown(_ frame: CGRect) -> Bool {
         !frame.isNull && frame.width > 0 && frame.height > 0
+    }
+
+    private static func spans(_ frame: CGRect, _ screen: CGRect) -> Bool {
+        shown(frame) && frame.minX >= screen.minX && frame.maxX <= screen.maxX
     }
 }
