@@ -1329,16 +1329,6 @@ struct AlbumDetailView: View {
                       systemImage: FavoriteSymbol.action(isFavorite))
             }
             .disabled(item == nil)
-            if song.videoBackendIndex != nil, !song.pending {
-                let video = SongVideoChoice.shared.wantsVideo(song)
-                Button {
-                    SongVideoChoice.shared.toggle(song)
-                    if let backendIndex = song.backendIndex { onSelectSong?(backendIndex) }
-                } label: {
-                    Label(video ? "Play Song" : "Play Music Video",
-                          systemImage: video ? "music.note" : "tv")
-                }
-            }
             if onAddSongToPlaylist != nil {
                 Button {
                     onAddSongToPlaylist?(song)
