@@ -144,7 +144,7 @@ private struct LibraryImportErrorText: View {
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
-    @State private var libraryPage = 0
+    @State private var libraryPage = HomePage.shown.firstIndex { "\($0)" == LaunchHooks.homePage } ?? 0
     // Timed chrome (matches Apple: fixed-length fade fired by scroll start —
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
     // immediately (easeInOut's slow attack reads as holding then flipping).
