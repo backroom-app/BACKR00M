@@ -129,6 +129,16 @@ struct UniversalButtonPair: View {
 private let universalButtonRowInset: CGFloat = 8
 private let floatingButtonInset: CGFloat = 16
 
+@MainActor
+final class FloatingButtonFrame: ObservableObject {
+    static let shared = FloatingButtonFrame()
+    @Published private(set) var frame: CGRect = .null
+
+    func set(_ newValue: CGRect) {
+        if frame != newValue { frame = newValue }
+    }
+}
+
 extension View {
     func universalButtonRow() -> some View {
         listRowInsets(EdgeInsets(top: 6, leading: universalButtonRowInset, bottom: 6, trailing: universalButtonRowInset))
@@ -167,6 +177,8 @@ private struct FloatingUniversalButton: ViewModifier {
                                 .buttonStyle(.universal)
                         }
                     }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingButtonFrame.shared.set($0) }
+                    .onDisappear { FloatingButtonFrame.shared.set(.null) }
                     .padding(.horizontal, floatingButtonInset)
                     .padding(.bottom, floatingButtonInset + lift)
                 }
