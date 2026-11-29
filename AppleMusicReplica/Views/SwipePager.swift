@@ -81,6 +81,7 @@ struct SwipePager<Page: View>: View {
                 if cards {
                     content(index)
                         .environment(\.pagerShowsPage, index == page)
+                        .environment(\.pagerDrawsBackground, background != nil)
                         .allowsHitTesting(index == page)
                         .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page)))
                 } else {
@@ -223,6 +224,7 @@ extension View {
 
 extension EnvironmentValues {
     @Entry var pagerShowsPage = true
+    @Entry var pagerDrawsBackground = false
 }
 
 struct PageCard: ViewModifier {
@@ -231,7 +233,6 @@ struct PageCard: ViewModifier {
 
     static let scale: CGFloat = 0.71
     static let gap: CGFloat = 28
-    static let corner: CGFloat = 44
     static let shrinkAt: CGFloat = 0.08
 
     static func shrink(progress: CGFloat) -> CGFloat {
@@ -239,29 +240,15 @@ struct PageCard: ViewModifier {
         return min(1, fromRest / shrinkAt)
     }
 
-    @State private var insets = EdgeInsets()
-
     func body(content: Content) -> some View {
         let width = drag.pageWidth
         let progress = width > 0 ? drag.dragX / width : 0
         let shrink = Self.shrink(progress: progress)
         let spacing = width * (1 - shrink) + (width * Self.scale + Self.gap) * shrink
         content
-            .clipShape(shrink > 0 ? AnyShape(CardShape(radius: Self.corner * shrink, outset: insets)) : AnyShape(SidesOnlyClip()))
+            .clipShape(SidesOnlyClip())
             .scaleEffect(1 - (1 - Self.scale) * shrink)
             .offset(x: (progress + side) * spacing)
-            .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { insets = $0 }
-    }
-}
-
-struct CardShape: Shape {
-    let radius: CGFloat
-    let outset: EdgeInsets
-
-    func path(in rect: CGRect) -> Path {
-        let card = CGRect(x: rect.minX, y: rect.minY - outset.top, width: rect.width,
-                          height: rect.height + outset.top + outset.bottom)
-        return Path(roundedRect: card, cornerRadius: radius, style: .continuous)
     }
 }
 
@@ -472,9 +459,11 @@ private struct ShownPageScrollTracker: UIViewRepresentable {
             }
             guard let best, best !== applied else { return }
             applied = best
-            owner.setContentScrollView(best, for: .bottom)
-            owner.navigationController?.setContentScrollView(best, for: .bottom)
-            owner.navigationController?.topViewController?.setContentScrollView(best, for: .bottom)
+            for edge in [NSDirectionalRectEdge.top, .bottom] {
+                owner.setContentScrollView(best, for: edge)
+                owner.navigationController?.setContentScrollView(best, for: edge)
+                owner.navigationController?.topViewController?.setContentScrollView(best, for: edge)
+            }
         }
     }
 }
