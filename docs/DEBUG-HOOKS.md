@@ -57,6 +57,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. | LaunchHooks.swift |
 | `AMR_NPCAPTURE="<album substring>"` | Plays the album's first track muted, pauses at 0:00 and opens Now Playing, ready for a screenshot. Replaces the queue. | LaunchHooks.swift |
 | `AMR_FREEZEOPEN=1` | Opens Now Playing on the restored track 5 s after launch (flight freeze test). | LaunchHooks.swift |
+| `AMR_HOLD_PAGER=<0...1>` | Album version pages: holds the swipe that share of the way to the next version (0.5 = mid-swipe), for a still of the zoom-out. Combine with `AMR_AUTOALBUM`. | Views/SwipePager.swift |
 | `AMR_RESET_TIPS=1` | Resets TipKit so every tip shows again. | Views/Tips.swift |
 | `AMR_ZOOM_OPEN=1` | A/B switch for the alternative zoom-open choreography. Also `defaults write <bundle> zoomOpen -bool YES`. | Views/NativeMorphDriver.swift |
 | `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. | Views/BackdropEngine.swift |
@@ -74,7 +75,6 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
 | `-AMR-openplayer YES` | Loads the first library track and opens Now Playing. Volume is `-AMR-volume` (default 0, muted). | LaunchHooks.swift |
 | `-AMR-album "<substring>"` | With `-AMR-openplayer`: which album to pick. | LaunchHooks.swift |
 | `-AMR-volume <0...1>` | With `-AMR-openplayer`: playback volume. | LaunchHooks.swift |
-| `-AMR_HOLD_PAGER <0...1>` | Album version pages: holds the swipe that share of the way to the next version (0.5 = mid-swipe), for a still of the zoom-out. Combine with `AMR_AUTOALBUM`. | Views/SwipePager.swift |
 | `-AMR-resume YES` | With `-AMR-openplayer`: make sure playback is running. | LaunchHooks.swift |
 | `-AMR-cycle` | Runs open, dismiss, open, dismiss, open on Now Playing (muted) to exercise the transition unattended. Logs `[AMR-CYCLE]`. | LaunchHooks.swift |
 | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
