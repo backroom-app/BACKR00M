@@ -38,7 +38,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [ ] Toolbar spacing differs by screen.
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
-- [ ] (?) Bottom stack (owner, Nov 29, 1b4506f6): Import audio + dots line up with the music bar's edges and sit the same gap above it as the music bar above the tab bar, every phone size (shared BottomStack, gate). Owner to check on phone; check the "bottom stack" log lines against a screenshot (the tab bar view may be wider than its glass).
+- [x] Bottom stack (owner, Nov 29, 1b4506f6): Import audio + dots line up with the music bar's edges and sit the same gap above it as the music bar above the tab bar, every phone size (shared BottomStack, gate). Owner checked Nov 29 ("looks great").
 - [ ] (?) Duplicate Finder (owner via ab-17, Nov 29): built (04c113fc): Queue › Duplicates, launch half sheet (Review / Keep Best), swipe review cards. Owner to check on phone; the Keep/Archive badge on the card is a placeholder until the owner shows a storage cleaner app's look.
 
 ## Lyrics
