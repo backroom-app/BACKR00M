@@ -848,7 +848,7 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
         var pageCount = 0
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-            guard pageCount > 1 else { return false }
+            guard pageCount > 1, !ReorderLock.held else { return false }
             guard let pan = gesture as? UIPanGestureRecognizer else { return true }
             let v = pan.velocity(in: pan.view)
             let began = abs(v.x) > abs(v.y)
@@ -900,13 +900,12 @@ struct StatsPageDots: View {
     let count: Int
     let index: Int
     @ObservedObject private var bar = MiniBarFrame.shared
+    @ObservedObject private var floating = FloatingButtonFrame.shared
 
     var body: some View {
         GeometryReader { geo in
             let origin = geo.frame(in: .global).origin
-            // Above the bar when it shows; otherwise above where the tab bar sits.
-            // 8pt gap: the same as between the bar and the tab bar (measured); 23 = pill height.
-            let anchorY = bar.frame.isNull ? geo.size.height - 96 : bar.frame.minY - origin.y - 8 - 23 / 2
+            let anchorY = PageDotsPlacement.centerY(container: geo.frame(in: .global), bar: bar.frame, button: floating.frame)
             HStack(spacing: 7) {
                 ForEach(0..<count, id: \.self) { i in
                     Circle()
