@@ -1,0 +1,10 @@
+test: scripts/tests/home-page-by-name.test.sh
+time: 2026-11-29T07:53:30Z
+head: 3251f42bb6dbca658687a2ac396eb9f4792419d6
+exit: 1
+failure:
+Library, Social and Settings pages are picked by name through HomePage.shown (HomePage.swift), never by page number.
+188:            SwipePager(count: 2, page: $libraryPage, dots: true, onSlide: { slide in
+191:                if index == 0 {
+221:                if libraryPage == 0 {
+238:    private static func pageTitle(_ index: Int) -> String { index == 0 ? "Library" : "Settings" }
