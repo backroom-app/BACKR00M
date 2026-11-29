@@ -1172,7 +1172,7 @@ final class OfflineDownloadManager: ObservableObject {
                     .appendingPathComponent(Self.artistFolderName(item.displayAlbumArtist), isDirectory: true)
                     .appendingPathComponent(Self.sanitizePathComponent(MediaItem.coalesce(item.albumTitle) ?? "Singles"),
                                             isDirectory: true)
-                let same = found.isFileURL ? await SameRecording.known(item.id, Self.localID(found)) : nil
+                let same = found.isFileURL ? await SameRecording.known(item.id, DatabaseStore.localID(found)) : nil
                 streamURL = DownloadReuse.allowed(source: found, into: home, soundSame: same)
                     ? found
                     : try await MusicBackend.shared.player.resolveStreamURL(for: item, fromWeb: true)
