@@ -17,6 +17,12 @@ enum CatalogMerge {
         return raw[..<(earliest ?? raw.endIndex)].trimmingCharacters(in: .whitespaces)
     }
 
+    static func guestCreditBase(of credit: String, among credits: [String]) -> String? {
+        let lead = folded(leadingArtist(credit))
+        guard lead != folded(credit) else { return nil }
+        return credits.first { folded($0) == lead }
+    }
+
     private static let fillerWords: Set<String> = ["the", "a", "an", "and", "of"]
 
     static func normalizedTitle(_ raw: String) -> String {
@@ -132,5 +138,39 @@ enum SongVideoPairs {
             kept.append(chosen)
         }
         return (kept, start)
+    }
+}
+
+enum AlbumEditions {
+    struct Group<Item> {
+        let kept: Item
+        let versions: [Item]
+    }
+
+    static func group<Item>(_ items: [Item], title: (Item) -> String, artist: (Item) -> String,
+                            trackCount: (Item) -> Int?, isExplicit: (Item) -> Bool, editionKey: (String) -> String) -> [Group<Item>] {
+        var order: [String] = []
+        var members: [String: [Item]] = [:]
+        var seenEditions = Set<String>()
+        for item in items {
+            let lead = CatalogMerge.folded(CatalogMerge.leadingArtist(artist(item))).lowercased()
+            let full = CatalogMerge.folded(title(item)).lowercased()
+            guard seenEditions.insert(lead + "\u{1}" + full + (isExplicit(item) ? "\u{1}e" : "")).inserted else { continue }
+            let family = editionKey(title(item))
+            let key = lead + "\u{1}" + (family.isEmpty ? full : family)
+            if members[key] == nil { order.append(key) }
+            members[key, default: []].append(item)
+        }
+        return order.compactMap { key in
+            guard let list = members[key] else { return nil }
+            let regular = list.indices.min { lhs, rhs in
+                let left = title(list[lhs]).count, right = title(list[rhs]).count
+                if left != right { return left < right }
+                return (trackCount(list[lhs]) ?? .max) < (trackCount(list[rhs]) ?? .max)
+            } ?? 0
+            var versions = [list[regular]]
+            versions += list.indices.filter { $0 != regular }.map { list[$0] }
+            return Group(kept: list[regular], versions: versions)
+        }
     }
 }
