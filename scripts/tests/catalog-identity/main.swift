@@ -65,5 +65,35 @@ expectQueue(album, picked: [1], tapped: 1, [0, 2, 3], 1, "tapping a song with it
 expectQueue(album, picked: [], tapped: 3, [0, 1, 3], 2, "a tap after the pair still starts the tapped song")
 expectQueue([("Solo Video", true), ("Song", false)], picked: [], tapped: nil, [0, 1], nil, "a video with no song stays in the queue")
 
+let bullyCredits = ["Kanye West", "Kanye West & Travis Scott", "Kanye West & Peso Pluma"]
+expect(CatalogMerge.guestCreditBase(of: "Kanye West & Travis Scott", among: bullyCredits) ?? "none", "Kanye West", "a video credited with a guest joins the lead artist's album")
+expect(CatalogMerge.guestCreditBase(of: "Kanye West", among: bullyCredits) ?? "none", "none", "the lead artist's album stays where it is")
+expect(CatalogMerge.guestCreditBase(of: "Someone Else & Kanye West", among: bullyCredits) ?? "none", "none", "a guest spot by the lead artist is another album")
+
+typealias Release = (title: String, artist: String, tracks: Int?, explicit: Bool)
+func editions(_ list: [Release]) -> [AlbumEditions.Group<Release>] {
+    AlbumEditions.group(list, title: \.title, artist: \.artist, trackCount: \.tracks, isExplicit: \.explicit, editionKey: AlbumEditionKey.key)
+}
+func expectEditions(_ plain: [(String, String, Int?)], explicit: Set<Int> = [], kept: [String], versions: [Int], _ name: String) {
+    let groups = editions(plain.enumerated().map { ($1.0, $1.1, $1.2, explicit.contains($0)) })
+    let keptTitles = groups.map(\.kept.title), counts = groups.map(\.versions.count)
+    if keptTitles != kept || counts != versions {
+        print("FAIL \(name): got \(keptTitles) \(counts), expected \(kept) \(versions)"); failures += 1
+    }
+}
+expectEditions([("BULLY - DELUXE", "Ye", 24), ("BULLY", "Ye", 17)], kept: ["BULLY"], versions: [2],
+               "deluxe and regular are one row showing the regular")
+expectEditions([("eternal sunshine (slightly deluxe)", "Ariana Grande", 17), ("eternal sunshine", "Ariana Grande", 13)],
+               kept: ["eternal sunshine"], versions: [2], "slightly deluxe joins the regular")
+expectEditions([("BULLY", "Ye", 17), ("BULLY", "Ye", 17), ("BULLY - DELUXE", "Ye", 24)], kept: ["BULLY"], versions: [2],
+               "the same edition from two sources counts once")
+expectEditions([("Album", "A", 12), ("Album", "A", 12)], kept: ["Album"], versions: [1], "one edition has no versions")
+expectEditions([("Album", "A", 12), ("Album", "B", 10)], kept: ["Album", "Album"], versions: [1, 1],
+               "another artist is another album")
+expectEditions([("Album (Live)", "A", 12), ("Album", "A", 10)], kept: ["Album (Live)", "Album"], versions: [1, 1],
+               "a live album stays its own row")
+expectEditions([("Album", "A", 12), ("Album", "A", 14), ("Album (Deluxe)", "A", 20)], explicit: [1], kept: ["Album"], versions: [3],
+               "clean and explicit sit with the deluxe")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: catalog identity")
