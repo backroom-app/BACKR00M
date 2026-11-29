@@ -9,29 +9,35 @@ func check(_ ok: Bool, _ what: String) {
 
 let pager = CGRect(x: 0, y: 0, width: 390, height: 844)
 let bar = CGRect(x: 16, y: 700, width: 358, height: 56)
-let noButton = CGRect.null
+let room = PageDotsPlacement.besideRoom
+let settled = CGRect(x: 16 + room, y: 640, width: 358 - room, height: 50)
+func shifted(_ dx: CGFloat) -> CGRect { settled.offsetBy(dx: dx, dy: 0) }
 
-let barOnly = PageDotsPlacement.centerY(container: pager, bar: bar, button: noButton)
-check(abs(barOnly - (700 - 8 - 11.5)) < 0.01, "with no floating button the dots sit just above the music bar")
+let home = PageDotsPlacement.spot(container: pager, bar: bar, button: .null)
+check(abs(home.center.y - (700 - 8 - 11.5)) < 0.01, "with no floating button the dots sit just above the music bar")
+check(abs(home.center.x - 195) < 0.01 && home.degrees == 0, "with no floating button the dots lie flat in the middle")
 
-let importAudio = CGRect(x: 16, y: 620, width: 358, height: 50)
-let above = PageDotsPlacement.centerY(container: pager, bar: bar, button: importAudio)
-check(above + 11.5 <= 620 - 8 + 0.01, "a floating button on screen pushes the dots above it (got \(above))")
+let there = PageDotsPlacement.spot(container: pager, bar: bar, button: settled)
+check(there.degrees == 90, "on the page with the button the pill stands upright (got \(there.degrees))")
+check(abs(there.center.x - (settled.minX - 8 - 11.5)) < 0.01, "the upright pill sits one gap left of the button")
+check(abs(there.center.y - settled.midY) < 0.01, "the upright pill is centered on the button's line")
+check(there.center.x - 11.5 >= 16 - 0.01, "the upright pill keeps the screen-edge inset")
 
-let offscreen = CGRect(x: 406, y: 620, width: 358, height: 50)
-let besidePage = PageDotsPlacement.centerY(container: pager, bar: bar, button: offscreen)
-check(abs(besidePage - barOnly) < 0.01, "a button on the page beside the shown one does not move the dots")
+let away = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(390))
+check(away == home, "a button one page away leaves the dots flat at home")
 
-let noBar = PageDotsPlacement.centerY(container: pager, bar: .null, button: importAudio)
-check(noBar + 11.5 <= 620 - 8 + 0.01, "with the bar hidden the dots still clear the button")
+let half = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(195))
+check(abs(half.degrees - 45) < 0.01, "halfway through the swipe the pill is turned halfway (got \(half.degrees))")
+check(abs(half.center.x - (home.center.x + there.center.x) / 2) < 0.5, "halfway through the swipe the pill is halfway to its spot")
 
-let halfway = CGRect(x: 211, y: 620, width: 358, height: 50)
-let mid = PageDotsPlacement.centerY(container: pager, bar: bar, button: halfway)
-let expectedMid = (barOnly + above) / 2
-check(abs(mid - expectedMid) < 0.5, "halfway through the swipe the dots sit halfway between (got \(mid), want \(expectedMid))")
+for step in stride(from: 0.0, through: 1.0, by: 0.1) {
+    let s = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(390 * (1 - step)))
+    let slid = (s.center.x - home.center.x) / (there.center.x - home.center.x)
+    if abs(slid - s.degrees / 90) > 0.001 { check(false, "turn and slide end together (at \(step): slid \(slid), turned \(s.degrees / 90))") }
+}
+check(true, "turn and slide move together the whole way")
 
-let quarter = CGRect(x: 113.5, y: 620, width: 358, height: 50)
-let q = PageDotsPlacement.centerY(container: pager, bar: bar, button: quarter)
-check(abs(q - (barOnly + (above - barOnly) * 0.75)) < 0.5, "the dots move with the page, not in one jump (got \(q))")
+let back = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(-195))
+check(abs(back.degrees - 45) < 0.01, "swiping either way turns the pill by how far the button is from its spot")
 
 exit(failed ? 1 : 0)

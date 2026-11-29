@@ -905,7 +905,8 @@ struct StatsPageDots: View {
     var body: some View {
         GeometryReader { geo in
             let origin = geo.frame(in: .global).origin
-            let anchorY = PageDotsPlacement.centerY(container: geo.frame(in: .global), bar: bar.frame, button: floating.frame)
+            let spot = PageDotsPlacement.spot(container: geo.frame(in: .global), bar: bar.frame, button: floating.frame)
+            let anchorY = spot.center.y
             HStack(spacing: 7) {
                 ForEach(0..<count, id: \.self) { i in
                     Circle()
@@ -916,7 +917,8 @@ struct StatsPageDots: View {
             .padding(.horizontal, 11)
             .padding(.vertical, 8)
             .glassEffect(.regular, in: .capsule)
-            .position(x: geo.size.width / 2, y: anchorY)
+            .rotationEffect(.degrees(spot.degrees))
+            .position(spot.center)
             // Always visible; rides down and up with the bar (owner).
             .animation(.snappy(duration: 0.2), value: index)
             #if DEBUG
