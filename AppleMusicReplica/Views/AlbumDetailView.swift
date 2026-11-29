@@ -589,6 +589,7 @@ struct AlbumDetailView: View {
         guard onDownloadAlbum != nil else { return }
         downloadTask?.cancel()
         withAnimation(.easeOut(duration: 0.15)) { downloadPhase = .estimating }
+        TouchLog.log("album download tapped \(album.title) songs=\(songs.count)")
         onDownloadAlbum?()
         downloadTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -2320,6 +2321,17 @@ private final class DownloadAccessoryIDs: ObservableObject {
 }
 
 private struct AlbumDownloadHost: View {
+    #if DEBUG
+    private static func trace(phase: AlbumDownloadPhase?, shown: AlbumDownloadPhase, statuses: [TrackDownloadStatus], songs: [Song]) -> String {
+        let offline = statuses.filter { $0 == .offline }.count
+        let running = statuses.filter(\.isDownloading).count
+        let missing = statuses.filter { $0 == .notDownloaded }.count
+        let jobs = OfflineDownloadManager.shared.jobs
+        let matched = songs.compactMap(\.sourceID).filter { jobs[$0] != nil }.count
+        return "album download started=\(phase.map { "\($0)" } ?? "nil") shown=\(shown) offline=\(offline) running=\(running) missing=\(missing) songs=\(songs.count) jobs=\(jobs.count) matched=\(matched) first=\(songs.first?.sourceID ?? "nil")"
+    }
+    #endif
+
     @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
@@ -2331,6 +2343,11 @@ private struct AlbumDownloadHost: View {
         AlbumDownloadControl(phase: shown, fraction: AlbumDownloadSummary.fraction(statuses)) {
             action(shown)
         }
+        #if DEBUG
+        .task(id: Self.trace(phase: phase, shown: shown, statuses: statuses, songs: songs)) {
+            TouchLog.log(Self.trace(phase: phase, shown: shown, statuses: statuses, songs: songs))
+        }
+        #endif
     }
 }
 
