@@ -1,0 +1,8 @@
+test: scripts/tests/download-ring-only.test.sh
+time: 2026-11-29T05:50:24Z
+head: 9bbecb0beb777a67e7b44b8783f6dc8eabf74632
+exit: 1
+failure:
+Download progress is the shared DownloadRing, never a bar or slider:
+./../AppleMusicReplica/Views/QueueTabView.swift:224:            ProgressView(value: progress.progress)
+./../AppleMusicReplica/Views/LibraryListsView.swift:445:                        Slider(value: .constant(progress), in: 0...1)
