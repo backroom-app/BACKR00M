@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-out=${TMPDIR:-/tmp}/lead-credit-test
-src=${TMPDIR:-/tmp}/lead-credit.swift
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+out=$tmpdir/lead-credit-test
+src=$tmpdir/lead-credit.swift
 {
   print -r -- "import Foundation"
   print -r -- "enum Credits {"

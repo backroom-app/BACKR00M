@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-d=$(mktemp -d "${TMPDIR:-/tmp}/amr-leave.XXXXXX") || exit 1
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+d=$(mktemp -d "$tmpdir/amr-leave.XXXXXX") || exit 1
 trap 'rm -rf "$d"' EXIT
 a=AppleMusic; a+=Replica/
 bad=(
