@@ -26,6 +26,13 @@ struct SearchSwipeModel {
         return .stay
     }
 
+    static let maxPull: CGFloat = 70
+
+    static func pullOffset(dragged: CGFloat) -> CGFloat {
+        let pulled = max(0, dragged) * 0.45
+        return maxPull * pulled / (pulled + maxPull)
+    }
+
     static func keyboardAfterEdgeSwipe(wasUp: Bool, closed: Bool) -> Bool {
         wasUp && !closed
     }

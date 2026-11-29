@@ -45,5 +45,9 @@ check(tap.moved(of: CGPoint(x: 121, y: 300)) == 0, "a fresh touch has moved noth
 tap.note(touch: CGPoint(x: 50, y: 80), moved: 20)
 check(tap.allows(touch: down), "a new touch replaces the old one")
 
+check(SearchSwipeModel.pullOffset(dragged: 2000) <= SearchSwipeModel.maxPull, "a long pull down stops moving Search past a short distance")
+check(SearchSwipeModel.pullOffset(dragged: 40) > 0, "a short pull down still moves Search a little")
+check(SearchSwipeModel.pullOffset(dragged: -50) == 0, "pulling up does not move Search")
+
 if failures == 0 { print("search swipe ok") }
 exit(failures == 0 ? 0 : 1)
