@@ -428,7 +428,7 @@ struct LibraryView: View {
     }
     private var gridColumns: [GridItem] {
         Array(
-            repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .leading),
+            repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .topLeading),
             count: effectiveColumnCount
         )
     }
