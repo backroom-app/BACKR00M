@@ -40,4 +40,21 @@ check(true, "turn and slide move together the whole way")
 let back = PageDotsPlacement.spot(container: pager, bar: bar, button: shifted(-195))
 check(abs(back.degrees - 45) < 0.01, "swiping either way turns the pill by how far the button is from its spot")
 
+let pill = PageDotsPlacement.pillSize(count: 3)
+check(pill == CGSize(width: 3 * 7 + 2 * 7 + 22, height: 23), "the pill is the dots plus padding (got \(pill))")
+let upright = PageDotsPlacement.turnedBounds(pill, degrees: 90)
+check(abs(upright.width - pill.height) < 0.01 && abs(upright.height - pill.width) < 0.01, "upright, the glass is the pill turned on its side, never bigger (got \(upright))")
+let glass = PageDotsPlacement.glassPath(pill, degrees: 45, in: CGRect(origin: .zero, size: PageDotsPlacement.turnedBounds(pill, degrees: 45)))
+let turned = PageDotsPlacement.turnedBounds(pill, degrees: 45)
+let capsuleReach = (pill.width - pill.height) * cos(.pi / 4) + pill.height
+check(abs(glass.boundingBoxOfPath.width - capsuleReach) < 0.5 && abs(glass.boundingBoxOfPath.height - capsuleReach) < 0.5 && capsuleReach <= turned.width, "mid-turn the glass is the pill's own outline, not a box around it")
+check(!glass.contains(CGPoint(x: 1, y: 1)), "mid-turn the glass leaves the box corners empty")
+
+let lane: CGFloat = 16
+check(PageDotsPlacement.push(pillMaxX: nil, laneMinX: lane) == 0, "with no dots the button is full width")
+check(PageDotsPlacement.push(pillMaxX: lane - 20, laneMinX: lane) == 0, "a pill far from the button leaves it full width")
+check(PageDotsPlacement.push(pillMaxX: lane - PageDotsPlacement.gap, laneMinX: lane) == 0, "the button starts shrinking only when the pill reaches its gap")
+check(abs(PageDotsPlacement.push(pillMaxX: lane + 5, laneMinX: lane) - (5 + PageDotsPlacement.gap)) < 0.01, "past the gap the pill pushes the button's edge along")
+check(abs(PageDotsPlacement.push(pillMaxX: 16 + 23, laneMinX: 16) - room) < 0.01, "settled upright beside it, the button leaves exactly the pill and a gap")
+
 exit(failed ? 1 : 0)
