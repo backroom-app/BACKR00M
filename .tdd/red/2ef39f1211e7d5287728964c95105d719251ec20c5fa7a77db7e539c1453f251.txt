@@ -1,0 +1,36 @@
+test: scripts/tests/duplicate-finder.test.sh
+time: 2026-11-29T05:59:31Z
+head: a5011414d8bfdfdbe67c221e54ea75cf8deab77b
+exit: 1
+failure:
+scripts/tests/duplicate-finder/main.swift:45:23: error: type 'DuplicateFinder' has no member 'songProgress'
+43 | check(review.archived.count == 3, "a swipe after the end does nothing")
+44 | let pairs = [("a", "b"), ("a", "c"), ("d", "e")]
+45 | check(DuplicateFinder.songProgress(pairs, done: 0) == (0, 5), "progress counts songs, not pairs: 0 of 5 before listening")
+   |                       `- error: type 'DuplicateFinder' has no member 'songProgress'
+46 | check(DuplicateFinder.songProgress(pairs, done: 1) == (1, 5), "a song is done once all its pairs are heard (b yes, a not yet)")
+47 | check(DuplicateFinder.songProgress(pairs, done: 2) == (3, 5), "after a's last pair: a, b, c done")
+
+scripts/tests/duplicate-finder/main.swift:46:23: error: type 'DuplicateFinder' has no member 'songProgress'
+44 | let pairs = [("a", "b"), ("a", "c"), ("d", "e")]
+45 | check(DuplicateFinder.songProgress(pairs, done: 0) == (0, 5), "progress counts songs, not pairs: 0 of 5 before listening")
+46 | check(DuplicateFinder.songProgress(pairs, done: 1) == (1, 5), "a song is done once all its pairs are heard (b yes, a not yet)")
+   |                       `- error: type 'DuplicateFinder' has no member 'songProgress'
+47 | check(DuplicateFinder.songProgress(pairs, done: 2) == (3, 5), "after a's last pair: a, b, c done")
+48 | check(DuplicateFinder.songProgress(pairs, done: 3) == (5, 5), "all songs heard")
+
+scripts/tests/duplicate-finder/main.swift:47:23: error: type 'DuplicateFinder' has no member 'songProgress'
+45 | check(DuplicateFinder.songProgress(pairs, done: 0) == (0, 5), "progress counts songs, not pairs: 0 of 5 before listening")
+46 | check(DuplicateFinder.songProgress(pairs, done: 1) == (1, 5), "a song is done once all its pairs are heard (b yes, a not yet)")
+47 | check(DuplicateFinder.songProgress(pairs, done: 2) == (3, 5), "after a's last pair: a, b, c done")
+   |                       `- error: type 'DuplicateFinder' has no member 'songProgress'
+48 | check(DuplicateFinder.songProgress(pairs, done: 3) == (5, 5), "all songs heard")
+49 | exit(failed ? 1 : 0)
+
+scripts/tests/duplicate-finder/main.swift:48:23: error: type 'DuplicateFinder' has no member 'songProgress'
+46 | check(DuplicateFinder.songProgress(pairs, done: 1) == (1, 5), "a song is done once all its pairs are heard (b yes, a not yet)")
+47 | check(DuplicateFinder.songProgress(pairs, done: 2) == (3, 5), "after a's last pair: a, b, c done")
+48 | check(DuplicateFinder.songProgress(pairs, done: 3) == (5, 5), "all songs heard")
+   |                       `- error: type 'DuplicateFinder' has no member 'songProgress'
+49 | exit(failed ? 1 : 0)
+50 | 
