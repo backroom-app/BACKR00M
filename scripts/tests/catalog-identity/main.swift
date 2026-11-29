@@ -109,6 +109,16 @@ expectEditions([("Album (Live)", "A", 12), ("Album", "A", 10)], kept: ["Album (L
 expectEditions([("Album (Deluxe)", "A", 20), ("Album", "A", 12), ("Album", "A", 14)], explicit: [2], kept: ["Album"], versions: [3],
                "clean and explicit sit with the deluxe")
 
+let page = Release(title: "BULLY - DELUXE", artist: "Ye", tracks: 32, explicit: true)
+let sameArtistAlbums = [("BULLY", "Ye"), ("Donda", "Ye"), ("BULLY (Live)", "Ye"), ("BULLY", "Someone Else")]
+    .map { Release(title: $0.0, artist: $0.1, tracks: 10, explicit: true) }
+let more = AlbumEditions.otherAlbums(sameArtistAlbums, besides: page, title: \.title,
+                                     artists: { [$0.artist.lowercased()] }, editionKey: AlbumEditionKey.key)
+let moreNames = more.map { "\($0.title)|\($0.artist)" }
+if moreNames != ["Donda|Ye", "BULLY (Live)|Ye", "BULLY|Someone Else"] {
+    print("FAIL More by leaves out the albums already under Other Versions: got \(moreNames)"); failures += 1
+}
+
 func expectArtist(_ name: String, _ rows: [(String?, String?)], _ want: String?, _ what: String) {
     let got = CatalogMerge.artistID(named: name, among: rows)
     if got != want { print("FAIL \(what): got \(got ?? "nil")"); failures += 1 }
