@@ -127,12 +127,14 @@ struct TileGridView<Content: View>: View {
     }
 }
 
-struct GridTile<Art: View>: View {
+struct GridTile<Art: View, Badge: View>: View {
     let title: String
     let subtitle: String?
     let side: CGFloat
     var round = false
+    var badgeWidth: CGFloat = 0
     @ViewBuilder let art: () -> Art
+    @ViewBuilder var badge: () -> Badge
 
     private static var titleSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption1).pointSize }
     private static var subtitleSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption2).pointSize }
@@ -150,11 +152,16 @@ struct GridTile<Art: View>: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 art()
-                label(title, size: Self.titleSize, weight: .medium, color: .white, centered: nil)
-                    .padding(.top, 6)
-                if let subtitle {
-                    label(subtitle, size: Self.subtitleSize, weight: .regular, color: .secondary, centered: nil)
+                HStack(alignment: .top, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        label(title, size: Self.titleSize, weight: .medium, color: .white, centered: nil)
+                        if let subtitle {
+                            label(subtitle, size: Self.subtitleSize, weight: .regular, color: .secondary, centered: nil)
+                        }
+                    }
+                    badge()
                 }
+                .padding(.top, 6)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -163,10 +170,17 @@ struct GridTile<Art: View>: View {
 
     private func label(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, centered: UIFont.Weight?) -> some View {
         let natural = (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: centered ?? .regular)]).width
-        let visible = centered != nil && natural <= side ? ceil(natural) : side
+        let room = side - badgeWidth
+        let visible = centered != nil && natural <= room ? ceil(natural) : room
         return MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: visible, repeatDelay: 40, edgeFade: 12)
             .clipped()
-            .frame(width: side, alignment: centered == nil ? .leading : .center)
+            .frame(width: room, alignment: centered == nil ? .leading : .center)
+    }
+}
+
+extension GridTile where Badge == EmptyView {
+    init(title: String, subtitle: String?, side: CGFloat, round: Bool = false, @ViewBuilder art: @escaping () -> Art) {
+        self.init(title: title, subtitle: subtitle, side: side, round: round, art: art) { EmptyView() }
     }
 }
 
