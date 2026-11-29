@@ -805,16 +805,17 @@ struct RadioView: View {
 /// finger started on, so a swipe never ends as a tap. Vertical drags fail it
 /// immediately and the scroll view scrolls as usual.
 extension View {
-    func pageSwipe(pageCount: Int, rowsSwipe: Bool = false,
+    func pageSwipe(pageCount: Int, rowsSwipe: Bool = false, onVertical: ((CGFloat, CGFloat) -> Void)? = nil,
                    onChanged: @escaping (CGFloat) -> Void, onEnded: @escaping (CGFloat) -> Void) -> some View {
         contentShape(Rectangle())
-            .gesture(HorizontalPageSwipe(pageCount: pageCount, rowsSwipe: rowsSwipe, onChanged: onChanged, onEnded: onEnded))
+            .gesture(HorizontalPageSwipe(pageCount: pageCount, rowsSwipe: rowsSwipe, onVertical: onVertical, onChanged: onChanged, onEnded: onEnded))
     }
 }
 
 struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     let pageCount: Int
     var rowsSwipe = false
+    var onVertical: ((CGFloat, CGFloat) -> Void)?
     let onChanged: (CGFloat) -> Void
     let onEnded: (CGFloat) -> Void
 
@@ -826,21 +827,28 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
         pan.delegate = context.coordinator
         context.coordinator.pageCount = pageCount
         context.coordinator.rowsSwipe = rowsSwipe
+        context.coordinator.anyDirection = onVertical != nil
         return pan
     }
 
     func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) {
         context.coordinator.pageCount = pageCount
         context.coordinator.rowsSwipe = rowsSwipe
+        context.coordinator.anyDirection = onVertical != nil
     }
 
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
         switch pan.state {
         case .began:
             TouchLog.log("page swipe action began")
+            onVertical?(pan.translation(in: pan.view).y, pan.velocity(in: pan.view).y)
             onChanged(pan.translation(in: pan.view).x)
-        case .changed: onChanged(pan.translation(in: pan.view).x)
-        case .ended: onEnded(pan.velocity(in: pan.view).x)
+        case .changed:
+            onVertical?(pan.translation(in: pan.view).y, pan.velocity(in: pan.view).y)
+            onChanged(pan.translation(in: pan.view).x)
+        case .ended:
+            onVertical?(pan.translation(in: pan.view).y, pan.velocity(in: pan.view).y)
+            onEnded(pan.velocity(in: pan.view).x)
         case .cancelled, .failed:
             TouchLog.log("page swipe \(pan.state == .failed ? "failed" : "cancelled")")
             onEnded(0)
@@ -851,10 +859,11 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var pageCount = 0
         var rowsSwipe = false
+        var anyDirection = false
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard pageCount > 1, !ReorderLock.held else { return false }
-            guard let pan = gesture as? UIPanGestureRecognizer else { return true }
+            guard !anyDirection, let pan = gesture as? UIPanGestureRecognizer else { return true }
             let v = pan.velocity(in: pan.view)
             let onRow = rowsSwipe && startsOnRow(pan)
             let began = PageSwipeStart.pagerTakes(vx: v.x, vy: v.y, onRowWithTrailingActions: onRow)
@@ -872,7 +881,7 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
 
         func gestureRecognizer(_ gesture: UIGestureRecognizer,
                                shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-            other.view is UIScrollView && other is UIPanGestureRecognizer
+            other is UIPanGestureRecognizer && (anyDirection || other.view is UIScrollView)
         }
     }
 

@@ -1,10 +1,10 @@
 #!/bin/sh
 root="${1:-$(dirname "$0")/../AppleMusicReplica}"
 hits=$(grep -rnE '\b(floatingButtonInset|buttonInset)\b' "$root" --include='*.swift' | grep -v '/MCUI/')
-rows=$(grep -rlE 'struct (FloatingUniversalButton|FloatingRowPlacement)\b' "$root" --include='*.swift')
+rows=$(grep -rlE 'struct (FloatingBottomRow|FloatingRowPlacement)\b' "$root" --include='*.swift')
 for f in $rows; do
   more=$(awk -v f="$f" '
-    /^(private |fileprivate )?struct (FloatingUniversalButton|FloatingRowPlacement)[: ]/ { inside=1 }
+    /^(private |fileprivate )?struct (FloatingBottomRow|FloatingRowPlacement)[:< ]/ { inside=1 }
     inside && /^}/ { inside=0 }
     inside && /\.(padding|safeAreaPadding|offset)\([^)]*[0-9]/ { print f ":" NR ": " $0 }
     inside && !/@State/ && /(let|var) [A-Za-z]+(: CGFloat)? *= *[0-9]/ { print f ":" NR ": " $0 }

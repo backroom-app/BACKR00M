@@ -131,6 +131,12 @@ final class MediaLibrary: ObservableObject {
     private(set) var albumIndex: LibraryAlbumIndex = .empty
     private var albumsVersion = 0
     var albumIndexIsCurrent: Bool { albumIndex.version == albumsVersion }
+    private var indexWaiters: [CheckedContinuation<Void, Never>] = []
+
+    func indexed() async {
+        guard !albumIndexIsCurrent else { return }
+        await withCheckedContinuation { indexWaiters.append($0) }
+    }
     @Published private(set) var isScanning = false {
         didSet {
             if oldValue != isScanning { LibraryState.shared.apply(.albumIndexChanged) }
@@ -259,6 +265,8 @@ final class MediaLibrary: ObservableObject {
     private func publishAlbumIndex(_ index: LibraryAlbumIndex) {
         guard index.version == albumsVersion else { return }
         albumIndex = index
+        indexWaiters.forEach { $0.resume() }
+        indexWaiters = []
         LibraryState.shared.apply(.albumIndexChanged)
     }
 

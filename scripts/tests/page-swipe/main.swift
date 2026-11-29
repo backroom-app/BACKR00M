@@ -75,6 +75,14 @@ expect(edgeDrag(-400, index: 1, count: 2) == 0 ? 1 : 0, 1,
        "on the last version a long drag past the end does not move the page at all")
 expect(edgeDrag(20, index: 0, count: 2) == 0 ? 1 : 0, 1, "a short drag at the end does not move the page either")
 expect(edgeDrag(-200, index: 0, count: 2) == -200 ? 1 : 0, 1, "toward the version that exists the page follows the finger")
+expect(CardSwipe.sideways(80, 20) == 80 ? 1 : 0, 1, "a mostly sideways card drag counts toward keep or archive")
+expect(CardSwipe.sideways(-90, 60) == -90 ? 1 : 0, 1, "a leftward card drag counts toward archive")
+expect(CardSwipe.sideways(70, 200) == 0 ? 1 : 0, 1, "a mostly vertical card drag decides nothing and springs back")
+var vertical = PageSwipeDrag()
+vertical.pageWidth = 300
+_ = vertical.changed(CardSwipe.sideways(70, 200), index: 1, count: 3)
+expect(vertical.ended(velocity: CardSwipe.sideways(500, 900), index: 1, count: 3).target, 1,
+       "a downward flick with some sideways drift keeps the card where it is")
 caughtWhereSeen()
 releaseIsSeamless()
 flickCarriesSpeed()

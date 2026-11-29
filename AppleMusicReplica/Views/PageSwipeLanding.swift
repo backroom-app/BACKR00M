@@ -61,6 +61,12 @@ enum PageSwipeStart {
     }
 }
 
+enum CardSwipe {
+    static func sideways(_ x: CGFloat, _ y: CGFloat) -> CGFloat {
+        abs(x) > abs(y) ? x : 0
+    }
+}
+
 struct PageSwipeDrag {
     var dragX: CGFloat = 0
     var pageWidth: CGFloat = 390
