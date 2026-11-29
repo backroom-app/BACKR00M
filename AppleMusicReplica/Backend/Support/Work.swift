@@ -2,6 +2,7 @@ import Foundation
 
 enum Work {
     static let io = Lane("backroom.io")
+    static var mainOperations: OperationQueue { .main }
 
     final class Lane: Sendable {
         let queue: DispatchQueue
