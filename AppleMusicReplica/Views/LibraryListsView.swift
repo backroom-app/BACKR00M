@@ -807,8 +807,8 @@ struct LocalArtistCatalogView: View {
                             .foregroundStyle(.white)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        if let duration = track.duration, duration > 0 {
-                            Text(String(format: "%d:%02d", Int(duration) / 60, Int(duration) % 60))
+                        if let length = SongLength.text(track.duration) {
+                            Text(length)
                                 .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)

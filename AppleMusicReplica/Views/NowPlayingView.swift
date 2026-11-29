@@ -1837,7 +1837,7 @@ private struct PlaybackBarRow: View {
                 // two labels can never grow toward each other and visually
                 // collide mid-row. Tops are pinned so the bar-to-text gap stays
                 // exactly 5.73 in both states — nothing ever grows up into it.
-                Text(clockString(displayTime))
+                Text(SongLength.clock(displayTime))
                     .font(.system(size: 12, weight: .semibold))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -1855,7 +1855,7 @@ private struct PlaybackBarRow: View {
                     .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
                     .frame(height: 14.133, alignment: .top)
                 Spacer()
-                Text("\u{2212}\(clockString(max(0, duration - displayTime)))")
+                Text("\u{2212}\(SongLength.clock(max(0, duration - displayTime)))")
                     .font(.system(size: 12, weight: .semibold))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -1894,11 +1894,6 @@ private struct PlaybackBarRow: View {
             guard !isScrubbing else { return } // grabbed again before it settled
             scrub = nil // live position (already at the snapped seek) takes over
         }
-    }
-
-    private func clockString(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
     }
 }
 
