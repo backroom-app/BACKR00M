@@ -104,7 +104,7 @@ struct SwipePager<Page: View>: View {
             }
         }
         .tabBarFollowsShownPage(page)
-        .pageSwipe(pageCount: count, onChanged: swipeChanged, onEnded: swipeEnded)
+        .pageSwipe(pageCount: count, rowsSwipe: cards, onChanged: swipeChanged, onEnded: swipeEnded)
         .overlay {
             if dots && count > 1 { StatsPageDots(count: count, index: swipe.pending ?? page) }
         }
