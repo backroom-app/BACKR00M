@@ -386,7 +386,6 @@
 		F8DE298E69E48C2088211B1B /* NowPlayingArtworkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D63D45B8D43CB01FAA5C60AA /* NowPlayingArtworkTests.swift */; };
 		F8EACFFF3AF120A6D8E4D1E8 /* TrackOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1888646972B246B72743B37D /* TrackOrder.swift */; };
 		F9D9F3407F0E8D48784F1091 /* MCUINowPlayingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1242D9F0FE8236689C73F82 /* MCUINowPlayingViewController.swift */; };
-		FA2826DBB660CAA94323CDF1 /* DebugEraStaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */; };
 		FA519865F72FCA91AE56B4D8 /* SettingsPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C80804A8E4860C450FC6D3 /* SettingsPreviewTests.swift */; };
 		FA7C19A93C3721003A3C5B52 /* MCUIMiniBarParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01BFD7FC0A869F0CDB79BEA5 /* MCUIMiniBarParts.swift */; };
 		FC254570B731F9BDF27DB39F /* MCUIVideoOutputArtworkTreatment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004C5BB8E66A582C0A1A03D9 /* MCUIVideoOutputArtworkTreatment.swift */; };
@@ -558,7 +557,6 @@
 		495AE0C5901E5D8B5B9151B8 /* ImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStore.swift; sourceTree = "<group>"; };
 		4A28B209D28261623D60D886 /* UniversalButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniversalButton.swift; sourceTree = "<group>"; };
 		4AD192D62FEA3867876075A3 /* ListenClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenClockTests.swift; sourceTree = "<group>"; };
-		4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugEraStaging.swift; sourceTree = "<group>"; };
 		4C376132256909F1DDEE6C71 /* LatestVersionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestVersionTests.swift; sourceTree = "<group>"; };
 		4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParsingTests.swift; sourceTree = "<group>"; };
 		4D7EAC6863F2E054E57B04BE /* MCUINowPlayingQueueStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUINowPlayingQueueStyle.swift; sourceTree = "<group>"; };
@@ -898,7 +896,6 @@
 				6942B3AC8483C058B20018B8 /* ArchiveView.swift */,
 				6080EF9E1F8CD01621E5C3E6 /* ArtworkManagerView.swift */,
 				EBD609DC88A2AA2793C8CF2B /* BackendSettingsView.swift */,
-				4B5C882F6B4A340325CF4A6A /* DebugEraStaging.swift */,
 				ABE297D44AEECD7FC00F8D4C /* DirectoryListingView.swift */,
 				BB0AB65522E34F7D102B7F63 /* LegalView.swift */,
 				A985DB7F99C5C07204D0653E /* RoadmapView.swift */,
@@ -1711,7 +1708,6 @@
 				EF43A41B3341F04BF899FED0 /* CreateView.swift in Sources */,
 				BD8FD609EB76C4D14AECEC21 /* CredentialsFile.swift in Sources */,
 				F31557032CC709B1785C1784 /* DatabaseStore.swift in Sources */,
-				FA2826DBB660CAA94323CDF1 /* DebugEraStaging.swift in Sources */,
 				331CC20029712B27F2184071 /* DebugSnapshot.swift in Sources */,
 				5292933CDF22457354B79951 /* DirectoryListingView.swift in Sources */,
 				A19D63B97A35EBFBA488BCFA /* DiskSpace.swift in Sources */,
