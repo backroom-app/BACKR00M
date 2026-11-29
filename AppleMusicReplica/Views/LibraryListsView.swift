@@ -447,12 +447,8 @@ struct LibraryAlbumLabels: View {
                             .disabled(true)
                     } else {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(album.title)
-                                .font(.system(size: 13 * labelScale, weight: .medium))
-                                .foregroundStyle(.white)
-                            Text(album.artistName)
-                                .font(.system(size: 13 * labelScale))
-                                .foregroundStyle(Palette.gridSubtitle)
+                            FittedMarquee(text: album.title, size: 13 * labelScale, weight: .medium, color: .white)
+                            FittedMarquee(text: album.artistName, size: 13 * labelScale, weight: .regular, color: Palette.gridSubtitle)
                                 .padding(.top, 2)
                         }
                     }
