@@ -78,7 +78,7 @@ struct SwipePager<Page: View>: View {
 
     private func holdMidSwipeForCapture() {
         #if DEBUG
-        let share = LaunchHooks.double("AMR_HOLD_PAGER")
+        let share = Double(ProcessInfo.processInfo.environment["AMR_HOLD_PAGER"] ?? "") ?? 0
         guard cards, share > 0, !swipe.dragging, swipe.drag.pageWidth > 0 else { return }
         swipeChanged(-swipe.drag.pageWidth * share)
         #endif
