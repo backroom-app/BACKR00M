@@ -50,6 +50,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_ONBOARDING=1` (Debug) | Shows the first-launch onboarding on every launch, even after it was completed. | OnboardingView.swift (`shouldShow`) |
 | `AMR_TOUR=1` (Debug) | Starts the guided tour 2 s after launch (when onboarding isn't showing). | Tour.swift (`TourController.forcedAtLaunch`) |
 | `AMR_TAB=home\|radio\|library\|search` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
+| `AMR_HOME_PAGE=library\|social\|settings` | Opens the Library tab on that page (Social exists only in Debug). | LaunchHooks.swift (`homePage`) |
 | `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | BackroomApp.swift (`LaunchProbe`) |
 | `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
 | `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | Views/SearchView.swift |

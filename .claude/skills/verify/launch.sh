@@ -6,7 +6,7 @@ if [ "${AMR_OK_TO_RELAUNCH:-0}" != "1" ]; then
   exit 2
 fi
 declare -a envs
-for v in AMR_TAB AMR_AUTOALBUM AMR_PLAYTEST AMR_SEARCHTEST AMR_STALLS; do
+for v in AMR_TAB AMR_HOME_PAGE AMR_AUTOALBUM AMR_PLAYTEST AMR_SEARCHTEST AMR_STALLS; do
   [ -n "${!v:-}" ] && export "DEVICECTL_CHILD_$v=${!v}"
 done
 xcrun devicectl device process launch --device "$DEVICE" --terminate-existing "$BUNDLE"
