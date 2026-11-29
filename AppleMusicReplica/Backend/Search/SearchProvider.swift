@@ -92,7 +92,8 @@ struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
     }
 
     static func editions(_ albums: [OnlineAlbum]) -> [OnlineAlbum] {
-        let distinct = AlbumEditions.distinct(albums, title: \.title, artist: \.artistName, isExplicit: \.isExplicit)
+        let distinct = AlbumEditions.distinct(albums, title: \.title, artist: \.artistName, isExplicit: \.isExplicit,
+                                              source: \.provider.rawValue)
         return AlbumEditions.group(distinct, title: \.title, artists: { LibraryAlbumIndex.artistKeys($0.artistName) },
                                    trackCount: \.trackCount, id: \.id, editionKey: AlbumEditionKey.key).map { list in
             var kept = list[0]

@@ -71,8 +71,11 @@ expect(CatalogMerge.guestCreditBase(of: "Kanye West", among: bullyCredits) ?? "n
 expect(CatalogMerge.guestCreditBase(of: "Someone Else & Kanye West", among: bullyCredits) ?? "none", "none", "a guest spot by the lead artist is another album")
 
 typealias Release = (title: String, artist: String, tracks: Int?, explicit: Bool)
-func editions(_ list: [Release]) -> [[Release]] {
-    let distinct = AlbumEditions.distinct(list, title: \.title, artist: \.artist, isExplicit: \.explicit)
+func editions(_ list: [Release], sources: [String]? = nil) -> [[Release]] {
+    let source = Dictionary(uniqueKeysWithValues: list.indices.map { ("\(list[$0].title)|\(list[$0].tracks ?? 0)|\($0)", sources?[$0] ?? "s\($0)") })
+    let tagged = list.indices.map { (list[$0], "\(list[$0].title)|\(list[$0].tracks ?? 0)|\($0)") }
+    let distinct = AlbumEditions.distinct(tagged, title: \.0.title, artist: \.0.artist, isExplicit: \.0.explicit,
+                                          source: { source[$0.1] ?? "" }).map(\.0)
     return AlbumEditions.group(distinct, title: \.title, artists: { [$0.artist.lowercased()] }, trackCount: \.tracks,
                                id: { "\($0.title)\($0.explicit)" }, editionKey: AlbumEditionKey.key)
 }
@@ -90,12 +93,30 @@ expectEditions([("eternal sunshine (slightly deluxe)", "Ariana Grande", 17), ("e
 expectEditions([("BULLY", "Ye", 17), ("BULLY", "Ye", 17), ("BULLY - DELUXE", "Ye", 24)], kept: ["BULLY"], versions: [2],
                "the same edition from two sources counts once")
 expectEditions([("Album", "A", 12), ("Album", "A", 12)], kept: ["Album"], versions: [1], "one edition has no versions")
+let sameTitle = editions([("BULLY", "Ye", 18, true), ("BULLY", "Ye", 4, true), ("BULLY - DELUXE", "Ye", 32, true)],
+                         sources: ["itunes", "itunes", "itunes"])
+if sameTitle.map(\.count) != [3] {
+    print("FAIL one store's two albums with the same title both stay: got \(sameTitle.map(\.count))"); failures += 1
+}
+let crossSource = editions([("BULLY", "Ye", 18, true), ("BULLY", "Ye", 18, true)], sources: ["itunes", "spotify"])
+if crossSource.map(\.count) != [1] {
+    print("FAIL the same album from two stores counts once: got \(crossSource.map(\.count))"); failures += 1
+}
 expectEditions([("Album", "A", 12), ("Album", "B", 10)], kept: ["Album", "Album"], versions: [1, 1],
                "another artist is another album")
 expectEditions([("Album (Live)", "A", 12), ("Album", "A", 10)], kept: ["Album (Live)", "Album"], versions: [1, 1],
                "a live album stays its own row")
 expectEditions([("Album (Deluxe)", "A", 20), ("Album", "A", 12), ("Album", "A", 14)], explicit: [2], kept: ["Album"], versions: [3],
                "clean and explicit sit with the deluxe")
+
+func expectArtist(_ name: String, _ rows: [(String?, String?)], _ want: String?, _ what: String) {
+    let got = CatalogMerge.artistID(named: name, among: rows)
+    if got != want { print("FAIL \(what): got \(got ?? "nil")"); failures += 1 }
+}
+expectArtist("Kanye West", [("1", "Kanye West Tribute"), ("2715720", "Kanye West")], "2715720", "the artist page is the one with the same name")
+expectArtist("Beyonce", [("9", "Beyoncé")], "9", "accents don't matter when finding the artist page")
+expectArtist("Ye", [("1", "Kanye West Tribute")], nil, "no artist page when no name matches")
+expectArtist("A$AP Rocky", [(nil, "A$AP Rocky"), ("25", "a$ap rocky")], "25", "rows without an id are skipped")
 
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: catalog identity")
