@@ -23,13 +23,12 @@ final class PlaybackResolver {
 
     private let matches = Store<String, MediaItem>(StorePolicy(
         name: "ResolvedMatches",
-        version: PlaybackResolver.matchRulesVersion,
+        version: RecordingPick.rulesVersion,
         memoryLimit: 400,
         isFresh: { _, _ in true },
         discardAfter: 365 * 24 * 60 * 60
     ))
     private let registry = ModuleRegistry.shared
-    private nonisolated static let matchRulesVersion = 4
 
     private init() {}
 
@@ -99,6 +98,9 @@ final class PlaybackResolver {
                          via module: ModuleInfo) async throws -> MediaItem {
         switch candidate.source {
         case .localFile, .moduleTrack, .createTrack:
+            let other = RecordingPick.Song(title: candidate.title, artist: candidate.artistName,
+                                           album: candidate.albumTitle, duration: candidate.duration)
+            guard !RecordingPick.otherVersion(Self.song(display), other) else { throw ResolveError.noMatch }
             return Self.rebadge(candidate, as: display)
         case .catalogTrack:
             // Apple and Deezer rows hold only a 30-second preview; find the
@@ -125,9 +127,11 @@ final class PlaybackResolver {
     private func resolveViaModule(_ item: MediaItem, module: ModuleInfo) async throws -> MediaItem {
         let query = "\(item.artistName) \(item.title)"
         let tracks = try await registry.tracks(query: query, module: module, limit: 8)
-        guard let match = bestMatch(for: item, in: tracks) else {
+        guard let found = pick(for: item, in: tracks) else {
             throw ResolveError.noMatch
         }
+        let match = tracks[found.index]
+        Self.logVersion(item, match, found)
 
         let resolved = MediaItem(
             id: item.id,
@@ -144,62 +148,27 @@ final class PlaybackResolver {
         return resolved
     }
 
-    private static let versionNoise = CatalogMerge.otherVersionWords.union([
-        "lyric", "lyrics", "reaction", "tutorial", "edit", "mix", "teaser", "trailer",
-    ])
+    private static func song(_ item: MediaItem) -> RecordingPick.Song {
+        RecordingPick.Song(title: item.title, artist: item.artistName,
+                           album: item.albumTitle, duration: item.duration)
+    }
 
-    private static let stopWords: Set<String> = [
-        "the", "a", "an", "and", "of", "feat", "ft", "featuring", "with",
-        "official", "video", "audio", "hd", "hq", "mv", "topic", "provided",
-        "auto", "generated", "by", "records", "music",
-    ]
+    private static func logVersion(_ item: MediaItem, _ match: ModuleTrack, _ pick: RecordingPick.Result) {
+        let verdict = pick.ownVersion ? "own version"
+            : pick.audios == 1 ? "ONLY ONE AUDIO at the source, not proven to be this version"
+            : "NO UPLOAD OF THIS VERSION among \(pick.audios), not proven to be this version"
+        TouchLog.log("version audio \(item.id) \"\(item.title)\" [\(item.albumTitle ?? "-") \(Int(item.duration ?? 0))s] "
+            + "uses \(match.id) [\(match.albumTitle ?? "-") \(Int(match.duration ?? 0))s]: \(verdict)")
+    }
 
     func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack? {
-        var best: (track: ModuleTrack, score: Int)?
-        let queryTitle = wanted(item.title)
-        for candidate in candidates
-        where (queryTitle.isEmpty || !queryTitle.isDisjoint(with: words(candidate.title)))
-            && sharesArtist(catalog: item, candidate: candidate) {
-            let score = matchScore(catalog: item, candidate: candidate)
-            if score > (best?.score ?? Int.min) {
-                best = (candidate, score)
-            }
+        pick(for: item, in: candidates).map { candidates[$0.index] }
+    }
+
+    private func pick(for item: MediaItem, in candidates: [ModuleTrack]) -> RecordingPick.Result? {
+        let songs = candidates.map {
+            RecordingPick.Song(title: $0.title, artist: $0.artistName, album: $0.albumTitle, duration: $0.duration)
         }
-        guard let best, best.score >= 3 else { return nil }
-        return best.track
-    }
-
-    private func sharesArtist(catalog item: MediaItem, candidate: ModuleTrack) -> Bool {
-        let leadArtist = wanted(item.primaryArtistName)
-        guard !leadArtist.isEmpty else { return true }
-        return leadArtist.isSubset(of: words(candidate.artistName).union(words(candidate.title)))
-    }
-
-    private func matchScore(catalog item: MediaItem, candidate: ModuleTrack) -> Int {
-        let queryTitle = wanted(item.title)
-        let queryArtist = wanted(item.artistName)
-        let candidateTitle = words(candidate.title)
-        let candidateArtist = words(candidate.artistName)
-
-        var score = 0
-        score += queryTitle.intersection(candidateTitle).count
-        score += queryArtist.intersection(candidateArtist.union(candidateTitle)).count * 2
-
-        let queried = queryTitle.union(queryArtist)
-        for word in candidateTitle where Self.versionNoise.contains(word) && !queried.contains(word) {
-            score -= 3
-        }
-        return score
-    }
-
-    private func words(_ text: String) -> Set<String> {
-        let lowered = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-        return Set(lowered.split { !$0.isLetter && !$0.isNumber }.map(String.init))
-    }
-
-    private func wanted(_ text: String) -> Set<String> {
-        let all = words(text)
-        let kept = all.subtracting(Self.stopWords)
-        return kept.isEmpty ? all : kept
+        return RecordingPick.pick(Self.song(item), from: songs)
     }
 }
