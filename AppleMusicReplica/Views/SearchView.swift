@@ -144,12 +144,21 @@ struct SearchView: View {
             apply(newValue)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            guard edgeHeldGlass == nil, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             keyboardTop = frame.minY
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            #if DEBUG
+            FrameHitchMeter.shared.note("keyboard will hide")
+            #endif
+            guard edgeHeldGlass == nil else { return }
             keyboardTop = .infinity
         }
+        #if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
+            FrameHitchMeter.shared.note("keyboard did hide")
+        }
+        #endif
         .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil }
         .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
             guard scope == .lyrics, lyricIndex == nil else { return }
@@ -413,8 +422,10 @@ struct SearchView: View {
         )
     }
 
+    private var layoutFocused: Bool { edgeHeldGlass?.keyboardUp ?? searchFocused }
+
     private var glassRoom: Double {
-        max(0, searchFocused ? availableHeight : min(availableHeight, miniBarTop - contentTop - 12))
+        max(0, layoutFocused ? availableHeight : min(availableHeight, miniBarTop - contentTop - 12))
     }
 
     private var noResultsHeight: Double {
@@ -422,7 +433,7 @@ struct SearchView: View {
         return max(76, bottom - fieldHeight)
     }
 
-    private var keyboardShown: Bool { searchFocused && keyboardTop.isFinite }
+    private var keyboardShown: Bool { layoutFocused && keyboardTop.isFinite }
 
     private var switcherBottom: Double {
         keyboardShown ? keyboardTop - contentTop - 8 : glassRoom
@@ -598,7 +609,7 @@ struct SearchView: View {
     }
 
     private var keyboardOverlap: Double {
-        searchFocused ? max(0, glassBottom - (keyboardTop - switcherHeight - 10)) : 0
+        layoutFocused ? max(0, glassBottom - (keyboardTop - switcherHeight - 10)) : 0
     }
 
     private func resultsList(height: Double, scrolls: Bool) -> some View {
@@ -698,7 +709,12 @@ struct SearchView: View {
                 #endif
                 edgeHeldGlass = glassInput
                 keyboardUpBeforeEdge = keyboardTop.isFinite
-                if keyboardUpBeforeEdge { hideKeyboard() }
+                if keyboardUpBeforeEdge {
+                    hideKeyboard()
+                    #if DEBUG
+                    FrameHitchMeter.shared.note("keyboard hide returned")
+                    #endif
+                }
             } else if dy > abs(dx), !fromEdge || dy > abs(dx) * 2, resultsAtTop {
                 pulling = .down
             } else {
