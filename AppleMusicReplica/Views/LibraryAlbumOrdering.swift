@@ -32,36 +32,32 @@ struct LibraryAlbumsTools: View {
 
     @ViewBuilder
     private var tools: some View {
-        HStack(spacing: 18) {
-            Menu {
-                ForEach(AlbumSort.allCases) { option in
-                    Button {
-                        withAnimation(.smooth(duration: 0.45)) { choice = choice.tapped(option) }
-                    } label: {
-                        if option == choice.sort {
-                            Label(option.label, systemImage: choice.arrowSymbol)
-                        } else {
-                            Text(option.label)
-                        }
+        TopBarMenu(systemName: "arrow.up.arrow.down", label: "Sort") {
+            ForEach(AlbumSort.allCases) { option in
+                Button {
+                    withAnimation(.smooth(duration: 0.45)) { choice = choice.tapped(option) }
+                } label: {
+                    if option == choice.sort {
+                        Label(option.label, systemImage: choice.arrowSymbol)
+                    } else {
+                        Text(option.label)
                     }
                 }
-            } label: {
-                HeaderTrailingGlyph(systemName: "arrow.up.arrow.down")
             }
-            .menuActionDismissBehavior(.disabled)
-            .sensoryFeedback(.selection, trigger: choice)
-            .plainMenuTint()
-            .opacity(editing ? 0.3 : 1)
-            .disabled(editing)
-            HeaderTrailingIcon(systemName: editing ? "checkmark" : "pencil") {
-                if editing {
-                    editing = false
-                } else {
-                    onBeginEditing()
-                    editing = true
-                }
-                TouchLog.log("library album edit \(editing ? "began" : "ended")")
+        }
+        .menuActionDismissBehavior(.disabled)
+        .sensoryFeedback(.selection, trigger: choice)
+        .plainMenuTint()
+        .opacity(editing ? 0.3 : 1)
+        .disabled(editing)
+        TopBarButton(systemName: editing ? "checkmark" : "pencil", label: editing ? "Finish Editing" : "Edit") {
+            if editing {
+                editing = false
+            } else {
+                onBeginEditing()
+                editing = true
             }
+            TouchLog.log("library album edit \(editing ? "began" : "ended")")
         }
     }
 }

@@ -30,5 +30,12 @@ expect(ids(LibraryPinList.moving(album, to: 99, in: pins)), ["playlist:p1", "art
 expect(ids(LibraryPinList.pinning(LibraryPin(kind: .album, key: "new"), in: pins, at: 1)), ["album:a1", "album:new", "playlist:p1", "artist:Lizzo: Live"], "drop into a spot pins it there")
 expect(ids(LibraryPinList.keeping(pins) { $0.kind != .playlist }), ["album:a1", "artist:Lizzo: Live"], "pins whose item is gone are dropped")
 
+expect(ids(LibraryPinList.dropping(["playlist:p9"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "playlist:p9"], "a drop anywhere on the drop box pins it last")
+expect(ids(LibraryPinList.dropping(["junk", "artist:Ye"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "artist:Ye"], "a drop pins the first item it can read")
+expect(ids(LibraryPinList.dropping(["album:a1"], in: pins)), ids(pins), "dropping something already pinned changes nothing")
+expect(ids(LibraryPinList.dropping(["album:more"], in: full)), ids(full), "a drop on a full list changes nothing")
+if LibraryPinList.accepts(["song:s1"], in: pins) { print("FAIL a song drop is accepted"); failures += 1 }
+if !LibraryPinList.accepts(["album:b2"], in: pins) { print("FAIL an album drop is refused"); failures += 1 }
+
 if failures > 0 { exit(1) }
 print("library pins: ok")

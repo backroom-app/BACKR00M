@@ -1,0 +1,14 @@
+#!/bin/zsh
+cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
+root=${1:-AppleMusicReplica}
+baseline=${0:A:h}/top-bar-one-button.baseline
+current=$(grep -rnE 'HeaderTrailingIcon\(|HeaderTrailingGlyph\(|\.circularEllipsisChrome\(\)' "$root" --include='*.swift' \
+  | grep -v '/ToolbarChrome.swift:' | sed -E 's/^([^:]+):[0-9]+:[[:space:]]*/\1: /' | sort -u)
+new=$(comm -13 <(sort -u "$baseline" 2>/dev/null) <(print -r -- "$current") | grep -v '^$')
+if [[ -n "$new" ]]; then
+  print -r -- "Top-bar buttons are TopBarButton / TopBarMenu (ToolbarChrome.swift), sized by the system like the Stats tab: no hand-sized glass (HeaderTrailingIcon, HeaderTrailingGlyph, circularEllipsisChrome)."
+  print -r -- "$new"; exit 1
+fi
+for f in Views/RadioView.swift Views/LibraryView.swift Views/LibraryAlbumOrdering.swift; do
+  grep -q 'TopBarButton(' "$root/$f" || { print -r -- "$f: its top-bar buttons must use TopBarButton, like Stats."; exit 1 }
+done

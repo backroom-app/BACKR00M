@@ -31,6 +31,13 @@ final class LibraryPins: ObservableObject {
         save(LibraryPinList.decode(ids))
     }
 
+    func drop(_ payloads: [String]) -> Bool {
+        let next = LibraryPinList.dropping(payloads, in: pins)
+        guard next != pins else { return false }
+        save(next)
+        return true
+    }
+
     private func save(_ next: [LibraryPin]) {
         guard next != pins else { return }
         withAnimation(.smooth(duration: 0.3)) { pins = next }
