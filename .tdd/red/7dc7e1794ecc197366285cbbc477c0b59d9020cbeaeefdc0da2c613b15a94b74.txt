@@ -1,0 +1,10 @@
+test: scripts/tests/top-bar-one-button.test.sh
+time: 2026-11-29T07:31:04Z
+head: 5dde32b05c70ebc8d97492de2186fce1df09157a
+exit: 1
+failure:
+Top-bar buttons are TopBarButton / TopBarMenu (ToolbarChrome.swift), sized by the system like the Stats tab: no hand-sized glass (HeaderTrailingIcon, HeaderTrailingGlyph, circularEllipsisChrome).
+AppleMusicReplica/Views/LibraryAlbumOrdering.swift: HeaderTrailingGlyph(systemName: "arrow.up.arrow.down")
+AppleMusicReplica/Views/LibraryAlbumOrdering.swift: HeaderTrailingIcon(systemName: editing ? "checkmark" : "pencil") {
+AppleMusicReplica/Views/LibraryView.swift: .circularEllipsisChrome()
+top bar buttons: the app breaks the rule

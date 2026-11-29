@@ -152,7 +152,7 @@ struct LibrarySongsView: View {
                 List {
                     ForEach(items) { song in
                         Button { play(song) } label: {
-                            songRow(song)
+                            LibrarySongRow(song: song)
                         }
                         .buttonStyle(.plain)
                         .contextMenu {
@@ -173,14 +173,12 @@ struct LibrarySongsView: View {
                 .plainMenuTint()
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
+                        TopBarMenu(systemName: "arrow.up.arrow.down", label: "Sort") {
                             Picker("Sort By", selection: $sortRaw) {
                                 ForEach(Sort.allCases) { option in
                                     Text(option.label).tag(option.rawValue)
                                 }
                             }
-                        } label: {
-                            Image(systemName: "arrow.up.arrow.down")
                         }
                     }
                 }
@@ -204,36 +202,6 @@ struct LibrarySongsView: View {
         // user is looking at.
         let queue = items
         Task { try? await player.play(song, queue: queue) }
-    }
-
-    private func songRow(_ song: MediaItem) -> some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: song.artworkURL, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 7) {
-                    Text(song.displayTitle).foregroundStyle(.white).lineLimit(1)
-                    if song.isExplicit {
-                        Text("E")
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(.white.opacity(0.55))
-                            .padding(2)
-                            .background(RoundedRectangle(cornerRadius: 2.5).fill(.white.opacity(0.16)))
-                    }
-                }
-                Text(song.displayArtist)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            if let duration = song.duration {
-                Text(duration == 0 ? "" : String(format: "%d:%02d", Int(duration) / 60, Int(duration) % 60))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 3)
-        .contentShape(Rectangle())
     }
 }
 
@@ -415,7 +383,7 @@ struct LibraryAlbumsView: View {
         .albumMergeAlert($pendingMerge)
         .sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 LibraryAlbumsTools(choice: albumSort, editing: $editing, onBeginEditing: {
                     albumOrderRaw = AlbumOrder.encode(shownAlbums.map(\.id))
                     albumSortRaw = AlbumSort.custom.rawValue

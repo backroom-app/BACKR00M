@@ -4,6 +4,12 @@ import TipKit
 struct PagerProgress: Equatable {
     var neighbor: Int?
     var fraction: CGFloat = 0
+
+    func blend(on page: Int, _ value: (Int) -> CGFloat) -> CGFloat {
+        let here = value(page)
+        guard let neighbor else { return here }
+        return here + (value(neighbor) - here) * fraction
+    }
 }
 
 private final class PagerHeight {
