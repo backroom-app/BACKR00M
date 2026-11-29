@@ -207,7 +207,7 @@ final class AlbumZoomGrid {
     private func makeHost(_ album: LocalAlbum, nav: UINavigationController, builtBeforeOpen: Bool = false) -> AlbumPageHost {
         let id = album.id
         let title = album.title
-        let page = LocalAlbumView(album: album)
+        let page = AlbumVersionsPage(album: album)
             .environment(\.albumBuiltBeforeOpen, builtBeforeOpen)
             .onAppear { LaunchProbe.signposter.emitEvent("album push started") }
             .onAppear {

@@ -16,6 +16,7 @@ struct SwipePager<Page: View>: View {
     @Binding var page: Int
     var enabled = true
     var dots = false
+    var cards = false
     var onProgress: (PagerProgress) -> Void = { _ in }
     var onSlide: (PageTitleSwipe.Slide) -> Void = { _ in }
     @ViewBuilder let content: (Int) -> Page
@@ -74,9 +75,15 @@ struct SwipePager<Page: View>: View {
     var body: some View {
         ZStack {
             ForEach(builtPages, id: \.self) { index in
-                content(index)
-                    .allowsHitTesting(index == page)
-                    .pageSwipeShift(swipe, side: CGFloat(index - page))
+                if cards {
+                    content(index)
+                        .allowsHitTesting(index == page)
+                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page)))
+                } else {
+                    content(index)
+                        .allowsHitTesting(index == page)
+                        .pageSwipeShift(swipe, side: CGFloat(index - page))
+                }
             }
         }
         .clipShape(SidesOnlyClip())
@@ -196,6 +203,46 @@ struct PageSwipeShift: ViewModifier {
 extension View {
     func pageSwipeShift(_ state: PageSwipeState, side: CGFloat = 0) -> some View {
         modifier(PageSwipeShift(state: state, side: side))
+    }
+}
+
+struct PageCard: ViewModifier {
+    let drag: PageSwipeDrag
+    let side: CGFloat
+
+    static let scale: CGFloat = 0.71
+    static let gap: CGFloat = 28
+    static let corner: CGFloat = 44
+    static let shrinkAt: CGFloat = 0.08
+
+    static func shrink(progress: CGFloat) -> CGFloat {
+        let fromRest = min(abs(progress), abs(1 - abs(progress)))
+        return min(1, fromRest / shrinkAt)
+    }
+
+    @State private var insets = EdgeInsets()
+
+    func body(content: Content) -> some View {
+        let width = drag.pageWidth
+        let progress = width > 0 ? drag.dragX / width : 0
+        let shrink = Self.shrink(progress: progress)
+        let spacing = width * (1 - shrink) + (width * Self.scale + Self.gap) * shrink
+        content
+            .clipShape(shrink > 0 ? AnyShape(CardShape(radius: Self.corner * shrink, outset: insets)) : AnyShape(SidesOnlyClip()))
+            .scaleEffect(1 - (1 - Self.scale) * shrink)
+            .offset(x: (progress + side) * spacing)
+            .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { insets = $0 }
+    }
+}
+
+struct CardShape: Shape {
+    let radius: CGFloat
+    let outset: EdgeInsets
+
+    func path(in rect: CGRect) -> Path {
+        let card = CGRect(x: rect.minX, y: rect.minY - outset.top, width: rect.width,
+                          height: rect.height + outset.top + outset.bottom)
+        return Path(roundedRect: card, cornerRadius: radius, style: .continuous)
     }
 }
 

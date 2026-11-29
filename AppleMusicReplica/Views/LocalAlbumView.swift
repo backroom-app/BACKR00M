@@ -33,6 +33,7 @@ final class LocalAlbumPageModel: ObservableObject {
     @Published private(set) var deletable: [MediaItem]?
     private(set) var tracksRevision = 0
     private var album: LocalAlbum
+    private var onlyTracks: Set<String>?
     private var parts: Parts
     private var facts: AppleSearchSuggestions.AlbumFacts?
     private var quality: AlbumQuality?
@@ -46,12 +47,13 @@ final class LocalAlbumPageModel: ObservableObject {
     let drawGeneration = 0
     #endif
 
-    init(album: LocalAlbum) {
+    init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
         let started = CFAbsoluteTimeGetCurrent()
         let library = MediaLibrary.shared
-        let parts = Self.parts(album: album, library: library)
+        let parts = Self.parts(album: album, only: onlyTracks, library: library)
         let quality = Self.timed("quality") { AlbumQualityScanner.cached(parts.tracks) }
         self.album = album
+        self.onlyTracks = onlyTracks
         self.parts = parts
         self.quality = quality
         self.snapshot = Self.compose(parts, facts: nil, quality: quality)
@@ -79,7 +81,7 @@ final class LocalAlbumPageModel: ObservableObject {
         guard heldWhileClosed else { return }
         heldWhileClosed = false
         let started = CFAbsoluteTimeGetCurrent()
-        let next = Self.parts(album: album, library: .shared)
+        let next = Self.parts(album: album, only: onlyTracks, library: .shared)
         parts = next
         apply(Self.compose(next, facts: facts, quality: quality))
         Self.logBuild("caught up on reopen", since: started)
@@ -98,7 +100,7 @@ final class LocalAlbumPageModel: ObservableObject {
         if let newAlbum { album = newAlbum }
         guard !holdWhileClosed() else { return }
         let started = CFAbsoluteTimeGetCurrent()
-        let next = Self.parts(album: album, library: .shared)
+        let next = Self.parts(album: album, only: onlyTracks, library: .shared)
         guard next != parts else {
             #if DEBUG
             TouchLog.log("album build skipped unchanged \(Self.ms(since: started))")
@@ -108,6 +110,12 @@ final class LocalAlbumPageModel: ObservableObject {
         parts = next
         apply(Self.compose(next, facts: facts, quality: quality))
         Self.logBuild("library changed", since: started)
+    }
+
+    func show(only tracks: Set<String>?) {
+        guard tracks != onlyTracks else { return }
+        onlyTracks = tracks
+        refresh()
     }
 
     func logFirstBody() {
@@ -166,13 +174,14 @@ final class LocalAlbumPageModel: ObservableObject {
         snapshot = next
     }
 
-    private static func parts(album: LocalAlbum, library: MediaLibrary) -> Parts {
+    private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary) -> Parts {
         let index = library.albumIndex
-        let currentAlbum = timed("lookup") {
+        let found = timed("lookup") {
             (library.albumIndexIsCurrent ? index.album(id: album.id) : nil)
                 ?? library.albums.first(where: { $0.id == album.id })
                 ?? album
         }
+        let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
         let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
         let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
         let moreBy = timed("rails") { index.sameArtist(as: album).map(RelatedAlbums.mini) }
@@ -232,6 +241,7 @@ final class LocalAlbumPageModel: ObservableObject {
 
 struct LocalAlbumView: View {
     let album: LocalAlbum
+    var onlyTracks: Set<String>?
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var editDraft: AlbumEditDraft?
@@ -259,9 +269,10 @@ struct LocalAlbumView: View {
     private let library = MediaLibrary.shared
     @StateObject private var page: LocalAlbumPageModel
 
-    init(album: LocalAlbum) {
+    init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
         self.album = album
-        _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album))
+        self.onlyTracks = onlyTracks
+        _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album, onlyTracks: onlyTracks))
     }
 
     private func resolvedDeletable() -> [MediaItem] {
@@ -454,6 +465,7 @@ struct LocalAlbumView: View {
         v
         .onAppear { page.follow(pageActivity) }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
+        .onChange(of: onlyTracks) { _, tracks in page.show(only: tracks) }
         .task(id: album) {
             page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks), albumID: album.id))
         }
@@ -749,5 +761,45 @@ struct AlbumDownloadIcon: View {
     /// The first failure reason, so the alert names the cause.
     private var firstDownloadError: String? {
         tracks.compactMap { downloader.state(for: $0.id)?.error }.first
+    }
+}
+
+struct AlbumVersionsPage: View {
+    let album: LocalAlbum
+    @State private var versions: [LocalAlbum]
+    @State private var page: Int
+    @State private var extras: [String: Set<String>] = [:]
+
+    init(album: LocalAlbum) {
+        self.album = album
+        let found = AlbumVersions.versions(of: album, in: MediaLibrary.shared.albums)
+        _versions = State(initialValue: found)
+        _page = State(initialValue: found.firstIndex { $0.id == album.id } ?? 0)
+        var known: [String: Set<String>] = [:]
+        if let regular = found.first {
+            for version in found.dropFirst() {
+                if let kept = AlbumVersions.cachedExtras(of: version, beside: regular) {
+                    known[version.id] = Set(kept.map(\.id))
+                }
+            }
+        }
+        _extras = State(initialValue: known)
+    }
+
+    var body: some View {
+        if versions.count < 2 {
+            LocalAlbumView(album: album)
+        } else {
+            SwipePager(count: versions.count, page: $page, cards: true) { index in
+                LocalAlbumView(album: versions[index], onlyTracks: index == 0 ? nil : extras[versions[index].id])
+            }
+            .task(id: versions.map(\.id)) {
+                guard let regular = versions.first else { return }
+                for version in versions.dropFirst() where extras[version.id] == nil {
+                    let kept = await AlbumVersions.extras(of: version, beside: regular)
+                    extras[version.id] = Set(kept.map(\.id))
+                }
+            }
+        }
     }
 }

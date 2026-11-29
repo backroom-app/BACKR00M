@@ -185,7 +185,7 @@ struct ContentView: View {
         .tint(ModSettings.accent)
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
-            NavigationStack { LocalAlbumView(album: album) }
+            NavigationStack { AlbumVersionsPage(album: album) }
             .tint(nil)
         }
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
