@@ -26,6 +26,14 @@ struct ITunesProvider: SearchProvider {
         return results
     }
 
+    static func artistID(named name: String) async throws -> String {
+        let rows = try await results(.search, ["term": name, "media": "music", "entity": "musicArtist", "limit": "10"],
+                                     what: "artist page")
+        let pairs = rows.map { (id: $0.int("artistId").map(String.init), name: $0.string("artistName")) }
+        guard let id = CatalogMerge.artistID(named: name, among: pairs) else { throw SearchError.malformed("artist page") }
+        return id
+    }
+
     private static func artwork(_ entry: [String: Any]) -> URL? {
         SearchHTTP.artworkSized(entry.string("artworkUrl100"), to: 1400)
     }

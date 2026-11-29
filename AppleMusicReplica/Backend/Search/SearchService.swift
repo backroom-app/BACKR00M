@@ -699,3 +699,35 @@ final class SearchService: ObservableObject {
         return "error"
     }
 }
+
+@MainActor
+enum ArtistPageLink {
+    private static let ids = Store<String, String>(StorePolicy(
+        name: "ArtistPageIDs",
+        version: 1,
+        memoryLimit: 200,
+        isFresh: { _, _ in true }
+    ))
+
+    private static func key(_ name: String) -> String {
+        CatalogMerge.folded(name).trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func artist(id: String, name: String) -> OnlineArtist {
+        OnlineArtist(provider: .itunes, artistID: id, name: name, artworkURL: nil, subtitle: "Artist")
+    }
+
+    static func cached(_ name: String) -> OnlineArtist? {
+        ids.cached(key(name)).value.map { artist(id: $0, name: name) }
+    }
+
+    static func find(_ name: String) async -> OnlineArtist? {
+        let found = try? await ids.value(key(name)) { _ in try await ITunesProvider.artistID(named: name) }
+        return found.map { artist(id: $0, name: name) }
+    }
+
+    static func warm(_ name: String) async {
+        guard let artist = await find(name) else { return }
+        _ = try? await SearchService.shared.artistContent(for: artist)
+    }
+}
