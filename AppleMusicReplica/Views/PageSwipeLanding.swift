@@ -62,7 +62,6 @@ enum PageSwipeStart {
 }
 
 struct PageSwipeDrag {
-    static let edgeStretch: CGFloat = 24
     var dragX: CGFloat = 0
     var pageWidth: CGFloat = 390
     private(set) var pending: Int?
@@ -97,7 +96,7 @@ struct PageSwipeDrag {
         }
         let total = dragBase + dx
         let canMove = total < 0 ? index < count - 1 : index > 0
-        dragX = canMove ? total : Self.rubberBand(total)
+        dragX = canMove ? total : 0
         let armAt = pageWidth * PageSwipeLanding.armShare
         if canMove, !armed, abs(total) >= armAt {
             armed = true
@@ -146,11 +145,6 @@ struct PageSwipeDrag {
 
     mutating func settled() {
         if dragX == 0 { held = nil }
-    }
-
-    static func rubberBand(_ x: CGFloat) -> CGFloat {
-        let reach = abs(x)
-        return (x < 0 ? -1 : 1) * edgeStretch * reach / (reach + edgeStretch * 2)
     }
 
     private mutating func takeHaptic() -> Bool {

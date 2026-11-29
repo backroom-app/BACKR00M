@@ -1,7 +1,8 @@
 test: scripts/tests/page-swipe.test.sh
-time: 2026-11-29T05:59:46Z
-head: a5011414d8bfdfdbe67c221e54ea75cf8deab77b
+time: 2026-11-29T06:23:22Z
+head: c3b43fd91520f9e84e793e2da10d66b04723c9a3
 exit: 1
 failure:
-FAIL on the first version a long drag toward no page only gives a small rubber band: got 0, expected 1
-FAIL on the last version a long drag past the end only gives a small rubber band: got 0, expected 1
+FAIL on the first version a long drag toward no page does not move the page at all: got 0, expected 1
+FAIL on the last version a long drag past the end does not move the page at all: got 0, expected 1
+FAIL a short drag at the end does not move the page either: got 0, expected 1
