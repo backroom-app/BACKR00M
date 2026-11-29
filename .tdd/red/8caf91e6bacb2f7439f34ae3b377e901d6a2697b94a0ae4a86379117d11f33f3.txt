@@ -1,0 +1,7 @@
+test: scripts/tests/catalog-identity.test.sh
+time: 2026-11-29T04:18:21Z
+head: 235c34f0e335977aff2d0eb9832008d9c6838aa3
+exit: 1
+failure:
+FAIL a video credited with a guest joins the lead artist's album: got none, expected Kanye West
+1 failed

@@ -1,0 +1,7 @@
+test: scripts/tests/website-asset-version.test.sh
+time: 2026-11-26T18:49:13Z
+head: be238379bb81637b7189e47fb81b01c95efcd66a
+exit: 1
+failure:
+FAIL: saved browser copies would break these pages: 404.html copyright.html features.html guidelines.html index.html privacy.html support.html terms.html
+Run: scripts/website-asset-version.sh website --stamp
