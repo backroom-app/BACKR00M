@@ -247,8 +247,12 @@ struct LibraryView: View {
     private var albumSort: Binding<AlbumSort> {
         Binding(get: { AlbumSort(rawValue: albumSortRaw) ?? .recentlyAdded }, set: { albumSortRaw = $0.rawValue })
     }
+    private static let foldedAlbums = VersionedMemo<[LocalAlbum]>()
     private var shownAlbums: [LocalAlbum] {
-        AlbumOrder.arrange(library.recentAlbums, sort: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
+        let folded = Self.foldedAlbums.value(version: LibraryState.shared.contentVersion) {
+            AlbumVersions.folded(library.recentAlbums)
+        }
+        return AlbumOrder.arrange(folded, sort: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
     }
     private var rowOrder: [LibraryRow] { LibraryRow.order(from: rowOrderRaw) }
 
