@@ -918,7 +918,6 @@ struct StatsPageDots: View {
             .glassEffect(.regular, in: .capsule)
             .position(x: geo.size.width / 2, y: anchorY)
             // Always visible; rides down and up with the bar (owner).
-            .animation(.smooth(duration: 0.35), value: bar.frame)
             .animation(.snappy(duration: 0.2), value: index)
             #if DEBUG
             .task(id: anchorY) {
