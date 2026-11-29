@@ -23,6 +23,13 @@ enum CatalogMerge {
         return credits.first { folded($0) == lead }
     }
 
+    static func artistID(named name: String, among rows: [(id: String?, name: String?)]) -> String? {
+        let wanted = folded(name).trimmingCharacters(in: .whitespaces)
+        return rows.first { row in
+            row.id != nil && row.name.map { folded($0).trimmingCharacters(in: .whitespaces) == wanted } == true
+        }?.id
+    }
+
     private static let fillerWords: Set<String> = ["the", "a", "an", "and", "of"]
 
     static func normalizedTitle(_ raw: String) -> String {
@@ -171,12 +178,16 @@ enum AlbumEditions {
     }
 
     static func distinct<Item>(_ items: [Item], title: (Item) -> String, artist: (Item) -> String,
-                               isExplicit: (Item) -> Bool) -> [Item] {
-        var seen = Set<String>()
+                               isExplicit: (Item) -> Bool, source: (Item) -> String) -> [Item] {
+        var sources: [String: String] = [:]
         return items.filter { item in
             let lead = CatalogMerge.folded(CatalogMerge.leadingArtist(artist(item))).lowercased()
             let full = CatalogMerge.folded(title(item)).lowercased()
-            return seen.insert([lead, full, isExplicit(item) ? "e" : ""].joined(separator: "\u{1}")).inserted
+            let key = [lead, full, isExplicit(item) ? "e" : ""].joined(separator: "\u{1}")
+            let from = source(item)
+            if let first = sources[key] { return first == from }
+            sources[key] = from
+            return true
         }
     }
 }
