@@ -185,23 +185,25 @@ struct LibraryView: View {
 
     var body: some View {
         return NavigationStack {
-            SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onSlide: { slide in
+            SwipePager(count: 2, page: $libraryPage, dots: true, onProgress: { progress in
+                morph.set(Self.pill(libraryPage, progress))
+            }, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
             }) { index in
-                switch HomePage.shown[index] {
-                case .library:
+                if index == 0 {
                     libraryScroll
-                case .social:
-                    #if DEBUG
-                    SocialView().modifier(fadesTitle)
-                    #endif
-                case .settings:
-                    BackendSettingsView(embedded: true)
+                } else {
+                    BackendSettingsView(embedded: true, importing: $importing)
                         .modifier(fadesTitle)
                 }
             }
+            .floatingMorphButton(morph, systemImage: FavoriteSymbol.state(true), label: "Favorites",
+                                 title: "Import audio", onCircle: { showFavorites = true }, onPill: { importing = true })
             .background(Color.black)
-            .onChange(of: libraryPage) { chrome.setHidden(false, duration: fadeSeconds) }
+            .onChange(of: libraryPage) {
+                chrome.setHidden(false, duration: fadeSeconds)
+                morph.set(Self.pill(libraryPage, PagerProgress()))
+            }
             .modifier(LibraryJumpDestination())
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
@@ -240,7 +242,7 @@ struct LibraryView: View {
         .tint(nil)
     }
 
-    private static func pageTitle(_ index: Int) -> String { HomePage.shown[index].title }
+    private static func pageTitle(_ index: Int) -> String { index == 0 ? "Library" : "Settings" }
 
     private var libraryScroll: some View {
         ScrollView {
@@ -256,7 +258,6 @@ struct LibraryView: View {
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
         .modifier(fadesTitle)
-        .floatingCircleButton(systemImage: FavoriteSymbol.state(true), label: "Favorites") { showFavorites = true }
     }
 
     private var fadesTitle: LibraryTitleScrollFade {
@@ -265,6 +266,15 @@ struct LibraryView: View {
 
     @State private var editingPins = false
     @State private var showFavorites = false
+    @State private var importing = false
+    @StateObject private var morph = FloatingMorph()
+
+    private static func pill(_ page: Int, _ progress: PagerProgress) -> CGFloat {
+        let here: CGFloat = page == 0 ? 0 : 1
+        guard let neighbor = progress.neighbor else { return here }
+        let there: CGFloat = neighbor == 0 ? 0 : 1
+        return here + (there - here) * progress.fraction
+    }
 
     private func openSearch() {
         let page = NavigationStack { SearchView().toolbar(.hidden, for: .navigationBar) }
@@ -287,10 +297,10 @@ struct LibraryView: View {
     private var emptyAlbumsHint: some View {
         VStack(spacing: 6) {
             Text("No music yet")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.55))
             Text("In the Files app, open On My iPhone → Music and drag your audio files into that folder.")
-                .font(.system(size: 13))
+                .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             LibraryImportErrorText()
