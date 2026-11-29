@@ -207,23 +207,6 @@ struct LibrarySongsView: View {
 
 // MARK: - Artists
 
-struct ArtistAvatar: View {
-    let name: String
-    private let state = LibraryState.shared
-
-    private static let memo = VersionedMemo<URL?>()
-
-    private var artworkURL: URL? {
-        Self.memo.value(version: state.contentVersion, key: name) {
-            LibraryListsMemo.shared.libraryTracks(state).first { $0.libraryArtist == name }?.artworkURL
-        }
-    }
-
-    var body: some View {
-        ArtworkView(url: artworkURL, size: 44, circular: true)
-    }
-}
-
 /// One row per artist name across the local library, most tracks first —
 /// opening it filters the Songs list to that artist.
 struct LibraryArtistsView: View {
@@ -246,10 +229,7 @@ struct LibraryArtistsView: View {
                             LocalArtistCatalogView(artistName: row.name)
                         } label: {
                             HStack(spacing: 12) {
-                                // Circle-cropped artist art like the app's
-                                // artist rows, falling back to the first
-                                // track's cover.
-                                ArtistAvatar(name: row.name)
+                                ArtistPhotoView(name: row.name, size: 44)
                                 Text(row.name).foregroundStyle(.white).lineLimit(1)
                                 Spacer(minLength: 8)
                                 Text("\(row.count)")

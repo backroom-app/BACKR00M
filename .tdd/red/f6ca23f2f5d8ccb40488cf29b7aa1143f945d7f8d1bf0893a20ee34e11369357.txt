@@ -1,0 +1,12 @@
+test: scripts/tests/artist-photo-one-path.test.sh
+time: 2026-11-29T07:48:19Z
+head: d2221c673b1edc4479b926cfe1e2a59eac1feb2e
+exit: 1
+failure:
+Artist pictures come only from ArtistPhotoView(name:size:) (Views/ArtistPhotoView.swift): no round ArtworkView and no own album-art lookup for an artist.
+AppleMusicReplica/Views/RadioView.swift:484:                        ArtworkView(url: artist.artworkURL, size: 56, circular: true)
+AppleMusicReplica/Views/StatsLook.swift:183:                ArtworkView(url: url, size: side, circular: true)
+AppleMusicReplica/Views/LibraryListsView.swift:218:            LibraryListsMemo.shared.libraryTracks(state).first { $0.libraryArtist == name }?.artworkURL
+AppleMusicReplica/Views/LibraryListsView.swift:223:        ArtworkView(url: artworkURL, size: 44, circular: true)
+AppleMusicReplica/Views/LibraryHome.swift:330:            LibraryListsMemo.shared.libraryTracks(state).first { $0.libraryArtist == name }?.artworkURL
+FAIL: an artist picture in the app still comes from album art
