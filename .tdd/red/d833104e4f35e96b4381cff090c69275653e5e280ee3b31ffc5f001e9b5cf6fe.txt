@@ -1,0 +1,8 @@
+test: scripts/tests/one-sliding-title.test.sh
+time: 2026-11-29T05:50:17Z
+head: 77345d15e870c3ff31dff0a87fab96e1ddaaf97b
+exit: 1
+failure:
+scripts/tests/one-sliding-title.test.sh:5: no such file or directory: /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/7b8b8e8c-5e95-41ea-8dc6-c9479155b68f/scratchpad/wt-red/scripts/tests/../one-sliding-title.sh
+scripts/tests/one-sliding-title.test.sh:7: no such file or directory: /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/7b8b8e8c-5e95-41ea-8dc6-c9479155b68f/scratchpad/wt-red/scripts/tests/../one-sliding-title.sh
+FAIL: shared title flagged
