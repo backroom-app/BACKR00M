@@ -37,8 +37,10 @@ struct SocialView: View {
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
-                ContentUnavailableView(section.rawValue, systemImage: "person.2",
-                                       description: Text("Nothing here yet."))
+                switch section {
+                case .listening: SocialListeningNow()
+                case .inbox: SocialInbox()
+                }
             }
         }
         .background(Color.black)
