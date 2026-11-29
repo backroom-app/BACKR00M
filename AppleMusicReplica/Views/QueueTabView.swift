@@ -221,9 +221,7 @@ private struct DownloadProgressMark: View {
         } else if progress.isCompleted {
             Image(systemName: "checkmark")
         } else {
-            ProgressView(value: progress.progress)
-                .tint(.white)
-                .frame(width: 60)
+            DownloadRing(progress: progress.progress, diameter: 20)
         }
     }
 }
