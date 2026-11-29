@@ -94,7 +94,7 @@ struct OnlineArtistView: View {
     /// the tap opens tracks through the existing lookup.
     private func album(for card: ApplePageCard) -> OnlineAlbum? {
         guard let id = card.storeID, id.allSatisfy({ $0.isNumber }) else { return nil }
-        return OnlineAlbum(provider: .itunes,
+        var shown = OnlineAlbum(provider: .itunes,
                             albumID: id,
                             title: card.title,
                             artistName: artist.name,
@@ -102,6 +102,14 @@ struct OnlineArtistView: View {
                             trackCount: nil,
                             year: year(from: card.subtitle),
                             isExplicit: card.isExplicit)
+        let edition = AlbumEditionKey.key(card.title)
+        let group = albums.first { row in
+            (row.versions ?? [row]).contains { $0.provider == .itunes && $0.albumID == id }
+        } ?? albums.first { !edition.isEmpty && AlbumEditionKey.key($0.title) == edition }
+        if let versions = group?.versions {
+            shown.versions = versions.contains { $0.id == shown.id } ? versions : versions + [shown]
+        }
+        return shown
     }
 
     private func year(from subtitle: String?) -> Int? {
