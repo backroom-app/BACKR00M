@@ -276,7 +276,7 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
                 ForEach(options) { option in
                     Text(title(option))
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(option == selection ? Color.primary : Palette.secondaryText)
+                        .foregroundStyle(.white)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background {
