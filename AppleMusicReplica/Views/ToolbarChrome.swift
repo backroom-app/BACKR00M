@@ -275,7 +275,8 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
             HStack(spacing: 0) {
                 ForEach(options) { option in
                     Color.clear
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
                         .background {
                             if option == selection {
                                 Color.clear
