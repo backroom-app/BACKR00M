@@ -66,7 +66,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
 - [x] Dots glass stays pill-sized while turning; Import audio starts full width and the pill pushes it narrower (owner checked, Nov 29).
 - [x] Library artist list 3-dot → Open Artist Page opens the real artist page, instant the second time; music bar shrinks on that list (owner checked, Nov 29).
-- [ ] (?) Duplicate Finder (owner via ab-17, Nov 29): launch half-sheet OK'd; still 2 (sheet + Queue page + swipe review cards) at https://claude.ai/artifact/D5h8NsnG1G6B9KtdiMue7B waits for the owner's OK. Grouping rule + test done (DuplicateFinder, fed by SameRecording.known/check). Swipe cards: new SwipeDeckCard beside PageCard, keep/archive from PageSwipeLanding.target (61 owns PageCard/SwipePager: don't change them).
+- [ ] (?) Duplicate Finder (owner via ab-17, Nov 29): built (04c113fc): Queue › Duplicates, launch half sheet (Review / Keep Best), swipe review cards. Owner to check on phone; the Keep/Archive badge on the card is a placeholder until the owner shows a storage cleaner app's look.
 
 ## Lyrics
 - [ ] (?) Owner to check on phone: Now Playing swipes closed (also with the album-page touch watcher on the window); meaning sheet has no repeated meanings and its text reaches the Genius button.
