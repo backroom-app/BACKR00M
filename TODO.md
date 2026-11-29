@@ -106,6 +106,16 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] 7-day free trial, no card needed.
 - [ ] (?) Founder discount; album cap growing with storage.
 
+## From ChatGPT's feature list (Nov 28; not built yet)
+- [ ] Lyric meanings from BACKD00R itself; lock-screen lyrics; karaoke + vocal removal (paid).
+- [ ] Stats: Last.fm, stats.fm, scrobbling.
+- [ ] Module marketplace; YouTube Music as the default module.
+- [ ] Animated launch screen.
+- [ ] Cloud backup and restore of the library.
+- [ ] Listener-side report and block on shared links.
+- [ ] (?) Ideas only: CarPlay, Dynamic Island, Live Activities, Shortcuts; import from Files / iCloud / Share Sheet; duplicate finder; auto-match song details and covers; bulk edit; undo for edits; swappable looks (AI-made, shared).
+- [ ] (?) Prices discussed, not final: Free 1 GB; Local Pro ~$2.50/mo; Pro $4.99/mo or $39/yr, 50 GB; Student ~$24/yr; Lifetime $80, 75 GB. 500-song free limit may be outdated.
+
 ## Onboarding (owner, Nov 26)
 - [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a BACKD00R interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to BACKD00R". Nothing in the app yet.
 - [ ] Owner chose the cover study ladder (not 1:1; told about the copying risk). Owner refines after seeing a video.
