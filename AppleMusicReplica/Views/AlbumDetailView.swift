@@ -1249,6 +1249,7 @@ struct AlbumDetailView: View {
             HStack(spacing: 0) {
                 // Apple's offline disc: filled circle, arrow knocked out of
                 // it, 12.5pt, left of the dots on the title's line.
+                SongVideoSwitchButton(song: song)
                 RowDownloadAccessory(song: song, tracked: tracksDownload(song))
                 // The badge is a TAPPABLE Menu (per-copy archive choices);
                 // it still emits nothing on non-duplicate rows, so their
@@ -1605,6 +1606,7 @@ struct AlbumDetailView: View {
         var w: CGFloat = 28
         if song.isOffline || tracksDownload(song) { w += 26 }
         if song.isDuplicate { w += 38 }
+        if song.videoBackendIndex != nil { w += 40 }
         return w
     }
 
@@ -1746,6 +1748,7 @@ struct AlbumDetailView: View {
 
 private struct SongRow: View {
     let song: Song
+    @ObservedObject private var videoChoice = SongVideoChoice.shared
     var dividerStyle: DividerStyle = .indented
     /// True when this row is the currently playing song: the number
     /// column becomes the wavetable.
@@ -1806,7 +1809,7 @@ private struct SongRow: View {
                 // number is replaced by the red/blue wavetable, a music-video
                 // row draws the tv badge, and unnumbered rows stay blank.
                 Group {
-                    if song.isMusicVideo {
+                    if song.isMusicVideo || videoChoice.wantsVideo(song) {
                         Image(systemName: "tv.music.note")
                             .font(.system(size: 15))
                             .foregroundStyle(Palette.trackNumber)
