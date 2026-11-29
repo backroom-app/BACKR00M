@@ -18,6 +18,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Playback bar grow/shrink not as smooth as the volume bar (paused: Apple Music's own scrubber replaces this one).
 
 ## Library and album
+- [ ] (?) Album sort (Nov 29): tap the picked option again to flip it (chevron), Most Listened, Color (black, gray, white, rainbow). Owner to check on phone.
 - [x] Album open/close lags, needs two taps, can't reopen while closing. Owner: handle tapping immediately (during loading and animations) properly; don't just drop taps.
 - [ ] A Queen song from Stats history won't play.
 - [ ] Yellow warnings and "deleted" songs after a fresh install.
