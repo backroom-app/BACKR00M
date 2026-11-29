@@ -136,3 +136,4 @@ scripts/mcui-strict-check.sh || exit 1
 scripts/app-typecheck.sh || exit 1
 scripts/lnpopup-no-new-uses.sh || exit 1
 touch .gate-passed || exit 1
+scripts/tests/tab-bar-follows-page.test.sh || exit 1

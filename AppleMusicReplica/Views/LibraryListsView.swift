@@ -720,6 +720,7 @@ struct LocalArtistCatalogView: View {
             }
         }
         .pageSwipe(pageCount: list.count, onChanged: swipeChanged, onEnded: swipeEnded)
+        .tabBarFollowsShownPage(index)
         .overlay {
             if list.count > 1 {
                 StatsPageDots(count: list.count, index: index)
