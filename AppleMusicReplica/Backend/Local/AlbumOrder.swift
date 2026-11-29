@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 enum AlbumSort: String, CaseIterable, Identifiable {
@@ -93,5 +94,38 @@ extension AlbumOrder {
         if y < top + edgeBand { return -edgeMaxSpeed * min(1, (top + edgeBand - y) / edgeBand) }
         if y > bottom - edgeBand { return edgeMaxSpeed * min(1, (y - (bottom - edgeBand)) / edgeBand) }
         return 0
+    }
+}
+
+extension AlbumOrder {
+    struct Slots {
+        private(set) var ids: [String]
+        var frames: [String: CGRect]
+
+        init(ids: [String], frames: [String: CGRect] = [:]) {
+            self.ids = ids
+            self.frames = frames
+        }
+
+        func hit(_ point: CGPoint, excluding id: String) -> String? {
+            ids.first { $0 != id && (frames[$0]?.contains(point) ?? false) }
+        }
+
+        @discardableResult
+        mutating func move(_ id: String, over target: String) -> Bool {
+            let moved = AlbumOrder.moving(ids, id, to: target)
+            guard moved != ids else { return false }
+            var next: [String: CGRect] = [:]
+            for (index, key) in moved.enumerated() {
+                next[key] = frames[ids[index]]
+            }
+            ids = moved
+            frames = next
+            return true
+        }
+    }
+
+    static func reconciled(_ order: [String], _ items: [String]) -> [String] {
+        order.count == items.count && Set(order) == Set(items) ? order : items
     }
 }

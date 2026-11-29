@@ -52,5 +52,19 @@ near(AlbumOrder.edgeScrollSpeed(y: bottom, top: top, bottom: bottom), AlbumOrder
 near(AlbumOrder.edgeScrollSpeed(y: bottom - band / 2, top: top, bottom: bottom), AlbumOrder.edgeMaxSpeed / 2, "halfway into the bottom band is half speed")
 near(AlbumOrder.edgeScrollSpeed(y: top - 50, top: top, bottom: bottom), -AlbumOrder.edgeMaxSpeed, "above the top edge stays at full speed")
 
+func rect(_ column: Int, _ row: Int) -> CGRect { CGRect(x: column * 100, y: row * 100, width: 90, height: 90) }
+let grid = ["a": rect(0, 0), "b": rect(1, 0), "c": rect(0, 1), "d": rect(1, 1)]
+var slots = AlbumOrder.Slots(ids: ["a", "b", "c", "d"], frames: grid)
+let overC = CGPoint(x: 40, y: 140)
+expect(slots.hit(overC, excluding: "a").map { [$0] } ?? [], ["c"], "the finger over a tile picks that tile")
+expect(slots.hit(CGPoint(x: 40, y: 40), excluding: "a").map { [$0] } ?? [], [], "the dragged tile never picks itself")
+if let target = slots.hit(overC, excluding: "a") { slots.move("a", over: target) }
+expect(slots.ids, ["b", "c", "a", "d"], "dragging a over c puts a in c's place")
+if let again = slots.hit(overC, excluding: "a") { slots.move("a", over: again) }
+expect(slots.ids, ["b", "c", "a", "d"], "more finger moves in the same spot don't swap the tiles back and forth")
+expect(slots.hit(overC, excluding: "a").map { [$0] } ?? [], [], "after the move the spot under the finger is a's own slot")
+expect(AlbumOrder.reconciled(["b", "a"], ["a", "b"]), ["b", "a"], "a late save of the same albums keeps the dragged order")
+expect(AlbumOrder.reconciled(["b", "a"], ["a", "b", "z"]), ["a", "b", "z"], "a new album resets to the library's order")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: album order")
