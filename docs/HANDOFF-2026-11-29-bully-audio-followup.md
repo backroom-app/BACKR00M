@@ -27,10 +27,10 @@ Continue the Nov 29 Bully handoff (owner via ab-17, the go-between; reply to ab-
 1. applemusicreplica-23 (Duplicate Finder chat) owns the remaining uncommitted CardSwipe edits in Views/PageSwipeLanding.swift and scripts/tests/page-swipe/main.swift (they go with its SwipeDeckCard.swift). A stop hook asked the last chat to commit them; they are not ours. Tell applemusicreplica-23 to commit them (that message was blocked by the handoff hook, not sent). Do not commit them.
 2. Wait for the owner's answers (via ab-17): A) downloads pick the upload whose length matches that edition, or B) leave it; and which artist page showed regular BULLY.
 3. If A: test first on PlaybackResolver.bestMatch (length breaks ties / rejects far-off lengths), then fix. Matches are saved per module + song id and old "same" sound checks are saved (SameRecording), so check that a re-download doesn't reuse old answers.
-4. Confirm applemusicreplica-37 put 40600e09 + d2e18eee on the phone, then give ab-17 the checks below.
+4. applemusicreplica-37 confirmed build 1:39am has 40600e09 + d2e18eee and is sending the check list to ab-17; don't resend it.
 
 ## Owner checks waiting
-Not yet confirmed to be on the phone:
+On the phone in build 1:39am:
 1) regular BULLY album, drag right: nothing moves; 2) deluxe, drag left: nothing moves; 3) normal swipe between them unchanged; 4) either Bully page: the other Bully is not in "More by".
 
 ## Dead ends
