@@ -50,8 +50,14 @@ final class LibraryChromeState: ObservableObject, @unchecked Sendable {
     static let shared = LibraryChromeState()
 
     @Published private(set) var scrolledAway = false
+    @Published private(set) var searchCovering = false
 
     var hidden: Bool { scrolledAway }
+
+    func setSearchCovering(_ newValue: Bool) {
+        guard newValue != searchCovering else { return }
+        withAnimation(.easeOut(duration: 0.2)) { searchCovering = newValue }
+    }
 
     func setHidden(_ newValue: Bool, duration: Double) {
         guard newValue != scrolledAway else { return }
@@ -73,6 +79,7 @@ private struct LibraryTitleItem: View {
         SlidingPageTitle(swipe: .library, title: title)
             .albumZoomAnchor(id: Self.zoomID, in: zoomGrid)
             .opacity(chrome.hidden ? 0 : 1)
+            .opacity(chrome.searchCovering ? 0 : 1)
             // Not strictly needed now that setHidden opens the transaction,
             // but harmless and keeps the fade correct if the value ever
             // arrives from a non-animated path.
@@ -234,7 +241,11 @@ struct LibraryView: View {
         let page = NavigationStack { SearchView().toolbar(.hidden, for: .navigationBar) }
             .tint(nil)
             .ignoresSafeArea(.keyboard)
-        let found = zoomGrid.cover(id: LibraryTitleItem.zoomID, page: page) {
+        chrome.setSearchCovering(true)
+        let found = zoomGrid.cover(id: LibraryTitleItem.zoomID, page: page, onClosing: {
+            LibraryChromeState.shared.setSearchCovering(false)
+        }) {
+            LibraryChromeState.shared.setSearchCovering(false)
             TouchLog.log("search closed by \(SearchSession.takeCloseReason())")
         }
         TouchLog.log("search open zoom source found=\(found)")
