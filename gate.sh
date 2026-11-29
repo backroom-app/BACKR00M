@@ -68,6 +68,7 @@ scripts/tests/one-search-paint.test.sh || exit 1
 scripts/tests-no-live-signin.sh || exit 1
 scripts/tests/search-glass.test.sh || exit 1
 scripts/tests/search-swipe.test.sh || exit 1
+scripts/tests/search-repeat.test.sh || exit 1
 scripts/search-glass-one-path.sh || exit 1
 scripts/tests/archive-title.test.sh || exit 1
 scripts/list-action-row.sh || exit 1

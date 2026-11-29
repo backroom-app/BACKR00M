@@ -112,8 +112,11 @@ final class SearchService: ObservableObject {
         return (snapshot, await AppleStoreLookup.shared.rows(for: snapshot.order.appleIDs))
     }
 
+    private var repeatGuard = SearchRepeat()
+
     func search(_ rawQuery: String, limit: Int = 25) {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard repeatGuard.begin(query) else { return }
         searchTask?.cancel()
 
         guard query.count >= SearchQuery.minimumLength else {
@@ -197,6 +200,7 @@ final class SearchService: ObservableObject {
                 self.rows = []
                 self.isShowingCached = false
                 self.isSearching = false
+                self.repeatGuard.finish(query)
                 await strip
                 return
             }
@@ -216,6 +220,7 @@ final class SearchService: ObservableObject {
                 if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
                 self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
             }
+            self.repeatGuard.finish(query)
 
             await strip
         }
