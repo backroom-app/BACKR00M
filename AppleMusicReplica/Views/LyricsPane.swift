@@ -326,7 +326,8 @@ struct LyricsPane: View {
                 // slot has NO pills row (pane sits straight under the header),
                 // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
                 .frame(height: 338, alignment: .top)
-                .onScrollPhaseChange { _, phase in
+                .onScrollPhaseChange { old, phase in
+                    TouchLog.log("lyrics scroll phase \(old) -> \(phase)")
                     userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
                 }
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
@@ -336,7 +337,10 @@ struct LyricsPane: View {
                 })
                 .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
                 .background(LastTouch.Probe())
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { paneFrame = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    TouchLog.log("lyrics pane frame \($0)")
+                    paneFrame = $0
+                }
                 .overlay(alignment: .topLeading) {
                     Color.clear
                         .frame(width: 1, height: 1)
@@ -365,6 +369,7 @@ struct LyricsPane: View {
                 // (re)arms: the tapped line renders white immediately (its
                 // time is now), and the next line tick scrolls from it.
                 .onChange(of: activeIndex, initial: true) { _, index in
+                    TouchLog.log("lyrics active line=\(index ?? -1) userScrolling=\(userScrolling)")
                     guard let index, !userScrolling else { return }
                     withAnimation(.easeInOut(duration: 0.35)) {
                         proxy.scrollTo(index, anchor: .center)
@@ -438,8 +443,16 @@ struct LyricsPane: View {
             .padding(.vertical, 2)
             .contentShape(Rectangle())
         }
-        .onTapGesture { if let time = line.time { onSeek(time) } }
-        .onLongPressGesture(minimumDuration: 0.35) { openMeaning(at: index) }
+        .onTapGesture {
+            TouchLog.log("lyrics tap line=\(index) time=\(line.time ?? -1) now=\(lyricNow)")
+            if let time = line.time { onSeek(time) }
+        }
+        .onLongPressGesture(minimumDuration: 0.35) {
+            TouchLog.log("lyrics hold line=\(index)")
+            openMeaning(at: index)
+        } onPressingChanged: { pressing in
+            TouchLog.log("lyrics press line=\(index) pressing=\(pressing)")
+        }
         .animation(.easeInOut(duration: 0.22), value: isActive)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
         .accessibilityAction(named: "Show meaning") { openMeaning(at: index) }
@@ -565,6 +578,7 @@ struct LyricsPane: View {
         defer { loading = false }
         lyrics = await LyricsService.lyrics(for: track)
         guard let resolved = lyrics else { return }
+        TouchLog.log("lyrics sheet lines=\(resolved.lines.count) timed=\(resolved.lines.filter { $0.time != nil }.count) meanings=\(resolved.lines.filter { $0.meaning != nil }.count)")
         // Meanings are a deliberate SECOND pass (Genius search + referents) and
         // never hold the lyrics hostage: they arrive when they arrive and
         // underline lines in place. The Task outlives the pane on purpose — if
@@ -577,6 +591,7 @@ struct LyricsPane: View {
             guard let marked = await LyricsService.GeniusMeanings.annotated(resolved, for: track)
             else { return }
             guard self.lyrics?.lines.first?.id == resolved.lines.first?.id else { return }
+            TouchLog.log("lyrics sheet marked meanings=\(marked.lines.filter { $0.meaning != nil }.count)")
             self.lyrics = marked
         }
     }
