@@ -2110,7 +2110,7 @@ struct InstantPressStyle: ButtonStyle {
 // the rest position is inset by `restInset`. While scrolling the text may
 // travel left past its rest position out toward the screen edge (Apple lets
 // the text escape the inset). Keeps the baseline-anchored line box.
-private struct MarqueeText: View {
+struct MarqueeText: View {
     let text: String
     let size: CGFloat
     let weight: Font.Weight
@@ -2202,7 +2202,7 @@ private struct MarqueeText: View {
     }
 }
 
-private struct MarqueeWidthKey: PreferenceKey {
+struct MarqueeWidthKey: PreferenceKey {
     static let defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
