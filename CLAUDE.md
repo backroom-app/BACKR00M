@@ -41,6 +41,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Library custom-order drag scrolls the page near the top or bottom edge (`AlbumOrder.edgeScrollSpeed`, `DragEdgeScroller`) | `scripts/tests/album-order.test.sh` (gate) |
 | "Did the list change" memos use `VersionedMemo` keyed on `LibraryState.contentVersion`: no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
+| Download progress is the shared `DownloadRing`, never a bar or slider | `scripts/download-ring-only.sh` + `scripts/tests/download-ring-only.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
 | Arrow popovers never get universal/accent buttons; steps use `PopoverStepButtonStyle` | `scripts/popover-no-universal.py` + test (gate) |

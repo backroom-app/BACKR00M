@@ -439,18 +439,10 @@ struct LibraryAlbumLabels: View {
 
     var body: some View {
                 HStack(alignment: .top, spacing: 6) {
-                    if let progress = meanDownloadProgress(for: album.tracks) {
-                        // Downloading: a progress slider stands in for the
-                        // names until the tracks land. Names never truncate.
-                        Slider(value: .constant(progress), in: 0...1)
-                            .tint(Palette.pillIcon)
-                            .disabled(true)
-                    } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            FittedMarquee(text: album.title, size: 13 * labelScale, weight: .medium, color: .white)
-                            FittedMarquee(text: album.artistName, size: 13 * labelScale, weight: .regular, color: Palette.gridSubtitle)
-                                .padding(.top, 2)
-                        }
+                    VStack(alignment: .leading, spacing: 0) {
+                        FittedMarquee(text: album.title, size: 13 * labelScale, weight: .medium, color: .white)
+                        FittedMarquee(text: album.artistName, size: 13 * labelScale, weight: .regular, color: Palette.gridSubtitle)
+                            .padding(.top, 2)
                     }
                     Spacer(minLength: 0)
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
