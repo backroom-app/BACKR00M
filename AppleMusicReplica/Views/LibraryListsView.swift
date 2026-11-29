@@ -884,7 +884,7 @@ struct FittedMarquee: View {
     @State private var width: CGFloat = 0
 
     var body: some View {
-        MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: width, edgeFade: 12)
+        MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: width, delay: 40, edgeFade: 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
