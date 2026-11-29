@@ -25,7 +25,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [x] Album button wheel (Shuffle/Play/Download ↔ Artwork/Edit/Merge), see docs/HANDOFF-2026-11-24-album-wheel.md. Later maybe: free drag.
 - [ ] (?) Album edit draft (Nov 24): owner to review the Edit panel (half/full/dot, Album Info + Trim tabs, reorder, move songs, undo/redo, Save) and the Artwork cover mode (blur + Choose Photo / Paste Image). Not yet: per-disc artwork.
 - [ ] Later: Merge albums moves to Library (owner, Nov 24); the edit panel's merge button and the wheel's Merge go away then.
-- [ ] Combine a song and its music video into one row with a switch (owner, Nov 28). 3 looks drafted (TV button / Song-Video switch / video picture): https://claude.ai/artifact/Eq7wFpsLEdrowxN9XAmoEK. (?) Owner to pick one, then build.
+- [ ] (?) Song and its music video in one row (owner picked the TV button, Nov 28): built, with Play Music Video / Play Song in the 3-dot menu. Owner to check on phone.
 - [ ] Social (owner, Nov 28): profile, Friends page (listening now + activity), Send to Friend from the 3-dot menu; uses the Create account. Draft: https://claude.ai/artifact/4NkeL53CmPPw9SXk7f4PNG. (?) Owner to approve before building.
 - [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
 - [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
