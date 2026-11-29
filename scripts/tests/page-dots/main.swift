@@ -25,4 +25,13 @@ check(abs(besidePage - barOnly) < 0.01, "a button on the page beside the shown o
 let noBar = PageDotsPlacement.centerY(container: pager, bar: .null, button: importAudio)
 check(noBar + 11.5 <= 620 - 8 + 0.01, "with the bar hidden the dots still clear the button")
 
+let halfway = CGRect(x: 211, y: 620, width: 358, height: 50)
+let mid = PageDotsPlacement.centerY(container: pager, bar: bar, button: halfway)
+let expectedMid = (barOnly + above) / 2
+check(abs(mid - expectedMid) < 0.5, "halfway through the swipe the dots sit halfway between (got \(mid), want \(expectedMid))")
+
+let quarter = CGRect(x: 113.5, y: 620, width: 358, height: 50)
+let q = PageDotsPlacement.centerY(container: pager, bar: bar, button: quarter)
+check(abs(q - (barOnly + (above - barOnly) * 0.75)) < 0.5, "the dots move with the page, not in one jump (got \(q))")
+
 exit(failed ? 1 : 0)
