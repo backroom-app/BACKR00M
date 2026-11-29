@@ -51,6 +51,7 @@ struct Song: Identifiable, Hashable {
     /// True when the row is a music video, not a song: draws the tv icon in
     /// the number column instead of the track number.
     var isMusicVideo: Bool = false
+    var videoBackendIndex: Int? = nil
     /// True when this track already plays from disk — a local library file,
     /// or a streaming track that has been downloaded (the remote->local
     /// index). Draws Apple's offline disc left of the row's dots and counts

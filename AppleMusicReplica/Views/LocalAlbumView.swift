@@ -634,11 +634,13 @@ struct LocalAlbumView: View {
         ShareText.album(album.title, album.artists, trackTitles: album.songs.map(\.title))
     }
 
-    private func playAt(_ tracks: [MediaItem], _ index: Int) {
-        guard tracks.indices.contains(index) else { return }
+    private func playAt(_ given: [MediaItem], _ index: Int) {
+        let plan = SongVideoChoice.shared.queue(given, tapped: index)
+        let tracks = plan.items
+        guard let start = plan.tapped, tracks.indices.contains(start) else { return }
         Task {
             do {
-                try await player.play(tracks[index], queue: tracks)
+                try await player.play(tracks[start], queue: tracks)
             } catch {
                 playbackError = playFailureMessage(error, tracks: tracks)
             }

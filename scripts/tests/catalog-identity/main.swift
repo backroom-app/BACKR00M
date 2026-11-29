@@ -42,5 +42,28 @@ expectTarget(target("Drake", ["Drake"], id: nil, library: ["Drake"]), .library("
 expectTarget(target("Drake", ["Drake"], id: nil), .none, "no id and not in the library stays closed")
 expectTarget(target("Drake", ["Drake"], id: ""), .none, "an empty id counts as no id")
 
+func expectPairs(_ rows: [(String, Bool)], _ expected: [Int: Int], _ name: String) {
+    let got = SongVideoPairs.partners(titles: rows.map(\.0), isVideo: rows.map(\.1))
+    if got != expected { print("FAIL \(name): got \(got), expected \(expected)"); failures += 1 }
+}
+expectPairs([("Neon Exit", false), ("Neon Exit (Official Music Video)", true)], [0: 1], "a song and its video pair up")
+expectPairs([("Neon Exit (Official Video)", true), ("Neon Exit", false)], [1: 0], "the video may come first")
+expectPairs([("Neon Exit", false), ("Neon Exit (Live)", true)], [:], "a live video is another recording")
+expectPairs([("Neon Exit", false), ("Golden Hour", true)], [:], "a video of another song stays alone")
+expectPairs([("Neon Exit", false), ("Neon Exit", false)], [:], "two songs never pair")
+expectPairs([("A", false), ("A (Music Video)", true), ("A (Official Video)", true)], [0: 1], "one song takes one video")
+expectPairs([("Neon Exit", false), ("Neon Exit", false), ("Neon Exit (Video)", true)], [0: 2], "one video goes to one song")
+
+func expectQueue(_ rows: [(String, Bool)], picked: Set<Int>, tapped: Int?, _ kept: [Int], _ start: Int?, _ name: String) {
+    let got = SongVideoPairs.queue(titles: rows.map(\.0), isVideo: rows.map(\.1), videoPicked: { picked.contains($0) }, tapped: tapped)
+    if got.kept != kept || got.tapped != start { print("FAIL \(name): got \(got), expected \(kept) starting \(String(describing: start))"); failures += 1 }
+}
+let album: [(String, Bool)] = [("Intro", false), ("Neon Exit", false), ("Neon Exit (Official Video)", true), ("Outro", false)]
+expectQueue(album, picked: [], tapped: nil, [0, 1, 3], nil, "play album leaves out the video of a paired song")
+expectQueue(album, picked: [1], tapped: nil, [0, 2, 3], nil, "a picked video plays in its song's place")
+expectQueue(album, picked: [1], tapped: 1, [0, 2, 3], 1, "tapping a song with its video picked starts the video")
+expectQueue(album, picked: [], tapped: 3, [0, 1, 3], 2, "a tap after the pair still starts the tapped song")
+expectQueue([("Solo Video", true), ("Song", false)], picked: [], tapped: nil, [0, 1], nil, "a video with no song stays in the queue")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: catalog identity")

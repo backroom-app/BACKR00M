@@ -37,6 +37,18 @@ enum AlbumPresentation {
         )
     }
 
+    private static func pairingVideos(_ songs: [Song]) -> [Song] {
+        let pairs = SongVideoPairs.partners(titles: songs.map(\.title), isVideo: songs.map(\.isMusicVideo))
+        guard !pairs.isEmpty else { return songs }
+        let pairedVideos = Set(pairs.values)
+        return songs.indices.compactMap { index in
+            guard !pairedVideos.contains(index) else { return nil }
+            var song = songs[index]
+            if let video = pairs[index] { song.videoBackendIndex = songs[video].backendIndex }
+            return song
+        }
+    }
+
     private static func rowTitleAndArtists(track: MediaItem, albumArtists: String?)
         -> (title: String, artists: String?) {
         let split = TrackerRules.splitTitleFeature(track.title)
@@ -104,7 +116,7 @@ enum AlbumPresentation {
         // Canonical order FIRST: backendIndex — the playback index row taps
         // hand back — must point into the SAME order the rows display.
         let ordered = canonicalOrder(tracks)
-        let songs = ordered.enumerated().map { makeSong(from: $0.element, index: $0.offset, albumArtists: artists) }
+        let songs = pairingVideos(ordered.enumerated().map { makeSong(from: $0.element, index: $0.offset, albumArtists: artists) })
         // An online album can paint before its tracklist lands. `placeholderCount`
         // keeps the row list the height the album says it will be, so the page
         // opens at its final size instead of growing one row at a time. The

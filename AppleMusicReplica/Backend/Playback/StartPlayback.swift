@@ -2,7 +2,8 @@ import Foundation
 
 @MainActor
 enum StartPlayback {
-    static func album(_ items: [MediaItem], shuffled: Bool, onError: ((Error) -> Void)? = nil) {
+    @MainActor static func album(_ given: [MediaItem], shuffled: Bool, onError: ((Error) -> Void)? = nil) {
+        let items = SongVideoChoice.shared.queue(given).items
         guard !items.isEmpty else { return }
         let player = MusicBackend.shared.player
         let first = firstIndex(in: items, shuffled: shuffled, isMissing: player.isTrackMissing)
