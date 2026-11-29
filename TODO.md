@@ -75,6 +75,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Owner to check on phone: switcher in glass, rounder results glass, drag bar full screen, source titles no longer pinned bars.
 - [x] Custom search tried and dropped (owner, Nov 24): back on the system search bar. Results glass: no dividers, rounder, shows 5 rows; drag bar pulls it to full screen. Colored genre tiles removed.
 - [ ] (?) Modules button location (not beside the field); keyboard opens by default.
+- [ ] (?) Owner to check (Nov 28, 4th build): Library title fades out as Search opens; reopening Search on a finished search shows its results with no lag (no new search).
 
 ## Settings
 - [x] Customization lives under General.
