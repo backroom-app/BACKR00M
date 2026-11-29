@@ -805,14 +805,16 @@ struct RadioView: View {
 /// finger started on, so a swipe never ends as a tap. Vertical drags fail it
 /// immediately and the scroll view scrolls as usual.
 extension View {
-    func pageSwipe(pageCount: Int, onChanged: @escaping (CGFloat) -> Void, onEnded: @escaping (CGFloat) -> Void) -> some View {
+    func pageSwipe(pageCount: Int, rowsSwipe: Bool = false,
+                   onChanged: @escaping (CGFloat) -> Void, onEnded: @escaping (CGFloat) -> Void) -> some View {
         contentShape(Rectangle())
-            .gesture(HorizontalPageSwipe(pageCount: pageCount, onChanged: onChanged, onEnded: onEnded))
+            .gesture(HorizontalPageSwipe(pageCount: pageCount, rowsSwipe: rowsSwipe, onChanged: onChanged, onEnded: onEnded))
     }
 }
 
 struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
     let pageCount: Int
+    var rowsSwipe = false
     let onChanged: (CGFloat) -> Void
     let onEnded: (CGFloat) -> Void
 
@@ -823,11 +825,13 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
         pan.cancelsTouchesInView = true
         pan.delegate = context.coordinator
         context.coordinator.pageCount = pageCount
+        context.coordinator.rowsSwipe = rowsSwipe
         return pan
     }
 
     func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) {
         context.coordinator.pageCount = pageCount
+        context.coordinator.rowsSwipe = rowsSwipe
     }
 
     func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
@@ -846,14 +850,26 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var pageCount = 0
+        var rowsSwipe = false
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard pageCount > 1, !ReorderLock.held else { return false }
             guard let pan = gesture as? UIPanGestureRecognizer else { return true }
             let v = pan.velocity(in: pan.view)
-            let began = abs(v.x) > abs(v.y)
-            TouchLog.log("page swipe \(began ? "began" : "refused (vertical)") vx=\(Int(v.x)) vy=\(Int(v.y))")
+            let onRow = rowsSwipe && startsOnRow(pan)
+            let began = PageSwipeStart.pagerTakes(vx: v.x, vy: v.y, onRowWithTrailingActions: onRow)
+            TouchLog.log("page swipe \(began ? "began" : "refused") row=\(onRow) vx=\(Int(v.x)) vy=\(Int(v.y))")
             return began
+        }
+
+        private func startsOnRow(_ pan: UIPanGestureRecognizer) -> Bool {
+            guard let view = pan.view else { return false }
+            var hit = view.hitTest(pan.location(in: view), with: nil)
+            while let current = hit, current !== view {
+                if current is UICollectionViewCell || current is UITableViewCell { return true }
+                hit = current.superview
+            }
+            return false
         }
 
         func gestureRecognizer(_ gesture: UIGestureRecognizer,

@@ -44,6 +44,13 @@ enum PageSwipeLanding {
     }
 }
 
+enum PageSwipeStart {
+    static func pagerTakes(vx: CGFloat, vy: CGFloat, onRowWithTrailingActions: Bool) -> Bool {
+        guard abs(vx) > abs(vy) else { return false }
+        return !(onRowWithTrailingActions && vx < 0)
+    }
+}
+
 struct PageSwipeDrag {
     var dragX: CGFloat = 0
     var pageWidth: CGFloat = 390

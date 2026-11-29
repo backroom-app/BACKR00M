@@ -1,0 +1,12 @@
+test: scripts/tests/page-swipe.test.sh
+time: 2026-11-29T05:28:23Z
+head: 463cba6b1b5b4979ee00f0f5031ef8f94020afd5
+exit: 1
+failure:
+scripts/tests/page-swipe/main.swift:43:5: error: cannot find 'PageSwipeStart' in scope
+41 | fidget()
+42 | func takes(_ vx: CGFloat, _ vy: CGFloat, row: Bool) -> Int {
+43 |     PageSwipeStart.pagerTakes(vx: vx, vy: vy, onRowWithTrailingActions: row) ? 1 : 0
+   |     `- error: cannot find 'PageSwipeStart' in scope
+44 | }
+45 | expect(takes(-900, 40, row: true), 0, "swiping left on a song row opens the row's actions, not the next page")
