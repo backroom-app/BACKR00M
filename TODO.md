@@ -61,7 +61,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Toolbar spacing differs by screen.
 - [x] Reorder drag follows the finger and glides into place (albums and the 5 rows); page dots follow swipes and the music bar; Zoom Lab removed (owner checked, Nov 28).
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots; pencil drags the 5 rows.
-- [ ] (?) Owner to check (build 12:09am): dots glass stays pill-sized while turning; Import audio starts full width and the pill pushes it narrower.
+- [x] Dots glass stays pill-sized while turning; Import audio starts full width and the pill pushes it narrower (owner checked, Nov 29).
 - [ ] (?) Owner to check (build 12:04am): library artist list 3-dot → Open Artist Page opens the real artist page, instantly the second time.
 
 ## Lyrics
