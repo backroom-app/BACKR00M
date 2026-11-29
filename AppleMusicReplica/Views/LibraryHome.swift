@@ -322,14 +322,9 @@ struct LibraryPlaylistTile: View {
 struct LibraryArtistTile: View {
     let name: String
     let side: CGFloat
-    private let state = LibraryState.shared
-    private static let memo = VersionedMemo<URL?>()
 
     var body: some View {
-        let art = Self.memo.value(version: state.contentVersion, key: name) {
-            LibraryListsMemo.shared.libraryTracks(state).first { $0.libraryArtist == name }?.artworkURL
-        }
-        ArtworkGridTile(url: art, title: name, subtitle: nil, side: side, round: true)
+        ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, round: true)
             .frame(width: side)
     }
 }

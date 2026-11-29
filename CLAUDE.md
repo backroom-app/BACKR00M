@@ -27,6 +27,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Play / Shuffle start only through `StartPlayback.album` | `scripts/one-start-playback.sh` + test (gate) |
 | Shuffle is the queue order (shuffled once, played top to bottom): shuffled orders come only from `PlaybackRules.queueOrder` / `PlaybackRules.shuffleUpNext` | swiftlint `one_shuffle_order` |
 | Artist pages use `ArtistSectionHeader`, `EraActionRow` and `ArtistPlayButton` | `scripts/artist-header-one-path.sh`, `scripts/artist-play-one-path.sh` + tests (gate) |
+| Artist pictures come only from `ArtistPhotoView` (Apple's artist photo, album art only when there is none): no round `ArtworkView`, no own album-art lookup for an artist | `scripts/artist-photo-one-path.sh` + `scripts/tests/artist-photo-one-path.test.sh`, `scripts/tests/artist-photo.test.sh` (gate) |
 | Favorite stars (menus and star buttons) come only from `FavoriteSymbol` | `scripts/favorite-symbol-one-path.sh` + `scripts/tests/favorite-symbol*.test.sh` (gate) |
 | Sideways pages of song rows (artist Top Songs, Library Songs) come only from `SongPages` | `scripts/song-pages-one-path.sh` + `scripts/tests/song-pages.test.sh` (gate) |
 | Library pins (max 8, albums, playlists and artists, never songs) follow `LibraryPinList`; menus pin only through `PinMenuItem` | `scripts/tests/library-pins.test.sh` (gate) |

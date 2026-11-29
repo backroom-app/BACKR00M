@@ -180,7 +180,7 @@ struct ArtworkGridTile: View {
     var body: some View {
         GridTile(title: title, subtitle: subtitle, side: side, round: round) {
             if round {
-                ArtworkView(url: url, size: side, circular: true)
+                ArtistPhotoView(name: title, size: side, fallback: url)
             } else {
                 ArtworkView(url: url, size: side, cornerRadius: TileGrid.corner(side))
             }

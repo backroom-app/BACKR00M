@@ -481,7 +481,7 @@ struct RadioView: View {
             ForEach(Array(top.prefix(60))) { artist in
                 NavigationLink(value: artist.artistName) {
                     HStack(spacing: 12) {
-                        ArtworkView(url: artist.artworkURL, size: 56, circular: true)
+                        ArtistPhotoView(name: artist.artistName, size: 56, fallback: artist.artworkURL)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(artist.artistName)
                                 .font(.system(size: 15.0))
