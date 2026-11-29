@@ -2118,6 +2118,7 @@ struct MarqueeText: View {
     var restInset: CGFloat = 0   // distance from screen edge to rest position
     var visibleWidth: CGFloat    // width available at rest (to the right edge)
     var delay: TimeInterval = 4
+    var repeatDelay: TimeInterval?
     /// Apple's `-[MarqueeView _applyMarqueeFade]`: a linear edge fade, only when the text doesn't
     /// fit. The binary gets the width from its caller; 18pt is measured from Apple's screenshot.
     var edgeFade: CGFloat = 18
@@ -2188,6 +2189,7 @@ struct MarqueeText: View {
         let travel = textWidth + Self.gap // end passes, start wraps into place
         let duration = max(2, travel / 30) // ~30pt/s ticker speed
         task = Task { @MainActor in
+            var delay = self.delay
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 guard !Task.isCancelled else { return }
@@ -2197,6 +2199,7 @@ struct MarqueeText: View {
                 var t = Transaction()
                 t.disablesAnimations = true
                 withTransaction(t) { offset = 0 } // invisible: copy 2 == copy 1
+                delay = repeatDelay ?? self.delay
             }
         }
     }
