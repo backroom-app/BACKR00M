@@ -26,6 +26,7 @@ struct SwipePager<Page: View>: View {
     @State private var heightDriver = FrameDriver()
     @State private var swipe = PageSwipeState()
     @State private var shown = PagerProgress()
+    @State private var pageHeight: CGFloat = 0
 
     private var neighborIndex: Int? { swipe.neighbor }
 
@@ -75,6 +76,14 @@ struct SwipePager<Page: View>: View {
         heightDriver.run(from: height.fraction, to: target == index ? 0 : 1, duration: target == index ? 0.3 : 0.2) { setHeight($0) }
     }
 
+    private func holdMidSwipeForCapture() {
+        #if DEBUG
+        let share = LaunchHooks.double("AMR_HOLD_PAGER")
+        guard cards, share > 0, !swipe.dragging, swipe.drag.pageWidth > 0 else { return }
+        swipeChanged(-swipe.drag.pageWidth * share)
+        #endif
+    }
+
     var body: some View {
         ZStack {
             ForEach(builtPages, id: \.self) { index in
@@ -83,7 +92,7 @@ struct SwipePager<Page: View>: View {
                         .environment(\.pagerShowsPage, index == page)
                         .environment(\.pagerDrawsBackground, background != nil)
                         .allowsHitTesting(index == page)
-                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page)))
+                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page), height: pageHeight))
                 } else {
                     content(index)
                         .allowsHitTesting(index == page)
@@ -108,7 +117,11 @@ struct SwipePager<Page: View>: View {
         .overlay {
             if dots && count > 1 { StatsPageDots(count: count, index: swipe.pending ?? page) }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { swipe.drag.pageWidth = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: {
+            swipe.drag.pageWidth = $0.width
+            pageHeight = $0.height
+            holdMidSwipeForCapture()
+        }
         .onChange(of: neighborIndex, initial: true) { report() }
         .onDisappear { heightDriver.stop(); swipe.stop() }
     }
@@ -230,6 +243,7 @@ extension EnvironmentValues {
 struct PageCard: ViewModifier {
     let drag: PageSwipeDrag
     let side: CGFloat
+    var height: CGFloat = 0
 
     static let scale: CGFloat = 0.71
     static let gap: CGFloat = 28
@@ -240,12 +254,20 @@ struct PageCard: ViewModifier {
         return min(1, fromRest / shrinkAt)
     }
 
+    static func revealedHeight(screen: CGFloat, moving: Bool) -> CGFloat? {
+        guard moving, screen > 0 else { return nil }
+        return screen / scale
+    }
+
     func body(content: Content) -> some View {
         let width = drag.pageWidth
         let progress = width > 0 ? drag.dragX / width : 0
         let shrink = Self.shrink(progress: progress)
         let spacing = width * (1 - shrink) + (width * Self.scale + Self.gap) * shrink
+        let tall = Self.revealedHeight(screen: height, moving: drag.dragging || drag.dragX != 0)
         content
+            .frame(height: tall)
+            .frame(height: tall == nil ? nil : height, alignment: .top)
             .clipShape(SidesOnlyClip())
             .scaleEffect(1 - (1 - Self.scale) * shrink)
             .offset(x: (progress + side) * spacing)
