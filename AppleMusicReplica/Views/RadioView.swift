@@ -864,12 +864,10 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
 
         private func startsOnRow(_ pan: UIPanGestureRecognizer) -> Bool {
             guard let view = pan.view else { return false }
-            var hit = view.hitTest(pan.location(in: view), with: nil)
-            while let current = hit, current !== view {
-                if current is UICollectionViewCell || current is UITableViewCell { return true }
-                hit = current.superview
-            }
-            return false
+            return PageSwipeStart.onRowWithTrailingActions(
+                view.hitTest(pan.location(in: view), with: nil), top: view, parent: { $0.superview },
+                isRow: { $0 is UICollectionViewCell || $0 is UITableViewCell },
+                hasActions: { TrailingSwipeMarker.View.isInside($0) })
         }
 
         func gestureRecognizer(_ gesture: UIGestureRecognizer,
