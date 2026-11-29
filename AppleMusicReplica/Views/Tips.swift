@@ -275,7 +275,12 @@ final class MiniBarFrame: ObservableObject {
             let shown = tabBar.convert(tabBar.bounds, to: nil).integral
             if shown.minY < window.bounds.maxY { tab = shown }
         }
-        if tab != tabFrame { tabFrame = tab }
+        if tab != tabFrame {
+            tabFrame = tab
+            #if DEBUG
+            if let tabBar { Self.logTabParts(tabBar) }
+            #endif
+        }
         if let gap = BottomStack.measuredGap(bar: frame, tabBar: tab) { stackGap = gap }
         let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: stackGap) }
         if next != lane {
@@ -285,6 +290,15 @@ final class MiniBarFrame: ObservableObject {
             #endif
         }
     }
+
+    #if DEBUG
+    private static func logTabParts(_ view: UIView, depth: Int = 0) {
+        guard depth < 4 else { return }
+        let frame = view.convert(view.bounds, to: nil).integral
+        TouchLog.log("bottom stack tab part \(String(repeating: ".", count: depth))\(type(of: view)) \(frame) hidden=\(view.isHidden) alpha=\(view.alpha)")
+        view.subviews.forEach { logTabParts($0, depth: depth + 1) }
+    }
+    #endif
 
     private static func liveFrame(of view: UIView, in window: UIWindow) -> CGRect? {
         guard let layer = view.layer.presentation(), let root = window.layer.presentation() else { return nil }
