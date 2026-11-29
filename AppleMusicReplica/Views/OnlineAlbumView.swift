@@ -193,6 +193,7 @@ struct OnlineAlbumView: View {
         status = .pending
         do {
             let fetched = try await SearchService.shared.tracks(for: album)
+            TouchLog.log("online album tracks landed \(album.title) id=\(album.albumID) art=\(album.artworkURL?.lastPathComponent ?? "nil") first=\(fetched.first?.albumTitle ?? "nil")")
             // ONE canonical order everywhere (disc → track# → title,
             // unnumbered last): this array feeds both makeAlbum's display AND
             // play(at:)'s index, so the two can never disagree. The old
