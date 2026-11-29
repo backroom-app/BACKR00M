@@ -81,6 +81,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Modules button location (not beside the field); keyboard opens by default.
 - [ ] (?) Owner to check (Nov 28, 4th build): Library title fades out as Search opens; reopening Search on a finished search shows its results with no lag (no new search).
 
+- [ ] (?) Owner to check (Nov 28, f0156a4f): selected tab text white, swipe on the switcher (bubble follows the finger's direction), slower shrink/grow that turns back smoothly.
+- [ ] Search left swipe feels laggy since the glass switcher: old logs have no frame times; next build logs "search edge swipe frames" / "search tab swipe frames". Pull the log after the owner swipes, then fix.
+
 ## Settings
 - [x] Customization lives under General.
 - [x] Sheets use the system toolbar look (Nov 24).
