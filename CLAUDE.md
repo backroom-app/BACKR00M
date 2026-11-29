@@ -48,6 +48,8 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Arrow popovers never get universal/accent buttons; steps use `PopoverStepButtonStyle` | `scripts/popover-no-universal.py` + test (gate) |
 | Sheets and popovers (see-through backgrounds) never get accent buttons; use `.glassPill` / `.glassPillCompact` | `scripts/sheet-no-accent.py` + test (gate) |
 | A section holding only one button uses `ListActionSection` (no box around a lone button) | `scripts/lone-button-section.py` + test (gate) |
+| A sheet's bottom buttons sit in `SheetBottomStack` (one bottom spacing) | swiftlint `one_sheet_footer` |
+| The success buzz comes from `Haptics.success()` | swiftlint `one_success_haptic` |
 | Action buttons never sit inside a list box: they go in a `ListActionSection` above or below it; red buttons are the system `DestructiveButton` | `scripts/button-outside-box.py` + test (gate) |
 | No Done buttons: name the action (Save) or let the sheet close by swiping down | `scripts/no-done-button.sh` + test (gate) |
 | Swipe actions show the icon only and go through `deleteSwipeAction` / `iconSwipeAction` (ToolbarChrome.swift): no direct `swipeActions`, `onDelete` or `swipeToDelete` | `scripts/delete-swipe-one-way.sh` + `scripts/tests/delete-swipe.test.sh` (gate) |

@@ -19,170 +19,142 @@ enum DuplicateText {
             .joined(separator: " · ")
     }
 
-    static func songs(_ count: Int) -> String {
-        count == 1 ? "1 song is" : "\(count) songs are"
+    static func going(_ count: Int) -> String {
+        count == 1 ? "1 copy goes" : "these \(count) go"
     }
 
-    static func copies(_ count: Int) -> String {
-        count == 1 ? "1 copy" : "\(count) copies"
+    static func songs(_ count: Int) -> String {
+        count == 1 ? "1 song is" : "\(count) songs are"
     }
 }
 
 struct DuplicateCopyRow: View {
     @ObservedObject private var library = DuplicateLibrary.shared
     let id: String
-    var title: String?
-    var isBest = false
-    var picked: Bool?
 
     var body: some View {
         let item = library.tracks[id]
         HStack(spacing: 12) {
             ArtworkView(url: item?.artworkURL, size: 44, cornerRadius: 6)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(title ?? item?.albumTitle ?? "")
-                        .font(.body.weight(.medium))
-                        .lineLimit(1)
-                    if isBest {
-                        Text("Best")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                Text(item?.title ?? "")
+                    .font(.body.weight(.medium))
+                    .lineLimit(1)
                 Text(DuplicateText.detail(id, in: library))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            if let picked {
-                SelectionMark(isOn: picked)
-            }
         }
-        .contentShape(Rectangle())
     }
 }
 
 struct DuplicatesView: View {
+    var body: some View {
+        DuplicateOverview(inSheet: false)
+            .usesToolbarBackgroundSetting()
+            .task { DuplicateLibrary.shared.refresh() }
+    }
+}
+
+struct DuplicateOverview: View {
+    let inSheet: Bool
     @ObservedObject private var library = DuplicateLibrary.shared
     @State private var reviewing = false
+    @State private var atTop = true
+    @State private var atBottom = false
 
     var body: some View {
-        List {
-            if library.isChecking || library.looking {
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(library.toCheck > 0 ? "Checking \(library.checked) of \(library.toCheck) songs" : "Looking for songs saved twice")
-                            .monospacedDigit()
-                        if library.toCheck > 0 {
-                            ProgressView(value: Double(library.checked), total: Double(library.toCheck))
-                        } else {
-                            ProgressView()
-                        }
+        ZStack {
+            if library.archiveCount == 0 {
+                empty
+            } else if inSheet {
+                SheetBottomStack {
+                    found
+                } footer: {
+                    VStack(spacing: 12) {
+                        Text("Swipe down to do this later in Queue.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                        buttons
                     }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
                 }
-            }
-            if library.groups.isEmpty, !library.isChecking, !library.looking {
-                ContentUnavailableView("No duplicates", systemImage: "square.on.square",
-                    description: Text("Songs saved more than once show here."))
-                    .listRowBackground(Color.clear)
-            }
-            ForEach(library.groups) { group in
-                groupSection(group)
-                ListActionSection {
-                    Button("Keep Selected") { library.keepSelected(in: group) }
-                        .buttonStyle(.universal)
-                        .disabled(group.archive.isEmpty)
-                } footer: {
-                    EmptyView()
-                }
-            }
-            if !library.groups.isEmpty {
-                Section {
-                } footer: {
-                    Text("Copies you don't keep go to Deleted Songs, where you can put them back. Versions that sound different never show here.")
-                }
+            } else {
+                found
+                    .floatingRowBelowContent { buttons }
             }
         }
-        .listBoxGap()
-        .navigationTitle("Duplicates")
+        .navigationTitle(inSheet ? "Duplicates Found" : "Duplicates")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
-        .toolbar {
-            if library.archiveCount > 0 {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Review") { reviewing = true }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Keep Best") { library.keepBest() }
-                }
-            }
-        }
         .navigationDestination(isPresented: $reviewing) { DuplicateReviewView() }
-        .task { library.refresh() }
     }
 
-    private func groupSection(_ group: DuplicateFinder.Group) -> some View {
-        Section {
-            ForEach(group.ids, id: \.self) { id in
-                DuplicateCopyRow(id: id, isBest: id == group.ids.first, picked: group.kept.contains(id))
-                    .onTapGesture {
-                        var kept = group.kept
-                        if kept.contains(id) { kept.remove(id) } else { kept.insert(id) }
-                        library.choose(kept, in: group)
-                    }
-            }
-        } header: {
-            HStack {
-                Text(library.tracks[group.ids[0]]?.title ?? "")
-                if group.ids.count >= 10 {
-                    Text(DuplicateText.copies(group.ids.count))
+    @ViewBuilder
+    private var empty: some View {
+        if library.isChecking || library.looking {
+            VStack(spacing: 8) {
+                Text(library.toCheck > 0 ? "Checking \(library.checked) of \(library.toCheck) songs" : "Looking for songs saved twice")
+                    .monospacedDigit()
+                if library.toCheck > 0 {
+                    ProgressView(value: Double(library.checked), total: Double(library.toCheck))
+                } else {
+                    ProgressView()
                 }
             }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ContentUnavailableView("No duplicates", systemImage: "square.on.square",
+                description: Text("Songs saved more than once show here."))
+        }
+    }
+
+    private var found: some View {
+        let songs = library.groups.filter { !$0.archive.isEmpty }.count
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("\(DuplicateText.songs(songs)) saved more than once. The best copy of each stays; \(DuplicateText.going(library.archiveCount)) to Deleted Songs (\(DuplicateText.size(library.archiveBytes))).")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 20)
+            List {
+                ForEach(library.groups.flatMap(\.archive), id: \.self) { id in
+                    DuplicateCopyRow(id: id)
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .scrollEdgeTracker { top, bottom in
+                atTop = top
+                atBottom = bottom
+            }
+            .mask(ListFadeMask(atTop: atTop, atBottom: atBottom))
+        }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 10) {
+            Button("Review") { reviewing = true }
+                .buttonStyle(.glassPill)
+            Button("Keep Best") {
+                Haptics.success()
+                library.keepBest()
+            }
+            .buttonStyle(.glassPill)
         }
     }
 }
 
 struct DuplicateOfferSheet: View {
-    @ObservedObject private var library = DuplicateLibrary.shared
-    @State private var reviewing = false
-
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("\(DuplicateText.songs(library.groups.count)) saved more than once. The best copy of each stays; these \(library.archiveCount) go to Deleted Songs (\(DuplicateText.size(library.archiveBytes))).")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 20)
-                List {
-                    ForEach(library.groups.flatMap(\.archive), id: \.self) { id in
-                        DuplicateCopyRow(id: id, title: library.tracks[id]?.title)
-                    }
-                }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-                HStack(spacing: 10) {
-                    Button("Review") { reviewing = true }
-                        .buttonStyle(.glassPill)
-                    Button("Keep Best") { library.keepBest() }
-                        .buttonStyle(.glassPill)
-                }
-                .padding(.horizontal, 16)
-                Text("Swipe down to do this later in Queue.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-            }
-            .padding(.bottom, 8)
-            .navigationTitle("Duplicates Found")
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(isPresented: $reviewing) { DuplicateReviewView() }
+            DuplicateOverview(inSheet: true)
         }
         .tint(nil)
-        .sheetHeights([.medium, .large])
+        .sheetHeights([.medium])
     }
 }
 
@@ -203,7 +175,7 @@ private struct DuplicateOffer: ViewModifier {
             )) {
                 DuplicateOfferSheet()
             }
-            .task { library.refresh() }
+            .task { library.refresh(offering: true) }
     }
 }
 
@@ -233,6 +205,7 @@ struct DuplicateReviewView: View {
                     }
                 }
                 .padding(.horizontal, 32)
+                .zIndex(1)
                 HStack {
                     Label("Archive", systemImage: "chevron.left")
                     Spacer()
@@ -252,6 +225,7 @@ struct DuplicateReviewView: View {
             if !review.done {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Keep Best") {
+                        Haptics.success()
                         library.archive(review.remaining)
                         review = DuplicateFinder.Review([])
                     }
@@ -268,7 +242,8 @@ struct DuplicateReviewView: View {
     private func decide(keep: Bool) {
         guard let card = review.current else { return }
         review.decide(keep: keep)
-        if !keep { library.archive([card]) }
+        if keep { library.keep(card) } else { library.archive([card]) }
+        if review.done { Haptics.success() }
     }
 }
 

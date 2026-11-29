@@ -629,10 +629,11 @@ private struct MeaningSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        SheetBottomStack(onFooterHeight: { buttonHeight = $0 }) {
             SwipePager(count: texts.count, page: $page, onProgress: { progress = $0 }) { index in
                 pageView(index)
             }
+        } footer: {
             VStack(spacing: 12) {
                 if texts.count > 1 {
                     Text("\(page + 1) of \(texts.count)")
@@ -645,11 +646,7 @@ private struct MeaningSheet: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.horizontal, Self.textInset / 2)
-            .padding(.bottom, Self.textInset / 2)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonHeight = $0 }
         }
-        .ignoresSafeArea(.container, edges: .bottom)
         .onChange(of: page) { _, _ in
             atTop = true
             atBottom = false

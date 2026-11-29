@@ -150,19 +150,29 @@ extension View {
 
     func floatingUniversalButton(_ title: String, role: ButtonRole? = nil, inTab: Bool = false,
                                  action: @escaping () -> Void) -> some View {
-        modifier(FloatingUniversalButton(title: title, role: role, inTab: inTab, action: action))
+        modifier(FloatingBottomRow(inTab: inTab, contentEndsAbove: false) {
+            if role == .destructive {
+                DestructiveButton(title, action: action)
+            } else {
+                Button(action: action) { Text(title) }
+                    .buttonStyle(.universal)
+            }
+        })
+    }
+
+    func floatingRowBelowContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
+        modifier(FloatingBottomRow(inTab: false, contentEndsAbove: true, row: row))
     }
 }
 
-private struct FloatingUniversalButton: ViewModifier {
-    let title: String
-    let role: ButtonRole?
+private struct FloatingBottomRow<Row: View>: ViewModifier {
     let inTab: Bool
-    let action: () -> Void
+    let contentEndsAbove: Bool
+    @ViewBuilder let row: Row
     @ObservedObject private var bar = MiniBarFrame.shared
     @ObservedObject private var floating = FloatingButtonFrame.shared
     @State private var page: CGRect = .null
-    @State private var buttonHeight: CGFloat = 0
+    @State private var rowHeight: CGFloat = 0
 
     private var insets: BottomStack.Insets? {
         guard let lane = bar.lane, !page.isNull else { return nil }
@@ -172,29 +182,33 @@ private struct FloatingUniversalButton: ViewModifier {
 
     func body(content: Content) -> some View {
         let insets = insets
-        return content
-            .contentMargins(.bottom, insets.map { $0.bottom + buttonHeight + PageDotsPlacement.gap } ?? 72, for: .scrollContent)
-            .overlay {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    Group {
-                        if role == .destructive {
-                            DestructiveButton(title, action: action)
-                        } else {
-                            Button(action: action) { Text(title) }
-                                .buttonStyle(.universal)
-                        }
-                    }
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                        FloatingButtonFrame.shared.set($0)
-                        buttonHeight = $0.height
-                    }
-                    .onDisappear { FloatingButtonFrame.shared.set(.null) }
-                    .modifier(FloatingRowPlacement(insets: insets))
-                }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
-                .ignoresSafeArea(.container, edges: .bottom)
+        let reserved = insets.map { $0.bottom + rowHeight + PageDotsPlacement.gap } ?? 72
+        return Group {
+            if contentEndsAbove {
+                content
+                    .padding(.bottom, reserved)
+                    .ignoresSafeArea(.container, edges: .bottom)
+            } else {
+                content
+                    .contentMargins(.bottom, reserved, for: .scrollContent)
             }
+        }
+        .overlay {
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                Group {
+                    row
+                }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    FloatingButtonFrame.shared.set($0)
+                    rowHeight = $0.height
+                }
+                .onDisappear { FloatingButtonFrame.shared.set(.null) }
+                .modifier(FloatingRowPlacement(insets: insets))
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
+            .ignoresSafeArea(.container, edges: .bottom)
+        }
     }
 }
 
