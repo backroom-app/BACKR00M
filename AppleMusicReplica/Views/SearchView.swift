@@ -41,6 +41,7 @@ struct SearchView: View {
     @State private var scope: SearchScope = .appleMusic
     @State private var pickedScope: SearchScope = .appleMusic
     @State private var switchingScope = false
+    @State private var scopeSwitch = 0
     @State private var query = SearchSession.query
     @AlbumPageDismiss private var close
     /// Pinned top search (drawer, always visible): bottom placement crowds
@@ -91,7 +92,7 @@ struct SearchView: View {
 
     private var scopeSwitcher: some View {
         GlassSwitcher(options: SearchScope.allCases, selection: pickedScope, title: \.title, onSelect: switchScope(to:))
-            .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
+            .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: { swipeScope(-$0) }, onEnded: { endScopeSwipe(-$0) })
             .padding(.horizontal, 20)
     }
 
@@ -480,14 +481,20 @@ struct SearchView: View {
             return
         }
         let all = SearchScope.allCases
-        guard let index = all.firstIndex(of: scope) else { return }
+        guard let index = all.firstIndex(of: pickedScope) else { return }
+        #if DEBUG
+        if first { FrameHitchMeter.shared.start(label: "search tab swipe") }
+        #endif
         _ = scopeDrag.changed(dx, index: index, count: all.count)
     }
 
     private func endScopeSwipe(_ velocity: CGFloat) {
         swipeModel.end()
+        #if DEBUG
+        FrameHitchMeter.shared.finish()
+        #endif
         let all = SearchScope.allCases
-        guard scopeDrag.dragging, let index = all.firstIndex(of: scope) else { return }
+        guard scopeDrag.dragging, let index = all.firstIndex(of: pickedScope) else { return }
         let (target, _) = scopeDrag.ended(velocity: velocity, index: index, count: all.count)
         scopeDrag.dragX = 0
         _ = scopeDrag.landed(target)
@@ -498,20 +505,29 @@ struct SearchView: View {
     }
 
     private func switchScope(to next: SearchScope) {
+        let leaving = pickedScope
         pickedScope = next
-        guard next != scope else { return }
-        let collapse = Animation.spring(duration: 0.3, bounce: 0)
+        guard next != leaving else { return }
+        scopeSwitch += 1
+        let ticket = scopeSwitch
         let finish = {
+            guard ticket == scopeSwitch else { return }
             switchingScope = false
-            let target = pickedScope
-            guard target != scope else { return morph(toward: glassPhase) }
-            shownPhase = .bar
-            scope = target
-            morph(toward: glassPhase)
+            if pickedScope != scope {
+                shownPhase = .bar
+                scope = pickedScope
+            }
+            morph(toward: glassPhase, using: SearchGlassModel.scopeGrow)
+        }
+        if next == scope {
+            switchingScope = false
+            morphing = false
+            morph(toward: glassPhase, using: SearchGlassModel.scopeGrow)
+            return
         }
         switchingScope = true
         if shownPhase.isResults {
-            withAnimation(collapse) { shownPhase = .bar } completion: { finish() }
+            withAnimation(SearchGlassModel.scopeShrink) { shownPhase = .bar } completion: { finish() }
         } else {
             finish()
         }
@@ -519,7 +535,7 @@ struct SearchView: View {
 
     private var glassPhase: SearchGlassPhase { SearchGlassModel.phase(for: edgeHeldGlass ?? glassInput) }
 
-    private func morph(toward target: SearchGlassPhase) {
+    private func morph(toward target: SearchGlassPhase, using spring: Animation = .spring(duration: 0.5, bounce: 0.18)) {
         guard !morphing, !switchingScope, target != shownPhase else { return }
         morphing = true
         let step = SearchGlassModel.nextStep(from: shownPhase, toward: target, newQuery: queryIsNew)
@@ -527,7 +543,7 @@ struct SearchView: View {
         if step == .loadingCircle {
             withAnimation(.spring(duration: 0.5, bounce: 0.18)) { fieldShown = false }
         }
-        withAnimation(.spring(duration: 0.5, bounce: 0.18)) {
+        withAnimation(spring) {
             shownPhase = step
         } completion: {
             if step != .loadingCircle {
@@ -673,6 +689,9 @@ struct SearchView: View {
             let fromEdge = value.startLocation.x < SearchSwipeModel.edgeZone
             if fromEdge, dx > abs(dy) {
                 pulling = .edge
+                #if DEBUG
+                FrameHitchMeter.shared.start(label: "search edge swipe")
+                #endif
                 edgeHeldGlass = glassInput
                 keyboardUpBeforeEdge = keyboardTop.isFinite
                 if keyboardUpBeforeEdge { hideKeyboard() }
@@ -700,6 +719,9 @@ struct SearchView: View {
         case .edge:
             let closes = SearchSwipeModel.edgeCloses(pulled: value.translation.width, predicted: value.predictedEndTranslation.width)
             TouchLog.log("search edge swipe ended closes=\(closes) pulled \(Int(value.translation.width))")
+            #if DEBUG
+            FrameHitchMeter.shared.finish()
+            #endif
             if !closes { edgeHeldGlass = nil }
             if SearchSwipeModel.keyboardAfterEdgeSwipe(wasUp: keyboardUpBeforeEdge, closed: closes) { searchFocused = true }
             if close.follows {

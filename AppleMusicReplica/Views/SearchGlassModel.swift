@@ -1,3 +1,4 @@
+import SwiftUI
 import Foundation
 
 enum SearchGlassPhase: Equatable {
@@ -29,6 +30,8 @@ enum SearchGlassModel {
     static let suggestionRowHeight = 52.0
     static let topMargin = 0.0
     static let smallResultRows = 5
+    static let scopeShrink = Animation.spring(duration: 0.55, bounce: 0)
+    static let scopeGrow = Animation.spring(duration: 0.65, bounce: 0.15)
 
     static func phase(for input: SearchGlassInput) -> SearchGlassPhase {
         guard input.shown else { return .hidden }
