@@ -53,6 +53,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Song lengths and play times are written only by `SongLength.text` / `SongLength.clock` (Views/SongLength.swift; the Now Playing port and Chroma are exempt) | `scripts/one-song-length.sh` + `scripts/tests/one-song-length.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Whether a song is downloaded or downloading comes only from `AlbumDownloads` (it also checks the saved downloads) | `scripts/download-status-one-path.sh` + `scripts/tests/download-status-one-path.test.sh` (gate) |
+| Album page see-through text, icons and dividers (they take on the album color like Apple Music) use `.seeThrough(color)`; song names stay white | `scripts/see-through-one-path.sh` + `scripts/tests/see-through-one-path.test.sh` (gate) |
 | Download progress is the shared `DownloadRing`, never a bar or slider | `scripts/download-ring-only.sh` + `scripts/tests/download-ring-only.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
