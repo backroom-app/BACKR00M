@@ -1,0 +1,10 @@
+test: scripts/tests/install-stamp.test.sh
+time: 2026-11-30T21:08:02Z
+head: bbf59dbb0f81c924f941526005e38a7c40c04310
+exit: 1
+failure:
+FAIL: a build with no label was installed (exit 0)
+FAIL: a build with no build time was installed (exit 0)
+FAIL: a build with no commit was installed (exit 0)
+FAIL: a build with an unknown commit was installed (exit 0)
+FAIL: the label step does not wait for the app's Info.plist, so a later step can overwrite the label

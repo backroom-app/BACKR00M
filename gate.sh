@@ -63,6 +63,7 @@ scripts/sheet-heights.sh || exit 1
 scripts/tests/sheet-heights.test.sh || exit 1
 scripts/tests/one-start.test.sh || exit 1
 scripts/tests/download-phase.test.sh || exit 1
+scripts/tests/install-stamp.test.sh || exit 1
 scripts/tests/downloaded-videos.test.sh || exit 1
 scripts/tests/download-reuse.test.sh || exit 1
 scripts/tests/registry-prune.test.sh || exit 1
