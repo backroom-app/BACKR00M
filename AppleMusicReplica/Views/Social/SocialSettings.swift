@@ -77,6 +77,7 @@ struct SocialFavoriteFourPage: View {
                 Text("Pick up to four. They show on your profile.")
             }
         }
+        .listBoxGap()
         .navigationTitle("Favorite four")
         .navigationBarTitleDisplayMode(.inline)
     }
