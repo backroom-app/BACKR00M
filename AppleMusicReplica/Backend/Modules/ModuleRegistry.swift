@@ -302,6 +302,21 @@ final class ModuleRegistry: ObservableObject {
         guard case .moduleTrack(let moduleID, let trackID) = item.source else {
             throw PlaybackCoordinator.PlaybackError(reason: "Not a module track.")
         }
+        return try await handedOutURL(moduleID: moduleID, trackID: trackID)
+    }
+
+    func freshStreamURL(replacing dead: URL) async throws -> URL? {
+        guard let source = streamLinks.retire(dead) else { return nil }
+        return try await handedOutURL(moduleID: source.moduleID, trackID: source.trackID)
+    }
+
+    private func handedOutURL(moduleID: String, trackID: String) async throws -> URL {
+        let url = try await providerURL(moduleID: moduleID, trackID: trackID)
+        streamLinks.handOut(url, moduleID: moduleID, trackID: trackID)
+        return url
+    }
+
+    private func providerURL(moduleID: String, trackID: String) async throws -> URL {
         if !engine.isInstalled(moduleID) {
             warmUp()
         }
@@ -359,7 +374,7 @@ final class ModuleRegistry: ObservableObject {
     private var cappedModules: Set<String> = []
 
     func streamLinkFailed(_ url: URL) {
-        streamLinks.forget(url)
+        _ = streamLinks.retire(url)
     }
 
     func clearStreamCache() {

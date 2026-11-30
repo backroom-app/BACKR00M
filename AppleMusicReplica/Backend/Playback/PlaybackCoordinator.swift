@@ -58,6 +58,7 @@ final class PlaybackCoordinator: ObservableObject {
         var window: TimeInterval
         var oldBaseVolume: Float
         var newTargetVolume: Float
+        var url: URL
     }
     private var overlap: OverlapState?
     private var overlapEndObserver: AnyCancellable?
@@ -90,6 +91,8 @@ final class PlaybackCoordinator: ObservableObject {
     var onPlaybackStarted: (@MainActor (PlaybackCoordinator, MediaItem) -> Void)?
 
     private var avPlayer: AVPlayer?
+    private let deadLinks = DeadLinkRecovery()
+    private var pausedByUser = false
     private var avEndObserver: AnyCancellable?
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
@@ -238,6 +241,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reset() {
+        deadLinks.stop()
         cancelOverlap()
         pause()
         currentTrack = nil
@@ -310,6 +314,7 @@ final class PlaybackCoordinator: ObservableObject {
                 try await self.play(track, startAt: resumeAt)
             } catch {
                 Self.log.error("Resume of restored session failed: \(String(describing: error), privacy: .public)")
+                self.reportPlayFailure(error, for: track)
             }
         }
     }
@@ -383,6 +388,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func stopAtQueueEnd() {
         if let track = currentTrack { recordListen(of: track) }
+        pausedByUser = true
         cancelOverlap()
         avPlayer?.pause()
         isPlaying = false
@@ -421,7 +427,8 @@ final class PlaybackCoordinator: ObservableObject {
             incoming: player, incomingItem: item, track: track, index: index,
             elapsed: 0, window: window,
             oldBaseVolume: old.volume,
-            newTargetVolume: SystemVolume.playerVolume(for: volume)
+            newTargetVolume: SystemVolume.playerVolume(for: volume),
+            url: url
         )
         player.playImmediately(atRate: playbackRate)
     }
@@ -466,6 +473,8 @@ final class PlaybackCoordinator: ObservableObject {
             if seconds.isFinite, seconds > 0 { self.duration = seconds }
         }
         isPlaying = true
+        pausedByUser = false
+        watchLink(st.incomingItem, track: st.track, url: st.url)
         updateNowPlayingInfo(rate: 1)
         scrobbles.playbackStarted(track: st.track)
         onPlaybackStarted?(self, st.track)
@@ -823,6 +832,7 @@ final class PlaybackCoordinator: ObservableObject {
                              startAt: TimeInterval = 0) async throws {
         let previous = currentTrack
         pauseEngineOnly()
+        pausedByUser = false
         if let previous { recordListen(of: previous) }
         currentTrack = track
         revalidateCurrentTrack()
@@ -832,6 +842,12 @@ final class PlaybackCoordinator: ObservableObject {
         listen = ListenClock(at: start)
 
         try configureAudioSession()
+        let (player, item) = attachEngine(url: url)
+        watchLink(item, track: track, url: url)
+        await startAttached(player, at: start)
+    }
+
+    private func attachEngine(url: URL) -> (AVPlayer, AVPlayerItem) {
         let item = makePlayerItem(for: url)
         item.audioTimePitchAlgorithm = .varispeed
         let player = AVPlayer(playerItem: item)
@@ -859,14 +875,88 @@ final class PlaybackCoordinator: ObservableObject {
             let seconds = (try? await item.asset.load(.duration).seconds) ?? 0
             if seconds.isFinite, seconds > 0 { self.duration = seconds }
         }
+        return (player, item)
+    }
+
+    private func startAttached(_ player: AVPlayer, at start: TimeInterval) async {
         if start > 0 {
             _ = await player.seek(to: CMTime(seconds: start, preferredTimescale: 600),
                                   toleranceBefore: CMTime(seconds: 0.5, preferredTimescale: 600),
                                   toleranceAfter: CMTime(seconds: 0.5, preferredTimescale: 600))
         }
+        guard player === avPlayer else { return }
+        guard !pausedByUser else {
+            isPlaying = false
+            updateNowPlayingInfo(rate: 0)
+            return
+        }
         player.playImmediately(atRate: playbackRate)
         isPlaying = true
         updateNowPlayingInfo(rate: playbackRate)
+    }
+
+    private func watchLink(_ item: AVPlayerItem, track: MediaItem, url: URL) {
+        guard !url.isFileURL else { return deadLinks.stop() }
+        var link = url
+        var generation = playGeneration
+        deadLinks.follow(item,
+                         freshLink: { [weak self] in
+                             guard let self else { return nil }
+                             generation = self.playGeneration
+                             self.preloaded = self.preloaded.filter { $0.value.url != url }
+                             let fresh = try await self.renewedLink(for: track, replacing: url)
+                             link = fresh ?? url
+                             return fresh
+                         },
+                         play: { [weak self] fresh in
+                             guard let self else { return nil }
+                             guard generation == self.playGeneration else {
+                                 self.dropEngine()
+                                 return nil
+                             }
+                             return try self.replaceEngine(url: fresh)
+                         },
+                         giveUp: { [weak self] error in
+                             guard let self else { return }
+                             Self.log.error("Stream of \"\(track.title, privacy: .private)\" died: \(String(describing: error), privacy: .public)")
+                             ModuleRegistry.shared.streamLinkFailed(link)
+                             self.preloaded = self.preloaded.filter { $0.value.url != link }
+                             let superseded = generation != self.playGeneration
+                             self.dropEngine()
+                             if !superseded { self.reportPlayFailure(error, for: track) }
+                         })
+    }
+
+    private func renewedLink(for track: MediaItem, replacing dead: URL) async throws -> URL? {
+        if case .createTrack(let trackID) = track.source {
+            return try await CreateService.shared.playURL(trackID: trackID)
+        }
+        return try await ModuleRegistry.shared.freshStreamURL(replacing: dead)
+    }
+
+    private func replaceEngine(url: URL) throws -> AVPlayerItem {
+        if !pausedByUser { try configureAudioSession() }
+        let resumeAt = clock.time
+        cancelOverlap()
+        pendingSeekTarget = nil
+        avEndObserver?.cancel()
+        avPlayer?.pause()
+        let (player, item) = attachEngine(url: url)
+        Task { await startAttached(player, at: resumeAt) }
+        return item
+    }
+
+    private func dropEngine() {
+        cancelOverlap()
+        pendingSeekTarget = nil
+        avEndObserver?.cancel()
+        avEndObserver = nil
+        avPlayer?.pause()
+        avPlayer = nil
+        currentPlayerItem = nil
+        isPlaying = false
+        updateNowPlayingInfo(rate: 0)
+        persistSession()
     }
 
 
@@ -877,11 +967,13 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         if player.timeControlStatus == .playing {
+            pausedByUser = true
             player.pause()
             overlap?.incoming.pause()
             isPlaying = false
             updateNowPlayingInfo(rate: 0)
         } else {
+            pausedByUser = false
             player.playImmediately(atRate: playbackRate)
             overlap?.incoming.playImmediately(atRate: playbackRate)
             isPlaying = true
@@ -890,6 +982,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func pause() {
+        pausedByUser = true
         guard isPlaying, let player = avPlayer else { return }
         if player.timeControlStatus == .playing {
             player.pause()
@@ -1273,6 +1366,7 @@ final class PlaybackCoordinator: ObservableObject {
             }
         }
 
+        guard player.currentItem?.status != .failed else { return }
         clock.time = player.currentTime().seconds
         if isPlaying {
             updateNowPlayingInfo(rate: player.rate)
@@ -1324,6 +1418,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func pauseEngineOnly() {
+        deadLinks.stop()
         pause()
         avEndObserver?.cancel()
         avEndObserver = nil

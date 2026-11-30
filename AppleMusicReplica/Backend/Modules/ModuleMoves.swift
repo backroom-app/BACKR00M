@@ -41,7 +41,13 @@ enum ModuleMoves {
 }
 
 struct ModuleStreamLinks {
+    struct Source: Equatable {
+        let moduleID: String
+        let trackID: String
+    }
+
     private var links: [String: URL] = [:]
+    private var sources: [URL: Source] = [:]
 
     func link(moduleID: String, trackID: String, at now: Date) -> URL? {
         guard let url = links["\(moduleID):\(trackID)"] else { return nil }
@@ -60,15 +66,22 @@ struct ModuleStreamLinks {
         links["\(moduleID):\(trackID)"] = url
     }
 
-    mutating func forget(_ url: URL) {
+    mutating func handOut(_ url: URL, moduleID: String, trackID: String) {
+        sources[url] = Source(moduleID: moduleID, trackID: trackID)
+    }
+
+    mutating func retire(_ url: URL) -> Source? {
         links = links.filter { $0.value != url }
+        return sources.removeValue(forKey: url)
     }
 
     mutating func forget(moduleID: String) {
         links = links.filter { !$0.key.hasPrefix("\(moduleID):") }
+        sources = sources.filter { $0.value.moduleID != moduleID }
     }
 
     mutating func removeAll() {
         links.removeAll()
+        sources.removeAll()
     }
 }

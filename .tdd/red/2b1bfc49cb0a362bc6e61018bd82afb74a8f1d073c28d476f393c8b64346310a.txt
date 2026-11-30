@@ -1,0 +1,26 @@
+test: scripts/tests/dead-link.test.sh
+time: 2026-11-30T19:01:27Z
+head: 3bc48f68b82e9e3347ba28d7f8473c9c2a4b848b
+exit: 1
+failure:
+FAIL a dead link is replaced by a fresh one that plays
+FAIL one fresh link is asked for
+FAIL the provider is never asked a second time
+FAIL a fresh link that is dead too shows an error
+FAIL no loop
+FAIL a provider that fails shows an error
+FAIL the error is the provider's own
+FAIL a link no provider can renew shows an error
+FAIL a link that dies mid-song is replaced
+FAIL one death asks once
+FAIL a link that died before it was watched is replaced
+FAIL leaving the song drops its fresh link
+FAIL the next song gets its own fresh link
+FAIL a dead link names the provider and song it came from
+FAIL the dead link is not used again
+FAIL a link that was never saved can still be renewed
+16 failed
+FAIL the player watches stream links, also after a crossfade
+FAIL the player renews dead links through the shared recovery
+FAIL the player asks the same provider for a fresh link
+FAIL the app remembers which provider gave each link
