@@ -27,6 +27,7 @@ struct SocialChatPage: View {
     @State private var messages: [SocialMessage]
     @State private var draft = ""
     @State private var reveal: CGFloat = 0
+    @State private var timesDrag = PageSwipeDrag()
     static let timesWidth: CGFloat = 72
 
     init(person: SocialPerson) {
@@ -52,7 +53,14 @@ struct SocialChatPage: View {
             .padding(.vertical, 12)
         }
         .defaultScrollAnchor(.bottom)
-        .simultaneousGesture(timesDrag)
+        .pageSwipe(pageCount: 2, onChanged: { dx in
+            _ = timesDrag.changed(dx, index: 0, count: 2)
+            reveal = min(Self.timesWidth, -timesDrag.dragX)
+        }, onEnded: { velocity in
+            _ = timesDrag.ended(velocity: velocity, index: 0, count: 2)
+            timesDrag = PageSwipeDrag()
+            withAnimation(.spring(PageSwipeLanding.settleSpring)) { reveal = 0 }
+        })
         .background(Color.black)
         .safeAreaInset(edge: .bottom) { composer }
         .navigationBarTitleDisplayMode(.inline)
@@ -70,17 +78,6 @@ struct SocialChatPage: View {
 
     private func toggleTimes() {
         withAnimation(.spring(duration: 0.3)) { reveal = reveal > 0 ? 0 : Self.timesWidth }
-    }
-
-    private var timesDrag: some Gesture {
-        DragGesture(minimumDistance: 12)
-            .onChanged { drag in
-                guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
-                reveal = min(Self.timesWidth, max(0, -drag.translation.width))
-            }
-            .onEnded { _ in
-                withAnimation(.spring(duration: 0.3)) { reveal = 0 }
-            }
     }
 
     private var composer: some View {
