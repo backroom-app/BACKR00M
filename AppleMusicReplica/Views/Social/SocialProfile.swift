@@ -91,6 +91,7 @@ struct SocialMyProfile: View {
                 Text("Friends don't see your listens while ghost mode is on.")
             }
         }
+        .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black)
     }
