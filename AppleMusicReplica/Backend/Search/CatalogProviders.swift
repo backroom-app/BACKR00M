@@ -235,21 +235,20 @@ enum AppleArtistPageFetch {
     }
 
     static func fetch(artistID: String, artistName: String) async -> (page: AppleArtistPage, scraped: Bool) {
-        #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
-        defer { TouchLog.log("artist page fetch total \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms") }
-        #endif
-        async let html = html(artistID: artistID)
-        async let moduleBio = ModuleRegistry.shared.artistBio(artistName)
-        async let facts = AppleSearchSuggestions.shared.artistFacts(artistID: artistID)
+        defer { amrTimingLog("artist page fetch total \(elapsed(since: t0))ms") }
+        async let web = timed("artist apple web") { await Self.html(artistID: artistID) }
+        async let moduleBio = timed("artist module bio") { await ModuleRegistry.shared.artistBio(artistName) }
+        async let facts = timed("artist facts") { await AppleSearchSuggestions.shared.artistFacts(artistID: artistID) }
         var page = AppleArtistPage()
-        guard let html = await html else {
+        guard let html = await web else {
             page.bio = await moduleBio
             let artistFacts = await facts
             page.bornDate = artistFacts.born
             page.origin = artistFacts.from
             return (page, false)
         }
+        let parseStart = CFAbsoluteTimeGetCurrent()
         if let banner = AppleSearchRanking.ogImage(in: html) { page.bannerURL = URL(string: banner) }
         page.backdropURL = headerBackdrop(html) ?? page.bannerURL
         page.shelves = parseShelves(html)
@@ -260,16 +259,28 @@ enum AppleArtistPageFetch {
         page.artistLogoTemplate = logo.template
         page.artistLogoHeight = logo.height
         let appleBio = parseBio(html)
+        page.genres = parseGenres(html)
+        amrTimingLog("artist apple parse \(elapsed(since: parseStart))ms \(html.utf8.count / 1024)KB appleBio=\(appleBio != nil)")
         if let appleBio {
             page.bio = appleBio
         } else {
             page.bio = await moduleBio
         }
-        page.genres = parseGenres(html)
         let artistFacts = await facts
         page.bornDate = artistFacts.born
         page.origin = artistFacts.from
         return (page, true)
+    }
+
+    private static func elapsed(since start: CFAbsoluteTime) -> Int {
+        Int((CFAbsoluteTimeGetCurrent() - start) * 1000)
+    }
+
+    private static func timed<T: Sendable>(_ label: String, _ work: @Sendable () async -> T) async -> T {
+        let start = CFAbsoluteTimeGetCurrent()
+        let value = await work()
+        amrTimingLog("\(label) \(elapsed(since: start))ms")
+        return value
     }
 
     /// `"motionArtistSquare1x1":{... "video":"<m3u8>"}` — the header's own
