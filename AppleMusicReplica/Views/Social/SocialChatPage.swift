@@ -67,7 +67,7 @@ struct SocialChatPage: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 8) {
-                    SocialAvatar(person: person, side: 30)
+                    SocialAvatar(person: person, side: TopBarSize.glass)
                     Text(person.name).font(.headline).foregroundStyle(.white)
                 }
                 .opensProfile(person)
