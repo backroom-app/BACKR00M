@@ -89,7 +89,7 @@ struct OnlinePlaylistView: View {
         // inline mode stays, so the back chevron keeps its bar.
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .task { await load() }
         .onChange(of: tracks) { LibraryState.shared.apply(.remember(tracks)) }
         .sheet(item: $pendingAdd) { add in

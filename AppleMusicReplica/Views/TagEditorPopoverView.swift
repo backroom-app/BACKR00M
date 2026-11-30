@@ -109,7 +109,7 @@ struct TagEditorPopoverView: View {
             .listBoxGap()
             .navigationTitle(isSingleTrack ? "Edit Song Tags" : "Edit Album Tags")
             .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

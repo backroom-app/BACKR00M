@@ -15,7 +15,7 @@ struct QueueFileRows: View {
                 DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
                     .navigationTitle("Files")
                     .navigationBarTitleDisplayMode(.inline)
-                    .usesToolbarBackgroundSetting()
+                    .hidesToolbarBackground()
             } label: {
                 linkRow("Files", icon: "folder.fill", detail: "\(songCount) song\(songCount == 1 ? "" : "s")")
             }

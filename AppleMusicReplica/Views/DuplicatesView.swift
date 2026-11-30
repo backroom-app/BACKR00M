@@ -47,7 +47,7 @@ struct DuplicateCopyRow: View {
 struct DuplicatesView: View {
     var body: some View {
         DuplicateOverview(inSheet: false)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .task { DuplicateLibrary.shared.refresh() }
     }
 }

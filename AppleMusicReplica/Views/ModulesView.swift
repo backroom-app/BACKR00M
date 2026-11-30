@@ -82,7 +82,7 @@ struct ModulesScreen: View {
         }
         .navigationTitle("Modules")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .navigationDestination(item: $detail) { ModuleSettingsView(module: $0) }
         .onAppear { registry.warmUp() }
         .toolbar {
