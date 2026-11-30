@@ -17,5 +17,12 @@ print -r -- 'FittedMarquee(text: album.title, size: 13)' > "$tmpdir/App/Views/Li
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: scrolling album name not caught"; exit 1 }
 rm -f "$tmpdir/App/Views/LibraryListsView.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { print "FAIL: truncating tile flagged"; exit 1 }
+print -r -- 'Text(text).lineLimit(1).truncationMode(.tail)' > "$tmpdir/App/Views/StatsLook.swift"
+AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: dots on a grid tile not caught"; exit 1 }
+print -r -- 'TileLabel(text: text)' > "$tmpdir/App/Views/StatsLook.swift"
+print -r -- 'LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)' > "$tmpdir/App/Views/Other.swift"
+AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: own text fade not caught"; exit 1 }
+mv "$tmpdir/App/Views/Other.swift" "$tmpdir/App/Views/TrailingFade.swift"
+AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { print "FAIL: the shared fade flagged"; exit 1 }
 "$here/../tile-grid-one-path.sh" || { print "FAIL: the app's grid tiles"; exit 1 }
 rm -rf "$tmpdir"; print "tile-grid-one-path: ok"
