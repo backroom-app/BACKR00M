@@ -197,6 +197,10 @@ struct LibraryView: View {
                     #if DEBUG
                     SocialView().modifier(fadesTitle)
                     #endif
+                case .inbox:
+                    #if DEBUG
+                    SocialInbox().modifier(fadesTitle)
+                    #endif
                 case .settings:
                     BackendSettingsView(embedded: true, importing: $importing)
                         .modifier(fadesTitle)
