@@ -343,6 +343,8 @@ final class SearchService: ObservableObject {
         var firstError: Error?
         var landedParts = 0
         var firstPaint = false
+        var pageDone = false
+        let savedPage = content.page
 
         func publishPart(_ part: String) {
             amrTimingLog("artist part \(part) \(since())ms")
@@ -356,10 +358,16 @@ final class SearchService: ObservableObject {
 
         let artistID = artist.artistID
         let artistName = artist.name
+        let (early, earlyPage) = AsyncStream<AppleArtistPage>.makeStream()
         await withTaskGroup(of: ArtistPart.self) { group in
             group.addTask {
-                let fetched = await AppleArtistPageFetch.fetch(artistID: artistID, artistName: artistName)
+                let fetched = await AppleArtistPageFetch.fetch(artistID: artistID, artistName: artistName) { earlyPage.yield($0) }
+                earlyPage.finish()
                 return .page(fetched.page, scraped: fetched.scraped)
+            }
+            group.addTask {
+                for await page in early { return .parsedPage(page) }
+                return .noParsedPage
             }
             group.addTask { .songs(await Self.settle { try await provider.artistSongs(artistID) }) }
             group.addTask { .albums(await Self.settle { try await provider.artistAlbums(artistID) }) }
@@ -381,8 +389,15 @@ final class SearchService: ObservableObject {
                 case .songs(.failure(let error)), .albums(.failure(let error)), .videos(.failure(let error)):
                     failed = true
                     firstError = firstError ?? error
+                case .parsedPage(let applePage):
+                    guard !pageDone else { break }
+                    content.page = AppleArtistPage.kept(old: savedPage, new: applePage, scraped: true)
+                    publishPart("page early")
+                case .noParsedPage:
+                    break
                 case .page(let applePage, let scraped):
-                    content.page = AppleArtistPage.kept(old: content.page, new: applePage, scraped: scraped)
+                    pageDone = true
+                    content.page = AppleArtistPage.kept(old: savedPage, new: applePage, scraped: scraped)
                     if !scraped { failed = true }
                     publishPart("page")
                 }
@@ -403,6 +418,8 @@ final class SearchService: ObservableObject {
         case albums(Result<[OnlineAlbum], Error>)
         case videos(Result<[OnlineVideo], Error>)
         case page(AppleArtistPage, scraped: Bool)
+        case parsedPage(AppleArtistPage)
+        case noParsedPage
     }
 
     static func reorder(songs: [MediaItem], to order: [String]) -> [MediaItem] {
