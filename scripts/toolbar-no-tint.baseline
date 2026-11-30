@@ -10,4 +10,4 @@ AppleMusicReplica/Views/Settings/ArtworkManagerView.swift	.foregroundStyle(ModSe
 AppleMusicReplica/Views/Settings/ArtworkManagerView.swift	.strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
 AppleMusicReplica/Views/Settings/BackendSettingsView.swift	Image(systemName: icon).foregroundStyle(ModSettings.accent)
 AppleMusicReplica/Views/Settings/DirectoryListingView.swift	.foregroundStyle(Palette.pillIcon)
-AppleMusicReplica/Views/Tips.swift	.foregroundStyle(ModSettings.accent)
+AppleMusicReplica/Views/Onboarding/Tips.swift	.foregroundStyle(ModSettings.accent)

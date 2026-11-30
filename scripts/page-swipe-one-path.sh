@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 hits=$(grep -rnE 'let (target|step) = .*(armed \?|pageWidth \* 0\.15 \?)' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Views/PageSwipeLanding.swift:')
-hits+=$(grep -rnE 'PageSwipeLanding\.target\(' AppleMusicReplica --include='*.swift' | grep -vE '^AppleMusicReplica/Views/(PageSwipeLanding|Tour)\.swift:')
+hits+=$(grep -rnE 'PageSwipeLanding\.target\(' AppleMusicReplica --include='*.swift' | grep -vE '^AppleMusicReplica/Views/(PageSwipeLanding|Onboarding/Tour)\.swift:')
 hits+=$(grep -rnE '\.gesture\(HorizontalPageSwipe\(' AppleMusicReplica --include='*.swift' | grep -v 'onChanged: onChanged, onEnded: onEnded' | sed 's/$/ (use .pageSwipe: the whole area catches the swipe, even while a page slides away)/')
 hits+=$(grep -rnE '\.pageSwipe\(' AppleMusicReplica --include='*.swift' | while IFS=: read f l rest; do grep -qE 'PageSwipe(Drag|State)\(\)' "$f" || print -r -- "$f:$l: page swipe without PageSwipeState"; done)
 hits+=$(grep -nE '@State private var [A-Za-z]+ = PageSwipeDrag\(\)|\.offset\(x: [a-z]+\.dragX' AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/SwipePager.swift AppleMusicReplica/Views/Library/LibraryListsView.swift | sed 's/$/ (keep the drag in PageSwipeState and move pages with .pageSwipeShift, so a swipe moves the pages without rebuilding them)/')
