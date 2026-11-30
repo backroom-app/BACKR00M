@@ -11,5 +11,5 @@ fail=0
 "$out" "$tmpdir/cache" || fail=1
 grep -q 'LyricLookup\.outcome(' AppleMusicReplica/Backend/Lyrics/LyricsService.swift || { echo "FAIL the app looks lyrics up through the shared lookup"; fail=1 }
 grep -q 'LyricLookup\.rows(' AppleMusicReplica/Backend/Modules/ModuleRegistry.swift || { echo "FAIL a failed lyrics add-on call reaches the app"; fail=1 }
-grep -q "Couldn't load lyrics" AppleMusicReplica/Views/LyricsPane.swift || { echo "FAIL the lyrics screen says could not load"; fail=1 }
+grep -q "Couldn't load lyrics" AppleMusicReplica/Views/Lyrics/LyricsPane.swift || { echo "FAIL the lyrics screen says could not load"; fail=1 }
 exit $fail
