@@ -10,7 +10,7 @@ signals='\.(AMRDatabaseDidChange|AMRLibraryDidRefresh|AMRDownloadBatchCompleted)
 writes='DatabaseStore\.(setTagOverrides?|writeTagOverridesFile|applyOverridesToEntriesAndPersist|mergeAlbums|unmergeAlbums)\(|PlaylistStore\.shared\.(create|rename|delete|add|remove|reorder|replaceArtwork)\(|FavoritesStore\.shared\.(toggle|remember)\(|MediaLibrary\.shared\.albums *=|\.apply\(\.(favorites|playlists|downloads|queue)\('
 current=$(find "$root" -name '*.swift' ! -path '*/Backend/State/*' -exec grep -HE "$signals|$writes" {} + \
   | awk '{ i = index($0, ":"); f = substr($0, 1, i - 1); s = substr($0, i + 1); gsub(/^[ \t]+|[ \t]+$/, "", s); print f "\t" s }' \
-  | grep -v -E '/Backend/Local/DatabaseStore\.swift'$'\t''DatabaseStore\.(setTagOverrides?|writeTagOverridesFile)\(' | sort -u)
+  | grep -v -E '/Backend/Library/DatabaseStore\.swift'$'\t''DatabaseStore\.(setTagOverrides?|writeTagOverridesFile)\(' | sort -u)
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi

@@ -134,7 +134,7 @@ def build():
     CACHE.mkdir(exist_ok=True)
     sources = {
         'PlaceholderViews.swift': library_source(),
-        'Theme.swift': (ROOT / 'AppleMusicReplica/Theme.swift').read_text(),
+        'Theme.swift': (ROOT / 'AppleMusicReplica/Views/Shared/Theme.swift').read_text(),
         'ToolbarVideoHost.swift': (HERE / 'ToolbarVideoHost.swift').read_text(),
     }
     sdk = run('xcrun', '--sdk', 'iphonesimulator', '--show-sdk-path')
