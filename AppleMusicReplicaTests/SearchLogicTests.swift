@@ -339,8 +339,8 @@ final class SearchLogicTests: XCTestCase {
         saved.bannerURL = URL(string: "https://example.com/banner.jpg")
         var bioOnly = AppleArtistPage()
         bioOnly.bio = "From a module"
-        XCTAssertEqual(AppleArtistPageFetch.kept(old: saved, new: bioOnly, scraped: false)?.bannerURL, saved.bannerURL)
-        XCTAssertEqual(AppleArtistPageFetch.kept(old: nil, new: bioOnly, scraped: false)?.bio, "From a module")
+        XCTAssertEqual(AppleArtistPage.kept(old: saved, new: bioOnly, scraped: false)?.bannerURL, saved.bannerURL)
+        XCTAssertEqual(AppleArtistPage.kept(old: nil, new: bioOnly, scraped: false)?.bio, "From a module")
     }
 
     func testBornLineStaysInsideOneSentence() {
@@ -424,10 +424,10 @@ final class SearchLogicTests: XCTestCase {
     }
 
     func testEmptyArtistPageIsNotCountedAsLoaded() {
-        XCTAssertNil(AppleArtistPageFetch.kept(old: nil, new: AppleArtistPage(), scraped: false))
+        XCTAssertNil(AppleArtistPage.kept(old: nil, new: AppleArtistPage(), scraped: false))
         var facts = AppleArtistPage()
         facts.origin = "Toronto"
-        XCTAssertEqual(AppleArtistPageFetch.kept(old: nil, new: facts, scraped: false)?.origin, "Toronto")
+        XCTAssertEqual(AppleArtistPage.kept(old: nil, new: facts, scraped: false)?.origin, "Toronto")
     }
 
     func testApplesChosenReleaseLeadsEvenWhenSearchAlsoFoundIt() {

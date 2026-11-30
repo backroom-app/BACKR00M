@@ -66,6 +66,7 @@
 		21E5FB5A1D6E8B682757850F /* ModuleEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB02CAA165EFEA235B150507 /* ModuleEngineTests.swift */; };
 		220D78BC2A6A31E1A8E02BC1 /* RadioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC064BE22EA575208C62FB9B /* RadioView.swift */; };
 		22521F1939C1A206C63E30D3 /* AppleStoreLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 730985D2D2E894138752E449 /* AppleStoreLookupTests.swift */; };
+		23B76E4BC273A846B4042F70 /* ArtistPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0D3A3F12C6661EC777E126 /* ArtistPage.swift */; };
 		23D7AF4AA7992CB3D53609BB /* MCUIPressAndProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233145ABEEEBFA2A11DA7694 /* MCUIPressAndProxy.swift */; };
 		246F96DD2EE82678617C5178 /* MCUIHostedContentSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E8FE1E98F0E252E9D536E4 /* MCUIHostedContentSession.swift */; };
 		25278863ABEFAFF0888114B3 /* PlaybackRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3953F8DB0ADE5CD8C515CDA8 /* PlaybackRulesTests.swift */; };
@@ -813,6 +814,7 @@
 		CB30BA82CC84ADCD86342A87 /* LRUCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRUCacheTests.swift; sourceTree = "<group>"; };
 		CB4C83B25912BA30501E861F /* QueueTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueTabView.swift; sourceTree = "<group>"; };
 		CB73847BF4B413782E3D6F8C /* DatabaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseStore.swift; sourceTree = "<group>"; };
+		CE0D3A3F12C6661EC777E126 /* ArtistPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistPage.swift; sourceTree = "<group>"; };
 		CE2A16A981D6770E9B86A533 /* StorageBreakdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageBreakdownTests.swift; sourceTree = "<group>"; };
 		CE543014AEC7BF43598CFF9A /* SpotifySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifySettings.swift; sourceTree = "<group>"; };
 		CE67617FE548BC1009E139F5 /* Work.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Work.swift; sourceTree = "<group>"; };
@@ -1084,6 +1086,7 @@
 				5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */,
 				5FCFB16064D0AFEF3B199EB0 /* AppleStorefront.swift */,
 				A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */,
+				CE0D3A3F12C6661EC777E126 /* ArtistPage.swift */,
 				3C84E868923E09F46E1C9137 /* ArtistPhotoRules.swift */,
 				BE64118102D268F05865420C /* ArtistPhotos.swift */,
 				9C0B48E03A3488970EFE97D8 /* CatalogIdentity.swift */,
@@ -1783,6 +1786,7 @@
 				FCC319110307E763CC194D19 /* ArrowPopover.swift in Sources */,
 				909320565ECC480A6D22652B /* ArtistCatalogRegroup.swift in Sources */,
 				C383B80B72B5258E9DB97508 /* ArtistCatalogView.swift in Sources */,
+				23B76E4BC273A846B4042F70 /* ArtistPage.swift in Sources */,
 				B03DB3C72C8AE11C36BC8F7D /* ArtistPhotoRules.swift in Sources */,
 				F55BA30FC607676889ED59C7 /* ArtistPhotoView.swift in Sources */,
 				F73B5C6DB5691DB8BDF7F5DF /* ArtistPhotos.swift in Sources */,
