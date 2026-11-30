@@ -35,7 +35,7 @@ def installs_since_owner_spoke(es):
             n = 0
         elif e.get("type") == "assistant":
             for b in (e.get("message") or {}).get("content") or []:
-                if isinstance(b, dict) and b.get("type") == "tool_use" and "sign-install" in str((b.get("input") or {}).get("command", "")):
+                if isinstance(b, dict) and b.get("type") == "tool_use" and any(w in str((b.get("input") or {}).get("command", "")) for w in ("sign-install", "install-commit")):
                     n += 1
     return n
 
