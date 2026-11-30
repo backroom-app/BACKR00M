@@ -38,4 +38,10 @@ check(HomePage.floatingCircle(on: .social, favorites: 3, unread: 6).count == 6, 
 check(HomePage.floatingCircle(on: .library, favorites: 3, unread: 6).count == 3, "the star shows how many favorites there are")
 check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 6).count == 0, "the star shows no count with no favorites")
 
+check(HomePage.floatingCircle(on: .library, favorites: 7, unread: 0).countText == "7", "a small count shows as is")
+check(HomePage.floatingCircle(on: .library, favorites: 99, unread: 0).countText == "99", "99 still shows as 99")
+check(HomePage.floatingCircle(on: .library, favorites: 240, unread: 0).countText == "99+", "a big favorites count shows 99+")
+check(HomePage.floatingCircle(on: .social, favorites: 0, unread: 1500).countText == "99+", "a big notification count shows 99+")
+check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
+
 exit(failed ? 1 : 0)
