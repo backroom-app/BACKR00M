@@ -35,6 +35,6 @@ if [[ -n "$sized" ]]; then
   print -r -- "Top-bar pictures are TopBarSize.glass, the glass buttons' size, and close buttons are the system close button: no hand-sized pictures or hand-made glass circles in a top bar."
   print -r -- "$sized"; exit 1
 fi
-for f in Views/RadioView.swift Views/LibraryView.swift Views/LibraryAlbumOrdering.swift; do
+for f in Views/RadioView.swift Views/Library/LibraryView.swift Views/Library/LibraryAlbumOrdering.swift; do
   grep -q 'TopBarButton(' "$root/$f" || { print -r -- "$f: its top-bar buttons must use TopBarButton, like Stats."; exit 1 }
 done
