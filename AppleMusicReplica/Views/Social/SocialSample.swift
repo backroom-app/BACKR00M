@@ -94,6 +94,8 @@ enum SocialSample {
         SocialChatSummary(person: jordan, preview: "no skips on this album", time: "Sat"),
     ]
 
+    static var unread: Int { reactionDays.reduce(1) { $0 + $1.reactions.count } }
+
     static let recap = SocialRecap(days: "Sunday · Nov 23–29", song: sos)
 
     static let reactionDays = [
