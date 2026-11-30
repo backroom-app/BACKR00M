@@ -4,4 +4,4 @@ hits=$(grep -rn 'contentShape(Rectangle().inset\|contentShape(.*\.inset(by: -' A
 if [[ -n "$hits" ]]; then
   print -r -- "Bigger tap areas use .tapZone(growBy:) (IconBox.swift), never a hand-made contentShape inset:"; print -r -- "$hits"; exit 1
 fi
-grep -A12 'struct HeaderTrailingGlyph' AppleMusicReplica/Views/ToolbarChrome.swift | grep -q 'tapZone(' || { print "HeaderTrailingGlyph must use .tapZone(growBy:)"; exit 1 }
+grep -A12 'struct TopBarGlyph' AppleMusicReplica/Views/ToolbarChrome.swift | grep -q 'tapZone(' || { print "TopBarGlyph must use .tapZone(growBy:)"; exit 1 }

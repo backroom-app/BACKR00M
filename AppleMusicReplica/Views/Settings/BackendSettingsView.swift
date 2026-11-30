@@ -45,6 +45,9 @@ struct BackendSettingsView: View {
                     settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
                     settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
                     NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
+                    #if DEBUG
+                    settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() }
+                    #endif
                 }
                 Section {
                     NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
