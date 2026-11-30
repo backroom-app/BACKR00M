@@ -160,6 +160,7 @@ scripts/website-no-placeholders.sh || exit 1
 scripts/website-asset-version.sh || exit 1
 zsh scripts/tests/website-asset-version.test.sh || exit 1
 scripts/mcui-strict-check.sh || exit 1
+scripts/tests/project-files-in-git.test.sh || exit 1
 scripts/app-typecheck.sh || exit 1
 scripts/lnpopup-no-new-uses.sh || exit 1
 scripts/tests/home-page-by-name.test.sh || exit 1
