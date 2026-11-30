@@ -842,7 +842,7 @@ struct AlbumDetailView: View {
     private var metadataText: some View {
         Text(album.metadata)
             .font(.system(size: 12))
-            .foregroundStyle(Color(red: 196 / 255, green: 196 / 255, blue: 201 / 255))
+            .seeThrough(Palette.rowDots)
             .lineLimit(1)
             .frame(height: 8.5, alignment: .top)
             .padding(.top, 10.9)
@@ -2077,13 +2077,13 @@ private struct AlbumDescription: View {
     /// The paragraph exactly as drawn, optionally clamped. Used twice: the
     /// visible 2-line copy and an unclamped hidden copy whose height says
     /// whether anything is cut off.
-    private func copy(lines: Int?, color: Color = Color(red: 202 / 255, green: 202 / 255, blue: 202 / 255)) -> some View {
+    private func copy(lines: Int?, color: Color = Palette.trackNumber) -> some View {
         Text(attributed)
             // 15.1, not 15.5: at 15.5 the first word drifted right of the
             // reference and line 1 wrapped before "roughly" (ref 14.00pt ink).
             // Leading 1.97 holds the reference's own 20.00 line pitch.
             .font(.system(size: 15.1))
-            .foregroundStyle(color)
+            .seeThrough(color)
             .lineSpacing(1.97)
             // -0.041: removes the accumulated rightward drift along line 1.
             .tracking(-0.041)
