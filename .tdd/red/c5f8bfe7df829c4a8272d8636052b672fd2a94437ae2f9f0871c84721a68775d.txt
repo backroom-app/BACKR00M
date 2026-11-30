@@ -1,0 +1,8 @@
+test: scripts/tests/pin-menu.test.sh
+time: 2026-11-30T04:09:27Z
+head: a0261695f882d84f1fa697f4e28ebe5c1b59d6fc
+exit: 1
+failure:
+ok   an unpinned album's menu offers Pin
+FAIL after pinning, the menu offers Unpin (menu re-read the pin state 0 times: [])
+FAIL after unpinning, the menu offers Pin again (menu re-read the pin state 0 times: [])

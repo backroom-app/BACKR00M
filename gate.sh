@@ -96,6 +96,8 @@ scripts/tests/one-file-store.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1
 scripts/tests/favorite-symbol-guard.test.sh || exit 1
 scripts/tests/library-pins.test.sh || exit 1
+scripts/tests/pin-menu.test.sh || exit 1
+scripts/tests/song-row-badge.test.sh || exit 1
 scripts/top-bar-one-button.sh || exit 1
 scripts/tests/top-bar-one-button.test.sh || exit 1
 scripts/tile-grid-one-path.sh || exit 1

@@ -420,13 +420,12 @@ struct LibraryAlbumLabels: View {
     @ObservedObject private var downloader = OfflineDownloadManager.shared
 
     var body: some View {
-                HStack(alignment: .top, spacing: 6) {
+                HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        FittedMarquee(text: album.title, size: 13 * labelScale, weight: .medium, color: .white)
-                        FittedMarquee(text: album.artistName, size: 13 * labelScale, weight: .regular, color: Palette.gridSubtitle)
+                        TileLabel(text: album.title, font: .footnote.weight(.medium).scaled(by: labelScale), color: .white)
+                        TileLabel(text: album.artistName, font: .footnote.scaled(by: labelScale), color: Palette.gridSubtitle)
                             .padding(.top, 2)
                     }
-                    Spacer(minLength: 0)
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
                 }
     }
@@ -871,12 +870,16 @@ struct FittedMarquee: View {
     let size: CGFloat
     let weight: Font.Weight
     let color: Color
+    var hugs = false
     @State private var width: CGFloat = 0
+    @State private var natural: CGFloat = 0
 
     var body: some View {
         MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: width, repeatDelay: 40, edgeFade: 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipped()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onPreferenceChange(MarqueeWidthKey.self) { natural = $0 }
+            .frame(maxWidth: hugs && natural > 0 ? natural + 2 : .infinity, alignment: .leading)
     }
 }

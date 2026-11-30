@@ -132,49 +132,54 @@ struct GridTile<Art: View, Badge: View>: View {
     let subtitle: String?
     let side: CGFloat
     var round = false
-    var badgeWidth: CGFloat = 0
     @ViewBuilder let art: () -> Art
     @ViewBuilder var badge: () -> Badge
-
-    private static var titleSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption1).pointSize }
-    private static var subtitleSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption2).pointSize }
 
     var body: some View {
         if round {
             VStack(spacing: 6) {
                 art()
-                label(title, size: Self.titleSize, weight: .semibold, color: .white, centered: .semibold)
+                TileLabel(text: title, font: .caption.weight(.semibold), color: .white, alignment: .center)
                 if let subtitle {
-                    label(subtitle, size: Self.subtitleSize, weight: .regular, color: .secondary, centered: .regular)
+                    TileLabel(text: subtitle, font: .caption2, color: .secondary, alignment: .center)
                 }
             }
+            .frame(width: side)
             .contentShape(Rectangle())
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 art()
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        label(title, size: Self.titleSize, weight: .medium, color: .white, centered: nil)
+                        TileLabel(text: title, font: .caption.weight(.medium), color: .white)
                         if let subtitle {
-                            label(subtitle, size: Self.subtitleSize, weight: .regular, color: .secondary, centered: nil)
+                            TileLabel(text: subtitle, font: .caption2, color: .secondary)
                         }
                     }
                     badge()
                 }
+                .frame(width: side, alignment: .leading)
                 .padding(.top, 6)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
     }
+}
 
-    private func label(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, centered: UIFont.Weight?) -> some View {
-        let natural = (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: centered ?? .regular)]).width
-        let room = side - badgeWidth
-        let visible = centered != nil && natural <= room ? ceil(natural) : room
-        return MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: visible, repeatDelay: 40, edgeFade: 12)
-            .clipped()
-            .frame(width: room, alignment: centered == nil ? .leading : .center)
+struct TileLabel: View {
+    let text: String
+    let font: Font
+    let color: Color
+    var alignment: Alignment = .leading
+
+    var body: some View {
+        Text(text)
+            .font(font)
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(maxWidth: .infinity, alignment: alignment)
     }
 }
 

@@ -292,8 +292,7 @@ struct LibraryAlbumTile: View {
 
     var body: some View {
         let corner = TileGrid.corner(side)
-        GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side,
-                 badgeWidth: AlbumDownloadIcon.side) {
+        GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side) {
             ArtworkView(url: album.artworkURL, size: side, cornerRadius: corner)
                 .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
                 .albumZoomSource(album, in: zoom, side: side)
@@ -343,7 +342,7 @@ struct LibrarySongRow: View {
             ArtworkView(url: song.artworkURL, size: 48)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white)
+                    FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)
                     if song.isExplicit { ExplicitBadge() }
                 }
                 FittedMarquee(text: song.displayArtist, size: Self.artistSize, weight: .regular, color: Palette.secondaryText)
