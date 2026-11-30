@@ -37,5 +37,28 @@ check(SocialFriends.userID(fromAccessToken: "garbage") == nil, "bad token gives 
 let person = SocialFriends.Person(id: other, handle: "nora", displayName: nil)
 check(person.name == "@nora", "handle shown when there is no name")
 
+let decodedPerson = try? JSONDecoder().decode(SocialFriends.Person.self, from: Data(#"{"id":"x","handle":null,"display_name":"Nora","profile_song":{"title":"Espresso","artist":"Sabrina Carpenter"},"favorites":[]}"#.utf8))
+check(decodedPerson?.profileSong?.title == "Espresso", "profile song read from the backend")
+check(decodedPerson?.favorites == [], "favorites read from the backend")
+let bare = try? JSONDecoder().decode(SocialFriends.Person.self, from: Data(#"{"id":"x","handle":"n","display_name":null}"#.utf8))
+check(bare != nil && bare?.profileSong == nil, "a profile with nothing set still reads")
+let many = (1...6).map { SocialFriends.Song(title: "t\($0)", artist: "a") }
+let change = SocialFriends.profileChange(song: nil, favorites: many)
+check((change["favorites"] as? [[String: String]])?.count == 4, "never more than four favorites sent")
+check(change["profile_song"] is NSNull, "no profile song clears it")
+
+let base = SocialFriends.date("2026-11-30T12:00:00.123456+00:00")
+check(base != nil, "backend time with fractions reads")
+check(SocialFriends.date("2026-11-30T12:00:00Z") != nil, "plain time reads")
+if let base {
+    check(SocialFriends.ago(base, now: base.addingTimeInterval(30)) == "Now", "under a minute is Now")
+    check(SocialFriends.ago(base, now: base.addingTimeInterval(14 * 60)) == "14m", "minutes")
+    check(SocialFriends.ago(base, now: base.addingTimeInterval(3 * 3600 + 5)) == "3h", "hours")
+    check(SocialFriends.ago(base, now: base.addingTimeInterval(2 * 86400)) == "2d", "days")
+    check(SocialFriends.ago(base, now: base.addingTimeInterval(-50)) == "Now", "clock skew is Now")
+}
+let listen = try? JSONDecoder().decode([SocialFriends.Listen].self, from: Data(#"[{"user_id":"u","title":"t","artist":"a","started_at":"2026-11-30T12:00:00+00:00"}]"#.utf8))
+check(listen?.first?.userID == "u", "friends' listening reads")
+
 if failed > 0 { print("\(failed) failed"); exit(1) }
 print("social-friends: all passed")
