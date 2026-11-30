@@ -7,7 +7,7 @@ struct SearchRepeat {
         return true
     }
 
-    mutating func finish(_ query: String) {
-        shown = query
+    mutating func finish(_ query: String, answered: Bool) {
+        shown = answered ? query : nil
     }
 }
