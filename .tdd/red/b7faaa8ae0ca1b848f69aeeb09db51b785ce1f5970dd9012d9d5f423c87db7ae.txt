@@ -1,0 +1,6 @@
+test: scripts/tests/workflow-hooks.test.sh
+time: 2026-11-30T15:26:25Z
+head: 46584472ac9ee5cbf5cc96d60103bdb9675a7c0c
+exit: 1
+failure:
+after-install: silent after install-commit: 
