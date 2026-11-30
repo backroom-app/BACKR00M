@@ -1,0 +1,223 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Social Hero Moments</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion inside a product: the recap is a little celebration, the rest is calm
+   IDEA a record sleeve being opened: each big moment takes the album's own colour edge to edge
+   PICTURE phone screens at true iPhone points, scaled; the recap reveal moves
+   COLOUR app black and white; each moment borrows its album's flat colour field; red only for unread and send
+   TYPE system SF, heavy display weights for reveal moments
+   LAYOUT sections of phones side by side, A and B for the recap and podium; stacks on a phone */
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#fff;--sec:#8e8e93;--ter:#48484a;--acc:#fa2d48}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:28px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 4px}
+.lead{color:var(--sec);margin:0 0 12px;max-width:72ch}
+.note{color:var(--sec);margin:0 0 18px;max-width:72ch;font-size:15px}
+.flag{background:#151517;border-radius:14px;padding:12px 16px;max-width:780px;font-size:14px;color:#d1d1d6;margin:0 0 8px}
+.flag b{color:#fff}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(283px,1fr));gap:30px 26px}
+.cap h3{font-size:17px;margin:0 0 2px}
+.cap p{color:var(--sec);font-size:14px;margin:0 0 12px;min-height:3em}
+.pw{width:283px;height:613px;margin:0 auto;border-radius:40px;overflow:hidden;border:1px solid #2a2a2c;background:#000}
+.ph{width:393px;height:852px;transform:scale(.72);transform-origin:top left;position:relative;font-size:17px;line-height:1.25;overflow:hidden;background:#000}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 36px 0;font-weight:600;font-size:17px;position:relative;z-index:2}
+.nav{display:flex;align-items:center;gap:10px;padding:4px 20px 8px;min-height:52px;position:relative;z-index:2}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.navi{font-weight:600;font-size:17px;flex:1;text-align:center}
+.gb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.r{margin-left:auto}
+.sec{color:var(--sec)}
+.b{font-weight:600}
+.glass{background:rgba(118,118,128,.26);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 .5px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.35)}
+.rim{position:relative}
+.rim::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16);pointer-events:none}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;flex:none}
+.art{flex:none;position:relative;overflow:hidden}
+.art i{position:absolute;display:block}
+.pull{text-align:center;color:var(--ter);font-size:12px;padding:0 0 4px}
+.dots{position:absolute;left:0;right:0;bottom:112px;display:flex;justify-content:center;gap:8px;z-index:3}
+.dots i{width:7px;height:7px;border-radius:50%;background:#5a5a5e}
+.dots i.a{background:#fff}
+.tab{position:absolute;left:20px;right:20px;bottom:24px;height:62px;border-radius:31px;display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--sec);z-index:3}
+.tab .a{color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 13px;padding:6px 20px}
+.tile .t{font-size:15px;font-weight:600;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .s{font-size:13px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face{position:absolute;left:10px;bottom:-14px;border-radius:50%;box-shadow:0 0 0 3px #000}
+.eq{position:absolute;right:10px;top:10px;display:flex;gap:2px;align-items:flex-end;height:16px;padding:6px 7px;border-radius:12px;box-sizing:content-box}
+.eq b{width:3px;background:#fff;border-radius:1px;height:6px;animation:eq 1s ease-in-out infinite}
+.eq b:nth-child(2){animation-delay:.25s}.eq b:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}
+.thr{display:flex;gap:12px;align-items:center;padding:8px 20px}
+.thr .pv{color:var(--sec);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thr.u .pv{color:#fff;font-weight:600}
+.thr .nm{font-size:17px}
+.thr.u .nm{font-weight:600}
+.notes{display:flex;gap:16px;padding:8px 20px 14px;overflow:hidden}
+.nt{width:72px;flex:none;text-align:center}
+.nt .n{font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd{font-size:22px;font-weight:700;padding:16px 20px 10px}
+.field{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:26px;padding:14px;font-size:17px;font-weight:600}
+.reveal{animation:rv 5s cubic-bezier(.2,.9,.25,1.15) infinite}
+@keyframes rv{0%{transform:scale(.5) rotate(-10deg);filter:blur(18px);opacity:.2}30%{transform:scale(1.06) rotate(3deg);filter:blur(0);opacity:1}42%,92%{transform:scale(1) rotate(-3deg);filter:blur(0);opacity:1}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+.pop{animation:pop 5s ease-out infinite}
+@keyframes pop{0%,22%{transform:scale(0);opacity:0}38%{transform:scale(1.15);opacity:1}48%,100%{transform:scale(1);opacity:1}}
+.slide{animation:sl 5s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes sl{0%,12%{transform:translateX(0) rotate(0)}48%,100%{transform:translateX(118px) rotate(200deg)}}
+.rise{animation:rise 5s ease-out infinite}
+@keyframes rise{0%,10%{transform:translateY(30px);opacity:0}40%,100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.reveal,.pop,.slide,.rise,.eq b{animation:none}}
+.lst{margin:0 20px;border-radius:26px;background:#1c1c1e;overflow:hidden}
+.lst div{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-top:.5px solid #38383a}
+.lst div:first-child{border-top:0}
+.ftn{font-size:13px;color:var(--sec);padding:8px 36px 20px}
+.lr{display:flex;align-items:center;gap:12px;padding:6px 20px;min-height:56px}
+.lr .tx{flex:1}
+.lr .tt{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .st{font-size:13px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sech{font-size:15px;font-weight:600;color:var(--sec);padding:16px 20px 8px}
+.foot{color:var(--sec);font-size:13px;margin-top:40px}
+@media(max-width:360px){.pw{transform:scale(.95);transform-origin:top center}}
+</style>
+
+<div class="band">
+<h1>Social, with the big moments</h1>
+<p class="lead">Reference only; the build uses the app's own look and liquid glass. Each big moment takes its album's colour edge to edge. The recap reveal moves on this page.</p>
+<div class="flag"><b>My reading of the pages:</b> three swipe pages after Library: <b>Social</b> (what friends are playing right now), <b>Messages</b> (chats only) and <b>Inbox</b> (reactions and recaps only, no messages). Order: Library, Social, Messages, Inbox, Settings. Replies to a listen go to Messages; reactions go to Inbox.</div>
+<div class="flag"><b>Also my call:</b> your school sits at the bottom of Social as one card ("At Westview this week"), since Social is about what people play.</div>
+
+<h2>1. The three pages</h2>
+<p class="note">Social is big covers, two across, with the friend's face on each and a moving level on the ones playing right now.</p>
+<div class="row" id="pages"></div>
+
+<h2>2. The recap reveal</h2>
+<p class="note">Opened from the recap card in Inbox. The album of the week is the surprise: it lands big, in its own colour. Pick A or B.</p>
+<div class="row" id="reveal"></div>
+
+<h2>3. Top artists podium</h2>
+<p class="note">The next recap screen. #1 in the middle and biggest, #2 left and #3 right at the same smaller size, with how many of their tracks you played. Pick A or B.</p>
+<div class="row" id="podium"></div>
+
+<h2>4. Reactions</h2>
+<p class="note">No words under them (they may become custom art later). A reaction lands in your friend's Inbox, stamped on the cover.</p>
+<div class="row" id="react"></div>
+
+<h2>5. School</h2>
+<p class="note">The school page as you liked it, without the bottom note, plus the school's own Top 50 in place of the global chart.</p>
+<div class="row" id="school"></div>
+
+<h2>6. Someone you haven't added</h2>
+<p class="note">New idea: instead of a grid of favorites, a profile shows the one song they picked as their profile song, their four favorite albums as a single row, what they're known for at school and which friends you share. Listens and chat open once you've added each other.</p>
+<div class="row" id="stranger"></div>
+<p class="foot">Sample people, school and songs only; covers are flat stand-ins for the real art.</p>
+</div>
+
+<script>
+{
+const P={maya:["Maya Chen","#5e7ce2"],jordan:["Jordan Reyes","#d9822b"],priya:["Priya Patel","#2e9e6b"],sam:["Sam Okafor","#8e5bd6"],leo:["Leo Martins","#c94f6d"],ava:["Ava Kim","#3a9bb5"],you:["Alex Rivera","#636366"],chappell:["Chappell Roan","#d8457a"],billie:["Billie Eilish","#2f6db5"],kendrick:["Kendrick Lamar","#a8382f"],sza:["SZA","#3a3f66"],sabrina:["Sabrina Carpenter","#b9824e"]};
+const S={
+birds:["Birds of a Feather","Billie Eilish","#1d4e89",[["#9cc3e6","50%",46,30,52,26],["#eaf3fb","50%",30,52,30,16]]],
+notlike:["Not Like Us","Kendrick Lamar","#ececec",[["#111","0",0,62,100,38],["#c0262d","50%",62,14,24,24]]],
+babe:["Good Luck, Babe!","Chappell Roan","#e86a92",[["#fff3d6","50%",28,22,56,56],["#b8325f","50%",44,38,24,24]]],
+saturn:["Saturn","SZA","#20223a",[["#d9a441","50%",30,30,40,40],["#d9a44166","50%",14,44,72,12]]],
+espresso:["Espresso","Sabrina Carpenter","#c58f5b",[["#3b2414","50%",26,34,48,48],["#f4e1c8","50%",40,26,20,10]]],
+sweet:["Too Sweet","Hozier","#4f7434",[["#e9e2c9","6px",22,22,56,56],["#4f7434","50%",36,36,28,28]]],
+hot:["HOT TO GO!","Chappell Roan","#c2272d",[["#ffd23f","50%",20,20,60,60]]],
+sos:["SOS Deluxe: Lana","SZA","#20223a",[["#d9a441","50%",24,24,52,52],["#20223a","50%",36,36,28,28],["#d9a44188","50%",6,46,88,8]]]};
+const first=k=>P[k][0].split(" ")[0];
+const av=(k,sz)=>`<div class="av rim" style="width:${sz}px;height:${sz}px;background:${P[k][1]};font-size:${Math.round(sz*.4)}px">${P[k][0][0]}</div>`;
+const art=(k,sz,r)=>{const s=S[k];return `<div class="art rim" style="width:${sz}px;height:${sz}px;background:${s[2]};border-radius:${r??(sz*.04+1).toFixed(1)}px">${s[3].map(([c,rad,x,y,w,h])=>`<i style="background:${c};border-radius:${rad};left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join("")}</div>`};
+const svg=(d,sz=22,fill)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const back=()=>`<div class="gb glass">${svg('<path d="M15 5l-7 7 7 7"/>',22)}</div>`;
+const sb=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`;
+const chrome=i=>`<div class="dots">${[0,1,2,3,4].map(k=>`<i class="${k===i?"a":""}"></i>`).join("")}</div><div class="tab glass"><span>Home</span><span>Stats</span><span class="a">Library</span><span>Search</span></div>`;
+const phone=(t,d,h)=>`<div class="cap"><h3>${t}</h3><p>${d}</p><div class="pw"><div class="ph">${h}</div></div></div>`;
+const put=(id,list)=>{document.getElementById(id).innerHTML=list.map(a=>phone(...a)).join("")};
+
+const tile=(p,s,when,live)=>`<div class="tile"><div style="position:relative">${art(s,170)}${live?`<div class="eq glass"><b></b><b></b><b></b></div>`:""}<div class="face">${av(p,34)}</div></div><div class="t" style="margin-top:20px">${S[s][0]}</div><div class="s">${first(p)} · ${when}</div></div>`;
+const social=`${sb}<div class="nav"><span class="big">Social</span><div class="r">${av("you",40)}</div></div><div class="pull">Pull down to find friends</div>
+<div class="grid2">${tile("maya","birds","now",1)}${tile("jordan","notlike","now",1)}${tile("sam","saturn","now",1)}${tile("priya","babe","12 min ago")}</div>
+<div class="glass" style="margin:14px 20px 0;border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:12px">${art("babe",44,6)}<div style="flex:1"><div class="b">At Westview this week</div><div class="sec" style="font-size:13px">Good Luck, Babe! is #1 · 61 listeners</div></div><span class="sec">›</span></div>${chrome(1)}`;
+const thr=(p,pv,h,u)=>`<div class="thr${u?" u":""}">${av(p,52)}<div style="flex:1"><div class="nm">${P[p][0]}</div><div class="pv">${pv}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="sec" style="font-size:13px">${h}</span>${u?'<span class="dot"></span>':'<span style="height:10px"></span>'}</div></div>`;
+const messages=`${sb}<div class="nav"><span class="big">Messages</span></div><div class="pull">Pull down to search chats</div>
+<div class="notes">${[["maya","birds"],["jordan","notlike"],["sam","saturn"],["ava","sweet"]].map(([p,s])=>`<div class="nt"><div style="width:64px;margin:0 auto">${av(p,64)}</div><div class="n">${S[s][0]}</div></div>`).join("")}</div>
+${thr("priya","told you","now",1)}${thr("maya","the bridge on this one","2m",1)}${thr("leo","You: that chorus though","1h")}${thr("ava","see you Friday","3h")}${thr("sam","You: Saturn on repeat","Sun")}${chrome(2)}`;
+const noArt=(sz)=>`<div style="font:900 ${sz}px/1 -apple-system,system-ui;color:#fff;-webkit-text-stroke:${Math.max(2,sz/28)}px #fa2d48;letter-spacing:-.04em;transform:rotate(-8deg);text-shadow:0 4px 0 #fa2d48">NO</div>`;
+const stamp=(p,s,r,when)=>`<div class="tile"><div style="position:relative">${art(s,170)}<div style="position:absolute;inset:0;display:grid;place-items:center">${r==="NO"?noArt(78):`<span style="font-size:72px;filter:drop-shadow(0 6px 10px #0008)">${r}</span>`}</div><div class="face">${av(p,34)}</div></div><div class="t" style="margin-top:20px">${first(p)}</div><div class="s">on your ${S[s][0]} · ${when}</div></div>`;
+const inbox=`${sb}<div class="nav"><span class="big">Inbox</span></div>
+<div style="margin:4px 20px 6px;border-radius:26px;background:#20223a;padding:16px;display:flex;gap:14px;align-items:center;position:relative;overflow:hidden"><div style="filter:blur(10px);opacity:.9">${art("sos",84,8)}</div><div><div style="font-size:13px;color:#d9a441;font-weight:600">Sunday</div><div style="font-size:22px;font-weight:800;letter-spacing:-.01em">Your week is ready</div><div style="font-size:13px;color:#c9cbe0">Tap to see your album of the week</div></div><span class="dot" style="position:absolute;right:14px;top:14px"></span></div>
+<div class="grid2" style="padding-top:18px">${stamp("jordan","notlike","NO","now")}${stamp("maya","birds","🧠⚡","1h")}${stamp("sam","saturn","🔥","3h")}${stamp("priya","babe","😭","Sun")}</div>${chrome(3)}`;
+put("pages",[["Social","What friends play now, as big covers. The level moves while they're playing.",social],["Messages","Chats only. Friends' now-playing on top: picture with the song under it.",messages],["Inbox","Only recaps and reactions. Sunday's recap is the big card on top; reactions are stamped on the cover they were about.",inbox]]);
+
+const shapes=(cols,n,seed)=>{let s=seed,h="";for(let i=0;i<n;i++){s=s*16807%2147483647;const x=s%100;s=s*16807%2147483647;const y=s%70+4;s=s*16807%2147483647;const z=8+s%14;h+=`<i class="pop" style="position:absolute;left:${x}%;top:${y}%;width:${z}px;height:${z}px;border-radius:${i%3?"50%":"3px"};background:${cols[i%cols.length]};transform-origin:center;animation-delay:${(i%5)*.04}s;transform:rotate(${s%90}deg)"></i>`}return h};
+const revealA=`<div style="position:absolute;inset:0;background:#20223a"></div>${sb}<div class="nav">${back()}<span class="r gb glass">${svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',20)}</span></div>
+<div style="position:absolute;inset:0">${shapes(["#d9a441","#f3e3b5","#8a8fc4"],26,11)}</div>
+<div style="position:relative;text-align:center;padding-top:26px"><div class="rise" style="font-size:15px;font-weight:700;color:#d9a441">Your album of the week</div>
+<div style="display:flex;justify-content:center;margin:26px 0 30px"><div class="reveal" style="box-shadow:0 30px 60px #000a,0 0 0 1px #ffffff22;border-radius:14px">${art("sos",290,14)}</div></div>
+<div class="rise" style="font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1">SOS Deluxe: Lana</div><div class="rise" style="color:#c9cbe0;margin-top:8px">SZA · 41 plays · 2 h 18 min</div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:40px"><div class="field glass">Share</div><div style="text-align:center;font-size:13px;color:#9ea2c6;margin-top:12px">Tap for your top artists</div></div>`;
+const revealB=`<div style="position:absolute;inset:0;background:#d9a441"></div>${sb.replace('class="sb"','class="sb" style="color:#20223a"')}<div class="nav" style="color:#20223a"><div class="gb" style="background:#20223a22">${svg('<path d="M15 5l-7 7 7 7"/>',22)}</div><span class="r gb" style="background:#20223a22">${svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',20)}</span></div>
+<div style="position:relative;padding:10px 20px 0;color:#20223a"><div class="rise" style="font-size:76px;font-weight:900;letter-spacing:-.05em;line-height:.9">Album<br>of the<br>week</div></div>
+<div style="position:absolute;left:20px;top:420px;width:230px;height:230px"><div class="slide" style="position:absolute;inset:6px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 26px #1b1b1b,inset 0 0 0 27px #2a2a2a,inset 0 0 0 52px #151515,inset 0 0 0 53px #2a2a2a;display:grid;place-items:center"><div style="width:76px;height:76px;border-radius:50%;background:#20223a;display:grid;place-items:center"><div style="width:30px;height:30px;border-radius:50%;background:#d9a441"></div></div></div><div style="position:absolute;inset:0;box-shadow:12px 18px 40px #0006">${art("sos",230,6)}</div></div>
+<div style="position:absolute;left:20px;right:20px;top:676px;color:#20223a"><div style="font-size:26px;font-weight:800;letter-spacing:-.02em">SOS Deluxe: Lana</div><div style="font-weight:500">SZA · 41 plays · 2 h 18 min</div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:36px"><div class="field" style="background:#20223a;color:#fff">Share</div></div>`;
+put("reveal",[["A. It lands","The screen turns the album's colour, the cover spins in from a blur and settles with confetti in its colours.",revealA],["B. Out of the sleeve","Big words fill the screen, then the record slides out of its sleeve and turns.",revealB]]);
+
+const artists=[["sza","SZA",38],["chappell","Chappell Roan",52],["kendrick","Kendrick Lamar",27]];
+const podA=`<div style="position:absolute;inset:0;background:#d8457a"></div>${sb}<div class="nav">${back()}<span class="r gb glass">${svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',20)}</span></div>
+<div style="position:relative;padding:8px 20px 0"><div style="font-size:15px;font-weight:700;color:#ffe3ee">Your week</div><div style="font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1">Top artists</div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:150px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end">
+${artists.map(([k,n,c],i)=>{const top=i===1;const sz=top?118:84;return `<div class="rise" style="text-align:center;animation-delay:${[.2,0,.35][i]}s"><div style="width:${sz}px;margin:0 auto 10px">${av(k,sz)}</div><div class="b" style="font-size:${top?17:15}px;line-height:1.15">${n}</div><div style="font-size:13px;color:#ffe3ee;margin-bottom:10px">${c} tracks</div><div class="glass" style="height:${top?190:120}px;border-radius:18px 18px 6px 6px;display:grid;place-items:start center;padding-top:12px;font-size:${top?54:40}px;font-weight:900">${[2,1,3][i]}</div></div>`}).join("")}</div>
+<div style="position:absolute;left:20px;right:20px;bottom:40px"><div class="field glass">Share</div></div>`;
+const ring=["#c9ccd1","#e7b93b","#c27b43"];
+const podB=`<div style="position:absolute;inset:0;background:#120f16"></div>${sb}<div class="nav">${back()}<span class="r gb glass">${svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',20)}</span></div>
+<div style="position:relative;text-align:center;padding-top:10px"><div style="font-size:15px;font-weight:700;color:#e7b93b">Your week</div><div style="font-size:40px;font-weight:800;letter-spacing:-.03em">Top artists</div></div>
+<div style="position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;align-items:flex-start;gap:6px">
+${artists.map(([k,n,c],i)=>{const top=i===1;const sz=top?136:80;return `<div class="rise" style="text-align:center;width:${top?146:96}px;margin-top:${top?0:64}px;animation-delay:${[.2,0,.35][i]}s"><div style="position:relative;width:${sz}px;margin:0 auto"><div style="border-radius:50%;box-shadow:0 0 0 4px ${ring[i]},0 0 40px ${ring[i]}55">${av(k,sz)}</div><div class="pop" style="position:absolute;left:50%;bottom:-14px;margin-left:-17px;width:34px;height:34px;border-radius:50%;background:${ring[i]};color:#120f16;display:grid;place-items:center;font-weight:900;font-size:18px">${[2,1,3][i]}</div></div><div class="b" style="margin-top:24px;font-size:${top?19:15}px;line-height:1.15">${n}</div><div class="sec" style="font-size:13px;margin-top:2px">${c} tracks</div></div>`}).join("")}</div>
+<div style="position:absolute;left:20px;right:20px;top:600px;border-radius:22px" class="glass"><div style="padding:14px 16px;display:flex;gap:14px;align-items:center"><span style="font-size:40px">🦉</span><div><div class="b" style="font-size:19px">You're a Night Owl</div><div class="sec" style="font-size:13px">62% of your listening was after 11 PM</div></div></div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:40px"><div class="field glass">Share</div></div>`;
+put("podium",[["A. Steps","A real podium in the #1 artist's colour: glass steps, #1 tallest in the middle, faces rise in.",podA],["B. Medals","Dark stage, faces ringed in gold, silver and bronze, #1 large in the middle. Your sign sits underneath.",podB]]);
+
+const reacts=["NO","🧠⚡","🍔","🔥","😭","🫡","💀","🤝"];
+const sheet=`${social}<div style="position:absolute;inset:0;background:#0008;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:4"></div><div style="position:absolute;left:0;right:0;bottom:0;top:300px;background:#1c1c1e;border-radius:34px 34px 0 0;z-index:5;padding-top:6px"><div style="width:36px;height:5px;border-radius:3px;background:#5a5a5e;margin:0 auto 10px"></div>
+<div style="display:flex;gap:14px;align-items:center;padding:4px 20px 18px">${art("notlike",72,8)}<div><div class="b" style="font-size:19px">Not Like Us</div><div class="sec">Jordan is playing this now</div></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 20px">${reacts.map((e,i)=>`<div class="glass" style="border-radius:22px;height:78px;display:grid;place-items:center;${i===0?"box-shadow:0 0 0 3px #fa2d48":""}">${e==="NO"?noArt(30):`<span style="font-size:34px">${e}</span>`}</div>`).join("")}</div>
+<div style="position:absolute;left:16px;right:16px;bottom:34px"><div class="glass" style="border-radius:24px;padding:12px 16px;color:#c7c7cc;display:flex">Reply to Jordan…<span style="margin-left:auto;color:var(--acc);font-weight:600">Send</span></div></div></div>`;
+const landed=`<div style="position:absolute;inset:0;background:#ececec"></div>${sb.replace('class="sb"','class="sb" style="color:#111"')}<div class="nav" style="color:#111"><div class="gb" style="background:#0001">${svg('<path d="M15 5l-7 7 7 7"/>',22)}</div></div>
+<div style="position:relative;text-align:center;padding-top:40px;color:#111"><div style="display:flex;justify-content:center;align-items:center;gap:8px;font-weight:600">${av("you",30)} Alex reacted to your listen</div>
+<div style="display:flex;justify-content:center;margin:40px 0 0;position:relative"><div style="transform:rotate(3deg);box-shadow:0 30px 60px #0004">${art("notlike",280,12)}</div><div class="pop" style="position:absolute;top:70px;left:0;right:0;display:grid;place-items:center"><div style="filter:drop-shadow(0 10px 18px #0006)">${noArt(150).replace("color:#fff","color:#fa2d48").replace(/stroke:[\d.]+px #fa2d48/,"stroke:6px #fff").replace("text-shadow:0 4px 0 #fa2d48","text-shadow:0 5px 0 #b3122a")}</div></div></div>
+<div style="font-size:30px;font-weight:800;margin-top:44px;letter-spacing:-.02em">Not Like Us</div><div style="color:#555">Kendrick Lamar · 2 min ago</div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:40px"><div class="field" style="background:#111;color:#fff">Reply</div></div>`;
+put("react",[["Pick a reaction","On a friend's listen: big reactions only, no words. Words go in the reply field, which lands in Messages.",sheet],["It lands in their Inbox","Jordan opens the reaction from Inbox: the cover fills the screen and your NO is stamped across it.",landed]]);
+
+const faces=(ps,n)=>`<div style="display:flex;align-items:center">${ps.map((p,i)=>`<div style="margin-left:${i?-8:0}px;border-radius:50%;box-shadow:0 0 0 2px #000">${av(p,22)}</div>`).join("")}<span class="sec" style="font-size:12px;margin-left:6px">${n}</span></div>`;
+const rkF=(n,s,ps,c,m)=>`<div class="lr" style="min-height:58px"><div style="width:24px;text-align:center"><div class="b">${n}</div>${m?`<div style="font-size:10px;color:${m[1]}">${m[0]}</div>`:""}</div>${art(s,48,6)}<div class="tx"><div class="tt">${S[s][0]}</div><div class="st">${S[s][1]}</div></div>${faces(ps,c)}</div>`;
+const school=`${sb}<div class="nav">${back()}<span class="navi">Westview High</span><span style="width:44px"></span></div><div class="sec" style="padding:0 20px;font-size:13px;text-align:center">212 students · week of Nov 23</div>
+<div class="sech">Top songs</div>${rkF(1,"babe",["maya","priya","ava"],"+58")}${rkF(2,"notlike",["jordan","sam","leo"],"+45")}${rkF(3,"espresso",["leo","maya"],"+38")}
+<div class="sech">Top artists and their #1 listener</div>
+${[["chappell","maya","Maya Chen","311 plays"],["kendrick","jordan","Jordan Reyes","244 plays"],["sabrina","leo","Leo Martins","198 plays"],["sza","ava","Ava Kim","120 plays"]].map(([a,p,n,c],i)=>`<div class="lr">${av(a,44)}<div class="tx"><div class="tt">${i+1}. ${P[a][0]}</div><div class="st" style="display:flex;align-items:center;gap:6px">#1 ${av(p,16)} ${n} · ${c}</div></div><div class="glass" style="border-radius:16px;padding:6px 12px;font-size:14px;font-weight:600">${i<2?"Friends":"Add"}</div></div>`).join("")}`;
+const top50=`${sb}<div class="nav">${back()}<span class="navi">Westview Top 50</span><span style="width:44px"></span></div><div class="sec" style="padding:0 20px;font-size:13px;text-align:center">Week of Nov 23 · updates Sunday</div><div style="height:8px"></div>
+${rkF(1,"babe",["maya","priya","ava"],"61",["▲ 2","#34c759"])}${rkF(2,"notlike",["jordan","sam"],"48",["–","#8e8e93"])}${rkF(3,"espresso",["leo","maya"],"40",["▲ 4","#34c759"])}${rkF(4,"birds",["maya","ava"],"37",["▼ 1","#ff453a"])}${rkF(5,"saturn",["sam"],"29",["New","#fa2d48"])}${rkF(6,"sweet",["ava","priya"],"24",["▼ 3","#ff453a"])}${rkF(7,"hot",["priya"],"19",["▲ 1","#34c759"])}`;
+put("school",[["School page","As before, without the note at the bottom.",school],["Westview Top 50","The school's own weekly chart, with who played each song and its move up or down.",top50]]);
+
+const stranger=`<div style="position:absolute;left:0;right:0;top:0;height:346px;background:#c58f5b"></div>${sb}<div class="nav">${back()}</div>
+<div style="position:relative;text-align:center;padding-top:4px"><div style="width:116px;margin:0 auto 12px;border-radius:50%;box-shadow:0 0 0 5px #000">${av("leo",116)}</div><div style="font-size:28px;font-weight:800;letter-spacing:-.02em">Leo Martins</div><div style="font-size:14px;color:#f4e1c8">Westview High · #1 Sabrina Carpenter listener</div></div>
+<div style="position:relative;display:flex;justify-content:center;gap:8px;align-items:center;margin-top:16px">${["maya","priya"].map((p,i)=>`<div style="margin-left:${i?-10:0}px;border-radius:50%;box-shadow:0 0 0 2px #000">${av(p,24)}</div>`).join("")}<span style="font-size:13px;color:#fff3e3;font-weight:600">Maya, Priya and 2 more friends</span></div>
+<div style="padding:34px 20px 0"><div class="field glass">Add Friend</div></div>
+<div class="sech" style="padding-top:22px">Profile song</div><div class="glass" style="margin:0 20px;border-radius:22px;padding:12px;display:flex;align-items:center;gap:12px">${art("espresso",64,8)}<div style="flex:1"><div class="b">Espresso</div><div class="sec" style="font-size:13px">Sabrina Carpenter</div></div><div class="gb" style="background:#fff;color:#000">${svg('<path d="M8 5l11 7-11 7z"/>',18,1)}</div></div>
+<div class="sech">Favorite four</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 20px">${["espresso","saturn","sweet","birds"].map(s=>art(s,80)).join("")}</div>
+<div style="text-align:center;font-size:13px;color:var(--sec);padding:20px 30px 0">Listens and chat open once you've added each other.</div>`;
+const tog=on=>`<span style="width:51px;height:31px;border-radius:16px;background:${on?"#34c759":"#39393d"};position:relative;display:inline-block"><span style="position:absolute;top:2px;left:${on?22:2}px;width:27px;height:27px;border-radius:50%;background:#fff"></span></span>`;
+const settings=`${sb}<div class="nav"><span class="big">Settings</span></div><div class="sec" style="padding:8px 36px 6px;font-size:13px">Social</div>
+<div class="lst"><div><span>Show me in school rankings</span>${tog(1)}</div><div><span>School</span><span class="sec">Westview High ›</span></div></div>
+<div class="ftn">When off, your plays still count toward the charts, but your name never shows as anyone's #1 listener.</div>
+<div class="lst"><div><span>Friend requests</span><span class="sec">Need your OK ›</span></div><div><span>Messages from</span><span class="sec">Friends only ›</span></div><div><span>Profile song</span><span class="sec">Espresso ›</span></div><div><span>Favorite four</span><span class="sec">Edit ›</span></div></div>${chrome(4)}`;
+put("stranger",[["Their profile","Their colour on top, what they're known for at school, the friends you share, Add Friend, their profile song to play, and their four favorite albums.",stranger],["Settings","As you liked it. Global charts are gone, so only the school switch is left. Your own profile song and favorite four are picked here.",settings]]);
+}
+</script>
+
+</body></html>
