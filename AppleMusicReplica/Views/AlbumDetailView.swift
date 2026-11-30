@@ -2168,7 +2168,8 @@ private struct SongFooter: View {
         Text(text)
             // 15.67 not 16: the overlay showed our footer glyphs 1px taller
             .font(.system(size: 15.67)) // footer box 356x34 px = 118.67x11.33
-            .foregroundStyle(Palette.secondaryText)
+            .foregroundStyle(Palette.trackNumber)
+            .blendMode(.plusLighter)
             .frame(height: 11.33, alignment: .top)
             .frame(maxWidth: .infinity, alignment: .leading)
             // gap divider -> footer box = 20, minus 0.33 (1px high in overlay)
