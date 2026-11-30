@@ -65,6 +65,19 @@ enum BottomStack {
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
     }
 
+    struct ScrollRoom {
+        private var held: CGFloat?
+        private var pageHeight: CGFloat = 0
+
+        mutating func room(wanted: CGFloat, pageHeight: CGFloat) -> CGFloat {
+            if pageHeight != self.pageHeight { held = nil }
+            self.pageHeight = pageHeight
+            let kept = max(held ?? wanted, wanted)
+            held = kept
+            return kept
+        }
+    }
+
     static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets? {
         guard lane.maxX <= page.width + 0.5, lane.maxY <= page.maxY + 0.5, lane.maxY > page.minY else { return nil }
         return Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
