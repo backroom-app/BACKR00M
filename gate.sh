@@ -76,6 +76,7 @@ scripts/tests/dead-link.test.sh || exit 1
 scripts/tests/saved-match.test.sh || exit 1
 scripts/tests/catalog-identity.test.sh || exit 1
 scripts/tests/social-friends.test.sh || exit 1
+node --test supabase/workers/weekly-recap/index.test.mjs >/dev/null || exit 1
 scripts/tests/library-twin.test.sh || exit 1
 scripts/one-search-paint.sh || exit 1
 scripts/tests/one-search-paint.test.sh || exit 1
