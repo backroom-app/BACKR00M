@@ -17,7 +17,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Playback bar grow/shrink not as smooth as the volume bar (paused: Apple Music's own scrubber replaces this one).
 
 ## Library and album
-- [ ] Crash when switching tabs, mostly Library pages (owner, Nov 30, build e9992ded). Cause not found: no crash report reachable. Test builds since 4e937525 save the crash to amr-crash.txt (Files) and log tab, page and music bar changes; needs the iPhone crash report (Settings › Privacy › Analytics Data) or that file. Then: music bar shrink on scroll in every screen (one shared piece).
+- [ ] (?) Crash when the music bar grows back on Settings or Social (owner, Nov 30): likely cause fixed in c8897f95, not seen on the phone yet. The lists there changed their bottom space with every shrink/grow of the music bar, which moved the list, which flipped the bar again (a loop). Now the space holds steady. Test builds also save any crash to amr-crash.txt (Files). Owner to check after the next install. Then: music bar shrink on scroll in every screen (one shared piece).
 - [x] Freeze swiping Social to Settings, page dots stuck half tilted (owner, Nov 29): the dots now follow the swipe itself. Owner checked on the 11:28pm build.
 - [x] Explicit "E" badge sits right after the song title in Library song rows (owner, Nov 29). Owner checked on the 11:28pm build.
 - [ ] (?) Grid names (Library, See All, Stats share them): no scrolling and no "...", long ones fade out at the art's edge (owner, Nov 29, after the 11:28pm build). Owner to check on phone.
