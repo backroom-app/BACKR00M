@@ -128,6 +128,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
 - [ ] Merge the `side` branch into create-backend.
+- [ ] (?) Folder tidy-up: plan in docs/folder-plan.md; moves wait for the relay's "move".
 
 ## Cache
 - [ ] Shared cache, saves, threads and state: 1 old-style places left
