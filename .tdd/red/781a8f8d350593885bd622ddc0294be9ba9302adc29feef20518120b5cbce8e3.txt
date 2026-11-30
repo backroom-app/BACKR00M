@@ -1,0 +1,9 @@
+test: scripts/tests/artist-page-kept.test.sh
+time: 2026-11-30T13:15:00Z
+head: 3e632475c6e66e0fb6f3cbdf9164e2bd597f7f06
+exit: 1
+failure:
+FAIL a failed facts lookup keeps the saved birth date
+FAIL a failed facts lookup keeps the saved hometown
+FAIL a failed bio lookup keeps the saved bio
+FAIL an Apple page that loaded is saved even when songs, albums and videos all failed
