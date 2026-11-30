@@ -815,9 +815,26 @@ struct HorizontalPageSwipe: UIGestureRecognizerRepresentable {
             guard !anyDirection, let pan = gesture as? UIPanGestureRecognizer else { return true }
             let v = pan.velocity(in: pan.view)
             let onRow = rowsSwipe && startsOnRow(pan)
-            let began = PageSwipeStart.pagerTakes(vx: v.x, vy: v.y, onRowWithTrailingActions: onRow)
-            TouchLog.log("page swipe \(began ? "began" : "refused") row=\(onRow) vx=\(Int(v.x)) vy=\(Int(v.y))")
+            let inScroller = abs(v.x) > abs(v.y) && startsInSidewaysScroller(pan, vx: v.x)
+            let began = !inScroller && PageSwipeStart.pagerTakes(vx: v.x, vy: v.y, onRowWithTrailingActions: onRow)
+            TouchLog.log("page swipe \(began ? "began" : "refused") row=\(onRow) scroller=\(inScroller) vx=\(Int(v.x)) vy=\(Int(v.y))")
             return began
+        }
+
+        private func startsInSidewaysScroller(_ pan: UIPanGestureRecognizer, vx: CGFloat) -> Bool {
+            guard let top = pan.view else { return false }
+            var node = top.hitTest(pan.location(in: top), with: nil)
+            while let current = node, current !== top {
+                if let scroller = current as? UIScrollView,
+                   PageSwipeStart.innerScrollerTakes(vx: vx, offset: scroller.contentOffset.x,
+                                                     content: scroller.contentSize.width, visible: scroller.bounds.width,
+                                                     leading: scroller.adjustedContentInset.left,
+                                                     trailing: scroller.adjustedContentInset.right) {
+                    return true
+                }
+                node = current.superview
+            }
+            return false
         }
 
         private func startsOnRow(_ pan: UIPanGestureRecognizer) -> Bool {
