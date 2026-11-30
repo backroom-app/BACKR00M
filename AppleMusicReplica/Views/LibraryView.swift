@@ -296,6 +296,12 @@ struct LibraryView: View {
                     LibraryEditItem(chrome: chrome, shown: pencil, editing: $editingPins, fadeSeconds: fadeSeconds)
                 }
                 .sharedBackgroundVisibility((chrome.hidden && !editingPins) || pencil.pill < 0.5 ? .hidden : .visible)
+                #if DEBUG
+                if HomePage.shown[libraryPage] == .social {
+                    ToolbarItem(placement: .topBarTrailing) { SocialMeButton() }
+                        .sharedBackgroundVisibility(.hidden)
+                }
+                #endif
             }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .albumDeleteAlerts($albumPendingDeletion)
