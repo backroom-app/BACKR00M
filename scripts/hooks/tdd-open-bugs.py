@@ -64,17 +64,21 @@ for e in entries(data["transcript_path"]):
         bugs.append({"text": text, "time": t, "closed": None, "session": session})
         known.add((t, text))
 
-commits = []
-for line in git("log", "-200", "--format=%H %ct").splitlines():
-    h, ct = line.split()
+commits, messages = [], {}
+for record in git("log", "-200", "--format=%H %ct%n%B%x00").split("\0"):
+    head, _, msg = record.strip("\n").partition("\n")
+    if not head:
+        continue
+    h, ct = head.split()
     commits.append((h, int(ct)))
+    messages[h] = msg
 for b in bugs:
     if b.get("closed"):
         continue
     for h, ct in reversed(commits):
         if ct < b["time"]:
             continue
-        msg = git("log", "-1", "--format=%B", h)
+        msg = messages[h]
         if not quotes(b["text"], msg):
             continue
         if re.search(r"^No-test:", msg, re.M):
