@@ -21,8 +21,8 @@ final class AppleStoreLookup {
     }
 
     @MainActor
-    private final class Batch {
-        var task: Task<Answer, Never>?
+    private final class Asking {
+        var tasks: [String: Task<Answer, Never>] = [:]
     }
 
     private convenience init() {
@@ -43,18 +43,13 @@ final class AppleStoreLookup {
 
     func rows(for ids: [String]) async -> [MediaItem] {
         let wanted = ids.filter { !$0.isEmpty }
-        let missing = wanted.filter { id in
-            if case .fresh = items.cached(id) { return false }
-            return !items.isLoading(id)
-        }
-        let batch = Batch()
+        let asking = Asking()
         var rows: [String: MediaItem] = [:]
         for id in wanted {
             if case .fresh(let hit) = items.cached(id) { rows[id] = hit; continue }
             do {
                 rows[id] = try await items.value(id) { _ in
-                    if batch.task == nil { batch.task = Task { await self.fetch(missing) } }
-                    let answer = await batch.task?.value ?? Answer()
+                    let answer = await self.asked(id, with: wanted, asking)
                     if answer.unanswered.contains(id) { throw Unanswered() }
                     return answer.found[id]
                 }
@@ -65,6 +60,18 @@ final class AppleStoreLookup {
             }
         }
         return wanted.compactMap { rows[$0] }
+    }
+
+    private func asked(_ id: String, with wanted: [String], _ asking: Asking) async -> Answer {
+        if let running = asking.tasks[id] { return await running.value }
+        let ids = [id] + wanted.filter { other in
+            if other == id || asking.tasks[other] != nil || items.isLoading(other) { return false }
+            if case .fresh = items.peek(other) { return false }
+            return true
+        }
+        let task = Task { await self.fetch(ids) }
+        for each in ids { asking.tasks[each] = task }
+        return await task.value
     }
 
     private func fetch(_ ids: [String]) async -> Answer {
