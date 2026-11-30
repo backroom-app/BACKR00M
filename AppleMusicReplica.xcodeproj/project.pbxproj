@@ -20,6 +20,7 @@
 		0738E3051FBC7ECF3D4D6985 /* StreamedFavoriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE8CD7079A10272D8C2AC12 /* StreamedFavoriteTests.swift */; };
 		078C70C538B363379C2D272B /* StartPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2396C52007F6FA23474084 /* StartPlayback.swift */; };
 		07A0A981508DF04F1DB4461D /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0247F502A1A933343075326B /* KeychainStoreTests.swift */; };
+		07C92B12FE724A47FB9C306F /* SocialFriends.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */; };
 		08316595DE3A4217F47CD1FD /* SocialRecapReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5751BA870CACB6D4977D08 /* SocialRecapReveal.swift */; };
 		0891588B3A6CE00A3499A5E1 /* AlbumPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE3FBE3F7C6709A05A7AF17 /* AlbumPresentation.swift */; };
 		08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D6D2693AEB3398966117F1D /* PreloadStore.swift */; };
@@ -623,6 +624,7 @@
 		5DA0701026DB03ABCE6C184B /* MCUIControllerLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerLifecycle.swift; sourceTree = "<group>"; };
 		5DD76955911DDECA14FED54B /* WorkActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkActivityTests.swift; sourceTree = "<group>"; };
 		5E9CFD3222EE6333ADEABD18 /* SocialChatPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialChatPage.swift; sourceTree = "<group>"; };
+		5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialFriends.swift; sourceTree = "<group>"; };
 		5FCFB16064D0AFEF3B199EB0 /* AppleStorefront.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStorefront.swift; sourceTree = "<group>"; };
 		5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSearchSuggestions.swift; sourceTree = "<group>"; };
 		603B82E228A428F4FD9EC7AC /* ArtistPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistPhotoView.swift; sourceTree = "<group>"; };
@@ -1176,6 +1178,7 @@
 			);
 			path = Create;
 			sourceTree = "<group>";
+				5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */,
 		};
 		6432B58572B7F6980D92336F /* Chroma */ = {
 			isa = PBXGroup;
@@ -2035,6 +2038,7 @@
 				D6B597F0DC9A1F34E0689287 /* SocialProfile.swift in Sources */,
 				08316595DE3A4217F47CD1FD /* SocialRecapReveal.swift in Sources */,
 				94015E851208A787E40F3564 /* SocialSample.swift in Sources */,
+				07C92B12FE724A47FB9C306F /* SocialFriends.swift in Sources */,
 				D0A64DC2441903E933610401 /* SocialSettings.swift in Sources */,
 				FA0BF041229C22DDD9A4A6FA /* SocialView.swift in Sources */,
 				16BC0F6824AFF356F3CDD0A4 /* SongLength.swift in Sources */,

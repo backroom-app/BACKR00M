@@ -10,7 +10,7 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - Safety: no map or location, ever. Strangers can't message you. Follows need accepting.
 
 ## Pages
-- Swipe pages: Library → Social → Settings (owner, Nov 29 night: Inbox is no longer a swipe page). No extra toolbar buttons. The top bar holds only your profile picture.
+- Swipe pages: Library → Social → Settings (owner, Nov 29 night: Inbox is no longer a swipe page). No extra toolbar buttons. The top bar holds only your profile picture. Changed Nov 30 (owner picked A): a search button sits left of your picture in the Social top bar and opens Find Friends (search names, Add / Requested / Accept, your friends and requests).
 - On Social the bottom-right floating circle is a bell (not Favorites). Tapping it is the only way into Inbox: Social slides down and Inbox comes down from above it, like a vertical page change (owner, Nov 29 night).
 - Swipe down on a page = search (Social: find friends; chats: search chats). Social's swipe down now opens Inbox (owner, Nov 29 night).
 
