@@ -1,11 +1,11 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
 fail=0
-raw=$(grep -rn 'dlsym(' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/PrivateSymbol.swift:')
+raw=$(grep -rn 'dlsym(' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Backend/Support/PrivateSymbol.swift:')
 if [[ -n "$raw" ]]; then
   print -r -- "Look up Apple's hidden symbols only with privateSymbol(\"name\"), never dlsym:"; print -r -- "$raw"; fail=1
 fi
-nonlit=$(grep -rnE 'privateSymbol\([^")]' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/PrivateSymbol.swift:')
+nonlit=$(grep -rnE 'privateSymbol\([^")]' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Backend/Support/PrivateSymbol.swift:')
 if [[ -n "$nonlit" ]]; then
   print -r -- "privateSymbol takes a written-out name so this check can verify it:"; print -r -- "$nonlit"; fail=1
 fi
