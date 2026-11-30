@@ -24,14 +24,17 @@ extension SocialSample {
 
 struct SocialChatPage: View {
     let person: SocialPerson
+    var fromProfile = false
+    @Environment(\.dismiss) private var dismiss
     @State private var messages: [SocialMessage]
     @State private var draft = ""
     @State private var reveal: CGFloat = 0
     @State private var timesDrag = PageSwipeDrag()
     static let timesWidth: CGFloat = 72
 
-    init(person: SocialPerson) {
+    init(person: SocialPerson, fromProfile: Bool = false) {
         self.person = person
+        self.fromProfile = fromProfile
         _messages = State(initialValue: SocialSample.messages(with: person))
     }
 
@@ -66,14 +69,24 @@ struct SocialChatPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                HStack(spacing: 8) {
-                    SocialAvatar(person: person, side: TopBarSize.glass)
-                    Text(person.name).font(.headline).foregroundStyle(.white)
-                }
-                .opensProfile(person)
+                header
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder private var header: some View {
+        let title = HStack(spacing: 8) {
+            SocialAvatar(person: person, side: TopBarSize.glass)
+            Text(person.name).font(.headline).foregroundStyle(.white)
+        }
+        if fromProfile {
+            title
+                .contentShape(Rectangle())
+                .highPriorityGesture(TapGesture().onEnded { dismiss() })
+        } else {
+            title.opensProfile(person, fromChat: true)
+        }
     }
 
     private func toggleTimes() {
