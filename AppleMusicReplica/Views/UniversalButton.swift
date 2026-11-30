@@ -248,6 +248,7 @@ private struct FloatingBottomRow<Row: View>: ViewModifier {
     @ObservedObject private var floating = FloatingButtonFrame.shared
     @State private var page: CGRect = .null
     @State private var rowHeight: CGFloat = 0
+    @State private var steady = SteadyRoom()
 
     private var insets: BottomStack.Insets? {
         guard let lane = bar.lane, !page.isNull else { return nil }
@@ -257,7 +258,8 @@ private struct FloatingBottomRow<Row: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         let insets = insets
-        let reserved = insets.map { $0.bottom + rowHeight + PageDotsPlacement.gap } ?? 72
+        let wanted = insets.map { $0.bottom + rowHeight + PageDotsPlacement.gap } ?? 72
+        let reserved = steady.room.room(wanted: wanted, pageHeight: page.isNull ? 0 : page.height)
         return Group {
             if contentEndsAbove {
                 content
@@ -285,6 +287,10 @@ private struct FloatingBottomRow<Row: View>: ViewModifier {
             .ignoresSafeArea(.container, edges: .bottom)
         }
     }
+}
+
+private final class SteadyRoom {
+    var room = BottomStack.ScrollRoom()
 }
 
 private struct FloatingRowPlacement: ViewModifier {
