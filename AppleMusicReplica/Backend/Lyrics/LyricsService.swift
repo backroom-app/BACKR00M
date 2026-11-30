@@ -48,7 +48,7 @@ enum LyricsService {
         guard let first else { return nil }
         if first.isSynced { return first }
         return await stored(syncedKey(track.id), label: track.title + " synced", onUpdate: nil) {
-            await candidates(for: track).first(where: { $0.isSynced })
+            await candidates(for: track).automaticSynced
         }
     }
 
@@ -460,6 +460,7 @@ enum LyricsService {
             }
         }
         lyrics.source = raw["source"] as? String ?? ""
+        lyrics.offered = raw["offered"] as? Bool
         return lyrics
     }
 
@@ -613,9 +614,8 @@ enum LyricsService {
             for (index, claim) in claims where lines.indices.contains(index) {
                 lines[index].meaning = claim.meaning
             }
-            var out = Lyrics(lines: lines)
-            out.source = lyrics.source
-            out.altSources = lyrics.altSources
+            var out = lyrics
+            out.lines = lines
             return out
         }
 
