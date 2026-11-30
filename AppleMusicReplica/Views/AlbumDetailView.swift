@@ -1556,16 +1556,10 @@ struct AlbumDetailView: View {
                                         .fill(Palette.controlBackground)
                                         .frame(width: 120, height: 120)
                                 }
-                                Text(related.title)
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.white)
-                                    .lineLimit(1)
-                                    .frame(width: 120, alignment: .leading)
-                                Text(related.artists)
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .frame(width: 120, alignment: .leading)
+                                TileLabel(text: related.title, font: .system(size: 12), color: .white)
+                                    .frame(width: 120)
+                                TileLabel(text: related.artists, font: .system(size: 12), color: Palette.secondaryText)
+                                    .frame(width: 120)
                             }
                         }
                         .buttonStyle(.plain)
