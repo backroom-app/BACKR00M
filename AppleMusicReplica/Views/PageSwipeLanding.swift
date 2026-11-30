@@ -50,6 +50,14 @@ enum PageSwipeStart {
         return !(onRowWithTrailingActions && vx < 0)
     }
 
+    static func innerScrollerTakes(vx: CGFloat, offset: CGFloat, content: CGFloat, visible: CGFloat,
+                                   leading: CGFloat = 0, trailing: CGFloat = 0) -> Bool {
+        let start = -leading
+        let end = content + trailing - visible
+        guard end > start + 0.5 else { return false }
+        return vx < 0 ? offset < end - 0.5 : offset > start + 0.5
+    }
+
     static func onRowWithTrailingActions<Node: AnyObject>(_ start: Node?, top: Node, parent: (Node) -> Node?,
                                                           isRow: (Node) -> Bool, hasActions: (Node) -> Bool) -> Bool {
         var node = start
