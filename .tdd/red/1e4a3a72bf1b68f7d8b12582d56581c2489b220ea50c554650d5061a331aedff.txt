@@ -1,0 +1,39 @@
+test: scripts/tests/workflow-hooks.test.sh
+time: 2026-11-30T13:16:39Z
+head: fd2095576e5114cabe2a4384445a36c87104c377
+exit: 1
+failure:
+after-install: spoke on a command that only mentions an install: pgrep -fl 'sign-install|install-commit|app-typecheck'
+install: counted a mention as an install: pgrep -fl 'sign-install|install-commit|app-typecheck'
+install: stopped a command that only mentions an install: pgrep -fl 'sign-install|install-commit|app-typecheck'
+after-install: spoke on a command that only mentions an install: date && pgrep -fl 'sign-install|xcodebuild' | cut -c1-200; true
+install: counted a mention as an install: date && pgrep -fl 'sign-install|xcodebuild' | cut -c1-200; true
+install: stopped a command that only mentions an install: date && pgrep -fl 'sign-install|xcodebuild' | cut -c1-200; true
+after-install: spoke on a command that only mentions an install: cat scripts/install-commit.sh
+install: counted a mention as an install: cat scripts/install-commit.sh
+install: stopped a command that only mentions an install: cat scripts/install-commit.sh
+after-install: spoke on a command that only mentions an install: cat < scripts/sign-install.sh
+install: counted a mention as an install: cat < scripts/sign-install.sh
+install: stopped a command that only mentions an install: cat < scripts/sign-install.sh
+after-install: spoke on a command that only mentions an install: grep -n sign-install gate.sh
+install: counted a mention as an install: grep -n sign-install gate.sh
+install: stopped a command that only mentions an install: grep -n sign-install gate.sh
+after-install: spoke on a command that only mentions an install: git add scripts/sign-install.sh && git commit -m 'sign-install.sh retries; install-commit.sh waits'
+install: counted a mention as an install: git add scripts/sign-install.sh && git commit -m 'sign-install.sh retries; install-commit.sh waits'
+install: stopped a command that only mentions an install: git add scripts/sign-install.sh && git commit -m 'sign-install.sh retries; install-commit.sh waits'
+after-install: spoke on a command that only mentions an install: zsh -n scripts/sign-install.sh
+install: counted a mention as an install: zsh -n scripts/sign-install.sh
+install: stopped a command that only mentions an install: zsh -n scripts/sign-install.sh
+after-install: spoke on a command that only mentions an install: cat > note.md <<'EOF'
+scripts/install-commit.sh
+EOF
+install: counted a mention as an install: cat > note.md <<'EOF'
+scripts/install-commit.sh
+EOF
+install: stopped a command that only mentions an install: cat > note.md <<'EOF'
+scripts/install-commit.sh
+EOF
+after-install: spoke on a command that only mentions an install: ls # scripts/sign-install.sh
+install: counted a mention as an install: ls # scripts/sign-install.sh
+install: stopped a command that only mentions an install: ls # scripts/sign-install.sh
+install scripts are recognised only in hooks/workflow_transcript.py, also found in: hooks/after-install.py hooks/one-install-per-batch.py hooks/workflow_transcript.py

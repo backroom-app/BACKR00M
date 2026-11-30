@@ -41,5 +41,67 @@ out=$(print -r -- '{"tool_input":{"command":"scripts/install-commit.sh"}}' | CLA
 [[ $out == *"is on your phone (latest change:"* ]] || { print -r -- "after-install: silent after install-commit: $out"; fail=1 }
 out=$(print -r -- '{"tool_input":{"command":"ls"}}' | hooks/after-install.py)
 [[ -z $out ]] || { print -r -- "after-install: spoke on a non-install command"; fail=1 }
-rm -rf $t $tmpdir/amr-warned-$sid*(N)
+payload() {
+  python3 -c 'import json,sys; print(json.dumps({"session_id":sys.argv[2],"transcript_path":sys.argv[3],"tool_input":{"command":sys.argv[1]}}))' "$1" "$2" "$3"
+}
+used() {
+  python3 -c 'import json,sys; print(json.dumps({"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":sys.argv[1]}}]}}))' "$1"
+}
+notice() {
+  payload "$1" x x | CLAUDE_PROJECT_DIR=$PWD/.. hooks/after-install.py
+}
+
+n=0
+mentions=(
+  "pgrep -fl 'sign-install|install-commit|app-typecheck'"
+  "date && pgrep -fl 'sign-install|xcodebuild' | cut -c1-200; true"
+  "cat scripts/install-commit.sh"
+  "cat < scripts/sign-install.sh"
+  "grep -n sign-install gate.sh"
+  "git add scripts/sign-install.sh && git commit -m 'sign-install.sh retries; install-commit.sh waits'"
+  "zsh -n scripts/sign-install.sh"
+  $'cat > note.md <<\'EOF\'\nscripts/install-commit.sh\nEOF'
+  "ls # scripts/sign-install.sh"
+)
+for c in $mentions; do
+  [[ -z $(notice $c) ]] || { print -r -- "after-install: spoke on a command that only mentions an install: $c"; fail=1 }
+  print -r -- "$owner"$'\n'"$(used $c)"$'\n'"$toolres" > $t/tr.jsonl
+  (( n += 1 ))
+  payload "scripts/sign-install.sh" "$sid-m$n" $t/tr.jsonl | hooks/one-install-per-batch.py 2>/dev/null
+  [[ $? -eq 0 ]] || { print -r -- "install: counted a mention as an install: $c"; fail=1 }
+  print -r -- "$owner"$'\n'"$install"$'\n'"$toolres" > $t/tr.jsonl
+  (( n += 1 ))
+  payload $c "$sid-n$n" $t/tr.jsonl | hooks/one-install-per-batch.py 2>/dev/null
+  [[ $? -eq 0 ]] || { print -r -- "install: stopped a command that only mentions an install: $c"; fail=1 }
+done
+
+runs=(
+  "scripts/sign-install.sh"
+  "cd /tmp/x && scripts/install-commit.sh abc123"
+  $'cd /tmp/x\nscripts/install-commit.sh'
+  "AMR_DD=/tmp/dd ./scripts/sign-install.sh 2>&1 | tail -20"
+  'zsh "$clean/scripts/sign-install.sh"'
+  "nohup scripts/install-commit.sh > log &"
+  'bash -c "scripts/install-commit.sh"'
+  "caffeinate -i scripts/install-commit.sh"
+  "/usr/bin/lockf -k -t 60 /tmp/some.lockfile scripts/sign-install.sh"
+  "for i in 1; do scripts/sign-install.sh; done"
+  $'AMR_DD=/tmp/dd \\\n  scripts/sign-install.sh'
+  "until scripts/sign-install.sh; do true; done"
+  "while ! scripts/install-commit.sh; do true; done"
+  "timeout 900 scripts/sign-install.sh"
+  "zsh -lc 'scripts/install-commit.sh abc123'"
+)
+for c in $runs; do
+  [[ $(notice $c) == *"is on your phone (latest change:"* ]] || { print -r -- "after-install: silent on a real install: $c"; fail=1 }
+  print -r -- "$owner"$'\n'"$(used $c)"$'\n'"$toolres" > $t/tr.jsonl
+  (( n += 1 ))
+  payload "scripts/sign-install.sh" "$sid-r$n" $t/tr.jsonl | hooks/one-install-per-batch.py 2>/dev/null
+  [[ $? -eq 2 ]] || { print -r -- "install: missed a real earlier install: $c"; fail=1 }
+done
+
+named=(${(f)"$(grep -lE 'sign-install|install-commit' hooks/*.py)"})
+[[ "$named" == "hooks/workflow_transcript.py" ]] || { print -r -- "install scripts are recognised only in hooks/workflow_transcript.py, also found in: $named"; fail=1 }
+
+rm -rf $t $tmpdir/amr-warned-$sid*(N) ${TMPDIR:-/tmp}/amr-warned-*$sid*(N)
 exit $fail

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 import json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from workflow_transcript import is_install
 
 data = json.load(sys.stdin)
 cmd = str((data.get("tool_input") or {}).get("command", ""))
-if "sign-install" not in cmd and "install-commit" not in cmd:
+if not is_install(cmd):
     sys.exit(0)
 root = os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())
 latest = subprocess.run(["git", "-C", root, "log", "-1", "--format=%s"], capture_output=True, text=True).stdout.strip()

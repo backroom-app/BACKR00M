@@ -1,0 +1,13 @@
+test: scripts/tests/workflow-hooks.test.sh
+time: 2026-11-30T15:28:49Z
+head: 37581ff3936f15b825351d6a6626fce50cf19b27
+exit: 1
+failure:
+after-install: silent on a real install: until scripts/sign-install.sh; do true; done
+install: missed a real earlier install: until scripts/sign-install.sh; do true; done
+after-install: silent on a real install: while ! scripts/install-commit.sh; do true; done
+install: missed a real earlier install: while ! scripts/install-commit.sh; do true; done
+after-install: silent on a real install: timeout 900 scripts/sign-install.sh
+install: missed a real earlier install: timeout 900 scripts/sign-install.sh
+after-install: silent on a real install: zsh -lc 'scripts/install-commit.sh abc123'
+install: missed a real earlier install: zsh -lc 'scripts/install-commit.sh abc123'
