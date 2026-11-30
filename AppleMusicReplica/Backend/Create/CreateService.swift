@@ -491,6 +491,41 @@ extension CreateService {
         return try await get(path)
     }
 
+    func socialProfile(_ id: String) async throws -> SocialFriends.Person? {
+        let found: [SocialFriends.Person] = try await get(SocialFriends.profilePath(id: id))
+        return found.first
+    }
+
+    func saveSocialProfile(song: SocialFriends.Song?, favorites: [SocialFriends.Song]) async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        _ = try await call("rest/v1/profiles?id=eq.\(me)", method: "PATCH",
+                           body: SocialFriends.profileChange(song: song, favorites: favorites))
+    }
+
+    func shareListening(title: String, artist: String) async throws {
+        _ = try await call("rest/v1/listening_now?on_conflict=user_id",
+                           body: ["title": String(title.prefix(300)), "artist": String(artist.prefix(300)),
+                                  "started_at": SocialFriends.stamp(Date())],
+                           extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
+    func clearListening() async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        _ = try await call("rest/v1/listening_now?user_id=eq.\(me)", method: "DELETE", body: nil)
+    }
+
+    func saveGhost(until: String?) async throws {
+        _ = try await call("rest/v1/social_settings?on_conflict=user_id",
+                           body: ["ghost_until": until.map { $0 as Any } ?? NSNull()],
+                           extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
+    func friendsListening() async throws -> [SocialFriends.Listen] {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        let all: [SocialFriends.Listen] = try await get(SocialFriends.friendsListeningPath)
+        return all.filter { $0.userID != me }
+    }
+
     func friendships() async throws -> [SocialFriends.Friendship] {
         try await get("rest/v1/friendships?select=requester,addressee,status")
     }

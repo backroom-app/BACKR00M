@@ -81,13 +81,19 @@ extension View {
 }
 
 struct SocialFeed: View {
+    @ObservedObject private var account = CreateService.shared
     @State private var replying: SocialNote?
     @State private var soon: SocialSoon?
+    @State private var live: [SocialNote] = []
+
+    private var notes: [SocialNote] { account.socialUserID == nil ? SocialSample.notes : live }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SocialNotesRow(notes: SocialSample.notes, onTap: { replying = $0 }, onSoon: { soon = $0 })
+                if !notes.isEmpty {
+                    SocialNotesRow(notes: notes, onTap: { replying = $0 }, onSoon: { soon = $0 })
+                }
                 LazyVStack(spacing: 0) {
                     ForEach(SocialSample.chats) { chat in
                         NavigationLink { SocialChatPage(person: chat.person) } label: { SocialChatRow(chat: chat) }
@@ -100,6 +106,21 @@ struct SocialFeed: View {
         .background(Color.black)
         .sheet(item: $replying) { SocialReplySheet(note: $0) }
         .socialSoonSheet($soon)
+        .task(id: account.socialUserID) { await loadLive() }
+    }
+
+    private func loadLive() async {
+        guard account.socialUserID != nil,
+              let listens = try? await account.friendsListening(),
+              let people = try? await account.people(ids: listens.map(\.userID)) else { return }
+        let now = Date()
+        live = listens.compactMap { listen in
+            guard let person = people.first(where: { $0.id == listen.userID }) else { return nil }
+            let started = SocialFriends.date(listen.startedAt) ?? now
+            return SocialNote(person: SocialPerson(name: person.name, color: SocialSample.me.color),
+                              song: SocialSong(SocialFriends.Song(title: listen.title, artist: listen.artist)),
+                              time: SocialFriends.ago(started, now: now))
+        }
     }
 }
 

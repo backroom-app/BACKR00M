@@ -1,14 +1,22 @@
 import Foundation
 
 enum SocialFriends {
+    struct Song: Codable, Hashable {
+        let title: String
+        let artist: String
+    }
+
     struct Person: Decodable, Hashable, Identifiable {
         let id: String
         let handle: String?
         let displayName: String?
+        var profileSong: Song? = nil
+        var favorites: [Song]? = nil
 
         enum CodingKeys: String, CodingKey {
-            case id, handle
+            case id, handle, favorites
             case displayName = "display_name"
+            case profileSong = "profile_song"
         }
 
         var name: String { displayName ?? handle.map { "@\($0)" } ?? "No name yet" }
@@ -24,7 +32,42 @@ enum SocialFriends {
         case none, requested, incoming, friends
     }
 
+    struct Listen: Decodable, Hashable {
+        let userID: String
+        let title: String
+        let artist: String
+        let startedAt: String
+
+        enum CodingKeys: String, CodingKey {
+            case title, artist
+            case userID = "user_id"
+            case startedAt = "started_at"
+        }
+    }
+
+    static let ghostForever = "2100-01-01T00:00:00Z"
+    static let friendsListeningPath = "rest/v1/listening_now?select=user_id,title,artist,started_at&order=started_at.desc"
+
+    static func date(_ text: String) -> Date? {
+        let whole = text.replacingOccurrences(of: #"\.\d+"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: " ", with: "T")
+        return ISO8601DateFormatter().date(from: whole)
+    }
+
+    static func stamp(_ date: Date) -> String {
+        ISO8601DateFormatter().string(from: date)
+    }
+
+    static func ago(_ started: Date, now: Date) -> String {
+        let minutes = Int(max(0, now.timeIntervalSince(started)) / 60)
+        if minutes < 1 { return "Now" }
+        if minutes < 60 { return "\(minutes)m" }
+        if minutes < 24 * 60 { return "\(minutes / 60)h" }
+        return "\(minutes / (24 * 60))d"
+    }
+
     static let searchLimit = 25
+    static let fields = "id,handle,display_name,profile_song,favorites"
 
     static func cleaned(_ text: String) -> String {
         let kept = text.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " || $0 == "." || $0 == "-" || $0 == "'" }
@@ -40,7 +83,7 @@ enum SocialFriends {
         let filter = "(handle.ilike.\(pattern),display_name.ilike.\(pattern))"
         var parts = URLComponents()
         parts.queryItems = [
-            URLQueryItem(name: "select", value: "id,handle,display_name"),
+            URLQueryItem(name: "select", value: fields),
             URLQueryItem(name: "or", value: filter),
             URLQueryItem(name: "id", value: "neq.\(me)"),
             URLQueryItem(name: "limit", value: String(searchLimit)),
@@ -51,7 +94,16 @@ enum SocialFriends {
 
     static func profilesPath(ids: [String]) -> String? {
         guard !ids.isEmpty else { return nil }
-        return "rest/v1/profiles?select=id,handle,display_name&id=in.(\(ids.joined(separator: ",")))"
+        return "rest/v1/profiles?select=\(fields)&id=in.(\(ids.joined(separator: ",")))"
+    }
+
+    static func profilePath(id: String) -> String {
+        "rest/v1/profiles?select=\(fields)&id=eq.\(id)"
+    }
+
+    static func profileChange(song: Song?, favorites: [Song]) -> [String: Any] {
+        func row(_ song: Song) -> [String: String] { ["title": song.title, "artist": song.artist] }
+        return ["profile_song": song.map(row) ?? NSNull(), "favorites": favorites.prefix(4).map(row)]
     }
 
     static func pairPath(me: String, other: String) -> String {
