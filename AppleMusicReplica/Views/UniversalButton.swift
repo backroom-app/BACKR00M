@@ -133,9 +133,15 @@ final class FloatingButtonFrame: ObservableObject {
     static let shared = FloatingButtonFrame()
     @Published private(set) var frame: CGRect = .null
     @Published private(set) var dotsMaxX: CGFloat?
+    @Published private(set) var morph: CGFloat?
 
-    func set(_ newValue: CGRect) {
+    func set(_ newValue: CGRect, morph newMorph: CGFloat? = nil) {
         if frame != newValue { frame = newValue }
+        setMorph(newMorph)
+    }
+
+    func setMorph(_ value: CGFloat?) {
+        if morph != value { morph = value }
     }
 
     func setDots(_ maxX: CGFloat?) {
@@ -220,7 +226,10 @@ private struct FloatingMorphButton: View {
                                                useFullWidth: false,
                                                padding: circlePadding + (pillPadding - circlePadding) * t))
             .accessibilityLabel(isPill ? title : label)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingButtonFrame.shared.set($0) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                FloatingButtonFrame.shared.set($0, morph: morph.pill)
+            }
+            .onChange(of: t, initial: true) { _, value in FloatingButtonFrame.shared.setMorph(value) }
             .onDisappear { FloatingButtonFrame.shared.set(.null) }
         }
         .frame(height: circle + 2 * circlePadding, alignment: .bottom)
