@@ -15,10 +15,6 @@ enum HomePage: Equatable {
         }
     }
 
-    static func floatingCircle(on page: HomePage) -> (symbol: String, label: String) {
-        page == .social ? ("bell", "Notifications") : (FavoriteSymbol.state(true), "Favorites")
-    }
-
     static func floatingPill(on page: HomePage) -> Double {
         page == .settings ? 1 : 0
     }
