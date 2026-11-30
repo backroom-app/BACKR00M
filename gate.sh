@@ -69,6 +69,7 @@ scripts/tests/registry-prune.test.sh || exit 1
 scripts/tests/album-order.test.sh || exit 1
 scripts/tests/module-moves.test.sh || exit 1
 scripts/tests/lyric-match.test.sh || exit 1
+scripts/tests/lyric-pick.test.sh || exit 1
 scripts/tests/catalog-identity.test.sh || exit 1
 scripts/tests/library-twin.test.sh || exit 1
 scripts/one-search-paint.sh || exit 1

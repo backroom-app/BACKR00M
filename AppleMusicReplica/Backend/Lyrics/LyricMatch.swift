@@ -9,6 +9,12 @@ enum LyricMatch {
     }
 }
 
+extension Array where Element == Lyrics {
+    var automaticSynced: Lyrics? {
+        first { $0.isSynced && $0.offered != true }
+    }
+}
+
 struct LyricSearchIndex: Sendable {
     private struct Song: Sendable {
         let lines: [String]
