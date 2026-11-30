@@ -57,6 +57,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Dead stream link (Nov 30): a song whose link dies gets one fresh link from the same source and carries on; owner to check on phone.
 
 ## Lyrics
+- [ ] (?) Late lyrics (Nov 30): refresh or unpin finishing after a song change no longer puts the old song's lyrics on the new one; owner to check on phone.
 - [ ] (?) Lyrics retry (Nov 30): 'Couldn't load lyrics' retries next open; add-on waits for owner OK to publish.
 - [ ] (?) Wrong lyrics (Nov 30): automatic pick throws out lyrics whose song name or artist doesn't match; refresh still offers them. Needs the online lyrics add-on published (waiting on owner OK), then owner checks.
 - [ ] Tapping a lyric line in Now Playing usually does nothing (owner's phone, Nov 29 2:51am build); it should jump there. Cause not found; debug logging is on the phone (build 3:15am, a0c88255), needs about 5 single taps on lyric lines, then a log pull (docs/HANDOFF-2026-11-29-lyrics-tap.md).
@@ -82,6 +83,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Search left close swipe: smooth except one 46-76 ms freeze at the start when the keyboard is up (owner: basically gone with it hidden; picked B, keep the drop and make it lighter). Tried: the tab switcher and list stay put while the keyboard drops. Needs a phone install, then 3-4 swipes with the keyboard up and a log pull; undo it if the freeze is not clearly shorter.
 
 ## Settings
+- [ ] (?) Top bar never shows a background anywhere; the Settings switch is gone (owner to check on phone).
+- [ ] (?) Social to Settings swipe: the Settings title slides in at its normal place (owner to check on phone).
+- [ ] (?) Social and chat top-bar pictures match the glass buttons; the reaction page uses the normal top bar (owner to check on phone).
 - [ ] (?) Metadata layout: option a or b?
 - [ ] (?) Changelog: delete, or just clean up?
 
@@ -135,7 +139,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
 - [ ] Merge the `side` branch into create-backend.
 - [ ] (?) Folder tidy-up: plan in docs/folder-plan.md; moves wait for the relay's "move".
-- [ ] (?) Saved web traffic (Nov 30): deleted from this branch, but old copies are still on the private GitHub (other branches and history), including a Spotify sign-in reply and the web-proxy private key. Owner: change the Spotify password and sign out everywhere, remove the proxy certificate from the phone and Mac, and decide whether to wipe history.
+- [ ] (?) Saved web traffic (Nov 30): deleted from this branch, but old copies are still on the private GitHub (other branches and history), including a Spotify sign-in reply and the web-proxy private key. Owner: change the Spotify password and sign out everywhere, remove the proxy certificate from the phone and Mac, owner keeps history (private repo, no wipe; Nov 30). Sensitive data stays off the backend.
 
 ## Cache
 - [ ] Shared cache, saves, threads and state: 1 old-style places left
