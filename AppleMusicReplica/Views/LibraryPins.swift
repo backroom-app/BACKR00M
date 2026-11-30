@@ -50,7 +50,7 @@ struct PinMenuItem: View {
 
     let pin: LibraryPin
     let spot: Spot
-    private let pins = LibraryPins.shared
+    @ObservedObject private var pins = LibraryPins.shared
 
     var body: some View {
         let pinned = pins.isPinned(pin)
