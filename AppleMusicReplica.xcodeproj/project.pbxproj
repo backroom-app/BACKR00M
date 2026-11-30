@@ -50,7 +50,6 @@
 		16BE3114811A98D897A3E53A /* AlbumActionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8034984F15B5642DCCF7192A /* AlbumActionRow.swift */; };
 		171E4C6129977C591D3772C8 /* ListenClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5DC63E086DFEF2A7303E35E /* ListenClock.swift */; };
 		17BDE4BF7B1E0995EC2812DC /* RangedDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5DDCB3E8AFE0ABABD4773B /* RangedDownload.swift */; };
-		1807652C4F1FE72564C0A595 /* BackdropShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */; };
 		187224770727677060C39C64 /* MCUIMarquee.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3B82FFECCE923FFE99C0A72 /* MCUIMarquee.swift */; };
 		18F00CAA68DD5279AD00F474 /* AlbumDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B2ADCCB971CAD28829BEE0C /* AlbumDetailView.swift */; };
 		1998767FB2E04B3A2682BD03 /* PlaybackMenuContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B4EE628E42EFFCF0E35E23 /* PlaybackMenuContent.swift */; };
@@ -355,6 +354,7 @@
 		CA638EA7AB1A43DBFE82E751 /* ListenClockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD192D62FEA3867876075A3 /* ListenClockTests.swift */; };
 		CA640C455C728EF2F92BF788 /* PlaybackRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33133941297DA23F69F5A27 /* PlaybackRules.swift */; };
 		CB0E405DDE1E25E6A63362F0 /* BakeSelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A97E04C22534C6403A0206 /* BakeSelfTest.swift */; };
+		CB51516AB593A4034548CA0E /* BackdropShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 6048F495C2507406ED6F7105 /* BackdropShaders.metal */; };
 		CBE8F8469EECD30045E79BB4 /* DownloadPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A739F23E32BF85FCEE6B73C9 /* DownloadPathTests.swift */; };
 		CD1D9AC46DF6CC273681888D /* ToolbarChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62A0890522300EB56B68B9AE /* ToolbarChrome.swift */; };
 		CE38CA00FDCE97FE1BD676C2 /* CancellationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B15BBBB54CF1BBD66B91CA24 /* CancellationTests.swift */; };
@@ -641,6 +641,7 @@
 		5EEF363FFAB64A5DC1B5EEE2 /* QueueFileRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueFileRows.swift; sourceTree = "<group>"; };
 		5FCFB16064D0AFEF3B199EB0 /* AppleStorefront.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStorefront.swift; sourceTree = "<group>"; };
 		5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSearchSuggestions.swift; sourceTree = "<group>"; };
+		6048F495C2507406ED6F7105 /* BackdropShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = BackdropShaders.metal; sourceTree = "<group>"; };
 		6080EF9E1F8CD01621E5C3E6 /* ArtworkManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkManagerView.swift; sourceTree = "<group>"; };
 		61D9DB150A434FD04264E2A5 /* LRUCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRUCache.swift; sourceTree = "<group>"; };
 		62A0890522300EB56B68B9AE /* ToolbarChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarChrome.swift; sourceTree = "<group>"; };
@@ -661,7 +662,6 @@
 		6BBDDB4A455342E21B6877EE /* MCUIControllerViewLoad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerViewLoad.swift; sourceTree = "<group>"; };
 		6CA0D7D6337A93A350AD9D09 /* BackroomController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackroomController.swift; sourceTree = "<group>"; };
 		6CE78434F79835169B464C63 /* LibraryPins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPins.swift; sourceTree = "<group>"; };
-		6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = BackdropShaders.metal; sourceTree = "<group>"; };
 		6E78E5BC2D529902F9E8FF8E /* SavedFolderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedFolderTests.swift; sourceTree = "<group>"; };
 		6E8B66311FC9736280F33008 /* TagFold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagFold.swift; sourceTree = "<group>"; };
 		6F0C35064372D9885E69AD9A /* HTTPRange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPRange.swift; sourceTree = "<group>"; };
@@ -1012,7 +1012,6 @@
 		1C028400E9EA91D60EBB7FC6 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				6D7CFA43F08463AF924D1DF8 /* BackdropShaders.metal */,
 				92ECCBE75B1362BA37B8F7D1 /* Album */,
 				4F35E379FB6F3BDD48887960 /* Artist */,
 				4C533A35D129EDC715EF39D5 /* Create */,
@@ -1068,6 +1067,7 @@
 				9AB5EDA38D3FF939BFC437B5 /* BackdropBlurMask.swift */,
 				B43075121531656EF8637ADD /* BackdropEngine.swift */,
 				E8007D1365DAAFEE4518E561 /* BackdropLUT.swift */,
+				6048F495C2507406ED6F7105 /* BackdropShaders.metal */,
 				74E44A0CD5ADA6E95D3A0B3E /* ImpressionistPalette.swift */,
 				9E922C0BDE7FA40E1A373D3C /* LNPopupSkipInstaller.swift */,
 				D9A6A05741DE35BCBDC167C9 /* NativeBackdrop.swift */,
@@ -1964,7 +1964,7 @@
 				F0FF226C42D3B5F82680BB33 /* BackdropBlurMask.swift in Sources */,
 				96746C849EE869B2A13A1F0A /* BackdropEngine.swift in Sources */,
 				8CC656CA3AF38B75DB7C5895 /* BackdropLUT.swift in Sources */,
-				1807652C4F1FE72564C0A595 /* BackdropShaders.metal in Sources */,
+				CB51516AB593A4034548CA0E /* BackdropShaders.metal in Sources */,
 				C907D47CC0A688C237E74C31 /* BackendSettingsView.swift in Sources */,
 				71B9039D4CD8ED494A3A20F4 /* BackroomAccessories.swift in Sources */,
 				0474C10E32D4ABC67DD46ED1 /* BackroomApp.swift in Sources */,
