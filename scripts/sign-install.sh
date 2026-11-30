@@ -6,12 +6,12 @@
 # profile + codesign) died when that cert expired 2026-11-11; see git history.
 set -euo pipefail
 [ -n "${AMR_PHONE_LOCKED:-}" ] || AMR_PHONE_LOCKED=1 exec /usr/bin/lockf -k -t 3600 /tmp/amr-phone.lockfile "$0" "$@"
-PROJ=/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica.xcodeproj
+PROJ="$(cd "$(dirname "$0")/.." && pwd)/AppleMusicReplica.xcodeproj"
 SCHEME=AppleMusicReplica
 # Derived data lives OUTSIDE /tmp on purpose: /tmp is wiped on reboot, and
 # losing it turns every next build into a full 2-4 minute rebuild instead of a
 # ~10s incremental one.
-DD="$HOME/Library/Developer/Xcode/DerivedData/amr-build"
+DD=${AMR_DD:-"$HOME/Library/Developer/Xcode/DerivedData/amr-build"}
 CONFIG=${CONFIG:-Debug}
 TEAM=${AMR_TEAM:-LZ47QLAB4J}
 DEVICE=FF21BA15-09C3-540F-83CC-702FA21B0F90      # Adam iphone (iPhone 13)
@@ -81,7 +81,13 @@ PY
 fi
 
 echo "Installing bundle id: $BUNDLE"
-xcrun devicectl device install app --device "$DEVICE" "$APP"
+tries=0
+until xcrun devicectl device install app --device "$DEVICE" "$APP"; do
+  tries=$((tries + 1))
+  [ "$tries" -ge "${AMR_INSTALL_TRIES:-120}" ] && { echo "ERROR: phone unreachable for $tries tries; build kept, rerun with --no-build" >&2; exit 1; }
+  echo "Phone unreachable, trying again in 30 s (try $tries)"
+  sleep 30
+done
 # Same bundle id + install (never uninstall): the Documents container is kept.
 xcrun devicectl device process launch --device "$DEVICE" "$BUNDLE" || true
 echo "Done."

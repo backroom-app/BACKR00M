@@ -37,6 +37,8 @@ stop_hook pass "$owner"$'\n'"$full" "chat full, handoff written" c
 
 out=$(print -r -- '{"tool_input":{"command":"scripts/sign-install.sh"}}' | CLAUDE_PROJECT_DIR=$PWD/.. hooks/after-install.py)
 [[ $out == *"is on your phone (latest change:"* && $out == *"check list"* ]] || { print -r -- "after-install: missing stamp or check list: $out"; fail=1 }
+out=$(print -r -- '{"tool_input":{"command":"scripts/install-commit.sh"}}' | CLAUDE_PROJECT_DIR=$PWD/.. hooks/after-install.py)
+[[ $out == *"is on your phone (latest change:"* ]] || { print -r -- "after-install: silent after install-commit: $out"; fail=1 }
 out=$(print -r -- '{"tool_input":{"command":"ls"}}' | hooks/after-install.py)
 [[ -z $out ]] || { print -r -- "after-install: spoke on a non-install command"; fail=1 }
 rm -rf $t $tmpdir/amr-warned-$sid*(N)
