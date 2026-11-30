@@ -1,4 +1,4 @@
-AppleMusicReplica/ContentView.swift
+AppleMusicReplica/App/ContentView.swift
 AppleMusicReplica/Views/AlbumEditPanel.swift
 AppleMusicReplica/Views/LNPopupSkipInstaller.swift
 AppleMusicReplica/Views/NowPlayingView.swift
