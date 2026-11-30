@@ -123,4 +123,25 @@ let leftOver = BottomStack.lane(bar: CGRect(x: 21, y: 270, width: 802, height: 4
 check(leftOver == BottomStack.Lane(minX: 21, maxX: 369, maxY: 753),
       "a bar position left over from before the turn does not pull the row up the screen (got \(String(describing: leftOver)))")
 
+let sidewaysRest = BottomStack.Rest(minX: 102, maxX: 742, gap: 8, screenWidth: 844)
+var disk: Data?
+var writes = 0
+func launch() -> BottomStack.Memory {
+    BottomStack.Memory(saved: disk) { disk = $0; writes += 1 }
+}
+var firstRun = launch()
+firstRun.see(uprightRest)
+firstRun.see(uprightRest)
+firstRun.see(nil)
+check(writes == 1, "the resting music bar is saved once, not on every frame (got \(writes))")
+firstRun.see(sidewaysRest)
+let nextRun = launch()
+check(BottomStack.lane(bar: .null, tabBar: uprightTab, screen: upright, remembered: nextRun.rest(width: 390))
+        == BottomStack.Lane(minX: 21, maxX: 369, maxY: 753),
+      "right after a relaunch with nothing playing, the row keeps the music bar's edges and gap")
+check(nextRun.rest(width: 844) == sidewaysRest, "sideways edges are remembered next to the upright ones")
+check(nextRun.rest(width: 402) == nil, "a screen width never seen has no remembered edges")
+disk = Data("junk".utf8)
+check(launch().rest(width: 390) == nil, "unreadable saved edges are ignored")
+
 exit(failed ? 1 : 0)
