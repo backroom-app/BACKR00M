@@ -241,6 +241,7 @@ struct SocialReplySheet: View {
                         Text(person.name).font(.headline).foregroundStyle(.white)
                     }
                     .opensProfile(person)
+                    Button { SocialPlay.play(song) } label: {
                     HStack(spacing: 12) {
                         SocialCover(song: song, side: 72)
                         VStack(alignment: .leading, spacing: 2) {
@@ -253,7 +254,13 @@ struct SocialReplySheet: View {
                             }
                         }
                         Spacer(minLength: 0)
+                        Image(systemName: "play.fill")
+                            .font(.title3)
+                            .foregroundStyle(.white)
                     }
+                    .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(SocialStamp.picks, id: \.self) { stamp in
                             Button { react(stamp) } label: {
