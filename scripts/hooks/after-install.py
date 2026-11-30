@@ -7,7 +7,13 @@ data = json.load(sys.stdin)
 cmd = str((data.get("tool_input") or {}).get("command", ""))
 if not is_install(cmd):
     sys.exit(0)
-root = os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())
+if (data.get("tool_input") or {}).get("run_in_background"):
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
+        "The install is running in the background: it is not on the phone yet. When it finishes successfully, tell the owner the build's "
+        "time and latest change, then a numbered check list: for each change in this batch, where to go, what to tap, and what they should see. "
+        "If it fails, say so plainly."}}))
+    sys.exit(0)
+root =os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())
 latest = subprocess.run(["git", "-C", root, "log", "-1", "--format=%s"], capture_output=True, text=True).stdout.strip()
 stamp = time.strftime("%-I:%M%p").lower()
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
