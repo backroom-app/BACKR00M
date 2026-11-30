@@ -23,6 +23,7 @@ You are the Social chat only. Report to the go-between ab-17 (SendMessage), not 
 
 ## Update (chat applemusicreplica-31)
 Round 5 checked in the browser, fixed (Inbox 4 reactions, podium B fits, NO stamp readable, profile friends line, Settings rows) and sent to ab-17 with the 7 questions. Source now: /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/social-round5.html. Waiting for owner picks.
+Then (ab-17 relayed owner): TWO pages, Social = listening now + chats together, Inbox = reactions + recaps; order Library, Social, Inbox, Settings; no school card on Social. ONE link only from now on: https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z (source social-rounds/ in the scratchpad above; each new round goes on top as "Round N" + Latest tag, older rounds below as round5.html/round4.html frames). Round 6 sent to ab-17.
 
 ## Next
 1. Open https://claude.ai/artifact/KcZHW5NXADPPYyWKkqsZC7 in the browser (claude-in-chrome), screenshot each section, fix anything broken or ugly (overlaps, cut text, podium B sign card). Republish the same file path (copy social-round5.html from the scratchpad path above; if the scratchpad is gone, read the artifact with Artifact read).
