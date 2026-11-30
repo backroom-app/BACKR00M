@@ -5,7 +5,7 @@ from workflow_transcript import entries, installs_since_owner_spoke, owner_messa
 
 data = json.load(sys.stdin)
 cmd = str((data.get("tool_input") or {}).get("command", ""))
-if "sign-install" not in cmd:
+if "sign-install" not in cmd and "install-commit" not in cmd:
     sys.exit(0)
 es = entries(data["transcript_path"])
 if installs_since_owner_spoke(es) == 0:

@@ -3,7 +3,7 @@ import json, os, subprocess, sys, time
 
 data = json.load(sys.stdin)
 cmd = str((data.get("tool_input") or {}).get("command", ""))
-if "sign-install" not in cmd:
+if "sign-install" not in cmd and "install-commit" not in cmd:
     sys.exit(0)
 root = os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())
 latest = subprocess.run(["git", "-C", root, "log", "-1", "--format=%s"], capture_output=True, text=True).stdout.strip()
