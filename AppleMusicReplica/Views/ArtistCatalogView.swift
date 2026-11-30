@@ -139,7 +139,7 @@ struct ArtistCatalogView: View {
                 // listening; the Library download button pins them
                 // permanently afterwards. Refresh forgets this artist's
                 // cached links and runs the pass over every row again.
-                Menu {
+                TopBarMenu(systemName: "ellipsis", label: "More") {
                     Button {
                         Task { await refreshLinks() }
                     } label: {
@@ -157,26 +157,20 @@ struct ArtistCatalogView: View {
                             stageRowsToLibrary(groups.flatMap(\.rows))
                         }
                     }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .circularEllipsisChrome()
                 }
                 .disabled(response == nil)
                 .plainMenuTint()
             }
-            .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 16) {
-                    if selectMode, !selectedIDs.isEmpty {
-                        Button("Download (\(selectedIDs.count))") {
-                            downloadSelected()
-                        }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if selectMode, !selectedIDs.isEmpty {
+                    Button("Download (\(selectedIDs.count))") {
+                        downloadSelected()
                     }
-                    Button(selectMode ? "Save" : "Select") {
-                        withAnimation {
-                            selectMode.toggle()
-                            if !selectMode { selectedIDs.removeAll() }
-                        }
+                }
+                Button(selectMode ? "Save" : "Select") {
+                    withAnimation {
+                        selectMode.toggle()
+                        if !selectMode { selectedIDs.removeAll() }
                     }
                 }
             }

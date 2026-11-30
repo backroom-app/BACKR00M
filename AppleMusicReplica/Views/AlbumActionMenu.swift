@@ -168,7 +168,7 @@ struct DownloadRing: View {
 struct DownloadedTrackDisc: View {
     var body: some View {
         Circle()
-            .fill(Color(white: 0.52))
+            .fill(Palette.trackNumber)
             .frame(width: 12.5, height: 12.5)
             .overlay {
                 Image(systemName: DownloadMenuSymbol.name)
@@ -179,6 +179,7 @@ struct DownloadedTrackDisc: View {
                     .offset(x: 1.0 / 3, y: -0.5 / 3)
             }
             .compositingGroup()
+            .blendMode(.plusLighter)
     }
 }
 
