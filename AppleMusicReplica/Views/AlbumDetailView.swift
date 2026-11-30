@@ -1593,11 +1593,14 @@ struct AlbumDetailView: View {
                                                        @ViewBuilder items: @escaping () -> Items,
                                                        @ViewBuilder label: () -> Glyph) -> some View {
         if live {
-            Menu {
-                LazyMenuItems { items() }
-            } label: {
-                label()
-            }
+            label()
+                .overlay {
+                    Menu {
+                        LazyMenuItems { items() }
+                    } label: {
+                        Color.clear.contentShape(Rectangle())
+                    }
+                }
         } else {
             label()
         }
