@@ -144,4 +144,22 @@ check(nextRun.rest(width: 402) == nil, "a screen width never seen has no remembe
 disk = Data("junk".utf8)
 check(launch().rest(width: 390) == nil, "unreadable saved edges are ignored")
 
+let shownTab = CGRect(x: 0, y: 761, width: 390, height: 83)
+let grownBar = CGRect(x: 21, y: 705, width: 348, height: 48)
+let shrunkBar = CGRect(x: 80, y: 770, width: 230, height: 40)
+let page = CGRect(x: 0, y: 0, width: 390, height: 844)
+func wanted(_ bar: CGRect) -> CGFloat {
+    let lane = BottomStack.lane(bar: bar, tabBar: shownTab, screen: upright, remembered: uprightRest)!
+    return BottomStack.insets(lane: lane, page: page, push: 0)!.bottom + 40 + PageDotsPlacement.gap
+}
+check(wanted(grownBar) != wanted(shrunkBar), "the floating row itself moves with the music bar")
+var room = BottomStack.ScrollRoom()
+let grown = room.room(wanted: wanted(grownBar), pageHeight: 844)
+let shrunk = room.room(wanted: wanted(shrunkBar), pageHeight: 844)
+let grownAgain = room.room(wanted: wanted(grownBar), pageHeight: 844)
+check(grown == shrunk && shrunk == grownAgain,
+      "a list's bottom space stays put while the music bar shrinks and grows, so the list never moves and flips the bar back (got \(grown), \(shrunk), \(grownAgain))")
+let turned = room.room(wanted: 60, pageHeight: 390)
+check(turned == 60, "a new page height (phone turned) starts over (got \(turned))")
+
 exit(failed ? 1 : 0)
