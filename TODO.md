@@ -34,7 +34,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Bully regular and deluxe played the same audio (Nov 29): fixed in code, owner to re-download both and then run the sound check. Songs are now matched by album and length too, and old saved matches are dropped. The source has separate audio only for I CAN'T WAIT and LAST BREATH; the other 16 shared songs have one upload, marked ONLY ONE AUDIO in the touch log (version audio lines). The source reports no song lengths, so the album name decides.
 - [ ] (?) Album download circle (owner, Nov 28, Bully deluxe): the album page now shows saved songs as downloaded (80bca4f7); not proven to be the reported cause. Owner to check a fresh download and again after reopening the app.
 - [ ] Ye's artist page: Donda 2 opened with Bully deluxe's title and cover but its own songs (owner, Nov 28). Cause not found; build 11:49pm pins the album a page opened with and logs "online album tracks landed". Owner to retry.
-- [ ] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus).
+- [x] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus): they now brighten the album color like Apple Music (7ee66538).
 - [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
 - [ ] (?) Tighter audio rows in Files: now the album view's row pitch (60.67, was 63). Owner to say if it needs to be tighter still (smaller covers?).
 - [ ] Debug builds add 2 placeholder pages to every artist page for testing the swipe (ArtistPagePlaceholders); remove when done.
@@ -43,7 +43,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
-- [ ] Toolbar spacing differs by screen.
+- [x] Toolbar spacing differs by screen: every top bar uses the shared top-bar buttons with system spacing; gate stops hand-spaced rows (7ee66538).
 - [ ] (?) Library -> Settings swipe (owner to check on phone): title slides from "Library" to "Settings" like Stats, with page dots.
 - [x] Bottom stack (owner, Nov 29, 1b4506f6): Import audio + dots line up with the music bar's edges and sit the same gap above it as the music bar above the tab bar, every phone size (shared BottomStack, gate). Owner checked Nov 29 ("looks great").
 - [ ] (?) Bottom row with nothing playing or the music bar docked: it keeps the music bar's last edges and gap instead of stretching edge to edge. The music bar's edges and gap are now remembered after the app is reopened (57b4e812); only a brand-new install uses the plain system spacing until a music bar has shown once. Owner to check on phone.
