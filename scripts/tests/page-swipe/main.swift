@@ -46,6 +46,14 @@ expect(takes(-900, 40, row: true), 0, "swiping left on a song row opens the row'
 expect(takes(900, 40, row: true), 1, "swiping right on a song row turns the page (rows have no left-side actions)")
 expect(takes(-900, 40, row: false), 1, "swiping left outside a row turns the page")
 expect(takes(100, 900, row: false), 0, "an up-down swipe scrolls instead")
+func scrollerTakes(_ vx: CGFloat, offset: CGFloat, content: CGFloat = 900, visible: CGFloat = 390) -> Int {
+    PageSwipeStart.innerScrollerTakes(vx: vx, offset: offset, content: content, visible: visible) ? 1 : 0
+}
+expect(scrollerTakes(-900, offset: 0), 1, "swiping left on the Social notes row scrolls the notes, not the page")
+expect(scrollerTakes(900, offset: 200), 1, "swiping right on a notes row scrolled along scrolls it back")
+expect(scrollerTakes(900, offset: 0), 0, "swiping right on a notes row at its start turns the page")
+expect(scrollerTakes(-900, offset: 510), 0, "swiping left on a notes row at its end turns the page")
+expect(scrollerTakes(-900, offset: 0, content: 300), 0, "a row that fits the screen never holds the swipe")
 final class Node {
     let parent: Node?
     let isRow: Bool
