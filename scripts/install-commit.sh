@@ -1,4 +1,6 @@
 #!/bin/zsh
+[[ -n $AMR_PHONE_LOCKED ]] || AMR_PHONE_LOCKED=1 exec /usr/bin/lockf -k -t 3600 /tmp/amr-phone.lockfile $0 "$@"
+export AMR_PHONE_LOCKED
 root=${0:A:h:h}
 commit=$(git -C $root rev-parse --short ${1:-create-backend}) || exit 1
 clean=$root/.claude/worktrees/install-clean
