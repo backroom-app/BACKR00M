@@ -34,7 +34,7 @@ struct ArchiveView: View {
         }
         .navigationTitle("Deleted Songs")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .toolbar {
             if !files.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
