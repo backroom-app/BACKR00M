@@ -6,7 +6,7 @@ func check(_ ok: Bool, _ what: String) {
     if !ok { failed = true }
 }
 
-func symbol(_ page: HomePage, favorites: Bool = true, unread: Int = 0) -> String {
+func symbol(_ page: HomePage, favorites: Int = 3, unread: Int = 0) -> String {
     HomePage.floatingCircle(on: page, favorites: favorites, unread: unread).symbol
 }
 
@@ -30,11 +30,12 @@ for page in [HomePage.library, .social] {
     check(rest.from == page && rest.to == page, "resting on \(page.title) shows only its own symbol (got \(rest))")
 }
 
-check(symbol(.library, favorites: true) == "star.fill", "the Library star is filled with favorites")
-check(symbol(.library, favorites: false) == "star", "the Library star is an outline with no favorites")
+check(symbol(.library, favorites: 3) == "star.fill", "the Library star is filled with favorites")
+check(symbol(.library, favorites: 0) == "star", "the Library star is an outline with no favorites")
 check(symbol(.social, unread: 0) == "bell", "the bell is an outline with no notifications")
 check(symbol(.social, unread: 6) == "bell.fill", "the bell is filled with notifications")
-check(HomePage.floatingCircle(on: .social, favorites: true, unread: 6).count == 6, "the bell shows how many notifications there are")
-check(HomePage.floatingCircle(on: .library, favorites: true, unread: 6).count == 0, "the star shows no count")
+check(HomePage.floatingCircle(on: .social, favorites: 3, unread: 6).count == 6, "the bell shows how many notifications there are")
+check(HomePage.floatingCircle(on: .library, favorites: 3, unread: 6).count == 3, "the star shows how many favorites there are")
+check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 6).count == 0, "the star shows no count with no favorites")
 
 exit(failed ? 1 : 0)

@@ -11,9 +11,9 @@ struct FloatingCircleFade: Equatable {
 }
 
 extension HomePage {
-    static func floatingCircle(on page: HomePage, favorites: Bool, unread: Int) -> FloatingCircle {
+    static func floatingCircle(on page: HomePage, favorites: Int, unread: Int) -> FloatingCircle {
         guard page == .social else {
-            return FloatingCircle(symbol: FavoriteSymbol.state(favorites), label: "Favorites")
+            return FloatingCircle(symbol: FavoriteSymbol.state(favorites > 0), label: "Favorites", count: favorites)
         }
         return FloatingCircle(symbol: unread > 0 ? "bell.fill" : "bell", label: "Notifications", count: unread)
     }
