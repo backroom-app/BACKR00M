@@ -179,8 +179,8 @@ private struct HomeCircleIcon: View {
         let circle = HomePage.floatingCircle(on: page, favorites: LibraryState.shared.favorites.count, unread: unread.count)
         return HStack(spacing: 1) {
             Image(systemName: circle.symbol)
-            if circle.count > 0 {
-                Text("\(circle.count)")
+            if let count = circle.countText {
+                Text(count)
                     .font(.caption2.weight(.bold))
                     .monospacedDigit()
             }

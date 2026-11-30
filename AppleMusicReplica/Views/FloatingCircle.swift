@@ -2,6 +2,11 @@ struct FloatingCircle: Equatable {
     var symbol: String
     var label: String
     var count = 0
+
+    var countText: String? {
+        guard count > 0 else { return nil }
+        return count > 99 ? "99+" : "\(count)"
+    }
 }
 
 struct FloatingCircleFade: Equatable {
