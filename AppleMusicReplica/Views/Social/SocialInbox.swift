@@ -41,9 +41,11 @@ struct SocialReactionCover: View {
             VStack(spacing: 20) {
                 HStack(spacing: 10) {
                     SocialAvatar(person: reaction.person, side: 30)
+                        .opensProfile(reaction.person)
                     (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
                         .font(.subheadline)
                         .foregroundStyle(.white)
+                        .opensProfile(reaction.person)
                     Spacer(minLength: 0)
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
@@ -115,6 +117,7 @@ struct SocialReactionRow: View {
     var body: some View {
         HStack(spacing: 12) {
             SocialAvatar(person: reaction.person, side: 44)
+                .opensProfile(reaction.person)
             VStack(alignment: .leading, spacing: 2) {
                 (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
                     .font(.body)
