@@ -27,18 +27,18 @@ struct SocialView: View {
 
     var body: some View {
         GeometryReader { geo in
+            let away = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
             ZStack(alignment: .top) {
                 SocialFeed()
                     .modifier(SocialEdgePull(fromTop: true) { inbox.set(true) })
-                    .offset(y: inbox.open ? geo.size.height : 0)
+                    .offset(y: inbox.open ? away : 0)
                     .allowsHitTesting(!inbox.open)
                 SocialInbox()
                     .modifier(SocialEdgePull(fromTop: false) { inbox.set(false) })
-                    .offset(y: inbox.open ? 0 : -geo.size.height)
+                    .offset(y: inbox.open ? 0 : -away)
                     .allowsHitTesting(inbox.open)
             }
         }
-        .clipped()
         .background(Color.black)
     }
 }
@@ -53,7 +53,7 @@ struct SocialEdgePull: ViewModifier {
         content
             .onScrollGeometryChange(for: CGFloat.self) { geo in
                 if fromTop { return -(geo.contentOffset.y + geo.contentInsets.top) }
-                let end = max(-geo.contentInsets.top, geo.contentSize.height + geo.contentInsets.bottom - geo.containerSize.height)
+                let end = max(-geo.contentInsets.top, geo.contentSize.height + geo.contentInsets.bottom - geo.bounds.height)
                 return geo.contentOffset.y - end
             } action: { _, value in
                 pulled = value
@@ -66,18 +66,21 @@ struct SocialEdgePull: ViewModifier {
 
 struct SocialProfileTap: ViewModifier {
     let person: SocialPerson
+    var fromChat = false
     @State private var shown = false
 
     func body(content: Content) -> some View {
         content
             .contentShape(Rectangle())
             .highPriorityGesture(TapGesture().onEnded { shown = true })
-            .sheet(isPresented: $shown) { SocialProfileSheet(person: person) }
+            .sheet(isPresented: $shown) { SocialProfileSheet(person: person, fromChat: fromChat) }
     }
 }
 
 extension View {
-    func opensProfile(_ person: SocialPerson) -> some View { modifier(SocialProfileTap(person: person)) }
+    func opensProfile(_ person: SocialPerson, fromChat: Bool = false) -> some View {
+        modifier(SocialProfileTap(person: person, fromChat: fromChat))
+    }
 }
 
 struct SocialFeed: View {
