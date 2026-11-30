@@ -157,16 +157,18 @@ final class ModuleRegistry: ObservableObject {
 
     private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
 
-    func lyricsSheets(_ query: [String: Any]) async -> [[String: Any]] {
+    func lyricsSheets(_ query: [String: Any]) async throws -> [[String: Any]] {
         warmUp()
-        var out: [[String: Any]] = []
-        for module in lyricsSources {
-            out += ModuleEngine.rows(await answer(from: module, method: "getLyrics", args: [query]))
+        return try await LyricLookup.rows(from: lyricsSources) { module in
+            ModuleEngine.rows(try await reply(from: module, method: "getLyrics", args: [query]))
         }
-        return out
     }
 
     private func answer(from module: ModuleInfo, method: String, args: [Any]) async -> Any? {
+        try? await reply(from: module, method: method, args: args)
+    }
+
+    private func reply(from module: ModuleInfo, method: String, args: [Any]) async throws -> Any? {
         do {
             return try await engine.callAny(moduleID: module.moduleID, method: method, args: args)
         } catch ModuleError.methodMissing {
@@ -174,7 +176,7 @@ final class ModuleRegistry: ObservableObject {
         } catch {
             os_log(.error, "[Modules] %{public}@ %{public}@ failed: %{public}@",
                    module.moduleID, method, error.localizedDescription)
-            return nil
+            throw error
         }
     }
 

@@ -1,0 +1,25 @@
+test: scripts/tests/lyric-retry.test.sh
+time: 2026-11-30T17:19:31Z
+head: 7d987e1cc95a36f885278541138fd3585a20552e
+exit: 1
+failure:
+AppleMusicReplica/Backend/Support/Work.swift:9:17: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+  7 |     final class Lane: Sendable {
+  8 |         let queue: DispatchQueue
+  9 |         private nonisolated(unsafe) let key = DispatchSpecificKey<Void>()
+    |                 `- warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+ 10 | 
+ 11 |         init(_ label: String) {
+FAIL one source failing and the rest empty counts as could not load
+FAIL a cancelled lookup is not an answer
+FAIL a failed lookup says could not load
+FAIL a failed lookup is not remembered
+FAIL the next open tries again
+FAIL the retry shows the lyrics
+FAIL found lyrics are remembered
+FAIL a failed retry of an old no lyrics says could not load
+FAIL a failed retry forgets the old no lyrics
+9 failed
+FAIL the app looks lyrics up through the shared lookup
+FAIL a failed lyrics add-on call reaches the app
+FAIL the lyrics screen says could not load
