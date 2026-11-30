@@ -2252,26 +2252,12 @@ private struct QualityPopover: View {
 
 @MainActor
 private enum AlbumRowDownload {
-    static func isOffline(_ song: Song) -> Bool {
-        if song.isOffline { return true }
-        guard let id = song.sourceID, let job = OfflineDownloadManager.shared.state(for: id) else { return false }
-        return job.isCompleted && job.error == nil
-    }
-
-    static func progress(_ song: Song) -> Double? {
-        guard let id = song.sourceID, let job = OfflineDownloadManager.shared.state(for: id),
-              !job.isCompleted, job.error == nil else { return nil }
-        return job.progress
+    static func status(_ song: Song) -> TrackDownloadStatus {
+        AlbumDownloads.status(id: song.sourceID, isLocal: song.isOffline, skipped: song.pending)
     }
 
     static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
-        songs.map { song in
-            let job = song.sourceID.flatMap { OfflineDownloadManager.shared.state(for: $0) }
-            return TrackDownloadStatus.make(
-                isOffline: isOffline(song),
-                job: job.map { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) },
-                skipped: song.pending)
-        }
+        songs.map(status)
     }
 }
 
@@ -2288,9 +2274,10 @@ private final class DownloadAccessoryIDs: ObservableObject {
         }
         #endif
         let manager = OfflineDownloadManager.shared
-        ids = Self.ids(manager.jobs)
+        let saved = Set(OfflineDownloadManager.loadRemap().keys)
+        ids = saved.union(Self.ids(manager.jobs))
         subscription = manager.$jobs
-            .map(Self.ids)
+            .map { saved.union(Self.ids($0)) }
             .removeDuplicates()
             .sink { [weak self] in self?.ids = $0 }
     }
@@ -2368,10 +2355,10 @@ private struct RowDownloadLive: View {
 
     var body: some View {
         if !song.pending {
-            if AlbumRowDownload.isOffline(song) {
-                DownloadedTrackDisc()
-            } else if let progress = AlbumRowDownload.progress(song) {
-                RowDownloadRing(progress: progress)
+            switch AlbumRowDownload.status(song) {
+            case .offline: DownloadedTrackDisc()
+            case .downloading(let progress): RowDownloadRing(progress: progress)
+            case .notDownloaded, .skipped: EmptyView()
             }
         }
     }

@@ -1,0 +1,8 @@
+test: scripts/tests/download-status-one-path.test.sh
+time: 2026-11-30T13:09:24Z
+head: 7024e50c5b961d7f36226c694153c4c893c600cd
+exit: 1
+failure:
+A song's download state comes only from AlbumDownloads (it also checks the saved downloads):
+./../AppleMusicReplica/Views/AlbumDetailView.swift:2270:            return TrackDownloadStatus.make(
+./../AppleMusicReplica/Views/AlbumDetailView.swift:2272:                job: job.map { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) },

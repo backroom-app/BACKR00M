@@ -6,15 +6,16 @@ enum AlbumDownloads {
         item.source.isStream
     }
 
-    static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus] {
-        let jobs = OfflineDownloadManager.shared.jobs
-        return items.map { item in
-            let job = jobs[item.id].map {
+    static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus {
+        TrackDownloadStatus.of(id: id, isLocal: isLocal, skipped: skipped, job: { id in
+            OfflineDownloadManager.shared.state(for: id).map {
                 DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
             }
-            let offline = !isStream(item) || OfflineDownloadManager.localURL(forRemoteID: item.id) != nil
-            return TrackDownloadStatus.make(isOffline: offline, job: job)
-        }
+        }, saved: { OfflineDownloadManager.localURL(forRemoteID: $0) != nil })
+    }
+
+    static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus] {
+        items.map { status(id: $0.id, isLocal: !isStream($0)) }
     }
 
     static func phase(_ items: [MediaItem]) -> AlbumDownloadPhase {
