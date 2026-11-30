@@ -88,9 +88,9 @@ enum LyricsService {
     }
 
     private static func resolve(_ track: MediaItem) async -> Lyrics? {
-        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url) {
+        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url, id: track.id) {
             var hit = sidecar
-            hit.source = "File"
+            hit.source = LyricSidecar.label
             return hit
         }
         if case .localFile = track.source, let embedded = await embeddedLyrics(track) {
@@ -106,7 +106,7 @@ enum LyricsService {
 
     private static func savedLyrics(for track: MediaItem) async -> Lyrics? {
         if let pinned = lyricOverride(for: track) { return pinned }
-        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url) { return sidecar }
+        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url, id: track.id) { return sidecar }
         if case .localFile = track.source, let embedded = await embeddedLyrics(track) { return embedded }
         return loadAutoSavedLyrics(forID: track.id)
     }
@@ -124,9 +124,9 @@ enum LyricsService {
 
     static func candidates(for track: MediaItem) async -> [Lyrics] {
         var out: [Lyrics] = []
-        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url) {
+        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url, id: track.id) {
             var hit = sidecar
-            hit.source = "File"
+            hit.source = LyricSidecar.label
             out.append(hit)
         }
         if case .localFile = track.source, let embedded = await embeddedLyrics(track) {
@@ -240,15 +240,8 @@ enum LyricsService {
     }
 
     private static func autoSaveLyrics(_ sheet: Lyrics, for track: MediaItem) {
-        guard !sheet.lines.isEmpty else { return }
+        guard !sheet.lines.isEmpty, LyricSidecar.keepsAppCopy(source: sheet.source) else { return }
         lyricFiles.save(sheet, as: lyricFileName(for: track.id))
-        if case .localFile(let audioURL) = track.source {
-            let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
-            if !FileManager.default.fileExists(atPath: lrcURL.path) {
-                let lrcText = exportLRC(sheet)
-                try? lrcText.write(to: lrcURL, atomically: true, encoding: .utf8)
-            }
-        }
     }
 
     private static func loadAutoSavedLyrics(forID id: String) -> Lyrics? {
@@ -260,12 +253,7 @@ enum LyricsService {
 
     static func carryLyrics(fromItemID sourceID: String, toLocalAudio audioURL: URL) {
         guard let sheet = loadAutoSavedLyrics(forID: sourceID) else { return }
-        let localID = DatabaseStore.localID(audioURL)
-        lyricFiles.save(sheet, as: lyricFileName(for: localID))
-        let lrcURL = audioURL.deletingPathExtension().appendingPathExtension("lrc")
-        if !FileManager.default.fileExists(atPath: lrcURL.path) {
-            try? exportLRC(sheet).write(to: lrcURL, atomically: true, encoding: .utf8)
-        }
+        lyricFiles.save(sheet, as: lyricFileName(for: DatabaseStore.localID(audioURL)))
     }
 
     static nonisolated func exportLRC(_ lyrics: Lyrics) -> String {
@@ -336,15 +324,14 @@ enum LyricsService {
         availability.resolved()
     }
 
-    private static func sidecar(for audio: URL) -> Lyrics? {
-        let ttmlURL = audio.deletingPathExtension().appendingPathExtension("ttml")
-        if let ttmlText = try? String(contentsOf: ttmlURL, encoding: .utf8),
+    private static func sidecar(for audio: URL, id: String) -> Lyrics? {
+        let appExport = loadAutoSavedLyrics(forID: id).map(exportLRC)
+        if let ttmlText = LyricSidecar.userText(for: audio, type: "ttml", appExport: appExport),
            let parsedTTML = TTMLParser.parse(ttmlText),
            !parsedTTML.lines.isEmpty {
             return parsedTTML
         }
-        let url = audio.deletingPathExtension().appendingPathExtension("lrc")
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        guard let text = LyricSidecar.userText(for: audio, type: "lrc", appExport: appExport) else { return nil }
         let parsed = parseLRC(text)
         return parsed.lines.isEmpty ? nil : parsed
     }
