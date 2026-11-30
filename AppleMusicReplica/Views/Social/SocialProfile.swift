@@ -1,4 +1,5 @@
 #if DEBUG
+import Combine
 import SwiftUI
 
 struct SocialProfileSheet: View {
@@ -44,7 +45,6 @@ struct SocialFindFriends: View {
     @State private var busy: Set<String> = []
     @State private var problem: String?
     @State private var searching = false
-    @State private var soon: SocialSoon?
 
     private var me: String? { account.socialUserID }
     private var typed: Bool { SocialFriends.cleaned(query).count >= 2 }
@@ -81,7 +81,6 @@ struct SocialFindFriends: View {
         .tint(nil)
         .sheetHeights([.large])
         .preferredColorScheme(.dark)
-        .socialSoonSheet($soon)
     }
 
     @ViewBuilder private var emptyState: some View {
@@ -108,7 +107,7 @@ struct SocialFindFriends: View {
     private func row(_ person: SocialFriends.Person) -> some View {
         let shown = SocialPerson(name: person.name, color: SocialSample.me.color)
         return HStack(spacing: 12) {
-            Button { soon = SocialSoon(title: person.name) } label: {
+            NavigationLink { SocialLiveProfile(person: person) } label: {
                 HStack(spacing: 12) {
                     SocialAvatar(person: shown, side: 40)
                     VStack(alignment: .leading, spacing: 2) {
@@ -222,6 +221,44 @@ enum SocialGhost: String, CaseIterable, Identifiable {
     }
 }
 
+@MainActor
+enum SocialListening {
+    private static var watch: AnyCancellable?
+
+    static func start() {
+        guard watch == nil else { return }
+        watch = MusicBackend.shared.player.$currentTrack
+            .compactMap { $0 }
+            .removeDuplicates { $0.id == $1.id }
+            .sink { track in share(title: track.title, artist: track.artistName) }
+    }
+
+    static var ghostOn: Bool {
+        SocialGhost.current(choice: FileDefaults.shared.string(forKey: "socialGhost") ?? "",
+                            until: FileDefaults.shared.string(forKey: "socialGhostUntil") ?? "") != .off
+    }
+
+    private static func share(title: String, artist: String) {
+        let account = CreateService.shared
+        guard account.socialUserID != nil, !ghostOn, !title.isEmpty, !artist.isEmpty else { return }
+        Task { try? await account.shareListening(title: title, artist: artist) }
+    }
+
+    static func ghostChanged(_ picked: SocialGhost) {
+        let account = CreateService.shared
+        guard account.socialUserID != nil else { return }
+        let until: String? = switch picked {
+        case .off: nil
+        case .untilOff: SocialFriends.ghostForever
+        default: picked.length.map { SocialFriends.stamp(Date().addingTimeInterval($0)) }
+        }
+        Task {
+            try? await account.saveGhost(until: until)
+            if picked != .off { try? await account.clearListening() }
+        }
+    }
+}
+
 struct SocialMyProfile: View {
     @FileStorage("socialGhost") private var ghostChoice = SocialGhost.off.rawValue
     @FileStorage("socialGhostUntil") private var ghostUntil = ""
@@ -230,6 +267,7 @@ struct SocialMyProfile: View {
         Binding(get: { SocialGhost.current(choice: ghostChoice, until: ghostUntil) }) { picked in
             ghostChoice = picked.rawValue
             ghostUntil = picked.length.map { String(Date().addingTimeInterval($0).timeIntervalSince1970) } ?? ""
+            SocialListening.ghostChanged(picked)
         }
     }
 
@@ -269,7 +307,9 @@ struct SocialProfilePage: View {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 Group {
-                    if profile.isFriend {
+                    if let id = profile.liveID {
+                        SocialLiveFriendButton(id: id, person: profile.person)
+                    } else if profile.isFriend {
                         NavigationLink("Message") { SocialChatPage(person: profile.person) }
                             .buttonStyle(.glassPill)
                     } else {
@@ -281,7 +321,10 @@ struct SocialProfilePage: View {
                     }
                 }
                 .padding(.horizontal, TileGrid.inset)
-                section("Profile song") { songCard }
+                if let song = profile.song {
+                    section("Profile song") { songCard(song) }
+                }
+                if !profile.favorites.isEmpty {
                 section("Favorites") {
                     HStack(spacing: TileGrid.columnGap) {
                         ForEach(profile.favorites) { song in
@@ -289,6 +332,7 @@ struct SocialProfilePage: View {
                                 .buttonStyle(.plain)
                         }
                     }
+                }
                 }
             }
             .padding(.bottom, 24)
@@ -302,10 +346,14 @@ struct SocialProfilePage: View {
                 .padding(4)
                 .background(Circle().fill(.black))
             Text(profile.person.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
-            NavigationLink { SocialSchoolPage() } label: {
+            if profile.opensSchool {
+                NavigationLink { SocialSchoolPage() } label: {
+                    Text(profile.knownFor).font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                }
+                .buttonStyle(.plain)
+            } else if !profile.knownFor.isEmpty {
                 Text(profile.knownFor).font(.subheadline).foregroundStyle(.white.opacity(0.75))
             }
-            .buttonStyle(.plain)
             if !profile.shared.isEmpty {
                 HStack(spacing: 8) {
                     SocialFaces(people: profile.shared, side: 26)
@@ -316,7 +364,7 @@ struct SocialProfilePage: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 24)
         .padding(.bottom, 20)
-        .background(profile.song.colors.first ?? .black)
+        .background(profile.song?.colors.first ?? .black)
     }
 
     private var sharedText: String {
@@ -324,15 +372,15 @@ struct SocialProfilePage: View {
         return profile.sharedMore > 0 ? "\(names) and \(profile.sharedMore) more friends" : names
     }
 
-    private var songCard: some View {
+    private func songCard(_ song: SocialSong) -> some View {
         HStack(spacing: 14) {
-            SocialCover(song: profile.song, side: 64)
+            SocialCover(song: song, side: 64)
             VStack(alignment: .leading, spacing: 2) {
-                Text(profile.song.title).font(.headline).foregroundStyle(.white)
-                Text(profile.song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
+                Text(song.title).font(.headline).foregroundStyle(.white)
+                Text(song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
             }
             Spacer(minLength: 0)
-            Button { SocialPlay.play(profile.song) } label: {
+            Button { SocialPlay.play(song) } label: {
                 Image(systemName: "play.fill")
                     .font(.title3)
                     .foregroundStyle(.black)
@@ -352,6 +400,65 @@ struct SocialProfilePage: View {
             content()
         }
         .padding(.horizontal, TileGrid.inset)
+    }
+}
+
+struct SocialLiveProfile: View {
+    let person: SocialFriends.Person
+    @State private var fresh: SocialFriends.Person?
+
+    var body: some View {
+        SocialProfilePage(profile: SocialProfile(live: fresh ?? person))
+            .task { fresh = try? await CreateService.shared.socialProfile(person.id) }
+    }
+}
+
+struct SocialLiveFriendButton: View {
+    let id: String
+    let person: SocialPerson
+    @ObservedObject private var account = CreateService.shared
+    @State private var rows: [SocialFriends.Friendship] = []
+    @State private var loaded = false
+    @State private var busy = false
+
+    private var state: SocialFriends.State {
+        guard let me = account.socialUserID else { return .none }
+        return SocialFriends.state(of: id, me: me, in: rows)
+    }
+
+    var body: some View {
+        Group {
+            switch state {
+            case .friends:
+                NavigationLink("Message") { SocialChatPage(person: person) }
+                    .buttonStyle(.glassPill)
+            case .none:
+                Button("Add Friend") { change { try await account.requestFriend(id) } }
+                    .buttonStyle(.glassPill)
+            case .requested:
+                Button("Requested") { change { try await account.endFriendship(id) } }
+                    .buttonStyle(.glassPill)
+            case .incoming:
+                Button("Accept") { change { try await account.acceptFriend(id) } }
+                    .buttonStyle(.glassPill)
+            }
+        }
+        .disabled(busy || !loaded)
+        .task { await reload() }
+    }
+
+    private func reload() async {
+        if let fresh = try? await account.friendships() { rows = fresh }
+        loaded = true
+    }
+
+    private func change(_ work: @escaping () async throws -> Void) {
+        busy = true
+        Task {
+            if (try? await work()) != nil { Haptics.success() }
+            await reload()
+            busy = false
+        }
     }
 }
 
