@@ -116,6 +116,9 @@ enum SocialSample {
     static let eli = SocialPerson(name: "Eli Brooks", color: Color(hex: 0x4B6EAF))
     static let friends: Set<SocialPerson> = [maya, jordan, priya, sam, leo, ava]
     static let school = "Westview High"
+    static let schools = ["Westview High", "Lincoln High", "Oak Park High"]
+    static let defaultFavorites = [espresso, saturn, tooSweet, birds]
+    static var pickable: [SocialSong] { [espresso, saturn, tooSweet, birds, goodLuck, notLikeUs, sos, hotToGo, pinkPony, femininomenon] }
     static let schoolSize = 212
     static let week = "Nov 23"
     static let hotToGo = SocialSong(title: "HOT TO GO!", artist: "Chappell Roan", colors: [Color(hex: 0xC2272D), Color(hex: 0xFFD23F)])
@@ -127,7 +130,7 @@ enum SocialSample {
         let artist = artists.first { $0.listeners.first?.person == person }?.name ?? song.artist
         return SocialProfile(person: person, knownFor: "\(school) · #1 \(artist) listener",
                              shared: [maya, priya].filter { $0 != person }, sharedMore: 2,
-                             song: song, favorites: [espresso, saturn, tooSweet, birds],
+                             song: song, favorites: defaultFavorites,
                              isFriend: friends.contains(person))
     }
 
