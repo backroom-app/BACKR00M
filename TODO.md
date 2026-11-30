@@ -26,6 +26,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Disc album title shows the disc folder name: your library data has the right titles (checked Nov 24); which screen shows it?
 - [ ] (?) Album edit draft (Nov 24): owner to review the Edit panel (half/full/dot, Album Info + Trim tabs, reorder, move songs, undo/redo, Save) and the Artwork cover mode (blur + Choose Photo / Paste Image). Not yet: per-disc artwork.
 - [ ] Later: Merge albums moves to Library (owner, Nov 24); the edit panel's merge button and the wheel's Merge go away then.
+- [ ] Social backend (owner approved Nov 30): build in pieces, each rule tested with a throwaway user before the live backend changes; plan in docs/social-decisions.md.
 - [ ] Social (owner, Nov 29): every decision is in docs/social-decisions.md; read it first. Stills: https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z. Debug builds have Social (notes, chats, reply sheet, long-press menu, chat bubbles) and Inbox behind the bell (2cb04b68); owner to check on phone. Not built yet: profile, Ghost mode, school pages, Social settings, recap reveal (opens a placeholder), pull down to search. The notes row not scrolling sideways (owner, first look) has no cause found: more notes now; if it still won't scroll, pull the touch log for 'page swipe began' lines.
 - [ ] Social song taps: when plans exist, free users hear Search's 30-second preview for songs not in their library (Debug treats everyone as paid and plays the full song).
 - [ ] Regular + deluxe as one album everywhere (owner, Nov 28): album page swipes between versions; the deluxe page shows only songs whose sound differs (sound checker built: SoundMatch); clean/explicit switch at the bottom next to the description. Search and artist pages: done (regular kept, one row with every version, shared AlbumEditions; owner to check BULLY and eternal sunshine on phone). Tuning waits on Bully and an Ariana deluxe pair being downloadable. Library shows each regular + deluxe as one tile (Search and Library share AlbumEditions.group). Album page swipes between versions: the page shrinks to a card while swiping and grows back on landing (owner to judge on phone); deluxe page shows only songs that sound different.
@@ -119,6 +120,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Release still ships the temporary crash capture.
 - [ ] {{EFFECTIVE_DATE}} in the legal files, at release.
 - [ ] (?) Mature-content answers for the age rating.
+- [ ] Social phone alerts (reactions, friend requests, recap) through Apple push; the bell count is in-app only until then (owner, Nov 30).
 
 ## Tooling
 - [ ] Cold-read test of each handoff by a fresh Haiku.
