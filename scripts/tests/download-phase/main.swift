@@ -45,5 +45,13 @@ expect(AlbumDownloadSummary.started(.estimating, from: .downloading, to: .downlo
 expect(AlbumDownloadSummary.started(.estimating, from: .idle, to: .idle), .estimating, "the spinner holds until the first song starts")
 expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .downloading), .downloading, "the ring holds while songs download")
 
+let nobody: (String) -> DownloadJobSnapshot? = { _ in nil }
+let onPhone: (String) -> Bool = { $0 == "saved" }
+expect(TrackDownloadStatus.of(id: "saved", isLocal: false, job: nobody, saved: onPhone), .offline, "a song saved earlier shows as downloaded after the app is reopened")
+expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: nobody, saved: onPhone), .notDownloaded, "a song never saved offers download")
+expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: { _ in runningJob }, saved: onPhone), .downloading(0.5), "a running download is seen by id")
+expect(TrackDownloadStatus.of(id: nil, isLocal: true, job: nobody, saved: onPhone), .offline, "a library file is downloaded")
+expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone), .skipped, "a row still loading is skipped")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: download phase")

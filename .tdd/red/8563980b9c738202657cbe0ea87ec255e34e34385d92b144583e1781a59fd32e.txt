@@ -1,0 +1,45 @@
+test: scripts/tests/download-phase.test.sh
+time: 2026-11-30T13:09:27Z
+head: 7024e50c5b961d7f36226c694153c4c893c600cd
+exit: 1
+failure:
+
+scripts/tests/download-phase/main.swift:52:104: error: type 'Equatable' has no member 'downloading'
+50 | expect(TrackDownloadStatus.of(id: "saved", isLocal: false, job: nobody, saved: onPhone), .offline, "a song saved earlier shows as downloaded after the app is reopened")
+51 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: nobody, saved: onPhone), .notDownloaded, "a song never saved offers download")
+52 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: { _ in runningJob }, saved: onPhone), .downloading(0.5), "a running download is seen by id")
+   |                                                                                                        `- error: type 'Equatable' has no member 'downloading'
+53 | expect(TrackDownloadStatus.of(id: nil, isLocal: true, job: nobody, saved: onPhone), .offline, "a library file is downloaded")
+54 | expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone), .skipped, "a row still loading is skipped")
+
+scripts/tests/download-phase/main.swift:53:28: error: type 'TrackDownloadStatus' has no member 'of'
+51 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: nobody, saved: onPhone), .notDownloaded, "a song never saved offers download")
+52 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: { _ in runningJob }, saved: onPhone), .downloading(0.5), "a running download is seen by id")
+53 | expect(TrackDownloadStatus.of(id: nil, isLocal: true, job: nobody, saved: onPhone), .offline, "a library file is downloaded")
+   |                            `- error: type 'TrackDownloadStatus' has no member 'of'
+54 | expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone), .skipped, "a row still loading is skipped")
+55 | 
+
+scripts/tests/download-phase/main.swift:53:86: error: type 'Equatable' has no member 'offline'
+51 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: nobody, saved: onPhone), .notDownloaded, "a song never saved offers download")
+52 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: { _ in runningJob }, saved: onPhone), .downloading(0.5), "a running download is seen by id")
+53 | expect(TrackDownloadStatus.of(id: nil, isLocal: true, job: nobody, saved: onPhone), .offline, "a library file is downloaded")
+   |                                                                                      `- error: type 'Equatable' has no member 'offline'
+54 | expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone), .skipped, "a row still loading is skipped")
+55 | 
+
+scripts/tests/download-phase/main.swift:54:28: error: type 'TrackDownloadStatus' has no member 'of'
+52 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: { _ in runningJob }, saved: onPhone), .downloading(0.5), "a running download is seen by id")
+53 | expect(TrackDownloadStatus.of(id: nil, isLocal: true, job: nobody, saved: onPhone), .offline, "a library file is downloaded")
+54 | expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone), .skipped, "a row still loading is skipped")
+   |                            `- error: type 'TrackDownloadStatus' has no member 'of'
+55 | 
+56 | if failures > 0 { print("\(failures) failed"); exit(1) }
+
+scripts/tests/download-phase/main.swift:54:106: error: type 'Equatable' has no member 'skipped'
+52 | expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: { _ in runningJob }, saved: onPhone), .downloading(0.5), "a running download is seen by id")
+53 | expect(TrackDownloadStatus.of(id: nil, isLocal: true, job: nobody, saved: onPhone), .offline, "a library file is downloaded")
+54 | expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone), .skipped, "a row still loading is skipped")
+   |                                                                                                          `- error: type 'Equatable' has no member 'skipped'
+55 | 
+56 | if failures > 0 { print("\(failures) failed"); exit(1) }
