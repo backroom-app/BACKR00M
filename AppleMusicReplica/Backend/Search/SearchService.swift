@@ -382,13 +382,13 @@ final class SearchService: ObservableObject {
                     failed = true
                     firstError = firstError ?? error
                 case .page(let applePage, let scraped):
-                    content.page = AppleArtistPageFetch.kept(old: content.page, new: applePage, scraped: scraped)
+                    content.page = AppleArtistPage.kept(old: content.page, new: applePage, scraped: scraped)
                     if !scraped { failed = true }
                     publishPart("page")
                 }
             }
         }
-        if landedParts == 0, let firstError { throw firstError }
+        if AppleArtistPage.isTotalFailure(landedParts: landedParts, page: content.page), let firstError { throw firstError }
         content.songs = Self.reorder(songs: songList, to: content.page?.topSongOrder ?? [])
         content.partial = failed ? true : nil
         return content
