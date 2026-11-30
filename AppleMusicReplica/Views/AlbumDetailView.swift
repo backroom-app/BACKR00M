@@ -809,7 +809,7 @@ struct AlbumDetailView: View {
             // inside "Carti" because its start already lands on 209.00.
             .font(.system(size: 19.9))
             .tracking(0.05)
-            .foregroundStyle(.white)
+            .seeThrough(Palette.rowDots)
             .lineLimit(1)
             .frame(height: 18.0, alignment: .top)
             .contentShape(Rectangle())
@@ -1617,8 +1617,7 @@ struct AlbumDetailView: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Palette.rowDots)
-                    .blendMode(.plusLighter)
+                    .seeThrough(Palette.rowDots)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -1657,8 +1656,7 @@ struct AlbumDetailView: View {
                     HStack(spacing: 0) {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(Palette.rowDots)
-                    .blendMode(.plusLighter)
+                            .seeThrough(Palette.rowDots)
                             .frame(width: 44, height: 44)
                         HStack(spacing: 6) {
                             Text(song.pending ? "" : song.title)
@@ -1798,8 +1796,7 @@ private struct SongRow: View {
                     if song.isMusicVideo || videoChoice.wantsVideo(song) {
                         Image(systemName: "tv.music.note")
                             .font(.system(size: 15))
-                            .foregroundStyle(Palette.trackNumber)
-                            .blendMode(.plusLighter)
+                            .seeThrough(Palette.trackNumber)
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
                     } else {
@@ -1808,8 +1805,7 @@ private struct SongRow: View {
                         // axes, i.e. the same glyph at a slightly larger size.
                         Text(song.unnumbered ? "" : "\(song.number)")
                             .font(.system(size: 15.33))
-                            .foregroundStyle(Palette.trackNumber)
-                            .blendMode(.plusLighter)
+                            .seeThrough(Palette.trackNumber)
                     }
                 }
                 // 0.1, not 0.6: the digits measured +1.00 against Apple's
@@ -1894,7 +1890,7 @@ private struct SongRow: View {
                     if let artists = subtitle, !song.pending {
                         Text(artists)
                             .font(.system(size: 13))
-                            .foregroundStyle(.secondary)
+                            .seeThrough(Palette.rowDots)
                             .lineLimit(1)
                     }
                 }
@@ -2168,8 +2164,7 @@ private struct SongFooter: View {
         Text(text)
             // 15.67 not 16: the overlay showed our footer glyphs 1px taller
             .font(.system(size: 15.67)) // footer box 356x34 px = 118.67x11.33
-            .foregroundStyle(Palette.trackNumber)
-            .blendMode(.plusLighter)
+            .seeThrough(Palette.trackNumber)
             .frame(height: 11.33, alignment: .top)
             .frame(maxWidth: .infinity, alignment: .leading)
             // gap divider -> footer box = 20, minus 0.33 (1px high in overlay)
@@ -2624,7 +2619,7 @@ final class AlbumLightMatch {
 }
 
 struct AlbumRowRule: UIViewRepresentable {
-    static let color = Color(hex: 0x575656)
+    static let color = Color.white.opacity(0.2)
 
     func makeUIView(context: Context) -> RuleView { RuleView() }
     func updateUIView(_ view: RuleView, context: Context) {}
