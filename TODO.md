@@ -55,6 +55,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Duplicate Finder (owner via ab-17, Nov 29): built (04c113fc): launch half sheet (Review / Keep Best), swipe review cards. Since then: no more false "No duplicates" right after launch; fade above the sheet's buttons, bottom spacing like Lyric Meanings, sheet stays half height, cards follow the finger any direction, success buzz; the Queue › Duplicates page is the same design full screen; a copy swiped right stays safe from Keep Best and is remembered after the app is closed (chosen by the go-between chat ab-17 for the owner; sample songs forget on relaunch). Sample songs are switched on on the owner's phone. Owner to check on phone; the Keep/Archive badge on the card is a placeholder until the owner shows a storage cleaner app's look.
 
 - [ ] (?) Dead stream link (Nov 30): a song whose link dies gets one fresh link from the same source and carries on; owner to check on phone.
+- [ ] (?) Broken saved song match (Nov 30, 77b4cce1): a catalog song whose saved match stops working is searched again and replaced; owner to check on phone.
 
 ## Lyrics
 - [ ] (?) Late lyrics (Nov 30): refresh or unpin finishing after a song change no longer puts the old song's lyrics on the new one; owner to check on phone.
