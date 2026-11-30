@@ -1,0 +1,7 @@
+test: scripts/tests/song-row-badge.test.sh
+time: 2026-11-30T04:09:47Z
+head: a0261695f882d84f1fa697f4e28ebe5c1b59d6fc
+exit: 1
+failure:
+FAIL the badge sits right after a short title (196 points after it)
+ok   a long title keeps the badge on screen, before the song length (badge at (304.5, 14.0, 11.0, 11.0))
