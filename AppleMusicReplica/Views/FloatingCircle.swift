@@ -3,7 +3,9 @@ struct FloatingCircle: Equatable {
     var label: String
     var count = 0
 
-    var countText: String? {
+    var countText: String? { Self.countText(count) }
+
+    static func countText(_ count: Int) -> String? {
         guard count > 0 else { return nil }
         return count > 99 ? "99+" : "\(count)"
     }
