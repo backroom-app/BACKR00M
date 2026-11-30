@@ -1,0 +1,6 @@
+test: scripts/tests/top-bar-one-button.test.sh
+time: 2026-11-30T19:13:49Z
+head: 44a578b29ed6257815ca200796a7d1be91cb76ec
+exit: 1
+failure:
+top bar buttons: a way to show the top-bar background got through
