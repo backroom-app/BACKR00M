@@ -18,6 +18,11 @@ if [[ -n "$dots" ]]; then
   print -r -- "Grid tile names never end in dots: long names fade out at the art's edge (TileLabel with TrailingFade)."
   print -r -- "$dots"; exit 1
 fi
+rails=$(grep -nE 'Text\(related\.' "$root/Views/AlbumDetailView.swift" 2>/dev/null)
+if [[ -n "$rails" ]]; then
+  print -r -- "Album page cover rows (Featured On, More by) name covers with TileLabel: no dots, long names fade out at the cover's edge."
+  print -r -- "$rails"; exit 1
+fi
 fades=$(grep -rnE 'LinearGradient\(colors: \[\.black, \.clear\], startPoint: \.leading' "$root/Views" --include='*.swift' 2>/dev/null | grep -vE '/(TrailingFade\.swift|MCUI/)')
 if [[ -n "$fades" ]]; then
   print -r -- "The right-edge text fade is the shared TrailingFade (Views/TrailingFade.swift)."
