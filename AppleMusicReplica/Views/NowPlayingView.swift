@@ -721,7 +721,7 @@ struct NowPlayingView: View {
                                     resetTrigger: isOpen)
                         if explicit {
                             ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                          fill: .white.opacity(0.85))
+                                          fill: .white.opacity(0.85), blend: .normal)
                         }
                     }
                         .frame(height: 23.555, alignment: .top)

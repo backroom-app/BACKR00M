@@ -9,6 +9,12 @@ if [[ -n "$new" ]]; then
   print -r -- "Top-bar buttons are TopBarButton / TopBarMenu (ToolbarChrome.swift), sized by the system like the Stats tab: no hand-sized glass (HeaderTrailingIcon, HeaderTrailingGlyph, circularEllipsisChrome)."
   print -r -- "$new"; exit 1
 fi
+spaced=$(grep -rn -A1 -E 'ToolbarItem\(placement: *\.(topBarLeading|topBarTrailing)' "$root" --include='*.swift' \
+  | grep -v '/MCUI/' | grep -E '^[^:]+-[0-9]+-[[:space:]]*[HVZ]Stack\(')
+if [[ -n "$spaced" ]]; then
+  print -r -- "Top-bar buttons sit side by side in a ToolbarItemGroup, spaced by the system: no hand-spaced stack inside a top-bar item."
+  print -r -- "$spaced"; exit 1
+fi
 for f in Views/RadioView.swift Views/LibraryView.swift Views/LibraryAlbumOrdering.swift; do
   grep -q 'TopBarButton(' "$root/$f" || { print -r -- "$f: its top-bar buttons must use TopBarButton, like Stats."; exit 1 }
 done

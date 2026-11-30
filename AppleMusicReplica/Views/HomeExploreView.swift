@@ -121,16 +121,11 @@ struct HomeExploreView: View {
             }
             .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showSettings = true } label: {
-                    Image(systemName: "ellipsis")
-                }
-                .circularEllipsisChrome()
-                .opacity(toolbarScrolledDown ? 0 : 1)
-                .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
+                TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings = true }
+                    .opacity(toolbarScrolledDown ? 0 : 1)
+                    .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
             }
-            // Circular chrome is drawn by us now, so the system shared
-            // (pill) background must not draw as well.
-            .sharedBackgroundVisibility(.hidden)
+            .sharedBackgroundVisibility(toolbarScrolledDown ? .hidden : .visible)
         }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .usesToolbarBackgroundSetting()
