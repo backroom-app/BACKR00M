@@ -27,7 +27,6 @@ struct SocialChatPage: View {
     @State private var messages: [SocialMessage]
     @State private var draft = ""
     @State private var reveal: CGFloat = 0
-    @State private var replyingTo: SocialSong?
     static let timesWidth: CGFloat = 72
 
     init(person: SocialPerson) {
@@ -46,7 +45,7 @@ struct SocialChatPage: View {
                             .padding(.top, 12)
                     }
                     SocialMessageRow(message: message, person: person, reveal: reveal,
-                                     onTap: toggleTimes, onReply: { replyingTo = $0 })
+                                     onTap: toggleTimes, onPlay: { SocialPlay.play($0) })
                 }
             }
             .padding(.horizontal, TileGrid.inset)
@@ -67,7 +66,6 @@ struct SocialChatPage: View {
             }
         }
         .preferredColorScheme(.dark)
-        .sheet(item: $replyingTo) { SocialReplySheet(person: person, song: $0) }
     }
 
     private func toggleTimes() {
@@ -119,14 +117,14 @@ struct SocialMessageRow: View {
     let person: SocialPerson
     let reveal: CGFloat
     let onTap: () -> Void
-    let onReply: (SocialSong) -> Void
+    let onPlay: (SocialSong) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             if message.fromMe { Spacer(minLength: 60) }
             VStack(alignment: message.fromMe ? .trailing : .leading, spacing: 6) {
                 if let song = message.repliedTo {
-                    Button { onReply(song) } label: { SocialRepliedCard(song: song, person: person) }
+                    Button { onPlay(song) } label: { SocialRepliedCard(song: song, person: person) }
                         .buttonStyle(.plain)
                 }
                 Button(action: onTap) {

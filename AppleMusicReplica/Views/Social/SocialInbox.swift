@@ -58,8 +58,11 @@ struct SocialReactionCover: View {
                     .accessibilityLabel("Close")
                 }
                 Spacer(minLength: 0)
+                Button { SocialPlay.play(reaction.song) } label: {
                 SocialCover(song: reaction.song, side: side)
                     .overlay { SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded)).scaleEffect(3) }
+                }
+                .buttonStyle(.plain)
                 VStack(spacing: 2) {
                     Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
                     Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
@@ -130,6 +133,7 @@ struct SocialReactionRow: View {
             Spacer(minLength: 8)
             SocialCover(song: reaction.song, side: Self.cover)
                 .overlay { SocialStampView(stamp: reaction.stamp, font: .title) }
+                .highPriorityGesture(TapGesture().onEnded { SocialPlay.play(reaction.song) })
         }
         .padding(.horizontal, TileGrid.inset)
         .padding(.vertical, 8)
