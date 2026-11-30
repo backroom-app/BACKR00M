@@ -103,9 +103,32 @@ struct SocialProfile {
     let knownFor: String
     let shared: [SocialPerson]
     let sharedMore: Int
-    let song: SocialSong
+    let song: SocialSong?
     let favorites: [SocialSong]
     let isFriend: Bool
+    var liveID: String? = nil
+    var opensSchool = true
+}
+
+extension SocialSong {
+    init(_ song: SocialFriends.Song) {
+        let palette = SocialSample.pickable
+        let index = song.title.unicodeScalars.reduce(0) { $0 + Int($1.value) } % max(palette.count, 1)
+        self.init(title: song.title, artist: song.artist, colors: palette.isEmpty ? [.gray] : palette[index].colors)
+    }
+
+    var backend: SocialFriends.Song { SocialFriends.Song(title: title, artist: artist) }
+}
+
+extension SocialProfile {
+    init(live person: SocialFriends.Person) {
+        self.init(person: SocialPerson(name: person.name, color: SocialSample.me.color),
+                  knownFor: person.displayName != nil ? person.handle.map { "@\($0)" } ?? "" : "",
+                  shared: [], sharedMore: 0,
+                  song: person.profileSong.map(SocialSong.init),
+                  favorites: (person.favorites ?? []).map(SocialSong.init),
+                  isFriend: false, liveID: person.id, opensSchool: false)
+    }
 }
 
 struct SocialChartSong: Identifiable {
