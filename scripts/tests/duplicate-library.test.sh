@@ -5,7 +5,7 @@ out=$tmpdir/duplicate-library-test
 lib=$tmpdir/DuplicateLibrary.swift
 entry=$tmpdir/version-duplicates.swift
 { echo 'import Combine'; cat AppleMusicReplica/Backend/Local/DuplicateLibrary.swift; } > "$lib"
-{ echo 'import Foundation'; sed -n '/^enum VersionDuplicates/,/^}/p' AppleMusicReplica/Backend/Local/AlbumVersions.swift; } > "$entry"
+{ echo 'import Foundation'; sed -n '/^enum VersionDuplicates/,/^}/p' AppleMusicReplica/Backend/Albums/AlbumVersions.swift; } > "$entry"
 folderKeys=$tmpdir/folder-keys.swift
 { echo 'import Foundation'; echo 'extension DatabaseStore {'; sed -n '/static func canonicalOverrideKey/,/^    }/p' AppleMusicReplica/Backend/Library/DatabaseStore.swift; echo '}'; } > "$folderKeys"
 swiftc -D DEBUG -o "$out" "$lib" "$entry" "$folderKeys" AppleMusicReplica/Backend/Local/DuplicateFinder.swift scripts/tests/duplicate-library/stubs.swift scripts/tests/duplicate-library/main.swift 2>&1 || exit 1
