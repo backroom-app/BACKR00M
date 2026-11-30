@@ -176,7 +176,7 @@ struct OnlineAlbumView: View {
         // inline mode stays, so the back chevron keeps its bar.
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .task { await load() }
         .task {
             guard album.artistID == nil, album.provider == .itunes else { return }

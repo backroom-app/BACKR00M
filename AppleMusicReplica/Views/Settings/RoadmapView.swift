@@ -33,7 +33,7 @@ struct RoadmapView: View {
         .listBoxGap()
         .navigationTitle("Changelog")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
     }
 
     private func entry(_ item: (String, String)) -> some View {

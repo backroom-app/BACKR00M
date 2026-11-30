@@ -161,7 +161,7 @@ struct OnlineArtistView: View {
         .task { await load() }
         .task(id: logoFile) { await loadLogoImage() }
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
     }
 
     /// The header picture, from the **site's own** artist background when the

@@ -292,7 +292,7 @@ struct AlbumDetailView: View {
         .albumDrawGeometryMark(generation: drawGeneration)
         .frame(maxWidth: .infinity)
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .onChange(of: album.songs) { _, newSongs in
             songs = newSongs
         }

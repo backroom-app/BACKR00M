@@ -56,7 +56,7 @@ struct TrackInfoPopoverView: View {
             }
             .navigationTitle(tracks[page].title)
             .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     if isEditing {
