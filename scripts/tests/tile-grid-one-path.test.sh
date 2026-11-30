@@ -24,9 +24,9 @@ print -r -- 'LinearGradient(colors: [.black, .clear], startPoint: .leading, endP
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: own text fade not caught"; exit 1 }
 mv "$tmpdir/App/Views/Other.swift" "$tmpdir/App/Views/TrailingFade.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { print "FAIL: the shared fade flagged"; exit 1 }
-print -r -- 'Text(related.title).lineLimit(1)' > "$tmpdir/App/Views/AlbumDetailView.swift"
+print -r -- 'Text(related.title).lineLimit(1)' > "$tmpdir/App/Views/Album/AlbumDetailView.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: dotted album rail name not caught"; exit 1 }
-print -r -- 'TileLabel(text: related.title, font: f, color: c)' > "$tmpdir/App/Views/AlbumDetailView.swift"
+print -r -- 'TileLabel(text: related.title, font: f, color: c)' > "$tmpdir/App/Views/Album/AlbumDetailView.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { print "FAIL: shared rail label flagged"; exit 1 }
 "$here/../tile-grid-one-path.sh" || { print "FAIL: the app's grid tiles"; exit 1 }
 rm -rf "$tmpdir"; print "tile-grid-one-path: ok"
