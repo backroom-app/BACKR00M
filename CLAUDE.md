@@ -52,6 +52,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | "Did the list change" memos use `VersionedMemo` keyed on `LibraryState.contentVersion`: no count + first id + last id keys | `scripts/one-memo.sh` + `scripts/tests/one-memo.test.sh`, `scripts/tests/versioned-memo.test.sh` (gate) |
 | Song lengths and play times are written only by `SongLength.text` / `SongLength.clock` (Views/SongLength.swift; the Now Playing port and Chroma are exempt) | `scripts/one-song-length.sh` + `scripts/tests/one-song-length.test.sh` (gate) |
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
+| Whether a song is downloaded or downloading comes only from `AlbumDownloads` (it also checks the saved downloads) | `scripts/download-status-one-path.sh` + `scripts/tests/download-status-one-path.test.sh` (gate) |
 | Download progress is the shared `DownloadRing`, never a bar or slider | `scripts/download-ring-only.sh` + `scripts/tests/download-ring-only.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |

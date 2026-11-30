@@ -29,6 +29,11 @@ enum TrackDownloadStatus: Equatable {
         if job.isCompleted { return .offline }
         return .downloading(job.progress)
     }
+
+    static func of(id: String?, isLocal: Bool, skipped: Bool = false,
+                   job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus {
+        make(isOffline: isLocal || (id.map(saved) ?? false), job: id.flatMap(job), skipped: skipped)
+    }
 }
 
 enum AlbumDownloadTap: Equatable {
