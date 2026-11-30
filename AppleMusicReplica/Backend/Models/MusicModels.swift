@@ -174,6 +174,7 @@ struct Lyrics: Hashable, Sendable, Codable {
     var isWordSynced: Bool { lines.contains { !$0.words.isEmpty } }
     var source: String = ""
     var altSources: [String] = []
+    var offered: Bool? = nil
 }
 
 struct ScrobbleItem: Codable, Equatable, Sendable {
