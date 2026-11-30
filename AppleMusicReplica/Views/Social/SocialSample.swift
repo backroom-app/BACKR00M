@@ -77,7 +77,88 @@ enum SocialPlay {
     }
 }
 
+struct SocialProfile {
+    let person: SocialPerson
+    let knownFor: String
+    let shared: [SocialPerson]
+    let sharedMore: Int
+    let song: SocialSong
+    let favorites: [SocialSong]
+    let isFriend: Bool
+}
+
+struct SocialChartSong: Identifiable {
+    let song: SocialSong
+    let move: Int?
+    let listeners: [SocialPerson]
+    let plays: Int
+    var id: String { song.id }
+}
+
+struct SocialListener: Identifiable {
+    let person: SocialPerson
+    let plays: Int
+    let time: String
+    let songs: [SocialSong]
+    var id: String { person.id }
+}
+
+struct SocialSchoolArtist: Identifiable {
+    let name: String
+    let listeners: [SocialListener]
+    var id: String { name }
+}
+
 enum SocialSample {
+    static let me = SocialPerson(name: "Alex Rivera", color: Color(hex: 0x636366))
+    static let myFriends = 48
+    static let nora = SocialPerson(name: "Nora Diaz", color: Color(hex: 0xB5683A))
+    static let eli = SocialPerson(name: "Eli Brooks", color: Color(hex: 0x4B6EAF))
+    static let friends: Set<SocialPerson> = [maya, jordan, priya, sam, leo, ava]
+    static let school = "Westview High"
+    static let schoolSize = 212
+    static let week = "Nov 23"
+    static let hotToGo = SocialSong(title: "HOT TO GO!", artist: "Chappell Roan", colors: [Color(hex: 0xC2272D), Color(hex: 0xFFD23F)])
+    static let pinkPony = SocialSong(title: "Pink Pony Club", artist: "Chappell Roan", colors: [Color(hex: 0xE86A92), Color(hex: 0x2A1530)])
+    static let femininomenon = SocialSong(title: "Femininomenon", artist: "Chappell Roan", colors: [Color(hex: 0x6B2A7A), Color(hex: 0xE8B6E0)])
+
+    static func profile(_ person: SocialPerson) -> SocialProfile {
+        let song = notes.first { $0.person == person }?.song ?? espresso
+        let artist = artists.first { $0.listeners.first?.person == person }?.name ?? song.artist
+        return SocialProfile(person: person, knownFor: "\(school) · #1 \(artist) listener",
+                             shared: [maya, priya].filter { $0 != person }, sharedMore: 2,
+                             song: song, favorites: [espresso, saturn, tooSweet, birds],
+                             isFriend: friends.contains(person))
+    }
+
+    static let top50 = [
+        SocialChartSong(song: goodLuck, move: 2, listeners: [maya, priya, ava], plays: 61),
+        SocialChartSong(song: notLikeUs, move: 0, listeners: [jordan, sam], plays: 48),
+        SocialChartSong(song: espresso, move: 4, listeners: [leo, maya], plays: 40),
+        SocialChartSong(song: birds, move: -1, listeners: [maya, ava], plays: 37),
+        SocialChartSong(song: saturn, move: nil, listeners: [sam], plays: 29),
+        SocialChartSong(song: tooSweet, move: -3, listeners: [ava, priya], plays: 24),
+        SocialChartSong(song: hotToGo, move: 1, listeners: [priya], plays: 19),
+    ]
+
+    static let artists = [
+        SocialSchoolArtist(name: "Chappell Roan", listeners: [
+            SocialListener(person: maya, plays: 311, time: "14 h 02 min", songs: [goodLuck, hotToGo, pinkPony]),
+            SocialListener(person: priya, plays: 208, time: "9 h 40 min", songs: [pinkPony, goodLuck]),
+            SocialListener(person: ava, plays: 96, time: "4 h 15 min", songs: [femininomenon, hotToGo]),
+            SocialListener(person: sam, plays: 41, time: "1 h 52 min", songs: [goodLuck]),
+        ]),
+        SocialSchoolArtist(name: "Kendrick Lamar", listeners: [
+            SocialListener(person: jordan, plays: 244, time: "11 h 20 min", songs: [notLikeUs]),
+        ]),
+        SocialSchoolArtist(name: "Sabrina Carpenter", listeners: [
+            SocialListener(person: nora, plays: 198, time: "8 h 05 min", songs: [espresso]),
+        ]),
+        SocialSchoolArtist(name: "SZA", listeners: [
+            SocialListener(person: eli, plays: 120, time: "5 h 30 min", songs: [saturn, sos]),
+        ]),
+    ]
+
     static let maya = SocialPerson(name: "Maya Chen", color: Color(hex: 0x5E7CE2))
     static let jordan = SocialPerson(name: "Jordan Reyes", color: Color(hex: 0xD9822B))
     static let priya = SocialPerson(name: "Priya Patel", color: Color(hex: 0x2E9E6B))

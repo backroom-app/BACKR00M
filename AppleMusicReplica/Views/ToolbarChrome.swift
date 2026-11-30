@@ -163,14 +163,28 @@ private struct CircleWithTickCutOut: Shape {
     }
 }
 
+enum TopBarLook {
+    case system, plain, clearGlass, blueGlass
+}
+
 struct TopBarButton: View {
     let systemName: String
     let label: String
+    var look: TopBarLook = .system
+    var tint: Color = .white
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { Image(systemName: systemName).foregroundStyle(.white) }
+        if look == .system {
+            Button(action: action) { Image(systemName: systemName).foregroundStyle(.white) }
+                .accessibilityLabel(label)
+        } else {
+            Button(action: action) {
+                TopBarGlyph(systemName: systemName, tint: tint, look: look)
+            }
+            .buttonStyle(.plain)
             .accessibilityLabel(label)
+        }
     }
 }
 
@@ -185,44 +199,26 @@ struct TopBarMenu<Content: View>: View {
     }
 }
 
-enum HeaderIconGlass {
-    case none, clear, blue
-}
-
-struct HeaderTrailingIcon: View {
+private struct TopBarGlyph: View {
     let systemName: String
-    var tint: Color = .white
-    var glass: HeaderIconGlass = .none
-    let action: () -> Void
+    let tint: Color
+    let look: TopBarLook
 
     var body: some View {
-        Button(action: action) {
-            HeaderTrailingGlyph(systemName: systemName, tint: tint, glass: glass)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct HeaderTrailingGlyph: View {
-    let systemName: String
-    var tint: Color = .white
-    var glass: HeaderIconGlass = .none
-
-    var body: some View {
-        shaped.tapZone(growBy: glass == .none ? 11 : 7)
+        shaped.tapZone(growBy: look == .plain ? 11 : 7)
     }
 
     @ViewBuilder private var shaped: some View {
         let icon = Image(systemName: systemName)
             .font(.footnote.weight(.semibold))
             .foregroundStyle(tint)
-        switch glass {
-        case .none:
+        switch look {
+        case .system, .plain:
             icon.frame(width: 22, height: 21, alignment: .trailing)
-        case .clear:
+        case .clearGlass:
             icon.frame(width: 30, height: 30).contentShape(Circle())
                 .glassEffect(.clear.interactive(), in: Circle())
-        case .blue:
+        case .blueGlass:
             icon.frame(width: 30, height: 30).contentShape(Circle())
                 .glassEffect(.regular.tint(.blue).interactive(), in: Circle())
         }
