@@ -159,7 +159,7 @@ struct ContentView: View {
                 LibraryView()
                     .tint(.white)
             }
-            .badge(unread.count)
+            .badge(FloatingCircle.countText(unread.count).map { Text($0) })
 
             Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
                 CreateView()

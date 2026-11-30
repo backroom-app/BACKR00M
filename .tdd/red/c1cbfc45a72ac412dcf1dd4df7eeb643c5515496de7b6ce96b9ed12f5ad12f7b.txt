@@ -1,32 +1,45 @@
 test: scripts/tests/floating-circle.test.sh
-time: 2026-11-30T15:38:49Z
-head: 0685c2c826cb55a8a4173691bc3bc1e0a5aa4cbc
+time: 2026-11-30T15:43:08Z
+head: a5254c1c00c89ebaab5ccf30086ecb3266aaf954
 exit: 1
 failure:
-ok   Settings to Social at 10%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 20%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 30%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 40%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 50%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 60%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 70%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 80%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 90%: the pill turns into the bell (got bell to bell)
-ok   Settings to Social at 100%: the pill turns into the bell (got bell to bell)
-ok   Social to Library: the bell turns into the star with the finger (got FloatingCircleFade(from: main.HomePage.social, to: main.HomePage.library, share: 0.3))
-ok   Library to Social: the star turns into the bell with the finger (got FloatingCircleFade(from: main.HomePage.library, to: main.HomePage.social, share: 0.8))
-ok   Social to Settings: the bell stays while it grows into the pill (got FloatingCircleFade(from: main.HomePage.social, to: main.HomePage.social, share: 0.0))
-ok   resting on Library shows only its own symbol (got FloatingCircleFade(from: main.HomePage.library, to: main.HomePage.library, share: 0.0))
-ok   resting on Social shows only its own symbol (got FloatingCircleFade(from: main.HomePage.social, to: main.HomePage.social, share: 0.0))
-ok   the Library star is filled with favorites
-ok   the Library star is an outline with no favorites
-ok   the bell is an outline with no notifications
-ok   the bell is filled with notifications
-ok   the bell shows how many notifications there are
-ok   the star shows how many favorites there are
-ok   the star shows no count with no favorites
-FAIL a small count shows as is
-FAIL 99 still shows as 99
-FAIL a big favorites count shows 99+
-FAIL a big notification count shows 99+
-ok   no count shows nothing
+
+scripts/tests/floating-circle/main.swift:47:7: error: instance member 'countText' cannot be used on type 'FloatingCircle'; did you mean to use a value of this type instead?
+45 | check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
+46 | 
+47 | check(FloatingCircle.countText(1500) == "99+" && FloatingCircle.countText(0) == nil && FloatingCircle.countText(5) == "5", "the Library tab badge uses the same short count")
+   |       `- error: instance member 'countText' cannot be used on type 'FloatingCircle'; did you mean to use a value of this type instead?
+48 | 
+49 | exit(failed ? 1 : 0)
+
+scripts/tests/floating-circle/main.swift:47:50: error: instance member 'countText' cannot be used on type 'FloatingCircle'; did you mean to use a value of this type instead?
+45 | check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
+46 | 
+47 | check(FloatingCircle.countText(1500) == "99+" && FloatingCircle.countText(0) == nil && FloatingCircle.countText(5) == "5", "the Library tab badge uses the same short count")
+   |                                                  `- error: instance member 'countText' cannot be used on type 'FloatingCircle'; did you mean to use a value of this type instead?
+48 | 
+49 | exit(failed ? 1 : 0)
+
+scripts/tests/floating-circle/main.swift:47:65: error: cannot call value of non-function type 'String?'
+45 | check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
+46 | 
+47 | check(FloatingCircle.countText(1500) == "99+" && FloatingCircle.countText(0) == nil && FloatingCircle.countText(5) == "5", "the Library tab badge uses the same short count")
+   |                                                                 `- error: cannot call value of non-function type 'String?'
+48 | 
+49 | exit(failed ? 1 : 0)
+
+scripts/tests/floating-circle/main.swift:47:103: error: cannot call value of non-function type 'String?'
+45 | check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
+46 | 
+47 | check(FloatingCircle.countText(1500) == "99+" && FloatingCircle.countText(0) == nil && FloatingCircle.countText(5) == "5", "the Library tab badge uses the same short count")
+   |                                                                                                       `- error: cannot call value of non-function type 'String?'
+48 | 
+49 | exit(failed ? 1 : 0)
+
+scripts/tests/floating-circle/main.swift:47:88: error: instance member 'countText' cannot be used on type 'FloatingCircle'; did you mean to use a value of this type instead?
+45 | check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
+46 | 
+47 | check(FloatingCircle.countText(1500) == "99+" && FloatingCircle.countText(0) == nil && FloatingCircle.countText(5) == "5", "the Library tab badge uses the same short count")
+   |                                                                                        `- error: instance member 'countText' cannot be used on type 'FloatingCircle'; did you mean to use a value of this type instead?
+48 | 
+49 | exit(failed ? 1 : 0)
