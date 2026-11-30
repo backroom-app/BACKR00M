@@ -1,9 +1,9 @@
 #!/bin/zsh
 here=${0:A:h}
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-mkdir -p "$tmpdir/App/Views"
+mkdir -p "$tmpdir/App/Views/Artist"
 guard() { AMR_GUARD_ROOT=$tmpdir "$here/../artist-photo-one-path.sh" App >/dev/null }
-print -r -- 'ArtworkView(url: url, size: side, circular: true, keepsOnDisk: true)' > "$tmpdir/App/Views/ArtistPhotoView.swift"
+print -r -- 'ArtworkView(url: url, size: side, circular: true, keepsOnDisk: true)' > "$tmpdir/App/Views/Artist/ArtistPhotoView.swift"
 print -r -- 'ArtistPhotoView(name: name, size: 44)
 ArtworkView(url: url, size: 56)' > "$tmpdir/App/Views/A.swift"
 guard || { print "FAIL: shared artist photo flagged"; exit 1 }
