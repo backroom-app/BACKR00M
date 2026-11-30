@@ -35,6 +35,10 @@ extension Color {
 }
 
 extension View {
+    func seeThrough(_ color: Color) -> some View {
+        foregroundStyle(color).blendMode(.plusLighter)
+    }
+
     /// 1 px hairline drawn entirely INSIDE the art edge, matching the genre
     /// grid tiles on the Search landing (white 10%, 1/3 pt, inset so no ink
     /// lands outside the image). Same treatment for every search result row.
