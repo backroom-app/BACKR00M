@@ -299,9 +299,9 @@ struct SearchView: View {
         // Keep previous sections visible while the new query flies.
         searchTask = Task {
             guard let collected = await modules.searchSections(query: trimmed, sources: sources) else { return }
-            moduleSections = collected
-            SearchSession.moduleSections = collected
-            SearchSession.moduleRepeat.finish(trimmed)
+            moduleSections = collected.sections
+            SearchSession.moduleSections = collected.sections
+            SearchSession.moduleRepeat.finish(trimmed, answered: collected.answered)
             moduleSearching = false
         }
     }

@@ -175,6 +175,7 @@ final class SearchService: ObservableObject {
 
             let ranking = appleSnapshot.order
 
+            let answered = outcomes.contains { $0.hits != nil }
             var fresh: [SearchProviderID: [MediaItem]] = [:]
             for outcome in outcomes {
                 if let hits = outcome.hits {
@@ -200,7 +201,7 @@ final class SearchService: ObservableObject {
                 self.rows = []
                 self.isShowingCached = false
                 self.isSearching = false
-                self.repeatGuard.finish(query)
+                self.repeatGuard.finish(query, answered: answered)
                 await strip
                 return
             }
@@ -220,7 +221,7 @@ final class SearchService: ObservableObject {
                 if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
                 self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
             }
-            self.repeatGuard.finish(query)
+            self.repeatGuard.finish(query, answered: answered)
 
             await strip
         }

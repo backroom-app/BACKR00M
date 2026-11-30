@@ -10,27 +10,31 @@ struct ModuleSearchSection: Identifiable {
 
 extension ModuleRegistry {
     func searchSections(query trimmed: String, sources: [ModuleInfo],
-                        limit: Duration = .seconds(12)) async -> [ModuleSearchSection]? {
+                        limit: Duration = .seconds(12)) async -> (sections: [ModuleSearchSection], answered: Bool)? {
         var found: [Int: ModuleSearchSection] = [:]
-        await withTaskGroup(of: (Int, ModuleSearchSection?).self) { group in
+        var answered = false
+        await withTaskGroup(of: (Int, ModuleSearchSection?, Bool).self) { group in
             for (index, module) in sources.enumerated() {
                 group.addTask {
                     do {
                         let hits = try await Work.deadline(limit) {
                             try await self.search(query: trimmed, module: module)
                         }
-                        guard !hits.isEmpty else { return (index, nil) }
-                        return (index, ModuleSearchSection(moduleID: module.moduleID, name: module.name, hits: hits))
+                        guard !hits.isEmpty else { return (index, nil, true) }
+                        return (index, ModuleSearchSection(moduleID: module.moduleID, name: module.name, hits: hits), true)
                     } catch {
                         os_log(.error, "[Modules] search failed for %{public}@: %{public}@",
                                module.moduleID, error.localizedDescription)
-                        return (index, nil)
+                        return (index, nil, false)
                     }
                 }
             }
-            for await (index, section) in group { found[index] = section }
+            for await (index, section, ok) in group {
+                found[index] = section
+                answered = answered || ok
+            }
         }
         guard !Task.isCancelled else { return nil }
-        return found.keys.sorted().compactMap { found[$0] }
+        return (found.keys.sorted().compactMap { found[$0] }, answered)
     }
 }
