@@ -360,7 +360,6 @@ struct SocialTop50Page: View {
 
 struct SocialListenersPage: View {
     let artist: SocialSchoolArtist
-    private static let medals: [Color] = [Color(hex: 0xE7B93B), Color(hex: 0xC9CCD1), Color(hex: 0xC27B43)]
 
     var body: some View {
         ScrollView {
@@ -389,7 +388,7 @@ struct SocialListenersPage: View {
                 .foregroundStyle(index < 3 ? .black : .white)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(Capsule().fill(index < 3 ? Self.medals[index] : Palette.controlBackground))
+                .background(Capsule().fill(index < 3 ? SocialMedal.colors[index] : Palette.controlBackground))
                 .padding(.top, 12)
             SocialAvatar(person: listener.person, side: 52)
                 .opensProfile(listener.person)

@@ -3,12 +3,12 @@ import SwiftUI
 
 struct SocialInbox: View {
     @State private var opened: SocialReaction?
-    @State private var soon: SocialSoon?
+    @State private var recapShown = false
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                Button { soon = SocialSoon(title: "Your week") } label: { SocialRecapCard(recap: SocialSample.recap) }
+                Button { recapShown = true } label: { SocialRecapCard(recap: SocialSample.recap) }
                     .buttonStyle(.plain)
                 ForEach(SocialSample.reactionDays) { day in
                     Text(day.title)
@@ -26,7 +26,7 @@ struct SocialInbox: View {
         }
         .background(Color.black)
         .fullScreenCover(item: $opened) { SocialReactionCover(reaction: $0) }
-        .socialSoonSheet($soon)
+        .fullScreenCover(isPresented: $recapShown) { SocialRecapReveal(recap: SocialSample.recap) }
     }
 }
 
