@@ -474,3 +474,40 @@ final class CreateService: ObservableObject {
         return data
     }
 }
+
+extension CreateService {
+    var socialUserID: String? {
+        session.flatMap { SocialFriends.userID(fromAccessToken: $0.accessToken) }
+    }
+
+    func findPeople(_ text: String) async throws -> [SocialFriends.Person] {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        guard let path = SocialFriends.searchPath(for: text, me: me) else { return [] }
+        return try await get(path)
+    }
+
+    func people(ids: [String]) async throws -> [SocialFriends.Person] {
+        guard let path = SocialFriends.profilesPath(ids: ids) else { return [] }
+        return try await get(path)
+    }
+
+    func friendships() async throws -> [SocialFriends.Friendship] {
+        try await get("rest/v1/friendships?select=requester,addressee,status")
+    }
+
+    func requestFriend(_ id: String) async throws {
+        _ = try await call("rest/v1/friendships", body: ["addressee": id])
+    }
+
+    func acceptFriend(_ id: String) async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        let now = ISO8601DateFormatter().string(from: Date())
+        _ = try await call("rest/v1/friendships?requester=eq.\(id)&addressee=eq.\(me)", method: "PATCH",
+                           body: ["status": "accepted", "accepted_at": now])
+    }
+
+    func endFriendship(_ id: String) async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        _ = try await call(SocialFriends.pairPath(me: me, other: id), method: "DELETE", body: nil)
+    }
+}
