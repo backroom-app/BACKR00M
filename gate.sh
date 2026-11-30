@@ -84,6 +84,7 @@ scripts/tests/bar-follow.test.sh || exit 1
 scripts/tests/search-repeat.test.sh || exit 1
 scripts/tests/apple-store-lookup.test.sh || exit 1
 scripts/tests/artist-page-kept.test.sh || exit 1
+scripts/tests/album-facts-kept.test.sh || exit 1
 scripts/tests/lyric-sidecar.test.sh || exit 1
 scripts/search-glass-one-path.sh || exit 1
 scripts/search-one-row.sh || exit 1

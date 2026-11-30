@@ -190,8 +190,9 @@ struct OnlineAlbumView: View {
         .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in refreshInLibrary() }
         .task {
             // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.
-            guard album.provider == .itunes, AlbumFactsStore.facts(title: album.title, artist: album.artistName) == nil else { return }
-            guard let fetched = await AppleSearchSuggestions.shared.albumFacts(albumID: album.albumID) else { return }
+            guard album.provider == .itunes, AlbumFactsStore.needsFetch(title: album.title, artist: album.artistName) else { return }
+            guard let fetched = await AppleSearchSuggestions.shared.albumFacts(albumID: album.albumID),
+                  !Task.isCancelled else { return }
             facts = fetched
             AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
         }

@@ -20,7 +20,13 @@ enum AlbumFactsStore {
         return saved
     }
 
+    static func needsFetch(title: String, artist: String) -> Bool {
+        guard let saved = facts(title: title, artist: artist) else { return true }
+        return !AlbumFactsRules.worthKeeping(notes: saved.notes, artworkURL: saved.artworkURL)
+    }
+
     static func save(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
+        guard AlbumFactsRules.worthKeeping(notes: facts.notes, artworkURL: facts.artworkURL) else { return }
         write(facts, title: title, artist: artist)
         fetchCoverIfMissing(facts, title: title, artist: artist)
     }
