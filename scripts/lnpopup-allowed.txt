@@ -1,7 +1,7 @@
-AppleMusicReplica/ContentView.swift
-AppleMusicReplica/Views/AlbumEditPanel.swift
-AppleMusicReplica/Views/LNPopupSkipInstaller.swift
-AppleMusicReplica/Views/NowPlayingView.swift
-AppleMusicReplica/Views/PopupBar.swift
-AppleMusicReplica/Views/PopupTransition.swift
-AppleMusicReplica/Views/SearchView.swift
+AppleMusicReplica/App/ContentView.swift
+AppleMusicReplica/Views/Album/AlbumEditPanel.swift
+AppleMusicReplica/Views/NowPlaying/LNPopupSkipInstaller.swift
+AppleMusicReplica/Views/NowPlaying/NowPlayingView.swift
+AppleMusicReplica/Views/NowPlaying/PopupBar.swift
+AppleMusicReplica/Views/NowPlaying/PopupTransition.swift
+AppleMusicReplica/Views/Search/SearchView.swift
