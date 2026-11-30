@@ -21,16 +21,20 @@ import os
 final class PlaybackResolver {
     static let shared = PlaybackResolver()
 
-    private let matches = Store<String, MediaItem>(StorePolicy(
-        name: "ResolvedMatches",
-        version: RecordingPick.rulesVersion,
-        memoryLimit: 400,
-        isFresh: { _, _ in true },
-        discardAfter: 365 * 24 * 60 * 60
-    ))
+    private let saved: Store<String, MediaItem>
+    private let matches: SavedMatches<MediaItem>
     private let registry = ModuleRegistry.shared
 
-    private init() {}
+    private init() {
+        saved = Store(StorePolicy(
+            name: "ResolvedMatches",
+            version: RecordingPick.rulesVersion,
+            memoryLimit: 400,
+            isFresh: { _, _ in true },
+            discardAfter: 365 * 24 * 60 * 60
+        ))
+        matches = SavedMatches(saved, same: { $0.source == $1.source })
+    }
 
     enum ResolveError: LocalizedError {
         case noSource
@@ -46,29 +50,33 @@ final class PlaybackResolver {
         }
     }
 
-    func resolveFullLength(_ item: MediaItem) async throws -> MediaItem {
-        switch item.source {
-        case .localFile, .moduleTrack, .createTrack:
-            return item
-        case .catalogTrack:
-            break
-        }
+    func stream(_ item: MediaItem,
+                link: @MainActor (MediaItem) async throws -> URL) async throws -> URL {
+        guard case .catalogTrack = item.source else { return try await link(item) }
 
         let start = CFAbsoluteTimeGetCurrent()
         registry.warmUp()
         guard let module = registry.playbackSource else { throw ResolveError.noSource }
-        let key = "\(module.moduleID) \(item.id)"
-        if case .fresh(let hit) = matches.cached(key) {
-            logSource(item, "memory", start)
-            return hit
-        }
-        var source = matches.isLoading(key) ? "network" : "disk"
-        let resolved = try await matches.value(key) { _ in
+        let key = Self.key(item, module)
+        var source = if case .fresh = saved.peek(key) { "memory" }
+            else if saved.isLoading(key) { "network" }
+            else { "disk" }
+        return try await matches.play(key, search: {
             source = "network"
             return try await self.resolveLive(item, via: module)
-        }
-        logSource(item, source, start)
-        return resolved
+        }, use: { match in
+            logSource(item, source, start)
+            return try await link(match)
+        })
+    }
+
+    func streamFailed(_ item: MediaItem) {
+        guard case .catalogTrack = item.source, let module = registry.playbackSource else { return }
+        matches.doubt(Self.key(item, module))
+    }
+
+    private static func key(_ item: MediaItem, _ module: ModuleInfo) -> String {
+        "\(module.moduleID) \(item.id)"
     }
 
     private func logSource(_ item: MediaItem, _ source: String, _ start: CFAbsoluteTime) {

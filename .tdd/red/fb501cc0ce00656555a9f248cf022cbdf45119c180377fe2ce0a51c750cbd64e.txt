@@ -1,0 +1,21 @@
+test: scripts/tests/saved-match.test.sh
+time: 2026-11-30T19:16:19Z
+head: aa12b61b375b0161625b63eae84f6c6cc8e3e2a4
+exit: 1
+failure:
+AppleMusicReplica/Backend/Support/Work.swift:9:17: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+  7 |     final class Lane: Sendable {
+  8 |         let queue: DispatchQueue
+  9 |         private nonisolated(unsafe) let key = DispatchSpecificKey<Void>()
+    |                 `- warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+ 10 | 
+ 11 |         init(_ label: String) {
+FAIL a dead saved match is searched again and the new one plays
+FAIL the working match replaces the dead one
+FAIL a dead match is searched for once per play
+FAIL after the audio died, the next play takes the source's new match
+FAIL the doubt is checked once
+FAIL full songs play through the saved matches
+FAIL a song whose audio died is checked next time
+FAIL the player reports audio that died
+FAIL the report reaches the saved matches
