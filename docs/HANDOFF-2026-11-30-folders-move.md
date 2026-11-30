@@ -25,6 +25,7 @@ SP below = `/private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/ee5887d
 - NOT verified after the moves: no compile, no gate, no stale-path check. Not merged.
 
 ## Next
+0. First, send the relay its status (it asked; the old chat was blocked from sending at the handoff point): moved and committed on `folders`, not yet compiled, checked or merged; only handoff notes committed to `create-backend`.
 1. `docs/folder-plan.md` (in the worktree): update counts to 317/178; add `Views/BackdropShaders.metal` (non-Swift, missed by the plan; only comments name it) and `git mv` it to Views/NowPlaying, xcodegen, commit.
 2. Stale-path check: `python3 -I SP/refs.py code` from the worktree, plus check that every path named in scripts, .swiftlint.yml, baselines and CLAUDE.md exists. Plant a bad line to prove these still catch (a stale path passes silently): home-grid-one-path, search-one-row, search-glass-one-path, home-page-by-name, tile-grid-one-path (4 files), page-swipe-one-path (RadioView, SwipePager, LibraryListsView), share-text-one-path (line 4), swiftlint one_library_publish; also the one_success_haptic, one_sheet_footer and settings_in_settings_file exclusions. `scripts/toolbar-video/capture.py` named a missing PlaceholderViews.swift before the move too.
 3. `git merge create-backend` into `folders`; rescan for new files and new path references.
