@@ -1,10 +1,10 @@
 # Folder plan (Nov 30)
 
-Nothing has moved yet. Goal and rules: `docs/briefs/organize-folders.md`.
+Moves made Nov 30. Goal and rules: `docs/briefs/organize-folders.md`.
 
 ## Summary
 
-- 139 of the app's 315 Swift files move; 176 stay. No file is renamed and no code changes.
+- 139 of the app's 317 Swift files move; 178 stay, plus one shader file moves with Now Playing. No file is renamed and no code changes.
 - All paths below are inside `AppleMusicReplica/` unless they start with `scripts/` or `docs/`.
 - Counted at commit 870cc2d2 plus the files other chats had not committed yet. Files added later are placed when the move is made.
 
@@ -113,7 +113,7 @@ Views/ArtistCatalogView.swift → Views/Trackers/ArtistCatalogView.swift
 Views/ArtistCatalogRegroup.swift → Views/Trackers/ArtistCatalogRegroup.swift
 ```
 
-### Now Playing (16)
+### Now Playing (17)
 ```
 Views/NowPlayingView.swift → Views/NowPlaying/NowPlayingView.swift
 Views/NowPlayingHost.swift → Views/NowPlaying/NowPlayingHost.swift
@@ -131,6 +131,7 @@ Views/PanacheDirect.swift → Views/NowPlaying/PanacheDirect.swift
 BackdropLUT.swift → Views/NowPlaying/BackdropLUT.swift
 BackdropBlurMask.swift → Views/NowPlaying/BackdropBlurMask.swift
 ImpressionistPalette.swift → Views/NowPlaying/ImpressionistPalette.swift
+Views/BackdropShaders.metal → Views/NowPlaying/BackdropShaders.metal
 ```
 
 ### Lyrics (1)

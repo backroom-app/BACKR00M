@@ -70,7 +70,7 @@ custom_rules:
   settings_in_settings_file:
     name: "Setting saved outside settings.json"
     regex: "\\bUserDefaults\\.standard\\b|@AppStorage\\("
-    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Local/FileDefaults\\.swift"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Settings/FileDefaults\\.swift"
     message: "Save settings with FileDefaults.shared or @FileStorage so they live in settings.json."
     severity: error
   no_inline_regex_compile:
@@ -140,7 +140,7 @@ custom_rules:
   one_library_publish:
     name: "Library albums published around publishFromDatabase"
     regex: "albums = await|groupAndApplyAlbumArt"
-    included: "Backend/Local/MediaLibrary\\.swift"
+    included: "Backend/Library/MediaLibrary\\.swift"
     message: "Publish library albums through publishFromDatabase() so an older read can't overwrite a newer one."
     severity: error
   one_unused_file_name:
@@ -325,14 +325,14 @@ custom_rules:
   one_success_haptic:
     name: "Hand-made success haptic"
     regex: "UINotificationFeedbackGenerator\\b"
-    excluded: "Views/(SheetHeights\\.swift|MCUI/)"
-    message: "Use Haptics.success() (Views/SheetHeights.swift)."
+    excluded: "Views/(Shared/SheetHeights\\.swift|MCUI/)"
+    message: "Use Haptics.success() (Views/Shared/SheetHeights.swift)."
     severity: error
   one_sheet_footer:
     name: "Hand-placed sheet bottom buttons"
     regex: "ignoresSafeArea\\(\\.container, edges: \\.bottom\\)"
-    excluded: "Views/((SheetHeights|UniversalButton)\\.swift|MCUI/)"
-    message: "Put a sheet's bottom buttons in SheetBottomStack (Views/SheetHeights.swift) so every sheet has the same bottom spacing."
+    excluded: "Views/(Shared/(SheetHeights|UniversalButton)\\.swift|MCUI/)"
+    message: "Put a sheet's bottom buttons in SheetBottomStack (Views/Shared/SheetHeights.swift) so every sheet has the same bottom spacing."
     severity: error
   one_itunes_api:
     name: "Hand-built iTunes request"
