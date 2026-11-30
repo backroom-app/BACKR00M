@@ -1,5 +1,0 @@
-AppleMusicReplica/Views/LyricsPane.swift: HeaderTrailingIcon(systemName: "arrow.clockwise") {
-AppleMusicReplica/Views/LyricsPane.swift: HeaderTrailingIcon(systemName: "paperclip") {
-AppleMusicReplica/Views/LyricsPane.swift: HeaderTrailingIcon(systemName: isStarred ? "star.fill" : "star", tint: .white) {
-AppleMusicReplica/Views/SearchView.swift: HeaderTrailingIcon(systemName: "xmark", glass: .clear) {
-AppleMusicReplica/Views/SearchView.swift: HeaderTrailingIcon(systemName: editingRecents ? "checkmark" : "pencil", glass: .blue) {

@@ -146,7 +146,7 @@ struct LyricsPane: View {
     /// so each tap is a new text, not the same words from another source).
     /// The pick sticks for the session; star persists it across launches.
     private var refreshButton: some View {
-        HeaderTrailingIcon(systemName: "arrow.clockwise") {
+        TopBarButton(systemName: "arrow.clockwise", label: "Try different lyrics", look: .plain) {
             guard let track else { return }
             refreshing = true
             Task {
@@ -168,7 +168,6 @@ struct LyricsPane: View {
         }
         .opacity(refreshing ? 0.4 : 1.0)
         .disabled(track == nil || refreshing)
-        .accessibilityLabel("Try different lyrics")
         .popoverTip(lyricTips.currentTip as? LyricsReloadTip, arrowEdge: .top)
     }
 
@@ -176,7 +175,7 @@ struct LyricsPane: View {
     /// unreleased version's words over the released version's). Tap again
     /// to unpin and let the provider chain decide.
     private var starButton: some View {
-        HeaderTrailingIcon(systemName: isStarred ? "star.fill" : "star", tint: .white) {
+        TopBarButton(systemName: isStarred ? "star.fill" : "star", label: isStarred ? "Unpin these lyrics" : "Always use these lyrics", look: .plain) {
             guard let track, let shown = lyrics else { return }
             if LyricsService.lyricOverride(for: track) != nil {
                 LyricsService.setLyricOverride(nil, for: track)
@@ -186,7 +185,6 @@ struct LyricsPane: View {
             }
         }
         .disabled(track == nil || lyrics == nil)
-        .accessibilityLabel(isStarred ? "Unpin these lyrics" : "Always use these lyrics")
         .popoverTip(lyricTips.currentTip as? LyricsStarTip, arrowEdge: .top)
     }
 
@@ -199,11 +197,10 @@ struct LyricsPane: View {
 
     /// Attach custom lyrics (.lrc / .ttml file, clipboard paste, or manual query).
     private var attachButton: some View {
-        HeaderTrailingIcon(systemName: "paperclip") {
+        TopBarButton(systemName: "paperclip", label: "Attach lyrics to this song", look: .plain) {
             showAttachLyrics = true
         }
         .disabled(track == nil)
-        .accessibilityLabel("Attach lyrics to this song")
         .popoverTip(lyricTips.currentTip as? LyricsAttachTip, arrowEdge: .top)
     }
 
