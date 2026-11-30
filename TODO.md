@@ -3,6 +3,8 @@
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
 Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirmed or answered.
 
+- [ ] (?) Build label says "unknown" in the app (Nov 30, build e9992ded): the clean-copy build skipped the step that writes the commit and time into the app. Installer: make the install script check the label is filled before installing, and fail if not.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).
@@ -51,6 +53,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Bottom-right circle (owner, Nov 30, 47fd8b57): Settings to Social swipe turns into the bell, not the star; bell outline with no notifications, filled with the count when there are; Library star filled with the favorites count only with favorites; the Library tab shows the notification count. Owner to check on phone.
 - [ ] (?) Pinned Library (owner, Nov 29): Library page is now fixed sections (Pinned 4x2, Playlists, Recently Added, Artists, Songs in sideways pages of 4), each with See All; pencil turns into a checkmark and lets you drag albums, playlists and artists into Pinned; Pin/Unpin in album, playlist and artist menus; blue Favorites circle bottom right; sort only in Albums See All; "Regenerate Database" is now "Reload Library"; the circle turns into the Import audio pill on Settings. Batch 2 (bcfa822f): grids are the Stats grids, pinned items title only with no heading, one dashed drop box that lights up, top-bar buttons sized like Stats, pencil fades with the swipe, Songs See All uses the Library song row. Download circle on Library album tiles and song lengths in song rows are back (5c1a3cfc). Owner to check on phone.
 - [ ] (?) Duplicate Finder (owner via ab-17, Nov 29): built (04c113fc): launch half sheet (Review / Keep Best), swipe review cards. Since then: no more false "No duplicates" right after launch; fade above the sheet's buttons, bottom spacing like Lyric Meanings, sheet stays half height, cards follow the finger any direction, success buzz; the Queue › Duplicates page is the same design full screen; a copy swiped right stays safe from Keep Best and is remembered after the app is closed (chosen by the go-between chat ab-17 for the owner; sample songs forget on relaunch). Sample songs are switched on on the owner's phone. Owner to check on phone; the Keep/Archive badge on the card is a placeholder until the owner shows a storage cleaner app's look.
+
+- [ ] (?) Dead stream link (Nov 30): a song whose link dies gets one fresh link from the same source and carries on; owner to check on phone.
 
 ## Lyrics
 - [ ] (?) Lyrics retry (Nov 30): 'Couldn't load lyrics' retries next open; add-on waits for owner OK to publish.
