@@ -140,7 +140,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
 - [ ] Merge the `side` branch into create-backend.
-- [ ] (?) Folder tidy-up: plan in docs/folder-plan.md; moves wait for the relay's "move".
+- [x] Folder tidy-up (Nov 30): the app's files now sit in folders by feature; list in docs/folder-plan.md.
+- [ ] Two safety checks already failed before the folder move: the Social chat page doesn't shrink the music bar on scroll (Social chat is fixing it), and the Inbox pop-up is missing the no-tint setting. The full gate stops on them until fixed.
 - [ ] (?) Saved web traffic (Nov 30): deleted from this branch, but old copies are still on the private GitHub (other branches and history), including a Spotify sign-in reply and the web-proxy private key. Owner: change the Spotify password and sign out everywhere, remove the proxy certificate from the phone and Mac, owner keeps history (private repo, no wipe; Nov 30). Sensitive data stays off the backend.
 
 ## Cache
