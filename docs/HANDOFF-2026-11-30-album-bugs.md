@@ -1,18 +1,19 @@
-# Handoff: album-bugs (Nov 30 08:04)
+# Handoff: album-bugs (Nov 30 10:24)
 
 ## Goal
-You are the Album Bugs chat. Task: docs/briefs/small-bugs.md, cut down by relay chat ab-13 (owner update, Nov 30) to two bugs:
+You are the Album Bugs chat. Task: docs/briefs/small-bugs.md cut down to two bugs:
 1. "A Queen song from Stats history won't play."
 2. "Album download circle stays on the arrow while the songs download" (owner, Nov 28, Bully deluxe); check shows only after tapping again.
 
-Skip (reported fixed): Donda 2 showing Bully's cover, yellow warnings and "deleted" songs after a fresh install. The album page opening slowly is also reported fixed.
-
-Brief rules: status and questions go to ab-13 with SendMessage, short and plain. Prove the cause from the phone log or code, failing test first, commit each fix. Never install: ask applemusicreplica-7d (installer; this replaces the installer named under Standing choices), then tell ab-13 what to check. Don't touch Views/Social/*, UniversalButton.swift, HomePage.swift, LibraryView.swift, TODO.md: send ab-13 the exact change.
-
-New standing rule from the owner (via ab-13): when the task is done, don't stop or idle. Send ab-13 2 or 3 proposed next tasks or features in your area, one plain line each; the owner answers y or n; start on whichever get a y. Pass this rule into your handoff.
+Current rules from the relay chat (these replace ab-13 and the older installer under Standing choices):
+- Relay chat is ab-07. Installer is applemusicreplica-67. See docs/briefs/resume-nov30.md.
+- Owner rule: no installs until every chat is done; there will be one combined build. Commit as usual, don't ask the installer.
+- Send ab-07 a 2-line status (done / doing / blocked) after every commit and at least every 30 minutes.
+- When the task is done, don't stop: send ab-07 2 or 3 proposed next tasks in your area, one plain line each; start whichever get a y. Pass this rule into your handoff.
+- Don't touch Views/Social/*, UniversalButton.swift, HomePage.swift, LibraryView.swift; send ab-07 the exact change. TODO.md only when ab-07 says so.
 
 ## Owner's last 10 messages (word for word)
-> Read docs/briefs/small-bugs.md first, then do the task it describes.
+> Read docs/briefs/resume-nov30.md first, then read docs/HANDOFF-2026-11-30-album-bugs.md (you are the Album Bugs chat), then continue the work.
 
 
 ## Standing choices
@@ -24,51 +25,68 @@ New standing rule from the owner (via ab-13): when the task is done, don't stop 
 - Phone off or busy: wait. Don't ask the owner to plug it in.
 
 ## Done (verified)
-- No code changed, no bug fixed yet. Only this handoff is committed.
-- Told ab-13 the scope was received and the phone was unreachable.
+- 80bca4f7 download circle: album page and Library read download state through AlbumDownloads, which counts saved downloads. download-phase and download-status-one-path tests pass, whole app compiled. Not on the phone. Cause of the owner's report NOT proven.
+- d3f79ec1 TODO.md: circle line now waits for the owner's check; Queen line says it needs the phone's play history (ab-07 asked for this edit).
+- Sent ab-07: done, owner check steps, 3 next ideas, and that scripts/tdd-check.sh fails on 7ee66538 (another chat's commit: top-bar-one-button.test.sh has no red proof).
 
 ## Next
-1. Pull from the phone (it showed "unavailable" at 07:57 Nov 30): `xcrun devicectl device copy from --device abs-iPhone.coredevice.local --domain-type appDataContainer --domain-identifier com.thirdparty.musicreplica --source "Documents/Play History.json" --destination <scratchpad>/history.json`, and the same for Documents/amr-touch.log. Bash timeout max is 60000.
-2. Queen: find the Queen entries in the history and their source type (local file path, streamed row, tracker link). Facts so far:
-   - TODO line dates from ea6282c3 (Nov 24 12:19). Earlier that morning 42afb268 made history load current-install file paths and 470b4d58 made a failed Stats tap show its reason under the Stats header. May already be fixed; not proven.
-   - Path: RadioView.playStatsSong -> PlaybackCoordinator.play. Missing local file -> libraryTwin by file name, else "Audio file was deleted."
-   - Untested guesses: tracker rows play their saved link directly (could be expired); PlayHistoryStore.tally picks the first entry with artwork for a top song, which can be an older dead copy.
-3. Download circle: facts so far (log: .claude/skills/verify/evidence/noclick-2310/touch.log, Nov 28 3:25pm to Nov 29 11:09pm):
-   - The report came before circle logging reached the phone (11:49pm Nov 28 build). In later logs every "shown=idle" line has running=0.
-   - The long stuck session after that was every song failing ("HTTP -1") with the circle held on downloading. 9bbecb0b (Nov 29 00:15, after the report) fixed that and made waiting songs count as downloading. One later download went arrow -> ring -> check correctly. So it may already be fixed; not proven.
-   - Lead to replay: log lines 22042-24066 (11:05pm build). Bully deluxe is added to the library at 504.7s, the online page finds its library page at 504.9s (OnlineAlbumView then swaps to LocalAlbumView, a new page whose tapped state starts empty), 26 songs finish at 519.8s. Whether this left the arrow showing is not proven.
-   - Second lead (earlier helper): on library albums the circle sits in AnyView(thirdButton) inside ActionWheel in a List header; it might not redraw. Not proven.
-   - Found: two ways to do one job. The album page uses its own AlbumRowDownload.statuses (AlbumDetailView.swift) while Library/artist rows use AlbumDownloads.statuses (Backend/Local/AlbumDownloads.swift, which checks the saved download list). Per CLAUDE.md merge them and ban the old way in gate.sh.
-   - AlbumDetailView.swift has another chat's uncommitted edits (top bar buttons, dimmer icons). Don't commit their lines; arrange it through ab-13.
-4. When both are done, tell ab-13, then send the 2 or 3 next-task ideas.
+1. Send ab-07 the status that the handoff hook blocked: TODO lines committed (d3f79ec1); waiting on the combined build and y/n on the ideas.
+2. Queen song, once the combined build gives phone access: `xcrun devicectl device copy from --device abs-iPhone.coredevice.local --domain-type appDataContainer --domain-identifier com.thirdparty.musicreplica --source "Documents/Play History.json" --destination <scratchpad>/history.json`, same for Documents/amr-touch.log (Bash timeout max 60000). Prove the cause, failing test first.
+   - Path: RadioView.playStatsSong -> PlaybackCoordinator.play. Missing local file -> libraryTwin (matches by file name only, in LocalSearchIndex.shared.songs), else "Audio file was deleted." So a renamed or moved file reads as deleted; OfflineDownloadManager.localMatch already matches by title, artist and album.
+   - Untested guesses: PlayHistoryStore.tally shows the newest copy WITH artwork for a top song, which can be a dead copy; tracker rows play their saved link (may be expired); 42afb268 and 470b4d58 (Nov 24) may already have fixed it.
+3. Start whichever ideas get a y: (1) Stats history finds a renamed or moved song by title and artist instead of saying it was deleted. (2) Hide the download circle on albums already owned as files. (3) Album downloads skip music videos.
 
 ## Owner checks waiting
-None from this chat.
+Not yet given as a build check list (no build). Sent to ab-07 for the combined build:
+1. Download an album, close and reopen the app, open the album: the circle shows the check and songs show the downloaded mark.
+2. During a fresh download the circle shows the ring.
 
 ## Dead ends
-- Two Sonnet helpers read the download code on Nov 28 and found no cause (ids match, jobs change on the main thread, nothing else writes the circle's tapped state). Don't repeat that reading.
-- No Queen song in the saved log, nor in the old September copy reverse/deviceart/Play History.json.
-- Searching all past chat transcripts takes over 60s; filter by file first.
+- Replayed .claude/skills/verify/evidence/noclick-2310/touch.log: no case of the circle idle while songs were running; the stuck sessions were every song failing "HTTP -1" (fixed by 9bbecb0b). Two earlier helpers read the download code and found no cause.
+- Phone connection failed at 07:57, 10:15 and 10:17 Nov 30 (devicectl tunnel error).
+- No newer copy of Play History.json on the Mac; only the old September one in reverse/deviceart, with no Queen song.
+- A commit safety hook refuses `git add` of a folder: name every file. gate.sh and CLAUDE.md carry other chats' lines: stage only your own hunks (`git apply --cached`).
 
 ## Repo state
-Uncommitted (all from other chats, none from this one):
+Uncommitted:
+     M .tdd/red/c1cbfc45a72ac412dcf1dd4df7eeb643c5515496de7b6ce96b9ed12f5ad12f7b.txt
      M AppleMusicReplica.xcodeproj/project.pbxproj
+     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M AppleMusicReplica/Backend/Lyrics/LyricsService.swift
+     M AppleMusicReplica/Backend/Modules/ModuleSearchFanout.swift
+     M AppleMusicReplica/Backend/Search/AlbumFactsStore.swift
+     M AppleMusicReplica/Backend/Search/AppleStoreLookup.swift
      M AppleMusicReplica/Backend/Search/CatalogProviders.swift
-     M AppleMusicReplica/Theme.swift
-     M AppleMusicReplica/Views/AlbumActionMenu.swift
-     M AppleMusicReplica/Views/AlbumDetailView.swift
-     M AppleMusicReplica/Views/ArtistCatalogView.swift
-     M AppleMusicReplica/Views/HomeExploreView.swift
-     M AppleMusicReplica/Views/HomePage.swift
-     M AppleMusicReplica/Views/LibraryListsView.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/NowPlayingView.swift
-     M AppleMusicReplica/Views/ToolbarChrome.swift
-     M AppleMusicReplica/Views/UniversalButton.swift
-     M CLAUDE.md
-     M TODO.md
+     M AppleMusicReplica/Backend/Search/SearchRepeat.swift
+     M AppleMusicReplica/Backend/Search/SearchService.swift
+     M AppleMusicReplica/Views/LocalAlbumView.swift
+     M AppleMusicReplica/Views/LyricsPane.swift
+     M AppleMusicReplica/Views/OnlineAlbumView.swift
+     M AppleMusicReplica/Views/SearchView.swift
+     M AppleMusicReplicaTests/SearchLogicTests.swift
+     M docs/HANDOFF-2026-11-30-album-bugs.md
      M gate.sh
-     M scripts/tests/page-dots.test.sh
-     M scripts/tests/top-bar-one-button.test.sh
-     M scripts/top-bar-one-button.baseline
-     M scripts/top-bar-one-button.sh
+     M scripts/hooks/after-install.py
+     M scripts/hooks/one-install-per-batch.py
+     M scripts/hooks/workflow_transcript.py
+Not pushed:
+    92bf0d39 Handoff: speed and cache chat, project entries go in with their new files
+    d3f79ec1 To-do: album download circle waits for the owner's check; Queen song waits for the phone's play history
+    c6374ad4 Project file no longer lists a file that isn't in git; gate checks that every Swift file the project lists is in git
+    996b2cfd Handoff: speed and cache chat, seven fixes compiled and waiting to be committed
+    80bca4f7 Album page download circle and song rows show songs already saved on the phone as downloaded; the album page and the Library read download state the same way, and the gate stops a second way
+    dd76f5f5 To-do: Social top bar picture is in
+    e4492f08 Project file lists only files that are in git
+    bb9e9cd4 Social page top bar shows only your profile picture (Debug builds)
+    aab02958 Settings › Social (Debug builds): show me in school rankings switch with its note, School, Friend requests, Messages from, Profile song and Favorite four (pick up to four); gate checks the top-bar glyph under its new name
+    3b3ba8ef Library tab shows the notification count; the Library star shows how many favorites there are
+    09adaf25 Social (Debug builds): tapping a name or picture opens their profile: Add Friend or Message, profile song, Favorites, shared friends, and what they're known for, which opens the school page (top songs, top artists with their #1 listener, Top 50, each artist's listeners with medals, plays, time and songs); your own profile has Ghost mode (1 hour, 24 hours, 48 hours, until turned off)
+    fd209557 Handoff: speed and cache chat, four uncommitted fixes waiting for builds to resume
+    3e632475 Handoff: installer paused on the owner's order, one-command install ready, build reuse next
+    421f3121 Debug builds log how long each part of an artist page takes to load
+    7024e50c Installs of a commit wait their turn before switching the clean copy, so a second install can't change the code under a running build
+    7ee66538 Album page dots, E badges, track numbers and downloaded marks brighten the album color behind them like Apple Music instead of painting flat gray; album, Trackers, artist and artist-group top bars use the shared top-bar buttons side by side with system spacing; gate stops hand-spaced top-bar rows and the old round 3-dot button
+    14baf0bc One command installs a commit from the clean copy and lists what's new since the build on the phone; installs wait up to an hour for an unreachable phone instead of failing
+    46584472 Social backend plan approved; phone alerts wait for the paid Apple account
+    fb0bc046 Handoff: Queen song and download circle bugs, what is known and what to check next
+    10453745 TODO: bottom-right circle checks for the owner
