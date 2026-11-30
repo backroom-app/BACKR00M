@@ -9,4 +9,4 @@ lookups=$(grep -rnE '"album\.\\\(key\)"|LocalSearchIndex\.shared\.songs\.contain
 if [[ -n "$lookups" ]]; then
   print -r -- "A song's library album / artist comes from MediaLibrary.album(containing:) / artistName(for:) (folder albums have their own key):"; print -r -- "$lookups"; exit 1
 fi
-grep -q 'MCUISession.shared.setOpen(false)' AppleMusicReplica/Views/LibraryJump.swift || { print -r -- "LibraryJump must also close the MCUI Now Playing (MCUISession.shared.setOpen(false))"; exit 1 }
+grep -q 'MCUISession.shared.setOpen(false)' AppleMusicReplica/Views/Library/LibraryJump.swift || { print -r -- "LibraryJump must also close the MCUI Now Playing (MCUISession.shared.setOpen(false))"; exit 1 }

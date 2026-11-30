@@ -6,8 +6,8 @@ hits=$(grep -rnE '"star(\.fill|\.slash|\.slash\.fill)?"' AppleMusicReplica --inc
   | grep -v '^AppleMusicReplica/Views/HomeExploreView.swift:.*star.fill' \
   | grep -v '^AppleMusicReplica/Views/Tips.swift:' \
   | grep -v '^AppleMusicReplica/Views/LyricsPane.swift:.*isStarred' \
-  | grep -v '^AppleMusicReplica/Views/LibraryView.swift:.*case .favorites: "star"' \
-  | grep -v '^AppleMusicReplica/Views/FavoritesView.swift:.*Image(systemName: "star")')
+  | grep -v '^AppleMusicReplica/Views/Library/LibraryView.swift:.*case .favorites: "star"' \
+  | grep -v '^AppleMusicReplica/Views/Library/FavoritesView.swift:.*Image(systemName: "star")')
 if [[ -n "$hits" ]]; then
   print -r -- "Favorite stars come only from FavoriteSymbol.state / FavoriteSymbol.action:"; print -r -- "$hits"; exit 1
 fi
