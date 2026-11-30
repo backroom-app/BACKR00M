@@ -6,7 +6,7 @@ src=$tmpdir/lead-credit.swift
 {
   print -r -- "import Foundation"
   print -r -- "enum Credits {"
-  sed -n '/nonisolated static func creditNames/,/^    }$/p;/nonisolated static func leadCredit/,/^    }$/p' AppleMusicReplica/Backend/Local/MediaLibrary.swift
+  sed -n '/nonisolated static func creditNames/,/^    }$/p;/nonisolated static func leadCredit/,/^    }$/p' AppleMusicReplica/Backend/Library/MediaLibrary.swift
   print -r -- "}"
 } > "$src"
 swiftc -o "$out" "$src" scripts/tests/lead-credit/main.swift 2>&1 || exit 1
