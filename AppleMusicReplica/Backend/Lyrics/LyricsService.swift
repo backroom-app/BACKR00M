@@ -256,6 +256,37 @@ enum LyricsService {
         lyricFiles.save(sheet, as: lyricFileName(for: DatabaseStore.localID(audioURL)))
     }
 
+    private static let oldCopiesKey = "AMRLyricOldCopiesSetAside"
+
+    static func setAsideOldAppCopies() async {
+        guard !FileDefaults.shared.bool(forKey: oldCopiesKey) else { return }
+        let files = lyricFiles
+        guard FileManager.default.fileExists(atPath: files.url("").path) else {
+            FileDefaults.shared.set(true, forKey: oldCopiesKey)
+            return
+        }
+        await MediaLibrary.shared.ready()
+        let songs = MediaLibrary.shared.albums.flatMap(\.tracks).compactMap { track -> (id: String, audio: URL, saved: String)? in
+            guard case .localFile(let url) = track.source else { return nil }
+            return (track.id, url, lyricFileName(for: track.id))
+        }
+        let music = DatabaseStore.folder
+        let backup = files.url("Old app copies")
+        let cleared = await Work.background(.utility) {
+            let stuck = songs.filter {
+                LyricSidecar.hasAppCopy(beside: $0.audio) || files.value($0.saved)?.source == LyricSidecar.label
+            }
+            return (songs: stuck, count: LyricSidecar.setAsideAll(in: music, into: backup))
+        }
+        for song in cleared.songs {
+            files.remove(song.saved)
+            sheets.invalidate(song.id)
+        }
+        TouchLog.log("lyrics old copies: \(cleared.count) files set aside, \(cleared.songs.count) songs look lyrics up again")
+        FileDefaults.shared.set(true, forKey: oldCopiesKey)
+        availability.resolved()
+    }
+
     static nonisolated func exportLRC(_ lyrics: Lyrics) -> String {
         var out: [String] = []
         for line in lyrics.lines {
