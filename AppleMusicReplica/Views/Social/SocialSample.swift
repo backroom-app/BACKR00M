@@ -55,9 +55,30 @@ struct SocialReactionDay: Identifiable {
     var id: String { title }
 }
 
+struct SocialRecapTrack {
+    let song: SocialSong
+    let plays: Int
+}
+
+struct SocialRecapArtist {
+    let name: String
+    let tracks: Int
+}
+
+struct SocialSign {
+    let emoji: String
+    let title: String
+    let detail: String
+}
+
 struct SocialRecap {
     let days: String
     let song: SocialSong
+    var plays = 41
+    var time = "2 h 18 min"
+    var tracks: [SocialRecapTrack] = []
+    var artists: [SocialRecapArtist] = []
+    var sign = SocialSign(emoji: "🦉", title: "Night Owl", detail: "62% of your listening was after 11 PM")
 }
 
 @MainActor
@@ -197,7 +218,12 @@ enum SocialSample {
 
     static var unread: Int { reactionDays.reduce(1) { $0 + $1.reactions.count } }
 
-    static let recap = SocialRecap(days: "Sunday · Nov 23–29", song: sos)
+    static let recap = SocialRecap(
+        days: "Sunday · Nov 23–29", song: sos,
+        tracks: [SocialRecapTrack(song: saturn, plays: 23), SocialRecapTrack(song: goodLuck, plays: 19), SocialRecapTrack(song: birds, plays: 14)],
+        artists: [SocialRecapArtist(name: "Chappell Roan", tracks: 52), SocialRecapArtist(name: "SZA", tracks: 38),
+                  SocialRecapArtist(name: "Kendrick Lamar", tracks: 27), SocialRecapArtist(name: "Billie Eilish", tracks: 19),
+                  SocialRecapArtist(name: "Sabrina Carpenter", tracks: 12)])
 
     static let reactionDays = [
         SocialReactionDay(title: "Today", reactions: [
