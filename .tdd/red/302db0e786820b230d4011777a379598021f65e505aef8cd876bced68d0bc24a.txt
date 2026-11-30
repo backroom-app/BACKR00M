@@ -1,0 +1,16 @@
+test: scripts/tests/lyric-late.test.sh
+time: 2026-11-30T19:13:39Z
+head: d7d60b7e824d18523fe97fce45980acccc7a8da6
+exit: 1
+failure:
+AppleMusicReplica/Backend/Support/Work.swift:9:17: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+  7 |     final class Lane: Sendable {
+  8 |         let queue: DispatchQueue
+  9 |         private nonisolated(unsafe) let key = DispatchSpecificKey<Void>()
+    |                 `- warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+ 10 | 
+ 11 |         init(_ label: String) {
+FAIL an answer that arrives after the song changed is thrown away
+FAIL a song change starts a new turn
+FAIL the refresh button drops a late answer
+FAIL unpinning drops a late answer

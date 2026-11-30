@@ -55,6 +55,7 @@ struct LyricsPane: View {
     @State private var candidates: [Lyrics] = []
     /// True while a refresh is resolving all providers.
     @State private var refreshing = false
+    @State private var turns = LyricTurn()
     @State private var atTop = true
     @State private var atBottom = false
     /// True while the finger is on the lyrics (or for a beat after it
@@ -151,7 +152,8 @@ struct LyricsPane: View {
             guard let track else { return }
             refreshing = true
             Task {
-                let looked = await LyricsService.candidates(for: track)
+                let answer = await turns.ask { await LyricsService.candidates(for: track) }
+                guard let looked = answer else { return }
                 let fresh = looked.sheets
                 unreachable = looked.unreachable
                 candidates = fresh
@@ -182,7 +184,10 @@ struct LyricsPane: View {
             guard let track, let shown = lyrics else { return }
             if LyricsService.lyricOverride(for: track) != nil {
                 LyricsService.setLyricOverride(nil, for: track)
-                Task { show(await LyricsService.outcome(for: track)) }
+                Task {
+                    let found = await turns.ask { await LyricsService.outcome(for: track) }
+                    if let found { show(found) }
+                }
             } else {
                 LyricsService.setLyricOverride(shown, for: track)
             }
@@ -570,6 +575,7 @@ struct LyricsPane: View {
     /// Resolve lyrics for the current track. `LyricsService` caches per track,
     /// so reopening the pane is instant.
     private func load() async {
+        turns.next()
         guard let track else {
             lyrics = nil
             loading = false
