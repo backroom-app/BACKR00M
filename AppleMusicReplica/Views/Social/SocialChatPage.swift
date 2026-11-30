@@ -27,6 +27,7 @@ struct SocialChatPage: View {
     @State private var messages: [SocialMessage]
     @State private var draft = ""
     @State private var reveal: CGFloat = 0
+    @State private var replyingTo: SocialSong?
     static let timesWidth: CGFloat = 72
 
     init(person: SocialPerson) {
@@ -44,7 +45,8 @@ struct SocialChatPage: View {
                             .foregroundStyle(Palette.secondaryText)
                             .padding(.top, 12)
                     }
-                    SocialMessageRow(message: message, person: person, reveal: reveal)
+                    SocialMessageRow(message: message, person: person, reveal: reveal,
+                                     onTap: toggleTimes, onReply: { replyingTo = $0 })
                 }
             }
             .padding(.horizontal, TileGrid.inset)
@@ -57,13 +59,18 @@ struct SocialChatPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                VStack(spacing: 2) {
+                HStack(spacing: 8) {
                     SocialAvatar(person: person, side: 30)
-                    Text(person.name).font(.caption2.weight(.semibold)).foregroundStyle(.white)
+                    Text(person.name).font(.headline).foregroundStyle(.white)
                 }
             }
         }
         .preferredColorScheme(.dark)
+        .sheet(item: $replyingTo) { SocialReplySheet(person: person, song: $0) }
+    }
+
+    private func toggleTimes() {
+        withAnimation(.spring(duration: 0.3)) { reveal = reveal > 0 ? 0 : Self.timesWidth }
     }
 
     private var timesDrag: some Gesture {
@@ -78,26 +85,9 @@ struct SocialChatPage: View {
     }
 
     private var composer: some View {
-        HStack(spacing: 10) {
-            TextField("Message", text: $draft)
-                .submitLabel(.send)
-                .onSubmit(send)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 44)
-                .glassEffect(.regular, in: .capsule)
-            Button(action: send) {
-                Image(systemName: "message.fill")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
-            }
-            .glassEffect(.regular.interactive(), in: .circle)
-            .accessibilityLabel("Send")
-            .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
-        }
-        .padding(.horizontal, TileGrid.inset)
-        .padding(.bottom, 8)
+        SocialComposer(placeholder: "Message", draft: $draft, send: send)
+            .padding(.horizontal, TileGrid.inset)
+            .padding(.bottom, 8)
     }
 
     private func send() {
@@ -108,25 +98,51 @@ struct SocialChatPage: View {
     }
 }
 
+struct SocialComposer: View {
+    let placeholder: String
+    @Binding var draft: String
+    let send: () -> Void
+
+    var body: some View {
+        TextField(placeholder, text: $draft)
+            .submitLabel(.send)
+            .onSubmit(send)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .glassEffect(.regular.interactive(), in: .capsule)
+    }
+}
+
 struct SocialMessageRow: View {
     let message: SocialMessage
     let person: SocialPerson
     let reveal: CGFloat
+    let onTap: () -> Void
+    let onReply: (SocialSong) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             if message.fromMe { Spacer(minLength: 60) }
             VStack(alignment: message.fromMe ? .trailing : .leading, spacing: 6) {
                 if let song = message.repliedTo {
-                    SocialRepliedCard(song: song, person: person)
+                    Button { onReply(song) } label: { SocialRepliedCard(song: song, person: person) }
+                        .buttonStyle(.plain)
                 }
-                Text(message.text)
-                    .font(.body)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
-                    .glassEffect(message.fromMe ? .regular.tint(.white.opacity(0.18)) : .regular,
-                                 in: .rect(cornerRadius: 19, style: .continuous))
+                Button(action: onTap) {
+                    Text(message.text)
+                        .font(.body)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 9)
+                        .contentShape(.rect(cornerRadius: 19, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .glassEffect((message.fromMe ? Glass.regular.tint(.white.opacity(0.18)) : .regular).interactive(),
+                             in: .rect(cornerRadius: 19, style: .continuous))
+                .contextMenu {
+                    Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = message.text }
+                    Button("Show Time", systemImage: "clock", action: onTap)
+                }
             }
             if !message.fromMe { Spacer(minLength: 60) }
         }

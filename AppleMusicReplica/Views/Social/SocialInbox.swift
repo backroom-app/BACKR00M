@@ -2,10 +2,14 @@
 import SwiftUI
 
 struct SocialInbox: View {
+    @State private var opened: SocialReaction?
+    @State private var soon: SocialSoon?
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                SocialRecapCard(recap: SocialSample.recap)
+                Button { soon = SocialSoon(title: "Your week") } label: { SocialRecapCard(recap: SocialSample.recap) }
+                    .buttonStyle(.plain)
                 ForEach(SocialSample.reactionDays) { day in
                     Text(day.title)
                         .font(.subheadline.weight(.semibold))
@@ -13,11 +17,61 @@ struct SocialInbox: View {
                         .padding(.horizontal, TileGrid.inset)
                         .padding(.top, 16)
                         .padding(.bottom, 4)
-                    ForEach(day.reactions) { SocialReactionRow(reaction: $0) }
+                    ForEach(day.reactions) { reaction in
+                        Button { opened = reaction } label: { SocialReactionRow(reaction: reaction) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
         }
         .background(Color.black)
+        .fullScreenCover(item: $opened) { SocialReactionCover(reaction: $0) }
+        .socialSoonSheet($soon)
+    }
+}
+
+struct SocialReactionCover: View {
+    let reaction: SocialReaction
+    @State private var replying = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = geo.size.width - TileGrid.inset * 2
+            VStack(spacing: 20) {
+                HStack(spacing: 10) {
+                    SocialAvatar(person: reaction.person, side: 30)
+                    (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+                    Spacer(minLength: 0)
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Circle())
+                    }
+                    .glassEffect(.regular.interactive(), in: .circle)
+                    .accessibilityLabel("Close")
+                }
+                Spacer(minLength: 0)
+                SocialCover(song: reaction.song, side: side)
+                    .overlay { SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded)).scaleEffect(3) }
+                VStack(spacing: 2) {
+                    Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
+                    Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                }
+                Spacer(minLength: 0)
+                Button("Reply") { replying = true }
+                    .buttonStyle(.universal)
+            }
+            .padding(.horizontal, TileGrid.inset)
+            .padding(.vertical, 12)
+        }
+        .background(Color.black)
+        .preferredColorScheme(.dark)
+        .sheet(isPresented: $replying) { SocialReplySheet(person: reaction.person, song: reaction.song) }
     }
 }
 
