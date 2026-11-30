@@ -12,7 +12,7 @@ Every Social chat reads this first and adds each new owner decision here the mom
 ## Pages
 - Swipe pages: Library → Social → Settings (owner, Nov 29 night: Inbox is no longer a swipe page). No extra toolbar buttons. The top bar holds only your profile picture.
 - On Social the bottom-right floating circle is a bell (not Favorites). Tapping it is the only way into Inbox: Social slides down and Inbox comes down from above it, like a vertical page change (owner, Nov 29 night).
-- Swipe down on a page = search (Social: find friends; chats: search chats).
+- Swipe down on a page = search (Social: find friends; chats: search chats). Social's swipe down now opens Inbox (owner, Nov 29 night).
 
 ## Social page
 - Top row, Instagram Notes style: each note is the song's album art, the friend's profile picture small and floating on its bottom-left corner, hanging just below the art like the round 5-6 cards (owner, Nov 29: preferred that corner), then the song name and artist under it. NO friend names. No giant covers.
@@ -27,7 +27,7 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - Weekly recap: one special card that opens a reveal. The album of the week must feel like a surprise. "Share", not "Send to a friend". Top artists on a podium: #1 in the middle and biggest, #2 left and #3 right at the same size, with tracks played under each. Podium B (medals: gold, silver, bronze rings on a dark stage), no rising animation (owner, Nov 29). Reveal A, hidden until tapped (owner, Nov 29 night).
 
 - Reactions land in the friend's Inbox: the cover fills the screen with the reaction stamped across it, with a Reply button.
-- Reply sheet header: the friend's picture and name, "Only <name> sees your reply"; quick reactions and a reply field at the bottom.
+- Reply sheet header: the friend's picture and name (no "Only <name> sees your reply" since Nov 29 night); quick reactions and a reply field at the bottom.
 - Chats: your reply shows in the chat with the song it was about.
 
 ## Profile and school
@@ -60,3 +60,13 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - No send button next to a text field: the keyboard's send key sends. (Replaces "message icon" for send.)
 - In a chat's top bar the person's name sits to the right of their picture, not under it.
 - Every element on Social, Inbox and chats responds to a tap; anything not built yet opens a simple placeholder, never nothing.
+
+## Owner, build 11:40pm (Nov 29 night)
+- Swipe up and down between Social and Inbox (Inbox above Social); the bell still toggles. This replaces pull down on Social = find friends (find friends needs a new place).
+- Bell: outline with no notifications, filled when there are, with the count next to it.
+- Library Favorites star: filled when you have favorites, outline when not.
+- Reply sheet: twice the padding around the reply field so its glass never overlaps the sheet's edge when touched.
+- No "Only <name> sees your reply" text.
+- Tapping someone's name or picture anywhere opens their profile.
+- Reaction glass circles are bigger.
+- Tapping a song anywhere in Social (a note's song, a chat's song card, a reaction's cover) plays it in the app's player: from the library if it's there; otherwise the full song through online playback on a paid plan, or Search's 30-second preview on free. Until plans exist, Debug treats everyone as paid.

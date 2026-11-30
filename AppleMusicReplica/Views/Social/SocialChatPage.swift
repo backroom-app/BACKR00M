@@ -63,6 +63,7 @@ struct SocialChatPage: View {
                     SocialAvatar(person: person, side: 30)
                     Text(person.name).font(.headline).foregroundStyle(.white)
                 }
+                .opensProfile(person)
             }
         }
         .preferredColorScheme(.dark)

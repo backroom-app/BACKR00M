@@ -5,14 +5,20 @@ import SwiftUI
 final class SocialInboxState: ObservableObject {
     static let shared = SocialInboxState()
     @Published private(set) var open = false
+    @Published private(set) var unread = SocialSample.unread
 
     func toggle() {
-        withAnimation(.smooth(duration: 0.45)) { open.toggle() }
+        set(!open)
+    }
+
+    func set(_ shown: Bool) {
+        guard open != shown else { return }
+        withAnimation(.smooth(duration: 0.45)) { open = shown }
+        if shown { unread = 0 }
     }
 
     func close() {
-        guard open else { return }
-        withAnimation(.smooth(duration: 0.45)) { open = false }
+        set(false)
     }
 }
 
@@ -23,15 +29,69 @@ struct SocialView: View {
         GeometryReader { geo in
             ZStack(alignment: .top) {
                 SocialFeed()
+                    .modifier(SocialEdgePull(fromTop: true) { inbox.set(true) })
                     .offset(y: inbox.open ? geo.size.height : 0)
                     .allowsHitTesting(!inbox.open)
                 SocialInbox()
+                    .modifier(SocialEdgePull(fromTop: false) { inbox.set(false) })
                     .offset(y: inbox.open ? 0 : -geo.size.height)
                     .allowsHitTesting(inbox.open)
             }
         }
         .clipped()
         .background(Color.black)
+    }
+}
+
+struct SocialEdgePull: ViewModifier {
+    let fromTop: Bool
+    let action: () -> Void
+    @State private var pulled: CGFloat = 0
+    static let distance: CGFloat = 70
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: CGFloat.self) { geo in
+                if fromTop { return -(geo.contentOffset.y + geo.contentInsets.top) }
+                let end = max(-geo.contentInsets.top, geo.contentSize.height + geo.contentInsets.bottom - geo.containerSize.height)
+                return geo.contentOffset.y - end
+            } action: { _, value in
+                pulled = value
+            }
+            .onScrollPhaseChange { old, new in
+                if old == .interacting, new != .interacting, pulled > Self.distance { action() }
+            }
+    }
+}
+
+struct SocialProfileTap: ViewModifier {
+    let person: SocialPerson
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .contentShape(Rectangle())
+            .highPriorityGesture(TapGesture().onEnded { shown = true })
+            .sheet(isPresented: $shown) { SocialProfilePage(person: person) }
+    }
+}
+
+extension View {
+    func opensProfile(_ person: SocialPerson) -> some View { modifier(SocialProfileTap(person: person)) }
+}
+
+struct SocialProfilePage: View {
+    let person: SocialPerson
+
+    var body: some View {
+        VStack(spacing: 12) {
+            SocialAvatar(person: person, side: 96)
+            Text(person.name).font(.title2.weight(.bold)).foregroundStyle(.white)
+            Text("Profile comes in the next build").font(.subheadline).foregroundStyle(Palette.secondaryText)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .sheetHeights([.medium, .large])
+        .preferredColorScheme(.dark)
     }
 }
 
@@ -77,6 +137,7 @@ struct SocialNotesRow: View {
                                 SocialAvatar(person: note.person, side: Self.avatar)
                                     .padding(2)
                                     .background(Circle().fill(.black))
+                                    .opensProfile(note.person)
                                     .padding(.leading, 4)
                                     .alignmentGuide(.bottom) { $0[.bottom] - Self.hang }
                             }
@@ -108,10 +169,12 @@ struct SocialChatRow: View {
     var body: some View {
         HStack(spacing: 12) {
             SocialAvatar(person: chat.person, side: 52)
+                .opensProfile(chat.person)
             VStack(alignment: .leading, spacing: 2) {
                 Text(chat.person.name)
                     .font(.body)
                     .foregroundStyle(.white)
+                    .opensProfile(chat.person)
                 Text(chat.preview)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
@@ -153,7 +216,7 @@ struct SocialReplySheet: View {
     let song: SocialSong
     @State private var draft = ""
     @Environment(\.dismiss) private var dismiss
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 16), count: 3)
 
     let listened: String?
 
@@ -176,10 +239,8 @@ struct SocialReplySheet: View {
                     VStack(spacing: 6) {
                         SocialAvatar(person: person, side: 52)
                         Text(person.name).font(.headline).foregroundStyle(.white)
-                        Text("Only \(person.firstName) sees your reply")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.secondaryText)
                     }
+                    .opensProfile(person)
                     HStack(spacing: 12) {
                         SocialCover(song: song, side: 72)
                         VStack(alignment: .leading, spacing: 2) {
@@ -193,10 +254,11 @@ struct SocialReplySheet: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    LazyVGrid(columns: columns, spacing: 12) {
+                    LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(SocialStamp.picks, id: \.self) { stamp in
                             Button { react(stamp) } label: {
-                                SocialStampView(stamp: stamp, font: .largeTitle)
+                                SocialStampView(stamp: stamp, font: .system(.largeTitle).width(.expanded))
+                                    .scaleEffect(1.4)
                                     .frame(maxWidth: .infinity)
                                     .aspectRatio(1, contentMode: .fit)
                                     .contentShape(Circle())
@@ -211,6 +273,7 @@ struct SocialReplySheet: View {
             }
         } footer: {
             SocialComposer(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
+                .padding(10)
         }
         .sheetHeights([.medium, .large])
         .preferredColorScheme(.dark)
