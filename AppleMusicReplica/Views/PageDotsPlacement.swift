@@ -19,6 +19,14 @@ enum PageDotsPlacement {
         return near * wide
     }
 
+    static func dotsButton(measured: CGRect, morph: CGFloat?, lane: BottomStack.Lane?) -> CGRect {
+        guard let morph, let lane, !measured.isNull else { return measured }
+        let height = measured.height
+        let widest = max(0, lane.maxX - lane.minX - besideRoom - height)
+        let width = height + widest * morph
+        return CGRect(x: lane.maxX - width, y: measured.minY, width: width, height: height)
+    }
+
     static func spot(container: CGRect, lane: BottomStack.Lane?, button: CGRect) -> Spot {
         let restY = lane.map { $0.maxY - container.minY - pillHeight / 2 } ?? container.height - 96
         let home = CGPoint(x: container.width / 2, y: restY)
