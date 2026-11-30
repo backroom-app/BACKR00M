@@ -15,6 +15,16 @@ if [[ -n "$spaced" ]]; then
   print -r -- "Top-bar buttons sit side by side in a ToolbarItemGroup, spaced by the system: no hand-spaced stack inside a top-bar item."
   print -r -- "$spaced"; exit 1
 fi
+bare=$(grep -rnE 'look: *\.plain' "$root" --include='*.swift' | grep -vE '/LyricsPane\.swift:[0-9]+:.*label: "(Try different lyrics|Attach lyrics to this song)"|/LyricsPane\.swift:[0-9]+:.*"Unpin these lyrics"')
+if [[ -n "$bare" ]]; then
+  print -r -- "Top-bar icons sit in the system glass circle (TopBarButton with no look). Only the lyrics header's Try different lyrics, star and paperclip stay bare (owner, Nov 30)."
+  print -r -- "$bare"; exit 1
+fi
+handmade=$(grep -rn -A3 -E 'ToolbarItem(Group)?\(' "$root" --include='*.swift' | grep -E 'look: *\.(clearGlass|blueGlass)|buttonStyle\(\.plain\)|glassEffect\(')
+if [[ -n "$handmade" ]]; then
+  print -r -- "Top-bar icons use the system glass (TopBarButton / TopBarMenu with no look): no hand-made or missing glass inside a toolbar item."
+  print -r -- "$handmade"; exit 1
+fi
 for f in Views/RadioView.swift Views/LibraryView.swift Views/LibraryAlbumOrdering.swift; do
   grep -q 'TopBarButton(' "$root/$f" || { print -r -- "$f: its top-bar buttons must use TopBarButton, like Stats."; exit 1 }
 done
