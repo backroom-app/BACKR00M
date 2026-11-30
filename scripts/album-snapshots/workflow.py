@@ -160,7 +160,7 @@ def parameterized_source(source, parameters):
 def build(parameters, fixture):
     CACHE.mkdir(exist_ok=True)
     paths = [ROOT / 'AppleMusicReplica' / p for p in (
-        'Models.swift', 'Theme.swift', 'Backend/Local/FavoritesStore.swift', 'Views/AlbumDetailView.swift',
+        'Models.swift', 'Theme.swift', 'Backend/Local/FavoritesStore.swift', 'Views/Album/AlbumDetailView.swift',
         'Views/ToolbarChrome.swift')]
     sources = {p.name: p.read_text() for p in paths}
     # Snapshot-harness stub: the isolated album build needs themeRed /
@@ -268,7 +268,7 @@ class CaptureSession:
         except BlockingIOError:
             self.lock.close()
             raise RuntimeError('Another album capture/tuning session is running')
-        self.source = (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
+        self.source = (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
         self.started = time.monotonic()
         print('Building album-only host…', flush=True)
         self.app, self.cached = build({}, Path(fixture or HERE / 'fixture.json'))
@@ -298,7 +298,7 @@ class CaptureSession:
 
     def capture(self, out, parameters=None):
         parameters = parameters or {}
-        source = (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
+        source = (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
         if source != self.source:
             raise RuntimeError('Album source changed during capture session; rebuild before continuing')
         parameterized_source(source, parameters)
@@ -418,7 +418,7 @@ def tune(reference, out, max_captures, names, regions, max_seconds=30):
     if max_captures < 1 or max_seconds <= 0:
         raise ValueError('Capture and time budgets must be positive')
     out = Path(out).resolve()
-    initial_source = (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_bytes()
+    initial_source = (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_bytes()
     best = {}
     history = []
     selected_regions = read_json(regions) if regions else {k: v for k, v in REGIONS.items() if k != 'artwork'}
@@ -479,7 +479,7 @@ def tune(reference, out, max_captures, names, regions, max_seconds=30):
                 break
         if budget_exhausted():
             break
-    if initial_source != (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_bytes():
+    if initial_source != (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_bytes():
         raise RuntimeError('App source changed concurrently; results must be revalidated')
     result = {'parameters': best, 'score': score, 'baselineScore': history[0]['score'],
               'bestCapture': str(best_directory), 'captures': len(history),
@@ -489,8 +489,8 @@ def tune(reference, out, max_captures, names, regions, max_seconds=30):
     write_json(out / 'best.json', result)
     revised = parameterized_source(initial_source.decode(), best)
     patch = ''.join(difflib.unified_diff(initial_source.decode().splitlines(keepends=True),
-        revised.splitlines(keepends=True), fromfile='a/AppleMusicReplica/Views/AlbumDetailView.swift',
-        tofile='b/AppleMusicReplica/Views/AlbumDetailView.swift'))
+        revised.splitlines(keepends=True), fromfile='a/AppleMusicReplica/Views/Album/AlbumDetailView.swift',
+        tofile='b/AppleMusicReplica/Views/Album/AlbumDetailView.swift'))
     (out / 'best.patch').write_text(patch)
     print(json.dumps(result, indent=2))
 
