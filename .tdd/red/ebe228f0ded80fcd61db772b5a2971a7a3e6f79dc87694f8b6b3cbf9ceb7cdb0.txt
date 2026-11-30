@@ -1,6 +1,6 @@
 test: scripts/tests/page-dots.test.sh
-time: 2026-11-29T07:28:25Z
-head: 5dde32b05c70ebc8d97492de2186fce1df09157a
+time: 2026-11-30T04:06:50Z
+head: a0261695f882d84f1fa697f4e28ebe5c1b59d6fc
 exit: 1
 failure:
 ok   with no floating button the dots sit just above the music bar
@@ -23,7 +23,19 @@ ok   a pill far from the button leaves it full width
 ok   the button starts shrinking only when the pill reaches its gap
 ok   past the gap the pill pushes the button's edge along
 ok   settled upright beside it, the button leaves exactly the pill and a gap
-FAIL the round Favorites button on Library leaves the dots flat in the middle (got 90.0)
-FAIL halfway from circle to pill the dots are turned halfway (got 90.0)
-FAIL only Settings turns the Favorites circle into the Import audio pill
+ok   the round Favorites button on Library leaves the dots flat in the middle (got 0.0)
+ok   halfway from circle to pill the dots are turned halfway (got 45.0)
+FAIL 2 dots: at every point of the swipe the dots and the button settle in one pass (9988 of 10001 points keep chasing each other, e.g. [6, 7, 8])
+ok   2 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   2 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   2 dots: landing back leaves the dots flat and the button a circle
+FAIL 3 dots: at every point of the swipe the dots and the button settle in one pass (9988 of 10001 points keep chasing each other, e.g. [6, 7, 8])
+ok   3 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   3 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   3 dots: landing back leaves the dots flat and the button a circle
+FAIL 4 dots: at every point of the swipe the dots and the button settle in one pass (9988 of 10001 points keep chasing each other, e.g. [6, 7, 8])
+ok   4 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   4 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   4 dots: landing back leaves the dots flat and the button a circle
+ok   only Settings turns the Favorites circle into the Import audio pill
 ok   Settings is the last home page
