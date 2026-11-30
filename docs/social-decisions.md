@@ -23,7 +23,7 @@ Every Social chat reads this first and adds each new owner decision here the mom
 ## Inbox
 - A vertical notifications-style list, NOT a grid. Only reactions and weekly recaps, no messages.
 - Reactions: stamped big on the song's cover, with no words under them (approved). Custom reaction art may come later.
-- Weekly recap: one special card that opens a reveal. The album of the week must feel like a surprise. "Share", not "Send to a friend". Top artists on a podium: #1 in the middle and biggest, #2 left and #3 right at the same size, with tracks played under each. Podium B (medals: gold, silver, bronze rings on a dark stage), no rising animation (owner, Nov 29). The reveal style (A or B) is still for the owner to pick.
+- Weekly recap: one special card that opens a reveal. The album of the week must feel like a surprise. "Share", not "Send to a friend". Top artists on a podium: #1 in the middle and biggest, #2 left and #3 right at the same size, with tracks played under each. Podium B (medals: gold, silver, bronze rings on a dark stage), no rising animation (owner, Nov 29). Reveal A, hidden until tapped (owner, Nov 29 night).
 
 - Reactions land in the friend's Inbox: the cover fills the screen with the reaction stamped across it, with a Reply button.
 - Reply sheet header: the friend's picture and name, "Only <name> sees your reply"; quick reactions and a reply field at the bottom.
@@ -37,7 +37,7 @@ Every Social chat reads this first and adds each new owner decision here the mom
 
 ## Process
 - Stills before building. ONE link: https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z. It shows only the current approved design (owner, Nov 29: no older rounds when scrolling). Every approved screen lives on it; old rounds are archived in docs/social-stills-archive/, not linked.
-- Round 7 approved (owner, Nov 29: "the best it's been"). Build from the stills and this file, with the app's shared glass, fonts, spacing and corner radius, not the sketch's. Hold the recap reveal until the owner picks A or B.
+- Round 7 approved (owner, Nov 29: "the best it's been"). Build from the stills and this file, with the app's shared glass, fonts, spacing and corner radius, not the sketch's. The recap reveal is A, hidden until tapped.
 - Change only what the owner asked. Design drift makes the owner angry.
 - Keep the current icons for now (custom icons maybe later, app-wide).
 
