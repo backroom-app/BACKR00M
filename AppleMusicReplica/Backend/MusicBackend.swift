@@ -14,6 +14,7 @@ final class MusicBackend {
         scrobbleService = scrobbles
         player = PlaybackCoordinator(scrobbles: scrobbles)
         player.streamResolver = Self.resolveStream
+        player.streamGaveUp = { PlaybackResolver.shared.streamFailed($0) }
         player.animatedArtworkProvider = Self.lockScreenArtwork
         player.onPlaybackStarted = Self.playbackStarted
         LibraryMirrors.watch(player)
@@ -22,11 +23,12 @@ final class MusicBackend {
 
     private static func resolveStream(_ track: MediaItem) async throws -> URL {
         let t0 = CFAbsoluteTimeGetCurrent()
-        let playable = try await PlaybackResolver.shared.resolveFullLength(track)
-        let t1 = CFAbsoluteTimeGetCurrent()
-        amrTimingLog("match \(Int((t1 - t0) * 1000))ms")
-        defer { amrTimingLog("stream link \(Int((CFAbsoluteTimeGetCurrent() - t1) * 1000))ms") }
-        return try await ModuleRegistry.shared.resolvePlaybackURL(for: playable)
+        return try await PlaybackResolver.shared.stream(track) { playable in
+            let t1 = CFAbsoluteTimeGetCurrent()
+            amrTimingLog("match \(Int((t1 - t0) * 1000))ms")
+            defer { amrTimingLog("stream link \(Int((CFAbsoluteTimeGetCurrent() - t1) * 1000))ms") }
+            return try await ModuleRegistry.shared.resolvePlaybackURL(for: playable)
+        }
     }
 
     private static func lockScreenArtwork(_ player: PlaybackCoordinator,
