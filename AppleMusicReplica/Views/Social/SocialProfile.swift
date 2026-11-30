@@ -4,13 +4,14 @@ import SwiftUI
 
 struct SocialProfileSheet: View {
     let person: SocialPerson
+    var fromChat = false
 
     var body: some View {
         NavigationStack {
             if person == SocialSample.me {
                 SocialMyProfile()
             } else {
-                SocialProfilePage(profile: SocialSample.profile(person))
+                SocialProfilePage(profile: SocialSample.profile(person), fromChat: fromChat)
             }
         }
         .tint(nil)
@@ -302,6 +303,7 @@ struct SocialMyProfile: View {
 
 struct SocialProfilePage: View {
     let profile: SocialProfile
+    var fromChat = false
     @State private var requested = false
     private static let favoriteSide = (TileGrid.side(columns: 4))
 
@@ -311,10 +313,9 @@ struct SocialProfilePage: View {
                 header
                 Group {
                     if let id = profile.liveID {
-                        SocialLiveFriendButton(id: id, person: profile.person)
+                        SocialLiveFriendButton(id: id, person: profile.person, fromChat: fromChat)
                     } else if profile.isFriend {
-                        NavigationLink("Message") { SocialChatPage(person: profile.person) }
-                            .buttonStyle(.glassPill)
+                        SocialMessageButton(person: profile.person, fromChat: fromChat)
                     } else {
                         Button(requested ? "Requested" : "Add Friend") {
                             Haptics.success()
@@ -416,9 +417,26 @@ struct SocialLiveProfile: View {
     }
 }
 
+struct SocialMessageButton: View {
+    let person: SocialPerson
+    let fromChat: Bool
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        if fromChat {
+            Button("Message") { dismiss() }
+                .buttonStyle(.glassPill)
+        } else {
+            NavigationLink("Message") { SocialChatPage(person: person, fromProfile: true) }
+                .buttonStyle(.glassPill)
+        }
+    }
+}
+
 struct SocialLiveFriendButton: View {
     let id: String
     let person: SocialPerson
+    var fromChat = false
     @ObservedObject private var account = CreateService.shared
     @State private var rows: [SocialFriends.Friendship] = []
     @State private var loaded = false
@@ -433,8 +451,7 @@ struct SocialLiveFriendButton: View {
         Group {
             switch state {
             case .friends:
-                NavigationLink("Message") { SocialChatPage(person: person) }
-                    .buttonStyle(.glassPill)
+                SocialMessageButton(person: person, fromChat: fromChat)
             case .none:
                 Button("Add Friend") { change { try await account.requestFriend(id) } }
                     .buttonStyle(.glassPill)
