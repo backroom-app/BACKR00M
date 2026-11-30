@@ -1,0 +1,7 @@
+test: scripts/tests/project-files-in-git.test.sh
+time: 2026-11-30T15:26:20Z
+head: e4492f08b40942229a8c1780fb0dd5cd8e079d9d
+exit: 1
+failure:
+The project file lists Swift files that are not in git (a clean copy won't build):
+ArtistPage.swift
