@@ -40,3 +40,14 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - Round 7 approved (owner, Nov 29: "the best it's been"). Build from the stills and this file, with the app's shared glass, fonts, spacing and corner radius, not the sketch's. Hold the recap reveal until the owner picks A or B.
 - Change only what the owner asked. Design drift makes the owner angry.
 - Keep the current icons for now (custom icons maybe later, app-wide).
+
+## Approved for building (owner, Nov 29 night: "we're basically ready to put it on the device")
+- Approved as is: Social, Inbox, friends list, pick a reaction, landing in Inbox, chats, school page, artist listeners, podium.
+- Recap reveal is A, but hidden until tapped (cover face-down or blurred), then it lands with A's animation. Owner: A's landing is loved, but "it's not really a reveal".
+- Send buttons are a message icon, never the word "Send".
+- "Favorite" / "favorite for you" wording is just "Favorites".
+- Profile of someone you haven't added: no footer about listens and chat opening once you've added each other.
+- The listen row (heart + reply) stays behind the long-press menu and the reply sheet.
+- The reply sheet uses the big stamped reactions, not a small emoji row.
+- Big reactions go to Inbox only, never full size in the chat.
+- The recap keeps your sign (e.g. Night Owl), top 3 tracks and the top 5 artists podium (B).
