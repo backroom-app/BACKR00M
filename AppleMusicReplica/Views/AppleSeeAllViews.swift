@@ -45,7 +45,7 @@ struct TopSongsSeeAllView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
@@ -134,7 +134,7 @@ struct AppleCardsSeeAllView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
     }
 
     private var columns: [GridItem] {

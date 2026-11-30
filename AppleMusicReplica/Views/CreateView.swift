@@ -413,7 +413,7 @@ private struct CreateDropsView: View {
         .background(Color.black)
         .navigationTitle("Create")
         .navigationBarTitleDisplayMode(.large)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .navigationDestination(for: CreateService.Drop.self) { drop in
             CreateDropView(drop: drop) { renamed in
                 if let i = drops.firstIndex(where: { $0.id == drop.id }) { drops[i].title = renamed }

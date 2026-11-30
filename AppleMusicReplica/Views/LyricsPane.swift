@@ -876,7 +876,7 @@ struct AttachLyricsSheet: View {
             .scrollContentBackground(.hidden)   // let the sheet's glass show through
             .navigationTitle("Attach Lyrics")
             .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

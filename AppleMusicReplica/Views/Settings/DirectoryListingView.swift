@@ -62,7 +62,7 @@ struct DirectoryListingView: View {
         .listBoxGap()
         .navigationTitle(isRoot ? "Music Folder" : directoryURL.lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .onAppear { loadDirectory() }
     }
 

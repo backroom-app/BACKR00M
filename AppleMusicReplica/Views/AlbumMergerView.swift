@@ -115,7 +115,7 @@ struct AlbumMergerView: View {
             }
             .navigationTitle("Merge Albums")
             .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .toolbar {
                 if showsCancelButton {
                     ToolbarItem(placement: .cancellationAction) {

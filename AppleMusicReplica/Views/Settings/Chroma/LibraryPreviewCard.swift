@@ -118,32 +118,28 @@ struct ScreenPreview: UIViewRepresentable {
 }
 
 enum LibraryPreviewPart {
-    case toolbar, grid
+    case grid
 
     var focus: CGRect {
         switch self {
-        case .toolbar: CGRect(x: 0.0, y: 0.0, width: 402.0, height: 201.0)
         case .grid: CGRect(x: 0.0, y: 380.0, width: 402.0, height: 201.0)
         }
     }
 
     var key: String {
         switch self {
-        case .toolbar: ModSettings.Key.hideToolbarBackground
         case .grid: ModSettings.Key.libraryGridColumns
         }
     }
 
     var stageID: String {
         switch self {
-        case .toolbar: "library-scrolled"
         case .grid: "library"
         }
     }
 
     var scrollY: CGFloat {
         switch self {
-        case .toolbar: 300.0
         case .grid: 0.0
         }
     }

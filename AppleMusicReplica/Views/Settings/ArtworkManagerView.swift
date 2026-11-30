@@ -66,7 +66,7 @@ struct ArtworkManagerView: View {
         }
         .navigationTitle("Album artwork")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .task { reloadArtworkOptions() }
     }
 

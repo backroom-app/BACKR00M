@@ -128,7 +128,7 @@ struct ArtistCatalogView: View {
         .background(Color.black)
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayMode(.large)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artist.name)")
@@ -840,7 +840,7 @@ private struct EraDownloadConfirmView: View {
             }
             .background(Color.black)
             .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {

@@ -41,7 +41,7 @@ struct PlaylistsView: View {
         .background(Color.black)
         .navigationTitle("Playlists")
         .navigationBarTitleDisplayMode(.large)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .alert("New Playlist", isPresented: $creating) {
             TextField("Name", text: $draftName)
             Button("Create") {
@@ -324,7 +324,7 @@ struct AddToPlaylistSheet: View {
             .navigationTitle(addTitle)
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find in Playlists")
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }

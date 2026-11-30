@@ -90,52 +90,10 @@ struct TrailingSwipeMarker: UIViewRepresentable {
     func updateUIView(_ view: View, context: Context) {}
 }
 
-struct ToolbarBackgroundSettingModifier: ViewModifier {
-    @ObservedObject private var mod = ModSettings.shared
-
-    func body(content: Content) -> some View {
-        // Off = no change at all: whoever calls this keeps whatever
-        // toolbarBackgroundVisibility they already set.
-        content
-            .toolbarBackgroundVisibility(mod.hideToolbarBackground ? .hidden : .automatic, for: .navigationBar)
-            .scrollEdgeEffectStyle(.soft, for: .top)
-    }
-}
-
 extension View {
-    /// Applies the "hide the iOS 27 toolbar background" setting to a tab's
-    /// NavigationStack content (layer 1: the bar itself).
-    ///
-    func usesToolbarBackgroundSetting() -> some View {
-        modifier(ToolbarBackgroundSettingModifier())
-    }
-}
-
-extension ToolbarContent {
-    /// Hides the iOS 27 shared (glass) background on a toolbar item.
-    ///
-    /// iOS 27 brought back a background for the top toolbar. `.visible` opts
-    /// the item into the glass; `.hidden` keeps it transparent. Applied to
-    /// `ToolbarItem`s, never to the toolbar itself — it is a `ToolbarContent`
-    /// method, not a `View` one.
-    func sharedChromeVisibility(_ visibility: Visibility) -> some ToolbarContent {
-        self.sharedBackgroundVisibility(visibility)
-    }
-
-    /// Applies the same setting to a single toolbar item (layer 2: the glass
-    /// shared by the item's group).
-    ///
-    /// Call it on each `ToolbarItem` so the setting covers every one of them:
-    /// ```
-    /// ToolbarItem(placement: .topBarTrailing) {
-    ///     TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings.toggle() }
-    /// }
-    /// .usesToolbarBackgroundSetting()
-    /// ```
-    func usesToolbarBackgroundSetting() -> some ToolbarContent {
-        self.sharedBackgroundVisibility(
-            ModSettings.shared.hideToolbarBackground ? .hidden : .visible
-        )
+    func hidesToolbarBackground() -> some View {
+        toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .scrollEdgeEffectStyle(.soft, for: .top)
     }
 }
 

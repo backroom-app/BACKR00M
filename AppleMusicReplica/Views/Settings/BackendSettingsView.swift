@@ -62,7 +62,7 @@ struct BackendSettingsView: View {
             .listBoxGap()
             .navigationTitle(embedded ? "" : "Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .modifier(SettingsImportButton(shown: importing == nil, inTab: embedded) { showFileImporter = true })
             .toolbar {
                 if !embedded {
@@ -227,11 +227,6 @@ struct BackendSettingsView: View {
                 Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
                 settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
             }
-            LibrarySettingPreview(part: .toolbar)
-            SettingRow {
-                Toggle("Hide iOS 27 toolbar background", isOn: $mod.hideToolbarBackground)
-                settingDescription("Hides the rectangle background behind the toolbar across the app")
-            }
         } header: {
             Text("Accent Color")
         }
@@ -257,7 +252,7 @@ struct BackendSettingsView: View {
                 .listBoxGap()
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
-                .usesToolbarBackgroundSetting()
+                .hidesToolbarBackground()
         } label: {
             settingsTile(title, icon: icon)
         }

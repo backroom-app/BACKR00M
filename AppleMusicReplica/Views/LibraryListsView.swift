@@ -192,7 +192,7 @@ struct LibrarySongsView: View {
         // same for its artist→songs drill-down).
         .navigationTitle(artistFilter ?? "Songs")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .preferredColorScheme(.dark)
     }
@@ -250,7 +250,7 @@ struct LibraryArtistsView: View {
         .background(Color.black)
         .navigationTitle("Artists")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .preferredColorScheme(.dark)
     }
 
@@ -373,7 +373,7 @@ struct LibraryAlbumsView: View {
         .task(id: state.contentVersion) { coverColors.warm(shownAlbums.map(\.artworkURL)) }
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .preferredColorScheme(.dark)
     }
 }
@@ -709,12 +709,11 @@ struct LocalArtistCatalogView: View {
         .background(Color.black)
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.large)
-        .usesToolbarBackgroundSetting()
+        .hidesToolbarBackground()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarButton(systemName: "plus", label: "New Group") { showNewGroup = true }
             }
-            .usesToolbarBackgroundSetting()
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
                     Button {
@@ -734,7 +733,6 @@ struct LocalArtistCatalogView: View {
                 }
                 .plainMenuTint()
             }
-            .usesToolbarBackgroundSetting()
         }
         .navigationDestination(item: $openArtistPage) { OnlineArtistView(artist: $0) }
         .task(id: artistName) {

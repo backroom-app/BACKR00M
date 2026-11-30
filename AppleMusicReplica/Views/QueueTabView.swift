@@ -27,7 +27,7 @@ struct QueueTabView: View {
             }
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("Queue")
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
         }
         .tint(nil)
         .onAppear { ActivityFeed.shared.watch() }

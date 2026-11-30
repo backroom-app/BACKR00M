@@ -10,7 +10,6 @@ final class ModSettings: ObservableObject {
         static let lockScreenLyrics = "AMRModLockScreenLyrics"
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
-        static let hideToolbarBackground = "AMRHideToolbarBackground"
         static let accentColor = "AMRAccentColor"
         static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
@@ -51,9 +50,6 @@ final class ModSettings: ObservableObject {
                 defaults.removeObject(forKey: Key.pinnedArtworkTrack)
             }
         }
-    }
-    @Published var hideToolbarBackground: Bool {
-        didSet { defaults.set(hideToolbarBackground, forKey: Key.hideToolbarBackground) }
     }
     @Published var accentColor: Color {
         didSet {
@@ -134,7 +130,6 @@ final class ModSettings: ObservableObject {
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
-        hideToolbarBackground = defaults.bool(forKey: Key.hideToolbarBackground)
         accentColor = Self.accent
         Self.applyWindowTint()
         waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)

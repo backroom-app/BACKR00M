@@ -228,7 +228,7 @@ struct AlbumEditPanel: View {
             }
             .navigationTitle(album?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
-            .usesToolbarBackgroundSetting()
+            .hidesToolbarBackground()
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     Button { draft.undo() } label: {

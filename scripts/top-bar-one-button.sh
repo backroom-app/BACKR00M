@@ -25,6 +25,11 @@ if [[ -n "$handmade" ]]; then
   print -r -- "Top-bar icons use the system glass (TopBarButton / TopBarMenu with no look): no hand-made or missing glass inside a toolbar item."
   print -r -- "$handmade"; exit 1
 fi
+barbg=$(grep -rnE 'hideToolbarBackground|usesToolbarBackgroundSetting|toolbarBackground(Visibility)?\(' "$root" --include='*.swift' | grep -v '/MCUI/' | grep -vE 'toolbarBackgroundVisibility\(\.hidden, for: \.navigationBar\)')
+if [[ -n "$barbg" ]]; then
+  print -r -- "The top bar never shows a background (owner, Nov 30): no switch for it and no way to show it. Use hidesToolbarBackground() (ToolbarChrome.swift); the icons keep their own glass."
+  print -r -- "$barbg"; exit 1
+fi
 for f in Views/RadioView.swift Views/LibraryView.swift Views/LibraryAlbumOrdering.swift; do
   grep -q 'TopBarButton(' "$root/$f" || { print -r -- "$f: its top-bar buttons must use TopBarButton, like Stats."; exit 1 }
 done
