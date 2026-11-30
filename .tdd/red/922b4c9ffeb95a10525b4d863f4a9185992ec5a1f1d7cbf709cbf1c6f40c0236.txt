@@ -1,0 +1,6 @@
+test: scripts/tests/lyric-sidecar.test.sh
+time: 2026-11-30T15:28:48Z
+head: 37581ff3936f15b825351d6a6626fce50cf19b27
+exit: 1
+failure:
+FAIL your own file is still read after the app has shown it once
