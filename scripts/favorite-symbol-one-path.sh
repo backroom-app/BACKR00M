@@ -4,7 +4,7 @@ hits=$(grep -rnE '"star(\.fill|\.slash|\.slash\.fill)?"' AppleMusicReplica --inc
   | grep -v '^AppleMusicReplica/Views/FavoriteSymbol.swift:' \
   | grep -v '^AppleMusicReplica/Views/MCUI/' \
   | grep -v '^AppleMusicReplica/Views/Trackers/HomeExploreView.swift:.*star.fill' \
-  | grep -v '^AppleMusicReplica/Views/Tips.swift:' \
+  | grep -v '^AppleMusicReplica/Views/Onboarding/Tips.swift:' \
   | grep -v '^AppleMusicReplica/Views/Lyrics/LyricsPane.swift:.*isStarred' \
   | grep -v '^AppleMusicReplica/Views/Library/LibraryView.swift:.*case .favorites: "star"' \
   | grep -v '^AppleMusicReplica/Views/Library/FavoritesView.swift:.*Image(systemName: "star")')
