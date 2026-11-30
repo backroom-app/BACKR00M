@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// From PartyUI's GlassyPlatter (old branch of jailbreakdotparty/PartyUI,
 /// MIT, by lunginspector); a PrimitiveButtonStyle so the system press-dim
@@ -200,12 +201,37 @@ private struct FloatingMorphButton<Icon: View>: View {
     let title: String
     let onCircle: () -> Void
     let onPill: () -> Void
+
+    var body: some View {
+        FloatingMorphFace(morph: morph, icon: icon, label: label, title: title,
+                          onCircle: onCircle, onPill: onPill, reports: true)
+            .hidden()
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingLift.shared.place($0) }
+            .background(FloatingLiftShownProbe())
+            .onAppear {
+                FloatingLift.shared.show(AnyView(FloatingMorphFace(morph: morph, icon: icon, label: label, title: title,
+                                                                   onCircle: onCircle, onPill: onPill, reports: false)))
+            }
+            .onDisappear { FloatingLift.shared.show(nil) }
+    }
+}
+
+private struct FloatingMorphFace<Icon: View>: View {
+    @ObservedObject var morph: FloatingMorph
+    let icon: Icon
+    let label: String
+    let title: String
+    let onCircle: () -> Void
+    let onPill: () -> Void
+    let reports: Bool
     @State private var rowWidth: CGFloat = 0
-    private let circle: CGFloat = 40
-    private let circlePadding: CGFloat = 8
+    static var circle: CGFloat { 40 }
+    static var circlePadding: CGFloat { 8 }
     private let pillPadding: CGFloat = 14
 
     var body: some View {
+        let circle = Self.circle
+        let circlePadding = Self.circlePadding
         let t = morph.pill
         let pillLabel = max(circle, rowWidth - 2 * pillPadding)
         let isPill = t >= 0.5
@@ -229,13 +255,72 @@ private struct FloatingMorphButton<Icon: View>: View {
                                                padding: circlePadding + (pillPadding - circlePadding) * t))
             .accessibilityLabel(isPill ? title : label)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                FloatingButtonFrame.shared.set($0, morph: morph.pill)
+                if reports { FloatingButtonFrame.shared.set($0, morph: morph.pill) }
             }
-            .onChange(of: t, initial: true) { _, value in FloatingButtonFrame.shared.setMorph(value) }
-            .onDisappear { FloatingButtonFrame.shared.set(.null) }
+            .onChange(of: t, initial: true) { _, value in if reports { FloatingButtonFrame.shared.setMorph(value) } }
+            .onDisappear { if reports { FloatingButtonFrame.shared.set(.null) } }
         }
         .frame(height: circle + 2 * circlePadding, alignment: .bottom)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
+    }
+}
+
+@MainActor
+final class FloatingLift: ObservableObject {
+    static let shared = FloatingLift()
+    @Published private(set) var face: AnyView?
+    @Published private(set) var frame: CGRect = .null
+    @Published private(set) var pageShown = false
+
+    func show(_ newFace: AnyView?) { face = newFace }
+
+    func place(_ newFrame: CGRect) {
+        if frame != newFrame { frame = newFrame }
+    }
+
+    func setPageShown(_ shown: Bool) {
+        if pageShown != shown { pageShown = shown }
+    }
+}
+
+struct FloatingLiftLayer: ViewModifier {
+    let blocked: Bool
+    @ObservedObject private var lift = FloatingLift.shared
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            GeometryReader { geo in
+                let origin = geo.frame(in: .global).origin
+                if !blocked, lift.pageShown, let face = lift.face, !lift.frame.isNull {
+                    face
+                        .frame(width: lift.frame.width, height: lift.frame.height)
+                        .position(x: lift.frame.midX - origin.x, y: lift.frame.midY - origin.y)
+                }
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+private struct FloatingLiftShownProbe: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Probe { Probe() }
+    func updateUIViewController(_ controller: Probe, context: Context) {}
+
+    final class Probe: UIViewController {
+        override func loadView() {
+            view = UIView()
+            view.isUserInteractionEnabled = false
+        }
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            FloatingLift.shared.setPageShown(true)
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            FloatingLift.shared.setPageShown(false)
+        }
     }
 }
 
