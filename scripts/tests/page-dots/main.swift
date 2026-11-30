@@ -65,6 +65,50 @@ let morphing = CGRect(x: (circle.minX + settled.minX) / 2, y: 640, width: bar.ma
 let midMorph = PageDotsPlacement.spot(container: pager, lane: lane, button: morphing)
 check(abs(midMorph.degrees - 45) < 0.5, "halfway from circle to pill the dots are turned halfway (got \(midMorph.degrees))")
 
+let upright390 = CGRect(x: 0, y: 0, width: 390, height: 844)
+let liveLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
+func onPixels(_ v: CGFloat) -> CGFloat { (v * 3).rounded() / 3 }
+
+func shownButton(morph t: CGFloat, push: CGFloat) -> CGRect {
+    let row = liveLane.maxX - liveLane.minX - push
+    let label = 40 + (max(40, row - 28) - 40) * t
+    let padding = 8 + 6 * t
+    let width = onPixels(label + 2 * padding)
+    let height = onPixels(max(20.333, 40 * (1 - t)) + 2 * padding)
+    return CGRect(x: liveLane.maxX - width, y: liveLane.maxY - height, width: width, height: height)
+}
+
+func settle(morph t: CGFloat, count: Int) -> (rounds: Int?, dotsRight: CGFloat?, button: CGRect) {
+    var dotsRight: CGFloat?
+    var button = CGRect.null
+    for round in 0..<50 {
+        button = shownButton(morph: t, push: PageDotsPlacement.push(pillMaxX: dotsRight, laneMinX: liveLane.minX))
+        let seen = PageDotsPlacement.dotsButton(measured: button, morph: t, lane: liveLane)
+        let spot = PageDotsPlacement.spot(container: upright390, lane: liveLane, button: seen)
+        let box = PageDotsPlacement.turnedBounds(PageDotsPlacement.pillSize(count: count), degrees: spot.degrees)
+        let next: CGFloat? = spot.degrees > 0 ? spot.center.x + box.width / 2 : nil
+        if next == dotsRight { return (round, dotsRight, button) }
+        dotsRight = next
+    }
+    return (nil, dotsRight, button)
+}
+
+for count in Set([2, 3, HomePage.shown.count]).sorted() {
+    var restless: [Int] = []
+    var covered: [Int] = []
+    for step in 0...10000 {
+        let result = settle(morph: CGFloat(step) / 10000, count: count)
+        if result.rounds.map({ $0 > 1 }) ?? true { restless.append(step) }
+        else if let right = result.dotsRight, result.button.minX < right + PageDotsPlacement.gap - 0.5 { covered.append(step) }
+    }
+    check(restless.isEmpty, "\(count) dots: at every point of the swipe the dots and the button settle in one pass (\(restless.count) of 10001 points keep chasing each other, e.g. \(restless.prefix(3)))")
+    check(covered.isEmpty, "\(count) dots: the button never covers the dots mid-swipe (\(covered.count) points, e.g. \(covered.prefix(3)))")
+    let landed = settle(morph: 1, count: count)
+    check(landed.dotsRight.map { abs($0 - (liveLane.minX + 23)) < 0.5 } == true && abs(landed.button.minX - (liveLane.minX + PageDotsPlacement.besideRoom)) < 0.5, "\(count) dots: landing on Settings leaves the dots upright at the edge and the pill beside them")
+    let left = settle(morph: 0, count: count)
+    check(left.dotsRight == nil && left.button.width == left.button.height, "\(count) dots: landing back leaves the dots flat and the button a circle")
+}
+
 check(HomePage.shown.map { HomePage.floatingPill(on: $0) } == HomePage.shown.map { $0 == .settings ? 1 : 0 }, "only Settings turns the Favorites circle into the Import audio pill")
 check(HomePage.shown.firstIndex(of: .settings) == HomePage.shown.count - 1, "Settings is the last home page")
 
