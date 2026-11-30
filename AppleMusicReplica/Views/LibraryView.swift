@@ -181,6 +181,9 @@ struct LibraryView: View {
     private let downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var zoomGrid = AlbumZoomGrid()
+    #if DEBUG
+    @ObservedObject private var socialInbox = SocialInboxState.shared
+    #endif
 
     var body: some View {
         return NavigationStack {
@@ -197,19 +200,19 @@ struct LibraryView: View {
                     #if DEBUG
                     SocialView().modifier(fadesTitle)
                     #endif
-                case .inbox:
-                    #if DEBUG
-                    SocialInbox().modifier(fadesTitle)
-                    #endif
                 case .settings:
                     BackendSettingsView(embedded: true, importing: $importing)
                         .modifier(fadesTitle)
                 }
             }
-            .floatingMorphButton(morph, systemImage: FavoriteSymbol.state(true), label: "Favorites",
-                                 title: "Import audio", onCircle: { showFavorites = true }, onPill: { importing = true })
+            .floatingMorphButton(morph, systemImage: HomePage.floatingCircle(on: HomePage.shown[libraryPage]).symbol,
+                                 label: HomePage.floatingCircle(on: HomePage.shown[libraryPage]).label,
+                                 title: "Import audio", onCircle: tapCircle, onPill: { importing = true })
             .background(Color.black)
             .onChange(of: libraryPage) {
+                #if DEBUG
+                SocialInboxState.shared.close()
+                #endif
                 chrome.setHidden(false, duration: fadeSeconds)
                 morph.set(Self.pill(libraryPage, PagerProgress()))
                 pencil.set(Self.pencilShown(libraryPage, PagerProgress()))
@@ -254,7 +257,22 @@ struct LibraryView: View {
         .tint(nil)
     }
 
-    private static func pageTitle(_ index: Int) -> String { HomePage.shown[index].title }
+    private static func pageTitle(_ index: Int) -> String {
+        #if DEBUG
+        if HomePage.shown[index] == .social, SocialInboxState.shared.open { return "Inbox" }
+        #endif
+        return HomePage.shown[index].title
+    }
+
+    private func tapCircle() {
+        #if DEBUG
+        if HomePage.shown[libraryPage] == .social {
+            SocialInboxState.shared.toggle()
+            return
+        }
+        #endif
+        showFavorites = true
+    }
 
     private var libraryScroll: some View {
         ScrollView {

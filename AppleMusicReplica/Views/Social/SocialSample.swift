@@ -23,6 +23,7 @@ struct SocialSong: Identifiable, Hashable {
 struct SocialNote: Identifiable, Hashable {
     let person: SocialPerson
     let song: SocialSong
+    let time: String
     var id: String { person.id }
 }
 
@@ -36,6 +37,8 @@ struct SocialChatSummary: Identifiable, Hashable {
 enum SocialStamp: Hashable {
     case no
     case emoji(String)
+
+    static let picks: [SocialStamp] = [.no, .emoji("🧠⚡"), .emoji("🍔"), .emoji("🔥"), .emoji("😭"), .emoji("🫡"), .emoji("💀"), .emoji("🤝")]
 }
 
 struct SocialReaction: Identifiable, Hashable {
@@ -74,11 +77,12 @@ enum SocialSample {
     static let sos = SocialSong(title: "SOS Deluxe: Lana", artist: "SZA", colors: [Color(hex: 0x20223A), Color(hex: 0xD9A441)])
 
     static let notes = [
-        SocialNote(person: maya, song: birds),
-        SocialNote(person: jordan, song: notLikeUs),
-        SocialNote(person: sam, song: saturn),
-        SocialNote(person: ava, song: tooSweet),
-        SocialNote(person: priya, song: goodLuck),
+        SocialNote(person: priya, song: goodLuck, time: "Now"),
+        SocialNote(person: maya, song: birds, time: "2m"),
+        SocialNote(person: jordan, song: notLikeUs, time: "14m"),
+        SocialNote(person: sam, song: saturn, time: "1h"),
+        SocialNote(person: leo, song: espresso, time: "2h"),
+        SocialNote(person: ava, song: tooSweet, time: "3h"),
     ]
 
     static let chats = [

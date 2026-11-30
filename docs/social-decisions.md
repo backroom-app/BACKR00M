@@ -10,7 +10,8 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - Safety: no map or location, ever. Strangers can't message you. Follows need accepting.
 
 ## Pages
-- Swipe pages: Library → Social → Inbox → Settings. No inbox arrow and no extra toolbar buttons. The top bar holds only your profile picture.
+- Swipe pages: Library → Social → Settings (owner, Nov 29 night: Inbox is no longer a swipe page). No extra toolbar buttons. The top bar holds only your profile picture.
+- On Social the bottom-right floating circle is a bell (not Favorites). Tapping it is the only way into Inbox: Social slides down and Inbox comes down from above it, like a vertical page change (owner, Nov 29 night).
 - Swipe down on a page = search (Social: find friends; chats: search chats).
 
 ## Social page
@@ -44,10 +45,18 @@ Every Social chat reads this first and adds each new owner decision here the mom
 ## Approved for building (owner, Nov 29 night: "we're basically ready to put it on the device")
 - Approved as is: Social, Inbox, friends list, pick a reaction, landing in Inbox, chats, school page, artist listeners, podium.
 - Recap reveal is A, but hidden until tapped (cover face-down or blurred), then it lands with A's animation. Owner: A's landing is loved, but "it's not really a reveal".
-- Send buttons are a message icon, never the word "Send".
+- Send buttons are a message icon, never the word "Send". Superseded Nov 29 night: no send button, the keyboard's send key sends.
 - "Favorite" / "favorite for you" wording is just "Favorites".
 - Profile of someone you haven't added: no footer about listens and chat opening once you've added each other.
 - The listen row (heart + reply) stays behind the long-press menu and the reply sheet.
 - The reply sheet uses the big stamped reactions, not a small emoji row.
 - Big reactions go to Inbox only, never full size in the chat.
 - The recap keeps your sign (e.g. Night Owl), top 3 tracks and the top 5 artists podium (B).
+
+## Owner, first phone look (Nov 29 night)
+- The notes row scrolls sideways.
+- Notes are newest first, latest on the left. Tapping a note shows when they listened ("Now" or a time).
+- Every tappable thing gives press feedback. Holding a chat bubble lifts it with the system press and opens a menu.
+- No send button next to a text field: the keyboard's send key sends. (Replaces "message icon" for send.)
+- In a chat's top bar the person's name sits to the right of their picture, not under it.
+- Every element on Social, Inbox and chats responds to a tap; anything not built yet opens a simple placeholder, never nothing.
