@@ -209,10 +209,14 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     static func libraryTwin(for track: MediaItem, in library: [MediaItem]) -> MediaItem? {
-        guard let name = track.localFileURL?.lastPathComponent else { return nil }
-        return library.first { candidate in
-            guard let url = candidate.localFileURL else { return false }
-            return url.lastPathComponent == name && FileManager.default.fileExists(atPath: url.path)
+        let files = library.filter { $0.source.isLocalFile }
+        let found = LibraryTwin.matches(OfflineDownloadManager.twinSong(track),
+                                        in: files.map(OfflineDownloadManager.twinSong),
+                                        title: OfflineDownloadManager.sanitizedDownloadTitle,
+                                        version: OfflineDownloadManager.versionNumber,
+                                        editionKey: AlbumEditionKey.key)
+        return found.lazy.map { files[$0] }.first { candidate in
+            candidate.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } == true
         }
     }
 
@@ -334,6 +338,8 @@ final class PlaybackCoordinator: ObservableObject {
         }
         if case .localFile(let url) = track.source,
            !FileManager.default.fileExists(atPath: url.path) {
+            await MediaLibrary.shared.ready()
+            guard myGen == playGeneration else { return }
             if let twin = Self.libraryTwin(for: track, in: LocalSearchIndex.shared.songs) {
                 queue = queue.map { $0.id == track.id ? twin : $0 }
                 listOrder = listOrder.map { $0.id == track.id ? twin : $0 }

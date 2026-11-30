@@ -199,6 +199,48 @@ enum AlbumEditions {
     }
 }
 
+enum LibraryTwin {
+    struct Song {
+        let title: String
+        let artists: [String]
+        var album: String? = nil
+        var fileName: String? = nil
+    }
+
+    static func matches(_ wanted: Song, in songs: [Song], title: (String) -> String,
+                        version: (String) -> Int, editionKey: (String) -> String) -> [Int] {
+        let same = sameSong(wanted, in: songs, title: title, version: version, editionKey: editionKey)
+        let found = Set(same)
+        return same + songs.indices.filter {
+            !found.contains($0) && wanted.fileName != nil && songs[$0].fileName == wanted.fileName
+        }
+    }
+
+    static func sameSong(_ wanted: Song, in songs: [Song], title: (String) -> String,
+                         version: (String) -> Int, editionKey: (String) -> String) -> [Int] {
+        let artists = Set(wanted.artists.map(name).filter { !$0.isEmpty })
+        let wantedTitle = name(title(wanted.title))
+        guard !artists.isEmpty, !wantedTitle.isEmpty else { return [] }
+        let wantedVersion = version(wanted.title)
+        let wantedAlbum = name(wanted.album ?? "")
+        var sameAlbum: [Int] = []
+        var elsewhere: [Int] = []
+        for (index, song) in songs.enumerated() {
+            guard song.artists.contains(where: { artists.contains(name($0)) }),
+                  name(title(song.title)) == wantedTitle,
+                  !RecordingPick.otherEdition(wanted.album, song.album, editionKey: editionKey) else { continue }
+            let number = version(song.title)
+            if wantedVersion > 0, number > 0, number != wantedVersion { continue }
+            if name(song.album ?? "") == wantedAlbum { sameAlbum.append(index) } else { elsewhere.append(index) }
+        }
+        return sameAlbum + elsewhere
+    }
+
+    private static func name(_ raw: String) -> String {
+        CatalogMerge.folded(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
 enum RecordingPick {
     static let rulesVersion = 5
     static let lengthSlack: TimeInterval = 2

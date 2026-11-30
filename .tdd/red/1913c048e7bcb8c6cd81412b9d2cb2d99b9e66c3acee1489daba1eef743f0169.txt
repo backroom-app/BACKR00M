@@ -1,0 +1,9 @@
+test: scripts/tests/library-twin.test.sh
+time: 2026-11-30T15:30:57Z
+head: 1b251a1f7657b29532eb4371e6ce3a0999a8e58b
+exit: 1
+failure:
+FAIL: a renamed file is found by title and artist
+FAIL: a moved file on another album is found, whatever the capitals
+FAIL: the copy on the same album comes first
+FAIL: the same song comes before another song that reuses the old file name

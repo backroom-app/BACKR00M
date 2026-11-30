@@ -903,33 +903,15 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     nonisolated static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {
-        let wantTitle = sanitizedDownloadTitle(item.title)
-            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-        let rawArtists: [String?] = [item.artistName, item.albumArtistName]
-        let wantArtists = Set(rawArtists.compactMap { $0 }.map { name in
-            name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }.filter { !$0.isEmpty })
-        guard !wantTitle.isEmpty else { return nil }
-        let wantVersion = versionNumber(item.title)
-        for album in albums {
-            for local in album.tracks {
-                guard case .localFile(let url) = local.source else { continue }
-                let localTitle = sanitizedDownloadTitle(local.title)
-                    .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-                guard localTitle == wantTitle,
-                      !RecordingPick.otherEdition(item.albumTitle, local.albumTitle,
-                                                  editionKey: AlbumEditionKey.key) else { continue }
-                let localVersion = versionNumber(local.title)
-                if wantVersion > 0, localVersion > 0, wantVersion != localVersion { continue }
-                if wantArtists.isEmpty { return url }
-                let localArtists = [local.artistName, local.albumArtistName].compactMap { $0 }
-                    .map { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-                        .trimmingCharacters(in: .whitespacesAndNewlines) }
-                if localArtists.contains(where: { wantArtists.contains($0) }) { return url }
-            }
-        }
-        return nil
+        let songs = albums.flatMap(\.tracks).filter { $0.source.isLocalFile }
+        let found = LibraryTwin.sameSong(twinSong(item), in: songs.map(twinSong), title: sanitizedDownloadTitle,
+                                         version: versionNumber, editionKey: AlbumEditionKey.key)
+        return found.first.flatMap { songs[$0].localFileURL }
+    }
+
+    nonisolated static func twinSong(_ item: MediaItem) -> LibraryTwin.Song {
+        LibraryTwin.Song(title: item.title, artists: [item.artistName, item.albumArtistName].compactMap { $0 },
+                         album: item.albumTitle, fileName: item.localFileURL?.lastPathComponent)
     }
 
     private static nonisolated(unsafe) let bracketVersionMarker = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: [])
