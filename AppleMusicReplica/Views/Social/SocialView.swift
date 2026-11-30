@@ -1,85 +1,76 @@
+#if DEBUG
 import SwiftUI
 
-#if DEBUG
 struct SocialView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SocialSection(title: "Listening Now", items: SocialSample.listening)
-                SocialSection(title: "Inbox", items: SocialSample.inbox)
-                SocialSection(title: "Activity", items: SocialSample.activity)
-                SocialSection(title: "Communities", items: SocialSample.communities)
-            }
-        }
-        .background(Color.black)
-    }
-}
-
-struct SocialSection: View {
-    let title: String
-    let items: [SocialItem]
-
-    var body: some View {
-        LibrarySeeAllHeader(title: title) { SocialSeeAll(title: title, items: items) }
-        SocialGrid(items: Array(items.prefix(LibraryHomeShelf.gridItems)))
-    }
-}
-
-struct SocialSeeAll: View {
-    let title: String
-    let items: [SocialItem]
-
-    var body: some View {
-        ScrollView {
-            SocialGrid(items: items)
-                .padding(.top, TileGrid.rowGap)
-        }
-        .background(Color.black)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .usesToolbarBackgroundSetting()
-        .preferredColorScheme(.dark)
-    }
-}
-
-struct SocialGrid: View {
-    let items: [SocialItem]
-
-    var body: some View {
-        let side = TileGrid.side()
-        TileGridView {
-            ForEach(items) { item in
-                NavigationLink { SocialItemPage(item: item) } label: {
-                    GridTile(title: item.title, subtitle: item.subtitle, side: side, round: item.art.isRound) {
-                        SocialArtView(art: item.art, side: side)
-                    }
-                    .frame(width: side, alignment: .leading)
+                SocialNotesRow(notes: SocialSample.notes)
+                LazyVStack(spacing: 0) {
+                    ForEach(SocialSample.chats) { SocialChatRow(chat: $0) }
                 }
-                .buttonStyle(.plain)
-                .contextMenu { SocialMenu(item: item) }
-                .plainMenuTint()
+                .padding(.top, 8)
             }
+        }
+        .background(Color.black)
+    }
+}
+
+struct SocialNotesRow: View {
+    let notes: [SocialNote]
+    static let side: CGFloat = 84
+    static let avatar: CGFloat = 32
+    static let hang: CGFloat = 10
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: TileGrid.columnGap) {
+                ForEach(notes) { note in
+                    GridTile(title: note.song.title, subtitle: note.song.artist, side: Self.side) {
+                        SocialCover(song: note.song, side: Self.side)
+                            .overlay(alignment: .bottomLeading) {
+                                SocialAvatar(person: note.person, side: Self.avatar)
+                                    .padding(2)
+                                    .background(Circle().fill(.black))
+                                    .padding(.leading, 4)
+                                    .alignmentGuide(.bottom) { $0[.bottom] - Self.hang }
+                            }
+                            .padding(.bottom, Self.hang)
+                    }
+                    .frame(width: Self.side, alignment: .leading)
+                }
+            }
+            .padding(.horizontal, TileGrid.inset)
+            .padding(.vertical, 8)
         }
     }
 }
 
-struct SocialMenu: View {
-    let item: SocialItem
+struct SocialChatRow: View {
+    let chat: SocialChatSummary
 
     var body: some View {
-        if let song = item.song {
-            Button {} label: { Label(item.playable ? "Play" : "Preview", systemImage: "play") }
-            if item.playable {
-                Button {} label: { Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") }
+        HStack(spacing: 12) {
+            SocialAvatar(person: chat.person, side: 52)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(chat.person.name)
+                    .font(.body)
+                    .foregroundStyle(.white)
+                Text(chat.preview)
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
             }
-            Button {} label: { Label("Go to Album", systemImage: "square.stack") }
-            Button { ShareKit.present([ShareText.card(song.title, song.artist)]) } label: {
-                Label("Share…", systemImage: "square.and.arrow.up")
-            }
+            Spacer(minLength: 8)
+            Text(chat.time)
+                .font(.footnote)
+                .foregroundStyle(Palette.secondaryText)
+                .frame(maxHeight: .infinity, alignment: .top)
         }
-        if let person = item.person {
-            Button {} label: { Label("Message \(person.name)", systemImage: "message") }
-        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, TileGrid.inset)
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
     }
 }
 #endif
