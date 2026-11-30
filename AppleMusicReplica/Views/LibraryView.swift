@@ -141,6 +141,51 @@ private struct LibraryImportErrorText: View {
     }
 }
 
+@MainActor
+private final class HomeCircleSwipe: ObservableObject {
+    @Published private(set) var fade = FloatingCircleFade(from: .library, to: .library, share: 0)
+
+    func follow(_ page: Int, _ progress: PagerProgress) {
+        let next = HomePage.floatingFade(on: HomePage.shown[page], toward: progress.neighbor.map { HomePage.shown[$0] },
+                                         fraction: Double(progress.fraction))
+        if fade != next { fade = next }
+    }
+}
+
+private struct HomeCircleIcon: View {
+    @ObservedObject var swipe: HomeCircleSwipe
+    #if DEBUG
+    @ObservedObject private var inbox = SocialInboxState.shared
+    #endif
+
+    var body: some View {
+        ZStack {
+            face(swipe.fade.from).opacity(1 - swipe.fade.share)
+            face(swipe.fade.to).opacity(swipe.fade.share)
+        }
+    }
+
+    private var unread: Int {
+        #if DEBUG
+        inbox.unread
+        #else
+        0
+        #endif
+    }
+
+    private func face(_ page: HomePage) -> some View {
+        let circle = HomePage.floatingCircle(on: page, favorites: !LibraryState.shared.favorites.isEmpty, unread: unread)
+        return HStack(spacing: 1) {
+            Image(systemName: circle.symbol)
+            if circle.count > 0 {
+                Text("\(circle.count)")
+                    .font(.caption2.weight(.bold))
+                    .monospacedDigit()
+            }
+        }
+    }
+}
+
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
@@ -189,6 +234,7 @@ struct LibraryView: View {
         return NavigationStack {
             SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onProgress: { progress in
                 morph.set(Self.pill(libraryPage, progress))
+                circle.follow(libraryPage, progress)
                 pencil.set(Self.pencilShown(libraryPage, progress))
             }, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
@@ -205,16 +251,18 @@ struct LibraryView: View {
                         .modifier(fadesTitle)
                 }
             }
-            .floatingMorphButton(morph, systemImage: HomePage.floatingCircle(on: HomePage.shown[libraryPage]).symbol,
-                                 label: HomePage.floatingCircle(on: HomePage.shown[libraryPage]).label,
-                                 title: "Import audio", onCircle: tapCircle, onPill: { importing = true })
+            .floatingMorphButton(morph, label: HomePage.floatingCircle(on: HomePage.shown[libraryPage], favorites: false, unread: 0).label,
+                                 title: "Import audio", onCircle: tapCircle, onPill: { importing = true }) {
+                HomeCircleIcon(swipe: circle)
+            }
             .background(Color.black)
-            .onChange(of: libraryPage) {
+            .onChange(of: libraryPage, initial: true) {
                 #if DEBUG
                 SocialInboxState.shared.close()
                 #endif
                 chrome.setHidden(false, duration: fadeSeconds)
                 morph.set(Self.pill(libraryPage, PagerProgress()))
+                circle.follow(libraryPage, PagerProgress())
                 pencil.set(Self.pencilShown(libraryPage, PagerProgress()))
             }
             .modifier(LibraryJumpDestination())
@@ -298,6 +346,7 @@ struct LibraryView: View {
     @State private var showFavorites = false
     @State private var importing = false
     @StateObject private var morph = FloatingMorph()
+    @StateObject private var circle = HomeCircleSwipe()
 
     @StateObject private var pencil = FloatingMorph(1)
 

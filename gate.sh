@@ -73,6 +73,7 @@ scripts/tests-no-live-signin.sh || exit 1
 scripts/tests/search-glass.test.sh || exit 1
 scripts/tests/search-swipe.test.sh || exit 1
 scripts/tests/page-dots.test.sh || exit 1
+scripts/tests/floating-circle.test.sh || exit 1
 scripts/tests/bottom-stack.test.sh || exit 1
 scripts/floating-row-one-layout.sh || exit 1
 scripts/tests/floating-row-one-layout.test.sh || exit 1
