@@ -152,11 +152,21 @@ private final class HomeCircleSwipe: ObservableObject {
     }
 }
 
+@MainActor
+final class HomeUnread: ObservableObject {
+    static let shared = HomeUnread()
+    @Published private(set) var count = 0
+
+    private init() {
+        #if DEBUG
+        SocialInboxState.shared.$unread.assign(to: &$count)
+        #endif
+    }
+}
+
 private struct HomeCircleIcon: View {
     @ObservedObject var swipe: HomeCircleSwipe
-    #if DEBUG
-    @ObservedObject private var inbox = SocialInboxState.shared
-    #endif
+    @ObservedObject private var unread = HomeUnread.shared
 
     var body: some View {
         ZStack {
@@ -165,16 +175,8 @@ private struct HomeCircleIcon: View {
         }
     }
 
-    private var unread: Int {
-        #if DEBUG
-        inbox.unread
-        #else
-        0
-        #endif
-    }
-
     private func face(_ page: HomePage) -> some View {
-        let circle = HomePage.floatingCircle(on: page, favorites: !LibraryState.shared.favorites.isEmpty, unread: unread)
+        let circle = HomePage.floatingCircle(on: page, favorites: LibraryState.shared.favorites.count, unread: unread.count)
         return HStack(spacing: 1) {
             Image(systemName: circle.symbol)
             if circle.count > 0 {
@@ -251,7 +253,7 @@ struct LibraryView: View {
                         .modifier(fadesTitle)
                 }
             }
-            .floatingMorphButton(morph, label: HomePage.floatingCircle(on: HomePage.shown[libraryPage], favorites: false, unread: 0).label,
+            .floatingMorphButton(morph, label: HomePage.floatingCircle(on: HomePage.shown[libraryPage], favorites: 0, unread: 0).label,
                                  title: "Import audio", onCircle: tapCircle, onPill: { importing = true }) {
                 HomeCircleIcon(swipe: circle)
             }

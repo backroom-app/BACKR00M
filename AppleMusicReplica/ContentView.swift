@@ -34,6 +34,7 @@ enum AppTab: Hashable {
 struct ContentView: View {
     /// Tab, Now Playing and search text live in the router so the guided tour can drive them.
     @ObservedObject private var router = AppRouter.shared
+    @ObservedObject private var unread = HomeUnread.shared
     /// `-AMR-autoalbum <substring>`: presents that album on launch and writes a
     /// snapshot, so an album page can be captured and measured without anyone
     /// tapping the camera or navigating to it. Never set without the launch
@@ -158,6 +159,7 @@ struct ContentView: View {
                 LibraryView()
                     .tint(.white)
             }
+            .badge(unread.count)
 
             Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
                 CreateView()
