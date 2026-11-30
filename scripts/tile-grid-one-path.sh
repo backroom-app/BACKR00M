@@ -13,3 +13,13 @@ if [[ -n "$moving" ]]; then
   print -r -- "Grid tile names never scroll: they run to the art's edge and truncate (TileLabel in StatsLook.swift), with no room held back for a badge that isn't showing."
   print -r -- "$moving"; exit 1
 fi
+dots=$(grep -nE 'truncationMode' "$root/Views/StatsLook.swift" 2>/dev/null)
+if [[ -n "$dots" ]]; then
+  print -r -- "Grid tile names never end in dots: long names fade out at the art's edge (TileLabel with TrailingFade)."
+  print -r -- "$dots"; exit 1
+fi
+fades=$(grep -rnE 'LinearGradient\(colors: \[\.black, \.clear\], startPoint: \.leading' "$root/Views" --include='*.swift' 2>/dev/null | grep -vE '/(TrailingFade\.swift|MCUI/)')
+if [[ -n "$fades" ]]; then
+  print -r -- "The right-edge text fade is the shared TrailingFade (Views/TrailingFade.swift)."
+  print -r -- "$fades"; exit 1
+fi

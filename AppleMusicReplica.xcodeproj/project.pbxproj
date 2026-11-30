@@ -265,6 +265,7 @@
 		97335019253C9A36BEC8173F /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 973799A401D9151923DFDCCB /* FavoritesStore.swift */; };
 		9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1429E13B6B6AA5F93E8433E6 /* TrackerRules.swift */; };
 		978E7F786BDAA12C7D7945CF /* MCUIHostedViewControllerContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B659FF7D85785E7C996AE303 /* MCUIHostedViewControllerContainer.swift */; };
+		98563354117FA683BB87E50D /* TrailingFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B25D04A053526C32EEBD62E /* TrailingFade.swift */; };
 		98D53637F92FC55BFFFBA5B7 /* StorageBreakdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FAC015132B4B554BD820223 /* StorageBreakdown.swift */; };
 		98D702B9BEFB54471193512B /* TrackerKit in Frameworks */ = {isa = PBXBuildFile; productRef = F493F3C2E0BED2325BDE8C8B /* TrackerKit */; };
 		9A60E0CAF6393B822BCFD323 /* MCUICustomArtworkBackgroundLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BB38EEC4A44EA7DE2A20C0 /* MCUICustomArtworkBackgroundLayer.swift */; };
@@ -684,6 +685,7 @@
 		8A684376D443FB0E015E810E /* MCUIMiniPlayerAccessoryID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIMiniPlayerAccessoryID.swift; sourceTree = "<group>"; };
 		8AD4ACF47EC3130ED5868AF3 /* AlbumZoomPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumZoomPush.swift; sourceTree = "<group>"; };
 		8B0802C69E93D64014BB9744 /* LibraryFirstScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFirstScreen.swift; sourceTree = "<group>"; };
+		8B25D04A053526C32EEBD62E /* TrailingFade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailingFade.swift; sourceTree = "<group>"; };
 		8B6070F1AEBABECA8690877B /* SGRPreviewTint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SGRPreviewTint.swift; sourceTree = "<group>"; };
 		8C7B0FB1E20C418B39F5C6D6 /* PlaylistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistStore.swift; sourceTree = "<group>"; };
 		8CF43D0692B7DB93B1F119C1 /* PlainReason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlainReason.swift; sourceTree = "<group>"; };
@@ -1054,6 +1056,7 @@
 				1FE05A94AC9E58692B300A51 /* TouchLog.swift */,
 				53C408719628A8A507817EB9 /* Tour.swift */,
 				8141A25345A816955434B341 /* TrackInfoPopoverView.swift */,
+				8B25D04A053526C32EEBD62E /* TrailingFade.swift */,
 				4A28B209D28261623D60D886 /* UniversalButton.swift */,
 				9B999EA9A6332DE34513025A /* MCUI */,
 				062607E966CA50EA507FBADF /* MCUIHost */,
@@ -2035,6 +2038,7 @@
 				F8EACFFF3AF120A6D8E4D1E8 /* TrackOrder.swift in Sources */,
 				43AB64F20FC53BE42D5E6A14 /* TrackerRules+Text.swift in Sources */,
 				9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */,
+				98563354117FA683BB87E50D /* TrailingFade.swift in Sources */,
 				90E5C259384D8225D3AAF1E9 /* TrimManagerView.swift in Sources */,
 				C402084CD43712B1BF216C29 /* UniversalButton.swift in Sources */,
 				7A081D4433AE08CC65FAAEDE /* VersionedMemo.swift in Sources */,

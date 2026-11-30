@@ -172,14 +172,21 @@ struct TileLabel: View {
     let font: Font
     let color: Color
     var alignment: Alignment = .leading
+    @State private var room: CGFloat = 0
+    @State private var natural: CGFloat = 0
+
+    private var overflows: Bool { natural > room + 0.5 }
 
     var body: some View {
         Text(text)
             .font(font)
             .foregroundStyle(color)
             .lineLimit(1)
-            .truncationMode(.tail)
-            .frame(maxWidth: .infinity, alignment: alignment)
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { natural = $0 }
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: overflows ? .leading : alignment)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
+            .mask { TrailingFade(width: overflows ? 16 : 0) }
     }
 }
 

@@ -2157,13 +2157,9 @@ struct MarqueeText: View {
         // clip window extends LEFT past the layout slot to the screen edge:
         // mask is wider than the frame, right-aligned so it reaches -restInset
         .mask(alignment: .trailing) {
-            HStack(spacing: 0) {
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
-                    // +1: a title that only just fits still fades on Apple's (measured).
-                    .frame(width: textWidth + 1 > visibleWidth ? edgeFade : 0)
-            }
-            .frame(width: visibleWidth + restInset)
+            // +1: a title that only just fits still fades on Apple's (measured).
+            TrailingFade(width: textWidth + 1 > visibleWidth ? edgeFade : 0)
+                .frame(width: visibleWidth + restInset)
         }
         .onAppear { restart() }
         .onChange(of: text) { _ in offset = 0; restart() }
