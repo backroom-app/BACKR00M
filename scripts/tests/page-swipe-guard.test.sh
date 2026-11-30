@@ -11,7 +11,7 @@ probe_run scripts/page-swipe-one-path.sh ZZSwipeAreaProbe.swift 'struct P: View 
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a page swipe that only listens on the page itself"; exit 1 }
 probe_run scripts/page-swipe-one-path.sh ../Views/SwipePager.swift "$(cat AppleMusicReplica/Views/SwipePager.swift; print 'func zz(_ drag: inout PageSwipeDrag) { _ = drag.ended(velocity: 0, index: 0, count: 2) }')"
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a pager animating its page by hand"; exit 1 }
-probe_run scripts/page-swipe-one-path.sh RadioView.swift "$(cat AppleMusicReplica/Views/RadioView.swift; print 'struct ZZ: View { @State private var drag = PageSwipeDrag(); var body: some View { Color.red.offset(x: drag.dragX) } }')"
+probe_run scripts/page-swipe-one-path.sh Stats/RadioView.swift "$(cat AppleMusicReplica/Views/Stats/RadioView.swift; print 'struct ZZ: View { @State private var drag = PageSwipeDrag(); var body: some View { Color.red.offset(x: drag.dragX) } }')"
 [[ $code -ne 0 ]] || { print "page-swipe guard let a page keep its drag in the view (every finger move rebuilds the pages)"; exit 1 }
 probe_run scripts/page-swipe-one-path.sh ZZSwipePanProbe.swift 'final class P: NSObject { @objc func handle(_ pan: UIPanGestureRecognizer) { let moved = pan.translation(in: pan.view); if moved.x > 60 { next() } } }'
 [[ $code -ne 0 ]] || { print "page-swipe guard missed a hand-made UIKit pan swipe"; exit 1 }
