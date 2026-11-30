@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 enum BottomStack {
     struct Lane: Equatable {
@@ -13,11 +14,32 @@ enum BottomStack {
         var bottom: CGFloat
     }
 
-    struct Rest: Equatable {
+    struct Rest: Equatable, Codable {
         var minX: CGFloat
         var maxX: CGFloat
         var gap: CGFloat
         var screenWidth: CGFloat
+    }
+
+    struct Memory {
+        private var rests: [Rest]
+        private let save: (Data) -> Void
+
+        init(saved: Data?, save: @escaping (Data) -> Void) {
+            rests = saved.flatMap { try? JSONDecoder().decode([Rest].self, from: $0) } ?? []
+            self.save = save
+        }
+
+        func rest(width: CGFloat) -> Rest? {
+            rests.first { $0.screenWidth == width }
+        }
+
+        mutating func see(_ seen: Rest?) {
+            guard let seen, rest(width: seen.screenWidth) != seen else { return }
+            rests.removeAll { $0.screenWidth == seen.screenWidth }
+            rests.append(seen)
+            if let data = try? JSONEncoder().encode(rests) { save(data) }
+        }
     }
 
     static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {
