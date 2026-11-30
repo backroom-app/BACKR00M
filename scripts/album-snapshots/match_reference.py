@@ -12,7 +12,7 @@ reference = Path(sys.argv[1])
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 ref = Image.open(reference).convert('RGB')
-source = (w.ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
+source = (w.ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
 session = w.CaptureSession()
 parameters = {}
 history = []
