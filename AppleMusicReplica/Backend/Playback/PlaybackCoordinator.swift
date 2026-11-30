@@ -86,6 +86,8 @@ final class PlaybackCoordinator: ObservableObject {
 
     var streamResolver: (@MainActor (MediaItem) async throws -> URL)?
 
+    var streamGaveUp: (@MainActor (MediaItem) -> Void)?
+
     var animatedArtworkProvider: (@MainActor (PlaybackCoordinator, MediaItem) -> MPMediaItemAnimatedArtwork?)?
 
     var onPlaybackStarted: (@MainActor (PlaybackCoordinator, MediaItem) -> Void)?
@@ -920,6 +922,7 @@ final class PlaybackCoordinator: ObservableObject {
                              guard let self else { return }
                              Self.log.error("Stream of \"\(track.title, privacy: .private)\" died: \(String(describing: error), privacy: .public)")
                              ModuleRegistry.shared.streamLinkFailed(link)
+                             self.streamGaveUp?(track)
                              self.preloaded = self.preloaded.filter { $0.value.url != link }
                              let superseded = generation != self.playGeneration
                              self.dropEngine()

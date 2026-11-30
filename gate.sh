@@ -73,6 +73,7 @@ scripts/tests/lyric-pick.test.sh || exit 1
 scripts/tests/lyric-retry.test.sh || exit 1
 scripts/tests/lyric-late.test.sh || exit 1
 scripts/tests/dead-link.test.sh || exit 1
+scripts/tests/saved-match.test.sh || exit 1
 scripts/tests/catalog-identity.test.sh || exit 1
 scripts/tests/social-friends.test.sh || exit 1
 scripts/tests/library-twin.test.sh || exit 1
