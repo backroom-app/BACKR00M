@@ -14,7 +14,7 @@ pans=$(find AppleMusicReplica -name '*.swift' -exec awk '
   match($0, /let [A-Za-z_][A-Za-z0-9_]* = [A-Za-z_][A-Za-z0-9_.]*\.translation\(in: /) { s = substr($0, RSTART + 4); sub(/ =.*/, "", s); names[FILENAME, s] = 1 }
   { for (k in names) { split(k, p, SUBSEP); if (p[1] == FILENAME && index($0, p[2] ".x")) { print FILENAME ":" FNR; break } } }
 ' {} +)
-sideways=$({ grep -rnE 'translation\.width|translation\(in: [^)]*\)\.x|predictedEndTranslation\.width' AppleMusicReplica --include='*.swift' | cut -d: -f1,2; print -r -- "$pans"; } | grep -vE '^AppleMusicReplica/Views/(RadioView|QueueListView|SearchView)\.swift:' | grep . | sort -u | while IFS=: read f l; do
+sideways=$({ grep -rnE 'translation\.width|translation\(in: [^)]*\)\.x|predictedEndTranslation\.width' AppleMusicReplica --include='*.swift' | cut -d: -f1,2; print -r -- "$pans"; } | grep -vE '^AppleMusicReplica/Views/(RadioView|NowPlaying/QueueListView|SearchView)\.swift:' | grep . | sort -u | while IFS=: read f l; do
   if [[ $f == AppleMusicReplica/Views/MCUIHost/MCUIMount.swift ]] && awk -v l="$l" '/^@MainActor final class MCUIMiniSwipe[: ]/ { s = NR } s && !e && NR > s && /^}/ { e = NR } END { exit !(s && l > s && (!e || l < e)) }' "$f"; then continue; fi
   grep -q 'PageSwipeLanding\.target(' "$f" || print -r -- "$f:$l"
 done)
