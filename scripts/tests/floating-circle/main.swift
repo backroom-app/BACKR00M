@@ -44,4 +44,6 @@ check(HomePage.floatingCircle(on: .library, favorites: 240, unread: 0).countText
 check(HomePage.floatingCircle(on: .social, favorites: 0, unread: 1500).countText == "99+", "a big notification count shows 99+")
 check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
 
+check(FloatingCircle.countText(1500) == "99+" && FloatingCircle.countText(0) == nil && FloatingCircle.countText(5) == "5", "the Library tab badge uses the same short count")
+
 exit(failed ? 1 : 0)
