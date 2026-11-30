@@ -36,45 +36,47 @@ struct SocialReactionCover: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        GeometryReader { geo in
-            let side = geo.size.width - TileGrid.inset * 2
-            VStack(spacing: 20) {
-                HStack(spacing: 10) {
-                    SocialAvatar(person: reaction.person, side: 30)
+        NavigationStack {
+            GeometryReader { geo in
+                let side = geo.size.width - TileGrid.inset * 2
+                VStack(spacing: 20) {
+                    Spacer(minLength: 0)
+                    Button { SocialPlay.play(reaction.song) } label: {
+                    SocialCover(song: reaction.song, side: side)
+                        .overlay { SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded)).scaleEffect(3) }
+                    }
+                    .buttonStyle(.plain)
+                    VStack(spacing: 2) {
+                        Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
+                        Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                    }
+                    Spacer(minLength: 0)
+                    Button("Reply") { replying = true }
+                        .buttonStyle(.universal)
+                }
+                .padding(.horizontal, TileGrid.inset)
+                .padding(.vertical, 12)
+            }
+            .background(Color.black)
+            .navigationBarTitleDisplayMode(.inline)
+            .hidesToolbarBackground()
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    SocialAvatar(person: reaction.person, side: TopBarSize.glass)
                         .opensProfile(reaction.person)
+                }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .principal) {
                     (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
                         .font(.subheadline)
                         .foregroundStyle(.white)
                         .opensProfile(reaction.person)
-                    Spacer(minLength: 0)
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Circle())
-                    }
-                    .glassEffect(.regular.interactive(), in: .circle)
-                    .accessibilityLabel("Close")
                 }
-                Spacer(minLength: 0)
-                Button { SocialPlay.play(reaction.song) } label: {
-                SocialCover(song: reaction.song, side: side)
-                    .overlay { SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded)).scaleEffect(3) }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .close) { dismiss() }
                 }
-                .buttonStyle(.plain)
-                VStack(spacing: 2) {
-                    Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
-                    Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
-                }
-                Spacer(minLength: 0)
-                Button("Reply") { replying = true }
-                    .buttonStyle(.universal)
             }
-            .padding(.horizontal, TileGrid.inset)
-            .padding(.vertical, 12)
         }
-        .background(Color.black)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $replying) { SocialReplySheet(person: reaction.person, song: reaction.song) }
     }
