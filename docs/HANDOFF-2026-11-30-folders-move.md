@@ -31,6 +31,7 @@ SP below = `/private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/ee5887d
 4. Compile with `SP/wt-build.sh` (don't run app-typecheck in the worktree: it shares the main build folder). About 3.4 GB disk free.
 5. Gate in the worktree: `git rev-parse create-backend > .tdd/checked` (so the test-first check covers the move commits), then run every gate.sh line except app-typecheck, one by one.
 6. Merge in the main folder: `git status --short` (only the xcuserstate and page-dots mode change expected, else stop and tell the relay). The merge touches page-dots.test.sh, so `chmod 644` it, `git merge --no-ff folders`, `chmod 755` it again. Then `./gate.sh`. If anything breaks: `git revert -m 1` the merge, don't patch.
+Relay (ab-66) said after the first handoff: `tab-bar-follows-page` already fails on `create-backend` (Social's SocialChatPage; Social fixes it on its own branch). A check that fails identically before and after the move is not ours: prove it by running it on the `create-backend` tip too. Every other check must pass. Don't weaken any check. The move changed that test's exempt paths, so compare its output.
 7. Report to the relay. Mention: other chats now rebase per parallel-during-move.md; untracked `scripts/tests/music-video-download.test.sh` (not ours) still names Backend/Local paths.
 
 ## Owner checks waiting
