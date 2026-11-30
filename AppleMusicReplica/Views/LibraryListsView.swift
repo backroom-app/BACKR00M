@@ -712,15 +712,11 @@ struct LocalArtistCatalogView: View {
         .usesToolbarBackgroundSetting()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showNewGroup = true } label: {
-                    Image(systemName: "plus")
-                }
-                .circularEllipsisChrome()
-                .accessibilityLabel("New Group")
+                TopBarButton(systemName: "plus", label: "New Group") { showNewGroup = true }
             }
             .usesToolbarBackgroundSetting()
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
+                TopBarMenu(systemName: "ellipsis", label: "More") {
                     Button {
                         openArtistPage = linkedArtist
                     } label: {
@@ -735,9 +731,6 @@ struct LocalArtistCatalogView: View {
                             Label("Delete Group", systemImage: "trash")
                         }
                     }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .circularEllipsisChrome()
                 }
                 .plainMenuTint()
             }

@@ -1,48 +1,5 @@
 import SwiftUI
 
-// MARK: - Toolbar chrome (iOS 27)
-//
-// The toolbar ellipsis rendered as a PILL on iOS 27. The system gives every
-// toolbar item a shared Liquid Glass background measured from the item's
-// CONTENT, and the ellipsis glyph is about 2:1, so the glass came out
-// stadium-shaped.
-//
-// The first attempt used `containerShape(Circle())`. That did NOT reshape it —
-// the shared background does not read that — and the owner confirmed on device
-// it was "still a pill".
-//
-// So we stop using the shared background for this button: it is hidden at each
-// call site (`.sharedBackgroundVisibility(.hidden)`) and the glass is drawn
-// HERE, on an explicit Circle, where the glyph can no longer dictate the shape.
-
-/// Circular toolbar chrome for the 3-dot button on every tab.
-///
-/// Usage goes on the toolbar item's content (the `Button`/`Menu`):
-/// ```
-/// ToolbarItem(placement: .topBarTrailing) {
-///     Button { showSettings = true } label: {
-///         Image(systemName: "ellipsis")
-///     }
-///     .circularEllipsisChrome()
-/// }
-/// ```
-extension View {
-    /// The traced button: 17pt semibold glyph inside a 44pt circle, white,
-    /// with the glass forced round.
-    func circularEllipsisChrome() -> some View {
-        self
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 44, height: 44)
-            .contentShape(Circle())
-            // Our own circular glass. `.interactive()` keeps the press
-            // response the old shared background provided. The call site MUST
-            // hide the system shared background, or this sits on top of a
-            // pill.
-            .glassEffect(.regular.interactive(), in: .circle)
-    }
-}
-
 /// Hiding the iOS 27 top-toolbar background is a mod setting, not code.
 ///
 /// Provenance of the layers involved (owner's timeline, verified):
@@ -171,8 +128,7 @@ extension ToolbarContent {
     /// Call it on each `ToolbarItem` so the setting covers every one of them:
     /// ```
     /// ToolbarItem(placement: .topBarTrailing) {
-    ///     Button { showSettings.toggle() } label: { Image(systemName: "ellipsis") }
-    ///         .circularEllipsisChrome()
+    ///     TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings.toggle() }
     /// }
     /// .usesToolbarBackgroundSetting()
     /// ```

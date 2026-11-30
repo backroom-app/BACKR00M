@@ -1,6 +1,3 @@
-AppleMusicReplica/Views/ArtistCatalogView.swift: .circularEllipsisChrome()
-AppleMusicReplica/Views/HomeExploreView.swift: .circularEllipsisChrome()
-AppleMusicReplica/Views/LibraryListsView.swift: .circularEllipsisChrome()
 AppleMusicReplica/Views/LyricsPane.swift: HeaderTrailingIcon(systemName: "arrow.clockwise") {
 AppleMusicReplica/Views/LyricsPane.swift: HeaderTrailingIcon(systemName: "paperclip") {
 AppleMusicReplica/Views/LyricsPane.swift: HeaderTrailingIcon(systemName: isStarred ? "star.fill" : "star", tint: .white) {

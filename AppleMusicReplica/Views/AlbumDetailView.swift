@@ -252,40 +252,17 @@ struct AlbumDetailView: View {
         // (traces 0231/0232). Both buttons ride one capsule of glass;
         // each keeps its own 44pt tap zone.
         if onShareAlbum != nil || !menuActions.isEmpty {
-            ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 0) {
-                    if let share = onShareAlbum {
-                        Button {
-                            share()
-                        } label: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Circle())
-                    }
-                    if !menuActions.isEmpty || deleteAlbumAction != nil || onDownloadAlbum != nil {
-                        // A regular system menu: `albumMenuContent` puts a
-                        // ControlGroup first, which is what renders the
-                        // Download/Favorite/Share row horizontally.
-                        Menu {
-                            LazyMenuItems { albumMenuContent }
-                        } label: {
-                            ellipsisGlyph
-                        }
-                        .foregroundStyle(.white)
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Circle())
-                        .plainMenuTint()
-                    }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let share = onShareAlbum {
+                    TopBarButton(systemName: "square.and.arrow.up", label: "Share", action: share)
                 }
-                .glassEffect(.regular.interactive(), in: .capsule)
+                if !menuActions.isEmpty || deleteAlbumAction != nil || onDownloadAlbum != nil {
+                    TopBarMenu(systemName: "ellipsis", label: "More") {
+                        LazyMenuItems { albumMenuContent }
+                    }
+                    .plainMenuTint()
+                }
             }
-            // The pill draws its own glass; the system shared background
-            // here has no override, so it would double-draw.
-            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -620,11 +597,6 @@ struct AlbumDetailView: View {
             OfflineDownloadManager.shared.cancel(ids: Set(songs.compactMap(\.sourceID)))
         }
         endAlbumDownload()
-    }
-
-    private var ellipsisGlyph: some View {
-        Image(systemName: "ellipsis")
-            .font(.system(size: 17, weight: .semibold))
     }
 
     private var deletePromptTitle: String {
@@ -1606,13 +1578,6 @@ struct AlbumDetailView: View {
         .padding(.top, 18)
     }
 
-    /// The row's trailing 3-dot Menu: trace gray #BABAC0 in a 44pt zone
-    /// with a 12.17pt trailing inset. Shared by numbered rows and the
-    /// popular block so the two can never drift apart.
-    private var dotsGray: Color {
-        Color(red: 186 / 255, green: 186 / 255, blue: 192 / 255)
-    }
-
     /// Mirrors the accessory HStack in `row(for:)`: dots ink (+28 past the
     /// row's 20pt pad), offline disc (+26) or progress ring (+36), duplicate
     /// badge (+38). Keep in step with that HStack.
@@ -1652,7 +1617,8 @@ struct AlbumDetailView: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(dotsGray)
+                    .foregroundStyle(Palette.rowDots)
+                    .blendMode(.plusLighter)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -1691,7 +1657,8 @@ struct AlbumDetailView: View {
                     HStack(spacing: 0) {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(dotsGray)
+                            .foregroundStyle(Palette.rowDots)
+                    .blendMode(.plusLighter)
                             .frame(width: 44, height: 44)
                         HStack(spacing: 6) {
                             Text(song.pending ? "" : song.title)
@@ -1832,6 +1799,7 @@ private struct SongRow: View {
                         Image(systemName: "tv.music.note")
                             .font(.system(size: 15))
                             .foregroundStyle(Palette.trackNumber)
+                            .blendMode(.plusLighter)
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
                     } else {
@@ -1840,7 +1808,8 @@ private struct SongRow: View {
                         // axes, i.e. the same glyph at a slightly larger size.
                         Text(song.unnumbered ? "" : "\(song.number)")
                             .font(.system(size: 15.33))
-                            .foregroundStyle(Color(red: 202 / 255, green: 202 / 255, blue: 202 / 255))
+                            .foregroundStyle(Palette.trackNumber)
+                            .blendMode(.plusLighter)
                     }
                 }
                 // 0.1, not 0.6: the digits measured +1.00 against Apple's
@@ -2030,16 +1999,6 @@ private struct LosslessGlyph: View {
     }
 }
 
-/// 11.33 x 11 rounded badge: a solid #AEAEAE square with the E KNOCKED OUT of
-/// it, not a black letter painted on top.
-///
-/// The reference's E is a hole — its pixels are the row's own backdrop (46,46,46
-/// behind our blurred cover, exactly the same value as the row beside the
-/// badge) while the square itself is a flat 174 on every row. Painting black
-/// only looked right because this album's backdrop is dark; on a light cover a
-/// black E would read as a second, wrong glyph. `destinationOut` erases the
-/// letter's alpha from the fill instead, so whatever is behind the row shows
-/// through the way Apple's does.
 struct ExplicitBadge: View {
     // 11.33 x 11.00: the reference badge's own ink. A 12pt frame
     // rasterised to 11.67 on both axes, so the chip read 0.67 tall.
@@ -2049,7 +2008,8 @@ struct ExplicitBadge: View {
     // 8.4, not 9.4: the reference's E inks 3.66 x 5.67, ours
     // 4.33 x 6.33 (0.67 over on both axes → 9.4 x 5.67/6.33).
     var fontSize: CGFloat = 8.4
-    var fill = Color(red: 174 / 255, green: 174 / 255, blue: 174 / 255)
+    var fill = Palette.trackNumber
+    var blend: BlendMode = .plusLighter
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius)
@@ -2064,6 +2024,7 @@ struct ExplicitBadge: View {
             // Keeps the punch inside the badge: without its own group the
             // erase would reach the row behind it.
             .compositingGroup()
+            .blendMode(blend)
     }
 }
 
