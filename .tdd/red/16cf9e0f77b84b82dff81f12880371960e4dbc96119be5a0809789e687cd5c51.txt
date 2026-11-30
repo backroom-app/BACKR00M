@@ -1,0 +1,6 @@
+test: scripts/tests/workflow-hooks.test.sh
+time: 2026-11-30T21:09:25Z
+head: 75a3097690f9f65c5115ef92545ad38b0d4d6039
+exit: 1
+failure:
+after-install: claimed a landed build for an install still running: {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "If that install succeeded, start your next message to the owner with: \"Build 4:09pm is on your phone (latest change: Builds write their commit and time after the app's info file is made, and phone installs are refused without that label).\" Then a numbered check list: for each change in this batch, where to go, what to tap, and what they should see. If the install failed, say so plainly instead."}}
