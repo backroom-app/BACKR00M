@@ -564,6 +564,7 @@ struct LyricsPane: View {
     private func load() async {
         guard let track else {
             lyrics = nil
+            loading = false
             return
         }
         lyrics = nil
@@ -572,9 +573,11 @@ struct LyricsPane: View {
         refreshing = false
         timingOffset = LyricsService.timingOffset(for: track.id)
         loading = true
-        defer { loading = false }
-        lyrics = await LyricsService.lyrics(for: track)
-        guard let resolved = lyrics else { return }
+        let found = await LyricsService.lyrics(for: track)
+        guard !Task.isCancelled else { return }
+        lyrics = found
+        loading = false
+        guard let resolved = found else { return }
         TouchLog.log("lyrics sheet lines=\(resolved.lines.count) timed=\(resolved.lines.filter { $0.time != nil }.count) meanings=\(resolved.lines.filter { $0.meaning != nil }.count)")
         // Meanings are a deliberate SECOND pass (Genius search + referents) and
         // never hold the lyrics hostage: they arrive when they arrive and
