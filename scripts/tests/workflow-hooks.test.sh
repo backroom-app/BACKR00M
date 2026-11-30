@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+export TMPDIR=$tmpdir
 fail=0
 t=$(mktemp -d)
 sid=test$$$RANDOM
@@ -77,16 +78,16 @@ done
 
 runs=(
   "scripts/sign-install.sh"
-  "cd /tmp/x && scripts/install-commit.sh abc123"
-  $'cd /tmp/x\nscripts/install-commit.sh'
-  "AMR_DD=/tmp/dd ./scripts/sign-install.sh 2>&1 | tail -20"
+  "cd $tmpdir/x && scripts/install-commit.sh abc123"
+  "cd $tmpdir/x"$'\nscripts/install-commit.sh'
+  "AMR_DD=$tmpdir/dd ./scripts/sign-install.sh 2>&1 | tail -20"
   'zsh "$clean/scripts/sign-install.sh"'
   "nohup scripts/install-commit.sh > log &"
   'bash -c "scripts/install-commit.sh"'
   "caffeinate -i scripts/install-commit.sh"
-  "/usr/bin/lockf -k -t 60 /tmp/some.lockfile scripts/sign-install.sh"
+  "/usr/bin/lockf -k -t 60 $tmpdir/some.lockfile scripts/sign-install.sh"
   "for i in 1; do scripts/sign-install.sh; done"
-  $'AMR_DD=/tmp/dd \\\n  scripts/sign-install.sh'
+  "AMR_DD=$tmpdir/dd "$'\\\n  scripts/sign-install.sh'
   "until scripts/sign-install.sh; do true; done"
   "while ! scripts/install-commit.sh; do true; done"
   "timeout 900 scripts/sign-install.sh"
@@ -103,5 +104,5 @@ done
 named=(${(f)"$(grep -lE 'sign-install|install-commit' hooks/*.py)"})
 [[ "$named" == "hooks/workflow_transcript.py" ]] || { print -r -- "install scripts are recognised only in hooks/workflow_transcript.py, also found in: $named"; fail=1 }
 
-rm -rf $t $tmpdir/amr-warned-$sid*(N) ${TMPDIR:-/tmp}/amr-warned-*$sid*(N)
+rm -rf $t
 exit $fail
