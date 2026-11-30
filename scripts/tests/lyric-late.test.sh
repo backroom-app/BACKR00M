@@ -9,7 +9,7 @@ swiftc -swift-version 6 -o "$out" \
   scripts/tests/lyric-late/main.swift 2>&1 || exit 1
 fail=0
 "$out" || fail=1
-grep -q 'turns\.next()' AppleMusicReplica/Views/LyricsPane.swift || { echo "FAIL a song change starts a new turn"; fail=1 }
-grep -q 'turns\.ask { await LyricsService\.candidates(for: track) }' AppleMusicReplica/Views/LyricsPane.swift || { echo "FAIL the refresh button drops a late answer"; fail=1 }
-grep -q 'turns\.ask { await LyricsService\.outcome(for: track) }' AppleMusicReplica/Views/LyricsPane.swift || { echo "FAIL unpinning drops a late answer"; fail=1 }
+grep -q 'turns\.next()' AppleMusicReplica/Views/Lyrics/LyricsPane.swift || { echo "FAIL a song change starts a new turn"; fail=1 }
+grep -q 'turns\.ask { await LyricsService\.candidates(for: track) }' AppleMusicReplica/Views/Lyrics/LyricsPane.swift || { echo "FAIL the refresh button drops a late answer"; fail=1 }
+grep -q 'turns\.ask { await LyricsService\.outcome(for: track) }' AppleMusicReplica/Views/Lyrics/LyricsPane.swift || { echo "FAIL unpinning drops a late answer"; fail=1 }
 exit $fail
