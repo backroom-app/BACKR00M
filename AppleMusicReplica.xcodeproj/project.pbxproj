@@ -20,6 +20,7 @@
 		0738E3051FBC7ECF3D4D6985 /* StreamedFavoriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE8CD7079A10272D8C2AC12 /* StreamedFavoriteTests.swift */; };
 		078C70C538B363379C2D272B /* StartPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B2396C52007F6FA23474084 /* StartPlayback.swift */; };
 		07A0A981508DF04F1DB4461D /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0247F502A1A933343075326B /* KeychainStoreTests.swift */; };
+		08316595DE3A4217F47CD1FD /* SocialRecapReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5751BA870CACB6D4977D08 /* SocialRecapReveal.swift */; };
 		0891588B3A6CE00A3499A5E1 /* AlbumPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE3FBE3F7C6709A05A7AF17 /* AlbumPresentation.swift */; };
 		08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D6D2693AEB3398966117F1D /* PreloadStore.swift */; };
 		0984BB60F19A692B06B77DD3 /* MCUIMarqueeParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504CBCB753272BAAA284EC25 /* MCUIMarqueeParts.swift */; };
@@ -878,6 +879,7 @@
 		F6B797722A14DE0ADB1AF25F /* NativeBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBackdrop.swift; sourceTree = "<group>"; };
 		F8F5D7F78AE8A6C7074625AA /* LastFMTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastFMTests.swift; sourceTree = "<group>"; };
 		FA52313C42D07429917FFDD2 /* ScrobbleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbleService.swift; sourceTree = "<group>"; };
+		FB5751BA870CACB6D4977D08 /* SocialRecapReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialRecapReveal.swift; sourceTree = "<group>"; };
 		FB6FAA985FE66FA2529E690D /* VitrineFluidClip.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineFluidClip.m; sourceTree = "<group>"; };
 		FBBAE1C4CEB965D137A71FD3 /* MCUIGradientBottomMask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIGradientBottomMask.swift; sourceTree = "<group>"; };
 		FC1273E75E1F9467C6408D08 /* ArtistPageFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistPageFixtureTests.swift; sourceTree = "<group>"; };
@@ -1245,6 +1247,7 @@
 				5E9CFD3222EE6333ADEABD18 /* SocialChatPage.swift */,
 				A7F77D1907E45AE9FCD87CF4 /* SocialInbox.swift */,
 				AEA050959A2A4BC7FE8B7AC1 /* SocialProfile.swift */,
+				FB5751BA870CACB6D4977D08 /* SocialRecapReveal.swift */,
 				67515018BC00A69645979862 /* SocialSample.swift */,
 				A606FB0047CC4B8A5BC3D2C6 /* SocialSettings.swift */,
 				B5B959DA6EF07D1E2B68FFF5 /* SocialView.swift */,
@@ -2018,6 +2021,7 @@
 				28D0BD30A4338A1F63A4E4F8 /* SocialChatPage.swift in Sources */,
 				5D035B47E3BDE1D1502FE133 /* SocialInbox.swift in Sources */,
 				D6B597F0DC9A1F34E0689287 /* SocialProfile.swift in Sources */,
+				08316595DE3A4217F47CD1FD /* SocialRecapReveal.swift in Sources */,
 				94015E851208A787E40F3564 /* SocialSample.swift in Sources */,
 				D0A64DC2441903E933610401 /* SocialSettings.swift in Sources */,
 				FA0BF041229C22DDD9A4A6FA /* SocialView.swift in Sources */,
