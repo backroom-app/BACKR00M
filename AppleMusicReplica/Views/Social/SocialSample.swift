@@ -1,134 +1,157 @@
 #if DEBUG
 import SwiftUI
 
+enum SocialReference {
+    static let stills = URL(string: "https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z")
+    static let decisions = "docs/social-decisions.md"
+}
+
 struct SocialPerson: Identifiable, Hashable {
     let name: String
-    let colors: [Color]
+    let color: Color
     var id: String { name }
+    var firstName: String { name.components(separatedBy: " ").first ?? name }
 }
 
-struct SocialSong: Hashable {
+struct SocialSong: Identifiable, Hashable {
     let title: String
     let artist: String
-    let album: String
     let colors: [Color]
+    var id: String { title }
 }
 
-enum SocialArt: Hashable {
-    case person(SocialPerson)
-    case cover([Color])
-    case mosaic([[Color]])
-
-    var isRound: Bool {
-        if case .person = self { return true }
-        return false
-    }
+struct SocialNote: Identifiable, Hashable {
+    let person: SocialPerson
+    let song: SocialSong
+    var id: String { person.id }
 }
 
-struct SocialComment: Identifiable, Hashable {
-    let id = UUID()
-    let name: String
-    let text: String
+struct SocialChatSummary: Identifiable, Hashable {
+    let person: SocialPerson
+    let preview: String
+    let time: String
+    var id: String { person.id }
 }
 
-struct SocialItem: Identifiable, Hashable {
-    let id: String
+enum SocialStamp: Hashable {
+    case no
+    case emoji(String)
+}
+
+struct SocialReaction: Identifiable, Hashable {
+    let person: SocialPerson
+    let song: SocialSong
+    let stamp: SocialStamp
+    let time: String
+    var id: String { person.id + song.id }
+}
+
+struct SocialReactionDay: Identifiable {
     let title: String
-    let subtitle: String
-    let art: SocialArt
-    var person: SocialPerson?
-    var song: SocialSong?
-    var note: String?
-    var playable = true
-    var comments: [SocialComment] = []
+    let reactions: [SocialReaction]
+    var id: String { title }
+}
+
+struct SocialRecap {
+    let days: String
+    let song: SocialSong
 }
 
 enum SocialSample {
-    static let maya = SocialPerson(name: "Maya", colors: [.orange, .yellow])
-    static let jordan = SocialPerson(name: "Jordan", colors: [.cyan, .blue])
-    static let rico = SocialPerson(name: "Rico", colors: [.green, .mint])
-    static let sam = SocialPerson(name: "Sam", colors: [.pink, .orange])
-    static let lena = SocialPerson(name: "Lena", colors: [.purple, .indigo])
+    static let maya = SocialPerson(name: "Maya Chen", color: Color(hex: 0x5E7CE2))
+    static let jordan = SocialPerson(name: "Jordan Reyes", color: Color(hex: 0xD9822B))
+    static let priya = SocialPerson(name: "Priya Patel", color: Color(hex: 0x2E9E6B))
+    static let sam = SocialPerson(name: "Sam Okafor", color: Color(hex: 0x8E5BD6))
+    static let leo = SocialPerson(name: "Leo Martins", color: Color(hex: 0xC94F6D))
+    static let ava = SocialPerson(name: "Ava Kim", color: Color(hex: 0x3A9BB5))
 
-    static let neonExit = SocialSong(title: "Neon Exit", artist: "Lumen", album: "After Hours Club", colors: [.pink, .purple])
-    static let floridaStatic = SocialSong(title: "Florida Static", artist: "Coastline Club", album: "Florida Static (Deluxe)", colors: [.blue, .cyan])
-    static let ladder = SocialSong(title: "Ladder to the Sky", artist: "Nightline", album: "Upward", colors: [.gray, .indigo])
-    static let goldenHour = SocialSong(title: "Golden Hour Drive (Live)", artist: "Sunday Static", album: "Live at the Pier", colors: [.red, .orange])
-    static let paperPlanes = SocialSong(title: "Paper Planes at Dawn", artist: "Velvet Room", album: "Morning Tapes", colors: [.teal, .green])
+    static let birds = SocialSong(title: "Birds of a Feather", artist: "Billie Eilish", colors: [Color(hex: 0x1D4E89), Color(hex: 0x9CC3E6)])
+    static let notLikeUs = SocialSong(title: "Not Like Us", artist: "Kendrick Lamar", colors: [Color(hex: 0xECECEC), Color(hex: 0x111111)])
+    static let saturn = SocialSong(title: "Saturn", artist: "SZA", colors: [Color(hex: 0x20223A), Color(hex: 0xD9A441)])
+    static let tooSweet = SocialSong(title: "Too Sweet", artist: "Hozier", colors: [Color(hex: 0x4F7434), Color(hex: 0xE9E2C9)])
+    static let goodLuck = SocialSong(title: "Good Luck, Babe!", artist: "Chappell Roan", colors: [Color(hex: 0xE86A92), Color(hex: 0xFFF3D6)])
+    static let espresso = SocialSong(title: "Espresso", artist: "Sabrina Carpenter", colors: [Color(hex: 0xC58F5B), Color(hex: 0x3B2414)])
+    static let sos = SocialSong(title: "SOS Deluxe: Lana", artist: "SZA", colors: [Color(hex: 0x20223A), Color(hex: 0xD9A441)])
 
-    static let listening: [SocialItem] = [
-        SocialItem(id: "now.sam", title: "Sam", subtitle: goldenHour.title, art: .person(sam), person: sam, song: goldenHour,
-                   playable: false, comments: [
-                       SocialComment(name: "Jordan", text: "this live version > the album one"),
-                       SocialComment(name: "Lena", text: "the crowd at 2:10 😭"),
-                   ]),
-        SocialItem(id: "now.maya", title: "Maya", subtitle: neonExit.title, art: .person(maya), person: maya, song: neonExit),
-        SocialItem(id: "now.jordan", title: "Jordan", subtitle: floridaStatic.title, art: .person(jordan), person: jordan, song: floridaStatic),
-        SocialItem(id: "now.lena", title: "Lena", subtitle: paperPlanes.title, art: .person(lena), person: lena, song: paperPlanes, playable: false),
+    static let notes = [
+        SocialNote(person: maya, song: birds),
+        SocialNote(person: jordan, song: notLikeUs),
+        SocialNote(person: sam, song: saturn),
+        SocialNote(person: ava, song: tooSweet),
+        SocialNote(person: priya, song: goodLuck),
     ]
 
-    static let inbox: [SocialItem] = [
-        SocialItem(id: "in.lena", title: neonExit.title, subtitle: "From Lena", art: .cover(neonExit.colors), person: lena, song: neonExit,
-                   note: "this is the one from the car", comments: [
-                       SocialComment(name: "Rico", text: "the bridge on this one 😭"),
-                       SocialComment(name: "Maya", text: "played it 3 times already"),
-                   ]),
-        SocialItem(id: "in.jordan", title: floridaStatic.title, subtitle: "From Jordan", art: .cover(floridaStatic.colors), person: jordan, song: floridaStatic),
-        SocialItem(id: "in.rico", title: "Night Shift", subtitle: "From Rico", art: .mosaic([ladder.colors, neonExit.colors, goldenHour.colors]), person: rico),
+    static let chats = [
+        SocialChatSummary(person: priya, preview: "told you", time: "now"),
+        SocialChatSummary(person: maya, preview: "the bridge on this one", time: "2m"),
+        SocialChatSummary(person: leo, preview: "You: that chorus though", time: "1h"),
+        SocialChatSummary(person: ava, preview: "see you Friday", time: "3h"),
+        SocialChatSummary(person: sam, preview: "You: Saturn on repeat", time: "Sun"),
+        SocialChatSummary(person: jordan, preview: "no skips on this album", time: "Sat"),
     ]
 
-    static let activity: [SocialItem] = [
-        SocialItem(id: "act.jordan", title: floridaStatic.album, subtitle: "Jordan added 6 songs", art: .cover(floridaStatic.colors), person: jordan, song: floridaStatic),
-        SocialItem(id: "act.rico", title: "Night Shift", subtitle: "Rico made a playlist", art: .mosaic([ladder.colors, neonExit.colors, goldenHour.colors]), person: rico),
-        SocialItem(id: "act.maya", title: neonExit.title, subtitle: "Maya's on repeat", art: .cover(neonExit.colors), person: maya, song: neonExit),
-    ]
+    static let recap = SocialRecap(days: "Sunday · Nov 23–29", song: sos)
 
-    static let communities: [SocialItem] = [
-        SocialItem(id: "room.drives", title: "Late Night Drives", subtitle: "38 listening", art: .mosaic([ladder.colors, neonExit.colors, floridaStatic.colors])),
-        SocialItem(id: "room.lumen", title: "Lumen", subtitle: "21 listening", art: .person(SocialPerson(name: "Lumen", colors: neonExit.colors))),
-        SocialItem(id: "room.nightline", title: "Nightline", subtitle: "9 listening", art: .person(SocialPerson(name: "Nightline", colors: ladder.colors))),
-    ]
-
-    static let chat: [(fromMe: Bool, text: String)] = [
-        (false, "this is the one from the car"),
-        (true, "NO WAY you found it"),
-        (false, "deluxe has a longer outro too"),
+    static let reactionDays = [
+        SocialReactionDay(title: "Today", reactions: [
+            SocialReaction(person: jordan, song: notLikeUs, stamp: .no, time: "now"),
+            SocialReaction(person: maya, song: birds, stamp: .emoji("🧠⚡"), time: "1h"),
+            SocialReaction(person: sam, song: saturn, stamp: .emoji("🔥"), time: "3h"),
+        ]),
+        SocialReactionDay(title: "This week", reactions: [
+            SocialReaction(person: priya, song: goodLuck, stamp: .emoji("😭"), time: "Sun"),
+            SocialReaction(person: leo, song: espresso, stamp: .emoji("💀"), time: "Sat"),
+        ]),
     ]
 }
 
-struct SocialArtView: View {
-    let art: SocialArt
+struct SocialAvatar: View {
+    let person: SocialPerson
     let side: CGFloat
 
     var body: some View {
-        switch art {
-        case .person(let person):
-            Circle()
-                .fill(gradient(person.colors))
-                .frame(width: side, height: side)
-                .overlay(Text(String(person.name.prefix(1))).font(.title.weight(.semibold)).foregroundStyle(.white))
-                .circleArtworkOutline()
-        case .cover(let colors):
-            RoundedRectangle(cornerRadius: TileGrid.corner(side))
-                .fill(gradient(colors))
-                .frame(width: side, height: side)
-                .artworkOutline(size: side, cornerRadius: TileGrid.corner(side))
-        case .mosaic(let covers):
-            HStack(spacing: 0) {
-                Rectangle().fill(gradient(covers[0]))
-                VStack(spacing: 0) {
-                    Rectangle().fill(gradient(covers[1 % covers.count]))
-                    Rectangle().fill(gradient(covers[2 % covers.count]))
-                }
-            }
+        Circle()
+            .fill(person.color.gradient)
             .frame(width: side, height: side)
-            .clipShape(RoundedRectangle(cornerRadius: TileGrid.corner(side)))
-            .artworkOutline(size: side, cornerRadius: TileGrid.corner(side))
-        }
+            .overlay(
+                Text(String(person.name.prefix(1)))
+                    .font((side > 40 ? Font.title2 : Font.footnote).weight(.semibold))
+                    .foregroundStyle(.white)
+            )
+            .circleArtworkOutline()
     }
+}
 
-    private func gradient(_ colors: [Color]) -> LinearGradient {
-        LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+struct SocialCover: View {
+    let song: SocialSong
+    let side: CGFloat
+
+    var body: some View {
+        let corner = TileGrid.corner(side)
+        RoundedRectangle(cornerRadius: corner)
+            .fill(LinearGradient(colors: song.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .frame(width: side, height: side)
+            .artworkOutline(size: side, cornerRadius: corner)
+    }
+}
+
+struct SocialStampView: View {
+    let stamp: SocialStamp
+    let font: Font
+
+    var body: some View {
+        switch stamp {
+        case .no:
+            Text("NO")
+                .font(font.weight(.black))
+                .foregroundStyle(.white)
+                .shadow(color: .red, radius: 0, y: 2)
+                .rotationEffect(.degrees(-8))
+        case .emoji(let text):
+            Text(text)
+                .font(font)
+                .shadow(color: .black.opacity(0.5), radius: 3, y: 2)
+        }
     }
 }
 #endif

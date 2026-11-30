@@ -1,8 +1,8 @@
 enum HomePage: Equatable {
-    case library, social, settings
+    case library, social, inbox, settings
 
     #if DEBUG
-    static let shown: [HomePage] = [.library, .social, .settings]
+    static let shown: [HomePage] = [.library, .social, .inbox, .settings]
     #else
     static let shown: [HomePage] = [.library, .settings]
     #endif
@@ -11,6 +11,7 @@ enum HomePage: Equatable {
         switch self {
         case .library: "Library"
         case .social: "Social"
+        case .inbox: "Inbox"
         case .settings: "Settings"
         }
     }
