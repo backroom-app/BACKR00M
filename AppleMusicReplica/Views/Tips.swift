@@ -214,7 +214,9 @@ final class MiniBarFrame: ObservableObject {
     weak var tabBar: UIView? { didSet { start() } }
     @Published private(set) var tabFrame: CGRect = .null
     @Published private(set) var lane: BottomStack.Lane?
-    private var rest: BottomStack.Rest?
+    private var memory = BottomStack.Memory(saved: FileDefaults.shared.data(forKey: "bottomStackRests")) {
+        FileDefaults.shared.set($0, forKey: "bottomStackRests")
+    }
     private var timer: Timer?
 
     private func start() {
@@ -281,7 +283,8 @@ final class MiniBarFrame: ObservableObject {
             if let tabBar { Self.logTabParts(tabBar) }
             #endif
         }
-        if let seen = window.flatMap({ BottomStack.rest(bar: frame, tabBar: tab, screen: $0.bounds) }) { rest = seen }
+        memory.see(window.flatMap { BottomStack.rest(bar: frame, tabBar: tab, screen: $0.bounds) })
+        let rest = window.flatMap { memory.rest(width: $0.bounds.width) }
         let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: rest) }
         if next != lane {
             lane = next
