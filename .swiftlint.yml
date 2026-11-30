@@ -140,7 +140,7 @@ custom_rules:
   one_library_publish:
     name: "Library albums published around publishFromDatabase"
     regex: "albums = await|groupAndApplyAlbumArt"
-    included: "Backend/Local/MediaLibrary\\.swift"
+    included: "Backend/Library/MediaLibrary\\.swift"
     message: "Publish library albums through publishFromDatabase() so an older read can't overwrite a newer one."
     severity: error
   one_unused_file_name:
