@@ -388,14 +388,16 @@ struct SlidingPageTitle: View {
         let travel = swipe.pageWidth
         let x = swipe.progress * travel
         let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
-        ZStack(alignment: .leading) {
-            titleText(title)
-                .popoverTip(tip, arrowEdge: .top)
-                .offset(x: x)
-            if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
-                titleText(neighbor).offset(x: x + (swipe.progress < 0 ? travel : -travel))
+        titleText(title)
+            .popoverTip(tip, arrowEdge: .top)
+            .offset(x: x)
+            .overlay(alignment: .leading) {
+                if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
+                    titleText(neighbor)
+                        .fixedSize()
+                        .offset(x: x + (swipe.progress < 0 ? travel : -travel))
+                }
             }
-        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .mask(alignment: .leading) {
             HStack(spacing: 0) {
