@@ -121,6 +121,10 @@ private struct CircleWithTickCutOut: Shape {
     }
 }
 
+enum TopBarSize {
+    static let glass: CGFloat = 44
+}
+
 enum TopBarLook {
     case system, plain, clearGlass, blueGlass
 }

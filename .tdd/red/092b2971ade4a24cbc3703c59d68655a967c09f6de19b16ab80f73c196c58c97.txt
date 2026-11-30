@@ -1,0 +1,6 @@
+test: scripts/tests/top-bar-one-button.test.sh
+time: 2026-11-30T19:14:02Z
+head: d7d60b7e824d18523fe97fce45980acccc7a8da6
+exit: 1
+failure:
+top bar buttons: a hand-sized top-bar picture got through
