@@ -49,6 +49,14 @@ APP="$DD/Build/Products/${CONFIG}-iphoneos/AppleMusicReplica.app"
 # The bundle id we install is the one the build produced -- never a guess.
 BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
 
+for key in AMRCommit AMRBuiltAt; do
+  value=$(/usr/libexec/PlistBuddy -c "Print :$key" "$APP/Info.plist" 2>/dev/null || true)
+  if [ -z "$value" ] || [ "$value" = unknown ]; then
+    echo "ERROR: the built app has no $key label. Not installing; build again without --no-build." >&2
+    exit 1
+  fi
+done
+
 # --- data-container guard --------------------------------------------------
 # The music library (Documents/Library Database.json + the audio files) lives
 # in the app's DATA container. `devicectl install` of the SAME bundle id

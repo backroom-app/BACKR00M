@@ -52,6 +52,8 @@ targets:
       - name: Stamp build commit and time
         script: '"$SRCROOT/scripts/stamp-build.sh"'
         basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
     dependencies:
       - package: LNPopupUI
         product: LNPopupUI
