@@ -1,7 +1,7 @@
 # Handoff: social-round7 (Nov 29 22:51)
 
 ## Goal
-You are the Social chat only. Report to the go-between ab-17 (SendMessage), not the owner; first action: send ab-17 one line with your session name. Stills only until the owner approves Social + Inbox and picks the recap reveal; then build in Views/Social/ (Debug only, app's own look and liquid glass), ask installer chat applemusicreplica-5c to install. ONE link for all Social stills: https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z — each new round goes on top as 'Round N' with the Latest tag, older rounds below unchanged as iframe files (round6.html, round5.html, round4.html).
+Read docs/social-decisions.md first. You are the Social chat only. Report to the go-between ab-17 (SendMessage), not the owner; first action: send ab-17 one line with your session name. Stills only until the owner approves Social + Inbox and picks the recap reveal; then build in Views/Social/ (Debug only, app's own look and liquid glass), ask installer chat applemusicreplica-5c to install. ONE link for all Social stills: https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z — each new round goes on top as 'Round N' with the Latest tag, older rounds below unchanged as iframe files (round6.html, round5.html, round4.html).
 
 ## Owner's last 10 messages (word for word)
 > Read docs/HANDOFF-2026-11-29-social-stills.md first, then continue the work it describes.
