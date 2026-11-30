@@ -166,10 +166,12 @@ extension View {
         })
     }
 
-    func floatingMorphButton(_ morph: FloatingMorph, systemImage: String, label: String, title: String,
-                             onCircle: @escaping () -> Void, onPill: @escaping () -> Void) -> some View {
-        modifier(FloatingBottomRow(inTab: true, contentEndsAbove: false, reportsRowFrame: false) {
-            FloatingMorphButton(morph: morph, systemImage: systemImage, label: label, title: title,
+    func floatingMorphButton<Icon: View>(_ morph: FloatingMorph, label: String, title: String,
+                                         onCircle: @escaping () -> Void, onPill: @escaping () -> Void,
+                                         @ViewBuilder icon: () -> Icon) -> some View {
+        let face = icon()
+        return modifier(FloatingBottomRow(inTab: true, contentEndsAbove: false, reportsRowFrame: false) {
+            FloatingMorphButton(morph: morph, icon: face, label: label, title: title,
                                 onCircle: onCircle, onPill: onPill)
         })
     }
@@ -191,9 +193,9 @@ final class FloatingMorph: ObservableObject {
     }
 }
 
-private struct FloatingMorphButton: View {
+private struct FloatingMorphButton<Icon: View>: View {
     @ObservedObject var morph: FloatingMorph
-    let systemImage: String
+    let icon: Icon
     let label: String
     let title: String
     let onCircle: () -> Void
@@ -217,7 +219,7 @@ private struct FloatingMorphButton: View {
                     .frame(width: circle + (pillLabel - circle) * t)
                     .frame(minHeight: circle * (1 - t))
                     .overlay {
-                        Image(systemName: systemImage)
+                        icon
                             .font(.title3.weight(.semibold))
                             .opacity(1 - t)
                     }
