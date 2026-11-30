@@ -12,6 +12,7 @@ struct SocialProfileSheet: View {
                 SocialProfilePage(profile: SocialSample.profile(person))
             }
         }
+        .tint(nil)
         .sheetHeights([.large])
         .preferredColorScheme(.dark)
     }
