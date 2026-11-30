@@ -325,14 +325,14 @@ custom_rules:
   one_success_haptic:
     name: "Hand-made success haptic"
     regex: "UINotificationFeedbackGenerator\\b"
-    excluded: "Views/(SheetHeights\\.swift|MCUI/)"
-    message: "Use Haptics.success() (Views/SheetHeights.swift)."
+    excluded: "Views/(Shared/SheetHeights\\.swift|MCUI/)"
+    message: "Use Haptics.success() (Views/Shared/SheetHeights.swift)."
     severity: error
   one_sheet_footer:
     name: "Hand-placed sheet bottom buttons"
     regex: "ignoresSafeArea\\(\\.container, edges: \\.bottom\\)"
-    excluded: "Views/((SheetHeights|UniversalButton)\\.swift|MCUI/)"
-    message: "Put a sheet's bottom buttons in SheetBottomStack (Views/SheetHeights.swift) so every sheet has the same bottom spacing."
+    excluded: "Views/(Shared/(SheetHeights|UniversalButton)\\.swift|MCUI/)"
+    message: "Put a sheet's bottom buttons in SheetBottomStack (Views/Shared/SheetHeights.swift) so every sheet has the same bottom spacing."
     severity: error
   one_itunes_api:
     name: "Hand-built iTunes request"

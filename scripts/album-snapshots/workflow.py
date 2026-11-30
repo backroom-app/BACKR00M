@@ -160,8 +160,8 @@ def parameterized_source(source, parameters):
 def build(parameters, fixture):
     CACHE.mkdir(exist_ok=True)
     paths = [ROOT / 'AppleMusicReplica' / p for p in (
-        'Models.swift', 'Theme.swift', 'Backend/Local/FavoritesStore.swift', 'Views/Album/AlbumDetailView.swift',
-        'Views/ToolbarChrome.swift')]
+        'Models.swift', 'Views/Shared/Theme.swift', 'Backend/Local/FavoritesStore.swift', 'Views/Album/AlbumDetailView.swift',
+        'Views/Shared/ToolbarChrome.swift')]
     sources = {p.name: p.read_text() for p in paths}
     # Snapshot-harness stub: the isolated album build needs themeRed /
     # isRedesignHidden / shared toggles, but the real ModSettings pulls
