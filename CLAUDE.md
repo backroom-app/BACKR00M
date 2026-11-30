@@ -68,6 +68,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Glass buttons keep the system liquid glass press (swell); never shrink a button on press (Now Playing transport glyphs exempt) | `scripts/no-press-shrink.sh` + `scripts/tests/no-press-shrink.test.sh` (gate) |
 | Sheet heights only through `.sheetHeights(...)`: the drag bar shows only when the sheet can go from half to full screen | `scripts/sheet-heights.sh` + test (gate) |
 | Website pages load styles, script and icons with the current version tag, so saved browser copies never break a new publish (`scripts/website-asset-version.sh website --stamp`) | `scripts/website-asset-version.sh` + `scripts/tests/website-asset-version.test.sh` (gate) |
+| A phone install is refused unless the built app carries its commit and build time (`AMRCommit`, `AMRBuiltAt`) | `scripts/sign-install.sh` + `scripts/tests/install-stamp.test.sh` (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
 | Now Playing port passes the phone build's Swift 6 data-race check (a plain typecheck misses it) and names fields with Apple's names, never `f_0x` | `scripts/mcui-strict-check.sh`, `scripts/mcui-no-placeholder-fields.sh` + test (gate) |
 | The project file lists only Swift files that are in git (a clean copy builds) | `scripts/project-files-in-git.sh` + `scripts/tests/project-files-in-git.test.sh` (gate) |
