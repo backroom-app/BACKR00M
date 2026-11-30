@@ -60,6 +60,23 @@ struct SocialRecap {
     let song: SocialSong
 }
 
+@MainActor
+enum SocialPlay {
+    static func play(_ song: SocialSong) {
+        Task {
+            let key = CatalogMerge.matchKey(title: song.title, artist: song.artist)
+            let item: MediaItem?
+            if let local = LocalSearchIndex.shared.songs.first(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }) {
+                item = local
+            } else {
+                item = try? await ITunesProvider().search("\(song.artist) \(song.title)", limit: 1).first
+            }
+            guard let item else { return }
+            try? await MusicBackend.shared.player.play(item, queue: [item])
+        }
+    }
+}
+
 enum SocialSample {
     static let maya = SocialPerson(name: "Maya Chen", color: Color(hex: 0x5E7CE2))
     static let jordan = SocialPerson(name: "Jordan Reyes", color: Color(hex: 0xD9822B))
