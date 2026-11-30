@@ -309,6 +309,7 @@ struct ContentView: View {
         // and only ever skip tracks. (.snap rubberbanded the pull and only
         // closed past a huge snap-percent — that's why dismissal felt like it
         // needed force and sprang back.)
+        .modifier(FloatingLiftLayer(blocked: router.tab != .library || router.isPopupOpen || inFlight || transitioning))
         .popupInteractionStyle(.drag)
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right
