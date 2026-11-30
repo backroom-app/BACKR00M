@@ -72,27 +72,12 @@ struct SocialProfileTap: ViewModifier {
         content
             .contentShape(Rectangle())
             .highPriorityGesture(TapGesture().onEnded { shown = true })
-            .sheet(isPresented: $shown) { SocialProfilePage(person: person) }
+            .sheet(isPresented: $shown) { SocialProfileSheet(person: person) }
     }
 }
 
 extension View {
     func opensProfile(_ person: SocialPerson) -> some View { modifier(SocialProfileTap(person: person)) }
-}
-
-struct SocialProfilePage: View {
-    let person: SocialPerson
-
-    var body: some View {
-        VStack(spacing: 12) {
-            SocialAvatar(person: person, side: 96)
-            Text(person.name).font(.title2.weight(.bold)).foregroundStyle(.white)
-            Text("Profile comes in the next build").font(.subheadline).foregroundStyle(Palette.secondaryText)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .sheetHeights([.medium, .large])
-        .preferredColorScheme(.dark)
-    }
 }
 
 struct SocialFeed: View {
