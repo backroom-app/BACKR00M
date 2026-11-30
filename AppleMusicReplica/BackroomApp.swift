@@ -216,6 +216,7 @@ struct Backd00rApp: App {
                         guard !AppDataRegistry.hasManifest else { return }
                         await Work.background(.medium) { AppDataRegistry.snapshot() }
                     }
+                    .task { await LyricsService.setAsideOldAppCopies() }
                     .task {
                         guard TourController.forcedAtLaunch, !showOnboarding else { return }
                         try? await Task.sleep(for: .seconds(2))

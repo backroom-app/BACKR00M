@@ -1,6 +1,9 @@
 test: scripts/tests/lyric-sidecar.test.sh
-time: 2026-11-30T15:28:48Z
-head: 37581ff3936f15b825351d6a6626fce50cf19b27
+time: 2026-11-30T15:35:47Z
+head: 61bb44f3e1392aec84a3514084807240282166e4
 exit: 1
 failure:
-FAIL your own file is still read after the app has shown it once
+FAIL a song with an old lyrics file is found
+FAIL every old lyrics file in the music folder is cleared
+FAIL a cleared file is moved aside, not deleted
+FAIL a file whose song is gone is cleared too
