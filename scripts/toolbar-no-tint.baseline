@@ -1,4 +1,4 @@
-AppleMusicReplica/Views/ArtistCatalogView.swift	.foregroundStyle(isOn ? Palette.pillIcon : .secondary)
+AppleMusicReplica/Views/Trackers/ArtistCatalogView.swift	.foregroundStyle(isOn ? Palette.pillIcon : .secondary)
 AppleMusicReplica/Views/CreateView.swift	.foregroundStyle(ModSettings.accent)
 AppleMusicReplica/Views/CreateView.swift	.foregroundStyle(ModSettings.accent))
 AppleMusicReplica/Views/CreateView.swift	.foregroundStyle(Palette.pillIcon))
