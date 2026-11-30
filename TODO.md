@@ -15,6 +15,10 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Playback bar grow/shrink not as smooth as the volume bar (paused: Apple Music's own scrubber replaces this one).
 
 ## Library and album
+- [ ] Freeze swiping Social to Settings, page dots stuck half tilted (owner, Nov 29, 3:19am build): cause found (dots and Favorites button keep resizing each other), fix not finished (docs/HANDOFF-2026-11-29-pinned-library-4.md).
+- [ ] Explicit "E" badge belongs right after the song title in song rows, not at the row's end (owner, Nov 29).
+- [ ] Library grid titles: no scrolling text; run to the art's edge, then truncate (owner, Nov 29).
+- [ ] After unpinning an album its menu still says "Unpin Album" (owner, Nov 29).
 - [ ] (?) Album sort (Nov 29): tap the picked option again to flip it (chevron), Most Listened, Color (black, gray, white, rainbow). Owner to check on phone.
 - [ ] A Queen song from Stats history won't play.
 - [ ] (?) Freeze after turning the phone to landscape on Library and back (1:57am hang, build 1:39am): likely fixed, not confirmed on the phone. The bottom row no longer takes the music bar position left over from the other orientation (the log shows it right at the freeze; the test covers the placement, not the freeze itself). Owner to rotate on Settings and Library after the next install.
