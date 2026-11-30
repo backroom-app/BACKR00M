@@ -21,11 +21,173 @@ struct SocialProfileSheet: View {
 struct SocialMeButton: View {
     @State private var shown = false
 
+    @State private var finding = false
+
     var body: some View {
-        Button { shown = true } label: { SocialAvatar(person: SocialSample.me, side: 32) }
+        HStack(spacing: 12) {
+            TopBarButton(systemName: "magnifyingglass", label: "Find friends", look: .clearGlass) { finding = true }
+            Button { shown = true } label: { SocialAvatar(person: SocialSample.me, side: 32) }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Your profile")
+        }
+        .sheet(isPresented: $shown) { SocialProfileSheet(person: SocialSample.me) }
+        .sheet(isPresented: $finding) { SocialFindFriends() }
+    }
+}
+
+struct SocialFindFriends: View {
+    @ObservedObject private var account = CreateService.shared
+    @State private var query = ""
+    @State private var found: [SocialFriends.Person] = []
+    @State private var known: [SocialFriends.Person] = []
+    @State private var rows: [SocialFriends.Friendship] = []
+    @State private var busy: Set<String> = []
+    @State private var problem: String?
+    @State private var searching = false
+    @State private var soon: SocialSoon?
+
+    private var me: String? { account.socialUserID }
+    private var typed: Bool { SocialFriends.cleaned(query).count >= 2 }
+
+    private func people(_ state: SocialFriends.State) -> [SocialFriends.Person] {
+        guard let me else { return [] }
+        return known.filter { SocialFriends.state(of: $0.id, me: me, in: rows) == state }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if typed {
+                    if !found.isEmpty {
+                        Section("People") { ForEach(found) { row($0) } }
+                    }
+                } else {
+                    section("Friend Requests", people(.incoming))
+                    section("Friends", people(.friends))
+                    section("Requested", people(.requested))
+                }
+            }
+            .overlay { emptyState }
+            .listBoxGap()
+            .scrollContentBackground(.hidden)
+            .background(Color.black)
+            .navigationTitle("Find Friends")
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search names")
+            .task(id: me) { await reload() }
+            .task(id: query) { await search() }
+            .refreshable { await reload() }
+        }
+        .tint(nil)
+        .sheetHeights([.large])
+        .preferredColorScheme(.dark)
+        .socialSoonSheet($soon)
+    }
+
+    @ViewBuilder private var emptyState: some View {
+        if me == nil {
+            ContentUnavailableView("Sign in to find friends", systemImage: "person.2",
+                                   description: Text("Sign in on the Create tab first."))
+        } else if let problem {
+            ContentUnavailableView("Couldn't reach Social", systemImage: "wifi.exclamationmark",
+                                   description: Text(problem))
+        } else if typed, found.isEmpty, !searching {
+            ContentUnavailableView.search(text: query)
+        } else if !typed, known.isEmpty {
+            ContentUnavailableView("No friends yet", systemImage: "person.2",
+                                   description: Text("Search for someone's name to add them."))
+        }
+    }
+
+    @ViewBuilder private func section(_ title: String, _ list: [SocialFriends.Person]) -> some View {
+        if !list.isEmpty {
+            Section(title) { ForEach(list) { row($0) } }
+        }
+    }
+
+    private func row(_ person: SocialFriends.Person) -> some View {
+        let shown = SocialPerson(name: person.name, color: SocialSample.me.color)
+        return HStack(spacing: 12) {
+            Button { soon = SocialSoon(title: person.name) } label: {
+                HStack(spacing: 12) {
+                    SocialAvatar(person: shown, side: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(person.name).font(.body.weight(.semibold)).foregroundStyle(.white)
+                        if let handle = person.handle, person.displayName != nil {
+                            Text("@\(handle)").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
             .buttonStyle(.plain)
-            .accessibilityLabel("Your profile")
-            .sheet(isPresented: $shown) { SocialProfileSheet(person: SocialSample.me) }
+            action(for: person)
+        }
+    }
+
+    @ViewBuilder private func action(for person: SocialFriends.Person) -> some View {
+        if let me {
+            switch SocialFriends.state(of: person.id, me: me, in: rows) {
+            case .none:
+                Button("Add") { change(person) { try await account.requestFriend(person.id) } }
+                    .buttonStyle(.glassPillCompact)
+                    .disabled(busy.contains(person.id))
+            case .requested:
+                Button("Requested") { change(person) { try await account.endFriendship(person.id) } }
+                    .buttonStyle(.glassPillCompact)
+                    .disabled(busy.contains(person.id))
+            case .incoming:
+                Button("Accept") { change(person) { try await account.acceptFriend(person.id) } }
+                    .buttonStyle(.glassPillCompact)
+                    .disabled(busy.contains(person.id))
+            case .friends:
+                EmptyView()
+            }
+        }
+    }
+
+    private func change(_ person: SocialFriends.Person, _ work: @escaping () async throws -> Void) {
+        busy.insert(person.id)
+        Task {
+            do {
+                try await work()
+                Haptics.success()
+                if !known.contains(person) { known.append(person) }
+                rows = try await account.friendships()
+                problem = nil
+            } catch where !error.isCancellation {
+                problem = error.localizedDescription
+            } catch {}
+            busy.remove(person.id)
+        }
+    }
+
+    private func reload() async {
+        guard let me else { return }
+        do {
+            let fresh = try await account.friendships()
+            let others = SocialFriends.others(me: me, in: fresh)
+            known = try await account.people(ids: others)
+            rows = fresh
+            problem = nil
+        } catch where !error.isCancellation {
+            problem = error.localizedDescription
+        } catch {}
+    }
+
+    private func search() async {
+        guard me != nil, typed else { found = []; return }
+        searching = true
+        defer { searching = false }
+        do {
+            let result = try await account.findPeople(query)
+            guard !Task.isCancelled else { return }
+            found = result
+            problem = nil
+        } catch where !error.isCancellation {
+            problem = error.localizedDescription
+        } catch {}
     }
 }
 
