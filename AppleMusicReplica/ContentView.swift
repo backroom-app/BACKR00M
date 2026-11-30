@@ -172,7 +172,7 @@ struct ContentView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .onChange(of: router.tab) { old, new in TouchLog.log("tab switch \(old) -> \(new)") }
+        .modifier(TabSwitchLog(tab: router.tab))
         .modifier(TabBarStripBlocker())
         // Native Now Playing (off by default): the mini player is the tab bar's real
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md
@@ -517,4 +517,12 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .preferredColorScheme(.dark)
+}
+
+private struct TabSwitchLog: ViewModifier {
+    let tab: AppTab
+
+    func body(content: Content) -> some View {
+        content.onChange(of: tab) { old, new in TouchLog.log("tab switch \(old) -> \(new)") }
+    }
 }
