@@ -86,3 +86,10 @@ Not pushed:
     35386d9b Red proof for the top-bar hand-spaced row test: the test fails on the code before the check existed
     92bf0d39 Handoff: speed and cache chat, project entries go in with their new files
     d3f79ec1 To-do: album download circle waits for the owner's check; Queen song waits for the phone's play history
+
+## Later on Nov 30 (newer than everything above)
+- Rule from ab-07: no more idea lists. Bug fixes in this area are done without asking; ask only about new features or look changes.
+- Music video work is set aside, not in the working tree, until the install is done: `git apply .git/album-bugs-music-video.patch .git/album-bugs-gate.patch`. The test files stay untracked in scripts/tests/.
+- Mac check done: a downloaded 360p video saved as .m4a keeps picture and sound and is playable.
+- Owner asked for no 360p-only release, only 720p/1080p. This chat declined that: YouTube cuts the sharper files off, and getting them means getting around its block. Choices sent to ab-07; wait for the answer.
+- Module update still not published.
