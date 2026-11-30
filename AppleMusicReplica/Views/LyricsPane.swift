@@ -49,6 +49,7 @@ struct LyricsPane: View {
 
     @State private var lyrics: Lyrics?
     @State private var loading = false
+    @State private var unreachable = false
     /// Distinct provider versions for the refresh button to cycle through
     /// (grouped by LyricsService — near-identical sheets merged).
     @State private var candidates: [Lyrics] = []
@@ -150,7 +151,9 @@ struct LyricsPane: View {
             guard let track else { return }
             refreshing = true
             Task {
-                let fresh = await LyricsService.candidates(for: track)
+                let looked = await LyricsService.candidates(for: track)
+                let fresh = looked.sheets
+                unreachable = looked.unreachable
                 candidates = fresh
                 if let current = lyrics,
                    let i = fresh.firstIndex(where: {
@@ -179,7 +182,7 @@ struct LyricsPane: View {
             guard let track, let shown = lyrics else { return }
             if LyricsService.lyricOverride(for: track) != nil {
                 LyricsService.setLyricOverride(nil, for: track)
-                Task { lyrics = await LyricsService.lyrics(for: track) }
+                Task { show(await LyricsService.outcome(for: track)) }
             } else {
                 LyricsService.setLyricOverride(shown, for: track)
             }
@@ -377,7 +380,7 @@ struct LyricsPane: View {
             placeholder("Looking for lyrics…")
         } else {
             VStack(spacing: 14) {
-                placeholder("No lyrics for this song.")
+                placeholder(unreachable ? "Couldn't load lyrics." : "No lyrics for this song.")
                 if track != nil {
                     Button {
                         showAttachLyrics = true
@@ -559,6 +562,11 @@ struct LyricsPane: View {
             .padding(.top, 106) // same geometry as the other empty states
     }
 
+    private func show(_ outcome: LyricOutcome) {
+        lyrics = outcome.sheet
+        unreachable = outcome == .unreachable
+    }
+
     /// Resolve lyrics for the current track. `LyricsService` caches per track,
     /// so reopening the pane is instant.
     private func load() async {
@@ -573,11 +581,12 @@ struct LyricsPane: View {
         refreshing = false
         timingOffset = LyricsService.timingOffset(for: track.id)
         loading = true
-        let found = await LyricsService.lyrics(for: track)
+        unreachable = false
+        let outcome = await LyricsService.outcome(for: track)
         guard !Task.isCancelled else { return }
-        lyrics = found
+        show(outcome)
         loading = false
-        guard let resolved = found else { return }
+        guard let resolved = outcome.sheet else { return }
         TouchLog.log("lyrics sheet lines=\(resolved.lines.count) timed=\(resolved.lines.filter { $0.time != nil }.count) meanings=\(resolved.lines.filter { $0.meaning != nil }.count)")
         // Meanings are a deliberate SECOND pass (Genius search + referents) and
         // never hold the lyrics hostage: they arrive when they arrive and
@@ -897,14 +906,19 @@ struct AttachLyricsSheet: View {
         isSearching = true
         errorMessage = nil
         Task {
-            let hits = await LyricsService.manualSearch(
-                title: searchTitle.trimmingCharacters(in: .whitespaces),
-                artist: searchArtist.trimmingCharacters(in: .whitespaces),
-                duration: track.duration
-            )
-            searchResults = hits
-            if hits.isEmpty {
-                errorMessage = "No lyrics found for “\(searchTitle)”."
+            do {
+                let hits = try await LyricsService.manualSearch(
+                    title: searchTitle.trimmingCharacters(in: .whitespaces),
+                    artist: searchArtist.trimmingCharacters(in: .whitespaces),
+                    duration: track.duration
+                )
+                searchResults = hits
+                if hits.isEmpty {
+                    errorMessage = "No lyrics found for “\(searchTitle)”."
+                }
+            } catch {
+                searchResults = []
+                errorMessage = "Couldn't load lyrics."
             }
             isSearching = false
         }

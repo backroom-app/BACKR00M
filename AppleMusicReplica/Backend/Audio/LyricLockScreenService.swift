@@ -52,6 +52,8 @@ final class LyricLockScreenService {
             if synced == nil {
                 if self.noSyncedLyricsIDs.count > 256 { self.noSyncedLyricsIDs.removeAll() }
                 self.noSyncedLyricsIDs.insert(track.id)
+            } else {
+                self.noSyncedLyricsIDs.remove(track.id)
             }
             if let synced {
                 let duration = track.duration ?? player.duration

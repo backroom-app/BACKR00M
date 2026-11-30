@@ -9,13 +9,7 @@ struct LyricIndexEntry: Sendable {
 @MainActor
 enum LyricsService {
 
-    private static let sheets = Store<String, Lyrics?>(StorePolicy(
-        name: "Lyrics",
-        version: 1,
-        memoryLimit: 300,
-        isFresh: { sheet, age in sheet != nil || age < 30 * 60 },
-        shouldSave: { sheet in !(sheet?.lines.isEmpty ?? true) }
-    ))
+    private static let sheets = Store<String, Lyrics?>(LyricLookup.policy())
 
     private static func syncedKey(_ id: String) -> String { "synced|" + id }
 
@@ -32,14 +26,18 @@ enum LyricsService {
     }
 
     static func lyrics(for track: MediaItem, onUpdate: (@MainActor (Lyrics?) -> Void)? = nil) async -> Lyrics? {
+        await outcome(for: track, onUpdate: onUpdate).sheet
+    }
+
+    static func outcome(for track: MediaItem, onUpdate: (@MainActor (Lyrics?) -> Void)? = nil) async -> LyricOutcome {
         if let pinned = lyricOverride(for: track) {
             if sheets.cached(track.id).value != .some(pinned) { sheets.put(pinned, for: track.id) }
-            return pinned
+            return .found(pinned)
         }
         return await stored(track.id, label: track.title, onUpdate: onUpdate) {
-            let resolved = await resolve(track)
+            defer { availability.resolved() }
+            let resolved = try await resolve(track)
             if let resolved { autoSaveLyrics(resolved, for: track) }
-            availability.resolved()
             return resolved
         }
     }
@@ -48,27 +46,28 @@ enum LyricsService {
         guard let first else { return nil }
         if first.isSynced { return first }
         return await stored(syncedKey(track.id), label: track.title + " synced", onUpdate: nil) {
-            await candidates(for: track).automaticSynced
-        }
+            let all = await candidates(for: track)
+            return try LyricLookup.synced(all.sheets.automaticSynced, unreachable: all.unreachable)
+        }.sheet
     }
 
     private static func stored(_ key: String,
                                label: String,
                                onUpdate: (@MainActor (Lyrics?) -> Void)?,
-                               fetch: @escaping @MainActor () async -> Lyrics?) async -> Lyrics? {
+                               fetch: @escaping @MainActor () async throws -> Lyrics?) async -> LyricOutcome {
         let start = CFAbsoluteTimeGetCurrent()
         if case .fresh(let hit) = sheets.cached(key) {
             logSource(label, "memory", start)
             Activity.note(.lyrics, "", .text(label), detail: "From memory")
-            return hit
+            return hit.map(LyricOutcome.found) ?? .nothing
         }
         var source = sheets.isLoading(key) ? "network" : "disk"
-        let sheet = try? await sheets.value(key, subject: label, onUpdate: onUpdate) { _ in
+        let outcome = await LyricLookup.outcome(key, in: sheets, label: label, onUpdate: onUpdate) {
             source = "network"
-            return await fetch()
+            return try await fetch()
         }
-        logSource(label, source, start)
-        return sheet ?? nil
+        logSource(label, outcome == .unreachable ? "\(source), could not load," : source, start)
+        return outcome
     }
 
     private static func logSource(_ label: String, _ source: String, _ start: CFAbsoluteTime) {
@@ -87,7 +86,7 @@ enum LyricsService {
         }
     }
 
-    private static func resolve(_ track: MediaItem) async -> Lyrics? {
+    private static func resolve(_ track: MediaItem) async throws -> Lyrics? {
         if case .localFile(let url) = track.source, let sidecar = sidecar(for: url, id: track.id) {
             var hit = sidecar
             hit.source = LyricSidecar.label
@@ -101,7 +100,7 @@ enum LyricsService {
         }
         if track.localFileURL != nil,
            !ModSettings.shared.fetchOfflineLyrics { return nil }
-        return await moduleSheets(track, mode: "best").first
+        return try await moduleSheets(track, mode: "best").first
     }
 
     private static func savedLyrics(for track: MediaItem) async -> Lyrics? {
@@ -122,7 +121,7 @@ enum LyricsService {
         return index
     }
 
-    static func candidates(for track: MediaItem) async -> [Lyrics] {
+    static func candidates(for track: MediaItem) async -> (sheets: [Lyrics], unreachable: Bool) {
         var out: [Lyrics] = []
         if case .localFile(let url) = track.source, let sidecar = sidecar(for: url, id: track.id) {
             var hit = sidecar
@@ -132,8 +131,13 @@ enum LyricsService {
         if case .localFile = track.source, let embedded = await embeddedLyrics(track) {
             out.append(embedded)
         }
-        out += await moduleSheets(track, mode: "all")
-        return groupCandidates(out)
+        var unreachable = false
+        do {
+            out += try await moduleSheets(track, mode: "all")
+        } catch {
+            unreachable = true
+        }
+        return (groupCandidates(out), unreachable)
     }
 
     static nonisolated func groupCandidates(_ sheets: [Lyrics]) -> [Lyrics] {
@@ -322,7 +326,7 @@ enum LyricsService {
         return Lyrics(lines: plainLines, source: sourceLabel)
     }
 
-    static func manualSearch(title: String, artist: String, duration: TimeInterval?) async -> [Lyrics] {
+    static func manualSearch(title: String, artist: String, duration: TimeInterval?) async throws -> [Lyrics] {
         let cleanTitle = sanitizeTrackQuery(title)
         let cleanArtist = sanitizeTrackQuery(artist)
         let synthetic = MediaItem(
@@ -335,7 +339,7 @@ enum LyricsService {
             artworkURL: nil,
             source: .localFile(fileURL: URL(fileURLWithPath: "/dev/null"))
         )
-        let results = await moduleSheets(synthetic, mode: "manual")
+        let results = try await moduleSheets(synthetic, mode: "manual")
         return groupCandidates(results)
     }
 
@@ -427,14 +431,14 @@ enum LyricsService {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private static func moduleSheets(_ track: MediaItem, mode: String) async -> [Lyrics] {
+    private static func moduleSheets(_ track: MediaItem, mode: String) async throws -> [Lyrics] {
         let query: [String: Any] = [
             "title": track.title, "artist": track.artistName,
             "album": track.albumTitle ?? NSNull(), "duration": track.duration ?? NSNull(),
             "isrc": track.isrc ?? NSNull(), "youtubeId": youtubeVideoID(track) ?? NSNull(),
             "mode": mode,
         ]
-        return await ModuleRegistry.shared.lyricsSheets(query).compactMap(sheet)
+        return try await ModuleRegistry.shared.lyricsSheets(query).compactMap(sheet)
     }
 
     static nonisolated func sheet(_ raw: [String: Any]) -> Lyrics? {
