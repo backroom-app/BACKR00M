@@ -75,6 +75,7 @@
 		276C78071FDCA73A02F0D60D /* AppleStoreLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03078CE36A231AB25FB143E /* AppleStoreLookup.swift */; };
 		2812481F8BA49A1735F15AFF /* PlainReasonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CACCFA279594C4EF45F8DDA6 /* PlainReasonTests.swift */; };
 		28834B448D00980B5401FE67 /* PopupBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0043EC1F12579BF56453D5 /* PopupBar.swift */; };
+		28D0BD30A4338A1F63A4E4F8 /* SocialChatPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E9CFD3222EE6333ADEABD18 /* SocialChatPage.swift */; };
 		28E70EC68D280132FFF16EF0 /* MCUINowPlayingQueueSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9730BCC6F9E61AD57FC404CB /* MCUINowPlayingQueueSection.swift */; };
 		28F440B63D4506B23F146982 /* RegistryPrune.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52EEC10CB31C04DD381B452B /* RegistryPrune.swift */; };
 		2919A8843660BEDA80018E1D /* DownloadBatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C2C6B0B2C60F37630C72C7 /* DownloadBatchTests.swift */; };
@@ -611,6 +612,7 @@
 		5D8CB494447362A6659B4020 /* MCUIFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIFeed.swift; sourceTree = "<group>"; };
 		5DA0701026DB03ABCE6C184B /* MCUIControllerLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerLifecycle.swift; sourceTree = "<group>"; };
 		5DD76955911DDECA14FED54B /* WorkActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkActivityTests.swift; sourceTree = "<group>"; };
+		5E9CFD3222EE6333ADEABD18 /* SocialChatPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialChatPage.swift; sourceTree = "<group>"; };
 		5FCFB16064D0AFEF3B199EB0 /* AppleStorefront.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStorefront.swift; sourceTree = "<group>"; };
 		5FDE48B65E8F36E8198BFE5C /* AppleSearchSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSearchSuggestions.swift; sourceTree = "<group>"; };
 		603B82E228A428F4FD9EC7AC /* ArtistPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistPhotoView.swift; sourceTree = "<group>"; };
@@ -1230,6 +1232,7 @@
 		7F69560688C977102127E8F2 /* Social */ = {
 			isa = PBXGroup;
 			children = (
+				5E9CFD3222EE6333ADEABD18 /* SocialChatPage.swift */,
 				A7F77D1907E45AE9FCD87CF4 /* SocialInbox.swift */,
 				67515018BC00A69645979862 /* SocialSample.swift */,
 				B5B959DA6EF07D1E2B68FFF5 /* SocialView.swift */,
@@ -1999,6 +2002,7 @@
 				C7492E4B9D84DC861DBD97AB /* ShareText.swift in Sources */,
 				26850B438FFCE57D1FB3DDEB /* SheetHeights.swift in Sources */,
 				8B0245443A9F101EBE542888 /* SilenceTrimmer.swift in Sources */,
+				28D0BD30A4338A1F63A4E4F8 /* SocialChatPage.swift in Sources */,
 				5D035B47E3BDE1D1502FE133 /* SocialInbox.swift in Sources */,
 				94015E851208A787E40F3564 /* SocialSample.swift in Sources */,
 				FA0BF041229C22DDD9A4A6FA /* SocialView.swift in Sources */,

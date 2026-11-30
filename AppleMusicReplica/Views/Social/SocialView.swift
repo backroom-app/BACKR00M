@@ -7,7 +7,10 @@ struct SocialView: View {
             VStack(alignment: .leading, spacing: 0) {
                 SocialNotesRow(notes: SocialSample.notes)
                 LazyVStack(spacing: 0) {
-                    ForEach(SocialSample.chats) { SocialChatRow(chat: $0) }
+                    ForEach(SocialSample.chats) { chat in
+                        NavigationLink { SocialChatPage(person: chat.person) } label: { SocialChatRow(chat: chat) }
+                            .buttonStyle(.plain)
+                    }
                 }
                 .padding(.top, 8)
             }
