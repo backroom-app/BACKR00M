@@ -1,8 +1,8 @@
 enum HomePage: Equatable {
-    case library, social, inbox, settings
+    case library, social, settings
 
     #if DEBUG
-    static let shown: [HomePage] = [.library, .social, .inbox, .settings]
+    static let shown: [HomePage] = [.library, .social, .settings]
     #else
     static let shown: [HomePage] = [.library, .settings]
     #endif
@@ -11,9 +11,12 @@ enum HomePage: Equatable {
         switch self {
         case .library: "Library"
         case .social: "Social"
-        case .inbox: "Inbox"
         case .settings: "Settings"
         }
+    }
+
+    static func floatingCircle(on page: HomePage) -> (symbol: String, label: String) {
+        page == .social ? ("bell", "Notifications") : (FavoriteSymbol.state(true), "Favorites")
     }
 
     static func floatingPill(on page: HomePage) -> Double {
