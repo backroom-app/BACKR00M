@@ -70,7 +70,7 @@ custom_rules:
   settings_in_settings_file:
     name: "Setting saved outside settings.json"
     regex: "\\bUserDefaults\\.standard\\b|@AppStorage\\("
-    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Local/FileDefaults\\.swift"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Settings/FileDefaults\\.swift"
     message: "Save settings with FileDefaults.shared or @FileStorage so they live in settings.json."
     severity: error
   no_inline_regex_compile:
