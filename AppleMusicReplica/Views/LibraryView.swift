@@ -299,6 +299,8 @@ struct LibraryView: View {
                 .sharedBackgroundVisibility((chrome.hidden && !editingPins) || pencil.pill < 0.5 ? .hidden : .visible)
                 #if DEBUG
                 if HomePage.shown[libraryPage] == .social {
+                    ToolbarItem(placement: .topBarTrailing) { SocialFindButton() }
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
                     ToolbarItem(placement: .topBarTrailing) { SocialMeButton() }
                         .sharedBackgroundVisibility(.hidden)
                 }

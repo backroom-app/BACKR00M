@@ -19,20 +19,23 @@ struct SocialProfileSheet: View {
     }
 }
 
-struct SocialMeButton: View {
-    @State private var shown = false
-
+struct SocialFindButton: View {
     @State private var finding = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            TopBarButton(systemName: "magnifyingglass", label: "Find friends", look: .clearGlass) { finding = true }
-            Button { shown = true } label: { SocialAvatar(person: SocialSample.me, side: 32) }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Your profile")
-        }
-        .sheet(isPresented: $shown) { SocialProfileSheet(person: SocialSample.me) }
-        .sheet(isPresented: $finding) { SocialFindFriends() }
+        TopBarButton(systemName: "magnifyingglass", label: "Find friends") { finding = true }
+            .sheet(isPresented: $finding) { SocialFindFriends() }
+    }
+}
+
+struct SocialMeButton: View {
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: { SocialAvatar(person: SocialSample.me, side: 32) }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Your profile")
+            .sheet(isPresented: $shown) { SocialProfileSheet(person: SocialSample.me) }
     }
 }
 
