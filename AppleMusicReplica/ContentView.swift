@@ -172,6 +172,7 @@ struct ContentView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        .onChange(of: router.tab) { old, new in TouchLog.log("tab switch \(old) -> \(new)") }
         .modifier(TabBarStripBlocker())
         // Native Now Playing (off by default): the mini player is the tab bar's real
         // bottom accessory instead of the LNPopup bar. docs/NOW-PLAYING-FLIGHT-SPEC.md

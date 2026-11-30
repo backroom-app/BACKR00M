@@ -17,6 +17,7 @@ struct Backd00rApp: App {
         SGSetCatalogFetch { path, done in
             Task { @MainActor in done(await ModuleRegistry.shared.ampGet(path)) }
         }
+        SocialListening.start()
         #endif
         AppTips.configure()
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
@@ -282,28 +283,33 @@ func amrInstallStallWatchdog() {
 
 // MARK: - TEMP crash capture (removed at sign-off)
 
-/// Writes the crash backtrace into the app container's tmp, which is the one
-/// place `devicectl device copy from` can read. Inert without -AMR-crash.
+nonisolated(unsafe) private var amrCrashPaths: [String] = []
+
+private func amrWriteCrash(_ text: String) {
+    for path in amrCrashPaths {
+        try? text.write(toFile: path, atomically: true, encoding: .utf8)
+    }
+}
+
 func amrInstallCrashHandler() {
-    guard LaunchHooks.argument("-AMR-crash") else { return }
+    #if DEBUG
+    let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    amrCrashPaths = [NSTemporaryDirectory() + "amr-crash.txt", docs.appendingPathComponent("amr-crash.txt").path]
 
     NSSetUncaughtExceptionHandler { ex in
-        let text = "NSEXCEPTION \(ex.name.rawValue): \(ex.reason ?? "<no reason>")\n"
-            + ex.callStackSymbols.joined(separator: "\n")
-        try? text.write(toFile: NSTemporaryDirectory() + "amr-crash.txt",
-                        atomically: true, encoding: .utf8)
+        amrWriteCrash("NSEXCEPTION \(BuildStamp.text) \(Date())\n\(ex.name.rawValue): \(ex.reason ?? "<no reason>")\n"
+            + ex.callStackSymbols.joined(separator: "\n"))
     }
 
     let handler: @convention(c) (Int32) -> Void = { sig in
-        let text = "SIGNAL \(sig)\n" + Thread.callStackSymbols.joined(separator: "\n")
-        try? text.write(toFile: NSTemporaryDirectory() + "amr-crash.txt",
-                        atomically: true, encoding: .utf8)
+        amrWriteCrash("SIGNAL \(sig) \(BuildStamp.text) \(Date())\n" + Thread.callStackSymbols.joined(separator: "\n"))
         signal(sig, SIG_DFL)
         raise(sig)
     }
     for sig in [SIGTRAP, SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE] {
         signal(sig, handler)
     }
+    #endif
 }
 
 #if DEBUG
