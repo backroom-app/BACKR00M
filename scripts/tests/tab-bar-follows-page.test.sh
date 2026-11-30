@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-exempt=(AppleMusicReplica/Views/Album/AlbumActionRow.swift AppleMusicReplica/Views/SearchView.swift)
+exempt=(AppleMusicReplica/Views/Album/AlbumActionRow.swift AppleMusicReplica/Views/Search/SearchView.swift)
 bad=0
 for f in $(grep -rl '\.pageSwipe(pageCount' AppleMusicReplica/Views); do
   (( ${exempt[(Ie)$f]} )) && continue
