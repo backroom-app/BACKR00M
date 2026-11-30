@@ -1556,9 +1556,9 @@ struct AlbumDetailView: View {
                                         .fill(Palette.controlBackground)
                                         .frame(width: 120, height: 120)
                                 }
-                                TileLabel(text: related.title, font: .system(size: 12), color: .white)
+                                TileLabel(text: related.title, font: .caption, color: .white)
                                     .frame(width: 120)
-                                TileLabel(text: related.artists, font: .system(size: 12), color: Palette.secondaryText)
+                                TileLabel(text: related.artists, font: .caption, color: Palette.secondaryText)
                                     .frame(width: 120)
                             }
                         }
