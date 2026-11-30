@@ -182,7 +182,8 @@ enum AppleArtistPageFetch {
         return html
     }
 
-    static func fetch(artistID: String, artistName: String) async -> (page: AppleArtistPage, scraped: Bool) {
+    static func fetch(artistID: String, artistName: String,
+                      parsed: @Sendable (AppleArtistPage) -> Void) async -> (page: AppleArtistPage, scraped: Bool) {
         let t0 = CFAbsoluteTimeGetCurrent()
         defer { amrTimingLog("artist page fetch total \(elapsed(since: t0))ms") }
         async let web = timed("artist apple web") { await Self.html(artistID: artistID) }
@@ -209,11 +210,9 @@ enum AppleArtistPageFetch {
         let appleBio = parseBio(html)
         page.genres = parseGenres(html)
         amrTimingLog("artist apple parse \(elapsed(since: parseStart))ms \(html.utf8.count / 1024)KB appleBio=\(appleBio != nil)")
-        if let appleBio {
-            page.bio = appleBio
-        } else {
-            page.bio = await moduleBio
-        }
+        page.bio = appleBio
+        parsed(page)
+        if appleBio == nil { page.bio = await moduleBio }
         let artistFacts = await facts
         page.bornDate = artistFacts.born
         page.origin = artistFacts.from
