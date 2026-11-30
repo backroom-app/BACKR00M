@@ -92,7 +92,10 @@ final class PopupBarMinimizationWatch: ObservableObject, @unchecked Sendable {
     private func check(_ bar: LNPopupBar) {
         MainActor.assumeIsolated {
             let isMin = bar.traitCollection.popupBarEnvironment == .inline
-            if isMin != self.minimized { self.minimized = isMin }
+            if isMin != self.minimized {
+                TouchLog.log("music bar \(isMin ? "shrinks" : "grows")")
+                self.minimized = isMin
+            }
             if MiniBarFrame.shared.minimized != isMin { MiniBarFrame.shared.minimized = isMin }
         }
     }
