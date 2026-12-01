@@ -86,6 +86,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Search left close swipe: smooth except one 46-76 ms freeze at the start when the keyboard is up (owner: basically gone with it hidden; picked B, keep the drop and make it lighter). Tried: the tab switcher and list stay put while the keyboard drops. Needs a phone install, then 3-4 swipes with the keyboard up and a log pull; undo it if the freeze is not clearly shorter.
 
 ## Settings
+- [ ] Swiping up from Social into Inbox, you can't swipe back down (owner, Dec 1).
+- [ ] The close X on the album-of-the-week recap is hand-made; use the shared top-bar button (owner, Dec 1).
+- [ ] Bully regular shows no download check though its songs are saved; deluxe shows it (owner, Dec 1). Cause not proven; needs the phone's saved-song data (handoff Dec 1).
 - [ ] (?) Top bar never shows a background anywhere; the Settings switch is gone (owner to check on phone).
 - [ ] (?) Social to Settings swipe: the Settings title slides in at its normal place (owner to check on phone).
 - [ ] (?) Social phone bugs fixed (Nov 30, 49260ace + e6536dc1), owner to check: notes row scrolls sideways (the page swipe used to take it); no black strips behind the top bar and tab bar; swiping up past the bottom of Inbox goes back to Social; profile ↔ Message no longer piles pages up.
