@@ -63,6 +63,7 @@ struct SocialReactionCover: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     SocialAvatar(person: reaction.person, side: TopBarSize.glass)
+                        .topBarPictureGlass()
                         .opensProfile(reaction.person)
                 }
                 .sharedBackgroundVisibility(.hidden)

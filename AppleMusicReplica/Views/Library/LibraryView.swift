@@ -112,6 +112,51 @@ final class LibraryAlbumsFeed: ObservableObject {
     }
 }
 
+/// The top-right buttons for the current page. The first slot is shared
+/// (pencil on Library, search on Social) so its glass stays and its icon
+/// crossfades; Social's picture splits off into its own glass. The slot
+/// observes the chrome itself, so its glass hides with the button on scroll
+/// without re-running LibraryView.body.
+private struct LibraryTrailingToolbar: ToolbarContent {
+    let page: HomePage
+    @ObservedObject var chrome: LibraryChromeState
+    @ObservedObject var shown: FloatingMorph
+    @Binding var editing: Bool
+    let fadeSeconds: Double
+
+    private var firstGlass: Visibility {
+        switch page {
+        case .library: (chrome.hidden && !editing) || chrome.searchCovering || shown.pill < 0.5 ? .hidden : .visible
+        case .social: chrome.searchCovering ? .hidden : .visible
+        case .settings: .hidden
+        }
+    }
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            ZStack {
+                #if DEBUG
+                if page == .social {
+                    SocialFindButton().transition(.opacity)
+                }
+                #endif
+                if page != .social {
+                    LibraryEditItem(chrome: chrome, shown: shown, editing: $editing, fadeSeconds: fadeSeconds)
+                        .transition(.opacity)
+                }
+            }
+        }
+        .sharedBackgroundVisibility(firstGlass)
+        #if DEBUG
+        if page == .social {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarItem(placement: .topBarTrailing) { SocialMeButton() }
+                .sharedBackgroundVisibility(.hidden)
+        }
+        #endif
+    }
+}
+
 private struct LibraryEditItem: View {
     @ObservedObject var chrome: LibraryChromeState
     @ObservedObject var shown: FloatingMorph
@@ -264,6 +309,7 @@ struct LibraryView: View {
                 SocialInboxState.shared.close()
                 #endif
                 chrome.setHidden(false, duration: fadeSeconds)
+                withAnimation(.smooth(duration: 0.35)) { toolbarPage = HomePage.shown[libraryPage] }
                 morph.set(Self.pill(libraryPage, PagerProgress()))
                 circle.follow(libraryPage, PagerProgress())
                 pencil.set(Self.pencilShown(libraryPage, PagerProgress()))
@@ -293,18 +339,7 @@ struct LibraryView: View {
                     LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
-                    LibraryEditItem(chrome: chrome, shown: pencil, editing: $editingPins, fadeSeconds: fadeSeconds)
-                }
-                .sharedBackgroundVisibility((chrome.hidden && !editingPins) || pencil.pill < 0.5 ? .hidden : .visible)
-                #if DEBUG
-                if HomePage.shown[libraryPage] == .social {
-                    ToolbarItem(placement: .topBarTrailing) { SocialFindButton() }
-                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
-                    ToolbarItem(placement: .topBarTrailing) { SocialMeButton() }
-                        .sharedBackgroundVisibility(.hidden)
-                }
-                #endif
+                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, shown: pencil, editing: $editingPins, fadeSeconds: fadeSeconds)
             }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .albumDeleteAlerts($albumPendingDeletion)
@@ -354,6 +389,9 @@ struct LibraryView: View {
     }
 
     @State private var editingPins = false
+    /// The page the top-right buttons show; set inside an animation so the
+    /// icons crossfade and the glass splits or merges on a page change.
+    @State private var toolbarPage: HomePage = .library
     @State private var showFavorites = false
     @State private var importing = false
     @StateObject private var morph = FloatingMorph()
