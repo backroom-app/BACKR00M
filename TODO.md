@@ -18,6 +18,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Library and album
 - [ ] (?) Crash when the music bar grows back on Settings or Social (owner, Nov 30): likely cause fixed in c8897f95, not seen on the phone yet. The lists there changed their bottom space with every shrink/grow of the music bar, which moved the list, which flipped the bar again (a loop). Now the space holds steady. Test builds also save any crash to amr-crash.txt (Files). Owner to check after the next install. Then: music bar shrink on scroll in every screen (one shared piece).
+- [ ] (?) Freeze in the dots/button animation when switching Library pages (owner, Dec 1, 27d28d30): the button no longer waits on the dots, and both follow the tab bar's height change in one smooth move. Owner to swipe Library, Social, Settings back and forth, also while the music bar shrinks.
 - [x] Freeze swiping Social to Settings, page dots stuck half tilted (owner, Nov 29): the dots now follow the swipe itself. Owner checked on the 11:28pm build.
 - [x] Explicit "E" badge sits right after the song title in Library song rows (owner, Nov 29). Owner checked on the 11:28pm build.
 - [ ] (?) Grid names (Library, See All, Stats share them): no scrolling and no "...", long ones fade out at the art's edge (owner, Nov 29, after the 11:28pm build). Owner to check on phone.
