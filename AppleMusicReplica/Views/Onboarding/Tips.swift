@@ -230,44 +230,28 @@ final class MiniBarFrame: ObservableObject {
         update()
     }
 
-    private let driver = PageSlideDriver()
-    private var following = false
-    private var follower = BarFollow()
-
     private func update() {
-        defer { refreshStack() }
         guard let bar, bar.window != nil, !bar.isHidden, bar.alpha > 0.01 else {
-            stopFollowing()
             if !frame.isNull { frame = .null }
+            refreshStack()
             return
         }
         let target = bar.convert(bar.bounds, to: nil).integral
-        if target != frame { follow() }
-    }
-
-    private func follow() {
-        guard !following else { return }
-        following = true
-        follower = BarFollow()
-        driver.run(onFrame: { [weak self] _ in self?.tick() ?? true }, done: { [weak self] in self?.following = false })
-        _ = tick()
-    }
-
-    private func stopFollowing() {
-        driver.stop()
-        following = false
-    }
-
-    private func tick() -> Bool {
-        defer { refreshStack() }
-        guard let bar, let window = bar.window, !bar.isHidden, bar.alpha > 0.01 else {
-            if !frame.isNull { frame = .null }
-            return true
+        guard target != frame || tabMoved else { return }
+        if frame.isNull {
+            frame = target
+            refreshStack()
+        } else {
+            withAnimation(.smooth) {
+                frame = target
+                refreshStack()
+            }
         }
-        let target = bar.convert(bar.bounds, to: nil).integral
-        let done = follower.step(live: Self.liveFrame(of: bar, in: window) ?? target, target: target)
-        if follower.shown != frame { frame = follower.shown }
-        return done
+    }
+
+    private var tabMoved: Bool {
+        guard let tabBar, tabBar.window != nil else { return !tabFrame.isNull }
+        return tabBar.convert(tabBar.bounds, to: nil).integral != tabFrame
     }
 
     private func refreshStack() {
@@ -302,11 +286,6 @@ final class MiniBarFrame: ObservableObject {
         view.subviews.forEach { logTabParts($0, depth: depth + 1) }
     }
     #endif
-
-    private static func liveFrame(of view: UIView, in window: UIWindow) -> CGRect? {
-        guard let layer = view.layer.presentation(), let root = window.layer.presentation() else { return nil }
-        return layer.convert(layer.bounds, to: root).integral
-    }
 }
 
 struct MiniBarTipAnchor: View {
