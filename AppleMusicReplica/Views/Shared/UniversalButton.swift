@@ -133,7 +133,7 @@ private let universalButtonRowInset: CGFloat = 8
 final class FloatingButtonFrame: ObservableObject {
     static let shared = FloatingButtonFrame()
     @Published private(set) var frame: CGRect = .null
-    @Published private(set) var dotsMaxX: CGFloat?
+    @Published private(set) var dotsCount: Int?
     @Published private(set) var morph: CGFloat?
 
     func set(_ newValue: CGRect, morph newMorph: CGFloat? = nil) {
@@ -145,8 +145,8 @@ final class FloatingButtonFrame: ObservableObject {
         if morph != value { morph = value }
     }
 
-    func setDots(_ maxX: CGFloat?) {
-        if dotsMaxX != maxX { dotsMaxX = maxX }
+    func setDotsCount(_ count: Int?) {
+        if dotsCount != count { dotsCount = count }
     }
 }
 
@@ -337,7 +337,10 @@ private struct FloatingBottomRow<Row: View>: ViewModifier {
 
     private var insets: BottomStack.Insets? {
         guard let lane = bar.lane, !page.isNull else { return nil }
-        let push = inTab ? PageDotsPlacement.push(pillMaxX: floating.dotsMaxX, laneMinX: page.minX + lane.minX) : 0
+        let pillRight = floating.dotsCount.flatMap {
+            PageDotsPlacement.pillRight(container: page, lane: lane, morph: floating.morph ?? 0, count: $0)
+        }
+        let push = inTab ? PageDotsPlacement.push(pillMaxX: pillRight, laneMinX: page.minX + lane.minX) : 0
         return BottomStack.insets(lane: lane, page: page, push: push)
     }
 

@@ -89,7 +89,7 @@ scripts/tests/floating-circle.test.sh || exit 1
 scripts/tests/bottom-stack.test.sh || exit 1
 scripts/floating-row-one-layout.sh || exit 1
 scripts/tests/floating-row-one-layout.test.sh || exit 1
-scripts/tests/bar-follow.test.sh || exit 1
+scripts/tests/swipe-no-chase.test.sh || exit 1
 scripts/tests/search-repeat.test.sh || exit 1
 scripts/tests/apple-store-lookup.test.sh || exit 1
 scripts/tests/artist-page-kept.test.sh || exit 1

@@ -913,9 +913,6 @@ struct StatsPageDots: View {
             .position(spot.center)
             // Always visible; rides down and up with the bar (owner).
             .animation(.snappy(duration: 0.2), value: index)
-            .onChange(of: origin.x + spot.center.x + box.width / 2, initial: true) { _, maxX in
-                floating.setDots(spot.degrees > 0 ? maxX : nil)
-            }
             #if DEBUG
             .task(id: anchorY) {
                 TouchLog.log("stats dots anchorY=\(Int(anchorY)) bar=\(bar.frame) originY=\(Int(origin.y)) h=\(Int(geo.size.height)) barView=\(bar.bar.map { "win=\($0.window != nil) hidden=\($0.isHidden) alpha=\($0.alpha)" } ?? "nil")")
@@ -924,7 +921,9 @@ struct StatsPageDots: View {
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
-        .onDisappear { floating.setDots(nil) }
+        .onAppear { floating.setDotsCount(count) }
+        .onChange(of: count) { floating.setDotsCount(count) }
+        .onDisappear { floating.setDotsCount(nil) }
         .accessibilityElement()
         .accessibilityLabel("Page \(index + 1) of \(count)")
     }

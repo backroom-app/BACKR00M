@@ -55,6 +55,13 @@ enum PageDotsPlacement {
         return CGPath(roundedRect: pill, cornerWidth: size.height / 2, cornerHeight: size.height / 2, transform: &turn)
     }
 
+    static func pillRight(container: CGRect, lane: BottomStack.Lane, morph: CGFloat, count: Int) -> CGFloat? {
+        let button = dotsButton(measured: CGRect(x: lane.maxX, y: lane.maxY, width: 0, height: 0), morph: morph, lane: lane)
+        let spot = spot(container: container, lane: lane, button: button)
+        guard spot.degrees > 0 else { return nil }
+        return container.minX + spot.center.x + turnedBounds(pillSize(count: count), degrees: spot.degrees).width / 2
+    }
+
     static func push(pillMaxX: CGFloat?, laneMinX: CGFloat) -> CGFloat {
         guard let pillMaxX else { return 0 }
         return max(0, pillMaxX + gap - laneMinX)
