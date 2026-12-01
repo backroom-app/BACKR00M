@@ -33,7 +33,7 @@ struct SocialMeButton: View {
     @State private var shown = false
 
     var body: some View {
-        Button { shown = true } label: { SocialAvatar(person: SocialSample.me, side: TopBarSize.glass) }
+        Button { shown = true } label: { SocialAvatar(person: SocialSample.me, side: TopBarSize.glass).topBarPictureGlass() }
             .buttonStyle(.plain)
             .accessibilityLabel("Your profile")
             .sheet(isPresented: $shown) { SocialProfileSheet(person: SocialSample.me) }

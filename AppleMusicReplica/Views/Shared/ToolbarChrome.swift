@@ -188,6 +188,12 @@ private struct TopBarGlyph: View {
 }
 
 extension View {
+    /// A picture in a top-bar slot: presses with the same clear-glass give
+    /// as the glass icon buttons beside it.
+    func topBarPictureGlass() -> some View {
+        contentShape(Circle()).glassEffect(.clear.interactive(), in: Circle())
+    }
+
     /// The one card surface: Liquid Glass in a 14 pt continuous rounded
     /// rectangle, optionally tinted.
     func glassCardSurface(tint: Color? = nil, cornerRadius: CGFloat = 14) -> some View {
