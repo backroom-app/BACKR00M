@@ -2103,7 +2103,7 @@ private struct AlbumDescription: View {
     /// The paragraph exactly as drawn, optionally clamped. Used twice: the
     /// visible 2-line copy and an unclamped hidden copy whose height says
     /// whether anything is cut off.
-    private func copy(lines: Int?, color: Color = Palette.trackNumber) -> some View {
+    private func copy(lines: Int?, color: Color = Palette.rowDots) -> some View {
         Text(attributed)
             // 15.1, not 15.5: at 15.5 the first word drifted right of the
             // reference and line 1 wrapped before "roughly" (ref 14.00pt ink).
