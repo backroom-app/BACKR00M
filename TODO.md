@@ -87,7 +87,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Settings
 - [ ] Swiping up from Social into Inbox, you can't swipe back down (owner, Dec 1).
-- [ ] Tapping your picture in the Social top bar opens your profile as a half sheet, not full screen (owner, Dec 1).
+- [ ] Tapping your picture in the Social top bar opens your profile as a half sheet, not full screen; same for the Social search button (Find Friends) (owner, Dec 1).
 - [ ] The close X on the album-of-the-week recap is hand-made; use the shared top-bar button (owner, Dec 1).
 - [ ] Bully regular shows no download check though its songs are saved; deluxe shows it (owner, Dec 1). Cause not proven; needs the phone's saved-song data (handoff Dec 1).
 - [ ] (?) Top bar never shows a background anywhere; the Settings switch is gone (owner to check on phone).
