@@ -129,6 +129,9 @@ struct AlbumDetailView: View {
     // the owner to (playlists). Resynced whenever the owner passes a new
     // `album` (see onChange below) so store-driven changes always land.
     @State private var songs: [Song]
+    /// Screen-space top of each later disc's header (disc 2+), keyed by disc.
+    /// The page background switches to that disc's cover from there down.
+    @State private var discBackdropTops: [Int: CGFloat] = [:]
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
     @State private var listReady = false
@@ -276,6 +279,9 @@ struct AlbumDetailView: View {
             if !pagerDrawsBackground {
                 AlbumBackdrop(url: album.artworkURL)
                     .ignoresSafeArea()
+                ForEach(discBackdrops, id: \.disc) { item in
+                    DiscBackdropLayer(url: item.url, top: discBackdropTops[item.disc])
+                }
             }
             if showsList {
                 songList
@@ -330,6 +336,18 @@ struct AlbumDetailView: View {
             #endif
             arrived = true
         })
+    }
+
+    /// Later discs whose cover differs from the album's: each paints its own
+    /// blurred backdrop from its "Disc N" header down. Album view only.
+    private var discBackdrops: [(disc: Int, url: URL)] {
+        guard !isPlaylist else { return [] }
+        return AlbumSection.groups(of: songs).dropFirst().compactMap { section in
+            guard section.id.hasPrefix("disc-"), let disc = Int(section.id.dropFirst(5)),
+                  let url = section.songs.first?.artworkURL, url != album.artworkURL
+            else { return nil }
+            return (disc, url)
+        }
     }
 
     private var songList: some View {
@@ -1119,6 +1137,17 @@ struct AlbumDetailView: View {
         Section {
             if let header = section.header {
                 sectionHeader(header)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
+                        guard let disc = Int(section.id.dropFirst(5)), section.id.hasPrefix("disc-"), disc > 1 else { return }
+                        discBackdropTops[disc] = y
+                    }
+                    .onDisappear {
+                        // The list recycles the row once it leaves the screen;
+                        // park the edge fully above or below so a fast fling
+                        // never leaves it stuck mid-screen.
+                        guard let disc = Int(section.id.dropFirst(5)), let y = discBackdropTops[disc] else { return }
+                        discBackdropTops[disc] = y < UIScreen.main.bounds.midY ? -.infinity : .infinity
+                    }
             }
             // The header's bottom pad delivers the traced gap header box
             // bottom(586.33) -> first song box top(622.67) = 36.33; row
@@ -2700,6 +2729,32 @@ struct TransitionEndProbe: UIViewRepresentable {
             fired = true
             onEnd()
         }
+    }
+}
+
+/// A later disc's blurred cover, shown from its header's screen `top` down to
+/// the bottom of the page, fading in over a short band so the switch from the
+/// disc above is seamless. Hidden until the header has been seen.
+private struct DiscBackdropLayer: View {
+    let url: URL
+    let top: CGFloat?
+    private static let fade: CGFloat = 120
+
+    var body: some View {
+        AlbumBackdrop(url: url)
+            .ignoresSafeArea()
+            .mask {
+                GeometryReader { geo in
+                    let h = max(geo.size.height, 1)
+                    let start = min(max((top ?? .infinity) - geo.frame(in: .global).minY - Self.fade / 2,
+                                        -2 * Self.fade), h + Self.fade)
+                    LinearGradient(colors: [.clear, .black],
+                                   startPoint: UnitPoint(x: 0.5, y: start / h),
+                                   endPoint: UnitPoint(x: 0.5, y: (start + Self.fade) / h))
+                }
+                .ignoresSafeArea()
+            }
+            .allowsHitTesting(false)
     }
 }
 
