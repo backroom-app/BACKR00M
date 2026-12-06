@@ -256,7 +256,6 @@ plus `TrackSearch` and `TrackLinkResolver`.
 | `scripts/album-snapshots/` | The pixel-comparison engine (`workflow.py`) + fixtures: builds an album-only host, boots a pinned iOS simulator device, screenshots, and scores per-region ink/edge/pixel deltas against a reference. |
 | `scripts/search-snapshots/` | Search screen version of the same rig (regions from the trace's 1170×2532 space), plus `probe-suggestions.py`. |
 | `scripts/artist-snapshots/` | Artist page version. |
-| `scripts/toolbar-video/` | Captures the toolbar/transition as video frames for comparison. |
 | `scripts/overlay.py` | Overlay two images into a red/blue difference for eyeballing. |
 
 ---
