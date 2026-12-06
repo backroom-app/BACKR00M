@@ -44,15 +44,15 @@ enum LibraryPinList {
 
     static func canPin(_ pins: [LibraryPin]) -> Bool { pins.count < limit }
 
+    static func makingRoom(in pins: [LibraryPin], shown: [LibraryPin]) -> [LibraryPin] {
+        canPin(pins) ? pins : shown
+    }
+
     static func pinning(_ pin: LibraryPin, in pins: [LibraryPin], at index: Int? = nil) -> [LibraryPin] {
         guard !pins.contains(pin), canPin(pins) else { return pins }
         var next = pins
         next.insert(pin, at: min(max(index ?? next.count, 0), next.count))
         return next
-    }
-
-    static func accepts(_ payloads: [String], in pins: [LibraryPin]) -> Bool {
-        dropping(payloads, in: pins) != pins
     }
 
     static func dropping(_ payloads: [String], in pins: [LibraryPin]) -> [LibraryPin] {
@@ -62,6 +62,11 @@ enum LibraryPinList {
 
     static func unpinning(_ pin: LibraryPin, in pins: [LibraryPin]) -> [LibraryPin] {
         pins.filter { $0 != pin }
+    }
+
+    static func reordering(_ ids: [String], in pins: [LibraryPin]) -> [LibraryPin] {
+        let shown = decode(ids).filter { pins.contains($0) }
+        return shown + pins.filter { !shown.contains($0) }
     }
 
     static func moving(_ pin: LibraryPin, to index: Int, in pins: [LibraryPin]) -> [LibraryPin] {

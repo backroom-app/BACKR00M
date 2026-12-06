@@ -34,8 +34,11 @@ expect(ids(LibraryPinList.dropping(["playlist:p9"], in: pins)), ["album:a1", "pl
 expect(ids(LibraryPinList.dropping(["junk", "artist:Ye"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "artist:Ye"], "a drop pins the first item it can read")
 expect(ids(LibraryPinList.dropping(["album:a1"], in: pins)), ids(pins), "dropping something already pinned changes nothing")
 expect(ids(LibraryPinList.dropping(["album:more"], in: full)), ids(full), "a drop on a full list changes nothing")
-if LibraryPinList.accepts(["song:s1"], in: pins) { print("FAIL a song drop is accepted"); failures += 1 }
-if !LibraryPinList.accepts(["album:b2"], in: pins) { print("FAIL an album drop is refused"); failures += 1 }
+expect(ids(LibraryPinList.dropping(["song:s1"], in: pins)), ids(pins), "a song drop changes nothing")
+expect(ids(LibraryPinList.dropping(["album:b2"], in: pins)), ids(pins) + ["album:b2"], "an album drop is pinned")
+expect(ids(LibraryPinList.reordering(["artist:Lizzo: Live", "album:a1"], in: pins)), ["artist:Lizzo: Live", "album:a1", "playlist:p1"], "reordering the shown pins keeps the hidden ones")
+expect(ids(LibraryPinList.makingRoom(in: pins, shown: [album])), ids(pins), "gone pins are kept while there is room")
+expect(ids(LibraryPinList.pinning(LibraryPin(kind: .album, key: "z"), in: LibraryPinList.makingRoom(in: full, shown: Array(full.prefix(7))))), (1...7).map { "album:x\($0)" } + ["album:z"], "a full list makes room by letting go of gone pins")
 
 if failures > 0 { exit(1) }
 print("library pins: ok")
