@@ -96,7 +96,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
 
     private struct State {
         var feeds: [ObjectIdentifier: Feed] = [:]
-        var cancelled: Set<ObjectIdentifier> = []
+        var pendingInfo: Set<ObjectIdentifier> = []
         var lengths: [String: Int64] = [:]
         var lengthOrder: [String] = []
     }
@@ -172,6 +172,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
 
         if let info = loadingRequest.contentInformationRequest {
             let box = ContentInfoRequest(request: loadingRequest, info: info)
+            state.withLock { _ = $0.pendingInfo.insert(key) }
             Task { await fill(box, from: remote, key: key) }
             return true
         }
@@ -192,7 +193,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
                         didCancel loadingRequest: AVAssetResourceLoadingRequest) {
         let key = ObjectIdentifier(loadingRequest)
         state.withLock { state in
-            state.cancelled.insert(key)
+            state.pendingInfo.remove(key)
             let feed = state.feeds.removeValue(forKey: key)
             feed?.cancelled = true
         }
@@ -229,8 +230,8 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
     private func finish(_ request: AVAssetResourceLoadingRequest,
                         key: ObjectIdentifier,
                         error: Error? = nil) {
-        let wasCancelled = state.withLock { $0.cancelled.remove(key) != nil }
-        guard !wasCancelled else { return }
+        let stillPending = state.withLock { $0.pendingInfo.remove(key) != nil }
+        guard stillPending else { return }
         if let error {
             request.finishLoading(with: error)
         } else {
@@ -262,6 +263,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
     private func stream(_ feed: Feed, from remote: URL) async {
         var cursor = feed.offset
         while feed.delivered < feed.limit, !isCancelled(feed) {
+            if let total = feed.total, cursor >= total { break }
             var end = cursor + URLRequest.rangePiece - 1
             if let total = feed.total, total > cursor { end = min(end, total - 1) }
             var request = URLRequest(url: remote, bytes: cursor...end)
