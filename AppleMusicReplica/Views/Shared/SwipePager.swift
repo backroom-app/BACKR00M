@@ -130,7 +130,7 @@ struct SwipePager<Page: View>: View {
             holdMidSwipeForCapture()
         }
         .onChange(of: neighborIndex, initial: true) { report() }
-        .onDisappear { heightDriver.stop(); swipe.stop() }
+        .onDisappear { heightDriver.finish(); swipe.finishSlide() }
     }
 }
 
@@ -156,6 +156,14 @@ final class PageSlideDriver {
         done = nil
     }
 
+    func finish() {
+        guard let step = onFrame else { return }
+        let completion = done
+        stop()
+        _ = step(.distantFuture)
+        completion?()
+    }
+
     @objc private func tick() {
         guard let onFrame, onFrame(Date()) else { return }
         let finish = done
@@ -173,7 +181,7 @@ final class PageSwipeState {
 
     var dragging: Bool { drag.dragging }
 
-    func stop() { driver.stop() }
+    func finishSlide() { driver.finish() }
 
     func grab(dx: CGFloat, index: Int, count: Int, onLand: (Int) -> Void) -> Bool {
         var index = index
@@ -339,6 +347,13 @@ final class FrameDriver {
         link?.invalidate()
         link = nil
         onFrame = nil
+    }
+
+    func finish() {
+        guard link != nil, let step = onFrame else { return }
+        let end = to
+        stop()
+        step(end)
     }
 
     @objc private func tick() {
