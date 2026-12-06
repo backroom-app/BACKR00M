@@ -703,10 +703,6 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private let sampler: MTLSamplerState
     /// Apple's shader samples 0.3 gray when no texture exists — same fallback.
     private let grayTexture: MTLTexture
-    /// rotation_fragment's `texture3d<half> lutTexture` — the 32^3 artwork cube.
-    /// Always non-nil: a 1x1x1 identity stub stands in if the blob is unusable,
-    /// so the binding is valid even with the grade switched off.
-    private let lutTexture: MTLTexture
     /// Apple's 196x241 variable-blur mask (nil if the blob is unusable).
     private let maskTexture: MTLTexture?
     private var maskedBlurPipeline: MTLRenderPipelineState?
@@ -797,6 +793,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// bottom (that is exactly what the amber comparison showed).
     private var artworkVerticalDelta: Float = 0
     private var verticalDeltaByKey: [String: Float] = [:]
+    private var requestedKey = ""
 
     /// Top-half vs bottom-half luma of a cover. Row 0 of the bitmap is the TOP
     /// row (same orientation the Mac eye writes), so y < h/2 is the top half.
@@ -941,10 +938,6 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         grayTexture.replace(region: MTLRegionMake2D(0, 0, 1, 1),
                             mipmapLevel: 0, withBytes: gbytes, bytesPerRow: 4)
 
-        // 32x32x32 RGBA8 artwork cube, uploaded exactly as Apple does: the
-        // 32x1024 image is 32 slices of 32 rows at bytesPerRow 128 (32 px * 4),
-        // so slice z = blue, row y = green, column x = red.
-        lutTexture = BackdropRenderer.makeLUTTexture(device: device)
         maskTexture = BackdropRenderer.makeMaskTexture(device: device)
 
         // Masked-blur composite pass (the live engine's topBlurMask/bottomBlurMask
@@ -1017,75 +1010,32 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         return device.makeTexture(descriptor: d)
     }
 
-    /// Build the 3D colour cube from the embedded "BackdropLUT" bytes, falling
-    /// back to a 1x1x1 bright stub (never sampled at useLUT == 0).
-    private static func makeLUTTexture(device: MTLDevice) -> MTLTexture {
-        let n = BackdropLUT.size
-        let desc = MTLTextureDescriptor()
-        desc.textureType = .type3D
-        desc.pixelFormat = .rgba8Unorm
-        desc.width = n
-        desc.height = n
-        desc.depth = n
-        desc.mipmapLevelCount = 1
-        desc.usage = [.shaderRead]
-        // .shared so replace() is legal (replace on .private traps, as with src).
-        desc.storageMode = .shared
-        guard let tex = device.makeTexture(descriptor: desc) else {
-            return makeStubLUT(device: device)
-        }
-        guard let raw = BackdropLUT.rawRGBA,
-              raw.count == n * n * n * 4 else {
-            print("[BD-LUT] blob unusable — falling back to stub")
-            return makeStubLUT(device: device)
-        }
-        raw.withUnsafeBytes { buf in
-            tex.replace(region: MTLRegionMake3D(0, 0, 0, n, n, n),
-                        mipmapLevel: 0, slice: 0,
-                        withBytes: buf.baseAddress!,
-                        bytesPerRow: n * 4,
-                        bytesPerImage: n * n * 4)
-        }
-        print("[BD-LUT] loaded \(n)^3 cube (\(raw.count) bytes), format rgba8Unorm")
-        return tex
-    }
-
-    private static func makeStubLUT(device: MTLDevice) -> MTLTexture {
-        let desc = MTLTextureDescriptor()
-        desc.textureType = .type3D
-        desc.pixelFormat = .rgba8Unorm
-        desc.width = 1; desc.height = 1; desc.depth = 1
-        desc.usage = [.shaderRead]
-        desc.storageMode = .shared
-        let t = device.makeTexture(descriptor: desc)!
-        let identity: [UInt8] = [128, 128, 128, 255]
-        t.replace(region: MTLRegionMake3D(0, 0, 0, 1, 1, 1), mipmapLevel: 0,
-                  slice: 0, withBytes: identity, bytesPerRow: 4, bytesPerImage: 4)
-        return t
-    }
-
     /// Swap to `key`'s backdrop. Reuses a cached texture when possible,
     /// otherwise downsamples + blurs off-main (Apple: downsample 4x, blur
     /// pre-baked — transform-only per frame afterwards).
     func prepareArtwork(key: String, image: UIImage?) {
         print("[BD] prepareArtwork key=\(key.prefix(40)) image=\(image != nil ? "ok" : "NIL")")
+        lock.withLock { _ in requestedKey = key }
         if let cached = BackdropTextures.cached(key) {
             // Restore the target for a cached artwork, or pass 2 would stay off
             // on every return to a track whose textures are still in the store.
-            lock.withLock { _ in
-                if let lum = luminanceByKey[key] {
-                    artworkLuminance = lum
-                    treatmentTarget = BackdropTuning.treatmentIntensityTarget(forLuminance: lum)
-                    let s = BackdropTuning.scrimOpacities(forLuminance: lum)
-                    lighteningScrim = s.lighten
-                    darkeningScrim = s.darken
-                    if let m = meanByKey[key] { artworkMean = m }
-                }
-                if let p = paletteByKey[key] { palette = p }
-                if let v = verticalDeltaByKey[key] { artworkVerticalDelta = v }
+            let restored: Bool = lock.withLock { _ in
+                guard let p = paletteByKey[key], let v = verticalDeltaByKey[key],
+                      let lum = luminanceByKey[key], let m = meanByKey[key] else { return false }
+                palette = p
+                artworkVerticalDelta = v
+                artworkLuminance = lum
+                treatmentTarget = BackdropTuning.treatmentIntensityTarget(forLuminance: lum)
+                let s = BackdropTuning.scrimOpacities(forLuminance: lum)
+                lighteningScrim = s.lighten
+                darkeningScrim = s.darken
+                artworkMean = m
+                return true
             }
-            swapTextures(new: cached)
-            return
+            if restored {
+                swapTextures(new: cached, for: key)
+                return
+            }
         }
         Work.later(.high) { [weak self] in
             guard let self else { return }
@@ -1095,18 +1045,31 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             let pal = Self.extractPalette(from: image)
             let vd = Self.verticalDelta(from: image)
             self.storeArtworkAnalysis(key: key, palette: pal, verticalDelta: vd)
-            self.swapTextures(new: texs ?? [self.grayTexture, self.grayTexture, self.grayTexture])
+            self.swapTextures(new: texs ?? [self.grayTexture, self.grayTexture, self.grayTexture], for: key)
         }
     }
 
     private func storeArtworkAnalysis(key: String, palette pal: [SIMD4<Float>], verticalDelta vd: Float) {
         lock.withLock { _ in
-            palette = pal
+            if requestedKey == key {
+                palette = pal
+                artworkVerticalDelta = vd
+            }
             paletteByKey[key] = pal
-            artworkVerticalDelta = vd
             verticalDeltaByKey[key] = vd
             if paletteByKey.count > 24 { paletteByKey.removeAll() }
             if verticalDeltaByKey.count > 24 { verticalDeltaByKey.removeAll() }
+        }
+    }
+
+    private func clearTreatment(for key: String) {
+        lock.withLock { _ in
+            guard requestedKey == key else { return }
+            artworkLuminance = 0
+            treatmentTarget = 0
+            lighteningScrim = 0
+            darkeningScrim = 0
+            artworkMean = SIMD4<Float>(0.3, 0.3, 0.3, 0)
         }
     }
 
@@ -1375,8 +1338,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
     }
 
-    private func swapTextures(new: [MTLTexture]) {
+    private func swapTextures(new: [MTLTexture], for key: String) {
         lock.withLock { _ in
+            guard requestedKey == key else { return }
             if texNew.first !== new.first {
                 texOld = texNew.isEmpty ? [grayTexture, grayTexture, grayTexture] : texNew
                 texNew = new
@@ -1391,10 +1355,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// fragment has a single texture argument, so one blurred texture feeds all
     /// three instances; the returned array is 3x the same texture (carrier only).
     private func buildBlurredTextures(image: UIImage?, key: String) -> [MTLTexture]? {
-        let w = drawableW, h = drawableH
+        let (w, h) = lock.withLock { _ in (drawableW, drawableH) }
         guard let image, let cg = image.cgImage else {
             // Same branch, same wording as the live engine's analysis.
             print("[BD-TREAT] failed to update treatment: \(BackdropTuning.BackdropTreatmentError.noImage)")
+            clearTreatment(for: key)
             return nil
         }
         let bytesPerRow = w * 4
@@ -1403,6 +1368,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         guard iw > 0, ih > 0 else {
             print("[BD-TREAT] failed to update treatment: "
                   + "\(BackdropTuning.BackdropTreatmentError.invalidImageSize(width: cg.width, height: cg.height))")
+            clearTreatment(for: key)
             return nil
         }
         let scale = max(CGFloat(w) / iw, CGFloat(h) / ih)
@@ -1561,11 +1527,13 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             ? BackdropTuning.scrimOpacities(forLuminance: lum)
             : (lighten: Float(0), darken: Float(0))
         lock.withLock { _ in
-            artworkLuminance = lum
-            treatmentTarget = target
-            lighteningScrim = scrim.lighten
-            darkeningScrim = scrim.darken
-            artworkMean = mean
+            if requestedKey == key {
+                artworkLuminance = lum
+                treatmentTarget = target
+                lighteningScrim = scrim.lighten
+                darkeningScrim = scrim.darken
+                artworkMean = mean
+            }
             // Cache only ACCEPTED analyses. The texture-store hit path derives the
             // treatment target straight from the cached value, so caching a rejected
             // artwork (lum 0) would later restore it as a maximal treatment.
@@ -1630,7 +1598,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             // Variable blur: Apple names a base `blurredTexture` PLUS mask-driven
             // blur layers, so add a second blur and cross-fade through the mask.
             // Mask 0 => base blur (never a sharp backdrop), mask 1 => more radius.
-            if BackdropTuning.blurMaskEnabled, let maskedBlurPipeline, let maskTexture,
+            if BackdropTuning.blurMaskEnabled, BackdropTuning.variableBlurExtraScale != 1, let maskedBlurPipeline, let maskTexture,
                let extra = makeOffscreen([.shaderRead, .shaderWrite], w: w, h: h),
                let composed = makeOffscreen([.shaderRead, .renderTarget], w: w, h: h) {
                 // Blur from `src` with a genuinely larger radius. Reusing `mps`
@@ -1970,8 +1938,6 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // So: keep everything in display space. ROUND 45C: the corner values are
         // washD × slotMultiplier DIRECTLY (no linear detour) — that is the space
         // the refit below was solved in and the space the device probe validated.
-        func s2l(_ c: Float) -> Float { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
-        func enc(_ c: Float) -> Float { c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1 / 2.4) - 0.055 }
         // ROUND 45B/45C — THE DECODED SLOT GEOMETRY (bglayer.ir, exact):
         //   gY = exp2(-4*yw^2)  mixes bgcolor0 <-> bgcolor1  (gY=1 at the warped
         //        screen CENTRE -> bgcolor1 there, bgcolor0 at the top/bottom edges)
@@ -2361,6 +2327,12 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                         }
                     }
                     enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+                    if u.pinchMix > 0.001, let pinchPipeline, let art = new.first {
+                        enc.setRenderPipelineState(pinchPipeline)
+                        enc.setFragmentBytes(&uniforms, length: MemoryLayout<BackdropUniforms>.stride, index: 0)
+                        enc.setFragmentTexture(art, index: 0)
+                        enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+                    }
                     enc.endEncoding()
                 }
                 // ---- ROUND 42F PROBE: measure this pass instead of trusting eyes.
@@ -2401,9 +2373,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                         }
                         pc.addCompletedHandler { _ in
                             Self.reportProbe(probe: probe, ovrSig: ovrSig, dom: dom, coverSat: coverSat, flip: false)
-                            self.probeLinesWritten += 1
                         }
-                        pc.commit()                    }
+                        probeLinesWritten += 1
+                        pc.commit()
+                    }
                 }
                 #endif
                 commandBuffer.present(drawable)
@@ -2477,8 +2450,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // Bands are the SAME five fractions as reverse/measure_apple_backdrop.py
         // BANDS — keep the two in step or the comparison is meaningless.
         #if DEBUG
+        liveProbeFrames += 1
         if liveProbeFrames % 90 == 30, liveProbeLines < 60 {
-            liveProbeFrames += 1
+            liveProbeLines += 1
             let pw = 64, ph = 138
             if liveProbeTex == nil {
                 let d = MTLTextureDescriptor.texture2DDescriptor(
@@ -2504,9 +2478,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                     penc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
                     penc.endEncoding()
                 }
-                commandBuffer.addCompletedHandler { [weak self] _ in
+                commandBuffer.addCompletedHandler { _ in
                     Self.reportLiveProbe(texture: pt, width: pw, height: ph)
-                    self?.liveProbeLines += 1
                 }
             }
         }
@@ -2531,7 +2504,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // Decoded pinch pass (skipped at rest — PinchRenderer draws only while
         // pinching; the lobed mask otherwise would show at pinchMix 0).
         if u.pinchMix > 0.001, let pinchPipeline,
-           let art = texNew.first ?? texOld.first {
+           let art = new.first {
             encoder.setRenderPipelineState(pinchPipeline)
             encoder.setFragmentTexture(art, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
@@ -2684,9 +2657,7 @@ struct AppleBackdropView: UIViewRepresentable {
                 await MainActor.run {
                     guard let renderer, let view = self.view else {
                         print("[BD] renderer init FAILED")
-                        // DIAGNOSTIC: red view = renderer init failed (Metal library/pipeline).
                         self.view?.isPaused = true
-                        self.view?.backgroundColor = .systemRed
                         return
                     }
                     print("[BD] renderer init OK")
@@ -2769,6 +2740,7 @@ struct AppleBackdropView: UIViewRepresentable {
                 guard let fileURL else { return }
                 Task {
                     let env = await AudioEnvelope.load(url: fileURL)
+                    guard fileURL == self.currentAudioURL else { return }
                     renderer.setAudioEnvelope(env)
                 }
             }
