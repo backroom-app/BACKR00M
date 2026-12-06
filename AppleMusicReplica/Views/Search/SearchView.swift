@@ -55,8 +55,6 @@ struct SearchView: View {
     @State private var albumHits: [LocalAlbum] = []
     @State private var moduleSections: [ModuleSearchSection] = SearchSession.moduleSections
     @State private var moduleSearching = false
-    /// Catalog row currently being matched to a full-length source.
-    @State private var resolvingItemID: String?
     @State private var playbackError: String?
     @State private var searchTask: Task<Void, Never>?
     @State private var zoomGrid = AlbumZoomGrid()
@@ -81,6 +79,7 @@ struct SearchView: View {
     private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * 2, bottom: 0, trailing: GlassField.inset * 2)
     @State private var keyboardTop: Double = .infinity
     @State private var lyricIndex: LyricIndex?
+    @State private var lyricBuild = 0
     @State private var lyricHits: [LyricHit] = []
     @State private var typingPaused = false
     @State private var availableWidth: CGFloat = 0
@@ -159,8 +158,8 @@ struct SearchView: View {
             FrameHitchMeter.shared.note("keyboard did hide")
         }
         #endif
-        .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil }
-        .task(id: "\(scope.rawValue) \(lyricIndex == nil)") {
+        .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil; lyricBuild += 1 }
+        .task(id: "\(scope.rawValue) \(lyricIndex == nil) \(lyricBuild)") {
             guard scope == .lyrics, lyricIndex == nil else { return }
             let built = await LyricsService.libraryLyricsIndex()
             let search = await Work.background(.userInitiated) {
@@ -785,6 +784,7 @@ struct SearchView: View {
     }
 
     private func closeByTap() {
+        guard !dissolving else { return }
         searchFocused = false
         SearchSession.closedByTap = true
         withAnimation(.easeIn(duration: 0.4)) {
@@ -872,36 +872,16 @@ struct SearchView: View {
 
     private func playCatalog(_ song: MediaItem, queue: [MediaItem]) {
         playbackError = nil
+        rememberSearch(query)
         // Resolution happens inside the player (see PlaybackCoordinator), so
         // the queue keeps the catalog rows and every skip resolves the same
         // way this tap does.
-        resolvingItemID = song.id
         Task {
-            defer { resolvingItemID = nil }
             do {
                 try await MusicBackend.shared.player.play(song, queue: queue)
             } catch {
                 playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
                     ?? error.localizedDescription
-            }
-        }
-    }
-
-    /// The merge picks the best source for each recording and hides the rest;
-    /// this is how the user overrides that choice. The picked row leads the
-    /// queue so the rest of the list still plays on afterwards.
-    @ViewBuilder
-    private func playFromMenu(for song: MediaItem, queue: [MediaItem]) -> some View {
-        let others = catalog.alternates(for: song)
-        if !others.isEmpty {
-            Section("Play from") {
-                ForEach(others) { other in
-                    Button {
-                        playCatalog(other, queue: [other] + queue.filter { $0.id != other.id })
-                    } label: {
-                        Label(other.sourceLabel, systemImage: "music.note")
-                    }
-                }
             }
         }
     }
@@ -945,7 +925,6 @@ struct SearchView: View {
             catalog.setRowsForSnapshot(target)
         }
     }
-    #endif
 
     /// Parse `-snapshotRows "title|subtitle|E;title|subtitle"` into posed rows,
     /// so the rig can put the trace's own strings in our rows. Debug only.
@@ -965,6 +944,7 @@ struct SearchView: View {
             ))
         }
     }
+    #endif
 
     /// One suggestion row: magnifier, term, 52 pt tall so the list's own
     /// separator lands on the row boundary the trace draws it on.
@@ -1024,10 +1004,10 @@ struct SearchView: View {
     /// album, so the menu is Add to Library / Download / Share — the same
     /// catalog-spec strip as song rows. Track fetches happen inside each
     /// action (user-initiated, infrequent); album rows carry no tracks.
-    private func albumDotsMenu(_ album: OnlineAlbum, zoomID: String) -> some View {
+    private func albumDotsMenu(_ album: OnlineAlbum) -> some View {
         NativeDotsMenu(
             hasAlbum: false,
-            onPlay: { openOnline(album, zoomID: zoomID) },
+            onPlay: {},
             onGoToAlbum: {},
             onAddToPlaylist: {},
             addToLibrary: {
@@ -1067,38 +1047,22 @@ struct SearchView: View {
                 }
                 .buttonStyle(.plain)
                 Spacer(minLength: 8)
-                // Matching a catalog row to a full-length source costs one
-                // upstream search, so show it rather than look frozen.
-                if resolvingItemID == song.id {
-                    Color.clear.frame(width: 20, height: 20)
-                }
                 // MENU OVERHAUL: search rows follow the catalog spec —
                 // [Add to Library | Share] strip, then Go to Album. Add to
                 // Library persists the row to the metadata DB (idempotent);
                 // the library rescan keeps catalog rows (see planScan).
-                if let dotsAlbum = albumForSong(song) {
-                    NativeDotsMenu(
-                        hasAlbum: true,
-                        onPlay: { playCatalog(song, queue: playableSongs) },
-                        onGoToAlbum: { openOnline(dotsAlbum, zoomID: dotsAlbum.id) },
-                        onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) },
-                        addToLibrary: { DatabaseStore.addToLibrary([song]) },
-                        downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
-                        shareItems: { ShareKit.items(for: song) }
-                    )
-                    .frame(width: 32, height: 44)
-                } else {
-                    NativeDotsMenu(
-                        hasAlbum: false,
-                        onPlay: { playCatalog(song, queue: playableSongs) },
-                        onGoToAlbum: {},
-                        onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) },
-                        addToLibrary: { DatabaseStore.addToLibrary([song]) },
-                        downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
-                        shareItems: { ShareKit.items(for: song) }
-                    )
-                    .frame(width: 32, height: 44)
-                }
+                NativeDotsMenu(
+                    hasAlbum: albumForSong(song) != nil,
+                    onPlay: {},
+                    onGoToAlbum: {
+                        if let album = albumForSong(song) { openOnline(album, zoomID: album.id) }
+                    },
+                    onAddToPlaylist: {},
+                    addToLibrary: { DatabaseStore.addToLibrary([song]) },
+                    downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
+                    shareItems: { ShareKit.items(for: song) }
+                )
+                .frame(width: 32, height: 44)
             }
             .padding(.vertical, 10)
             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
@@ -1124,7 +1088,7 @@ struct SearchView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                albumDotsMenu(album, zoomID: "album:\(album.id)")
+                albumDotsMenu(album)
             }
 
         case .ranked(let item) where item.kind == "album":
@@ -1142,7 +1106,7 @@ struct SearchView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                albumDotsMenu(catalog.album(for: item), zoomID: "ranked:\(item.id)")
+                albumDotsMenu(catalog.album(for: item))
             }
 
         case .ranked(let item) where item.kind == "artist":
