@@ -1,0 +1,6 @@
+test: scripts/tests/lone-button-section.test.sh
+time: 2026-12-06T22:40:31Z
+head: 8f776407debc060ed540513b89acdb042a3028d4
+exit: 1
+failure:
+lone button with a URL passed

@@ -11,6 +11,10 @@ Text("x")
 SWIFT
 AMR_GUARD_ROOT=$tmp "$here/../np-no-touch-trackers.sh" App >/dev/null && { print "FAIL: tracker not caught"; exit 1 }
 cat > "$tmp/App/Bad.swift" <<'SWIFT'
+Text("x").simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in })
+SWIFT
+AMR_GUARD_ROOT=$tmp "$here/../np-no-touch-trackers.sh" App >/dev/null && { print "FAIL: one-line tracker not caught"; exit 1 }
+cat > "$tmp/App/Bad.swift" <<'SWIFT'
 Slider().gesture(DragGesture(minimumDistance: 0).onChanged { _ in })
 SWIFT
 AMR_GUARD_ROOT=$tmp "$here/../np-no-touch-trackers.sh" App >/dev/null || { print "FAIL: plain slider drag flagged"; exit 1 }

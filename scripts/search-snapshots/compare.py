@@ -133,10 +133,10 @@ def main():
     args = ap.parse_args()
 
     if args.extract:
-        extract()
+        extract(Path(args.reference))
         return
     if not Path(args.reference).exists():
-        extract()
+        extract(Path(args.reference))
 
     out = Path(args.out)
     ours = Path(args.ours) if args.ours else capture(out / 'ours.png', args.device)
