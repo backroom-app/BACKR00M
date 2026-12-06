@@ -63,7 +63,6 @@ this.
 | `Theme.swift` | 53 | `Palette`, `Color(hex:)`, and small `View` conveniences. The app is dark-mode only. |
 | `BackdropBlurMask.swift` | 174 | Blur-mask geometry used by the backdrop pipeline. |
 | `BackdropLUT.swift` | 1180 | The decoded backdrop model: `BackdropBlob` and `BackdropLUT` — the colour lookup table and gaussian-blob description reproduced from Apple's own render. |
-| `ImpressionistPalette.swift` | 790 | Colour extraction from artwork (`ImpressionistPalette`, `ImpressionistColorCount`) — feeds tinted backgrounds and the animated artwork. |
 
 ---
 
