@@ -320,8 +320,11 @@ enum LyricClipRenderer {
         context.draw(image, in: CGRect(origin: .zero, size: size))
         let frameDuration = CMTime(value: 1, timescale: fps)
         for index in 0..<frameCount {
-            while !input.isReadyForMoreMediaData { try? await Task.sleep(nanoseconds: 5_000_000) }
-            guard adaptor.append(pixelBuffer,
+            while !input.isReadyForMoreMediaData, writer.status == .writing {
+                try? await Task.sleep(nanoseconds: 5_000_000)
+            }
+            guard writer.status == .writing,
+                  adaptor.append(pixelBuffer,
                                  withPresentationTime: CMTimeMultiply(frameDuration, multiplier: Int32(index))) else {
                 writer.cancelWriting()
                 try? FileManager.default.removeItem(at: staging)
