@@ -13,6 +13,7 @@ enum CatalogRegroup {
         let name: String
         let rows: [ArtistCatalogView.CatalogRow]
         let versions: [ArtistCatalogView.VersionGroup]
+        let dead: Int
         var id: String { name }
     }
 
@@ -88,16 +89,19 @@ enum CatalogRegroup {
     }
 
     static func compute(_ inputs: Inputs) -> Output {
-        let shown = inputs.rows.filter { row in
-            guard !inputs.failed.contains(row.track.stableID) else { return false }
-            guard !inputs.needle.isEmpty else { return true }
-            return row.track.name.title.range(of: inputs.needle,
-                                              options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        let matching = inputs.needle.isEmpty ? inputs.rows : inputs.rows.filter { row in
+            row.track.name.title.range(of: inputs.needle,
+                                       options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
+        let shown = matching.filter { !inputs.failed.contains($0.track.stableID) }
         let shownByEra = Dictionary(grouping: shown, by: \.eraName)
+        var deadByEra: [String: Int] = [:]
+        for row in matching where inputs.failed.contains(row.track.stableID) {
+            deadByEra[row.eraName, default: 0] += 1
+        }
         let eras = eraNames(shown).map { name -> EraGroup in
             let rows = shownByEra[name] ?? []
-            return EraGroup(name: name, rows: rows, versions: versionGroups(rows))
+            return EraGroup(name: name, rows: rows, versions: versionGroups(rows), dead: deadByEra[name] ?? 0)
         }
         let playable = inputs.rows.filter { row in
             inputs.resolved[row.track.stableID] != nil

@@ -18,6 +18,7 @@ struct HomeExploreView: View {
     @State private var failure: String?
     @State private var query = ""
     @State private var showSettings = false
+    @State private var loadGeneration = 0
     /// iOS 27 toolbar background fade (liquid glass): true once the grid
     /// scrolls down, false back at the top. Animated on change.
     @State private var toolbarScrolledDown = false
@@ -65,9 +66,32 @@ struct HomeExploreView: View {
                 }
             }
             .background(Color.black)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    PageTitleText(text: "Trackers")
+                        .opacity(toolbarScrolledDown ? 0 : 1)
+                        .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
+                }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) {
+                    TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings = true }
+                        .opacity(toolbarScrolledDown ? 0 : 1)
+                        .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
+                }
+                .sharedBackgroundVisibility(toolbarScrolledDown ? .hidden : .visible)
+            }
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .hidesToolbarBackground()
+            .sheet(isPresented: $showSettings) {
+                BackendSettingsView()
+            }
+            .navigationDestination(for: Artist.self) { artist in
+                ArtistCatalogView(artist: artist)
+            }
             .task { await load() }
             .onChange(of: modules.installed.map(\.moduleID)) {
                 artists = []
+                loadGeneration += 1
                 Task { await load() }
             }
         }
@@ -111,30 +135,6 @@ struct HomeExploreView: View {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: { _, offset in setToolbarScrolled(offset > 4) }
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                PageTitleText(text: "Trackers")
-                    // Fade on scroll like Library (the field has none here
-                    // — pinned search lives in the drawer on this tab).
-                    .opacity(toolbarScrolledDown ? 0 : 1)
-                    .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
-            }
-            .sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .topBarTrailing) {
-                TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings = true }
-                    .opacity(toolbarScrolledDown ? 0 : 1)
-                    .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
-            }
-            .sharedBackgroundVisibility(toolbarScrolledDown ? .hidden : .visible)
-        }
-        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-        .hidesToolbarBackground()
-        .sheet(isPresented: $showSettings) {
-            BackendSettingsView()
-        }
-        .navigationDestination(for: Artist.self) { artist in
-            ArtistCatalogView(artist: artist)
-        }
     }
 
     private func sectionHeader(_ text: String) -> some View {
@@ -147,13 +147,18 @@ struct HomeExploreView: View {
     private func load() async {
         guard artists.isEmpty else { return }
         ModuleRegistry.shared.warmUp()
+        loadGeneration += 1
+        let generation = loadGeneration
         loading = true
         failure = nil
         do {
             LaunchProbe.mark("home load start")
-            artists = try await TrackerAPI.shared.fetchArtists()
+            let fetched = try await TrackerAPI.shared.fetchArtists()
+            guard generation == loadGeneration else { return }
+            artists = fetched
             LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
+            guard generation == loadGeneration else { return }
             // Task cancellation (navigate away / reload) is normal — never
             // surface it as a failure. Only real network errors set failure.
             if error is CancellationError { loading = false; return }
