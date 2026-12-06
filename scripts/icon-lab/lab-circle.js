@@ -274,11 +274,11 @@ function draw(step = 1){
 }
 
 const save = (name, c) => { const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click(); };
-// Hands the noise PNG and note SVG to the local receiver (port 8766) for the next phone build.
+// Hands the noise PNG and note SVG to the local receiver (port 8767) for the next phone build.
 $("send").onclick = async () => {
   const p = P(), send = async (name, c) => {
     const blob = typeof c === "string" ? new Blob([c], { type: "image/svg+xml" }) : await new Promise(r => c.toBlob(r, "image/png"));
-    return (await fetch(`http://127.0.0.1:8766/${name}`, { method: "POST", body: blob })).text();
+    return (await fetch(`http://127.0.0.1:8767/${name}`, { method: "POST", body: blob })).text();
   };
   try { $("status").textContent = [await send("noise.png", noiseLayerOut(p)), await send("note.svg", noteSVG(p))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }

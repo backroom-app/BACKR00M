@@ -8,6 +8,8 @@
 - Compares individual labels, numbers, icons, and dividers without resizing or image registration. Reports pixel-position and ink-size deltas.
 - Generates a red/blue overlay (ours red, reference blue), raw difference image, and JSON measurements.
 - Automatically evaluates bounded layout changes in an isolated build copy. Production source is never modified. Produces a proposed patch and parameters for the best candidate.
+- Not re-checked since the folder move and the AlbumDetailView split: the isolated build in `workflow.build` lists its files by hand, and AlbumDetailView now uses types from files outside that list (`AlbumActionRow.swift`, `Backend/Library/MediaLibrary.swift`, `LibraryState` and others), so `capture`, `check` and `tune` need re-validating on macOS. `compare` (it only scores saved PNGs) and the Python tests still work.
+- Tunable now: `disc_font`, `disc_gap`, `disc_left`, `disc_bottom`, `disc_weight`, `metadata_font`, `dots_font`, `dots_weight`.
 
 ## Commands
 
@@ -23,8 +25,8 @@ python3 scripts/album-snapshots/workflow.py check \
 # A capture already in flight can finish beyond the time budget.
 python3 scripts/album-snapshots/workflow.py tune \
   '/Users/ab/Downloads/Screenshot 2026-09-30 at 7.04.29 PM.png' \
-  --parameters artist_font artist_ink_y \
-  --out scripts/album-snapshots/results/artist
+  --parameters disc_font disc_gap \
+  --out scripts/album-snapshots/results/disc
 
 # Stop only this workflow's runtime when done:
 python3 scripts/album-snapshots/workflow.py shutdown

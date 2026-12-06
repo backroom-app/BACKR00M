@@ -158,9 +158,12 @@ Working style that respects it:
 ### 3.4 `ensure-metal-toolchain.sh` can hang forever
 Its first act is `xcrun -sdk iphoneos metal -c probe.metal`. It hung with 0 %
 CPU and no output (twice) even though the toolchain image was verifiably
-mounted, stalling the build before `xcodebuild` even started. Bypass with
-`AMR_SKIP_METAL=1` (added to `sign-install.sh`); the probe is a reliability
-check, not a requirement.
+mounted, stalling the build before `xcodebuild` even started. Both guards now
+live in `scripts/ensure-metal-toolchain.sh` itself: it skips on
+`AMR_SKIP_METAL=1`, and it kills a hung probe after `AMR_METAL_PROBE_SECONDS`
+(default 120) and exits 0 so the build carries on, without re-attaching or
+starting the ~2.4 GB download. The probe is a reliability check, not a
+requirement.
 
 ### 3.5 Launch arguments do not survive an OTA install
 Safari installs the app; it never passes `-AMR-capture` / `-AMR-cycle`.

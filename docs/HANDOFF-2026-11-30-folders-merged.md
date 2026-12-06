@@ -10,7 +10,6 @@ Folder move is finished and merged into `create-backend` (03c0bd9d). Not pushed,
 
 ## For chats rebasing
 - Rules: `docs/briefs/parallel-during-move.md`, one at a time, ask the relay for a turn. Old → new paths: `docs/folder-plan.md`.
-- A worktree needs `reverse/wave/ios27-exports.txt` copied from the main folder for `scripts/private-symbols.sh`.
 - `scripts/tests/page-dots.test.sh` is saved in git without run permission; the main folder has it locally (unsaved mode change). Before a merge that touches it: `chmod 644`, merge, `chmod 755`.
 
 ## Left over

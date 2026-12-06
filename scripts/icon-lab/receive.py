@@ -1,4 +1,4 @@
-# Receives "Send layers" (PNG or SVG) from the icon lab (POST /<name>.png on 127.0.0.1:8766) and writes each PNG
+# Receives "Send layers" (PNG or SVG) from the icon lab (POST /<name>.png on 127.0.0.1:8767) and writes each PNG
 # straight into the app icon's Assets folder. Localhost only; PNG/SVG names only, no paths.
 #   python3 scripts/icon-lab/receive.py
 import os
@@ -25,4 +25,4 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200); self._cors(); self.end_headers()
         self.wfile.write(f"saved {name} ({len(body)} bytes)".encode())
 
-HTTPServer(("127.0.0.1", 8766), Handler).serve_forever()
+HTTPServer(("127.0.0.1", 8767), Handler).serve_forever()
