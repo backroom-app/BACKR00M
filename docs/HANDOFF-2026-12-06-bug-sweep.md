@@ -55,7 +55,7 @@ On the Mac:
 |---|---|---|
 | PopupTransition.swift | 3625 → 1653 | GlassMorph, SharedGlassController, ArtMorphController, TransitionVisibility, ChoreographedBackdrop, TransitionFrameCapture |
 | AlbumDetailView.swift | 3005 → 1751 | AlbumSongRow, AlbumDetailPieces, AlbumRowDownloads, AlbumBackdrop, AlbumLight, AlbumDrawClock, AlbumEditPieces |
-| BackdropEngine.swift | 2783 → 1871 | AppleBackdropView, BackdropTimingFunction, BackdropTuning |
+| BackdropEngine.swift | 2783 → 1616 | AppleBackdropView, BackdropTimingFunction, BackdropTuning, BackdropRenderer+Analysis |
 | NowPlayingView.swift | 2263 → 1540 | NowPlayingProgressBars, MarqueeText, PressStyles, AirPlayRoutePicker, AnimatedArtworkBackground, TrackDestination |
 | DatabaseStore.swift | 1649 → 667 | OfflineDownloadManager |
 | PlaybackCoordinator.swift | 1550 → 1389 | PlaybackCoordinator+MissingTracks, +StreamURL, +QueueNeighbours |

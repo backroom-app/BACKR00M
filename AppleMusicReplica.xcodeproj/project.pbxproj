@@ -297,6 +297,7 @@
 		A1B94AB6528B46D8B7C41898 /* LyricVideoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2DC3FC548BD1EFAD01F926A /* LyricVideoStore.swift */; };
 		9595FD7F2938A59BF08BFC1D /* MCUIMiniPlayerAccessoryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D3BEF0ECEEEEFCAB5C44D2 /* MCUIMiniPlayerAccessoryItem.swift */; };
 		96746C849EE869B2A13A1F0A /* BackdropEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43075121531656EF8637ADD /* BackdropEngine.swift */; };
+		3087E36DC577EEBF6E93C274 /* BackdropRenderer+Analysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8456FABB743E80B72E2DE7 /* BackdropRenderer+Analysis.swift */; };
 		58780A44ED7AD31DF8D9D138 /* AppleBackdropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8D69EAB9DA8D7D65B2A1D6 /* AppleBackdropView.swift */; };
 		057189CF4F7B26DAB8577B97 /* BackdropTimingFunction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDCD080546228465C05526E2 /* BackdropTimingFunction.swift */; };
 		63FE61D514BFB8AE483870B7 /* BackdropTuning.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F2B9318BFD03C7FB1EE630 /* BackdropTuning.swift */; };
@@ -841,6 +842,7 @@
 		B36954AB70B0F39165175433 /* BackroomAccessories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackroomAccessories.swift; sourceTree = "<group>"; };
 		B3CA1C5425B3CD001D0EC6AB /* LibraryFirstScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFirstScreenTests.swift; sourceTree = "<group>"; };
 		B43075121531656EF8637ADD /* BackdropEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropEngine.swift; sourceTree = "<group>"; };
+		5E8456FABB743E80B72E2DE7 /* BackdropRenderer+Analysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackdropRenderer+Analysis.swift"; sourceTree = "<group>"; };
 		AA8D69EAB9DA8D7D65B2A1D6 /* AppleBackdropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleBackdropView.swift; sourceTree = "<group>"; };
 		CDCD080546228465C05526E2 /* BackdropTimingFunction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropTimingFunction.swift; sourceTree = "<group>"; };
 		B6F2B9318BFD03C7FB1EE630 /* BackdropTuning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropTuning.swift; sourceTree = "<group>"; };
@@ -1136,6 +1138,7 @@
 			children = (
 				9AB5EDA38D3FF939BFC437B5 /* BackdropBlurMask.swift */,
 				B43075121531656EF8637ADD /* BackdropEngine.swift */,
+				5E8456FABB743E80B72E2DE7 /* BackdropRenderer+Analysis.swift */,
 				AA8D69EAB9DA8D7D65B2A1D6 /* AppleBackdropView.swift */,
 				CDCD080546228465C05526E2 /* BackdropTimingFunction.swift */,
 				B6F2B9318BFD03C7FB1EE630 /* BackdropTuning.swift */,
@@ -2075,6 +2078,7 @@
 				B99A78543DEE5A718CF16A74 /* AutoLibraryDownloader.swift in Sources */,
 				F0FF226C42D3B5F82680BB33 /* BackdropBlurMask.swift in Sources */,
 				96746C849EE869B2A13A1F0A /* BackdropEngine.swift in Sources */,
+				3087E36DC577EEBF6E93C274 /* BackdropRenderer+Analysis.swift in Sources */,
 				58780A44ED7AD31DF8D9D138 /* AppleBackdropView.swift in Sources */,
 				057189CF4F7B26DAB8577B97 /* BackdropTimingFunction.swift in Sources */,
 				63FE61D514BFB8AE483870B7 /* BackdropTuning.swift in Sources */,
