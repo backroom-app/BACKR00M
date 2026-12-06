@@ -69,6 +69,7 @@ struct Backd00rApp: App {
         ]
         UISegmentedControl.appearance().setTitleTextAttributes(switcherTitles, for: .normal)
         UISegmentedControl.appearance().setTitleTextAttributes(switcherTitles, for: .selected)
+        #if DEBUG
         // ROUND 45U: log the bleed-reference capture mode at launch, not just
         // when Now Playing appears — otherwise there is no way to tell whether
         // the DEVICECTL_CHILD_ env var actually reached the app until someone
@@ -80,6 +81,7 @@ struct Backd00rApp: App {
         FileHandle.standardError.write(Data(
             "[BD-BLEEDREF] launch: bleedReferenceFill=\(BackdropTuning.bleedReferenceFill)\n"
                 .utf8))
+        #endif
 
         // TEMP: capture our own crash reason, because devicectl can reach the
         // app container but NOT the system crash dir, and there is no
@@ -92,10 +94,7 @@ struct Backd00rApp: App {
         // to tmp/amr-filelist.txt, the one path `devicectl device copy from`
         // can read without transferring the library. Always-on in Debug
         // because OTA-installed builds never carry launch arguments.
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 6_000_000_000)
-            AMRFileListDump.run()
-        }
+        Work.later(.background) { AMRFileListDump.run() }
         #endif
         #if DEBUG
         // Vitrine engine self-test: -vitrineSelfTest="Artist /// Album"
@@ -142,7 +141,6 @@ struct Backd00rApp: App {
                     return
                 }
                 // Warm lyrics so the fullscreen overlay has lines ready.
-                backend.search.search(query)
                 await LyricsService.prefetch([track])
                 do {
                     try await backend.player.play(track)
@@ -175,6 +173,11 @@ struct Backd00rApp: App {
         WindowGroup {
             app.modifier(TestRunScreen())
                 .background(LastTouch.Probe())
+                .onOpenURL { url in
+                    guard url.scheme == "backroom" else { return }
+                    AppRouter.shared.tab = .create
+                    CreateService.shared.handleCallback(url)
+                }
         }
     }
 
@@ -202,16 +205,11 @@ struct Backd00rApp: App {
                     .preferredColorScheme(.dark)
                     .emptiedFolderAlert()
                     .duplicateOffer()
-                    .fullScreenCover(isPresented: $showOnboarding) {
-                        FirstLaunchView {
-                            showOnboarding = false
-                            guard tourAfterFirstLaunch else { return }
-                            // The guided tour picks up once the cover has gone.
-                            Task { @MainActor in
-                                try? await Task.sleep(for: .milliseconds(700))
-                                TourController.shared.start()
-                            }
-                        }
+                    .fullScreenCover(isPresented: $showOnboarding, onDismiss: {
+                        guard tourAfterFirstLaunch else { return }
+                        TourController.shared.start()
+                    }) {
+                        FirstLaunchView { showOnboarding = false }
                     }
                     .task {
                         guard !AppDataRegistry.hasManifest else { return }
