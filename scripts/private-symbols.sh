@@ -10,6 +10,7 @@ if [[ -n "$nonlit" ]]; then
   print -r -- "privateSymbol takes a written-out name so this check can verify it:"; print -r -- "$nonlit"; fail=1
 fi
 exports=reverse/wave/ios27-exports.txt
+[[ -s $exports ]] || exports=${$(git rev-parse --git-common-dir 2>/dev/null):A:h}/reverse/wave/ios27-exports.txt
 if [[ ! -s $exports ]]; then
   print -r -- "Missing $exports (export names from the iOS 27 cache); regenerate it before committing."; exit 1
 fi

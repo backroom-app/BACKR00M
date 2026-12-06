@@ -5,4 +5,6 @@ probe_run scripts/list-box-gap.py ZZGapProbe.swift 'let probe = Form { Section {
 [[ $code -ne 0 ]] || { print "list-box-gap guard missed a grouped list without the shared gap"; exit 1 }
 probe_run scripts/list-box-gap.py ZZGapProbe.swift 'let probe = Form { Section { Text("a") } }.listBoxGap().listSectionSpacing(20)'
 [[ $code -ne 0 ]] || { print "list-box-gap guard missed a hand-set gap"; exit 1 }
+probe_run scripts/list-box-gap.py ZZGapProbe.swift $'let a = Form { Section { Text("a") } }.listBoxGap()\nlet b = List { Section { Text("b") } }'
+[[ $code -ne 0 ]] || { print "list-box-gap guard missed a second grouped list without the shared gap"; exit 1 }
 scripts/list-box-gap.py || exit 1

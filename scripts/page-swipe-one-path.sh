@@ -1,12 +1,16 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
-hits=$(grep -rnE 'let (target|step) = .*(armed \?|pageWidth \* 0\.15 \?)' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Views/Shared/PageSwipeLanding.swift:')
-hits+=$(grep -rnE 'PageSwipeLanding\.target\(' AppleMusicReplica --include='*.swift' | grep -vE '^AppleMusicReplica/Views/(Shared/PageSwipeLanding|Onboarding/Tour)\.swift:')
-hits+=$(grep -rnE '\.gesture\(HorizontalPageSwipe\(' AppleMusicReplica --include='*.swift' | grep -v 'onChanged: onChanged, onEnded: onEnded' | sed 's/$/ (use .pageSwipe: the whole area catches the swipe, even while a page slides away)/')
-hits+=$(grep -rnE '\.pageSwipe\(' AppleMusicReplica --include='*.swift' | while IFS=: read f l rest; do grep -qE 'PageSwipe(Drag|State)\(\)' "$f" || print -r -- "$f:$l: page swipe without PageSwipeState"; done)
-hits+=$(grep -nE '@State private var [A-Za-z]+ = PageSwipeDrag\(\)|\.offset\(x: [a-z]+\.dragX' AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/Stats/HorizontalPageSwipe.swift AppleMusicReplica/Views/Stats/StatsPageDots.swift AppleMusicReplica/Views/Shared/SwipePager.swift AppleMusicReplica/Views/Library/LibraryListsView.swift | sed 's/$/ (keep the drag in PageSwipeState and move pages with .pageSwipeShift, so a swipe moves the pages without rebuilding them)/')
-hits+=$(grep -rlE 'PageSwipeDrag\(\)' AppleMusicReplica --include='*.swift' | xargs grep -nE 'UIImpactFeedbackGenerator|sensoryFeedback' | grep -vE 'private static let (generator|ticker) = UIImpactFeedbackGenerator' | sed 's/$/ (page swipes use PageSwipeHaptic)/')
-hits+=$(grep -rnE '@State private var (dragX|pendingPage|openingDx|dragBase)\b' AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/Stats/HorizontalPageSwipe.swift AppleMusicReplica/Views/Stats/StatsPageDots.swift AppleMusicReplica/Views/Shared/SwipePager.swift AppleMusicReplica/Views/Library/LibraryListsView.swift)
+named=(AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/Stats/HorizontalPageSwipe.swift AppleMusicReplica/Views/Stats/StatsPageDots.swift AppleMusicReplica/Views/Shared/SwipePager.swift AppleMusicReplica/Views/Library/LibraryListsView.swift)
+for f in $named; do [[ -f $f ]] || { print -r -- "page-swipe-one-path: $f is gone; point this guard at where its page code moved"; exit 1 }; done
+hits=$({
+  grep -rnE 'let (target|step) = .*(armed \?|pageWidth \* 0\.15 \?)' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Views/Shared/PageSwipeLanding.swift:'
+  grep -rnE 'PageSwipeLanding\.target\(' AppleMusicReplica --include='*.swift' | grep -vE '^AppleMusicReplica/Views/(Shared/PageSwipeLanding|Onboarding/Tour)\.swift:'
+  grep -rnE '\.gesture\(HorizontalPageSwipe\(' AppleMusicReplica --include='*.swift' | grep -v 'onChanged: onChanged, onEnded: onEnded' | sed 's/$/ (use .pageSwipe: the whole area catches the swipe, even while a page slides away)/'
+  grep -rnE '\.pageSwipe\(' AppleMusicReplica --include='*.swift' | while IFS=: read f l rest; do grep -qE 'PageSwipe(Drag|State)\(\)' "$f" || print -r -- "$f:$l: page swipe without PageSwipeState"; done
+  grep -nE '@State private var [A-Za-z]+ = PageSwipeDrag\(\)|\.offset\(x: [a-z]+\.dragX' "${named[@]}" | sed 's/$/ (keep the drag in PageSwipeState and move pages with .pageSwipeShift, so a swipe moves the pages without rebuilding them)/'
+  grep -rlE 'PageSwipeDrag\(\)' AppleMusicReplica --include='*.swift' | xargs grep -nE 'UIImpactFeedbackGenerator|sensoryFeedback' | grep -vE 'private static let (generator|ticker) = UIImpactFeedbackGenerator' | sed 's/$/ (page swipes use PageSwipeHaptic)/'
+  grep -rnE '@State private var (dragX|pendingPage|openingDx|dragBase)\b' "${named[@]}"
+})
 if [[ -n "$hits" ]]; then
   print -r -- "Page swipes keep their drag in the shared PageSwipeDrag (it decides where they land and catches pages mid-slide):"; print -r -- "$hits"; exit 1
 fi
@@ -21,11 +25,11 @@ done)
 if [[ -n "$sideways" ]]; then
   print -r -- "Sideways swipes that switch things decide through PageSwipeDrag or PageSwipeLanding.target (so they can be swung back and forth and cancelled):"; print -r -- "$sideways"; exit 1
 fi
-driven=$(awk '/^final class PageSwipeState/ { inside = 1 } inside && /^}/ { inside = 0; next } !inside && /drag\.(ended|changed)\(|withAnimation[^{]*\{[^}]*dragX/ { print FILENAME ":" FNR ": " $0 }' AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/Stats/HorizontalPageSwipe.swift AppleMusicReplica/Views/Stats/StatsPageDots.swift AppleMusicReplica/Views/Shared/SwipePager.swift AppleMusicReplica/Views/Library/LibraryListsView.swift)
+driven=$(awk '/^final class PageSwipeState/ { inside = 1 } inside && /^}/ { inside = 0; next } !inside && /drag\.(ended|changed)\(|withAnimation[^{]*\{[^}]*dragX/ { print FILENAME ":" FNR ": " $0 }' "${named[@]}")
 if [[ -n "$driven" ]]; then
   print -r -- "Pages that follow the finger move through PageSwipeState.grab / release (one frame clock moves the page, its title and its catch point together):"; print -r -- "$driven"; exit 1
 fi
-slides=$(grep -rnE 'spring\(response: 0\.2, dampingFraction: 0\.9\)|spring\(response: 0\.3, dampingFraction: 0\.85\)|exp\(-[^)]*\* 18\)' AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/Stats/HorizontalPageSwipe.swift AppleMusicReplica/Views/Stats/StatsPageDots.swift AppleMusicReplica/Views/Shared/SwipePager.swift AppleMusicReplica/Views/Library/LibraryListsView.swift)
+slides=$(grep -rnE 'spring\(response: 0\.2, dampingFraction: 0\.9\)|spring\(response: 0\.3, dampingFraction: 0\.85\)|exp\(-[^)]*\* 18\)' "${named[@]}")
 if [[ -n "$slides" ]]; then
   print -r -- "Page slides and spring-backs use PageSwipeLanding.slide / settle (so a new drag can catch them):"; print -r -- "$slides"; exit 1
 fi
