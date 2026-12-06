@@ -73,6 +73,15 @@ enum VitrineWordTiming {
         }
     }
 
+    static func isDictionaryScalar(_ v: UInt32) -> Bool {
+        switch v {
+        case 0x0E00..<0x0F00, 0x1000..<0x10A0, 0x1780..<0x1800:
+            return true
+        default:
+            return false
+        }
+    }
+
     static func lettersIn(_ text: String) -> Int {
         var count = 0
         for ch in text {
@@ -88,6 +97,12 @@ enum VitrineWordTiming {
         for token in line.split(whereSeparator: \.isWhitespace) {
             let t = String(token)
             if t.isEmpty { continue }
+            if t.unicodeScalars.contains(where: { isDictionaryScalar($0.value) }) {
+                t.enumerateSubstrings(in: t.startIndex..<t.endIndex, options: .byWords) { word, _, _, _ in
+                    if let word { pieces.append(word) }
+                }
+                continue
+            }
             if isUnspaced(t) {
                 var run = ""
                 for ch in t {
