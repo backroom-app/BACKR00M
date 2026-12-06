@@ -6,6 +6,9 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for name in ("RELAY_HOST", "RELAY_PATH", "RELAY_MODEL", "RELAY_KEY_NAME", "HAIKU_RELAY_EFFORT",
+             "RELAY_REASONING_STYLE", "RELAY_RPM", "RELAY_MATCH", "HAIKU_RELAY_PORT"):
+    os.environ.pop(name, None)
 
 import relay
 

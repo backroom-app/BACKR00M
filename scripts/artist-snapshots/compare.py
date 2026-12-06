@@ -66,6 +66,7 @@ def extract(which=1, out=None):
         sys.exit(f'no embedded PNG in {SVG}')
     if which >= len(images):
         sys.exit(f'{SVG} carries {len(images)} embedded PNG(s); index {which} is out of range')
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(base64.b64decode(images[which]))
     print(f'extracted image{which} -> {out} {Image.open(out).size}')
     return out
@@ -94,10 +95,11 @@ def main():
         extract(args.which, out=args.reference)
         return
     if not Path(args.reference).exists():
-        extract(args.which)
+        extract(args.which, out=args.reference)
 
     out = Path(args.out)
-    ours = Path(args.ours) if args.ours else capture(out / 'ours.png', args.device)
+    ours = (capture(Path(args.ours) if args.ours else out / 'ours.png', args.device)
+            if args.capture or not args.ours else Path(args.ours))
     report = w.compare(args.reference, ours, out, regions=REGIONS)
 
     stamp = hashlib.sha256(ours.read_bytes()).hexdigest()[:8]

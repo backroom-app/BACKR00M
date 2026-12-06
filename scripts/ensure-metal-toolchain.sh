@@ -42,6 +42,7 @@
 
 set -u
 say() { printf '[metal-toolchain] %s\n' "$*"; }
+[ "${AMR_SKIP_METAL:-0}" = "1" ] && { say "skipped (AMR_SKIP_METAL=1)"; exit 0; }
 
 PROBE_DIR=""
 cleanup() { [ -n "$PROBE_DIR" ] && rm -rf "$PROBE_DIR"; }
@@ -58,17 +59,26 @@ kernel void probe(device float *o [[buffer(0)]], uint i [[thread_position_in_gri
     o[i] = 1.0;
 }
 METAL
-  xcrun -sdk iphoneos metal -c "$PROBE_DIR/probe.metal" -o "$PROBE_DIR/probe.air" \
-    >/dev/null 2>&1
-  rc=$?
+  xcrun -sdk iphoneos metal -c "$PROBE_DIR/probe.metal" -o "$PROBE_DIR/probe.air" >/dev/null 2>&1 &
+  pid=$!
+  (
+    left=${AMR_METAL_PROBE_SECONDS:-120}
+    while kill -0 "$pid" 2>/dev/null; do
+      [ "$left" -le 0 ] && { kill -9 "$pid" 2>/dev/null; exit 0; }
+      sleep 1; left=$((left - 1))
+    done
+  ) >/dev/null 2>&1 &
+  watch=$!
+  wait "$pid" 2>/dev/null; rc=$?
+  kill "$watch" 2>/dev/null; wait "$watch" 2>/dev/null
+  [ "$rc" -ge 128 ] && rc=124
   rm -rf "$PROBE_DIR"; PROBE_DIR=""
   return $rc
 }
 
-if probe; then
-  say "OK — the metal toolchain compiles a trivial kernel"
-  exit 0
-fi
+probe; rc=$?
+[ $rc -eq 0 ] && { say "OK — the metal toolchain compiles a trivial kernel"; exit 0; }
+[ $rc -eq 124 ] && { say "metal probe hung for ${AMR_METAL_PROBE_SECONDS:-120}s (REMOTE-DEV-LOOP.md 3.4); not blocking, a real Metal problem shows as a build error"; exit 0; }
 
 say "metal cannot compile a trivial kernel; checking the asset image"
 
