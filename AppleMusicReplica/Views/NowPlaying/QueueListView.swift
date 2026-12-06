@@ -1,4 +1,3 @@
-import TrackerKit
 import SwiftUI
 import TipKit
 import UniformTypeIdentifiers
@@ -95,35 +94,8 @@ struct QueueHeaderOverlay: View {
     // live favorite state.
     @ObservedObject private var favorites = FavoritesStore.shared
     @State private var pendingAdd: PendingPlaylistAdd?
-    /// Tracker tracker destination for "Go to Album" on a streaming row:
-    /// the linked artist plus the era to jump to once the tracker loads.
-    @State private var trackerSheet: TrackerDestination?
 
     private var hasUpNext: Bool { !upNext.isEmpty }
-
-    /// One Tracker tracker to open: the linked artist + the era to jump
-    /// to. Identifiable so it can own a sheet.
-    private struct TrackerDestination: Identifiable {
-        let artist: Artist
-        let eraName: String?
-        var id: String { artist.id + "#" + (eraName ?? "") }
-    }
-
-    /// True when the playing row is an Tracker stream with a recoverable
-    /// artist link — "Go to Album" stays enabled for it and opens the
-    /// artist's tracker at the right era.
-    private var canGoToTracker: Bool {
-        currentTrack?.isTrackerStream == true
-    }
-
-    /// "Delete from Library" only applies to the current track when its file
-    /// actually lives in the library — streaming/module rows have nothing to
-    /// remove, so the menu disables itself for them (the swipe machinery in
-    /// LocalAlbumView follows the same rule).
-    private var canDeleteCurrent: Bool {
-        if case .localFile = currentTrack?.source { return true }
-        return false
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -304,6 +276,12 @@ struct QueueHeaderOverlay: View {
                             .foregroundStyle(.white.opacity(0.65))
                             .frame(maxWidth: .infinity)
                             .padding(.top, 106) // pills bottom 204 -> text top 310
+                            .overlay(alignment: .top) {
+                                subheadRow(title: "Continue Playing") {
+                                    historyToggle()
+                                }
+                                .padding(.top, 20.3)
+                            }
                             .transition(.opacity)
                     }
                 }
@@ -352,47 +330,6 @@ struct QueueHeaderOverlay: View {
         // play/shuffle/archive wiring) for "Go to Album".
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
-        }
-        .sheet(item: $trackerSheet) { dest in
-            NavigationStack {
-                ArtistCatalogView(artist: dest.artist, jumpToEra: dest.eraName)
-            }
-            .tint(nil)
-            .preferredColorScheme(.dark)
-        }
-    }
-
-    // MARK: - Shuffle-pill menu actions
-
-    /// "Go to Album" for an Tracker stream: resolve the linked artist
-    /// (by sheet id from the row, falling back to a name match over the
-    /// cached catalog) and open the tracker, jumping to the row's era.
-    private func openTrackerForCurrentTrack() async {
-        guard let track = currentTrack, track.isTrackerStream else { return }
-        let artists = (try? await TrackerAPI.shared.fetchArtists()) ?? []
-        guard !artists.isEmpty else { return }
-        // Broken into steps on purpose: the one-expression version (nil-
-        // coalescing a sheet-id match with a name-match closure) blew the
-        // type-checker past its limit on device builds.
-        if let sheet = track.trackerSheetID,
-           let bySheet = artists.first(where: { $0.sheetId == sheet }) {
-            trackerSheet = TrackerDestination(artist: bySheet,
-                                                    eraName: track.trackerEraName)
-            return
-        }
-        let names: [String] = [track.albumArtistName, track.artistName].compactMap { $0 }
-        for candidate in artists {
-            let nameHit = names.contains(where: {
-                $0.caseInsensitiveCompare(candidate.name) == .orderedSame
-            })
-            let baseHit = names.contains(where: {
-                $0.caseInsensitiveCompare(candidate.baseName) == .orderedSame
-            })
-            if nameHit || baseHit {
-                trackerSheet = TrackerDestination(artist: candidate,
-                                                        eraName: track.trackerEraName)
-                return
-            }
         }
     }
 
@@ -581,18 +518,6 @@ struct UpNextList: View {
 
 extension QueueHeaderOverlay {
 
-    /// Delete from Library: the app's delete semantic is ARCHIVE — the file
-    /// moves to Documents/Archive (never trashed) and the library rescans, so
-    /// the playing row disappears without losing data. Streaming/module rows
-    /// are unreachable here (the menu disables itself via canDeleteCurrent).
-    private func deleteCurrentFromLibrary() {
-        guard let track = currentTrack,
-              case .localFile(let fileURL) = track.source,
-              let archived = try? LibraryScanner.archiveFile(at: fileURL) else { return }
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolder)
-        Task { await MediaLibrary.shared.refresh() }
-    }
-
     // MARK: - Shared subhead chrome (Continue Playing ⇄ History)
 
     /// The subhead row used by both lists: leading title, trailing controls.
@@ -643,13 +568,6 @@ extension QueueHeaderOverlay {
             }
         }
         .accessibilityLabel(tab == .history ? "Back to Continue Playing" : "Show History")
-    }
-
-    private func backToQueueButton() -> some View {
-        subheadButton(icon: "chevron.left", title: "Up Next", color: Palette.secondaryText) {
-            withAnimation(.easeInOut(duration: 0.18)) { tab = .queue }
-        }
-        .accessibilityLabel("Back to Continue Playing")
     }
 
     private func clearHistoryButton() -> some View {
@@ -802,15 +720,6 @@ extension QueueHeaderOverlay {
         }
         .buttonStyle(InstantPressStyle())
         .accessibilityLabel(label)
-    }
-
-    private func pill(icon: String, size: CGFloat, height: CGFloat) -> some View {
-        Image(systemName: icon)
-            .font(.system(size: size))
-            .foregroundStyle(.white.opacity(0.5))
-            .frame(width: 71.67, height: height)
-            .frame(maxWidth: .infinity, maxHeight: 38)
-            .background(Capsule().fill(.white.opacity(0.15)))
     }
 }
 
