@@ -3,7 +3,13 @@
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
 Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirmed or answered.
 
-- [ ] (?) Build label says "unknown" in the app (Nov 30, build e9992ded): the clean-copy build skipped the step that writes the commit and time into the app. Installer: make the install script check the label is filled before installing, and fail if not.
+- [ ] (?) Build label says "unknown" in the app (Nov 30, build e9992ded): fixed in code (75a30976). Builds now write the commit and time after the app's info file is made, and `sign-install.sh` refuses an install without them. Owner to check the label after the next install.
+
+## Bug sweep (Dec 6, branch claude/weekly-usage-cleanup-5jsojs; docs/HANDOFF-2026-12-06-bug-sweep.md)
+- [ ] Compile on the Mac first: nothing on this branch was built for iOS (Linux session: Swift parse, SwiftLint and the Linux gate steps only). Run `./gate.sh`, fix any compile error, then `scripts/sign-install.sh`.
+- [ ] (?) Owner to check on phone: Stats keep their totals after Clear History; Search album menu shows Share and Download once; Pause works while a song loads and headphone Play no longer pauses; Silence Trim keeps the original in Archive and moves lyric timing; Pin Album on the album page shows up in Library pins; feedback mail goes to support@joinbackroom.app.
+- [ ] (?) Five new Supabase migrations (20261206220100 to 20261206220500: server time for limits, play bounds and daily cap, school chart hides blocked users, school rankings removed on account delete, Stripe refunds per charge) were tested on a local database only. Apply to the live backend only with the owner's OK.
+- [ ] (?) Terms of service: the legal pages now list Paid plans and the support address; bump the terms version at release (owner).
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
