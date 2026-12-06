@@ -9,6 +9,7 @@ scripts/mcui-parse.sh || exit 1
 scripts/mcui-address-comments.sh || exit 1
 scripts/mcui-no-raw-memory.sh || exit 1
 scripts/mcui-unread-stops.sh || exit 1
+scripts/tests/mcui-port-guards.test.sh || exit 1
 scripts/private-symbols.sh || exit 1
 scripts/mcui-single-types.sh || exit 1
 scripts/np-host-fence.sh || exit 1
@@ -30,7 +31,6 @@ scripts/tests/delete-swipe.test.sh || exit 1
 scripts/no-press-shrink.sh || exit 1
 scripts/tests/no-press-shrink.test.sh || exit 1
 scripts/settings-dropdown-chevron.sh || exit 1
-scripts/settings-dropdown-animation.sh || exit 1
 scripts/settings-dropdown-no-animation.sh || exit 1
 scripts/preview-no-divider.sh || exit 1
 scripts/amr-env-debug-only.sh || exit 1
@@ -141,6 +141,7 @@ scripts/tests/mcui-add-to-playlist-sheet.test.sh || exit 1
 scripts/tests-leave-app-tree-alone.sh || exit 1
 scripts/tests/tests-leave-app-tree-alone.test.sh || exit 1
 scripts/tests/workflow-hooks.test.sh || exit 1
+scripts/tests/mcui-no-shell-writes.test.sh || exit 1
 scripts/one-work.sh || exit 1
 scripts/tests/one-work.test.sh || exit 1
 scripts/one-state.sh || exit 1
