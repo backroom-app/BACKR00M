@@ -95,38 +95,6 @@ struct ArtistPlayButton: View {
     }
 }
 
-struct PairAction {
-    let title: String
-    let icon: String
-    var disabled = false
-    let action: () -> Void
-}
-
-struct UniversalButtonPair: View {
-    let first: PairAction
-    let second: PairAction
-
-    var body: some View {
-        HStack(spacing: 8) {
-            pairButton(first)
-            pairButton(second)
-        }
-        .universalButtonRow()
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-    }
-
-    private func pairButton(_ item: PairAction) -> some View {
-        Button(action: item.action) {
-            Label(item.title, systemImage: item.icon)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .buttonStyle(.universal)
-        .disabled(item.disabled)
-    }
-}
-
 private let universalButtonRowInset: CGFloat = 8
 
 @MainActor
@@ -202,16 +170,20 @@ private struct FloatingMorphButton<Icon: View>: View {
     let onCircle: () -> Void
     let onPill: () -> Void
 
+    private var lifted: AnyView {
+        AnyView(FloatingMorphFace(morph: morph, icon: icon, label: label, title: title,
+                                  onCircle: onCircle, onPill: onPill, reports: false))
+    }
+
     var body: some View {
         FloatingMorphFace(morph: morph, icon: icon, label: label, title: title,
                           onCircle: onCircle, onPill: onPill, reports: true)
             .hidden()
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingLift.shared.place($0) }
             .background(FloatingLiftShownProbe())
-            .onAppear {
-                FloatingLift.shared.show(AnyView(FloatingMorphFace(morph: morph, icon: icon, label: label, title: title,
-                                                                   onCircle: onCircle, onPill: onPill, reports: false)))
-            }
+            .onAppear { FloatingLift.shared.show(lifted) }
+            .onChange(of: label) { FloatingLift.shared.show(lifted) }
+            .onChange(of: title) { FloatingLift.shared.show(lifted) }
             .onDisappear { FloatingLift.shared.show(nil) }
     }
 }
