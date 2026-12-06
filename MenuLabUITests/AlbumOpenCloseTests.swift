@@ -15,6 +15,7 @@ final class AlbumOpenCloseTests: XCTestCase {
         var albumOpen = false
         var qualityPopup = false
         var qualityTip = false
+        var valid = false
     }
 
     private let rounds = 5
@@ -53,7 +54,7 @@ final class AlbumOpenCloseTests: XCTestCase {
             XCTAssertTrue(opened, "round \(round): album page never appeared for \(title)")
             guard opened else {
                 shot("round \(round) open failed")
-                log("round \(round) title=\(title) openMs=-1 reopened=false popup=false")
+                log("round \(round) title=\(title) openMs=-1 open failed, close/reopen not run")
                 continue
             }
 
@@ -72,7 +73,14 @@ final class AlbumOpenCloseTests: XCTestCase {
                 if scanApp(app).qualityPopup { popup = true }
                 Thread.sleep(forTimeInterval: 0.1)
             }
-            let after = scanApp(app)
+            var after = scanApp(app)
+            var retries = 0
+            while !after.valid && retries < 5 {
+                Thread.sleep(forTimeInterval: 0.2)
+                after = scanApp(app)
+                retries += 1
+            }
+            XCTAssertTrue(after.valid, "round \(round): could not snapshot the app after the taps")
             popup = popup || after.qualityPopup
             let reopened = after.albumOpen
             idle.restore()
@@ -84,6 +92,8 @@ final class AlbumOpenCloseTests: XCTestCase {
 
             if popup { tapOutside(app) }
             closeAlbumIfOpen(app)
+            let closed = waitUntil(app, timeout: 1) { !$0.albumOpen }
+            XCTAssertTrue(closed, "round \(round): back swipe never closed \(title), so the reopen check above proves nothing")
         }
     }
 
@@ -138,7 +148,14 @@ final class AlbumOpenCloseTests: XCTestCase {
 
     private func scanApp(_ app: XCUIApplication) -> Scan {
         var scan = Scan()
-        guard let root = try? app.snapshot() else { return scan }
+        let root: XCUIElementSnapshot
+        do {
+            root = try app.snapshot()
+        } catch {
+            log("snapshot failed: \(error.localizedDescription)")
+            return scan
+        }
+        scan.valid = true
         scan.screen = root.frame
         var buttons: [XCUIElementSnapshot] = []
         var stack: [XCUIElementSnapshot] = [root]
@@ -152,7 +169,7 @@ final class AlbumOpenCloseTests: XCTestCase {
             case .button:
                 buttons.append(node)
                 let width = node.frame.width
-                if label.contains("Play"), width >= 100, width <= 220,
+                if label.contains("Play"), width >= 100, width <= 220, node.frame.height <= 64,
                    node.frame.intersects(root.frame) {
                     scan.albumOpen = true
                 }
@@ -162,7 +179,11 @@ final class AlbumOpenCloseTests: XCTestCase {
             stack.append(contentsOf: node.children)
         }
         if let header = scan.header, !scan.albumOpen {
-            let bottomLimit = root.frame.maxY - 140
+            let nextSection = buttons
+                .filter { $0.label.hasPrefix("See All") && $0.frame.minY > header.maxY + 20 }
+                .map { $0.frame.minY }
+                .min()
+            let bottomLimit = min(root.frame.maxY - 140, nextSection ?? root.frame.maxY)
             scan.tiles = buttons
                 .filter { node in
                     let frame = node.frame
@@ -183,7 +204,8 @@ final class AlbumOpenCloseTests: XCTestCase {
     private func waitUntil(_ app: XCUIApplication, timeout: TimeInterval, _ condition: (Scan) -> Bool) -> Bool {
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
-            if condition(scanApp(app)) { return true }
+            let scan = scanApp(app)
+            if scan.valid && condition(scan) { return true }
             Thread.sleep(forTimeInterval: 0.03)
         } while Date() < deadline
         return false
