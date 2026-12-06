@@ -136,11 +136,18 @@ struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String
         .onAppear { order = items }
         .onChange(of: items.map(\.id)) { _, ids in
             guard drag.lifted == nil else { return }
-            let kept = AlbumOrder.reconciled(order.map(\.id), ids)
-            let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            order = kept.compactMap { byID[$0] }
+            reconcile(ids)
+        }
+        .onChange(of: drag.lifted) { _, lifted in
+            if lifted == nil { reconcile(items.map(\.id)) }
         }
         .onDisappear { release() }
+    }
+
+    private func reconcile(_ ids: [String]) {
+        let kept = AlbumOrder.reconciled(order.map(\.id), ids)
+        let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        order = kept.compactMap { byID[$0] }
     }
 
     @ViewBuilder
@@ -233,11 +240,10 @@ struct ReorderGrid<Item: Identifiable, Cell: View>: View where Item.ID == String
         dwell.stop()
         drag.hovering = nil
         let home = drag.slots.frames[id].map { CGPoint(x: $0.minX + drag.grab.x, y: $0.minY + drag.grab.y) } ?? drag.finger
+        TouchLog.log("library order saved")
+        onReorder(order.map(\.id))
         if let into, into != id, let onMerge {
             onMerge(id, into)
-        } else {
-            TouchLog.log("library order saved")
-            onReorder(order.map(\.id))
         }
         withAnimation(.snappy(duration: 0.22), completionCriteria: .logicallyComplete) {
             drag.finger = home
