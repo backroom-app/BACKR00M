@@ -37,14 +37,11 @@ struct ArtistCatalogView: View {
     /// state just isn't known yet. Sections resolve lazily: the visible
     /// ones first (top-down), so a big tracker paints in ~2s and fills in.
     @State private var resolvedEraNames: Set<String> = []
-    /// stableIDs currently being resolved (started, no answer yet) — rows
-    /// in this state render the spinner row instead of the gray ghost.
-    @State private var resolvingIDs: Set<String> = []
     /// True only once a resolve pass finished WITHOUT cancellation. Until
     /// then the list stays hidden: cancelled (or unstarted) rows have no
     /// URL to play, and the REQ is that nothing on screen can be unplayable.
     @State private var checkingComplete = false
-    @State private var playbackFailure: String?
+    @State private var linkPass = 0
     @ObservedObject private var downloader = OfflineDownloadManager.shared
     /// This artist's own search. The trackers run to thousands of rows (Kanye
     /// mints 9,587), so finding one song is scrolling — unless the field is
@@ -106,7 +103,7 @@ struct ArtistCatalogView: View {
             } else if response != nil {
                 ScrollViewReader { proxy in
                     catalog()
-                        .onAppear { scrollToEra(proxy) }
+                        .onChange(of: model.output.ready, initial: true) { scrollToEra(proxy) }
                         .overlay(alignment: .top) {
                             // Slim progress HUD while eras resolve in the
                             // background — the list is live underneath.
@@ -141,11 +138,11 @@ struct ArtistCatalogView: View {
                 // cached links and runs the pass over every row again.
                 TopBarMenu(systemName: "ellipsis", label: "More") {
                     Button {
-                        Task { await refreshLinks() }
+                        refreshLinks()
                     } label: {
                         Label("Refresh", systemImage: "arrow.clockwise")
                     }
-                    .disabled(response == nil || (checkingTotal > 0 && !checkingComplete))
+                    .disabled(response == nil || !checkingComplete)
                     Divider()
                     ForEach(groups) { group in
                         Button("Download era: \(group.name) (\(group.rows.count))") {
@@ -169,8 +166,12 @@ struct ArtistCatalogView: View {
                 }
                 Button(selectMode ? "Save" : "Select") {
                     withAnimation {
-                        selectMode.toggle()
-                        if !selectMode { selectedIDs.removeAll() }
+                        if selectMode, !selectedIDs.isEmpty {
+                            downloadSelected()
+                        } else {
+                            selectMode.toggle()
+                            if !selectMode { selectedIDs.removeAll() }
+                        }
                     }
                 }
             }
@@ -178,7 +179,6 @@ struct ArtistCatalogView: View {
         .sheet(item: $eraConfirm) { confirm in
             EraDownloadConfirmView(eraName: confirm.eraName,
                                    rows: confirm.rows,
-                                   resolvedURLs: resolvedURLs,
                                    artistName: artist.name,
                                    coverURL: confirm.rows.first?.coverURL) { selected in
                 eraConfirm = nil
@@ -186,7 +186,7 @@ struct ArtistCatalogView: View {
             }
         }
         .onChange(of: filter) { regroup() }
-        .task { await load() }
+        .task(id: linkPass) { await load() }
         // Leaving the screen (or the tab): the `.task` above is cancelled by
         // SwiftUI, which propagates into the resolve pass's TaskGroup —
         // playback never starts from a screen the user walked away from, and
@@ -244,58 +244,56 @@ struct ArtistCatalogView: View {
     private func resolveAll(_ response: V3Response) async {
         let rows = model.allRows
         let names = CatalogRegroup.eraNames(rows)
-        checkedCount = 0
-        checkingTotal = rows.count
-        let stream = AsyncStream<(String, String, URL?)> { continuation in
-            Task {
-                await withTaskGroup(of: (String, String, URL?).self) { group in
-                    var inFlight = 0
-                    var queues = Dictionary(grouping: rows.filter {
-                        resolvedURLs[$0.track.stableID] == nil
-                            && !failedTrackIDs.contains($0.track.stableID)
-                    }, by: \.eraName)
-                    var cursor = 0
-                    func pump() {
-                        while inFlight < Self.resolveConcurrency, cursor < names.count {
-                            let name = names[cursor]
-                            guard !(queues[name]?.isEmpty ?? true) else { cursor += 1; continue }
-                            let row = queues[name]!.removeFirst()
-                            inFlight += 1
-                            group.addTask {
-                                let url = await TrackLinkResolver.resolve(track: row.track)
-                                return (name, row.track.stableID, url)
-                            }
-                        }
-                    }
-                    pump()
-                    for await (name, stableID, url) in group {
-                        if Task.isCancelled { group.cancelAll(); break }
-                        inFlight -= 1
-                        continuation.yield((name, stableID, url))
-                        if Task.isCancelled { group.cancelAll(); break }
-                        // Advance past drained eras so later ones start.
-                        while cursor < names.count, queues[names[cursor]]?.isEmpty ?? true { cursor += 1 }
-                        pump()
-                        if cursor >= names.count, inFlight == 0 { break }
-                    }
-                    continuation.finish()
-                }
-            }
-        }
-        var completedEraCounts: [String: Int] = [:]
-        let eraSizes = Dictionary(grouping: rows.filter {
+        let pending = rows.filter {
             resolvedURLs[$0.track.stableID] == nil
                 && !failedTrackIDs.contains($0.track.stableID)
-        }, by: \.eraName).mapValues(\.count)
+        }
+        checkedCount = 0
+        checkingTotal = pending.count
+        let (stream, continuation) = AsyncStream.makeStream(of: (String, String, URL?).self)
+        let producer = Task {
+            await withTaskGroup(of: (String, String, URL?).self) { group in
+                var inFlight = 0
+                var queues = Dictionary(grouping: pending, by: \.eraName)
+                var cursor = 0
+                func pump() {
+                    while inFlight < Self.resolveConcurrency, cursor < names.count {
+                        let name = names[cursor]
+                        guard !(queues[name]?.isEmpty ?? true) else { cursor += 1; continue }
+                        let row = queues[name]!.removeFirst()
+                        inFlight += 1
+                        group.addTask {
+                            let url = await TrackLinkResolver.resolve(track: row.track)
+                            return (name, row.track.stableID, url)
+                        }
+                    }
+                }
+                pump()
+                for await (name, stableID, url) in group {
+                    if Task.isCancelled { group.cancelAll(); break }
+                    inFlight -= 1
+                    continuation.yield((name, stableID, url))
+                    if Task.isCancelled { group.cancelAll(); break }
+                    while cursor < names.count, queues[names[cursor]]?.isEmpty ?? true { cursor += 1 }
+                    pump()
+                    if cursor >= names.count, inFlight == 0 { break }
+                }
+                continuation.finish()
+            }
+        }
+        defer { producer.cancel() }
+        var completedEraCounts: [String: Int] = [:]
+        let eraSizes = Dictionary(grouping: pending, by: \.eraName).mapValues(\.count)
+        for name in names where eraSizes[name] == nil { resolvedEraNames.insert(name) }
         var completed = 0
         func apply(_ results: [(String, String, URL?)]) {
             for (name, stableID, url) in results {
                 if let url {
                     resolvedURLs[stableID] = url
-                } else {
+                    failedTrackIDs.remove(stableID)
+                } else if resolvedURLs[stableID] == nil, NetworkPath.isOnline != false {
                     failedTrackIDs.insert(stableID)
                 }
-                resolvingIDs.remove(stableID)
                 completed += 1
                 completedEraCounts[name, default: 0] += 1
                 if completedEraCounts[name] == eraSizes[name] {
@@ -315,15 +313,13 @@ struct ArtistCatalogView: View {
             }
         }
         apply(batch)
-        guard !Task.isCancelled else { return }
-        for name in names { resolvedEraNames.insert(name) }
-        // Persist this pass: reopening hydrates from disk and only new
-        // rows cost a resolution (see hydrateLinkCache).
         DatabaseStore.saveLinkCacheEntry(
             artistID: artist.id,
             resolved: resolvedURLs.mapValues(\.absoluteString),
             failed: failedTrackIDs
         )
+        guard !Task.isCancelled else { return }
+        for name in names { resolvedEraNames.insert(name) }
         checkingTotal = 0
         checkedCount = 0
         checkingComplete = true
@@ -332,16 +328,15 @@ struct ArtistCatalogView: View {
     /// Manual re-check from the ellipsis menu: forgets everything for this
     /// artist (memory + disk) and runs the full pass again. New links for
     /// previously dead songs come back this way.
-    private func refreshLinks() async {
-        guard let response else { return }
+    private func refreshLinks() {
+        guard response != nil else { return }
         resolvedURLs = [:]
         failedTrackIDs = []
         resolvedEraNames = []
-        resolvingIDs = []
         checkingComplete = false
         regroup()
         DatabaseStore.saveLinkCacheEntry(artistID: artist.id, resolved: [:], failed: [])
-        await resolveAll(response)
+        linkPass += 1
     }
 
     /// Prefills this screen from the persisted link cache so reopening an
@@ -354,7 +349,7 @@ struct ArtistCatalogView: View {
                 resolvedURLs[stableID] = url
             }
         }
-        failedTrackIDs = Set(cache.failed)
+        failedTrackIDs = Set(cache.failed).subtracting(resolvedURLs.keys)
         regroup()
     }
 
@@ -368,11 +363,11 @@ struct ArtistCatalogView: View {
             // stableID), unique everywhere.
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(model.output.eras) { era in
-                    eraSection(name: era.name, rows: era.rows, versions: era.versions)
+                    eraSection(name: era.name, rows: era.rows, versions: era.versions, dead: era.dead)
                         .id(Self.eraAnchor(era.name))
                 }
                 if model.output.ready, model.output.eras.isEmpty {
-                    Text("No playable tracks survived the link check.")
+                    Text(emptyMessage)
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
                         .padding(20)
@@ -380,6 +375,11 @@ struct ArtistCatalogView: View {
             }
             .padding(.bottom, 60)
         }
+    }
+
+    private var emptyMessage: String {
+        let needle = filter.trimmingCharacters(in: .whitespaces)
+        return needle.isEmpty ? "No playable tracks survived the link check." : "No songs matched “\(needle)”."
     }
 
     /// Scroll anchor for an era section. Prefixed so it can never collide
@@ -390,6 +390,7 @@ struct ArtistCatalogView: View {
     /// the next runloop so the lazy sections have laid out first.
     private func scrollToEra(_ proxy: ScrollViewProxy) {
         guard !didJumpToEra,
+              model.output.ready,
               let target = jumpToEra?.trimmingCharacters(in: .whitespacesAndNewlines),
               !target.isEmpty else { return }
         didJumpToEra = true
@@ -418,7 +419,7 @@ struct ArtistCatalogView: View {
         CatalogRegroup.versionGroups(rows)
     }
 
-    private func eraSection(name: String, rows: [CatalogRow], versions: [VersionGroup]) -> some View {
+    private func eraSection(name: String, rows: [CatalogRow], versions: [VersionGroup], dead: Int) -> some View {
         Group {
             if let cover = rows.first?.coverURL {
                 // Album-view header art treatment (REQ: square banner, same
@@ -436,7 +437,7 @@ struct ArtistCatalogView: View {
             ForEach(versions) { group in
                 trackRow(group.latest, pending: pendingRow(group.latest))
                 ForEach(group.older) { old in
-                    olderVersionRow(old, pending: pendingRow(old))
+                    trackRow(old, pending: pendingRow(old))
                 }
             }
             // The era's tail state: while its resolve pass is still in
@@ -445,7 +446,6 @@ struct ArtistCatalogView: View {
             if !resolvedEraNames.contains(name) {
                 eraPendingRow(rows: rows)
             } else {
-                let dead = rows.filter { failedTrackIDs.contains($0.track.stableID) }.count
                 if dead > 0 {
                     Text("\(dead) unavailable \(dead == 1 ? "track" : "tracks") hidden")
                         .font(.system(size: 12))
@@ -455,7 +455,6 @@ struct ArtistCatalogView: View {
                 }
             }
         }
-        .onAppear { markResolving(rows: rows) }
     }
 
     /// A row whose link hasn't resolved yet: spinner (started) or gray
@@ -465,16 +464,6 @@ struct ArtistCatalogView: View {
     private func pendingRow(_ row: CatalogRow) -> Bool {
         resolvedURLs[row.track.stableID] == nil
             && !failedTrackIDs.contains(row.track.stableID)
-    }
-
-    /// Mark an era's rows resolving when its section first appears, so
-    /// queued rows render ghosts (not spinners) until their resolve task
-    /// actually starts. Idempotent — the resolve pass owns the sets.
-    private func markResolving(rows: [CatalogRow]) {
-        for row in rows where resolvedURLs[row.track.stableID] == nil
-            && !failedTrackIDs.contains(row.track.stableID) {
-            resolvingIDs.insert(row.track.stableID)
-        }
     }
 
     @ViewBuilder
@@ -489,70 +478,6 @@ struct ArtistCatalogView: View {
         .padding(.vertical, 10)
     }
 
-    /// An older take under its latest: same row geometry, number included
-    /// and grayed like the latest row's number (owner: no indent). Only the
-    /// title differs (gray instead of white).
-    private func olderVersionRow(_ row: CatalogRow, pending: Bool = false) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 13) {
-                if pending {
-                    pendingRowBody(row)
-                } else {
-                Button {
-                    if selectMode { toggleSelected(row) } else { play(row) }
-                } label: {
-                    HStack(spacing: 13) {
-                        Text("\(row.indexInEra + 1)")
-                            .font(.system(size: 16))
-                            .foregroundStyle(Palette.trackNumber)
-                            .frame(minWidth: 14, alignment: .center)
-                        Text(row.track.name.title)
-                            .font(.system(size: 17))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
-                            .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        if selectMode {
-                            SelectionMark(isOn: selectedIDs.contains(row.id))
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selectMode && selectedIDs.contains(row.id) ? .isSelected : [])
-                }
-            }
-            .padding(.top, 15.21)
-            .padding(.bottom, 15.43667)
-            .padding(.leading, 24)
-            .padding(.trailing, 20)
-
-            Rectangle()
-                .fill(Palette.separator)
-                .frame(height: 1)
-                .padding(.leading, 51)
-                .padding(.trailing, 20)
-        }
-        .contextMenu {
-            Button {
-                play(row)
-            } label: {
-                Label("Play", systemImage: "play.fill")
-            }
-            Button {
-                guard let url = resolvedURLs[row.track.stableID] else { return }
-                let item = makeItem(row, url: url)
-                Task { await downloader.download(item, resolvedStreamURL: url) }
-            } label: {
-                Label("Download Offline", systemImage: DownloadMenuSymbol.name)
-            }
-        }
-        .plainMenuTint()
-    }
-
     /// Ghost row for an unresolved link: same geometry as the live rows
     /// (number, title, tokens, divider, pads) so the swap-in doesn't move
     /// layout. Queued rows render the title dimmed; rows whose resolve
@@ -565,9 +490,6 @@ struct ArtistCatalogView: View {
                 .font(.system(size: 16))
                 .foregroundStyle(Palette.trackNumber)
                 .frame(minWidth: 14, alignment: .center)
-            if resolvingIDs.contains(row.track.stableID) {
-                Color.clear.frame(width: 20, height: 20)
-            }
             Text(row.track.name.title)
                 .font(.system(size: 17))
                 .foregroundStyle(.white)
@@ -645,15 +567,6 @@ struct ArtistCatalogView: View {
         DatabaseStore.addToLibrary(filtered)
     }
 
-    /// "#rrggbb" from the tracker's era fields → Color. (Kept for the era
-    /// banner's future accents; headers no longer tint with it.)
-    static func hex(_ string: String) -> Color? {
-        let value = string.trimmingCharacters(in: .whitespaces).dropFirst(0)
-        guard value.hasPrefix("#"), value.count == 7,
-              let scalar = UInt(value.dropFirst(), radix: 16) else { return nil }
-        return Color(hex: scalar)
-    }
-
     /// Album-view SongRow metrics, read straight from AlbumDetailView.swift:
     /// 16pt number centered in a minWidth-14 box (#808080), 13pt stack gap
     /// (title column starts at 51pt), 17pt white single-line title, 1pt
@@ -709,6 +622,7 @@ struct ArtistCatalogView: View {
             } label: {
                 Label("Play", systemImage: "play.fill")
             }
+            .disabled(pending)
             Button {
                 guard let url = resolvedURLs[row.track.stableID] else { return }
                 let item = makeItem(row, url: url)
@@ -716,6 +630,7 @@ struct ArtistCatalogView: View {
             } label: {
                 Label("Download Offline", systemImage: DownloadMenuSymbol.name)
             }
+            .disabled(pending)
         }
         .plainMenuTint()
     }
@@ -734,22 +649,22 @@ struct ArtistCatalogView: View {
     /// them in `resolvedURLs`) — a tap here does zero network work. Rows
     /// that failed the pass aren't on screen at all.
     private func play(_ row: CatalogRow) {
-        playbackFailure = nil
         guard response != nil else { return }
         let eraRows = model.allRows
             .filter { $0.eraName == row.eraName }
         let queueItems = eraRows.compactMap { r -> MediaItem? in
-            guard let url = resolvedURLs[r.track.stableID] else { return nil }
+            guard r.id == row.id || r.track.stableID != row.track.stableID,
+                  let url = resolvedURLs[r.track.stableID] else { return nil }
             return makeItem(r, url: url)
         }
-        guard let tappedURL = resolvedURLs[row.track.stableID] else {
-            // Unreachable while the pass owns the list, but safe: say so.
-            playbackFailure = "No working link for “\(row.track.name.title)”."
-            return
-        }
+        guard let tappedURL = resolvedURLs[row.track.stableID] else { return }
+        let item = makeItem(row, url: tappedURL)
         Task {
-            try? await MusicBackend.shared.player.play(makeItem(row, url: tappedURL),
-                                                       queue: queueItems)
+            do {
+                try await MusicBackend.shared.player.play(item, queue: queueItems)
+            } catch {
+                MusicBackend.shared.player.reportPlayFailure(error, for: item)
+            }
         }
     }
 
@@ -784,7 +699,6 @@ private struct EraDownloadConfirmView: View {
 
     let eraName: String
     let rows: [Row]
-    let resolvedURLs: [String: URL]
     let artistName: String
     let coverURL: URL?
     /// The checked rows to export. Empty = dismissed without confirming.
