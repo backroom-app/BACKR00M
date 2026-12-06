@@ -4,7 +4,7 @@ SECTION = re.compile(r'(?<![A-Za-z])Section\s*(\((?:[^()]|\([^()]*\))*\))?\s*\{'
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'AppleMusicReplica')
 
 def strip(l):
-    return re.sub(r'"(?:[^"\\]|\\.)*"', '""', l.split('//')[0])
+    return re.sub(r'"(?:[^"\\]|\\.)*"', '""', l).split('//')[0]
 
 def block_end(lines, i, col):
     depth, started = 0, False
