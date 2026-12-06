@@ -192,6 +192,7 @@ struct TapMenuButton: UIViewRepresentable {
         return button
     }
     func updateUIView(_ button: UIButton, context: Context) {
+        button.tintColor = amrPlainMenusOn() ? .white : nil
         context.coordinator.children = children
         guard let label = button.viewWithTag(1) as? UILabel else { return }
         label.text = text
@@ -256,7 +257,6 @@ enum SliderMenuBuilder {
     /// Fresh children for every presentation (called by the deferred
     /// element when the menu opens — never during a drag).
     @MainActor static func children() -> [UIMenuElement] {
-        let player = MusicBackend.shared.player
         guard let element = customElement({ MenuSlidersView() }) else {
             return [UIMenu(title: "Sliders unavailable on this iOS", children: [])]
         }
@@ -354,7 +354,7 @@ final class MenuSlidersView: UIView {
         // timer and dragging back to the stop turns it off again.
         guard case .untilDate = player.sleepTimerMode,
               let remaining = player.sleepTimerRemainingSeconds else { return 0 }
-        return Float(min(max((remaining / 60.0 / 15).rounded() * 15, 0), 240))
+        return Float(min(max((remaining / 60.0).rounded(), 1), 240))
     }
 
     /// Readouts show live truth at open. While dragging, each slider owns
@@ -369,13 +369,6 @@ final class MenuSlidersView: UIView {
             let mins = Int((remaining / 60).rounded())
             sleepValue.text = mins >= 60 ? String(format: "%dh %02dm", mins / 60, mins % 60) : "\(mins)m"
         }
-    }
-
-    /// Magnetic detents: the thumb travels freely but falls gently into a
-    /// step when close — snap with minimal force instead of rigid notches.
-    private static func magnet(_ raw: Float, step: Float, pull: Float) -> Float {
-        let detent = (raw / step).rounded() * step
-        return abs(raw - detent) < pull ? detent : raw
     }
 
     @objc private func speedChanged(_ sender: UISlider) {

@@ -41,8 +41,6 @@ final class LNPopupSkipGate: ObservableObject {
     @Published var lastArmedDirection: SwipeArmDirection? = nil
     /// Incremented once when a swipe commits on release.
     @Published var commitToken = 0
-    /// On-screen status line while dialing this in.
-    @Published var diag = "skip: idle"
 
     /// Finger travel needed to arm the swipe (the "halfway" point).
     static let armDistance: CGFloat = 60
@@ -101,7 +99,6 @@ final class SkipDragRecognizer: UIGestureRecognizer {
         gate?.dragX = 0
         gate?.dragDirection = nil
         gate?.lastArmedDirection = nil
-        gate?.diag = "drag…"
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -142,7 +139,6 @@ final class SkipDragRecognizer: UIGestureRecognizer {
         if gate.dragDirection != nil {
             if abs(dx) < LNPopupSkipGate.armDistance * 0.6 {
                 gate.dragDirection = nil
-                gate.diag = "disarm →next"
             }
             return
         }
@@ -152,7 +148,6 @@ final class SkipDragRecognizer: UIGestureRecognizer {
             gate.dragDirection = dir
             gate.lastArmedDirection = dir
             armImpact.impactOccurred() // the "may commit" haptic at 50%
-            gate.diag = dir == .next ? "ARMED →NEXT" : "ARMED →PREV"
         }
     }
 
@@ -160,14 +155,12 @@ final class SkipDragRecognizer: UIGestureRecognizer {
         super.touchesEnded(touches, with: event)
         guard let gate else { state = .ended; return }
         if state == .began || state == .changed {
-            if let dir = gate.dragDirection {
+            if gate.dragDirection != nil {
                 gate.commitToken += 1
-                gate.diag = dir == .next ? "COMMIT →NEXT" : "COMMIT →PREV"
             } else {
                 // Missed the commit point — the title springs back.
                 gate.dragging = false
                 gate.dragX = 0
-                gate.diag = "spring back"
             }
             state = .ended
         } else {
@@ -185,7 +178,6 @@ final class SkipDragRecognizer: UIGestureRecognizer {
         gate?.dragDirection = nil
         gate?.dragging = false
         gate?.dragX = 0
-        gate?.diag = "cancelled"
         state = .cancelled
     }
 }
@@ -206,7 +198,6 @@ struct SkipSwipeAnchor: UIViewRepresentable {
         let recognizer = SkipDragRecognizer()
         view.addGestureRecognizer(recognizer)
         context.coordinator.recognizer = recognizer
-        gate.diag = "drag ready"
         update(context.coordinator)
         return view
     }

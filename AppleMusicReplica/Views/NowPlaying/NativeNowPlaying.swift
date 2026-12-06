@@ -35,10 +35,8 @@ extension EnvironmentValues {
 /// Apple's `MiniPlayerContentView`: HStack { artwork, titles, trailing buttons }.
 struct NativeMiniPlayer: View {
     @ObservedObject var player: PlaybackCoordinator
-    let artwork: UIImage?
     var onExpand: () -> Void = {}
-    /// Set inside the Now Playing sheet: the art is a matched slot (the one artwork follows it).
-    var morph: NativeMorph? = nil
+    let morph: NativeMorph
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
     // Metrics ported from the LNPopup bar (LNPopupBar.mm floating compact + PopupBar.swift):
@@ -52,18 +50,9 @@ struct NativeMiniPlayer: View {
     var body: some View {
         let minimized = placement == .inline
         HStack(spacing: 8) {
-            if let morph {
-                Color.clear.frame(width: Self.artSide, height: Self.artSide)
-                    .matchedGeometryEffect(id: NativeMorph.artID, in: morph.namespace,
-                                           isSource: morph.state.style == .mini)
-            } else {
-                Image(uiImage: artwork ?? ArtworkLoader.barPlaceholder)
-                    .resizable()
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(width: Self.artSide, height: Self.artSide)
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    .shadow(color: .black.opacity(0.12), radius: 1.5)
-            }
+            Color.clear.frame(width: Self.artSide, height: Self.artSide)
+                .matchedGeometryEffect(id: NativeMorph.artID, in: morph.namespace,
+                                       isSource: morph.state.style == .mini)
             VStack(alignment: .leading, spacing: 0) {
                 Text(player.currentTrack?.title ?? "Not Playing")
                     .font(.system(size: 13, weight: .semibold))
@@ -154,13 +143,10 @@ struct NowPlayingScreen: View {
                 // Mini layout at the top: collapsed this view IS the accessory's content, and at
                 // the start of the open the sheet is the accessory's frame.
                 .overlay(alignment: .top) {
-                    NativeMiniPlayer(player: player, artwork: nil, onExpand: onExpand, morph: morph)
+                    NativeMiniPlayer(player: player, onExpand: onExpand, morph: morph)
                         .frame(height: morphState.miniHeight)
                         .opacity(morphState.style == .mini ? 1 : 0)
                         .allowsHitTesting(morphState.phase == .collapsed)
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                            print("[AMR][mini] \($0.integral) phase=\(morphState.phase)")
-                        }
                 }
                 // Apple (MediaCoreUI 0x1cdedd86c): Color.clear.overlay(alignment: .top){...}
                 // .ignoresSafeArea(.all) - the mini layout sits at the sheet's TOP edge, not 47pt
@@ -180,6 +166,7 @@ struct NowPlayingScreen: View {
             // no artist, title "Now Playing" — never stale metadata.
             let song = AlbumPresentation.makeSong(from: track, index: index)
             let missingSong = player.currentTrackMissing
+            let sheetOpen = morphState.map { $0.phase != .collapsed } ?? isOpen
             // Up-next rows for the queue state's Continue Playing list
             // (everything after the current position in the play queue).
             let nextStart = player.queuePosition + 1
@@ -231,7 +218,7 @@ struct NowPlayingScreen: View {
                     get: { CGFloat(player.volume) },
                     set: { player.setVolume(Float($0)) }
                 ),
-                isOpen: isOpen,
+                isOpen: sheetOpen,
                 repeatOne: player.repeatMode == .one,
                 upNext: upNext,
                 queueSourceLabel: track.albumTitle ?? track.albumArtistName,
@@ -316,8 +303,6 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
         if morph.phase == .collapsed { move(h, into: vc) }
     }
 
-    // shortcut: isOpen stays true, so the animated cover keeps running in the accessory;
-    // drive it from morph.style if that costs battery.
     private func makeHost(player: PlaybackCoordinator, skipGate: LNPopupSkipGate) -> UIHostingController<NowPlayingScreen> {
         let h = UIHostingController(rootView: NowPlayingScreen(
             player: player, isOpen: true, skipGate: skipGate,

@@ -96,6 +96,7 @@ struct NativeBackdropView: View {
                 let full = await AppleBackdropView.Coordinator.loadImage(
                     url: artworkURL, fallback: fallbackName,
                     key: artworkURL?.absoluteString ?? fallbackName)
+                guard !Task.isCancelled else { return }
                 // EXPERIMENT: `-AMR-bdsize N` feeds an N-pt-wide copy (what size does Music hand it?).
                 let n = CGFloat(LaunchHooks.int("AMR-bdsize"))
                 if let full, n > 0 {
