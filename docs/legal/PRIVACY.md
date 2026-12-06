@@ -2,7 +2,7 @@
 
 Effective {{EFFECTIVE_DATE}}
 
-BACKD00R ("we") runs BACKD00R. Contact: backr00m@proton.me.
+BACKD00R ("we") runs BACKD00R. Contact: support@joinbackroom.app.
 
 ## What we collect
 
@@ -35,16 +35,16 @@ keep it by law.
 
 ## Your choices
 
-You can delete your account from the Account menu on the Create tab. For anything else about your data, email backr00m@proton.me. The
-app doesn't respond to browser "Do Not Track" signals.
+You can delete your account from the Account menu on the Create tab. For anything else about your data,
+email support@joinbackroom.app. The app doesn't respond to browser "Do Not Track" signals.
 
 ## EU, EEA and UK users
 
 We process your data because it is needed to provide the Service (contract), for our legitimate
 interests in running and securing it, and to meet legal obligations. You can ask to access, correct,
-delete, export or restrict your data, or object to processing, by emailing backr00m@proton.me, and you can
-complain to your data protection authority. Your data is processed in the United States; our providers
-protect transfers with standard contractual clauses.
+delete, export or restrict your data, or object to processing, by emailing support@joinbackroom.app,
+and you can complain to your data protection authority. Your data is processed in the United States;
+our providers protect transfers with standard contractual clauses.
 
 ## Children
 
