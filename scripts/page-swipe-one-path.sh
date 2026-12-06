@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
-named=(AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/Stats/HorizontalPageSwipe.swift AppleMusicReplica/Views/Stats/StatsPageDots.swift AppleMusicReplica/Views/Shared/SwipePager.swift AppleMusicReplica/Views/Library/LibraryListsView.swift)
+named=(AppleMusicReplica/Views/Stats/RadioView.swift AppleMusicReplica/Views/Stats/HorizontalPageSwipe.swift AppleMusicReplica/Views/Stats/StatsPageDots.swift AppleMusicReplica/Views/Shared/SwipePager.swift AppleMusicReplica/Views/Library/LocalArtistCatalogView.swift)
 for f in $named; do [[ -f $f ]] || { print -r -- "page-swipe-one-path: $f is gone; point this guard at where its page code moved"; exit 1 }; done
 hits=$({
   grep -rnE 'let (target|step) = .*(armed \?|pageWidth \* 0\.15 \?)' AppleMusicReplica --include='*.swift' | grep -v '^AppleMusicReplica/Views/Shared/PageSwipeLanding.swift:'
