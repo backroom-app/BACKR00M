@@ -41,9 +41,7 @@ final class DownloadBatchTests: XCTestCase {
         var automatic = OfflineDownloadManager.PendingBatch(id: first, label: "Library", items: [song("a")])
         automatic.automatic = true
         let mine = OfflineDownloadManager.PendingBatch(id: second, label: "Album", items: [song("b")])
-        for on in [true, false] {
-            XCTAssertEqual(OfflineDownloadManager.resumable([automatic, mine], autoDownloadOn: on).map(\.id), [second])
-        }
+        XCTAssertEqual(OfflineDownloadManager.resumable([automatic, mine]).map(\.id), [second])
     }
 
     func testAFailedTryWhileOfflineIsNotCounted() {
