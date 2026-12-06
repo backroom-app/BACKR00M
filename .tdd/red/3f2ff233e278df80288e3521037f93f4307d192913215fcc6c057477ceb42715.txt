@@ -1,0 +1,7 @@
+test: scripts/tests/home-page-by-name.test.sh
+time: 2026-12-06T23:08:31Z
+head: 1b211ac2b8cbd47d725bc782646874b7dd2bfd82
+exit: 1
+failure:
+/usr/bin/grep: /tmp/tmp.VWp9ALFyIb/nope.swift: No such file or directory
+FAIL a missing file passes
