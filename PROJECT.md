@@ -83,7 +83,8 @@ this.
 | `ArtworkCache.swift` | 185 | Disk/memory artwork cache + `ArtworkDiary` (a log of what was fetched, used when debugging missing covers). |
 | `BakeSelfTest.swift` | 52 | Self-test for the artwork "bake" path — asserts the renderer produces what it should before the app relies on it. |
 | `LyricClipRenderer.swift` | 740 | Renders a lyric line as a clip for the lock screen / animated artwork. |
-| `LyricVideoRenderer.swift` | 1750 | The heavy one: renders timed lyric **video** (Metal/CoreImage), plus `LyricVideoStore` for the results. |
+| `LyricVideoRenderer.swift` | 751 | The heavy one: renders timed lyric **video** (Metal/CoreImage). |
+| `LyricVideoStore.swift` | 519 | `LyricVideoStore`: the rendered clips and covers. |
 
 ### `Backend/Audio/`
 
@@ -138,7 +139,8 @@ this.
 
 | File | LOC | What it is |
 |---|---|---|
-| `PlaybackCoordinator.swift` | 1138 | The player. Owns the `AVPlayer`, queue, shuffle/repeat, `play(_:queue:startAt:)`, `startEngine(for:url:startAt:)`, `togglePlayPause`, `seek`, and session persistence/restore. |
+| `PlaybackCoordinator.swift` | 1389 | The player. Owns the `AVPlayer`, queue, shuffle/repeat, `play(_:queue:startAt:)`, `startEngine(for:url:startAt:)`, `togglePlayPause`, `seek`, and session persistence/restore. |
+| `PlaybackCoordinator+MissingTracks.swift`, `+StreamURL.swift`, `+QueueNeighbours.swift` | 47, 80, 64 | Its missing-file handling, stream address lookup, and next/previous neighbours. |
 | `StreamAssetLoader.swift` | 423 | `AVAssetResourceLoaderDelegate` that resolves and serves streaming audio (and handles the providers' redirects and headers). |
 | `PlaybackResolver.swift` | 330 | Turns a catalog item into a playable URL: tries providers in order, falls back through the quality ladder. |
 | `PlaybackSessionStore.swift` | 89 | Persists the session (`SavedPlaybackSession`: track, queue, position) so a relaunch resumes exactly where it stopped. |
@@ -175,7 +177,8 @@ this.
 | `AlbumPresentation.swift` | 146 | Adapts a `LocalAlbum` or `OnlineAlbum` into one presentation type so the traced album screen can draw either. |
 | `HomeExploreView.swift` | 215 | Home tab: the ArtistGrid artist grid. |
 | `ArtistCatalogView.swift` | 1054 | One artist's tracker page. Its row rules are `Backend/Tracker/TrackerRules.swift`. |
-| `LibraryListsView.swift` | 305 | Library drill-downs: songs, artists, albums, and `LibraryAlbumCell`. |
+| `LibraryListsView.swift` | 440 | Library drill-downs: songs, artists, albums, and `LibraryAlbumCell`. |
+| `LocalArtistCatalogView.swift` | 426 | A library artist's page and its custom album groups. |
 | `LibraryView.swift` | 504 | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
 | `RadioView.swift` | 771 | Stats tab (`RadioView`) and its toolbar state objects. Its page swipe is `HorizontalPageSwipe.swift`, its page dots `StatsPageDots.swift`. |
 | `SearchView.swift` | 1047 | **`SearchView`** (landing genre grid, suggestions, results, scope switcher, the search field). |
@@ -203,7 +206,7 @@ this.
 |---|---|---|
 | `ToolbarChrome.swift` | 125 | `circularEllipsisChrome()` — the 44×44 circular glass behind the ⋯ buttons — and `ToolbarBackgroundSettingModifier` / `usesToolbarBackgroundSetting()`, which implement the "hide the tool-bar background" setting via the scroll-edge effect. |
 | `PopupTransition.swift` | 2995 | The mini-bar ↔ Now Playing morph: `GlassMorph` geometry, `SharedGlassController`, `ArtMorphController`, `PopupTransitionProgress`. |
-| `NativeMorphDriver.swift` | 248 | Drives the artwork morph off LNPopup's own animator instead of the per-tick follower (the "tick-free art morph" spike). |
+| `NativeMorphDriver.swift` | 834 | Drives the artwork morph off LNPopup's own animator instead of the per-tick follower (the "tick-free art morph" spike). Its flying animated cover is `FlightVideo.swift`. |
 | `LNPopupSkipInstaller.swift` | 225 | Swipe-to-skip gestures on the popup bar: `SkipSwipeAnchor`, `SkipDragRecognizer`, `LNPopupSkipGate`, `SwipePreview`. |
 | `PanacheDirect.swift` | 189 | Loads **Apple's own** `Panache.metallib` and renders it unmodified through a 688-byte uniform block (`PanacheField`, `PanacheUniformBuffer`). The golden rule: run Apple's bytes, never transcribe them. |
 | `BackdropEngine.swift` | 1871 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate) and `BackdropTextureStore`. `AppleBackdropView`, `BackdropTuning` and `BackdropTimingFunction` have their own files. |
