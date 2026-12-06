@@ -81,12 +81,8 @@ final class ScrobbleService: ObservableObject {
         }
     }
 
-    func playbackEnded(completed: Bool) {
-        defer { active = nil }
-        guard let play = active, !play.submitted else { return }
-        if completed && play.elapsed >= play.threshold {
-            submitScrobble()
-        }
+    func playbackEnded() {
+        active = nil
     }
 
 
