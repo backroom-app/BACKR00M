@@ -213,7 +213,7 @@ this.
 | `NativeMorphDriver.swift` | 834 | Drives the artwork morph off LNPopup's own animator instead of the per-tick follower (the "tick-free art morph" spike). Its flying animated cover is `FlightVideo.swift`. |
 | `LNPopupSkipInstaller.swift` | 225 | Swipe-to-skip gestures on the popup bar: `SkipSwipeAnchor`, `SkipDragRecognizer`, `LNPopupSkipGate`, `SwipePreview`. |
 | `PanacheDirect.swift` | 189 | Loads **Apple's own** `Panache.metallib` and renders it unmodified through a 688-byte uniform block (`PanacheField`, `PanacheUniformBuffer`). The golden rule: run Apple's bytes, never transcribe them. |
-| `BackdropEngine.swift` | 1871 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate) and `BackdropTextureStore`. `AppleBackdropView`, `BackdropTuning` and `BackdropTimingFunction` have their own files. |
+| `BackdropEngine.swift` | 1616 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate) and `BackdropTextureStore`. `AppleBackdropView`, `BackdropTuning` and `BackdropTimingFunction` have their own files; `BackdropRenderer+Analysis.swift` (260) holds the cover palette, colour helpers and the probe readouts. |
 | `BackdropShaders.metal` | 693 | The Metal shaders for that engine. |
 
 ### `Views/Vitrine/`
