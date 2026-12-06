@@ -26,7 +26,10 @@ enum SystemVolume {
             return nil
         }
         window.addSubview(view)
-        guard let slider = findSlider(in: view) else { return nil }
+        guard let slider = findSlider(in: view) else {
+            view.removeFromSuperview()
+            return nil
+        }
         volumeView = view
         volumeSlider = slider
         return slider

@@ -243,6 +243,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reset() {
+        playGeneration += 1
         deadLinks.stop()
         cancelOverlap()
         pause()
@@ -294,10 +295,10 @@ final class PlaybackCoordinator: ObservableObject {
         queuePosition = min(max(saved.queuePosition, 0), queue.count - 1)
         isShuffled = saved.shuffled
         listOrder = saved.listOrder
-        currentTrack = queue[queuePosition]
+        currentTrack = queue[queuePosition].id == saved.track.id ? queue[queuePosition] : saved.track
         revalidateCurrentTrack()
         let knownDuration = saved.queueDuration ?? currentTrack?.duration ?? 0
-        let elapsed = min(max(saved.elapsed, 0), max(knownDuration - 0.5, 0))
+        let elapsed = max(0, min(saved.elapsed, knownDuration > 0 ? knownDuration - 0.5 : saved.elapsed))
         clock.time = elapsed
         duration = knownDuration
         isPlaying = false
@@ -436,6 +437,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func cancelOverlap() {
+        overlapGeneration += 1
         guard let st = overlap else { return }
         overlap = nil
         overlapEndObserver = nil
@@ -472,7 +474,7 @@ final class PlaybackCoordinator: ObservableObject {
             }
         Task {
             let seconds = (try? await st.incomingItem.asset.load(.duration).seconds) ?? 0
-            if seconds.isFinite, seconds > 0 { self.duration = seconds }
+            if seconds.isFinite, seconds > 0, st.incomingItem === self.currentPlayerItem { self.duration = seconds }
         }
         isPlaying = true
         pausedByUser = false
@@ -832,6 +834,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func startEngine(for track: MediaItem, url: URL,
                              startAt: TimeInterval = 0) async throws {
+        try configureAudioSession()
         let previous = currentTrack
         pauseEngineOnly()
         pausedByUser = false
@@ -843,7 +846,6 @@ final class PlaybackCoordinator: ObservableObject {
         clock.time = start
         listen = ListenClock(at: start)
 
-        try configureAudioSession()
         let (player, item) = attachEngine(url: url)
         watchLink(item, track: track, url: url)
         await startAttached(player, at: start)
@@ -875,7 +877,7 @@ final class PlaybackCoordinator: ObservableObject {
             }
         Task {
             let seconds = (try? await item.asset.load(.duration).seconds) ?? 0
-            if seconds.isFinite, seconds > 0 { self.duration = seconds }
+            if seconds.isFinite, seconds > 0, item === self.currentPlayerItem { self.duration = seconds }
         }
         return (player, item)
     }
@@ -969,7 +971,7 @@ final class PlaybackCoordinator: ObservableObject {
             resumeRestoredTrack()
             return
         }
-        if player.timeControlStatus == .playing {
+        if player.timeControlStatus != .paused {
             pausedByUser = true
             player.pause()
             overlap?.incoming.pause()
@@ -987,9 +989,7 @@ final class PlaybackCoordinator: ObservableObject {
     func pause() {
         pausedByUser = true
         guard isPlaying, let player = avPlayer else { return }
-        if player.timeControlStatus == .playing {
-            player.pause()
-        }
+        player.pause()
         overlap?.incoming.pause()
         isPlaying = false
         updateNowPlayingInfo(rate: 0)
@@ -997,14 +997,14 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func seek(to time: TimeInterval) {
+        let ceiling = duration > 0 ? duration : time
         guard let player = avPlayer else {
-            let ceiling = duration > 0 ? duration : time
             clock.time = max(0, min(time, ceiling))
             persistSession()
             return
         }
         cancelOverlap()
-        let clamped = max(0, min(time, duration))
+        let clamped = max(0, min(time, ceiling))
         player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
         clock.time = clamped
         listen.jumped(to: clamped)
@@ -1097,7 +1097,9 @@ final class PlaybackCoordinator: ObservableObject {
                 Self.log.error("Queue entry \(index) \"\(item.title, privacy: .public)\" failed to play: \(String(describing: error), privacy: .public)")
                 reportPlayFailure(error, for: item)
                 if queuePosition == index {
-                    queuePosition = oldPosition
+                    let near = min(oldPosition, queue.count - 1)
+                    let currentID = currentTrack?.id
+                    queuePosition = stride(from: near, through: 0, by: -1).first { queue[$0].id == currentID } ?? max(near, 0)
                 }
             }
         }
@@ -1117,7 +1119,9 @@ final class PlaybackCoordinator: ObservableObject {
         if startIfIdle(items) { return }
         let at = min(queuePosition + 1, queue.count)
         queue.insert(contentsOf: items, at: at)
+        cancelOverlap()
         schedulePreload()
+        persistSession()
     }
 
     func playAfter(_ items: [MediaItem]) {
@@ -1229,6 +1233,7 @@ final class PlaybackCoordinator: ObservableObject {
     func setQueue(_ tracks: [MediaItem], position: Int) {
         queue = tracks
         queuePosition = min(max(position, 0), max(tracks.count - 1, 0))
+        cancelOverlap()
         schedulePreload()
     }
 
@@ -1255,6 +1260,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func setRepeatMode(_ mode: RepeatMode) {
         repeatMode = mode
+        cancelOverlap()
         schedulePreload()
     }
 
@@ -1288,15 +1294,18 @@ final class PlaybackCoordinator: ObservableObject {
     private func advance() {
         guard !queue.isEmpty else { return }
         let pruned = Self.pruningMissingFiles(queue)
+        var startOver = false
         if pruned.count != queue.count {
             let currentID = currentTrack?.id
+            let keptThrough = Self.pruningMissingFiles(Array(queue.prefix(queuePosition + 1))).count
             queue = pruned
+            guard !queue.isEmpty else { currentTrack = nil; currentTrackMissing = false; pause(); return }
             if let id = currentID, let i = queue.firstIndex(where: { $0.id == id }) {
                 queuePosition = i
             } else {
-                queuePosition = min(queuePosition, max(queue.count - 1, 0))
+                queuePosition = max(keptThrough - 1, 0)
+                startOver = keptThrough == 0
             }
-            guard !queue.isEmpty else { currentTrack = nil; currentTrackMissing = false; pause(); return }
         }
         if repeatMode == .one, let track = currentTrack {
             Task {
@@ -1304,7 +1313,7 @@ final class PlaybackCoordinator: ObservableObject {
             }
             return
         }
-        guard let nextIndex = upcomingIndex() else {
+        guard let nextIndex = startOver ? 0 : upcomingIndex() else {
             stopAtQueueEnd()
             return
         }
@@ -1506,7 +1515,7 @@ final class PlaybackCoordinator: ObservableObject {
         // assumeIsolated is safe here.
         center.playCommand.addTarget { [weak self] _ in
             guard let self else { return .commandFailed }
-            MainActor.assumeIsolated { self.togglePlayPause() }
+            MainActor.assumeIsolated { self.setPlaying(true) }
             return .success
         }
         center.pauseCommand.addTarget { [weak self] _ in
