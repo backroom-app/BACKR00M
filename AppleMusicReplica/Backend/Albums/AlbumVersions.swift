@@ -62,6 +62,7 @@ enum AlbumVersions {
             let titleIsNew = !regularTitles.contains(songKey(track.title))
             var same = false
             for other in candidates(for: track, in: regular) {
+                guard !Task.isCancelled else { return version.tracks }
                 guard let otherURL = other.source.localFileURL else { continue }
                 let isSame = await SameRecording.check(track.id, url, other.id, otherURL, titleIsNew: titleIsNew)
                 if isSame { same = true; break }
