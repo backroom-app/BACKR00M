@@ -123,7 +123,9 @@ def parameterized_source(source, parameters):
 def build(parameters, fixture):
     CACHE.mkdir(exist_ok=True)
     paths = [ROOT / 'AppleMusicReplica' / p for p in (
-        'Backend/Models/Models.swift', 'Views/Shared/Theme.swift', 'Backend/Library/FavoritesStore.swift', 'Views/Album/AlbumDetailView.swift',
+        'Backend/Models/Models.swift', 'Views/Shared/Theme.swift', 'Backend/Library/FavoritesStore.swift', 'Views/Album/AlbumDetailView.swift', 'Views/Album/AlbumSongRow.swift', 'Views/Album/AlbumDetailPieces.swift',
+        'Views/Album/AlbumRowDownloads.swift', 'Views/Album/AlbumDrawClock.swift', 'Views/Album/AlbumLight.swift',
+        'Views/Album/AlbumBackdrop.swift', 'Views/Album/AlbumEditPieces.swift',
         'Views/Shared/ToolbarChrome.swift')]
     sources = {p.name: p.read_text() for p in paths}
     # Snapshot-harness stub: the isolated album build needs themeRed /

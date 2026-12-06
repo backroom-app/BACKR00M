@@ -32,14 +32,14 @@ One screen (or one shared piece) per file. `Views/`:
 |---|---|
 | `HomeExploreView.swift` | Home tab: the ArtistGrid artist grid. |
 | `ArtistCatalogView.swift` | One artist's tracker page and its era download confirmation. Also pushed from the queue. |
-| `RadioView.swift` | Stats tab (`RadioView` is its historical name) with its chrome/swipe state objects, page swipe and page dots. |
+| `RadioView.swift` | Stats tab (`RadioView` is its historical name) with its chrome/swipe state objects. Its page swipe is `HorizontalPageSwipe.swift`, its page dots `StatsPageDots.swift`. |
 | `LibraryView.swift` | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
 | `LibraryListsView.swift`, `PlaylistsView.swift`, `FavoritesView.swift` | Library drill-downs. |
 | `SearchView.swift` | Search tab. |
 | `LocalAlbumView.swift` | Library album page (feeds the traced `AlbumDetailView`), `AlbumDownloadIcon`, `meanDownloadProgress`. |
 | `ArtworkView.swift` | `ArtworkView` (every cover) and `ArtworkLoader` (bar image bake, placeholder). |
 | `TagEditorPopoverView.swift`, `AlbumMergerView.swift`, `TrackInfoPopoverView.swift` | Editors and info presented from album pages and menus. |
-| `QueueListView.swift` | Now Playing's queue/history overlay. |
+| `QueueListView.swift`, `UpNextList.swift` | Now Playing's queue/history overlay and its Up Next rows. |
 | `LyricsPane.swift` | The lyrics pane in that overlay, the meaning and offset popovers, the attach-lyrics sheet. |
 | `ShareKit.swift`, `NativeDotsMenu.swift`, `MenuHealth.swift` | Shared UIKit helpers: share sheet from menu actions, the three-dot menu button, context-menu repair after a popup transition. |
 | `Settings/BackendSettingsView.swift` | The Settings sheet. |
@@ -219,8 +219,8 @@ screen; `Vitrine/` is the ported fullscreen now-playing engine.
   `UIViewPropertyAnimator` through the `_AMRNativeMorphJoin` seam patched into
   `LNPopupController.mm`). Do not delete these as dead code without asking:
   they are the previous choreography, kept on purpose.
-- `Views/BackdropEngine.swift` / `NativeBackdrop.swift` / `PanacheDirect.swift`
-  draw the animated backdrop. Their numbers are device-measured.
+- `Views/BackdropEngine.swift` / `AppleBackdropView.swift` / `BackdropTuning.swift` /
+  `NativeBackdrop.swift` / `PanacheDirect.swift` draw the animated backdrop. Their numbers are device-measured.
 
 ## Conventions worth keeping
 
