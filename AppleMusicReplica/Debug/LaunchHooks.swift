@@ -302,11 +302,8 @@ enum LaunchHooks {
         // across two launches: the second launch's "before" is the saved copy.
         if let name = ProcessInfo.processInfo.environment["AMR_PERF"] {
             func ms(_ since: CFAbsoluteTime) -> Int { Int((CFAbsoluteTimeGetCurrent() - since) * 1000) }
-            let term = name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name
-            if let url = URL(string: "https://itunes.apple.com/search?term=\(term)&entity=musicArtist&limit=1"),
-               let (data, _) = try? await URLSession.shared.data(from: url),
-               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let hit = (root["results"] as? [[String: Any]])?.first,
+            if let rows = try? await ITunesProvider.results(.search, ["term": name, "entity": "musicArtist", "limit": "1"], what: "perf artist"),
+               let hit = rows.first,
                let id = hit["artistId"] as? Int {
                 let artist = OnlineArtist(provider: .itunes, artistID: String(id),
                                           name: hit["artistName"] as? String ?? name,
