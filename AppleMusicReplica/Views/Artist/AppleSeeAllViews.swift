@@ -17,8 +17,10 @@ import SwiftUI
 struct TopSongsSeeAllView: View {
     let artistName: String
     let songs: [MediaItem]
+    let albums: [OnlineAlbum]
 
     @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var openAlbum: OnlineAlbum?
 
     var body: some View {
         ScrollView {
@@ -49,6 +51,7 @@ struct TopSongsSeeAllView: View {
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
+        .navigationDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
     }
 
     /// The rail's row, at the full width a list gives it: 48 art on a 56 pitch,
@@ -74,9 +77,9 @@ struct TopSongsSeeAllView: View {
             // Dots, not duration: the trace's full Top Songs list carries
             // the same row menu as the rail (see OnlineArtistView).
             NativeDotsMenu(
-                hasAlbum: false,
+                hasAlbum: albumForSong(song) != nil,
                 onPlay: { play(song) },
-                onGoToAlbum: {},
+                onGoToAlbum: { if let album = albumForSong(song) { openAlbum = album } },
                 onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) }
             )
             .frame(width: 32, height: 44)
@@ -88,6 +91,10 @@ struct TopSongsSeeAllView: View {
 
     private func play(_ song: MediaItem) {
         Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
+    }
+
+    private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
+        OnlineArtistView.loadedAlbum(of: song, in: albums)
     }
 
     /// 12×12 rounded badge, fill #8E8E8E with knocked-out E (same as the rail).
@@ -110,8 +117,6 @@ struct AppleCardsSeeAllView: View {
         case circle
         /// 16:9 video thumbnails with a year line (Music Videos) — 2 across.
         case video
-        /// Square album/playlist art — 2 across.
-        case square
     }
 
     let title: String
@@ -143,7 +148,7 @@ struct AppleCardsSeeAllView: View {
             // Circles are 99 pt like the rail's; the column is flexible because
             // the cell's own frame is what fixes the size.
             return Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3)
-        case .video, .square:
+        case .video:
             // Fixed 155 — the rail's card width, so a see-all card and a rail
             // card are the same size and the same picture.
             return Array(repeating: GridItem(.fixed(155), spacing: 12, alignment: .top), count: 2)
@@ -223,19 +228,6 @@ struct AppleCardsSeeAllView: View {
                     .frame(width: 155, height: 87)
                     .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 7))
-                titled(card, width: 155)
-                if let sub = card.subtitle {
-                    Text(sub)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .frame(width: 155, alignment: .leading)
-                }
-            }
-            .contentShape(Rectangle())
-        case .square:
-            VStack(alignment: .leading, spacing: 4) {
-                ArtworkView(url: card.artworkURL, size: 155)
                 titled(card, width: 155)
                 if let sub = card.subtitle {
                     Text(sub)
