@@ -122,7 +122,7 @@ final class MediaLibrary: ObservableObject {
         return albums.indices.sorted { newest[$0] > newest[$1] }
     }
 
-    private var isFullyLoaded = false
+    private(set) var isFullyLoaded = false
     private var fullLoad: Task<Void, Never>?
 
     func ready() async {
