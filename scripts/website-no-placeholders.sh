@@ -21,8 +21,10 @@ if grep -n -E 'menu-toggle|mobile-nav' ./*.html ./site.js ./styles.css; then
   echo "FAIL: website toolbar links go in the toolbar, never a menu button"
   status=1
 fi
-if python3 -c "import glob,re,sys;e=re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u27BF]');b=[f for f in glob.glob('*.html')+['site.js'] if e.search(open(f).read())];print(*b);sys.exit(1 if b else 0)" | grep .; then
-  echo "FAIL: emoji on the website; use the shared .icon SVGs"
+emoji=$(python3 -c "import glob,re,sys;e=re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u27BF]');b=[f for f in glob.glob('*.html')+['site.js'] if e.search(open(f,encoding='utf-8').read())];print(*b);sys.exit(1 if b else 0)" 2>&1)
+if [ $? -ne 0 ]; then
+  [ -n "$emoji" ] && printf '%s\n' "$emoji"
+  echo "FAIL: emoji on the website, or the emoji check could not read a file; use the shared .icon SVGs"
   status=1
 fi
 if [ "$(grep -c -E "window\.scrollTo|window\.scrollBy|window\.addEventListener\('wheel'" ./site.js)" -gt 2 ]; then

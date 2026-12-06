@@ -1,0 +1,10 @@
+test: scripts/tests/toolbar-no-tint.test.sh
+time: 2026-12-06T22:57:44Z
+head: a1214fe001a6655a439b75f00c01d846003203e5
+exit: 1
+failure:
+good fixtures were flagged:
+The accent color is only for toggles and the universal button fill: no accent text, no tinted toolbars or popups.
+scripts/tests/toolbar-no-tint/good/ClosingTint.swift	NavigationStack without .tint(nil) at line 16
+scripts/tests/toolbar-no-tint/good/ClosingTint.swift	NavigationStack without .tint(nil) at line 5
+guard missed TintedStack.swift
