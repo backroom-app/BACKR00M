@@ -818,6 +818,7 @@ final class PopupTransitionProgress: ObservableObject {
     /// path below, so a dismiss drag plays its fixed animation from the
     /// release point instead of fading mid-drag.
     private func handleEarlyAnnounce(opening: Bool, nativeArt announcedNativeArt: Bool, nativeGlass: Bool, deferred: Bool = false) {
+        if amrFrameworkTransition { wakeTick() }
         guard contentView?.superview != nil else { return }
         if amrFrameworkTransition { isDismissing = !opening; return }   // TEST 1e: no choreography
         // Owner (2026-10-20): both directions stay on the animator (one clock,
@@ -1019,6 +1020,7 @@ final class PopupTransitionProgress: ObservableObject {
             MainActor.assumeIsolated {
                 let was = self?.interactiveDragActive ?? false
                 self?.interactiveDragActive = active
+                if active { self?.wakeTick() }
                 // Latch the drag direction at the finger-down edge: a drag
                 // that starts near-open is a dismiss drag (freeze it); one
                 // that starts near-dock is an open drag (live, as today).
@@ -1066,6 +1068,7 @@ final class PopupTransitionProgress: ObservableObject {
                 // Resync against the new view's on-screen position so the
                 // next delta is honest.
                 previousP = self.currentP()
+                displayLink?.isPaused = false
                 if debugLogging {
                     PopupTransitionProgress.flog("TR attach h=\(String(format: "%.0f", contentView.frame.height)) p=\(String(format: "%.2f", previousP))")
                 }
@@ -1245,6 +1248,12 @@ final class PopupTransitionProgress: ObservableObject {
     private var openMinY: CGFloat = 0
     private var calibrated = false
 
+    private func wakeTick() {
+        guard let displayLink, displayLink.isPaused else { return }
+        tick()
+        displayLink.isPaused = false
+    }
+
     @objc private func tick() {
         MainActor.assumeIsolated {
             amrLastTickTime = CACurrentMediaTime()
@@ -1308,6 +1317,7 @@ final class PopupTransitionProgress: ObservableObject {
                 if nowTransitioning != transitioning { transitioning = nowTransitioning }
                 if abs(p - progress) > 0.0015 || (!nowTransitioning && progress != p) { progress = p }
                 previousP = p
+                if atRest, !nowTransitioning, !interactiveDragActive { displayLink?.isPaused = true }
                 return
             }
 
@@ -1870,13 +1880,11 @@ final class PopupTransitionProgress: ObservableObject {
     /// Kick off the full-res artwork load for the current track. Cheap:
     /// ArtworkLoader caches by URL, so this is one decode per track.
     func loadFullArt(from url: URL?) {
-        guard url != fullArtURL else { return }
+        guard !amrFrameworkTransition, url != fullArtURL else { return }
         fullArtURL = url
         fullArtTask?.cancel()
-        guard let url else {
-            fullArt = nil
-            return
-        }
+        fullArt = nil
+        guard let url else { return }
         fullArtTask = Task { @MainActor [weak self] in
             let image = await ArtworkLoader.uiImage(from: url)
             guard let self, self.fullArtURL == url else { return }
@@ -3657,12 +3665,6 @@ final class TransitionFrameCapture {
         }
     }
 
-    private func write(_ image: UIImage, name: String) {
-        guard let dir = flightDir, let data = image.pngData() else { return }
-        let url = dir.appendingPathComponent(name)
-        io.write { try? data.write(to: url) }
-    }
-
     /// Save whatever the current/last flight recorded into Documents (no
     /// stop, no clear) — called from the SwiftUI-side settle/backstops so
     /// a dismiss always leaves a pullable file even when landing detection
@@ -3699,34 +3701,6 @@ final class TransitionFrameCapture {
     private static func s(_ r: CGRect?) -> String {
         guard let r else { return "nil" }
         return String(format: "(%.1f,%.1f,%.1f,%.1f)", r.minX, r.minY, r.width, r.height)
-    }
-
-    private var keyWindow: UIWindow? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first?.keyWindow
-    }
-
-    private func renderer(_ size: CGSize) -> UIGraphicsImageRenderer {
-        let f = UIGraphicsImageRendererFormat()
-        f.scale = 1
-        f.opaque = false
-        return UIGraphicsImageRenderer(size: size, format: f)
-    }
-
-    /// Render-server snapshot — expected to reflect presentation (in-flight) state.
-    private func snapshotImage() -> UIImage? {
-        guard let win = keyWindow else { return nil }
-        let b = win.bounds
-        let sv = UIScreen.main.snapshotView(afterScreenUpdates: false)
-        return renderer(b.size).image { ctx in sv.layer.render(in: ctx.cgContext) }
-    }
-
-    /// Model-tree draw — the method the toolbar rig used.
-    private func drawHierarchyImage() -> UIImage? {
-        guard let win = keyWindow else { return nil }
-        let b = win.bounds
-        return renderer(b.size).image { _ in win.drawHierarchy(in: b, afterScreenUpdates: false) }
     }
 }
 
