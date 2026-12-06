@@ -161,7 +161,8 @@ struct PlaylistDetailView: View {
                     // actions (an album screen owns file moves) — the
                     // duplicate closures stay at their default nil.
                     activeSourceID: player.currentTrack?.id,
-                    activeIsPlaying: player.isPlaying
+                    activeIsPlaying: player.isPlaying,
+                    libraryPin: LibraryPin(kind: .playlist, key: playlistID.uuidString)
                 )
             }
         }

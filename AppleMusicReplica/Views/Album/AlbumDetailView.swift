@@ -15,7 +15,6 @@ struct AlbumDetailView: View {
     let album: Album
     @ObservedObject private var favorites = FavoritesStore.shared
     @StateObject private var rowAccessories = DownloadAccessoryIDs()
-    @ObservedObject private var pins = AlbumPinStore.shared
     #if DEBUG
     @State private var drawGeneration = AlbumDrawClock.generation
     #else
@@ -112,6 +111,7 @@ struct AlbumDetailView: View {
     /// ... in one pill). Nil = no share button (playlists).
     var onShareAlbum: (() -> Void)? = nil
     var editCart: AlbumEditCart? = nil
+    var libraryPin: LibraryPin? = nil
     /// "More by <artist>" rail title (nil = no rail). Owners pass the
     /// artist's other albums in `moreByAlbums`.
     var moreByTitle: String? = nil
@@ -194,6 +194,7 @@ struct AlbumDetailView: View {
          onAddAlbumToLibrary: (() -> Void)? = nil,
          onShareAlbum: (() -> Void)? = nil,
          editCart: AlbumEditCart? = nil,
+         libraryPin: LibraryPin? = nil,
         moreByTitle: String? = nil,
         moreByAlbums: [RelatedAlbum] = [],
         otherVersions: [RelatedAlbum] = [],
@@ -230,6 +231,7 @@ struct AlbumDetailView: View {
         self.onAddAlbumToLibrary = onAddAlbumToLibrary
         self.onShareAlbum = onShareAlbum
         self.editCart = editCart
+        self.libraryPin = libraryPin
         self.moreByTitle = moreByTitle
         self.moreByAlbums = moreByAlbums
         self.otherVersions = otherVersions
@@ -498,12 +500,8 @@ struct AlbumDetailView: View {
 
         Divider()
 
-        let pinned = pins.isPinned(albumKey)
-        Button {
-            pins.toggle(albumKey)
-        } label: {
-            Label(pinned ? "Unpin Album" : "Pin Album",
-                  systemImage: pinned ? "pin.fill" : "pin")
+        if let libraryPin {
+            PinMenuItem(pin: libraryPin, spot: .pin)
         }
 
         // Add to Playlist (and this app's own album actions) from the
@@ -554,10 +552,10 @@ struct AlbumDetailView: View {
                 DeleteFromLibraryLabel()
             }
         }
-    }
 
-    private var albumKey: String {
-        AlbumPinStore.key(title: album.title, artists: album.artists)
+        if let libraryPin {
+            PinMenuItem(pin: libraryPin, spot: .unpin)
+        }
     }
 
     // MARK: - album download state
