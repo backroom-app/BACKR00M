@@ -1002,13 +1002,22 @@ final class LyricVideoStore {
         return url
     }
 
-    nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) -> URL? {
+    nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) async -> URL? {
         let url = folder.appendingPathComponent("\(LyricClipRenderer.safe(trackID))-cover.jpg")
         if FileManager.default.fileExists(atPath: url.path) {
             if UIImage(contentsOfFile: url.path) != nil { return url }
             try? FileManager.default.removeItem(at: url)
         }
-        guard let artURL, let data = try? Data(contentsOf: artURL), UIImage(data: data) != nil else { return nil }
+        guard let artURL else { return nil }
+        let data: Data?
+        if artURL.isFileURL {
+            data = try? Data(contentsOf: artURL)
+        } else {
+            var request = URLRequest(url: SearchHTTP.artworkSized(artURL.absoluteString, to: 1400) ?? artURL)
+            request.timeoutInterval = 15
+            data = try? await URLSession.shared.data(for: request).0
+        }
+        guard let data, UIImage(data: data) != nil else { return nil }
         try? data.write(to: url, options: .atomic)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
@@ -1059,7 +1068,7 @@ final class LyricVideoStore {
             if let clip {
                 image = Self.previewFrame(of: clip.url, at: clip.at)
             } else {
-                let jpg = Self.coverFile(trackID: tid, artURL: artURL, in: folder)
+                let jpg = await Self.coverFile(trackID: tid, artURL: artURL, in: folder)
                 let still: CGImage? = jpg.flatMap { url in
                     guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
                     return CGImageSourceCreateImageAtIndex(src, 0, nil)
@@ -1152,9 +1161,12 @@ final class LyricVideoStore {
                 ArtworkDiary.note("clip cancelled-at-birth \(name)")
                 return
             }
-            let coverURL = motion == nil
-                ? (Self.coverFile(trackID: tid, artURL: artURL, in: folder) ?? artURL)
-                : nil
+            let coverURL: URL?
+            if motion == nil {
+                coverURL = await Self.coverFile(trackID: tid, artURL: artURL, in: folder) ?? artURL
+            } else {
+                coverURL = nil
+            }
             let result = await LyricClipRenderer.exportClip(trackID: tid,
                                                             lines: lines,
                                                             index: index,
