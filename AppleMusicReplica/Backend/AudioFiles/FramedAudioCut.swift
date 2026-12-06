@@ -247,6 +247,19 @@ enum FramedAudioCut {
         return length > 4 ? MPEGFrame(length: length, samples: samples, rate: rate, sideInfoEnd: i + 4 + crc + side) : nil
     }
 
+    private static func resync(_ bytes: [UInt8], after start: Int, before end: Int) -> Int? {
+        var i = start + 1
+        while i < end {
+            if let first = mpegFrame(bytes, at: i), i + first.length < end,
+               let second = mpegFrame(bytes, at: i + first.length),
+               i + first.length + second.length <= end {
+                return i
+            }
+            i += 1
+        }
+        return nil
+    }
+
     private static func readBE32(_ bytes: [UInt8], _ at: Int) -> Int {
         Int(bytes[at]) << 24 | Int(bytes[at + 1]) << 16 | Int(bytes[at + 2]) << 8 | Int(bytes[at + 3])
     }
@@ -268,6 +281,7 @@ enum FramedAudioCut {
         while cursor < suffixStart {
             guard let frame = mpegFrame(bytes, at: cursor), cursor + frame.length <= suffixStart else {
                 if frames.isEmpty { cursor += 1; continue }
+                if let resumed = resync(bytes, after: cursor, before: suffixStart) { cursor = resumed; continue }
                 break
             }
             if frames.isEmpty, rate == 0, info == nil, frame.sideInfoEnd + 4 <= cursor + frame.length {

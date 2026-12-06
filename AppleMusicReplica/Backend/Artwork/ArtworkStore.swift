@@ -102,7 +102,7 @@ enum ArtworkStore {
     static func storeFileArtwork(data: Data, for path: String) -> URL? {
         ensureFolderExists()
         let file = artworkFolder.appendingPathComponent(
-            "F\(stableHash(path.utf8)).\(artworkFileExtension(for: data))")
+            "F\(stableHash(path.utf8))-\(stableHash(data)).\(artworkFileExtension(for: data))")
         if FileManager.default.fileExists(atPath: file.path) { return file }
         guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
         return file
