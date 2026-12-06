@@ -5,11 +5,11 @@ import SwiftUI
 // MARK: - D5: Track Technical Info & Audio Specs Popover
 
 struct TrackInfoPopoverView: View {
-    let tracks: [MediaItem]
+    @State private var tracks: [MediaItem]
 
     init(track: MediaItem, in list: [MediaItem] = []) {
         let tracks = list.contains(track) ? list : [track]
-        self.tracks = tracks
+        _tracks = State(initialValue: tracks)
         _page = State(initialValue: tracks.firstIndex(of: track) ?? 0)
     }
 
@@ -100,6 +100,7 @@ struct TrackInfoPopoverView: View {
         let genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
         let year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
         let track = tracks[page]
+        tracks[page] = DatabaseStore.applyingFields(DatabaseStore.TagOverride(title: title, artistName: artist, albumTitle: album, genre: genre, year: year), to: track)
         Work.later(.userInitiated) {
             var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
             ov.title = title
