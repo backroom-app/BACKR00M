@@ -72,15 +72,38 @@ struct OnlineAlbumView: View {
 
     private func refreshInLibrary() {
         let rows = Set(DatabaseStore.cachedTracks().map(\.id))
-        let downloaded = OfflineDownloadManager.loadRemap()
+        let downloaded = tracks.reduce(into: [String: String]()) { found, track in
+            if let url = OfflineDownloadManager.localURL(forRemoteID: track.id) {
+                found[track.id] = DatabaseStore.localID(url)
+            }
+        }
         inLibrary = !tracks.isEmpty && tracks.allSatisfy { rows.contains($0.id) || downloaded[$0.id] != nil }
         guard inLibrary else {
             libraryAlbum = nil
             return
         }
-        let ids = Set(tracks.map(\.id) + tracks.compactMap { downloaded[$0.id] })
+        let ids = Set(tracks.map(\.id) + Array(downloaded.values))
         libraryAlbum = MediaLibrary.shared.albums.first { $0.tracks.contains { ids.contains($0.id) } }
         TouchLog.log("online album \(album.title) in library, library page found=\(libraryAlbum != nil)")
+    }
+
+    private var menuActions: [AlbumMenuAction] {
+        guard !tracks.isEmpty else { return [] }
+        var actions: [AlbumMenuAction] = []
+        if !inLibrary {
+            actions.append(AlbumMenuAction(title: "Add to Library", systemImage: "plus.square") {
+                DatabaseStore.addToLibrary(tracks)
+            })
+        }
+        actions.append(AlbumMenuAction(title: "Download Offline", systemImage: DownloadMenuSymbol.name) {
+            let items = tracks
+            let title = album.title
+            Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
+        })
+        actions.append(AlbumMenuAction(title: "Add to Playlist…", systemImage: "text.badge.plus") {
+            pendingAdd = PendingPlaylistAdd(items: tracks)
+        })
+        return actions
     }
 
     var body: some View {
@@ -107,35 +130,7 @@ struct OnlineAlbumView: View {
                     onPlay: { start(shuffled: false) },
                     onShuffle: { start(shuffled: true) },
                     onSelectSong: { index in play(at: index) },
-                    menuActions: [
-                        // MENU OVERHAUL: an album opened from search that
-                        // isn't in the library gets Add to Library (the whole
-                        // track list persists as catalog rows) and Share —
-                        // then the playlist action.
-                        AlbumMenuAction(title: "Add to Library",
-                                        systemImage: "plus.square") {
-                            DatabaseStore.addToLibrary(tracks)
-                        },
-                        AlbumMenuAction(title: "Download Offline",
-                                        systemImage: DownloadMenuSymbol.name) {
-                            let items = tracks
-                            let title = album.title
-                            Task {
-                                await OfflineDownloadManager.shared.downloadBatch(items, label: title)
-                            }
-                        },
-                        AlbumMenuAction(title: "Share",
-                                        systemImage: "square.and.arrow.up") {
-                            // Instance member, not Self.: sharePayload is a
-                            // computed instance property (vendor URL or text
-                            // card); Self. names the type and is a hard error.
-                            ShareKit.present([sharePayload])
-                        },
-                        AlbumMenuAction(title: "Add to Playlist…",
-                                        systemImage: "text.badge.plus") {
-                            pendingAdd = PendingPlaylistAdd(items: tracks)
-                        }
-                    ],
+                    menuActions: menuActions,
                     onAddSongToPlaylist: { song in
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
                         pendingAdd = PendingPlaylistAdd(items: [track])
@@ -236,7 +231,14 @@ struct OnlineAlbumView: View {
     private func play(at index: Int) {
         let plan = SongVideoChoice.shared.queue(tracks, tapped: index)
         guard let start = plan.tapped, plan.items.indices.contains(start) else { return }
-        Task { try? await player.play(plan.items[start], queue: plan.items) }
+        let item = plan.items[start]
+        Task {
+            do {
+                try await player.play(item, queue: plan.items)
+            } catch {
+                player.reportPlayFailure(error, for: item)
+            }
+        }
     }
 
     /// Share payload: the vendor's own album URL when the provider maps to
