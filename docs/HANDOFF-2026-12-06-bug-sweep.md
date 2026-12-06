@@ -53,6 +53,7 @@ On the Mac:
 
 | File | Lines before → after | New files |
 |---|---|---|
+| PopupTransition.swift | 3625 → 1653 | GlassMorph, SharedGlassController, ArtMorphController, TransitionVisibility, ChoreographedBackdrop, TransitionFrameCapture |
 | AlbumDetailView.swift | 3005 → 1751 | AlbumSongRow, AlbumDetailPieces, AlbumRowDownloads, AlbumBackdrop, AlbumLight, AlbumDrawClock, AlbumEditPieces |
 | BackdropEngine.swift | 2783 → 1871 | AppleBackdropView, BackdropTimingFunction, BackdropTuning |
 | NowPlayingView.swift | 2263 → 1540 | NowPlayingProgressBars, MarqueeText, PressStyles, AirPlayRoutePicker, AnimatedArtworkBackground, TrackDestination |
@@ -66,7 +67,7 @@ On the Mac:
 | LyricsPane.swift | 947 → 609 | LyricsPopovers, AttachLyricsSheet |
 | LibraryListsView.swift | 865 → 440 | LocalArtistCatalogView |
 
-SearchView.swift (1442 lines) stays whole on purpose, because six gate scripts read that one file. PopupTransition.swift (3625 lines) is the split still being integrated when this was written; see the last section.
+SearchView.swift (1442 lines) stays whole on purpose, because six gate scripts read that one file.
 
 ## Left for the owner
 

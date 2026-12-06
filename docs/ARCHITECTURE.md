@@ -216,7 +216,8 @@ screen; `Vitrine/` is the ported fullscreen now-playing engine.
   app's own flight machinery stands down. The live path is therefore LNPopup's
   animators. Measure it with `Documents/amr-tx.log`.
 - Still in the tree for the `false` setting: `PopupTransitionProgress` (the
-  tick-driven progress and `GlassMorph` geometry) and
+  tick-driven progress), `GlassMorph.swift`, `SharedGlassController.swift`,
+  `ArtMorphController.swift` and
   `Views/NativeMorphDriver.swift` (declares end states inside LNPopup's own
   `UIViewPropertyAnimator` through the `_AMRNativeMorphJoin` seam patched into
   `LNPopupController.mm`). Do not delete these as dead code without asking:
