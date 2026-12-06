@@ -320,7 +320,7 @@ extension ImageStore {
 
     private static func diskURL(for url: URL) -> URL {
         let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
-        return diskFolder.appendingPathComponent(digest.map { String(format: "%02x", $0) }.joined())
+        return diskFolder.appendingPathComponent(digest.hex)
     }
 
     private static func diskData(for url: URL) -> Data? {

@@ -5,7 +5,7 @@ enum TrackerRules {
     private static let minimumRecordingSeconds: TimeInterval = 20
     private static let monthNames = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
-    private static let floorBitrateRegex = try? NSRegularExpression(pattern: "(?<!\\d)(64|96|128)(\\s*(kbps|kps|kb)|[^\\d/]|$)")
+    private static let floorBitrateRegex = try? NSRegularExpression(pattern: "(?<!\\d)(?<!\\d/)(64|96|128)(?!(\\.\\d+)?\\s*khz)(\\s*(kbps|kps|kb)|[^\\d/]|$)")
     private static let leadingFeatureRegex = try? NSRegularExpression(
         pattern: #"^(?:feat\.?|ft\.?|featuring|with)\s+(.+)$"#, options: .caseInsensitive)
     private static let titleFeatureRegex = try? NSRegularExpression(
@@ -18,10 +18,10 @@ enum TrackerRules {
     private static let yearRegex = try? NSRegularExpression(pattern: "\\b(19|20)\\d{2}\\b")
 
     static func seconds(_ length: String?) -> TimeInterval? {
-        guard let length else { return nil }
-        let parts = length.split(separator: ":").compactMap { Double($0) }
-        guard !parts.isEmpty else { return nil }
-        return parts.reduce(0) { $0 * 60 + $1 }
+        guard let first = length?.split(whereSeparator: \.isWhitespace).first else { return nil }
+        let parts = first.split(separator: ":", omittingEmptySubsequences: false).map { Double($0) }
+        guard !parts.isEmpty, !parts.contains(nil) else { return nil }
+        return parts.reduce(0) { $0 * 60 + ($1 ?? 0) }
     }
 
     static func isDeadMarking(_ value: String) -> Bool {

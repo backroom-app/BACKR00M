@@ -6,7 +6,7 @@ protocol StoreKey: Hashable, Sendable {
 }
 
 extension String: StoreKey {
-    var fileName: String { SHA256.hash(data: Data(utf8)).map { String(format: "%02x", $0) }.joined() }
+    var fileName: String { SHA256.hash(data: Data(utf8)).hex }
 }
 
 struct StorePolicy<Value>: Sendable {
