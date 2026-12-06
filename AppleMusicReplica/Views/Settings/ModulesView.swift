@@ -68,6 +68,13 @@ struct ModulesScreen: View {
                     moduleRow(module, rank: index + 1)
                 }
                 .onMove { from, to in moveModules(from: from, to: to) }
+                ForEach(registry.failedToLoad) { failed in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(failed.moduleID)
+                        descriptionText(failed.reason)
+                    }
+                    .deleteSwipeAction { registry.uninstall(moduleID: failed.moduleID) }
+                }
                 ForEach(libraryEntries) { entry in
                     libraryRow(entry)
                 }
