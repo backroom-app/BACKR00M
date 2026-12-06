@@ -9,8 +9,8 @@ for path in root.rglob("*.swift"):
     text = path.read_text()
     for m in re.finditer(r"listSectionSpacing\(|boxAboveAction\(", text):
         bad.append(f"{path.relative_to(root.parent)}:{text.count(chr(10), 0, m.start()) + 1} sets its own box gap")
-    grouped = re.search(r"\b(Form|List)(\([^)]*\))? \{", text)
-    if grouped and ".listStyle(.plain)" not in text and ".listBoxGap()" not in text:
+    grouped = len(re.findall(r"\b(Form|List)(\([^)]*\))? \{", text))
+    if grouped > text.count(".listStyle(.plain)") + text.count(".listBoxGap()"):
         bad.append(f"{path.relative_to(root.parent)}: grouped list without .listBoxGap()")
 if bad:
     print("Every grouped list uses one gap between boxes: .listBoxGap() (AlbumActionRow.swift):")

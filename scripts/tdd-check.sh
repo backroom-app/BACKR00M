@@ -19,6 +19,7 @@ for c in $(git rev-list --reverse --no-merges $marker..$head); do
   edit=$(print -r -- "$body" | sed -n 's/^Test-edit:[[:space:]]*//p' | head -1)
   for p in $tests; do
     seen[$p]=1
+    [[ $(git rev-parse -q --verify "$c^:$p" 2>/dev/null) == $(git rev-parse "$c:$p") ]] && continue
     h=$(git show $c:$p | shasum -a 256 | cut -d' ' -f1)
     [[ -f .tdd/red/$h.txt ]] && continue
     if [[ -n $edit ]]; then print -r -- "tdd: $short changed $p without a red proof (Test-edit: $edit)"; continue; fi

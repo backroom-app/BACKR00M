@@ -52,9 +52,7 @@ def main():
         size = (w, h)
     else:
         size = ref.size
-
-    ref = load(args.reference, size)
-    ours = load(args.ours, size)
+        ours = load(args.ours, size)
 
     if args.tint_ref == "blue":
         # Reference -> luminance -> blue ramp. Anything the real app draws

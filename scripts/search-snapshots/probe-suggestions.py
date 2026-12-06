@@ -148,7 +148,7 @@ def main():
     terms = args or ["mus"]
     print(f"suggestions probe; storefront {STOREFRONT}, language {LANGUAGE}")
 
-    status, html = get(f"https://music.apple.com/{STOREFRONT}/search?term={terms[0]}")
+    status, html = get(f"https://music.apple.com/{STOREFRONT}/search?{urllib.parse.urlencode({'term': terms[0]})}")
     bundle_url = find_bundle_url(html)
     print(f"  page: HTTP {status}, {len(html)} bytes")
     if not bundle_url:

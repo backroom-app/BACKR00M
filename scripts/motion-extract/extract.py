@@ -275,7 +275,7 @@ def main(argv):
     for r in track:
         b = r["art"]
         bs = f"{b}" if b else "-"
-        print(f"{r['frame']:5d} {r['t']:6.2f}  {r['edge_y']:5d}  {r['edge_v']:11.2f}  {bs}")
+        print(f"{r['frame']:5d} {r['t']:6.2f}  {r['edge_y'] if r['edge_y'] is not None else '-':>5}  {r['edge_v']:11.2f}  {bs}")
 
     # 3) progress from the edge path: bar top -> fullscreen top
     ys = [r["edge_y"] for r in track if r["edge_v"] > 0.8]
@@ -293,7 +293,7 @@ def main(argv):
                 ts.append(r["t"] - track[0]["t"])
                 ps.append(min(1.0, max(0.0, p)))
         if len(ts) > 6:
-            eas, spr = fit_progress(ts, ps, (f1 - f0) / fps)
+            eas, spr = fit_progress(ts, ps, max(f1 - f0, 1) / fps)
             print(f"\nbest easing fit: {eas[1]['name']} "
                   f"duration {eas[1]['duration']:.3f}s  (rmse {eas[0]:.4f})")
             print(f"best spring fit: zeta {spr[1]['zeta']:.2f} "

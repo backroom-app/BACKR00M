@@ -2,7 +2,8 @@
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 root=${1:-AppleMusicReplica}
 hits=$(find "$root" -name '*.swift' -exec awk '
-  /simultaneousGesture\(/ { armed = 3; next }
+  FNR == 1 { armed = 0 }
+  /simultaneousGesture\(/ { armed = 4 }
   armed > 0 && /DragGesture\(minimumDistance: *0/ { print FILENAME ":" FNR; armed = 0; next }
   armed > 0 { armed-- }
 ' {} +)
