@@ -16,13 +16,6 @@ struct ArtworkView: View {
 
     private var radius: CGFloat { cornerRadius ?? size * 0.04 }
 
-    private static var holdLastShown: [URL: UIImage] = [:]
-
-    private static func lastShownFor(_ u: URL?) -> UIImage? {
-        guard let u else { return nil }
-        return holdLastShown[u]
-    }
-
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
 
@@ -43,7 +36,6 @@ struct ArtworkView: View {
 
     private static func forgetFile(_ url: URL) {
         ImageStore.shared.remove(.file(url.path))
-        holdLastShown.removeValue(forKey: url)
     }
 
     static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) async -> UIImage? {
@@ -71,12 +63,8 @@ struct ArtworkView: View {
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
         let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
-        guard let resolved = Self.cachedFileImage(url, maxPixel: maxPixel)
-                ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil) else {
-            Self.holdLastShown.removeValue(forKey: url)
-            return nil
-        }
-        return resolved
+        return Self.cachedFileImage(url, maxPixel: maxPixel)
+            ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil)
     }
 
     static let albumHeaderSide: CGFloat = 254
@@ -96,19 +84,11 @@ struct ArtworkView: View {
         ImageStore.shared.largest(.file(url.path), .plain)?.payload.image
     }
 
-    /// The effective image for this pass. Local: sync fast path. Remote:
-    /// cache-first, then the retry-task image, then the STATIC hold while
-    /// this url's own art still resolves.
     private var shownImage: UIImage? {
         guard let url else { return nil }
         if url.isFileURL { return loadedImage ?? image }
         if let cached = ArtworkCache.shared.image(for: url) { return cached }
-        if let remoteImage { return remoteImage }
-        // The hold: an image another pass/identity showed for a DIFFERENT
-        // url (a skip), or for this url before an identity rebuild (never
-        // a live miss for the same url — those arrive via remoteImage).
-        if let held = Self.lastShownFor(url) { return held }
-        return nil
+        return remoteImage
     }
 
     var body: some View {
@@ -127,32 +107,6 @@ struct ArtworkView: View {
         .frame(width: size, height: size)
         .clipShape(circular ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: radius)))
         .overlay(artworkHairline)
-        // HOLD WIRING: record what rendered THIS pass (under the CURRENT
-        // url), so a future url switch holds it. Local file path included.
-        .onChange(of: url) { oldURL, newURL in
-            guard let newURL else {
-                if let oldURL { Self.holdLastShown.removeValue(forKey: oldURL) }
-                return
-            }
-            // Seed the hold for the incoming URL from whatever this
-            // identity currently shows (old-identity @State is still alive
-            // here; body switches next pass). Covers state, both caches,
-            // and the previous hold — whichever actually rendered.
-            if let img = loadedImage ?? remoteImage {
-                Self.holdLastShown[newURL] = img
-            } else if let oldURL,
-                      let img = ArtworkCache.shared.image(for: oldURL)
-                      ?? Self.cachedFileImage(oldURL, maxPixel: CGFloat(ArtworkCache.pixels(for: size)))
-                      ?? Self.lastShownFor(oldURL) {
-                Self.holdLastShown[newURL] = img
-            }
-        }
-        .onChange(of: loadedImage) { _, img in
-            if let img, let url { Self.holdLastShown[url] = img }
-        }
-        .onChange(of: remoteImage) { _, img in
-            if let img, let url { Self.holdLastShown[url] = img }
-        }
         // First-scan case: the cover file may be written a moment after this
         // row first renders (a growing scan). Re-check so the art appears as
         // soon as it exists rather than leaving the placeholder.
@@ -161,6 +115,7 @@ struct ArtworkView: View {
         // (review PR #8).
         .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
             guard let url, url.isFileURL else { return }
+            remoteImage = nil
             let maxPixel = max(64, ArtworkCache.pixels(for: size))
             if let hit = Self.cachedFileImage(url, maxPixel: CGFloat(maxPixel)) {
                 loadedImage = hit
@@ -175,11 +130,14 @@ struct ArtworkView: View {
                 loadedImage = decoded
                 return
             }
+            loadedImage = nil
             // Not on disk yet: retry briefly, exactly as the old poll did.
             for _ in 0..<30 {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 if Task.isCancelled { return }
-                if let img = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel)) {
+                let img = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel))
+                if Task.isCancelled { return }
+                if let img {
                     loadedImage = img
                     return
                 }
@@ -193,27 +151,27 @@ struct ArtworkView: View {
         // down — a 48 pt row's 144 px bitmap must not pin the 254 pt
         // header to an upscale (the "blurry until you move" bug: the move
         // only upgraded it via a later prefetch overwrite).
-        .task(id: url) {
+        .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
             guard let url, !url.isFileURL else { return }
+            loadedImage = nil
             let need = ArtworkCache.pixels(for: size)
-            // NO clearing of remoteImage/hold on URL change: body already
-            // switched to hold the previous art; the clearing WAS the
-            // desync. both are maintained by the onChange hooks above.
-            if ArtworkCache.shared.isCached(url, minPixels: need) { return }
+            if ArtworkCache.shared.isCached(url, minPixels: need) {
+                if remoteImage != nil { remoteImage = ArtworkCache.shared.image(for: url) }
+                return
+            }
             for attempt in 0..<4 {
                 if attempt > 0 {
                     try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
                 }
                 await ArtworkCache.shared.remember(url, pixels: need, keepsOnDisk: keepsOnDisk)
+                guard !Task.isCancelled else { return }
                 if let img = ArtworkCache.shared.image(for: url) {
                     remoteImage = img
                     return
                 }
+                remoteImage = nil
             }
         }
-        // Remount per URL: `loadedImage` otherwise survives song switches and
-        // takes precedence over the new cover (the "stale art on skip" bug).
-        // The HOLD state is STATIC and survives exactly this remount.
         .id(url)
     }
 
@@ -312,11 +270,6 @@ enum ArtworkLoader {
         }
         ImageStore.shared.put(ImagePayload(baked), for: stored)
         return baked
-    }
-
-    /// Placeholder glyph used before artwork loads (SF Symbol as an image).
-    static var notePlaceholder: UIImage {
-        UIImage(systemName: "music.note")?.withTintColor(.white) ?? UIImage()
     }
 
     /// No-art tile for the popup bar: the same placeholder every other

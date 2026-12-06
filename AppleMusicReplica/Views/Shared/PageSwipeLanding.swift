@@ -27,7 +27,6 @@ enum PageSwipeLanding {
     static let armShare: CGFloat = 0.15
     static let slideSpring = Spring(response: 0.33, dampingRatio: 0.9)
     static let settleSpring = Spring(response: 0.3, dampingRatio: 0.85)
-    static let slide = Animation.spring(slideSpring)
 
     static func target(index: Int, count: Int, position: CGFloat, velocity: CGFloat, pageWidth: CGFloat) -> Int {
         let armAt = pageWidth * armShare

@@ -1,27 +1,5 @@
 import SwiftUI
 
-/// Hiding the iOS 27 top-toolbar background is a mod setting, not code.
-///
-/// Provenance of the layers involved (owner's timeline, verified):
-/// iOS 18 had a toolbar background, iOS 26 removed it, iOS 27 added it
-/// back. On iOS 27 the artefact is NOT the classic toolbar material:
-///
-///   1. the bar's own background — killed by
-///      `.toolbarBackgroundVisibility(.hidden, for: .navigationBar)`. The
-///      tabs already hide this, so on its own the knob changes nothing.
-///   2. the SCROLL-EDGE EFFECT — the real culprit, and why this setting
-///      looked inert. iOS 26 resolved the platform default to a soft edge
-///      (which reads as transparent); iOS 27 resolves it to a HARD edge, so
-///      a persistent blur/tint sits behind the top bar and never clears on
-///      scroll. None of the toolbar-background APIs touch it;
-///      `scrollEdgeEffectHidden(_:for:)` does (iOS 26.0+, no guard needed).
-///
-/// Because that hard edge is also what stays put on scroll, hiding it fixes
-/// both symptoms with one knob. The Library title/3-dot fade is driven
-/// separately by `headerHidden` and is untouched (there is no `barHidden`
-/// state: nothing ever rendered from it, and scheduling the old main-queue
-/// hop on every fade flip cost a frame of chrome work).
-///
 /// "Disable colorful context menus" (default ON): menus render monochrome
 /// white like Apple Music instead of inheriting the tab tint (red with
 /// the redesign, basic blue without). Off = menus take the tab tint again.
@@ -94,30 +72,6 @@ extension View {
     func hidesToolbarBackground() -> some View {
         toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .scrollEdgeEffectStyle(.soft, for: .top)
-    }
-}
-
-struct DoneCheckBadge: View {
-    var body: some View {
-        Color.clear
-            .frame(width: 26, height: 26)
-            .glassEffect(.regular.tint(Palette.success), in: CircleWithTickCutOut())
-    }
-}
-
-private struct CircleWithTickCutOut: Shape {
-    func path(in rect: CGRect) -> Path {
-        let size = min(rect.width, rect.height)
-        let font = UIFont.systemFont(ofSize: size * 0.62, weight: .bold) as CTFont
-        let characters = Array("\u{100185}".utf16)
-        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
-        guard CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count),
-              let glyphPath = CTFontCreatePathForGlyph(font, glyphs[0], nil)
-        else { return Path(ellipseIn: rect) }
-        let bounds = glyphPath.boundingBox
-        let transform = CGAffineTransform(scaleX: 1, y: -1)
-            .translatedBy(x: rect.midX - bounds.midX, y: -rect.midY - bounds.midY)
-        return Path(ellipseIn: rect).subtracting(Path(glyphPath).applying(transform))
     }
 }
 
