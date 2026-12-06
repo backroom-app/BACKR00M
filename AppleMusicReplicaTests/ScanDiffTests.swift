@@ -103,6 +103,7 @@ final class ScanDiffTests: XCTestCase {
     private func makeLibraryFolder(_ name: String) throws -> URL {
         let folder = DatabaseStore.folder.appendingPathComponent(name, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
         return folder
     }
 
@@ -170,14 +171,16 @@ final class ScanDiffTests: XCTestCase {
         let favorite = DatabaseStore.favoritesFolder.appendingPathComponent("fav-\(UUID().uuidString).mp3")
         try fm.createDirectory(at: DatabaseStore.favoritesFolder, withIntermediateDirectories: true)
         fm.createFile(atPath: favorite.path, contents: Data([0]))
+        addTeardownBlock { try? FileManager.default.removeItem(at: favorite) }
         let archivedFavorite = try LibraryScanner.archiveFile(at: favorite)
+        let favoriteCopy = archivedFavorite.archivedURL
+        addTeardownBlock { try? FileManager.default.removeItem(at: favoriteCopy) }
         let loose = DatabaseStore.folder.appendingPathComponent("loose-\(UUID().uuidString).mp3")
         fm.createFile(atPath: loose.path, contents: Data([0]))
+        addTeardownBlock { try? FileManager.default.removeItem(at: loose) }
         let archivedLoose = try LibraryScanner.archiveFile(at: loose)
-        defer {
-            try? fm.removeItem(at: archivedFavorite.archivedURL)
-            try? fm.removeItem(at: archivedLoose.archivedURL)
-        }
+        let looseCopy = archivedLoose.archivedURL
+        addTeardownBlock { try? FileManager.default.removeItem(at: looseCopy) }
         XCTAssertNil(archivedFavorite.emptiedFolder)
         XCTAssertNil(archivedLoose.emptiedFolder)
         XCTAssertFalse(LibraryScanner.canOfferRemoval(of: DatabaseStore.folder))

@@ -35,6 +35,16 @@ final class SavedDataMoveTests: XCTestCase {
         }
     }
 
+    private func sandbox() -> Sandbox {
+        let box = Sandbox()
+        let folder = box.folder
+        addTeardownBlock {
+            Work.io.flushBlocking()
+            try? FileManager.default.removeItem(at: folder)
+        }
+        return box
+    }
+
     private func streamed(_ id: String, title: String) -> MediaItem {
         MediaItem(id: id, title: title, artistName: "Queen", albumTitle: "A Night at the Opera",
                   albumArtistName: "Queen", duration: 354, artworkURL: nil,
@@ -63,7 +73,7 @@ final class SavedDataMoveTests: XCTestCase {
     private let favoritesKey = "favorites.items.v1"
 
     func testFavoriteItemsMoveOnceAndKeepEverything() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let old = [streamed("a1", title: "Death on Two Legs"), streamed("a2", title: "Bohemian Rhapsody")]
         box.settings.set(try JSONEncoder().encode(old), forKey: favoritesKey)
 
@@ -81,7 +91,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testFavoriteItemsNewFileWinsAndLeavesTheOldKeyAlone() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let oldValue = [streamed("a1", title: "Old")]
         let newValue = [streamed("b1", title: "New 1"), streamed("b2", title: "New 2")]
         box.settings.set(try JSONEncoder().encode(oldValue), forKey: favoritesKey)
@@ -97,7 +107,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testFavoriteItemsWithNothingSavedStayEmptyAndWriteNoFile() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let file = box.file("Favorite Items.json", as: [MediaItem].self)
         XCTAssertEqual(FavoritesStore.loadStoredItems(itemsKey: favoritesKey, file: file, defaults: box.settings), [])
         file.flush()
@@ -105,7 +115,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testRemovingASettingThatIsNotThereWritesNothing() throws {
-        let box = Sandbox()
+        let box = sandbox()
         box.settings.removeObject(forKey: "favorites.songs.v1")
         box.settings.flush()
         XCTAssertFalse(FileManager.default.fileExists(atPath: box.settingsURL.path))
@@ -114,7 +124,7 @@ final class SavedDataMoveTests: XCTestCase {
     private let sessionKey = "AMRLastPlaybackSession"
 
     func testPlaybackSessionMovesOnceAndKeepsEverything() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let old = session(streamed("p1", title: "Bohemian Rhapsody"))
         box.settings.set(try JSONEncoder().encode(old), forKey: sessionKey)
 
@@ -132,7 +142,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testPlaybackSessionNewFileWinsAndLeavesTheOldKeyAlone() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let oldValue = session(streamed("p1", title: "Old"))
         let newValue = session(streamed("p2", title: "New"))
         box.settings.set(try JSONEncoder().encode(oldValue), forKey: sessionKey)
@@ -148,7 +158,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testClearedPlaybackSessionDoesNotComeBackFromTheOldKey() throws {
-        let box = Sandbox()
+        let box = sandbox()
         box.settings.set(try JSONEncoder().encode(session(streamed("p1", title: "Old"))), forKey: sessionKey)
         let file = box.file("Playback Session.json", as: SavedPlaybackSession.self)
         let store = PlaybackSessionStore(file: file, defaults: box.settings)
@@ -161,7 +171,7 @@ final class SavedDataMoveTests: XCTestCase {
     private let lyricPrefix = "AMRLyricOverride."
 
     func testLyricPinsMoveOnePerTrackWithoutLosingTheOthers() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let first = streamed("t1", title: "Somebody to Love")
         let second = streamed("t2", title: "Under Pressure")
         let firstSheet = sheet(["Can anybody find me", "Somebody to love"])
@@ -195,7 +205,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testLyricPinNewFileWinsPerTrackAndOtherTracksStillMoveFromTheOldKey() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let pinned = streamed("t1", title: "Somebody to Love")
         let other = streamed("t2", title: "Under Pressure")
         box.settings.set(try JSONEncoder().encode(sheet(["old pinned"])), forKey: lyricPrefix + pinned.id)
@@ -219,7 +229,7 @@ final class SavedDataMoveTests: XCTestCase {
     private let retiredKey = "amr.retiredStreamRows.v1"
 
     func testRetiredStreamRowsMoveOnceAndKeepEveryRow() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let rows = [streamed("r1", title: "Death on Two Legs"), streamed("r2", title: "Bohemian Rhapsody")]
         var oldMap: [String: Data] = [:]
         for row in rows { oldMap[row.id] = try JSONEncoder().encode(row) }
@@ -240,7 +250,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testRetiredStreamRowsNewFileWinsAndLeavesTheOldKeyAlone() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let oldRow = streamed("r1", title: "Old")
         let newRow = streamed("r2", title: "New")
         box.settings.set([oldRow.id: try JSONEncoder().encode(oldRow)], forKey: retiredKey)
@@ -265,7 +275,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testPendingDownloadsMoveOnceAndKeepEveryBatch() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let old = [
             OfflineDownloadManager.PendingBatch(id: UUID(), label: "A Night at the Opera",
                                        items: [streamed("d1", title: "Death on Two Legs"), streamed("d2", title: "Bohemian Rhapsody")],
@@ -289,7 +299,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testPendingDownloadsNewFileWinsAndLeavesTheOldKeyAlone() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let oldValue = [OfflineDownloadManager.PendingBatch(id: UUID(), label: "Old", items: [streamed("d1", title: "Old")], automatic: nil)]
         let newValue = [OfflineDownloadManager.PendingBatch(id: UUID(), label: "New", items: [streamed("d2", title: "New")], automatic: false)]
         box.settings.set(try JSONEncoder().encode(oldValue), forKey: pendingKey)
@@ -305,7 +315,7 @@ final class SavedDataMoveTests: XCTestCase {
     }
 
     func testPendingDownloadsFromAnOlderBuildWithoutTheAutomaticFlagStillMove() throws {
-        let box = Sandbox()
+        let box = sandbox()
         let id = UUID()
         let item = streamed("d1", title: "Death on Two Legs")
         let oldJSON = try JSONSerialization.data(withJSONObject: [[
