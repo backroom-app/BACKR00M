@@ -221,7 +221,7 @@ final class SearchService: ObservableObject {
                 if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
                 self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
             }
-            self.repeatGuard.finish(query, answered: answered)
+            if !Task.isCancelled { self.repeatGuard.finish(query, answered: answered) }
 
             await strip
         }
