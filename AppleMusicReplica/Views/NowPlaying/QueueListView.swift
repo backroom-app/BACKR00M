@@ -260,9 +260,6 @@ struct QueueHeaderOverlay: View {
                                onEdges: { top, bottom in
                                    listAtTop = top
                                    listAtBottom = bottom
-                               },
-                               onBack: {
-                                   withAnimation(.easeInOut(duration: 0.18)) { tab = .queue }
                                })
                         .transition(.opacity)
                 case .queue:
