@@ -12,6 +12,7 @@ enum SwipeArmDirection {
 struct SwipePreview {
     let title: String
     let artists: String
+    var isExplicit = false
 }
 
 /// Shared state between the SwiftUI player view and the UIKit drag recognizer.
@@ -85,8 +86,6 @@ final class SkipDragRecognizer: UIGestureRecognizer {
     weak var gate: LNPopupSkipGate?
     var canSkipNext = true
     var canSkipPrevious = true
-    var onNext: (() -> Void)?
-    var onPrevious: (() -> Void)?
     private let armImpact = UIImpactFeedbackGenerator(style: .rigid)
     private var startPoint: CGPoint = .zero
 
@@ -187,8 +186,6 @@ struct SkipSwipeAnchor: UIViewRepresentable {
     let gate: LNPopupSkipGate
     var canSkipNext = true
     var canSkipPrevious = true
-    let onNext: () -> Void
-    let onPrevious: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -214,8 +211,6 @@ struct SkipSwipeAnchor: UIViewRepresentable {
             recognizer.gate = gate
             recognizer.canSkipNext = canSkipNext
             recognizer.canSkipPrevious = canSkipPrevious
-            recognizer.onNext = onNext
-            recognizer.onPrevious = onPrevious
         }
     }
 

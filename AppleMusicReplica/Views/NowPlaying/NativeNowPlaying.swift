@@ -170,9 +170,6 @@ struct NowPlayingScreen: View {
             // Up-next rows for the queue state's Continue Playing list
             // (everything after the current position in the play queue).
             let nextStart = player.queuePosition + 1
-            let upNext = player.queue.indices.contains(nextStart)
-                ? Array(player.queue[nextStart...])
-                : []
             // Deterministic-swipe previews: the track a committed swipe
             // lands on (nil = no card). Drawn from the coordinator's
             // peek model — the SAME pick advance() will consume — so the
@@ -180,10 +177,10 @@ struct NowPlayingScreen: View {
             // fresh random per reader). Repeat-one has no next card
             // (it replays); previous wraps to the tail under repeat-all.
             let swipePrevious = player.previewPrevious().map {
-                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0))
+                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), isExplicit: $0.isExplicit)
             }
             let swipeNext = player.previewNext().map {
-                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0))
+                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), isExplicit: $0.isExplicit)
             }
             NowPlayingView(
                 song: missingSong ? Song(number: song.number, title: "Now Playing", durationSeconds: song.durationSeconds, backendIndex: song.backendIndex, sourceID: song.sourceID, discNumber: song.discNumber, unnumbered: song.unnumbered) : song,
@@ -220,7 +217,6 @@ struct NowPlayingScreen: View {
                 ),
                 isOpen: sheetOpen,
                 repeatOne: player.repeatMode == .one,
-                upNext: upNext,
                 queueSourceLabel: track.albumTitle ?? track.albumArtistName,
                 onPlayUpNext: { row in
                     player.playAtQueueIndex(nextStart + row)

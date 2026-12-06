@@ -79,7 +79,6 @@ struct VitrineNowPlayingHost: View {
     @StateObject private var adapter = VitrineNowPlayingAdapter()
     let track: MediaItem
     @ObservedObject var clock: PlaybackClock
-    let duration: TimeInterval
     var lyricDelayMs: Int = 0
     let onSeek: (TimeInterval) -> Void
     let onClose: () -> Void

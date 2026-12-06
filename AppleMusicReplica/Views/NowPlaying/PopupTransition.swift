@@ -3300,67 +3300,6 @@ final class ArtMorphController {
         PopupTransitionProgress.shared.morphImage = nil
     }}
 
-/// The liquid-glass pane of the Now Playing surface (spec Q3/Q19/Q35): fully
-/// opaque for the ENTIRE visible transition, switching to 0% exactly at
-/// fullscreen (open) and jumping back to 100% at dismissal start — discrete
-/// flips, no gradual fade. Sits UNDER the backdrop blur (dismissal stack:
-/// glass → blur → bar UI, Q21) inside the popup content view, so it expands
-/// and contracts with the framework's own surface motion and its top edge
-/// always lines up with the moving square blur above it (Q6/Q38).
-struct GlassPane: View {
-    @ObservedObject private var transition = PopupTransitionProgress.shared
-
-    /// Round 16 (owner directive: UIKit, geometry-only): the SwiftUI glass
-    /// is DEAD — the UIKit SharedGlassController (one live UIGlassEffect
-    /// view, morphing CAShapeLayer mask, inserted below the strip) is the
-    /// only glass surface. This slot renders nothing.
-
-    /// Bar-capsule radius → fullscreen-popover radius, interpolated with the
-    /// shared progress so the glass reads as the BAR growing into the popover
-    /// (user spec: "the music bar transitions to the fullscreen liquid glass
-    /// rounded corner radius popover … line up at the top edge").
-    /// ONE shared morph radius (GlassMorph) — round 12: the pane must never
-    /// show a square corner at ANY progress (the old bottom-radius→0 lerp
-    /// squared the pane's lower corners mid-flight: "still see sharp
-    /// corners"). Uniform on all four corners, like the library album
-    /// transition the owner cited.
-
-    private var morphShaped: CGFloat {
-        GlassMorph.shaped(transition.progress, dismissing: transition.shapeDismissing)
-    }
-
-    private var morphRadius: CGFloat {
-        GlassMorph.radius(transition.progress, dismissing: transition.shapeDismissing)
-    }
-
-    var body: some View {
-        // UIKit-only glass (round 16): nothing renders here.
-        Color.clear
-        // THE MISSING GLASS MORPH (glassEffectID-equivalent, geometric —
-        // round 11): the pane does not fill the strip — it STARTS AS THE BAR
-        // CAPSULE. At p=0 the inset (9pt — the bar's floating side margin)
-        // and radius match the capsule exactly, so the pane and the bar's
-        // glass are ONE continuous surface; as p grows both expand with the
-        // shaped progress until the pane IS the fullscreen popover.
-        .padding(.horizontal, lerp(9, 0, morphShaped))
-        // Round 13: feed the SAME shared radius to the strip's UIKit mask
-        // (ln_amrSetGlassCornerRadius) — pane, blur, and mask are one
-        // silhouette; the mask's square layout-reset can never square a
-        // corner again.
-        // Discrete flip only (invariant 4, Q19/Q35): 100% for the whole
-        // flight, 0 at both rests — keyed on artInFlight (0.005–0.995), the
-        // tightest flight window: the flips land within half a percent of
-        // the endpoints, so the glass never reads as anything but fully
-        // opaque while moving (round 8: "not at 100% the whole time" — the
-        // old transitioning-band flip turned it off while the flight was
-        // still finishing).
-        .opacity(transition.artInFlight ? 1 : 0)
-        // Dev note: the strip's own mask (framework, LNPopupContentView
-        // layoutSubviews) provides the capsule→popover shape of this pane.
-        .ignoresSafeArea()
-    }
-}
-
 /// Hides its content while the popup is mid-transition — used for the NP art
 /// (the morph overlay owns the artwork visually during that window) and for
 /// the bar's text/buttons (they vanish "almost immediately", spec Q5/Q32).
