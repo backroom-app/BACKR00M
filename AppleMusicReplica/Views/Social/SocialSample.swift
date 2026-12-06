@@ -9,7 +9,8 @@ enum SocialReference {
 struct SocialPerson: Identifiable, Hashable {
     let name: String
     let color: Color
-    var id: String { name }
+    var live: SocialFriends.Person? = nil
+    var id: String { live?.id ?? name }
     var firstName: String { name.components(separatedBy: " ").first ?? name }
 }
 
