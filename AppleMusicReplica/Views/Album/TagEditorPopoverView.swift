@@ -128,6 +128,7 @@ struct TagEditorPopoverView: View {
             .photosPicker(isPresented: $pickingPhoto, selection: $selectedPhotoItem, matching: .images)
             .onChange(of: selectedPhotoItem) { _, newItem in
                 guard let newItem else { return }
+                selectedPhotoItem = nil
                 storeCustomCover { try? await newItem.loadTransferable(type: Data.self) }
             }
         }

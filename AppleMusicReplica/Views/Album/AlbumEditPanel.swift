@@ -120,13 +120,13 @@ final class AlbumEditDraft {
         let reordered = staying != saved.order.filter { fields.moves[$0] == nil }
         var updates: [String: DatabaseStore.TagOverride?] = [:]
         var numbers: [Int: Int] = [:]
+        let title = fields.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let artist = fields.artist.trimmingCharacters(in: .whitespacesAndNewlines)
+        let genre = fields.genre.trimmingCharacters(in: .whitespacesAndNewlines)
         for id in staying {
             guard let track = tracks[id] else { continue }
             var ov = current[DatabaseStore.overrideKey(for: track)] ?? DatabaseStore.TagOverride()
             var touched = false
-            let title = fields.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            let artist = fields.artist.trimmingCharacters(in: .whitespacesAndNewlines)
-            let genre = fields.genre.trimmingCharacters(in: .whitespacesAndNewlines)
             if !title.isEmpty && title != saved.title { ov.albumTitle = title; touched = true }
             if !artist.isEmpty && artist != saved.artist { ov.albumArtistName = artist; touched = true }
             if !genre.isEmpty && genre != saved.genre { ov.genre = genre; touched = true }
@@ -155,8 +155,11 @@ final class AlbumEditDraft {
             LibraryState.shared.apply(.tags(updates))
             AlbumEdits.refresh()
         }
-        let kept = Fields(title: fields.title, artist: fields.artist, genre: fields.genre,
-                          year: fields.year, order: staying, moves: [:])
+        let kept = Fields(title: title.isEmpty ? saved.title : title,
+                          artist: artist.isEmpty ? saved.artist : artist,
+                          genre: genre.isEmpty ? saved.genre : genre,
+                          year: Int(fields.year) == nil ? saved.year : fields.year,
+                          order: staying, moves: [:])
         replaying = true
         fields = kept
         replaying = false
@@ -193,6 +196,7 @@ final class AlbumEditDraft {
 
 struct AlbumEditPanel: View {
     let draft: AlbumEditDraft
+    var onReset: () -> Void = {}
 
     enum Tab: Hashable { case info, trim, merge }
 
@@ -206,7 +210,7 @@ struct AlbumEditPanel: View {
             Group {
                 switch tab {
                 case .info:
-                    AlbumInfoEditor(draft: draft)
+                    AlbumInfoEditor(draft: draft, onReset: onReset)
                 case .trim:
                     TrimManagerView(scope: album.map { AlbumPresentation.canonicalOrder($0.tracks).map(\.id) } ?? [],
                                     title: album?.title ?? "")
@@ -254,6 +258,7 @@ struct AlbumEditPanel: View {
 
 private struct AlbumInfoEditor: View {
     @Bindable var draft: AlbumEditDraft
+    let onReset: () -> Void
     @State private var confirmReset = false
     private let state = LibraryState.shared
 
@@ -286,6 +291,7 @@ private struct AlbumInfoEditor: View {
         .alert("Reset this album's tags?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) {
                 if let album = state.album(draft.albumID) { AlbumEdits.resetTags(of: album) }
+                onReset()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
