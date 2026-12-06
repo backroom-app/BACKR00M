@@ -97,17 +97,20 @@ final class AutoLibraryDownloader {
             guard !pending.isEmpty else { return }
             guard Self.hasRoom() else { return }
             NSLog("[AMR][autodl] downloading %d library song(s)", pending.count)
+            var attempted: [MediaItem] = []
             for offset in stride(from: 0, to: pending.count, by: Self.batchSize) {
                 guard Self.hasRoom() else { break }
                 let batch = Array(pending[offset..<min(offset + Self.batchSize, pending.count)])
                 await OfflineDownloadManager.shared.downloadBatch(
                     batch, label: "Library, \(pending.count - offset) left",
                     refreshAfter: false, keepLatestOnly: false, automatic: true)
+                attempted += batch
                 if Task.isCancelled { break }
             }
+            guard !attempted.isEmpty else { return }
             await MediaLibrary.shared.refresh(forceScan: true)
             if Task.isCancelled { return }
-            for item in pending where !hasLocalCopy(item) { skipUntilRetry.insert(item.id) }
+            for item in attempted where !hasLocalCopy(item) { skipUntilRetry.insert(item.id) }
         }
     }
 
