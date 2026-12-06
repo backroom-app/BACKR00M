@@ -167,11 +167,8 @@ final class AlbumGroupingTests: XCTestCase {
         let a = foldered("A/Album1/x.m4a", album: "Album1", artist: "A")
         let b = foldered("B/Album2/y.m4a", album: "Album2", artist: "B")
         let merged = DatabaseStore.TagOverride(albumTitle: "Merged", albumArtistName: "Various")
-        let keyA = DatabaseStore.overrideKey(for: a)
-        let keyB = DatabaseStore.overrideKey(for: b)
-        DatabaseStore.writeTagOverridesFile([keyA: merged, keyB: merged])
-        defer { DatabaseStore.writeTagOverridesFile([keyA: nil, keyB: nil]) }
-        XCTAssertEqual(MediaLibrary.groupingKey(for: a), MediaLibrary.groupingKey(for: b))
+        XCTAssertNotEqual(MediaLibrary.groupingKey(for: a, override: nil), MediaLibrary.groupingKey(for: b, override: nil))
+        XCTAssertEqual(MediaLibrary.groupingKey(for: a, override: merged), MediaLibrary.groupingKey(for: b, override: merged))
     }
 
     func testFolderTracksWithSameTagsStayApart() {
