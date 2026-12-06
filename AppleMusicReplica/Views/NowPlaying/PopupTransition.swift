@@ -43,11 +43,6 @@ private func saneRect(_ r: CGRect) -> Bool {
 import Foundation
 import QuartzCore
 
-/// Watchdog heartbeat (see amrInstallStallWatchdog). Written from the main
-/// thread each driver tick, read from the watchdog thread.
-nonisolated(unsafe) var amrLastTickTime: CFTimeInterval = 0
-nonisolated(unsafe) var amrFlightActive = false
-
 /// DEBUG (owner: "what if we just get glass animated perfectly and then do
 /// everything else? … do a build with everything but glass hidden when the
 /// animation starts").
@@ -488,7 +483,6 @@ final class PopupTransitionProgress: ObservableObject {
         }
         previousP = p
         announcedAt = CACurrentMediaTime()
-        amrLastTickTime = CACurrentMediaTime()
         if debugLogging {
             PopupTransitionProgress.flog("TR cancel-open prepared p=\(String(format: "%.2f", p)) art=\(String(describing: nativeArtHandoff))")
         }
@@ -841,7 +835,6 @@ final class PopupTransitionProgress: ObservableObject {
             cancelPrepared = false
             announcedAt = CACurrentMediaTime()
             previousP = pAtAnnounce
-            amrLastTickTime = CACurrentMediaTime()
             return
         }
         // Round 10 (device-proven): a drag RELEASE fires a second announce
@@ -955,9 +948,6 @@ final class PopupTransitionProgress: ObservableObject {
             SharedGlassController.shared.begin(progress: previousP)
         }
         if captureFrames || !opening { TransitionFrameCapture.shared.begin(direction: opening) }
-        // Arm the stall watchdog for this flight.
-        amrLastTickTime = CACurrentMediaTime()
-        amrFlightActive = true
         // Round 29 (device-dump proven): hide the docked bar's chrome HERE, at
         // the announced gesture moment — before the first animation frame.
         //
@@ -1256,7 +1246,6 @@ final class PopupTransitionProgress: ObservableObject {
 
     @objc private func tick() {
         MainActor.assumeIsolated {
-            amrLastTickTime = CACurrentMediaTime()
             if let cv = contentView { heldContentView = cv }
             guard let contentView = heldContentView,
                   contentView.superview != nil,
@@ -1560,20 +1549,11 @@ final class PopupTransitionProgress: ObservableObject {
                 SharedGlassController.shared.captureRestCapsule()
             }
 
-            // Arm the capture AND the stall watchdog from the DRIVER, not only
-            // from the framework's announce: a manual drag may not announce
-            // (and the announce is also not guaranteed for every path), in
-            // which case neither the frame log nor the watchdog ever armed and
-            // every measurement silently described the scripted probe instead
-            // of the owner's gesture.
             if transitioning {
-                amrFlightActive = true
-                amrLastTickTime = CACurrentMediaTime()
                 if (captureFrames || isDismissing), !TransitionFrameCapture.shared.isRunning {
                     TransitionFrameCapture.shared.begin(direction: !isDismissing)
                 }
             } else if !artInFlight {
-                amrFlightActive = false
                 // Defensive: at rest there must be NO silhouette mask on the
                 // strip or the blur. A skipped flight (fast swipe) would
                 // otherwise leave one attached and clip the whole surface
