@@ -128,7 +128,7 @@ enum AlbumQualityScanner {
         guard let format = await AudioFileFormat.read(url, asset: asset) else { return nil }
         if format.isLossless {
             let depth = format.bitDepth
-            return (losslessLabel(sampleRate: format.sampleRate, bitDepth: depth ?? 0),
+            return (losslessLabel(sampleRate: format.sampleRate),
                     "\(format.codec) · \(format.sampleRateText)" + (depth.map { " · \($0)-bit" } ?? ""))
         }
         var detail = "\(format.codec) · \(format.sampleRateText)"
@@ -139,7 +139,7 @@ enum AlbumQualityScanner {
         return (format.codec, detail)
     }
 
-    nonisolated static func losslessLabel(sampleRate: Double, bitDepth: Int) -> String {
+    nonisolated static func losslessLabel(sampleRate: Double) -> String {
         sampleRate > 48_000 ? "Hi-Res Lossless" : "Lossless"
     }
 }
