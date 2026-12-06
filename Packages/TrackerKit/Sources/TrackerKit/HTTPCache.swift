@@ -63,7 +63,14 @@ actor HTTPCache {
             request.setValue(lastModified, forHTTPHeaderField: "If-Modified-Since")
         }
 
-        let (data, response) = try await session.data(for: request)
+        let fetched: (Data, URLResponse)
+        do {
+            fetched = try await session.data(for: request)
+        } catch {
+            if allowCache, let entry, !Task.isCancelled { return entry.data }
+            throw error
+        }
+        let (data, response) = fetched
         guard let http = response as? HTTPURLResponse else {
             throw TrackerError.invalidResponse
         }
@@ -78,8 +85,8 @@ actor HTTPCache {
                     data: entry.data,
                     storedAt: Date()
                 )
-                memory[key] = refreshed
-                saveToDisk(key, refreshed)
+                remember(key, refreshed)
+                saveMeta(key, refreshed)
                 return entry.data
             }
             // We sent validators but had nothing cached; retry unconditionally.
@@ -92,23 +99,15 @@ actor HTTPCache {
                 data: data,
                 storedAt: Date()
             )
-            memory[key] = fresh
+            remember(key, fresh)
             saveToDisk(key, fresh)
             return data
 
         default:
             // Serve a stale copy rather than failing outright, when we have one.
-            if let entry, http.statusCode >= 500 { return entry.data }
+            if let entry, http.statusCode >= 500 || http.statusCode == 429 { return entry.data }
             throw TrackerError.httpStatus(http.statusCode)
         }
-    }
-
-    /// Drops the cached copy for a single URL.
-    func invalidate(_ url: URL) {
-        let key = url.absoluteString
-        memory[key] = nil
-        try? FileManager.default.removeItem(at: cacheFile(key, extension: "body"))
-        try? FileManager.default.removeItem(at: cacheFile(key, extension: "meta"))
     }
 
     /// Drops everything in memory and on disk.
@@ -140,12 +139,27 @@ actor HTTPCache {
             }
         }
         let entry = Entry(etag: etag, lastModified: lastModified, data: data, storedAt: storedAt)
-        memory[key] = entry
+        remember(key, entry)
         return entry
     }
 
+    private func remember(_ key: String, _ entry: Entry) {
+        if memory[key] == nil, memory.count >= 4 { memory.removeAll() }
+        memory[key] = entry
+    }
+
     private func saveToDisk(_ key: String, _ entry: Entry) {
-        try? entry.data.write(to: cacheFile(key, extension: "body"), options: .atomic)
+        do {
+            try entry.data.write(to: cacheFile(key, extension: "body"), options: .atomic)
+        } catch {
+            try? FileManager.default.removeItem(at: cacheFile(key, extension: "body"))
+            try? FileManager.default.removeItem(at: cacheFile(key, extension: "meta"))
+            return
+        }
+        saveMeta(key, entry)
+    }
+
+    private func saveMeta(_ key: String, _ entry: Entry) {
         var meta: [String: Any] = ["storedAt": entry.storedAt.timeIntervalSince1970]
         if let etag = entry.etag { meta["etag"] = etag }
         if let lastModified = entry.lastModified { meta["lastModified"] = lastModified }
