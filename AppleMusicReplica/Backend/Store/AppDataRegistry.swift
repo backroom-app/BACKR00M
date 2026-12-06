@@ -66,7 +66,7 @@ final class AppDataRegistry: Sendable {
     var hasManifest: Bool { FileManager.default.fileExists(atPath: manifestURL.path) }
 
     private static func digest(_ data: Data) -> String {
-        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        SHA256.hash(data: data).hex
     }
 
     private static func isReadable(_ data: Data) -> Bool {
