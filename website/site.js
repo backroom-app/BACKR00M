@@ -1,4 +1,5 @@
 (function () {
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var header = document.querySelector('.site-header');
   if (header) {
     var row = header.querySelector('.site-header-row');
@@ -20,8 +21,40 @@
     sync();
   }
 
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.features .tabs [role="tab"]'));
+  var panel = document.getElementById('feature-panel');
+  if (tabs.length && panel) {
+    var panelText = panel.querySelector('p');
+    var select = function (tab, moveFocus) {
+      tabs.forEach(function (item) {
+        var on = item === tab;
+        item.setAttribute('aria-selected', on ? 'true' : 'false');
+        item.tabIndex = on ? 0 : -1;
+      });
+      panel.setAttribute('aria-labelledby', tab.id);
+      if (panelText) { panelText.textContent = tab.getAttribute('data-description'); }
+      if (moveFocus) { tab.focus(); }
+    };
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { select(tab, false); });
+      tab.addEventListener('keydown', function (event) {
+        var i = tabs.indexOf(tab);
+        var next = -1;
+        if (event.key === 'ArrowRight') { next = (i + 1) % tabs.length; }
+        if (event.key === 'ArrowLeft') { next = (i - 1 + tabs.length) % tabs.length; }
+        if (event.key === 'Home') { next = 0; }
+        if (event.key === 'End') { next = tabs.length - 1; }
+        if (next >= 0) {
+          event.preventDefault();
+          select(tabs[next], true);
+        }
+      });
+    });
+    select(tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0], false);
+  }
+
   var screens = document.querySelector('.hero .carousel');
-  if (screens) {
+  if (screens && !calm) {
     var screensStop = function () {
       var r = screens.getBoundingClientRect();
       return Math.max(0, Math.round(window.scrollY + r.top + r.height / 2 - (window.innerHeight + 72) / 2));
@@ -54,6 +87,7 @@
       if (y > 0 && y < stop) { settleTo(g.dir > 0 ? stop : 0); }
     };
     window.addEventListener('wheel', function (event) {
+      if (event.ctrlKey) { return; }
       var size = Math.abs(event.deltaX) + Math.abs(event.deltaY);
       var rising = size > lastSize && lastSize > prevSize;
       var lastSizeBefore = lastSize;
@@ -124,6 +158,12 @@
       var slide = slides[n];
       var from = track.scrollLeft;
       var to = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+      if (calm) {
+        moving = null;
+        track.style.scrollSnapType = '';
+        track.scrollLeft = to;
+        return;
+      }
       var start = performance.now();
       var step = function (now) {
         if (moving !== step) { return; }
@@ -160,9 +200,11 @@
     track.addEventListener('scroll', nearest, { passive: true });
     track.querySelectorAll('img').forEach(function (img) { img.draggable = false; });
     var auto = null;
+    var held = false;
     var restartAuto = function () {
       clearTimeout(auto);
       dots.forEach(function (d) { d.classList.remove('is-timing'); });
+      if (calm || held) { return; }
       var dot = dots[(current + 1) % dots.length];
       void dot.offsetWidth;
       dot.classList.add('is-timing');
@@ -172,6 +214,19 @@
       }, 6000);
     };
     ['pointerdown', 'wheel', 'touchstart'].forEach(function (type) { carousel.addEventListener(type, function () { moving = null; track.style.scrollSnapType = ''; restartAuto(); }, { passive: true }); });
+    carousel.addEventListener('focusin', function (event) {
+      var byKeys = true;
+      try { byKeys = event.target.matches(':focus-visible'); } catch (err) {}
+      if (byKeys) {
+        held = true;
+        restartAuto();
+      }
+    });
+    carousel.addEventListener('focusout', function (event) {
+      if (!held || carousel.contains(event.relatedTarget)) { return; }
+      held = false;
+      restartAuto();
+    });
     restartAuto();
     carousel.querySelector('.carousel-prev').addEventListener('click', function () { go(current - 1); });
     carousel.querySelector('.carousel-next').addEventListener('click', function () { go(current + 1); });
