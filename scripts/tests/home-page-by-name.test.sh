@@ -7,5 +7,6 @@ print -r -- 'SwipePager(count: 2, page: $libraryPage' > $tmpdir/bad2.swift
 scripts/home-page-by-name.sh $tmpdir/bad2.swift >/dev/null && { print "FAIL a fixed page count is let through"; exit 1 }
 print -r -- 'if HomePage.shown[libraryPage] == .library {' > $tmpdir/good.swift
 scripts/home-page-by-name.sh $tmpdir/good.swift >/dev/null || { print "FAIL a check by name is blocked"; exit 1 }
+scripts/home-page-by-name.sh $tmpdir/nope.swift >/dev/null && { print "FAIL a missing file passes"; exit 1 }
 scripts/home-page-by-name.sh || exit 1
 print "ok home pages are picked by name"
