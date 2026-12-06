@@ -222,7 +222,7 @@ screen; `Vitrine/` is the ported fullscreen now-playing engine.
   `UIViewPropertyAnimator` through the `_AMRNativeMorphJoin` seam patched into
   `LNPopupController.mm`). Do not delete these as dead code without asking:
   they are the previous choreography, kept on purpose.
-- `Views/BackdropEngine.swift` / `AppleBackdropView.swift` / `BackdropTuning.swift` /
+- `Views/BackdropEngine.swift` / `BackdropRenderer+Analysis.swift` / `AppleBackdropView.swift` / `BackdropTuning.swift` /
   `NativeBackdrop.swift` / `PanacheDirect.swift` draw the animated backdrop. Their numbers are device-measured.
 
 ## Conventions worth keeping
