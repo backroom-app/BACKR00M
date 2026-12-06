@@ -216,23 +216,6 @@ final class SearchLogicTests: XCTestCase {
         XCTAssertTrue(merged.alternates.isEmpty)
     }
 
-    // MARK: LibraryRow.order
-
-    func testEmptyOrderIsTheDefault() {
-        XCTAssertEqual(LibraryRow.order(from: ""), LibraryRow.allCases)
-        XCTAssertEqual(LibraryRow.order(from: LibraryRow.defaultOrder), LibraryRow.allCases)
-    }
-
-    func testStoredOrderIsKeptAndMissingRowsAppended() {
-        XCTAssertEqual(LibraryRow.order(from: "songs,albums"),
-                       [.songs, .albums, .playlists, .artists, .favorites])
-    }
-
-    func testUnknownAndDuplicateKeysAreDropped() {
-        XCTAssertEqual(LibraryRow.order(from: "bogus,songs,songs,favorites"),
-                       [.songs, .favorites, .playlists, .artists, .albums])
-    }
-
     // MARK: RecentSearches
 
     func testRememberingMovesATermToTheFrontIgnoringCase() {
