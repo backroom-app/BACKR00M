@@ -466,7 +466,7 @@ struct AlbumDetailView: View {
     @ViewBuilder
     private var albumMenuContent: some View {
         ControlGroup {
-            if onDownloadAlbum != nil {
+            if onDownloadAlbum != nil, AlbumDownloadSummary.shown(started: downloadPhase, downloadStatuses) == .idle {
                 Button {
                     beginAlbumDownload()
                 } label: {
@@ -509,7 +509,9 @@ struct AlbumDetailView: View {
         // Add to Playlist (and this app's own album actions) from the
         // owner's menu entries; Play Next and Share are placed below/top.
         ForEach(menuActions.filter {
-            $0.title != "Play Next" && !($0.title == "Share Album" && onShareAlbum != nil)
+            $0.title != "Play Next"
+                && !(($0.title == "Share Album" || $0.title == "Share") && onShareAlbum != nil)
+                && !($0.title == "Download Offline" && onDownloadAlbum != nil)
         }) { action in
             Button(role: action.role) {
                 action.action()
@@ -564,10 +566,6 @@ struct AlbumDetailView: View {
         AlbumRowDownload.statuses(songs)
     }
 
-    private var liveDownloadFraction: Double {
-        AlbumDownloadSummary.fraction(downloadStatuses)
-    }
-
     /// "Remove Download" behind the checkmark: delete this album's offline
     /// copies and forget their index entries so every row streams again.
     /// Only files the downloader made are touched — `isDownloadedCopy`
@@ -619,36 +617,19 @@ struct AlbumDetailView: View {
 
     private var deletePromptTitle: String {
         let name = songPendingDeletion?.title ?? ""
-        if isPlaylist {
-            return "Remove \"\(name)\" from this playlist?"
-        }
-        return onArchiveSong != nil
-            ? "Move \"\(name)\" to Archive?"
-            : "Delete \"\(name)\" from this album?"
+        return isPlaylist ? "Remove \"\(name)\" from this playlist?" : "Move \"\(name)\" to Archive?"
     }
 
     private var deletePromptButton: String {
-        if isPlaylist { return "Remove" }
-        return onArchiveSong != nil ? "Move to Archive" : "Delete Song"
+        isPlaylist ? "Remove" : "Move to Archive"
     }
 
-    /// Playlists route the confirmed deletion to the owner (persisted
-    /// removal); albums with an archive owner move the file to Archive and
-    /// hide the row at once, albums without one just hide the row here.
     private func confirmDelete() {
         guard let pending = songPendingDeletion else { return }
         if isPlaylist {
             onDeleteSong?(pending)
-        } else if onArchiveSong != nil {
-            archiveRow(pending)
         } else {
-            if let sourceID = pending.sourceID {
-                DatabaseStore.deleteFromDatabase(itemIDs: [sourceID])
-                Task { await MediaLibrary.shared.refresh() }
-            }
-            if let index = songs.firstIndex(where: { $0.id == pending.id }) {
-                songs.remove(at: index)
-            }
+            archiveRow(pending)
         }
         songPendingDeletion = nil
     }
@@ -874,12 +855,8 @@ struct AlbumDetailView: View {
         Group {
             if isPlaylist {
                 metadataText
-            } else if album.genreLine?.isEmpty == false || album.quality != nil {
-                genreLine(album.genreLine ?? "", light: light)
             } else {
-                // No tags: empty text in the same box, so the layout below
-                // doesn't shift.
-                genreLine("", light: light)
+                genreLine(album.genreLine ?? "", light: light)
             }
         }
     }
@@ -1093,17 +1070,9 @@ struct AlbumDetailView: View {
         .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
         #if DEBUG
         .opacity(snapFlash ? 0.3 : 1)
+        .onTapGesture(count: 3) { snapArtwork() }
+        .onLongPressGesture(minimumDuration: 0.8) { snapArtwork() }
         #endif
-        .onTapGesture(count: 3) {
-            #if DEBUG
-            snapArtwork()
-            #endif
-        }
-        .onLongPressGesture(minimumDuration: 0.8) {
-            #if DEBUG
-            snapArtwork()
-            #endif
-        }
     }
 
     private var coverImage: some View {
@@ -1138,7 +1107,8 @@ struct AlbumDetailView: View {
             if let header = section.header {
                 sectionHeader(header)
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
-                        guard let disc = Int(section.id.dropFirst(5)), section.id.hasPrefix("disc-"), disc > 1 else { return }
+                        guard !isPlaylist, section.id.hasPrefix("disc-"), let disc = Int(section.id.dropFirst(5)), disc > 1,
+                              let url = section.songs.first?.artworkURL, url != album.artworkURL else { return }
                         discBackdropTops[disc] = y
                     }
                     .onDisappear {
@@ -1536,6 +1506,8 @@ struct AlbumDetailView: View {
                     trailingReserve: trailingReserve(for: song),
                     light: true)
             HStack(spacing: 0) {
+                SongVideoSwitchButton(song: song)
+                    .allowsHitTesting(false)
                 RowDownloadAccessory(song: song, tracked: tracksDownload(song))
                 duplicateBadge(for: song, live: false)
                 dotsMenu(for: song, live: false)
@@ -1779,7 +1751,7 @@ private struct SongRow: View {
     /// UUID each time the list is rebuilt (every play), so @State reset to 0 and
     /// two-line rows jumped to one line and back (owner).
     @MainActor private static var extraCache: [String: CGFloat] = [:]
-    private var extraKey: String { "\(song.title)|\(trailingReserve)" }
+    private var extraKey: String { "\(song.title)|\(trailingReserve)|\(showsExplicit)" }
     private var shownExtra: CGFloat { Self.extraCache[extraKey] ?? titleExtra }
     private var showsExplicit: Bool { song.isExplicit }
     private var subtitle: String? { song.artists }
