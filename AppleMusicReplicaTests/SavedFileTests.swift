@@ -6,6 +6,10 @@ final class SavedFileTests: XCTestCase {
     private func scratch() -> (url: URL, backup: URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock {
+            Work.io.flushBlocking()
+            try? FileManager.default.removeItem(at: folder)
+        }
         return (folder.appendingPathComponent("Scrobble Queue.json"),
                 folder.appendingPathComponent("backup", isDirectory: true).appendingPathComponent("Scrobble Queue.json"))
     }

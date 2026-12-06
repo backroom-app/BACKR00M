@@ -11,7 +11,8 @@ final class VitrineEngineTests: XCTestCase {
 
     func testEditionSharesNameKey() {
         XCTAssertEqual(SGMotionNameKey("Midnights (3am Edition)"), SGMotionNameKey("Midnights"))
-        XCTAssertEqual(SGMotionNameKey("Renaissance"), SGMotionNameKey("Renaissance"))
+        XCTAssertEqual(SGMotionNameKey("Midnights (3am Edition)"), "midnights")
+        XCTAssertNotEqual(SGMotionNameKey("Renaissance"), SGMotionNameKey("Midnights"))
     }
 
     func testSearchNameDropsEdition() {
