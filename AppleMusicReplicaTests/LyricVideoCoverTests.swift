@@ -9,18 +9,19 @@ final class LyricVideoCoverTests: XCTestCase {
         return folder
     }
 
-    func testAnErrorPageIsNeverSavedAsACover() throws {
+    func testAnErrorPageIsNeverSavedAsACover() async throws {
         let folder = try tempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let page = folder.appendingPathComponent("art.jpg")
         try Data("<html><body>404 Not Found</body></html>".utf8).write(to: page)
         let saved = try tempFolder()
         defer { try? FileManager.default.removeItem(at: saved) }
-        XCTAssertNil(LyricVideoStore.coverFile(trackID: "t", artURL: page, in: saved))
+        let cover = await LyricVideoStore.coverFile(trackID: "t", artURL: page, in: saved)
+        XCTAssertNil(cover)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: saved.path), [])
     }
 
-    func testARealPictureIsSavedAsTheCover() throws {
+    func testARealPictureIsSavedAsTheCover() async throws {
         let folder = try tempFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let art = folder.appendingPathComponent("art.jpg")
@@ -31,6 +32,7 @@ final class LyricVideoCoverTests: XCTestCase {
         try XCTUnwrap(image.jpegData(compressionQuality: 0.9)).write(to: art)
         let saved = try tempFolder()
         defer { try? FileManager.default.removeItem(at: saved) }
-        XCTAssertNotNil(LyricVideoStore.coverFile(trackID: "t", artURL: art, in: saved))
+        let cover = await LyricVideoStore.coverFile(trackID: "t", artURL: art, in: saved)
+        XCTAssertNotNil(cover)
     }
 }
