@@ -255,6 +255,27 @@ enum AlbumOfflineCopies {
         guard !removedPaths.isEmpty else { return }
         await MediaLibrary.shared.refresh(forceScan: true)
     }
+
+    static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
+        var ids = album.tracks.map(\.id)
+        for item in files {
+            if let path = item.localFileURL?.path {
+                ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
+            }
+        }
+        let archived = LibraryScanner.archiveAlbum(tracks: files)
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+        guard !archived.moved.isEmpty else { return false }
+        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        for item in archived.moved {
+            if let path = item.localFileURL?.path {
+                OfflineDownloadManager.forgetDownload(localPath: path)
+            }
+        }
+        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: ids)
+        DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
+        return true
+    }
 }
 
 @MainActor
@@ -368,7 +389,7 @@ struct LocalAlbumMenu: View {
     var body: some View {
         Group {
             Button { start(shuffled: false) } label: { Label("Play", systemImage: "play.fill") }
-            Button { player.playNext(album.tracks) } label: {
+            Button { player.playNext(SongVideoChoice.shared.queue(album.tracks).items) } label: {
                 Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
             }
             Button { start(shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
@@ -451,13 +472,7 @@ private struct AlbumDeleteAlerts: ViewModifier {
 
     private func delete(_ album: LocalAlbum) {
         if LibraryScanner.albumHasLocalFiles(album.tracks) {
-            let archived = LibraryScanner.archiveAlbum(tracks: album.tracks)
-            EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
-            if archived.moved.isEmpty { nothingFound = true; return }
-            // Every row of the album goes, not just the archived files': the
-            // not-yet-downloaded stream rows stayed and auto-download fetched
-            // them straight back.
-            DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
+            guard AlbumOfflineCopies.deleteAlbum(album, files: album.tracks) else { nothingFound = true; return }
         } else {
             DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
         }

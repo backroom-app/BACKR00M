@@ -293,7 +293,7 @@ struct LocalAlbumView: View {
             album: display,
             onPlay: { start(tracks, shuffled: false) },
             onShuffle: { start(tracks, shuffled: true) },
-            onPlayAfter: { player.playAfter(tracks) },
+            onPlayAfter: { player.playAfter(SongVideoChoice.shared.queue(tracks).items) },
             onSelectSong: { index in playAt(tracks, index) },
             menuActions: [
                 // MENU OVERHAUL: Apple's album 3-dot menu shape — Play Next
@@ -303,7 +303,7 @@ struct LocalAlbumView: View {
                 // (onPlay/onShuffle). No Play Last — the owner removed it.
                 AlbumMenuAction(title: "Play Next",
                                 systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    player.playNext(tracks)
+                    player.playNext(SongVideoChoice.shared.queue(tracks).items)
                 },
                 AlbumMenuAction(title: "Add to Playlist…",
                                 systemImage: "text.badge.plus") {
@@ -417,20 +417,10 @@ struct LocalAlbumView: View {
         .albumDeleteAlerts($removeSaved) { dismiss() }
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
             Button("Delete from Library", role: .destructive) {
-                // Drop the rows from the database FIRST so the album hides
-                // at once (a bare rescan leaves the stale snapshot up, and
-                // streaming fallback keeps playing — "delete didn't work").
-                // The forced scan after reconciles anything left. When
-                // nothing moved, say so instead of vanishing silently.
-                let archived = LibraryScanner.archiveAlbum(tracks: resolvedDeletable())
-                EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
-                if archived.moved.isEmpty {
+                guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: resolvedDeletable()) else {
                     deleteNothingFound = true
                     return
                 }
-                // Every row of the album goes, not just the archived files' (review
-                // PR #8): stream-only rows kept the album in the Library.
-                DatabaseStore.deleteFromDatabase(itemIDs: Set(currentAlbum.tracks.map(\.id)))
                 Task { await library.refresh(forceScan: true) }
                 dismiss()
             }
@@ -512,7 +502,7 @@ struct LocalAlbumView: View {
         }
         .sheet(isPresented: editPanelShown) {
             if let editDraft {
-                AlbumEditPanel(draft: editDraft)
+                AlbumEditPanel(draft: editDraft, onReset: { endEditing() })
                     .sheetHeights([.medium, .large])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
@@ -582,31 +572,10 @@ struct LocalAlbumView: View {
     /// to streaming the moment its files go.
     private func deleteFromLibrary(_ deletable: [MediaItem]) {
         let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
-        var ids = currentAlbum.tracks.map(\.id)
-        // The retired rows and the remap are keyed by the STREAM ids, not the files'
-        // own library ids: resolve them before the pairings are forgotten (review
-        // PR #8: matching on the local ids discarded nothing).
-        for item in deletable {
-            if let path = item.localFileURL?.path {
-                ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
-            }
-        }
-        let archived = LibraryScanner.archiveAlbum(tracks: deletable)
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
-        let moved = archived.moved
-        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
-        for item in moved {
-            if let path = item.localFileURL?.path {
-                OfflineDownloadManager.forgetDownload(localPath: path)
-            }
-        }
-        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: ids)
-        guard !moved.isEmpty else {
+        guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: deletable) else {
             deleteNothingFound = true
             return
         }
-        // The whole album leaves, stream-only rows included (review PR #8).
-        DatabaseStore.deleteFromDatabase(itemIDs: Set(currentAlbum.tracks.map(\.id)))
         Task { await library.refresh(forceScan: true) }
         dismiss()
     }

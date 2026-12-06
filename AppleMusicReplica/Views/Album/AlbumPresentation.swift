@@ -65,8 +65,9 @@ enum AlbumPresentation {
 
     private static func creditNames(_ credit: String) -> [String] {
         credit
-            .replacingOccurrences(of: #"[,&;/()\[\]]"#, with: " | ", options: .regularExpression)
-            .replacingOccurrences(of: #"(?:^|\s)(?:and|x|feat\.?|ft\.?|featuring|with)(?=\s)"#,
+            .replacingOccurrences(of: #"[(\[]\s*with(?=\s)|[,&;/()\[\]]"#, with: " | ",
+                                  options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"(?:^|\s)(?:featuring|feat\.?|ft\.?)(?=\s)|(?<=\w)\s+(?:and|x|with)(?=\s)"#,
                                   with: " | ", options: [.regularExpression, .caseInsensitive])
             .components(separatedBy: "|")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
