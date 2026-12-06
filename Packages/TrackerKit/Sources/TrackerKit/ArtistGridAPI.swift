@@ -129,14 +129,6 @@ public actor TrackerAPI {
 
     // MARK: - Cache control
 
-    public func invalidateTracker(sheetId: String) async {
-        for path in ["/sh/\(Self.encode(sheetId))/"] {
-            if let base = configuration.trackerBaseURL, let url = URL(string: path, relativeTo: base) {
-                await cache.invalidate(url)
-            }
-        }
-    }
-
     public func clearCache() async {
         await cache.removeAll()
     }
