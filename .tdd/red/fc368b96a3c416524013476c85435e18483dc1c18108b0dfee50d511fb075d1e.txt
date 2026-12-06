@@ -1,0 +1,6 @@
+test: scripts/tests/workflow-hooks.test.sh
+time: 2026-12-06T23:11:30Z
+head: 1b211ac2b8cbd47d725bc782646874b7dd2bfd82
+exit: 1
+failure:
+after-install: named the wrong commit for b8bb3ba6: If that install succeeded, start your next message to the owner with: "Build 11:11pm is on your phone (latest change: Fix 19 bugs in gate and test scripts)." Then a numbered check list: for each change in this batch, where to go, what to tap, and what they should see. If the install failed, say so plainly instead.

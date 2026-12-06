@@ -1,0 +1,6 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-06T23:11:31Z
+head: 1b211ac2b8cbd47d725bc782646874b7dd2bfd82
+exit: 1
+failure:
+FAIL: mode-only change needs no red proof: expected pass, got exit 1: tdd: commit ebe0cac (b mode only) adds or changes scripts/tests/b.test.sh with no red proof for that exact version. Run scripts/tdd-red.sh scripts/tests/b.test.sh before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer if the change can't fail first.

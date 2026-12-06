@@ -1,0 +1,7 @@
+test: scripts/tests/button-outside-box.test.sh
+time: 2026-12-06T23:10:40Z
+head: 1b211ac2b8cbd47d725bc782646874b7dd2bfd82
+exit: 1
+failure:
+guard missed HeaderSection.swift:
+guard missed LinkSection.swift:
