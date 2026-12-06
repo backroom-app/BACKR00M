@@ -4,4 +4,5 @@ AppleMusicReplica/Views/NowPlaying/LNPopupSkipInstaller.swift
 AppleMusicReplica/Views/NowPlaying/NowPlayingView.swift
 AppleMusicReplica/Views/NowPlaying/PopupBar.swift
 AppleMusicReplica/Views/NowPlaying/PopupTransition.swift
+AppleMusicReplica/Views/NowPlaying/SharedGlassController.swift
 AppleMusicReplica/Views/Search/SearchView.swift

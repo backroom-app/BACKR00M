@@ -207,7 +207,9 @@ this.
 | File | LOC | What it is |
 |---|---|---|
 | `ToolbarChrome.swift` | 125 | `circularEllipsisChrome()` — the 44×44 circular glass behind the ⋯ buttons — and `ToolbarBackgroundSettingModifier` / `usesToolbarBackgroundSetting()`, which implement the "hide the tool-bar background" setting via the scroll-edge effect. |
-| `PopupTransition.swift` | 2995 | The mini-bar ↔ Now Playing morph: `GlassMorph` geometry, `SharedGlassController`, `ArtMorphController`, `PopupTransitionProgress`. |
+| `PopupTransition.swift` | 1653 | The mini-bar ↔ Now Playing morph's progress (`PopupTransitionProgress`) and its flags. |
+| `GlassMorph.swift`, `SharedGlassController.swift`, `ArtMorphController.swift` | 300, 1150, 203 | The morph's glass geometry, the one glass shared by mini bar and sheet, and the flying artwork. |
+| `TransitionVisibility.swift`, `ChoreographedBackdrop.swift`, `TransitionFrameCapture.swift` | 44, 115, 168 | Hiding views mid-transition, the backdrop that follows the morph, and the Debug frame capture (`-AMR-capture`). |
 | `NativeMorphDriver.swift` | 834 | Drives the artwork morph off LNPopup's own animator instead of the per-tick follower (the "tick-free art morph" spike). Its flying animated cover is `FlightVideo.swift`. |
 | `LNPopupSkipInstaller.swift` | 225 | Swipe-to-skip gestures on the popup bar: `SkipSwipeAnchor`, `SkipDragRecognizer`, `LNPopupSkipGate`, `SwipePreview`. |
 | `PanacheDirect.swift` | 189 | Loads **Apple's own** `Panache.metallib` and renders it unmodified through a 688-byte uniform block (`PanacheField`, `PanacheUniformBuffer`). The golden rule: run Apple's bytes, never transcribe them. |
