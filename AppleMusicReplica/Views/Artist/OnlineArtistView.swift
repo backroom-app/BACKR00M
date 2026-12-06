@@ -219,14 +219,6 @@ struct OnlineArtistView: View {
                         .padding(.leading, 22)
                         .padding(.bottom, 14)
                         .transition(.opacity)
-                } else if let logo = ArtistLogo.imageName(for: artist.name) {
-                    Image(logo)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 44)
-                        .accessibilityLabel(artist.name)
-                        .padding(.horizontal, 22)
-                        .padding(.bottom, 14)
                 } else {
                     Text(artist.name)
                         .font(.system(size: 26, weight: .bold))
