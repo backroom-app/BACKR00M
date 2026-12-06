@@ -87,7 +87,6 @@ struct Backd00rApp: App {
         // app container but NOT the system crash dir, and there is no
         // idevicecrashreport on this machine. Enabled with -AMR-crash.
         amrInstallCrashHandler()
-        amrInstallStallWatchdog()
         #if DEBUG
         // On-disk file listing for era/download diagnostics (TEMP, removed at
         // sign-off): writes the full Documents tree — paths only, no audio —
@@ -246,37 +245,6 @@ private struct TestRunScreen: ViewModifier {
             }
         }
     }
-}
-
-/// WATCHDOG (-AMR-stall): dumps the MAIN THREAD's stack to tmp/amr-stall.txt
-/// when the popup driver stops ticking for >200ms during a flight. The
-/// dismissal intermittently loses 400-900ms of frames (whole collapse skipped:
-/// glass freezes, chrome never re-shows, no overshoot). Frames alone can't say
-/// WHERE that time goes; this can. Inert without -AMR-stall.
-func amrInstallStallWatchdog() {
-    guard LaunchHooks.argument("-AMR-stall") else { return }
-    let mainThread = pthread_self()
-    signal(SIGUSR1) { _ in
-        let text = "MAIN THREAD STALL\n" + Thread.callStackSymbols.joined(separator: "\n")
-        try? text.write(toFile: NSTemporaryDirectory() + "amr-stall.txt",
-                        atomically: true, encoding: .utf8)
-    }
-    let t = Thread {
-        while true {
-            Thread.sleep(forTimeInterval: 0.05)
-            guard amrFlightActive else { continue }
-            let last = amrLastTickTime
-            guard last > 0 else { continue }
-            if CACurrentMediaTime() - last > 0.20 {
-                // One shot per flight: don't spam the dump.
-                amrFlightActive = false
-                pthread_kill(mainThread, SIGUSR1)
-            }
-        }
-    }
-    t.name = "amr.stall.watchdog"
-    t.stackSize = 1 << 20
-    t.start()
 }
 
 // MARK: - TEMP crash capture (removed at sign-off)

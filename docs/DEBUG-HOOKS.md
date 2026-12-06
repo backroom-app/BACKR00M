@@ -81,7 +81,6 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
 | `-AMR-cycle` | Runs open, dismiss, open, dismiss, open on Now Playing (muted) to exercise the transition unattended. Logs `[AMR-CYCLE]`. | LaunchHooks.swift |
 | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
 | `-AMR-slowmo` | Runs key-window animations at quarter speed. | Views/PopupTransition.swift |
-| `-AMR-stall` | Installs the SIGUSR1 main-thread stall backtrace watchdog for popup flights. | BackroomApp.swift |
 | `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | BackroomApp.swift |
 | `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | BackroomApp.swift |
 | `-AMR-instrument YES` | Enables the backdrop's per-frame UserDefaults override channel and GPU probe. | Views/BackdropEngine.swift |
