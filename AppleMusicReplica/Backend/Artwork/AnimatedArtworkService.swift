@@ -54,7 +54,7 @@ final class AnimatedArtworkService {
     /// Pin mode with an owner-chosen track: every track gets the chosen
     /// cover. Pin mode with NO choice behaves per-track (nothing is ever
     /// pinned by default — a random first resolution must not stick).
-    private var pinnedArtwork: (key: String, artwork: MPMediaItemAnimatedArtwork)?
+    private var pinnedArtwork: (key: String, artwork: MPMediaItemAnimatedArtwork, file: URL)?
     private var pinEnabled: Bool { ModSettings.shared.pinAnimatedArtwork }
     /// The track whose art we actually resolve/serve: the owner's pinned
     /// choice when pinning is on, else the playing track.
@@ -64,7 +64,8 @@ final class AnimatedArtworkService {
 
     func cachedArtwork(for track: MediaItem) -> MPMediaItemAnimatedArtwork? {
         // Pin gate first: while a choice is pinned, ANY track gets it.
-        if pinEnabled, ModSettings.shared.pinnedArtworkTrack != nil, let pinned = pinnedArtwork {
+        if pinEnabled, let choice = ModSettings.shared.pinnedArtworkTrack,
+           let pinned = pinnedArtwork, pinned.key == choice.id {
             return pinned.artwork
         }
         return artworkKey == track.id ? artwork : nil
@@ -89,8 +90,17 @@ final class AnimatedArtworkService {
         }
         // Pin mode with a choice: nothing past this point may touch the
         // live artwork except a re-resolution of the choice itself.
-        if pinEnabled, effectiveTrackOverride != nil, pinnedArtwork != nil { return }
-        if target.id == artworkKey, artwork != nil { return }
+        if pinEnabled, let choice = effectiveTrackOverride, let pinned = pinnedArtwork, pinned.key == choice.id {
+            let file = pinned.file
+            Work.later(.utility) { Self.markUsed(file) }
+            return
+        }
+        if target.id == artworkKey, let current = artwork, let local = localVideoURL {
+            if pinEnabled, effectiveTrackOverride != nil {
+                pinnedArtwork = (key: target.id, artwork: current, file: local)
+            }
+            return
+        }
         preparing = true
         defer {
             preparing = false
@@ -142,8 +152,8 @@ final class AnimatedArtworkService {
         )
         // Pin fill-in: the resolved CHOICE becomes the permanent cover.
         // With no choice set, nothing sticks (per-track behavior).
-        if pinEnabled, effectiveTrackOverride != nil, pinnedArtwork == nil, let resolved = artwork {
-            pinnedArtwork = (key: target.id, artwork: resolved)
+        if pinEnabled, effectiveTrackOverride != nil, let resolved = artwork {
+            pinnedArtwork = (key: target.id, artwork: resolved, file: local)
         }
     }
 
@@ -175,7 +185,7 @@ final class AnimatedArtworkService {
         let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
         let missKey = "\(key)|\(type)"
         if let missedAt = noMotion[missKey], Date().timeIntervalSince(missedAt) < Self.missLifetime { return nil }
-        var saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
+        let saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
         func cachedFile(_ id: String) -> URL? {
             let file = Self.motionFile("\(id)_\(type)")
             guard FileManager.default.fileExists(atPath: file.path) else { return nil }
@@ -199,8 +209,9 @@ final class AnimatedArtworkService {
             noMotion[missKey] = Date()
             return nil
         }
-        saved[key] = albumID
-        FileDefaults.shared.set(saved, forKey: Self.albumMotionKey)
+        var latest = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
+        latest[key] = albumID
+        FileDefaults.shared.set(latest, forKey: Self.albumMotionKey)
         return local
     }
 
@@ -304,6 +315,12 @@ final class AnimatedArtworkService {
         var longEdge: Int { max(width, height) }
     }
 
+    private enum CropOutcome {
+        case notNeeded
+        case failed
+        case cropped(URL)
+    }
+
     /// The result is cached at a path derived from the album and aspect, because
     /// the system re-requests these assets and the API asks for them to come
     /// back quickly.
@@ -327,13 +344,19 @@ final class AnimatedArtworkService {
             return nil
         }
 
-        if let cropped = await crop(scratch, aspect: aspect, output: final) {
+        switch await crop(scratch, aspect: aspect, output: final) {
+        case .cropped(let cropped):
             try? FileManager.default.removeItem(at: scratch)
             return cropped
+        case .failed:
+            try? FileManager.default.removeItem(at: scratch)
+            return nil
+        case .notNeeded:
+            if (try? FileManager.default.moveItem(at: scratch, to: final)) == nil {
+                try? FileManager.default.removeItem(at: scratch)
+            }
+            return FileManager.default.fileExists(atPath: final.path) ? final : nil
         }
-        try? FileManager.default.removeItem(at: final)
-        try? FileManager.default.moveItem(at: scratch, to: final)
-        return FileManager.default.fileExists(atPath: final.path) ? final : nil
     }
 
     nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> Data? {
@@ -433,15 +456,15 @@ final class AnimatedArtworkService {
         return size.width > 0 && size.height > 0
     }
 
-    nonisolated private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> URL? {
+    nonisolated private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> CropOutcome {
         let asset = AVURLAsset(url: file)
-        guard let track = asset.tracks(withMediaType: .video).first else { return nil }
+        guard let track = asset.tracks(withMediaType: .video).first else { return .failed }
         let size = track.naturalSize.applying(track.preferredTransform)
         let width = abs(size.width)
         let height = abs(size.height)
-        guard width > 0, height > 0 else { return nil }
+        guard width > 0, height > 0 else { return .failed }
         let ratio = width / height
-        if abs(ratio - aspect) < aspectTolerance { return nil }
+        if abs(ratio - aspect) < aspectTolerance { return .notNeeded }
 
         let cropRect: CGRect
         if ratio > aspect {
@@ -468,17 +491,21 @@ final class AnimatedArtworkService {
 
         guard let session = AVAssetExportSession(asset: asset,
                                                 presetName: AVAssetExportPresetHighestQuality) else {
-            return nil
+            return .failed
         }
         session.videoComposition = composition
         session.shouldOptimizeForNetworkUse = false
+        let staged = output.deletingLastPathComponent().appendingPathComponent("crop_\(UUID().uuidString).mp4")
         do {
-            try await session.export(to: output, as: .mp4)
+            try await session.export(to: staged, as: .mp4)
         } catch {
-            try? FileManager.default.removeItem(at: output)
-            return nil
+            try? FileManager.default.removeItem(at: staged)
+            return .failed
         }
-        return output
+        if (try? FileManager.default.moveItem(at: staged, to: output)) == nil {
+            try? FileManager.default.removeItem(at: staged)
+        }
+        return FileManager.default.fileExists(atPath: output.path) ? .cropped(output) : .failed
     }
 
     nonisolated private static func pruneCache(in folder: URL) {
