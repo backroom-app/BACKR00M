@@ -45,6 +45,7 @@ enum LyricsService {
     static func syncedLyrics(for track: MediaItem, first: Lyrics?) async -> Lyrics? {
         guard let first else { return nil }
         if first.isSynced { return first }
+        if track.localFileURL != nil, !ModSettings.shared.fetchOfflineLyrics { return nil }
         return await stored(syncedKey(track.id), label: track.title + " synced", onUpdate: nil) {
             let all = await candidates(for: track)
             return try LyricLookup.synced(all.sheets.automaticSynced, unreachable: all.unreachable)
@@ -220,7 +221,6 @@ enum LyricsService {
         FileDefaults.shared.removeObject(forKey: key)
         if let sheet {
             overrides.update(default: [:]) { $0[track.id] = sheet }
-            autoSaveLyrics(sheet, for: track)
             sheets.put(sheet, for: track.id)
         } else {
             overrides.update(default: [:]) { $0[track.id] = nil }
@@ -256,7 +256,8 @@ enum LyricsService {
     }
 
     static func carryLyrics(fromItemID sourceID: String, toLocalAudio audioURL: URL) {
-        guard let sheet = loadAutoSavedLyrics(forID: sourceID) else { return }
+        let pinned = overrides.value?[sourceID].flatMap { LyricSidecar.keepsAppCopy(source: $0.source) && !$0.lines.isEmpty ? $0 : nil }
+        guard let sheet = pinned ?? loadAutoSavedLyrics(forID: sourceID) else { return }
         lyricFiles.save(sheet, as: lyricFileName(for: DatabaseStore.localID(audioURL)))
     }
 
@@ -486,19 +487,19 @@ enum LyricsService {
 
     static nonisolated func parseLRC(_ text: String) -> Lyrics {
         var lines: [LyricLine] = []
-        let timeTag = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/
+        let timeTag = #/\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/#
         for raw in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            var remaining = Substring(raw)
+            var remaining = Substring(raw).drop(while: \.isWhitespace)
             var times: [TimeInterval] = []
-            while let match = remaining.firstMatch(of: timeTag) {
+            while let match = remaining.prefixMatch(of: timeTag) {
                 let minutes = Double(match.1) ?? 0
                 let seconds = Double(match.2) ?? 0
                 let fraction = Double(match.3 ?? "") ?? 0
                 let fractionSeconds = fraction / pow(10, Double(match.3?.count ?? 0))
                 times.append(minutes * 60 + seconds + fractionSeconds)
-                remaining = remaining[match.range.upperBound...]
+                remaining = remaining[match.range.upperBound...].drop(while: \.isWhitespace)
             }
-            let content = remaining.trimmingCharacters(in: .whitespaces)
+            let content = remaining.replacing(timeTag, with: "").trimmingCharacters(in: .whitespaces)
             guard !content.isEmpty, !content.hasPrefix("[") else { continue }
             if times.isEmpty {
                 lines.append(LyricLine(time: nil, text: content))
@@ -522,7 +523,7 @@ enum LyricsService {
             name: "GeniusMeanings",
             version: 1,
             memoryLimit: 60,
-            isFresh: { _, _ in true },
+            isFresh: { referents, age in !referents.isEmpty || age < 30 * 60 },
             shouldSave: { !$0.isEmpty }
         ))
 
@@ -626,7 +627,10 @@ enum LyricsService {
         nonisolated private static func matchScore(_ lineText: String,
                                                    fragment: String,
                                                    fragmentTokens: Set<String>) -> Double? {
-            if lineText.contains(fragment) || fragment.contains(lineText) { return 1 }
+            let paddedLine = " " + lineText + " "
+            let paddedFragment = " " + fragment + " "
+            if paddedLine.contains(paddedFragment) { return 1 }
+            if paddedFragment.contains(paddedLine), lineText.contains(" ") { return 1 }
             guard fragmentTokens.count > 1 else { return nil }
             let lineTokens = Set(tokens(lineText))
             guard !lineTokens.isEmpty else { return nil }

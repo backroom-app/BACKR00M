@@ -7,7 +7,7 @@ final class CoverColors: ObservableObject {
     @Published private(set) var version = 0
     private let store = Store<String, CoverShade>(StorePolicy(
         name: "CoverColors",
-        version: 1,
+        version: 2,
         memoryLimit: 8000,
         isFresh: { _, _ in true },
         discardAfter: .infinity
@@ -56,7 +56,8 @@ final class CoverColors: ObservableObject {
         var pixels: [(Double, Double, Double)] = []
         pixels.reserveCapacity(side * side)
         for i in stride(from: 0, to: side * side * 4, by: 4) where bytes[i + 3] > 0 {
-            pixels.append((Double(bytes[i]) / 255, Double(bytes[i + 1]) / 255, Double(bytes[i + 2]) / 255))
+            let alpha = Double(bytes[i + 3])
+            pixels.append((min(1, Double(bytes[i]) / alpha), min(1, Double(bytes[i + 1]) / alpha), min(1, Double(bytes[i + 2]) / alpha)))
         }
         return CoverShade.of(pixels: pixels)
     }

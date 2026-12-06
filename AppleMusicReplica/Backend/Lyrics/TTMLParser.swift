@@ -41,6 +41,7 @@ enum TTMLParser {
         var lines: [LineBuilder] = []
         private var line: LineBuilder?
         private var word: WordBuilder?
+        private var skipping: [Bool] = []
 
         func parser(_ parser: XMLParser,
                     didStartElement elementName: String,
@@ -50,20 +51,30 @@ enum TTMLParser {
             switch elementName {
             case "p":
                 line = LineBuilder(begin: time(attributeDict["begin"]))
-            case "span" where line != nil && word == nil:
-                if let begin = time(attributeDict["begin"]) {
+                skipping = []
+            case "span" where line != nil:
+                let role = attributeDict["ttm:role"]
+                skipping.append(role == "x-translation" || role == "x-roman")
+                if word == nil, !skipping.contains(true), let begin = time(attributeDict["begin"]) {
                     word = WordBuilder(start: begin,
                                        end: time(attributeDict["end"]) ?? begin,
                                        text: "")
                 }
-            case "br":
-                line?.text += "\n"
+            case "br" where !skipping.contains(true):
+                if word != nil {
+                    word?.text += "\n"
+                } else if let last = line?.words.indices.last {
+                    line?.words[last].text += "\n"
+                } else {
+                    line?.text += "\n"
+                }
             default:
                 break
             }
         }
 
         func parser(_ parser: XMLParser, foundCharacters string: String) {
+            guard !skipping.contains(true) else { return }
             if word != nil {
                 word?.text += string
             } else if line != nil {
@@ -81,7 +92,8 @@ enum TTMLParser {
                     qualifiedName qName: String?) {
             switch elementName {
             case "span":
-                guard let finished = word else { break }
+                let skipped = skipping.popLast() ?? false
+                guard !skipped, let finished = word else { break }
                 word = nil
                 line?.words.append(finished)
             case "p":

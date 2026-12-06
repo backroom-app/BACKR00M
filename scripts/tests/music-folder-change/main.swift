@@ -12,6 +12,7 @@ func check(_ path: String, _ expected: Bool, _ name: String) {
 check("/docs/Song.mp3", true, "a song dropped in the music folder")
 check("/docs/Album/01 Song.FLAC", true, "a song inside an album folder, any letter case")
 check("/docs/New Album", true, "a new album folder")
+check("/docs/Greatest Hits Vol.2/", true, "an album folder with a dot in its name")
 check("/docs/Library Database.json", false, "the app's own library file")
 check("/docs/settings.json", false, "the app's own settings")
 check("/docs/Artwork/cover.mp3", false, "anything in the app's own folders")
