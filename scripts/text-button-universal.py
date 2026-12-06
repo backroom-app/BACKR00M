@@ -1,12 +1,15 @@
 import re,sys,os
 SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\bMenu\s*[({]|\.contextMenu|\.swipeActions|removeDownloadsDialog)')
-BTN=re.compile(r"(?<![A-Za-z])Button\s*\(\s*\"")
+BTN=re.compile(r"(?<![A-Za-z])Button\s*(\(\s*\"|\(\s*action:|\{)")
+TEXT_LABEL=re.compile(r"(\)\s*\{|label:\s*\{)\s*Text\(")
+def clean(line):
+    return re.sub(r'"(?:[^"\\]|\\.)*"','""',line.split('//')[0])
 def scan(path):
     src=open(path).read().split('\n')
     stack=[]  # (depth_at_open, is_system)
     depth=0; out=[]
     for i,line in enumerate(src):
-        code=re.sub(r'"(?:[^"\\]|\\.)*"','""',line.split('//')[0])
+        code=clean(line)
         sysline=bool(SYSTEM.search(code))
         insys=any(s for _,s in stack) or sysline
         m=BTN.search(code)
@@ -14,17 +17,21 @@ def scan(path):
             # find end of button expression and check for buttonStyle within its trailing modifiers
             d=0; j=i; started=False; end=i
             while j<len(src):
-                c=re.sub(r'"(?:[^"\\]|\\.)*"','""',src[j].split('//')[0])
+                c=clean(src[j])
                 for ch in (c[m.start():] if j==i else c):
                     if ch in '({[': d+=1; started=True
                     elif ch in ')}]': d-=1
                 if started and d<=0: end=j; break
                 j+=1
-            k=end+1; styled=False
+            closure=not m.group(1).endswith('"')
+            span=' '.join([code[m.start():]]+[clean(x) for x in src[i+1:end+1]])
+            text_label=not closure or bool(TEXT_LABEL.search(span))
+            k=end+1; styled=not text_label
             while k<len(src) and src[k].strip().startswith('.'):
                 if '.buttonStyle(' in src[k] or 'role: .destructive' in src[k]: styled=True
                 k+=1
             if '.buttonStyle(' in src[end] : styled=True
+            if closure and any('.foregroundStyle(' in x for x in src[i:end+1]): styled=True
             if not styled: out.append((i+1,line.strip()[:90]))
         opens=code.count('{')+code.count('(')
         closes=code.count('}')+code.count(')')

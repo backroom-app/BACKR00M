@@ -1,0 +1,7 @@
+test: scripts/tests/text-button.test.sh
+time: 2026-12-06T22:57:44Z
+head: a1214fe001a6655a439b75f00c01d846003203e5
+exit: 1
+failure:
+guard missed ClosureForms.swift:6:
+guard missed ClosureForms.swift:7:
