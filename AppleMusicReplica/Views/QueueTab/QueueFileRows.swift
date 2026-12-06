@@ -47,7 +47,7 @@ struct QueueFileRows: View {
             Button("Reload", role: .destructive) { regenerate() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Reads every song's details again from its file. Your albums stay on screen while it runs.")
+            Text("Reads every song's details again from its file. Your albums fill back in as each file is read.")
         }
         .tint(.primary)
         .alert("Database", isPresented: Binding(

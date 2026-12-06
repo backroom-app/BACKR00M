@@ -46,7 +46,7 @@ extension TourStep {
             TourStep(symbol: "play.circle", title: "Now Playing",
                      message: "The bar above the tabs is your player. Swipe it to skip; tap it to open.",
                      spotlight: barFrame,
-                     action: { router.tab = .library }),
+                     action: { router.isPopupOpen = false; router.tab = .library }),
             TourStep(symbol: "rectangle.portrait.on.rectangle.portrait", title: "The full player",
                      message: "Lyrics, the queue and playback options all live here.",
                      spotlight: barFrame,
@@ -136,6 +136,7 @@ final class TourController: ObservableObject {
             try? await Task.sleep(for: .milliseconds(420))
             pressPoint = nil
         }
+        guard isRunning, index == target else { return }
         await step.action()
         // Let the tab switch or the popup flight land before measuring.
         try? await Task.sleep(for: .milliseconds(550))
