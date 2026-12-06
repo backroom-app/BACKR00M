@@ -89,8 +89,8 @@ enum AlbumPresentation {
     /// numbers in a scrambled row order (owner device report).
     static func canonicalOrder(_ tracks: [MediaItem]) -> [MediaItem] {
         tracks.enumerated().sorted { lhs, rhs in
-            let lDisc = lhs.element.discNumber ?? 1
-            let rDisc = rhs.element.discNumber ?? 1
+            let lDisc = max(lhs.element.discNumber ?? 1, 1)
+            let rDisc = max(rhs.element.discNumber ?? 1, 1)
             if lDisc != rDisc { return lDisc < rDisc }
             switch (lhs.element.trackNumber, rhs.element.trackNumber) {
             case let (l?, r?) where l != r:
