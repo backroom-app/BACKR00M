@@ -98,7 +98,6 @@ import UIKit
         var overSwiping = false
         var translation: CGPoint = .zero
         var velocity: CGPoint = .zero
-        var hasGesture = false
         var isActive = false
         var animator: UIViewPropertyAnimator?
     }
@@ -201,7 +200,6 @@ import UIKit
         let width = view.bounds.width
         current.translation = translation
         current.velocity = velocity
-        current.hasGesture = true
         transition = current
         if !current.isActive {
             #if DEBUG
@@ -276,11 +274,16 @@ import UIKit
         layout()
     }
 
-    private func animator(for current: Transition, width: CGFloat) -> UIViewPropertyAnimator {
-        guard !UIAccessibility.isReduceMotionEnabled, current.hasGesture else {
+    private func animator(for current: Transition, width: CGFloat, to target: CGFloat) -> UIViewPropertyAnimator {
+        let distance = (target - current.progress) * width
+        guard !UIAccessibility.isReduceMotionEnabled, abs(distance) >= 1 else {
             return UIViewPropertyAnimator(duration: 0.25, timingParameters: UICubicTimingParameters(animationCurve: .easeInOut))
         }
-        let speed = abs(current.velocity.x) / (width - abs(current.translation.x))
+        let reach = width * 0.2
+        let stretch = max(abs(current.translation.x) - (current.overSwiping ? width : 0), 0)
+        let span = 2 * reach + stretch
+        let follow: CGFloat = (current.overSwiping || !current.canSkip) ? 2 * reach * reach / (span * span) : 1
+        let speed = current.velocity.x * current.sign * follow / distance
         let damping: CGFloat = current.canSkip ? 0.8 : 0.5
         let spring = UISpringTimingParameters(dampingRatio: damping, initialVelocity: CGVector(dx: speed, dy: 0))
         return UIViewPropertyAnimator(duration: 0, timingParameters: spring)
@@ -294,7 +297,7 @@ import UIKit
             return
         }
         current.animator?.stopAnimation(true)
-        let animator = animator(for: current, width: view.bounds.width)
+        let animator = animator(for: current, width: view.bounds.width, to: 0)
         transition?.animator = animator
         animator.addAnimations { [weak self] in
             self?.transition?.progress = 0
@@ -311,7 +314,7 @@ import UIKit
         current.animator?.stopAnimation(true)
         prepareIncoming()
         skip(direction)
-        let animator = animator(for: current, width: width)
+        let animator = animator(for: current, width: width, to: 1)
         transition?.animator = animator
         animator.addAnimations { [weak self] in
             self?.transition?.progress = 1
