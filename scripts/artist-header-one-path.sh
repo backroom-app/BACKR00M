@@ -2,7 +2,7 @@
 root=${${1:-${0:A:h}/../AppleMusicReplica}:A}
 [[ -d $root ]] || { print -r -- "artist-header-one-path: no folder $root"; exit 1 }
 bad=""
-for name in ArtistCatalogView.swift LibraryListsView.swift; do
+for name in ArtistCatalogView.swift LocalArtistCatalogView.swift; do
   files=(${(f)"$(find "$root" -name "$name")"})
   (( $#files )) || bad+="$root: no $name found (moved? update this guard)"$'\n'
   for f in $files; do

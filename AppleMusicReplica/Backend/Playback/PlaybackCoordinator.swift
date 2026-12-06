@@ -63,7 +63,7 @@ final class PlaybackCoordinator: ObservableObject {
     private var overlap: OverlapState?
     private var overlapEndObserver: AnyCancellable?
     private var overlapExhaustedTrackID: String?
-    private struct Preloaded { let url: URL; let asset: AVURLAsset?; let at: Date }
+    struct Preloaded { let url: URL; let asset: AVURLAsset?; let at: Date }
     private var preloaded: [String: Preloaded] = [:]
     private var preloadTask: Task<Void, Never>?
     private var preloadIDs: [String] = []
@@ -208,38 +208,8 @@ final class PlaybackCoordinator: ObservableObject {
 
     @Published private(set) var currentTrackMissing = false
 
-    func isTrackMissing(_ track: MediaItem) -> Bool {
-        guard case .localFile(let url) = track.source else { return false }
-        return !FileManager.default.fileExists(atPath: url.path)
-    }
-
-    static func libraryTwin(for track: MediaItem, in library: [MediaItem]) -> MediaItem? {
-        let files = library.filter { $0.source.isLocalFile }
-        let found = LibraryTwin.matches(OfflineDownloadManager.twinSong(track),
-                                        in: files.map(OfflineDownloadManager.twinSong),
-                                        title: OfflineDownloadManager.sanitizedDownloadTitle,
-                                        version: OfflineDownloadManager.versionNumber,
-                                        editionKey: AlbumEditionKey.key)
-        return found.lazy.map { files[$0] }.first { candidate in
-            candidate.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } == true
-        }
-    }
-
     private func revalidateCurrentTrack() {
         currentTrackMissing = currentTrack.map(isTrackMissing) ?? false
-    }
-
-    func displayTitle(for track: MediaItem) -> String {
-        isTrackMissing(track) ? "Now Playing" : track.title
-    }
-    func displayArtist(for track: MediaItem) -> String {
-        if isTrackMissing(track) { return "" }
-        if !track.artistName.isEmpty { return track.artistName }
-        if let albumArtist = track.albumArtistName, !albumArtist.isEmpty { return albumArtist }
-        return track.albumTitle ?? ""
-    }
-    func displayArtworkURL(for track: MediaItem) -> URL? {
-        isTrackMissing(track) ? nil : track.artworkURL
     }
 
     func reset() {
@@ -275,13 +245,6 @@ final class PlaybackCoordinator: ObservableObject {
                                  shuffled: isShuffled,
                                  listOrder: listOrder)
         )
-    }
-
-    private static func pruningMissingFiles(_ items: [MediaItem]) -> [MediaItem] {
-        items.filter {
-            guard case .localFile(let url) = $0.source else { return true }
-            return FileManager.default.fileExists(atPath: url.path)
-        }
     }
 
     @discardableResult
@@ -521,76 +484,6 @@ final class PlaybackCoordinator: ObservableObject {
         }
     }
 
-    func resolveStreamURL(for track: MediaItem, fromWeb: Bool = false) async throws -> URL {
-        try await playbackURL(for: track, bypassPreload: true, localMatches: false, fromWeb: fromWeb)
-    }
-
-    private func playbackURL(for track: MediaItem, bypassPreload: Bool = false, localMatches: Bool = true,
-                             fromWeb: Bool = false) async throws -> URL {
-        if fromWeb || !localMatches {
-            if !fromWeb, case .catalogTrack(_, let trackID, _) = track.source,
-               let own = OfflineDownloadManager.localURL(forRemoteID: trackID) {
-                return own
-            }
-        } else if case .catalogTrack(_, let trackID, _) = track.source {
-            if let local = OfflineDownloadManager.localURL(forRemoteID: trackID)
-                ?? OfflineDownloadManager.localURL(forRemoteID: track.id) {
-                return local
-            }
-            if let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: trackID)
-                ?? OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
-                return local
-            }
-            if let local = await OfflineDownloadManager.localFallback(for: track) {
-                OfflineDownloadManager.recordFallbackMatch(remoteID: trackID, localURL: local)
-                OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
-                return local
-            }
-        } else if let local = OfflineDownloadManager.localURL(forRemoteID: track.id) {
-            return local
-        } else if track.source.isModuleTrack,
-                  let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
-            return local
-        } else if track.source.isModuleTrack,
-                  let local = await OfflineDownloadManager.localFallback(for: track) {
-            OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
-            return local
-        }
-        if !bypassPreload, !track.source.isLocalFile {
-            if let file = await PreloadStore.fileURLInBackground(for: track.id) {
-                Self.log.debug("Preload disk hit for \(track.title, privacy: .private)")
-                return file
-            }
-            if let hit = freshPreload(track.id) {
-                Self.log.debug("Preload used resolved link for \(track.title, privacy: .private)")
-                return hit.url
-            }
-        }
-        switch track.source {
-        case .localFile(let url):
-            return url
-        case .moduleTrack:
-            guard let resolver = streamResolver else {
-                throw PlaybackError(reason: "No music source is set up for this song.")
-            }
-            return try await resolver(track)
-        case .createTrack(let trackID):
-            return try await CreateService.shared.playURL(trackID: trackID)
-        case .catalogTrack(let provider, _, let streamURL):
-            if track.isMusicVideo { return streamURL }
-            // Same for Tracker: the tracker row was resolved to a
-            // full-length direct audio URL (pillows/R2/…) at tap time.
-            // The mainstream catalog providers (Apple/Deezer) only license a
-            // 30-second preview, and a preview is not playback — those rows go
-            // through the resolver to be matched to a full-length source.
-            if MediaItem.isTrackerProvider(provider) { return streamURL }
-            guard let resolver = streamResolver else {
-                throw PlaybackError(reason: "No music source is set up to play the full song.")
-            }
-            return try await resolver(track)
-        }
-    }
-
     private func makePlayerItem(for url: URL) -> AVPlayerItem {
         if let asset = preloaded.values.first(where: { $0.url == url })?.asset {
             Self.log.debug("Preload used loaded asset \(url.lastPathComponent, privacy: .private)")
@@ -606,39 +499,10 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
 
-    private func freshPreload(_ id: String) -> Preloaded? {
+    func freshPreload(_ id: String) -> Preloaded? {
         guard let hit = preloaded[id] else { return nil }
         if hit.url.isFileURL { return FileManager.default.fileExists(atPath: hit.url.path) ? hit : nil }
         return Date().timeIntervalSince(hit.at) < Self.resolvedLinkLifetime ? hit : nil
-    }
-
-    private func windowTracks() -> (ahead: [MediaItem], behind: [MediaItem]) {
-        guard queue.indices.contains(queuePosition) else { return ([], []) }
-        let size = ModSettings.shared.preloadWindow
-        guard size > 0 else { return ([], []) }
-        let n = queue.count
-        let wrap = repeatMode == .all
-        var seen: Set<String> = [queue[queuePosition].id]
-        func take(_ track: MediaItem, into list: inout [MediaItem]) {
-            if seen.insert(track.id).inserted { list.append(track) }
-        }
-        var ahead: [MediaItem] = []
-        if repeatMode != .one {
-            for k in 1...size {
-                let i = queuePosition + k
-                if i < n { take(queue[i], into: &ahead) }
-                else if wrap { take(queue[i % n], into: &ahead) }
-                else { break }
-            }
-        }
-        var behind: [MediaItem] = []
-        for k in 1...size {
-            let i = queuePosition - k
-            if i >= 0 { take(queue[i], into: &behind) }
-            else if wrap { take(queue[((i % n) + n) % n], into: &behind) }
-            else { break }
-        }
-        return (ahead, behind)
     }
 
     private func updateKept(windowIDs: [String]) {
@@ -1083,7 +947,7 @@ final class PlaybackCoordinator: ObservableObject {
         playQueueEntry(at: index, rollbackTo: queuePosition)
     }
 
-    private static let log = Logger(subsystem: "backroom", category: "Playback")
+    static let log = Logger(subsystem: "backroom", category: "Playback")
     private static let resolvedLinkLifetime: TimeInterval = 300
     private static let restartThreshold: TimeInterval = 3
 
@@ -1203,31 +1067,6 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         avPlayer?.volume = SystemVolume.playerVolume(for: volume) * Float(1 - progress)
-    }
-
-    private func upcomingIndex() -> Int? {
-        PlaybackRules.upcomingIndex(position: queuePosition, count: queue.count, repeatMode: repeatMode)
-    }
-
-    func previewNext() -> MediaItem? {
-        guard let idx = upcomingIndex(), queue.indices.contains(idx) else { return nil }
-        return queue[idx]
-    }
-
-    func previewPrevious() -> MediaItem? {
-        guard !queue.isEmpty else { return nil }
-        if queuePosition > 0 { return queue[queuePosition - 1] }
-        return repeatMode == .all ? queue.last : nil
-    }
-
-    func canSkipNext() -> Bool {
-        guard !queue.isEmpty else { return false }
-        if repeatMode == .one { return true }
-        return upcomingIndex() != nil
-    }
-
-    func canSkipPrevious() -> Bool {
-        !queue.isEmpty
     }
 
     func setQueue(_ tracks: [MediaItem], position: Int) {
