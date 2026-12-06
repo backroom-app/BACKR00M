@@ -266,7 +266,7 @@ private struct CodeSheet: View {
                     .focused($focused)
                     .opacity(0.02)
                     .onChange(of: code) { _, new in
-                        let digits = String(new.filter(\.isNumber).prefix(6))
+                        let digits = String(new.compactMap(\.wholeNumberValue).filter { $0 < 10 }.map { String($0) }.joined().prefix(6))
                         if digits != new { code = digits }
                         if digits.count == 6 { onCode(digits); code = "" }
                     }
@@ -588,27 +588,27 @@ private struct CreateDropView: View {
     }
 
     private func upload(_ urls: [URL]) async {
-        uploading = urls.count
+        uploading += urls.count
         error = nil
+        var failure: String?
         for url in urls {
             defer { uploading -= 1 }
-            // Picked files are security-scoped: copy out while access is open,
-            // then upload from the copy (streamed from disk, never in memory).
-            let copy = FileManager.default.temporaryDirectory.appendingPathComponent(url.lastPathComponent)
-            let ok = url.startAccessingSecurityScopedResource()
-            let copied = Result {
-                try? FileManager.default.removeItem(at: copy)
-                try FileManager.default.copyItem(at: url, to: copy)
-            }
-            if ok { url.stopAccessingSecurityScopedResource() }
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            let copy = folder.appendingPathComponent(url.lastPathComponent)
             do {
-                defer { try? FileManager.default.removeItem(at: copy) }
-                try copied.get()
+                defer { try? FileManager.default.removeItem(at: folder) }
+                try await Work.background {
+                    let ok = url.startAccessingSecurityScopedResource()
+                    defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                    try FileManager.default.copyItem(at: url, to: copy)
+                }
                 try await CreateService.shared.upload(fileAt: copy, to: drop.id)
             } catch {
-                self.error = "\(url.lastPathComponent): \(error.localizedDescription)"
+                failure = "\(url.lastPathComponent): \(error.localizedDescription)"
             }
         }
         await load()
+        if let failure { error = failure }
     }
 }
