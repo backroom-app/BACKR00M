@@ -68,24 +68,29 @@ done
 # second app (the stale-build accident this file already documents). This is
 # also what keeps a project.yml bundle-id edit from orphaning the real library.
 INSTALLED_JSON=$(mktemp)
-if xcrun devicectl device info apps --device "$DEVICE" --json-output "$INSTALLED_JSON" >/dev/null 2>&1; then
-  if ! /usr/bin/python3 - "$INSTALLED_JSON" "$BUNDLE" <<'PY'
+tries=0
+until xcrun devicectl device info apps --device "$DEVICE" --json-output "$INSTALLED_JSON" >/dev/null 2>&1; do
+  tries=$((tries + 1))
+  [ "$tries" -ge "${AMR_INSTALL_TRIES:-120}" ] && { echo "ERROR: could not list the apps on the phone for $tries tries, so the bundle id can't be checked. Not installing; build kept, rerun with --no-build" >&2; exit 1; }
+  echo "Phone unreachable, trying again in 30 s (try $tries)"
+  sleep 30
+done
+if ! /usr/bin/python3 - "$INSTALLED_JSON" "$BUNDLE" <<'PY'
 import json, sys
 apps = json.load(open(sys.argv[1])).get("result", {}).get("apps", [])
 sys.exit(0 if sys.argv[2] in {a.get("bundleIdentifier") for a in apps} else 1)
 PY
-  then
-    echo "ERROR: bundle id '$BUNDLE' is not installed on the device." >&2
-    echo "       Refusing to install: a new id gets a new data container," >&2
-    echo "       so the existing music library would not be in the app that" >&2
-    echo "       launches. Installed ids:" >&2
-    /usr/bin/python3 - "$INSTALLED_JSON" <<'PY' >&2
+then
+  echo "ERROR: bundle id '$BUNDLE' is not installed on the device." >&2
+  echo "       Refusing to install: a new id gets a new data container," >&2
+  echo "       so the existing music library would not be in the app that" >&2
+  echo "       launches. Installed ids:" >&2
+  /usr/bin/python3 - "$INSTALLED_JSON" <<'PY' >&2
 import json, sys
 for a in json.load(open(sys.argv[1])).get("result", {}).get("apps", []):
     print("         " + str(a.get("bundleIdentifier")))
 PY
-    exit 1
-  fi
+  exit 1
 fi
 
 echo "Installing bundle id: $BUNDLE"

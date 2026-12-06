@@ -54,7 +54,8 @@ def main():
     out = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     lines = (out.stdout + out.stderr).splitlines()
     if len(lines) <= SMALL:
-        return print("\n".join(lines))
+        print("\n".join(lines))
+        sys.exit(out.returncode)
     fd, path = tempfile.mkstemp(prefix="kfilter-", suffix=".txt",
                                 dir=os.environ.get("KFILTER_DIR"))
     with os.fdopen(fd, "w") as f:
@@ -79,6 +80,7 @@ def main():
         prev = i
     note = f"; kios error: {failed}" if failed else ""
     print(f"[kfilter: {len(picked)}/{len(lines)} lines shown; full output: {path}{note}]")
+    sys.exit(out.returncode)
 
 
 if __name__ == "__main__":

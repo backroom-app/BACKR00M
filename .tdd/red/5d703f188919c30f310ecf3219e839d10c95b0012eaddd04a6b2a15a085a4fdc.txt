@@ -1,0 +1,6 @@
+test: scripts/tests/np-no-touch-trackers.test.sh
+time: 2026-12-06T22:40:00Z
+head: 8f776407debc060ed540513b89acdb042a3028d4
+exit: 1
+failure:
+FAIL: one-line tracker not caught

@@ -276,7 +276,10 @@ def main(argv):
         t0 = ts[0]
         ts = [t - t0 for t in ts]
 
-    best_e, best_s = fit(ts, ps, (f1 - f0) / fps)
+    if len(ts) < 2:
+        print("\nno usable leap-free edge run to fit")
+        return 1
+    best_e, best_s = fit(ts, ps, max(f1 - f0, 1) / fps)
     print(f"\neasing: {best_e[1]} dur {best_e[2]:.3f}s rmse {best_e[0]:.4f}")
     print(f"spring: zeta {best_s[1]:.2f} omega {best_s[2]:.1f} "
           f"rmse {best_s[0]:.4f}")
