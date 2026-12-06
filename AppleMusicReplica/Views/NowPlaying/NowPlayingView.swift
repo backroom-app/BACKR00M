@@ -65,12 +65,8 @@ struct NowPlayingView: View {
     /// (Plain Bool on purpose — keeps engine types out of the view.
     /// `var`, not `let`: Swift drops defaulted lets from memberwise init.)
     var repeatOne: Bool = false
-    /// Upcoming queue entries (after the current track) — the Continue
-    /// Playing list in the queue state.
-    var upNext: [MediaItem] = []
     /// Source label under "Continue Playing" ("From 16*29", …).
     var queueSourceLabel: String? = nil
-    /// Called with a tapped up-next row's index (into `upNext`).
     var onPlayUpNext: (Int) -> Void = { _ in }
     /// Recently listened tracks (queue History mode), newest first.
     var history: [PlayHistoryEntry] = []
@@ -756,8 +752,19 @@ struct NowPlayingView: View {
     /// Incoming drag card column, split out of `titleRow` (solver timeout).
     private func incomingTitleColumn(next: SwipePreview) -> some View {
                                 VStack(alignment: .leading, spacing: 0.9) {
-                                    MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
-                                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                    let titleWidth = Self.textWidth(next.title, size: 20, weight: .semibold).rounded(.up)
+                                    let badgedWindow = Self.textWindowWidth - 21.67
+                                    HStack(spacing: 6.67) {
+                                        MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
+                                                    restInset: 32.67,
+                                                    visibleWidth: next.isExplicit ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
+                                                    edgeFade: next.isExplicit && titleWidth <= badgedWindow ? 0 : 18,
+                                                    resetTrigger: isOpen)
+                                        if next.isExplicit {
+                                            ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
+                                                          fill: .white.opacity(0.85), blend: .normal)
+                                        }
+                                    }
                                             .frame(height: 23.555, alignment: .top)
                                     MarqueeText(text: next.artists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
@@ -1113,9 +1120,7 @@ struct NowPlayingView: View {
                     // and ate every tap, so it stays portrait-only.
                     SkipSwipeAnchor(gate: skipGate,
                                     canSkipNext: swipeNext != nil || repeatOne,
-                                    canSkipPrevious: currentTrack != nil,
-                                    onNext: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onNext() },
-                                    onPrevious: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onPrevious() })
+                                    canSkipPrevious: currentTrack != nil)
                         // Matches the largest landscape art visual (playing
                         // 325pt) so swipe-on-art works in both states.
                         .frame(width: 325, height: 325)
@@ -1273,8 +1278,6 @@ struct NowPlayingView: View {
             // the popup content view, so they ride its motion with the NP UI
             // and their top edges line up (Q6/Q7/Q38).
             ZStack {
-                // Native path: the sheet's own glass (companion view) replaces the pane.
-                if !nativeMorphActive { GlassPane() }
                 // Backdrop + tall cover are ONE piece: in full-bleed the open/close flight
                 // morphs it (screen-sized) to the bar thumb, under the UI.
                 ZStack(alignment: .topLeading) {
@@ -1314,9 +1317,7 @@ struct NowPlayingView: View {
                             // loaded track (restarts under 2s, wraps under
                             // repeat-all — same rules as skipToPrevious).
                             canSkipNext: swipeNext != nil || repeatOne,
-                            canSkipPrevious: currentTrack != nil,
-                            onNext: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onNext() },
-                            onPrevious: { NowPlayingSwipeTip().invalidate(reason: .actionPerformed); onPrevious() })
+                            canSkipPrevious: currentTrack != nil)
                 .frame(maxWidth: .infinity)
                 .frame(height: LNPopupSkipGate.swipeBandBottom)
             }
@@ -1447,6 +1448,7 @@ struct NowPlayingView: View {
         // then corrects (= the old "snap back").
         .onReceive(skipGate.$commitToken) { token in
             guard token > 0, !commitInFlight else { return }
+            NowPlayingSwipeTip().invalidate(reason: .actionPerformed)
             let dir = skipGate.dragDirection ?? .next
             // Eager same-track outcomes: fold home through the normal
             // spring-back path, then run the transport (which restarts or
@@ -1514,7 +1516,6 @@ struct NowPlayingView: View {
                 VitrineNowPlayingHost(
                     track: track,
                     clock: clock,
-                    duration: duration,
                     onSeek: onScrub,
                     onClose: { showVitrineFullscreen = false },
                     prefetchNext: LibraryState.shared.upNextSongs.first
