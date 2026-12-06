@@ -46,3 +46,48 @@ test("runs only on the Sunday schedule, never from a web request", async () => {
   const res = await worker.fetch(new Request("https://x/run"), env);
   assert.equal(res.status, 404);
 });
+
+function replies(...list) {
+  const calls = [];
+  const impl = async (url, init) => {
+    calls.push({ url, init });
+    const next = list.shift();
+    if (next === "network") throw new TypeError("fetch failed");
+    return new Response(next.body ?? "", { status: next.status });
+  };
+  return { calls, impl };
+}
+
+test("a server or network failure is retried, and the run still counts", async () => {
+  const f = replies({ status: 503 }, "network", { status: 200, body: "4" });
+  const waits = [];
+  const made = await runWeeklyRecap(env, Date.now(), f.impl, async (ms) => { waits.push(ms); });
+  assert.equal(made, 4);
+  assert.equal(f.calls.length, 3);
+  assert.deepEqual(waits, [30_000, 120_000]);
+  assert.equal(f.calls[2].init.body, f.calls[0].init.body);
+});
+
+test("a refused request is not retried", async () => {
+  const f = replies({ status: 401 });
+  await assert.rejects(runWeeklyRecap(env, Date.now(), f.impl, async () => {}), /failed: 401/);
+  assert.equal(f.calls.length, 1);
+});
+
+test("gives up after the last retry", async () => {
+  const f = replies({ status: 500 }, { status: 500 }, { status: 500 }, { status: 502 });
+  await assert.rejects(runWeeklyRecap(env, Date.now(), f.impl, async () => {}), /failed: 502/);
+  assert.equal(f.calls.length, 4);
+});
+
+test("a failed run fails the scheduled event, so Cloudflare shows it", async () => {
+  const logged = [];
+  const original = console.error;
+  console.error = (message) => logged.push(message);
+  try {
+    await assert.rejects(worker.scheduled({ scheduledTime: Date.now() }, {}), /misconfigured/);
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(logged, ["server misconfigured"]);
+});

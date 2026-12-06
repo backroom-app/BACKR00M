@@ -77,18 +77,23 @@ begin
   end;
   passed := array_append(passed, 'recap has the sign, top 3 tracks and top artists; each person reads only their own; the app cannot write recaps or rankings'::text);
 
-  select count(*) into n from public.school_tracks where title = 'Pink Pony Club';
+  select count(*) into n from public.school_chart() where title = 'Pink Pony Club';
   if n <> 0 then raise exception 'FAIL: an opted-out person''s plays reached the school chart'; end if;
-  select count(*) into n from public.school_tracks where b = any(listeners);
+  select count(*) into n from public.school_chart() where b = any(listeners);
   if n <> 0 then raise exception 'FAIL: an opted-out person is named on the school chart'; end if;
   select count(*) into n from public.school_listeners where user_id = b;
   if n <> 0 then raise exception 'FAIL: an opted-out person is in the artist listeners'; end if;
-  select plays into n from public.school_tracks where title = 'Saturn';
+  select plays into n from public.school_chart() where title = 'Saturn';
   if n <> 8 then raise exception 'FAIL: Saturn should count 8 school plays, got %', n; end if;
   select count(*) into n from public.school_listeners where artist = 'SZA';
   if n <> 2 then raise exception 'FAIL: SZA should list 2 school listeners, got %', n; end if;
-  select count(*) into n from public.school_tracks where title = 'Too Sweet';
+  select count(*) into n from public.school_chart() where title = 'Too Sweet';
   if n <> 0 then raise exception 'FAIL: another school''s chart shows'; end if;
+  begin
+    perform 1 from public.school_tracks;
+    raise exception 'FAIL: the app reads the raw school chart, blocked people included';
+  exception when insufficient_privilege then null;
+  end;
   select students into n from public.school_weeks;
   if n <> 3 then raise exception 'FAIL: school size should be 3, got %', n; end if;
   execute 'reset role';
@@ -102,6 +107,8 @@ begin
   execute 'set local role authenticated';
   select count(*) into n from public.school_listeners where user_id = d;
   if n <> 0 then raise exception 'FAIL: a blocker still shows in the blocked person''s artist listeners'; end if;
+  select count(*) into n from public.school_chart() where d = any(listeners);
+  if n <> 0 then raise exception 'FAIL: the school chart still names someone who blocked you'; end if;
   insert into public.social_settings (user_id, school_rankings) values (a, false);
   execute 'reset role';
   select count(*) into n from public.school_listeners where user_id = a;
@@ -109,6 +116,11 @@ begin
   select count(*) into n from public.school_tracks where a = any(listeners);
   if n <> 0 then raise exception 'FAIL: turning rankings off left the person on the chart'; end if;
   passed := array_append(passed, 'a block hides listener rows; turning rankings off removes you at once'::text);
+
+  delete from auth.users where id = d;
+  select count(*) into n from public.school_tracks where d = any(listeners);
+  if n <> 0 then raise exception 'FAIL: a deleted account is still named on the school chart'; end if;
+  passed := array_append(passed, 'deleting an account takes it off the school chart'::text);
 
   execute 'set local role anon';
   begin

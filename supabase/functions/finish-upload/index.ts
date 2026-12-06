@@ -1,16 +1,4 @@
-import { adminClient, cors, deleteObject, headObjectSize, json, userClient } from "../_shared/r2.ts";
-
-async function discard(trackId: string, key: string): Promise<boolean> {
-  try {
-    await deleteObject(key);
-    const { error } = await adminClient().from("tracks").delete().eq("id", trackId);
-    if (error) throw error;
-    return true;
-  } catch (e) {
-    console.error(e);
-    return false;
-  }
-}
+import { adminClient, cors, discardTrack, headObjectSize, json, userClient } from "../_shared/r2.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -32,6 +20,7 @@ Deno.serve(async (req) => {
     return json({ error: "could not finish upload" }, 500);
   }
   if (!track) return json({ error: "track not found" }, 404);
+  if (track.uploaded) return json({ ok: true });
 
   let size: number | null;
   try {
@@ -43,7 +32,7 @@ Deno.serve(async (req) => {
   if (size === null) return json({ error: "upload missing" }, 409);
 
   if (size !== Number(track.bytes)) {
-    if (!(await discard(track.id, track.r2_key))) return json({ error: "could not finish upload" }, 500);
+    if (!(await discardTrack(track.id, track.r2_key))) return json({ error: "could not finish upload" }, 500);
     return json({ error: "size mismatch" }, 409);
   }
 
@@ -59,14 +48,16 @@ Deno.serve(async (req) => {
     return json({ error: "could not finish upload" }, 500);
   }
   if (Number(total) > Number(limit)) {
-    if (!(await discard(track.id, track.r2_key))) return json({ error: "could not finish upload" }, 500);
+    if (!(await discardTrack(track.id, track.r2_key))) return json({ error: "could not finish upload" }, 500);
     return json({ error: `storage quota reached (${Math.round(Number(limit) / 1073741824)} GB)` }, 413);
   }
 
-  const { error: updErr } = await admin.from("tracks").update({ uploaded: true }).eq("id", track.id);
+  const { data: updated, error: updErr } = await admin.from("tracks")
+    .update({ uploaded: true }).eq("id", track.id).select("id");
   if (updErr) {
     console.error(updErr);
     return json({ error: "could not finish upload" }, 500);
   }
+  if (!updated?.length) return json({ error: "track not found" }, 404);
   return json({ ok: true });
 });

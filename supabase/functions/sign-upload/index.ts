@@ -1,7 +1,7 @@
 // POST { drop_id, title, artist_text?, filename, mime, bytes }
 //  -> { track_id, upload_url }   (presigned PUT, 10 minutes)
-// The app PUTs the file to upload_url, then sets tracks.uploaded = true.
-import { adminClient, cors, json, presign, userClient } from "../_shared/r2.ts";
+// The app PUTs exactly `bytes` bytes to upload_url (the URL is signed for that length), then calls finish-upload.
+import { adminClient, cors, discardTrack, json, presign, userClient } from "../_shared/r2.ts";
 
 const MAX_FILE = 500 * 1024 * 1024;          // 500 MB per file
 const TYPES: Record<string, string> = {
@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "bad JSON" }, 400); }
   const { drop_id, title, artist_text, mime, bytes } = body;
   const ext = mime ? TYPES[mime] : undefined;
-  if (!drop_id || !title || !ext || !bytes || bytes <= 0) return json({ error: "drop_id, title, a supported audio mime and bytes are required" }, 400);
+  if (!drop_id || !title || !ext || typeof bytes !== "number" || !Number.isSafeInteger(bytes) || bytes <= 0) return json({ error: "drop_id, title, a supported audio mime and bytes are required" }, 400);
   if (bytes > MAX_FILE) return json({ error: "file too large (500 MB max)" }, 413);
 
   // RLS: this only finds the drop if the caller owns it.
@@ -30,6 +30,12 @@ Deno.serve(async (req) => {
   if (!drop) return json({ error: "drop not found" }, 404);
 
   const admin = adminClient();
+  const { data: stale, error: staleErr } = await admin.from("tracks")
+    .select("id, r2_key").eq("owner", user.id).eq("uploaded", false)
+    .lt("created_at", new Date(Date.now() - 2 * 3600_000).toISOString()).limit(200);
+  if (staleErr) console.error(staleErr);
+  for (const t of stale ?? []) await discardTrack(t.id, t.r2_key);
+
   const { data: used, error: usedErr } = await admin.rpc("user_bytes", { p_user: user.id });
   if (usedErr) {
     console.error(usedErr);
@@ -54,5 +60,5 @@ Deno.serve(async (req) => {
     return json({ error: "could not start upload" }, 400);
   }
 
-  return json({ track_id: trackId, upload_url: await presign("PUT", key, 600) });
+  return json({ track_id: trackId, upload_url: await presign("PUT", key, 600, bytes) });
 });

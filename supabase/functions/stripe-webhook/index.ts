@@ -10,10 +10,10 @@ type Invoice = {
   lines?: { data: { price?: { recurring?: { interval: string } | null } | null }[] };
 };
 type CheckoutSession = { mode: string; amount_total: number | null };
-type Charge = { amount_refunded: number };
+type Charge = { id: string; amount_refunded: number };
 
 type Kind = "monthly" | "yearly" | "lifetime" | "refund";
-type Sale = { kind: Kind; grossCents: number };
+type Sale = { kind: Kind; grossCents: number; chargeId?: string };
 
 function hex(buffer: ArrayBuffer): string {
   return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -68,8 +68,8 @@ function sale(event: StripeEvent): Sale | "ignored" | "malformed" {
     }
     case "charge.refunded": {
       const charge = event.data.object as Charge;
-      return typeof charge.amount_refunded === "number"
-        ? { kind: "refund", grossCents: -charge.amount_refunded }
+      return typeof charge.id === "string" && charge.id !== "" && Number.isSafeInteger(charge.amount_refunded)
+        ? { kind: "refund", grossCents: -charge.amount_refunded, chargeId: charge.id }
         : "malformed";
     }
     default:
@@ -99,13 +99,24 @@ Deno.serve(async (req) => {
   if (result === "malformed") return json({ error: "bad event" }, 400);
 
   try {
-    const { error } = await adminClient().from("payments").insert({
+    const admin = adminClient();
+    const paidAt = new Date(event.created * 1000).toISOString();
+    if (result.chargeId !== undefined) {
+      const { error } = await admin.rpc("record_charge_refund", {
+        p_charge: result.chargeId,
+        p_refunded_cents: -result.grossCents,
+        p_at: paidAt,
+      });
+      if (error) throw error;
+      return json({ ok: true });
+    }
+    const { error } = await admin.from("payments").insert({
       source: "stripe",
       external_id: event.id,
       kind: result.kind,
       gross_cents: result.grossCents,
       fee_cents: 0,
-      paid_at: new Date(event.created * 1000).toISOString(),
+      paid_at: paidAt,
     });
     if (error?.code === "23505") return json({ ok: true });
     if (error) throw error;
