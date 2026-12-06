@@ -1,9 +1,11 @@
 #!/bin/zsh
-cd "${0:A:h}"
-root=${1:-../AppleMusicReplica}
+root=${${1:-${0:A:h}/../AppleMusicReplica}:A}
+[[ -d $root ]] || { print -r -- "artist-header-one-path: no folder $root"; exit 1 }
 bad=""
 for name in ArtistCatalogView.swift LibraryListsView.swift; do
-  for f in $(find "$root" -name "$name"); do
+  files=(${(f)"$(find "$root" -name "$name")"})
+  (( $#files )) || bad+="$root: no $name found (moved? update this guard)"$'\n'
+  for f in $files; do
     grep -q 'ArtistSectionHeader(' "$f" || bad+="$f: does not use ArtistSectionHeader"$'\n'
     hit=$(grep -n 'size: 22, weight: .bold' "$f")
     [[ -z "$hit" ]] || bad+="$f: hand-built era title: $hit"$'\n'
