@@ -720,13 +720,15 @@ final class OfflineDownloadManager: ObservableObject {
     private nonisolated static let videoIDsCache = Locked<Set<String>?>(nil)
 
     nonisolated static func downloadedMusicVideoIDs() -> Set<String> {
-        if let cached = videoIDsCache.withLock({ $0 }) { return cached }
-        let rows = retiredRows()
-        let built = DownloadedVideos.localIDs(remap: loadRemap(), isVideo: { rows[$0]?.isMusicVideo == true }) {
-            DatabaseStore.localID(URL(fileURLWithPath: $0))
+        videoIDsCache.withLock { slot in
+            if let hit = slot { return hit }
+            let rows = retiredRows()
+            let built = DownloadedVideos.localIDs(remap: loadRemap(), isVideo: { rows[$0]?.isMusicVideo == true }) {
+                DatabaseStore.localID(URL(fileURLWithPath: $0))
+            }
+            slot = built
+            return built
         }
-        videoIDsCache.set(built)
-        return built
     }
 
     private nonisolated static func buildRemap() -> [String: String] {
@@ -973,11 +975,11 @@ final class OfflineDownloadManager: ObservableObject {
     static func latestTrackerVersions(_ items: [MediaItem]) -> [MediaItem] {
         let takes = items.filter(\.isTrackerStream)
         guard !takes.isEmpty else { return items }
-        let winners = Set(winnersWithSongDates(takes, leakForID: [:], fileForID: [:]).map(\.item.id))
+        let winners = Set(winningTakes(takes).map { $0.id })
         return items.filter { !$0.isTrackerStream || winners.contains($0.id) }
     }
 
-    static func winnersWithSongDates(_ items: [MediaItem], leakForID: [String: Date], fileForID: [String: Date]) -> [(item: MediaItem, songDate: Date?)] {
+    static func winningTakes(_ items: [MediaItem]) -> [MediaItem] {
         let kept = items.filter { !isTrashTake($0.title) }
         guard !kept.isEmpty else { return [] }
         var order: [String] = []
@@ -1021,7 +1023,7 @@ final class OfflineDownloadManager: ObservableObject {
                 groupPrefix.append(prefix)
             }
         }
-        var out: [(idx: Int, item: MediaItem, songDate: Date?)] = []
+        var out: [(idx: Int, item: MediaItem)] = []
         for keys in groupKeys {
             var takes: [(item: MediaItem, ver: Int, marked: Bool, idx: Int)] = []
             for key in keys {
@@ -1036,12 +1038,10 @@ final class OfflineDownloadManager: ObservableObject {
                 return $0.idx < $1.idx
             }
             if let win = takes.first(where: { !isSnippetTake($0.item) }) ?? takes.first {
-                let leaks = takes.compactMap({ leakForID[$0.item.id] })
-                let songDate = leaks.min() ?? takes.compactMap({ fileForID[$0.item.id] }).min()
-                out.append((win.idx, win.item, songDate))
+                out.append((win.idx, win.item))
             }
         }
-        return out.sorted { $0.idx < $1.idx }.map { (item: $0.item, songDate: $0.songDate) }
+        return out.sorted { $0.idx < $1.idx }.map { $0.item }
     }
 
     nonisolated static func isSnippetTake(_ item: MediaItem) -> Bool {
@@ -1204,7 +1204,9 @@ final class OfflineDownloadManager: ObservableObject {
             }
             transfers[item.id] = transfer
             defer { if transfers[item.id] == transfer { transfers[item.id] = nil } }
-            let savedURL = try await transfer.value
+            let savedURL = try await withTaskCancellationHandler {
+                try await transfer.value
+            } onCancel: { transfer.cancel() }
 
             var noBackup = URLResourceValues()
             noBackup.isExcludedFromBackup = true
@@ -1298,7 +1300,7 @@ final class OfflineDownloadManager: ObservableObject {
             #if DEBUG
             TouchLog.log("download failed \(item.title) source=\(item.source.isStream ? "stream" : "other") id=\(item.id) error=\(error.localizedDescription) removed=\(Self.isRemovedFromLibrary(item.id))")
             #endif
-            if Self.isRemovedFromLibrary(item.id) {
+            if Self.isRemovedFromLibrary(item.id) || error.isCancellation {
                 clearJobs([item.id])
             } else {
                 setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription))
