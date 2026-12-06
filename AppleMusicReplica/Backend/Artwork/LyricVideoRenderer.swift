@@ -95,10 +95,11 @@ enum LyricVideoRenderer {
         var heldIndex = Int.min
         for index in 0..<frameCount {
             if cancel.isCancelled || Task.isCancelled { stop = "cancelled"; break }
-            while !input.isReadyForMoreMediaData {
-                if cancel.isCancelled || Task.isCancelled { break }
+            while !input.isReadyForMoreMediaData, writer.status == .writing, !cancel.isCancelled, !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 5_000_000)
             }
+            if cancel.isCancelled || Task.isCancelled { stop = "cancelled"; break }
+            guard writer.status == .writing else { stop = "writer-failed:\(writer.error?.localizedDescription ?? "-")"; break }
             let time = Double(index) / Double(fps)
             let stamp = CMTimeMultiply(frameDuration, multiplier: Int32(index))
 
@@ -325,7 +326,8 @@ enum LyricVideoRenderer {
                                             still: CGImage?,
                                             motionFrame: CGImage?,
                                             overlay: CGImage? = nil,
-                                            scrim: CGGradient? = nil) {
+                                            scrim: CGGradient? = nil,
+                                            line: Int? = nil) {
 
         context.translateBy(x: 0, y: size.height)
         context.scaleBy(x: 1, y: -1)
@@ -375,7 +377,7 @@ enum LyricVideoRenderer {
 
         let inset: CGFloat = 91
         let width = size.width - inset * 2
-        guard let index = activeIndex(lines, at: time) else { return }
+        guard let index = line ?? activeIndex(lines, at: time) else { return }
         let current = lines[index]
         let previous = index > 0 ? lines[index - 1] : nil
         let next = index + 1 < lines.count ? lines[index + 1] : nil
@@ -458,7 +460,8 @@ enum LyricVideoRenderer {
                                           space: CGColorSpaceCreateDeviceRGB(),
                                           bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
                                               | CGBitmapInfo.byteOrder32Little.rawValue) else { return false }
-            compose(into: context, time: settled, lines: lines, still: still, motionFrame: nil)
+            compose(into: context, time: settled, lines: lines, still: still, motionFrame: nil,
+                    line: lines.indices.contains(index) ? index : nil)
             return true
         }
         return made ? pixels : nil
@@ -693,10 +696,8 @@ private extension LyricVideoRenderer.Background {
     }
 
     func coverImage() -> CGImage? {
-        guard case .cover(let url) = self, let url else { return nil }
-        if url.isFileURL, let image = UIImage(contentsOfFile: url.path) { return image.cgImage }
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return UIImage(data: data)?.cgImage
+        guard case .cover(let url) = self, let url, url.isFileURL else { return nil }
+        return UIImage(contentsOfFile: url.path)?.cgImage
     }
 }
 
@@ -759,7 +760,8 @@ final class LyricVideoStore {
         .appendingPathComponent("LyricVideo", isDirectory: true)
 
     private var rendering: [String: LyricVideoRenderer.CancellationHandle] = [:]
-    private var sweptMasters = false
+    private var freezing: Set<String> = []
+    private var sweptTracks: Set<String> = []
     private var failedAt: [String: Date] = [:]
     private var coolShort: [String: Date] = [:]
     private init() {}
@@ -784,7 +786,7 @@ final class LyricVideoStore {
             if seg.first == index, seg.first > 0 {
                 let prev = LyricClipRenderer.segment(at: index - 1, lines: lines, duration: track.duration ?? 0)
                 let nextURL = folder.appendingPathComponent(
-                    LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: seg.first))
+                    LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: seg.first, lines: lines))
                 let nextReady = FileManager.default.fileExists(atPath: nextURL.path)
                 if time - lines[index].time < 0.5 || (!nextReady && time < prev.end - 0.5) {
                     seg = prev
@@ -793,7 +795,7 @@ final class LyricVideoStore {
             fileIndex = seg.first
         }
         let clip = folder.appendingPathComponent(
-            LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex))
+            LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex, lines: lines))
         sweepMastersIfNeeded(keeping: track.id)
         servingID = track.id
         ensureClip(track: track, lines: lines, index: index, motion: motion)
@@ -837,13 +839,13 @@ final class LyricVideoStore {
         let bgKey = motion == nil ? "cover" : "motion"
         let index = min(LyricVideoRenderer.activeIndex(lines, at: time) ?? 0, lines.count - 1)
         let url = folder.appendingPathComponent(
-            LyricClipRenderer.frozenName(trackID: track.id, bgKey: bgKey, index: index))
+            LyricClipRenderer.frozenName(trackID: track.id, bgKey: bgKey, index: index, lines: lines))
         guard FileManager.default.fileExists(atPath: url.path) else {
             bakeFrozen(trackID: track.id, bgKey: bgKey, lines: lines,
                        index: index, duration: track.duration ?? 0)
             return nil
         }
-        let id = "lyricvideo.\(track.id).\(bgKey).held\(index)"
+        let id = "lyricvideo.\(track.id).\(bgKey).held\(index).\(LyricClipRenderer.fingerprint(lines))"
         if let last = lastHeld, last.id == id { return last.artwork }
         ArtworkDiary.note("anim provider: held id=\(id) line=\(index)")
         let artwork = Self.makeHeldArtwork(id: id, url: url)
@@ -855,9 +857,10 @@ final class LyricVideoStore {
                     lines: [LyricClipRenderer.Line], index: Int,
                     duration: TimeInterval) {
         guard duration > 1, index < lines.count else { return }
-        let name = LyricClipRenderer.frozenName(trackID: trackID, bgKey: bgKey, index: index)
+        let name = LyricClipRenderer.frozenName(trackID: trackID, bgKey: bgKey, index: index, lines: lines)
         let url = folder.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: url.path) { return }
+        if freezing.contains(name) { return }
         let fileIndex: Int
         let length: TimeInterval
         let lineOffset: TimeInterval
@@ -873,15 +876,25 @@ final class LyricVideoStore {
             lineOffset = lines[index].time - range.start
         }
         let clipURL = folder.appendingPathComponent(
-            LyricClipRenderer.clipName(trackID: trackID, bgKey: bgKey, index: fileIndex))
+            LyricClipRenderer.clipName(trackID: trackID, bgKey: bgKey, index: fileIndex, lines: lines))
         let at = min(length - 0.2, max(0.6, lineOffset + 0.6))
-        guard FileManager.default.fileExists(atPath: clipURL.path),
-              let image = Self.previewFrame(of: clipURL, at: at)?.cgImage else { return }
+        guard FileManager.default.fileExists(atPath: clipURL.path) else { return }
+        freezing.insert(name)
         ArtworkDiary.note("frozen kick \(name)")
         Work.later(.utility) {
-            guard await LyricClipRenderer.freezeFrame(image: image, length: length, to: url) else { return }
-            ArtworkDiary.note("frozen ok \(name)")
-            await MainActor.run { MusicBackend.shared.player.republishNowPlaying() }
+            let image = Self.previewFrame(of: clipURL, at: at)?.cgImage
+            let made: Bool
+            if let image {
+                made = await LyricClipRenderer.freezeFrame(image: image, length: length, to: url)
+            } else {
+                made = false
+            }
+            await MainActor.run {
+                LyricVideoStore.shared.freezing.remove(name)
+                guard made else { return }
+                ArtworkDiary.note("frozen ok \(name)")
+                MusicBackend.shared.player.republishNowPlaying()
+            }
         }
     }
 
@@ -969,14 +982,14 @@ final class LyricVideoStore {
     private static let folderLimit = 200_000_000
 
     private func sweepMastersIfNeeded(keeping trackID: String) {
-        guard !sweptMasters else { return }
-        sweptMasters = true
+        let firstSweep = sweptTracks.isEmpty
+        guard sweptTracks.insert(trackID).inserted else { return }
         let folder = folder
-        let playing = "\(LyricClipRenderer.safe(trackID))-"
+        let kept = [trackID, servingID, preloadID].compactMap { $0 }.map { "\(LyricClipRenderer.safe($0))-" }
         let limit = Self.folderLimit
         Work.later(.utility) {
-            LyricClipRenderer.sweepMasters(in: folder)
-            FolderTrim.trim(folder, limit: limit) { $0.lastPathComponent.hasPrefix(playing) }
+            if firstSweep { LyricClipRenderer.sweepMasters(in: folder) }
+            FolderTrim.trim(folder, limit: limit) { url in kept.contains { url.lastPathComponent.hasPrefix($0) } }
         }
     }
 
@@ -1033,10 +1046,10 @@ final class LyricVideoStore {
         if let cached = stillCache, cached.trackID == track.id, abs(cached.cut - cut) < 0.01 {
             return cached.artwork
         }
-        guard stillsInFlight.insert(track.id).inserted else { return nil }
-        ArtworkDiary.note("still cut requested \(track.id) at \(String(format: "%.1f", cut))")
         let seg = LyricClipRenderer.segment(at: index, lines: lines, duration: track.duration ?? 0)
         guard time >= seg.start - 2 else { return nil }
+        guard stillsInFlight.insert(track.id).inserted else { return nil }
+        ArtworkDiary.note("still cut requested \(track.id) at \(String(format: "%.1f", cut))")
         let clip = clipFile(track: track, at: time, lyrics: lyrics)
         let tid = track.id
         let artURL = track.artworkURL
@@ -1044,7 +1057,7 @@ final class LyricVideoStore {
         Work.later(.utility) {
             let image: UIImage?
             if let clip {
-                image = Self.previewFrame(of: clip, at: 0.5)
+                image = Self.previewFrame(of: clip.url, at: clip.at)
             } else {
                 let jpg = Self.coverFile(trackID: tid, artURL: artURL, in: folder)
                 let still: CGImage? = jpg.flatMap { url in
@@ -1107,7 +1120,7 @@ final class LyricVideoStore {
         let fileIndex = motion == nil
             ? LyricClipRenderer.segment(at: index, lines: lines, duration: duration).first
             : index
-        let name = LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex)
+        let name = LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex, lines: lines)
         let url = folder.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: url.path) { return }
         if rendering[name] != nil { return }
@@ -1151,7 +1164,9 @@ final class LyricVideoStore {
                                                             folder: folder,
                                                             cancel: handle)
             await MainActor.run {
-                LyricVideoStore.shared.rendering[name] = nil
+                if LyricVideoStore.shared.rendering[name] === handle {
+                    LyricVideoStore.shared.rendering[name] = nil
+                }
                 switch result {
                 case .ready:
                     MusicBackend.shared.player.republishNowPlaying()
@@ -1197,20 +1212,28 @@ final class LyricVideoStore {
     }
 
 
-    private func clipFile(track: MediaItem, at time: TimeInterval, lyrics: Lyrics) -> URL? {
+    private func clipFile(track: MediaItem, at time: TimeInterval, lyrics: Lyrics) -> (url: URL, at: TimeInterval)? {
         let lines = LyricVideoRenderer.timeline(lyrics)
         guard !lines.isEmpty else { return nil }
         let motion = motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track))
         let bgKey = motion == nil ? "cover" : "motion"
         let index = min(LyricVideoRenderer.activeIndex(lines, at: time) ?? 0, lines.count - 1)
-        let fileIndex = motion == nil
-            ? LyricClipRenderer.segment(at: index, lines: lines, duration: track.duration ?? 0).first
-            : index
+        let duration = track.duration ?? 0
+        let fileIndex: Int
+        let start: TimeInterval
+        if motion == nil {
+            let seg = LyricClipRenderer.segment(at: index, lines: lines, duration: duration)
+            fileIndex = seg.first
+            start = seg.start
+        } else {
+            fileIndex = index
+            start = LyricClipRenderer.motionLineRange(lines: lines, index: index, duration: duration).start
+        }
         let candidate = folder.appendingPathComponent(
-            LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex))
+            LyricClipRenderer.clipName(trackID: track.id, bgKey: bgKey, index: fileIndex, lines: lines))
         guard FileManager.default.fileExists(atPath: candidate.path),
               LyricVideoRenderer.isPlayableM4V(candidate) else { return nil }
-        return candidate
+        return (candidate, max(0.5, lines[index].time - start + 0.6))
     }
 
     nonisolated private static func previewFrame(of master: URL, at time: TimeInterval) -> UIImage? {

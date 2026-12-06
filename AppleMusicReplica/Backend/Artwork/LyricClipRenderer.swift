@@ -8,8 +8,8 @@ enum LyricClipRenderer {
         case failed
     }
 
-    static func frozenName(trackID: String, bgKey: String, index: Int) -> String {
-        "\(prefix(trackID))\(bgKey)-\(index)-f.m4v"
+    static func frozenName(trackID: String, bgKey: String, index: Int, lines: [Line]) -> String {
+        "\(prefix(trackID))\(fingerprint(lines))-\(bgKey)-\(index)-f.m4v"
     }
     static let size = CGSize(width: 1170, height: 1560)
     static let version = "c9"
@@ -57,8 +57,19 @@ enum LyricClipRenderer {
         return (first, first, t, t + 1)
     }
 
-    nonisolated static func clipName(trackID: String, bgKey: String, index: Int) -> String {
-        "\(prefix(trackID))\(bgKey)-s\(index).m4v"
+    nonisolated static func clipName(trackID: String, bgKey: String, index: Int, lines: [Line]) -> String {
+        "\(prefix(trackID))\(fingerprint(lines))-\(bgKey)-s\(index).m4v"
+    }
+
+    nonisolated static func fingerprint(_ lines: [Line]) -> String {
+        var hash: UInt64 = 0xcbf29ce484222325
+        for line in lines {
+            for byte in "\(line.time)|\(line.text)|\(line.translation ?? "")\n".utf8 {
+                hash ^= UInt64(byte)
+                hash = hash &* 0x100000001b3
+            }
+        }
+        return String(hash, radix: 36)
     }
 
 
@@ -77,13 +88,12 @@ enum LyricClipRenderer {
         let fileIndex = motion == nil
             ? segment(at: index, lines: lines, duration: duration).first
             : index
-        let name = clipName(trackID: trackID, bgKey: bgKey, index: fileIndex)
+        let name = clipName(trackID: trackID, bgKey: bgKey, index: fileIndex, lines: lines)
         let output = folder.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: output.path),
            LyricVideoRenderer.isPlayableM4V(output) { return .ready }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let staging = folder.appendingPathComponent(name.replacingOccurrences(of: ".m4v", with: ".partial.m4v"))
-        try? FileManager.default.removeItem(at: staging)
+        let staging = folder.appendingPathComponent(name.replacingOccurrences(of: ".m4v", with: ".\(UUID().uuidString).partial.m4v"))
 
         let seg = segment(at: index, lines: lines, duration: duration)
         let mrange = motionLineRange(lines: lines, index: index, duration: duration)
@@ -194,23 +204,33 @@ enum LyricClipRenderer {
     /// bakes queue here; cover bakes never touch it.
     private actor MotionGate {
         static let shared = MotionGate()
-        func run<T: Sendable>(_ body: @Sendable () async -> T) async -> T { await body() }
+        private var busy = false
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+
+        func run<T: Sendable>(_ body: @Sendable () async -> T) async -> T {
+            if busy {
+                await withCheckedContinuation { waiting.append($0) }
+            } else {
+                busy = true
+            }
+            let value = await body()
+            if waiting.isEmpty {
+                busy = false
+            } else {
+                waiting.removeFirst().resume()
+            }
+            return value
+        }
     }
 
     private static func withTimeout<T: Sendable>(_ seconds: TimeInterval,
                                                 _ body: @Sendable @escaping () async -> T) async -> T? {
-        await withTaskGroup(of: T?.self, returning: T?.self) { group in
-            group.addTask { await body() }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                return nil
-            }
-            for await value in group {
-                group.cancelAll()
-                return value
-            }
+        let task = Task { await body() }
+        guard let value = await Work.value(of: task, within: .seconds(seconds)) else {
+            task.cancel()
             return nil
         }
+        return value
     }
 
     private static func renderMotion(lines: [Line],
@@ -225,8 +245,9 @@ enum LyricClipRenderer {
         guard !shifted.lines.isEmpty else { return .failed }
         // A wedged reader never returns and never errors — without a watchdog
         // one stuck bake holds the gate (and the song) forever.
-        let outcome = await MotionGate.shared.run {
-            await withTimeout(25) {
+        let outcome = await MotionGate.shared.run { () async -> (url: URL?, hadArt: Bool)? in
+            if cancel.isCancelled { return (url: nil, hadArt: false) }
+            return await withTimeout(25) {
                 await LyricVideoRenderer.render(lyrics: shifted,
                                                 duration: range.end - range.start,
                                                 background: .motion(motion),
