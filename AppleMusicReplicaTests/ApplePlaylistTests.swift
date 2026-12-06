@@ -39,9 +39,11 @@ final class ApplePlaylistTests: XCTestCase {
         XCTAssertEqual(ApplePlaylistStore.parse(page(json), id: "pl.1")?.trackIDs, [])
     }
 
-    func testPageWithoutTitleHasNoTitle() {
+    func testPageWithoutTitleHasNoTitle() throws {
         let json = #"{"data":[{"data":{"sections":["#
             + #"{"id":"track-list - b","items":[{"contentDescriptor":{"kind":"song","identifiers":{"storeAdamID":"1"}}}]}]}}]}"#
-        XCTAssertEqual(ApplePlaylistStore.parse(page(json), id: "pl.1")?.title ?? "row title", "row title")
+        let parsed = try XCTUnwrap(ApplePlaylistStore.parse(page(json), id: "pl.1"))
+        XCTAssertNil(parsed.title)
+        XCTAssertEqual(parsed.trackIDs, ["1"])
     }
 }
