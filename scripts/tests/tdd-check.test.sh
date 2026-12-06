@@ -46,6 +46,8 @@ out=$(check); expect fail "test without red proof" $? "$out" "scripts/tests/b.te
 [[ $(cat $t/.tdd/checked 2>/dev/null) != $(git -C $t rev-parse HEAD) ]] || { print "FAIL: marker advanced past a failure"; fail=1 }
 g commit -q --amend -m "b without proof" -m "Test-edit: reworded only"
 out=$(check); expect pass "Test-edit trailer accepted" $? "$out" "Test-edit"
+chmod -x $t/scripts/tests/b.test.sh; g add -A && g commit -qm "b mode only"
+out=$(check); expect pass "mode-only change needs no red proof" $? "$out"
 
 print fixed-a > $t/src/code.txt
 newtest c fixed-c

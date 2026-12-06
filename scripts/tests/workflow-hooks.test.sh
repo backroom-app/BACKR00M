@@ -40,6 +40,13 @@ out=$(print -r -- '{"tool_input":{"command":"scripts/sign-install.sh"}}' | CLAUD
 [[ $out == *"is on your phone (latest change:"* && $out == *"check list"* ]] || { print -r -- "after-install: missing stamp or check list: $out"; fail=1 }
 out=$(print -r -- '{"tool_input":{"command":"scripts/install-commit.sh"}}' | CLAUDE_PROJECT_DIR=$PWD/.. hooks/after-install.py)
 [[ $out == *"is on your phone (latest change:"* ]] || { print -r -- "after-install: silent after install-commit: $out"; fail=1 }
+head_subj=$(git -C .. log -1 --format=%s)
+for prev in $(git -C .. rev-list --abbrev-commit --skip=1 --max-count=50 HEAD); do
+  subj=$(git -C .. log -1 --format=%s $prev)
+  [[ $subj != $head_subj ]] && break
+done
+out=$(python3 -c 'import json,sys; print(json.dumps({"tool_input":{"command":"scripts/install-commit.sh "+sys.argv[1]},"tool_response":{"stdout":"Installing %s (Dec 1 1:00PM)\n" % sys.argv[1]}}))' $prev | CLAUDE_PROJECT_DIR=$PWD/.. hooks/after-install.py | python3 -c 'import json,sys; print(json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"])')
+[[ $out == *"latest change: $subj)"* ]] || { print -r -- "after-install: named the wrong commit for $prev: $out"; fail=1 }
 out=$(print -r -- '{"tool_input":{"command":"scripts/install-commit.sh","run_in_background":true}}' | CLAUDE_PROJECT_DIR=$PWD/.. hooks/after-install.py)
 [[ $out == *"not on the phone yet"* && $out != *"Build "*"is on your phone (latest change:"* ]] || { print -r -- "after-install: claimed a landed build for an install still running: $out"; fail=1 }
 out=$(print -r -- '{"tool_input":{"command":"ls"}}' | hooks/after-install.py)

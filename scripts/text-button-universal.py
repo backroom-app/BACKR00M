@@ -3,7 +3,7 @@ SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\bMe
 BTN=re.compile(r"(?<![A-Za-z])Button\s*(\(\s*\"|\(\s*action:|\{)")
 TEXT_LABEL=re.compile(r"(\)\s*\{|label:\s*\{)\s*Text\(")
 def clean(line):
-    return re.sub(r'"(?:[^"\\]|\\.)*"','""',line.split('//')[0])
+    return re.sub(r'"(?:[^"\\]|\\.)*"','""',line).split('//')[0]
 def scan(path):
     src=open(path).read().split('\n')
     stack=[]  # (depth_at_open, is_system)
