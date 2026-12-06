@@ -394,6 +394,7 @@ struct LocalAlbumView: View {
                     if let id = song.sourceID { editDraft?.send(id, to: target) }
                 }
             ),
+            libraryPin: LibraryPin(kind: .album, key: currentAlbum.id),
             moreByTitle: "More by \(album.artistName)",
             moreByAlbums: snapshot.moreBy,
             otherVersions: snapshot.otherVersions,
@@ -767,6 +768,7 @@ struct AlbumVersionsPage: View {
                 guard let regular = versions.first else { return }
                 for version in versions.dropFirst() where extras[version.id] == nil {
                     let kept = await AlbumVersions.extras(of: version, beside: regular)
+                    guard !Task.isCancelled else { return }
                     extras[version.id] = Set(kept.map(\.id))
                 }
             }

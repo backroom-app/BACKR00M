@@ -324,35 +324,6 @@ private struct EmptiedFolderAlert: ViewModifier {
     }
 }
 
-// MARK: - Pinned albums
-
-/// Pin state for the album menu. Persisted so "Unpin Album" survives a
-/// relaunch; the Library does not read it yet.
-@MainActor
-final class AlbumPinStore: ObservableObject {
-    static let shared = AlbumPinStore()
-
-    private static let defaultsKey = "amr.pinnedAlbums.v1"
-
-    @Published private(set) var pinned: Set<String> =
-        Set(FileDefaults.shared.stringArray(forKey: AlbumPinStore.defaultsKey) ?? [])
-
-    static func key(title: String, artists: String) -> String {
-        "\(title)|\(artists)"
-    }
-
-    func isPinned(_ key: String) -> Bool { pinned.contains(key) }
-
-    func toggle(_ key: String) {
-        if pinned.contains(key) {
-            pinned.remove(key)
-        } else {
-            pinned.insert(key)
-        }
-        FileDefaults.shared.set(Array(pinned), forKey: Self.defaultsKey)
-    }
-}
-
 // MARK: - shared library-album menu + delete
 
 /// "Delete from Library" row. The icon is a pre-tinted UIImage because menus
