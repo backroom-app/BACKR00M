@@ -9,6 +9,7 @@ enum MusicFolderChange {
         guard let top = inside.first, !appFolders.contains(top) else { return false }
         guard !inside.contains(where: { $0.hasPrefix(".") }) else { return false }
         let ext = url.pathExtension.lowercased()
-        return ext.isEmpty || audio.contains(ext)
+        return ext.isEmpty || audio.contains(ext) || url.hasDirectoryPath
+            || (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
     }
 }
