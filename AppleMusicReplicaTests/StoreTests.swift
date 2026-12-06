@@ -14,7 +14,12 @@ final class StoreTests: XCTestCase {
     }
 
     private func scratch() -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        addTeardownBlock {
+            Work.io.flushBlocking()
+            try? FileManager.default.removeItem(at: folder)
+        }
+        return folder
     }
 
     func testConcurrentValueCallsShareOneLoad() async throws {

@@ -4,7 +4,9 @@ import XCTest
 
 final class SilenceTrimFormatTests: XCTestCase {
     private func scratch(_ ext: String) -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        return url
     }
 
     private func mp3File(frames: Int, title: String) -> Data {
@@ -24,6 +26,7 @@ final class SilenceTrimFormatTests: XCTestCase {
         try FLACFixture.file(silentFrames: 32, loudFrames: 22, comments: ["TITLE=Keep Me"]).write(to: url)
         let before = try await seconds(url)
         let trimmed = try await SilenceTrimmer.trim(url: url, headCut: 2.0, tailCut: 0)
+        addTeardownBlock { try? FileManager.default.removeItem(at: trimmed) }
         let after = try await seconds(trimmed)
         XCTAssertEqual(before - after, 2.0, accuracy: 0.1)
         XCTAssertNotNil(try Data(contentsOf: trimmed).range(of: Data("TITLE=Keep Me".utf8)))
@@ -34,6 +37,7 @@ final class SilenceTrimFormatTests: XCTestCase {
         try mp3File(frames: 115, title: "Keep Me").write(to: url)
         let before = try await seconds(url)
         let trimmed = try await SilenceTrimmer.trim(url: url, headCut: 1.0, tailCut: 0.5)
+        addTeardownBlock { try? FileManager.default.removeItem(at: trimmed) }
         let after = try await seconds(trimmed)
         XCTAssertEqual(before - after, 1.5, accuracy: 0.1)
         XCTAssertNotNil(try Data(contentsOf: trimmed).range(of: Data("Keep Me".utf8)))
