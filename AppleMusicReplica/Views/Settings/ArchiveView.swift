@@ -123,9 +123,11 @@ struct ArchiveView: View {
            })?.artworkURL {
             return art
         }
-        let title = ArchiveTitle.songTitle(fromFileStem: stem).lowercased()
         return libraryAlbums.first { album in
-            album.tracks.contains { $0.title.lowercased() == title }
+            album.tracks.contains {
+                ArchiveTitle.isSameSong(libraryTitle: $0.title, libraryArtist: $0.artistName, fileStem: stem,
+                                        savedTitle: item.title, savedArtist: item.artistName)
+            }
         }?.artworkURL
     }
 
