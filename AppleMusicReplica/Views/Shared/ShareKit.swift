@@ -10,20 +10,17 @@ enum ShareKit {
     // [Any] erases that proof and trips the data-race check at activityItems:).
     static func present(_ items: [any Sendable]) {
         guard !items.isEmpty else { return }
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first
-        guard let root = scene?.keyWindow?.rootViewController else { return }
+        guard var top = UIApplication.shared.appKeyWindow?.rootViewController else { return }
+        while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
         let sheet = UIActivityViewController(
             activityItems: items.map { $0 as Any },
             applicationActivities: nil)
-        // iPad requires a popover anchor; center on the root view.
-        if let view = root.view {
+        if let view = top.view {
             sheet.popoverPresentationController?.sourceView = view
             sheet.popoverPresentationController?.sourceRect =
                 CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
         }
-        root.present(sheet, animated: true)
+        top.present(sheet, animated: true)
     }
 
     /// Share payload for a catalog row: the vendor's own URL when the
