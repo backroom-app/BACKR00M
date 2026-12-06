@@ -23,7 +23,7 @@ final class ArtworkCache {
     }
 
     private func storedPixels(for url: URL) -> Int {
-        ImageStore.shared.largest(.remote(url), .plain)?.pixels ?? 0
+        ImageStore.shared.largestPixels(.remote(url), .plain) ?? 0
     }
 
     func isCached(_ url: URL, minPixels: Int) -> Bool {
