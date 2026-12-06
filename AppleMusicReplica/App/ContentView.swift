@@ -47,7 +47,7 @@ struct ContentView: View {
 
     // LNPopup owns the bar + sheet again (OwnSheet MiniBar reverted —
     // LNPopupBar is the mini player). router.isPopupOpen is the sheet state.
-    @State private var barArt: UIImage?
+    @State private var barArt: [String: UIImage] = [:]
     // ANIMATION SPEC: shared open/dismiss progress — drives the bar-content
     // blanking here and (via the controller) the art morph.
     // NOT observed: `progress` publishes every frame of a flight, and observing the
@@ -179,12 +179,6 @@ struct ContentView: View {
         .modifier(NativeMiniPlayerAccessory(enabled: NowPlayingHost.current == .native && player.currentTrack != nil,
                                             player: player, skipGate: skipGate))
         .modifier(NowPlayingHostMount(host: NowPlayingHost.current, player: player, skipGate: skipGate))
-        // Sign-in email link (backroom://auth-callback#access_token=…).
-        .onOpenURL { url in
-            guard url.scheme == "backroom" else { return }
-            router.tab = .create
-            CreateService.shared.handleCallback(url)
-        }
         .tint(ModSettings.accent)
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
@@ -246,6 +240,7 @@ struct ContentView: View {
             // change anyway): a transient remote blip must not blank the bar
             // for the whole song — the views keep retrying too. The URL is
             // re-read per attempt so a mid-flight repair still lands.
+            guard let trackID = player.currentTrack?.id else { barArt = [:]; return }
             var loaded: UIImage? = nil
             var attempt = 0
             while loaded == nil, attempt < 20, !Task.isCancelled {
@@ -266,9 +261,21 @@ struct ContentView: View {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
             }
             guard !Task.isCancelled else { return }
-            barArt = loaded
+            let state = LibraryState.shared
+            let neighbours = [state.queuePosition + 1, state.queuePosition - 1]
+                .filter { state.queue.indices.contains($0) }
+                .compactMap { state.song(state.queue[$0]) }
+            var art = barArt.filter { entry in neighbours.contains { $0.id == entry.key } }
+            art[trackID] = loaded
+            barArt = art
             if loaded == nil, let url = player.currentTrack?.artworkURL {
                 NSLog("[AMR] bar art missing for %@", url.lastPathComponent)
+            }
+            for song in neighbours where barArt[song.id] == nil {
+                guard !Task.isCancelled else { return }
+                guard let image = await ArtworkLoader.barImage(from: song.artworkURL) else { continue }
+                guard !Task.isCancelled else { return }
+                barArt[song.id] = image
             }
         }
         // Download success haptic — ONLY when the Library tab is actually
@@ -361,7 +368,7 @@ struct ContentView: View {
                     // mid-relayout y=-20 capture is impossible now.
                     let iv = bar.imageView
                     let frame = iv.convert(iv.bounds, to: nil)
-                    return (frame, barArt)
+                    return (frame, player.currentTrack.flatMap { barArt[$0.id] })
                 }
                 // The BAR view itself, for the chrome choreography: mid-flight
                 // the bar hides (it sits above the blur in the framework's
@@ -495,12 +502,12 @@ struct ContentView: View {
         // text just blanks for the whole open-transition window.
         let blank = transitioning && !dismissing
         // Missing audio: placeholder art, no artist, title "Now Playing".
-        let missing = player.isTrackMissing(track)
+        let missing = track.id == player.currentTrack?.id && player.isTrackMissing(track)
         return PopupItem(
             id: track.id,
             title: blank ? "" : (missing ? "Now Playing" : track.title),
             subtitle: blank ? "" : (missing ? "" : Self.subtitle(for: track)),
-            image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt ?? ArtworkLoader.barPlaceholder)),
+            image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt[track.id] ?? ArtworkLoader.barPlaceholder)),
             progress: player.duration > 0 ? Float(player.clock.time / player.duration) : 0
         ) {
             PopupBarTransport(minimized: minimizationWatch, player: player)
