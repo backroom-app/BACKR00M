@@ -104,7 +104,8 @@ this.
 | File | LOC | What it is |
 |---|---|---|
 | `LibraryScanner.swift` | 444 | Walks the media directory and reads tags. |
-| `DatabaseStore.swift` | 185 | `Library Database.json` — the scan result, plus missing-track detection. |
+| `DatabaseStore.swift` | 667 | `Library Database.json` — the scan result, plus missing-track detection. |
+| `OfflineDownloadManager.swift` | 985 | Offline downloads: `OfflineDownloadManager`, `DownloadDestination`, `BatchStatusLines`. |
 | `MediaLibrary.swift` | 342 | The observable library: albums, artists, songs; `LocalAlbum`; canonical album ordering (disc → track → title) because the raw scan order was scrambled. |
 | `ArtworkStore.swift` | 601 | Find/replace/regenerate album artwork inside the user's files, including `ArtworkStore.AlbumArtworkOptions`. |
 | `FavoritesStore.swift` | 30 | Starred tracks. |
@@ -169,18 +170,20 @@ this.
 
 | File | LOC | What it is |
 |---|---|---|
-| `AlbumDetailView.swift` | 812 | The traced album screen (toolbar chevron + ⋯, 254 pt art, title/artists/genre·year), plus row menus (`AlbumMenuAction`). |
+| `AlbumDetailView.swift` | 1751 | The traced album screen (toolbar chevron + ⋯, 254 pt art, title/artists/genre·year). |
+| `AlbumSongRow.swift`, `AlbumDetailPieces.swift`, `AlbumRowDownloads.swift`, `AlbumBackdrop.swift`, `AlbumLight.swift`, `AlbumDrawClock.swift`, `AlbumEditPieces.swift` | 364, 189, 116, 200, 175, 168, 55 | Its pieces: song rows and footer; description, quality popover and row menus (`AlbumMenuAction`); row download accessories; the blurred and per-disc backdrop; light layout and row rules; draw timing; edit-mode helpers. |
 | `AlbumPresentation.swift` | 146 | Adapts a `LocalAlbum` or `OnlineAlbum` into one presentation type so the traced album screen can draw either. |
 | `HomeExploreView.swift` | 215 | Home tab: the ArtistGrid artist grid. |
 | `ArtistCatalogView.swift` | 1054 | One artist's tracker page. Its row rules are `Backend/Tracker/TrackerRules.swift`. |
 | `LibraryListsView.swift` | 305 | Library drill-downs: songs, artists, albums, and `LibraryAlbumCell`. |
 | `LibraryView.swift` | 504 | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
-| `RadioView.swift` | 978 | Stats tab (`RadioView`), its toolbar state objects, page swipe and page dots. |
+| `RadioView.swift` | 771 | Stats tab (`RadioView`) and its toolbar state objects. Its page swipe is `HorizontalPageSwipe.swift`, its page dots `StatsPageDots.swift`. |
 | `SearchView.swift` | 1047 | **`SearchView`** (landing genre grid, suggestions, results, scope switcher, the search field). |
 | `FavoritesView.swift` | 96 | Favorited songs as an album-style page. |
 | `ShareKit.swift`, `NativeDotsMenu.swift` | 46, 96 | Share sheet from menu actions; the UIKit three-dot menu button. |
-| `NowPlayingView.swift` | 1470 | The Now Playing screen: art, transport, lyrics, queue hooks, `AnimatedArtworkBackground`. |
-| `QueueListView.swift` | 1231 | Now Playing's queue/history overlay: `QueueTab`, `QueueHeaderOverlay`, `ListFadeMask`. |
+| `NowPlayingView.swift` | 1540 | The Now Playing screen: art, transport, lyrics, queue hooks. |
+| `NowPlayingProgressBars.swift`, `MarqueeText.swift`, `PressStyles.swift`, `AirPlayRoutePicker.swift`, `AnimatedArtworkBackground.swift`, `TrackDestination.swift` | 424, 106, 54, 40, 44, 60 | Its pieces: playback and waveform bars, scrolling title text, button press styles, the AirPlay button, the animated background, Go to Album / Artist targets. |
+| `QueueListView.swift` | 554 | Now Playing's queue/history overlay: `QueueTab`, `QueueHeaderOverlay`. The Up Next rows are `UpNextList.swift`, the edge fade `ListFadeMask.swift`. |
 | `LyricsPane.swift` | 860 | The lyrics pane of that overlay, its popovers and the attach-lyrics sheet. |
 | `PlaylistsView.swift` | 378 | Playlists list/detail, `MosaicArtworkView`, `AddToPlaylistSheet`. |
 | `OnlineAlbumView.swift` | 158 | Catalog album screen (thin wrapper over the traced album view). |
@@ -203,7 +206,7 @@ this.
 | `NativeMorphDriver.swift` | 248 | Drives the artwork morph off LNPopup's own animator instead of the per-tick follower (the "tick-free art morph" spike). |
 | `LNPopupSkipInstaller.swift` | 225 | Swipe-to-skip gestures on the popup bar: `SkipSwipeAnchor`, `SkipDragRecognizer`, `LNPopupSkipGate`, `SwipePreview`. |
 | `PanacheDirect.swift` | 189 | Loads **Apple's own** `Panache.metallib` and renders it unmodified through a 688-byte uniform block (`PanacheField`, `PanacheUniformBuffer`). The golden rule: run Apple's bytes, never transcribe them. |
-| `BackdropEngine.swift` | 2744 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate), `BackdropTextureStore`, `AppleBackdropView`, and `BackdropTuning` / `BackdropTimingFunction`. |
+| `BackdropEngine.swift` | 1871 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate) and `BackdropTextureStore`. `AppleBackdropView`, `BackdropTuning` and `BackdropTimingFunction` have their own files. |
 | `BackdropShaders.metal` | 693 | The Metal shaders for that engine. |
 
 ### `Views/Vitrine/`
