@@ -9,7 +9,6 @@ final class ModuleEngine {
     static let shared = ModuleEngine()
 
     private var moduleObjects: [String: JSValue] = [:]
-    private var contexts: [String: JSContext] = [:]
 
     @MainActor fileprivate final class ModuleRuntime {
         var prefix: String?
@@ -75,12 +74,20 @@ final class ModuleEngine {
         }
         context.setObject(log, forKeyedSubscript: "__nativeLog" as NSString)
 
-        let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { urlString, optsJSON, callback in
+        let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak namespace] urlString, optsJSON, callback in
             let callbackBox = JSValueBox(callback)
             guard let url = Self.webURL(urlString) else {
                 DispatchQueue.main.async {
                     callbackBox.value.call(withArguments: [
                         "fetch: only http(s) URLs are allowed" as NSString, NSNull(),
+                    ])
+                }
+                return
+            }
+            guard namespace?.isStopped == false else {
+                DispatchQueue.main.async {
+                    callbackBox.value.call(withArguments: [
+                        "fetch: the module was removed" as NSString, NSNull(),
                     ])
                 }
                 return
@@ -104,7 +111,7 @@ final class ModuleEngine {
         let defaults = self.defaults
         func storage(_ key: String, _ callback: JSValue, _ work: (String) -> [Any]) {
             let callbackBox = JSValueBox(callback)
-            guard let prefix = namespace.prefix else {
+            guard let prefix = namespace.prefix, !namespace.isStopped else {
                 DispatchQueue.main.async {
                     callbackBox.value.call(withArguments: ["AsyncStorage: module not loaded yet" as NSString, NSNull()])
                 }
@@ -210,7 +217,7 @@ final class ModuleEngine {
         """
         let nativeRandom: @convention(block) (Int) -> String = { count in
             var bytes = [UInt8](repeating: 0, count: max(0, min(count, 65536)))
-            _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+            guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else { return "" }
             return Data(bytes).base64EncodedString()
         }
         context.setObject(nativeRandom, forKeyedSubscript: "__nativeRandom" as NSString)
@@ -318,7 +325,6 @@ final class ModuleEngine {
     struct Prepared {
         let info: ModuleInfo
         fileprivate let object: JSValue
-        fileprivate let context: JSContext
         fileprivate let runtime: ModuleRuntime
     }
 
@@ -332,7 +338,6 @@ final class ModuleEngine {
         let origin = SHA256.hash(data: Data(module.info.sourceURL.absoluteString.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
         module.runtime.prefix = "\(moduleID)@\(origin)."
         moduleObjects[moduleID] = module.object
-        contexts[moduleID] = module.context
         runtimes.updateValue(module.runtime, forKey: moduleID)?.stop()
         return module.info
     }
@@ -413,7 +418,7 @@ final class ModuleEngine {
             sourceURL: sourceURL,
             settings: Self.settings(from: result.objectForKeyedSubscript("settings"))
         )
-        return Prepared(info: info, object: result, context: context, runtime: namespace)
+        return Prepared(info: info, object: result, runtime: namespace)
     }
 
     private static func capabilities(of object: JSValue) -> [String] {
@@ -438,8 +443,11 @@ final class ModuleEngine {
 
     func remove(moduleID: String) {
         moduleObjects[moduleID] = nil
-        contexts[moduleID] = nil
         runtimes.removeValue(forKey: moduleID)?.stop()
+        let stored = Self.storagePrefix + moduleID + "@"
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(stored) {
+            defaults.removeObject(forKey: key)
+        }
     }
 
     func isInstalled(_ moduleID: String) -> Bool {
@@ -465,12 +473,14 @@ final class ModuleEngine {
         )
     }
 
-    private func awaitJS(_ method: JSValue, args: [Any]) async throws -> JSValue {
+    private func awaitJS(_ method: JSValue, args: [Any], runtime: ModuleRuntime?) async throws -> JSValue {
+        runtime?.lastException = nil
         guard let promise = method.call(withArguments: args) else {
             throw ModuleError.callFailed("method returned nothing")
         }
-        guard !promise.isUndefined else {
-            throw ModuleError.callFailed("method returned undefined")
+        if promise.isUndefined {
+            if let thrown = runtime?.lastException { throw ModuleError.callFailed(thrown) }
+            return promise
         }
         if !promise.isObject || promise.objectForKeyedSubscript("then").isUndefined {
             return promise
@@ -515,7 +525,7 @@ final class ModuleEngine {
         guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
             throw ModuleError.methodMissing(name)
         }
-        return try await awaitJS(method, args: args + [callContext(moduleID)])
+        return try await awaitJS(method, args: args + [callContext(moduleID)], runtime: runtimes[moduleID])
     }
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
@@ -640,12 +650,6 @@ final class ModuleEngine {
                            duration: seconds, artworkURL: artwork)
     }
 
-    /// YouTube Music Direct returns w60/w120 googleusercontent thumbs
-    /// (60pt is visibly blurry on a 390pt phone). The same CDN serves
-    /// w544 for free — verified 200 with identical path — so rewrite here
-    /// once so every UI (list + Now Playing + lock screen) gets the
-    /// high-res without touching each module's JS. Also upscales
-    /// i.ytimg.com hqdefault -> maxresdefault.
     private static func upscaledArtworkURL(from string: String) -> URL? {
         var s = string.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty else { return nil }
@@ -654,13 +658,6 @@ final class ModuleEngine {
             s = s.replacingOccurrences(of: #"=s\d+"#, with: "=s544", options: .regularExpression)
             s = s.replacingOccurrences(of: "w60-h60", with: "w544-h544")
             s = s.replacingOccurrences(of: "w120-h120", with: "w544-h544")
-        }
-        if s.contains("ytimg.com") || s.contains("i.ytimg") {
-            s = s.replacingOccurrences(of: "hqdefault", with: "maxresdefault")
-            s = s.replacingOccurrences(of: "mqdefault", with: "maxresdefault")
-            if s.contains("maxresdefault") == false, s.contains("sddefault") {
-                s = s.replacingOccurrences(of: "sddefault", with: "maxresdefault")
-            }
         }
         return URL(string: s)
     }

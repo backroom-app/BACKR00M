@@ -67,18 +67,25 @@ extension ModuleEngine {
     };
   }
   if (!G.TextDecoder) {
-    G.TextDecoder = function () { this.encoding = 'utf-8'; };
+    G.TextDecoder = function (label, options) { this.encoding = 'utf-8'; this.fatal = !!(options && options.fatal); };
     G.TextDecoder.prototype.decode = function (input) {
       if (!input) return '';
       var b = input instanceof ArrayBuffer ? new Uint8Array(input)
         : new Uint8Array(input.buffer || input, input.byteOffset || 0, input.byteLength === undefined ? input.length : input.byteLength);
-      var out = '', i = 0;
+      var fatal = this.fatal, out = '', i = 0;
       while (i < b.length) {
-        var c = b[i++], cp;
-        if (c < 0x80) cp = c;
-        else if (c < 0xe0) cp = ((c & 31) << 6) | (b[i++] & 63);
-        else if (c < 0xf0) cp = ((c & 15) << 12) | ((b[i++] & 63) << 6) | (b[i++] & 63);
-        else cp = ((c & 7) << 18) | ((b[i++] & 63) << 12) | ((b[i++] & 63) << 6) | (b[i++] & 63);
+        var c = b[i++], need, cp, min;
+        if (c < 0x80) { out += String.fromCharCode(c); continue; }
+        if (c >= 0xc2 && c < 0xe0) { need = 1; cp = c & 31; min = 0x80; }
+        else if (c >= 0xe0 && c < 0xf0) { need = 2; cp = c & 15; min = 0x800; }
+        else if (c >= 0xf0 && c < 0xf5) { need = 3; cp = c & 7; min = 0x10000; }
+        else { need = -1; }
+        while (need > 0 && i < b.length && (b[i] & 0xc0) === 0x80) { cp = (cp << 6) | (b[i++] & 63); need--; }
+        if (need !== 0 || cp < min || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+          if (fatal) throw new TypeError('The encoded data was not valid utf-8.');
+          out += '\ufffd';
+          continue;
+        }
         out += String.fromCodePoint(cp);
       }
       return out;
@@ -326,7 +333,9 @@ extension ModuleEngine {
   // ---- crypto ----
   var cryptoObj = G.crypto || {};
   cryptoObj.getRandomValues = cryptoObj.getRandomValues || function (arr) {
+    if (arr.byteLength > 65536) { var quota = new Error('getRandomValues: at most 65536 bytes at a time.'); quota.name = 'QuotaExceededError'; throw quota; }
     var bytes = b64ToBytes(__nativeRandom(arr.byteLength));
+    if (bytes.length !== arr.byteLength) throw new Error('getRandomValues: no random bytes available.');
     new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength).set(bytes);
     return arr;
   };
