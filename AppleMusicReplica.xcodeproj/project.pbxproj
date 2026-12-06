@@ -229,6 +229,9 @@
 		830DB3C4645749FAC4280600 /* LibraryAlbumIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B132E2A5F7D17AD13C0C3FC0 /* LibraryAlbumIndexTests.swift */; };
 		845CE0C47025EA5F5B0A056C /* AnimatedCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833882C565A01A4ABC9EC43F /* AnimatedCover.swift */; };
 		84628ED8AEEBA9865FBCB5A5 /* AlbumZoomPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE3C69A05E54F88E4388F45 /* AlbumZoomPush.swift */; };
+		181826E1AAEDE601FA151ABB /* AlbumPageLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE5270E64319F857D0708D2 /* AlbumPageLink.swift */; };
+		7D6A5E1703FC49BE2E06F618 /* ZoomCoverHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD0A7FEFAE0DF0C2DF06F7B /* ZoomCoverHost.swift */; };
+		927D88E868A6F81057D60DE2 /* AlbumPageHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C20E89ADA8B71056C9CF249 /* AlbumPageHost.swift */; };
 		849E38973DF04978B4FB704D /* MCUIMetadataAccessoryID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960B0763B6509729138A41B2 /* MCUIMetadataAccessoryID.swift */; };
 		84DABE42180B0A5E2325CDF4 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3F49CC647EA98E946570D4 /* FavoritesStore.swift */; };
 		856C5FC3DB24BB81D442284F /* ScanQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9C4C396C28873CCA190E8D /* ScanQueue.swift */; };
@@ -270,6 +273,9 @@
 		95933D08748CC48EE101966F /* LyricVideoRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 703878CBD643546E26A1D440 /* LyricVideoRenderer.swift */; };
 		9595FD7F2938A59BF08BFC1D /* MCUIMiniPlayerAccessoryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D3BEF0ECEEEEFCAB5C44D2 /* MCUIMiniPlayerAccessoryItem.swift */; };
 		96746C849EE869B2A13A1F0A /* BackdropEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43075121531656EF8637ADD /* BackdropEngine.swift */; };
+		58780A44ED7AD31DF8D9D138 /* AppleBackdropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8D69EAB9DA8D7D65B2A1D6 /* AppleBackdropView.swift */; };
+		057189CF4F7B26DAB8577B97 /* BackdropTimingFunction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDCD080546228465C05526E2 /* BackdropTimingFunction.swift */; };
+		63FE61D514BFB8AE483870B7 /* BackdropTuning.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F2B9318BFD03C7FB1EE630 /* BackdropTuning.swift */; };
 		9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1429E13B6B6AA5F93E8433E6 /* TrackerRules.swift */; };
 		978E7F786BDAA12C7D7945CF /* MCUIHostedViewControllerContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B659FF7D85785E7C996AE303 /* MCUIHostedViewControllerContainer.swift */; };
 		98D53637F92FC55BFFFBA5B7 /* StorageBreakdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FAC015132B4B554BD820223 /* StorageBreakdown.swift */; };
@@ -604,6 +610,9 @@
 		4A9C4C396C28873CCA190E8D /* ScanQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanQueue.swift; sourceTree = "<group>"; };
 		4AD192D62FEA3867876075A3 /* ListenClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenClockTests.swift; sourceTree = "<group>"; };
 		4AE3C69A05E54F88E4388F45 /* AlbumZoomPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumZoomPush.swift; sourceTree = "<group>"; };
+		CCE5270E64319F857D0708D2 /* AlbumPageLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPageLink.swift; sourceTree = "<group>"; };
+		8FD0A7FEFAE0DF0C2DF06F7B /* ZoomCoverHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomCoverHost.swift; sourceTree = "<group>"; };
+		5C20E89ADA8B71056C9CF249 /* AlbumPageHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPageHost.swift; sourceTree = "<group>"; };
 		4B8FCA1A6FDBC975A7290350 /* LocalSearchIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSearchIndex.swift; sourceTree = "<group>"; };
 		4C376132256909F1DDEE6C71 /* LatestVersionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestVersionTests.swift; sourceTree = "<group>"; };
 		4CEDAA49E619EB4F23B8E1C4 /* LyricsParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParsingTests.swift; sourceTree = "<group>"; };
@@ -772,6 +781,9 @@
 		B36954AB70B0F39165175433 /* BackroomAccessories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackroomAccessories.swift; sourceTree = "<group>"; };
 		B3CA1C5425B3CD001D0EC6AB /* LibraryFirstScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFirstScreenTests.swift; sourceTree = "<group>"; };
 		B43075121531656EF8637ADD /* BackdropEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropEngine.swift; sourceTree = "<group>"; };
+		AA8D69EAB9DA8D7D65B2A1D6 /* AppleBackdropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleBackdropView.swift; sourceTree = "<group>"; };
+		CDCD080546228465C05526E2 /* BackdropTimingFunction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropTimingFunction.swift; sourceTree = "<group>"; };
+		B6F2B9318BFD03C7FB1EE630 /* BackdropTuning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropTuning.swift; sourceTree = "<group>"; };
 		B51D521E3F50F33F661479F0 /* TTMLParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTMLParserTests.swift; sourceTree = "<group>"; };
 		B5A28BCA843AD94F6955C956 /* AMRPrivateUIKit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AMRPrivateUIKit.h; sourceTree = "<group>"; };
 		B5B959DA6EF07D1E2B68FFF5 /* SocialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialView.swift; sourceTree = "<group>"; };
@@ -1060,6 +1072,9 @@
 			children = (
 				9AB5EDA38D3FF939BFC437B5 /* BackdropBlurMask.swift */,
 				B43075121531656EF8637ADD /* BackdropEngine.swift */,
+				AA8D69EAB9DA8D7D65B2A1D6 /* AppleBackdropView.swift */,
+				CDCD080546228465C05526E2 /* BackdropTimingFunction.swift */,
+				B6F2B9318BFD03C7FB1EE630 /* BackdropTuning.swift */,
 				E8007D1365DAAFEE4518E561 /* BackdropLUT.swift */,
 				6048F495C2507406ED6F7105 /* BackdropShaders.metal */,
 				9E922C0BDE7FA40E1A373D3C /* LNPopupSkipInstaller.swift */,
@@ -1360,6 +1375,9 @@
 				3135D87A3C5AD568A20386FB /* AlbumMergerView.swift */,
 				9DF6509047CFC76546661E1E /* AlbumPresentation.swift */,
 				4AE3C69A05E54F88E4388F45 /* AlbumZoomPush.swift */,
+				CCE5270E64319F857D0708D2 /* AlbumPageLink.swift */,
+				8FD0A7FEFAE0DF0C2DF06F7B /* ZoomCoverHost.swift */,
+				5C20E89ADA8B71056C9CF249 /* AlbumPageHost.swift */,
 				CBEAF677334D9B769EA3FDEB /* LocalAlbumView.swift */,
 				91A62E09A70F4F3161E7280A /* OnlineAlbumView.swift */,
 				E62E1826D11C791EFD91BFCD /* SongVideoSwitch.swift */,
@@ -1926,6 +1944,9 @@
 				406746EADB36A478F4D8F13D /* AlbumQuality.swift in Sources */,
 				D824F362058C5B55C747FD5E /* AlbumVersions.swift in Sources */,
 				84628ED8AEEBA9865FBCB5A5 /* AlbumZoomPush.swift in Sources */,
+				181826E1AAEDE601FA151ABB /* AlbumPageLink.swift in Sources */,
+				7D6A5E1703FC49BE2E06F618 /* ZoomCoverHost.swift in Sources */,
+				927D88E868A6F81057D60DE2 /* AlbumPageHost.swift in Sources */,
 				52F82F1463F6F858B1CA0557 /* AnimatedArtworkService.swift in Sources */,
 				845CE0C47025EA5F5B0A056C /* AnimatedCover.swift in Sources */,
 				FFAAE86EB67824D4DD83F927 /* AppDataRegistry.swift in Sources */,
@@ -1954,6 +1975,9 @@
 				B99A78543DEE5A718CF16A74 /* AutoLibraryDownloader.swift in Sources */,
 				F0FF226C42D3B5F82680BB33 /* BackdropBlurMask.swift in Sources */,
 				96746C849EE869B2A13A1F0A /* BackdropEngine.swift in Sources */,
+				58780A44ED7AD31DF8D9D138 /* AppleBackdropView.swift in Sources */,
+				057189CF4F7B26DAB8577B97 /* BackdropTimingFunction.swift in Sources */,
+				63FE61D514BFB8AE483870B7 /* BackdropTuning.swift in Sources */,
 				8CC656CA3AF38B75DB7C5895 /* BackdropLUT.swift in Sources */,
 				CB51516AB593A4034548CA0E /* BackdropShaders.metal in Sources */,
 				C907D47CC0A688C237E74C31 /* BackendSettingsView.swift in Sources */,
