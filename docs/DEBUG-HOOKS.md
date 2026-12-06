@@ -26,7 +26,7 @@ environment (prefix stripped). Use that for the `AMR_*` hooks:
 
 Launch ARGUMENTS (`-AMR-...`) go after the bundle id. `devicectl` has been
 seen to swallow a leading-dash argument as one of its own options (see the note
-at `bleedReferenceFill` in BackdropEngine.swift), so prefer the environment
+at `bleedReferenceFill` in BackdropTuning.swift), so prefer the environment
 form where one exists (that is why `AMR_AUTOALBUM` exists). Otherwise try them
 after a `--` separator (not verified here), or set them in the Xcode scheme:
 
@@ -62,7 +62,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_SAMPLE_DUPLICATES=1`, or a file `Documents/sample-duplicates-flag.txt` | Fills the Duplicate Finder (launch sheet, Queue › Duplicates, swipe review) with 3 sample songs saved 2 or 3 times. Keep Selected / Keep Best / swipes only remove the samples; no file is touched. Delete the flag file to go back to real duplicates. | Backend/Local/DuplicateLibrary.swift |
 | `AMR_RESET_TIPS=1` | Resets TipKit so every tip shows again. | Views/Tips.swift |
 | `AMR_ZOOM_OPEN=1` | A/B switch for the alternative zoom-open choreography. Also `defaults write <bundle> zoomOpen -bool YES`. | Views/NativeMorphDriver.swift |
-| `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. | Views/BackdropEngine.swift |
+| `AMR_BLEED_REFERENCE_FILL=1` | Draws black in place of the backdrop, to isolate the artwork bleed in a capture. | Views/NowPlaying/BackdropTuning.swift |
 
 ## Launch arguments
 
