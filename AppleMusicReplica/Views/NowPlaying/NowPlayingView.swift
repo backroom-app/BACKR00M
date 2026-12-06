@@ -184,16 +184,10 @@ struct NowPlayingView: View {
     // swapped inside a withAnimation when the incoming track actually lands.
     @State private var shownTitle = ""
     @State private var shownArtists = ""
-    /// Which edge the INCOMING text slides in from (nil = plain crossfade,
-    /// used for button/auto track changes).
-    @State private var swapEdge: Edge?
     // ---- deterministic drag render state (skip pan) ----
     /// Current (shown) text layer's offset while the finger drags — rides
     /// the finger, rubber-banded past ~200pt.
     @State private var oldSlide: CGFloat = 0
-    /// Incoming text layer's offset — fully out until armed, half-in at the
-    /// haptic point, centered at 2x the arm distance.
-    @State private var newSlide: CGFloat = 0
     /// Frozen preview for the commit pose: the card MUST NOT read live
     /// previews — advance() moves queuePosition synchronously at release,
     /// so live previews recompute to next-next and the parked card shows a
@@ -201,6 +195,7 @@ struct NowPlayingView: View {
     @State private var commitPreview: SwipePreview? = nil
     /// True once a commit fires until the settle finishes and gate resets.
     @State private var commitInFlight = false
+    @State private var commitSerial = 0
     /// True while a cancelled release GLIDES home (keeps the drag layers
     /// mounted so the spring actually slides; without it the branch swap
     /// crossfades the text instead).
@@ -221,16 +216,6 @@ struct NowPlayingView: View {
     /// animation is what triggers the crossfade/slide.
     private var shownTextKey: String {
         "\(shownTitle)|\(shownArtists)"
-    }
-
-    private var textTransition: AnyTransition {
-        if let edge = swapEdge {
-            return .asymmetric(
-                insertion: .move(edge: edge).combined(with: .opacity),
-                removal: .move(edge: edge == .trailing ? .leading : .trailing).combined(with: .opacity)
-            )
-        }
-        return .opacity
     }
 
     private var songFavorited: Bool {
@@ -737,18 +722,14 @@ struct NowPlayingView: View {
                     // Apple's secondary controls ADD a fixed brightness to whatever is behind them
                     // Additive (plusLighter), like every translucent Now Playing control.
                     let artistWidth = Self.textWidth(shownArtists, size: 19.85, weight: .regular)
-                    // A name that fits is drawn by the menu button itself (so it lifts like the
-                    // 3-dot when the menu opens); a scrolling one stays with the marquee.
                     // Always the SwiftUI marquee (additive like every other
                     // translucent control). The UIKit button's own label never
                     // rendered its plusL filter, so the artist alone stayed
                     // plain; the button is now only the tap target.
-                    let artistInButton = false
                     MarqueeText(text: shownArtists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                 restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
                         .frame(height: 22.377, alignment: .top)
                         .blendMode(.plusLighter)
-                        .opacity(artistInButton ? 0 : 1)
                         // Tip anchored to the NAME's width (the marquee's frame is the whole
                         // 240pt window, so the arrow missed the middle of short names).
                         .overlay(alignment: .topLeading) {
@@ -759,9 +740,7 @@ struct NowPlayingView: View {
                         }
                         // Tap the artist: Apple's Go to Album / Go to Artist menu. Covers the text only.
                         .overlay(alignment: .topLeading) {
-                            TapMenuButton(children: artistMenuRows,
-                                          text: artistInButton ? shownArtists : nil,
-                                          fontSize: 19.85, whiteAlpha: 0.45)
+                            TapMenuButton(children: artistMenuRows)
                                 .frame(width: min(artistWidth, 240.33))
                                 .simultaneousGesture(TapGesture().onEnded {
                                     ArtistMenuTip().invalidate(reason: .actionPerformed)
@@ -808,7 +787,7 @@ struct NowPlayingView: View {
                 // Drag layers ride as an overlay on the base text.
                 baseTitleColumn
                 .id(shownTextKey)
-                .transition(textTransition)
+                .transition(.opacity)
                 .offset(x: dragMode ? oldSlide : 0)
                 .frame(width: Self.textWindowWidth, alignment: .leading)
                 // Incoming card: mounts once a direction arms (or stays through
@@ -1213,7 +1192,6 @@ struct NowPlayingView: View {
     }
 
     var body: some View {
-        let _ = nativeMorph.map { print("[AMR][npdbg] body active=\(nativeMorphActive) style=\($0.state.style) land=\(isLandscapeNP) vSize=\(String(describing: vSize))") }
         Group {
             if isLandscapeNP { landscapeStack } else { portraitStack }
         }
@@ -1242,7 +1220,11 @@ struct NowPlayingView: View {
                     albumTitle: album, artist: track.albumArtistName ?? track.artistName, type: "tall",
                     storeID: track.appleStoreID)
             }
-            guard !Task.isCancelled, found != tallCoverURL else { return }
+            guard !Task.isCancelled else { return }
+            guard found != tallCoverURL else {
+                if tallExiting { withAnimation(Self.coverSwap) { tallExiting = false } }
+                return
+            }
             if found == nil, tallCoverURL != nil, isOpen {
                 // Tall -> static: crossfade, then drop the video.
                 withAnimation(Self.coverSwap) { tallExiting = true }
@@ -1412,7 +1394,6 @@ struct NowPlayingView: View {
                 skipGate.lastArmedDirection = nil
                 skipGate.commitToken = 0
                 oldSlide = 0
-                newSlide = 0
                 // dragX = 0 fires the $dragX handler synchronously; with
                 // commitInFlight still true its guard skips the "released
                 // early" spring-back, which otherwise slid the landed title in
@@ -1441,17 +1422,14 @@ struct NowPlayingView: View {
                 // layers stay mounted during the retreat so the slide is
                 // visible, then the structural swap happens unanimated.
                 retreating = true
-                let retreat = (skipGate.lastArmedDirection ?? .next) == .next ? 1.0 : -1.0
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                     oldSlide = 0
-                    newSlide = retreat * (Self.textWindowWidth + 24)
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                     guard !skipGate.dragging, skipGate.dragDirection == nil else { return }
                     skipGate.lastArmedDirection = nil
                     retreating = false
                     oldSlide = 0
-                    newSlide = 0
                 }
                 return
             }
@@ -1459,24 +1437,6 @@ struct NowPlayingView: View {
             let mag = abs(dx)
             let damped = mag <= 200 ? mag : 200 + (mag - 200) * 0.2
             oldSlide = sign * damped
-            guard let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
-                  let preview = dir == .next ? swipeNext : swipePrevious else { return }
-            let maxOldW = max(Self.textWidth(shownTitle, size: 20, weight: .semibold),
-                              Self.textWidth(shownArtists, size: 19, weight: .regular))
-            let maxNewW = max(Self.textWidth(preview.title, size: 20, weight: .semibold),
-                              Self.textWidth(preview.artists, size: 19, weight: .regular))
-            // The incoming PEEKS in just past the current text's edge (the
-            // consistent gap at the haptic point) and EASES toward its
-            // resting slot as the drag continues; holding past ~168pt parks it
-            // in place. Release therefore only settles the remaining sliver —
-            // no disappearing, no cross-screen entrance.
-            if dir == .next {
-                // Left-swipe: peek slot = current width + gap, easing to 0.
-                newSlide = max(0, maxOldW + Self.swipeTextGap - damped)
-            } else {
-                // Right-swipe: peek slot = -(new width + gap), easing to 0.
-                newSlide = min(0, -maxNewW - Self.swipeTextGap + damped)
-            }
         }
         // Commit on release past the haptic: the current text flies out the
         // drag side and the preview card parks center — but shownTitle does
@@ -1504,6 +1464,8 @@ struct NowPlayingView: View {
                 return
             }
             commitInFlight = true
+            commitSerial += 1
+            let serial = commitSerial
             amrCoverLog("SKIP swipe commit")
             // Snapshot the preview BEFORE firing the transport: advance()
             // moves queuePosition synchronously, so live previews would
@@ -1518,7 +1480,6 @@ struct NowPlayingView: View {
                 // The current exits on the DRAG side (left for left-swipe,
                 // right for right-swipe); the incoming glides into center.
                 oldSlide = (dir == .next ? -1 : 1) * dist
-                newSlide = 0
             }
             // Fire the transport NOW so the real track lands ASAP (local
             // tracks land in ms and the pose resolves invisibly).
@@ -1528,7 +1489,7 @@ struct NowPlayingView: View {
             // 2.5s: a search track resolves its stream first, and landing after 1.2s fell through
             // to the plain swap, which crossfades the text.
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                guard commitInFlight else { return }
+                guard commitInFlight, commitSerial == serial else { return }
                 commitInFlight = false
                 commitPreview = nil
                 skipGate.dragDirection = nil
@@ -1573,10 +1534,6 @@ struct NowPlayingView: View {
         withAnimation(.easeOut(duration: 0.28)) {
             shownTitle = newTitle
             shownArtists = newArtists
-        }
-        let edge = swapEdge
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            if swapEdge == edge { swapEdge = nil }
         }
     }
 
@@ -1814,11 +1771,10 @@ private struct PlaybackBarRow: View {
             }
             .padding(.top, 28.18)
             .task(id: songKey) {
-                if let url = audioFileURL, let env = await AudioEnvelope.load(url: url), !env.waveformBars.isEmpty {
-                    waveformBars = env.waveformBars
-                } else {
-                    waveformBars = AudioEnvelope.syntheticBars(seed: songKey)
-                }
+                var bars: [Float] = []
+                if let url = audioFileURL, let env = await AudioEnvelope.load(url: url) { bars = env.waveformBars }
+                guard !Task.isCancelled else { return }
+                waveformBars = bars.isEmpty ? AudioEnvelope.syntheticBars(seed: songKey) : bars
             }
 
             // gap bar slot bottom(566) -> times line-box top(571.73) = 5.73;
