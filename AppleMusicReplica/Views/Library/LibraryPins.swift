@@ -11,12 +11,25 @@ final class LibraryPins: ObservableObject {
         pins = LibraryPinList.decode(FileDefaults.shared.stringArray(forKey: Self.key) ?? [])
     }
 
-    var canPin: Bool { LibraryPinList.canPin(pins) }
+    var canPin: Bool { LibraryPinList.canPin(shown) }
+
+    private var shown: [LibraryPin] {
+        let library = MediaLibrary.shared
+        guard library.isFullyLoaded, !library.isScanning else { return pins }
+        let state = LibraryState.shared
+        return LibraryPinList.keeping(pins) { pin in
+            switch pin.kind {
+            case .album: library.albums.contains { $0.id == pin.key }
+            case .playlist: state.playlistNames[pin.key] != nil
+            case .artist: LibraryListsMemo.shared.artists(state).contains { $0.name == pin.key }
+            }
+        }
+    }
 
     func isPinned(_ pin: LibraryPin) -> Bool { pins.contains(pin) }
 
     func pin(_ pin: LibraryPin, at index: Int? = nil) {
-        save(LibraryPinList.pinning(pin, in: pins, at: index))
+        save(LibraryPinList.pinning(pin, in: LibraryPinList.makingRoom(in: pins, shown: shown), at: index))
     }
 
     func unpin(_ pin: LibraryPin) {
@@ -24,12 +37,13 @@ final class LibraryPins: ObservableObject {
     }
 
     func reorder(_ ids: [String]) {
-        save(LibraryPinList.decode(ids))
+        save(LibraryPinList.reordering(ids, in: pins))
     }
 
     func drop(_ payloads: [String]) -> Bool {
-        let next = LibraryPinList.dropping(payloads, in: pins)
-        guard next != pins else { return false }
+        let kept = LibraryPinList.makingRoom(in: pins, shown: shown)
+        let next = LibraryPinList.dropping(payloads, in: kept)
+        guard next != kept else { return false }
         save(next)
         return true
     }
