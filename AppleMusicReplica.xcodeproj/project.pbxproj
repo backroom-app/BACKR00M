@@ -188,7 +188,6 @@
 		64F94B475BB9CBC858AE2D31 /* LyricFilesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35657415BA71B94B30D1001 /* LyricFilesTests.swift */; };
 		662E7CB5307D990D170A34C7 /* TouchLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A77CBEFD473BB126492E4161 /* TouchLog.swift */; };
 		66D5EDF1335B912BE487021B /* QueueListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463D2F2762FFC364D889A32A /* QueueListView.swift */; };
-		67253A7C3A1692AC393DC73A /* AlbumPageClosing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CDA0B0E7F05172E312ED86 /* AlbumPageClosing.swift */; };
 		67C1051920AEF4BB199CFC8D /* LibraryAlbumIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17603A4D56FFBE1470FBC53D /* LibraryAlbumIndex.swift */; };
 		69ECB20AFDAA7910F363F153 /* ScanQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED908C292AC0EA952AB6F9AC /* ScanQueueTests.swift */; };
 		6AF7CF355F0A85C93C7D2215 /* AppleStorefront.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FCFB16064D0AFEF3B199EB0 /* AppleStorefront.swift */; };
@@ -527,7 +526,6 @@
 		1E5254ACBBFD744392A00EE4 /* SGRSettingsPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SGRSettingsPreview.swift; sourceTree = "<group>"; };
 		1E84E7248B30BBC6BD1FBFC5 /* NativeDotsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDotsMenu.swift; sourceTree = "<group>"; };
 		1F042C5C9EC55506B3E8B000 /* AlbumQualityFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumQualityFileTests.swift; sourceTree = "<group>"; };
-		20CDA0B0E7F05172E312ED86 /* AlbumPageClosing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPageClosing.swift; sourceTree = "<group>"; };
 		20F8E13CFA8F7FF14FB339E7 /* VitrineFullscreenPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrineFullscreenPlayer.swift; sourceTree = "<group>"; };
 		22DC1551BBE7AAC2B74CE927 /* MusicFolderChange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicFolderChange.swift; sourceTree = "<group>"; };
 		230519768EEF8651DF5042AE /* DuplicatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicatesView.swift; sourceTree = "<group>"; };
@@ -1709,7 +1707,6 @@
 		E9A09001FB961732842D7FB5 /* Debug */ = {
 			isa = PBXGroup;
 			children = (
-				20CDA0B0E7F05172E312ED86 /* AlbumPageClosing.swift */,
 				192F0278AD98A9A94FFD03FC /* FrameHitchMeter.swift */,
 				BD9792E491EADA43A1B0DC3F /* LaunchHooks.swift */,
 				6B9DC0FAC07EA6A206B34549 /* MenuHealth.swift */,
@@ -1928,7 +1925,6 @@
 				902DAD1B9429513EBD35B632 /* AlbumMergeSuggestions.swift in Sources */,
 				5ED38BB9D465AFBA05F3F4F7 /* AlbumMergerView.swift in Sources */,
 				277343F1F541725517D4A9CE /* AlbumOrder.swift in Sources */,
-				67253A7C3A1692AC393DC73A /* AlbumPageClosing.swift in Sources */,
 				C684635A1A8A25C86D7323C3 /* AlbumPresentation.swift in Sources */,
 				406746EADB36A478F4D8F13D /* AlbumQuality.swift in Sources */,
 				D824F362058C5B55C747FD5E /* AlbumVersions.swift in Sources */,
