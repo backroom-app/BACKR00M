@@ -1,0 +1,6 @@
+test: scripts/tests/favorite-symbol-guard.test.sh
+time: 2026-12-06T23:08:31Z
+head: 1b211ac2b8cbd47d725bc782646874b7dd2bfd82
+exit: 1
+failure:
+favorite-symbol guard let a conditional star through in HomeExploreView
