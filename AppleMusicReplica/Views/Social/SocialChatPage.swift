@@ -56,6 +56,7 @@ struct SocialChatPage: View {
             .padding(.vertical, 12)
         }
         .defaultScrollAnchor(.bottom)
+        .tabBarFollowsShownPage(0)
         .pageSwipe(pageCount: 2, onChanged: { dx in
             _ = timesDrag.changed(dx, index: 0, count: 2)
             reveal = min(Self.timesWidth, -timesDrag.dragX)
