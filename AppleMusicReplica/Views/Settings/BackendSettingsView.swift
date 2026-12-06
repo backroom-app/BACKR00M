@@ -123,6 +123,11 @@ struct BackendSettingsView: View {
 
             if let username = scrobbles.username {
                 LabeledContent("Connected as", value: username)
+                if let error = scrobbles.lastError {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
             } else {
                 TextField("last.fm username", text: $username)
                     .textInputAutocapitalization(.never)
@@ -361,6 +366,7 @@ extension BackendSettingsView {
                 let session = try await LastFMClient().authenticate(username: username, password: password)
                 message = "Connected as \(session.username)."
                 password = ""
+                await scrobbles.flushCache()
             } catch {
                 message = error.localizedDescription
             }
