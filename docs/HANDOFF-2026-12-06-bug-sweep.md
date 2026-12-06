@@ -67,7 +67,7 @@ On the Mac:
 | LyricsPane.swift | 947 → 609 | LyricsPopovers, AttachLyricsSheet |
 | LibraryListsView.swift | 865 → 440 | LocalArtistCatalogView |
 
-SearchView.swift (1442 lines) stays whole on purpose, because six gate scripts read that one file.
+SearchView.swift (1442 lines) stays whole on purpose, because six gate scripts read that one file. AlbumDetailView, NowPlayingView, PlaybackCoordinator and the rest of BackdropRenderer are each one big type. Moving more of them into extension files would mean making 30-44 of their private members (mostly `@State` and stored state) internal and spreading one feature over several files, so they were left as they are.
 
 ## Left for the owner
 
@@ -76,6 +76,31 @@ SearchView.swift (1442 lines) stays whole on purpose, because six gate scripts r
 - The terms version bump at release.
 - Not taken: removing the album page's gray Music Videos, Featured On and You Might Also Like placeholder rails. The code says they are a deliberate layout scaffold.
 
-## Compile check and last steps
+## Compile check
 
-Being written: see the next update of this note.
+Every Swift-changing commit on the branch was re-read against HEAD by an agent acting as the Swift 6 compiler. The commits were taken in 17 groups: the fix commits, the deletions and each split. For each finding, a second agent tried to refute it.
+
+- **Real break found: one.** Commit 3a37bbb4 made `Store.swift` use the shared `hex` helper, but four gate tests compile `Store.swift` without `Hex.swift`: apple-store-lookup, lyric-late, lyric-retry and saved-match. They would stop the gate on the Mac. Fixed in 034643e6.
+- **Everything else is clean:**
+  - every name, label, type and actor rule the changes use;
+  - removed declarations, which have no users left;
+  - imports and access in the split files;
+  - `#if DEBUG` placement;
+  - project file entries.
+
+This lowers the risk but does not replace the Mac build. Run `./gate.sh` there first.
+
+## Gate on Linux at the end
+
+157 steps pass and 23 fail. Each failure is down to the Linux machine, not to the code:
+
+- **Missing Apple frameworks or tools:**
+  - SwiftUI, CoreGraphics, CryptoKit, AVFoundation, Combine and `os`;
+  - FoundationNetworking;
+  - PlistBuddy, `lockf` and `xcrun`;
+  - the private-symbols export file.
+- **`mcui-strict-check.sh`:** it used to pass silently when the compiler could not run. Since 1b211ac2 it reports that instead.
+- **`library-jump.test.sh`:** it needs BSD `sed`.
+- **`lyric-sidecar.test.sh`:** Linux Foundation ignores `.producesRelativePathURLs`, so moved files land at a different path. Apple's Foundation honours it, and `LyricSidecar.swift` is unchanged on this branch.
+
+The Mac runs all of them.
