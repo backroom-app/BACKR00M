@@ -56,7 +56,7 @@ this.
 
 | File | LOC | What it is |
 |---|---|---|
-| `AppleMusicReplicaApp.swift` | 204 | `@main`. Also carries two sideload-only debug hooks: `amrInstallStallWatchdog()` (watchdog for a stalled launch) and `amrInstallCrashHandler()`, plus `-vitrineSelfTest=` / `-vitrinePlay=` / `-AMR-stall` / `-AMR-crash` launch arguments. |
+| `AppleMusicReplicaApp.swift` | 204 | `@main`. Also carries a sideload-only debug hook, `amrInstallCrashHandler()`, plus `-vitrineSelfTest=` / `-vitrinePlay=` / `-AMR-crash` launch arguments. |
 | `ContentView.swift` | 493 | The root `TabView`: Home, Radio, Library, Search, with `.tabBarMinimizeBehavior(.onScrollDown)`. Owns the **tab-bar setting** (`Tab(role: .search)` vs a plain tab), the LNPopupUI presentation of the mini bar + Now Playing, the mini bar pieces are in `Views/PopupBar.swift`. |
 | `LaunchHooks.swift` | 251 | Hands-off launch hooks that need the tab, the player or the popup (`AMR_*`, `-AMR-*`, `-snapshotTab`). Index: `docs/DEBUG-HOOKS.md`. |
 | `Models.swift` | 160 | The original traced value types: `Song`, `Album`, `AlbumSection` (+ `Album` helpers). Older than `MediaItem`; still used by the traced screens. |
