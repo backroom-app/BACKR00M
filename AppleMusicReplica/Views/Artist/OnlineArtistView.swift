@@ -93,7 +93,8 @@ struct OnlineArtistView: View {
     /// A page card carrying an album store ID becomes a real album row, so
     /// the tap opens tracks through the existing lookup.
     private func album(for card: ApplePageCard) -> OnlineAlbum? {
-        guard let id = card.storeID, id.allSatisfy({ $0.isNumber }) else { return nil }
+        guard card.url?.absoluteString.contains("/album/") == true,
+              let id = card.storeID, id.allSatisfy({ $0.isNumber }) else { return nil }
         var shown = OnlineAlbum(provider: .itunes,
                             albumID: id,
                             title: card.title,
@@ -235,9 +236,11 @@ struct OnlineArtistView: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                ArtistPlayButton { playFirst() }
-                .padding(.trailing, 20)
-                .padding(.bottom, 22)
+                if !songs.isEmpty {
+                    ArtistPlayButton { playFirst() }
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 22)
+                }
             }
         }
         // Logo arrival crossfade (downloads land after the page paints).
@@ -326,7 +329,7 @@ struct OnlineArtistView: View {
         Group {
             if !songs.isEmpty {
                 sectionHeaderLink("Top Songs") {
-                    TopSongsSeeAllView(artistName: artist.name, songs: songs)
+                    TopSongsSeeAllView(artistName: artist.name, songs: songs, albums: albums)
                 }
                 SongPages(items: Array(songs.prefix(10))) { song in
                     Button { play(song) } label: {
@@ -385,6 +388,10 @@ struct OnlineArtistView: View {
 
     /// The album in the loaded releases this song belongs to, if any.
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
+        Self.loadedAlbum(of: song, in: albums)
+    }
+
+    static func loadedAlbum(of song: MediaItem, in albums: [OnlineAlbum]) -> OnlineAlbum? {
         guard let albumTitle = song.albumTitle, !albumTitle.isEmpty else { return nil }
         let key = CatalogMerge.matchKey(title: albumTitle, artist: song.artistName)
         return albums.first {
@@ -413,22 +420,6 @@ struct OnlineArtistView: View {
                 .scrollTargetBehavior(.viewAligned)
             }
         }
-    }
-
-    private func essentialCard(_ album: OnlineAlbum) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ArtworkView(url: album.artworkURL, size: 322)
-                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: 322 * 0.04)
-            HStack(spacing: 6) {
-                Text(album.title)
-                    .font(.system(size: 15))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                if album.isExplicit { explicitBadge() }
-            }
-            .frame(width: 322, alignment: .leading)
-        }
-        .contentShape(Rectangle())
     }
 
     // MARK: Rails (Albums / Singles & EPs / page shelves)
@@ -525,7 +516,7 @@ struct OnlineArtistView: View {
                 if card.isExplicit { explicitBadge() }
             }
             .frame(width: art, alignment: .leading)
-            if let sub = card.subtitle ?? yearText(card) {
+            if let sub = card.subtitle {
                 Text(sub)
                     .font(.system(size: titleSize > 13 ? 13 : 11))
                     .foregroundStyle(.secondary)
@@ -558,11 +549,6 @@ struct OnlineArtistView: View {
         } else {
             artView
         }
-    }
-
-    private func yearText(_ card: ApplePageCard) -> String? {
-        guard let y = year(from: card.subtitle) else { return nil }
-        return String(y)
     }
 
     private func railCard(_ album: OnlineAlbum) -> some View {
@@ -613,17 +599,14 @@ struct OnlineArtistView: View {
                 .scrollTargetBehavior(.viewAligned)
             } else if !videos.isEmpty {
                 sectionHeaderLink("Music Videos") {
-                    // iTunes-backed videos, seen all: the card carries the year
-                    // as its subtitle, exactly as the rail's `videoCard` draws
-                    // it. Video playback is out of scope, so these still open
-                    // Apple — the same place the rail's cards go.
                     AppleCardsSeeAllView(title: "Music Videos",
                                          artistName: artist.name,
                                          cards: videos.map {
                                              ApplePageCard(title: $0.title,
                                                            subtitle: $0.year.map(String.init),
                                                            artworkURL: $0.artworkURL,
-                                                           url: $0.url)
+                                                           url: $0.url,
+                                                           storeID: $0.videoID)
                                          },
                                          style: .video)
                 }
@@ -923,8 +906,7 @@ struct OnlineArtistView: View {
                                 albums: [OnlineAlbum],
                                 videos: [OnlineVideo],
                                 banner: URL?) async {
-        var large: [URL?] = [banner, page?.backdropURL, page?.artistLogoTemplate,
-                             page?.headerVideoPoster]
+        var large: [URL?] = [banner, page?.backdropURL, page?.headerVideoPoster]
         var medium: [URL?] = []
         for shelf in page?.shelves ?? [] {
             // Similar Artists are avatars and Essentials are 322 pt cards; the
@@ -991,16 +973,14 @@ struct ArtistMotionHeader: View {
                 // The loop is decoration — it must never leave the device.
                 p.allowsExternalPlayback = false
                 p.usesExternalPlaybackWhileExternalScreenIsActive = false
-                endObserver = NotificationCenter.default.addObserver(
-                    forName: .AVPlayerItemDidPlayToEndTime, object: item,
-                    queue: .main) { _ in
-                        p.seek(to: .zero)
-                        p.play()
-                    }
+                endObserver = loopObserver(item: item, player: p)
                 player = p
                 p.play()
-            } else {
-                player?.play()
+            } else if let p = player {
+                if endObserver == nil, let item = p.currentItem {
+                    endObserver = loopObserver(item: item, player: p)
+                }
+                p.play()
             }
         }
         .onDisappear {
@@ -1012,5 +992,14 @@ struct ArtistMotionHeader: View {
             }
             endObserver = nil
         }
+    }
+
+    private func loopObserver(item: AVPlayerItem, player p: AVPlayer) -> NSObjectProtocol {
+        NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime, object: item,
+            queue: .main) { _ in
+                p.seek(to: .zero)
+                p.play()
+            }
     }
 }
