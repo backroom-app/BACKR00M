@@ -24,11 +24,11 @@ struct BackendSettingsView: View {
     @State private var message: String?
     @State private var busy = false
     @State private var spotifyBusy = false
+    @State private var spotifyTried = false
 
     @ObservedObject private var library = MediaLibrary.shared
     @State private var databaseMessage: String?
     @State private var showFileImporter = false
-    @State private var showAlbumMergerSheet = false
 
     var body: some View {
         if embedded {
@@ -52,7 +52,7 @@ struct BackendSettingsView: View {
                 Section {
                     NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
                     NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
-                    if let url = URL(string: "mailto:developer@example.com?subject=Feedback") {
+                    if let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
                         Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                     }
                 } footer: {
@@ -107,9 +107,6 @@ struct BackendSettingsView: View {
                     databaseMessage = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
                 }
             }
-            .sheet(isPresented: $showAlbumMergerSheet) {
-                AlbumMergerSheet(sourceAlbum: nil)
-            }
         .tint(nil)
         .preferredColorScheme(.dark)
     }
@@ -149,7 +146,7 @@ struct BackendSettingsView: View {
                         connect()
                     }
                     .buttonStyle(.universal)
-                    .disabled(!settings.isConfigured || busy)
+                    .disabled(!settings.isConfigured || busy || username.isEmpty || password.isEmpty)
                 }
             }
         } footer: {
@@ -229,20 +226,6 @@ struct BackendSettingsView: View {
             }
         } header: {
             Text("Accent Color")
-        }
-    }
-
-    // MARK: - Files, Imports & Folder Browser
-
-    // MARK: - Files & Organization
-
-    /// Red icon + white text, the Settings-wide row language. Only for
-    /// rows that already had an icon — icon-less rows stay icon-less.
-    private func settingsLabel(_ title: String, icon: String) -> some View {
-        Label {
-            Text(title).foregroundStyle(.white)
-        } icon: {
-            Image(systemName: icon).foregroundStyle(ModSettings.accent)
         }
     }
 
@@ -329,7 +312,7 @@ struct BackendSettingsView: View {
             if spotify.isConfigured, spotifyClient.lastError == nil {
                 Label("Connected", systemImage: "checkmark.circle")
                     .foregroundStyle(.green)
-            } else if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy {
+            } else if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy || spotifyTried {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(.orange)
@@ -361,6 +344,7 @@ struct BackendSettingsView: View {
 extension BackendSettingsView {
     private func connectSpotify() {
         spotifyBusy = true
+        spotifyTried = true
         Task {
             spotify.isEnabled = await spotifyClient.connect()
             spotifyBusy = false

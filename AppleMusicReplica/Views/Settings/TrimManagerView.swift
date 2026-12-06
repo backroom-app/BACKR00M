@@ -60,6 +60,16 @@ struct TrimManagerView: View {
         }
     }
 
+    private var silenceRows: [MediaItem] {
+        filteredSongs.filter {
+            switch states[$0.id] {
+            case .ready(let r): return r.cutsAnything
+            case .trimming: return true
+            default: return false
+            }
+        }
+    }
+
     /// Everything already checked: clean, trimmed, or failed.
     private var cleanSongs: [MediaItem] {
         filteredSongs.filter { song in
@@ -120,13 +130,13 @@ struct TrimManagerView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    if !silenceSongs.isEmpty {
+                    if !silenceRows.isEmpty {
                         Section {
-                            ForEach(silenceSongs) { song in
+                            ForEach(silenceRows) { song in
                                 trimRow(song)
                             }
                         } header: {
-                            Text("Silence found · \(silenceSongs.count)")
+                            Text("Silence found · \(silenceRows.count)")
                         }
                     }
                     if !cleanSongs.isEmpty {
@@ -299,7 +309,7 @@ struct TrimManagerView: View {
                 Image(systemName: "exclamationmark.circle")
                     .foregroundStyle(.secondary)
             } else if r.cutsAnything {
-                Button("Trim") { cut(song, result: r, refreshAfter: true) }
+                Button("Trim") { cut(song, result: r) }
                     .buttonStyle(.glassPillCompact)
             } else {
                 cleanCheck
@@ -348,16 +358,13 @@ struct TrimManagerView: View {
         trimmingAll = true
         Task {
             for song in targets {
-                if Task.isCancelled { break }
                 guard let url = song.localFileURL,
                       case .ready(let result) = states[song.id],
                       result.cutsAnything else { continue }
+                guard validatedCache(for: url) == result else { analyze(song); continue }
                 states[song.id] = .trimming
                 do {
-                    let trimmed = try await SilenceTrimmer.trim(
-                        url: url, headCut: result.headCut, tailCut: result.tailCut)
-                    _ = try LibraryScanner.archiveFile(at: url)
-                    try FileManager.default.moveItem(at: trimmed, to: url)
+                    try await SilenceTrimmer.trimInPlace(song, result: result)
                     diskCache.removeValue(forKey: url.path)
                     states[song.id] = .trimmed
                 } catch {
@@ -370,18 +377,14 @@ struct TrimManagerView: View {
         }
     }
 
-    private func cut(_ song: MediaItem, result: SilenceTrimmer.TrimResult, refreshAfter: Bool) {
+    private func cut(_ song: MediaItem, result: SilenceTrimmer.TrimResult) {
         guard let url = song.localFileURL else { return }
+        guard validatedCache(for: url) == result else { analyze(song); return }
         states[song.id] = .trimming
         Task {
             do {
-                let trimmed = try await SilenceTrimmer.trim(
-                    url: url, headCut: result.headCut, tailCut: result.tailCut)
-                // Original to Archive first — only then does the trimmed
-                // file take its exact path (same filename = same rows).
-                _ = try LibraryScanner.archiveFile(at: url)
-                try FileManager.default.moveItem(at: trimmed, to: url)
-                if refreshAfter { await MediaLibrary.shared.refresh(forceScan: true) }
+                try await SilenceTrimmer.trimInPlace(song, result: result)
+                await MediaLibrary.shared.refresh(forceScan: true)
                 diskCache.removeValue(forKey: url.path)
                 states[song.id] = .trimmed
             } catch {

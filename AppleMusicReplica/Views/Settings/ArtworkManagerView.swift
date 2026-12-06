@@ -9,6 +9,7 @@ import SwiftUI
 /// album falls back to its next cover everywhere).
 struct ArtworkManagerView: View {
     @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    @State private var loaded = false
     /// Every expanded album stays expanded — several dropdowns open at
     /// once, each toggling independently.
     @State private var expandedArtworkAlbums: Set<String> = []
@@ -16,8 +17,12 @@ struct ArtworkManagerView: View {
     var body: some View {
         Group {
             if artworkAlbums.isEmpty {
-                ContentUnavailableView("No artwork choices", systemImage: "photo.on.rectangle.angled",
-                    description: Text("Albums with more than one cover show up here."))
+                if loaded {
+                    ContentUnavailableView("No artwork choices", systemImage: "photo.on.rectangle.angled",
+                        description: Text("Albums with more than one cover show up here."))
+                } else {
+                    Color.clear
+                }
             } else {
                 List {
                     Section {
@@ -86,6 +91,7 @@ struct ArtworkManagerView: View {
                 ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
             }
             artworkAlbums = options
+            loaded = true
             if options.count < 2 { expandedArtworkAlbums.formUnion(options.map(\.key)) }
         }
     }
@@ -202,6 +208,7 @@ private struct AlbumArtworkEditor: View {
             }
             await library.refresh()
             await reload()
+            onChanged()
         }
     }
 
