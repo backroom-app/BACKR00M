@@ -1,0 +1,36 @@
+deny	{"cwd": "/r", "tool_input": {"command": "sed -i '' 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "cd AppleMusicReplica/Views && sed -i '' 's/a/b/' MCUI/Foo.swift"}}
+deny	{"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "sed -i '' 's/a/b/' Foo.swift"}}
+deny	{"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "echo x > Foo.swift"}}
+deny	{"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "echo x >> Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "cd AppleMusicReplica/Views/MCUI && echo x > Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "sed -E -i '' 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "sed -Ei 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "sed -e 's/a/b/' -i '' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "perl -pi -e 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "perl -p -i -e 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "git mv AppleMusicReplica/Views/MCUI/A.swift AppleMusicReplica/Views/MCUI/B.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "cp /tmp/A.swift AppleMusicReplica/Views/MCUI/A.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "ls /tmp && mv /tmp/A.swift AppleMusicReplica/Views/MCUI/A.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "cd /r\nmv /tmp/A.swift AppleMusicReplica/Views/MCUI/A.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "echo x | tee AppleMusicReplica/Views/MCUI/A.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "printf x > AppleMusicReplica/Views/MCUI/A.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "ls /tmp/*.swift | xargs -I{} cp {} AppleMusicReplica/Views/MCUI/"}}
+deny	{"cwd": "/r", "tool_input": {"command": "ls /tmp/*.swift | xargs -I % cp % AppleMusicReplica/Views/MCUI/"}}
+deny	{"cwd": "/r", "tool_input": {"command": "/bin/mv /tmp/A.swift AppleMusicReplica/Views/MCUI/A.swift"}}
+deny	{"cwd": "/r", "tool_input": {"command": "python3 -c \"open('AppleMusicReplica/Views/MCUI/A.swift', 'w').write('x')\""}}
+deny	{"cwd": "/r", "tool_input": {"command": "python3 -c \"from pathlib import Path; Path('AppleMusicReplica/Views/MCUI/A.swift').write_text('x')\""}}
+allow	{"cwd": "/r", "tool_input": {"command": "grep -rn \"mv\" AppleMusicReplica/Views/MCUI"}}
+allow	{"cwd": "/r", "tool_input": {"command": "grep -rn tee AppleMusicReplica/Views/MCUI 2>/dev/null"}}
+allow	{"cwd": "/r", "tool_input": {"command": "sed -n '1,20p' AppleMusicReplica/Views/MCUI/A.swift"}}
+allow	{"cwd": "/r", "tool_input": {"command": "python3 -c \"print(open('AppleMusicReplica/Views/MCUI/A.swift').read())\""}}
+allow	{"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "cat A.swift > /dev/null"}}
+allow	{"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "ls 2>/dev/null"}}
+allow	{"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "grep -rn tee . 2>&1"}}
+allow	{"cwd": "/r", "tool_input": {"command": "cp a.swift b.swift"}}
+allow	{"cwd": "/r", "tool_input": {"command": "scripts/install-commit.sh && grep -c x AppleMusicReplica/Views/MCUI/A.swift"}}
+allow	{"cwd": "/r", "tool_input": {"command": "echo x > AppleMusicReplica/Views/MCUIHost/A.swift"}}
+allow	{"cwd": "/r/AppleMusicReplica/Views/MCUIHost", "tool_input": {"command": "echo x > A.swift"}}
+allow	{"cwd": "/r", "tool_input": {"command": "git log --oneline -- AppleMusicReplica/Views/MCUI | head"}}
+allow	{"tool_input": {"command": "ls"}}
+allow	{}

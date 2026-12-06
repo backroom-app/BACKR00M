@@ -57,11 +57,11 @@ class WorkflowTests(unittest.TestCase):
             revised = w.parameterized_source(source, {name: value})
             self.assertNotEqual(revised, source)
             self.assertEqual(source.count(literal), 1)
-        for parameters in ({'bogus': 2}, {'artist_font': 100}, {'artist_font': float('nan')}):
+        for parameters in ({'bogus': 2}, {'disc_font': 100}, {'disc_font': float('nan')}):
             with self.assertRaises(ValueError):
                 w.parameterized_source(source, parameters)
         with self.assertRaises(ValueError):
-            w.parameterized_source(source + '\nText(album.artists)\n            .font(.system(size: 13))', {'artist_font': 14})
+            w.parameterized_source(source + '\n' + w.PARAMETERS['disc_gap'][0], {'disc_gap': 19})
 
     def test_dynamic_build_keeps_defaults(self):
         source = (w.ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
