@@ -69,7 +69,7 @@ struct RadioView: View {
 
     @State private var page: Page = .overview
     @State private var summary = PlayHistoryStore.StatsSummary.empty
-    @State private var summaryLoaded = false
+    @State private var talliedWindow: PlayHistoryStore.StatsWindow?
     @State private var summaryVersion = 0
     @State private var window: PlayHistoryStore.StatsWindow = .months1
     @State private var artistsLayout: PageLayout = .grid
@@ -88,7 +88,6 @@ struct RadioView: View {
     private func setToolbarScrolled(_ down: Bool) {
         StatsChromeState.shared.setHidden(down)
     }
-    @ObservedObject private var mod = ModSettings.shared
     /// Horizontal page swipe: the page follows the finger, then slides out
     /// and the neighbour slides in. Only clearly horizontal drags count, so
     /// vertical scrolling is untouched.
@@ -254,18 +253,18 @@ struct RadioView: View {
     }
 
     private func refreshSummary() async {
-        if summaryLoaded {
+        if talliedWindow == window {
             try? await Task.sleep(nanoseconds: 600_000_000)
             guard !Task.isCancelled else { return }
         }
-        let entries = history.entries
+        let entries = history.statsEntries
         let window = window
         let result = await Work.background(.userInitiated) {
             PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams)
         }
         guard !Task.isCancelled else { return }
         summary = result
-        summaryLoaded = true
+        talliedWindow = window
         summaryVersion += 1
     }
 
@@ -343,8 +342,8 @@ struct RadioView: View {
 
     /// "35 mins ago" / "3 hours ago" / "13 Oct 5:14 PM" — relative while
     /// it is fresh, then a yearless stamp.
-    private func relativePlayedString(_ date: Date) -> String {
-        let minutes = max(0, Int(Date().timeIntervalSince(date) / 60))
+    private func relativePlayedString(_ date: Date, now: Date) -> String {
+        let minutes = max(0, Int(now.timeIntervalSince(date) / 60))
         if minutes < 1 { return "Just now" }
         if minutes < 60 {
             return minutes == 1 ? "1 min ago" : "\(minutes) mins ago"
@@ -360,23 +359,24 @@ struct RadioView: View {
 
     /// The local album a history/cached track belongs to, if it is still in
     /// the library — drives the dots menu's Go to Album item.
-    private func localAlbumTitled(_ title: String?) -> LocalAlbum? {
+    private func localAlbum(titled title: String?, artist: String) -> LocalAlbum? {
         guard let title, !title.isEmpty else { return nil }
-        return library.albums.first {
-            $0.title.caseInsensitiveCompare(title) == .orderedSame
-        }
+        let named = library.albums.filter { $0.title.caseInsensitiveCompare(title) == .orderedSame }
+        guard named.count > 1 else { return named.first }
+        let same: (String) -> Bool = { $0.caseInsensitiveCompare(artist) == .orderedSame }
+        return named.first { same($0.artistName) } ?? named.first { $0.tracks.contains { same($0.libraryArtist) } }
     }
 
     /// The shared white 3-dot menu from search rows (play / go to album /
     /// add to playlist), trailing every stats song row.
     private func trackDotsMenu(_ track: MediaItem) -> some View {
         NativeDotsMenu(
-            hasAlbum: localAlbumTitled(track.albumTitle) != nil,
+            hasAlbum: localAlbum(titled: track.albumTitle, artist: track.libraryArtist) != nil,
             onPlay: {
                 playStatsSong(track, queue: [track])
             },
             onGoToAlbum: {
-                if let album = localAlbumTitled(track.albumTitle) {
+                if let album = localAlbum(titled: track.albumTitle, artist: track.libraryArtist) {
                     goToAlbum = album
                     showGoToAlbum = true
                 }
@@ -528,7 +528,7 @@ struct RadioView: View {
         return TileGridView {
             ForEach(Array(top.prefix(60))) { stat in
                 Group {
-                    if let matched = localAlbumTitled(stat.albumTitle) {
+                    if let matched = localAlbum(titled: stat.albumTitle, artist: stat.artistName) {
                         NavigationLink {
                             LocalAlbumView(album: matched)
                         } label: {
@@ -551,7 +551,7 @@ struct RadioView: View {
         VStack(spacing: 0) {
             ForEach(Array(top.prefix(60))) { stat in
                 Group {
-                    if let matched = localAlbumTitled(stat.albumTitle) {
+                    if let matched = localAlbum(titled: stat.albumTitle, artist: stat.artistName) {
                         NavigationLink {
                             LocalAlbumView(album: matched)
                         } label: {
@@ -705,9 +705,11 @@ struct RadioView: View {
                             .lineLimit(1)
                     }
                     Spacer(minLength: 8)
-                    Text(relativePlayedString(entry.playedAt))
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                    TimelineView(.everyMinute) { context in
+                        Text(relativePlayedString(entry.playedAt, now: context.date))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .contentShape(Rectangle())
             }
@@ -736,7 +738,7 @@ struct RadioView: View {
         let card = """
         Listening Stats (\(window.rawValue))
         • \(summary.totalMinutes) minutes (\(summary.totalStreams) streams)
-        • \(summary.uniqueSongs) songs · \(summary.uniqueArtists) artists · \(summary.streakDays)d-day streak
+        • \(summary.uniqueSongs) songs · \(summary.uniqueArtists) artists · \(summary.streakDays)-day streak
 
         Top Artists:
         \(topArtistsText.isEmpty ? "—" : topArtistsText)

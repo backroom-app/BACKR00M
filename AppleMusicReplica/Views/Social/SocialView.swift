@@ -88,8 +88,12 @@ struct SocialFeed: View {
     @State private var replying: SocialNote?
     @State private var soon: SocialSoon?
     @State private var live: [SocialNote] = []
+    @State private var liveOwner: String?
 
-    private var notes: [SocialNote] { account.socialUserID == nil ? SocialSample.notes : live }
+    private var notes: [SocialNote] {
+        guard let me = account.socialUserID else { return SocialSample.notes }
+        return liveOwner == me ? live : []
+    }
 
     var body: some View {
         ScrollView {
@@ -113,17 +117,19 @@ struct SocialFeed: View {
     }
 
     private func loadLive() async {
-        guard account.socialUserID != nil,
+        guard let me = account.socialUserID,
               let listens = try? await account.friendsListening(),
-              let people = try? await account.people(ids: listens.map(\.userID)) else { return }
+              let people = try? await account.people(ids: listens.map(\.userID)),
+              !Task.isCancelled else { return }
         let now = Date()
         live = listens.compactMap { listen in
             guard let person = people.first(where: { $0.id == listen.userID }) else { return nil }
             let started = SocialFriends.date(listen.startedAt) ?? now
-            return SocialNote(person: SocialPerson(name: person.name, color: SocialSample.me.color),
+            return SocialNote(person: SocialPerson(name: person.name, color: SocialSample.me.color, live: person),
                               song: SocialSong(SocialFriends.Song(title: listen.title, artist: listen.artist)),
                               time: SocialFriends.ago(started, now: now))
         }
+        liveOwner = me
     }
 }
 
