@@ -394,8 +394,8 @@ final class CreateService: ObservableObject {
 
         try await finishUpload(trackID: signed.track_id)
         if let duration, duration.isFinite, duration > 0 {
-            _ = try await call("rest/v1/tracks?id=eq.\(signed.track_id)", method: "PATCH",
-                               body: ["duration_s": duration])
+            _ = try? await call("rest/v1/tracks?id=eq.\(signed.track_id)", method: "PATCH",
+                                body: ["duration_s": duration])
         }
     }
 

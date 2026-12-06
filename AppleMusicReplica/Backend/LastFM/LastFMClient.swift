@@ -9,12 +9,20 @@ actor LastFMClient {
         let key: String
     }
 
-    enum LastFMError: Error, Equatable {
+    enum LastFMError: LocalizedError, Equatable {
         case notConfigured
         case notAuthenticated
         case invalidSession
         case retryable(code: Int, message: String)
         case rejected(code: Int, message: String)
+
+        var errorDescription: String? {
+            switch self {
+            case .notConfigured: return "Fill in the Last.fm API key and secret."
+            case .notAuthenticated, .invalidSession: return "Sign in to Last.fm again."
+            case .retryable(_, let message), .rejected(_, let message): return message
+            }
+        }
     }
 
     /// Outcome of a scrobble (batch) request. `ignored` entries are per-track
@@ -31,11 +39,16 @@ actor LastFMClient {
 
     nonisolated static func storedAPIKey() -> String? {
         let value = UserDefaults.standard.string(forKey: LastFMSettings.Keys.apiKey)
-        return (value?.isEmpty ?? true) ? nil : value
+        return trimmed(value)
     }
 
     nonisolated static func storedAPISecret() -> String? {
-        KeychainStore.read(account: LastFMSettings.Keys.apiSecret)
+        trimmed(KeychainStore.read(account: LastFMSettings.Keys.apiSecret))
+    }
+
+    private nonisolated static func trimmed(_ value: String?) -> String? {
+        guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+        return value
     }
 
     nonisolated static func storedSession() -> Session? {
