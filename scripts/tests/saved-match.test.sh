@@ -4,7 +4,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/saved-match-test
 swiftc -swift-version 6 -o "$out" \
   AppleMusicReplica/Backend/Search/SavedMatches.swift AppleMusicReplica/Backend/Support/Cancellation.swift \
-  AppleMusicReplica/Backend/Store/Store.swift AppleMusicReplica/Backend/Store/StoreDisk.swift AppleMusicReplica/Backend/Store/Locked.swift AppleMusicReplica/Backend/Store/LRUCache.swift \
+  AppleMusicReplica/Backend/Store/Store.swift AppleMusicReplica/Backend/Support/Hex.swift AppleMusicReplica/Backend/Store/StoreDisk.swift AppleMusicReplica/Backend/Store/Locked.swift AppleMusicReplica/Backend/Store/LRUCache.swift \
   AppleMusicReplica/Backend/Support/Work.swift AppleMusicReplica/Backend/Support/WorkActivity.swift \
   scripts/tests/saved-match/main.swift 2>&1 || exit 1
 fail=0
