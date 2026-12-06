@@ -187,7 +187,9 @@ this.
 | `NowPlayingView.swift` | 1540 | The Now Playing screen: art, transport, lyrics, queue hooks. |
 | `NowPlayingProgressBars.swift`, `MarqueeText.swift`, `PressStyles.swift`, `AirPlayRoutePicker.swift`, `AnimatedArtworkBackground.swift`, `TrackDestination.swift` | 424, 106, 54, 40, 44, 60 | Its pieces: playback and waveform bars, scrolling title text, button press styles, the AirPlay button, the animated background, Go to Album / Artist targets. |
 | `QueueListView.swift` | 554 | Now Playing's queue/history overlay: `QueueTab`, `QueueHeaderOverlay`. The Up Next rows are `UpNextList.swift`, the edge fade `ListFadeMask.swift`. |
-| `LyricsPane.swift` | 860 | The lyrics pane of that overlay, its popovers and the attach-lyrics sheet. |
+| `LyricsPane.swift` | 609 | The lyrics pane of that overlay. |
+| `LyricsPopovers.swift` | 140 | The lyric meaning sheet and popover, the Genius button and the lyric offset popover. |
+| `AttachLyricsSheet.swift` | 200 | The attach-lyrics sheet (paste or pick a lyrics file). |
 | `PlaylistsView.swift` | 378 | Playlists list/detail, `MosaicArtworkView`, `AddToPlaylistSheet`. |
 | `OnlineAlbumView.swift` | 158 | Catalog album screen (thin wrapper over the traced album view). |
 | `OnlineArtistView.swift` | 1005 | Catalog artist page, including `ArtistMotionHeader` and the always-on logo lettering. |
