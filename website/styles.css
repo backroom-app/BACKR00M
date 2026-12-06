@@ -406,7 +406,7 @@ a {
   grid-column: span 6 / span 6;
 }
 
-.foot-b h6 {
+.foot-b h2 {
   margin: 0 0 0.5rem;
   color: var(--text);
   font-size: 0.875rem;
