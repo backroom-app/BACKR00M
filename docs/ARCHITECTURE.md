@@ -40,7 +40,9 @@ One screen (or one shared piece) per file. `Views/`:
 | `ArtworkView.swift` | `ArtworkView` (every cover) and `ArtworkLoader` (bar image bake, placeholder). |
 | `TagEditorPopoverView.swift`, `AlbumMergerView.swift`, `TrackInfoPopoverView.swift` | Editors and info presented from album pages and menus. |
 | `QueueListView.swift`, `UpNextList.swift` | Now Playing's queue/history overlay and its Up Next rows. |
-| `LyricsPane.swift` | The lyrics pane in that overlay, the meaning and offset popovers, the attach-lyrics sheet. |
+| `LyricsPane.swift` | The lyrics pane in that overlay. |
+| `LyricsPopovers.swift` | The meaning sheet and popover, the Genius button, the offset popover. |
+| `AttachLyricsSheet.swift` | The attach-lyrics sheet. |
 | `ShareKit.swift`, `NativeDotsMenu.swift`, `MenuHealth.swift` | Shared UIKit helpers: share sheet from menu actions, the three-dot menu button, context-menu repair after a popup transition. |
 | `Settings/BackendSettingsView.swift` | The Settings sheet. |
 | `Settings/ArchiveView.swift`, `TrimManagerView.swift`, `ArtworkManagerView.swift`, `DirectoryListingView.swift`, `RoadmapView.swift` | Screens Settings pushes. |
