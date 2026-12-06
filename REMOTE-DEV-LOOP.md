@@ -163,7 +163,7 @@ mounted, stalling the build before `xcodebuild` even started. Bypass with
 check, not a requirement.
 
 ### 3.5 Launch arguments do not survive an OTA install
-Safari installs the app; it never passes `-AMR-capture` / `-AMR-stall` / `-AMR-cycle`.
+Safari installs the app; it never passes `-AMR-capture` / `-AMR-cycle`.
 Anything gated on them is **dead** in every build the user actually runs. So in
 Debug the app is now always armed: capture, the stall watchdog, and the trace
 push.
@@ -199,7 +199,6 @@ phone is on a different network — Bonjour will not resolve it. A direct route
 | `amrFetchRemoteFlags()` | same, called in `App.init` | boot beacon (`/upload?name=boot.txt`, proves which build runs) + pulls `/cycle.txt` |
 | `AMRDevUpdater` | same | 3-finger triple tap → alert → opens the `itms-services` URL (no Safari) |
 | `AMRCommandCenter` | same | polls `/cmd.txt` every 3 s, bumps `cycleRequest`, acks; `isIdleTimerDisabled = true` so the app stays foreground |
-| watchdog always-on | same | Debug no longer requires `-AMR-stall`; pushes the stack via `amrPublish` |
 | capture always-on + push | `Views/PopupTransition.swift` | Debug no longer requires `-AMR-capture`; every flight's trace POSTed |
 | remote cycle | `ContentView.swift` | `.task(id: cycleRequest)` re-runs the open/dismiss probe on command |
 
