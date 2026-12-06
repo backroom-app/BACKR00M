@@ -385,7 +385,7 @@ final class PlaybackCoordinator: ObservableObject {
         recordListen(of: track)
         seek(to: 0)
         listen = ListenClock()
-        scrobbles.playbackEnded(completed: false)
+        scrobbles.playbackEnded()
         scrobbles.playbackStarted(track: track)
     }
 
@@ -452,7 +452,7 @@ final class PlaybackCoordinator: ObservableObject {
         overlap = nil
         overlapEndObserver = nil
         if let prev = currentTrack { recordListen(of: prev) }
-        scrobbles.playbackEnded(completed: true)
+        scrobbles.playbackEnded()
         avPlayer?.pause()
         avPlayer = st.incoming
         currentPlayerItem = st.incomingItem
@@ -1044,7 +1044,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func skipToNext() {
         guard !currentTrackMissing else { return }
-        scrobbles.playbackEnded(completed: false)
+        scrobbles.playbackEnded()
         guard !queue.isEmpty else { return }
         let isLast = repeatMode == .off && queuePosition >= queue.count - 1
         if isLast {
@@ -1061,7 +1061,7 @@ final class PlaybackCoordinator: ObservableObject {
             restartCurrent()
             return
         }
-        scrobbles.playbackEnded(completed: false)
+        scrobbles.playbackEnded()
         let oldPosition = queuePosition
         let target: Int
         if queuePosition > 0 {
@@ -1079,7 +1079,7 @@ final class PlaybackCoordinator: ObservableObject {
             Self.log.error("Queue jump to \(index) ignored: queue holds \(self.queue.count) entries")
             return
         }
-        scrobbles.playbackEnded(completed: false)
+        scrobbles.playbackEnded()
         playQueueEntry(at: index, rollbackTo: queuePosition)
     }
 
@@ -1268,7 +1268,7 @@ final class PlaybackCoordinator: ObservableObject {
         if let st = overlap {
             if let item, item === st.incomingItem {
                 completeOverlap()
-                scrobbles.playbackEnded(completed: true)
+                scrobbles.playbackEnded()
                 advance()
                 return
             }
@@ -1282,7 +1282,7 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         if let track = currentTrack { recordListen(of: track) }
-        scrobbles.playbackEnded(completed: true)
+        scrobbles.playbackEnded()
         if sleepTimerMode == .endOfCurrentTrack {
             pause()
             endSleepTimer()
