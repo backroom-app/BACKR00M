@@ -91,8 +91,8 @@ enum MenuHealth {
             visited += 1
             let n = String(describing: type(of: view))
             let isPlatter = n.contains("ContextMenu") && !n.contains("Cell")
-            if isPlatter, let superview = view.superview {
-                let f = superview.convert(view.bounds, to: window)
+            if isPlatter, view.superview != nil {
+                let f = view.convert(view.bounds, to: window)
                 if f.width > 20, f.height > 20, f.width * f.height > bestArea {
                     bestArea = f.width * f.height
                     best = f
