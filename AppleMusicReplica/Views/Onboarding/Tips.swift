@@ -101,13 +101,6 @@ struct StatsSwipeTip: Tip {
     var image: Image? { Image(systemName: "arrow.left.and.right") }
 }
 
-struct ModuleSwipeTip: Tip {
-    var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
-    var title: Text { Text("Swipe to remove a module") }
-    var message: Text? { nil }
-    var image: Image? { Image(systemName: "hand.draw") }
-}
-
 /// TipKit's default layout pins the icon to the top, beside the title; this keeps
 /// the same pieces but centres the icon vertically against both lines (owner).
 struct CenteredIconTipStyle: TipViewStyle {
@@ -171,33 +164,16 @@ struct TipCard: View {
 enum AppTips {
     /// Call once at launch. `AMR_RESET_TIPS=1` (Debug) shows every tip again.
     static func configure() {
-        let defaults = UserDefaults.standard
-        var reset = defaults.bool(forKey: resetKey)
         #if DEBUG
-        if ProcessInfo.processInfo.environment["AMR_RESET_TIPS"] != nil { reset = true }
-        #endif
-        if reset {
-            try? Tips.resetDatastore()   // only allowed before configure()
-            defaults.removeObject(forKey: resetKey)
+        if ProcessInfo.processInfo.environment["AMR_RESET_TIPS"] != nil {
+            try? Tips.resetDatastore()
         }
+        #endif
         try? Tips.configure([.displayFrequency(.immediate)])
-    }
-
-    private static let resetKey = "AMRResetTipsNextLaunch"
-
-    /// Settings "Show tips again": TipKit can only be reset before it starts, so
-    /// flag it and quit (same as the merged-tab-bar setting); the next launch resets.
-    static func resetOnNextLaunch() {
-        UserDefaults.standard.set(true, forKey: resetKey)
-        UserDefaults.standard.synchronize()
-        exit(0)
+        MiniBarTip.tourRunning = false
     }
 }
 
-/// The mini bar is LNPopup's UIKit view, so its tips use TipKit's UIKit popover
-/// anchored to the real bar (a SwiftUI popover on a guessed spot landed over the
-/// bar, off-centre). Shown only while the bar has a song
-/// and Now Playing is closed.
 /// The music bar is LNPopup's UIKit view. Its on-screen frame is tracked here so
 /// the tip can be a normal SwiftUI popover on an invisible box over the bar: same
 /// glass style as every other tip, and the system handles dismissal.
