@@ -125,12 +125,6 @@ struct OnlineVideo: Identifiable, Hashable, Sendable, Codable {
 }
 
 enum ArtistLogo {
-    static let bundled: [String: String] = [:]
-
-    static func imageName(for artistName: String) -> String? {
-        bundled[CatalogMerge.matchKey(title: artistName, artist: "")]
-    }
-
     private static let fallbackLogoHeight = 314
 
     private static var cacheDir: URL {
