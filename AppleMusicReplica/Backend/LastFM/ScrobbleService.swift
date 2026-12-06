@@ -103,6 +103,7 @@ final class ScrobbleService: ObservableObject {
             return
         }
         guard isConfigured else { return }
+        lastError = nil
         while !cache.isEmpty {
             let batch = Array(cache.prefix(50))
             do {
@@ -123,12 +124,6 @@ final class ScrobbleService: ObservableObject {
                 persist()
             }
         }
-        lastError = nil
-    }
-
-    func dropPending(artist: String) {
-        cache.removeAll { $0.artist == artist }
-        persist()
     }
 
 
