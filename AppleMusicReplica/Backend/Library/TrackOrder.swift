@@ -6,8 +6,8 @@ enum TrackOrder {
     }
 
     nonisolated static func inOrder(_ lhs: MediaItem, _ rhs: MediaItem) -> Bool {
-        let lDisc = lhs.discNumber ?? 1
-        let rDisc = rhs.discNumber ?? 1
+        let lDisc = max(lhs.discNumber ?? 1, 1)
+        let rDisc = max(rhs.discNumber ?? 1, 1)
         if lDisc != rDisc { return lDisc < rDisc }
         switch (lhs.trackNumber, rhs.trackNumber) {
         case let (l?, r?) where l != r:

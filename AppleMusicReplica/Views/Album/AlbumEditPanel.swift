@@ -132,7 +132,7 @@ final class AlbumEditDraft {
             if !genre.isEmpty && genre != saved.genre { ov.genre = genre; touched = true }
             if fields.year != saved.year, let year = Int(fields.year) { ov.year = year; touched = true }
             if reordered {
-                let disc = track.discNumber ?? 1
+                let disc = max(track.discNumber ?? 1, 1)
                 numbers[disc, default: 0] += 1
                 ov.trackNumber = numbers[disc]
                 touched = true
