@@ -18,15 +18,18 @@ begin
   insert into public.messages (recipient, body, song_title, song_artist) values (b, 'the bridge is SO good', 'Saturn', 'SZA');
   insert into public.messages (recipient, reaction, song_title, song_artist) values (b, '🔥', 'Saturn', 'SZA');
   insert into public.messages (recipient, body) values (b, 'are you going to the show?');
+  insert into public.messages (recipient, body, created_at) values (b, 'backdated', '2000-01-01');
+  select count(*) into n from public.messages where sender = a and created_at < now() - interval '1 minute';
+  if n <> 0 then raise exception 'FAIL: a message was backdated past the daily limit'; end if;
   select count(*) into n from public.messages where sender = a;
-  if n <> 3 then raise exception 'FAIL: the sender cannot read their own messages'; end if;
+  if n <> 4 then raise exception 'FAIL: the sender cannot read their own messages'; end if;
   execute 'reset role';
   passed := array_append(passed, 'friends send replies, reactions about a listen and chat messages'::text);
 
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   select count(*) into n from public.messages where recipient = b;
-  if n <> 3 then raise exception 'FAIL: the friend cannot read messages sent to them'; end if;
+  if n <> 4 then raise exception 'FAIL: the friend cannot read messages sent to them'; end if;
   select count(*) into n from public.notifications where kind = 'reaction';
   if n <> 1 then raise exception 'FAIL: a reaction did not land in the friend''s Inbox (got %)', n; end if;
   select count(*) into n from public.notifications;
