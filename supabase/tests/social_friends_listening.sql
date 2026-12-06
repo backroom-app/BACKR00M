@@ -15,7 +15,23 @@ begin
   execute 'set local role authenticated';
   insert into public.listening_now (title, artist) values ('Saturn', 'SZA');
   insert into public.plays (title, artist, seconds) values ('Saturn', 'SZA', 186);
+  begin
+    insert into public.plays (title, artist, seconds, played_at) values ('Saturn', 'SZA', 186, now() + interval '1 day');
+    raise exception 'FAIL: a play was dated in the future';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.plays (title, artist, seconds, played_at) values ('Saturn', 'SZA', 186, now() - interval '30 days');
+    raise exception 'FAIL: a play was backdated past the recap week';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.plays (title, artist, seconds) select 'Saturn', 'SZA', 86400 from generate_series(1, 3);
+    raise exception 'FAIL: more listening than two days hold was saved';
+  exception when check_violation then null;
+  end;
   execute 'reset role';
+  passed := array_append(passed, 'plays must be from the last two days and can''t add up to more time than that'::text);
 
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
@@ -147,6 +163,14 @@ begin
   end;
   execute 'reset role';
   passed := array_append(passed, 'helper checks are not callable from the app'::text);
+
+  perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.friendships (addressee, created_at) values (b, '2000-01-01');
+  execute 'reset role';
+  select count(*) into n from public.friendships where requester = c and created_at < now() - interval '1 minute';
+  if n <> 0 then raise exception 'FAIL: a friend request was backdated past the daily limit'; end if;
+  passed := array_append(passed, 'friend requests carry the server''s time'::text);
 
   execute 'set local role anon';
   begin
