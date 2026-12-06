@@ -1,8 +1,9 @@
 #!/bin/zsh
 here=${0:A:h}
-tmpdir=$(mktemp -d); mkdir -p "$tmpdir"/App/Views/{Library,Stats,Shared,Album}
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT; mkdir -p "$tmpdir"/App/Views/{Library,Stats,Shared,Album}
 print -r -- 'TileGridView { Text("a") }' > "$tmpdir/App/Views/Library/LibraryHome.swift"
 print -r -- 'TileGridView { Text("b") }' > "$tmpdir/App/Views/Stats/RadioView.swift"
+: > "$tmpdir/App/Views/Shared/StatsLook.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { print "FAIL: shared grid flagged"; exit 1 }
 print -r -- 'LazyVGrid(columns: cols) { }' > "$tmpdir/App/Views/Stats/RadioView.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: own grid not caught"; exit 1 }
@@ -28,5 +29,11 @@ print -r -- 'Text(related.title).lineLimit(1)' > "$tmpdir/App/Views/Album/AlbumD
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: dotted album rail name not caught"; exit 1 }
 print -r -- 'TileLabel(text: related.title, font: f, color: c)' > "$tmpdir/App/Views/Album/AlbumDetailView.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { print "FAIL: shared rail label flagged"; exit 1 }
+print -r -- 'Text(related.title).lineLimit(1)' > "$tmpdir/App/Views/Album/AlbumRails.swift"
+AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: dotted rail name outside AlbumDetailView not caught"; exit 1 }
+rm -f "$tmpdir/App/Views/Album/AlbumRails.swift"
+AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { print "FAIL: clean album folder flagged"; exit 1 }
+rm -f "$tmpdir/App/Views/Shared/StatsLook.swift"
+AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: a missing guarded file passed"; exit 1 }
 "$here/../tile-grid-one-path.sh" || { print "FAIL: the app's grid tiles"; exit 1 }
-rm -rf "$tmpdir"; print "tile-grid-one-path: ok"
+print "tile-grid-one-path: ok"

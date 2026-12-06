@@ -17,9 +17,11 @@ Output:
 
 Pure stdlib + PIL. Reads traces in place, never modifies them.
 """
+import html
 import json
 import os
 import sys
+from urllib.parse import quote
 from PIL import Image
 
 TOP_STRIP = 300       # px: status bar + nav bar / large title zone
@@ -75,7 +77,7 @@ def main():
                 size = im.size
                 ch = chrome_hash(im)
                 full = dhash(im)
-        except Exception as e:  # corrupt/odd file: still listed, never fatal
+        except Exception as e:  # unreadable file: skipped with a warning, never fatal
             print(f"WARN {f}: {e}")
             continue
         entries.append({"file": f, "size": list(size),
@@ -83,10 +85,13 @@ def main():
         # thumbnail for the contact sheet (skip if already made)
         tp = os.path.join(out, "thumbs", f + ".jpg")
         if not os.path.exists(tp):
-            with Image.open(p) as im:
-                t = im.copy()
+            try:
+                with Image.open(p) as im:
+                    t = im.convert("RGB")
                 t.thumbnail((260, 900), Image.BILINEAR)
-                t.save(tp, quality=70)
+                t.save(tp, "JPEG", quality=70)
+            except Exception as e:
+                print(f"WARN {f}: no thumbnail: {e}")
 
     # union-find clustering on chrome hash
     parent = list(range(len(entries)))
@@ -143,7 +148,7 @@ def main():
              "'lyrics','search','artist','home','stats','settings','other','skip'];",
              "const EXTRA=JSON.parse(localStorage.getItem('traceCustomOpts')||'[]');",
              "const OPTS=BASE.concat(EXTRA);",
-             "function refillSel(){document.getElementById('tagSel').innerHTML=OPTS.map(o=>`<option>${o}</option>`).join('');}",
+             "function refillSel(){document.getElementById('tagSel').replaceChildren(...OPTS.map(o=>new Option(o)));}",
              "const S=JSON.parse(localStorage.getItem('traceLabels')||'{}');",
              "refillSel();",
              "document.querySelectorAll('.item').forEach(el=>{",
@@ -167,8 +172,10 @@ def main():
              "  const n=Object.keys(S).length;",
              "  document.getElementById('n').textContent=n+' / '+document.querySelectorAll('.item').length+' tagged';",
              "  const g={};Object.entries(S).forEach(([f,v])=>{(g[v]=g[v]||[]).push(f);});",
-             "  document.getElementById('groups').innerHTML=Object.entries(g).map(([v,fs])=>", 
-             "    `<div class=groupline>${v}: ${fs.length} shots <button onclick=\"unhideGroup('${v}')\">show</button></div>`).join('');",
+             "  const box=document.getElementById('groups');box.replaceChildren();",
+             "  Object.entries(g).forEach(([v,fs])=>{const d=document.createElement('div');d.className='groupline';",
+             "    d.textContent=v+': '+fs.length+' shots ';const b=document.createElement('button');b.textContent='show';",
+             "    b.onclick=()=>unhideGroup(v);d.appendChild(b);box.appendChild(d);});",
              "  document.querySelectorAll('.item').forEach(el=>{if(S[el.dataset.f])el.classList.add('hidden');});}",
              "function exportLabels(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});",
              "const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='trace_labels.json';a.click();}",
@@ -179,8 +186,10 @@ def main():
     for cid, members in enumerate(clist):
         parts.append(f"<div class=c><h2>Cluster {cid} ({len(members)})</h2>")
         for f in members:
+            ef = html.escape(f)
+            src = html.escape(quote(f))
             parts.append(
-                f"<span class=item data-f='{f}'><img src='thumbs/{f}.jpg' title='{f}' loading='lazy'><br>{f}<br>"
+                f"<span class=item data-f='{ef}'><img src='thumbs/{src}.jpg' title='{ef}' loading='lazy'><br>{ef}<br>"
                 f"<input type=checkbox class=sel></span>")
         parts.append("</div>")
     parts.append("</body></html>")

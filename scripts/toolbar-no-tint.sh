@@ -19,19 +19,19 @@ current=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' -exec awk '
 ' {} + | grep -v '^$' | sort)
 stacks=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' -exec awk '
   FNR == 1 { open = 0; depth = 0; pending = 0 }
-  pending { pending = 0; if ($0 !~ /\.tint\(/) { print FILENAME "\tNavigationStack without .tint(nil) at line " start } }
+  pending { pending = 0; if ($0 !~ /^[ \t]*\.tint\((nil|\.white)\)/) { print FILENAME "\tNavigationStack without .tint(nil) at line " start } }
   open {
     line = $0
     n = gsub(/[({[]/, "&", line); m = gsub(/[])}]/, "&", line)
     depth += n - m
-    if (depth <= 0) { open = 0; pending = 1 }
+    if (depth <= 0) { open = 0; pending = ($0 !~ /[}][ \t]*\.tint\((nil|\.white)\)/) }
     next
   }
   /NavigationStack[ ]*\{/ {
     line = $0
     n = gsub(/[({[]/, "&", line); m = gsub(/[])}]/, "&", line)
     depth = n - m; start = FNR
-    if (depth <= 0) pending = 1; else open = 1
+    if (depth <= 0) pending = ($0 !~ /[}][ \t]*\.tint\((nil|\.white)\)/); else open = 1
   }
 ' {} + | grep -v '^$' | sort)
 texts=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' ! -name UniversalButton.swift -exec awk '

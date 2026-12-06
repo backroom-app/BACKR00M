@@ -1,0 +1,6 @@
+test: scripts/tests/tile-grid-one-path.test.sh
+time: 2026-12-06T22:57:45Z
+head: a1214fe001a6655a439b75f00c01d846003203e5
+exit: 1
+failure:
+FAIL: dotted rail name outside AlbumDetailView not caught
