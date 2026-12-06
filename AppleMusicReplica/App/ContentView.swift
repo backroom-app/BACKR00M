@@ -395,15 +395,6 @@ struct ContentView: View {
         // so the FIRST open flew to the traced paused box (249pt) even while the
         // art is zoomed to 342pt. Publish it from here until the view exists and
         // takes over (portrait only; landscape keeps the view's own correction).
-        .onChange(of: player.currentTrack?.id, initial: true) { _, _ in
-            // Have the animated cover's player ready before the bar is tapped.
-            if let t = player.currentTrack, let album = t.albumTitle {
-                FlightVideoPrewarm.shared.prepare(AnimatedArtworkService.shared.cachedAlbumMotionVideo(
-                    albumTitle: album, artist: t.albumArtistName ?? t.artistName))
-            } else {
-                FlightVideoPrewarm.shared.prepare(nil)
-            }
-        }
         .onChange(of: player.isPlaying, initial: true) { _, playing in
             guard !nowPlayingMounted,
                   UIScreen.main.bounds.height > UIScreen.main.bounds.width else { return }
