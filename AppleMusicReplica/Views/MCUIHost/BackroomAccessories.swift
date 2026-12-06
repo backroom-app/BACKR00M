@@ -252,8 +252,7 @@ struct Backd00rHostedView: View {
                 LyricsPane(track: player.currentTrack,
                            clock: player.clock,
                            onSeek: { player.seek(to: $0) },
-                           onEdges: { _, _ in },
-                           onBack: { hostedContent.select(content: Backd00rItem.queue, reason: .explicit, flag: true) })
+                           onEdges: { _, _ in })
             } else if content == Backd00rItem.queue {
                 UpNextList(onPlayUpNext: { player.playAtQueueIndex(player.queuePosition + 1 + $0) })
             }

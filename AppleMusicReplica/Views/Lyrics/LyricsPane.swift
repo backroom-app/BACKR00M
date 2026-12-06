@@ -44,8 +44,6 @@ struct LyricsPane: View {
     let onSeek: (TimeInterval) -> Void
     /// Reports scroll edges so the parent's fade mask matches this pane's list.
     let onEdges: (Bool, Bool) -> Void
-    /// Switch the overlay back to the queue pane.
-    let onBack: () -> Void
 
     @State private var lyrics: Lyrics?
     @State private var loading = false
