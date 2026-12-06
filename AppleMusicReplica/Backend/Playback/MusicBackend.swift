@@ -75,6 +75,7 @@ final class MusicBackend {
             await AnimatedArtworkService.shared.prepare(for: track)
             player.republishNowPlaying()
             lap("motion")
+            guard player.currentTrack?.id == track.id else { return }
             if let lyrics = LyricLockScreenService.shared.syncedLyrics(for: track) {
                 LyricVideoStore.shared.renderUnlessReady(track: track,
                                                          lyrics: lyrics,
