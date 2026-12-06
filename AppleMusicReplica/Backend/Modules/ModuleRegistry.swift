@@ -123,6 +123,7 @@ final class ModuleRegistry: ObservableObject {
             throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
         }
         engine.activate(prepared)
+        failedToLoad.removeAll { $0.moduleID == info.moduleID }
         Self.recordsFile.update(default: []) { records in
             records.removeAll { $0.moduleID == info.moduleID }
             records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID))
