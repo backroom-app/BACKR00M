@@ -38,10 +38,7 @@ struct VitrineLyricLine: Identifiable, Hashable {
 func vitrineLeadLine(_ lines: [VitrineLyricLine], ms: Int) -> Int {
     var last = -1
     while last + 1 < lines.count && lines[last + 1].startMs <= ms { last += 1 }
-    for i in 0..<last {
-        let end = max(lines[i].endMs, lines[i].endMs)
-        if end > ms { return i }
-    }
+    for i in 0..<max(last, 0) where lines[i].endMs > ms { return i }
     return last
 }
 
@@ -50,35 +47,49 @@ final class VitrineMotionLoader: ObservableObject {
     @Published var videoURL: URL?
     @Published var isLoading = false
     private var taskKey = ""
+    private var fallbackKey = ""
+    private var cover: UIImage?
 
     /// Resolve Apple Music animated cover for artist/album, else render the
     /// fluid fallback over `cover` once and cache it. Main-actor; heavy work
     /// hops off-thread inside the ObjC calls' own queues.
-    func load(artist: String, album: String, cover: UIImage?) {
+    func load(artist: String, album: String) {
         let key = "\(artist)\n\(album)"
         guard key != taskKey else { return }
         taskKey = key
+        fallbackKey = ""
         isLoading = true
         videoURL = nil
         let pixels = SGMotionPixels()
         SGMotionAlbumCover(artist, album, SGMotionShape.tall, pixels) { [weak self] file in
             guard let self else { return }
             Task { @MainActor in
+                guard key == self.taskKey else { return }
                 if let file {
                     self.videoURL = file
                     self.isLoading = false
                 } else {
-                    self.renderFluidFallback(cover: cover, key: key)
+                    self.fallbackKey = key
+                    self.renderFluidFallback()
                 }
             }
         }
     }
 
-    private func renderFluidFallback(cover: UIImage?, key: String) {
-        guard let cover, let cg = cover.cgImage else {
-            Task { @MainActor in self.isLoading = false }
+    func use(_ cover: UIImage?) {
+        self.cover = cover
+        renderFluidFallback()
+    }
+
+    private func renderFluidFallback() {
+        guard !fallbackKey.isEmpty, fallbackKey == taskKey else { return }
+        guard let cg = cover?.cgImage else {
+            isLoading = false
             return
         }
+        let key = fallbackKey
+        fallbackKey = ""
+        isLoading = true
         // SGMotionPixels reads the screen: capture on the main actor, then
         // render off-thread (Vitrine draws clips on the CPU in background).
         let size = SGLyricsClipSize(SGMotionPixels())
@@ -90,6 +101,7 @@ final class VitrineMotionLoader: ObservableObject {
                 if !ok { url = nil }
             }
             await MainActor.run {
+                guard key == self.taskKey else { return }
                 self.videoURL = url
                 self.isLoading = false
             }
@@ -116,14 +128,12 @@ struct VitrineFullscreenPlayer: View {
     let cover: UIImage?
     let lines: [VitrineLyricLine]
     let currentTimeMs: Int
-    let durationMs: Int
     var lyricDelayMs: Int = 0
+    var lyricsReady = true
     var onSeek: ((Int) -> Void)?
     var onClose: (() -> Void)?
 
     @StateObject private var loader = VitrineMotionLoader()
-    @State private var player: AVPlayer?
-    @State private var showControls = true
 
     private var lead: Int {
         vitrineLeadLine(lines, ms: currentTimeMs - lyricDelayMs)
@@ -132,33 +142,13 @@ struct VitrineFullscreenPlayer: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            // Animated art layer (looping, muted, fullscreen fill).
-            VitrineVideoLayer(url: loader.videoURL, player: $player)
-                .ignoresSafeArea()
-                .onAppear {
-                    loader.load(artist: artist, album: album, cover: cover)
-                }
-                .onChange(of: loader.videoURL) { _, url in
-                    guard let url else { return }
-                    let item = AVPlayerItem(url: url)
-                    if let p = player {
-                        p.replaceCurrentItem(with: item)
-                        p.play()
-                    } else {
-                        let p = AVPlayer(playerItem: item)
-                        p.isMuted = true
-                        p.actionAtItemEnd = .none
-                        NotificationCenter.default.addObserver(
-                            forName: .AVPlayerItemDidPlayToEndTime,
-                            object: item, queue: .main) { _ in
-                                p.seek(to: .zero)
-                                p.play()
-                            }
-                        player = p
-                        p.play()
-                    }
-                }
-                .onDisappear { player?.pause() }
+                .task(id: "\(artist)\n\(album)") { loader.load(artist: artist, album: album) }
+                .onChange(of: cover, initial: true) { _, new in loader.use(new) }
+            if let url = loader.videoURL {
+                LoopingVideoView(url: url)
+                    .id(url)
+                    .ignoresSafeArea()
+            }
 
             // Dim for legibility (matches SGLyricsClip's 0.25 full + 0.6 word band).
             Color.black.opacity(0.25).ignoresSafeArea()
@@ -181,9 +171,11 @@ struct VitrineFullscreenPlayer: View {
 
                 // Lyrics block: previous dimmed above, current bright, next dimmed.
                 if lines.isEmpty {
-                    Text("No synced lyrics")
-                        .foregroundStyle(.white.opacity(0.6))
-                        .padding(.bottom, 120)
+                    if lyricsReady {
+                        Text("No synced lyrics")
+                            .foregroundStyle(.white.opacity(0.6))
+                            .padding(.bottom, 120)
+                    }
                 } else {
                     VStack(spacing: 14) {
                         if lead > 0 {
@@ -216,7 +208,6 @@ struct VitrineFullscreenPlayer: View {
                 }
             }
         }
-        .onTapGesture(count: 2) { showControls.toggle() }
     }
 
     private func seek(to line: VitrineLyricLine) {
@@ -251,14 +242,9 @@ private struct VitrineCurrentLine: View {
     @ViewBuilder
     private var wordSweptText: some View {
         if let wt = line.wordTimes, !wt.isEmpty {
-            let spans = wt.map { w -> (String, Bool) in
-                (w.text, nowMs >= w.start && nowMs < w.end)
-            }
-            // Lit words white, unlit dim; words after now dim.
-            let _ = spans
             Text(attributedTimed(wt, now: nowMs))
         } else {
-            let gap = (next?.startMs ?? line.endMs) - line.endMs
+            let gap = (next?.startMs ?? line.startMs) - line.startMs
             let est = VitrineWordTiming.estimateWords(
                 line: line.text, startMs: line.startMs, gapMs: max(0, gap))
             let pieces = VitrineWordTiming.piecesOf(line.text)
@@ -269,7 +255,7 @@ private struct VitrineCurrentLine: View {
     private func attributedTimed(_ wt: [(start: Int, end: Int, text: String)], now: Int) -> AttributedString {
         var out = AttributedString()
         for (i, w) in wt.enumerated() {
-            var s = AttributedString(w.text + (i + 1 < wt.count ? " " : ""))
+            var s = AttributedString(i + 1 < wt.count ? w.text : w.text.trimmingCharacters(in: .whitespaces))
             s.foregroundColor = now >= w.start ? .white : .white.opacity(0.45)
             out += s
         }
@@ -277,35 +263,21 @@ private struct VitrineCurrentLine: View {
     }
 
     private func attributedEstimated(pieces: [String], times: [(start: Int, end: Int)], now: Int) -> AttributedString {
+        let text = line.text
         var out = AttributedString()
+        var cursor = text.startIndex
+        var lit = false
         for (i, p) in pieces.enumerated() {
-            let lit: Bool = i < times.count ? now >= times[i].start : now >= line.startMs
-            var s = AttributedString(p + (i + 1 < pieces.count ? " " : ""))
+            guard let r = text.range(of: p, range: cursor..<text.endIndex) else { continue }
+            lit = i < times.count ? now >= times[i].start : now >= line.startMs
+            var s = AttributedString(String(text[cursor..<r.upperBound]))
             s.foregroundColor = lit ? .white : .white.opacity(0.45)
             out += s
+            cursor = r.upperBound
         }
+        var rest = AttributedString(String(text[cursor...]))
+        rest.foregroundColor = lit ? .white : .white.opacity(0.45)
+        out += rest
         return out
     }
-}
-
-/// AVPlayerLayer-backed fullscreen video. UIKit bridge keeps 3:4 aspect fill
-/// with no SwiftUI re-layout cost per frame (the no-drawbacks requirement).
-private struct VitrineVideoLayer: UIViewRepresentable {
-    let url: URL?
-    @Binding var player: AVPlayer?
-
-    func makeUIView(context: Context) -> UIView {
-        let v = VitrinePlayerView()
-        v.playerLayer.videoGravity = .resizeAspectFill
-        return v
-    }
-    func updateUIView(_ uiView: UIView, context: Context) {
-        guard let v = uiView as? VitrinePlayerView else { return }
-        if v.playerLayer.player !== player { v.playerLayer.player = player }
-    }
-}
-
-private final class VitrinePlayerView: UIView {
-    override static var layerClass: AnyClass { AVPlayerLayer.self }
-    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
 }
