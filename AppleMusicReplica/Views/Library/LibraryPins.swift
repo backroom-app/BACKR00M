@@ -23,10 +23,6 @@ final class LibraryPins: ObservableObject {
         save(LibraryPinList.unpinning(pin, in: pins))
     }
 
-    func move(_ pin: LibraryPin, to index: Int) {
-        save(LibraryPinList.moving(pin, to: index, in: pins))
-    }
-
     func reorder(_ ids: [String]) {
         save(LibraryPinList.decode(ids))
     }

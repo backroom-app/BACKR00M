@@ -260,17 +260,6 @@ struct LibraryView: View {
     private let library = MediaLibrary.shared
     @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
-    // ALBUM MENU: the grid cells get Apple's long-press album menu (play /
-    // play next / play last / shuffle / playlist / share), so the view needs
-    // the live player and the same deferred playlist-add sheet SearchView
-    // uses.
-    /// NOT observed: the Library body reads neither the player's published
-    /// state nor the download jobs — the cells observe what they draw
-    /// themselves (AlbumDownloadIcon). Observing them here rebuilt the whole
-    /// grid and every tile on each playback/download change, which is exactly
-    /// the scroll hitch that made the Library feel heavy.
-    private let player = MusicBackend.shared.player
-    private let downloader = OfflineDownloadManager.shared
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var zoomGrid = AlbumZoomGrid()
     #if DEBUG
@@ -373,6 +362,9 @@ struct LibraryView: View {
             VStack(spacing: 0) {
                 if library.albums.isEmpty {
                     emptyAlbumsHint
+                } else {
+                    LibraryImportErrorText()
+                        .padding(.horizontal, TileGrid.inset)
                 }
                 LibraryHome(editing: editingPins, zoomGrid: zoomGrid, onAddToPlaylist: presentAddToPlaylist,
                             onDelete: { albumPendingDeletion = $0 })

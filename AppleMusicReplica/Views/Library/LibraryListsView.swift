@@ -18,7 +18,6 @@ final class LibraryListsMemo {
     private let allIDs = VersionedMemo<[String]>()
     private let songLists = VersionedMemo<[String]>()
     private let artistRows = VersionedMemo<[ArtistRow]>()
-    private let albumList = VersionedMemo<[String]>()
 
     private init() {}
 
@@ -29,11 +28,10 @@ final class LibraryListsMemo {
         .compactMap { state.song($0) }
     }
 
-    func songIDs(_ state: LibraryState, artist: String?, sort: String,
+    func songIDs(_ state: LibraryState, sort: String,
                  build: ([MediaItem]) -> [MediaItem]) -> [String] {
-        songLists.value(version: state.contentVersion, key: sort + "|" + (artist ?? "")) {
-            let all = libraryTracks(state)
-            return build(artist.map { name in all.filter { $0.artistName == name } } ?? all).map(\.id)
+        songLists.value(version: state.contentVersion, key: sort) {
+            build(libraryTracks(state)).map(\.id)
         }
     }
 
@@ -49,15 +47,6 @@ final class LibraryListsMemo {
                     if $0.count != $1.count { return $0.count > $1.count }
                     return $0.name.localizedStandardCompare($1.name) == .orderedAscending
                 }
-        }
-    }
-
-    func albumIDsByTitle(_ state: LibraryState) -> [String] {
-        albumList.value(version: state.contentVersion) {
-            state.albumIDs
-                .compactMap { state.album($0) }
-                .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-                .map(\.id)
         }
     }
 }
@@ -77,9 +66,6 @@ struct LibrarySongsView: View {
     private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
     @State private var pendingAdd: PendingPlaylistAdd?
-    /// When set (pushed from the Artists list), only that artist's tracks
-    /// show — the artist drill-down of the same list.
-    var artistFilter: String? = nil
 
     private enum Sort: String, CaseIterable, Identifiable {
         case recent, title, artist, album
@@ -104,7 +90,7 @@ struct LibrarySongsView: View {
     }
 
     private var items: [MediaItem] {
-        LibraryListsMemo.shared.songIDs(state, artist: artistFilter, sort: sortRaw) { all in
+        LibraryListsMemo.shared.songIDs(state, sort: sortRaw) { all in
             ordered(all)
         }
         .compactMap { state.song($0) }
@@ -122,24 +108,31 @@ struct LibrarySongsView: View {
         case .title:
             return all.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         case .artist:
+            let place = albumPlace()
             return all.sorted {
-                if $0.artistName.localizedStandardCompare($1.artistName) != .orderedSame {
-                    return $0.artistName.localizedStandardCompare($1.artistName) == .orderedAscending
-                }
-                return $0.albumTitle ?? "" < $1.albumTitle ?? ""
+                let artist = $0.artistName.localizedStandardCompare($1.artistName)
+                if artist != .orderedSame { return artist == .orderedAscending }
+                return Self.albumOrder($0, $1, place)
             }
         case .album:
-            return all.sorted {
-                if $0.albumTitle ?? "" != $1.albumTitle ?? "" {
-                    return $0.albumTitle ?? "" < $1.albumTitle ?? ""
-                }
-                // Album grouping: disc/track order inside the same album —
-                // the same canonical rule the album screen uses.
-                let l = ($0.discNumber ?? 1, $0.trackNumber ?? 9999)
-                let r = ($1.discNumber ?? 1, $1.trackNumber ?? 9999)
-                return l < r
-            }
+            let place = albumPlace()
+            return all.sorted { Self.albumOrder($0, $1, place) }
         }
+    }
+
+    private func albumPlace() -> [String: Int] {
+        var place: [String: Int] = [:]
+        for (index, id) in state.albumIDs.enumerated() {
+            for track in state.album(id)?.tracks ?? [] where place[track.id] == nil { place[track.id] = index }
+        }
+        return place
+    }
+
+    private static func albumOrder(_ a: MediaItem, _ b: MediaItem, _ place: [String: Int]) -> Bool {
+        let title = (a.albumTitle ?? "").localizedStandardCompare(b.albumTitle ?? "")
+        if title != .orderedSame { return title == .orderedAscending }
+        return (place[a.id] ?? 0, a.discNumber ?? 1, a.trackNumber ?? 9999)
+            < (place[b.id] ?? 0, b.discNumber ?? 1, b.trackNumber ?? 9999)
     }
 
     var body: some View {
@@ -188,9 +181,7 @@ struct LibrarySongsView: View {
             }
         }
         .background(Color.black)
-        // Pushed from an artist row, the title IS the artist (Apple does the
-        // same for its artist→songs drill-down).
-        .navigationTitle(artistFilter ?? "Songs")
+        .navigationTitle("Songs")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
@@ -207,8 +198,6 @@ struct LibrarySongsView: View {
 
 // MARK: - Artists
 
-/// One row per artist name across the local library, most tracks first —
-/// opening it filters the Songs list to that artist.
 struct LibraryArtistsView: View {
     private let state = LibraryState.shared
 
