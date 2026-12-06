@@ -49,7 +49,7 @@ enum LibraryScanner {
         let entries = DatabaseStore.loadEntries()
         let info = (entries[url.path] ?? entries[DatabaseStore.canonicalLocalPath(url.path)])?.item
         try FileManager.default.moveItem(at: url, to: dest)
-        if let info { saveArchivedInfo(info, for: dest) }
+        if let info { saveArchivedInfo(info, for: dest) } else { archivedInfos.remove(archivedInfoName(for: dest)) }
         return ArchiveResult(
             archivedURL: dest,
             emptiedFolder: cachedContents.map { EmptiedFolder(url: source, contents: $0) })
@@ -162,8 +162,8 @@ enum LibraryScanner {
                 guard let next = iterator.next() else { break }
                 let url = next, path = url.path
                 group.addTask {
-                    let track = try? await track(for: url,
-                                                 fallbackTitle: url.deletingPathExtension().lastPathComponent)
+                    let track = try? await fileTrack(for: url,
+                                                     fallbackTitle: url.deletingPathExtension().lastPathComponent)
                     return TrackParseResult(path: path, track: track)
                 }
             }
@@ -182,8 +182,8 @@ enum LibraryScanner {
                 if let next = iterator.next() {
                     let url = next, path = url.path
                     group.addTask {
-                        let track = try? await track(for: url,
-                                                     fallbackTitle: url.deletingPathExtension().lastPathComponent)
+                        let track = try? await fileTrack(for: url,
+                                                         fallbackTitle: url.deletingPathExtension().lastPathComponent)
                         return TrackParseResult(path: path, track: track)
                     }
                 }
@@ -192,10 +192,14 @@ enum LibraryScanner {
             return results
         }
         for (path, track) in parsed {
+            let fallbackTitle = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
             let merged = mergingReparse(DatabaseStore.applyingOverride(to: track), over: byPath[path]?.item,
-                                        fallbackTitle: URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent)
+                                        fallbackTitle: fallbackTitle)
             let trackWithOverride = merged.item
-            let ownTags: DatabaseStore.OwnTags? = merged.fromOldRow ? nil : DatabaseStore.OwnTags(track)
+            let oldOwn = byPath[path].map { $0.ownTags?.applied(to: $0.item) ?? $0.item }
+            let ownTags = DatabaseStore.OwnTags(merged.fromOldRow
+                ? mergingReparse(track, over: oldOwn, fallbackTitle: fallbackTitle).item
+                : track)
             let entry = DatabaseStore.StoredEntry(modified: modifiedTimes[path] ?? 0,
                                                     item: trackWithOverride,
                                                     version: DatabaseStore.databaseVersion,
@@ -369,6 +373,11 @@ enum LibraryScanner {
     }
 
     static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem {
+        let parsed = try await fileTrack(for: url, fallbackTitle: fallbackTitle)
+        return DatabaseStore.applyingOverride(to: parsed)
+    }
+
+    static func fileTrack(for url: URL, fallbackTitle: String) async throws -> MediaItem {
         let asset = AVURLAsset(url: url)
         let duration = try await asset.load(.duration).seconds
         let fileDates = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
@@ -384,12 +393,12 @@ enum LibraryScanner {
         for item in common {
             guard let key = item.commonKey else { continue }
             switch key {
-            case .commonKeyTitle: title = try await item.load(.stringValue)
-            case .commonKeyArtist: artist = try await item.load(.stringValue)
-            case .commonKeyAlbumName: album = try await item.load(.stringValue)
-            case .commonKeyArtwork: artworkData = try await item.load(.dataValue)
+            case .commonKeyTitle: title = try? await item.load(.stringValue)
+            case .commonKeyArtist: artist = try? await item.load(.stringValue)
+            case .commonKeyAlbumName: album = try? await item.load(.stringValue)
+            case .commonKeyArtwork: artworkData = try? await item.load(.dataValue)
             case .commonKeyCreationDate:
-                year = releaseYear(fromString: try await item.load(.stringValue))
+                year = releaseYear(fromString: try? await item.load(.stringValue))
             default: break
             }
         }
@@ -472,7 +481,7 @@ enum LibraryScanner {
                 parsedItem.artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
             }
         }
-        return DatabaseStore.applyingOverride(to: parsedItem)
+        return parsedItem
     }
 
     struct ArchivedAudioFile: Identifiable, Equatable, Sendable {
@@ -509,6 +518,7 @@ enum LibraryScanner {
         let fm = FileManager.default
         let dest = fm.unusedURL(for: folder.appendingPathComponent(url.lastPathComponent))
         try fm.moveItem(at: url, to: dest)
+        archivedInfos.remove(archivedInfoName(for: url))
         return dest
     }
 
@@ -606,20 +616,19 @@ enum LibraryScanner {
 
     static func extractZIPArchive(at zipURL: URL, into destinationFolder: URL) throws -> Int {
         let data = try Data(contentsOf: zipURL, options: .mappedIfSafe)
-        let bytes = [UInt8](data)
-        let count = bytes.count
+        let count = data.count
         guard count >= 22 else { throw ImportError.unreadable(zipURL.lastPathComponent) }
 
         func u16(_ offset: Int) -> UInt16 {
             guard offset + 2 <= count else { return 0 }
-            return UInt16(bytes[offset]) | (UInt16(bytes[offset + 1]) << 8)
+            return UInt16(data[offset]) | (UInt16(data[offset + 1]) << 8)
         }
         func u32(_ offset: Int) -> UInt32 {
             guard offset + 4 <= count else { return 0 }
-            return UInt32(bytes[offset])
-                | (UInt32(bytes[offset + 1]) << 8)
-                | (UInt32(bytes[offset + 2]) << 16)
-                | (UInt32(bytes[offset + 3]) << 24)
+            return UInt32(data[offset])
+                | (UInt32(data[offset + 1]) << 8)
+                | (UInt32(data[offset + 2]) << 16)
+                | (UInt32(data[offset + 3]) << 24)
         }
 
         var eocdOffset = -1
@@ -652,7 +661,7 @@ enum LibraryScanner {
 
             let nameStart = cursor + 46
             guard nameStart + nameLen <= count else { break }
-            let rawName = String(decoding: bytes[nameStart..<(nameStart + nameLen)], as: UTF8.self)
+            let rawName = String(decoding: data[nameStart..<(nameStart + nameLen)], as: UTF8.self)
             cursor = nameStart + nameLen + extraLen + commentLen
 
             if rawName.hasSuffix("/") || rawName.contains("__MACOSX/") || rawName.hasPrefix(".") {
@@ -679,12 +688,12 @@ enum LibraryScanner {
             try? fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
             if method == zipStoredMethod {
-                let slice = Data(bytes[dataStart..<(dataStart + compressedSize)])
+                let slice = data.subdata(in: dataStart..<(dataStart + compressedSize))
                 if writeImported(slice, to: outURL), isAudio { extractedAudioCount += 1 }
             } else if method == zipDeflateMethod && uncompressedSize > 0 && uncompressedSize <= 250_000_000 {
                 var outBuffer = [UInt8](repeating: 0, count: uncompressedSize)
-                let decodedSize = bytes[dataStart..<(dataStart + compressedSize)].withUnsafeBufferPointer { srcPtr -> Int in
-                    guard let base = srcPtr.baseAddress else { return 0 }
+                let decodedSize = data[dataStart..<(dataStart + compressedSize)].withUnsafeBytes { src -> Int in
+                    guard let base = src.bindMemory(to: UInt8.self).baseAddress else { return 0 }
                     return compression_decode_buffer(
                         &outBuffer,
                         uncompressedSize,

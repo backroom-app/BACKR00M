@@ -12,11 +12,11 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     static func id(forKey key: String) -> String { "album.\(key)" }
 
     func replacing(artworkURL: URL?) -> LocalAlbum {
-        LocalAlbum(id: id, title: title, artistName: artistName, artworkURL: artworkURL, tracks: tracks)
+        LocalAlbum(id: id, title: title, artistName: artistName, artworkURL: artworkURL, tracks: tracks, shelfYear: shelfYear)
     }
 
     func replacing(tracks: [MediaItem]) -> LocalAlbum {
-        LocalAlbum(id: id, title: title, artistName: artistName, artworkURL: artworkURL, tracks: tracks)
+        LocalAlbum(id: id, title: title, artistName: artistName, artworkURL: artworkURL, tracks: tracks, shelfYear: shelfYear)
     }
 
     var year: Int? {
