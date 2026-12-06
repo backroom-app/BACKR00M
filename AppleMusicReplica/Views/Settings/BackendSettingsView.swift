@@ -279,8 +279,15 @@ struct BackendSettingsView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer()
-                Button("Clear") { mod.pinnedArtworkTrack = nil }
-                    .buttonStyle(.universalCompact)
+                Button("Clear") {
+                    mod.pinnedArtworkTrack = nil
+                    guard let current = MusicBackend.shared.player.currentTrack else { return }
+                    Task {
+                        await AnimatedArtworkService.shared.prepare(for: current)
+                        MusicBackend.shared.player.republishNowPlaying()
+                    }
+                }
+                .buttonStyle(.universalCompact)
             }
         } else {
             Text("No cover chosen — each song shows its own (or none).")
