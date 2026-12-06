@@ -50,9 +50,6 @@ struct LyricsPane: View {
     @State private var lyrics: Lyrics?
     @State private var loading = false
     @State private var unreachable = false
-    /// Distinct provider versions for the refresh button to cycle through
-    /// (grouped by LyricsService — near-identical sheets merged).
-    @State private var candidates: [Lyrics] = []
     /// True while a refresh is resolving all providers.
     @State private var refreshing = false
     @State private var turns = LyricTurn()
@@ -74,6 +71,7 @@ struct LyricsPane: View {
     @State private var timingOffset: TimeInterval = 0
     /// 20 Hz mirror of the playback clock for lyric flips (see onReceive).
     @State private var lyricNow: TimeInterval = 0
+    @ObservedObject private var lyricsAvailability = LyricsService.availability
     private let lyricTimer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
     private struct OpenMeaning: Equatable, Identifiable {
@@ -156,7 +154,6 @@ struct LyricsPane: View {
                 guard let looked = answer else { return }
                 let fresh = looked.sheets
                 unreachable = looked.unreachable
-                candidates = fresh
                 if let current = lyrics,
                    let i = fresh.firstIndex(where: {
                        LyricsService.lyricSimilarity($0, current) >= 0.9
@@ -164,9 +161,11 @@ struct LyricsPane: View {
                     let next = fresh[(i + 1) % fresh.count]
                     lyrics = next
                     LyricsService.adoptCandidate(next, for: track)
+                    annotate(next, for: track)
                 } else if let first = fresh.first {
                     lyrics = first
                     LyricsService.adoptCandidate(first, for: track)
+                    annotate(first, for: track)
                 }
                 refreshing = false
             }
@@ -450,7 +449,7 @@ struct LyricsPane: View {
         }
         .onTapGesture {
             TouchLog.log("lyrics tap line=\(index) time=\(line.time ?? -1) now=\(lyricNow)")
-            if let time = line.time { onSeek(time) }
+            if let time = line.time { onSeek(max(0, time - timingOffset)) }
         }
         .onLongPressGesture(minimumDuration: 0.35) {
             TouchLog.log("lyrics hold line=\(index)")
@@ -545,20 +544,6 @@ struct LyricsPane: View {
         .frame(height: 21, alignment: .top)
     }
 
-    private func backButton() -> some View {
-        Button(action: onBack) {
-            HStack(spacing: 3) {
-                Text("Up Next").font(.system(size: 12, weight: .semibold))
-                Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
-            }
-            .foregroundStyle(Palette.secondaryText)
-            .frame(height: 16)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back to Continue Playing")
-    }
-
     private func placeholder(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 17))
@@ -570,6 +555,16 @@ struct LyricsPane: View {
     private func show(_ outcome: LyricOutcome) {
         lyrics = outcome.sheet
         unreachable = outcome == .unreachable
+        if let sheet = outcome.sheet, let track { annotate(sheet, for: track) }
+    }
+
+    private func annotate(_ sheet: Lyrics, for track: MediaItem) {
+        Task {
+            guard let marked = await LyricsService.GeniusMeanings.annotated(sheet, for: track) else { return }
+            guard self.lyrics?.lines.first?.id == sheet.lines.first?.id else { return }
+            TouchLog.log("lyrics sheet marked meanings=\(marked.lines.filter { $0.meaning != nil }.count)")
+            self.lyrics = marked
+        }
     }
 
     /// Resolve lyrics for the current track. `LyricsService` caches per track,
@@ -583,7 +578,6 @@ struct LyricsPane: View {
         }
         lyrics = nil
         selectedMeaning = nil
-        candidates = []
         refreshing = false
         timingOffset = LyricsService.timingOffset(for: track.id)
         loading = true
@@ -594,21 +588,6 @@ struct LyricsPane: View {
         loading = false
         guard let resolved = outcome.sheet else { return }
         TouchLog.log("lyrics sheet lines=\(resolved.lines.count) timed=\(resolved.lines.filter { $0.time != nil }.count) meanings=\(resolved.lines.filter { $0.meaning != nil }.count)")
-        // Meanings are a deliberate SECOND pass (Genius search + referents) and
-        // never hold the lyrics hostage: they arrive when they arrive and
-        // underline lines in place. The Task outlives the pane on purpose — if
-        // the user closes it mid-fetch, the answer still warms GeniusMeanings'
-        // per-track cache for next time. That also means a stale answer can
-        // land after a track change, so it is checked against what's on screen
-        // first: parsed lines get fresh UUIDs on every resolve, and a reset or
-        // replaced `lyrics` means this answer arrived too late and is dropped.
-        Task {
-            guard let marked = await LyricsService.GeniusMeanings.annotated(resolved, for: track)
-            else { return }
-            guard self.lyrics?.lines.first?.id == resolved.lines.first?.id else { return }
-            TouchLog.log("lyrics sheet marked meanings=\(marked.lines.filter { $0.meaning != nil }.count)")
-            self.lyrics = marked
-        }
     }
 }
 

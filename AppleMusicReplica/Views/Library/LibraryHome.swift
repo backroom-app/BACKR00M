@@ -42,7 +42,6 @@ extension LibrarySeeAllHeader where Destination == EmptyView {
 enum LibraryHomeShelf {
     static let gridItems = 9
     static let songItems = 12
-    static let gridColumns = 3
     static let pinColumns = 4
 }
 
@@ -265,7 +264,8 @@ struct LibraryHome: View {
             LibrarySeeAllHeader(title: "Songs") { LibrarySongsView() }
             SongPages(items: songs) { song in
                 Button {
-                    Task { try? await player.play(song, queue: songs) }
+                    let queue = recentAlbums.flatMap { AlbumPresentation.canonicalOrder($0.tracks) }
+                    Task { try? await player.play(song, queue: queue) }
                 } label: {
                     LibrarySongRow(song: song)
                 }
