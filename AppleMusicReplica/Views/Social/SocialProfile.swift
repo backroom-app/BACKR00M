@@ -10,6 +10,8 @@ struct SocialProfileSheet: View {
         NavigationStack {
             if person == SocialSample.me {
                 SocialMyProfile()
+            } else if let live = person.live {
+                SocialLiveProfile(person: live)
             } else {
                 SocialProfilePage(profile: SocialSample.profile(person), fromChat: fromChat)
             }
@@ -52,6 +54,7 @@ struct SocialFindFriends: View {
 
     private var me: String? { account.socialUserID }
     private var typed: Bool { SocialFriends.cleaned(query).count >= 2 }
+    private var listed: Bool { typed ? !found.isEmpty : !known.isEmpty }
 
     private func people(_ state: SocialFriends.State) -> [SocialFriends.Person] {
         guard let me else { return [] }
@@ -61,6 +64,9 @@ struct SocialFindFriends: View {
     var body: some View {
         NavigationStack {
             List {
+                if let problem, listed {
+                    Section { Text(problem).font(.footnote).foregroundStyle(Palette.secondaryText) }
+                }
                 if typed {
                     if !found.isEmpty {
                         Section("People") { ForEach(found) { row($0) } }
@@ -91,7 +97,7 @@ struct SocialFindFriends: View {
         if me == nil {
             ContentUnavailableView("Sign in to find friends", systemImage: "person.2",
                                    description: Text("Sign in on the Create tab first."))
-        } else if let problem {
+        } else if let problem, !listed {
             ContentUnavailableView("Couldn't reach Social", systemImage: "wifi.exclamationmark",
                                    description: Text(problem))
         } else if typed, found.isEmpty, !searching {
@@ -180,9 +186,9 @@ struct SocialFindFriends: View {
     }
 
     private func search() async {
-        guard me != nil, typed else { found = []; return }
+        guard me != nil, typed else { found = []; searching = false; return }
         searching = true
-        defer { searching = false }
+        defer { if !Task.isCancelled { searching = false } }
         do {
             let result = try await account.findPeople(query)
             guard !Task.isCancelled else { return }
