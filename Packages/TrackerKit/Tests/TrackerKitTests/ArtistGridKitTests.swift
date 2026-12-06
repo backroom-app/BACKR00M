@@ -23,6 +23,14 @@ final class TrackerKitTests: XCTestCase {
         XCTAssertEqual(artists[1].sheetId, "abc123")
     }
 
+    func testParseArtistsCSVKeepsNewlinesInsideQuotedCells() {
+        let csv = "name,url,credit,links_work,updated,best\nAriana Grande,18PUR8fCaYHP1wUacr93J9oXi7SB3fsdkvAAntR4oJqA,\"a,\n, b\",1,1,false\n"
+        let artists = TrackerAPI.parseArtistsCSV(csv)
+        XCTAssertEqual(artists.count, 1)
+        XCTAssertTrue(artists.first?.isLinkWorking ?? false)
+        XCTAssertEqual(artists.first?.credit, "a,\n, b")
+    }
+
     func testImageFilename() {
         XCTAssertEqual(Artist.imageFilename(for: "A$AP Rocky"), "aaprocky.webp")
         XCTAssertEqual(Artist.imageFilename(for: "Kanye West"), "kanyewest.webp")
@@ -37,6 +45,7 @@ final class TrackerKitTests: XCTestCase {
             TrackerID.extract(from: "https://docs.google.com/spreadsheets/d/\(id)/edit#gid=0"),
             id
         )
+        XCTAssertEqual(TrackerID.extract(from: "franktracker.net"), "franktracker.net")
         XCTAssertNil(TrackerID.extract(from: ""))
     }
 
@@ -105,7 +114,7 @@ final class TrackerKitTests: XCTestCase {
 
     // MARK: - Link resolution
 
-    func testResolutionGoesThroughTheModule() async {
+    @MainActor func testResolutionGoesThroughTheModule() async {
         TrackLinkResolver.linkResolver = nil
         let none = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
         XCTAssertNil(none, "no tracker module: nothing resolves")
@@ -159,12 +168,14 @@ final class MockURLProtocol: URLProtocol {
     static var headers: [String: String] = [:]
     /// When `true`, a request carrying `If-None-Match` is answered with a bodyless 304.
     static var honorConditionalRequests = false
+    static var failure: URLError?
 
     static func reset() {
         requestCount = 0
         responseBody = Data()
         headers = [:]
         honorConditionalRequests = false
+        failure = nil
     }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -172,6 +183,10 @@ final class MockURLProtocol: URLProtocol {
 
     override func startLoading() {
         Self.requestCount += 1
+        if let failure = Self.failure {
+            client?.urlProtocol(self, didFailWithError: failure)
+            return
+        }
         let isConditional = request.value(forHTTPHeaderField: "If-None-Match") != nil
         let status = (Self.honorConditionalRequests && isConditional) ? 304 : 200
 
@@ -246,6 +261,37 @@ final class CachingTests: XCTestCase {
         let second = try await api.fetchArtists()
         XCTAssertEqual(second.first?.name, "Playboi Carti")
         XCTAssertEqual(MockURLProtocol.requestCount, 2, "second fetch revalidates (conditional request)")
+    }
+
+    func testOfflineFetchServesCachedBody() async throws {
+        let unique = UUID().uuidString
+        MockURLProtocol.reset()
+        MockURLProtocol.responseBody = Data(
+            "name,url,credit,links_work,updated,best\nFrank Ocean,\(unique),z,1,1,false\n".utf8
+        )
+        MockURLProtocol.headers = ["ETag": "\"\(unique)\""]
+
+        let api = TrackerAPI(
+            configuration: .init(
+                artistsCSVURL: URL(string: "https://caching-c.example/\(unique)/artists.csv")!,
+                catalogFreshness: 0
+            ),
+            session: makeSession()
+        )
+
+        let first = try await api.fetchArtists()
+        XCTAssertEqual(first.first?.name, "Frank Ocean")
+
+        MockURLProtocol.failure = URLError(.notConnectedToInternet)
+        let second = try await api.fetchArtists()
+        XCTAssertEqual(second.first?.name, first.first?.name)
+
+        do {
+            _ = try await api.fetchArtists(allowCache: false)
+            XCTFail("a forced refresh must not fall back to the cache")
+        } catch {
+        }
+        MockURLProtocol.reset()
     }
 }
 

@@ -7,7 +7,6 @@ public enum TrackerError: Error, LocalizedError, Sendable {
     case invalidResponse
     case httpStatus(Int)
     case decoding(String)
-    case noTrackerId(String)
     case unavailable
 
     public var errorDescription: String? {
@@ -17,7 +16,6 @@ public enum TrackerError: Error, LocalizedError, Sendable {
         case .invalidResponse: "The server returned an invalid response."
         case .httpStatus(let code): "The server returned HTTP \(code)."
         case .decoding(let message): "Failed to decode response: \(message)"
-        case .noTrackerId(let value): "Could not extract a tracker id from: \(value)"
         }
     }
 }
@@ -286,20 +284,6 @@ public struct V3Response: Decodable, Sendable, Hashable {
     public let credits: StringOrArray?
     public let discord: StringOrArray?
     public let lastUpdated: Int?
-
-    /// `true` when the response uses the flat `tracks` representation instead of `eras`.
-    public var isFlat: Bool {
-        (tracks?.isEmpty == false) && (eras?.isEmpty ?? true)
-    }
-
-    /// Every era + track pair, regardless of representation.
-    public var allEraTracks: [(era: V3Era, track: V3Track)] {
-        var result: [(V3Era, V3Track)] = []
-        for era in eras ?? [] {
-            for track in era.tracks { result.append((era, track)) }
-        }
-        return result
-    }
 
     public var creditsText: String? { credits?.values.joined(separator: ", ") }
     public var discordLinks: [String] { discord?.values ?? [] }

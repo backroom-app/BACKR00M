@@ -82,11 +82,20 @@ enum CSV {
     }
 
     static func parse(_ text: String) -> [[String]] {
-        text
-            .replacingOccurrences(of: "\r\n", with: "\n")
-            .replacingOccurrences(of: "\r", with: "\n")
-            .split(separator: "\n", omittingEmptySubsequences: false)
-            .map { parseRow(String($0)) }
+        var rows: [[String]] = []
+        var record = ""
+        var inQuotes = false
+        for character in text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n") {
+            if character == "\"" { inQuotes.toggle() }
+            if character == "\n", !inQuotes {
+                rows.append(parseRow(record))
+                record = ""
+            } else {
+                record.append(character)
+            }
+        }
+        rows.append(parseRow(record))
+        return rows
     }
 }
 
@@ -104,9 +113,13 @@ public enum TrackerID {
         if let match = firstMatch(trimmed, #"/spreadsheets(?:/u/\d+)?/d/([a-zA-Z0-9_-]{20,})"#) {
             return match
         }
+        let domain = #"^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"#
         if let url = URL(string: trimmed), let host = url.host,
-           host.range(of: #"^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"#, options: .regularExpression) != nil {
+           host.range(of: domain, options: .regularExpression) != nil {
             return host
+        }
+        if trimmed.range(of: domain, options: .regularExpression) != nil {
+            return trimmed
         }
         let compact = trimmed.replacingOccurrences(of: ".", with: "")
         if compact.range(of: #"^[a-zA-Z0-9_-]+$"#, options: .regularExpression) != nil {

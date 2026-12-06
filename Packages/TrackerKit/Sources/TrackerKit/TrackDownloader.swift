@@ -49,6 +49,7 @@ public enum TrackDownloader {
             )
             if url.standardizedFileURL != destination.standardizedFileURL {
                 let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                defer { try? FileManager.default.removeItem(at: copy) }
                 try FileManager.default.copyItem(at: url, to: copy)
                 if FileManager.default.fileExists(atPath: destination.path) {
                     _ = try FileManager.default.replaceItemAt(destination, withItemAt: copy)
@@ -67,10 +68,12 @@ public enum TrackDownloader {
         }
 
         let (temporaryURL, response) = try await session.download(for: URLRequest(url: url), delegate: delegate)
+        defer { try? FileManager.default.removeItem(at: temporaryURL) }
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let status = (response as? HTTPURLResponse)?.statusCode ?? -1
             throw TrackerError.httpStatus(status)
         }
+        if http.mimeType?.lowercased() == "text/html" { throw TrackerError.invalidResponse }
 
         try FileManager.default.createDirectory(
             at: destination.deletingLastPathComponent(),
