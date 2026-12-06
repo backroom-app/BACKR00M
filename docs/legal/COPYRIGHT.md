@@ -6,7 +6,7 @@ We respond to copyright notices in the manner of the US Digital Millennium Copyr
 
 ## Where to send notices
 
-Email backr00m@proton.me.
+Email support@joinbackroom.app.
 
 ## Takedown notice
 
