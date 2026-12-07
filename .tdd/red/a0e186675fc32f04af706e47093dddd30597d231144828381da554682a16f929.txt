@@ -1,0 +1,13 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T05:32:06Z
+head: edda661917ed557fc326a53f0bcfce8e0b7a1d47
+exit: 1
+failure:
+FAIL ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork, or can't tell why a download failed
+FAIL a cover address that never answers holds a Library cover download for a minute on every try
+FAIL DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files
+FAIL DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files
+FAIL DatabaseStore points songs at a saved cover a Library scan has already deleted
+FAIL the artwork download test does not build:
+scripts/tests/artwork-download/main.swift:13:40: error: type 'ArtworkLimits' has no member 'coverTimeout'
+   |                                        `- error: type 'ArtworkLimits' has no member 'coverTimeout'
