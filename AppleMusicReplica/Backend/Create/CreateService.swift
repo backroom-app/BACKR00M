@@ -556,7 +556,7 @@ final class CreateService: ObservableObject {
         MediaItem(id: track.itemID, title: track.title,
                   artistName: track.artist_text ?? "Me",
                   albumTitle: dropTitle, albumArtistName: nil,
-                  duration: track.duration_s, artworkURL: nil,
+                  duration: SongLength.usable(track.duration_s), artworkURL: nil,
                   source: .createTrack(trackID: track.id))
     }
 
