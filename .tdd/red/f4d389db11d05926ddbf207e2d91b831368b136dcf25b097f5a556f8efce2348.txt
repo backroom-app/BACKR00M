@@ -1,13 +1,13 @@
 test: scripts/tests/supabase-rules.test.sh
-time: 2026-12-07T01:57:03Z
-head: 1fd2b3e6136e38e11b0b6dbf90ba48a5a2eedbd5
+time: 2026-12-07T01:57:47Z
+head: 72e85cd8f5000d098841df973b67f3676fc6d89c
 exit: 1
 failure:
-pass create_tab.sql
+FAIL create_tab.sql:
+psql:/home/user/BACKR00M/supabase/tests/create_tab.sql:46: ERROR:  FAIL: a third 500 MB upload was let in on a 1 GB plan
+CONTEXT:  PL/pgSQL function inline_code_block line 40 at RAISE
 pass limits.sql
 pass payments.sql
 pass social_friends_listening.sql
-FAIL social_messages.sql:
-psql:/home/user/BACKR00M/supabase/tests/social_messages.sql:160: ERROR:  FAIL: free text in a reaction's song reached someone who allows messages from nobody
-CONTEXT:  PL/pgSQL function inline_code_block line 117 at RAISE
+pass social_messages.sql
 pass social_weekly_recap.sql

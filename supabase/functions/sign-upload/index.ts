@@ -57,6 +57,9 @@ Deno.serve(async (req) => {
   });
   if (error) {
     console.error(error);
+    if (error.code === "23514" && (error.message ?? "").includes("storage quota")) {
+      return json({ error: `storage quota reached (${Math.round(Number(limit) / 1073741824)} GB)` }, 413);
+    }
     return json({ error: "could not start upload" }, 400);
   }
 

@@ -1,6 +1,8 @@
 do $$
 declare
   a uuid := gen_random_uuid();
+  u uuid := gen_random_uuid();
+  ud uuid;
   dr uuid;
   n int;
   passed text[] := '{}';
@@ -26,6 +28,19 @@ begin
   select count(*) into n from public.reports where reporter = a and status = 'open' and created_at > now() - interval '1 minute';
   if n <> 1 then raise exception 'FAIL: a report was backdated or filed already closed'; end if;
   passed := array_append(passed, 'albums and reports carry the server''s time, reports start open'::text);
+
+  insert into auth.users (id, email, aud, role) values (u, u || '@rules.invalid', 'authenticated', 'authenticated');
+  perform set_config('request.jwt.claims', '', true);
+  insert into public.drops (owner, title) values (u, 'Big') returning id into ud;
+  insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes) values
+    (ud, u, 'One', 'u/' || u || '/1', 'audio/mpeg', 524288000),
+    (ud, u, 'Two', 'u/' || u || '/2', 'audio/mpeg', 524288000);
+  begin
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes) values (ud, u, 'Three', 'u/' || u || '/3', 'audio/mpeg', 524288000);
+    raise exception 'FAIL: a third 500 MB upload was let in on a 1 GB plan';
+  exception when check_violation then null;
+  end;
+  passed := array_append(passed, 'the database refuses an upload past the storage plan, however many start at once'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
