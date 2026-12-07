@@ -177,6 +177,18 @@ enum AlbumEditions {
         }
     }
 
+    static func members<Item>(of groups: [[Item]], id: (Item) -> String) -> [String: [String]] {
+        var seen = Set<String>()
+        var found: [String: [String]] = [:]
+        for group in groups {
+            let ids = group.map(id)
+            for member in ids where seen.insert(member).inserted && ids.count > 1 {
+                found[member] = ids
+            }
+        }
+        return found
+    }
+
     static func otherAlbums<Item>(_ items: [Item], besides album: Item, title: (Item) -> String,
                                   artists: (Item) -> Set<String>, editionKey: (String) -> String) -> [Item] {
         let key = editionKey(title(album)), credits = artists(album)
