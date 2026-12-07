@@ -28,6 +28,10 @@ need "$art" 'ArtworkDownload.outcome(for: URLRequest(url: url), limit: ArtworkLi
 need "$art" 'guard outcome.isWorthRetrying else { return nil }' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
 never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
 download=$app/Backend/Artwork/ArtworkDownload.swift
+cache=$(body cacheLibraryArtwork $app/Backend/Library/DatabaseStore.swift)
+need "$cache" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
+need "$cache" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
+never "$cache" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
 need "$(body data $download)" 'await outcome(for: request, limit: limit).data' "ArtworkDownload.data and ArtworkDownload.outcome download in two different ways"
 fetch=$(body fetch $motion)
 need "$fetch" 'ArtworkDownload.data(for: URLRequest(url: url), limit: limit)' "AnimatedArtworkService.fetch downloads with no byte limit"

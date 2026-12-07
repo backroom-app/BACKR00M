@@ -567,27 +567,33 @@ enum DatabaseStore {
         let byURL = Dictionary(grouping: targets.keys, by: { targets[$0]! })
         var stored: [URL: URL] = [:]
         await withTaskGroup(of: (URL, URL)?.self) { group in
-            for remote in byURL.keys {
-                group.addTask {
-                    let sampleKey = byURL[remote]!.first!
-                    let sample = loadEntries()[sampleKey]?.item
-                    let key = sample.flatMap(ArtworkStore.albumKey(for:)) ?? "singles"
-                    guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
-                          !data.isEmpty,
-                          let file = ArtworkStore.storeSlotArtwork(
-                            data: data, key: key, disc: sample?.discNumber ?? 1) else {
-                        return nil
-                    }
-                    return (remote, file)
-                }
+            var waiting = byURL.makeIterator()
+            for _ in 0..<ArtworkLimits.coverFetchesAtOnce {
+                guard let (remote, rows) = waiting.next() else { break }
+                group.addTask { await savedCover(remote, sampleKey: rows[0]) }
             }
-            for await result in group {
+            while let result = await group.next() {
                 if let (remote, file) = result { stored[remote] = file }
+                if let (remote, rows) = waiting.next() {
+                    group.addTask { await savedCover(remote, sampleKey: rows[0]) }
+                }
             }
         }
         guard !stored.isEmpty else { return }
         guard plantCachedArtwork(stored) else { return }
         await MediaLibrary.shared.republishCachedLibrary()
+    }
+
+    private static func savedCover(_ remote: URL, sampleKey: String) async -> (URL, URL)? {
+        let sample = loadEntries()[sampleKey]?.item
+        let key = sample.flatMap(ArtworkStore.albumKey(for:)) ?? "singles"
+        guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
+              !data.isEmpty,
+              let file = ArtworkStore.storeSlotArtwork(
+                data: data, key: key, disc: sample?.discNumber ?? 1) else {
+            return nil
+        }
+        return (remote, file)
     }
 
     private static func persist(entries: [String: StoredEntry]) {
