@@ -106,8 +106,8 @@ need "$shared" 'if let shared = running[name] {' "a second download of the same 
 need "$shared" 'running[name] = SaveJob(job: job, waiting: 1)' "a running motion cover download is not shared with a second caller"
 need "$shared" 'running[name]?.waiting += 1' "a caller that joins a running motion cover save is not counted, so the first caller's time limit cancels the save under it and the second caller records a week-long refusal"
 need "$shared" 'saving.withLock' "the running motion cover downloads are not kept in Locked"
-need "$shared" 'await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly)' "the shared motion cover download does not save the cover"
-need "$resolved" 'await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly)' "the lock screen and Now Playing download the same motion cover twice at once"
+need "$shared" 'await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly, moduleID: moduleID)' "the shared motion cover download does not save the cover, or does not know which module it is for"
+need "$resolved" 'await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly, moduleID: module.moduleID)' "the lock screen and Now Playing download the same motion cover twice at once"
 [[ $(grep -c 'localizeVideo(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover is saved outside sharedSave, so two callers can download the same cover at once"; fail=1 }
 checked=$(body checkedMotion $motion)
 need "$checked" 'let found = await check.value' "a second lookup of an old motion cover being checked gets nothing instead of waiting for the check"
@@ -134,7 +134,14 @@ gate=$(print -r -- "$resolved" | grep -nF 'guard NetworkPath.mayPreload(wifiOnly
 [[ -n $gate && -n $asked && $gate -lt $asked ]] || { print -r -- "FAIL a motion cover is asked for and downloaded on cellular when Only preload on Wi-Fi is on"; fail=1 }
 tall=$(awk '/\.task\(id: .*modSettings\.animatedCovers/ { copying = 1 } copying { print } copying && /^        }$/ { exit }' $app/Views/NowPlaying/NowPlayingView.swift)
 need "$tall" 'if modSettings.animatedCovers, let track = currentTrack,' "Now Playing fetches the tall motion cover when animated covers are off"
-need "$resolved" 'Self.own(name, by: module.moduleID)' "a saved motion cover does not record which module it came from"
+print -r -- "$localize" | grep -A2 -F 'guard await claim(name, by: moduleID) else {' | grep -qF 'try? FileManager.default.removeItem(at: file)' || { print -r -- "FAIL a motion cover saved after its module was uninstalled stays on the phone, or one whose caller gave up gets no owner"; fail=1 }
+claimed=$(body claim $motion)
+need "$claimed" 'guard serves(moduleID) else { return false }' "a motion cover saved after its module was uninstalled is recorded as that module's"
+need "$claimed" 'own(name, by: moduleID)' "a saved motion cover does not record which module it came from"
+need "$(body serves $motion)" 'ModuleRegistry.shared.installed.contains { $0.moduleID == moduleID }' "a motion cover save does not check its module is still installed"
+[[ $(times 'own(name, by: ') -eq 1 ]] || { print -r -- "FAIL a motion cover's owner is recorded outside the save, so a cover whose caller gave up gets none"; fail=1 }
+print -r -- "$resolved" | grep -A1 -F 'case .file(let local):' | grep -qF 'guard Self.serves(module.moduleID) else { return nil }' || { print -r -- "FAIL Now Playing records an album entry for a motion cover whose module was uninstalled during the save"; fail=1 }
+print -r -- "$(body prepare $motion)" | grep -A1 -F 'let preview = await ArtworkLoader.uiImage(from: target.artworkURL)' | grep -qF 'guard Self.serves(module.moduleID) else { return }' || { print -r -- "FAIL the lock screen shows a motion cover whose module was uninstalled while its preview loaded"; fail=1 }
 uninstall=$(body uninstall $app/Backend/Modules/ModuleRegistry.swift)
 removed=$(print -r -- "$uninstall" | grep -nF 'installed.removeAll { $0.moduleID == moduleID }' | head -1 | cut -d: -f1)
 forgot=$(print -r -- "$uninstall" | grep -nF 'AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)' | head -1 | cut -d: -f1)

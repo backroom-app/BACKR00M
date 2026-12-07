@@ -161,6 +161,7 @@ final class AnimatedArtworkService {
             return
         }
         let preview = await ArtworkLoader.uiImage(from: target.artworkURL)
+        guard Self.serves(module.moduleID) else { return }
         Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .private)")
         artworkKey = target.id
         artworkName = name
@@ -235,15 +236,25 @@ final class AnimatedArtworkService {
             remember(misses, refused: false)
             return nil
         }
-        switch await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly) {
+        switch await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly, moduleID: module.moduleID) {
         case .file(let local):
-            Self.own(name, by: module.moduleID)
+            guard Self.serves(module.moduleID) else { return nil }
             return local
         case .refused: remember(misses, refused: true)
         case .failed: remember(misses, refused: false)
         }
         Self.log.error("could not save \(remote.absoluteString, privacy: .private)")
         return nil
+    }
+
+    private static func serves(_ moduleID: String) -> Bool {
+        ModuleRegistry.shared.installed.contains { $0.moduleID == moduleID }
+    }
+
+    private static func claim(_ name: String, by moduleID: String) -> Bool {
+        guard serves(moduleID) else { return false }
+        own(name, by: moduleID)
+        return true
     }
 
     private static func own(_ name: String, by moduleID: String) {
@@ -504,13 +515,13 @@ final class AnimatedArtworkService {
 
     nonisolated private static let saving = Locked<[String: SaveJob]>([:])
 
-    nonisolated private static func sharedSave(_ remote: URL, aspect: CGFloat, name: String, wifiOnly: Bool) async -> Saved {
+    nonisolated private static func sharedSave(_ remote: URL, aspect: CGFloat, name: String, wifiOnly: Bool, moduleID: String) async -> Saved {
         let job = saving.withLock { running -> Task<Saved, Never> in
             if let shared = running[name] {
                 running[name]?.waiting += 1
                 return shared.job
             }
-            let job = Task { await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly) }
+            let job = Task { await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly, moduleID: moduleID) }
             running[name] = SaveJob(job: job, waiting: 1)
             return job
         }
@@ -534,7 +545,7 @@ final class AnimatedArtworkService {
     /// The result is cached at a path derived from the album and aspect, because
     /// the system re-requests these assets and the API asks for them to come
     /// back quickly.
-    nonisolated private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String, wifiOnly: Bool) async -> Saved {
+    nonisolated private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String, wifiOnly: Bool, moduleID: String) async -> Saved {
         let folder = cacheFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = motionFile(name)
@@ -576,6 +587,11 @@ final class AnimatedArtworkService {
         }
         try? FileManager.default.removeItem(at: scratch)
         pruneCache(in: folder)
+        guard case .file(let file) = saved else { return saved }
+        guard await claim(name, by: moduleID) else {
+            try? FileManager.default.removeItem(at: file)
+            return .failed
+        }
         return saved
     }
 
