@@ -4,7 +4,7 @@ import StoreKit
 extension Lantern {
     static let productIDs: Set<String> = ["backroom.lantern.month", "backroom.lantern.year", "backroom.lantern.keep"]
 
-    private static let finalRefusals: Set<Int> = [400, 403, 409]
+    private static let finalRefusals: Set<Int> = [403, 409]
 
     @MainActor private static var listener: Task<Void, Never>?
 
