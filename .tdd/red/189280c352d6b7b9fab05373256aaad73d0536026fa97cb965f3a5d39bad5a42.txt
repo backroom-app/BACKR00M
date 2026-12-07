@@ -1,0 +1,8 @@
+test: scripts/tests/saved-json-numbers.test.sh
+time: 2026-12-07T03:21:16Z
+head: b76b26e3eee1dc2bc36d6b3f6ff911f0c764f578
+exit: 1
+failure:
+FAIL a saved row with a length that is not a real number still encodes
+FAIL a saved file with a number that is not real stops saving
+FAIL saved files read back with the same number rules they are written with
