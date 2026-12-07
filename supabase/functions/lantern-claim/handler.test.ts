@@ -16,6 +16,8 @@ function equal(actual: unknown, expected: unknown, what: string) {
 }
 
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+const unb64url = (text: string) =>
+  Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - text.length % 4) % 4)), (c) => c.charCodeAt(0));
 const pair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]) as CryptoKeyPair;
 const goodKey = await passKey(
   b64(new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey))),
@@ -94,6 +96,34 @@ Deno.test("a verified purchase is tied to the caller and answered with a fresh p
     p_expires: new Date(NOW + 364 * DAY).toISOString(),
     p_revoked: null,
   }, "claim args");
+});
+
+Deno.test("a nonce sent with a claim is signed into the pass it answers with", async () => {
+  const n = "AAECAwQFBgcICQoLDA0ODw";
+  const { status, body, calls } = await claim({ jws: await signed(yearly()), dev: DEV, n });
+  equal(status, 200, "status");
+  const [p, s] = String(body.pass).split(".");
+  equal(await crypto.subtle.verify("Ed25519", pair.publicKey, unb64url(s), unb64url(p)), true, "signature");
+  const payload = JSON.parse(new TextDecoder().decode(unb64url(p)));
+  equal(Object.keys(payload), ["v", "sub", "dev", "f", "iat", "exp", "n"], "field order");
+  equal(payload.n, n, "nonce");
+  equal(calls.map((c) => c.fn), ["apple_claim", "lantern_state", "lantern_device"], "calls");
+  const plain = await claim({ jws: await signed(yearly()), dev: DEV });
+  equal(Object.keys(JSON.parse(new TextDecoder().decode(unb64url(String(plain.body.pass).split(".")[0])))),
+    ["v", "sub", "dev", "f", "iat", "exp"], "no nonce, no n field");
+  const noDevice = await claim({ jws: await signed(yearly()), n });
+  equal({ status: noDevice.status, body: noDevice.body }, { status: 200, body: { claimed: true } }, "a nonce with no device");
+});
+
+Deno.test("a bad nonce is refused before the purchase is checked or written", async () => {
+  for (const n of ["", "a".repeat(15), "a".repeat(44), "abcdefgh+ijklmnop", "a".repeat(21) + "=", 42, null, ["a".repeat(22)]]) {
+    const { status, body, calls } = await claim({ jws: await signed(yearly()), dev: DEV, n });
+    equal({ status, body }, { status: 400, body: { error: "bad n" } }, `nonce ${JSON.stringify(n)}`);
+    equal(calls.length, 0, `nothing written for ${JSON.stringify(n)}`);
+  }
+  const noDevice = await claim({ jws: await signed(yearly()), n: "short" });
+  equal(noDevice.status, 400, "a bad nonce with no device");
+  equal(noDevice.calls.length, 0, "nothing written with no device");
 });
 
 Deno.test("a lifetime purchase is claimed as lifetime", async () => {
