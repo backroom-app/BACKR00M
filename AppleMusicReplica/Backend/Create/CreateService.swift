@@ -195,7 +195,7 @@ final class CreateService: ObservableObject {
     private func serverEmail(accessToken: String) async throws -> String? {
         struct User: Decodable { let email: String? }
         guard let req = request("auth/v1/user", method: "GET", bearer: accessToken) else { return nil }
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let (data, response) = try await send(req)
         guard Self.isSuccess(response) else { return nil }
         return try JSONDecoder().decode(User.self, from: data).email
     }
@@ -265,7 +265,7 @@ final class CreateService: ObservableObject {
         let token = session?.accessToken
         session = nil
         if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
-            Task { _ = try? await URLSession.shared.data(for: req) }
+            Task { _ = try? await self.send(req) }
         }
         if purge { purgeLocalCreateData() }
     }
@@ -465,9 +465,15 @@ final class CreateService: ObservableObject {
         guard let url = URL(string: path, relativeTo: base) else { return nil }
         var req = URLRequest(url: url)
         req.httpMethod = method
+        req.cachePolicy = .reloadIgnoringLocalCacheData
         req.setValue(apiKey, forHTTPHeaderField: "apikey")
         req.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
         return req
+    }
+
+    private func send(_ req: URLRequest) async throws -> (Data, URLResponse) {
+        defer { URLCache.shared.removeCachedResponse(for: req) }
+        return try await URLSession.shared.data(for: req)
     }
 
     private nonisolated static func status(of response: URLResponse) -> Int {
@@ -501,7 +507,7 @@ final class CreateService: ObservableObject {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let (data, response) = try await send(req)
         let status = Self.status(of: response)
         if status == 401, auth, !retried {
             try await refresh()
