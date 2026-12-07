@@ -1,8 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-engine=AppleMusicReplica/Backend/Modules/ModuleEngine.swift
-registry=AppleMusicReplica/Backend/Modules/ModuleRegistry.swift
+app=$PWD/AppleMusicReplica
+engine=$app/Backend/Modules/ModuleEngine.swift
+registry=$app/Backend/Modules/ModuleRegistry.swift
 fail=0
 out=$tmpdir/module-settings-test
 if swiftc -o "$out" AppleMusicReplica/Backend/Modules/ModuleMoves.swift scripts/tests/module-settings/main.swift >$tmpdir/build.log 2>&1; then
