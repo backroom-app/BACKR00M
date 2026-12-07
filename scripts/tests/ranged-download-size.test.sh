@@ -18,6 +18,12 @@ piece=$(awk '/func fetch\(/ { c = 1 } c { print } c && /^    }$/ { exit }' $rang
 print -r -- "$piece" | grep -qF 'await ArtworkDownload.answer(for: URLRequest(url: url, bytes: start...end), limit: Int(end - start + 1))' || { print -r -- "FAIL a gated song piece is read whole into memory before its size is checked, so a host can answer a range with far more than the piece"; fail=1 }
 print -r -- "$piece" | grep -qF 'try Task.checkCancellation()' || { print -r -- "FAIL a cancelled gated song piece is reported as a host failure"; fail=1 }
 grep -nF 'URLSession' $ranged && { print -r -- "FAIL RangedDownload reads a piece around the capped read"; fail=1 }
+print -r -- "$piece" | grep -qF 'if status == 200, start == 0 { throw WholeFile() }' || { print -r -- "FAIL a host that ignores the range and answers the first piece with the whole song is reported as a failure, so every such song over one piece (512 KB) fails"; fail=1 }
+retry=$(awk '/func fetchRetrying\(/ { c = 1 } c { print } c && /^    }$/ { exit }' $ranged)
+print -r -- "$retry" | grep -qF 'catch let whole as WholeFile { throw whole }' || { print -r -- "FAIL a host that ignores the range is asked for the whole song twice before the plain download"; fail=1 }
+whole=$(awk '/static func download\(/ { c = 1 } c { print } c && /^    }$/ { exit }' $ranged)
+print -r -- "$whole" | grep -qF 'catch is WholeFile {' || { print -r -- "FAIL a gated song whose host ignores the range does not fall back to the plain download"; fail=1 }
+print -r -- "$whole" | grep -qF 'return try await TrackDownloader.download(from: url, to: dest, progress: progress)' || { print -r -- "FAIL a gated song whose host ignores the range is not saved through the plain download (byte limit and free-space check)"; fail=1 }
 need=$(grep -nF 'state.contentRange = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Range")' $app/Backend/Artwork/ArtworkDownload.swift)
 [[ -n $need ]] || { print -r -- "FAIL the capped read does not keep the answer's Content-Range, so a gated song can't learn its size from a capped piece"; fail=1 }
 {

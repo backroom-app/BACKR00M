@@ -12,6 +12,8 @@ enum RangedDownload {
         let description: String
     }
 
+    private struct WholeFile: Error {}
+
     private static let chunk = URLRequest.rangePiece
     private static let parallel = 4
 
@@ -32,6 +34,7 @@ enum RangedDownload {
         try Task.checkCancellation()
         guard let status = answer.status else { throw Failure(description: "no HTTP response") }
         guard let data = answer.outcome.data else {
+            if status == 200, start == 0 { throw WholeFile() }
             throw Failure(description: "HTTP \(status) at byte \(start) was refused or cut off (pieces stop at \(end - start + 1) bytes)")
         }
         switch status {
@@ -50,7 +53,7 @@ enum RangedDownload {
     }
 
     private static func fetchRetrying(_ url: URL, _ start: Int64, _ end: Int64) async throws -> (Data, Int64) {
-        do { return try await fetch(url, start, end) } catch {
+        do { return try await fetch(url, start, end) } catch let whole as WholeFile { throw whole } catch {
             try Task.checkCancellation()
             return try await fetch(url, start, end)
         }
@@ -78,7 +81,11 @@ enum RangedDownload {
             if !finished { try? fm.removeItem(at: tmp) }
         }
 
-        let (first, total) = try await fetchRetrying(url, 0, chunk - 1)
+        let piece: (Data, Int64)
+        do { piece = try await fetchRetrying(url, 0, chunk - 1) } catch is WholeFile {
+            return try await TrackDownloader.download(from: url, to: dest, progress: progress)
+        }
+        let (first, total) = piece
         guard !first.isEmpty, total > 0 else { throw Failure(description: "empty first range") }
         switch RangeTotal.verdict(total, most: TrackDownloader.maxDownloadBytes, free: DiskSpace.free()) {
         case .fits: break
