@@ -1,0 +1,6 @@
+test: scripts/tests/library-load-off-main.test.sh
+time: 2026-12-07T12:24:09Z
+head: a4d56f4a665c4e321b804a5ee8b26f47a679cc13
+exit: 1
+failure:
+FAIL the library publishes its albums before it counts as loaded: LibraryView redraws only when albums change, so an empty library never shows "No music yet"
