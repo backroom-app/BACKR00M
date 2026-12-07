@@ -1,0 +1,18 @@
+test: scripts/tests/lantern-key.test.sh
+time: 2026-12-07T10:15:11Z
+head: e5df89351e8a7fc193005e8f5b1e9b147dfa7aa7
+exit: 1
+failure:
+FAIL not caught as key material: binary (blob.bin)
+FAIL not caught as key material: hex (planted.txt)
+FAIL not caught as key material: hex-spaced (planted.txt)
+FAIL not caught as key material: hex-bytes (planted.swift)
+FAIL not caught as key material: seed (planted.txt)
+FAIL not caught as key material: seed-url (planted.yml)
+FAIL not caught as key material: jwk (planted.json)
+FAIL not caught as key material: jwk-lines (planted.json)
+FAIL not caught as key material: wrapped (planted.txt)
+FAIL not caught as key material: wrapped-url (planted.txt)
+FAIL not caught as key material: der-file (key.der)
+FAIL not caught as key material: key-file (signing.key)
+FAIL not caught as key material: secret-env (secret.env)

@@ -38,6 +38,8 @@ captures/
 *.p8
 *.cer
 *.key
+*.der
+secret.env
 wireguard.conf
 
 scripts/toolbar-video/.cache/

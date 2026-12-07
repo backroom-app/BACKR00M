@@ -26,27 +26,68 @@ serverIDs=$(grep -oE '"backroom\.lantern\.[A-Za-z0-9_.]+"' $shared/lantern.ts 2>
 [[ $appIDs == $expected ]] || { echo "FAIL the app's product ids are not month, year and keep:"; print -r -- "$appIDs"; fail=1 }
 [[ $appIDs == $serverIDs ]] || { echo "FAIL the app and the server ($shared/lantern.ts) list different product ids:"; print -r -- "app: ${appIDs//$'\n'/ }"; print -r -- "server: ${serverIDs//$'\n'/ }"; fail=1 }
 
-testKey=$(python3 -c 'import base64, json, sys; seed = bytes.fromhex(json.load(open(sys.argv[1]))["test_seed_hex"]); print(base64.b64encode(bytes.fromhex("302e020100300506032b657004220420") + seed).decode())' scripts/tests/lantern/server-token.json 2>/dev/null)
-[[ ${#testKey} -eq 64 ]] || { echo "FAIL the shared test key could not be read"; fail=1 }
-leaks() {
-  git -C $1 grep -nIE -e '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----' \
-    -e 'LANTERN_SIGNING_KEY[[:space:]]*[=:][[:space:]]*["'\'']?[A-Za-z0-9+/]{20,}' \
-    -e 'MC4CAQAwBQYDK2VwBCIE[I][A-Za-z0-9+/]{20,}' | grep -vF -- "$testKey"
-}
-found=$(leaks .)
+testSeed=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["test_seed_hex"])' scripts/tests/lantern/server-token.json 2>/dev/null)
+[[ $testSeed =~ '^[0-9a-f]{64}$' ]] || { echo "FAIL the shared test key could not be read"; fail=1 }
+testKey=$(python3 -c 'import base64, sys; print(base64.b64encode(bytes.fromhex("302e020100300506032b657004220420" + sys.argv[1])).decode())' "$testSeed" 2>/dev/null)
+leaks() { python3 scripts/lantern-key-leaks.py $1 "$testSeed" ${appKey:+"$appKey"} ${serverKey:+"$serverKey"} }
+found=$(leaks .) || { echo "FAIL the key scan did not run"; fail=1 }
 [[ -z $found ]] || { echo "FAIL private key material is committed:"; print -r -- "$found"; fail=1 }
 
 probe=$tmpdir/probe
 git init -q $probe
-print -r -- "ok = \"$testKey\"" > $probe/allowed.txt
+python3 - $probe "$testKey" "$testSeed" <<'EOF'
+import os, sys
+probe, test_key, test_seed = sys.argv[1:]
+prefix = "302e020100300506032b657004220420"
+open(os.path.join(probe, "allowed.txt"), "w").write(
+    f'ok = "{test_key}"\n'
+    + "\n".join(test_key[i:i + 20] for i in range(0, 64, 20)) + "\n"
+    + f'"test_seed_hex": "{test_seed}"\n'
+    + f'const PKCS8_PREFIX = "{prefix}";\n'
+    + "[" + ", ".join("0x" + prefix[i:i + 2] for i in range(0, 32, 2)) + "];\n"
+    + 'private let oldHome = "/var/mobile/Containers/Data/Application/OLD"\n')
+EOF
 git -C $probe add allowed.txt
-[[ -z $(leaks $probe) ]] || { echo "FAIL the throwaway test key is flagged"; fail=1 }
+[[ -z $(leaks $probe) ]] || { echo "FAIL the throwaway test key or a harmless line is flagged:"; leaks $probe; fail=1 }
 real=MC4CAQAwBQYDK2VwBCIEIB$(printf 'Q%.0s' {1..42})
 filler=$(printf 'a%.0s' {1..30})
 for planted in '-----BEGIN PRIV''ATE KEY-----' '-----BEGIN OPENSSH PRIV''ATE KEY-----' "LANTERN_SIGNING_KEY=$real" "key: \"$real\"" "LANTERN_SIGNING_KEY: '$filler'"; do
   print -r -- "$planted" > $probe/planted.txt
   git -C $probe add planted.txt
   [[ -n $(leaks $probe) ]] || { echo "FAIL not caught as key material: $planted"; fail=1 }
+  git -C $probe rm -qf planted.txt
+done
+for form in binary hex hex-spaced hex-bytes seed seed-url jwk jwk-lines wrapped wrapped-url der-file key-file secret-env; do
+  file=$(python3 - $probe $form <<'EOF'
+import base64, json, os, sys
+probe, form = sys.argv[1:]
+seed = os.urandom(32)
+der = bytes.fromhex("302e020100300506032b657004220420") + seed
+b64 = base64.b64encode(der).decode()
+url = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+jwk = {"kty": "OKP", "crv": "Ed25519", "d": url(seed), "x": url(os.urandom(32))}
+name, body = {
+    "binary": ("blob.bin", der),
+    "hex": ("planted.txt", der.hex()),
+    "hex-spaced": ("planted.txt", "\n".join(" ".join(f"{b:02X}" for b in der[i:i + 16]) for i in range(0, 48, 16))),
+    "hex-bytes": ("planted.swift", "let k: [UInt8] = [" + ", ".join(f"0x{b:02x}" for b in der) + "]"),
+    "seed": ("planted.txt", f'signing_seed = "{base64.b64encode(seed).decode()}"'),
+    "seed-url": ("planted.yml", f"private: {url(seed)}"),
+    "jwk": ("planted.json", json.dumps(jwk, separators=(",", ":"))),
+    "jwk-lines": ("planted.json", json.dumps(jwk, indent=2)),
+    "wrapped": ("planted.txt", "\n".join(b64[i:i + 20] for i in range(0, 64, 20))),
+    "wrapped-url": ("planted.txt", "\n".join(url(der)[i:i + 16] for i in range(0, 64, 16))),
+    "der-file": ("key.der", "nothing"),
+    "key-file": ("signing.key", "nothing"),
+    "secret-env": ("secret.env", "X=1"),
+}[form]
+open(os.path.join(probe, name), "wb").write(body if isinstance(body, bytes) else (body + "\n").encode())
+print(name)
+EOF
+)
+  git -C $probe add -f $file
+  [[ -n $(leaks $probe) ]] || { echo "FAIL not caught as key material: $form ($file)"; fail=1 }
+  git -C $probe rm -qf $file
 done
 
 ssl=
