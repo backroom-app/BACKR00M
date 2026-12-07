@@ -275,11 +275,8 @@ final class AnimatedArtworkService {
     private func resolveAppleAlbumID(storeID: String) async -> String? {
         let key = AlbumLinkKey(raw: "id:\(storeID)")
         return try? await appleAlbums.value(key) { _ in
-            guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)") else { throw AlbumLinkMiss() }
-            let (data, _) = try await URLSession.shared.data(from: url)
-            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let id = ((json["results"] as? [[String: Any]])?.first?["collectionId"]).map({ "\($0)" })
-            else { throw AlbumLinkMiss() }
+            let results = try await ITunesProvider.results(.lookup, ["id": storeID, "country": "us"], what: "album link")
+            guard let id = results.first?["collectionId"].map({ "\($0)" }) else { throw AlbumLinkMiss() }
             return id
         }
     }
@@ -288,18 +285,8 @@ final class AnimatedArtworkService {
         let term = "\(albumTitle) \(artistName)"
         let key = AlbumLinkKey(raw: term)
         return try? await appleAlbums.value(key) { _ in
-            var components = URLComponents(string: "https://itunes.apple.com/search")!
-            components.queryItems = [
-                URLQueryItem(name: "term", value: term),
-                URLQueryItem(name: "media", value: "music"),
-                URLQueryItem(name: "limit", value: "10"),
-            ]
-            guard let url = components.url else { throw AlbumLinkMiss() }
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            guard let results = json?["results"] as? [[String: Any]], !results.isEmpty else {
-                throw AlbumLinkMiss()
-            }
+            let results = try await ITunesProvider.results(.search, ["term": term, "media": "music", "limit": "10", "country": "us"], what: "album link")
+            guard !results.isEmpty else { throw AlbumLinkMiss() }
             let album = albumTitle.lowercased()
             let artist = artistName.lowercased()
             let id = results.first {
