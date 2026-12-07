@@ -14,7 +14,6 @@ extension Lantern {
     static let quietAfterNone: TimeInterval = 6 * 3600
     static let renewAfter: TimeInterval = 86400
     static let renewBeforeEnd: TimeInterval = 2 * 86400
-    static let markStep: TimeInterval = 60
 
     @MainActor private static var deviceID: String?
     @MainActor private static var lastAsked: TimeInterval?
@@ -27,10 +26,10 @@ extension Lantern {
         #endif
         guard let user = CreateService.shared.socialUserID, let device = device(), let key,
               let token = KeychainStore.rawRead(account: Account.pass) else { return false }
-        let now = Date().timeIntervalSince1970
+        let now = Date().timeIntervalSince1970, boot = sinceBoot()
         let mark = storedMark()
-        let pass = verified(token: token, key: key, user: user, device: device, now: now, mark: mark)
-        raiseMark(from: mark, to: max(now, pass?.issued ?? now))
+        let pass = verified(token: token, key: key, user: user, device: device, now: now, mark: mark.at(boot: boot))
+        save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot))
         return pass?.features.contains(feature.rawValue) ?? false
     }
 
@@ -45,7 +44,7 @@ extension Lantern {
         guard let user = CreateService.shared.socialUserID, let device = device() else { return }
         let now = Date().timeIntervalSince1970
         let uptime = ProcessInfo.processInfo.systemUptime
-        raiseMark(from: storedMark(), to: now)
+        save(storedMark().raised(to: now, boot: sinceBoot()))
         let held = KeychainStore.rawRead(account: Account.pass).flatMap { token in
             key.flatMap { verified(token: token, key: $0, user: user, device: device, now: now, mark: 0) }
         }
@@ -75,7 +74,7 @@ extension Lantern {
         noneFor = nil
         KeychainStore.rawSave(token, account: Account.pass)
         KeychainStore.rawSave(String(Int64(pass.issued)), account: Account.newest)
-        raiseMark(from: storedMark(), to: pass.issued)
+        save(storedMark().raised(to: pass.issued, boot: sinceBoot()))
     }
 
     @MainActor
@@ -99,19 +98,26 @@ extension Lantern {
         return deviceID
     }
 
-    private static func storedMark() -> TimeInterval {
-        guard let mark = KeychainStore.rawRead(account: Account.mark).flatMap(TimeInterval.init), mark.isFinite else { return 0 }
-        return mark
+    static func sinceBoot() -> TimeInterval {
+        #if canImport(Darwin)
+        TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000
+        #else
+        ProcessInfo.processInfo.systemUptime
+        #endif
+    }
+
+    private static func storedMark() -> Mark {
+        KeychainStore.rawRead(account: Account.mark).flatMap(Mark.init(saved:)) ?? Mark(time: 0, boot: nil)
+    }
+
+    private static func save(_ mark: Mark?) {
+        guard let mark else { return }
+        KeychainStore.rawSave(mark.saved, account: Account.mark)
     }
 
     private static func newestIssued() -> TimeInterval {
         guard let newest = KeychainStore.rawRead(account: Account.newest).flatMap(TimeInterval.init),
               newest.isFinite else { return 0 }
         return newest
-    }
-
-    private static func raiseMark(from mark: TimeInterval, to time: TimeInterval) {
-        guard time.isFinite, time - mark >= markStep, time < 1e15 else { return }
-        KeychainStore.rawSave(String(Int64(time)), account: Account.mark)
     }
 }

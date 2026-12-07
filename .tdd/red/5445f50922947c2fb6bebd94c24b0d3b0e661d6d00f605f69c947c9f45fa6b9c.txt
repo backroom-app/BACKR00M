@@ -1,0 +1,10 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T05:55:15Z
+head: 8951bebad6b814f30cf4354bbc5889c02de5a6dd
+exit: 1
+failure:
+lantern: ok
+lantern replay: ok
+FAIL a clock that stood still while the phone kept running for 2 hours is refused
+FAIL after a restart a clock set back behind the last time seen is still refused
+FAIL the last time seen is saved with the phone's running time
