@@ -62,6 +62,14 @@ enum PlaybackRules {
         return max(at - 2, 0)..<min(at + 3, count)
     }
 
+    static func cacheOrder<Item>(active: Item, ahead: [Item], behind: [Item], playing: Bool) -> [Item] {
+        playing ? ahead + behind + [active] : [active] + ahead + behind
+    }
+
+    static func mayPreload(wifiOnly: Bool, metered: Bool?, lowData: Bool?) -> Bool {
+        lowData != true && !(wifiOnly && (metered ?? true))
+    }
+
     static func carriedRows(from old: [String], to new: [String]) -> [Int?] {
         var first: [String: Int] = [:]
         first.reserveCapacity(old.count)
