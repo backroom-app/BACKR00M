@@ -84,6 +84,11 @@ expect(names(FolderTrim.room(for: 201, in: folder, limit: 200)), nil, "a movie b
 expect(names(FolderTrim.room(for: -1, in: folder, limit: 200)), nil, "a movie of negative size is refused")
 expect(names(FolderTrim.room(for: 200, in: [], limit: 200)), [], "a movie the size of the budget fits an empty folder")
 expect(names(FolderTrim.room(for: 10, in: [saved("huge", 500, 1)], limit: 200)), ["huge"], "a folder already over budget is cleared for a new movie")
+func shown(_ url: URL) -> Bool { url.lastPathComponent == "old.mp4" }
+expect(names(FolderTrim.room(for: 50, in: folder, limit: 200, keeping: shown)), ["mid"], "the motion cover on the lock screen is deleted to make room for a new one")
+expect(names(FolderTrim.room(for: 110, in: folder, limit: 200, keeping: shown)), ["mid", "new"], "the motion cover on the lock screen is deleted before newer ones to make room")
+expect(names(FolderTrim.room(for: 170, in: folder, limit: 200, keeping: shown)), nil, "a movie that fits only by deleting the cover on the lock screen is saved")
+expect(names(FolderTrim.evictions(folder, limit: 50, keeping: shown)), ["mid", "new"], "the trim deletes the motion cover on the lock screen")
 
 expect(ArtworkLimits.motionMissSeconds, 15 * 60, "a motion cover that could not be fetched is tried again after 15 minutes")
 expect(ArtworkLimits.motionRefusalSeconds >= 24 * 60 * 60, true, "a motion cover refused for its size is not fetched again for at least a day")

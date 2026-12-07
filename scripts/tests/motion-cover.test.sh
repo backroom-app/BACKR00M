@@ -59,7 +59,7 @@ need "$crop" 'session.timeRange = CMTimeRange(start: .zero, duration: length)' "
 never "$crop" 'duration: asset.duration)' "the motion cover crop runs over the whole video, whatever its length"
 localize=$(body localizeVideo $motion)
 fetched=$(print -r -- "$localize" | grep -nF 'await movieData(' | head -1 | cut -d: -f1)
-room=$(print -r -- "$localize" | grep -nF 'FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes)' | head -1 | cut -d: -f1)
+room=$(print -r -- "$localize" | grep -nF 'FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes, keeping: isShown)' | head -1 | cut -d: -f1)
 written=$(print -r -- "$localize" | grep -nF 'movie.write(to: scratch' | head -1 | cut -d: -f1)
 cropped=$(print -r -- "$localize" | grep -nF 'await crop(' | head -1 | cut -d: -f1)
 pruned=$(print -r -- "$localize" | grep -nF 'pruneCache(in: folder)' | tail -1 | cut -d: -f1)
@@ -68,7 +68,12 @@ checkedAt=$(print -r -- "$localize" | grep -nF 'guard hasVideoTrack(scratch) els
 [[ -n $written && -n $checkedAt && -n $room && -n $cropped && $written -lt $checkedAt && $checkedAt -lt $room && $room -lt $cropped ]] || { print -r -- "FAIL older motion covers are deleted to make room for a movie that is then refused for its pixel size or length"; fail=1 }
 need "$localize" 'let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("scratch_\(UUID().uuidString).mp4")' "the new movie's scratch copy counts against the motion cover budget it makes room in"
 [[ -n $cropped && -n $pruned && $pruned -gt $cropped ]] || { print -r -- "FAIL the motion cover folder is not trimmed again after a new cover is moved or cropped into it"; fail=1 }
-need "$(body pruneCache $motion)" 'FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes)' "the motion cover folder is trimmed to a limit other than ArtworkLimits.motionCacheBytes"
+need "$(body pruneCache $motion)" 'FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes, keeping: isShown)' "the motion cover folder is trimmed to a limit other than ArtworkLimits.motionCacheBytes, or the trim deletes the cover on the lock screen"
+[[ -n $room ]] || { print -r -- "FAIL making room for a new motion cover deletes the cover on the lock screen"; fail=1 }
+need "$(body isShown $motion)" 'shown.withLock { $0.contains(file.lastPathComponent) }' "the motion cover trim does not know which covers the lock screen shows"
+[[ $(grep -cF 'didSet { Self.keepShown([localVideoURL, pinnedArtwork?.file]) }' $motion) -eq 2 ]] || { print -r -- "FAIL the motion cover trim is not told when the lock-screen or pinned cover changes"; fail=1 }
+need "$(body keepShown $motion)" 'shown.set(Set(files.compactMap { $0?.lastPathComponent }))' "the motion cover trim is not told when the lock-screen or pinned cover changes"
+print -r -- "$(body prepare $motion)" | grep -A1 -F 'pinned.key == choice.id' | grep -qF 'FileManager.default.fileExists(atPath: pinned.file.path)' || { print -r -- "FAIL the pinned lock-screen motion cover is kept after its file is gone"; fail=1 }
 never "$(cat $motion)" '200_000_000' "AnimatedArtworkService keeps its own motion cover budget next to ArtworkLimits"
 need "$crop" 'session.fileLengthLimit = Int64(ArtworkLimits.motionBytes)' "a cropped motion cover can be bigger than the motion cover byte limit"
 variants=$(body bestVariant $motion)

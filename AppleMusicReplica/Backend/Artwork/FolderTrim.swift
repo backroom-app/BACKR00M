@@ -18,9 +18,9 @@ enum FolderTrim {
         return gone
     }
 
-    static func room(for size: Int, in entries: [Entry], limit: Int) -> [URL]? {
+    static func room(for size: Int, in entries: [Entry], limit: Int, keeping: (URL) -> Bool = { _ in false }) -> [URL]? {
         guard size >= 0, size <= limit else { return nil }
-        let gone = evictions(entries, limit: limit - size)
+        let gone = evictions(entries, limit: limit - size, keeping: keeping)
         let left = entries.reduce(0) { gone.contains($1.url) ? $0 : $0 + $1.size }
         return left <= limit - size ? gone : nil
     }
@@ -31,8 +31,8 @@ enum FolderTrim {
         }
     }
 
-    static func makeRoom(for size: Int, in folder: URL, limit: Int) -> Bool {
-        guard let gone = room(for: size, in: entries(in: folder), limit: limit) else { return false }
+    static func makeRoom(for size: Int, in folder: URL, limit: Int, keeping: (URL) -> Bool = { _ in false }) -> Bool {
+        guard let gone = room(for: size, in: entries(in: folder), limit: limit, keeping: keeping) else { return false }
         for url in gone {
             try? FileManager.default.removeItem(at: url)
         }
