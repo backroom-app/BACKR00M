@@ -248,7 +248,20 @@ enum SocialListening {
         accountWatch = CreateService.shared.$session
             .map { $0.flatMap { SocialFriends.userID(fromAccessToken: $0.accessToken) } }
             .removeDuplicates()
-            .sink { SocialSettingsSync.accountChanged(to: $0) }
+            .sink { me in
+                SocialSettingsSync.accountChanged(to: me)
+                if let me { SocialListening.signedIn(me) }
+            }
+    }
+
+    static func signedIn(_ me: String) {
+        guard let until = SocialFriends.ghostToSend(choice: FileDefaults.shared.string(forKey: "socialGhost") ?? "",
+                                                    until: FileDefaults.shared.string(forKey: "socialGhostUntil") ?? "",
+                                                    now: Date()) else { return }
+        ghostChanges += 1
+        let change = GhostChange(number: ghostChanges, account: me, until: until, hides: true)
+        unsentGhost = change
+        Task { await send(change) }
     }
 
     static var ghostOn: Bool {

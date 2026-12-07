@@ -98,5 +98,13 @@ check(SocialFriends.settingsPath(me: "x&user_id=neq.y") == nil, "Social settings
 let listen = try? JSONDecoder().decode([SocialFriends.Listen].self, from: Data(#"[{"user_id":"u","title":"t","artist":"a","started_at":"2026-11-30T12:00:00+00:00"}]"#.utf8))
 check(listen?.first?.userID == "u", "friends' listening reads")
 
+let soon = Date(timeIntervalSince1970: 1_800_000_000)
+check(SocialFriends.ghostToSend(choice: "untilOff", until: "", now: soon) == SocialFriends.ghostForever, "ghost until turned off is sent at sign-in")
+check(SocialFriends.ghostToSend(choice: "hour", until: "1800003600", now: soon) == SocialFriends.stamp(Date(timeIntervalSince1970: 1_800_003_600)), "a timed ghost is sent with the end picked on the phone, not a new one")
+check(SocialFriends.ghostToSend(choice: "day", until: "1799999000", now: soon) == nil, "an ended ghost is not sent")
+check(SocialFriends.ghostToSend(choice: "hour", until: "", now: soon) == nil, "a timed ghost with no end is not sent")
+check(SocialFriends.ghostToSend(choice: "off", until: "", now: soon) == nil, "ghost off sends nothing at sign-in, so another phone's ghost is kept")
+check(SocialFriends.ghostToSend(choice: "x", until: "1900000000", now: soon) == nil, "an unknown ghost choice sends nothing")
+
 if failed > 0 { print("\(failed) failed"); exit(1) }
 print("social-friends: all passed")
