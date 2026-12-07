@@ -1,0 +1,7 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T12:00:27Z
+head: e3d6e2b2f4842787c1eee0df0496028290510bb3
+exit: 1
+failure:
+FAIL older motion covers are deleted to make room for a movie that is then refused for its pixel size or length
+FAIL the new movie's scratch copy counts against the motion cover budget it makes room in

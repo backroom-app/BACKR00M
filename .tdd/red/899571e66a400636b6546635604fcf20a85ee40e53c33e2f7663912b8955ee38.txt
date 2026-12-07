@@ -1,0 +1,8 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T12:06:50Z
+head: e53c4ca346d37b096deaf7606637cf81840c6bfc
+exit: 1
+failure:
+FAIL a motion cover is asked for on cellular when Only preload on Wi-Fi is on, or in Low Data Mode (each read then fails and the module is asked again every 15 minutes)
+FAIL the app does not know when Low Data Mode is on
+FAIL the app does not know when Low Data Mode is on

@@ -1,0 +1,17 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:02:14Z
+head: e6630dc7a008c400cb4b8b2d171b0d532ded1461
+exit: 1
+failure:
+FAIL a motion cover is saved without making room for it in the motion cover budget first
+FAIL the motion cover folder is not trimmed again after a new cover is moved or cropped into it
+FAIL the motion cover folder is trimmed to a limit other than ArtworkLimits.motionCacheBytes
+FAIL AnimatedArtworkService keeps its own motion cover budget next to ArtworkLimits
+FAIL a cropped motion cover can be bigger than the motion cover byte limit
+FAIL saved motion covers take at most 200 MB: got 0, expected 200000000
+FAIL a new motion cover always fits once older ones are cleared: got false, expected true
+FAIL the oldest motion cover goes to make room for a new one: got Optional([]), expected Optional(["old"])
+FAIL older motion covers go oldest first until the new one fits: got Optional([]), expected Optional(["old", "mid", "new"])
+FAIL a movie bigger than the whole budget is refused: got Optional([]), expected nil
+FAIL a movie of negative size is refused: got Optional([]), expected nil
+FAIL a folder already over budget is cleared for a new movie: got Optional([]), expected Optional(["huge"])

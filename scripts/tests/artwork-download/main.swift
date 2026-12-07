@@ -35,7 +35,7 @@ expect(address("720/index.m3u8"), "https://mvod.itunes.apple.com/itunes-assets/a
 expect(address("  P1_720.m3u8 \t"), "https://mvod.itunes.apple.com/itunes-assets/a/b/P1_720.m3u8", "spaces around a playlist line are dropped")
 expect(address("/other/video.mp4"), "https://mvod.itunes.apple.com/other/video.mp4", "a root-relative line keeps the playlist's host")
 expect(address("https://cdn.example.com/x/video.mp4"), "https://cdn.example.com/x/video.mp4", "a full https line is kept")
-expect(address("http://cdn.example.com/x/video.mp4"), "http://cdn.example.com/x/video.mp4", "a full http line is kept")
+expect(address("http://cdn.example.com/x/video.mp4"), nil, "a full plain http line is dropped")
 expect(address("//cdn.example.com/x/video.mp4"), "https://cdn.example.com/x/video.mp4", "a scheme-relative line takes the playlist's https")
 expect(address("file:///etc/passwd"), nil, "a file line is dropped")
 expect(address("FILE:///private/var/mobile/Containers/Data/Application/x/Documents/Favorites.json"), nil, "an upper-case file line is dropped")
