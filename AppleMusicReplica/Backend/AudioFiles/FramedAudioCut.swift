@@ -157,6 +157,7 @@ enum FramedAudioCut {
             let frame = frames[index]
             let head = headers[index]
             let lead = frame.range.lowerBound
+            guard lead + head.length <= frame.range.upperBound - 2 else { throw Unreadable(why: "FLAC frame cut short") }
             let renumbered = head.variable ? total : number
             var rebuilt = Array(bytes[lead..<head.numberRange.lowerBound]) + utf8Number(renumbered)
             rebuilt += bytes[head.numberRange.upperBound..<(lead + head.length - 1)]
