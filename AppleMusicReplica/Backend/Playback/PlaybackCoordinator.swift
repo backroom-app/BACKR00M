@@ -238,6 +238,8 @@ final class PlaybackCoordinator: ObservableObject {
 
 
     func persistSession() {
+        lastSessionFingerprint = sessionFingerprint
+        lastSessionSaveAt = Date()
         guard let track = currentTrack else {
             PlaybackSessionStore.shared.clear()
             return
@@ -249,8 +251,12 @@ final class PlaybackCoordinator: ObservableObject {
                                  elapsed: clock.time,
                                  queueDuration: duration > 0 ? duration : nil,
                                  shuffled: isShuffled,
-                                 listOrder: listOrder)
+                                 listOrder: isShuffled ? listOrder : [])
         )
+    }
+
+    private var sessionFingerprint: String {
+        "\(queue.count):\(queue.first?.id ?? "-"):\(queue.last?.id ?? "-"):\(queuePosition):\(currentTrack?.id ?? "-")"
     }
 
     @discardableResult
@@ -1248,14 +1254,8 @@ final class PlaybackCoordinator: ObservableObject {
             }
         }
 
-        if isPlaying {
-            let fingerprint = "\(queue.count):\(queue.first?.id ?? "-"):\(queue.last?.id ?? "-"):\(queuePosition):\(currentTrack?.id ?? "-")"
-            let now = Date()
-            if fingerprint != lastSessionFingerprint || now.timeIntervalSince(lastSessionSaveAt) >= 60 {
-                lastSessionSaveAt = now
-                lastSessionFingerprint = fingerprint
-                persistSession()
-            }
+        if isPlaying, sessionFingerprint != lastSessionFingerprint || Date().timeIntervalSince(lastSessionSaveAt) >= 60 {
+            persistSession()
         }
 
         if isCrossfadeEnabled {
