@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// A tiny ETag/If-Modified-Since aware HTTP cache with memory + disk persistence.
@@ -120,24 +121,22 @@ actor HTTPCache {
     // MARK: - Disk
 
     private func cacheFile(_ key: String, extension ext: String) -> URL {
-        directory.appendingPathComponent("\(fnv1a(key)).\(ext)")
+        directory.appendingPathComponent("\(Self.fileName(key)).\(ext)")
+    }
+
+    private static func fileName(_ key: String) -> String {
+        SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     private func loadFromDisk(_ key: String) -> Entry? {
-        let bodyURL = cacheFile(key, extension: "body")
-        guard let data = try? Data(contentsOf: bodyURL) else { return nil }
+        guard let metaData = try? Data(contentsOf: cacheFile(key, extension: "meta")),
+              let meta = try? JSONSerialization.jsonObject(with: metaData) as? [String: Any],
+              meta["url"] as? String == key,
+              let data = try? Data(contentsOf: cacheFile(key, extension: "body")) else { return nil }
 
-        var etag: String?
-        var lastModified: String?
-        var storedAt = Date.distantPast
-        if let metaData = try? Data(contentsOf: cacheFile(key, extension: "meta")),
-           let meta = try? JSONSerialization.jsonObject(with: metaData) as? [String: Any] {
-            etag = meta["etag"] as? String
-            lastModified = meta["lastModified"] as? String
-            if let timestamp = meta["storedAt"] as? TimeInterval {
-                storedAt = Date(timeIntervalSince1970: timestamp)
-            }
-        }
+        let etag = meta["etag"] as? String
+        let lastModified = meta["lastModified"] as? String
+        let storedAt = (meta["storedAt"] as? TimeInterval).map(Date.init(timeIntervalSince1970:)) ?? .distantPast
         let entry = Entry(etag: etag, lastModified: lastModified, data: data, storedAt: storedAt)
         remember(key, entry)
         return entry
@@ -160,20 +159,11 @@ actor HTTPCache {
     }
 
     private func saveMeta(_ key: String, _ entry: Entry) {
-        var meta: [String: Any] = ["storedAt": entry.storedAt.timeIntervalSince1970]
+        var meta: [String: Any] = ["url": key, "storedAt": entry.storedAt.timeIntervalSince1970]
         if let etag = entry.etag { meta["etag"] = etag }
         if let lastModified = entry.lastModified { meta["lastModified"] = lastModified }
         if let metaData = try? JSONSerialization.data(withJSONObject: meta) {
             try? metaData.write(to: cacheFile(key, extension: "meta"), options: .atomic)
         }
-    }
-
-    private func fnv1a(_ string: String) -> String {
-        var hash: UInt64 = 0xcbf29ce484222325
-        for byte in string.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 0x100000001b3
-        }
-        return String(hash, radix: 16)
     }
 }
