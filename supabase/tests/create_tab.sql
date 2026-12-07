@@ -90,9 +90,21 @@ begin
     raise exception 'FAIL: a share link could be moved to another album';
   exception when insufficient_privilege then null;
   end;
+  update public.tracks set artist_text = 'Someone', duration_s = 200 where drop_id = dr;
+  begin
+    update public.tracks set artist_text = repeat('x', 100000) where drop_id = dr;
+    raise exception 'FAIL: a 100 KB artist name was saved on a track';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.tracks set duration_s = -5 where drop_id = dr;
+    raise exception 'FAIL: a negative track length was saved';
+  exception when check_violation then null;
+  end;
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
   passed := array_append(passed, 'the app cannot empty tables, pick share tokens or move share links'::text);
+  passed := array_append(passed, 'track artist names and lengths stay in range'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;

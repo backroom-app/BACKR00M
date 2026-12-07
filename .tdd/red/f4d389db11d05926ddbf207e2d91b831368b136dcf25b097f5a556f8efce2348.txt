@@ -1,13 +1,15 @@
 test: scripts/tests/supabase-rules.test.sh
-time: 2026-12-07T01:59:56Z
-head: a5501099ba1473741122ed894b506389353ac475
+time: 2026-12-07T02:00:53Z
+head: b46f7b083d19ba78d6b57889dad4507652452dfe
 exit: 1
 failure:
 FAIL create_tab.sql:
-psql:/home/user/BACKR00M/supabase/tests/create_tab.sql:98: ERROR:  FAIL: a signed-in user could empty a whole table
-CONTEXT:  PL/pgSQL function inline_code_block line 79 at RAISE
+psql:/home/user/BACKR00M/supabase/tests/create_tab.sql:110: ERROR:  FAIL: a 100 KB artist name was saved on a track
+CONTEXT:  PL/pgSQL function inline_code_block line 96 at RAISE
 pass limits.sql
 pass payments.sql
-pass social_friends_listening.sql
+FAIL social_friends_listening.sql:
+psql:/home/user/BACKR00M/supabase/tests/social_friends_listening.sql:219: ERROR:  FAIL: a profile song without a title and artist was saved
+CONTEXT:  PL/pgSQL function inline_code_block line 157 at RAISE
 pass social_messages.sql
 pass social_weekly_recap.sql
