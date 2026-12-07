@@ -239,13 +239,23 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
+    private static var twinMisses: (version: Int, songs: Set<LibraryTwin.Song>) = (-1, [])
+
     @MainActor
     static func localFallback(for item: MediaItem) async -> URL? {
         await MediaLibrary.shared.ready()
         let albums = MediaLibrary.shared.albums
-        return await Work.background(.userInitiated) {
+        let version = MediaLibrary.shared.albumsVersion
+        let wanted = twinSong(item)
+        if twinMisses.version == version, twinMisses.songs.contains(wanted) { return nil }
+        let found = await Work.background(.userInitiated) {
             localMatch(for: item, in: albums)
         }
+        if found == nil, MediaLibrary.shared.albumsVersion == version {
+            if twinMisses.version != version { twinMisses = (version, []) }
+            twinMisses.songs.insert(wanted)
+        }
+        return found
     }
 
     nonisolated static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {

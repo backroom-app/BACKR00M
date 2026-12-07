@@ -3,14 +3,20 @@ import XCTest
 
 final class NetworkPathTests: XCTestCase {
     func testWifiOnlyBlocksOnlyMeteredLinks() {
-        XCTAssertTrue(NetworkPath.mayPreload(wifiOnly: false, metered: false))
-        XCTAssertTrue(NetworkPath.mayPreload(wifiOnly: false, metered: true))
-        XCTAssertTrue(NetworkPath.mayPreload(wifiOnly: true, metered: false))
-        XCTAssertFalse(NetworkPath.mayPreload(wifiOnly: true, metered: true))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: false, metered: false, lowData: nil))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: false, metered: true, lowData: nil))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: true, metered: false, lowData: nil))
+        XCTAssertFalse(PlaybackRules.mayPreload(wifiOnly: true, metered: true, lowData: nil))
     }
 
     func testUnknownLinkCountsAsMetered() {
-        XCTAssertFalse(NetworkPath.mayPreload(wifiOnly: true, metered: nil))
-        XCTAssertTrue(NetworkPath.mayPreload(wifiOnly: false, metered: nil))
+        XCTAssertFalse(PlaybackRules.mayPreload(wifiOnly: true, metered: nil, lowData: nil))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: false, metered: nil, lowData: nil))
+    }
+
+    func testLowDataModeCountsAsMeteredOnlyWithWifiOnly() {
+        XCTAssertFalse(PlaybackRules.mayPreload(wifiOnly: true, metered: false, lowData: true))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: false, metered: false, lowData: true))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: true, metered: false, lowData: false))
     }
 }
