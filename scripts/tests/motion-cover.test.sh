@@ -91,11 +91,13 @@ asked=$(print -r -- "$resolved" | grep -nF 'await askModule(' | head -1 | cut -d
 [[ -n $memo && -n $asked && $memo -lt $asked ]] || { print -r -- "FAIL a motion cover that was refused or missed is asked for again before the memo is checked"; fail=1 }
 need "$resolved" 'case .refused: remember(misses, refused: true)' "a refused motion cover is not remembered as refused"
 need "$resolved" 'case .failed: remember(misses, refused: false)' "a motion cover whose download failed is not remembered"
+print -r -- "$resolved" | grep -A1 -F 'guard let remote = await askModule(module, albumID: albumID, type: type) else {' | grep -qF 'if Task.isCancelled { return nil }' || { print -r -- "FAIL a motion cover lookup cancelled while the module is asked (a quick album skip in Now Playing) is remembered as a 15-minute miss, so the album shows no moving cover anywhere for 15 minutes"; fail=1 }
 need "$(body prepare $motion)" 'let misses = ArtworkLimits.motionMissKeys(albumID: albumID, album: target.albumTitle,' "the lock screen remembers a refused motion cover under a key Now Playing never checks"
 need "$(body prepare $motion)" 'misses: misses)' "the lock screen does not check or record its misses"
 album=$(body albumMotionVideo $motion)
 need "$album" 'ArtworkLimits.motionMissKeys(albumID: nil, album: albumTitle, artist: artist, type: type)' "Now Playing and album pages do not check a refusal the lock screen recorded"
 need "$album" 'ArtworkLimits.motionMissKeys(albumID: albumID, album: albumTitle, artist: artist, type: type)' "Now Playing and album pages remember a refused motion cover under a key the lock screen never checks"
+print -r -- "$album" | grep -A1 -F 'guard let albumID else {' | grep -qF 'if Task.isCancelled { return nil }' || { print -r -- "FAIL an album page or Now Playing lookup cancelled while the Apple album is looked up is remembered as a 15-minute miss"; fail=1 }
 remembered=$(body remember $motion)
 need "$remembered" 'refusals.put(true, for: key)' "a motion cover refused for its size is remembered only in memory, so every launch downloads it again"
 need "$remembered" 'noMotion[key] = Date()' "a motion cover that could not be fetched is not remembered"
