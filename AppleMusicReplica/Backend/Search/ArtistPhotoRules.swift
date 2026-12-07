@@ -3,11 +3,25 @@ import Foundation
 enum ArtistPhotoRules {
     static let foundStays: TimeInterval = 30 * 24 * 60 * 60
     static let missingStays: TimeInterval = 10 * 60
+    static let confirmedMissStays: TimeInterval = 3 * 24 * 60 * 60
+    static let noPhoto = "-"
 
     static func shown(photo: URL?, album: URL?) -> URL? { photo ?? album }
 
     static func isFresh(_ template: String, age: TimeInterval) -> Bool {
-        age < (template.isEmpty ? missingStays : foundStays)
+        if template == noPhoto { return age < confirmedMissStays }
+        return age < (template.isEmpty ? missingStays : foundStays)
+    }
+
+    static func shouldSave(_ template: String) -> Bool { !template.isEmpty }
+
+    static func isPhoto(_ template: String) -> Bool { !template.isEmpty && template != noPhoto }
+
+    static func idIsFresh(_ id: String, age: TimeInterval) -> Bool { !id.isEmpty || age < confirmedMissStays }
+
+    static func photo(inPage pages: [[String: Any]]) -> String? {
+        guard !pages.isEmpty else { return nil }
+        return template(inPage: pages) ?? noPhoto
     }
 
     static func template(inCatalog data: Data) -> String? {

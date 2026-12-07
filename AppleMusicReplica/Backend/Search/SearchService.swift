@@ -786,7 +786,7 @@ enum ArtistPageLink {
         name: "ArtistPageIDs",
         version: 1,
         memoryLimit: 200,
-        isFresh: { _, _ in true }
+        isFresh: { id, age in ArtistPhotoRules.idIsFresh(id, age: age) }
     ))
 
     private static func key(_ name: String) -> String {
@@ -798,12 +798,19 @@ enum ArtistPageLink {
     }
 
     static func cached(_ name: String) -> OnlineArtist? {
-        ids.cached(key(name)).value.map { artist(id: $0, name: name) }
+        ids.cached(key(name)).value.flatMap { $0.isEmpty ? nil : artist(id: $0, name: name) }
+    }
+
+    static func id(_ name: String) async -> String? {
+        let wanted = key(name)
+        guard let id = try? await ids.value(wanted, load: { _ in try await ITunesProvider.artistID(named: name) }) else { return nil }
+        if id.isEmpty, case .stale = ids.peek(wanted) { return nil }
+        return id
     }
 
     static func find(_ name: String) async -> OnlineArtist? {
-        let found = try? await ids.value(key(name)) { _ in try await ITunesProvider.artistID(named: name) }
-        return found.map { artist(id: $0, name: name) }
+        guard let id = await id(name), !id.isEmpty else { return nil }
+        return artist(id: id, name: name)
     }
 
     static func warm(_ name: String) async {
