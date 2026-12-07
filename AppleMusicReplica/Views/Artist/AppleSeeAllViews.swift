@@ -190,10 +190,10 @@ struct AppleCardsSeeAllView: View {
                 cell(card)
             }
             .buttonStyle(.plain)
-        } else if card.url?.absoluteString.contains("/artist/") == true {
+        } else if card.url?.absoluteString.contains("/artist/") == true, let id = card.storeID {
             NavigationLink {
                 OnlineArtistView(artist: OnlineArtist(provider: .itunes,
-                                                      artistID: card.storeID ?? card.title,
+                                                      artistID: id,
                                                       name: card.title,
                                                       artworkURL: card.artworkURL,
                                                       subtitle: "Artist"))

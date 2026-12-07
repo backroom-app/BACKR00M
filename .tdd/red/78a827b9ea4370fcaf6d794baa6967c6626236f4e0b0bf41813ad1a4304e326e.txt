@@ -1,0 +1,12 @@
+test: scripts/tests/artist-logo-file.test.sh
+time: 2026-12-07T01:59:51Z
+head: 07b082882ff6fae9bf935ff59073e49fdcd8d73a
+exit: 1
+failure:
+ok: artist logos and store ids accept only Apple's own addresses and plain ids
+FAIL artist logo files are not named from a hash of the artist id
+FAIL an artist logo file is named from the raw artist id
+FAIL the logo template's host is not checked
+FAIL the filled logo address is not checked again
+FAIL search results keep any store id a page sends
+FAIL a card title is used as an artist id
