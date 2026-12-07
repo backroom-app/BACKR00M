@@ -101,6 +101,13 @@ enum SocialFriends {
         return ISO8601DateFormatter().date(from: whole)
     }
 
+    static func ghostToSend(choice: String, until: String, now: Date) -> String? {
+        if choice == "untilOff" { return ghostForever }
+        guard ["hour", "day", "twoDays"].contains(choice), let end = Double(until),
+              now.timeIntervalSince1970 < end else { return nil }
+        return stamp(Date(timeIntervalSince1970: end))
+    }
+
     static func stamp(_ date: Date) -> String {
         ISO8601DateFormatter().string(from: date)
     }
