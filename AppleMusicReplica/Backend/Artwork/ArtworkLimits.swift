@@ -2,6 +2,8 @@ import Foundation
 
 enum ArtworkLimits {
     static let stillBytes = 20 * 1024 * 1024
+    static let motionBytes = 100 * 1024 * 1024
+    static let playlistBytes = 1024 * 1024
     static let mostPixels = 50_000_000
     static let longestSide = 12_000
     static let lockScreenPixels = 1560
@@ -30,6 +32,13 @@ enum ArtworkLimits {
         guard let url, let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
               let host = url.host, !host.isEmpty else { return false }
         return true
+    }
+
+    static func playlistAddress(_ line: some StringProtocol, relativeTo playlist: URL) -> URL? {
+        let entry = line.trimmingCharacters(in: .whitespaces)
+        guard !entry.isEmpty, !entry.hasPrefix("#"), isWebAddress(playlist),
+              let url = URL(string: entry, relativeTo: playlist)?.absoluteURL, isWebAddress(url) else { return nil }
+        return url
     }
 
     static func collect<Bytes: AsyncSequence>(_ bytes: Bytes, limit: Int, expected: Int64) async throws -> Data?
