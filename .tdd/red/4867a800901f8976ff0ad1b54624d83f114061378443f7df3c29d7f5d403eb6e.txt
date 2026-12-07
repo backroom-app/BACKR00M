@@ -1,0 +1,18 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T04:17:47Z
+head: 172e42c127bd60c2d493d81c861dcf3a71b3c575
+exit: 1
+failure:
+FAIL the app has an uncapped artwork download or a full-size lyric cover decode:
+Artwork and cover downloads go through ArtworkDownload.data(for:limit:) (2xx only, stops at the byte limit):
+scripts/../AppleMusicReplica/Backend/Artwork/AnimatedArtworkService.swift:374:               let (data, response) = try? await URLSession.shared.data(from: url) else { return nil }
+scripts/../AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:128:             if let (data, response) = try? await URLSession.shared.data(from: url),
+scripts/../AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift:218:         guard let (data, _) = try? await URLSession.shared.data(for: request) else {
+scripts/../AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:271:             data = try? await URLSession.shared.data(for: request).0
+scripts/../AppleMusicReplica/Backend/Store/ImageStore.swift:305:         guard let (data, response) = try? await URLSession.shared.data(for: request ?? URLRequest(url: url)),
+Lock-screen lyric covers decode only through ImageStore.decode / decodeFile at ArtworkLimits.lockScreenPixels (never at full size):
+scripts/../AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift:223:        return UIImage(data: data)?.cgImage
+scripts/../AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift:707:        return UIImage(contentsOfFile: url.path)?.cgImage
+scripts/../AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:261:            if UIImage(contentsOfFile: url.path) != nil { return url }
+scripts/../AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:273:        guard let data, UIImage(data: data) != nil else { return nil }
+scripts/../AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:327:                    return CGImageSourceCreateImageAtIndex(src, 0, nil)
