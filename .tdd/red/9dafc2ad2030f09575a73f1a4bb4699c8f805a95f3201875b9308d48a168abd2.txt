@@ -1,0 +1,7 @@
+test: scripts/tests/boot-time-reason.test.sh
+time: 2026-12-07T12:38:16Z
+head: daef63eb9dbe430f01f8043a6ac0f95829a7a37e
+exit: 1
+failure:
+These read the system boot time, a required-reason API, but /home/user/BACKR00M/.claude/worktrees/wf_d1114dc6-aa8-1/AppleMusicReplica/PrivacyInfo.xcprivacy does not declare NSPrivacyAccessedAPICategorySystemBootTime with reason 35F9.1 (time between events in the app; the boot time never leaves the phone):
+/home/user/BACKR00M/.claude/worktrees/wf_d1114dc6-aa8-1/AppleMusicReplica/Backend/Support/Lantern+Device.swift
