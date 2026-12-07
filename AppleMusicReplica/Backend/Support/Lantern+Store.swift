@@ -8,6 +8,8 @@ extension Lantern {
 
     @MainActor private static var listener: Task<Void, Never>?
     @MainActor private static var waiting: Set<UInt64> = []
+    @MainActor private(set) static var claimsSent = 0
+    @MainActor private(set) static var claimsOpen = 0
 
     @MainActor
     static var claimsWaiting: Bool {
@@ -74,6 +76,9 @@ extension Lantern {
         guard asked || !refusedLately(transaction.id, for: user) else { return false }
         endQuiet()
         let nonce = freshNonce()
+        claimsSent += 1
+        claimsOpen += 1
+        defer { claimsOpen -= 1 }
         do {
             let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device, nonce: nonce)
             keep(reply, for: user, sent: nonce)

@@ -90,6 +90,7 @@ device_steps() {
   steps ahead free-ahead
   steps heal restart-paid heal
   steps second restart-paid restart-same-second
+  steps race race
   steps quiet quiet-free quiet-again quiet-rules
   steps busy quiet-busy quiet-again
   steps claim claim-retry claim-signed-out
