@@ -1,0 +1,21 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T10:59:42Z
+head: e46a7ac35367302dd7a18ccd34b094bf56aa21a3
+exit: 1
+failure:
+FAIL a motion cover's playlists and pieces have no total byte limit
+FAIL a motion cover's playlist or piece is read outside the cover's total
+FAIL a motion cover read is not capped at what the cover has left
+FAIL a motion cover read does not count against the cover's total
+FAIL a motion cover's media playlist may list any number of files
+FAIL AnimatedArtworkService keeps its own piece limit next to ArtworkLimits
+FAIL one motion cover reads at most 50 MB in all, playlists included: got 104857600, expected 52428800
+FAIL a motion cover's playlist lists at most 64 files: got 500, expected 64
+FAIL what the playlists read counts against the movie: got 104857600, expected 104345600
+FAIL each piece counts against the cover's total: got 104857600, expected 9973760
+FAIL a piece past the cover's total is refused: got true, expected false
+FAIL nothing more is read once the cover's total is passed: got 104857600, expected 0
+FAIL no playlist is read once the cover's total is passed: got 1048576, expected 0
+FAIL a playlist near the end reads only what the cover has left: got 1048576, expected 1000
+FAIL a negative read is refused: got true, expected false
+FAIL a single piece over the cover's total is refused: got true, expected false

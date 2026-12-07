@@ -1,0 +1,15 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:56:13Z
+head: 20d444a4e9c5de3d18cdaeaf5fb7e20fc6ab9f8a
+exit: 1
+failure:
+FAIL the motion cover crop does not stop at the length limit
+FAIL the motion cover crop does not stop at the length limit, or crops a cover that reports no length to nothing
+FAIL a motion cover that reports no length (a fragmented MP4 can) is refused for a week: got false, expected true
+FAIL a motion cover that reports a negative length is refused for a week: got false, expected true
+FAIL a motion cover whose length is not known is refused for a week: got false, expected true
+FAIL a motion cover whose length is indefinite is refused for a week: got false, expected true
+FAIL a motion cover that reports no length is cropped to nothing: got true, expected false
+FAIL a motion cover that reports a negative length is cropped to nothing: got true, expected false
+FAIL a motion cover whose length is not known is cropped by its unknown length: got true, expected false
+FAIL a motion cover of indefinite length is cropped by its unknown length: got true, expected false

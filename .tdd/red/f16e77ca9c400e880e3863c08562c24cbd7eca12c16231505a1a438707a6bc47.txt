@@ -1,0 +1,10 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:07:44Z
+head: 7f30d37d6b77c7dbb6a44b59442659a9673bb5eb
+exit: 1
+failure:
+FAIL a second download of the same motion cover starts while the first one runs
+FAIL a running motion cover download is not shared with a second caller
+FAIL the running motion cover downloads are not kept in Locked
+FAIL the shared motion cover download does not save the cover
+FAIL the lock screen and Now Playing download the same motion cover twice at once

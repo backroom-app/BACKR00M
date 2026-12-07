@@ -151,15 +151,18 @@ final class ModuleRegistry: ObservableObject {
         } else {
             installed.append(info)
         }
+        if info.hasCapability("animatedArtwork") { AnimatedArtworkService.shared.forgetMisses() }
         applyTracker()
         return info
     }
 
     func uninstall(moduleID: String) {
+        let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork") ?? true
         engine.remove(moduleID: moduleID)
         if let script = scriptURL(id: moduleID) { try? FileManager.default.removeItem(at: script) }
         Self.recordsFile.update(default: []) { records in records.removeAll { $0.moduleID == moduleID } }
         installed.removeAll { $0.moduleID == moduleID }
+        AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)
         failedToLoad.removeAll { $0.moduleID == moduleID }
         ModuleRoles.forget(moduleID)
         streamLinks.forget(moduleID: moduleID)
