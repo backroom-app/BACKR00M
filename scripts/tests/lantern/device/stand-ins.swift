@@ -45,6 +45,14 @@ enum TestClock {
     }
 }
 
+enum TouchLog {
+    nonisolated(unsafe) static var lines: [String] = []
+
+    static func log(_ line: String) {
+        lines.append(line)
+    }
+}
+
 enum KeychainStore {
     nonisolated(unsafe) static var items: [String: String] = loaded()
 
