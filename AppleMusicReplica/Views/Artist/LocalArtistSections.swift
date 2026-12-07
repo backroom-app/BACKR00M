@@ -131,21 +131,27 @@ struct LibraryArtistLookup: Sendable {
     let libraryArtists: [String]
     let named: [String: [Int]]
 
-    @MainActor
-    static func make(_ state: LibraryState) -> LibraryArtistLookup {
-        let albums = state.albumIDs.compactMap { state.album($0) }
+    init(albums: [LocalAlbum], song: (MediaItem) -> MediaItem?) {
         var songs: [MediaItem] = []
         var albumOfSong: [Int] = []
         for (owner, album) in albums.enumerated() {
             for track in album.tracks {
-                guard let song = state.song(track.id) else { continue }
-                songs.append(song)
+                guard let found = song(track) else { continue }
+                songs.append(found)
                 albumOfSong.append(owner)
             }
         }
         let libraryArtists = songs.map(\.libraryArtist)
-        return LibraryArtistLookup(songs: songs, albums: albums, albumOfSong: albumOfSong,
-                                   libraryArtists: libraryArtists, named: ArtistSongIndex.positions(of: libraryArtists))
+        self.songs = songs
+        self.albums = albums
+        self.albumOfSong = albumOfSong
+        self.libraryArtists = libraryArtists
+        named = ArtistSongIndex.positions(of: libraryArtists)
+    }
+
+    @MainActor
+    static func make(_ state: LibraryState) -> LibraryArtistLookup {
+        LibraryArtistLookup(albums: state.albumIDs.compactMap { state.album($0) }) { state.song($0.id) }
     }
 
     func matchIndex() -> ArtistSongIndex {
