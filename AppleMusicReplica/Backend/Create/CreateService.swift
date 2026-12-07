@@ -129,8 +129,10 @@ final class CreateService: ObservableObject {
     }
 
     private let key: Keys
+    private let http: URLSession
 
-    init(keychainPrefix: String = "create.") {
+    init(keychainPrefix: String = "create.", protocolClasses: [AnyClass] = []) {
+        http = Self.ownSession(protocolClasses: protocolClasses)
         key = Keys(prefix: keychainPrefix)
         KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye],
                                       unless: KeychainStore.installMarker)
@@ -143,6 +145,16 @@ final class CreateService: ObservableObject {
         if KeychainStore.rawRead(account: key.goodbye) != nil {
             Task { await self.endServerSessions() }
         }
+    }
+
+    private nonisolated static func ownSession(protocolClasses: [AnyClass]) -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        configuration.protocolClasses = protocolClasses + (configuration.protocolClasses ?? [])
+        return URLSession(configuration: configuration)
     }
 
     var isSignedIn: Bool { session != nil }
@@ -529,7 +541,7 @@ final class CreateService: ObservableObject {
         var put = URLRequest(url: signed.upload_url)
         put.httpMethod = "PUT"
         put.setValue(mime, forHTTPHeaderField: "Content-Type")
-        let (_, response) = try await URLSession.shared.upload(for: put, fromFile: url)
+        let (_, response) = try await http.upload(for: put, fromFile: url)
         guard Self.isSuccess(response) else {
             throw APIError(message: "The upload failed. Try again.", status: (response as? HTTPURLResponse)?.statusCode)
         }
@@ -574,8 +586,7 @@ final class CreateService: ObservableObject {
     }
 
     private func send(_ req: URLRequest) async throws -> (Data, URLResponse) {
-        defer { URLCache.shared.removeCachedResponse(for: req) }
-        return try await URLSession.shared.data(for: req)
+        try await http.data(for: req)
     }
 
     private nonisolated static func status(of response: URLResponse) -> Int {
