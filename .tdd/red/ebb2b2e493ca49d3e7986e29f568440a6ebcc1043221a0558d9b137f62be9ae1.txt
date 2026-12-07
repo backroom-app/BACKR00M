@@ -1,0 +1,8 @@
+test: scripts/tests/artwork-file-inside.test.sh
+time: 2026-12-07T04:55:34Z
+head: 6f03e52e124a072a02f6c9ea0d86f5ff63d2721b
+exit: 1
+failure:
+ok: only files inside the Artwork folder are read as covers
+FAIL the artwork pass downloads a cover's web address (no timeout, no size limit) on every Library scan
+FAIL the artwork pass drops a song's web cover address before it is saved as a file

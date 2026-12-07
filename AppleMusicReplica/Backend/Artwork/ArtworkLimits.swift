@@ -1,0 +1,114 @@
+import Foundation
+
+enum ArtworkLimits {
+    static let stillBytes = 20 * 1024 * 1024
+    static let motionBytes = 100 * 1024 * 1024
+    static let playlistBytes = 1024 * 1024
+    static let mostPixels = 50_000_000
+    static let longestSide = 12_000
+    static let lockScreenPixels = 1560
+    static let coverFetchesAtOnce = 4
+    static let motionVariantSide = 1200
+
+    static func canDecode(width: Int?, height: Int?) -> Bool {
+        guard let width, let height, width > 0, height > 0,
+              width <= longestSide, height <= longestSide else { return false }
+        return width * height <= mostPixels
+    }
+
+    static func isMotionVideo(width: Double, height: Double) -> Bool {
+        guard width.isFinite, height.isFinite, width > 0, height > 0,
+              max(width, height) <= Double(2 * motionVariantSide) else { return false }
+        return canDecode(width: Int(width.rounded(.up)), height: Int(height.rounded(.up)))
+    }
+
+    static func lockScreenSide(width: Int?, height: Int?) -> Int {
+        guard canDecode(width: width, height: height), let width, let height else { return lockScreenPixels }
+        let long = max(width, height), short = min(width, height)
+        return min((lockScreenPixels * long + short - 1) / short, long)
+    }
+
+    static func isLockScreenCover(width: Int?, height: Int?) -> Bool {
+        guard canDecode(width: width, height: height), let width, let height else { return false }
+        return min(width, height) <= lockScreenPixels + 1
+    }
+
+    static func isGoodAnswer(status: Int?) -> Bool {
+        guard let status else { return false }
+        return (200..<300).contains(status)
+    }
+
+    static func fits(expected: Int64, limit: Int) -> Bool {
+        expected < 0 || expected <= Int64(limit)
+    }
+
+    static func isWebAddress(_ url: URL?) -> Bool {
+        guard let url, let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty else { return false }
+        return true
+    }
+
+    static func playlistAddress(_ line: some StringProtocol, relativeTo playlist: URL) -> URL? {
+        let entry = line.trimmingCharacters(in: .whitespaces)
+        guard !entry.isEmpty, !entry.hasPrefix("#"), isWebAddress(playlist),
+              let url = URL(string: entry, relativeTo: playlist)?.absoluteURL, isWebAddress(url) else { return nil }
+        return url
+    }
+
+    struct Intake: Sendable {
+        let limit: Int
+        private var data = Data()
+        private var started = false
+        private var ending: Outcome?
+
+        init(limit: Int) {
+            self.limit = limit
+        }
+
+        mutating func start(status: Int?, expected: Int64) -> Bool {
+            guard !started, ending == nil, limit >= 0, isGoodAnswer(status: status),
+                  fits(expected: expected, limit: limit) else {
+                ending = ending ?? (isServerError(status: status) ? .failed : .refused)
+                return false
+            }
+            started = true
+            if expected > 0 { data.reserveCapacity(Int(expected)) }
+            return true
+        }
+
+        mutating func add(_ chunk: Data) -> Bool {
+            guard started, ending == nil, chunk.count <= limit - data.count else {
+                ending = ending ?? .refused
+                data = Data()
+                return false
+            }
+            data.append(chunk)
+            return true
+        }
+
+        mutating func finish(failed: Bool) -> Outcome {
+            defer { data = Data() }
+            if let ending { return ending }
+            if failed { return .failed }
+            return started ? .data(data) : .refused
+        }
+    }
+
+    enum Outcome: Equatable, Sendable {
+        case data(Data)
+        case refused
+        case failed
+
+        var data: Data? {
+            guard case .data(let data) = self else { return nil }
+            return data
+        }
+
+        var isWorthRetrying: Bool { self == .failed }
+    }
+
+    static func isServerError(status: Int?) -> Bool {
+        guard let status else { return false }
+        return (500..<600).contains(status)
+    }
+}

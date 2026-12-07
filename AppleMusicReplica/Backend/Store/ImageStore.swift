@@ -275,13 +275,50 @@ final class ImageStore: Sendable {
 
 extension ImageStore {
     static func decode(_ data: Data, maxPixel: Int) -> UIImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return UIImage(data: data) }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), isWithinCeiling(source) else { return nil }
         return thumbnail(source, maxPixel: maxPixel) ?? UIImage(data: data)
     }
 
     static func decodeFile(atPath path: String, maxPixel: Int) -> UIImage? {
-        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
+        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+              isWithinCeiling(source) else { return nil }
         return thumbnail(source, maxPixel: maxPixel)
+    }
+
+    static func decodeLockScreen(_ data: Data) -> UIImage? {
+        CGImageSourceCreateWithData(data as CFData, nil).flatMap(lockScreenThumbnail)
+    }
+
+    static func decodeLockScreenFile(atPath path: String) -> UIImage? {
+        CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil).flatMap(lockScreenThumbnail)
+    }
+
+    private static func lockScreenThumbnail(_ source: CGImageSource) -> UIImage? {
+        let size = pixelSize(source)
+        guard ArtworkLimits.canDecode(width: size?.width, height: size?.height) else { return nil }
+        return thumbnail(source, maxPixel: ArtworkLimits.lockScreenSide(width: size?.width, height: size?.height))
+    }
+
+    static func canDecode(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
+        return isWithinCeiling(source)
+    }
+
+    static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {
+        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
+        return pixelSize(source)
+    }
+
+    private static func pixelSize(_ source: CGImageSource) -> (width: Int, height: Int)? {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int else { return nil }
+        return (width, height)
+    }
+
+    private static func isWithinCeiling(_ source: CGImageSource) -> Bool {
+        let size = pixelSize(source)
+        return ArtworkLimits.canDecode(width: size?.width, height: size?.height)
     }
 
     private static func thumbnail(_ source: CGImageSource, maxPixel: Int) -> UIImage? {
@@ -302,8 +339,7 @@ extension ImageStore {
         if keepOnDisk, let data = diskData(for: url), let image = decode(data, maxPixel: maxPixel) {
             return (image, .disk)
         }
-        guard let (data, response) = try? await URLSession.shared.data(for: request ?? URLRequest(url: url)),
-              ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400,
+        guard let data = await ArtworkDownload.data(for: request ?? URLRequest(url: url), limit: ArtworkLimits.stillBytes),
               let image = decode(data, maxPixel: maxPixel) else { return nil }
         if keepOnDisk {
             Work.later(.utility) { saveDiskData(data, for: url) }

@@ -43,8 +43,6 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static let aspectTolerance: CGFloat = 0.05
-    nonisolated private static let maxLongEdge = 1200
-    nonisolated private static let maxMovieBytes = 100 << 20
     nonisolated private static let maxMovieFiles = 500
 
     nonisolated private static func motionFile(_ name: String) -> URL {
@@ -363,24 +361,20 @@ final class AnimatedArtworkService {
 
     nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> Data? {
         guard remote.absoluteString.lowercased().contains(".m3u8") else {
-            return await fetch(remote)
+            return await fetch(remote, limit: ArtworkLimits.motionBytes)
         }
         guard let variant = await bestVariant(of: remote, aspect: aspect) else { return nil }
         return await download(variant)
     }
 
-    nonisolated private static func fetch(_ url: URL) async -> Data? {
-        guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
-              let (data, response) = try? await URLSession.shared.data(from: url) else { return nil }
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            return nil
-        }
+    nonisolated private static func fetch(_ url: URL, limit: Int) async -> Data? {
+        guard let data = await ArtworkDownload.data(for: URLRequest(url: url), limit: limit) else { return nil }
         return data.isEmpty ? nil : data
     }
 
 
     nonisolated private static func bestVariant(of master: URL, aspect: CGFloat) async -> Variant? {
-        guard let data = await fetch(master),
+        guard let data = await fetch(master, limit: ArtworkLimits.playlistBytes),
               let text = String(data: data, encoding: .utf8) else { return nil }
 
         let lines = text.split(whereSeparator: \.isNewline).map(String.init)
@@ -389,8 +383,7 @@ final class AnimatedArtworkService {
             guard index + 1 < lines.count,
                   let size = resolution(in: line),
                   let codec = quoted(after: "CODECS=", in: line),
-                  let url = URL(string: lines[index + 1].trimmingCharacters(in: .whitespaces),
-                                relativeTo: master)?.absoluteURL else { continue }
+                  let url = ArtworkLimits.playlistAddress(lines[index + 1], relativeTo: master) else { continue }
             all.append(Variant(width: size.width, height: size.height, codec: codec, url: url))
         }
         guard !all.isEmpty else { return nil }
@@ -400,7 +393,7 @@ final class AnimatedArtworkService {
         let hevc = pool.filter { $0.codec.lowercased().hasPrefix("hvc1")
             || $0.codec.lowercased().hasPrefix("hev1") }
         let codecs = hevc.isEmpty ? pool : hevc
-        let withinCap = codecs.filter { $0.longEdge <= maxLongEdge }
+        let withinCap = codecs.filter { $0.longEdge <= ArtworkLimits.motionVariantSide }
         if let best = withinCap.max(by: { $0.longEdge < $1.longEdge }) { return best }
         return codecs.min(by: { $0.longEdge < $1.longEdge })
     }
@@ -409,25 +402,23 @@ final class AnimatedArtworkService {
     /// single MP4 addressed by byte ranges, so one request gets the whole video;
     /// a playlist that really is split across files is concatenated instead.
     nonisolated private static func download(_ variant: Variant) async -> Data? {
-        guard let data = await fetch(variant.url),
+        guard let data = await fetch(variant.url, limit: ArtworkLimits.playlistBytes),
               let text = String(data: data, encoding: .utf8) else { return nil }
 
         var files: [URL] = []
         if let map = quoted(after: "#EXT-X-MAP:URI=", in: text),
-           let url = URL(string: map, relativeTo: variant.url)?.absoluteURL {
+           let url = ArtworkLimits.playlistAddress(map, relativeTo: variant.url) {
             files.append(url)
         }
         for line in text.split(whereSeparator: \.isNewline) {
-            let entry = line.trimmingCharacters(in: .whitespaces)
-            guard !entry.isEmpty, !entry.hasPrefix("#"),
-                  let url = URL(string: entry, relativeTo: variant.url)?.absoluteURL else { continue }
+            guard let url = ArtworkLimits.playlistAddress(line, relativeTo: variant.url) else { continue }
             if !files.contains(url) { files.append(url) }
         }
         guard !files.isEmpty, files.count <= maxMovieFiles else { return nil }
 
         var movie = Data()
         for file in files {
-            guard let chunk = await fetch(file), movie.count + chunk.count <= maxMovieBytes else { return nil }
+            guard let chunk = await fetch(file, limit: ArtworkLimits.motionBytes - movie.count) else { return nil }
             movie.append(chunk)
         }
         return movie.isEmpty ? nil : movie
@@ -456,7 +447,7 @@ final class AnimatedArtworkService {
             return false
         }
         let size = track.naturalSize
-        return size.width > 0 && size.height > 0
+        return ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))
     }
 
     nonisolated private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> CropOutcome {

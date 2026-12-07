@@ -79,7 +79,7 @@ enum ArtworkStore {
             let name = file.lastPathComponent
             guard let dot = name.lastIndex(of: "."),
                   (name[..<dot].hasSuffix("_\(contentID)") || name[..<dot].hasSuffix(" - \(contentID)")) else { continue }
-            guard let data = try? Data(contentsOf: file) else { continue }
+            guard AddressCheck.isFile(file, inside: artworkFolder), let data = try? Data(contentsOf: file) else { continue }
             let ext = String(name[name.index(after: dot)...])
             return storeSlotArtwork(data: data, key: key, disc: disc, ext: ext)
         }
@@ -125,13 +125,9 @@ enum ArtworkStore {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
             }
-            if let (data, response) = try? await URLSession.shared.data(from: url),
-               !data.isEmpty {
-                if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-                    continue
-                }
-                return data
-            }
+            let outcome = await ArtworkDownload.outcome(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)
+            if let data = outcome.data { return data.isEmpty ? nil : data }
+            guard outcome.isWorthRetrying else { return nil }
         }
         return nil
     }
@@ -237,7 +233,7 @@ enum ArtworkStore {
                     var url = entries[path]!.item.artworkURL
                     var fresh = false
                     if let legacy = url, !isSlotArtworkFile(legacy),
-                       !legacy.isFileURL || AddressCheck.isFile(legacy, inside: artworkFolder),
+                       AddressCheck.isFile(legacy, inside: artworkFolder),
                        let data = try? Data(contentsOf: legacy) {
                         url = storeSlotArtwork(data: data, key: albumKey, disc: disc)
                         fresh = true
@@ -282,6 +278,7 @@ enum ArtworkStore {
 
                 for path in paths {
                     var entry = entries[path]!
+                    if targetURL == nil, entry.item.artworkURL?.isFileURL == false { continue }
                     let origin = origins[path] ?? entry.originalCover
                     guard entry.item.artworkURL != targetURL || entry.originalCover != origin else { continue }
                     entry.originalCover = origin
