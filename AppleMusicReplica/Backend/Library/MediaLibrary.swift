@@ -373,7 +373,7 @@ final class MediaLibrary: ObservableObject {
         return keys
     }
 
-    private var hasScannedOnce = false
+    private(set) var hasScannedOnce = false
     private var scanQueue = ScanQueue()
     private var scanRun: Task<Void, Never>?
     private var publishedFingerprint: Set<String> = []
