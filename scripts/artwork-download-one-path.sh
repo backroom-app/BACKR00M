@@ -33,10 +33,38 @@ found=$(echo "$guarded" | awk '
   }
   function loose(seg) {
     gsub(/try\?|as\?|\?\./, "", seg)
-    return (seg ~ /\|\||==[ \t]*false|!=[ \t]*true|[?{};]/)
+    return (seg ~ /\|\||==|!=|[?{};]/ || seg ~ /(^|[^A-Za-z0-9_])case([^A-Za-z0-9_]|$)/)
   }
   function negated(seg) {
-    return (seg ~ /![ \t(]*$/ || index(seg, "!AddressCheck.isFile(") > 0 || index(seg, "!(AddressCheck.isFile(") > 0)
+    return (seg ~ /![ \t(]*$/ || index(seg, "!AddressCheck.isFile(") > 0 || index(seg, "!(") > 0)
+  }
+  function word(s, w,   i, b, a) {
+    while ((i = index(s, w)) > 0) {
+      b = substr(s, i - 1, 1)
+      a = substr(s, i + length(w), 1)
+      if ((i == 1 || b !~ /[A-Za-z0-9_.]/) && a !~ /[A-Za-z0-9_]/) return 1
+      s = substr(s, i + length(w))
+    }
+    return 0
+  }
+  function rebinds(seg, v,   names) {
+    while (match(seg, /(^|[^A-Za-z0-9_])(let|var)[ \t]/)) {
+      seg = substr(seg, RSTART + RLENGTH)
+      names = seg
+      sub(/=.*$/, "", names)
+      if (word(names, v)) return 1
+    }
+    return 0
+  }
+  function code(s,   i, c, q) {
+    q = 0
+    for (i = 1; i <= length(s); i++) {
+      c = substr(s, i, 1)
+      if (q && c == "\\") i++
+      else if (c == "\"") q = !q
+      else if (!q && c == "/" && substr(s, i + 1, 1) == "/") return substr(s, 1, i - 1)
+    }
+    return s
   }
   function checked(head, v, prev,   call, t, p, i, e) {
     call = "AddressCheck.isFile(" v ", inside:"
@@ -44,7 +72,7 @@ found=$(echo "$guarded" | awk '
     i = index(t, call)
     if (i > 0) {
       if (t !~ /^(if|guard)[ \t]/) return 0
-      return !(negated(substr(t, 1, i - 1)) || loose(substr(t, 1, i - 1)) || loose(substr(t, i)))
+      return !(negated(substr(t, 1, i - 1)) || loose(substr(t, 1, i - 1)) || loose(substr(t, i)) || rebinds(substr(t, i), v))
     }
     p = prev; sub(/^[ \t]+/, "", p); sub(/[ \t]+$/, "", p)
     i = index(p, call)
@@ -52,9 +80,9 @@ found=$(echo "$guarded" | awk '
     if (p ~ /^guard[ \t]/) {
       e = index(p, " else {")
       if (e < i || p !~ /\}$/) return 0
-      return !(loose(substr(p, 7, i - 7)) || loose(substr(p, i, e - i)))
+      return !(loose(substr(p, 7, i - 7)) || loose(substr(p, i, e - i)) || rebinds(t, v))
     }
-    if (p ~ /,$/ && t ~ /^(let|var)[ \t]/) return !(loose(p) || loose(t))
+    if (p ~ /,$/ && t ~ /^(let|var)[ \t]/) return !(loose(p) || loose(t) || rebinds(substr(p, i), v) || rebinds(t, v))
     return 0
   }
   function unguarded(head, rest, prev,   v, t) {
@@ -84,9 +112,9 @@ found=$(echo "$guarded" | awk '
         if (!logo) { before = line; open = 0; continue }
       }
       if (!shared) {
-        t = line
+        t = code(line)
         gsub(/(^|[^A-Za-z0-9_.])ArtworkDownload\.(data|outcome)\(/, " ", t)
-        if (line ~ /URLSession/ || t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*(for|from|with)[ \t]*:/ || t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/ || (open && t ~ /^[ \t]*(for|from|with)[ \t]*:/) || t ~ /(data|download|upload|stream|webSocket)Task\(/)
+        if (line ~ /URLSession/ || t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*(for|from|with)[ \t]*:/ || t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/ || (open && t ~ /^[ \t]*(for|from|with)[ \t]*:/) || t ~ /(data|download|upload|stream|webSocket)Task[ \t]*\(/)
           print "fetch " file ":" n ": " line
         open = (t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/)
       }
@@ -102,13 +130,14 @@ found=$(echo "$guarded" | awk '
         head = head cut
       }
       rest = line; head = ""
-      while ((i = index(rest, "CGImageSourceCreateWithURL(")) > 0) {
-        head = head substr(rest, 1, i - 1)
-        rest = substr(rest, i + 27)
+      while (match(rest, /CGImageSourceCreateWithURL[ \t]*\(/)) {
+        head = head substr(rest, 1, RSTART - 1)
+        cut = substr(rest, RSTART, RLENGTH)
+        rest = substr(rest, RSTART + RLENGTH)
         t = rest; sub(/^[ \t]+/, "", t)
         if (index(t, "URL(fileURLWithPath:") != 1 && unguarded(head, rest, before))
           print "image " file ":" n ": " line
-        head = head "CGImageSourceCreateWithURL("
+        head = head cut
       }
       if (logo && one) logo = 0
       before = line
@@ -124,7 +153,7 @@ if [ -n "$fetches" ]; then
 fi
 reads=$(echo "$found" | sed -n 's/^read //p')
 if [ -n "$reads" ]; then
-  echo "Backend/Artwork, ImageStore and ArtistLogo code read a file (contentsOf:) only after AddressCheck.isFile(<the same variable>, inside: ...) in the same if/guard condition list, or on the line after a one-line guard with that check; never negated, with no ||, ?, { or ; around it (ImageStore's own disk-cache read in diskData is the one exception):"
+  echo "Backend/Artwork, ImageStore and ArtistLogo code read a file (contentsOf:) only after AddressCheck.isFile(<the same variable>, inside: ...) in the same if/guard condition list, or on the line after a one-line guard with that check; never negated, with no ||, ==, !=, case, ?, { or ; around it and no let or var giving the variable a new value before the read (ImageStore's own disk-cache read in diskData is the one exception):"
   echo "$reads"
   fail=1
 fi
