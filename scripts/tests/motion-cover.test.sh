@@ -189,7 +189,8 @@ preload=$(body preloadNext $app/Backend/Artwork/LyricVideoStore.swift)
 need "$preload" 'renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track)))' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows, and renders its first motion clip on the spot at the song change"
 never "$preload" 'motion: nil)' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows"
 need "$(body motionAssetURL $motion)" 'showsAlbum(of: track)' "the lyric video loses the motion cover between two songs of one album"
-need "$(body showsAlbum $motion)" 'Self.albumKey(for: track) == artworkAlbum' "two songs of one album do not share the motion cover"
+need "$(body showsAlbum $motion)" 'artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true' "two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup"
+never "$(cat $motion)" 'artworkAlbum' "the lock screen matches a song to its moving cover by album title and artist alone, so a self-titled album keeps another's cover"
 need "$(body albumKey $motion)" 'ArtworkLimits.motionAlbumKey(album: track.albumTitle, artist: track.coverArtist, type: type)' "the lock-screen album key is spelled apart from ArtworkLimits"
 prepared=$(body prepare $motion)
 same=$(print -r -- "$prepared" | grep -nF 'target.id == artworkKey || showsAlbum(of: target)' | head -1 | cut -d: -f1)
@@ -200,7 +201,12 @@ named=$(print -r -- "$prepared" | grep -nF 'if name == artworkName, let current 
 cleared=$(print -r -- "$prepared" | grep -nE '^        clear\(\)$' | head -1 | cut -d: -f1)
 [[ -n $named && -n $cleared && $named -lt $cleared ]] || { print -r -- "FAIL a song of the same album under another artist spelling drops and restarts the lock-screen motion cover"; fail=1 }
 need "$prepared" 'artworkName = name' "the lock screen does not remember which motion cover it shows"
-need "$prepared" 'artworkAlbum = Self.albumKey(for: target)' "the lock screen does not remember which album its motion cover belongs to"
+[[ $(print -r -- "$prepared" | grep -cF 'showing(target, albumID: albumID)') -eq 2 ]] || { print -r -- "FAIL the lock screen does not remember which songs and which Apple album its motion cover belongs to, or forgets a song the lookup found to be of the same album"; fail=1 }
+print -r -- "$prepared" | grep -A3 -F 'if name == artworkName, let current = artwork, let local = localVideoURL,' | grep -qF 'showing(target, albumID: albumID)' || { print -r -- "FAIL a song the lookup found to be of the shown album is looked up again on every play"; fail=1 }
+showing=$(body showing $motion)
+need "$showing" 'artworkShown.flatMap { $0.albumID == albumID ? $0 : nil } ?? ArtworkLimits.MotionShown(albumID: albumID)' "the songs shown with one moving cover are kept when another album's cover replaces it"
+need "$showing" 'shown.add(album: Self.albumKey(for: target), address: target.artworkURL?.absoluteString, storeID: target.appleStoreID)' "the lock screen does not remember which songs its motion cover belongs to"
+need "$(body clear $motion)" 'artworkShown = nil' "a cleared moving cover keeps the songs it was shown with"
 saved=$(print -r -- "$resolved" | grep -nF 'if let saved = await Self.checkedMotion(name) {' | head -1 | cut -d: -f1)
 [[ -n $saved && -n $asked && $saved -lt $asked ]] || { print -r -- "FAIL a motion cover already saved on the phone is asked for from the module again on every song"; fail=1 }
 need "$(body markUsedOnce $motion)" '.insert(file.lastPathComponent).inserted' "a motion cover file's date is written on every lookup"
