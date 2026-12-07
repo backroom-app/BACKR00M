@@ -207,11 +207,11 @@ struct BackendSettingsView: View {
                     Text("10").tag(10)
                 }
                 .pickerStyle(.segmented)
-                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch. Nothing is preloaded in Low Data Mode.")
+                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch.")
             }
             SettingRow {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
-                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
+                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload. Low Data Mode counts as cellular.")
             }
         } header: {
             Text("Mod settings")
