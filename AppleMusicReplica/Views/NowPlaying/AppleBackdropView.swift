@@ -123,7 +123,11 @@ struct AppleBackdropView: UIViewRepresentable {
         private var desiredAudioURL: URL?
         private var desiredPlaying = false
         var shown = true {
-            didSet { if shown != oldValue, renderer != nil { view?.isPaused = !shown } }
+            didSet {
+                guard shown != oldValue, let renderer else { return }
+                if shown { renderer.finishCrossfade() }
+                view?.isPaused = !shown
+            }
         }
 
         /// True once the Metal build has been kicked off (it is started

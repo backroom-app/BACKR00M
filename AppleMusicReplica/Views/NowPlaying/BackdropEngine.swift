@@ -440,6 +440,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
     }
 
+    func finishCrossfade() {
+        lock.withLock { _ in transition = 1 }
+    }
+
     private func swapTextures(new: [MTLTexture], for key: String) {
         lock.withLock { _ in
             guard requestedKey == key else { return }
