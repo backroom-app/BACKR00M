@@ -28,6 +28,15 @@ need "$art" 'ArtworkDownload.outcome(for: URLRequest(url: url), limit: ArtworkLi
 need "$art" 'guard outcome.isWorthRetrying else { return nil }' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
 never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
 download=$app/Backend/Artwork/ArtworkDownload.swift
+logo=$(body fetchPNG $app/Backend/Search/SearchProvider.swift)
+need "$logo" 'ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "an artist logo downloads with no size limit"
+need "$logo" 'ImageStore.canDecode(data)' "an artist logo is saved without checking its pixel size"
+never "$logo" 'URLSession' "an artist logo downloads around the capped download"
+never "$logo" 'UIImage(data:' "an artist logo is checked with a full-size decode"
+need "$(body canDecode $images)" 'isWithinCeiling(source)' "ImageStore.canDecode accepts a picture over the pixel ceiling"
+shown=$(body loadLogoImage $app/Views/Artist/OnlineArtistView.swift)
+need "$shown" 'ImageStore.decodeFile(atPath: file.path, maxPixel: 1200)' "the saved artist logo decodes at full size"
+never "$shown" 'UIImage(contentsOfFile:' "the saved artist logo decodes at full size"
 lock=$(body build $app/Backend/Playback/NowPlayingArtwork.swift)
 need "$lock" 'ImageStore.decodeFile(atPath: url.path, maxPixel: NowPlayingArtwork.maxPixel)' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
 never "$lock" 'Data(contentsOf:' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
