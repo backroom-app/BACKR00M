@@ -564,6 +564,17 @@ extension CreateService {
                            extraHeaders: ["Prefer": "resolution=merge-duplicates"])
     }
 
+    func socialSettings() async throws -> SocialFriends.Settings? {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        let rows: [SocialFriends.Settings] = try await get(try Self.checked(SocialFriends.settingsPath(me: me)))
+        return rows.first
+    }
+
+    func saveSocialSettings(_ settings: SocialFriends.Settings) async throws {
+        _ = try await call("rest/v1/social_settings?on_conflict=user_id", body: settings.row,
+                           extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
     func friendsListening() async throws -> [SocialFriends.Listen] {
         guard let me = socialUserID else { throw APIError.signInFirst }
         let all: [SocialFriends.Listen] = try await get(SocialFriends.friendsListeningPath)

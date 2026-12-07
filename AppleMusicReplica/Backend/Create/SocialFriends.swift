@@ -48,6 +48,37 @@ enum SocialFriends {
         case none, requested, incoming, friends
     }
 
+    struct Settings: Decodable, Equatable {
+        var friendRequests: Bool
+        var messagesFromNobody: Bool
+        var schoolRankings: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case friendRequests = "friend_requests"
+            case whoCanMessage = "who_can_message"
+            case schoolRankings = "school_rankings"
+        }
+
+        init(friendRequests: Bool, messagesFromNobody: Bool, schoolRankings: Bool) {
+            self.friendRequests = friendRequests
+            self.messagesFromNobody = messagesFromNobody
+            self.schoolRankings = schoolRankings
+        }
+
+        init(from decoder: Decoder) throws {
+            let row = try decoder.container(keyedBy: CodingKeys.self)
+            friendRequests = try row.decode(Bool.self, forKey: .friendRequests)
+            messagesFromNobody = try row.decode(String.self, forKey: .whoCanMessage) == "nobody"
+            schoolRankings = try row.decode(Bool.self, forKey: .schoolRankings)
+        }
+
+        var row: [String: Any] {
+            ["friend_requests": friendRequests,
+             "who_can_message": messagesFromNobody ? "nobody" : "friends",
+             "school_rankings": schoolRankings]
+        }
+    }
+
     struct Listen: Decodable, Hashable {
         let userID: String
         let title: String
@@ -146,6 +177,14 @@ enum SocialFriends {
     static func profileChange(song: Song?, favorites: [Song]) -> [String: Any] {
         func row(_ song: Song) -> [String: String] { ["title": song.title, "artist": song.artist] }
         return ["profile_song": song.map(row) ?? NSNull(), "favorites": favorites.prefix(4).map(row)]
+    }
+
+    static func settingsPath(me: String) -> String? {
+        guard let me = checkedID(me) else { return nil }
+        return path("social_settings", [
+            URLQueryItem(name: "select", value: "friend_requests,who_can_message,school_rankings"),
+            URLQueryItem(name: "user_id", value: "eq.\(me)"),
+        ])
     }
 
     static func pairPath(me: String, other: String) -> String? {
