@@ -19,7 +19,7 @@ never() {
 }
 motion=$app/Backend/Artwork/AnimatedArtworkService.swift
 found=$(body videoURL $motion)
-need "$found" 'ArtworkLimits.isMotionAddress(' "a module's motion cover address is used without the https check"
+need "$found" 'let url = URL(string: string), ArtworkLimits.isMotionAddress(url) {' "a module's motion cover address is used without the https check"
 never "$found" 'hasPrefix("http")' "a module's plain http motion cover address is used"
 movie=$(body movieData $motion)
 need "$movie" 'guard ArtworkLimits.isMotionAddress(remote) else' "a motion cover is downloaded from an address that is not https"
@@ -27,6 +27,15 @@ need "$movie" 'var reads = ArtworkLimits.MotionReads(' "a motion cover's playlis
 calls=$(print -r -- "$movie" | grep -c 'fetch(')
 counted=$(print -r -- "$movie" | grep -c 'reads: &reads')
 [[ $calls -ge 4 && $calls -eq $counted ]] || { print -r -- "FAIL a motion cover's playlist or piece is read outside the cover's total"; fail=1 }
+times() {
+  grep -oF -- "$1" $motion | wc -l | tr -d ' '
+}
+[[ $(times 'ArtworkDownload.') -eq 1 && $(times 'URLRequest(') -eq 1 ]] || { print -r -- "FAIL a motion cover is read outside fetch, past the cover's 50 MB total and its network rules"; fail=1 }
+[[ $(times 'MotionReads(') -eq 1 ]] || { print -r -- "FAIL a motion cover's playlist or piece is read against a second total"; fail=1 }
+[[ $(times 'fetch(') -eq $(( $(times 'reads: &reads') + 1 )) ]] || { print -r -- "FAIL a motion cover's playlist or piece is read outside the cover's total"; fail=1 }
+[[ $(times 'AVURLAsset(') -eq 2 && $(times 'AVURLAsset(url: file)') -eq 2 && $(times 'hasVideoTrack(') -eq 3 ]] || { print -r -- "FAIL a motion cover address is opened by AVFoundation outside the saved file, past the capped read"; fail=1 }
+never "$(cat $motion)" 'AVAsset(url:' "a motion cover address is opened by AVFoundation outside the saved file, past the capped read"
+[[ $(times 'callAny(') -eq 1 ]] || { print -r -- "FAIL the module is asked for a motion cover outside askModule, with no time limit"; fail=1 }
 fetch=$(body fetch $motion)
 need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)' "a motion cover read is not capped at what the cover has left, or one that times out, is cancelled or gets a 4xx page is refused for a week"
 need "$fetch" 'guard reads.took(data.count) else { return .refused }' "a motion cover read does not count against the cover's total"
@@ -37,6 +46,7 @@ need "$outcome" 'var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefus
 need "$outcome" 'guard !Task.isCancelled else { return intake.finish(failed: true, cancelled: true) }' "a motion cover read cancelled before it starts is refused for a week"
 need "$outcome" 'let reader = Reader(intake)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
 need "$(body pieces $motion)" 'files.count <= ArtworkLimits.motionPieces' "a motion cover's media playlist may list any number of files"
+need "$(body pieces $motion)" 'guard entries <= ArtworkLimits.motionPieces else { return nil }' "a motion cover's media playlist may list any number of entries of the same few files"
 never "$(cat $motion)" 'maxMovieFiles' "AnimatedArtworkService keeps its own piece limit next to ArtworkLimits"
 track=$(body hasVideoTrack $motion)
 need "$track" 'ArtworkLimits.isMotionLength(seconds: CMTimeGetSeconds(asset.duration))' "a motion cover video of any length is saved and cropped"
