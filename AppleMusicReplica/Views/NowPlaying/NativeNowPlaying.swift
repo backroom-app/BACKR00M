@@ -129,6 +129,7 @@ struct NowPlayingScreen: View {
     var morphState: NativeMorphState? = nil
     var onExpand: () -> Void = {}
     @Namespace private var namespace
+    @ObservedObject private var historyLanding = PlayHistoryStore.shared.landing
 
     var body: some View {
         if let morphState {

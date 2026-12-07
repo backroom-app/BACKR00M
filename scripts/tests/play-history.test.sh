@@ -25,6 +25,9 @@ grep -qF 'list.apply(' $store || { print -r -- "FAIL PlayHistoryStore does not s
 grep -qF 'list.land(' $store || { print -r -- "FAIL PlayHistoryStore does not replay held plays onto the loaded history"; fail=1 }
 grep -qF 'await history.loaded()' $app/Views/Stats/RadioView.swift || { print -r -- "FAIL Stats tallies before the saved history has loaded"; fail=1 }
 grep -qF 'PlayHistoryStore.shared.landing' $app/Views/Library/LibraryListsView.swift || { print -r -- "FAIL the Most Listened sort does not redo itself when the saved history lands"; fail=1 }
+nowplaying=$(awk '/^struct NowPlayingScreen: View \{$/ { on = 1 } on { print } on && /^}$/ { exit }' $app/Views/NowPlaying/NativeNowPlaying.swift)
+print -r -- "$nowplaying" | grep -qF 'history: PlayHistoryStore.shared.entries' || { print -r -- "FAIL Now Playing no longer takes its history from PlayHistoryStore"; fail=1 }
+print -r -- "$nowplaying" | grep -qE '@ObservedObject private var [A-Za-z]+ = PlayHistoryStore\.shared\.landing' || { print -r -- "FAIL Now Playing keeps an empty history when it is drawn before the saved history lands"; fail=1 }
 [[ -f $rules ]] || { print -r -- "FAIL no Foundation-only play history rules at Backend/Library/PlayHistoryList.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $rules | grep -q '^import ' && { print -r -- "FAIL PlayHistoryList.swift imports more than Foundation"; fail=1 }
 out=$tmpdir/play-history-test
