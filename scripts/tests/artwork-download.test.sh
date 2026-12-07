@@ -28,6 +28,10 @@ need "$art" 'ArtworkDownload.outcome(for: URLRequest(url: url), limit: ArtworkLi
 need "$art" 'guard outcome.isWorthRetrying else { return nil }' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
 never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
 download=$app/Backend/Artwork/ArtworkDownload.swift
+vitrine=$(body loadCover $app/Vitrine/VitrineNowPlayingAdapter.swift)
+need "$vitrine" 'return await ArtworkLoader.uiImage(from: url)' "the Debug Now Playing cover downloads with no size limit and decodes at full size"
+never "$vitrine" 'URLSession' "the Debug Now Playing cover downloads around the capped download"
+never "$vitrine" 'UIImage(data:' "the Debug Now Playing cover decodes at full size"
 cache=$(body cacheLibraryArtwork $app/Backend/Library/DatabaseStore.swift)
 need "$cache" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
 need "$cache" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
