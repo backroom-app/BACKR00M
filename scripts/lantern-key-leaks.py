@@ -1,4 +1,4 @@
-import base64, hashlib, os, re, subprocess, sys
+import base64, codecs, hashlib, os, re, subprocess, sys
 root, test_seed, *public = sys.argv[1:]
 skip = {bytes(32)}
 if test_seed:
@@ -9,13 +9,18 @@ for key in public:
     except ValueError:
         pass
 prefix = bytes.fromhex("302e020100300506032b657004220420")
+prefix2 = bytes.fromhex("3051020101300506032b657004220420")
 named = re.compile(rb"(?i)priv|secret|seed|signing")
 token = re.compile(rb"(?<![A-Za-z0-9+/_-])([A-Za-z0-9+/_-]{86}(?:==)?|[A-Za-z0-9+/_-]{43}=?)(?![A-Za-z0-9+/_=-])"
                    rb"|(?:(?<![0-9A-Za-z])|(?<=(?<![0-9A-Za-z])0[xX]))([0-9a-fA-F]{128}|[0-9a-fA-F]{64})(?![0-9A-Za-z])")
 colon = re.compile(rb"(?<![0-9A-Fa-f:])((?:[0-9a-fA-F]{2}:\s*){31}[0-9a-fA-F]{2})(?![0-9A-Fa-f:])")
 number = rb"(0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})(?:_?u8)?"
 item = rb"(?:0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})(?:_?u8)?"
-array = re.compile(rb"[\[{(]\s*((?:" + item + rb"\s*,\s*){31}(?:(?:" + item + rb"\s*,\s*){32}|(?:" + item + rb"\s*,\s*){16})?" + item + rb")\s*,?\s*[\]})]")
+array = re.compile(rb"[\[{(]\s*((?:" + item + rb"\s*,\s*){31}(?:(?:" + item + rb"\s*,\s*){51}|(?:" + item + rb"\s*,\s*){32}|(?:" + item + rb"\s*,\s*){16})?" + item + rb")\s*,?\s*[\]})]")
+escaped = re.compile(rb"(?:\\x[0-9a-fA-F]{2})+")
+quoted = re.compile(rb'"((?:[^"\\\n]|\\.)*?\\x(?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*?\\x(?:[^\'\\\n]|\\.)*)\'')
+spaced = re.compile(rb"(?<![0-9A-Za-z])[0-9a-fA-F]{2}(?:\s+[0-9a-fA-F]{2}){31,}(?![0-9A-Za-z])")
+sizes = (32, 48, 64, 83)
 found = []
 
 P = 2 ** 255 - 19
@@ -76,11 +81,17 @@ def b64(text):
     except ValueError:
         return None
 
+def der_seed(raw):
+    if raw is not None and (len(raw) == 48 and raw.startswith(prefix) or len(raw) in (48, 83) and raw.startswith(prefix2)):
+        return raw[16:48]
+    return None
+
 def seed_of(raw):
     if raw is None:
         return None
-    if len(raw) == 48 and raw.startswith(prefix):
-        return raw[16:]
+    seed = der_seed(raw)
+    if seed is not None:
+        return seed
     return raw[:32] if len(raw) in (32, 64) else None
 
 def hit(name, what, seed=None):
@@ -96,26 +107,25 @@ for raw in filter(None, listed.split(b"\0")):
     if os.path.islink(path) or not os.path.isfile(path):
         continue
     data = open(path, "rb").read()
-    at = data.find(prefix)
-    while at >= 0:
-        if len(data) >= at + 48:
-            hit(name, "an Ed25519 private key in binary (DER)", data[at + 16:at + 48])
-        at = data.find(prefix, at + 1)
+    for der in (prefix, prefix2):
+        at = data.find(der)
+        while at >= 0:
+            if len(data) >= at + 48:
+                hit(name, "an Ed25519 private key in binary (DER)", data[at + 16:at + 48])
+            at = data.find(der, at + 1)
     if re.search(rb"-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----", data):
         hit(name, "a PEM private key")
     for m in re.finditer(rb"LANTERN_SIGNING_KEY\s*[=:]\s*[\"']?([A-Za-z0-9+/]{20,}=*)", data):
-        der = b64(m.group(1))
-        hit(name, "a LANTERN_SIGNING_KEY value", der[16:] if der and len(der) == 48 and der.startswith(prefix) else None)
+        hit(name, "a LANTERN_SIGNING_KEY value", der_seed(b64(m.group(1))))
     if re.search(rb"(?i)2b(?:[\s,:]|0x|\\x){0,6}65(?:[\s,:]|0x|\\x){0,6}70", data):
         flat = re.sub(rb"(?i)0x|\\x|[\s,:]", b"", data)
     else:
         flat = b""
-    for m in re.finditer(rb"(?i)302e020100300506032b657004220420([0-9a-f]{64})", flat):
+    for m in re.finditer(rb"(?i)30(?:2e020100|51020101)300506032b657004220420([0-9a-f]{64})", flat):
         hit(name, "an Ed25519 private key in hex", bytes.fromhex(m.group(1).decode()))
-    joined = re.sub(rb"\s", b"", data) if re.search(rb"M\s*C\s*4\s*C", data) else b""
-    for m in re.finditer(rb"MC4CAQAwBQYDK2VwBCIEI[A-Za-z0-9+/_-]{43}", joined):
-        der = b64(m.group(0))
-        hit(name, "an Ed25519 private key in base64", der[16:] if der and len(der) == 48 else None)
+    joined = re.sub(rb"\s", b"", data) if re.search(rb"M\s*(?:C\s*4|F\s*E)\s*C", data) else b""
+    for m in re.finditer(rb"M(?:C4CAQAw|FECAQEw)BQYDK2VwBCIEI[A-Za-z0-9+/_-]{43}", joined):
+        hit(name, "an Ed25519 private key in base64", der_seed(b64(m.group(0))))
     if re.search(rb'"kty"\s*:\s*"OKP"', data):
         for m in re.finditer(rb'"d"\s*:\s*"([A-Za-z0-9_-]{43})=?"', data):
             hit(name, "an Ed25519 private key as a JWK", b64(m.group(1)))
@@ -146,6 +156,21 @@ for raw in filter(None, listed.split(b"\0")):
             values = [int(v, 16) if v[:2] in (b"0x", b"0X") else int(v) for v in re.findall(number, m.group(1))]
             if all(v < 256 for v in values):
                 seeds.append((m.start(), seed_of(bytes(values))))
+        if b"\\x" in data:
+            for m in escaped.finditer(data):
+                if len(m.group(0)) // 4 in sizes:
+                    seeds.append((m.start(), seed_of(bytes.fromhex(m.group(0).replace(b"\\x", b"").decode()))))
+            for m in quoted.finditer(data):
+                try:
+                    piece = codecs.escape_decode(m.group(1) if m.group(1) is not None else m.group(2))[0]
+                except ValueError:
+                    continue
+                if len(piece) in sizes:
+                    seeds.append((m.start(), seed_of(piece)))
+        for m in spaced.finditer(data):
+            piece = bytes.fromhex(re.sub(rb"\s", b"", m.group(0)).decode())
+            if len(piece) in sizes:
+                seeds.append((m.start(), seed_of(piece)))
         for at, seed in seeds:
             if seed is not None and len(seed) == 32 and public_of(seed) == live:
                 line = data.count(b"\n", 0, at) + 1

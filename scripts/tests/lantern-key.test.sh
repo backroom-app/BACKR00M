@@ -160,7 +160,7 @@ print(raw(m.group(1)).hex(), base64.b64encode(raw(m.group(2))).decode())
 fresh=$tmpdir/fresh
 git init -q $fresh
 mkdir -p $fresh/$shared
-for form in name-0x name-0x-upper neutral-0x neutral-0x-bare secret-b64 secret-b64url secret-hex secret-0x-hex secret-array secret-array-hex openssl-text rust-u8 rust-u8-decimal rust-u8-secret; do
+for form in name-0x name-0x-upper neutral-0x neutral-0x-bare secret-b64 secret-b64url secret-hex secret-0x-hex secret-array secret-array-hex openssl-text rust-u8 rust-u8-decimal rust-u8-secret v2-binary v2-b64 v2-b64-named v2-hex v2-hex-upper v2-url v2-wrapped v2-array escaped escaped-secret escaped-py escaped-js spaced spaced-lines; do
   pair=(${=$(fresh_key)})
   if [[ ${#pair} -ne 2 || ! $pair[1] =~ '^[0-9a-f]{64}$' ]]; then
     echo "lantern-key: the fresh-key forms were skipped (needs python cryptography or an openssl that makes Ed25519 keys)"; break
@@ -171,6 +171,8 @@ probe, form, seed_hex, pub_b64 = sys.argv[1:]
 seed, pub = bytes.fromhex(seed_hex), base64.b64decode(pub_b64)
 full = seed + pub
 url = base64.urlsafe_b64encode(full).decode().rstrip("=")
+v2 = bytes.fromhex("3051020101300506032b657004220420") + seed + bytes.fromhex("812100") + pub
+v2b64 = base64.b64encode(v2).decode()
 def dump(b):
     rows = [[f"{x:02x}" for x in b[i:i + 15]] for i in range(0, len(b), 15)]
     return "\n".join("    " + ":".join(r) + (":" if i < len(rows) - 1 else "") for i, r in enumerate(rows))
@@ -189,16 +191,30 @@ name, body = {
     "rust-u8": ("planted.rs", "const K: [u8; 32] = [" + ", ".join(f"0x{b:02x}u8" for b in seed) + "];"),
     "rust-u8-decimal": ("planted.rs", "const K: [u8; 32] = [" + ", ".join(f"{b}u8" for b in seed) + "];"),
     "rust-u8-secret": ("planted.rs", "const K: [u8; 64] = [" + ", ".join(f"{b}_u8" for b in full) + "];"),
+    "v2-binary": ("blob.bin", v2),
+    "v2-b64": ("planted.ts", f'const blob = "{v2b64}";'),
+    "v2-b64-named": ("planted.env", f"private_key = {v2b64}"),
+    "v2-hex": ("planted.txt", f"blob = {v2.hex()}"),
+    "v2-hex-upper": ("planted.txt", f"blob = 0X{v2.hex().upper()}"),
+    "v2-url": ("planted.yml", "blob: " + base64.urlsafe_b64encode(v2).decode().rstrip("=")),
+    "v2-wrapped": ("planted.txt", "\n".join(v2b64[i:i + 64] for i in range(0, len(v2b64), 64))),
+    "v2-array": ("planted.c", "unsigned char k[] = {" + ",".join(str(b) for b in v2) + "};"),
+    "escaped": ("planted.c", 'static const char k[] = "' + "".join(f"\\x{b:02x}" for b in seed) + '";'),
+    "escaped-secret": ("planted.sh", "printf '" + "".join(f"\\x{b:02X}" for b in full) + "'"),
+    "escaped-py": ("planted.py", f"k = {seed!r}"),
+    "escaped-js": ("planted.js", 'const k = "' + "".join(chr(b) if 0x41 <= b <= 0x5a else f"\\x{b:02x}" for b in seed) + '";'),
+    "spaced": ("planted.txt", " ".join(f"{b:02x}" for b in seed)),
+    "spaced-lines": ("planted.txt", "\n".join(" ".join(f"{b:02X}" for b in full[i:i + 16]) for i in range(0, 64, 16))),
 }[form]
-open(os.path.join(probe, name), "w").write(body + "\n")
+open(os.path.join(probe, name), "wb").write(body if isinstance(body, bytes) else (body + "\n").encode())
 print(name)
 EOF
 )
   git -C $fresh add -f $file
   print -r -- "export const LANTERN_PUBLIC_KEY = \"$placeholder\";" > $fresh/$shared/lantern-pub.ts
   git -C $fresh add $shared/lantern-pub.ts
-  if [[ $form == (name-0x|name-0x-upper|openssl-text) ]]; then
-    [[ -n $(leaks $fresh) ]] || { echo "FAIL not caught next to a key-like name (placeholder in lantern-pub.ts): $form ($file)"; fail=1 }
+  if [[ $form == (name-0x|name-0x-upper|openssl-text|v2-binary|v2-b64|v2-b64-named|v2-hex|v2-hex-upper|v2-url|v2-wrapped) ]]; then
+    [[ -n $(leaks $fresh) ]] || { echo "FAIL not caught with the placeholder in lantern-pub.ts: $form ($file)"; fail=1 }
   fi
   print -r -- "export const LANTERN_PUBLIC_KEY = \"$pair[2]\";" > $fresh/$shared/lantern-pub.ts
   [[ -n $(leaks $fresh) ]] || { echo "FAIL not caught as the private half of a fresh key in lantern-pub.ts: $form ($file)"; fail=1 }
