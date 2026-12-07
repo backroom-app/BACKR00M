@@ -21,10 +21,12 @@ Deno.serve((req) =>
     },
     own: async (track_id): Promise<Found> => {
       const db = userClient(req);
-      const { data: { user } } = await db.auth.getUser();
+      const [{ data: { user } }, { data: track }] = await Promise.all([
+        db.auth.getUser(),
+        db.from("tracks")
+          .select("r2_key").eq("id", track_id).eq("uploaded", true).is("removed_at", null).maybeSingle(),   // RLS: own tracks only
+      ]);
       if (!user) return "signed out";
-      const { data: track } = await db.from("tracks")
-        .select("r2_key").eq("id", track_id).eq("uploaded", true).is("removed_at", null).maybeSingle();   // RLS: own tracks only
       return track?.r2_key ? { key: track.r2_key } : "missing";
     },
     playable: async (track_id) => {
