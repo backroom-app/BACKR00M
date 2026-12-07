@@ -1,4 +1,7 @@
+import { parseObject, readCapped } from "../_shared/body.ts";
 import { cors, json } from "../_shared/r2.ts";
+
+export const MAX_BODY = 4 * 1024;
 
 export type Found = { key: string } | "signed out" | "denied" | "missing";
 
@@ -13,10 +16,13 @@ export async function handle(req: Request, deps: PlayDeps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
-  let body: { track_id?: string; share_token?: string };
-  try { body = await req.json(); } catch { return json({ error: "bad JSON" }, 400); }
-  const { track_id, share_token } = body ?? {};
-  if (!track_id) return json({ error: "track_id required" }, 400);
+  const raw = await readCapped(req, MAX_BODY);
+  if (raw === null) return json({ error: "body too large" }, 413);
+  const body = parseObject(raw);
+  if (!body) return json({ error: "bad JSON" }, 400);
+  const { track_id, share_token } = body;
+  if (typeof track_id !== "string" || !track_id) return json({ error: "track_id required" }, 400);
+  if (share_token !== undefined && typeof share_token !== "string") return json({ error: "bad share_token" }, 400);
 
   const found = share_token ? await deps.shared(share_token, track_id) : await deps.own(track_id);
   if (found === "signed out") return json({ error: "sign in first" }, 401);
