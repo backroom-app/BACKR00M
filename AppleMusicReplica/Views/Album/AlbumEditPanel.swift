@@ -19,13 +19,13 @@ enum AlbumEdits {
     static func pastedCover() -> (@Sendable () async -> Data?)? {
         let board = UIPasteboard.general
         if let data = board.types.lazy.filter({ UTType($0)?.conforms(to: .image) == true })
-            .compactMap({ board.data(forPasteboardType: $0) }).first {
+            .compactMap({ board.data(forPasteboardType: $0) }).first(where: ImageStore.canDecode) {
             return { data }
         }
         guard let image = board.image,
               ArtworkLimits.canDecode(width: Int((image.size.width * image.scale).rounded(.up)),
                                       height: Int((image.size.height * image.scale).rounded(.up))) else { return nil }
-        return { image.jpegData(compressionQuality: 0.9) }
+        return { ImageStore.pastedPicture(image) }
     }
 
     @MainActor

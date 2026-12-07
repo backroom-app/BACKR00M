@@ -1,0 +1,9 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T14:19:10Z
+head: 71e19bc81300c9d3dc6811bd9a985ca07a32a8ce
+exit: 1
+failure:
+FAIL uninstalling the module that served motion covers keeps covers saved before owners were recorded, so album pages show them with no module to serve them: got false, expected true
+FAIL Now Playing still points at an uninstalled module's motion cover, or at one saved before owners were recorded: got ["donda 2|ye": "2210", "old|ye": "5000"], expected ["donda 2|ye": "2210"]
+FAIL uninstalling a module that served motion covers keeps the covers no module is recorded for (they may be its own) and their album entries: got false, expected true
+FAIL uninstalling a module that served motion covers changes nothing: got false, expected true

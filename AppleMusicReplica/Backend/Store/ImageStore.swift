@@ -208,6 +208,13 @@ final class ImageStore: Sendable {
 
     func running(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
         state.withLock {
+            $0.inFlight.filter { $0.key.source == source && $0.key.variant == variant && ArtworkLimits.isReusable($0.key.pixels, for: pixels) }
+                .min { $0.key.pixels < $1.key.pixels }?.value.task
+        }
+    }
+
+    func runningAny(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
+        state.withLock {
             $0.inFlight.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value.task
         }
     }
@@ -322,6 +329,18 @@ extension ImageStore {
         let size = pixelSize(source)
         if ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count) { return data }
         return thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)
+    }
+
+    static func pastedPicture(_ image: UIImage) -> Data? {
+        let width = Int((image.size.width * image.scale).rounded(.up))
+        let height = Int((image.size.height * image.scale).rounded(.up))
+        guard let side = ArtworkLimits.pickedCoverSize(width: width, height: height) else { return nil }
+        let size = CGSize(width: side.width, height: side.height)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.9) { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
     }
 
     static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {
