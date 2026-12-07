@@ -1,6 +1,7 @@
 import AVFoundation
 import CryptoKit
 import Foundation
+import os
 
 @MainActor
 final class CreateService: ObservableObject {
@@ -399,6 +400,8 @@ final class CreateService: ObservableObject {
         }
     }
 
+    nonisolated private static let log = Logger(subsystem: "backroom", category: "Create")
+
     private func removeDownloadedCopy(of item: MediaItem) {
         defer { OfflineDownloadManager.forgetDownload(remoteID: item.id) }
         guard let copy = OfflineDownloadManager.localURL(forRemoteID: item.id),
@@ -407,7 +410,7 @@ final class CreateService: ObservableObject {
             try FileManager.default.removeItem(at: copy)
             OfflineDownloadManager.forgetDownload(localPath: copy.path)
         } catch {
-            NSLog("Create sign-out could not delete %@: %@", copy.lastPathComponent, error.localizedDescription)
+            Self.log.error("Sign-out could not delete \(copy.lastPathComponent, privacy: .private): \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
         }
     }
 

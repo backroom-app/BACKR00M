@@ -118,7 +118,7 @@ final class AnimatedArtworkService {
             return
         }
         guard let albumID = await resolveAppleAlbumID(for: target) else {
-            Self.log.info("no Apple album for \"\(target.title, privacy: .public)\"")
+            Self.log.info("no Apple album for \"\(target.title, privacy: .private)\"")
             return
         }
 
@@ -141,10 +141,10 @@ final class AnimatedArtworkService {
         guard let local = await Self.localizeVideo(remoteVideo,
                                                    aspect: aspect,
                                                    name: "\(albumID)_\(type)") else {
-            Self.log.error("could not localize \(remoteVideo.absoluteString, privacy: .public)")
+            Self.log.error("could not localize \(remoteVideo.absoluteString, privacy: .private)")
             return
         }
-        Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .public)")
+        Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .private)")
         artworkKey = target.id
         localVideoURL = local
         artwork = NowPlayingAnimatedArtwork.make(
