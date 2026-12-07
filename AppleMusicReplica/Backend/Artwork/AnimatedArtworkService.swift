@@ -188,7 +188,7 @@ final class AnimatedArtworkService {
             remember(misses, refused: false)
             return nil
         }
-        switch await Self.localizeVideo(remote, aspect: aspect, name: name) {
+        switch await Self.sharedSave(remote, aspect: aspect, name: name) {
         case .file(let local): return local
         case .refused: remember(misses, refused: true)
         case .failed: remember(misses, refused: false)
@@ -363,6 +363,22 @@ final class AnimatedArtworkService {
         case notNeeded
         case failed
         case cropped(URL)
+    }
+
+    nonisolated private static let saving = Locked<[String: Task<Saved, Never>]>([:])
+
+    nonisolated private static func sharedSave(_ remote: URL, aspect: CGFloat, name: String) async -> Saved {
+        let job = saving.withLock { running -> Task<Saved, Never> in
+            if let job = running[name] { return job }
+            let job = Task { await localizeVideo(remote, aspect: aspect, name: name) }
+            running[name] = job
+            return job
+        }
+        let saved = await job.value
+        saving.withLock { running in
+            if running[name] == job { running[name] = nil }
+        }
+        return saved
     }
 
     /// The result is cached at a path derived from the album and aspect, because
