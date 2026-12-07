@@ -611,7 +611,7 @@ final class ModuleEngine {
     }
 
     private static func saved(_ key: String, in namespace: String?) -> String? {
-        namespace.flatMap { FileDefaults.shared.string(forKey: ModuleOrigin.setting(key, in: $0)) }
+        namespace.flatMap { KeychainStore.fileValue(account: ModuleOrigin.sealed(ModuleOrigin.setting(key, in: $0))) }
     }
 
     static func settingValue(_ module: ModuleInfo, key: String) -> String? {
@@ -619,7 +619,8 @@ final class ModuleEngine {
     }
 
     static func setSettingValue(_ value: String?, module: ModuleInfo, key: String) {
-        FileDefaults.shared.set(value, forKey: ModuleOrigin.setting(key, in: settingNamespace(of: module)))
+        let account = ModuleOrigin.sealed(ModuleOrigin.setting(key, in: settingNamespace(of: module)))
+        KeychainStore.updateFileValues(prefix: ModuleOrigin.sealedPrefix) { $0[account] = value }
     }
 
     private static func forgetSettings(_ moduleID: String) {
@@ -627,6 +628,7 @@ final class ModuleEngine {
         for key in FileDefaults.shared.keys where key.hasPrefix(every) {
             FileDefaults.shared.removeObject(forKey: key)
         }
+        KeychainStore.updateFileValues(prefix: ModuleOrigin.sealed(every)) { $0.removeAll() }
     }
 
     static func moveSettings(moduleID: String, from old: URL, to new: URL) {
@@ -641,19 +643,27 @@ final class ModuleEngine {
             }
             defaults.removeObject(forKey: key)
         }
+        KeychainStore.updateFileValues(prefix: ModuleOrigin.sealed(ModuleOrigin.everySetting(moduleID: moduleID))) {
+            ModuleOrigin.moveSealed(&$0, from: from, to: to)
+        }
     }
 
     static func adoptLegacySettings(_ installed: [ModuleInfo]) {
         let defaults = FileDefaults.shared
-        guard !defaults.bool(forKey: legacySettingsAdopted) else { return }
-        let plan = ModuleOrigin.legacySettings(
-            saved: defaults.keys,
-            installed: installed.map { (moduleID: $0.moduleID, origin: origin(of: $0.sourceURL), keys: $0.settings.map(\.key)) })
-        for (legacy, current) in plan.copy where defaults.object(forKey: current) == nil {
-            if let value = defaults.object(forKey: legacy) { defaults.set(value, forKey: current) }
+        if !defaults.bool(forKey: legacySettingsAdopted) {
+            let plan = ModuleOrigin.legacySettings(
+                saved: defaults.keys,
+                installed: installed.map { (moduleID: $0.moduleID, origin: origin(of: $0.sourceURL), keys: $0.settings.map(\.key)) })
+            for (legacy, current) in plan.copy where defaults.object(forKey: current) == nil {
+                if let value = defaults.object(forKey: legacy) { defaults.set(value, forKey: current) }
+            }
+            plan.drop.forEach(defaults.removeObject(forKey:))
+            defaults.set(true, forKey: legacySettingsAdopted)
         }
-        plan.drop.forEach(defaults.removeObject(forKey:))
-        defaults.set(true, forKey: legacySettingsAdopted)
+        ModuleOrigin.sealPlainSettings(keys: defaults.keys, plain: defaults.string(forKey:),
+                                       drop: defaults.removeObject(forKey:)) {
+            KeychainStore.updateFileValues(prefix: ModuleOrigin.sealedPrefix, $0)
+        }
     }
 
     private func callContext(_ moduleID: String) -> [String: Any] {

@@ -137,6 +137,24 @@ enum KeychainStore {
         save("", account: account)
     }
 
+    static func fileValue(account: String) -> String? {
+        lock.withLock { _ in secrets()?[account] }
+    }
+
+    @discardableResult
+    static func updateFileValues(prefix: String, _ change: (inout [String: String]) -> Void) -> Bool {
+        lock.withLock { _ in
+            guard let dict = secrets() else { return false }
+            let mine = dict.filter { $0.key.hasPrefix(prefix) }
+            var changed = mine
+            change(&changed)
+            changed = changed.filter { $0.key.hasPrefix(prefix) }
+            guard changed != mine else { return true }
+            file.save(dict.filter { !$0.key.hasPrefix(prefix) }.merging(changed) { $1 })
+            return true
+        }
+    }
+
     static func moveFileValueToKeychain(account: String) {
         lock.withLock { _ in
             guard var dict = secrets(), let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
