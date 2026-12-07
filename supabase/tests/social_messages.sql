@@ -103,6 +103,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   insert into public.social_settings (who_can_message) values ('nobody');
+  insert into public.listening_now (title, artist) values ('Good Luck, Babe!', 'Chappell Roan');
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
@@ -111,10 +112,20 @@ begin
     raise exception 'FAIL: a message reached someone who allows messages from nobody';
   exception when insufficient_privilege or check_violation then null;
   end;
+  begin
+    insert into public.messages (recipient, reaction, song_title, song_artist) values (b, '😭', 'not a song: call me back', 'tonight');
+    raise exception 'FAIL: free text in a reaction''s song reached someone who allows messages from nobody';
+  exception when insufficient_privilege or check_violation then null;
+  end;
+  begin
+    insert into public.messages (recipient, reaction, song_title, song_artist) values (b, 'call me', 'Good Luck, Babe!', 'Chappell Roan');
+    raise exception 'FAIL: a made-up reaction reached someone who allows messages from nobody';
+  exception when insufficient_privilege or check_violation then null;
+  end;
   insert into public.messages (recipient, reaction, song_title, song_artist) values (b, '😭', 'Good Luck, Babe!', 'Chappell Roan');
   execute 'reset role';
   update public.social_settings set who_can_message = 'friends' where user_id = b;
-  passed := array_append(passed, 'Messages from nobody stops texts, friends can still react'::text);
+  passed := array_append(passed, 'Messages from nobody stops texts and free text in reactions, friends can still react to the song playing'::text);
 
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
