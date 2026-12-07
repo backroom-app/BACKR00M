@@ -237,8 +237,8 @@ const P=id=>document.getElementById('p-'+id);
 
 // fit 4 across: scale each phone to its column and the window height
 const fits=[...document.querySelectorAll('.fit')];
-const fit=()=>{const w=fits[0].clientWidth,sc=Math.min(1,w/340,Math.max(.5,(innerHeight-300)/600));for(const f of fits){f.style.setProperty('--s',sc);f.style.height=600*sc+'px'}};
-const fro=new ResizeObserver(fit);fro.observe(fits[0]);addEventListener('resize',fit);fit();
+const fit=()=>{const v=fits.find(f=>f.clientWidth>0);if(!v)return;const w=v.clientWidth,sc=Math.min(1,w/340,Math.max(.5,(innerHeight-300)/600));for(const f of fits){f.style.setProperty('--s',sc);f.style.height=600*sc+'px'}};
+const fro=new ResizeObserver(fit);fro.observe(document.getElementById('m'));addEventListener('resize',fit);fit();
 // notes
 UINotes({page:'lab',title:'UI Lab',items:X.map(x=>({id:x.id,name:x.n})),slot:id=>document.getElementById('n-'+id),area:id=>P(id),card:id=>document.getElementById(id),out:document.getElementById('kept'),copy:document.getElementById('copy'),status:document.getElementById('nst')});
 }
