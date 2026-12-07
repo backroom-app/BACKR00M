@@ -48,7 +48,11 @@ enum ArtworkLimits {
     }
 
     static func isMotionLength(seconds: Double) -> Bool {
-        seconds.isFinite && seconds > 0 && seconds <= motionSeconds
+        !isKnownLength(seconds: seconds) || seconds <= motionSeconds
+    }
+
+    static func isKnownLength(seconds: Double) -> Bool {
+        seconds.isFinite && seconds > 0
     }
 
     struct MotionReads: Sendable {

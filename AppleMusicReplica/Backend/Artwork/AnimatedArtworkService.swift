@@ -677,7 +677,8 @@ final class AnimatedArtworkService {
             cropRect = CGRect(x: 0, y: (height - newHeight) / 2, width: width, height: newHeight)
         }
 
-        let length = CMTimeMinimum(asset.duration, CMTime(seconds: ArtworkLimits.motionSeconds, preferredTimescale: 600))
+        let limit = CMTime(seconds: ArtworkLimits.motionSeconds, preferredTimescale: 600)
+        let length = ArtworkLimits.isKnownLength(seconds: CMTimeGetSeconds(asset.duration)) ? CMTimeMinimum(asset.duration, limit) : limit
         let composition = AVMutableVideoComposition()
         composition.renderSize = cropRect.size
         composition.frameDuration = CMTime(value: 1, timescale: 30)
