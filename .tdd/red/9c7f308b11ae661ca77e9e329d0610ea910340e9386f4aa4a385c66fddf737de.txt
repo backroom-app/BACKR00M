@@ -1,0 +1,9 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T10:24:53Z
+head: a0f89bd4eb0163fbc84b06584db1cc4701b53bb3
+exit: 1
+failure:
+FAIL a Library scan lists and deletes unreferenced covers while a cover is being planted, so a song can point at a deleted cover file
+FAIL the unreferenced cover cleanup lists the folder or reads the holders outside the library write lock
+FAIL Reload Library deletes covers while a cover is being planted, so a song can point at a deleted cover file
+FAIL DatabaseStore.holdingWrites does not hold the library write lock
