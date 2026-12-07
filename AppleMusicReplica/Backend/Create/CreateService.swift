@@ -572,7 +572,7 @@ final class CreateService: ObservableObject {
                   artistName: track.artist_text ?? "Me",
                   albumTitle: dropTitle, albumArtistName: nil,
                   duration: SongLength.usable(track.duration_s), artworkURL: nil,
-                  source: .createTrack(trackID: track.id))
+                  source: .createTrack(trackID: track.id)).withCappedTags()
     }
 
     private func request(_ path: String, method: String, bearer: String) -> URLRequest? {

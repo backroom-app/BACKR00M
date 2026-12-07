@@ -397,7 +397,7 @@ enum DatabaseStore {
                                  fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> MediaItem {
         var item = applyingOverrideRaw(to: item, overrides: overrides, fileExists: fileExists)
         item.discNumber = MediaItem.discNumber(item.discNumber)
-        return item
+        return item.withCappedTags()
     }
 
     private static func applyingOverrideRaw(to item: MediaItem,

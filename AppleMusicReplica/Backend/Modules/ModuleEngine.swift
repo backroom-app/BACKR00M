@@ -726,10 +726,10 @@ final class ModuleEngine {
     private static func decodeTrack(_ dict: [String: Any]) -> ModuleTrack? {
         guard let id = dict["id"] as? String ?? (dict["id"] as? NSNumber)?.stringValue,
               !id.isEmpty else { return nil }
-        let title = dict["title"] as? String ?? dict["name"] as? String ?? "Untitled"
-        let artist = dict["artist"] as? String ?? dict["artistName"] as? String ?? ""
-        let album = dict["album"] as? String ?? dict["albumName"] as? String
-        let albumArtist = dict["albumArtist"] as? String ?? dict["albumArtistName"] as? String
+        let title = TagText.cappedLine(dict["title"] as? String ?? dict["name"] as? String ?? "Untitled")
+        let artist = TagText.cappedLine(dict["artist"] as? String ?? dict["artistName"] as? String ?? "")
+        let album = (dict["album"] as? String ?? dict["albumName"] as? String).map(TagText.cappedLine)
+        let albumArtist = (dict["albumArtist"] as? String ?? dict["albumArtistName"] as? String).map(TagText.cappedLine)
         let seconds = SongLength.reported(seconds: dict["duration"], milliseconds: dict["durationMs"])
         let artworkString = dict["albumCover"] as? String
             ?? dict["artwork"] as? String

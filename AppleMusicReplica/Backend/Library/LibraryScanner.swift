@@ -468,7 +468,7 @@ enum LibraryScanner {
             genre: genre,
             year: year,
             dateAdded: dateAdded
-        )
+        ).withCappedTags()
         if let artworkData {
             if let key = ArtworkStore.albumKey(for: parsedItem) {
                 parsedItem.artworkURL = ArtworkStore.storeSlotArtwork(
