@@ -14,17 +14,21 @@
 :root{color-scheme:dark;--bg:#000;--s1:#1c1c1e;--s2:#2c2c2e;--line:#2a2a2b;--sub:#8d8d94;--acc:#ff0040}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
-.wrap{max-width:1300px;margin:auto;padding:0 max(4vw,14px)}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:28px 0 8px;letter-spacing:-.02em}
-.lede{color:var(--sub);margin:0 0 20px;max-width:64ch}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:18px}
-.x{border:1px solid var(--line);border-radius:22px;padding:14px;background:#0b0b0c;display:flex;flex-direction:column}
+.wrap{max-width:1700px;margin:auto;padding:0 max(4vw,14px)}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:20px 0 6px;letter-spacing:-.02em}
+.lede{color:var(--sub);margin:0 0 14px;max-width:64ch}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{grid-template-columns:minmax(0,1fr)}}
+.fit{position:relative;width:100%}
+.fit>.ph{position:absolute;left:50%;top:0;width:340px;max-width:none;transform-origin:50% 0;transform:translateX(-50%) scale(var(--s,1))}
+.x{border:1px solid var(--line);border-radius:20px;padding:10px;background:#0b0b0c;display:flex;flex-direction:column}
 .x.on{border-color:#fff;box-shadow:0 0 0 1px #fff}
 .xh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 4px}
-.xh h2{font-size:19px;margin:0}
+.xh h2{font-size:17px;margin:0}
 .keep{min-height:36px;border:0;border-radius:99px;padding:0 14px;background:var(--s2);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .on .keep{background:#fff;color:#000}
-.x>p{color:var(--sub);font-size:14px;margin:2px 4px 12px}
+.x>p{color:var(--sub);font-size:13px;line-height:1.35;margin:2px 4px 8px;min-height:3.9em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ph{width:100%;max-width:340px;height:600px;margin:0 auto;background:#000;border-radius:28px;outline:1px solid #262626;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .how{color:var(--sub);font-size:13px;margin:10px 4px 0}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -126,7 +130,7 @@ const X=[
 {id:'deck',n:'Queue deck',d:'Up Next as a deck of cards. Swipe right to play now, left to skip, up to favorite. The queue becomes something you hold.',how:'Swipe the top card. Undo brings it back.'}
 ];
 const m=document.getElementById('m');
-m.innerHTML=X.map(x=>`<section class="x" id="${x.id}"><div class="xh"><h2>${x.n}</h2><button class="keep" type="button" data-k="${x.id}" aria-pressed="false">Keep</button></div><p>${x.d}</p><div class="ph" id="p-${x.id}"></div><p class="how">${x.how}</p></section>`).join('');
+m.innerHTML=X.map(x=>`<section class="x" id="${x.id}"><div class="xh"><h2>${x.n}</h2><button class="keep" type="button" data-k="${x.id}" aria-pressed="false">Keep</button></div><p>${x.d}</p><div class="fit"><div class="ph" id="p-${x.id}"></div></div><p class="how">${x.how}</p></section>`).join('');
 const P=id=>document.getElementById('p-'+id);
 
 // 1 crate
@@ -148,7 +152,7 @@ const P=id=>document.getElementById('p-'+id);
 {const p=P('wall');const L=[...AL].sort((a,b)=>a.h-b.h);
  p.innerHTML=`<div class="top">Colors</div><div class="wall">${L.map(a=>`<div class="art" title="${esc(a.t)}" style="${bg(a.h)}"></div>`).join('')}${L.map(a=>`<div class="art" style="${bg((a.h+5)%360)}"></div>`).join('')}</div><div class="hue"><div class="knob"></div></div>`;
  const w=p.querySelector('.wall'),hu=p.querySelector('.hue'),k=p.querySelector('.knob');
- const set=y=>{const r=hu.getBoundingClientRect();const f=Math.max(0,Math.min(1,(y-r.top)/r.height));k.style.top=(f*(r.height-30))+'px';k.style.background=`hsl(${f*360} 80% 55%)`;w.scrollTop=f*(w.scrollHeight-w.clientHeight)};
+ const set=y=>{const r=hu.getBoundingClientRect();const f=Math.max(0,Math.min(1,(y-r.top)/r.height));k.style.top=(f*(hu.clientHeight-30))+'px';k.style.background=`hsl(${f*360} 80% 55%)`;w.scrollTop=f*(w.scrollHeight-w.clientHeight)};
  hu.addEventListener('pointerdown',e=>{hu.setPointerCapture(e.pointerId);set(e.clientY)});
  hu.addEventListener('pointermove',e=>{if(hu.hasPointerCapture(e.pointerId))set(e.clientY)});
  w.addEventListener('scroll',()=>{const f=w.scrollTop/Math.max(1,w.scrollHeight-w.clientHeight);const H=hu.clientHeight;k.style.top=(f*(H-30))+'px';k.style.background=`hsl(${f*360} 80% 55%)`},{passive:true});
@@ -230,6 +234,10 @@ const P=id=>document.getElementById('p-'+id);
  p.querySelector('#du').onclick=()=>{const h=hist.pop();if(!h)return;if(h.dir==='l')q.pop();q.unshift(h.s);now=h.now;dn.textContent=now?now.s:'Nothing yet';draw()};
  draw();}
 
+// fit 4 across: scale each phone to its column and the window height
+const fits=[...document.querySelectorAll('.fit')];
+const fit=()=>{const w=fits[0].clientWidth,sc=Math.min(1,w/340,Math.max(.5,(innerHeight-300)/600));for(const f of fits){f.style.setProperty('--s',sc);f.style.height=600*sc+'px'}};
+const fro=new ResizeObserver(fit);fro.observe(fits[0]);addEventListener('resize',fit);fit();
 // keep
 const kept=new Set(),out=document.getElementById('kept'),cp=document.getElementById('copy');
 const txt=()=>'UI Lab keeps: '+X.filter(x=>kept.has(x.id)).map(x=>x.n).join(', ');
