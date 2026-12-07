@@ -437,7 +437,16 @@ enum DatabaseStore {
 
     static let databaseFormat = SavedFileFormat<[StoredEntry]>.json(
         as: [StoredEntry].self, save: { $0 }, load: { DatabaseStore.rebasedToDocuments($0) })
-    private static let databaseFile = SavedFile<[StoredEntry]>(databaseURL.lastPathComponent, format: databaseFormat)
+    private static let decodedReset = DecodedLibraryReset()
+    private static let databaseFile: SavedFile<[StoredEntry]> = {
+        AppDataRegistry.live.watch(decodedReset, as: databaseURL.lastPathComponent)
+        AppDataRegistry.live.watch(decodedReset, as: tagOverridesURL.lastPathComponent)
+        return SavedFile<[StoredEntry]>(databaseURL.lastPathComponent, format: databaseFormat)
+    }()
+
+    fileprivate static func forgetDecoded() {
+        decodedByPath.withLock { $0 = nil }
+    }
 
     nonisolated static func rebasedToDocuments(_ entries: [StoredEntry]) -> [StoredEntry] {
         let documents = folder.path
@@ -664,5 +673,11 @@ enum DatabaseStore {
 extension MediaItem {
     var listsAsMusicVideo: Bool {
         isMusicVideo || OfflineDownloadManager.downloadedMusicVideoIDs().contains(id)
+    }
+}
+
+private final class DecodedLibraryReset: AppDataFile {
+    func reloadFromDisk() {
+        DatabaseStore.forgetDecoded()
     }
 }
