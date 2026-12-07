@@ -1,0 +1,7 @@
+test: scripts/tests/queue-file-rows.test.sh
+time: 2026-12-07T13:15:07Z
+head: 47122038eb838fdf1e28ac7179d0ceedada6e990
+exit: 1
+failure:
+FAIL the Queue file rows read every song file, the Archive folder and the artwork list on the main thread after each refresh
+FAIL a Queue file row list is read straight on the main thread inside the refresh task
