@@ -56,21 +56,50 @@ final class PlayHistoryTallyTests: XCTestCase {
     }
 
     @MainActor
-    func testClearingQueueHistoryKeepsStats() {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    private func historyFile(in folder: URL) -> (SavedFile<[PlayHistoryEntry]>, FileDefaults) {
         let file = SavedFile<[PlayHistoryEntry]>(url: folder.appendingPathComponent("Play History.json"),
                                                  backupURL: folder.appendingPathComponent("backup/Play History.json"), format: .json)
         let settings = FileDefaults(url: folder.appendingPathComponent("settings.json"),
                                     backupURL: folder.appendingPathComponent("backup/settings.json"))
+        return (file, settings)
+    }
+
+    @MainActor
+    func testClearingQueueHistoryKeepsStats() async {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let (file, settings) = historyFile(in: folder)
         let store = PlayHistoryStore(file: file, settings: settings)
+        await store.loaded()
         let song = entry("A", artist: "X", album: "Al", secs: 60, at: Date()).item
         store.record(song, at: Date().addingTimeInterval(-600))
         store.record(song, at: Date().addingTimeInterval(-300))
         store.clear()
         XCTAssertTrue(store.entries.isEmpty)
         XCTAssertEqual(store.statsEntries.count, 2)
-        XCTAssertEqual(PlayHistoryStore(file: file, settings: settings).statsEntries.count, 2)
-        XCTAssertTrue(PlayHistoryStore(file: file, settings: settings).entries.isEmpty)
+        let reopened = PlayHistoryStore(file: file, settings: settings)
+        await reopened.loaded()
+        XCTAssertEqual(reopened.statsEntries.count, 2)
+        XCTAssertTrue(reopened.entries.isEmpty)
+    }
+
+    @MainActor
+    func testPlayBeforeTheLoadLandsKeepsTheSavedHistory() async {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let (file, settings) = historyFile(in: folder)
+        let first = PlayHistoryStore(file: file, settings: settings)
+        await first.loaded()
+        first.record(entry("A", artist: "X", album: "Al", secs: 60, at: Date()).item, at: Date().addingTimeInterval(-900))
+        first.record(entry("B", artist: "X", album: "Al", secs: 60, at: Date()).item, at: Date().addingTimeInterval(-600))
+        await Work.io.flush()
+        file.reloadFromDisk()
+        let store = PlayHistoryStore(file: file, settings: settings)
+        let early = entry("C", artist: "Y", album: "Bl", secs: 60, at: Date()).item
+        store.record(early)
+        await store.loaded()
+        XCTAssertEqual(store.statsEntries.map(\.item.title), ["C", "B", "A"])
+        await Work.io.flush()
+        file.reloadFromDisk()
+        XCTAssertEqual(file.value?.map(\.item.title), ["C", "B", "A"])
     }
 
     func testSameTitledAlbumsByTwoArtistsAreTwoRows() {

@@ -1,13 +1,7 @@
 import Combine
 import Foundation
 
-struct PlayHistoryEntry: Identifiable, Equatable, Sendable, Codable {
-    let id: UUID
-    var item: MediaItem
-    let playedAt: Date
-    var secondsListened: TimeInterval? = nil
-    var completed: Bool? = nil
-
+extension PlayHistoryEntry {
     var heardSeconds: TimeInterval { max(5, secondsListened ?? SongLength.usable(item.duration) ?? 180) }
 }
 
@@ -27,11 +21,23 @@ final class PlayHistoryStore: ObservableObject {
     @Published private(set) var entries: [PlayHistoryEntry] = []
     @Published private(set) var statsEntries: [PlayHistoryEntry] = []
 
-    private static let maxEntries = 50_000
     private let file: SavedFile<[PlayHistoryEntry]>
     private let settings: FileDefaults
+    private var list = PlayHistoryList()
+    private var loading: Task<Void, Never>?
+    let landing = Landing()
 
     @Published private(set) var statsRevision = 0
+
+    @MainActor
+    final class Landing: ObservableObject {
+        @Published fileprivate(set) var isDone = false
+    }
+
+    private struct Saved: Sendable {
+        let entries: [PlayHistoryEntry]
+        let rebased: Bool
+    }
 
     private convenience init() {
         self.init(file: SavedFile("Play History.json", format: .json), settings: .shared)
@@ -40,10 +46,33 @@ final class PlayHistoryStore: ObservableObject {
     init(file: SavedFile<[PlayHistoryEntry]>, settings: FileDefaults) {
         self.file = file
         self.settings = settings
+        loading = Task { [weak self] in
+            let saved = await Work.background { PlayHistoryStore.read(file) }
+            self?.landed(saved)
+        }
+    }
+
+    func loaded() async {
+        await loading?.value
+    }
+
+    private nonisolated static func read(_ file: SavedFile<[PlayHistoryEntry]>) -> Saved {
         let stored = file.value ?? []
-        statsEntries = Self.restoredEntries(stored)
-        entries = Self.queueEntries(statsEntries, clearedAt: Self.queueClearedAt(settings))
-        if statsEntries != stored { file.save(statsEntries) }
+        let restored = restoredEntries(stored)
+        return Saved(entries: restored, rebased: restored != stored)
+    }
+
+    private func landed(_ saved: Saved) {
+        let held = list.land(saved.entries)
+        publish()
+        landing.isDone = true
+        if saved.rebased || held { file.save(list.entries) }
+    }
+
+    private func publish() {
+        statsEntries = list.entries
+        entries = Self.queueEntries(list.entries, clearedAt: Self.queueClearedAt(settings))
+        statsRevision += 1
     }
 
     private static let queueClearedKey = "playHistory.queueClearedAt"
@@ -71,22 +100,8 @@ final class PlayHistoryStore: ObservableObject {
                 at date: Date = Date(),
                 secondsListened: TimeInterval? = nil,
                 completed: Bool? = nil) {
-        if let first = statsEntries.first,
-           first.item.id == item.id,
-           abs(date.timeIntervalSince(first.playedAt)) < 3.0 {
-            if let secondsListened, (first.secondsListened ?? 0) < secondsListened {
-                change {
-                    $0[0].secondsListened = secondsListened
-                    $0[0].completed = completed ?? first.completed
-                }
-            }
-            return
-        }
-        change {
-            $0.insert(PlayHistoryEntry(id: UUID(), item: item, playedAt: date,
-                                       secondsListened: secondsListened, completed: completed),
-                      at: 0)
-        }
+        apply(.record(PlayHistoryEntry(id: UUID(), item: item, playedAt: date,
+                                       secondsListened: secondsListened, completed: completed)))
     }
 
     func clear() {
@@ -96,9 +111,8 @@ final class PlayHistoryStore: ObservableObject {
         statsRevision += 1
     }
 
-    func removeEntries(where isRemoved: (PlayHistoryEntry) -> Bool) {
-        guard statsEntries.contains(where: isRemoved) else { return }
-        change { $0.removeAll(where: isRemoved) }
+    func removeEntries(where isRemoved: @escaping (PlayHistoryEntry) -> Bool) {
+        apply(.remove(isRemoved))
     }
 
     private var albumPlays: (revision: Int, counts: [String: Int])?
@@ -113,14 +127,10 @@ final class PlayHistoryStore: ObservableObject {
         return counts
     }
 
-    private func change(_ body: (inout [PlayHistoryEntry]) -> Void) {
-        var next = statsEntries
-        body(&next)
-        if next.count > Self.maxEntries { next.removeLast(next.count - Self.maxEntries) }
-        statsEntries = next
-        entries = Self.queueEntries(next, clearedAt: Self.queueClearedAt(settings))
-        statsRevision += 1
-        file.save(next)
+    private func apply(_ change: PlayHistoryList.Change) {
+        guard list.apply(change) else { return }
+        publish()
+        if list.isLoaded { file.save(list.entries) }
     }
 
     enum StatsWindow: String, CaseIterable, Identifiable {
