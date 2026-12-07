@@ -22,6 +22,7 @@ extension Lantern {
 
     @MainActor private static var deviceID: String?
     @MainActor private static var lastAsked: TimeInterval?
+    @MainActor private static var kept = 0
 
     @MainActor
     static func allows(_ feature: Feature) -> Bool {
@@ -69,11 +70,13 @@ extension Lantern {
         if !force, !waits, quiet(for: user, now: now) { return }
         lastAsked = uptime
         let nonce = freshNonce()
+        let before = (kept, claimsSent)
         do {
             let reply = try await CreateService.shared.lanternPass(device: device, nonce: nonce)
+            if reply == nil, (kept, claimsSent) != before || claimsOpen > 0 { return }
             keep(reply, for: user, sent: nonce)
         } catch let refusal as CreateService.APIError where refusal.status == 409 {
-            startQuiet(for: user)
+            if (kept, claimsSent) == before, claimsOpen == 0 { startQuiet(for: user) }
         } catch {
             return
         }
@@ -92,6 +95,7 @@ extension Lantern {
         let newest = newestIssued()
         let fresh = nonce != nil && pass.nonce == nonce
         guard fresh || pass.issued > newest else { return }
+        kept += 1
         endQuiet()
         KeychainStore.rawSave(token, account: Account.pass)
         KeychainStore.rawSave(String(Int64(max(pass.issued, newest))), account: Account.newest)
