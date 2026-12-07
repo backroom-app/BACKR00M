@@ -239,6 +239,11 @@ enum SoundMatch {
 
 
 extension SoundMatch {
+    static func seconds(_ url: URL) async -> Double? {
+        let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
+        return try? await asset.load(.duration).seconds
+    }
+
     static func load(_ url: URL) async -> Audio? {
         let asset = AVURLAsset(url: url)
         let bytes = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize

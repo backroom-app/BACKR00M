@@ -32,4 +32,12 @@ expect(SoundMatchLimits.shouldTry(after: 1), true, "a pair that failed once gets
 expect(SoundMatchLimits.shouldTry(after: 2), false, "a pair that failed twice is not tried again")
 expect(SoundMatchLimits.shouldTry(after: 7), false, "a pair that failed many times is not tried again")
 
+expect(SoundMatchLimits.lengthsTooFarApart(240, 240), false, "two copies of one length are decoded")
+expect(SoundMatchLimits.lengthsTooFarApart(240, 242.5), false, "copies inside the 2.5 s same-length window are decoded")
+expect(SoundMatchLimits.lengthsTooFarApart(243, 240), false, "copies 3 s apart are still decoded")
+expect(SoundMatchLimits.lengthsTooFarApart(240, 243.01), true, "copies more than 3 s apart are not decoded")
+expect(SoundMatchLimits.lengthsTooFarApart(45, 240), true, "an intro and a full song are not decoded")
+expect(SoundMatchLimits.lengthsTooFarApart(.nan, 240), false, "a length that is not a number still decodes")
+expect(SoundMatchLimits.lengthsTooFarApart(240, .infinity), false, "an endless length still decodes")
+
 exit(failed ? 1 : 0)
