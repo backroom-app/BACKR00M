@@ -153,6 +153,12 @@ scripts/tests/floating-row-one-layout.test.sh || exit 1
 scripts/tests/swipe-no-chase.test.sh || exit 1
 scripts/tests/search-repeat.test.sh || exit 1
 scripts/tests/apple-store-lookup.test.sh || exit 1
+scripts/tests/search-order.test.sh || exit 1
+scripts/tests/library-search.test.sh || exit 1
+scripts/tests/artist-page-parse.test.sh || exit 1
+scripts/tests/module-fetch-bridge.test.sh || exit 1
+scripts/tests/artist-albums.test.sh || exit 1
+scripts/tests/lyric-file-read.test.sh || exit 1
 scripts/tests/artist-page-kept.test.sh || exit 1
 scripts/tests/album-facts-kept.test.sh || exit 1
 scripts/tests/album-facts-file.test.sh || exit 1

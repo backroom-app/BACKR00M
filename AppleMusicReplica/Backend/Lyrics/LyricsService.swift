@@ -11,6 +11,14 @@ enum LyricsService {
 
     private static let sheets = Store<String, Lyrics?>(LyricLookup.policy())
 
+    private static let embeddedLines = Store<String, [String]?>(StorePolicy(
+        name: "EmbeddedLyricLines",
+        version: 1,
+        memoryLimit: 50_000,
+        isFresh: { _, _ in true },
+        persistence: .memory
+    ))
+
     private static func syncedKey(_ id: String) -> String { "synced|" + id }
 
     @MainActor
@@ -104,22 +112,44 @@ enum LyricsService {
         return try await moduleSheets(track, mode: "best").first
     }
 
-    private static func savedLyrics(for track: MediaItem) async -> Lyrics? {
-        if let pinned = lyricOverride(for: track) { return pinned }
-        if case .localFile(let url) = track.source, let sidecar = sidecar(for: url, id: track.id) { return sidecar }
-        if case .localFile = track.source, let embedded = await embeddedLyrics(track) { return embedded }
-        return loadAutoSavedLyrics(forID: track.id)
-    }
-
     static func libraryLyricsIndex() async -> [LyricIndexEntry] {
-        var index: [LyricIndexEntry] = []
         await MediaLibrary.shared.ready()
-        for track in MediaLibrary.shared.albums.flatMap(\.tracks) {
-            if Task.isCancelled { return index }
-            guard let sheet = await savedLyrics(for: track) else { continue }
-            index.append(LyricIndexEntry(track: track, lines: sheet.lines.map(\.text)))
+        let tracks = MediaLibrary.shared.albums.flatMap(\.tracks)
+        let pinned = tracks.map { lyricOverride(for: $0).map(LyricFileRead.texts) }
+        let files = lyricFiles
+        let reads = await Work.background(.userInitiated) {
+            zip(tracks, pinned).map { track, pin in
+                LyricFileRead.read(track, pinned: pin, saved: files.value(Self.lyricFileName(for: track.id)))
+            }
         }
-        return index
+        var embedded: [Int: [String]] = [:]
+        var waiting: [(slot: Int, key: String, audio: URL)] = []
+        for (slot, read) in reads.enumerated() where read.lines == nil {
+            guard let key = read.embeddedKey, let audio = read.audio else { continue }
+            if let hit = embeddedLines.cached(key).value {
+                embedded[slot] = hit
+            } else {
+                waiting.append((slot, key, audio))
+            }
+        }
+        await withTaskGroup(of: (slot: Int, key: String, tags: TagLyrics).self) { group in
+            var queue = waiting[...]
+            var running = 0
+            while running > 0 || !queue.isEmpty {
+                while running < 4, !Task.isCancelled, let job = queue.popFirst() {
+                    group.addTask { (job.slot, job.key, await Self.embeddedLyrics(at: job.audio)) }
+                    running += 1
+                }
+                guard running > 0, let done = await group.next() else { break }
+                running -= 1
+                let lines = done.tags.sheet.map(LyricFileRead.texts)
+                if done.tags.canKeep(cancelled: Task.isCancelled) { embeddedLines.put(lines, for: done.key) }
+                embedded[done.slot] = lines
+            }
+        }
+        return zip(tracks, reads).enumerated().compactMap { slot, pair in
+            pair.1.lines(embedded: embedded[slot]).map { LyricIndexEntry(track: pair.0, lines: $0) }
+        }
     }
 
     static func candidates(for track: MediaItem) async -> (sheets: [Lyrics], unreachable: Bool) {
@@ -233,9 +263,9 @@ enum LyricsService {
     private static let lyricFiles = SavedFolder<Lyrics>(
         directory: DatabaseStore.folder.appendingPathComponent("Lyrics", isDirectory: true))
 
-    private static func lyricFileName(for id: String) -> String { "\(safeFileStem(for: id)).json" }
+    private nonisolated static func lyricFileName(for id: String) -> String { "\(safeFileStem(for: id)).json" }
 
-    private static func safeFileStem(for id: String) -> String {
+    private nonisolated static func safeFileStem(for id: String) -> String {
         var hash: UInt64 = 1469598103934665603
         for b in id.utf8 {
             hash ^= UInt64(b)
@@ -362,47 +392,47 @@ enum LyricsService {
     }
 
     private static func sidecar(for audio: URL, id: String) -> Lyrics? {
-        let appExport = loadAutoSavedLyrics(forID: id).map(exportLRC)
-        if let ttmlText = LyricSidecar.userText(for: audio, type: "ttml", appExport: appExport),
-           let parsedTTML = TTMLParser.parse(ttmlText),
-           !parsedTTML.lines.isEmpty {
-            return parsedTTML
-        }
-        guard let text = LyricSidecar.userText(for: audio, type: "lrc", appExport: appExport) else { return nil }
-        let parsed = parseLRC(text)
-        return parsed.lines.isEmpty ? nil : parsed
+        LyricFileRead.sidecar(beside: audio, saved: loadAutoSavedLyrics(forID: id))
     }
 
     private static func embeddedLyrics(_ track: MediaItem) async -> Lyrics? {
         guard case .localFile(let url) = track.source else { return nil }
+        return await embeddedLyrics(at: url).sheet
+    }
+
+    private nonisolated static func embeddedLyrics(at url: URL) async -> TagLyrics {
         let asset = AVURLAsset(url: url)
         // No `.vorbisComment`: AVMetadataFormat has no such member (and
         // AVFoundation can't read FLAC tags anyway) — it never compiled.
         let formats: [AVMetadataFormat] = [.id3Metadata, .iTunesMetadata,
                                             .quickTimeMetadata]
+        var complete = true
         for format in formats {
-            guard let items = try? await asset.loadMetadata(for: format) else { continue }
+            let items: [AVMetadataItem]
+            do { items = try await asset.loadMetadata(for: format) } catch { complete = false; continue }
             for item in items {
                 let id = item.identifier?.rawValue.lowercased() ?? ""
                 guard id.contains("lyric") || id.contains("uslt") || id == "lyrics" else { continue }
-                guard let text = try? await item.load(.stringValue),
+                let value: String?
+                do { value = try await item.load(.stringValue) } catch { complete = false; continue }
+                guard let text = value,
                       !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
                 if text.contains("[") {
                     let parsed = parseLRC(text)
                     if !parsed.lines.isEmpty {
                         var hit = parsed
                         hit.source = "Embedded"
-                        return hit
+                        return .found(hit)
                     }
                 }
                 let plain = text.split(separator: "\n", omittingEmptySubsequences: false)
                     .map { LyricLine(time: nil, text: String($0)) }
                 if !plain.isEmpty {
-                    return Lyrics(lines: plain, source: "Embedded")
+                    return .found(Lyrics(lines: plain, source: "Embedded"))
                 }
             }
         }
-        return nil
+        return complete ? .nothing : .unread
     }
 
     static nonisolated func stripVersionTag(_ raw: String) -> String {

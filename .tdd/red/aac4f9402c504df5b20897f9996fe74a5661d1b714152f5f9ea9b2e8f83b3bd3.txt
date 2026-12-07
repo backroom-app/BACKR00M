@@ -1,0 +1,11 @@
+test: scripts/tests/artist-page-parse.test.sh
+time: 2026-12-07T11:16:50Z
+head: 7534d2321c8d5c655fd52a4a45e4d9de64bf43d8
+exit: 1
+failure:
+FAIL the artist page parse test does not build:
+scripts/tests/artist-page-parse/main.swift:110:58: error: extra argument 'heads' in call
+    |                                                          `- error: extra argument 'heads' in call
+scripts/tests/artist-page-parse/main.swift:111:59: error: extra argument 'heads' in call
+    |                                                           `- error: extra argument 'heads' in call
+scripts/tests/artist-page-parse/main.swift:114:39: error: type 'AppleArtistPageFetch' has no member 'motion'
