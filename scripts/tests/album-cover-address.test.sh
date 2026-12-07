@@ -22,7 +22,8 @@ pick() {
 fail=0
 swiftc -o "$out" AppleMusicReplica/Backend/Support/AddressCheck.swift $cover scripts/tests/album-cover-address/main.swift 2>&1 || exit 1
 "$out" || fail=1
-facts=AppleMusicReplica/Backend/Search/AlbumFactsStore.swift
+app=$PWD/AppleMusicReplica
+facts=$app/Backend/Search/AlbumFactsStore.swift
 grep -q 'AddressCheck.isAppleArtwork(remote)' $facts || { echo "FAIL a saved album cover address is fetched without checking it is Apple's artwork host"; fail=1 }
 grep -q 'data.count <= maxCoverBytes' $facts || { echo "FAIL an album cover of any size is saved"; fail=1 }
 grep -q 'UIImage(data: data) != nil' $facts || { echo "FAIL album cover bytes are saved without checking they are a picture"; fail=1 }

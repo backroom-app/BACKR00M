@@ -5,7 +5,8 @@ out=$tmpdir/artist-logo-file-test
 fail=0
 swiftc -o "$out" AppleMusicReplica/Backend/Support/AddressCheck.swift scripts/tests/artist-logo-file/main.swift 2>&1 || exit 1
 "$out" || fail=1
-logo=AppleMusicReplica/Backend/Search/SearchProvider.swift
+app=$PWD/AppleMusicReplica
+logo=$app/Backend/Search/SearchProvider.swift
 grep -q 'appendingPathComponent("\\(artistID.fileName).png")' $logo || { echo "FAIL artist logo files are not named from a hash of the artist id"; fail=1 }
 grep -q 'appendingPathComponent("\\(artistID).png")' $logo && { echo "FAIL an artist logo file is named from the raw artist id"; fail=1 }
 grep -q 'AddressCheck.isAppleArtwork(template)' $logo || { echo "FAIL the logo template's host is not checked"; fail=1 }
