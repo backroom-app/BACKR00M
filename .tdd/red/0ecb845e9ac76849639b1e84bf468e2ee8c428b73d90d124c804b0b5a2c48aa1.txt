@@ -1,0 +1,9 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T11:51:50Z
+head: 2c0e58ee02db97f64ee41f298576e5e101c0d07e
+exit: 1
+failure:
+FAIL a song archived while the cover cleanup waited for the library write lock loses its cover
+FAIL the cover cleanup reads the size and date of every archived song while holding the library write lock
+FAIL the cover cleanup lists the Archive folder with more than its names while holding the library write lock
+FAIL the cover cleanup reads saved details for files in the Archive folder that are not songs

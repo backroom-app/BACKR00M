@@ -80,11 +80,16 @@ done
 held=$(body currentHolders $store)
 never "$held" 'PlaylistStore.savedItems' "the cover cleanup reads every playlist while holding the library write lock"
 never "$held" 'savedAlbumCovers()' "the cover cleanup reads every album's facts while holding the library write lock"
-need "$held" 'LibraryScanner.listArchivedFiles().filter { !outside.archived.contains($0.url.lastPathComponent) }' "a song archived while the cover cleanup waited for the library write lock loses its cover"
+need "$held" 'archivedNames().filter { !outside.archived.contains($0) }' "a song archived while the cover cleanup waited for the library write lock loses its cover"
+never "$held" 'listArchivedFiles' "the cover cleanup reads the size and date of every archived song while holding the library write lock"
+names=$(body archivedNames $store)
+need "$names" 'FileManager.default.contentsOfDirectory(atPath: LibraryScanner.archiveFolder.path)' "the cover cleanup lists the Archive folder with more than its names while holding the library write lock"
+need "$names" 'LibraryScanner.supportedExtensions.contains(' "the cover cleanup reads saved details for files in the Archive folder that are not songs"
+never "$names" 'resourceValues' "the cover cleanup reads the size and date of every archived song while holding the library write lock"
 need "$held" 'DatabaseStore.loadTagOverrides()' "the cover cleanup reads tag edits before the library write lock, so a cover picked meanwhile can be deleted"
 need "$(body heldOutsideLibrary $store)" 'LibraryScanner.archivedInfo(for: $0.url)?.artworkURL' "the cover cleanup forgets the covers of archived songs"
 need "$(body holdingWrites $app/Backend/Library/DatabaseStore.swift)" 'dbWriteLock.withLock { _ in body() }' "DatabaseStore.holdingWrites does not hold the library write lock"
-for fn in currentHolders heldOutsideLibrary listedArtworkFiles removable remove; do
+for fn in currentHolders heldOutsideLibrary archivedNames listedArtworkFiles removable remove; do
   held=$(body $fn $store)
   print -r -- "$held" | grep -qE 'mutate|holdingWrites|addToLibrary|dbWriteLock|applyArtworkPass|commitScanResults' && { print -r -- "FAIL ArtworkStore.$fn takes the library write lock again while the cleanup holds it (a deadlock)"; fail=1 }
 done
