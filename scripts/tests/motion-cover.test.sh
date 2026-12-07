@@ -60,7 +60,7 @@ need "$localize" 'case .refused: return .refused' "a motion cover refused for it
 print -r -- "$localize" | grep -A3 -F 'guard hasVideoTrack(scratch) else {' | grep -qF 'return .refused' || { print -r -- "FAIL a motion cover video refused for its pixel size or length is remembered like a network miss"; fail=1 }
 resolved=$(body resolvedMotion $motion)
 memo=$(print -r -- "$resolved" | grep -nF 'if await recentlyMissed(misses) { return nil }' | head -1 | cut -d: -f1)
-asked=$(print -r -- "$resolved" | grep -nF '"getAnimatedArtwork"' | head -1 | cut -d: -f1)
+asked=$(print -r -- "$resolved" | grep -nF 'await askModule(' | head -1 | cut -d: -f1)
 [[ -n $memo && -n $asked && $memo -lt $asked ]] || { print -r -- "FAIL a motion cover that was refused or missed is asked for again before the memo is checked"; fail=1 }
 need "$resolved" 'case .refused: remember(misses, refused: true)' "a refused motion cover is not remembered as refused"
 need "$resolved" 'case .failed: remember(misses, refused: false)' "a motion cover whose download failed is not remembered"
@@ -93,6 +93,12 @@ bake=$(cat $app/Backend/Artwork/BakeSelfTest.swift)
 waited=$(print -r -- "$bake" | grep -nF 'await AnimatedArtworkService.checkedMotion("test")' | head -1 | cut -d: -f1)
 looked=$(print -r -- "$bake" | grep -nF 'FileManager.default.fileExists(atPath: motion.path)' | head -1 | cut -d: -f1)
 [[ -n $waited && -n $looked && $waited -lt $looked ]] || { print -r -- "FAIL the bake test looks for its motion file before the launch sweep's check of it ends"; fail=1 }
+asking=$(body askModule $motion)
+need "$asking" 'try? await Work.deadline(.seconds(ArtworkLimits.motionCallSeconds)) { @MainActor in' "a module that never answers getAnimatedArtwork keeps the motion cover lookup waiting for the whole session"
+need "$asking" '"getAnimatedArtwork"' "the module call with a time limit does not ask for the motion cover"
+[[ $(grep -c '"getAnimatedArtwork"' $motion) -eq 1 ]] || { print -r -- "FAIL the module is asked for a motion cover outside askModule, with no time limit"; fail=1 }
+need "$shared" 'await Work.value(of: job, within: .seconds(ArtworkLimits.motionSaveSeconds))' "a motion cover host that never finishes keeps the lock-screen prepare busy for the whole session"
+print -r -- "$shared" | grep -A2 -F 'guard let saved else {' | grep -qF 'job.cancel()' || { print -r -- "FAIL a motion cover save that ran past its time limit keeps downloading, and later callers wait on it again"; fail=1 }
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
