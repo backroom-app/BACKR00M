@@ -50,8 +50,9 @@ final class ModuleEngine {
 
     nonisolated static var moduleFetchConfiguration: URLSessionConfiguration { .ephemeral }
 
-    private static let storagePrefix = "moduleStorage."
     private let defaults = UserDefaults.standard
+    private var plainStorageSealed = false
+    private static let storageLocked = "AsyncStorage: the sealed storage can't be opened yet"
 
     private init() {}
 
@@ -118,7 +119,6 @@ final class ModuleEngine {
         }
         context.setObject(nativeFetch, forKeyedSubscript: "__nativeFetch" as NSString)
 
-        let defaults = self.defaults
         func storage(_ key: String, _ callback: JSValue, _ work: (String) -> [Any]) {
             let callbackBox = JSValueBox(callback)
             guard let prefix = namespace.prefix, !namespace.isStopped else {
@@ -127,26 +127,28 @@ final class ModuleEngine {
                 }
                 return
             }
-            let answer = work(Self.storagePrefix + prefix + key)
+            let answer: [Any] = self.sealPlainStorage()
+                ? work(ModuleOrigin.stored(key, in: prefix))
+                : [Self.storageLocked as NSString, NSNull()]
             DispatchQueue.main.async { callbackBox.value.call(withArguments: answer) }
         }
         let nativeGet: @convention(block) (String, JSValue) -> Void = { key, callback in
-            storage(key, callback) { full in [NSNull(), defaults.string(forKey: full).map { $0 as Any } ?? NSNull()] }
+            storage(key, callback) { full in [NSNull(), KeychainStore.fileValue(account: full).map { $0 as Any } ?? NSNull()] }
         }
         context.setObject(nativeGet, forKeyedSubscript: "__nativeGet" as NSString)
 
         let nativeSet: @convention(block) (String, String, JSValue) -> Void = { key, value, callback in
             storage(key, callback) { full in
-                defaults.set(value, forKey: full)
-                return [NSNull()]
+                let saved = KeychainStore.updateFileValues(prefix: ModuleOrigin.storagePrefix) { $0[full] = value }
+                return saved ? [NSNull()] : [Self.storageLocked as NSString]
             }
         }
         context.setObject(nativeSet, forKeyedSubscript: "__nativeSet" as NSString)
 
         let nativeRemove: @convention(block) (String, JSValue) -> Void = { key, callback in
             storage(key, callback) { full in
-                defaults.removeObject(forKey: full)
-                return [NSNull()]
+                let removed = KeychainStore.updateFileValues(prefix: ModuleOrigin.storagePrefix) { $0[full] = nil }
+                return removed ? [NSNull()] : [Self.storageLocked as NSString]
             }
         }
         context.setObject(nativeRemove, forKeyedSubscript: "__nativeRemove" as NSString)
@@ -477,10 +479,20 @@ final class ModuleEngine {
     }
 
     private func forgetStorage(_ moduleID: String) {
-        let stored = Self.storagePrefix + ModuleOrigin.anyOrigin(moduleID: moduleID)
+        let stored = ModuleOrigin.everyStored(moduleID: moduleID)
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(stored) {
             defaults.removeObject(forKey: key)
         }
+        KeychainStore.updateFileValues(prefix: stored) { $0.removeAll() }
+    }
+
+    private func sealPlainStorage() -> Bool {
+        if plainStorageSealed { return true }
+        let plain = defaults.dictionaryRepresentation().compactMapValues { $0 as? String }
+        plainStorageSealed = ModuleOrigin.sealPlainStorage(plain, drop: defaults.removeObject(forKey:)) {
+            KeychainStore.updateFileValues(prefix: ModuleOrigin.storagePrefix, $0)
+        }
+        return plainStorageSealed
     }
 
     func isInstalled(_ moduleID: String) -> Bool {
