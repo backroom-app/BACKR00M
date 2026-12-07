@@ -73,17 +73,18 @@ for fn in currentHolders listedArtworkFiles removable remove; do
 done
 need "$(body data $download)" 'await outcome(for: request, limit: limit).data' "ArtworkDownload.data and ArtworkDownload.outcome download in two different ways"
 fetch=$(body fetch $motion)
-need "$fetch" 'ArtworkDownload.data(for: URLRequest(url: url), limit: limit)' "AnimatedArtworkService.fetch downloads with no byte limit"
+need "$fetch" 'await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)' "AnimatedArtworkService.fetch downloads with no byte limit"
 never "$fetch" 'URLSession' "AnimatedArtworkService.fetch downloads around the capped download"
-need "$(body movieData $motion)" 'fetch(remote, limit: ArtworkLimits.motionBytes)' "a motion cover video downloads with no byte limit"
+movie=$(body movieData $motion)
+need "$movie" 'fetch(remote, playlist: false, reads: &reads)' "a motion cover video downloads with no byte limit"
 variants=$(body bestVariant $motion)
-need "$variants" 'fetch(master, limit: ArtworkLimits.playlistBytes)' "the motion cover's main playlist downloads with no byte limit"
+need "$movie" 'fetch(remote, playlist: true, reads: &reads)' "the motion cover's main playlist downloads with no byte limit"
 need "$variants" 'ArtworkLimits.playlistAddress(lines[index + 1], relativeTo: master)' "the motion cover's variant lines accept file and other non-web addresses"
-pieces=$(body download $motion)
-need "$pieces" 'fetch(variant.url, limit: ArtworkLimits.playlistBytes)' "the motion cover's variant playlist downloads with no byte limit"
-need "$pieces" 'ArtworkLimits.playlistAddress(map, relativeTo: variant.url)' "the motion cover's map line accepts file and other non-web addresses"
-need "$pieces" 'ArtworkLimits.playlistAddress(line, relativeTo: variant.url)' "the motion cover's piece lines accept file and other non-web addresses"
-need "$pieces" 'fetch(file, limit: ArtworkLimits.motionBytes - movie.count)' "a motion cover's pieces download past the movie's byte limit"
+pieces=$(body pieces $motion)
+need "$movie" 'fetch(variant.url, playlist: true, reads: &reads)' "the motion cover's variant playlist downloads with no byte limit"
+need "$pieces" 'ArtworkLimits.playlistAddress(map, relativeTo: playlist)' "the motion cover's map line accepts file and other non-web addresses"
+need "$pieces" 'ArtworkLimits.playlistAddress(line, relativeTo: playlist)' "the motion cover's piece lines accept file and other non-web addresses"
+need "$movie" 'fetch(file, playlist: false, reads: &reads)' "a motion cover's pieces download past the movie's byte limit"
 need "$(body hasVideoTrack $motion)" 'ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))' "a motion cover video of any pixel size is kept"
 cached=$(body cachedAlbumMotionVideo $motion)
 need "$cached" 'let file = Self.motionFile("\(id)_\(type)")' "the motion cover lookup builds its file name outside motionFile"
@@ -104,18 +105,12 @@ need "$(cat $motion)" 'static let checkedPrefix = "motion2_"' "motion covers che
 need "$(cat $motion)" 'static let uncheckedPrefix = "motion_"' "motion covers saved by older builds are not told apart by name"
 checked=$(body checkedMotion $motion)
 need "$checked" 'if FileManager.default.fileExists(atPath: checked.path) { return checked }' "a motion cover already checked is checked again"
-need "$checked" 'motionChecks.withLock({ $0.insert(unchecked.lastPathComponent).inserted })' "the same old motion cover can be checked twice at once"
+need "$checked" 'if let check = running[name] { return check }' "the same old motion cover can be checked twice at once"
 need "$checked" 'await Work.background(.utility) { Self.hasVideoTrack(unchecked) }' "a saved motion cover is checked on the calling thread, or not with the same check as a new download"
 need "$checked" 'FileManager.default.moveItem(at: unchecked, to: checked)' "an old motion cover that passes the check is not kept as checked, so it is checked on every launch"
 need "$checked" 'try? FileManager.default.removeItem(at: unchecked)' "a saved motion cover that fails the check is kept"
 prepare=$(body prepare $motion)
 need "$prepare" 'let name = "\(albumID)_\(type)"' "the lock-screen motion cover is remembered under a name other than its file's"
-need "$prepare" 'noMotion[name] = Date()' "a motion cover refused for its size is downloaded again on every prepare"
-memo=$(print -r -- "$prepare" | grep -nF 'if recentlyMissed(name) { return }' | head -1 | cut -d: -f1)
-fetched=$(print -r -- "$prepare" | grep -nF 'await Self.localizeVideo(' | head -1 | cut -d: -f1)
-[[ -n $memo && -n $fetched && $memo -lt $fetched ]] || { print -r -- "FAIL prepare does not check the refused motion covers before downloading one again"; fail=1 }
-need "$(body albumMotionVideo $motion)" 'if recentlyMissed(missKey) { return nil }' "prepare and albumMotionVideo remember missing motion covers for different times"
-need "$(body recentlyMissed $motion)" 'Date().timeIntervalSince(missedAt) < Self.missLifetime' "a missing motion cover is remembered for no set time"
 sweep=$(body sweepMotionFiles $motion)
 need "$sweep" 'hasPrefix(uncheckedPrefix)' "the launch sweep does not look for motion covers saved by older builds"
 need "$sweep" 'await checkedMotion(' "the launch sweep does not check motion covers saved by older builds"

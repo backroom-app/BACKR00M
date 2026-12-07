@@ -1,0 +1,6 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:09:17Z
+head: 3182b58b104c9ed783bbce1f300b412cf748c6cd
+exit: 1
+failure:
+FAIL the bake test looks for its motion file before the launch sweep's check of it ends

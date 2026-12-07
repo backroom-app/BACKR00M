@@ -1,0 +1,8 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:08:18Z
+head: 03a81e60bec24f61c8edfe23e9de0246680c17a4
+exit: 1
+failure:
+FAIL a second lookup of an old motion cover being checked gets nothing instead of waiting for the check
+FAIL a running motion cover check is not shared with a second lookup
+FAIL a second lookup of an old motion cover being checked gets nothing instead of waiting for the check
