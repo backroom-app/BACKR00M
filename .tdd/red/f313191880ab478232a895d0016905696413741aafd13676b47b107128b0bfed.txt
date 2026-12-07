@@ -1,0 +1,9 @@
+test: scripts/tests/library-commit.test.sh
+time: 2026-12-07T10:35:30Z
+head: d8661d1f968b10bd4759d0adb3a54782bc6f65fd
+exit: 1
+failure:
+FAIL every library change compares the whole album list twice more after finding what changed
+FAIL every library change rebuilds the favorites key map, even when no song came or went
+FAIL every library change renumbers every song's place, even when no album moved or changed its songs
+library commit: 16000 changes leave the same library state as before
