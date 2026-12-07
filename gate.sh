@@ -156,6 +156,7 @@ scripts/tests/floating-row-one-layout.test.sh || exit 1
 scripts/tests/swipe-no-chase.test.sh || exit 1
 scripts/tests/search-repeat.test.sh || exit 1
 scripts/tests/apple-store-lookup.test.sh || exit 1
+scripts/tests/store-restore.test.sh || exit 1
 scripts/tests/search-order.test.sh || exit 1
 scripts/tests/library-search.test.sh || exit 1
 scripts/tests/artist-page-parse.test.sh || exit 1
