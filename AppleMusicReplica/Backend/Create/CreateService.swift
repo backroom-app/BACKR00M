@@ -90,8 +90,13 @@ final class CreateService: ObservableObject {
     }
 
     @Published private(set) var session: Session? {
-        didSet { persistSession() }
+        didSet {
+            sessionChanges += 1
+            persistSession()
+        }
     }
+
+    private var sessionChanges = 0
 
     private func persistSession() {
         guard let session else {
@@ -144,27 +149,60 @@ final class CreateService: ObservableObject {
     static let callback = "backroom://auth-callback"
     @Published var callbackError: String?
 
-    func noteLinkRequested(for email: String) {
-        KeychainStore.rawSave(email, account: key.linkRequest)
+    private static let brokenLink = "That sign-in link didn't work. Send a new one."
+    private static let linkRequestLife: TimeInterval = 3600
+
+    func noteLinkRequested(for email: String, at time: Date = Date()) {
+        KeychainStore.rawSave("\(time.timeIntervalSince1970)\n\(email)", account: key.linkRequest)
     }
 
-    func handleCallback(_ url: URL) {
+    private func takeLinkRequest() -> String? {
+        defer { KeychainStore.rawDelete(account: key.linkRequest) }
+        guard let raw = KeychainStore.rawRead(account: key.linkRequest) else { return nil }
+        let parts = raw.split(separator: "\n", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let asked = TimeInterval(parts[0]),
+              (0..<Self.linkRequestLife).contains(Date().timeIntervalSince1970 - asked) else { return nil }
+        return parts[1]
+    }
+
+    @discardableResult
+    func handleCallback(_ url: URL) -> Task<Void, Never>? {
         guard url.host == URL(string: Self.callback)?.host, session == nil,
-              let requested = KeychainStore.rawRead(account: key.linkRequest) else { return }
+              let requested = takeLinkRequest() else { return nil }
         var f = URLComponents()
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
             ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
         guard let access = v("access_token"), let refresh = v("refresh_token") else {
-            callbackError = "That sign-in link didn't work. Send a new one."
-            return
+            callbackError = Self.brokenLink
+            return nil
         }
-        guard markLinkUsed(refresh) else { return }
-        let s = Session(accessToken: access, refreshToken: refresh,
-                        expiresAt: Date().addingTimeInterval(Double(v("expires_in") ?? "") ?? 3600),
-                        email: requested)
-        KeychainStore.rawDelete(account: key.linkRequest)
-        session = s
+        guard markLinkUsed(refresh) else { return nil }
+        let changes = sessionChanges
+        return Task {
+            let email = try? await self.serverEmail(accessToken: access)
+            guard self.session == nil, self.sessionChanges == changes else { return }
+            guard let email, Self.sameAddress(email, requested) else {
+                self.callbackError = Self.brokenLink
+                return
+            }
+            self.session = Session(accessToken: access, refreshToken: refresh,
+                                   expiresAt: SocialFriends.expiry(fromAccessToken: access) ?? Date(),
+                                   email: email)
+        }
+    }
+
+    private func serverEmail(accessToken: String) async throws -> String? {
+        struct User: Decodable { let email: String? }
+        guard let req = request("auth/v1/user", method: "GET", bearer: accessToken) else { return nil }
+        let (data, response) = try await URLSession.shared.data(for: req)
+        guard Self.isSuccess(response) else { return nil }
+        return try JSONDecoder().decode(User.self, from: data).email
+    }
+
+    private nonisolated static func sameAddress(_ one: String, _ other: String) -> Bool {
+        let plain = { (text: String) in text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        return !plain(one).isEmpty && plain(one) == plain(other)
     }
 
     private func markLinkUsed(_ refreshToken: String) -> Bool {
@@ -223,6 +261,7 @@ final class CreateService: ObservableObject {
     }
 
     func signOut(purge: Bool = true) {
+        KeychainStore.rawDelete(account: key.linkRequest)
         let token = session?.accessToken
         session = nil
         if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
@@ -300,6 +339,7 @@ final class CreateService: ObservableObject {
         let s = Session(accessToken: t.access_token, refreshToken: t.refresh_token,
                         expiresAt: Date().addingTimeInterval(t.expires_in),
                         email: t.user?.email ?? email ?? session?.email)
+        KeychainStore.rawDelete(account: key.linkRequest)
         session = s
     }
 
