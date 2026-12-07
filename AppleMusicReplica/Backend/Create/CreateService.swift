@@ -566,13 +566,13 @@ final class CreateService: ObservableObject {
         }
     }
 
-    func lanternPass(device: String) async throws -> String? {
-        let data = try await call("functions/v1/lantern", body: ["dev": device])
+    func lanternPass(device: String, nonce: String) async throws -> String? {
+        let data = try await call("functions/v1/lantern", body: ["dev": device, "n": nonce])
         return try Self.lanternReply(data)
     }
 
-    func lanternClaim(jws: String, device: String) async throws -> String? {
-        let data = try await call("functions/v1/lantern-claim", body: ["jws": jws, "dev": device])
+    func lanternClaim(jws: String, device: String, nonce: String) async throws -> String? {
+        let data = try await call("functions/v1/lantern-claim", body: ["jws": jws, "dev": device, "n": nonce])
         return try Self.lanternReply(data)
     }
 
