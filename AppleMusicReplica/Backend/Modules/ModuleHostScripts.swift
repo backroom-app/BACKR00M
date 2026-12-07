@@ -1,5 +1,19 @@
 import Foundation
 
+struct ModuleFetchReply: Sendable {
+    let meta: String
+    let body: String
+
+    init(status: Int, data: Data, url: String, headers: [String: String], statusText: String) {
+        let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
+        var fields: [String: Any] = ["status": status, "url": url, "headers": headers, "statusText": statusText]
+        if Data(text.utf8) != data { fields["bodyBase64"] = data.base64EncodedString() }
+        let json = (try? JSONSerialization.data(withJSONObject: fields)).flatMap { String(data: $0, encoding: .utf8) }
+        meta = json ?? "{}"
+        body = text
+    }
+}
+
 extension ModuleEngine {
     static let webPolyfills = #"""
 (function () {
@@ -298,6 +312,9 @@ extension ModuleEngine {
   G.__makeResponse = function (payload, requestURL) {
     var used = false;
     var take = function () { if (used) return Promise.reject(new TypeError('Body has already been consumed.')); used = true; return null; };
+    var bodyBytes = function () {
+      return payload.bodyBase64 != null ? b64ToBytes(payload.bodyBase64) : new G.TextEncoder().encode(payload.body || '');
+    };
     var res = {
       ok: payload.status >= 200 && payload.status < 300,
       status: payload.status,
@@ -308,8 +325,8 @@ extension ModuleEngine {
       headers: new G.Headers(payload.headers || {}),
       text: function () { return take() || Promise.resolve(payload.body); },
       json: function () { return take() || new Promise(function (ok) { ok(JSON.parse(payload.body)); }); },
-      arrayBuffer: function () { return take() || Promise.resolve(b64ToBytes(payload.bodyBase64 || '').buffer); },
-      bytes: function () { return take() || Promise.resolve(b64ToBytes(payload.bodyBase64 || '')); },
+      arrayBuffer: function () { return take() || Promise.resolve(bodyBytes().buffer); },
+      bytes: function () { return take() || Promise.resolve(bodyBytes()); },
       clone: function () { return G.__makeResponse(payload, requestURL); }
     };
     Object.defineProperty(res, 'bodyUsed', { get: function () { return used; } });
