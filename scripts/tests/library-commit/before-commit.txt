@@ -1,0 +1,44 @@
+    private func commit(_ next: [String: LocalAlbum], order: [String]) {
+        var owner: [String: String] = [:]
+        var nextSongs: [String: MediaItem] = [:]
+        for album in next.values {
+            for track in album.tracks {
+                owner[track.id] = album.id
+                nextSongs[track.id] = track
+            }
+        }
+        var nextKept = kept
+        for (id, item) in songs where nextSongs[id] == nil { nextKept[id] = item }
+        for id in nextSongs.keys { nextKept[id] = nil }
+        var nextRenamed = renamed
+        for (oldID, old) in albums where next[oldID] == nil {
+            if let target = old.tracks.lazy.compactMap({ owner[$0.id] }).first {
+                nextRenamed[oldID] = target
+            }
+        }
+        for id in next.keys { nextRenamed[id] = nil }
+        var nextVersions = versions
+        for (id, album) in next where albums[id] != album {
+            nextVersions[id, default: 0] += 1
+        }
+        for id in albums.keys where next[id] == nil { nextVersions[id] = nil }
+
+        if albums != next || albumIDs != order { contentVersion += 1 }
+        albumOfSong = owner
+        libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
+                                    uniquingKeysWith: { first, second in min(first, second) })
+        var place: [String: Int] = [:]
+        for track in order.compactMap({ next[$0] }).flatMap(\.tracks) where place[track.id] == nil {
+            place[track.id] = place.count
+        }
+        songPlace = place
+        if songs != nextSongs { songs = nextSongs }
+        if kept != nextKept { kept = nextKept }
+        if albums != next { albums = next }
+        if versions != nextVersions { versions = nextVersions }
+        if renamed != nextRenamed { renamed = nextRenamed }
+        if albumIDs != order {
+            albumIDs = order
+            listVersion += 1
+        }
+    }
