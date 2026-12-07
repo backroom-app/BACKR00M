@@ -157,7 +157,7 @@ struct RadioView: View {
             catch {
                 let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
                     ?? error.localizedDescription
-                Self.playLog.error("title=\(track.title, privacy: .public) artist=\(track.artistName, privacy: .public) reason=\(reason, privacy: .public)")
+                Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason, privacy: .private)")
                 playError = reason
             }
         }
