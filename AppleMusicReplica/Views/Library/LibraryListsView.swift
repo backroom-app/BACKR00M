@@ -18,8 +18,22 @@ final class LibraryListsMemo {
     private let allIDs = VersionedMemo<[String]>()
     private let songLists = VersionedMemo<[String]>()
     private let artistRows = VersionedMemo<[ArtistRow]>()
+    private let foldedRecent = VersionedMemo<[LocalAlbum]>()
+    private let recentQueue = VersionedMemo<[MediaItem]>()
 
     private init() {}
+
+    func recentAlbums(_ state: LibraryState) -> [LocalAlbum] {
+        foldedRecent.value(version: state.contentVersion) {
+            AlbumVersions.folded(MediaLibrary.shared.recentAlbums)
+        }
+    }
+
+    func recentSongs(_ state: LibraryState) -> [MediaItem] {
+        recentQueue.value(version: state.contentVersion) {
+            recentAlbums(state).flatMap { AlbumPresentation.canonicalOrder($0.tracks) }
+        }
+    }
 
     func libraryTracks(_ state: LibraryState) -> [MediaItem] {
         allIDs.value(version: state.contentVersion) {
@@ -254,14 +268,11 @@ struct LibraryAlbumsView: View {
     @State private var editing = false
     @State private var pendingMerge: PendingAlbumMerge?
     @ObservedObject private var coverColors = CoverColors.shared
-    private static let foldedAlbums = VersionedMemo<[LocalAlbum]>()
     private var albumSort: Binding<AlbumSortChoice> {
         Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
     }
     private var foldedAlbums: [LocalAlbum] {
-        Self.foldedAlbums.value(version: state.contentVersion) {
-            AlbumVersions.folded(MediaLibrary.shared.recentAlbums)
-        }
+        LibraryListsMemo.shared.recentAlbums(state)
     }
     private var shownAlbums: [LocalAlbum] {
         let choice = albumSort.wrappedValue

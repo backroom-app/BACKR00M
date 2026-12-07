@@ -69,10 +69,8 @@ struct LibraryHome: View {
     private let player = MusicBackend.shared.player
     @State private var dropTargeted = false
 
-    private static let foldedRecent = VersionedMemo<[LocalAlbum]>()
-
     private var recentAlbums: [LocalAlbum] {
-        Self.foldedRecent.value(version: state.contentVersion) { AlbumVersions.folded(library.recentAlbums) }
+        LibraryListsMemo.shared.recentAlbums(state)
     }
 
     private var recentSongs: [MediaItem] {
@@ -264,7 +262,7 @@ struct LibraryHome: View {
             LibrarySeeAllHeader(title: "Songs") { LibrarySongsView() }
             SongPages(items: songs) { song in
                 Button {
-                    let queue = recentAlbums.flatMap { AlbumPresentation.canonicalOrder($0.tracks) }
+                    let queue = LibraryListsMemo.shared.recentSongs(state)
                     Task { try? await player.play(song, queue: queue) }
                 } label: {
                     LibrarySongRow(song: song)
