@@ -1,0 +1,14 @@
+test: scripts/tests/play-history.test.sh
+time: 2026-12-07T11:09:33Z
+head: 1823025f82afba868536efd681c2949ad1d3a585
+exit: 1
+failure:
+FAIL PlayHistoryStore reads and decodes the saved history on the main thread while it is built
+FAIL PlayHistoryStore does not load the saved history in the background
+FAIL PlayHistoryStore can save before the saved history has loaded (a save then would replace the whole history)
+FAIL PlayHistoryStore does not save plays held during the load once it lands
+FAIL PlayHistoryStore does not send plays and removals through PlayHistoryList
+FAIL PlayHistoryStore does not replay held plays onto the loaded history
+FAIL Stats tallies before the saved history has loaded
+FAIL the Most Listened sort does not redo itself when the saved history lands
+FAIL no Foundation-only play history rules at Backend/Library/PlayHistoryList.swift
