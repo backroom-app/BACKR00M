@@ -1,0 +1,41 @@
+test: scripts/tests/lantern-one-path.test.sh
+time: 2026-12-07T10:26:54Z
+head: cb605913aa3779bf6ba3c3af199190b5e6fb9ac5
+exit: 1
+failure:
+FAIL not caught: an allowed answer saved in settings.json
+FAIL not caught: an allowed answer saved in UserDefaults
+FAIL not caught: an allowed answer kept in a static
+FAIL not caught: an allowed answer kept in a static let
+FAIL not caught: an allowed answer kept in view state
+FAIL not caught: an allowed answer kept in a published value
+FAIL not caught: an allowed answer kept in a lazy var
+FAIL not caught: an allowed answer saved in the Keychain
+FAIL not caught: an allowed answer written to a file
+FAIL not caught: isPro at the end of a name
+FAIL not caught: Pro after lowercase letters
+FAIL not caught: pro at the start of a name
+FAIL not caught: proExpiry
+FAIL not caught: Pro in a string
+FAIL not caught: trial
+FAIL not caught: trials
+FAIL not caught: tier
+FAIL not caught: tiers after an underscore
+FAIL not caught: purchased
+FAIL not caught: purchase inside a name
+FAIL not caught: purchases
+FAIL not caught: paidUntil
+FAIL not caught: subscriber
+FAIL not caught: subscribers
+FAIL not caught: subscribed inside a name
+FAIL not caught: a purchase made outside Lantern
+FAIL not caught: a purchase result outside Lantern
+FAIL not caught: paid inside Lantern
+FAIL not caught: import class StoreKit
+FAIL not caught: import struct StoreKit
+FAIL not caught: import enum StoreKit
+FAIL not caught: import StoreKit with two spaces
+FAIL not caught: a Lantern function name built from pieces
+FAIL not caught: a Lantern function name in capitals
+FAIL not caught: the pass function name built from pieces
+FAIL not caught: a Lantern name after an escaped quote
