@@ -1,5 +1,11 @@
 import SwiftUI
 
+private struct FileLists: Sendable {
+    let missing: [MediaItem]?
+    let archived: [LibraryScanner.ArchivedAudioFile]
+    let artwork: [ArtworkStore.AlbumArtworkOptions]
+}
+
 struct QueueFileRows: View {
     @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var duplicates = DuplicateLibrary.shared
@@ -60,11 +66,16 @@ struct QueueFileRows: View {
             Text(databaseMessage ?? "")
         }
         .task(id: state.refreshes) {
-            if !library.isScanning {
-                missingTracks = DatabaseStore.missingTracks()
+            let scanning = library.isScanning
+            let read = await Work.background {
+                FileLists(missing: scanning ? nil : DatabaseStore.missingTracks(),
+                          archived: LibraryScanner.listArchivedFiles(),
+                          artwork: ArtworkStore.artworkChoicesModel().filter { $0.hasChoices })
             }
-            archivedFiles = LibraryScanner.listArchivedFiles()
-            artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
+            guard !Task.isCancelled else { return }
+            if let missing = read.missing, !library.isScanning { missingTracks = missing }
+            archivedFiles = read.archived
+            artworkAlbums = read.artwork
         }
     }
 
