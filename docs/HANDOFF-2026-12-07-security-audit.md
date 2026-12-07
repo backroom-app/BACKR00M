@@ -122,7 +122,7 @@ These need a setting, a decision or the live backend, so the session did not do 
 4. **Exposed schemas.** Check that `social_private` is not in the API's exposed schemas. Its helpers take any user id and answer yes or no.
 5. **Supabase MCP.** `.mcp.json` gives every agent session write and deploy rights on the live project while agents read rows any user can write (reports, messages). Add `read_only=true` to its address and switch it off only to apply migrations, or put an ask rule on its write tools.
 6. **Git history.** It still holds the mitmproxy CA private key and a Spotify login reply. The owner chose to keep history (Nov 30). Remove the proxy certificate from the phone and Mac, and change the Spotify password; both are already in TODO. Purge history before the repo is ever shared.
-7. **Reactions.** The app's "no" reaction stamp has no value the server accepts yet; pick one and add it to the reaction list.
+7. **Reactions.** The app does not send reactions to the server yet. When it does, the "no" stamp needs a value in the server's reaction list (migration `20261207120300`); the seven emoji stamps are already there.
 8. **Share links.** `sign-play` gives a one-hour play address and never checks `allow_download`. Decide whether a no-download link should get a shorter address.
 9. **School charts.** One person's plays can put any song at the top of their school's chart. Decide on a per-person cap or a minimum number of listeners.
 10. **Takedowns.** Taken-down tracks keep their audio file in R2.
