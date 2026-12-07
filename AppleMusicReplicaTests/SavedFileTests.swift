@@ -136,6 +136,16 @@ final class SavedFileTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: paths.backup), today)
     }
 
+    func testCredentialsFileSealsEverySaveWithAFreshNonce() throws {
+        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
+        let format = CredentialsFile.format(key: { key })
+        let first = try format.encode(["a": "b"])
+        let second = try format.encode(["a": "b"])
+        XCTAssertNotEqual(first, second)
+        XCTAssertEqual(try format.decode(first), ["a": "b"])
+        XCTAssertEqual(try format.decode(second), ["a": "b"])
+    }
+
     func testCredentialsFileFromAnotherKeyIsEmpty() throws {
         let paths = scratch()
         let key = SymmetricKey(data: Data(repeating: 7, count: 32))

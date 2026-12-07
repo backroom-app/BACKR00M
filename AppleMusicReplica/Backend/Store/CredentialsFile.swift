@@ -4,8 +4,19 @@ import Foundation
 enum CredentialsFile {
     static let name = "Credentials.json"
 
+    static func format(key: @escaping @Sendable () throws -> SymmetricKey) -> SavedFileFormat<[String: String]> {
+        sealedFormat(key: key, nonce: nil)
+    }
+
+    #if DEBUG
     static func format(key: @escaping @Sendable () throws -> SymmetricKey,
-                       nonce: AES.GCM.Nonce? = nil) -> SavedFileFormat<[String: String]> {
+                       nonce: AES.GCM.Nonce) -> SavedFileFormat<[String: String]> {
+        sealedFormat(key: key, nonce: nonce)
+    }
+    #endif
+
+    private static func sealedFormat(key: @escaping @Sendable () throws -> SymmetricKey,
+                                     nonce: AES.GCM.Nonce?) -> SavedFileFormat<[String: String]> {
         SavedFileFormat(
             encode: { dict in
                 let plain = try StableJSON.encoder().encode(dict)
