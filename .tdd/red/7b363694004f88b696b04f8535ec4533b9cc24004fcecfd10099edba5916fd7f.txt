@@ -1,0 +1,18 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T11:48:45Z
+head: 046fbf3c855df6bad624814c4a7d8478972c1b57
+exit: 1
+failure:
+FAIL the guard missed a file read of a variable given a new value (no let or var) after its guard check
+FAIL the guard missed a file read after a check wrapped in a call (not(check))
+FAIL the guard missed a file read after a check put in an array ([check].count > 0)
+FAIL the guard missed a file read of a variable rebound as the second name of a let after its guard check
+FAIL the guard missed a file read of a variable changed through & between its check and the read
+FAIL the guard missed a file read after a check matched with ~= (false ~= check)
+FAIL the guard missed a file read after a guard check matched with ~= false
+FAIL the guard missed a file read after a check turned around by a member (check.not)
+FAIL the guard missed a file read after a guard check turned around by a member (check.not)
+FAIL the guard missed a file read after a check joined with || on the line before
+FAIL the guard missed a file read of a variable a call between the check and the read can change
+FAIL the guard missed a file read after a guard line that changes the variable after its else block
+FAIL the guard missed a file read after a check inside a call whose strings hold parentheses

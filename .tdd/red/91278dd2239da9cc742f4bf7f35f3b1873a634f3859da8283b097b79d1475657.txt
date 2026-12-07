@@ -1,0 +1,22 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T11:08:13Z
+head: 98a687cb0d47fea1cb19d749062024e3110c6b03
+exit: 1
+failure:
+FAIL a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling
+FAIL a picked cover over the pixel ceiling is saved
+FAIL a picked cover is saved whole whatever its size
+FAIL a big picked cover is not scaled down before it is saved
+FAIL a pasted picture over the pixel ceiling is encoded whole before any check
+FAIL LocalAlbumView.swift reads a pasted picture without the pixel ceiling
+FAIL LocalAlbumView.swift reads a pasted picture without the pixel ceiling
+FAIL TagEditorPopoverView.swift reads a pasted picture without the pixel ceiling
+FAIL TagEditorPopoverView.swift reads a pasted picture without the pixel ceiling
+FAIL a 12-megapixel photo is scaled down before it is saved: got true, expected false
+FAIL a long thin picture is scaled down by its long side: got true, expected false
+FAIL a small picture with more bytes than a cover download may have is saved again small: got true, expected false
+FAIL a picture over the pixel ceiling is never saved as it is: got true, expected false
+FAIL a picture whose size can't be read is never saved as it is: got true, expected false
+FAIL a picture with no sides is never saved as it is: got true, expected false
+FAIL a picked cover stays sharp on the lock screen: got false, expected true
+FAIL a picked cover stays sharp at every shared decode size: got false, expected true
