@@ -477,21 +477,35 @@ final class AnimatedArtworkService {
         case cropped(URL)
     }
 
-    nonisolated private static let saving = Locked<[String: Task<Saved, Never>]>([:])
+    private struct SaveJob {
+        let job: Task<Saved, Never>
+        var waiting: Int
+    }
+
+    nonisolated private static let saving = Locked<[String: SaveJob]>([:])
 
     nonisolated private static func sharedSave(_ remote: URL, aspect: CGFloat, name: String, wifiOnly: Bool) async -> Saved {
         let job = saving.withLock { running -> Task<Saved, Never> in
-            if let job = running[name] { return job }
+            if let shared = running[name] {
+                running[name]?.waiting += 1
+                return shared.job
+            }
             let job = Task { await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly) }
-            running[name] = job
+            running[name] = SaveJob(job: job, waiting: 1)
             return job
         }
         let saved = await Work.value(of: job, within: .seconds(ArtworkLimits.motionSaveSeconds))
-        saving.withLock { running in
-            if running[name] == job { running[name] = nil }
+        let alone = saving.withLock { running -> Bool in
+            guard let shared = running[name], shared.job == job else { return true }
+            guard shared.waiting > 1 else {
+                running[name] = nil
+                return true
+            }
+            running[name]?.waiting -= 1
+            return false
         }
         guard let saved else {
-            job.cancel()
+            if alone { job.cancel() }
             return .failed
         }
         return saved
@@ -512,7 +526,7 @@ final class AnimatedArtworkService {
         let movie: Data
         switch await movieData(remote, aspect: aspect, wifiOnly: wifiOnly) {
         case .data(let data): movie = data
-        case .refused: return .refused
+        case .refused: return Task.isCancelled ? .failed : .refused
         case .failed: return .failed
         }
         guard FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes) else { return .failed }
@@ -570,9 +584,10 @@ final class AnimatedArtworkService {
         var request = URLRequest(url: url)
         request.allowsConstrainedNetworkAccess = false
         request.allowsExpensiveNetworkAccess = !reads.wifiOnly
-        let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist))
+        let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)
         guard let data = outcome.data else { return outcome }
-        guard !data.isEmpty, reads.took(data.count) else { return .refused }
+        guard reads.took(data.count) else { return .refused }
+        guard !data.isEmpty else { return .failed }
         return outcome
     }
 
