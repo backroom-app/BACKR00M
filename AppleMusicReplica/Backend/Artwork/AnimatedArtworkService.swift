@@ -211,19 +211,29 @@ final class AnimatedArtworkService {
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
     }
 
-    nonisolated private static let motionChecks = Locked<Set<String>>([])
+    nonisolated private static let motionChecks = Locked<[String: Task<URL?, Never>]>([:])
 
-    nonisolated private static func checkedMotion(_ name: String) async -> URL? {
+    nonisolated static func checkedMotion(_ name: String) async -> URL? {
         let checked = motionFile(name)
         if FileManager.default.fileExists(atPath: checked.path) { return checked }
         let unchecked = motionFile(name, checked: false)
-        guard FileManager.default.fileExists(atPath: unchecked.path),
-              motionChecks.withLock({ $0.insert(unchecked.lastPathComponent).inserted }) else { return nil }
-        defer { motionChecks.withLock { _ = $0.remove(unchecked.lastPathComponent) } }
-        let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked) }
-        if fits, (try? FileManager.default.moveItem(at: unchecked, to: checked)) != nil { return checked }
-        try? FileManager.default.removeItem(at: unchecked)
-        return FileManager.default.fileExists(atPath: checked.path) ? checked : nil
+        guard FileManager.default.fileExists(atPath: unchecked.path) else { return nil }
+        let check = motionChecks.withLock { running -> Task<URL?, Never> in
+            if let check = running[name] { return check }
+            let check = Task<URL?, Never> {
+                let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked) }
+                if fits, (try? FileManager.default.moveItem(at: unchecked, to: checked)) != nil { return checked }
+                try? FileManager.default.removeItem(at: unchecked)
+                return FileManager.default.fileExists(atPath: checked.path) ? checked : nil
+            }
+            running[name] = check
+            return check
+        }
+        let found = await check.value
+        motionChecks.withLock { running in
+            if running[name] == check { running[name] = nil }
+        }
+        return found
     }
 
     nonisolated static func sweepMotionFiles() async {
