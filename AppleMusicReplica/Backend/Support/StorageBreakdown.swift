@@ -104,7 +104,7 @@ enum AppStorageSizes {
         version: 1,
         memoryLimit: 1,
         isFresh: { _, age in age < 30 },
-        shouldSave: { _ in false }
+        persistence: .memory
     ))
 
     static var cached: StorageBreakdown? {

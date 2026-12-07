@@ -44,7 +44,7 @@ final class AppleSearchRanking {
         version: 1,
         memoryLimit: 30,
         isFresh: { _, _ in true },
-        shouldSave: { _ in false }
+        persistence: .memory
     ))
 
     private init() {}

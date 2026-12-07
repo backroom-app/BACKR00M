@@ -83,7 +83,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         disk = StoreDisk(directory: directory ?? base.appendingPathComponent(policy.name, isDirectory: true),
                          version: policy.version,
                          discardAfter: policy.discardAfter)
-        if policy.persistence == .disk {
+        if policy.persistence == .disk, policy.discardAfter.isFinite {
             let disk = disk
             Work.io.write { disk.prune() }
         }

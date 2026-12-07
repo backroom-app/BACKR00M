@@ -98,7 +98,7 @@ enum LocalArtistSectionsCache {
         version: 1,
         memoryLimit: 40,
         isFresh: { _, _ in true },
-        shouldSave: { _ in false }))
+        persistence: .memory))
 
     private static func key(_ artist: String, _ version: Int, _ search: String) -> String {
         "\(version)|\(search)|\(artist)"
