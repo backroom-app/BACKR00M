@@ -382,3 +382,9 @@ custom_rules:
     match_kinds: [string]
     message: "Use HTMLText.plain / HTMLText.decodingEntities (Backend/Search/HTMLText.swift) so web codes are decoded the same way everywhere."
     severity: error
+  no_public_personal_log:
+    name: "Personal data in a public log line"
+    regex: "\\\\\\((?:[^()\\n]|\\([^()\\n]*\\))*?\\w*(?i:title|artist|album|url|absolutestring|email|token|query|message|path)\\w*(?:[^()\\n]|\\([^()\\n]*\\))*?,\\s*privacy:\\s*\\.public\\b|\\bos_log\\((?:(?!\\)[ \\t]*(?:\\n|\\}))[\\s\\S])*?%\\{public\\}(?:(?!\\)[ \\t]*(?:\\n|\\}))[\\s\\S])*?\\w*(?i:title|artist|album|url|absolutestring|email|token|query|message|path)|\\b\\w*[lL]og(?:\\.\\w+)?\\([^\\n]*String\\(describing:\\s*\\w*[eE]rror\\b"
+    excluded: "Views/(MCUI|Settings/Chroma)/|AppleMusicReplica/Debug/"
+    message: "Release logs can be read from the phone with a Mac or a sysdiagnose. Log titles, artists, albums, addresses, paths, emails, tokens, search text and messages with privacy: .private (Logger mixes public and private values in one line) or %{private}@, and an error as SafeLog.error(error) in public with its text private, never String(describing: error)."
+    severity: error
