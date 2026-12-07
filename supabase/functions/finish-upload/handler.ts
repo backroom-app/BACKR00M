@@ -52,12 +52,14 @@ export async function handle(req: Request, deps: FinishUploadDeps): Promise<Resp
     return json({ error: "size mismatch" }, 409);
   }
 
-  const total = await deps.rpc("user_bytes", { p_user: user.id });
+  const [total, limit] = await Promise.all([
+    deps.rpc("user_bytes", { p_user: user.id }),
+    deps.rpc("storage_limit", { p_user: user.id }),
+  ]);
   if (total.error) {
     console.error("user_bytes failed", total.error.code ?? "");
     return json({ error: "could not finish upload" }, 500);
   }
-  const limit = await deps.rpc("storage_limit", { p_user: user.id });
   if (limit.error) {
     console.error("storage_limit failed", limit.error.code ?? "");
     return json({ error: "could not finish upload" }, 500);
