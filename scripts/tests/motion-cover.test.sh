@@ -63,7 +63,10 @@ room=$(print -r -- "$localize" | grep -nF 'FolderTrim.makeRoom(for: movie.count,
 written=$(print -r -- "$localize" | grep -nF 'movie.write(to: scratch' | head -1 | cut -d: -f1)
 cropped=$(print -r -- "$localize" | grep -nF 'await crop(' | head -1 | cut -d: -f1)
 pruned=$(print -r -- "$localize" | grep -nF 'pruneCache(in: folder)' | tail -1 | cut -d: -f1)
-[[ -n $fetched && -n $room && -n $written && $fetched -lt $room && $room -lt $written ]] || { print -r -- "FAIL a motion cover is saved without making room for it in the motion cover budget first"; fail=1 }
+checkedAt=$(print -r -- "$localize" | grep -nF 'guard hasVideoTrack(scratch) else {' | head -1 | cut -d: -f1)
+[[ -n $fetched && -n $room && -n $written && $fetched -lt $room ]] || { print -r -- "FAIL a motion cover is saved without making room for it in the motion cover budget first"; fail=1 }
+[[ -n $written && -n $checkedAt && -n $room && -n $cropped && $written -lt $checkedAt && $checkedAt -lt $room && $room -lt $cropped ]] || { print -r -- "FAIL older motion covers are deleted to make room for a movie that is then refused for its pixel size or length"; fail=1 }
+need "$localize" 'let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("scratch_\(UUID().uuidString).mp4")' "the new movie's scratch copy counts against the motion cover budget it makes room in"
 [[ -n $cropped && -n $pruned && $pruned -gt $cropped ]] || { print -r -- "FAIL the motion cover folder is not trimmed again after a new cover is moved or cropped into it"; fail=1 }
 need "$(body pruneCache $motion)" 'FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes)' "the motion cover folder is trimmed to a limit other than ArtworkLimits.motionCacheBytes"
 never "$(cat $motion)" '200_000_000' "AnimatedArtworkService keeps its own motion cover budget next to ArtworkLimits"
