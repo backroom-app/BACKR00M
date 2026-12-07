@@ -28,7 +28,7 @@ struct LocalAlbum: Identifiable, Equatable, Sendable {
     }
 }
 
-enum ArtistCredits {
+extension ArtistCredits {
     private static let known = Locked<Set<String>>([])
 
     private static func names(in tracks: [MediaItem]) -> Set<String> {
@@ -51,30 +51,13 @@ enum ArtistCredits {
         known.set(names(in: tracks))
     }
 
-    static func primary(_ credit: String, known override: Set<String>? = nil) -> String {
-        let trimmed = credit.trimmingCharacters(in: .whitespacesAndNewlines)
-        let parts = trimmed.components(separatedBy: ", ")
-        guard parts.count > 1 else { return trimmed }
-        let names = override ?? known.current
-        for n in stride(from: parts.count - 1, through: 1, by: -1) {
-            let head = parts[..<n].joined(separator: ", ")
-            if names.contains(head.tagFolded) { return head }
-        }
-        return trimmed
+    static func primary(_ credit: String) -> String {
+        primary(credit, known: known.current)
     }
 
-    static func names(_ credit: String, known override: Set<String>? = nil) -> [String] {
-        var names: [String] = []
-        var rest = credit.trimmingCharacters(in: .whitespacesAndNewlines)
-        while !rest.isEmpty {
-            let head = primary(rest, known: override)
-            names.append(head)
-            if head == rest { break }
-            rest = String(rest.dropFirst(head.count + 2)).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return names
+    static func names(_ credit: String) -> [String] {
+        names(credit, known: known.current)
     }
-
 }
 
 extension MediaItem {
