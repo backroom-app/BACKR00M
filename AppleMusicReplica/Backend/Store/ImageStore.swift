@@ -285,6 +285,11 @@ extension ImageStore {
         return thumbnail(source, maxPixel: maxPixel)
     }
 
+    static func canDecode(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
+        return isWithinCeiling(source)
+    }
+
     static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
         return pixelSize(source)
