@@ -25,6 +25,16 @@ final class DownloadRepairTests: XCTestCase {
         XCTAssertEqual(out[scannedURL.path]?.item.albumTitle, "Album")
     }
 
+    func testOneDownloadSwapsTheStreamRowForTheFileRowInOneWrite() {
+        let streamed = stream("a")
+        let entries = [streamed.id: DatabaseStore.StoredEntry(modified: 0, item: streamed, version: DatabaseStore.databaseVersion)]
+        let out = OfflineDownloadManager.applyingBatchWrites(to: entries, repairs: [repair("a", path: "/private/var" + tail)],
+                                                             retiredIDs: [streamed.id], isCancelled: { _ in false })
+        XCTAssertEqual(Array(out.keys), ["/private/var" + tail])
+        XCTAssertEqual(out["/private/var" + tail]?.item.albumTitle, "Album")
+        XCTAssertEqual(out["/private/var" + tail]?.item.source.isLocalFile, true)
+    }
+
     func testASongDeletedDuringItsDownloadGetsNoRow() {
         let out = OfflineDownloadManager.applyingBatchWrites(
             to: [:], repairs: [repair("kept", path: "/private/var/kept.m4a"), repair("deleted", path: "/private/var/deleted.m4a")],
