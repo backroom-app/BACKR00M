@@ -1,0 +1,8 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T05:31:11Z
+head: adf08a03e7065d1c8f0b5d38d4a210b055640ddf
+exit: 1
+failure:
+FAIL ArtworkDownload counts a download the caller cancelled as a failure worth another try
+FAIL a download the caller cancelled halfway is refused, not a failure worth another try: got failed, expected refused
+FAIL a download the caller cancelled before any answer is refused, not a failure worth another try: got failed, expected refused
