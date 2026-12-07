@@ -103,7 +103,9 @@ need "$remembered" 'refusals.put(true, for: key)' "a motion cover refused for it
 need "$remembered" 'noMotion[key] = Date()' "a motion cover that could not be fetched is not remembered"
 missed=$(body recentlyMissed $motion)
 need "$missed" 'ArtworkLimits.motionMissSeconds' "a missing motion cover is remembered for no set time"
-need "$missed" 'await refusals.restore(key)' "a refusal saved in an earlier launch is not read back"
+need "$missed" 'if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }' "a refusal saved in an earlier launch is not read back, or a lookup with no refusal in memory reads the disk again for the same key every time"
+never "$missed" 'await refusals.restore(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
+need "$remembered" 'notRefused.remove(key)' "a refusal recorded after its key was read from disk is not read back once memory drops it"
 need "$(cat $motion)" 'isFresh: { _, age in age < ArtworkLimits.motionRefusalSeconds }' "a motion cover refused for its size is remembered for no set time"
 shared=$(body sharedSave $motion)
 need "$shared" 'if let shared = running[name] {' "a second download of the same motion cover starts while the first one runs"

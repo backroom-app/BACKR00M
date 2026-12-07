@@ -1,0 +1,8 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T14:20:14Z
+head: e55464b92c7d17b9f1014ad95504046ff0943eff
+exit: 1
+failure:
+FAIL a refusal saved in an earlier launch is not read back, or a lookup with no refusal in memory reads the disk again for the same key every time
+FAIL a lookup with no refusal in memory reads the disk again for the same key every time
+FAIL a refusal recorded after its key was read from disk is not read back once memory drops it
