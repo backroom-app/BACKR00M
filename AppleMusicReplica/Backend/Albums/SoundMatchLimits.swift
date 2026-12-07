@@ -18,4 +18,9 @@ enum SoundMatchLimits {
     static func shouldTry(after tries: Int) -> Bool {
         tries < mostTries
     }
+
+    static func lengthsTooFarApart(_ a: Double, _ b: Double) -> Bool {
+        guard a.isFinite, b.isFinite else { return false }
+        return abs(a - b) > 3
+    }
 }
