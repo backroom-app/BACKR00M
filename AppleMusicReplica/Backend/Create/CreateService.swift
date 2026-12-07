@@ -94,6 +94,7 @@ final class CreateService: ObservableObject {
         didSet {
             sessionChanges += 1
             persistSession()
+            if isMainAccount, oldValue == nil, session != nil { Task { await Lantern.refresh() } }
         }
     }
 
@@ -130,11 +131,14 @@ final class CreateService: ObservableObject {
 
     private let key: Keys
     private let http: URLSession
+    private let isMainAccount: Bool
 
     init(keychainPrefix: String = "create.", protocolClasses: [AnyClass] = []) {
         http = Self.ownSession(protocolClasses: protocolClasses)
         key = Keys(prefix: keychainPrefix)
-        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye],
+        isMainAccount = keychainPrefix == "create."
+        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye]
+                                      + Lantern.leftoverAccounts,
                                       unless: KeychainStore.installMarker)
         KeychainStore.moveFileValueToKeychain(account: key.session)
         KeychainStore.moveFileValueToKeychain(account: key.email)
@@ -285,6 +289,7 @@ final class CreateService: ObservableObject {
             goodbyes = Array((goodbyes + [Goodbye(session: ended, everywhere: everywhere)]).suffix(Self.goodbyesKept))
         }
         session = nil
+        if isMainAccount { Lantern.forget() }
         Task { await self.endServerSessions() }
         if purge { purgeLocalCreateData() }
     }
@@ -559,6 +564,29 @@ final class CreateService: ObservableObject {
         } catch let error as APIError where error.status == 409 {
             throw APIError(message: "The upload didn't match the file size. Please try again.", status: 409)
         }
+    }
+
+    func lanternPass(device: String) async throws -> String? {
+        let data = try await call("functions/v1/lantern", body: ["dev": device])
+        return try Self.lanternReply(data)
+    }
+
+    func lanternClaim(jws: String, device: String) async throws -> String? {
+        let data = try await call("functions/v1/lantern-claim", body: ["jws": jws, "dev": device])
+        return try Self.lanternReply(data)
+    }
+
+    private nonisolated static func lanternReply(_ data: Data) throws -> String? {
+        struct Reply: Decodable {
+            let pass: String?
+
+            enum Keys: String, CodingKey { case pass }
+
+            init(from decoder: Decoder) throws {
+                pass = try decoder.container(keyedBy: Keys.self).decode(String?.self, forKey: .pass)
+            }
+        }
+        return try JSONDecoder().decode(Reply.self, from: data).pass
     }
 
     func playURL(trackID: String) async throws -> URL {
