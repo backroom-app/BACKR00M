@@ -1,0 +1,8 @@
+test: scripts/tests/network-path-builds.test.sh
+time: 2026-12-07T13:23:13Z
+head: 298f070b5dfcdc044396499633f8ca311feae6e4
+exit: 1
+failure:
+FAIL the network path watcher (Wi-Fi, Low Data Mode, online) does not compile:
+/tmp/tmp.szb3LjeHjW/NetworkPath.swift:15:25: error: value of type 'Bool' has no member 'set'
+   |                         `- error: value of type 'Bool' has no member 'set'

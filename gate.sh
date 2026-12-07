@@ -119,6 +119,7 @@ scripts/tests/artwork-limits.test.sh || exit 1
 scripts/tests/play-history.test.sh || exit 1
 scripts/tests/artwork-download.test.sh || exit 1
 scripts/tests/motion-cover.test.sh || exit 1
+scripts/tests/network-path-builds.test.sh || exit 1
 scripts/artwork-download-one-path.sh || exit 1
 scripts/tests/artwork-download-one-path.test.sh || exit 1
 scripts/tests/safe-log.test.sh || exit 1
