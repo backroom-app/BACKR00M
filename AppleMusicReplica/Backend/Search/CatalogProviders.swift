@@ -186,11 +186,13 @@ enum AppleArtistPageFetch {
         let t0 = CFAbsoluteTimeGetCurrent()
         defer { amrTimingLog("artist page fetch total \(elapsed(since: t0))ms") }
         async let web = timed("artist apple web") { await Self.html(artistID: artistID) }
-        async let moduleBio = timed("artist module bio") { await ModuleRegistry.shared.artistBio(artistName) }
         async let facts = timed("artist facts") { await AppleSearchSuggestions.shared.artistFacts(artistID: artistID) }
+        let moduleBio: @Sendable () async -> String? = {
+            await timed("artist module bio") { await ModuleRegistry.shared.artistBio(artistName) }
+        }
         var page = AppleArtistPage()
         guard let html = await web else {
-            page.bio = await moduleBio
+            page.bio = await moduleBio()
             let artistFacts = await facts
             page.bornDate = artistFacts.born
             page.origin = artistFacts.from
@@ -213,7 +215,7 @@ enum AppleArtistPageFetch {
         amrTimingLog("artist apple parse \(elapsed(since: parseStart))ms \(html.utf8.count / 1024)KB appleBio=\(appleBio != nil)")
         page.bio = appleBio
         parsed(page)
-        if appleBio == nil { page.bio = await moduleBio }
+        if appleBio == nil { page.bio = await moduleBio() }
         let artistFacts = await facts
         page.bornDate = artistFacts.born
         page.origin = artistFacts.from
