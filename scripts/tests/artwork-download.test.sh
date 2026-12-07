@@ -1,0 +1,48 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+app=$PWD/AppleMusicReplica
+fail=0
+body() {
+  [[ -f $2 ]] || return 0
+  awk -v name="$1" '
+    $0 ~ "func " name "\\(" { copying = 1 }
+    copying { print }
+    copying && /^    }$/ { exit }
+  ' $2
+}
+need() {
+  print -r -- "$1" | grep -qF -- "$2" || { print -r -- "FAIL $3"; fail=1 }
+}
+never() {
+  print -r -- "$1" | grep -qF -- "$2" && { print -r -- "FAIL $3"; fail=1 }
+}
+images=$app/Backend/Store/ImageStore.swift
+store=$app/Backend/Artwork/ArtworkStore.swift
+motion=$app/Backend/Artwork/AnimatedArtworkService.swift
+remote=$(body fetchRemote $images)
+need "$remote" 'ArtworkDownload.data(for: request ?? URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "ImageStore.fetchRemote downloads a cover with no byte limit"
+never "$remote" 'URLSession' "ImageStore.fetchRemote downloads around the capped download"
+art=$(body fetchRemoteArtwork $store)
+need "$art" 'ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork"
+never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
+fetch=$(body fetch $motion)
+need "$fetch" 'ArtworkDownload.data(for: URLRequest(url: url), limit: limit)' "AnimatedArtworkService.fetch downloads with no byte limit"
+never "$fetch" 'URLSession' "AnimatedArtworkService.fetch downloads around the capped download"
+need "$(body movieData $motion)" 'fetch(remote, limit: ArtworkLimits.motionBytes)' "a motion cover video downloads with no byte limit"
+variants=$(body bestVariant $motion)
+need "$variants" 'fetch(master, limit: ArtworkLimits.playlistBytes)' "the motion cover's main playlist downloads with no byte limit"
+need "$variants" 'ArtworkLimits.playlistAddress(lines[index + 1], relativeTo: master)' "the motion cover's variant lines accept file and other non-web addresses"
+pieces=$(body download $motion)
+need "$pieces" 'fetch(variant.url, limit: ArtworkLimits.playlistBytes)' "the motion cover's variant playlist downloads with no byte limit"
+need "$pieces" 'ArtworkLimits.playlistAddress(map, relativeTo: variant.url)' "the motion cover's map line accepts file and other non-web addresses"
+need "$pieces" 'ArtworkLimits.playlistAddress(line, relativeTo: variant.url)' "the motion cover's piece lines accept file and other non-web addresses"
+need "$pieces" 'fetch(file, limit: ArtworkLimits.motionBytes - movie.count)' "a motion cover's pieces download past the movie's byte limit"
+loose=$(grep -nF 'relativeTo:' $motion | grep -vF 'ArtworkLimits.playlistAddress(')
+[[ -z $loose ]] || { print -r -- "FAIL AnimatedArtworkService resolves a playlist line outside ArtworkLimits.playlistAddress:"; print -r -- "$loose"; fail=1 }
+out=$tmpdir/artwork-download-test
+if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-download/main.swift >$tmpdir/build.log 2>&1; then
+  echo "FAIL the artwork download test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
+fi
+SWIFT_BACKTRACE=enable=no "$out" || fail=1
+exit $fail
