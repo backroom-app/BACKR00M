@@ -233,7 +233,7 @@ enum ArtworkStore {
                     var url = entries[path]!.item.artworkURL
                     var fresh = false
                     if let legacy = url, !isSlotArtworkFile(legacy),
-                       !legacy.isFileURL || AddressCheck.isFile(legacy, inside: artworkFolder),
+                       AddressCheck.isFile(legacy, inside: artworkFolder),
                        let data = try? Data(contentsOf: legacy) {
                         url = storeSlotArtwork(data: data, key: albumKey, disc: disc)
                         fresh = true
@@ -278,6 +278,7 @@ enum ArtworkStore {
 
                 for path in paths {
                     var entry = entries[path]!
+                    if targetURL == nil, entry.item.artworkURL?.isFileURL == false { continue }
                     let origin = origins[path] ?? entry.originalCover
                     guard entry.item.artworkURL != targetURL || entry.originalCover != origin else { continue }
                     entry.originalCover = origin
