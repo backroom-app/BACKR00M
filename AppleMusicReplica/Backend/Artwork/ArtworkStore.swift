@@ -108,9 +108,17 @@ enum ArtworkStore {
         return file
     }
 
+    private static let liveArtworkFolderPath = DatabaseStore.canonicalLocalPath(artworkFolder.path)
+
+    static func isDirectlyInArtworkFolder(_ path: String) -> Bool {
+        guard let slash = path.lastIndex(of: "/") else { return false }
+        return DatabaseStore.canonicalLocalPath(String(path[..<slash])) == liveArtworkFolderPath
+    }
+
     static func rebasedArtworkURL(_ url: URL?) -> URL? {
         guard let url else { return nil }
         guard url.isFileURL else { return url }
+        if isDirectlyInArtworkFolder(url.path) { return url }
         if FileManager.default.fileExists(atPath: url.path) { return url }
         let name = url.lastPathComponent
         guard !name.isEmpty else { return nil }
