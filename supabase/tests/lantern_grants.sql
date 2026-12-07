@@ -13,6 +13,7 @@ declare
   gp uuid := gen_random_uuid();
   gq uuid := gen_random_uuid();
   gsb uuid := gen_random_uuid();
+  g10 uuid := gen_random_uuid();
   gb bigint := 1073741824;
   res text;
   st record;
@@ -26,7 +27,7 @@ declare
   passed text[] := '{}';
 begin
   insert into auth.users (id, email, aud, role, email_confirmed_at)
-    select x, x || '@rules.invalid', 'authenticated', 'authenticated', now() from unnest(array[g1, g2, g3now, g3lapse, g3old, gl, gr, ga, g4, g1b, gp, gq, gsb]) x;
+    select x, x || '@rules.invalid', 'authenticated', 'authenticated', now() from unnest(array[g1, g2, g3now, g3lapse, g3old, gl, gr, ga, g4, g1b, gp, gq, gsb, g10]) x;
   alter table public.tracks disable trigger tracks_limit_per_hour;
   foreach u in array array[g3now, g3lapse, g3old] loop
     insert into public.drops (owner, title) values (u, 'G') returning id into dr;
@@ -217,6 +218,9 @@ begin
     'select public.set_grant(''' || ga || ''', ''free'', null, null)',
     'select public.set_grant(''' || ga || ''', ''pro'', null, null)',
     'select public.set_grant(''' || ga || ''', ''pro'', now() - interval ''1 day'', null)',
+    'select public.set_grant(''' || ga || ''', ''pro'', ''infinity'', null)',
+    'select public.set_grant(''' || ga || ''', ''pro'', ''9999-12-31'', null)',
+    'select public.set_grant(''' || ga || ''', ''pro'', now() + interval ''10 years 1 day'', null)',
     'select public.set_grant(''' || ga || ''', ''lifetime'', now() + interval ''1 day'', null)',
     'select public.set_grant(''' || ga || ''', ''pro'', now() + interval ''1 day'', 0)',
     'select public.set_grant(null, ''pro'', now() + interval ''1 day'', null)',
@@ -234,8 +238,11 @@ begin
   end loop;
   select * into st from public.lantern_state(ga);
   if st.tier <> 'pro' or st.until <> now() + interval '30 days' then raise exception 'FAIL: a refused end_grant changed a bought plan'; end if;
+  perform public.set_grant(g10, 'pro', now() + interval '10 years', null);
+  select * into st from public.lantern_state(g10);
+  if st.tier <> 'pro' or st.until <> now() + interval '10 years' then raise exception 'FAIL: a 10-year grant reads %', row_to_json(st); end if;
   execute 'reset role';
-  passed := array_append(passed, 'grants are only pro with a future end or lifetime with none; end_grant ends only a grant, with now or lapse'::text);
+  passed := array_append(passed, 'grants are only pro with an end in the next 10 years (never infinity or year 9999) or lifetime with none; end_grant ends only a grant, with now or lapse'::text);
 
   foreach fn in array array['public.set_grant(uuid,text,timestamptz,bigint)', 'public.end_grant(uuid,text)'] loop
     if has_function_privilege('authenticated', fn, 'EXECUTE') or has_function_privilege('anon', fn, 'EXECUTE') then
