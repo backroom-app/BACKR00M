@@ -27,6 +27,7 @@ art=$(body fetchRemoteArtwork $store)
 need "$art" 'ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)' "ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork, or can't tell why a download failed"
 need "$art" 'request.timeoutInterval = ArtworkLimits.coverTimeout' "a cover address that never answers holds a Library cover download for a minute on every try"
 need "$art" 'guard outcome.isWorthRetrying else { return nil }' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
+need "$art" 'if let data = outcome.data { return data.isEmpty ? nil : ImageStore.savableCover(data) }' "a cover saved from a web address (a module add, a song download) is written without the pixel size check"
 never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
 download=$app/Backend/Artwork/ArtworkDownload.swift
 facts=$app/Backend/Search/AlbumFactsStore.swift
@@ -36,7 +37,7 @@ never "$saved" 'UIImage(data:' "AlbumFactsStore checks a downloaded album cover 
 never "$(cat $facts)" 'maxCoverBytes' "AlbumFactsStore keeps its own cover byte limit next to ArtworkLimits"
 logo=$(body fetchPNG $app/Backend/Search/SearchProvider.swift)
 need "$logo" 'ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "an artist logo downloads with no size limit"
-need "$logo" 'ImageStore.canDecode(data)' "an artist logo is saved without checking its pixel size"
+need "$logo" 'guard let data = ImageStore.savableCover(await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)) else {' "an artist logo is saved from the web without the same size and pixel check as covers"
 never "$logo" 'URLSession' "an artist logo downloads around the capped download"
 never "$logo" 'UIImage(data:' "an artist logo is checked with a full-size decode"
 need "$(body canDecode $images)" 'isWithinCeiling(source)' "ImageStore.canDecode accepts a picture over the pixel ceiling"
