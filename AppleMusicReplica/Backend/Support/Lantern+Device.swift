@@ -100,7 +100,13 @@ extension Lantern {
         KeychainStore.rawSave(token, account: Account.pass)
         KeychainStore.rawSave(String(Int64(max(pass.issued, newest))), account: Account.newest)
         let boot = sinceBoot(), booted = bootTime()
-        save((fresh ? Mark(time: 0, boot: nil) : storedMark()).raised(to: pass.issued, boot: boot, booted: booted))
+        guard fresh else {
+            let mark = storedMark()
+            _ = heardThisBoot(mark: mark, boot: boot, booted: booted)
+            save(mark.raised(to: pass.issued, boot: boot, booted: booted))
+            return
+        }
+        save(Mark(time: 0, boot: nil).raised(to: pass.issued, boot: boot, booted: booted))
         KeychainStore.rawSave(Mark(time: pass.issued, boot: boot, booted: booted).saved, account: Account.heard)
     }
 
