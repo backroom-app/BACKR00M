@@ -33,6 +33,7 @@ final class SearchService: ObservableObject {
     }
 
     @Published private(set) var suggestions: [String] = []
+    @Published private(set) var settledQuery: String?
 
     private var suggestionsArePosed = false
 
@@ -82,6 +83,7 @@ final class SearchService: ObservableObject {
         var ranking = AppleSearchRanking.Order()
         var albums: [OnlineAlbum]?
         var ranked: [AppleSearchRanking.CatalogItem] = []
+        var finished = false
 
         func filling(from saved: SearchSnapshot?) -> SearchSnapshot {
             guard let saved else { return self }
@@ -102,7 +104,7 @@ final class SearchService: ObservableObject {
         name: "SearchResults",
         version: 1,
         memoryLimit: 20,
-        isFresh: { _, _ in true },
+        isFresh: { snapshot, age in SearchRepeat.reuses(finished: snapshot.finished, age: age) },
         shouldSave: { _ in false }
     ))
     private var searchTask: Task<Void, Never>?
@@ -122,6 +124,7 @@ final class SearchService: ObservableObject {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard repeatGuard.begin(query) else { return }
         searchTask?.cancel()
+        settledQuery = nil
 
         guard query.count >= SearchQuery.minimumLength else {
             sections = []
@@ -136,15 +139,24 @@ final class SearchService: ObservableObject {
         }
         self.albums = []
         songAlbums = [:]
-        let saved = searches.cached(query).value
+        let cached = searches.cached(query)
+        let saved = cached.value
         if let saved { paint(saved, query: query) }
         isShowingCached = false
+        if case .fresh = cached {
+            isSearching = false
+            settledQuery = query
+            repeatGuard.finish(query, answered: true)
+            searchTask = Task { [weak self] in await self?.showSuggestions(for: query) }
+            return
+        }
         isSearching = true
 
         searchTask = Task { [weak self] in
             guard let self else { return }
             try? await Task.sleep(nanoseconds: 200_000_000)
             guard !Task.isCancelled else { return }
+            self.settledQuery = query
 
             let appleTask = Task { await Self.appleRanked(query) }
             defer { appleTask.cancel() }
@@ -194,6 +206,7 @@ final class SearchService: ObservableObject {
 
             var full = SearchSnapshot(results: fresh, ranking: ranking, ranked: appleSnapshot.items).filling(from: saved)
             let usedSaved = full.results.keys.contains { fresh[$0] == nil }
+            let complete = !usedSaved && !appleSnapshot.isEmpty && outcomes.allSatisfy { $0.hits != nil }
             let searched = full.results[.itunes] ?? []
             func ordered(_ order: AppleSearchRanking.Order) -> [MediaItem]? {
                 rankedAll.isEmpty ? nil : Self.demoteVariants(Self.appleFirst(rankedAll, searched),
@@ -222,12 +235,17 @@ final class SearchService: ObservableObject {
 
             let spotify = await spotifyOrder
             lap("spotify")
-            if !spotify.isEmpty, !Task.isCancelled {
-                full.ranking = appleSnapshot.order.preferring(spotify)
-                if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
-                self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
+            if !Task.isCancelled {
+                full.finished = complete && albums != nil
+                if !spotify.isEmpty {
+                    full.ranking = appleSnapshot.order.preferring(spotify)
+                    if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
+                    self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
+                } else {
+                    self.searches.put(full, for: query)
+                }
+                self.repeatGuard.finish(query, answered: answered)
             }
-            if !Task.isCancelled { self.repeatGuard.finish(query, answered: answered) }
 
             await strip
         }
