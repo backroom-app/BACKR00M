@@ -1,0 +1,19 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T11:47:30Z
+head: 9d4b23d477ad17135baeb6fb9a2ff29f95cf2aac
+exit: 1
+failure:
+FAIL the guard missed a session call after a web address inside a string interpolation (the // is not a comment)
+FAIL the guard missed a session call after // in a string inside an interpolation
+FAIL the guard missed a session call after // in a raw string
+FAIL the guard missed a session task after // in a raw string
+FAIL the guard missed a session call split after .data( and a comment, on a line with a web address inside an interpolation
+FAIL the guard missed the from: line of a session call split on a line with a web address inside an interpolation
+FAIL the guard missed a session call split after .data( and a /* */ comment
+FAIL the guard missed the for: line of a session call split after .data( and a /* */ comment
+FAIL the guard missed a session call with a /* */ comment between .data( and for:
+FAIL the guard missed the for: line of a session call split by a comment-only line
+FAIL the guard missed the for: line of a session call split by a /* */ comment over two lines
+FAIL the guard missed a session call split after .data( on the line that ends a multi-line string
+FAIL the guard missed the for: line of a session call split on the line that ends a multi-line string
+FAIL the guard missed a session task with a /* */ comment before its parenthesis
