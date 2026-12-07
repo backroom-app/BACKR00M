@@ -94,27 +94,53 @@ enum SocialFriends {
 
     static func searchPath(for text: String, me: String) -> String? {
         let typed = cleaned(text)
-        guard typed.count >= 2 else { return nil }
+        guard typed.count >= 2, let me = checkedID(me) else { return nil }
         let pattern = "\"*\(typed)*\""
         let filter = "(handle.ilike.\(pattern),display_name.ilike.\(pattern))"
-        var parts = URLComponents()
-        parts.queryItems = [
+        return path("profiles", [
             URLQueryItem(name: "select", value: fields),
             URLQueryItem(name: "or", value: filter),
             URLQueryItem(name: "id", value: "neq.\(me)"),
             URLQueryItem(name: "limit", value: String(searchLimit)),
-        ]
+        ])
+    }
+
+    static func checkedID(_ text: String) -> String? {
+        UUID(uuidString: text)?.uuidString.lowercased()
+    }
+
+    private static func path(_ table: String, _ items: [URLQueryItem]) -> String? {
+        var parts = URLComponents()
+        parts.queryItems = items
         guard let query = parts.plusSafeQuery else { return nil }
-        return "rest/v1/profiles?" + query
+        return "rest/v1/\(table)?" + query
     }
 
     static func profilesPath(ids: [String]) -> String? {
-        guard !ids.isEmpty else { return nil }
-        return "rest/v1/profiles?select=\(fields)&id=in.(\(ids.joined(separator: ",")))"
+        let kept = ids.compactMap(checkedID)
+        guard !kept.isEmpty else { return nil }
+        return path("profiles", [
+            URLQueryItem(name: "select", value: fields),
+            URLQueryItem(name: "id", value: "in.(\(kept.joined(separator: ",")))"),
+        ])
     }
 
-    static func profilePath(id: String) -> String {
-        "rest/v1/profiles?select=\(fields)&id=eq.\(id)"
+    static func profilePath(id: String) -> String? {
+        guard let id = checkedID(id) else { return nil }
+        return path("profiles", [URLQueryItem(name: "select", value: fields), URLQueryItem(name: "id", value: "eq.\(id)")])
+    }
+
+    static func ownRowPath(_ table: String, column: String, me: String) -> String? {
+        guard let me = checkedID(me) else { return nil }
+        return path(table, [URLQueryItem(name: column, value: "eq.\(me)")])
+    }
+
+    static func acceptPath(from requester: String, me: String) -> String? {
+        guard let requester = checkedID(requester), let me = checkedID(me) else { return nil }
+        return path("friendships", [
+            URLQueryItem(name: "requester", value: "eq.\(requester)"),
+            URLQueryItem(name: "addressee", value: "eq.\(me)"),
+        ])
     }
 
     static func profileChange(song: Song?, favorites: [Song]) -> [String: Any] {
@@ -122,8 +148,10 @@ enum SocialFriends {
         return ["profile_song": song.map(row) ?? NSNull(), "favorites": favorites.prefix(4).map(row)]
     }
 
-    static func pairPath(me: String, other: String) -> String {
-        "rest/v1/friendships?or=(and(requester.eq.\(me),addressee.eq.\(other)),and(requester.eq.\(other),addressee.eq.\(me)))"
+    static func pairPath(me: String, other: String) -> String? {
+        guard let me = checkedID(me), let other = checkedID(other) else { return nil }
+        let pair = "(and(requester.eq.\(me),addressee.eq.\(other)),and(requester.eq.\(other),addressee.eq.\(me)))"
+        return path("friendships", [URLQueryItem(name: "or", value: pair)])
     }
 
     static func state(of other: String, me: String, in rows: [Friendship]) -> State {
@@ -145,7 +173,7 @@ enum SocialFriends {
         body += String(repeating: "=", count: (4 - body.count % 4) % 4)
         guard let data = Data(base64Encoded: body),
               let claims = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        return claims["sub"] as? String
+        return (claims["sub"] as? String).flatMap(checkedID)
     }
 }
 
