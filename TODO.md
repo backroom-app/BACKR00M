@@ -157,7 +157,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## App Store (paid Apple account: do last)
 - [ ] Sign in with Apple, submit, privacy link.
-- [ ] Release still ships the temporary crash capture.
+- [x] Release does not ship the crash capture: amrInstallCrashHandler is empty outside Debug (checked Dec 7). Remove the Debug capture before release if it is no longer wanted.
 - [ ] {{EFFECTIVE_DATE}} in the legal files, at release.
 - [ ] (?) Mature-content answers for the age rating.
 - [ ] Social phone alerts (reactions, friend requests, recap) through Apple push; the bell count is in-app only until then (owner, Nov 30).
