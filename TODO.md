@@ -17,7 +17,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Stripe dashboard: add checkout.session.async_payment_succeeded to the webhook's events.
 - [ ] (?) Supabase settings: "Confirm email" on (anyone can now pre-register someone else's address with a password and later share that account); check the redirect allowlist; keep social_private out of the exposed schemas; plan email links with PKCE (tokens now arrive in the backroom:// link).
 - [ ] (?) Supabase MCP in .mcp.json can write and deploy on the live project while agents read rows any user writes: make it read-only except when applying migrations?
-- [ ] (?) The app's "no" reaction stamp has no value the server accepts yet: pick one.
+- [ ] (?) When reactions go to the server, the "no" stamp needs a value in the server's reaction list (20261207120300); the seven emoji stamps are there.
 - [ ] (?) Share links: sign-play gives a one-hour play address and never checks allow_download. Shorter address for no-download links?
 - [ ] (?) School charts: one person's plays can put any song at the top. Per-person cap or a minimum number of listeners?
 - [ ] Taken-down tracks keep their audio file in R2.
