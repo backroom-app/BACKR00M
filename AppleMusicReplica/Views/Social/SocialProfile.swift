@@ -234,6 +234,7 @@ enum SocialGhost: String, CaseIterable, Identifiable {
 @MainActor
 enum SocialListening {
     private static var watch: AnyCancellable?
+    private static var accountWatch: AnyCancellable?
 
     static func start() {
         guard watch == nil else { return }
@@ -241,6 +242,10 @@ enum SocialListening {
             .compactMap { $0 }
             .removeDuplicates { $0.id == $1.id }
             .sink { track in share(title: track.title, artist: track.artistName) }
+        accountWatch = CreateService.shared.$session
+            .map { $0.flatMap { SocialFriends.userID(fromAccessToken: $0.accessToken) } }
+            .removeDuplicates()
+            .sink { SocialSettingsSync.accountChanged(to: $0) }
     }
 
     static var ghostOn: Bool {
