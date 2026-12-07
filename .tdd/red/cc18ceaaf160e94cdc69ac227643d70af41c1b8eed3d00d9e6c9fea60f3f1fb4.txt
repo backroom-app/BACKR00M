@@ -1,0 +1,11 @@
+test: scripts/tests/email-code.test.sh
+time: 2026-12-07T05:08:28Z
+head: 82d020c196ae849471c3d3898d02d74d407e9de1
+exit: 1
+failure:
+FAIL the code sheet keeps, shows or sends only 6 digits; Supabase codes can be 6 to 10
+FAIL the code sheet does not use EmailCode.digits(in:
+FAIL the code sheet does not use EmailCode.submits(from:
+FAIL the code sheet does not use EmailCode.boxes(for:
+FAIL the code sheet does not use EmailCode.canSubmit(
+FAIL no EmailCode helper at Backend/Create/EmailCode.swift

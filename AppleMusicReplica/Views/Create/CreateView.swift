@@ -244,7 +244,7 @@ private struct CreateSignInView: View {
     }
 }
 
-/// The 6-digit code: boxes over the system number pad (one-time-code
+/// The email code (6 to 10 digits): boxes over the system number pad (one-time-code
 /// content type, so iOS offers the code from Mail/Messages above the keys).
 private struct CodeSheet: View {
     let email: String
@@ -256,6 +256,7 @@ private struct CodeSheet: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        let shown = EmailCode.digits(in: code)
         VStack(spacing: 16) {
             Text("Enter Code").font(.largeTitle.bold())
             Text("Sent to \(email)").font(.subheadline).foregroundStyle(.secondary)
@@ -265,14 +266,14 @@ private struct CodeSheet: View {
                     .textContentType(.oneTimeCode)
                     .focused($focused)
                     .opacity(0.02)
-                    .onChange(of: code) { _, new in
-                        let digits = String(new.compactMap(\.wholeNumberValue).filter { $0 < 10 }.map { String($0) }.joined().prefix(6))
+                    .onChange(of: code) { old, new in
+                        let digits = EmailCode.digits(in: new)
                         if digits != new { code = digits }
-                        if digits.count == 6 { onCode(digits); code = "" }
+                        if EmailCode.submits(from: old, to: new) { send(digits) }
                     }
                 HStack(spacing: 8) {
-                    ForEach(0..<6, id: \.self) { i in
-                        let chars = Array(code)
+                    ForEach(0..<EmailCode.boxes(for: shown), id: \.self) { i in
+                        let chars = Array(shown)
                         Text(i < chars.count ? String(chars[i]) : "")
                             .font(.title2.monospacedDigit().weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 52)
@@ -286,10 +287,15 @@ private struct CodeSheet: View {
             .contentShape(Rectangle())
             .onTapGesture { focused = true }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Code, \(code.count) of 6 digits entered")
+            .accessibilityLabel("Code, \(shown.count) digits entered")
             if let error {
                 Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
             }
+            Button { send(shown) } label: {
+                Text("Verify").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassPill)
+            .disabled(busy || !EmailCode.canSubmit(shown))
             Button(action: onChangeEmail) {
                 Text("Use a Different Email").frame(maxWidth: .infinity)
             }
@@ -298,6 +304,11 @@ private struct CodeSheet: View {
         }
         .padding(24)
         .onAppear { focused = true }
+    }
+
+    private func send(_ digits: String) {
+        onCode(digits)
+        code = ""
     }
 }
 
