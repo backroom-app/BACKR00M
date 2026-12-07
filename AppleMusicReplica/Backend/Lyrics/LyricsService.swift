@@ -171,12 +171,13 @@ enum LyricsService {
         }
         let x = bag(a), y = bag(b)
         guard !x.isEmpty, !y.isEmpty else { return 0 }
-        var rest = y
+        var rest: [String: Int] = [:]
+        for line in y { rest[line, default: 0] += 1 }
         var hit = 0
         for line in x {
-            if let i = rest.firstIndex(of: line) {
+            if let left = rest[line], left > 0 {
                 hit += 1
-                rest.remove(at: i)
+                rest[line] = left - 1
             }
         }
         return Double(hit) / Double(max(x.count, y.count))
