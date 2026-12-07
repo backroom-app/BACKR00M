@@ -26,5 +26,10 @@ if ! swiftc -swift-version 6 -o "$out" $app/Backend/Models/MusicModels.swift $ap
      scripts/tests/lyric-file-read/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the lyric file read test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi
+puts=$(grep -c 'embeddedLines\.put(' $service)
+guarded=$(grep -c 'canKeep(cancelled: Task\.isCancelled) { embeddedLines\.put(' $service)
+if [[ $puts -eq 0 || $puts -ne $guarded ]]; then
+  print -r -- "FAIL lyric search keeps a tag answer without checking that the read finished and the build was not cancelled"; exit 1
+fi
 mkdir -p $tmpdir/songs
 "$out" $tmpdir/songs
