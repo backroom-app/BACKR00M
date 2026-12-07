@@ -11,6 +11,9 @@ let token = Product.PurchaseOption.appAccountToken(UUID())
 let current = Transaction.currentEntitlements
 let result = try await product.purchase(options: [token])
 let outcome: Product.PurchaseResult? = nil
+for await intent in PurchaseIntent.intents { _ = intent }
+let when = transaction.purchaseDate
+let first = transaction.originalPurchaseDate
 EOF
 cat > $app/Backend/Support/Lantern.swift <<'EOF'
 let key = try? Curve25519.Signing.PublicKey(rawRepresentation: Data())
@@ -18,6 +21,7 @@ let account = "lantern.a"
 EOF
 print -r -- 'let path = "functions/v1/lantern-claim"' > $app/Backend/Create/CreateService.swift
 cat > $app/Views/Good.swift <<'EOF'
+func check() {
 let on = Lantern.allows(.extras)
 if Lantern.allows(.extras) { show() }
 guard Lantern.allows(.extras) else { return }
@@ -30,6 +34,25 @@ let home = URL(string: "https://example.com/a") // paid
 let edge = frontier
 let label = "Done" + Lantern.name + "Open"
 let quoted = "say \"hi\" to the band"
+}
+struct Extras {
+    static var canExport: Bool { Lantern.allows(.extras) }
+    var on: Bool { Lantern.allows(.extras) }
+    var asked: Bool {
+        Lantern.allows(.extras)
+    }
+    func save(url: URL, data: Data) throws {
+        let on = Lantern.allows(.extras)
+        if on { try data.write(to: url) }
+        FileDefaults.shared.set(other, forKey: "amr.other.v1")
+    }
+}
+let earbuds = "AirPods Pro"
+let codec = "ProRes 422"
+let screen = "ProMotion"
+let note = """
+plain words, a project and its progress
+"""
 EOF
 print -r -- 'let premium = "Apple port"' > $app/Views/MCUI/Port.swift
 print -r -- 'let isPaid = true' > $app/Views/Settings/Chroma/Port.swift
@@ -41,7 +64,7 @@ bad() {
   local file=$1 text=$2 what=$3
   mkdir -p ${file:h}
   print -r -- "$text" > $file
-  run >/dev/null && { print -r -- "FAIL not caught: $what"; fail=1 }
+  run | grep -qF -- "${file#$t/}:" || { print -r -- "FAIL not caught: $what"; fail=1 }
   rm -f $file
 }
 
@@ -109,6 +132,30 @@ bad $app/Views/Bad.swift 'let path = "functions/v1/" + "lantern-claim"' "a Lante
 bad $app/Views/Bad.swift 'let fn = "LANTERN-claim"' "a Lantern function name in capitals"
 bad $app/Views/Bad.swift 'let path = "functions/v1/" + "lantern"' "the pass function name built from pieces"
 bad $app/Views/Bad.swift 'let path = "a" + "b\"lantern"' "a Lantern name after an escaped quote"
+bad $app/Views/Bad.swift 'internal import StoreKit' "internal import StoreKit"
+bad $app/Views/Bad.swift 'public import StoreKit' "public import StoreKit"
+bad $app/Views/Bad.swift 'package import StoreKit' "package import StoreKit"
+bad $app/Views/Bad.swift 'private import StoreKit' "private import StoreKit"
+bad $app/Views/Bad.swift 'fileprivate import StoreKit' "fileprivate import StoreKit"
+bad $app/Views/Bad.swift '@preconcurrency internal import StoreKit' "@preconcurrency internal import StoreKit"
+bad $app/Views/Bad.swift '@_spi(Private) import StoreKit' "@_spi(Private) import StoreKit"
+bad $app/Views/Bad.swift '@_spi(Private) public import struct StoreKit.Product' "@_spi(Private) public import struct StoreKit"
+bad $app/Views/Bad.swift 'import Foundation; import StoreKit' "import StoreKit after another import on one line"
+bad $app/Views/Bad.swift 'import Foundation;import StoreKit' "import StoreKit right after a semicolon"
+bad $app/Views/Bad.swift $'let path = """\nfunctions/v1/lantern-claim\n"""' "a Lantern function name inside a multi-line string"
+bad $app/Views/Bad.swift $'let body = #"""\ncall lantern now\n"""#' "a Lantern name inside a raw multi-line string"
+bad $app/Views/Bad.swift $'let text = """\n  first line\n  then LANTERN-claim"""' "a Lantern name on the closing line of a multi-line string"
+bad $app/Views/Bad.swift $'enum Cache {\n    static var on: Bool =\n        Lantern.allows(.extras)\n}' "an allowed answer kept in a static, on the next line"
+bad $app/Views/Bad.swift $'final class Model {\n    var on = Lantern.allows(.extras)\n}' "an allowed answer kept in a stored property"
+bad $app/Views/Bad.swift $'@Observable final class Model {\n    var on: Bool =\n        Lantern.allows(.extras)\n}' "an allowed answer kept in an observable model, on the next line"
+bad $app/Views/Bad.swift $'struct Screen: View {\n    @StateObject private var model = Model(on: Lantern.allows(.extras))\n    var body: some View { Text("") }\n}' "an allowed answer passed into kept view state"
+bad $app/Views/Bad.swift $'extension Model {\n    static let on = Lantern.allows(.extras)\n}' "an allowed answer kept in a static let of an extension"
+bad $app/Views/Bad.swift 'let on = Lantern.allows(.extras)' "an allowed answer kept in a global"
+bad $app/Views/Bad.swift $'func save() {\n    let on = Lantern.allows(.extras)\n    FileDefaults.shared.set(on, forKey: "amr.extras.v1")\n}' "an allowed answer saved in settings.json one line later"
+bad $app/Views/Bad.swift $'func save(defaults: UserDefaults) {\n    let on = Lantern.allows(.extras)\n    let other = 1\n    defaults.set(on, forKey: "x")\n}' "an allowed answer saved with .set( two lines later"
+bad $app/Views/Bad.swift 'let name = "AirPods Pro Plan Pro"' "Pro next to an allowed product name"
+bad $app/Views/Bad.swift 'let purchaseDate = Date()' "purchaseDate outside Lantern"
+bad $app/Backend/Support/Lantern+Bad.swift 'let purchaseCount = 1' "purchase inside Lantern beyond the StoreKit names"
 
 [[ $fail -eq 0 ]] && echo "lantern-one-path: ok"
 exit $fail
