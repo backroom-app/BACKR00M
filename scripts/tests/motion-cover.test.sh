@@ -45,6 +45,8 @@ outcome=$(body answer $download)
 need "$outcome" 'var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
 need "$outcome" 'Answer(outcome: intake.finish(failed: true, cancelled: true)' "a motion cover read cancelled before it starts is refused for a week"
 need "$outcome" 'let reader = Reader(intake)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
+need "$(body outcome $download)" 'await answer(for: request, limit: limit, onlyTooBigRefused: onlyTooBigRefused).outcome' "ArtworkDownload.outcome drops onlyTooBigRefused on the way to answer, so a motion cover read that times out, is cancelled or gets a 4xx page is refused for a week"
+need "$outcome" 'static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool) async -> Answer {' "ArtworkDownload.answer picks onlyTooBigRefused for a caller that does not say it, so a caller can drop it unseen"
 need "$(body pieces $motion)" 'files.count <= ArtworkLimits.motionPieces' "a motion cover's media playlist may list any number of files"
 need "$(body pieces $motion)" 'guard entries <= ArtworkLimits.motionPieces else { return nil }' "a motion cover's media playlist may list any number of entries of the same few files"
 never "$(cat $motion)" 'maxMovieFiles' "AnimatedArtworkService keeps its own piece limit next to ArtworkLimits"
