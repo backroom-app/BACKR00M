@@ -32,7 +32,7 @@ final class SignInLinkServer: URLProtocol {
 @MainActor
 final class CreateSignInLinkTests: XCTestCase {
     private let prefix = "test.link."
-    private lazy var service = CreateService(keychainPrefix: prefix)
+    private lazy var service = CreateService(keychainPrefix: prefix, protocolClasses: [SignInLinkServer.self])
     private let link = URL(string: "backroom://auth-callback#access_token=a&refresh_token=r&expires_in=3600")!
     private let brokenLink = "That sign-in link didn't work. Send a new one."
 
@@ -211,7 +211,7 @@ final class HeldSignInRenewal: URLProtocol {
 @MainActor
 final class CreateSignInRenewalTests: XCTestCase {
     private let prefix = "test.renew."
-    private lazy var service = CreateService(keychainPrefix: prefix)
+    private lazy var service = CreateService(keychainPrefix: prefix, protocolClasses: [HeldSignInRenewal.self])
 
     override func setUp() {
         super.setUp()
