@@ -47,9 +47,14 @@ export function acceptsSandbox(env: (name: string) => string | undefined): boole
 
 const DEVICE = /^[0-9a-f]{64}$/;
 const USER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const NONCE = /^[A-Za-z0-9_-]{16,43}$/;
 
 export function validDevice(value: unknown): value is string {
   return typeof value === "string" && DEVICE.test(value);
+}
+
+export function validNonce(value: unknown): value is string {
+  return typeof value === "string" && NONCE.test(value);
 }
 
 export function base64url(bytes: Uint8Array): string {
@@ -67,7 +72,7 @@ function fromBase64(text: string): Uint8Array | null {
   }
 }
 
-export type PassPayload = { v: 1; sub: string; dev: string; f: string[]; iat: number; exp: number };
+export type PassPayload = { v: 1; sub: string; dev: string; f: string[]; iat: number; exp: number; n?: string };
 
 export function passPayload(input: {
   sub: string;
@@ -75,10 +80,12 @@ export function passPayload(input: {
   tier: Tier;
   until: string | null;
   now: number;
+  n?: string;
 }): PassPayload | null {
   if (input.tier !== "pro" && input.tier !== "lifetime") return null;
   const sub = input.sub.toLowerCase();
   if (!USER.test(sub) || !validDevice(input.dev)) return null;
+  if (input.n !== undefined && !validNonce(input.n)) return null;
   const iat = Math.floor(input.now / 1000);
   let exp = iat + PASS_SECONDS;
   if (input.tier === "pro") {
@@ -87,13 +94,16 @@ export function passPayload(input: {
     exp = Math.min(exp, Math.floor(end / 1000) + GRACE_SECONDS);
   }
   if (!(exp > iat)) return null;
-  return { v: 1, sub, dev: input.dev, f: features(input.tier), iat, exp };
+  const payload: PassPayload = { v: 1, sub, dev: input.dev, f: features(input.tier), iat, exp };
+  if (input.n !== undefined) payload.n = input.n;
+  return payload;
 }
 
 export async function signPass(payload: PassPayload, key: CryptoKey): Promise<string> {
-  const bytes = new TextEncoder().encode(
-    JSON.stringify({ v: payload.v, sub: payload.sub, dev: payload.dev, f: payload.f, iat: payload.iat, exp: payload.exp }),
-  );
+  const { v, sub, dev, f, iat, exp, n } = payload;
+  const fields: Record<string, unknown> = { v, sub, dev, f, iat, exp };
+  if (n !== undefined) fields.n = n;
+  const bytes = new TextEncoder().encode(JSON.stringify(fields));
   const signature = new Uint8Array(await crypto.subtle.sign("Ed25519", key, buffer(bytes)));
   return `${base64url(bytes)}.${base64url(signature)}`;
 }
@@ -141,11 +151,13 @@ export type PassDeps = {
 
 const tooSoon = (error: RpcError) => typeof error.message === "string" && error.message.includes("too soon");
 
+export type PassAsk = { recentAskIsKnown?: boolean; n?: string };
+
 export async function passAnswer(
   deps: PassDeps,
   user: string,
   dev: string,
-  recentAskIsKnown = false,
+  ask: PassAsk = {},
 ): Promise<Response> {
   const state = await deps.rpc("lantern_state", { p_user: user });
   if (state.error) {
@@ -161,11 +173,12 @@ export async function passAnswer(
     tier,
     until: typeof row?.until === "string" ? row.until : null,
     now: deps.now(),
+    n: ask.n,
   });
   if (!payload) return json({ pass: null });
   const device = await deps.rpc("lantern_device", { p_user: user, p_device: dev });
   if (device.error) {
-    if (!(recentAskIsKnown && tooSoon(device.error))) {
+    if (!(ask.recentAskIsKnown && tooSoon(device.error))) {
       if (tooSoon(device.error)) return json({ error: "too soon" }, 429);
       console.error("lantern_device failed", device.error.code ?? "");
       return json({ error: "could not check" }, 500);

@@ -13,6 +13,7 @@ import {
   PRODUCTS,
   readCapped,
   signPass,
+  validNonce,
 } from "./lantern.ts";
 
 const PKCS8_PREFIX = "302e020100300506032b657004220420";
@@ -62,6 +63,26 @@ Deno.test("the server rebuilds the shared test pass byte for byte", async () => 
     now: fixture.iat * 1000,
   })!;
   equal(await signPass(pro, key), fixture.token, "pro with a long paid period signs the same pass");
+});
+
+Deno.test("a nonce is signed last; without one the shared test pass is unchanged", async () => {
+  const secret = b64(hexBytes(PKCS8_PREFIX + fixture.test_seed_hex));
+  const key = await loaded(secret, fixture.public_key);
+  const n = "AAECAwQFBgcICQoLDA0ODw";
+  const payload = passPayload({ sub: fixture.user, dev: fixture.device, tier: "lifetime", until: null, now: fixture.iat * 1000, n });
+  if (!payload) throw new Error("no payload with a nonce");
+  const token = await signPass(payload, key);
+  const text = new TextDecoder().decode(unb64url(token.split(".")[0]));
+  equal(text, `${fixture.payload_json.slice(0, -1)},"n":"${n}"}`, "payload bytes with n");
+  const plain = passPayload({ sub: fixture.user, dev: fixture.device, tier: "lifetime", until: null, now: fixture.iat * 1000 })!;
+  equal(Object.hasOwn(plain, "n"), false, "no n field without a nonce");
+  equal(await signPass(plain, key), fixture.token, "no nonce: the shared test pass byte for byte");
+  equal(await signPass({ ...plain, n: undefined }, key), fixture.token, "an undefined nonce is left out");
+  for (const bad of ["", "a".repeat(15), "a".repeat(44), "abcdefgh+ijklmnop", "a".repeat(21) + "="]) {
+    equal(passPayload({ sub: USER, dev: DEV, tier: "lifetime", until: null, now: NOW, n: bad }), null, `bad nonce ${bad}`);
+  }
+  equal(validNonce("a".repeat(16)) && validNonce("a".repeat(43)) && validNonce("AAECAwQFBgcICQoLDA0ODw"), true, "good nonces");
+  equal(validNonce("a".repeat(15)) || validNonce("a".repeat(44)) || validNonce(16) || validNonce(null), false, "bad nonces");
 });
 
 Deno.test("a signed pass verifies with the public key and fails once touched", async () => {

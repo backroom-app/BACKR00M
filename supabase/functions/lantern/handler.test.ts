@@ -62,6 +62,41 @@ Deno.test("a paid account gets a pass for this device that the public key accept
   equal(calls[1].args, { p_user: USER, p_device: DEV }, "device args");
 });
 
+Deno.test("a nonce sent with the request is signed into the pass as its last field", async () => {
+  const n = "AAECAwQFBgcICQoLDA0ODw";
+  const { d, calls } = deps({ lantern_device: known, lantern_state: state("lifetime") });
+  const { status, body } = await answer(await handle(post({ dev: DEV, n }), d));
+  equal(status, 200, "status");
+  const [p, s] = String(body.pass).split(".");
+  equal(await crypto.subtle.verify("Ed25519", pair.publicKey, unb64url(s), unb64url(p)), true, "signature covers the nonce");
+  const text = new TextDecoder().decode(unb64url(p));
+  const t = NOW / 1000;
+  equal(text, `{"v":1,"sub":"${USER}","dev":"${DEV}","f":["x"],"iat":${t},"exp":${t + 7 * 86400},"n":"${n}"}`, "payload bytes");
+  equal(calls.map((c) => c.fn), ["lantern_state", "lantern_device"], "calls");
+  for (const ok of ["a".repeat(16), "Zz09_-".repeat(7) + "q"]) {
+    const res = await answer(await handle(post({ dev: DEV, n: ok }), deps({ lantern_device: known, lantern_state: state("lifetime") }).d));
+    equal(JSON.parse(new TextDecoder().decode(unb64url(String(res.body.pass).split(".")[0]))).n, ok, `nonce ${ok.length} characters`);
+  }
+});
+
+Deno.test("without a nonce the pass is exactly today's payload", async () => {
+  const { d } = deps({ lantern_device: known, lantern_state: state("lifetime") });
+  const { body } = await answer(await handle(post({ dev: DEV }), d));
+  const text = new TextDecoder().decode(unb64url(String(body.pass).split(".")[0]));
+  const t = NOW / 1000;
+  equal(text, `{"v":1,"sub":"${USER}","dev":"${DEV}","f":["x"],"iat":${t},"exp":${t + 7 * 86400}}`, "payload bytes");
+});
+
+Deno.test("a bad nonce is refused before anything is looked up", async () => {
+  const bad = ["", "a".repeat(15), "a".repeat(44), "abcdefgh+ijklmnop", "abcdefgh/ijklmnop", "a".repeat(21) + "=", " " + "a".repeat(20),
+    "a".repeat(20) + "\n", "\u00e4".repeat(22), 42, null, true, ["a".repeat(22)], { n: "a".repeat(22) }];
+  for (const n of bad) {
+    const { d, calls } = deps({ lantern_device: known, lantern_state: state("lifetime") });
+    equal(await answer(await handle(post({ dev: DEV, n }), d)), { status: 400, body: { error: "bad n" } }, `nonce ${JSON.stringify(n)}`);
+    equal(calls.length, 0, `nothing looked up for ${JSON.stringify(n)}`);
+  }
+});
+
 Deno.test("lifetime gets a week-long pass", async () => {
   const { d } = deps({ lantern_device: known, lantern_state: state("lifetime") });
   const { body } = await answer(await handle(post({ dev: DEV }), d));
