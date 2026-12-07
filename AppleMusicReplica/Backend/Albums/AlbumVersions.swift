@@ -80,7 +80,8 @@ enum SameRecording {
         name: "SoundMatch",
         version: 1,
         memoryLimit: 2000,
-        isFresh: { _, _ in true }
+        isFresh: { _, _ in true },
+        discardAfter: .infinity
     ))
 
     private static let tries = Store<String, Int>(StorePolicy(
@@ -94,7 +95,12 @@ enum SameRecording {
     private static var replaced = FileDefaults.shared.dictionary(forKey: replacedKey) as? [String: Int] ?? [:]
 
     static func fileReplaced(_ id: String) {
-        replaced[id, default: 0] += 1
+        filesReplaced([id])
+    }
+
+    static func filesReplaced(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        for id in ids { replaced[id, default: 0] += 1 }
         FileDefaults.shared.set(replaced, forKey: replacedKey)
     }
 
@@ -107,9 +113,16 @@ enum SameRecording {
     }
 
     static func known(_ a: String, _ b: String, titleIsNew: Bool = false) -> Bool? {
-        if case .fresh(let same) = verdicts.cached(key(a, b, titleIsNew: titleIsNew)) { return same }
+        let pair = key(a, b, titleIsNew: titleIsNew)
+        if case .fresh(let same) = verdicts.cached(pair) { return same }
         if !titleIsNew, case .fresh(let same) = verdicts.cached(key(b, a, titleIsNew: false)) { return same }
+        if gaveUp(pair) || (!titleIsNew && gaveUp(key(b, a, titleIsNew: false))) { return false }
         return nil
+    }
+
+    private static func gaveUp(_ pair: String) -> Bool {
+        guard case .fresh(let tried) = tries.peek(pair) else { return false }
+        return !SoundMatchLimits.shouldTry(after: tried)
     }
 
     static func check(_ a: String, _ aFile: URL, _ b: String, _ bFile: URL, titleIsNew: Bool = false) async -> Bool {
@@ -117,19 +130,20 @@ enum SameRecording {
         let pair = key(a, b, titleIsNew: titleIsNew)
         return (try? await verdicts.value(pair) { _ in
             let tried = await tries.restore(pair) ?? 0
-            guard SoundMatchLimits.shouldTry(after: tried) else { return false }
+            guard SoundMatchLimits.shouldTry(after: tried) else { throw CancellationError() }
             tries.put(tried + 1, for: pair)
             if let same = await sameSound(aFile, bFile, titleIsNew: titleIsNew) {
                 tries.invalidate(pair)
                 return same
             }
-            guard SoundMatchLimits.shouldTry(after: tried + 1) else { return false }
             throw CancellationError()
         }) ?? false
     }
 
     nonisolated private static func sameSound(_ a: URL, _ b: URL, titleIsNew: Bool) async -> Bool? {
         await Work.background(.utility) {
+            if let first = await SoundMatch.seconds(a), let second = await SoundMatch.seconds(b),
+               SoundMatchLimits.lengthsTooFarApart(first, second) { return false }
             guard let first = await SoundMatch.load(a), let second = await SoundMatch.load(b) else { return nil }
             return SoundMatch.compare(first, second, titleIsNew: titleIsNew).isSame
         }
