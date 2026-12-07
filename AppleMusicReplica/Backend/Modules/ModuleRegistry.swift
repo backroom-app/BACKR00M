@@ -129,6 +129,11 @@ final class ModuleRegistry: ObservableObject {
             engine.discard(prepared)
             throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
         }
+        if let previous = Self.recordsFile.value?.first(where: { $0.moduleID == info.moduleID }),
+           previous.url != url.absoluteString {
+            streamLinks.forget(moduleID: info.moduleID)
+            cappedModules.remove(info.moduleID)
+        }
         engine.activate(prepared)
         failedToLoad.removeAll { $0.moduleID == info.moduleID }
         Self.recordsFile.update(default: []) { records in
