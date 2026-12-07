@@ -244,15 +244,12 @@ enum LibraryScanner {
         return (out, true)
     }
 
-    static func identityKey(_ item: MediaItem) -> String {
-        item.localFileURL.map { "file:" + $0.standardizedFileURL.path } ?? "id:" + item.id
-    }
+    static func identityKey(_ item: MediaItem) -> String { ScanProgressList.identityKey(item) }
 
     static func mergingProgress(_ shown: [MediaItem], with batch: [MediaItem]) -> [MediaItem] {
-        let incoming = Dictionary(batch.map { (identityKey($0), $0) }, uniquingKeysWith: { _, last in last })
-        var kept = shown.filter { incoming[identityKey($0)] == nil }
-        kept.append(contentsOf: incoming.values)
-        return kept
+        var list = ScanProgressList(shown)
+        list.merge(batch)
+        return list.tracks
     }
 
     struct ScanPlan: Equatable, Sendable {

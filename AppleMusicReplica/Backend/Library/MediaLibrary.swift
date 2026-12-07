@@ -70,9 +70,20 @@ extension MediaItem {
 
 @MainActor
 private final class LibraryScanAccumulator {
-    var tracks: [MediaItem]
+    var cached: [MediaItem]
+    var list: ScanProgressList?
+    var pending: [MediaItem] = []
     var lastPublish: Date = .distantPast
-    init(_ tracks: [MediaItem]) { self.tracks = tracks }
+    init(_ cached: [MediaItem]) { self.cached = cached }
+
+    func take() -> (cached: [MediaItem], list: ScanProgressList?, pending: [MediaItem]) {
+        defer {
+            cached = []
+            list = nil
+            pending = []
+        }
+        return (cached, list, pending)
+    }
 }
 
 @MainActor
@@ -312,17 +323,23 @@ final class MediaLibrary: ObservableObject {
         let (cached, _) = await Self.cachedSnapshot()
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
-            let incoming = batch.map { DatabaseStore.applyingOverride(to: $0) }
-            growing.tracks = LibraryScanner.mergingProgress(growing.tracks, with: incoming)
+            growing.pending.append(contentsOf: batch)
             guard Date().timeIntervalSince(growing.lastPublish) > 1.0 else { return }
             growing.lastPublish = Date()
-            let snapshot = growing.tracks
+            let taken = growing.take()
             let shown = self.albums
-            let grouped = await Work.background(.userInitiated) { () -> [LocalAlbum]? in
+            let (list, grouped) = await Work.background(.userInitiated) { () -> (ScanProgressList, [LocalAlbum]?) in
+                var list = taken.list ?? ScanProgressList(taken.cached)
+                let pending = taken.pending
+                let overrides = DatabaseStore.loadTagOverrides()
+                let byFilename = TagOverrideMatch.keysByFilename(overrides.keys)
+                list.merge(pending.map { DatabaseStore.applyingOverride(to: $0, overrides: overrides, byFilename: byFilename) })
+                let snapshot = list.tracks
                 ArtistCredits.relearn(from: snapshot)
                 let next = Self.group(intoAlbums: snapshot)
-                return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
+                return (list, Self.shape(of: next) == Self.shape(of: shown) ? nil : next)
             }
+            growing.list = list
             if let grouped {
                 self.publishGeneration += 1
                 self.publishedFingerprint = []
