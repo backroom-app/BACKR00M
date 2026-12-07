@@ -6,14 +6,6 @@ struct SavedFileFormat<Value>: Sendable {
     var decode: @Sendable (Data) throws -> Value
 }
 
-enum StableJSON {
-    static func encoder() -> JSONEncoder {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        return encoder
-    }
-}
-
 extension SavedFileFormat where Value: Codable & Sendable {
     static var json: SavedFileFormat<Value> {
         SavedFileFormat(encode: { try StableJSON.encoder().encode($0) },

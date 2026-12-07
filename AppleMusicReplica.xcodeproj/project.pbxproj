@@ -43,6 +43,7 @@
 		0F2D260CD708FB20C1A512DE /* MCUIWindowPropertiesGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78BC1CB78F400CB9E8328A34 /* MCUIWindowPropertiesGeometry.swift */; };
 		129D40EA3C2C4DA8BC88A771 /* AudioEnvelopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191B6360B8F56DEC07762B76 /* AudioEnvelopeTests.swift */; };
 		1335BA0730035B63AF5AE002 /* SavedFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3515F97E023B7726D1D4B45 /* SavedFile.swift */; };
+		DFEC9F07823920BE4FA9663B /* StableJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DAAE0A0E65FF685AA4CEB92 /* StableJSON.swift */; };
 		14B4F6BC26A06A7E6F141E07 /* VitrineFluidClip.m in Sources */ = {isa = PBXBuildFile; fileRef = FB6FAA985FE66FA2529E690D /* VitrineFluidClip.m */; };
 		1504F17E1D8B103DC8BEEA92 /* ArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3101BA5DC49CB128BA623D39 /* ArtworkView.swift */; };
 		153DE04E9C1F418D59FEBD3F /* AlbumEditPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9BFA92C712CAEE61458ABAB /* AlbumEditPanel.swift */; };
@@ -938,6 +939,7 @@
 		E2D9766D15C257D0729AC146 /* LockedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockedTests.swift; sourceTree = "<group>"; };
 		E2FFF0E60F5F3E3FAEB21747 /* MCUIPPT+Scrubber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MCUIPPT+Scrubber.swift"; sourceTree = "<group>"; };
 		E3515F97E023B7726D1D4B45 /* SavedFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedFile.swift; sourceTree = "<group>"; };
+		8DAAE0A0E65FF685AA4CEB92 /* StableJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StableJSON.swift; sourceTree = "<group>"; };
 		E35657415BA71B94B30D1001 /* LyricFilesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricFilesTests.swift; sourceTree = "<group>"; };
 		E5A97E04C22534C6403A0206 /* BakeSelfTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BakeSelfTest.swift; sourceTree = "<group>"; };
 		E5ACB028DB3B56194764F910 /* AlbumActionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumActionMenu.swift; sourceTree = "<group>"; };
@@ -1380,6 +1382,7 @@
 				27B73FF4CFB9351354814AB6 /* Locked.swift */,
 				61D9DB150A434FD04264E2A5 /* LRUCache.swift */,
 				E3515F97E023B7726D1D4B45 /* SavedFile.swift */,
+				8DAAE0A0E65FF685AA4CEB92 /* StableJSON.swift */,
 				7802DD14B593737F44159122 /* SavedFolder.swift */,
 				8259D0645A1C9C9A4A7E1A60 /* SealedPlace.swift */,
 				C65B42ECDC8BADC0898C35DD /* Store.swift */,
@@ -2331,6 +2334,7 @@
 				57034EF8FDF8EE0601B36B2F /* SGRSettingsPreviewStack.swift in Sources */,
 				D814DE0ED0CB9F061883A8A4 /* SafeLog.swift in Sources */,
 				1335BA0730035B63AF5AE002 /* SavedFile.swift in Sources */,
+				DFEC9F07823920BE4FA9663B /* StableJSON.swift in Sources */,
 				7C7BD199A4458A65D1FBC5A0 /* SavedFolder.swift in Sources */,
 				BEA577DEFA9A939D086F0BDF /* SealedPlace.swift in Sources */,
 				9483411D12FAE4CED4975680 /* SavedMatches.swift in Sources */,
