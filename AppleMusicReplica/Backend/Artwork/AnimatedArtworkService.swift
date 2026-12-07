@@ -44,6 +44,8 @@ final class AnimatedArtworkService {
 
     nonisolated private static let aspectTolerance: CGFloat = 0.05
     nonisolated private static let maxLongEdge = 1200
+    nonisolated private static let maxMovieBytes = 100 << 20
+    nonisolated private static let maxMovieFiles = 500
 
     nonisolated private static func motionFile(_ name: String) -> URL {
         cacheFolder.appendingPathComponent("motion_\(name).mp4")
@@ -368,7 +370,8 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static func fetch(_ url: URL) async -> Data? {
-        guard let (data, response) = try? await URLSession.shared.data(from: url) else { return nil }
+        guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
+              let (data, response) = try? await URLSession.shared.data(from: url) else { return nil }
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             return nil
         }
@@ -420,11 +423,11 @@ final class AnimatedArtworkService {
                   let url = URL(string: entry, relativeTo: variant.url)?.absoluteURL else { continue }
             if !files.contains(url) { files.append(url) }
         }
-        guard !files.isEmpty else { return nil }
+        guard !files.isEmpty, files.count <= maxMovieFiles else { return nil }
 
         var movie = Data()
         for file in files {
-            guard let chunk = await fetch(file) else { return nil }
+            guard let chunk = await fetch(file), movie.count + chunk.count <= maxMovieBytes else { return nil }
             movie.append(chunk)
         }
         return movie.isEmpty ? nil : movie
