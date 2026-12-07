@@ -187,10 +187,12 @@ enum LibraryScanner {
             if !ready.isEmpty { await onProgress(ready) }
             return results
         }
+        let overrides = DatabaseStore.loadTagOverrides()
+        let byFilename = TagOverrideMatch.keysByFilename(overrides.keys)
         for (path, track) in parsed {
             let fallbackTitle = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
-            let merged = mergingReparse(DatabaseStore.applyingOverride(to: track), over: byPath[path]?.item,
-                                        fallbackTitle: fallbackTitle)
+            let merged = mergingReparse(DatabaseStore.applyingOverride(to: track, overrides: overrides, byFilename: byFilename),
+                                        over: byPath[path]?.item, fallbackTitle: fallbackTitle)
             let trackWithOverride = merged.item
             let oldOwn = byPath[path].map { $0.ownTags?.applied(to: $0.item) ?? $0.item }
             let ownTags = DatabaseStore.OwnTags(merged.fromOldRow

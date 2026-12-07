@@ -1,0 +1,19 @@
+test: scripts/tests/library-decode.test.sh
+time: 2026-12-07T10:25:40Z
+head: f200850a52f93a4374e083d1acec508792392496
+exit: 1
+failure:
+FAIL loading the library walks every tag-override key again for each song with no exact key
+FAIL loading the library builds the filename index but does not use it
+FAIL re-applying tag edits walks every tag-override key again for each song with no exact key
+FAIL re-applying tag edits builds the filename index but does not use it
+FAIL a song with no exact tag-override key is not matched through TagOverrideMatch
+FAIL a song with no exact tag-override key still walks every key
+FAIL Add to Library throws the decoded library away, so the next reader decodes every song again
+FAIL Add to Library decodes the whole library before adding a row
+FAIL Add to Library puts new rows in the decoded library without their tag edits
+FAIL the scan re-reads the tag overrides and walks every key for each parsed song
+FAIL a song's custom cover path is checked on disk once more than needed
+FAIL every cover already in the live Artwork folder is checked on disk on each library load
+FAIL the library decode test does not build:
+<unknown>:0: error: error opening input file '/home/user/BACKR00M/.claude/worktrees/wf_b5745def-23e-1/AppleMusicReplica/Backend/Library/TagOverrideMatch.swift' (No such file or directory)
