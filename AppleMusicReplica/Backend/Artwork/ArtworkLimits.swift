@@ -47,7 +47,12 @@ enum ArtworkLimits {
     }
 
     struct MotionReads: Sendable {
+        let wifiOnly: Bool
         private(set) var left = motionBytes
+
+        init(wifiOnly: Bool = false) {
+            self.wifiOnly = wifiOnly
+        }
 
         func limit(playlist: Bool) -> Int {
             playlist ? min(playlistBytes, left) : left

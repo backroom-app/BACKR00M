@@ -1,0 +1,17 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:12:46Z
+head: 170dad405e03fe14903399eea08efb94eafe849c
+exit: 1
+failure:
+FAIL the shared motion cover download does not save the cover
+FAIL the lock screen and Now Playing download the same motion cover twice at once
+FAIL a motion cover downloads in Low Data Mode
+FAIL a motion cover downloads over cellular when Only preload on Wi-Fi is on
+FAIL a motion cover's reads do not know whether Only preload on Wi-Fi is on
+FAIL a motion cover lookup does not read Only preload on Wi-Fi
+FAIL a motion cover is asked for and downloaded on cellular when Only preload on Wi-Fi is on
+FAIL Now Playing fetches the tall motion cover when animated covers are off
+FAIL the motion cover test does not build:
+scripts/tests/motion-cover/main.swift:97:36: error: value of type 'ArtworkLimits.MotionReads' has no member 'wifiOnly'
+    |                                    `- error: value of type 'ArtworkLimits.MotionReads' has no member 'wifiOnly'
+scripts/tests/motion-cover/main.swift:98:44: error: argument passed to call that takes no arguments
