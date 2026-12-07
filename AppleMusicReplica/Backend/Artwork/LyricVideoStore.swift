@@ -265,12 +265,12 @@ final class LyricVideoStore {
         guard let artURL else { return nil }
         let image: UIImage?
         if artURL.isFileURL {
-            image = ImageStore.decodeFile(atPath: artURL.path, maxPixel: ArtworkLimits.lockScreenPixels)
+            image = ImageStore.decodeLockScreenFile(atPath: artURL.path)
         } else {
             var request = URLRequest(url: SearchHTTP.artworkSized(artURL.absoluteString, to: 1400) ?? artURL)
             request.timeoutInterval = 15
             image = await ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)
-                .flatMap { ImageStore.decode($0, maxPixel: ArtworkLimits.lockScreenPixels) }
+                .flatMap { ImageStore.decodeLockScreen($0) }
         }
         guard let image,
               ArtworkLimits.isLockScreenCover(width: Int(image.size.width * image.scale),
@@ -328,7 +328,7 @@ final class LyricVideoStore {
             } else {
                 let jpg = await Self.coverFile(trackID: tid, artURL: artURL, in: folder)
                 let still: CGImage? = jpg.flatMap { url in
-                    ImageStore.decodeFile(atPath: url.path, maxPixel: ArtworkLimits.lockScreenPixels)?.cgImage
+                    ImageStore.decodeLockScreenFile(atPath: url.path)?.cgImage
                 }
                 image = LyricVideoRenderer.frameImage(lines: lines, at: time, still: still)
                     .map { UIImage(cgImage: $0) }
