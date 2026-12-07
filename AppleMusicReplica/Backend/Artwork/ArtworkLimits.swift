@@ -206,3 +206,24 @@ enum ArtworkLimits {
         return (500..<600).contains(status)
     }
 }
+
+extension ArtworkLimits {
+    static let decodeBuckets = [192, 384, 512, 768, 1024, 1400]
+
+    static func decodeBucket(_ pixels: Int) -> Int {
+        decodeBuckets.first { $0 >= pixels } ?? pixels
+    }
+
+    static let largestReuse = 2
+
+    static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int? {
+        cached.filter { $0 >= pixels && $0 <= pixels * largestReuse }.min()
+    }
+
+    static let pickedCoverSide = 2048
+
+    static func keepsPickedCover(width: Int?, height: Int?, bytes: Int) -> Bool {
+        guard canDecode(width: width, height: height), let width, let height else { return false }
+        return max(width, height) <= pickedCoverSide && bytes <= stillBytes
+    }
+}

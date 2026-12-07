@@ -25,6 +25,7 @@ swiftc -o "$out" AppleMusicReplica/Backend/Support/AddressCheck.swift $cover scr
 app=$PWD/AppleMusicReplica
 facts=$app/Backend/Search/AlbumFactsStore.swift
 grep -q 'AddressCheck.isAppleArtwork(remote)' $facts || { echo "FAIL a saved album cover address is fetched without checking it is Apple's artwork host"; fail=1 }
-grep -qF 'ImageStore.savableCover(await ArtworkStore.fetchRemoteArtwork(from: remote))' $facts || { echo "FAIL an album cover is saved without the shared size and picture check"; fail=1 }
+grep -qF 'let data = await ArtworkStore.fetchRemoteArtwork(from: remote)' $facts || { echo "FAIL an album cover is saved without the shared size and picture check"; fail=1 }
+grep -qF 'ImageStore.savableCover(data)' $app/Backend/Artwork/ArtworkStore.swift || { echo "FAIL an album cover is saved without the shared size and picture check"; fail=1 }
 grep -q 'scheme == "https" || scheme == "http"' AppleMusicReplica/Backend/Artwork/ArtworkStore.swift || { echo "FAIL remote artwork fetch reads file addresses"; fail=1 }
 exit $fail

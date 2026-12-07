@@ -60,10 +60,24 @@ plant $tmpdir/good/Backend/Artwork/ArtworkStore.swift 'enum ArtworkStore {
         guard AddressCheck.isFile(file, inside: artworkFolder) else { return nil }
         return try? Data(contentsOf: file)
     }
+
+    static func bound(_ url: URL?) -> Data? {
+        guard let legacy = url, AddressCheck.isFile(legacy, inside: artworkFolder), let data = try? Data(contentsOf: legacy) else { return nil }
+        return data
+    }
+
+    static func viaFolder(_ file: URL) -> Data? {
+        if AddressCheck.isFile(file, inside: ArtworkStore.folder()), let data = try? Data(contentsOf: file) { return data }
+        return nil
+    }
 }'
 plant $tmpdir/good/Backend/Artwork/ArtworkCache.swift 'enum ArtworkCache {
     static func save(_ data: Data, to handle: FileHandle) {
         try? handle.write(contentsOf: data)
+    }
+
+    static var site: String {
+        "https://example.com" // no longer read with .data(
     }
 }'
 plant $tmpdir/good/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {
@@ -299,6 +313,173 @@ plant $tmpdir/bad/Backend/Artwork/CheckShapes.swift 'enum CheckShapes {
         return CGImageSourceCreateWithURL(url as CFURL, nil)
     }
 }'
+plant $tmpdir/bad/Backend/Artwork/LooseChecks.swift 'enum LooseChecks {
+    static func comparedFalse(_ file: URL, _ f: URL) -> Data? {
+        if false == AddressCheck.isFile(file, inside: f), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func caseFalse(_ file: URL, _ f: URL) -> Data? {
+        if case false = AddressCheck.isFile(file, inside: f), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func negatedGroup(_ file: URL, _ f: URL, _ x: Bool) -> Data? {
+        if !(x && AddressCheck.isFile(file, inside: f)), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func notYes(_ file: URL, _ f: URL, _ yes: Bool) -> Data? {
+        guard AddressCheck.isFile(file, inside: f) != yes else { return nil }
+        return try? Data(contentsOf: file)
+    }
+    static func shadowed(_ file: URL, _ f: URL, _ web: URL?) -> Data? {
+        if AddressCheck.isFile(file, inside: f), let file = web, let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func shadowedVar(_ file: URL, _ f: URL, _ web: URL?) -> Data? {
+        if AddressCheck.isFile(file, inside: f), var file = web, let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func shadowedNextLine(_ file: URL, _ f: URL, _ web: URL?) -> Data? {
+        if AddressCheck.isFile(file, inside: f),
+           let file = web, let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func shadowedAfterGuard(_ file: URL, _ f: URL, _ web: URL) -> Data? {
+        guard AddressCheck.isFile(file, inside: f) else { return nil }
+        let file = web; return try? Data(contentsOf: file)
+    }
+    static func spacedTask(_ r: URLRequest) {
+        SearchHTTP.session.dataTask (with: r).resume()
+    }
+    static func spacedImage(_ url: URL) -> CGImageSource? {
+        CGImageSourceCreateWithURL (url as CFURL, nil)
+    }
+    static func commented(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( // the cover
+            for: r).0
+    }
+    static func afterAddress(_ r: URLRequest) async -> Data? {
+        let site = "https://example.com"; return try? await SearchHTTP.session.data(
+            for: r).0
+    }
+    static func interpolated(_ host: String?) async -> Data? {
+        let link = "\(host ?? "https://is1-ssl.mzstatic.com")/image"; return try? await SearchHTTP.session.data(from: URL(string: link)!).0
+    }
+    static func slashesInInterpolation(_ r: URLRequest) async -> Data? {
+        let a = "\("//")"; _ = a; let d = try? await SearchHTTP.session.data(for: r).0
+        return d
+    }
+    static func rawString(_ r: URLRequest) async -> Data? {
+        let a = #"a"b//"#; _ = a; let d = try? await SearchHTTP.session.data(for: r).0
+        return d
+    }
+    static func rawTask(_ r: URLRequest) {
+        let a = #"a"b//"#; _ = a; SearchHTTP.session.dataTask(with: r).resume()
+    }
+    static func interpolatedSplit(_ host: String?) async -> Data? {
+        let link = "\(host ?? "https://is1-ssl.mzstatic.com")/image"; _ = link; let d = try? await SearchHTTP.session.data( // the cover
+            from: URL(string: link)!).0
+        return d
+    }
+    static func quotedComment(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( // the "cover"
+            for: r).0
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/FetchComments.swift 'enum FetchComments {
+    static func blockComment(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( /* the cover */
+            for: r).0
+    }
+    static func blockBetween(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( /* the cover */ for: r).0
+    }
+    static func commentLine(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            // the cover
+            for: r).0
+    }
+    static func longComment(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( /* the
+            cover */
+            for: r).0
+    }
+    static func afterLongString(_ r: URLRequest) async -> Data? {
+        let note = """
+            "
+            """; let d = try? await SearchHTTP.session.data( // the cover
+            for: r).0
+        return d
+    }
+    static func taskWithComment(_ r: URLRequest) {
+        SearchHTTP.session.dataTask /* the cover */ (with: r).resume()
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/ReadShapes.swift 'enum ReadShapes {
+    static func reassigned(_ a: URL, _ f: URL, _ web: URL) -> Data? {
+        var file = a
+        guard AddressCheck.isFile(file, inside: f) else { return nil }
+        file = web; return try? Data(contentsOf: file)
+    }
+    static func wrapped(_ file: URL, _ f: URL) -> Data? {
+        if not(AddressCheck.isFile(file, inside: f)), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func projected(_ file: URL, _ f: URL) -> Data? {
+        if [AddressCheck.isFile(file, inside: f)].count > 0, let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func secondName(_ file: URL, _ f: URL, _ web: URL) -> Data? {
+        guard AddressCheck.isFile(file, inside: f) else { return nil }
+        let x = 1, file = web; _ = x; return try? Data(contentsOf: file)
+    }
+    static func changedInOut(_ a: URL, _ f: URL) -> Data? {
+        var file = a
+        if AddressCheck.isFile(file, inside: f), reset(&file), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func matchedFalse(_ file: URL, _ f: URL) -> Data? {
+        if false ~= AddressCheck.isFile(file, inside: f), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func guardMatched(_ file: URL, _ f: URL) -> Data? {
+        guard AddressCheck.isFile(file, inside: f) ~= false else { return nil }
+        return try? Data(contentsOf: file)
+    }
+    static func notMember(_ file: URL, _ f: URL) -> Data? {
+        if AddressCheck.isFile(file, inside: f).not, let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func guardNotMember(_ file: URL, _ f: URL) -> Data? {
+        guard AddressCheck.isFile(file, inside: f).not else { return nil }
+        return try? Data(contentsOf: file)
+    }
+    static func orBefore(_ file: URL, _ f: URL, _ x: Bool) -> Data? {
+        if x ||
+           AddressCheck.isFile(file, inside: f),
+           let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func changedInFolder(_ a: URL, _ f: URL, _ web: URL) -> Data? {
+        var file = a
+        if AddressCheck.isFile(file, inside: { file = web; return f }()), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func changedBetween(_ a: URL, _ f: URL, _ web: URL) -> Data? {
+        var file = a
+        let change = { file = web; return true }
+        if AddressCheck.isFile(file, inside: f), change(), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+    static func afterGuardBody(_ a: URL, _ f: URL, _ web: URL) -> Data? {
+        var file = a
+        guard AddressCheck.isFile(file, inside: f) else { return nil }; do { file = web }
+        return try? Data(contentsOf: file)
+    }
+    static func stringParens(_ file: URL, _ f: URL) -> Data? {
+        if pick(")", AddressCheck.isFile(file, inside: f), "("), let d = try? Data(contentsOf: file) { return d }
+        return nil
+    }
+}'
 plant $tmpdir/bad/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {
     static func still(_ src: CGImageSource) -> CGImage? { CGImageSourceCreateImageAtIndex(src, 0, nil) }
 }'
@@ -354,6 +535,50 @@ caught "/CheckShapes.swift:26:" "a file read inside the else block of a guard ch
 caught "/CheckShapes.swift:31:" "a file read written contentsOf : (a space before the colon)"
 caught "/CheckShapes.swift:34:" "an image source opened from an unchecked address"
 caught "/CheckShapes.swift:38:" "an image source opened from an address other than the checked one"
+caught "/LooseChecks.swift:3:" "a file read after a check compared with == (false == check)"
+caught "/LooseChecks.swift:7:" "a file read after a check matched with if case false ="
+caught "/LooseChecks.swift:11:" "a file read after a check negated inside !( ... )"
+caught "/LooseChecks.swift:16:" "a file read after a guard check compared with !="
+caught "/LooseChecks.swift:19:" "a file read of a variable rebound with let after its check"
+caught "/LooseChecks.swift:23:" "a file read of a variable rebound with var after its check"
+caught "/LooseChecks.swift:28:" "a file read of a variable rebound on the line after its check"
+caught "/LooseChecks.swift:33:" "a file read of a variable rebound after its guard check"
+caught "/LooseChecks.swift:36:" "a session task with a space before its parenthesis (dataTask (with:)"
+caught "/LooseChecks.swift:39:" "an image source opened with a space before its parenthesis"
+caught "/LooseChecks.swift:42:" "a session call split after .data( with a comment after it"
+caught "/LooseChecks.swift:43:" "the for: line of a session call split after .data( and a comment"
+caught "/LooseChecks.swift:46:" "a session call split after .data( on a line with a web address in a string"
+caught "/LooseChecks.swift:47:" "the for: line of a session call split on a line with a web address in a string"
+caught "/LooseChecks.swift:50:" "a session call after a web address inside a string interpolation (the // is not a comment)"
+caught "/LooseChecks.swift:53:" "a session call after // in a string inside an interpolation"
+caught "/LooseChecks.swift:57:" "a session call after // in a raw string"
+caught "/LooseChecks.swift:61:" "a session task after // in a raw string"
+caught "/LooseChecks.swift:64:" "a session call split after .data( and a comment, on a line with a web address inside an interpolation"
+caught "/LooseChecks.swift:65:" "the from: line of a session call split on a line with a web address inside an interpolation"
+caught "/LooseChecks.swift:69:" "a session call split after .data( and a comment holding a quote"
+caught "/LooseChecks.swift:70:" "the for: line of a session call split after .data( and a comment holding a quote"
+caught "/FetchComments.swift:3:" "a session call split after .data( and a /* */ comment"
+caught "/FetchComments.swift:4:" "the for: line of a session call split after .data( and a /* */ comment"
+caught "/FetchComments.swift:7:" "a session call with a /* */ comment between .data( and for:"
+caught "/FetchComments.swift:12:" "the for: line of a session call split by a comment-only line"
+caught "/FetchComments.swift:17:" "the for: line of a session call split by a /* */ comment over two lines"
+caught "/FetchComments.swift:22:" "a session call split after .data( on the line that ends a multi-line string"
+caught "/FetchComments.swift:23:" "the for: line of a session call split on the line that ends a multi-line string"
+caught "/FetchComments.swift:27:" "a session task with a /* */ comment before its parenthesis"
+caught "/ReadShapes.swift:5:" "a file read of a variable given a new value (no let or var) after its guard check"
+caught "/ReadShapes.swift:8:" "a file read after a check wrapped in a call (not(check))"
+caught "/ReadShapes.swift:12:" "a file read after a check put in an array ([check].count > 0)"
+caught "/ReadShapes.swift:17:" "a file read of a variable rebound as the second name of a let after its guard check"
+caught "/ReadShapes.swift:21:" "a file read of a variable changed through & between its check and the read"
+caught "/ReadShapes.swift:25:" "a file read after a check matched with ~= (false ~= check)"
+caught "/ReadShapes.swift:30:" "a file read after a guard check matched with ~= false"
+caught "/ReadShapes.swift:33:" "a file read after a check turned around by a member (check.not)"
+caught "/ReadShapes.swift:38:" "a file read after a guard check turned around by a member (check.not)"
+caught "/ReadShapes.swift:43:" "a file read after a check joined with || on the line before"
+caught "/ReadShapes.swift:48:" "a file read of a variable changed inside the check's folder argument"
+caught "/ReadShapes.swift:54:" "a file read of a variable a call between the check and the read can change"
+caught "/ReadShapes.swift:60:" "a file read after a guard line that changes the variable after its else block"
+caught "/ReadShapes.swift:63:" "a file read after a check inside a call whose strings hold parentheses"
 caught "/LyricVideoStore.swift:2:" "a full-size lyric cover decode with CGImageSourceCreateImageAtIndex"
 caught "/LyricVideoRenderer.swift:2:" "a full-size lyric cover decode with UIImage(contentsOfFile:)"
 caught "/LyricClipRenderer.swift:2:" "a full-size lyric cover decode with UIImage(data:)"

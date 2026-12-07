@@ -27,16 +27,17 @@ art=$(body fetchRemoteArtwork $store)
 need "$art" 'ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)' "ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork, or can't tell why a download failed"
 need "$art" 'request.timeoutInterval = ArtworkLimits.coverTimeout' "a cover address that never answers holds a Library cover download for a minute on every try"
 need "$art" 'guard outcome.isWorthRetrying else { return nil }' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
+need "$art" 'if let data = outcome.data { return data.isEmpty ? nil : ImageStore.savableCover(data) }' "a cover saved from a web address (a module add, a song download) is written without the pixel size check"
 never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
 download=$app/Backend/Artwork/ArtworkDownload.swift
 facts=$app/Backend/Search/AlbumFactsStore.swift
 saved=$(body downloadCover $facts)
-need "$saved" 'let data = ImageStore.savableCover(await ArtworkStore.fetchRemoteArtwork(from: remote))' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check"
+need "$saved" 'let data = await ArtworkStore.fetchRemoteArtwork(from: remote)' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
 never "$saved" 'UIImage(data:' "AlbumFactsStore checks a downloaded album cover with a full-size decode"
 never "$(cat $facts)" 'maxCoverBytes' "AlbumFactsStore keeps its own cover byte limit next to ArtworkLimits"
 logo=$(body fetchPNG $app/Backend/Search/SearchProvider.swift)
 need "$logo" 'ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "an artist logo downloads with no size limit"
-need "$logo" 'ImageStore.canDecode(data)' "an artist logo is saved without checking its pixel size"
+need "$logo" 'guard let data = ImageStore.savableCover(await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)) else {' "an artist logo is saved from the web without the same size and pixel check as covers"
 never "$logo" 'URLSession' "an artist logo downloads around the capped download"
 never "$logo" 'UIImage(data:' "an artist logo is checked with a full-size decode"
 need "$(body canDecode $images)" 'isWithinCeiling(source)' "ImageStore.canDecode accepts a picture over the pixel ceiling"
@@ -51,23 +52,44 @@ need "$vitrine" 'return await ArtworkLoader.uiImage(from: url)' "the Debug Now P
 never "$vitrine" 'URLSession' "the Debug Now Playing cover downloads around the capped download"
 never "$vitrine" 'UIImage(data:' "the Debug Now Playing cover decodes at full size"
 cache=$(body cacheLibraryArtwork $app/Backend/Library/DatabaseStore.swift)
-need "$cache" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
-need "$cache" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
-never "$cache" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
-need "$cache" 'if let (remote, file) = result { finished[remote] = file }' "DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together"
-need "$cache" 'if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
-[[ $(print -r -- "$cache" | grep -cF 'if plantCachedArtwork(finished) { planted = true }') -eq 2 ]] || { print -r -- "FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end"; fail=1 }
-never "$cache" 'plantCachedArtwork([remote: file])' "DatabaseStore.cacheLibraryArtwork rewrites the whole library once per cover"
+batches=$(body saveCovers $app/Backend/Library/DatabaseStore.swift)
+need "$batches" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
+need "$batches" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
+never "$cache$batches" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
+need "$batches" 'if let (remote, file) = result { finished[remote] = file }' "DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together"
+need "$batches" 'if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
+[[ $(print -r -- "$batches" | grep -cF 'if plantCachedArtwork(finished, lost: &lost) { planted = true }') -eq 2 ]] || { print -r -- "FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end, noting the covers deleted before their plant"; fail=1 }
+never "$cache$batches" 'plantCachedArtwork([remote: file]' "DatabaseStore.cacheLibraryArtwork rewrites the whole library once per cover"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'guard !stored.isEmpty else { return false }' "DatabaseStore reads and compares the whole library to plant no covers"
-never "$cache" 'plantCachedArtwork(stored)' "DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files"
+never "$cache$batches" 'plantCachedArtwork(stored' "DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'FileManager.default.fileExists(atPath: $0.value.path)' "DatabaseStore points songs at a saved cover a Library scan has already deleted"
+need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'gone = stored.keys.filter { remote in kept[remote] == nil && entries.values.contains { $0.item.artworkURL == remote } }' "a cover a Library scan deleted between its save and its plant is dropped without a note (so its songs keep the web address for good), or is saved again when no song points at its address any more"
+need "$cache" 'if !first.lost.isEmpty, await saveCovers(byURL.filter { first.lost.contains($0.key) }).planted { planted = true }' "a cover a Library scan deleted between its save and its plant is not saved again, so its songs keep the web address for good"
 sweep=$(body removeUnreferencedArtwork $store)
 need "$sweep" 'DatabaseStore.holdingWrites {' "a Library scan lists and deletes unreferenced covers while a cover is being planted, so a song can point at a deleted cover file"
-need "$sweep" 'remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: false))' "the unreferenced cover cleanup lists the folder or reads the holders outside the library write lock"
+need "$sweep" 'remove(removable(files, holders: currentHolders(besides: outside), regenerating: false))' "the unreferenced cover cleanup does not read the library rows and delete under the library write lock"
 wipe=$(body wipeExtractedFiles $store)
 need "$wipe" 'DatabaseStore.holdingWrites {' "Reload Library deletes covers while a cover is being planted, so a song can point at a deleted cover file"
+need "$wipe" 'remove(removable(files, holders: currentHolders(besides: outside), regenerating: true))' "Reload Library does not read the library rows and delete under the library write lock"
+for cleanup in "$sweep" "$wipe"; do
+  listed=$(print -r -- "$cleanup" | grep -nF 'let files = listedArtworkFiles()' | head -1 | cut -d: -f1)
+  outside=$(print -r -- "$cleanup" | grep -nF 'let outside = heldOutsideLibrary()' | head -1 | cut -d: -f1)
+  locked=$(print -r -- "$cleanup" | grep -nF 'DatabaseStore.holdingWrites {' | head -1 | cut -d: -f1)
+  [[ -n $listed && -n $outside && -n $locked && $listed -lt $outside && $outside -lt $locked ]] || { print -r -- "FAIL the cover cleanup reads archived songs, playlists and album facts while holding the library write lock (or reads them before listing the folder, so a cover saved in between can be deleted)"; fail=1 }
+done
+held=$(body currentHolders $store)
+never "$held" 'PlaylistStore.savedItems' "the cover cleanup reads every playlist while holding the library write lock"
+never "$held" 'savedAlbumCovers()' "the cover cleanup reads every album's facts while holding the library write lock"
+need "$held" 'archivedNames().filter { !outside.archived.contains($0) }' "a song archived while the cover cleanup waited for the library write lock loses its cover"
+never "$held" 'listArchivedFiles' "the cover cleanup reads the size and date of every archived song while holding the library write lock"
+names=$(body archivedNames $store)
+need "$names" 'FileManager.default.contentsOfDirectory(atPath: LibraryScanner.archiveFolder.path)' "the cover cleanup lists the Archive folder with more than its names while holding the library write lock"
+need "$names" 'LibraryScanner.supportedExtensions.contains(' "the cover cleanup reads saved details for files in the Archive folder that are not songs"
+never "$names" 'resourceValues' "the cover cleanup reads the size and date of every archived song while holding the library write lock"
+need "$held" 'DatabaseStore.loadTagOverrides()' "the cover cleanup reads tag edits before the library write lock, so a cover picked meanwhile can be deleted"
+need "$(body heldOutsideLibrary $store)" 'LibraryScanner.archivedInfo(for: $0.url)?.artworkURL' "the cover cleanup forgets the covers of archived songs"
 need "$(body holdingWrites $app/Backend/Library/DatabaseStore.swift)" 'dbWriteLock.withLock { _ in body() }' "DatabaseStore.holdingWrites does not hold the library write lock"
-for fn in currentHolders listedArtworkFiles removable remove; do
+for fn in currentHolders heldOutsideLibrary archivedNames listedArtworkFiles removable remove; do
   held=$(body $fn $store)
   print -r -- "$held" | grep -qE 'mutate|holdingWrites|addToLibrary|dbWriteLock|applyArtworkPass|commitScanResults' && { print -r -- "FAIL ArtworkStore.$fn takes the library write lock again while the cleanup holds it (a deadlock)"; fail=1 }
 done

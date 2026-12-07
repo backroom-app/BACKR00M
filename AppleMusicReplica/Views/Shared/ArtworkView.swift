@@ -39,13 +39,19 @@ struct ArtworkView: View {
     }
 
     static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) async -> UIImage? {
-        let bucket = max(64, Int(maxPixel.rounded(.up)))
+        let bucket = ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up)))
         guard await fileStillThere(url) else {
             forgetFile(url)
             if loggedArtFailures.insert(url.path).inserted {
                 ArtworkDiary.note("ArtworkView file gone: \(url.lastPathComponent)")
             }
             return nil
+        }
+        guard !Task.isCancelled else { return nil }
+        if let kept = ImageStore.shared.reusable(.file(url.path), .plain, atLeast: bucket)?.image { return kept }
+        if let running = ImageStore.shared.running(.file(url.path), .plain, atLeast: bucket),
+           let image = await running.value?.image {
+            return image
         }
         let found = await ImageStore.shared.load(fileKey(url, bucket: bucket)) {
             guard let live = liveFile(url),
@@ -77,7 +83,7 @@ struct ArtworkView: View {
     }
 
     static func cachedFileImage(_ url: URL, maxPixel: CGFloat) -> UIImage? {
-        ImageStore.shared.image(fileKey(url, bucket: max(64, Int(maxPixel.rounded(.up)))))
+        ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))?.image
     }
 
     static func largestCachedFileImage(_ url: URL) -> UIImage? {

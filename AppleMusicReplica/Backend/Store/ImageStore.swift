@@ -190,6 +190,14 @@ final class ImageStore: Sendable {
         }
     }
 
+    func reusable(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> ImagePayload? {
+        state.withLock { s in
+            guard let sizes = s.sizes[Group(source: source, variant: variant)],
+                  let size = ArtworkLimits.reusableSize(sizes, for: pixels) else { return nil }
+            return s.counted(s.touch(ImageKey(source: source, pixels: size, variant: variant)))
+        }
+    }
+
     func largestPixels(_ source: ImageSource, _ variant: ImageVariant) -> Int? {
         state.withLock { $0.sizes[Group(source: source, variant: variant)]?.max() }
     }
@@ -307,6 +315,13 @@ extension ImageStore {
     static func savableCover(_ data: Data?) -> Data? {
         guard let data, data.count <= ArtworkLimits.stillBytes, canDecode(data) else { return nil }
         return data
+    }
+
+    static func pickedCover(_ data: Data?) -> Data? {
+        guard let data, canDecode(data), let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let size = pixelSize(source)
+        if ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count) { return data }
+        return thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)
     }
 
     static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {
