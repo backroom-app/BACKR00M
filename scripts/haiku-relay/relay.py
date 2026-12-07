@@ -423,8 +423,17 @@ class Relay(BaseHTTPRequestHandler):
             self.wfile.write(b"%x\r\n" % len(data) + data + b"\r\n")
             self.wfile.flush()
 
+    def from_local_client(self):
+        port = self.server.server_address[1]
+        host = (self.headers.get("Host") or "").strip().lower()
+        return "Origin" not in self.headers and host in ("127.0.0.1:%d" % port, "localhost:%d" % port)
+
     def relay(self):
         self.close_connection = True
+        if not self.from_local_client():
+            self.send_error_json(403, "The relay only serves local clients")
+            seen = self.headers.get("Origin") or self.headers.get("Host") or ""
+            return log_line("refused", urlsplit(self.path).path, self.code, seen[:200])
         raw = read_request_body(self)
         body = parse_body(raw)
         route = route_for(self.command, self.path, body)
