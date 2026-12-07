@@ -35,3 +35,22 @@ struct LyricFileRead: Sendable, Equatable {
         return parsed.lines.isEmpty ? nil : parsed
     }
 }
+
+enum TagLyrics: Sendable, Equatable {
+    case found(Lyrics)
+    case nothing
+    case unread
+
+    var sheet: Lyrics? {
+        if case .found(let sheet) = self { return sheet }
+        return nil
+    }
+
+    func canKeep(cancelled: Bool) -> Bool {
+        switch self {
+        case .found: true
+        case .nothing: !cancelled
+        case .unread: false
+        }
+    }
+}

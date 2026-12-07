@@ -100,5 +100,15 @@ check(LyricFileRead.read(song, pinned: nil, saved: timed).lines(embedded: ["tags
 check(LyricFileRead.read(song, pinned: nil, saved: timed).lines(embedded: nil) == ["saved one", "saved two"],
       "the saved copy shows when the tags have none")
 
+let tagSheet = Lyrics(lines: [LyricLine(time: nil, text: "from the tags")], source: "Embedded")
+check(TagLyrics.found(tagSheet).canKeep(cancelled: false), "tags that were read are kept")
+check(TagLyrics.found(tagSheet).canKeep(cancelled: true), "tags read in full are kept even when the build stops after")
+check(TagLyrics.nothing.canKeep(cancelled: false), "a finished read with no lyrics in the tags is kept")
+check(!TagLyrics.nothing.canKeep(cancelled: true), "an empty answer from a cancelled build is not kept")
+check(!TagLyrics.unread.canKeep(cancelled: false), "a tag read that failed is not kept")
+check(!TagLyrics.unread.canKeep(cancelled: true), "a tag read cut short by cancelling is not kept")
+check(TagLyrics.found(tagSheet).sheet == tagSheet && TagLyrics.nothing.sheet == nil && TagLyrics.unread.sheet == nil,
+      "only tags that were found show lines")
+
 if failures > 0 { exit(1) }
 print("lyric-file-read ok")
