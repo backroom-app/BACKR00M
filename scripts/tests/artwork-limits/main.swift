@@ -208,5 +208,19 @@ expect(ArtworkLimits.keepsPickedCover(width: 0, height: 0, bytes: 10), false, "a
 expect(ArtworkLimits.pickedCoverSide >= ArtworkLimits.lockScreenPixels, true, "a picked cover stays sharp on the lock screen")
 expect(ArtworkLimits.pickedCoverSide >= ArtworkLimits.decodeBuckets.max() ?? 0, true, "a picked cover stays sharp at every shared decode size")
 expect(ArtworkLimits.pickedCoverSide * ArtworkLimits.pickedCoverSide <= ArtworkLimits.mostPixels, true, "a scaled-down picked cover is within the pixel ceiling")
+func drawn(_ width: Int?, _ height: Int?) -> [Int]? {
+    ArtworkLimits.pickedCoverSize(width: width, height: height).map { [$0.width, $0.height] }
+}
+expect(drawn(4032, 3024), [2048, 1536], "a pasted 12-megapixel picture with no file data is encoded whole before it is scaled down")
+expect(drawn(3024, 4032), [1536, 2048], "a tall pasted picture is not scaled by its long side")
+expect(drawn(3000, 300), [2048, 205], "a long thin pasted picture is not scaled by its long side")
+expect(drawn(1400, 1400), [1400, 1400], "a pasted picture within the saved size is scaled")
+expect(drawn(2048, 2048), [2048, 2048], "a pasted picture of exactly the saved size is scaled")
+expect(drawn(12_000, 1), [2048, 1], "a one-pixel-thin pasted picture scales to no pixels")
+expect(drawn(16384, 16384), nil, "a pasted picture over the pixel ceiling is drawn")
+expect(drawn(12_001, 10), nil, "a pasted picture with a side over 12,000 pixels is drawn")
+expect(drawn(nil, 100), nil, "a pasted picture whose size can't be read is drawn")
+expect(drawn(0, 0), nil, "a pasted picture with no sides is drawn")
+expect(stride(from: 1, through: 12_000, by: 97).allSatisfy { w in stride(from: 1, through: 4000, by: 89).allSatisfy { h in drawn(w, h).map { max($0[0], $0[1]) <= ArtworkLimits.pickedCoverSide && min($0[0], $0[1]) >= 1 } ?? false } }, true, "a pasted picture is drawn larger than a picked cover is saved, or with no pixels on a side")
 
 exit(failed ? 1 : 0)

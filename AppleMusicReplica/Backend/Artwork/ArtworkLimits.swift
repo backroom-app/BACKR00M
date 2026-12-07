@@ -258,6 +258,13 @@ extension ArtworkLimits {
 
     static let pickedCoverSide = 2048
 
+    static func pickedCoverSize(width: Int?, height: Int?) -> (width: Int, height: Int)? {
+        guard canDecode(width: width, height: height), let width, let height else { return nil }
+        let long = max(width, height)
+        guard long > pickedCoverSide else { return (width, height) }
+        return (max(1, (width * pickedCoverSide + long / 2) / long), max(1, (height * pickedCoverSide + long / 2) / long))
+    }
+
     static func keepsPickedCover(width: Int?, height: Int?, bytes: Int) -> Bool {
         guard canDecode(width: width, height: height), let width, let height else { return false }
         return max(width, height) <= pickedCoverSide && bytes <= stillBytes

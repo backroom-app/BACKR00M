@@ -331,6 +331,18 @@ extension ImageStore {
         return thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)
     }
 
+    static func pastedPicture(_ image: UIImage) -> Data? {
+        let width = Int((image.size.width * image.scale).rounded(.up))
+        let height = Int((image.size.height * image.scale).rounded(.up))
+        guard let side = ArtworkLimits.pickedCoverSize(width: width, height: height) else { return nil }
+        let size = CGSize(width: side.width, height: side.height)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.9) { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+
     static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
         return pixelSize(source)

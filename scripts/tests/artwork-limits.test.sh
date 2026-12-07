@@ -90,7 +90,13 @@ need "$pasted" 'UTType($0)?.conforms(to: .image) == true' "a pasted picture's fi
 first=$(print -r -- "$pasted" | grep -nF 'board.data(forPasteboardType:' | head -1 | cut -d: -f1)
 whole=$(print -r -- "$pasted" | grep -nF 'board.image' | head -1 | cut -d: -f1)
 [[ -n $first && -n $whole && $first -lt $whole ]] || { print -r -- "FAIL a pasted picture is decoded whole before its file data is looked for"; fail=1 }
-need "$pasted" 'return { image.jpegData(compressionQuality: 0.9) }' "a pasted picture with no file data is encoded on the main thread"
+need "$pasted" '.compactMap({ board.data(forPasteboardType: $0) }).first(where: ImageStore.canDecode)' "Paste Image takes the first image type's data even when ImageIO cannot read it (an SVG, for one) and saves nothing"
+need "$pasted" 'return { ImageStore.pastedPicture(image) }' "a pasted picture with no file data is encoded on the main thread, or encoded whole before it is scaled down"
+never "$pasted" 'jpegData(' "a pasted picture with no file data is encoded whole before it is scaled down"
+drawn=$(body pastedPicture $images)
+need "$drawn" 'guard let side = ArtworkLimits.pickedCoverSize(width: width, height: height) else { return nil }' "a pasted picture with no file data is not checked against the pixel ceiling, or not scaled like a picked photo"
+need "$drawn" 'UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.9)' "a pasted picture with no file data is encoded whole before it is scaled down"
+need "$drawn" 'format.scale = 1' "a pasted picture with no file data is drawn at the screen's scale, three times the saved size"
 for view in $app/Views/Album/LocalAlbumView.swift $app/Views/Album/TagEditorPopoverView.swift; do
   never "$(cat $view)" 'UIPasteboard.general.image' "${view:t} reads a pasted picture without the pixel ceiling"
   need "$(cat $view)" 'AlbumEdits.pastedCover()' "${view:t} reads a pasted picture without the pixel ceiling"
