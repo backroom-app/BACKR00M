@@ -1,0 +1,45 @@
+test: scripts/tests/haiku-relay.test.sh
+time: 2026-12-07T01:56:09Z
+head: 78ba0a721e19c8e2f7bc4eabb20ef3586c37b2b7
+exit: 1
+failure:
+======================================================================
+FAIL: test_null_origin_is_refused (__main__.RequestGuardTests.test_null_origin_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/haiku-relay/test_relay.py", line 400, in test_null_origin_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+======================================================================
+FAIL: test_other_port_is_refused (__main__.RequestGuardTests.test_other_port_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/haiku-relay/test_relay.py", line 410, in test_other_port_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+======================================================================
+FAIL: test_rebound_host_is_refused (__main__.RequestGuardTests.test_rebound_host_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/haiku-relay/test_relay.py", line 405, in test_rebound_host_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+======================================================================
+FAIL: test_web_page_post_is_refused (__main__.RequestGuardTests.test_web_page_post_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/haiku-relay/test_relay.py", line 395, in test_web_page_post_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.325s
+
+FAILED (failures=4)
