@@ -66,7 +66,7 @@ final class ModuleRegistry: ObservableObject {
         isLoaded = true
         let stored = Self.recordsFile.value ?? []
         for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
-            try? FileManager.default.removeItem(at: scriptURL(id: record.moduleID))
+            if let script = scriptURL(id: record.moduleID) { try? FileManager.default.removeItem(at: script) }
         }
         let records = stored.filter { !ModuleMoves.blocked(url: $0.url, moduleID: $0.moduleID) }.map { record in
             StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID)
@@ -89,8 +89,14 @@ final class ModuleRegistry: ObservableObject {
                 continue
             }
             do {
-                let info = try engine.install(script: script, sourceURL: sourceURL)
-                installed.append(info)
+                let prepared = try engine.prepare(script: script, sourceURL: sourceURL)
+                if let problem = ModuleMoves.reloadProblem(saved: record.moduleID, declared: prepared.info.moduleID,
+                                                           loaded: installed.map(\.moduleID)) {
+                    engine.discard(prepared)
+                    failed.append(FailedModule(moduleID: record.moduleID, url: record.url, reason: problem))
+                    continue
+                }
+                installed.append(engine.activate(prepared))
             } catch {
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@",
                        record.url, error.localizedDescription)
@@ -151,7 +157,7 @@ final class ModuleRegistry: ObservableObject {
 
     func uninstall(moduleID: String) {
         engine.remove(moduleID: moduleID)
-        try? FileManager.default.removeItem(at: scriptURL(id: moduleID))
+        if let script = scriptURL(id: moduleID) { try? FileManager.default.removeItem(at: script) }
         Self.recordsFile.update(default: []) { records in records.removeAll { $0.moduleID == moduleID } }
         installed.removeAll { $0.moduleID == moduleID }
         failedToLoad.removeAll { $0.moduleID == moduleID }
@@ -394,16 +400,18 @@ final class ModuleRegistry: ObservableObject {
         streamLinks.removeAll()
     }
 
-    private func scriptURL(id: String) -> URL {
-        Self.scriptsFolder.appendingPathComponent("\(id).js")
+    private func scriptURL(id: String) -> URL? {
+        guard ModuleMoves.isSafeID(id) else { return nil }
+        return Self.scriptsFolder.appendingPathComponent("\(id).js")
     }
 
     private func saveScript(_ id: String, _ script: String) throws {
+        guard let url = scriptURL(id: id) else { throw ModuleError.loadFailed("Module id \"\(id)\" can't name a file.") }
         try FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
-        try script.write(to: scriptURL(id: id), atomically: true, encoding: .utf8)
+        try script.write(to: url, atomically: true, encoding: .utf8)
     }
 
     private func loadScript(id: String) -> String? {
-        try? String(contentsOf: scriptURL(id: id), encoding: .utf8)
+        scriptURL(id: id).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
     }
 }
