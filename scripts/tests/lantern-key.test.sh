@@ -7,13 +7,16 @@ shared=supabase/functions/_shared
 fail=0
 
 app_key() { sed -n 's/^    static let publicKey = "\(.*\)"$/\1/p' $1/$support/Lantern.swift }
-server_key() { tr -d ' \r\n' 2>/dev/null < $1/$shared/lantern.pub }
+server_key() { sed -n 's/^export const LANTERN_PUBLIC_KEY = "\(.*\)";$/\1/p' $1/$shared/lantern-pub.ts 2>/dev/null }
 
 appKey=$(app_key .)
 serverKey=$(server_key .)
 [[ -n $appKey ]] || { echo "FAIL Lantern.publicKey was not found in $support/Lantern.swift"; fail=1 }
-[[ -n $serverKey ]] || { echo "FAIL $shared/lantern.pub is missing or empty"; fail=1 }
-[[ $appKey == $serverKey ]] || { echo "FAIL the app's Lantern.publicKey ($appKey) is not $shared/lantern.pub ($serverKey)"; fail=1 }
+[[ -n $serverKey ]] || { echo "FAIL $shared/lantern-pub.ts is missing or does not hold LANTERN_PUBLIC_KEY"; fail=1 }
+[[ $appKey == $serverKey ]] || { echo "FAIL the app's Lantern.publicKey ($appKey) is not $shared/lantern-pub.ts ($serverKey)"; fail=1 }
+grep -qx 'import { LANTERN_PUBLIC_KEY } from "./lantern-pub.ts";' $shared/lantern.ts 2>/dev/null \
+  || { echo "FAIL $shared/lantern.ts does not import its public key from lantern-pub.ts (a file read at run time is not deployed)"; fail=1 }
+[[ ! -e $shared/lantern.pub ]] || { echo "FAIL $shared/lantern.pub is back; the functions take the public key only from lantern-pub.ts"; fail=1 }
 python3 -c 'import base64, sys; sys.exit(len(base64.b64decode(sys.argv[1], validate=True)) != 32)' "$appKey" 2>/dev/null \
   || { echo "FAIL Lantern.publicKey is not 32 bytes of base64"; fail=1 }
 
@@ -57,7 +60,7 @@ else
   mkdir -p $repo/scripts $repo/$support $repo/$shared $tmpdir/bin
   cp scripts/lantern-key.sh $repo/scripts/
   print -r -- '    static let publicKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="' > $repo/$support/Lantern.swift
-  print -r -- 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' > $repo/$shared/lantern.pub
+  print -r -- 'export const LANTERN_PUBLIC_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";' > $repo/$shared/lantern-pub.ts
   cat > $tmpdir/bin/supabase <<EOF
 #!/bin/sh
 [ "\$1 \$2" = "secrets set" ] || exit 1
@@ -86,7 +89,7 @@ if not ok:
     print("FAIL the secret the key script set is not the private half of the public key it wrote")
 sys.exit(0 if ok else 1)
 EOF
-    [[ $(cd $repo && find . -type f | sort) == $'./AppleMusicReplica/Backend/Support/Lantern.swift\n./scripts/lantern-key.sh\n./supabase/functions/_shared/lantern.pub' ]] \
+    [[ $(cd $repo && find . -type f | sort) == $'./AppleMusicReplica/Backend/Support/Lantern.swift\n./scripts/lantern-key.sh\n./supabase/functions/_shared/lantern-pub.ts' ]] \
       || { echo "FAIL the key script left files in the repo"; fail=1 }
     OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh >/dev/null 2>&1 \
       && { echo "FAIL the key script replaced a key without --rotate"; fail=1 }

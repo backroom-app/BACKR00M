@@ -5,6 +5,7 @@ import {
   BUNDLE_ID,
   bundleId,
   features,
+  LANTERN_PUBLIC_KEY,
   passKey,
   passPayload,
   PLACEHOLDER_PUBLIC_KEY,
@@ -136,7 +137,7 @@ Deno.test("python's cryptography library accepts the pass and refuses a touched 
 Deno.test("the signing key is refused when missing, the placeholder, malformed or not the published pair", async () => {
   const pair = await keyPair();
   const other = await keyPair();
-  const problem = async (secret: string | undefined, publicKey: string | null) => {
+  const problem = async (secret: string | undefined, publicKey: string) => {
     const result = await passKey(secret, publicKey);
     if ("key" in result) throw new Error("accepted a bad key");
     if (pair.secret && result.problem.includes(pair.secret)) throw new Error("problem echoes the secret");
@@ -144,7 +145,6 @@ Deno.test("the signing key is refused when missing, the placeholder, malformed o
   };
   await problem(undefined, pair.publicKey);
   await problem("", pair.publicKey);
-  await problem(pair.secret, null);
   await problem(pair.secret, PLACEHOLDER_PUBLIC_KEY);
   await problem(pair.secret, "AAAA");
   await problem(pair.secret, other.publicKey);
@@ -152,6 +152,16 @@ Deno.test("the signing key is refused when missing, the placeholder, malformed o
   await problem(b64(new Uint8Array(48)), pair.publicKey);
   await problem(pair.secret.slice(0, 40), pair.publicKey);
   await loaded(` ${pair.secret}\n`, `${pair.publicKey}\n`);
+});
+
+Deno.test("the published public key is part of the code, so every deploy carries it", async () => {
+  equal(/^[A-Za-z0-9+/]{43}=$/.test(LANTERN_PUBLIC_KEY), true, "lantern-pub.ts holds one 32-byte base64 key");
+  const pair = await keyPair();
+  const result = await passKey(pair.secret, LANTERN_PUBLIC_KEY);
+  equal("key" in result, false, "a secret that is not the published pair is refused");
+  if (!("key" in result) && LANTERN_PUBLIC_KEY === PLACEHOLDER_PUBLIC_KEY) {
+    equal(result.problem.includes("placeholder"), true, "the placeholder is named, not a missing file");
+  }
 });
 
 Deno.test("pass lifetimes: pro stops three days after the paid period, lifetime runs a week", () => {
