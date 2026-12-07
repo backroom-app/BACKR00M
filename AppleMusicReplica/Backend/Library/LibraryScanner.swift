@@ -469,7 +469,7 @@ enum LibraryScanner {
             year: year,
             dateAdded: dateAdded
         ).withCappedTags()
-        if let artworkData {
+        if let artworkData = ImageStore.savableCover(artworkData) {
             if let key = ArtworkStore.albumKey(for: parsedItem) {
                 parsedItem.artworkURL = ArtworkStore.storeSlotArtwork(
                     data: artworkData, key: key, disc: discNumber ?? 1)
