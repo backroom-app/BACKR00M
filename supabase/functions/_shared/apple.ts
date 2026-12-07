@@ -11,6 +11,7 @@ const CURVES: Record<string, "P-256" | "P-384"> = {
   "1.3.132.0.34": "P-384",
 };
 const MAX_JWS = 256 * 1024;
+const MAX_HEADER = 16 * 1024;
 
 const buffer = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer as ArrayBuffer;
 
@@ -252,7 +253,10 @@ function decodeBase64(text: string, url: boolean): Uint8Array | null {
   if (url && text.length % 4 === 1) return null;
   const b64 = url ? text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4) : text;
   try {
-    return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
   } catch {
     return null;
   }
@@ -286,6 +290,7 @@ async function check(jws: unknown, options: { roots: readonly Uint8Array[]; now:
   const parts = jws.split(".");
   if (parts.length !== 3) return fail("shape");
   const [h, p, s] = parts;
+  if (h.length > MAX_HEADER) return fail("header");
   const header = jsonObject(decodeBase64(h, true));
   if (!header) return fail("header");
   if (header.alg !== "ES256") return fail("alg");
