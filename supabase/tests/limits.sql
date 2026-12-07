@@ -3,6 +3,7 @@ declare
   a uuid := gen_random_uuid();
   b uuid := gen_random_uuid();
   c uuid := gen_random_uuid();
+  d uuid := gen_random_uuid();
   dr uuid;
   tr uuid;
   passed text[] := '{}';
@@ -10,7 +11,8 @@ begin
   insert into auth.users (id, email, aud, role) values
     (a, a || '@rules.invalid', 'authenticated', 'authenticated'),
     (b, b || '@rules.invalid', 'authenticated', 'authenticated'),
-    (c, c || '@rules.invalid', 'authenticated', 'authenticated');
+    (c, c || '@rules.invalid', 'authenticated', 'authenticated'),
+    (d, d || '@rules.invalid', 'authenticated', 'authenticated');
   insert into auth.users (email, aud, role)
     select gen_random_uuid() || '@rules.invalid', 'authenticated', 'authenticated' from generate_series(1, 100);
 
@@ -106,6 +108,21 @@ begin
   end;
   execute 'reset role';
   passed := array_append(passed, 'each person''s own limits still hold'::text);
+
+  perform set_config('request.jwt.claims', '', true);
+  insert into public.plays (user_id, title, artist, seconds, played_at) values
+    (d, 'S', 'A', 86400, now() - interval '2 days 1 minute'),
+    (d, 'S', 'A', 86400, now() - interval '2 days 1 minute'),
+    (d, 'S', 'A', 3600, now() - interval '2 days 1 minute');
+  perform set_config('request.jwt.claims', json_build_object('sub', d, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin
+    insert into public.plays (title, artist, seconds) values ('S', 'A', 1);
+    raise exception 'FAIL: plays saved moments ago stopped counting once their stated time aged out';
+  exception when check_violation then null;
+  end;
+  execute 'reset role';
+  passed := array_append(passed, 'the plays limits count by when a play was saved, not the time the phone gives it'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
