@@ -1,0 +1,11 @@
+test: scripts/tests/app-data-registry.test.sh
+time: 2026-12-07T10:46:12Z
+head: aa1996be24d7d06d788a7e2d40277c1b9623b391
+exit: 1
+failure:
+FAIL files the app saved itself are not read and hashed again at the next launch (hashed 2)
+FAIL after the cut-off save is accepted once, the file is not hashed again (hashed 1)
+FAIL after that the file is not hashed again (hashed 1)
+FAIL and is not hashed again at the launch after (hashed 1)
+FAIL after undo the file is not hashed again (hashed 1)
+FAIL a kept outside edit is not hashed again (hashed 1)
