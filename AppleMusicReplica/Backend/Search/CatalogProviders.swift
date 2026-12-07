@@ -239,19 +239,11 @@ enum AppleArtistPageFetch {
         return (motionVideoURL(object), motionPoster(object))
     }
 
-    static func motionVideoURL(_ html: String, key: String) -> URL? {
-        jsonText(after: key, in: html).flatMap(motionVideoURL)
-    }
-
     static func motionVideoURL(_ object: Substring) -> URL? {
         guard object.hasPrefix("{"), let v = object.range(of: "\"video\":\"") else { return nil }
         let rest = object[v.upperBound...]
         guard let end = rest.firstIndex(of: "\"") else { return nil }
         return URL(string: String(rest[..<end]))
-    }
-
-    static func motionPoster(_ html: String, key: String) -> URL? {
-        jsonText(after: key, in: html).flatMap(motionPoster)
     }
 
     static func motionPoster(_ object: Substring) -> URL? {
