@@ -1,0 +1,7 @@
+test: scripts/tests/download-one-write.test.sh
+time: 2026-12-07T12:23:02Z
+head: f5d363d20538e9d3617196b425b1a04f00b0a5be
+exit: 1
+failure:
+FAIL one downloaded song does not drop its stream row and add its file row in one database write, with its tag edits put on a row a rescan already made for its file
+FAIL a download's tag edits are not put on a row a rescan already made for its file
