@@ -5,9 +5,11 @@ enum ArtworkDownload {
         await outcome(for: request, limit: limit).data
     }
 
-    static func outcome(for request: URLRequest, limit: Int) async -> ArtworkLimits.Outcome {
-        guard ArtworkLimits.isWebAddress(request.url), !Task.isCancelled else { return .refused }
-        let reader = Reader(limit: limit)
+    static func outcome(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool = false) async -> ArtworkLimits.Outcome {
+        var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)
+        guard ArtworkLimits.isWebAddress(request.url) else { return .refused }
+        guard !Task.isCancelled else { return intake.finish(failed: true, cancelled: true) }
+        let reader = Reader(intake)
         let task = URLSession.shared.dataTask(with: request)
         task.delegate = reader
         return await withTaskCancellationHandler {
@@ -29,8 +31,8 @@ enum ArtworkDownload {
 
         private let state: Locked<State>
 
-        init(limit: Int) {
-            state = Locked(State(intake: ArtworkLimits.Intake(limit: limit)))
+        init(_ intake: ArtworkLimits.Intake) {
+            state = Locked(State(intake: intake))
         }
 
         func wait(_ continuation: CheckedContinuation<ArtworkLimits.Outcome, Never>) {

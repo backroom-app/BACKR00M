@@ -131,17 +131,21 @@ enum ArtworkLimits {
 
     struct Intake: Sendable {
         let limit: Int
+        let onlyTooBigRefused: Bool
         private var data = Data()
         private var started = false
         private var ending: Outcome?
+        private var tooBig = false
 
-        init(limit: Int) {
+        init(limit: Int, onlyTooBigRefused: Bool = false) {
             self.limit = limit
+            self.onlyTooBigRefused = onlyTooBigRefused
         }
 
         mutating func start(status: Int?, expected: Int64) -> Bool {
             guard !started, ending == nil, limit >= 0, isGoodAnswer(status: status),
                   fits(expected: expected, limit: limit) else {
+                if !started, ending == nil, isGoodAnswer(status: status) { tooBig = !fits(expected: expected, limit: limit) }
                 ending = ending ?? (isServerError(status: status) ? .failed : .refused)
                 return false
             }
@@ -152,6 +156,7 @@ enum ArtworkLimits {
 
         mutating func add(_ chunk: Data) -> Bool {
             guard started, ending == nil, chunk.count <= limit - data.count else {
+                if started, ending == nil { tooBig = true }
                 ending = ending ?? .refused
                 data = Data()
                 return false
@@ -161,6 +166,11 @@ enum ArtworkLimits {
         }
 
         mutating func finish(failed: Bool, cancelled: Bool = false, timedOut: Bool = false) -> Outcome {
+            let outcome = ended(failed: failed, cancelled: cancelled, timedOut: timedOut)
+            return onlyTooBigRefused && outcome == .refused && !tooBig ? .failed : outcome
+        }
+
+        private mutating func ended(failed: Bool, cancelled: Bool, timedOut: Bool) -> Outcome {
             defer { data = Data() }
             if let ending { return ending }
             if cancelled || timedOut { return .refused }
