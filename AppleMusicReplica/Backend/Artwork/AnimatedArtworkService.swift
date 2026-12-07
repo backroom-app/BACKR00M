@@ -243,7 +243,12 @@ final class AnimatedArtworkService {
         for file in files where file.pathExtension == "mp4" {
             let stem = file.deletingPathExtension().lastPathComponent
             guard stem.hasPrefix(uncheckedPrefix) else { continue }
-            _ = await checkedMotion(String(stem.dropFirst(uncheckedPrefix.count)))
+            let name = String(stem.dropFirst(uncheckedPrefix.count))
+            if FileManager.default.fileExists(atPath: motionFile(name).path) {
+                try? FileManager.default.removeItem(at: file)
+                continue
+            }
+            _ = await checkedMotion(name)
         }
     }
 
