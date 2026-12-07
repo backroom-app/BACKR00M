@@ -79,7 +79,7 @@ enum ArtworkStore {
             let name = file.lastPathComponent
             guard let dot = name.lastIndex(of: "."),
                   (name[..<dot].hasSuffix("_\(contentID)") || name[..<dot].hasSuffix(" - \(contentID)")) else { continue }
-            guard let data = try? Data(contentsOf: file) else { continue }
+            guard AddressCheck.isFile(file, inside: artworkFolder), let data = try? Data(contentsOf: file) else { continue }
             let ext = String(name[name.index(after: dot)...])
             return storeSlotArtwork(data: data, key: key, disc: disc, ext: ext)
         }
