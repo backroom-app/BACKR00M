@@ -57,6 +57,16 @@ never "$cache" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork s
 need "$cache" 'if let (remote, file) = result, plantCachedArtwork([remote: file]) { planted = true }' "DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files"
 never "$cache" 'plantCachedArtwork(stored)' "DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'FileManager.default.fileExists(atPath: $0.value.path)' "DatabaseStore points songs at a saved cover a Library scan has already deleted"
+sweep=$(body removeUnreferencedArtwork $store)
+need "$sweep" 'DatabaseStore.holdingWrites {' "a Library scan lists and deletes unreferenced covers while a cover is being planted, so a song can point at a deleted cover file"
+need "$sweep" 'remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: false))' "the unreferenced cover cleanup lists the folder or reads the holders outside the library write lock"
+wipe=$(body wipeExtractedFiles $store)
+need "$wipe" 'DatabaseStore.holdingWrites {' "Reload Library deletes covers while a cover is being planted, so a song can point at a deleted cover file"
+need "$(body holdingWrites $app/Backend/Library/DatabaseStore.swift)" 'dbWriteLock.withLock { _ in body() }' "DatabaseStore.holdingWrites does not hold the library write lock"
+for fn in currentHolders listedArtworkFiles removable remove; do
+  held=$(body $fn $store)
+  print -r -- "$held" | grep -qE 'mutate|holdingWrites|addToLibrary|dbWriteLock|applyArtworkPass|commitScanResults' && { print -r -- "FAIL ArtworkStore.$fn takes the library write lock again while the cleanup holds it (a deadlock)"; fail=1 }
+done
 need "$(body data $download)" 'await outcome(for: request, limit: limit).data' "ArtworkDownload.data and ArtworkDownload.outcome download in two different ways"
 fetch=$(body fetch $motion)
 need "$fetch" 'ArtworkDownload.data(for: URLRequest(url: url), limit: limit)' "AnimatedArtworkService.fetch downloads with no byte limit"

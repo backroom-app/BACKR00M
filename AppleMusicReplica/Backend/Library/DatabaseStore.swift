@@ -460,6 +460,10 @@ enum DatabaseStore {
 
     private static let dbWriteLock = Locked(())
 
+    static func holdingWrites(_ body: () -> Void) {
+        dbWriteLock.withLock { _ in body() }
+    }
+
     static func migrateTrackNumberPrefixes() {
         mutate { entries in
             if let cleaned = trackNumberCleanup(entries, overrides: loadTagOverrides()) { entries = cleaned }
