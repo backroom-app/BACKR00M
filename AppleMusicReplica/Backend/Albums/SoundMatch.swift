@@ -21,6 +21,11 @@ enum SoundMatch {
             self.mid = mid
             self.side = side
         }
+
+        init(mid: [Float], side: [Float]) {
+            self.mid = mid
+            self.side = side
+        }
     }
 
     struct Verdict: Equatable, Sendable {
@@ -236,7 +241,10 @@ enum SoundMatch {
 extension SoundMatch {
     static func load(_ url: URL) async -> Audio? {
         let asset = AVURLAsset(url: url)
-        guard let track = try? await asset.loadTracks(withMediaType: .audio).first,
+        let bytes = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+        guard let seconds = try? await asset.load(.duration).seconds,
+              SoundMatchLimits.shouldDecode(seconds: seconds, bytes: bytes),
+              let track = try? await asset.loadTracks(withMediaType: .audio).first,
               let reader = try? AVAssetReader(asset: asset) else { return nil }
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
             AVFormatIDKey: kAudioFormatLinearPCM,
@@ -251,28 +259,30 @@ extension SoundMatch {
         guard reader.canAdd(output) else { return nil }
         reader.add(output)
         guard reader.startReading() else { return nil }
-        var left: [Float] = [], right: [Float] = []
+        let mostFrames = SoundMatchLimits.mostFrames(sampleRate: sampleRate)
+        let expectedFrames = min(Int(seconds * sampleRate) + 1, mostFrames)
+        var mid: [Float] = [], side: [Float] = []
+        mid.reserveCapacity(expectedFrames)
+        side.reserveCapacity(expectedFrames)
         while let sample = output.copyNextSampleBuffer(), let block = CMSampleBufferGetDataBuffer(sample) {
             let frames = CMBlockBufferGetDataLength(block) / 8
             guard frames > 0 else { continue }
+            guard mid.count + frames <= mostFrames else {
+                reader.cancelReading()
+                return nil
+            }
             var interleaved = [Float](repeating: 0, count: frames * 2)
             let copied = interleaved.withUnsafeMutableBytes {
                 CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: frames * 8, destination: $0.baseAddress!)
             }
             guard copied == noErr else { return nil }
-            var l = [Float](repeating: 0, count: frames), r = l
-            l.withUnsafeMutableBufferPointer { lp in
-                r.withUnsafeMutableBufferPointer { rp in
-                    var split = DSPSplitComplex(realp: lp.baseAddress!, imagp: rp.baseAddress!)
-                    interleaved.withUnsafeBytes {
-                        vDSP_ctoz($0.bindMemory(to: DSPComplex.self).baseAddress!, 2, &split, 1, vDSP_Length(frames))
-                    }
-                }
+            for i in 0..<frames {
+                let left = interleaved[2 * i], right = interleaved[2 * i + 1]
+                mid.append((left + right) * 0.5)
+                side.append((left - right) * 0.5)
             }
-            left += l
-            right += r
         }
-        guard reader.status == .completed, !left.isEmpty else { return nil }
-        return Audio(left: left, right: right)
+        guard reader.status == .completed, !mid.isEmpty else { return nil }
+        return Audio(mid: mid, side: side)
     }
 }

@@ -1,0 +1,35 @@
+import Foundation
+
+var failed = false
+@MainActor func expect<T: Equatable>(_ actual: T, _ expected: T, _ what: String) {
+    if actual != expected { print("FAIL \(what): got \(actual), expected \(expected)"); failed = true }
+}
+
+let mb = 1_000_000
+expect(SoundMatchLimits.shouldDecode(seconds: 240, bytes: 9 * mb), true, "a four-minute MP3 is checked")
+expect(SoundMatchLimits.shouldDecode(seconds: 19 * 60, bytes: 200 * mb), true, "a 19-minute WAV is checked")
+expect(SoundMatchLimits.shouldDecode(seconds: 9 * 60, bytes: 600 * mb), true, "a nine-minute 24-bit/192 kHz WAV is checked")
+expect(SoundMatchLimits.shouldDecode(seconds: 20 * 60, bytes: 40 * mb), true, "a song of exactly 20 minutes is checked")
+expect(SoundMatchLimits.shouldDecode(seconds: 21 * 60, bytes: 40 * mb), false, "a file over 20 minutes is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: 3 * 3600, bytes: 10 * mb), false, "a three-hour low-bitrate file is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: 24 * 3600, bytes: 86 * mb), false, "a 24-hour 8 kbps file is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: 240, bytes: 2_000 * mb), false, "a 2 GB file is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: nil, bytes: 9 * mb), false, "a file with no length is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: .nan, bytes: 9 * mb), false, "a file whose length is not a number is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: .infinity, bytes: 9 * mb), false, "a file of endless length is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: 0, bytes: 9 * mb), false, "an empty file is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: 240, bytes: nil), false, "a file whose size can't be read is skipped")
+expect(SoundMatchLimits.shouldDecode(seconds: 240, bytes: 0), false, "a zero-byte file is skipped")
+
+let rate = 22_050.0
+let frames = SoundMatchLimits.mostFrames(sampleRate: rate)
+expect(frames >= Int(20 * 60 * rate), true, "the frame limit holds a whole 20-minute song")
+expect(frames <= Int(22 * 60 * rate), true, "the frame limit stops a file that runs past its stated length")
+expect(frames * 2 * MemoryLayout<Float>.size < 256 * mb, true, "one decoded file stays under 256 MB")
+
+expect(SoundMatchLimits.shouldTry(after: 0), true, "a pair never tried is checked")
+expect(SoundMatchLimits.shouldTry(after: 1), true, "a pair that failed once gets one more try")
+expect(SoundMatchLimits.shouldTry(after: 2), false, "a pair that failed twice is not tried again")
+expect(SoundMatchLimits.shouldTry(after: 7), false, "a pair that failed many times is not tried again")
+
+exit(failed ? 1 : 0)
