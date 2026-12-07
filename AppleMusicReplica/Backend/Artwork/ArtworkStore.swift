@@ -57,7 +57,7 @@ enum ArtworkStore {
 
     private static func slotIdentity(from url: URL) -> (contentID: String, ext: String)? {
         let name = url.lastPathComponent
-        guard let dot = name.lastIndex(of: ".") else { return nil }
+        guard url.isFileURL, let dot = name.lastIndex(of: ".") else { return nil }
         let stem = name[..<dot], ext = String(name[name.index(after: dot)...])
         if let r = stem.range(of: " - ", options: .backwards), stem.contains(" - Disc ") {
             return (String(stem[r.upperBound...]), ext)
