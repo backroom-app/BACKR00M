@@ -18,15 +18,34 @@ final class AppleSearchRanking {
             other.isEmpty ? self : Order(appleIDs: [], keys: other, fromSpotify: true)
         }
 
-        func position(appleID: String?, key: String) -> Int? {
-            let byID = appleID.flatMap { appleIDs.firstIndex(of: $0) }
-            let byKey = keys.firstIndex(of: key)
-            switch (byID, byKey) {
-            case let (id?, key?): return min(id, key)
-            case let (id?, nil): return id
-            case let (nil, key?): return key
-            case (nil, nil): return nil
+        struct Positions: Sendable {
+            let ids: [String: Int]
+            let keys: [String: Int]
+
+            func position(appleID: String?, key: String) -> Int? {
+                let byID = appleID.flatMap { ids[$0] }
+                let byKey = keys[key]
+                switch (byID, byKey) {
+                case let (id?, key?): return min(id, key)
+                case let (id?, nil): return id
+                case let (nil, key?): return key
+                case (nil, nil): return nil
+                }
             }
+        }
+
+        var positions: Positions {
+            Positions(ids: Self.firstPlaces(appleIDs), keys: Self.firstPlaces(keys))
+        }
+
+        func position(appleID: String?, key: String) -> Int? {
+            positions.position(appleID: appleID, key: key)
+        }
+
+        private static func firstPlaces(_ list: [String]) -> [String: Int] {
+            var places: [String: Int] = [:]
+            for (index, value) in list.enumerated() where places[value] == nil { places[value] = index }
+            return places
         }
     }
 
@@ -113,8 +132,10 @@ final class AppleSearchRanking {
     }
 
     nonisolated static func catalogItems(in html: String) -> [CatalogItem] {
-        let pages = pageData(in: html)
+        catalogItems(pages: pageData(in: html))
+    }
 
+    nonisolated static func catalogItems(pages: [[String: Any]]) -> [CatalogItem] {
         var items: [CatalogItem] = []
         var seen = Set<String>()
         for data in pages {
@@ -156,16 +177,19 @@ final class AppleSearchRanking {
         components.queryItems = [URLQueryItem(name: "term", value: query)]
         guard let q = components.plusSafeQuery,
               let html = await ModuleRegistry.shared.webPage("\(AppleStorefront.code)/search?\(q)") else { return nil }
-        return Self.snapshot(in: html)
+        return await Work.background { Self.snapshot(in: html) }
     }
 
     nonisolated static func snapshot(in html: String) -> Snapshot {
-        Snapshot(order: parse(html) ?? Order(), items: catalogItems(in: html))
+        let pages = pageData(in: html)
+        return Snapshot(order: parse(pages: pages) ?? Order(), items: catalogItems(pages: pages))
     }
 
     nonisolated static func parse(_ html: String) -> Order? {
-        let pages = pageData(in: html)
+        parse(pages: pageData(in: html))
+    }
 
+    nonisolated static func parse(pages: [[String: Any]]) -> Order? {
         var appleIDs: [String] = []
         var keys: [String] = []
         var seenIDs = Set<String>()
