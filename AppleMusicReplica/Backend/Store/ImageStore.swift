@@ -190,6 +190,14 @@ final class ImageStore: Sendable {
         }
     }
 
+    func reusable(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> ImagePayload? {
+        state.withLock { s in
+            guard let sizes = s.sizes[Group(source: source, variant: variant)],
+                  let size = ArtworkLimits.reusableSize(sizes, for: pixels) else { return nil }
+            return s.counted(s.touch(ImageKey(source: source, pixels: size, variant: variant)))
+        }
+    }
+
     func largestPixels(_ source: ImageSource, _ variant: ImageVariant) -> Int? {
         state.withLock { $0.sizes[Group(source: source, variant: variant)]?.max() }
     }
