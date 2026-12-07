@@ -1,0 +1,16 @@
+test: scripts/tests/queue-rows.test.sh
+time: 2026-12-07T10:20:34Z
+head: a6172d3d44543c61329aaea3ccb8441667e4b078
+exit: 1
+failure:
+FAIL the music bar builds a popup item for every song in the queue
+FAIL the music bar does not build its items from the songs around the playing one
+FAIL the music bar's songs do not come from PlaybackRules.barWindow
+FAIL Up Next rebuilds and compares every queued song on each redraw
+FAIL Up Next matches its rows to the queue with a search per song
+FAIL Up Next matches its rows to the queue with a search per song
+FAIL the queue pane rebuilds every queued song to learn if any is left
+FAIL the queue rows test does not build:
+scripts/tests/queue-rows/main.swift:42:29: error: type 'PlaybackRules' has no member 'carriedRows'
+   |                             `- error: type 'PlaybackRules' has no member 'carriedRows'
+scripts/tests/queue-rows/main.swift:50:27: error: type 'PlaybackRules' has no member 'carriedRows'

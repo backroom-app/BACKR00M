@@ -47,8 +47,6 @@ struct QueueHeaderOverlay: View {
     /// art — which lives in NowPlayingView, not here — hides with the header
     /// on scroll. The overlay's own header text/circles mirror it.
     @Binding var collapsed: Bool
-    /// Upcoming queue entries (AFTER the current track), in play order.
-    private var upNext: [MediaItem] { LibraryState.shared.upNextSongs }
     /// Source label under "Continue Playing" ("From 16*29", …).
     var sourceLabel: String? = nil
     /// Called with the tapped row's index in `upNext`.
@@ -95,7 +93,7 @@ struct QueueHeaderOverlay: View {
     @ObservedObject private var favorites = FavoritesStore.shared
     @State private var pendingAdd: PendingPlaylistAdd?
 
-    private var hasUpNext: Bool { !upNext.isEmpty }
+    private var hasUpNext: Bool { LibraryState.shared.hasUpNext }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -547,5 +545,13 @@ extension LibraryState {
     var upNextSongs: [MediaItem] {
         guard queue.indices.contains(queuePosition + 1) else { return [] }
         return queue[(queuePosition + 1)...].compactMap { song($0) }
+    }
+
+    var hasUpNext: Bool {
+        queue.indices.contains(queuePosition + 1) && queue[(queuePosition + 1)...].contains { song($0) != nil }
+    }
+
+    var barSongs: [MediaItem] {
+        PlaybackRules.barWindow(position: queuePosition, count: queue.count).compactMap { song(queue[$0]) }
     }
 }
