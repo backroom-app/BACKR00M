@@ -483,17 +483,19 @@ extension CreateService {
     func findPeople(_ text: String) async throws -> [SocialFriends.Person] {
         guard let me = socialUserID else { throw APIError.signInFirst }
         guard let path = SocialFriends.searchPath(for: text, me: me) else { return [] }
-        return try await get(path)
+        let found: SocialFriends.People = try await get(path)
+        return found.list
     }
 
     func people(ids: [String]) async throws -> [SocialFriends.Person] {
         guard let path = SocialFriends.profilesPath(ids: ids) else { return [] }
-        return try await get(path)
+        let found: SocialFriends.People = try await get(path)
+        return found.list
     }
 
     func socialProfile(_ id: String) async throws -> SocialFriends.Person? {
-        let found: [SocialFriends.Person] = try await get(SocialFriends.profilePath(id: id))
-        return found.first
+        let found: SocialFriends.People = try await get(SocialFriends.profilePath(id: id))
+        return found.list.first
     }
 
     func saveSocialProfile(song: SocialFriends.Song?, favorites: [SocialFriends.Song]) async throws {

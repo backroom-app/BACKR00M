@@ -1,0 +1,11 @@
+test: scripts/tests/social-people-decode.test.sh
+time: 2026-12-07T01:55:58Z
+head: 07b082882ff6fae9bf935ff59073e49fdcd8d73a
+exit: 1
+failure:
+FAIL: one person's bad song or favorites never fails the whole list
+FAIL: a good profile song still reads
+FAIL: good favorites still read
+FAIL: the person with a bad song keeps their name
+FAIL: bad favorites are skipped, good ones kept
+5 failed
