@@ -545,7 +545,7 @@ enum DatabaseStore {
         var gone: [URL] = []
         let planted = mutate { entries in
             let kept = stored.filter { FileManager.default.fileExists(atPath: $0.value.path) }
-            gone = stored.keys.filter { kept[$0] == nil }
+            gone = stored.keys.filter { remote in kept[remote] == nil && entries.values.contains { $0.item.artworkURL == remote } }
             guard !kept.isEmpty else { return }
             for (key, entry) in entries {
                 guard let remote = entry.item.artworkURL,
