@@ -1,0 +1,6 @@
+test: scripts/tests/safe-log.test.sh
+time: 2026-12-07T03:04:18Z
+head: 3ef7daa95dcd28e40cf3aac603e59f0dad9d64e0
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'AppleMusicReplica/Backend/Support/SafeLog.swift' (No such file or directory)
