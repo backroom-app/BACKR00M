@@ -1,0 +1,12 @@
+test: scripts/tests/zip-limits.test.sh
+time: 2026-12-07T01:59:34Z
+head: 07c67e097737d6ec5927613b854e411bafac4e6d
+exit: 1
+failure:
+FAIL 50 names pointing at one stored body are refused, got 50 entries
+FAIL an entry whose data sits inside another entry's data is refused
+FAIL a stored entry whose two sizes differ is refused
+FAIL 10 bytes that claim to unpack to 20 MB are refused
+FAIL an archive that says it holds 60,000 entries is refused
+FAIL ZIP import checks the phone's free space before unpacking
+FAIL ZIP import stops at the first file it cannot save

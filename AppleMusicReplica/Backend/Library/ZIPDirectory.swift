@@ -12,6 +12,10 @@ enum ZIPDirectory {
 
     static let storedMethod: UInt16 = 0
     static let deflateMethod: UInt16 = 8
+    static let maxEntries = 10_000
+    static let maxEntrySize = 250_000_000
+    static let maxRatio = 100
+    static let ratioFreeSize = 10_000_000
     private static let endRecordSignature: UInt32 = 0x06054b50
     private static let centralHeaderSignature: UInt32 = 0x02014b50
     private static let localHeaderSignature: UInt32 = 0x04034b50
@@ -44,8 +48,10 @@ enum ZIPDirectory {
         guard eocdOffset >= 0 else { throw Unreadable() }
 
         let totalEntries = Int(u16(eocdOffset + 10))
+        guard totalEntries <= maxEntries else { throw Unreadable() }
         var cursor = Int(u32(eocdOffset + 16))
         var entries: [Entry] = []
+        var spans: [Range<Int>] = []
 
         for _ in 0..<totalEntries {
             guard cursor + 46 <= count, u32(cursor) == centralHeaderSignature else { break }
@@ -77,8 +83,22 @@ enum ZIPDirectory {
             let dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen
             guard dataStart + compressedSize <= count else { continue }
 
+            switch method {
+            case storedMethod:
+                guard compressedSize == uncompressedSize else { throw Unreadable() }
+            case deflateMethod:
+                guard uncompressedSize > 0, uncompressedSize <= maxEntrySize else { continue }
+                guard uncompressedSize <= max(compressedSize * maxRatio, ratioFreeSize) else { throw Unreadable() }
+            default:
+                continue
+            }
+            spans.append(localHeaderOffset..<(dataStart + compressedSize))
             entries.append(Entry(path: path, method: method,
                                  data: dataStart..<(dataStart + compressedSize), size: uncompressedSize))
+        }
+        let ordered = spans.sorted { $0.lowerBound < $1.lowerBound }
+        for (earlier, later) in zip(ordered, ordered.dropFirst()) where later.lowerBound < earlier.upperBound {
+            throw Unreadable()
         }
         return entries
     }
