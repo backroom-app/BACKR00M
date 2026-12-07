@@ -111,4 +111,11 @@ expect(alone.owners.isEmpty && alone.albums.isEmpty, true, "with no module left 
 let unknown = ArtworkLimits.motionLeft(forgetting: "gone", owners: owners, albums: albums, othersServeMotion: true)
 expect(unknown.removes("1440_tall") || unknown.owners != owners || unknown.albums != albums, false, "uninstalling a module that saved no motion cover changes the motion covers")
 
+expect(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "YE", type: "tall"), ArtworkLimits.motionAlbumKey(album: "BULLY", artist: "Ye", type: "tall"), "two songs of one album restart the lock-screen motion cover when their names differ only in case")
+expect(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "tall") == ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "square"), false, "a square motion cover is kept for the tall lock-screen slot")
+expect(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "tall") == ArtworkLimits.motionAlbumKey(album: "Donda 2", artist: "Ye", type: "tall"), false, "another album's motion cover is kept on the lock screen")
+expect(ArtworkLimits.motionAlbumKey(album: nil, artist: "Ye", type: "tall"), nil, "songs with no album share one lock-screen motion cover")
+expect(ArtworkLimits.motionAlbumKey(album: "", artist: "Ye", type: "tall"), nil, "songs with an empty album name share one lock-screen motion cover")
+expect(ArtworkLimits.motionMissKeys(albumID: nil, album: "Bully", artist: "Ye", type: "tall").first, ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "tall"), "the album key and the miss key spell the album differently")
+
 exit(failed ? 1 : 0)

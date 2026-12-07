@@ -118,6 +118,24 @@ need "$forget" 'FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey
 need "$forget" 'FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)' "the uninstalled module is still listed as the owner of motion covers"
 need "$forget" 'Work.later(.utility) { Self.removeMotionFiles(left) }' "an uninstalled module's motion cover files stay on the phone"
 need "$forget" 'MusicBackend.shared.player.republishNowPlaying()' "the lock screen keeps showing a motion cover whose file was removed"
+need "$(body cachedArtwork $motion)" 'showsAlbum(of: track)' "the lock screen drops the motion cover between two songs of one album"
+need "$(body motionAssetURL $motion)" 'showsAlbum(of: track)' "the lyric video loses the motion cover between two songs of one album"
+need "$(body showsAlbum $motion)" 'Self.albumKey(for: track) == artworkAlbum' "two songs of one album do not share the motion cover"
+need "$(body albumKey $motion)" 'ArtworkLimits.motionAlbumKey(album: track.albumTitle, artist: track.coverArtist, type: type)' "the lock-screen album key is spelled apart from ArtworkLimits"
+prepared=$(body prepare $motion)
+same=$(print -r -- "$prepared" | grep -nF 'target.id == artworkKey || showsAlbum(of: target)' | head -1 | cut -d: -f1)
+busy=$(print -r -- "$prepared" | grep -nF 'preparing = true' | head -1 | cut -d: -f1)
+[[ -n $same && -n $busy && $same -lt $busy ]] || { print -r -- "FAIL the next song of an album with a motion cover asks the module again and restarts the cover"; fail=1 }
+print -r -- "$prepared" | grep -A1 -F 'target.id == artworkKey || showsAlbum(of: target)' | grep -qF 'FileManager.default.fileExists(atPath: local.path)' || { print -r -- "FAIL the next song of an album keeps a motion cover whose file is gone"; fail=1 }
+named=$(print -r -- "$prepared" | grep -nF 'if name == artworkName, let current = artwork, let local = localVideoURL,' | head -1 | cut -d: -f1)
+cleared=$(print -r -- "$prepared" | grep -nE '^        clear\(\)$' | head -1 | cut -d: -f1)
+[[ -n $named && -n $cleared && $named -lt $cleared ]] || { print -r -- "FAIL a song of the same album under another artist spelling drops and restarts the lock-screen motion cover"; fail=1 }
+need "$prepared" 'artworkName = name' "the lock screen does not remember which motion cover it shows"
+need "$prepared" 'artworkAlbum = Self.albumKey(for: target)' "the lock screen does not remember which album its motion cover belongs to"
+saved=$(print -r -- "$resolved" | grep -nF 'if let saved = await Self.checkedMotion(name) {' | head -1 | cut -d: -f1)
+[[ -n $saved && -n $asked && $saved -lt $asked ]] || { print -r -- "FAIL a motion cover already saved on the phone is asked for from the module again on every song"; fail=1 }
+need "$(body markUsedOnce $motion)" '.insert(file.lastPathComponent).inserted' "a motion cover file's date is written on every lookup"
+[[ $(grep -c 'markUsed(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover file's date is written outside markUsedOnce, on every lookup"; fail=1 }
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1

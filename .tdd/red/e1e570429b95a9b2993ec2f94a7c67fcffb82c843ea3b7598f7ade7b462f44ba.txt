@@ -1,0 +1,21 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:17:27Z
+head: d0a26ac9ac1b6d80f152e60b657197935c551ad5
+exit: 1
+failure:
+FAIL the lock screen drops the motion cover between two songs of one album
+FAIL the lyric video loses the motion cover between two songs of one album
+FAIL two songs of one album do not share the motion cover
+FAIL the lock-screen album key is spelled apart from ArtworkLimits
+FAIL the next song of an album with a motion cover asks the module again and restarts the cover
+FAIL the next song of an album keeps a motion cover whose file is gone
+FAIL a song of the same album under another artist spelling drops and restarts the lock-screen motion cover
+FAIL the lock screen does not remember which motion cover it shows
+FAIL the lock screen does not remember which album its motion cover belongs to
+FAIL a motion cover already saved on the phone is asked for from the module again on every song
+FAIL a motion cover file's date is written on every lookup
+FAIL a motion cover file's date is written outside markUsedOnce, on every lookup
+FAIL the motion cover test does not build:
+scripts/tests/motion-cover/main.swift:114:22: error: type 'ArtworkLimits' has no member 'motionAlbumKey'
+    |                      `- error: type 'ArtworkLimits' has no member 'motionAlbumKey'
+scripts/tests/motion-cover/main.swift:114:96: error: type 'ArtworkLimits' has no member 'motionAlbumKey'

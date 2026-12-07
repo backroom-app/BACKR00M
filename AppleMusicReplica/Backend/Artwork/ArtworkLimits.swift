@@ -37,9 +37,14 @@ enum ArtworkLimits {
 
     static func motionMissKeys(albumID: String?, album: String?, artist: String, type: String) -> [String] {
         var keys: [String] = []
-        if let album, !album.isEmpty { keys.append("\(album.lowercased())|\(artist.lowercased())|\(type)") }
+        if let key = motionAlbumKey(album: album, artist: artist, type: type) { keys.append(key) }
         if let albumID { keys.append("\(albumID)_\(type)") }
         return keys
+    }
+
+    static func motionAlbumKey(album: String?, artist: String, type: String) -> String? {
+        guard let album, !album.isEmpty else { return nil }
+        return "\(album.lowercased())|\(artist.lowercased())|\(type)"
     }
 
     static func isMotionLength(seconds: Double) -> Bool {
