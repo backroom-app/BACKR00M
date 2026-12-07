@@ -1,0 +1,10 @@
+test: scripts/tests/tracker-length.test.sh
+time: 2026-12-07T02:38:01Z
+head: 8daaa7a7d1a4a73ac0ef11e727bb59e4ff072acc
+exit: 1
+failure:
+FAIL a tracker length of inf is dropped
+FAIL a tracker length of nan is dropped
+FAIL a huge tracker length is dropped
+FAIL a negative tracker length is dropped
+FAIL a tracker length past the longest song is dropped
