@@ -66,6 +66,7 @@ scripts/tests/download-phase.test.sh || exit 1
 scripts/tests/install-stamp.test.sh || exit 1
 scripts/tests/downloaded-videos.test.sh || exit 1
 scripts/tests/download-reuse.test.sh || exit 1
+scripts/tests/download-map-cache.test.sh || exit 1
 scripts/tests/track-downloader-file.test.sh || exit 1
 scripts/tests/lead-credit.test.sh || exit 1
 scripts/tests/registry-prune.test.sh || exit 1
@@ -105,6 +106,7 @@ scripts/tests/module-song-length.test.sh || exit 1
 scripts/tests/tracker-length.test.sh || exit 1
 scripts/tests/create-song-length.test.sh || exit 1
 scripts/tests/saved-json-numbers.test.sh || exit 1
+scripts/tests/app-data-registry.test.sh || exit 1
 scripts/tests/tag-text.test.sh || exit 1
 scripts/tests/title-feature.test.sh || exit 1
 scripts/tests/artist-credits.test.sh || exit 1
@@ -151,6 +153,7 @@ scripts/tests/search-repeat.test.sh || exit 1
 scripts/tests/apple-store-lookup.test.sh || exit 1
 scripts/tests/artist-page-kept.test.sh || exit 1
 scripts/tests/album-facts-kept.test.sh || exit 1
+scripts/tests/album-facts-file.test.sh || exit 1
 scripts/tests/lyric-sidecar.test.sh || exit 1
 scripts/search-glass-one-path.sh || exit 1
 scripts/search-one-row.sh || exit 1
@@ -181,6 +184,7 @@ scripts/tests/one-song-length.test.sh || exit 1
 scripts/song-pages-one-path.sh || exit 1
 scripts/tests/song-pages.test.sh || exit 1
 scripts/tests/music-folder-change.test.sh || exit 1
+scripts/tests/folder-watch-rescan.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1
 scripts/tests/music-models.test.sh || exit 1
 scripts/tests/library-decode.test.sh || exit 1

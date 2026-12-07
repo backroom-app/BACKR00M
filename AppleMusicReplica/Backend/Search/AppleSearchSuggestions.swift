@@ -11,7 +11,7 @@ final class AppleSearchSuggestions {
         version: 1,
         memoryLimit: 20,
         isFresh: { _, _ in true },
-        shouldSave: { _ in false }
+        persistence: .memory
     ))
     private var storefront: String { AppleStorefront.code }
     private let language = "en-US"

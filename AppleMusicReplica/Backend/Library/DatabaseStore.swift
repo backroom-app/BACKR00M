@@ -665,12 +665,12 @@ enum DatabaseStore {
         return out
     }
 
-    static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) {
+    static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) async {
         mutate { entries in
             entries = applyingScan(removed: removed, upserted: upserted, to: entries,
                                    fileExists: { FileManager.default.fileExists(atPath: $0) })
         }
-        Work.io.flushBlocking()
+        await Work.io.flush()
     }
 
     static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {

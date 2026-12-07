@@ -305,8 +305,7 @@ struct LibraryView: View {
             }
             .modifier(LibraryJumpDestination())
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active {
-                    MusicFolderWatch.shared.start()
+                if phase == .active, MusicFolderWatch.shared.start() {
                     Task { await library.refresh(forceScan: true) }
                 } else if phase == .background {
                     MusicFolderWatch.shared.stop()
@@ -335,7 +334,7 @@ struct LibraryView: View {
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
             }
-            .task { await library.refresh() }
+            .task { if !library.hasScannedOnce { await library.refresh() } }
         }
         .tint(nil)
     }
