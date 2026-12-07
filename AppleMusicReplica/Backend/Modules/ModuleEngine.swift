@@ -104,12 +104,11 @@ final class ModuleEngine {
                 return
             }
             let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
-            Self.startFetch(url: url, options: opts, session: session) { result in
-                let answer = result.map { $0.jsonString() }
+            Self.startFetch(url: url, options: opts, session: session) { answer in
                 DispatchQueue.main.async {
                     switch answer {
-                    case .success(let json):
-                        callbackBox.value.call(withArguments: [NSNull(), json as NSString])
+                    case .success(let reply):
+                        callbackBox.value.call(withArguments: [NSNull(), reply.meta as NSString, reply.body as NSString])
                     case .failure(let error):
                         callbackBox.value.call(withArguments: ["fetch failed: \(error.localizedDescription)" as NSString, NSNull()])
                     }
@@ -208,11 +207,15 @@ final class ModuleEngine {
                   if (!settled) { settled = true; reject(__abortError()); }
                 });
               }
-              __nativeFetch(url, JSON.stringify(native), function (err, payloadJSON) {
+              __nativeFetch(url, JSON.stringify(native), function (err, payloadJSON, body) {
                 if (settled) return;
                 settled = true;
                 if (err && err !== null) { reject(new TypeError(String(err))); return; }
-                try { resolve(__makeResponse(JSON.parse(payloadJSON), url)); } catch (e) { reject(e); }
+                try {
+                  var payload = JSON.parse(payloadJSON);
+                  payload.body = body;
+                  resolve(__makeResponse(payload, url));
+                } catch (e) { reject(e); }
               });
             });
           };
@@ -250,7 +253,7 @@ final class ModuleEngine {
     private nonisolated static func startFetch(url: URL,
                                               options: [String: Any],
                                               session: URLSession,
-                                              completion: @escaping @Sendable (Result<FetchResponsePayload, Error>) -> Void) {
+                                              completion: @escaping @Sendable (Result<ModuleFetchReply, Error>) -> Void) {
         var request = URLRequest(url: url)
         request.httpMethod = (options["method"] as? String) ?? "GET"
         if let headers = options["headers"] as? [String: String] {
@@ -285,19 +288,14 @@ final class ModuleEngine {
             }
             let http = response as? HTTPURLResponse
             let status = http?.statusCode ?? 0
-            let data = data ?? Data()
-            let text = String(data: data, encoding: .utf8)
-                ?? String(data: data, encoding: .isoLatin1)
-                ?? ""
             var headers: [String: String] = [:]
             for (k, v) in http?.allHeaderFields ?? [:] {
                 headers[String(describing: k).lowercased()] = String(describing: v)
             }
-            completion(.success(FetchResponsePayload(
-                status: status, body: text,
+            completion(.success(ModuleFetchReply(
+                status: status, data: data ?? Data(),
                 url: http?.url?.absoluteString ?? url.absoluteString,
                 headers: headers,
-                bodyBase64: data.base64EncodedString(),
                 statusText: Self.reasonPhrase(status))))
         }.resume()
     }
@@ -315,23 +313,6 @@ final class ModuleEngine {
                       429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway",
                       503: "Service Unavailable"]
         return common[status] ?? HTTPURLResponse.localizedString(forStatusCode: status).capitalized
-    }
-
-    private struct FetchResponsePayload {
-        let status: Int
-        let body: String
-        let url: String
-        var headers: [String: String] = [:]
-        var bodyBase64 = ""
-        var statusText = ""
-
-        func jsonString() -> String {
-            let dict: [String: Any] = ["status": status, "body": body, "url": url,
-                                       "headers": headers, "bodyBase64": bodyBase64,
-                                       "statusText": statusText]
-            let data = (try? JSONSerialization.data(withJSONObject: dict)) ?? Data("{}".utf8)
-            return String(data: data, encoding: .utf8) ?? "{}"
-        }
     }
 
     struct Prepared {

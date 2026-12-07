@@ -9,7 +9,7 @@ enum ArtistPhotos {
         version: 1,
         memoryLimit: 400,
         isFresh: { template, age in ArtistPhotoRules.isFresh(template, age: age) },
-        shouldSave: { !$0.isEmpty },
+        shouldSave: { ArtistPhotoRules.shouldSave($0) },
         discardAfter: 180 * 24 * 60 * 60
     ))
 
@@ -19,7 +19,7 @@ enum ArtistPhotos {
 
     static func photo(_ name: String) async -> URL? {
         let template = try? await templates.value(key(name), subject: name) { load in
-            await find(name) ?? load.current ?? ""
+            await find(name) ?? load.current.flatMap { ArtistPhotoRules.isPhoto($0) ? $0 : nil } ?? ""
         }
         return url(template)
     }
@@ -29,15 +29,16 @@ enum ArtistPhotos {
     }
 
     private static func url(_ template: String?) -> URL? {
-        template.flatMap { SearchHTTP.filled($0, width: side, height: side) }
+        template.flatMap { ArtistPhotoRules.isPhoto($0) ? SearchHTTP.filled($0, width: side, height: side) : nil }
     }
 
     private static func find(_ name: String) async -> String? {
-        guard let artist = await ArtistPageLink.find(name) else { return nil }
-        if let template = await AppleSearchSuggestions.shared.artistPhotoTemplate(artistID: artist.artistID) {
-            return template
-        }
-        guard let html = await AppleArtistPageFetch.html(artistID: artist.artistID) else { return nil }
-        return await Work.background { ArtistPhotoRules.template(inPage: AppleSearchRanking.pageData(in: html)) }
+        guard let id = await ArtistPageLink.id(name) else { return nil }
+        guard !id.isEmpty else { return ArtistPhotoRules.noPhoto }
+        let amp = await AppleSearchSuggestions.shared.artistPhoto(artistID: id)
+        if let amp, ArtistPhotoRules.isPhoto(amp) { return amp }
+        guard let html = await AppleArtistPageFetch.html(artistID: id) else { return nil }
+        let page = await Work.background { ArtistPhotoRules.photo(inPage: AppleSearchRanking.pageData(in: html)) }
+        return ArtistPhotoRules.photo(amp: amp, page: page)
     }
 }

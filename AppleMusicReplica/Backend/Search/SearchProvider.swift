@@ -103,6 +103,11 @@ struct OnlineAlbum: Identifiable, Hashable, Sendable, Codable {
     }
 }
 
+struct AlbumTrackList: Codable, Sendable {
+    var tracks: [MediaItem]
+    var artistID: String?
+}
+
 struct OnlineArtist: Identifiable, Hashable, Sendable {
     let provider: SearchProviderID
     let artistID: String
@@ -165,7 +170,7 @@ protocol SearchProvider: Sendable {
 
     func searchAlbums(_ query: String, limit: Int) async throws -> [OnlineAlbum]
 
-    func albumTracks(_ album: OnlineAlbum) async throws -> [MediaItem]
+    func albumTracks(_ album: OnlineAlbum) async throws -> AlbumTrackList
 
     func artistSongs(_ artistID: String) async throws -> [MediaItem]
 

@@ -18,6 +18,8 @@ struct OnlineArtistView: View {
 
     @State private var songs: [MediaItem] = []
     @State private var albums: [OnlineAlbum] = []
+    @State private var albumIndex = ArtistAlbumIndex()
+    @State private var warmedPage = false
     @State private var videos: [OnlineVideo] = []
     @State private var bannerURL: URL?
     @State private var page: AppleArtistPage?
@@ -55,6 +57,7 @@ struct OnlineArtistView: View {
         guard let content = saved else { return }
         _songs = State(initialValue: content.songs)
         _albums = State(initialValue: content.albums)
+        _albumIndex = State(initialValue: ArtistAlbumIndex(content.albums))
         _videos = State(initialValue: content.videos)
         _bannerURL = State(initialValue: content.bannerURL)
         _page = State(initialValue: content.page)
@@ -73,7 +76,7 @@ struct OnlineArtistView: View {
 
     /// Explicit Singles only; nil type lands in Albums.
     private func isSingle(_ album: OnlineAlbum) -> Bool {
-        album.collectionType?.lowercased() == "single"
+        ArtistAlbumIndex.isSingle(album)
     }
 
     private var fullLengths: [OnlineAlbum] { albums.filter { !isSingle($0) } }
@@ -103,11 +106,7 @@ struct OnlineArtistView: View {
                             trackCount: nil,
                             year: year(from: card.subtitle),
                             isExplicit: card.isExplicit)
-        let edition = AlbumEditionKey.key(card.title)
-        let group = albums.first { row in
-            (row.versions ?? [row]).contains { $0.provider == .itunes && $0.albumID == id }
-        } ?? albums.first { !edition.isEmpty && AlbumEditionKey.key($0.title) == edition }
-        if let versions = group?.versions {
+        if let versions = albumIndex.group(storeID: id, title: card.title)?.versions {
             shown.versions = versions.contains { $0.id == shown.id } ? versions : versions + [shown]
         }
         return shown
@@ -321,7 +320,7 @@ struct OnlineArtistView: View {
         Group {
             if !songs.isEmpty {
                 sectionHeaderLink("Top Songs") {
-                    TopSongsSeeAllView(artistName: artist.name, songs: songs, albums: albums)
+                    TopSongsSeeAllView(artistName: artist.name, songs: songs, albumIndex: albumIndex)
                 }
                 SongPages(items: Array(songs.prefix(10))) { song in
                     Button { play(song) } label: {
@@ -380,15 +379,7 @@ struct OnlineArtistView: View {
 
     /// The album in the loaded releases this song belongs to, if any.
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
-        Self.loadedAlbum(of: song, in: albums)
-    }
-
-    static func loadedAlbum(of song: MediaItem, in albums: [OnlineAlbum]) -> OnlineAlbum? {
-        guard let albumTitle = song.albumTitle, !albumTitle.isEmpty else { return nil }
-        let key = CatalogMerge.matchKey(title: albumTitle, artist: song.artistName)
-        return albums.first {
-            CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key
-        }
+        albumIndex.album(of: song)
     }
 
     // MARK: Essential Albums
@@ -811,7 +802,7 @@ struct OnlineArtistView: View {
         failure = nil
         do {
             let content = try await SearchService.shared.artistContent(for: artist) { apply($0) }
-            apply(content)
+            apply(content, final: true)
             let hasShelves = !(content.page?.shelves.isEmpty ?? true)
             if songs.isEmpty, albums.isEmpty, videos.isEmpty, !hasShelves {
                 failure = "Nothing found for this artist."
@@ -824,14 +815,18 @@ struct OnlineArtistView: View {
         isLoading = false
     }
 
-    private func apply(_ content: SearchService.ArtistContent) {
+    private func apply(_ content: SearchService.ArtistContent, final: Bool = false) {
         songs = content.songs
+        if albumIndex.albums != content.albums { albumIndex = ArtistAlbumIndex(content.albums) }
         albums = content.albums
         videos = content.videos
         bannerURL = content.bannerURL
         page = content.page
         isLoading = false
-        warmArtwork(content)
+        if final || (content.page != nil && !warmedPage) {
+            warmedPage = warmedPage || content.page != nil
+            warmArtwork(content)
+        }
     }
 
     private func warmArtwork(_ content: SearchService.ArtistContent) {
@@ -913,7 +908,7 @@ struct OnlineArtistView: View {
             }
         }
         medium.append(contentsOf: songs.map(\.artworkURL))
-        medium.append(contentsOf: albums.map(\.artworkURL))
+        medium.append(contentsOf: ArtistAlbumIndex.drawn(albums, page: page).map(\.artworkURL))
         medium.append(contentsOf: videos.map(\.artworkURL))
 
         // Both buckets at once: the deadline is a single 2.5 s window, not one

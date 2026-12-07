@@ -1,7 +1,7 @@
 import Foundation
 
 var failures = 0
-func expect<T: Equatable>(_ actual: T, _ expected: T, _ name: String) {
+@MainActor func expect<T: Equatable>(_ actual: T, _ expected: T, _ name: String) {
     if actual != expected { print("FAIL \(name): got \(actual), expected \(expected)"); failures += 1 }
 }
 
@@ -31,6 +31,37 @@ expect(ArtistPhotoRules.isFresh("t", age: 24 * 60 * 60), true, "a found photo is
 expect(ArtistPhotoRules.isFresh("t", age: 31 * 24 * 60 * 60), false, "a found photo is checked again after a month")
 expect(ArtistPhotoRules.isFresh("", age: 60), true, "a miss is not asked again right away")
 expect(ArtistPhotoRules.isFresh("", age: 60 * 60), false, "a miss is asked again later")
+
+let day: TimeInterval = 24 * 60 * 60
+let none = ArtistPhotoRules.noPhoto
+expect(ArtistPhotoRules.isFresh(none, age: 2 * day), true, "Apple confirming there is no photo is remembered for days")
+expect(ArtistPhotoRules.isFresh(none, age: 4 * day), false, "a confirmed miss is asked again after a few days")
+expect(ArtistPhotoRules.shouldSave(none), true, "a confirmed miss is saved")
+expect(ArtistPhotoRules.shouldSave(""), false, "a lookup that could not reach Apple is never saved")
+expect(ArtistPhotoRules.shouldSave("https://example.com/{w}x{h}bb.jpg"), true, "a found photo is saved")
+expect(ArtistPhotoRules.isPhoto(none), false, "a confirmed miss shows no photo")
+expect(ArtistPhotoRules.isPhoto(""), false, "an unchecked artist shows no photo")
+expect(ArtistPhotoRules.isPhoto("https://example.com/{w}x{h}bb.jpg"), true, "a template is a photo")
+expect(ArtistPhotoRules.idIsFresh("123", age: 365 * day), true, "a found artist id is kept")
+expect(ArtistPhotoRules.idIsFresh("", age: 2 * day), true, "Apple having no such artist is remembered for days")
+expect(ArtistPhotoRules.idIsFresh("", age: 4 * day), false, "no such artist is asked again after a few days")
+expect(ArtistPhotoRules.photo(inPage: [header]), "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
+let bareHeader: [String: Any] = ["sections": [["id": "x.ArtistDetailHeader", "items": [["title": "Nova"]]]]]
+expect(ArtistPhotoRules.photo(inPage: [bareHeader]), none, "a page whose artist header has no photo confirms there is none")
+expect(ArtistPhotoRules.photo(inPage: [shelves]), nil, "a page without the artist header (a new layout) confirms nothing")
+expect(ArtistPhotoRules.photo(inPage: []), nil, "a page that could not be read confirms nothing")
+expect(ArtistPhotoRules.photo(inCatalog: catalog), "https://example.com/nova/{w}x{h}bb.jpg", "the catalog answer gives the photo")
+expect(ArtistPhotoRules.photo(inCatalog: bare), none, "the catalog answering for the artist without artwork confirms there is none")
+expect(ArtistPhotoRules.photo(inCatalog: Data(#"{"errors":[{"status":"401"}]}"#.utf8)), nil, "a refused catalog call confirms nothing")
+expect(ArtistPhotoRules.photo(inCatalog: Data(#"{"data":[]}"#.utf8)), nil, "an empty catalog answer confirms nothing")
+expect(ArtistPhotoRules.photo(inCatalog: Data("nonsense".utf8)), nil, "an unreadable catalog answer confirms nothing")
+let found = "https://example.com/p/{w}x{h}bb.jpg"
+expect(ArtistPhotoRules.photo(amp: found, page: nil), found, "the catalog photo wins")
+expect(ArtistPhotoRules.photo(amp: none, page: found), found, "the page photo shows when the catalog has none")
+expect(ArtistPhotoRules.photo(amp: nil, page: found), found, "the page photo shows when the catalog call failed")
+expect(ArtistPhotoRules.photo(amp: nil, page: none), none, "the page's header with no photo confirms there is none")
+expect(ArtistPhotoRules.photo(amp: none, page: nil), none, "the catalog's answer stands when the page's layout is not understood")
+expect(ArtistPhotoRules.photo(amp: nil, page: nil), nil, "a failed catalog call and a page not understood confirm nothing")
 
 if failures > 0 { exit(1) }
 print("ok: artist photo rules")

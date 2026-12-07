@@ -97,9 +97,9 @@ final class AppleSearchSuggestions {
         return Self.artistFacts(in: data)
     }
 
-    func artistPhotoTemplate(artistID: String) async -> String? {
+    func artistPhoto(artistID: String) async -> String? {
         guard let data = await ampData("artists/\(artistID)") else { return nil }
-        return ArtistPhotoRules.template(inCatalog: data)
+        return ArtistPhotoRules.photo(inCatalog: data)
     }
 
     private func ampData(_ pathAndQuery: String) async -> Data? {

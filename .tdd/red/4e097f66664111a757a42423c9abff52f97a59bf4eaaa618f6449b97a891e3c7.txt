@@ -1,0 +1,11 @@
+test: scripts/tests/lyric-file-read.test.sh
+time: 2026-12-07T12:34:17Z
+head: ea9c82611ecc542554ae324515dd875015710fe4
+exit: 1
+failure:
+FAIL the lyric file read test does not build:
+scripts/tests/lyric-file-read/main.swift:104:7: error: cannot find 'TagLyrics' in scope
+    |       `- error: cannot find 'TagLyrics' in scope
+scripts/tests/lyric-file-read/main.swift:105:7: error: cannot find 'TagLyrics' in scope
+    |       `- error: cannot find 'TagLyrics' in scope
+scripts/tests/lyric-file-read/main.swift:106:7: error: cannot find 'TagLyrics' in scope

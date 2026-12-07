@@ -51,10 +51,10 @@ struct SearchView: View {
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     @ObservedObject private var catalog = SearchService.shared
-    @State private var songHits: [MediaItem] = []
-    @State private var albumHits: [LocalAlbum] = []
+    @State private var libraryHits: [LocalSearchIndex.Hit] = []
     @State private var moduleSections: [ModuleSearchSection] = SearchSession.moduleSections
     @State private var moduleSearching = false
+    @State private var moduleQuery: String?
     @State private var playbackError: String?
     @State private var searchTask: Task<Void, Never>?
     @State private var zoomGrid = AlbumZoomGrid()
@@ -141,6 +141,11 @@ struct SearchView: View {
             queryIsNew = true
             typingPaused = false
             apply(newValue)
+        }
+        .onChange(of: catalog.settledQuery) { _, settled in
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let settled, settled == trimmed else { return }
+            searchModules(trimmed, settled: true)
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard edgeHeldGlass == nil, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
@@ -265,35 +270,44 @@ struct SearchView: View {
     }
 
     private func apply(_ text: String) {
-        // Local is instant and synchronous.
-        let hits = index.search(text)
-        albumHits = hits.albums
-        songHits = hits.songs
+        if scope == .library { libraryHits = index.ranked(text) }
 
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
         // Native catalog providers run unconditionally — they need no module
         // installed, so Search returns results out of the box.
         catalog.search(trimmed)
+        searchModules(trimmed, settled: catalog.settledQuery == trimmed)
+    }
 
+    private func searchModules(_ trimmed: String, settled: Bool) {
         // Full-length sources are already merged into the one catalog list by
         // SearchService, so they are skipped here — otherwise YouTube Music
         // shows up twice, as its own section and inside the results. This
         // covers every YouTube-shaped module, not just the one being used.
         let sources = modules.searchSources.filter { !modules.isPlaybackSource(moduleID: $0.moduleID) }
-        guard !trimmed.isEmpty, !sources.isEmpty else {
+        guard trimmed.count >= SearchQuery.minimumLength, !sources.isEmpty else {
             _ = SearchSession.moduleRepeat.begin("")
             searchTask?.cancel()
+            moduleQuery = nil
             moduleSections = []
             SearchSession.moduleSections = []
             moduleSearching = false
             return
         }
+        guard settled else {
+            searchTask?.cancel()
+            moduleQuery = nil
+            moduleSearching = false
+            return
+        }
+        guard moduleQuery != trimmed else { return }
         guard SearchSession.moduleRepeat.begin(trimmed) else {
             moduleSearching = false
             return
         }
         searchTask?.cancel()
+        moduleQuery = trimmed
         moduleSearching = true
         // Keep previous sections visible while the new query flies.
         searchTask = Task {
@@ -301,6 +315,7 @@ struct SearchView: View {
             moduleSections = collected.sections
             SearchSession.moduleSections = collected.sections
             SearchSession.moduleRepeat.finish(trimmed, answered: collected.answered)
+            if moduleQuery == trimmed { moduleQuery = nil }
             moduleSearching = false
         }
     }
@@ -529,6 +544,7 @@ struct SearchView: View {
             switchingScope = false
             if pickedScope != scope {
                 shownPhase = .bar
+                if pickedScope == .library { libraryHits = index.ranked(query) }
                 scope = pickedScope
             }
             morph(toward: glassPhase, using: SearchGlassModel.scopeGrow)
@@ -812,7 +828,7 @@ struct SearchView: View {
     private var resultRowCount: Int {
         switch scope {
         case .library:
-            return albumHits.count + songHits.count
+            return libraryHits.count
         case .appleMusic:
             return catalog.suggestions.count + catalog.rows.count
                 + moduleSections.reduce(0) { $0 + $1.hits.count }
@@ -1190,11 +1206,7 @@ struct SearchView: View {
 
     /// The album in the current results this song belongs to, if any.
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
-        guard let albumTitle = song.albumTitle, !albumTitle.isEmpty else { return nil }
-        let key = CatalogMerge.matchKey(title: albumTitle, artist: song.artistName)
-        return catalog.albums.first {
-            CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key
-        }
+        catalog.songAlbums[song.id]
     }
 
     /// The 3-dot menu for rows that cannot play. Songs use `songDots`.
@@ -1212,7 +1224,7 @@ struct SearchView: View {
     @ViewBuilder
     private var librarySections: some View {
         Section {
-            ForEach(LocalSearchIndex.combined(query, songs: songHits, albums: albumHits)) { hit in
+            ForEach(libraryHits) { hit in
                 switch hit {
                 case .album(let album): libraryAlbumRow(album)
                 case .song(let song): librarySongRow(song)
