@@ -2,6 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 guard=scripts/artwork-download-one-path.sh
+app=$PWD/AppleMusicReplica
 fail=0
 plant() {
   mkdir -p ${1:h}
@@ -18,22 +19,21 @@ plant $tmpdir/good/Backend/Artwork/ArtworkDownload.swift 'enum ArtworkDownload {
 }'
 plant $tmpdir/good/Backend/Artwork/AnimatedArtworkService.swift 'final class AnimatedArtworkService {
     private func resolveAppleAlbumID(storeID: String) async -> String? {
-        guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)") else { return nil }
-        let (data, _) = try await URLSession.shared.data(from: url)
-        return String(data: data, encoding: .utf8)
-    }
-
-    private func resolveAppleAlbumID(album: String) async -> String? {
-        var components = URLComponents(string: "https://itunes.apple.com/search")!
-        components.queryItems = [URLQueryItem(name: "term", value: album)]
-        guard let url = components.url else { return nil }
-        let (data, _) = try await URLSession.shared
-            .data(from: url)
-        return String(data: data, encoding: .utf8)
+        let rows = try? await ITunesProvider.results(.lookup, ["id": storeID, "country": "us"], what: "album link")
+        return rows?.first?["collectionId"].map { "\($0)" }
     }
 
     nonisolated private static func fetch(_ url: URL, limit: Int) async -> Data? {
         await ArtworkDownload.data(for: URLRequest(url: url), limit: limit)
+    }
+
+    nonisolated private static func download(_ files: [URL]) async -> Data? {
+        var movie = Data()
+        for file in files {
+            guard let chunk = await fetch(file, limit: 10) else { return nil }
+            movie.append(contentsOf: chunk)
+        }
+        return movie
     }
 }'
 plant $tmpdir/good/Backend/Artwork/ArtworkStore.swift 'enum ArtworkStore {
@@ -50,6 +50,16 @@ plant $tmpdir/good/Backend/Artwork/ArtworkStore.swift 'enum ArtworkStore {
         guard AddressCheck.isFile(file, inside: artworkFolder), let data = try? Data(contentsOf: file) else { return nil }
         return data
     }
+
+    static func checked(_ file: URL) -> Data? {
+        guard AddressCheck.isFile(file, inside: artworkFolder) else { return nil }
+        return try? Data(contentsOf: file)
+    }
+}'
+plant $tmpdir/good/Backend/Artwork/ArtworkCache.swift 'enum ArtworkCache {
+    static func save(_ data: Data, to handle: FileHandle) {
+        try? handle.write(contentsOf: data)
+    }
 }'
 plant $tmpdir/good/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {
     static func cover(_ path: String) -> UIImage? {
@@ -61,6 +71,10 @@ plant $tmpdir/good/Backend/Artwork/LyricVideoRenderer.swift 'enum LyricVideoRend
 }'
 plant $tmpdir/good/Backend/Store/ImageStore.swift 'enum ImageStore {
     static func decode(_ data: Data) -> UIImage? { UIImage(data: data) }
+
+    private static func diskData(for url: URL) -> Data? {
+        try? Data(contentsOf: diskURL(for: url))
+    }
 }'
 plant $tmpdir/good/Backend/Search/SearchProvider.swift 'struct AppleProvider {
     static let session: URLSession = {
@@ -76,8 +90,20 @@ enum ArtistLogo {
 
 enum SearchHTTP {
     static func get(_ url: URL) async throws -> Data { try await URLSession.shared.data(from: url).0 }
+    static func file(_ url: URL) -> Data? { try? Data(contentsOf: url) }
 }'
-out=$(sh $guard $tmpdir/good 2>&1) || { print -r -- "FAIL the shared capped download, the iTunes lookups, guarded file reads and the bounded decode were flagged:"; print -r -- "$out"; fail=1 }
+plant $tmpdir/good/Views/Artist/LogoSize.swift 'extension ArtistLogo { static let shownWidth = 1200 }
+
+enum LogoPage {
+    static let session = URLSession.shared
+}
+
+extension ArtistLogo {
+    static func shown(_ file: URL) -> UIImage? {
+        ImageStore.decodeFile(atPath: file.path, maxPixel: shownWidth)
+    }
+}'
+out=$(sh $guard $tmpdir/good 2>&1) || { print -r -- "FAIL the shared capped download, guarded file reads, file writes and the bounded decode were flagged:"; print -r -- "$out"; fail=1 }
 cp -R $tmpdir/good $tmpdir/bad
 plant $tmpdir/bad/Backend/Artwork/CoverFetch.swift 'enum CoverFetch {
     static func cover(_ request: URLRequest) async -> Data? { try? await URLSession.shared.data(for: request).0 }
@@ -98,21 +124,40 @@ plant $tmpdir/bad/Backend/Artwork/SplitFetch.swift 'enum SplitFetch {
 plant $tmpdir/bad/Backend/Artwork/OwnSession.swift 'enum OwnSession {
     static let session = URLSession(configuration: .default)
 }'
+plant $tmpdir/bad/Backend/Artwork/SessionKinds.swift 'enum SessionKinds {
+    static let shared: URLSession = .shared
+    static func cover(_ url: URL, session: URLSession = .shared) async -> Data? { nil }
+    static func split(_ url: URL) async -> Data? {
+        let (data, _) = try? await URLSession
+            .shared
+            .data(from: url)
+        return data
+    }
+    static func borrowed(_ url: URL) async -> Data? {
+        try? await SearchHTTP.session.data(from: url).0
+    }
+}'
 plant $tmpdir/bad/Backend/Artwork/AnimatedArtworkService.swift 'final class AnimatedArtworkService {
     private func resolveAppleAlbumID(storeID: String) async -> String? {
         guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)") else { return nil }
         let (data, _) = try await URLSession.shared.data(from: url)
-        let (art, _) = try await URLSession.shared.data(from: coverAddress)
-        return String(data: data + art, encoding: .utf8)
-    }
-
-    private func resolveAppleAlbumID(cover: URL) async -> String? {
-        let (data, _) = try await URLSession.shared.data(from: cover)
         return String(data: data, encoding: .utf8)
     }
 }'
 plant $tmpdir/bad/Backend/Store/ImageStore.swift 'enum ImageStore {
     static func fetchRemote(_ url: URL) async -> Data? { try? await URLSession.shared.bytes(from: url).0 }
+
+    private static func diskData(for url: URL) -> Data? {
+        try? Data(contentsOf: diskURL(for: url))
+    }
+
+    static func peek(for url: URL) -> Data? {
+        try? Data(contentsOf: diskURL(for: url))
+    }
+
+    static func load(_ url: URL) -> Data? {
+        try? Data(contentsOf: url)
+    }
 }'
 plant $tmpdir/bad/Backend/Artwork/ArtworkStore.swift 'enum ArtworkStore {
     static func pass(_ legacy: URL) -> Data? {
@@ -127,9 +172,52 @@ plant $tmpdir/bad/Backend/Artwork/ArtworkStore.swift 'enum ArtworkStore {
     static func copy(_ file: URL) -> Data? {
         try? Data(contentsOf: file)
     }
+
+    static func negated(_ file: URL) -> Data? {
+        guard !AddressCheck.isFile(file, inside: artworkFolder) else { return nil }
+        return try? Data(contentsOf: file)
+    }
+
+    static func other(_ file: URL, _ safe: URL) -> Data? {
+        guard AddressCheck.isFile(safe, inside: artworkFolder), let data = try? Data(contentsOf: file) else { return nil }
+        guard AddressCheck.isFile(safe, inside: artworkFolder) else { return nil }
+        return try? Data(contentsOf: file)
+    }
+
+    static func late(_ file: URL) -> Data? {
+        guard let data = try? Data(contentsOf: file), AddressCheck.isFile(file, inside: artworkFolder) else { return nil }
+        guard AddressCheck.isFile(file, inside: artworkFolder) == false else { return nil }
+        return try? Data(contentsOf: file)
+    }
+
+    static func forms(_ file: URL) -> Any? {
+        let a = try? Data.init(contentsOf: file)
+        let b = NSData(contentsOf: file)
+        let c = try? String(contentsOf: file, encoding: .utf8)
+        let d = try? Data(
+            contentsOf: file)
+        return [a, b, c, d]
+    }
 }'
 plant $tmpdir/bad/Backend/Search/SearchProvider.swift 'enum ArtistLogo {
     static func fetchPNG(from url: URL) async -> Data? {
+        try? await URLSession.shared.data(from: url).0
+    }
+
+    static func saved(_ file: URL) -> Data? {
+        try? Data(contentsOf: file)
+    }
+}
+
+private extension ArtistLogo {
+    static func again(_ url: URL) async -> Data? {
+        try? await URLSession.shared.data(from: url).0
+    }
+}'
+plant $tmpdir/bad/Views/Artist/LogoFetch.swift 'import UIKit
+
+@MainActor extension ArtistLogo {
+    static func elsewhere(_ url: URL) async -> Data? {
         try? await URLSession.shared.data(from: url).0
     }
 }'
@@ -147,18 +235,37 @@ out=$(sh $guard $tmpdir/bad 2>&1)
 caught "/CoverFetch.swift:2:" "a cover download with URLSession.shared.data(for:)"
 caught "/MotionFetch.swift:3:" "a motion download with URLSession.shared.data(from:)"
 caught "/SplitFetch.swift:3:" "a download split over two lines (URLSession.shared, then .data()"
+caught "/SplitFetch.swift:4:" "the .data( half of a download split over two lines"
 caught "/OwnSession.swift:2:" "a download session of its own"
-caught "/AnimatedArtworkService.swift:5:" "a cover download right after an iTunes lookup in resolveAppleAlbumID"
-caught "/AnimatedArtworkService.swift:10:" "a cover download in a function named resolveAppleAlbumID with no iTunes address"
+caught "/SessionKinds.swift:2:" "a session kept in a variable typed URLSession"
+caught "/SessionKinds.swift:3:" "a session passed in as a default parameter"
+caught "/SessionKinds.swift:5:" "a download split over three lines (URLSession, .shared, .data()"
+caught "/SessionKinds.swift:7:" "the .data( line of a download split over three lines"
+caught "/SessionKinds.swift:11:" "a download through a session declared in another file"
+caught "/AnimatedArtworkService.swift:4:" "an iTunes lookup with its own session (iTunes requests go through ITunesProvider.results)"
 caught "/ImageStore.swift:2:" "a cover download with URLSession.shared.bytes(from:)"
+caught "/ImageStore.swift:9:" "the disk-cache read copied into another ImageStore function"
+caught "/ImageStore.swift:13:" "an unguarded file read in ImageStore"
 caught "/ArtworkStore.swift:5:" "the artwork pass reading a web address (an || before the folder check)"
 caught "/ArtworkStore.swift:12:" "a file read with no folder check in Backend/Artwork"
+caught "/ArtworkStore.swift:17:" "a file read after a negated folder check"
+caught "/ArtworkStore.swift:21:" "a file read whose folder check is on another variable (same line)"
+caught "/ArtworkStore.swift:23:" "a file read whose folder check is on another variable (line before)"
+caught "/ArtworkStore.swift:27:" "a file read before its folder check on the same line"
+caught "/ArtworkStore.swift:29:" "a file read after a folder check compared with false"
+caught "/ArtworkStore.swift:33:" "a file read with Data.init(contentsOf:)"
+caught "/ArtworkStore.swift:34:" "a file read with NSData(contentsOf:)"
+caught "/ArtworkStore.swift:35:" "a file read with String(contentsOf:)"
+caught "/ArtworkStore.swift:37:" "a file read split over two lines (Data(, then contentsOf:)"
 caught "/SearchProvider.swift:3:" "an artist logo download around the capped download"
+caught "/SearchProvider.swift:7:" "an unguarded file read in the artist logo code"
+caught "/SearchProvider.swift:13:" "an artist logo download in an extension of ArtistLogo in the same file"
+caught "/LogoFetch.swift:5:" "an artist logo download in an extension of ArtistLogo in another file"
 caught "/LyricVideoStore.swift:2:" "a full-size lyric cover decode with CGImageSourceCreateImageAtIndex"
 caught "/LyricVideoRenderer.swift:2:" "a full-size lyric cover decode with UIImage(contentsOfFile:)"
 caught "/LyricClipRenderer.swift:2:" "a full-size lyric cover decode with UIImage(data:)"
-if print -r -- "$out" | grep -qE '/AnimatedArtworkService\.swift:4:'; then
-  print -r -- "FAIL the guard flagged the iTunes lookup right after its itunes.apple.com address"; fail=1
+if print -r -- "$out" | grep -qE '/ImageStore\.swift:5:'; then
+  print -r -- "FAIL the guard flagged ImageStore's own disk-cache read"; fail=1
 fi
 for file in ArtworkDownload.swift ImageStore.swift SearchProvider.swift LyricVideoStore.swift LyricVideoRenderer.swift; do
   rm -rf $tmpdir/gone; cp -R $tmpdir/good $tmpdir/gone
@@ -170,9 +277,12 @@ rm -rf $tmpdir/gone; cp -R $tmpdir/good $tmpdir/gone
 rm $tmpdir/gone/Backend/Artwork/Lyric*.swift
 out=$(sh $guard $tmpdir/gone 2>&1)
 [[ $? -ne 0 ]] || { print -r -- "FAIL the guard passed with no Lyric*.swift files"; fail=1 }
-plant $tmpdir/gone/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {}'
+rm -rf $tmpdir/gone; cp -R $tmpdir/good $tmpdir/gone
 plant $tmpdir/gone/Backend/Search/SearchProvider.swift 'enum SearchHTTP {}'
 out=$(sh $guard $tmpdir/gone 2>&1)
-[[ $? -ne 0 ]] || { print -r -- "FAIL the guard passed with no ArtistLogo in SearchProvider.swift"; fail=1 }
+[[ $? -ne 0 ]] || { print -r -- "FAIL the guard passed with no enum ArtistLogo anywhere"; fail=1 }
+motion=$app/Backend/Artwork/AnimatedArtworkService.swift
+grep -qF 'ITunesProvider.results(.lookup, ["id": storeID, "country": "us"], what: "album link")' $motion || { print -r -- "FAIL the motion cover's iTunes lookup by store id does not go through ITunesProvider.results with the US store it had"; fail=1 }
+grep -qF 'ITunesProvider.results(.search, ["term": term, "media": "music", "limit": "10", "country": "us"], what: "album link")' $motion || { print -r -- "FAIL the motion cover's iTunes album search does not go through ITunesProvider.results with the query it had"; fail=1 }
 out=$(sh $guard 2>&1) || { print -r -- "FAIL the app has an uncapped artwork download, an unguarded artwork file read or a full-size lyric cover decode:"; print -r -- "$out"; fail=1 }
 exit $fail
