@@ -1,63 +1,19 @@
-import { adminClient, cors, discardTrack, headObjectSize, json, userClient } from "../_shared/r2.ts";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
+import { adminClient, discardTrack, headObjectSize, userClient } from "../_shared/r2.ts";
+import { adminRpc } from "../_shared/lantern.ts";
+import { handle } from "./handler.ts";
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "POST only" }, 405);
-
-  const db = userClient(req);
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return json({ error: "sign in first" }, 401);
-
-  let body: { track_id?: string };
-  try { body = await req.json(); } catch { return json({ error: "bad JSON" }, 400); }
-  const trackId = body.track_id;
-  if (!trackId) return json({ error: "track_id required" }, 400);
-
-  const { data: track, error: trackErr } = await db.from("tracks")
-    .select("id, r2_key, bytes, uploaded").eq("id", trackId).maybeSingle();
-  if (trackErr) {
-    console.error(trackErr);
-    return json({ error: "could not finish upload" }, 500);
-  }
-  if (!track) return json({ error: "track not found" }, 404);
-  if (track.uploaded) return json({ ok: true });
-
-  let size: number | null;
-  try {
-    size = await headObjectSize(track.r2_key);
-  } catch (e) {
-    console.error(e);
-    return json({ error: "could not finish upload" }, 500);
-  }
-  if (size === null) return json({ error: "upload missing" }, 409);
-
-  if (size !== Number(track.bytes)) {
-    if (!(await discardTrack(track.id, track.r2_key))) return json({ error: "could not finish upload" }, 500);
-    return json({ error: "size mismatch" }, 409);
-  }
-
-  const admin = adminClient();
-  const { data: total, error: totalErr } = await admin.rpc("user_bytes", { p_user: user.id });
-  if (totalErr) {
-    console.error(totalErr);
-    return json({ error: "could not finish upload" }, 500);
-  }
-  const { data: limit, error: limitErr } = await admin.rpc("storage_limit", { p_user: user.id });
-  if (limitErr) {
-    console.error(limitErr);
-    return json({ error: "could not finish upload" }, 500);
-  }
-  if (Number(total) > Number(limit)) {
-    if (!(await discardTrack(track.id, track.r2_key))) return json({ error: "could not finish upload" }, 500);
-    return json({ error: `storage quota reached (${Math.round(Number(limit) / 1073741824)} GB)` }, 413);
-  }
-
-  const { data: updated, error: updErr } = await admin.from("tracks")
-    .update({ uploaded: true }).eq("id", track.id).select("id");
-  if (updErr) {
-    console.error(updErr);
-    return json({ error: "could not finish upload" }, 500);
-  }
-  if (!updated?.length) return json({ error: "track not found" }, 404);
-  return json({ ok: true });
+Deno.serve((req) => {
+  let caller: SupabaseClient | undefined;
+  const db = () => caller ??= userClient(req);
+  return handle(req, {
+    user: async () => (await db().auth.getUser()).data.user,
+    track: async (trackId) =>
+      await db().from("tracks").select("id, r2_key, bytes, uploaded").eq("id", trackId).maybeSingle(),
+    objectSize: headObjectSize,
+    discard: discardTrack,
+    rpc: adminRpc,
+    markUploaded: async (trackId) =>
+      await adminClient().from("tracks").update({ uploaded: true }).eq("id", trackId).select("id"),
+  });
 });
