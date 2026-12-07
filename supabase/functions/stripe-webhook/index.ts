@@ -9,7 +9,7 @@ type Invoice = {
   amount_paid: number;
   lines?: { data: { price?: { recurring?: { interval: string } | null } | null }[] };
 };
-type CheckoutSession = { mode: string; amount_total: number | null };
+type CheckoutSession = { mode: string; amount_total: number | null; payment_status?: string };
 type Charge = { id: string; amount_refunded: number };
 
 type Kind = "monthly" | "yearly" | "lifetime" | "refund";
@@ -35,7 +35,7 @@ async function signatureValid(raw: string, header: string, secret: string, nowSe
     if (name === "v1" && value) signatures.push(value);
   }
   if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
-  if (nowSeconds - Number(timestamp) > TOLERANCE_SECONDS) return false;
+  if (Math.abs(nowSeconds - Number(timestamp)) > TOLERANCE_SECONDS) return false;
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
@@ -59,9 +59,10 @@ function sale(event: StripeEvent): Sale | "ignored" | "malformed" {
         ? { kind, grossCents: invoice.amount_paid }
         : "malformed";
     }
-    case "checkout.session.completed": {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
       const session = event.data.object as CheckoutSession;
-      if (session.mode !== "payment") return "ignored";
+      if (session.mode !== "payment" || session.payment_status !== "paid") return "ignored";
       return typeof session.amount_total === "number"
         ? { kind: "lifetime", grossCents: session.amount_total }
         : "malformed";
