@@ -106,6 +106,16 @@ func run(sharedPath: String?) -> Int32 {
     expect(check(good, now: .nan) == nil, "a clock that is not a number is refused")
     expect(check(good, mark: .infinity) == nil, "a mark that is not a number is refused")
 
+    let nonce = "AAECAwQFBgcICQoLDA0ODw"
+    let withNonce = Data("{\"v\":1,\"sub\":\"\(user)\",\"dev\":\"\(device)\",\"f\":[\"x\"],\"iat\":\(Int64(iat)),\"exp\":\(Int64(exp)),\"n\":\"\(nonce)\"}".utf8)
+    expect(check(token(withNonce)) == ["x"], "a pass carrying the app's nonce last (the server's order) verifies")
+    let nonceFirst = Data("{\"n\":\"\(nonce)\",\"v\":1,\"sub\":\"\(user)\",\"dev\":\"\(device)\",\"f\":[\"x\"],\"iat\":\(Int64(iat)),\"exp\":\(Int64(exp))}".utf8)
+    expect(check(token(nonceFirst)) == ["x"], "the order of the pass fields does not matter")
+    let nonceNumber = Data("{\"v\":1,\"sub\":\"\(user)\",\"dev\":\"\(device)\",\"f\":[\"x\"],\"iat\":\(Int64(iat)),\"exp\":\(Int64(exp)),\"n\":7}".utf8)
+    expect(check(token(nonceNumber)) == nil, "a pass whose nonce is not text is refused")
+    let nonceNull = Data("{\"v\":1,\"sub\":\"\(user)\",\"dev\":\"\(device)\",\"f\":[\"x\"],\"iat\":\(Int64(iat)),\"exp\":\(Int64(exp)),\"n\":null}".utf8)
+    expect(check(token(nonceNull)) == ["x"], "a pass with an empty nonce reads as one with none")
+
     let placeholder = Data(base64Encoded: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=") ?? Data([1])
     expect(placeholder == Data(count: 32), "the placeholder key is 32 zero bytes")
     expect(check(good, key: placeholder) == nil, "the placeholder key refuses every pass")

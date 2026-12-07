@@ -59,17 +59,19 @@ extension Lantern {
             await claimWaiting()
             heard = heardThisBoot(mark: storedMark(), boot: sinceBoot())
         }
+        let seen = storedMark().at(boot: sinceBoot())
         let held = KeychainStore.rawRead(account: Account.pass).flatMap { token in
-            key.flatMap { verified(token: token, key: $0, user: user, device: device, now: now, mark: 0) }
+            key.flatMap { verified(token: token, key: $0, user: user, device: device, now: now, mark: seen) }
         }
         let waits = held != nil && !heard
         let due = waits || held.map { now - $0.issued > renewAfter || $0.expires - now < renewBeforeEnd } ?? true
         guard force || due else { return }
         if !force, !waits, quiet(for: user, now: now) { return }
         lastAsked = uptime
+        let nonce = freshNonce()
         do {
-            let reply = try await CreateService.shared.lanternPass(device: device)
-            keep(reply, for: user)
+            let reply = try await CreateService.shared.lanternPass(device: device, nonce: nonce)
+            keep(reply, for: user, sent: nonce)
         } catch let refusal as CreateService.APIError where refusal.status == 409 {
             startQuiet(for: user)
         } catch {
@@ -78,7 +80,7 @@ extension Lantern {
     }
 
     @MainActor
-    static func keep(_ token: String?, for user: String) {
+    static func keep(_ token: String?, for user: String, sent nonce: String? = nil) {
         guard CreateService.shared.socialUserID == user else { return }
         guard let token else {
             KeychainStore.rawDelete(account: Account.pass)
@@ -86,12 +88,15 @@ extension Lantern {
             return
         }
         guard let key, let device = device(), let pass = signed(token, key: key), pass.user == user,
-              pass.device == device, pass.issued > newestIssued() else { return }
+              pass.device == device else { return }
+        let newest = newestIssued()
+        let fresh = nonce != nil && pass.nonce == nonce
+        guard fresh || pass.issued > newest else { return }
         endQuiet()
         KeychainStore.rawSave(token, account: Account.pass)
-        KeychainStore.rawSave(String(Int64(pass.issued)), account: Account.newest)
+        KeychainStore.rawSave(String(Int64(max(pass.issued, newest))), account: Account.newest)
         let boot = sinceBoot()
-        save(storedMark().raised(to: pass.issued, boot: boot))
+        save((fresh ? Mark(time: 0, boot: nil) : storedMark()).raised(to: pass.issued, boot: boot))
         KeychainStore.rawSave(String(boot), account: Account.heard)
     }
 
