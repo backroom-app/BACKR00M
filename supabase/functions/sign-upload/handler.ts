@@ -1,4 +1,5 @@
 import { cors, json } from "../_shared/r2.ts";
+import { type Caller, storageRefusal } from "../_shared/caller.ts";
 import type { Rpc } from "../_shared/lantern.ts";
 
 export const MAX_FILE = 500 * 1024 * 1024;
@@ -23,7 +24,7 @@ export type TrackRow = {
 export type DbError = { code?: string; message?: string };
 
 export type SignUploadDeps = {
-  user: () => Promise<{ id: string } | null>;
+  user: () => Promise<Caller | null>;
   ownsDrop: (dropId: string) => Promise<boolean>;
   sweepStale: (owner: string) => Promise<void>;
   rpc: Rpc;
@@ -38,6 +39,8 @@ export async function handle(req: Request, deps: SignUploadDeps): Promise<Respon
 
   const user = await deps.user();
   if (!user) return json({ error: "sign in first" }, 401);
+  const refused = storageRefusal(user);
+  if (refused) return refused;
 
   let body: { drop_id?: string; title?: string; artist_text?: string; mime?: string; bytes?: number };
   try { body = await req.json(); } catch { return json({ error: "bad JSON" }, 400); }

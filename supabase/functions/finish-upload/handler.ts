@@ -1,4 +1,5 @@
 import { cors, json } from "../_shared/r2.ts";
+import { type Caller, storageRefusal } from "../_shared/caller.ts";
 import type { Rpc } from "../_shared/lantern.ts";
 
 const GB = 1073741824;
@@ -7,7 +8,7 @@ export type PendingTrack = { id: string; r2_key: string; bytes: number | string;
 export type Lookup<T> = { data: T | null; error: unknown };
 
 export type FinishUploadDeps = {
-  user: () => Promise<{ id: string } | null>;
+  user: () => Promise<Caller | null>;
   track: (trackId: string) => Promise<Lookup<PendingTrack>>;
   objectSize: (key: string) => Promise<number | null>;
   discard: (trackId: string, key: string) => Promise<boolean>;
@@ -21,6 +22,8 @@ export async function handle(req: Request, deps: FinishUploadDeps): Promise<Resp
 
   const user = await deps.user();
   if (!user) return json({ error: "sign in first" }, 401);
+  const refused = storageRefusal(user);
+  if (refused) return refused;
 
   let body: { track_id?: string };
   try { body = await req.json(); } catch { return json({ error: "bad JSON" }, 400); }
