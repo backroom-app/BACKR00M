@@ -1,0 +1,25 @@
+project_id = "backroom"
+
+[functions.apple-notifications]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.sign-play]
+verify_jwt = false
+
+[functions.lantern]
+verify_jwt = true
+
+[functions.lantern-claim]
+verify_jwt = true
+
+[functions.sign-upload]
+verify_jwt = true
+
+[functions.finish-upload]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
