@@ -89,6 +89,10 @@ need "$checked" 'running[name] = check' "a running motion cover check is not sha
 never "$checked" '.inserted }) else { return nil }' "a second lookup of an old motion cover being checked gets nothing instead of waiting for the check"
 sweep=$(body sweepMotionFiles $motion)
 print -r -- "$sweep" | grep -A2 -F 'if FileManager.default.fileExists(atPath: motionFile(name).path) {' | grep -qF 'try? FileManager.default.removeItem(at: file)' || { print -r -- "FAIL an old motion_ file is kept next to its checked motion2_ copy, and the sweep visits it on every launch"; fail=1 }
+bake=$(cat $app/Backend/Artwork/BakeSelfTest.swift)
+waited=$(print -r -- "$bake" | grep -nF 'await AnimatedArtworkService.checkedMotion("test")' | head -1 | cut -d: -f1)
+looked=$(print -r -- "$bake" | grep -nF 'FileManager.default.fileExists(atPath: motion.path)' | head -1 | cut -d: -f1)
+[[ -n $waited && -n $looked && $waited -lt $looked ]] || { print -r -- "FAIL the bake test looks for its motion file before the launch sweep's check of it ends"; fail=1 }
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
