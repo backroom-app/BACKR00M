@@ -126,6 +126,8 @@ scripts/tests/lantern.test.sh || exit 1
 scripts/lantern-one-path.sh || exit 1
 scripts/tests/lantern-one-path.test.sh || exit 1
 scripts/tests/lantern-key.test.sh || exit 1
+scripts/release-strip.sh || exit 1
+scripts/tests/release-strip.test.sh || exit 1
 scripts/tests/library-twin.test.sh || exit 1
 scripts/one-search-paint.sh || exit 1
 scripts/tests/one-search-paint.test.sh || exit 1

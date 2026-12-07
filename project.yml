@@ -125,6 +125,13 @@ targets:
           # compiles run in parallel, so wall-clock is usually faster too.
           SWIFT_COMPILATION_MODE: incremental
           SWIFT_OPTIMIZATION_LEVEL: "-O"
+          COPY_PHASE_STRIP: YES
+          DEAD_CODE_STRIPPING: YES
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+          DEPLOYMENT_POSTPROCESSING: YES
+          GCC_SYMBOLS_PRIVATE_EXTERN: YES
+          STRIP_INSTALLED_PRODUCT: YES
+          STRIP_STYLE: all
   AppleMusicReplicaTests:
     type: bundle.unit-test
     platform: iOS
