@@ -40,11 +40,7 @@ full=$(grep -nE 'CGImageSourceCreateImageAtIndex\(|UIImage\(contentsOfFile:|UIIm
 [[ -z $full ]] || { print -r -- "FAIL the lyric video decodes or downloads a cover outside the bounded path:"; print -r -- "$full"; fail=1 }
 decode=$(body decode $images)
 need "$decode" 'isWithinCeiling(source) else { return nil }' "ImageStore.decode does not refuse a picture over the pixel ceiling"
-checked=$(print -r -- "$decode" | grep -nF 'isWithinCeiling(source)' | head -1 | cut -d: -f1)
-fallback=$(print -r -- "$decode" | grep -nF 'UIImage(data:' | head -1 | cut -d: -f1)
-if [[ -n $fallback && ( -z $checked || $fallback -le $checked ) ]]; then
-  print -r -- "FAIL ImageStore.decode falls back to a full-size decode before checking the picture's size"; fail=1
-fi
+never "$(cat $images)" 'UIImage(data:' "ImageStore decodes a cover at full size (up to about 200 MB) when the small decode fails"
 need "$(body decodeFile $images)" 'isWithinCeiling(source) else { return nil }' "ImageStore.decodeFile does not refuse a picture over the pixel ceiling"
 need "$(body isWithinCeiling $images)" 'ArtworkLimits.canDecode(' "ImageStore does not check a picture's size against ArtworkLimits"
 scanned=$(body fileTrack $app/Backend/Library/LibraryScanner.swift)
