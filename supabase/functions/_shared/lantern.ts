@@ -1,5 +1,7 @@
 import { adminClient, json, userClient } from "./r2.ts";
+import { LANTERN_PUBLIC_KEY } from "./lantern-pub.ts";
 export { parseObject, readCapped } from "./body.ts";
+export { LANTERN_PUBLIC_KEY };
 
 export const BUNDLE_ID = "backroom.backroom.backroom";
 export const PLACEHOLDER_PUBLIC_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
@@ -102,13 +104,12 @@ const PKCS8_ED25519 = [0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2
 
 export type PassKey = { key: CryptoKey } | { problem: string };
 
-export async function passKey(secret: string | undefined, publicKey: string | null): Promise<PassKey> {
+export async function passKey(secret: string | undefined, publicKey: string): Promise<PassKey> {
   if (!secret || secret.trim() === "") return { problem: "LANTERN_SIGNING_KEY is not set" };
-  if (publicKey === null) return { problem: "lantern.pub is missing from the deploy" };
   const pub = fromBase64(publicKey.trim());
-  if (!pub || pub.length !== 32) return { problem: "lantern.pub is not a 32-byte base64 key" };
+  if (!pub || pub.length !== 32) return { problem: "lantern-pub.ts is not a 32-byte base64 key" };
   if (publicKey.trim() === PLACEHOLDER_PUBLIC_KEY || pub.every((b) => b === 0)) {
-    return { problem: "lantern.pub still holds the placeholder; run scripts/lantern-key.sh" };
+    return { problem: "lantern-pub.ts still holds the placeholder; run scripts/lantern-key.sh" };
   }
   const der = fromBase64(secret.trim());
   if (!der || der.length !== 48 || !PKCS8_ED25519.every((b, i) => der[i] === b)) {
@@ -120,7 +121,7 @@ export async function passKey(secret: string | undefined, publicKey: string | nu
     const probe = new TextEncoder().encode("lantern key pair check");
     const signature = await crypto.subtle.sign("Ed25519", key, buffer(probe));
     if (!(await crypto.subtle.verify("Ed25519", check, signature, buffer(probe)))) {
-      return { problem: "LANTERN_SIGNING_KEY does not match lantern.pub" };
+      return { problem: "LANTERN_SIGNING_KEY does not match lantern-pub.ts" };
     }
     return { key };
   } catch {
@@ -199,15 +200,12 @@ export const adminRpc: Rpc = async (fn, args) => {
   }
 };
 
-let publicKeyText: Promise<string | null> | null = null;
-let loadedKey: { secret: string; publicKey: string | null; result: Promise<PassKey> } | null = null;
+let loadedKey: { secret: string; result: Promise<PassKey> } | null = null;
 
-export async function envPassKey(): Promise<PassKey> {
-  publicKeyText ??= Deno.readTextFile(new URL("./lantern.pub", import.meta.url)).then((t) => t.trim(), () => null);
-  const publicKey = await publicKeyText;
+export function envPassKey(): Promise<PassKey> {
   const secret = Deno.env.get("LANTERN_SIGNING_KEY") ?? "";
-  if (!loadedKey || loadedKey.secret !== secret || loadedKey.publicKey !== publicKey) {
-    loadedKey = { secret, publicKey, result: passKey(secret, publicKey) };
+  if (!loadedKey || loadedKey.secret !== secret) {
+    loadedKey = { secret, result: passKey(secret, LANTERN_PUBLIC_KEY) };
   }
   return loadedKey.result;
 }
