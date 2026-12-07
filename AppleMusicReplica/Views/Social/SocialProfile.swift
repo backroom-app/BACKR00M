@@ -241,7 +241,10 @@ enum SocialListening {
         watch = MusicBackend.shared.player.$currentTrack
             .compactMap { $0 }
             .removeDuplicates { $0.id == $1.id }
-            .sink { track in share(title: track.title, artist: track.artistName) }
+            .sink { track in
+                let title = track.title, artist = track.artistName
+                Task { await share(title: title, artist: artist) }
+            }
         accountWatch = CreateService.shared.$session
             .map { $0.flatMap { SocialFriends.userID(fromAccessToken: $0.accessToken) } }
             .removeDuplicates()
@@ -253,24 +256,53 @@ enum SocialListening {
                             until: FileDefaults.shared.string(forKey: "socialGhostUntil") ?? "") != .off
     }
 
-    private static func share(title: String, artist: String) {
+    private static func share(title: String, artist: String) async {
+        if let unsentGhost { await send(unsentGhost) }
         let account = CreateService.shared
         guard account.socialUserID != nil, !ghostOn, !title.isEmpty, !artist.isEmpty else { return }
-        Task { try? await account.shareListening(title: title, artist: artist) }
+        try? await account.shareListening(title: title, artist: artist)
     }
 
+    private struct GhostChange {
+        let number: Int
+        let account: String
+        let until: String?
+        let hides: Bool
+    }
+
+    private static var ghostChanges = 0
+    private static var unsentGhost: GhostChange?
+
     static func ghostChanged(_ picked: SocialGhost) {
-        let account = CreateService.shared
-        guard account.socialUserID != nil else { return }
+        guard let me = CreateService.shared.socialUserID else { return }
         let until: String? = switch picked {
         case .off: nil
         case .untilOff: SocialFriends.ghostForever
         default: picked.length.map { SocialFriends.stamp(Date().addingTimeInterval($0)) }
         }
-        Task {
-            try? await account.saveGhost(until: until)
-            if picked != .off { try? await account.clearListening() }
-        }
+        ghostChanges += 1
+        let change = GhostChange(number: ghostChanges, account: me, until: until, hides: picked != .off)
+        unsentGhost = change
+        Task { await send(change) }
+    }
+
+    private static func send(_ change: GhostChange) async {
+        let account = CreateService.shared
+        do {
+            guard account.socialUserID == change.account else {
+                sent(change)
+                return
+            }
+            try await account.saveGhost(until: change.until)
+            if change.hides { try await account.clearListening() }
+            sent(change)
+        } catch where !error.isCancellation {
+            NSLog("Ghost mode was not sent, trying again at the next song: %@", error.localizedDescription)
+        } catch {}
+    }
+
+    private static func sent(_ change: GhostChange) {
+        if unsentGhost?.number == change.number { unsentGhost = nil }
     }
 }
 
