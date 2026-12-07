@@ -8,9 +8,10 @@ import UIKit
 final class LyricVideoStore {
     static let shared = LyricVideoStore()
 
-    private let folder: URL = FileManager.default
+    nonisolated private static let clipFolder = FileManager.default
         .urls(for: .cachesDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("LyricVideo", isDirectory: true)
+    private let folder: URL = LyricVideoStore.clipFolder
 
     private var rendering: [String: LyricVideoRenderer.CancellationHandle] = [:]
     private var freezing: Set<String> = []
@@ -506,6 +507,7 @@ final class LyricVideoStore {
     }
 
     nonisolated private static func previewFrame(of master: URL, at time: TimeInterval) -> UIImage? {
+        guard AddressCheck.isFile(master, inside: clipFolder) else { return nil }
         let asset = AVURLAsset(url: master)
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true

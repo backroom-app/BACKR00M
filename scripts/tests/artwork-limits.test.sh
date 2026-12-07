@@ -37,6 +37,11 @@ fill=$(body lockScreenThumbnail $images)
 need "$fill" 'ArtworkLimits.canDecode(width: size?.width, height: size?.height)' "the lock-screen decode does not refuse a picture over the pixel ceiling"
 need "$fill" 'maxPixel: ArtworkLimits.lockScreenSide(width: size?.width, height: size?.height)' "the lock-screen decode does not size a wide cover by its short side"
 full=$(grep -nE 'CGImageSourceCreateImageAtIndex\(|UIImage\(contentsOfFile:|UIImage\(data:|URLSession\.shared\.data\(' $app/Backend/Artwork/Lyric*.swift)
+print -r -- "$(body previewFrame $store)" | grep -A1 -F 'guard AddressCheck.isFile(master, inside: clipFolder) else { return nil }' | grep -qF 'let asset = AVURLAsset(url: master)' || { print -r -- "FAIL the lock-screen lyric still opens a clip address with AVFoundation without checking it is a file in the lyric video folder"; fail=1 }
+need "$(cat $store)" 'private let folder: URL = LyricVideoStore.clipFolder' "the lyric video folder and the folder its stills are checked against can drift apart"
+print -r -- "$(body opened $renderer)" | grep -A1 -F 'guard AddressCheck.isFile(file, inside: AnimatedArtworkService.motionFolder) else { return nil }' | grep -qF 'return AVURLAsset(url: file)' || { print -r -- "FAIL the lyric video opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder"; fail=1 }
+need "$(cat $renderer)" 'asset = url.flatMap(Self.opened)' "the lyric video opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder"
+print -r -- "$(cat $app/Backend/Artwork/LyricClipRenderer.swift)" | grep -A1 -F 'guard AddressCheck.isFile(motion, inside: AnimatedArtworkService.motionFolder) else { return .noArt }' | grep -qF 'let probe = AVURLAsset(url: motion)' || { print -r -- "FAIL a lyric clip opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder"; fail=1 }
 [[ -z $full ]] || { print -r -- "FAIL the lyric video decodes or downloads a cover outside the bounded path:"; print -r -- "$full"; fail=1 }
 decode=$(body decode $images)
 need "$decode" 'isWithinCeiling(source) else { return nil }' "ImageStore.decode does not refuse a picture over the pixel ceiling"

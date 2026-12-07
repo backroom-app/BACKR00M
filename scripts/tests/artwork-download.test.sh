@@ -128,7 +128,7 @@ need "$(cat $motion)" 'static let uncheckedPrefix = "motion_"' "motion covers sa
 checked=$(body checkedMotion $motion)
 need "$checked" 'if FileManager.default.fileExists(atPath: checked.path) { return checked }' "a motion cover already checked is checked again"
 need "$checked" 'if let check = running[name] { return check }' "the same old motion cover can be checked twice at once"
-need "$checked" 'await Work.background(.utility) { Self.hasVideoTrack(unchecked) }' "a saved motion cover is checked on the calling thread, or not with the same check as a new download"
+need "$checked" 'await Work.background(.utility) { Self.hasVideoTrack(unchecked, in: cacheFolder) }' "a saved motion cover is checked on the calling thread, not with the same check as a new download, or without checking it is a file in the motion cover folder"
 need "$checked" 'FileManager.default.moveItem(at: unchecked, to: checked)' "an old motion cover that passes the check is not kept as checked, so it is checked on every launch"
 need "$checked" 'try? FileManager.default.removeItem(at: unchecked)' "a saved motion cover that fails the check is kept"
 prepare=$(body prepare $motion)
