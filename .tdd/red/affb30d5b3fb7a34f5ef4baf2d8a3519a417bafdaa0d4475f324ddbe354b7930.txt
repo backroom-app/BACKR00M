@@ -1,0 +1,12 @@
+test: scripts/tests/store-restore.test.sh
+time: 2026-12-07T13:00:04Z
+head: 726be957f4182a609a642e6c803e5bcab3c9d159
+exit: 1
+failure:
+FAIL the store restore test does not build:
+scripts/tests/store-restore/main.swift:53:38: error: cannot find type 'StoreRestore' in scope
+    |                                      `- error: cannot find type 'StoreRestore' in scope
+scripts/tests/store-restore/main.swift:77:35: error: value of type 'Store<String, Quality>' has no member 'restoring'
+    |                                   `- error: value of type 'Store<String, Quality>' has no member 'restoring'
+scripts/tests/store-restore/main.swift:79:30: error: value of type 'Store<String, Quality>' has no member 'restoring'
+FAIL the album quality warm-up skips an album for the session when its disk read was only dropped

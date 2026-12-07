@@ -43,6 +43,17 @@ enum StoreLookup<Value> {
     }
 }
 
+enum StoreRestore<Value: Sendable>: Sendable {
+    case found(Value)
+    case notSaved
+    case dropped
+
+    var value: Value? {
+        if case .found(let value) = self { return value }
+        return nil
+    }
+}
+
 @MainActor
 final class StoreLoad<Value: Sendable> {
     private(set) var current: Value?
@@ -140,14 +151,22 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     @discardableResult
     func restore(_ key: Key) async -> Value? {
+        await restoring(key).value
+    }
+
+    func restoring(_ key: Key) async -> StoreRestore<Value> {
+        var read = false
         if policy.persistence == .disk, memory.peek(key) == nil {
             let disk = disk
             let before = clears
-            if let saved = await Work.io.read({ disk.read(key) }), before == clears, memory.peek(key) == nil {
+            let saved = await Work.io.read({ disk.read(key) })
+            read = saved != nil
+            if let saved, before == clears, memory.peek(key) == nil {
                 memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
             }
         }
-        return memory.peek(key)?.value
+        if let value = memory.peek(key)?.value { return .found(value) }
+        return read ? .dropped : .notSaved
     }
 
     func put(_ value: Value, for key: Key) {
