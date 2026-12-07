@@ -536,6 +536,34 @@ final class Phone {
         expect(KeychainStore.rawRead(account: "lantern.f") == nil, "a reinstall forgets the refusals")
     }
 
+    func renewalsFirst() async {
+        fresh(as: user)
+        _ = Shop.add("backroom.lantern.month", token: nil)
+        CreateService.shared.claimAnswer = failing(403)
+        await launch()
+        expect(claims.count == 1, "a purchase with no account token is sent once and refused")
+    }
+
+    func renewalsAgain() async {
+        CreateService.shared.socialUserID = user
+        CreateService.shared.claimAnswer = failing(403)
+        guard let original = Shop.saved.bought.first else { return expect(false, "the refused purchase is still there") }
+        for _ in 0..<30 { _ = Shop.add("backroom.lantern.month", token: nil, renewing: original) }
+        await launch()
+        expect(claims.isEmpty, "30 monthly renewals of a refused purchase cause no claim at launch within the 7 days")
+        expect(Shop.open.count == 31, "the renewals stay unfinished, so StoreKit keeps them")
+        let kept = (KeychainStore.rawRead(account: "lantern.f") ?? "").split(separator: " ")
+        expect(kept.count == 2, "the refusal is remembered once, for the original purchase")
+    }
+
+    func renewalsWeekLater() async {
+        CreateService.shared.socialUserID = user
+        CreateService.shared.claimAnswer = failing(403)
+        TestClock.wallAt = now + 8 * 86400
+        await launch()
+        expect(claims.count == 1, "a week later one renewal of the refused purchase is sent, not all of them")
+    }
+
     func refusedOther() async {
         fresh(as: otherUser)
         let theirs = Shop.add("backroom.lantern.keep", token: UUID(uuidString: user))
@@ -641,6 +669,12 @@ case "refused-again":
     await phone.refusedAgain()
 case "refused-later":
     await phone.refusedLater()
+case "renewals-first":
+    await phone.renewalsFirst()
+case "renewals-again":
+    await phone.renewalsAgain()
+case "renewals-week-later":
+    await phone.renewalsWeekLater()
 case "refused-other":
     await phone.refusedOther()
 case "refused-owner":

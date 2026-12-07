@@ -98,6 +98,7 @@ device_steps() {
   steps launch claim-down claim-launch
   steps refused refused-first refused-again
   steps later refused-later
+  steps renewals renewals-first renewals-again renewals-week-later
   steps owner refused-other refused-owner
   steps taken refused-taken
   steps unchecked unchecked-first unchecked-again

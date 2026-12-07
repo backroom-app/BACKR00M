@@ -38,6 +38,7 @@ struct Feed: AsyncSequence, Sendable {
 
 struct Transaction: Codable, Sendable, Equatable {
     let id: UInt64
+    let originalID: UInt64
     let productID: String
     let appAccountToken: UUID?
 
@@ -117,8 +118,9 @@ enum Shop {
         saved.bought.filter { !saved.finished.contains($0.id) }.map { .verified($0) }
     }
 
-    static func add(_ product: String, token: UUID?) -> Transaction {
-        let transaction = Transaction(id: (saved.bought.map(\.id).max() ?? 1000) + 1, productID: product, appAccountToken: token)
+    static func add(_ product: String, token: UUID?, renewing original: Transaction? = nil) -> Transaction {
+        let id = (saved.bought.map(\.id).max() ?? 1000) + 1
+        let transaction = Transaction(id: id, originalID: original?.originalID ?? id, productID: product, appAccountToken: token)
         saved.bought.append(transaction)
         written()
         return transaction
