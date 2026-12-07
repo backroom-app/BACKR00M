@@ -261,10 +261,10 @@ final class AnimatedArtworkService {
                                             owners: FileDefaults.shared.dictionary(forKey: Self.motionOwnersKey) as? [String: String] ?? [:],
                                             albums: FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:],
                                             othersServeMotion: others)
+        if servedMotion || left.changes { forgetMisses() }
         guard left.changes else { return }
         FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)
         FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)
-        noMotion = [:]
         let shown = [localVideoURL, pinnedArtwork?.file].compactMap { $0 }
         if shown.contains(where: { Self.motionName($0).map(left.removes) ?? false }) {
             clear()
@@ -272,6 +272,11 @@ final class AnimatedArtworkService {
             MusicBackend.shared.player.republishNowPlaying()
         }
         Work.later(.utility) { Self.removeMotionFiles(left) }
+    }
+
+    func forgetMisses() {
+        noMotion = [:]
+        refusals.invalidateAll()
     }
 
     nonisolated private static func motionName(_ file: URL) -> String? {
