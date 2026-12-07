@@ -1,0 +1,20 @@
+test: scripts/tests/module-song-length.test.sh
+time: 2026-12-07T02:29:10Z
+head: 9ba8659bc075242d7d8e03389d9302e546926a46
+exit: 1
+failure:
+FAIL the module song length test does not build:
+scripts/tests/module-song-length/main.swift:12:23: error: type 'SongLength' has no member 'reported'
+   |                       `- error: type 'SongLength' has no member 'reported'
+scripts/tests/module-song-length/main.swift:12:68: error: 'nil' requires a contextual type
+FAIL a module's song length is kept only when it is in range
+FAIL a saved song length is turned into a whole number without SongLength:
+/home/user/BACKR00M/.claude/worktrees/wf_d342c08d-d06-1/AppleMusicReplica/Vitrine/VitrineNowPlayingAdapter.swift:31:        lines = Self.vitrineLines(from: l, durationMs: Int((track.duration ?? 0) * 1000))
+/home/user/BACKR00M/.claude/worktrees/wf_d342c08d-d06-1/AppleMusicReplica/Views/Library/FavoritesView.swift:23:                 durationSeconds: Int((track.duration ?? 0).rounded()),
+/home/user/BACKR00M/.claude/worktrees/wf_d342c08d-d06-1/AppleMusicReplica/Backend/Search/PlaybackResolver.swift:168:        TouchLog.log("version audio \(item.id) \"\(item.title)\" [\(item.albumTitle ?? "-") \(Int(item.duration ?? 0))s] "
+/home/user/BACKR00M/.claude/worktrees/wf_d342c08d-d06-1/AppleMusicReplica/Backend/Search/PlaybackResolver.swift:169:            + "uses \(match.id) [\(match.albumTitle ?? "-") \(Int(match.duration ?? 0))s]: \(verdict)")
+FAIL Favorites rows take whole seconds from SongLength.whole
+FAIL the Favorites minutes line skips lengths out of range
+FAIL the version audio log line writes lengths through SongLength.whole
+FAIL the lyric video length is range-checked before frames are counted
+FAIL the lyric clip length is range-checked before frames are counted

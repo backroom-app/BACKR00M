@@ -8,7 +8,7 @@ struct PlayHistoryEntry: Identifiable, Equatable, Sendable, Codable {
     var secondsListened: TimeInterval? = nil
     var completed: Bool? = nil
 
-    var heardSeconds: TimeInterval { max(5, secondsListened ?? item.duration ?? 180) }
+    var heardSeconds: TimeInterval { max(5, secondsListened ?? SongLength.usable(item.duration) ?? 180) }
 }
 
 protocol PlayedStats: Identifiable where ID == String {

@@ -8,6 +8,11 @@ enum SongLength {
         return seconds
     }
 
+    static func reported(seconds: Any?, milliseconds: Any?) -> TimeInterval? {
+        usable((seconds as? NSNumber)?.doubleValue)
+            ?? usable((milliseconds as? NSNumber).map { $0.doubleValue / 1000 })
+    }
+
     static func whole(_ seconds: TimeInterval?) -> Int {
         usable(seconds).map { Int($0.rounded()) } ?? 0
     }

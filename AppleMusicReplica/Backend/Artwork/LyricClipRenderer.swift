@@ -272,7 +272,7 @@ enum LyricClipRenderer {
     }
 
     static func freezeFrame(image: CGImage, length: TimeInterval, to output: URL) async -> Bool {
-        let seconds = min(max(length, 1), 30)
+        let seconds = min(max(SongLength.usable(length) ?? 0, 1), 30)
         let fps: Int32 = 30
         let frameCount = Int((seconds * Double(fps)).rounded())
         guard frameCount > 1 else { return false }

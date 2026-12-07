@@ -25,7 +25,7 @@ enum LyricVideoRenderer {
                                    to destination: URL,
                                    cancel: CancellationHandle) async -> (url: URL?, hadArt: Bool) {
         let lines = timeline(lyrics)
-        let seconds = min(max(duration, 1), maxSeconds)
+        let seconds = min(max(SongLength.usable(duration) ?? 0, 1), maxSeconds)
         let frameCount = Int((seconds * Double(fps)).rounded())
         guard frameCount > 1 else { return (nil, false) }
 
