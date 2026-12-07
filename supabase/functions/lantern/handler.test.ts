@@ -57,9 +57,9 @@ Deno.test("a paid account gets a pass for this device that the public key accept
   equal(await crypto.subtle.verify("Ed25519", pair.publicKey, unb64url(s), unb64url(p)), true, "signature");
   const payload = JSON.parse(new TextDecoder().decode(unb64url(p)));
   equal(payload, { v: 1, sub: USER, dev: DEV, f: ["x"], iat: NOW / 1000, exp: NOW / 1000 + 5 * 86400 }, "payload");
-  equal(calls.map((c) => c.fn), ["lantern_device", "lantern_state"], "calls");
-  equal(calls[0].args, { p_user: USER, p_device: DEV }, "device args");
-  equal(calls[1].args, { p_user: USER }, "state args");
+  equal(calls.map((c) => c.fn), ["lantern_state", "lantern_device"], "calls");
+  equal(calls[0].args, { p_user: USER }, "state args");
+  equal(calls[1].args, { p_user: USER, p_device: DEV }, "device args");
 });
 
 Deno.test("lifetime gets a week-long pass", async () => {
@@ -69,17 +69,27 @@ Deno.test("lifetime gets a week-long pass", async () => {
   equal(payload.exp - payload.iat, 7 * 86400, "lifetime pass length");
 });
 
-Deno.test("free accounts and broken paid rows get no pass", async () => {
-  for (const s of [state("free"), state("pro", null), state("grant"), { data: [], error: null }, { data: null, error: null }]) {
-    const { d } = deps({ lantern_device: known, lantern_state: s });
+Deno.test("free accounts get no pass and leave no device row", async () => {
+  for (const s of [state("free"), state("grant"), { data: [], error: null }, { data: null, error: null }]) {
+    const { d, calls } = deps({ lantern_device: known, lantern_state: s });
     equal(await answer(await handle(post({ dev: DEV }), d)), { status: 200, body: { pass: null } }, `no pass for ${JSON.stringify(s.data)}`);
+    equal(calls.map((c) => c.fn), ["lantern_state"], `no device row for ${JSON.stringify(s.data)}`);
   }
+  const sixth = deps({ lantern_device: { data: false, error: null }, lantern_state: state("free") });
+  equal(await answer(await handle(post({ dev: DEV }), sixth.d)), { status: 200, body: { pass: null } }, "free on a sixth phone");
+  const soon = deps({ lantern_device: { data: null, error: { code: "P0001", message: "too soon" } }, lantern_state: state("free") });
+  equal(await answer(await handle(post({ dev: DEV }), soon.d)), { status: 200, body: { pass: null } }, "free asking again");
+});
+
+Deno.test("a paid row with no end date gets no pass", async () => {
+  const { d } = deps({ lantern_device: known, lantern_state: state("pro", null) });
+  equal(await answer(await handle(post({ dev: DEV }), d)), { status: 200, body: { pass: null } }, "no pass");
 });
 
 Deno.test("a sixth device is refused and asking twice in 30 seconds is slowed down", async () => {
   const cap = deps({ lantern_device: { data: false, error: null }, lantern_state: state("lifetime") });
   equal(await answer(await handle(post({ dev: DEV }), cap.d)), { status: 409, body: { error: "too many devices" } }, "device cap");
-  equal(cap.calls.length, 1, "no state read after the cap");
+  equal(cap.calls.map((c) => c.fn), ["lantern_state", "lantern_device"], "the cap is checked for a paid account");
   const soon = deps({ lantern_device: { data: null, error: { code: "P0001", message: "too soon" } }, lantern_state: state("lifetime") });
   equal(await answer(await handle(post({ dev: DEV }), soon.d)), { status: 429, body: { error: "too soon" } }, "too soon");
   const odd = deps({ lantern_device: { data: "yes", error: null }, lantern_state: state("lifetime") });
@@ -110,7 +120,7 @@ Deno.test("requests are checked before anything is looked up", async () => {
 
 Deno.test("database errors answer 500 without echoing them", async () => {
   const failing: RpcResult = { data: null, error: { code: "XX000", message: SECRET_LOOKING } };
-  const cases: Answers[] = [{ lantern_device: failing }, { lantern_device: known, lantern_state: failing }];
+  const cases: Answers[] = [{ lantern_state: failing }, { lantern_state: state("lifetime"), lantern_device: failing }];
   for (const answers of cases) {
     const res = await handle(post({ dev: DEV }), deps(answers).d);
     const text = await res.text();
