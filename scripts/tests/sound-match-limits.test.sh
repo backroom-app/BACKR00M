@@ -21,6 +21,15 @@ fi
 grep -A6 'name: "SoundMatch",' $check | grep -qF 'discardAfter: .infinity' || {
   print -r -- "FAIL sound verdicts expire after 30 days, so the whole duplicate set is decoded again every month"; fail=1
 }
+grep -qF 'SameRecording.filesReplaced(' $app/Backend/Library/LibraryScanner.swift || {
+  print -r -- "FAIL a song file changed outside the app keeps its old sound verdicts for good"; fail=1
+}
+if sed -n '/static func check(/,/^    }$/p' $check | grep -qF 'return false'; then
+  print -r -- "FAIL a pair given up after failed tries is saved as different for good and never tried again"; fail=1
+fi
+sed -n '/static func known(/,/^    }$/p' $check | grep -qF 'gaveUp(' || {
+  print -r -- "FAIL a pair given up after failed tries is not known as different, so every screen asks again"; fail=1
+}
 out=$tmpdir/sound-match-limits-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Albums/SoundMatchLimits.swift" scripts/tests/sound-match-limits/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the sound match limits test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
