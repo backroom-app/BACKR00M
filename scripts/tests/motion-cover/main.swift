@@ -91,4 +91,7 @@ expect(ArtworkLimits.motionMissKeys(albumID: "1440", album: nil, artist: "Ye", t
 expect(ArtworkLimits.motionMissKeys(albumID: "1440", album: "", artist: "Ye", type: "square"), ["1440_square"], "an empty album title is not a key")
 expect(Set(lockScreen).isDisjoint(with: Set(ArtworkLimits.motionMissKeys(albumID: "1440", album: "Bully", artist: "Ye", type: "square"))), true, "a refused tall cover does not stop the square one")
 
+expect((5...30).contains(ArtworkLimits.motionCallSeconds), true, "a module asked for a motion cover gives up within 30 s")
+expect((60...300).contains(ArtworkLimits.motionSaveSeconds), true, "a motion cover save gives up within 5 minutes, and a 50 MB cover has at least a minute")
+
 exit(failed ? 1 : 0)

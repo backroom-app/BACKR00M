@@ -179,12 +179,19 @@ final class AnimatedArtworkService {
         }
     }
 
+    private func askModule(_ module: ModuleInfo, albumID: String, type: String) async -> URL? {
+        let moduleID = module.moduleID
+        return try? await Work.deadline(.seconds(ArtworkLimits.motionCallSeconds)) { @MainActor in
+            let result = try await ModuleEngine.shared.callAny(
+                moduleID: moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
+            return result.flatMap(Self.videoURL(in:))
+        }
+    }
+
     private func resolvedMotion(named name: String, aspect: CGFloat, module: ModuleInfo, albumID: String,
                                 type: String, misses: [String]) async -> URL? {
         if await recentlyMissed(misses) { return nil }
-        let result = try? await ModuleEngine.shared.callAny(
-            moduleID: module.moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
-        guard let remote = result.flatMap(Self.videoURL(in:)) else {
+        guard let remote = await askModule(module, albumID: albumID, type: type) else {
             remember(misses, refused: false)
             return nil
         }
@@ -389,9 +396,13 @@ final class AnimatedArtworkService {
             running[name] = job
             return job
         }
-        let saved = await job.value
+        let saved = await Work.value(of: job, within: .seconds(ArtworkLimits.motionSaveSeconds))
         saving.withLock { running in
             if running[name] == job { running[name] = nil }
+        }
+        guard let saved else {
+            job.cancel()
+            return .failed
         }
         return saved
     }
