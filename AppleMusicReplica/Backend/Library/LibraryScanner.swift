@@ -214,7 +214,7 @@ enum LibraryScanner {
         }
 
         if changed || oldEntries.isEmpty {
-            DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
+            await DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
             ArtworkStore.removeUnreferencedArtwork()
         }
         return byPath.values.map(\.item)
