@@ -32,4 +32,40 @@ expect(address(""), nil, "an empty line is not an address")
 expect(address("   "), nil, "a blank line is not an address")
 expect(address("video.mp4", URL(string: "file:///tmp/master.m3u8")!), nil, "a line read from a file playlist is dropped")
 
+func outcome(status: Int?, chunks: [Int] = [10], limit: Int = 1000, expected: Int64 = -1,
+             failed: Bool = false) -> ArtworkLimits.Outcome {
+    var intake = ArtworkLimits.Intake(limit: limit)
+    if intake.start(status: status, expected: expected) {
+        for size in chunks {
+            guard intake.add(Data(repeating: 1, count: size)) else { break }
+        }
+    }
+    return intake.finish(failed: failed)
+}
+
+expect(outcome(status: 200), .data(Data(repeating: 1, count: 10)), "a good answer gives its bytes")
+expect(outcome(status: 200).isWorthRetrying, false, "a good answer is not fetched again")
+expect(outcome(status: 503), .failed, "a 503 answer is a failure worth another try")
+expect(outcome(status: 500).isWorthRetrying, true, "a 500 answer is tried again")
+expect(outcome(status: 599).isWorthRetrying, true, "a 599 answer is tried again")
+expect(outcome(status: 404), .refused, "a 404 page is refused")
+expect(outcome(status: 404).isWorthRetrying, false, "a 404 page is not fetched again")
+expect(outcome(status: 403).isWorthRetrying, false, "a 403 page is not fetched again")
+expect(outcome(status: 410).isWorthRetrying, false, "a 410 page is not fetched again")
+expect(outcome(status: 304).isWorthRetrying, false, "a 304 answer is not fetched again")
+expect(outcome(status: nil).isWorthRetrying, false, "an answer that is not HTTP is not fetched again")
+expect(outcome(status: 200, expected: 5000), .refused, "an answer announcing more than the limit is refused")
+expect(outcome(status: 200, expected: 5000, failed: true).isWorthRetrying, false, "an answer refused for its announced size stays refused after the cancel")
+expect(outcome(status: 200, chunks: [600, 600]), .refused, "an answer that grows past the limit is refused")
+expect(outcome(status: 200, chunks: [600, 600], failed: true).isWorthRetrying, false, "an answer stopped at the limit is not fetched again")
+expect(outcome(status: 503, failed: true).isWorthRetrying, true, "a 503 answer stays worth another try after the cancel")
+expect(outcome(status: 200, failed: true), .failed, "an answer cut off by a network error is a failure worth another try")
+var silent = ArtworkLimits.Intake(limit: 1000)
+expect(silent.finish(failed: true), .failed, "a network error before any answer is a failure worth another try")
+var empty = ArtworkLimits.Intake(limit: 1000)
+expect(empty.finish(failed: false).isWorthRetrying, false, "a download that ends with no answer and no error is not fetched again")
+expect(ArtworkLimits.Outcome.data(Data([1])).data, Data([1]), "a good answer hands over its bytes")
+expect(ArtworkLimits.Outcome.refused.data == nil, true, "a refused answer hands over nothing")
+expect(ArtworkLimits.Outcome.failed.data == nil, true, "a failed download hands over nothing")
+
 exit(failed ? 1 : 0)

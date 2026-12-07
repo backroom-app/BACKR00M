@@ -24,8 +24,11 @@ remote=$(body fetchRemote $images)
 need "$remote" 'ArtworkDownload.data(for: request ?? URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "ImageStore.fetchRemote downloads a cover with no byte limit"
 never "$remote" 'URLSession' "ImageStore.fetchRemote downloads around the capped download"
 art=$(body fetchRemoteArtwork $store)
-need "$art" 'ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork"
+need "$art" 'ArtworkDownload.outcome(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork, or can't tell why a download failed"
+need "$art" 'guard outcome.isWorthRetrying else { return nil }' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
 never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
+download=$app/Backend/Artwork/ArtworkDownload.swift
+need "$(body data $download)" 'await outcome(for: request, limit: limit).data' "ArtworkDownload.data and ArtworkDownload.outcome download in two different ways"
 fetch=$(body fetch $motion)
 need "$fetch" 'ArtworkDownload.data(for: URLRequest(url: url), limit: limit)' "AnimatedArtworkService.fetch downloads with no byte limit"
 never "$fetch" 'URLSession' "AnimatedArtworkService.fetch downloads around the capped download"

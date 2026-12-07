@@ -120,15 +120,13 @@ enum ArtworkStore {
     }
 
     static func fetchRemoteArtwork(from url: URL) async -> Data? {
-        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
         for attempt in 0..<3 {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
             }
-            if let data = await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes),
-               !data.isEmpty {
-                return data
-            }
+            let outcome = await ArtworkDownload.outcome(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)
+            if let data = outcome.data { return data.isEmpty ? nil : data }
+            guard outcome.isWorthRetrying else { return nil }
         }
         return nil
     }

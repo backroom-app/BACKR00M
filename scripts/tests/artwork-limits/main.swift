@@ -16,7 +16,7 @@ func intake(_ chunks: [Int], limit: Int, status: Int? = 200, expected: Int64 = -
             taken += 1
         }
     }
-    return (intake.finish(failed: failed), taken, offered)
+    return (intake.finish(failed: failed).data, taken, offered)
 }
 
 let mb = 1024 * 1024
@@ -104,12 +104,12 @@ expect(intake([10, 10], limit: 1000, failed: true).data == nil, true, "an answer
 expect(intake([1], limit: -1).data == nil, true, "a negative limit takes nothing")
 var early = ArtworkLimits.Intake(limit: 100)
 expect(early.add(Data([1])), false, "a piece before the answer is refused")
-expect(early.finish(failed: false) == nil, true, "a download that never got an answer gives nothing")
+expect(early.finish(failed: false).data == nil, true, "a download that never got an answer gives nothing")
 var stopped = ArtworkLimits.Intake(limit: 4)
 _ = stopped.start(status: 200, expected: -1)
 _ = stopped.add(Data([1, 2, 3, 4, 5]))
 expect(stopped.add(Data([1])), false, "a piece after the limit was passed is refused")
-expect(stopped.finish(failed: false) == nil, true, "a download stopped at the limit gives nothing, even when the server closes cleanly")
+expect(stopped.finish(failed: false).data == nil, true, "a download stopped at the limit gives nothing, even when the server closes cleanly")
 var twice = ArtworkLimits.Intake(limit: 100)
 _ = twice.start(status: 200, expected: -1)
 expect(twice.start(status: 200, expected: -1), false, "a second answer on one request is refused")
