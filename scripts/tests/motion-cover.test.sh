@@ -52,20 +52,24 @@ need "$(body pieces $motion)" 'guard entries <= ArtworkLimits.motionPieces else 
 never "$(cat $motion)" 'maxMovieFiles' "AnimatedArtworkService keeps its own piece limit next to ArtworkLimits"
 track=$(body hasVideoTrack $motion)
 need "$track" 'ArtworkLimits.isMotionLength(seconds: CMTimeGetSeconds(asset.duration))' "a motion cover video of any length is saved and cropped"
+print -r -- "$track" | grep -A1 -F 'guard AddressCheck.isFile(file, inside: folder) else { return false }' | grep -qF 'let asset = AVURLAsset(url: file)' || { print -r -- "FAIL the motion cover check opens an address with AVFoundation without checking it is a file in the folder it was saved to"; fail=1 }
 need "$track" 'ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))' "a motion cover video of any pixel size is kept"
 crop=$(body crop $motion)
 need "$crop" 'let limit = CMTime(seconds: ArtworkLimits.motionSeconds, preferredTimescale: 600)' "the motion cover crop does not stop at the length limit"
+print -r -- "$crop" | grep -A1 -F 'guard AddressCheck.isFile(file, inside: folder) else { return .failed }' | grep -qF 'let asset = AVURLAsset(url: file)' || { print -r -- "FAIL the motion cover crop opens an address with AVFoundation without checking it is a file in the scratch folder"; fail=1 }
+need "$(cat $motion)" 'nonisolated static var motionFolder: URL { cacheFolder }' "the lyric video cannot check that a motion cover file is in the motion cover folder"
 need "$crop" 'let length = ArtworkLimits.isKnownLength(seconds: CMTimeGetSeconds(asset.duration)) ? CMTimeMinimum(asset.duration, limit) : limit' "the motion cover crop does not stop at the length limit, or crops a cover that reports no length to nothing"
 need "$crop" 'instruction.timeRange = CMTimeRange(start: .zero, duration: length)' "the motion cover crop draws past the length limit"
 need "$crop" 'session.timeRange = CMTimeRange(start: .zero, duration: length)' "the motion cover crop writes past the length limit"
 never "$crop" 'duration: asset.duration)' "the motion cover crop runs over the whole video, whatever its length"
 localize=$(body localizeVideo $motion)
+need "$localize" 'switch await crop(scratch, in: FileManager.default.temporaryDirectory, aspect: aspect, output: final) {' "the motion cover crop is not told which folder its scratch file is in"
 fetched=$(print -r -- "$localize" | grep -nF 'await movieData(' | head -1 | cut -d: -f1)
 room=$(print -r -- "$localize" | grep -nF 'FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes, keeping: isShown)' | head -1 | cut -d: -f1)
 written=$(print -r -- "$localize" | grep -nF 'movie.write(to: scratch' | head -1 | cut -d: -f1)
 cropped=$(print -r -- "$localize" | grep -nF 'await crop(' | head -1 | cut -d: -f1)
 pruned=$(print -r -- "$localize" | grep -nF 'pruneCache(in: folder)' | tail -1 | cut -d: -f1)
-checkedAt=$(print -r -- "$localize" | grep -nF 'guard hasVideoTrack(scratch) else {' | head -1 | cut -d: -f1)
+checkedAt=$(print -r -- "$localize" | grep -nF 'guard hasVideoTrack(scratch, in: FileManager.default.temporaryDirectory) else {' | head -1 | cut -d: -f1)
 [[ -n $fetched && -n $room && -n $written && $fetched -lt $room ]] || { print -r -- "FAIL a motion cover is saved without making room for it in the motion cover budget first"; fail=1 }
 [[ -n $written && -n $checkedAt && -n $room && -n $cropped && $written -lt $checkedAt && $checkedAt -lt $room && $room -lt $cropped ]] || { print -r -- "FAIL older motion covers are deleted to make room for a movie that is then refused for its pixel size or length"; fail=1 }
 need "$localize" 'let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("scratch_\(UUID().uuidString).mp4")' "the new movie's scratch copy counts against the motion cover budget it makes room in"
@@ -84,7 +88,7 @@ never "$variants" 'codecs.min(' "a motion cover whose every variant is over the 
 need "$variants" 'return nil' "a motion cover whose every variant is over the side limit is downloaded and then refused"
 print -r -- "$localize" | grep -qE 'func localizeVideo\(.*\) async -> Saved \{' || { print -r -- "FAIL localizeVideo does not tell a refused motion cover from a failed download"; fail=1 }
 need "$localize" 'case .refused: return Task.isCancelled ? .failed : .refused' "a motion cover save cancelled at its time limit is refused for a week, or one refused for its size or address is remembered like a network miss"
-print -r -- "$localize" | grep -A3 -F 'guard hasVideoTrack(scratch) else {' | grep -qF 'return .refused' || { print -r -- "FAIL a motion cover video refused for its pixel size or length is remembered like a network miss"; fail=1 }
+print -r -- "$localize" | grep -A3 -F 'guard hasVideoTrack(scratch, in: FileManager.default.temporaryDirectory) else {' | grep -qF 'return .refused' || { print -r -- "FAIL a motion cover video refused for its pixel size or length is remembered like a network miss"; fail=1 }
 resolved=$(body resolvedMotion $motion)
 memo=$(print -r -- "$resolved" | grep -nF 'if await recentlyMissed(misses) { return nil }' | head -1 | cut -d: -f1)
 asked=$(print -r -- "$resolved" | grep -nF 'await askModule(' | head -1 | cut -d: -f1)

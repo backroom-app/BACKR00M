@@ -42,6 +42,8 @@ final class AnimatedArtworkService {
         URL.cachesDirectory.appendingPathComponent("AnimatedArtwork", isDirectory: true)
     }
 
+    nonisolated static var motionFolder: URL { cacheFolder }
+
     nonisolated private static let aspectTolerance: CGFloat = 0.05
 
     nonisolated private static let checkedPrefix = "motion2_"
@@ -357,7 +359,7 @@ final class AnimatedArtworkService {
         let check = motionChecks.withLock { running -> Task<URL?, Never> in
             if let check = running[name] { return check }
             let check = Task<URL?, Never> {
-                let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked) }
+                let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked, in: cacheFolder) }
                 if fits, (try? FileManager.default.moveItem(at: unchecked, to: checked)) != nil { return checked }
                 try? FileManager.default.removeItem(at: unchecked)
                 return FileManager.default.fileExists(atPath: checked.path) ? checked : nil
@@ -587,7 +589,7 @@ final class AnimatedArtworkService {
         } catch {
             return .failed
         }
-        guard hasVideoTrack(scratch) else {
+        guard hasVideoTrack(scratch, in: FileManager.default.temporaryDirectory) else {
             try? FileManager.default.removeItem(at: scratch)
             return .refused
         }
@@ -598,7 +600,7 @@ final class AnimatedArtworkService {
 
         var made = false
         let saved: Saved
-        switch await crop(scratch, aspect: aspect, output: final) {
+        switch await crop(scratch, in: FileManager.default.temporaryDirectory, aspect: aspect, output: final) {
         case .cropped(let cropped, let moved):
             made = moved
             saved = .file(cropped)
@@ -710,7 +712,8 @@ final class AnimatedArtworkService {
         return value.isEmpty ? nil : String(value)
     }
 
-    nonisolated private static func hasVideoTrack(_ file: URL) -> Bool {
+    nonisolated private static func hasVideoTrack(_ file: URL, in folder: URL) -> Bool {
+        guard AddressCheck.isFile(file, inside: folder) else { return false }
         let asset = AVURLAsset(url: file)
         guard let track = asset.tracks(withMediaType: .video).first,
               ArtworkLimits.isMotionLength(seconds: CMTimeGetSeconds(asset.duration)) else {
@@ -720,7 +723,8 @@ final class AnimatedArtworkService {
         return ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))
     }
 
-    nonisolated private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> CropOutcome {
+    nonisolated private static func crop(_ file: URL, in folder: URL, aspect: CGFloat, output: URL) async -> CropOutcome {
+        guard AddressCheck.isFile(file, inside: folder) else { return .failed }
         let asset = AVURLAsset(url: file)
         guard let track = asset.tracks(withMediaType: .video).first else { return .failed }
         let size = track.naturalSize.applying(track.preferredTransform)
