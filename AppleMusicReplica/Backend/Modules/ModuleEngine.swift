@@ -12,6 +12,7 @@ final class ModuleEngine {
 
     @MainActor fileprivate final class ModuleRuntime {
         var prefix: String?
+        var settingNamespace: String?
         var timers: [Int: DispatchWorkItem] = [:]
         var nextTimerID = 1
         var isStopped = false
@@ -338,8 +339,10 @@ final class ModuleEngine {
         let prefix = ModuleOrigin.storage(moduleID: moduleID, origin: Self.origin(of: module.info.sourceURL))
         if let running = runtimes[moduleID]?.prefix, running != prefix {
             forgetStorage(moduleID)
+            Self.forgetSettings(moduleID)
         }
         module.runtime.prefix = prefix
+        module.runtime.settingNamespace = Self.settingNamespace(of: module.info)
         moduleObjects[moduleID] = module.object
         runtimes.updateValue(module.runtime, forKey: moduleID)?.stop()
         return module.info
@@ -452,6 +455,7 @@ final class ModuleEngine {
         moduleObjects[moduleID] = nil
         runtimes.removeValue(forKey: moduleID)?.stop()
         forgetStorage(moduleID)
+        Self.forgetSettings(moduleID)
     }
 
     private func forgetStorage(_ moduleID: String) {
@@ -591,23 +595,65 @@ final class ModuleEngine {
         return value.toDictionary()
     }
 
-    private nonisolated static let settingPrefix = "moduleSetting."
+    private static let legacySettingsAdopted = "AMRModuleSettingsByAddress.v1"
 
-    static func settingValue(moduleID: String, key: String) -> String? {
-        FileDefaults.shared.string(forKey: settingPrefix + moduleID + "." + key)
+    private static func settingNamespace(of module: ModuleInfo) -> String {
+        ModuleOrigin.settings(moduleID: module.moduleID, origin: origin(of: module.sourceURL))
     }
 
-    static func setSettingValue(_ value: String?, moduleID: String, key: String) {
-        let k = settingPrefix + moduleID + "." + key
-        FileDefaults.shared.set(value, forKey: k)
+    private static func saved(_ key: String, in namespace: String?) -> String? {
+        namespace.flatMap { FileDefaults.shared.string(forKey: ModuleOrigin.setting(key, in: $0)) }
+    }
+
+    static func settingValue(_ module: ModuleInfo, key: String) -> String? {
+        saved(key, in: settingNamespace(of: module))
+    }
+
+    static func setSettingValue(_ value: String?, module: ModuleInfo, key: String) {
+        FileDefaults.shared.set(value, forKey: ModuleOrigin.setting(key, in: settingNamespace(of: module)))
+    }
+
+    private static func forgetSettings(_ moduleID: String) {
+        let every = ModuleOrigin.everySetting(moduleID: moduleID)
+        for key in FileDefaults.shared.keys where key.hasPrefix(every) {
+            FileDefaults.shared.removeObject(forKey: key)
+        }
+    }
+
+    static func moveSettings(moduleID: String, from old: URL, to new: URL) {
+        let defaults = FileDefaults.shared
+        let from = ModuleOrigin.settings(moduleID: moduleID, origin: origin(of: old))
+        let to = ModuleOrigin.settings(moduleID: moduleID, origin: origin(of: new))
+        guard from != to else { return }
+        for key in defaults.keys where key.hasPrefix(from) {
+            let target = to + key.dropFirst(from.count)
+            if defaults.object(forKey: target) == nil {
+                defaults.set(defaults.object(forKey: key), forKey: target)
+            }
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    static func adoptLegacySettings(_ installed: [ModuleInfo]) {
+        let defaults = FileDefaults.shared
+        guard !defaults.bool(forKey: legacySettingsAdopted) else { return }
+        let plan = ModuleOrigin.legacySettings(
+            saved: defaults.keys,
+            installed: installed.map { (moduleID: $0.moduleID, origin: origin(of: $0.sourceURL), keys: $0.settings.map(\.key)) })
+        for (legacy, current) in plan.copy where defaults.object(forKey: current) == nil {
+            if let value = defaults.object(forKey: legacy) { defaults.set(value, forKey: current) }
+        }
+        plan.drop.forEach(defaults.removeObject(forKey:))
+        defaults.set(true, forKey: legacySettingsAdopted)
     }
 
     private func callContext(_ moduleID: String) -> [String: Any] {
         guard let object = moduleObjects[moduleID] else { return ["settings": [String: Any]()] }
+        let namespace = runtimes[moduleID]?.settingNamespace
         var settings: [String: Any] = [:]
         var context: [String: Any] = [:]
         for setting in Self.settings(from: object.objectForKeyedSubscript("settings")) {
-            let value = Self.settingValue(moduleID: moduleID, key: setting.key) ?? setting.defaultValue ?? ""
+            let value = Self.saved(setting.key, in: namespace) ?? setting.defaultValue ?? ""
             settings[setting.key] = ["value": setting.type == "toggle" ? (value == "true") as Any : value as Any]
         }
         context["settings"] = settings
@@ -626,14 +672,15 @@ final class ModuleEngine {
         return object
     }
 
-    static func quality(moduleID: String, declared: [ModuleSetting]) -> String {
+    static func quality(in namespace: String?, declared: [ModuleSetting]) -> String {
         let setting = declared.first { $0.key == "quality" }
-        return settingValue(moduleID: moduleID, key: "quality")
+        return saved("quality", in: namespace)
             ?? setting?.defaultValue ?? setting?.options.last?.value ?? "HIGH"
     }
 
     private func quality(_ moduleID: String, _ object: JSValue) -> String {
-        Self.quality(moduleID: moduleID, declared: Self.settings(from: object.objectForKeyedSubscript("settings")))
+        Self.quality(in: runtimes[moduleID]?.settingNamespace,
+                     declared: Self.settings(from: object.objectForKeyedSubscript("settings")))
     }
 
     private static func decodeTrack(_ dict: [String: Any]) -> ModuleTrack? {

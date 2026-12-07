@@ -58,6 +58,8 @@ final class FileDefaults: @unchecked Sendable {
         file.reload()
     }
 
+    var keys: [String] { file.value.map { Array($0.keys) } ?? [] }
+
     func object(forKey key: String) -> Any? { valueMovingFromUserDefaults(key) }
     func string(forKey key: String) -> String? { valueMovingFromUserDefaults(key) as? String }
     func stringArray(forKey key: String) -> [String]? { valueMovingFromUserDefaults(key) as? [String] }

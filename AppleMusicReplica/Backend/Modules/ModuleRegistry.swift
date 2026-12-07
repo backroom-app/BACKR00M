@@ -71,6 +71,10 @@ final class ModuleRegistry: ObservableObject {
         let records = stored.filter { !ModuleMoves.blocked(url: $0.url, moduleID: $0.moduleID) }.map { record in
             StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID)
         }
+        for record in stored where ModuleMoves.current(record.url) != record.url {
+            guard let old = URL(string: record.url), let moved = URL(string: ModuleMoves.current(record.url)) else { continue }
+            ModuleEngine.moveSettings(moduleID: record.moduleID, from: old, to: moved)
+        }
         if records.map(\.url) != stored.map(\.url) { Self.recordsFile.save(records) }
         var failed: [FailedModule] = []
         for record in records {
@@ -94,6 +98,7 @@ final class ModuleRegistry: ObservableObject {
                                            reason: error.localizedDescription))
             }
         }
+        ModuleEngine.adoptLegacySettings(installed)
         failedToLoad = failed
         applyTracker()
     }
