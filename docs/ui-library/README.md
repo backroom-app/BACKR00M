@@ -14,6 +14,7 @@ Live page: https://claude.ai/artifact/KNLJuhGbr1vi52wLFwGVFV (library.html)
 | Action button look | A (Today) | Solid accent capsule, glass sheen (`.universal`). Owner: "I don't want effects over structure, I want new structure." |
 
 ## Structure round 1 (library.html): waiting on picks
+Owner (Dec 7): "Not just that, how stuff is arranged". Read as whole screens, so the page now leads with screens: Library home, album page, artist page, search, Stats overview, Settings home (3 ways each), then the elements.
 Album actions, song row, album tile, setting row, section header, page header, sheet, download state, item menu, page switching, empty state.
 Stress finding: item menu B (header + grid) cuts its labels at the largest text size.
 
