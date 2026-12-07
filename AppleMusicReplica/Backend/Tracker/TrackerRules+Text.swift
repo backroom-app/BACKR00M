@@ -9,7 +9,7 @@ enum TrackerRules {
     private static let leadingFeatureRegex = try? NSRegularExpression(
         pattern: #"^(?:feat\.?|ft\.?|featuring|with)\s+(.+)$"#, options: .caseInsensitive)
     private static let titleFeatureRegex = try? NSRegularExpression(
-        pattern: #"\s*(?:[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]|\s(?:feat\.?|ft\.?|featuring)\s+(.+))\s*$"#,
+        pattern: #"(?<!\s)\s*(?:[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]|\s(?:feat\.?|ft\.?|featuring)\s+(.+))\s*$"#,
         options: .caseInsensitive)
     private static let parenFeatureRegex = try? NSRegularExpression(
         pattern: #"\((?:feat\.?|ft\.?|featuring|with)\s+([^)]+)\)"#, options: .caseInsensitive)
@@ -60,7 +60,8 @@ enum TrackerRules {
     }
 
     static func splitTitleFeature(_ title: String) -> (title: String, featured: String?) {
-        guard let m = titleFeatureRegex?.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
+        guard title.dropFirst(TagText.longest).isEmpty,
+              let m = titleFeatureRegex?.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
               let whole = Range(m.range, in: title) else {
             return (title, nil)
         }
