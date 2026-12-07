@@ -146,7 +146,11 @@ need "$network" 'let constrained = path.isConstrained' "the app does not know wh
 print -r -- "$network" | grep -A2 -F 'static var isConstrained: Bool? {' | grep -qF 'return lowData.current' || { print -r -- "FAIL the app does not know when Low Data Mode is on"; fail=1 }
 tall=$(awk '/\.task\(id: .*modSettings\.animatedCovers/ { copying = 1 } copying { print } copying && /^        }$/ { exit }' $app/Views/NowPlaying/NowPlayingView.swift)
 need "$tall" 'if modSettings.animatedCovers, let track = currentTrack,' "Now Playing fetches the tall motion cover when animated covers are off"
-print -r -- "$localize" | grep -A2 -F 'guard await claim(name, by: moduleID) else {' | grep -qF 'try? FileManager.default.removeItem(at: file)' || { print -r -- "FAIL a motion cover saved after its module was uninstalled stays on the phone, or one whose caller gave up gets no owner"; fail=1 }
+print -r -- "$localize" | grep -A2 -F 'guard await claim(name, by: moduleID) else {' | grep -qF 'if made { try? FileManager.default.removeItem(at: file) }' || { print -r -- "FAIL a motion cover saved after its module was uninstalled stays on the phone, or a save whose claim fails deletes a cover another save made (files are named by album, not by module)"; fail=1 }
+need "$localize" 'made = (try? FileManager.default.moveItem(at: scratch, to: final)) != nil' "a save whose move failed because the cover is already there deletes that cover when its claim fails"
+print -r -- "$localize" | grep -A1 -F 'case .cropped(let cropped, let moved):' | grep -qF 'made = moved' || { print -r -- "FAIL a cropped save whose move failed because the cover is already there deletes that cover when its claim fails"; fail=1 }
+need "$crop" 'let moved = (try? FileManager.default.moveItem(at: staged, to: output)) != nil' "the motion cover crop does not say whether it made the saved file"
+need "$crop" 'return FileManager.default.fileExists(atPath: output.path) ? .cropped(output, made: moved) : .failed' "the motion cover crop does not say whether it made the saved file"
 claimed=$(body claim $motion)
 need "$claimed" 'guard serves(moduleID) else { return false }' "a motion cover saved after its module was uninstalled is recorded as that module's"
 need "$claimed" 'own(name, by: moduleID)' "a saved motion cover does not record which module it came from"

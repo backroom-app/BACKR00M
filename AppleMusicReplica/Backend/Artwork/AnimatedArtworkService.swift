@@ -524,7 +524,7 @@ final class AnimatedArtworkService {
     private enum CropOutcome {
         case notNeeded
         case failed
-        case cropped(URL)
+        case cropped(URL, made: Bool)
     }
 
     private struct SaveJob {
@@ -594,21 +594,23 @@ final class AnimatedArtworkService {
             return .failed
         }
 
+        var made = false
         let saved: Saved
         switch await crop(scratch, aspect: aspect, output: final) {
-        case .cropped(let cropped):
+        case .cropped(let cropped, let moved):
+            made = moved
             saved = .file(cropped)
         case .failed:
             saved = .failed
         case .notNeeded:
-            _ = try? FileManager.default.moveItem(at: scratch, to: final)
+            made = (try? FileManager.default.moveItem(at: scratch, to: final)) != nil
             saved = FileManager.default.fileExists(atPath: final.path) ? .file(final) : .failed
         }
         try? FileManager.default.removeItem(at: scratch)
         pruneCache(in: folder)
         guard case .file(let file) = saved else { return saved }
         guard await claim(name, by: moduleID) else {
-            try? FileManager.default.removeItem(at: file)
+            if made { try? FileManager.default.removeItem(at: file) }
             return .failed
         }
         return saved
@@ -766,10 +768,9 @@ final class AnimatedArtworkService {
             try? FileManager.default.removeItem(at: staged)
             return .failed
         }
-        if (try? FileManager.default.moveItem(at: staged, to: output)) == nil {
-            try? FileManager.default.removeItem(at: staged)
-        }
-        return FileManager.default.fileExists(atPath: output.path) ? .cropped(output) : .failed
+        let moved = (try? FileManager.default.moveItem(at: staged, to: output)) != nil
+        if !moved { try? FileManager.default.removeItem(at: staged) }
+        return FileManager.default.fileExists(atPath: output.path) ? .cropped(output, made: moved) : .failed
     }
 
     nonisolated private static func pruneCache(in folder: URL) {
