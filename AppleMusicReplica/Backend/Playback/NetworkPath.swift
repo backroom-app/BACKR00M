@@ -3,22 +3,28 @@ import Network
 
 enum NetworkPath {
     private static let expensive = Locked<Bool?>(nil)
+    private static let lowData = Locked<Bool?>(nil)
     private static let online = Locked<Bool?>(nil)
     private static let lane = Work.Lane("app.amr.network-path")
     private static let monitor = NWPathMonitor()
     private static let watching: Void = {
         monitor.pathUpdateHandler = { path in
             let metered = path.isExpensive
+            let constrained = path.isConstrained
             let reachable = path.status == .satisfied
             let meteredChanged = expensive.withLock { value in
                 defer { value = metered }
                 return value != metered
             }
+            let constrainedChanged = lowData.withLock { value in
+                defer { value = constrained }
+                return value != constrained
+            }
             let reachableChanged = online.withLock { value in
                 defer { value = reachable }
                 return value != reachable
             }
-            if meteredChanged || reachableChanged {
+            if meteredChanged || constrainedChanged || reachableChanged {
                 DispatchQueue.main.async {
                     NotificationCenter.default.post(name: .AMRNetworkPathChanged, object: nil)
                 }
@@ -27,13 +33,9 @@ enum NetworkPath {
         monitor.start(queue: lane.queue)
     }()
 
-    static func mayPreload(wifiOnly: Bool, metered: Bool?) -> Bool {
-        !(wifiOnly && (metered ?? true))
-    }
-
     static func mayPreload(wifiOnly: Bool) -> Bool {
         _ = watching
-        return mayPreload(wifiOnly: wifiOnly, metered: expensive.current)
+        return PlaybackRules.mayPreload(wifiOnly: wifiOnly, metered: expensive.current, lowData: lowData.current)
     }
 
     static var isOnline: Bool? {

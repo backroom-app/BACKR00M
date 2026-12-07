@@ -81,6 +81,8 @@ final class PlaybackCoordinator: ObservableObject {
     private var cacheSkip: Set<String> = []
     private var cacheAttempts: [String: Int] = [:]
     private var envelopeWarmedID: String?
+    private weak var bufferingItem: AVPlayerItem?
+    private var bufferWatch: AnyCancellable?
     private var keptThisSession: [String] = []
     private var settingsBag = Set<AnyCancellable>()
     private static let sessionCap = 60
@@ -584,12 +586,7 @@ final class PlaybackCoordinator: ObservableObject {
 
 
     private func syncDiskSlots(active: MediaItem, ahead: [MediaItem], behind: [MediaItem]) {
-        var ordered: [MediaItem] = []
-        for k in 0..<max(ahead.count, behind.count) {
-            if k < ahead.count { ordered.append(ahead[k]) }
-            if k < behind.count { ordered.append(behind[k]) }
-        }
-        ordered = isPlaying ? ordered + [active] : [active] + ordered
+        var ordered = PlaybackRules.cacheOrder(active: active, ahead: ahead, behind: behind, playing: isPlaying)
         if ModSettings.shared.preloadWindow == 0 { ordered = []; keptThisSession = [] }
         cacheWanted = ordered.filter(isCacheable)
         let keepIDs = Set(cacheWanted.map(\.id)).union(keptThisSession)
@@ -636,8 +633,30 @@ final class PlaybackCoordinator: ObservableObject {
         cacheTokens.removeAll()
     }
 
+    private var waitingForStreamBuffer: Bool {
+        guard let item = bufferingItem, item === currentPlayerItem else { return false }
+        return item.status != .failed
+    }
+
+    private func holdPreloadsUntilBuffered(_ item: AVPlayerItem, url: URL) {
+        bufferWatch = nil
+        bufferingItem = url.isFileURL ? nil : item
+        guard !url.isFileURL else { return }
+        bufferWatch = item.publisher(for: \.isPlaybackLikelyToKeepUp)
+            .combineLatest(item.publisher(for: \.status))
+            .first { keepsUp, status in keepsUp || status == .failed }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self, weak item] _ in
+                guard let self, let item, self.bufferingItem === item else { return }
+                self.bufferingItem = nil
+                self.bufferWatch = nil
+                self.pumpCache()
+            }
+    }
+
     private func startCacheDownloads(checked: Set<String>, have: Set<String>) {
         guard NetworkPath.mayPreload(wifiOnly: ModSettings.shared.preloadWifiOnly) else { return }
+        guard !waitingForStreamBuffer else { return }
         while cacheTasks.count < Self.cacheConcurrency,
               let next = cacheWanted.first(where: {
                   cacheTasks[$0.id] == nil && !cacheSkip.contains($0.id)
@@ -730,6 +749,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func attachEngine(url: URL) -> (AVPlayer, AVPlayerItem) {
         let item = makePlayerItem(for: url)
         item.audioTimePitchAlgorithm = .varispeed
+        holdPreloadsUntilBuffered(item, url: url)
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): audio-only route. External playback (allowed by
         // default) makes picking a Mac open QuickTime with an audio

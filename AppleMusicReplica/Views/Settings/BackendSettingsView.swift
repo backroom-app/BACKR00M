@@ -207,7 +207,7 @@ struct BackendSettingsView: View {
                     Text("10").tag(10)
                 }
                 .pickerStyle(.segmented)
-                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch.")
+                settingDescription("How many streamed songs before and after the current one are downloaded ahead of time, so skipping and reopening the app start instantly. They are kept for the session and cleaned up next launch. Nothing is preloaded in Low Data Mode.")
             }
             SettingRow {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
