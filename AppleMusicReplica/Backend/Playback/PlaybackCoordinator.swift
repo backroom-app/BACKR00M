@@ -1168,6 +1168,7 @@ final class PlaybackCoordinator: ObservableObject {
         tickTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        tickTimer?.tolerance = 0.05
     }
 
     private var timingTapAt: CFAbsoluteTime?
