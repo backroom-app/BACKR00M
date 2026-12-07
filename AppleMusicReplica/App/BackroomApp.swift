@@ -20,6 +20,7 @@ struct Backd00rApp: App {
         SocialListening.start()
         #endif
         AppTips.configure()
+        Lantern.start()
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
         // the flag file is on the device. No playback, no user needed.
         Work.later(.utility) { await BakeSelfTest.runIfFlagged() }

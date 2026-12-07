@@ -221,6 +221,7 @@ struct ContentView: View {
         // Scrobbles send automatically while listening AND when the app goes
         // to the background — anything still cached goes out right away.
         .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await Lantern.refresh() } }
             if phase == .background {
                 // Two things must not wait for the ticker:
                 // 1. the scrobbles still cached
