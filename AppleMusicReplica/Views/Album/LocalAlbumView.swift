@@ -553,8 +553,8 @@ struct LocalAlbumView: View {
     }
 
     private func pasteCover(into album: LocalAlbum) {
-        guard let image = AlbumEdits.pastedCover() else { return }
-        saveCover(into: album) { image.jpegData(compressionQuality: 0.9) }
+        guard let cover = AlbumEdits.pastedCover() else { return }
+        saveCover(into: album, cover)
     }
 
     private func saveCover(into album: LocalAlbum, _ makeData: @escaping @Sendable () async -> Data?) {

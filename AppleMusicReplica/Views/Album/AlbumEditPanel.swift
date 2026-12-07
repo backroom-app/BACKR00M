@@ -2,6 +2,7 @@ import LNPopupController
 import Observation
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 enum AlbumEdits {
     static func storeCover(albumTitle: String, disc: Int,
@@ -15,11 +16,16 @@ enum AlbumEdits {
     }
 
     @MainActor
-    static func pastedCover() -> UIImage? {
-        guard let image = UIPasteboard.general.image,
+    static func pastedCover() -> (@Sendable () async -> Data?)? {
+        let board = UIPasteboard.general
+        if let data = board.types.lazy.filter({ UTType($0)?.conforms(to: .image) == true })
+            .compactMap({ board.data(forPasteboardType: $0) }).first {
+            return { data }
+        }
+        guard let image = board.image,
               ArtworkLimits.canDecode(width: Int((image.size.width * image.scale).rounded(.up)),
                                       height: Int((image.size.height * image.scale).rounded(.up))) else { return nil }
-        return image
+        return { image.jpegData(compressionQuality: 0.9) }
     }
 
     @MainActor
