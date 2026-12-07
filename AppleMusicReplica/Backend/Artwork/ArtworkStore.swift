@@ -128,7 +128,7 @@ enum ArtworkStore {
                 try? await Task.sleep(nanoseconds: 400_000_000)
             }
             let outcome = await ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)
-            if let data = outcome.data { return data.isEmpty ? nil : data }
+            if let data = outcome.data { return data.isEmpty ? nil : ImageStore.savableCover(data) }
             guard outcome.isWorthRetrying else { return nil }
         }
         return nil
@@ -511,7 +511,20 @@ enum ArtworkStore {
         }
     }
 
-    private static func currentHolders() -> CoverHolders {
+    private struct HeldOutside {
+        var covers: [URL?] = []
+        var archived: Set<String> = []
+    }
+
+    private static func heldOutsideLibrary() -> HeldOutside {
+        let archived = LibraryScanner.listArchivedFiles()
+        var covers = PlaylistStore.savedItems.map(\.artworkURL)
+        covers += archived.map { LibraryScanner.archivedInfo(for: $0.url)?.artworkURL }
+        covers += savedAlbumCovers()
+        return HeldOutside(covers: covers, archived: Set(archived.map(\.url.lastPathComponent)))
+    }
+
+    private static func currentHolders(besides outside: HeldOutside) -> CoverHolders {
         let entries = DatabaseStore.loadEntries().values
         var holders = CoverHolders()
         holders.rows = entries.map(\.item.artworkURL)
@@ -519,11 +532,16 @@ enum ArtworkStore {
         holders.assigned = Set(loadChoices().discAssignments.values.flatMap(\.values))
         var user: [URL?] = DatabaseStore.loadTagOverrides().values.map { $0.customArtworkPath.map { URL(fileURLWithPath: $0) } }
         user += entries.filter { $0.item.localFileURL == nil }.map(\.item.artworkURL)
-        user += PlaylistStore.savedItems.map(\.artworkURL)
-        user += LibraryScanner.listArchivedFiles().map { LibraryScanner.archivedInfo(for: $0.url)?.artworkURL }
-        user += savedAlbumCovers()
+        user += outside.covers
+        user += archivedNames().filter { !outside.archived.contains($0) }
+            .map { LibraryScanner.archivedInfo(for: LibraryScanner.archiveFolder.appendingPathComponent($0))?.artworkURL }
         holders.userFiles = user
         return holders
+    }
+
+    private static func archivedNames() -> [String] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: LibraryScanner.archiveFolder.path)) ?? []
+        return names.filter { !$0.hasPrefix(".") && LibraryScanner.supportedExtensions.contains(($0 as NSString).pathExtension.lowercased()) }
     }
 
     private static func listedArtworkFiles() -> [URL] {
@@ -562,8 +580,10 @@ enum ArtworkStore {
     }
 
     static func removeUnreferencedArtwork() {
+        let files = listedArtworkFiles()
+        let outside = heldOutsideLibrary()
         DatabaseStore.holdingWrites {
-            remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: false))
+            remove(removable(files, holders: currentHolders(besides: outside), regenerating: false))
         }
     }
 
@@ -574,8 +594,10 @@ enum ArtworkStore {
     }
 
     static func wipeExtractedFiles() {
+        let files = listedArtworkFiles()
+        let outside = heldOutsideLibrary()
         DatabaseStore.holdingWrites {
-            remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: true))
+            remove(removable(files, holders: currentHolders(besides: outside), regenerating: true))
         }
         registryFile.save([:])
     }
