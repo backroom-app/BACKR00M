@@ -135,8 +135,11 @@ need "$fetch" 'request.allowsConstrainedNetworkAccess = false' "a motion cover d
 need "$fetch" 'request.allowsExpensiveNetworkAccess = !reads.wifiOnly' "a motion cover downloads over cellular when Only preload on Wi-Fi is on"
 need "$movie" 'var reads = ArtworkLimits.MotionReads(wifiOnly: wifiOnly)' "a motion cover's reads do not know whether Only preload on Wi-Fi is on"
 need "$resolved" 'let wifiOnly = ModSettings.shared.preloadWifiOnly' "a motion cover lookup does not read Only preload on Wi-Fi"
-gate=$(print -r -- "$resolved" | grep -nF 'guard NetworkPath.mayPreload(wifiOnly: wifiOnly) else { return nil }' | head -1 | cut -d: -f1)
-[[ -n $gate && -n $asked && $gate -lt $asked ]] || { print -r -- "FAIL a motion cover is asked for and downloaded on cellular when Only preload on Wi-Fi is on"; fail=1 }
+gate=$(print -r -- "$resolved" | grep -nF 'guard NetworkPath.mayPreload(wifiOnly: wifiOnly), NetworkPath.isConstrained != true else { return nil }' | head -1 | cut -d: -f1)
+[[ -n $gate && -n $asked && $gate -lt $asked ]] || { print -r -- "FAIL a motion cover is asked for on cellular when Only preload on Wi-Fi is on, or in Low Data Mode (each read then fails and the module is asked again every 15 minutes)"; fail=1 }
+network=$(cat $app/Backend/Playback/NetworkPath.swift)
+need "$network" 'constrained.set(path.isConstrained)' "the app does not know when Low Data Mode is on"
+print -r -- "$network" | grep -A2 -F 'static var isConstrained: Bool? {' | grep -qF 'return constrained.current' || { print -r -- "FAIL the app does not know when Low Data Mode is on"; fail=1 }
 tall=$(awk '/\.task\(id: .*modSettings\.animatedCovers/ { copying = 1 } copying { print } copying && /^        }$/ { exit }' $app/Views/NowPlaying/NowPlayingView.swift)
 need "$tall" 'if modSettings.animatedCovers, let track = currentTrack,' "Now Playing fetches the tall motion cover when animated covers are off"
 print -r -- "$localize" | grep -A2 -F 'guard await claim(name, by: moduleID) else {' | grep -qF 'try? FileManager.default.removeItem(at: file)' || { print -r -- "FAIL a motion cover saved after its module was uninstalled stays on the phone, or one whose caller gave up gets no owner"; fail=1 }
