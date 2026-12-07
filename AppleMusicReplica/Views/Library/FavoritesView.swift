@@ -20,12 +20,12 @@ struct FavoritesView: View {
         let songs = items.enumerated().map { index, track in
             Song(number: index + 1,
                  title: track.title,
-                 durationSeconds: Int((track.duration ?? 0).rounded()),
+                 durationSeconds: SongLength.whole(track.duration),
                  backendIndex: index,
                  sourceID: track.id,
                  discNumber: nil)
         }
-        let totalMinutes = Int(items.compactMap(\.duration).reduce(0, +) / 60)
+        let totalMinutes = Int(items.map(\.duration).compactMap(SongLength.usable).reduce(0, +) / 60)
         let label = songs.count == 1 ? "song" : "songs"
         return Album(title: "Favorites",
                      artists: "Mixed",
