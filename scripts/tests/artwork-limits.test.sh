@@ -40,13 +40,15 @@ full=$(grep -nE 'CGImageSourceCreateImageAtIndex\(|UIImage\(contentsOfFile:|UIIm
 [[ -z $full ]] || { print -r -- "FAIL the lyric video decodes or downloads a cover outside the bounded path:"; print -r -- "$full"; fail=1 }
 decode=$(body decode $images)
 need "$decode" 'isWithinCeiling(source) else { return nil }' "ImageStore.decode does not refuse a picture over the pixel ceiling"
-checked=$(print -r -- "$decode" | grep -nF 'isWithinCeiling(source)' | head -1 | cut -d: -f1)
-fallback=$(print -r -- "$decode" | grep -nF 'UIImage(data:' | head -1 | cut -d: -f1)
-if [[ -n $fallback && ( -z $checked || $fallback -le $checked ) ]]; then
-  print -r -- "FAIL ImageStore.decode falls back to a full-size decode before checking the picture's size"; fail=1
-fi
+never "$(cat $images)" 'UIImage(data:' "ImageStore decodes a cover at full size (up to about 200 MB) when the small decode fails"
 need "$(body decodeFile $images)" 'isWithinCeiling(source) else { return nil }' "ImageStore.decodeFile does not refuse a picture over the pixel ceiling"
 need "$(body isWithinCeiling $images)" 'ArtworkLimits.canDecode(' "ImageStore does not check a picture's size against ArtworkLimits"
+scanned=$(body fileTrack $app/Backend/Library/LibraryScanner.swift)
+need "$scanned" 'if let artworkData = ImageStore.savableCover(artworkData) {' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
+never "$scanned" 'if let artworkData {' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
+savable=$(body savableCover $images)
+need "$savable" 'data.count <= ArtworkLimits.stillBytes' "a cover is saved with no byte limit"
+need "$savable" 'canDecode(data)' "a cover is saved without checking its pixel size"
 whole=$(cat $download 2>/dev/null)
 fetch=$(body outcome $download)
 need "$fetch" 'ArtworkLimits.isWebAddress(request.url)' "ArtworkDownload fetches addresses that are not http or https"
@@ -59,6 +61,7 @@ need "$whole" 'completionHandler(accepted ? .allow : .cancel)' "ArtworkDownload 
 need "$whole" 'intake.add(data)' "ArtworkDownload does not count the pieces it reads"
 need "$whole" 'dataTask.cancel()' "ArtworkDownload keeps downloading past the byte limit"
 need "$whole" 'didCompleteWithError' "ArtworkDownload never finishes when the download ends"
+need "$whole" 'state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true, timedOut: (error as? URLError)?.code == .timedOut)' "ArtworkDownload counts a download the caller cancelled, or one that timed out, as a failure worth another try"
 need "$whole" 'Locked(' "ArtworkDownload keeps its shared state outside Locked"
 never "$whole" 'bytes(for:' "ArtworkDownload still reads the answer one byte at a time"
 never "$(cat $app/Backend/Artwork/ArtworkLimits.swift)" 'func collect' "ArtworkLimits still has the one-byte-at-a-time collect"

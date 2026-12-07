@@ -57,7 +57,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Album page see-through text, icons and dividers (they take on the album color like Apple Music) use `.seeThrough(color)`; song names stay white | `scripts/see-through-one-path.sh` + `scripts/tests/see-through-one-path.test.sh` (gate) |
 | Download progress is the shared `DownloadRing`, never a bar or slider | `scripts/download-ring-only.sh` + `scripts/tests/download-ring-only.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
-| Artwork downloads in Backend/Artwork, ImageStore and artist logos go through `ArtworkDownload` (size cap, 2xx only); Backend/Artwork reads files only after `AddressCheck.isFile`; lock-screen lyric covers decode only through `ImageStore` | `scripts/artwork-download-one-path.sh` + tests (gate) |
+| Artwork, ImageStore and `ArtistLogo` code calls no session but `ArtworkDownload`, and reads with `contentsOf:` only right after `AddressCheck.isFile` on the same variable (ImageStore's disk cache excepted); lyric covers decode only through `ImageStore` | `scripts/artwork-download-one-path.sh` + tests (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
 | Arrow popovers never get universal/accent buttons; steps use `PopoverStepButtonStyle` | `scripts/popover-no-universal.py` + test (gate) |
 | Sheets and popovers (see-through backgrounds) never get accent buttons; use `.glassPill` / `.glassPillCompact` | `scripts/sheet-no-accent.py` + test (gate) |

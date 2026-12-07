@@ -1,0 +1,7 @@
+test: scripts/tests/artwork-file-inside.test.sh
+time: 2026-12-07T05:31:35Z
+head: 3f0f6ec30b9b7ff3fec0b4ff2209b878429315dc
+exit: 1
+failure:
+ok: only files inside the Artwork folder are read as covers
+FAIL the artwork pass reads a web cover address as a saved cover (cover_600_600.jpg becomes cover id 600, a fake candidate and a fake original cover)

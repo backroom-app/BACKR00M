@@ -57,7 +57,7 @@ enum ArtworkStore {
 
     private static func slotIdentity(from url: URL) -> (contentID: String, ext: String)? {
         let name = url.lastPathComponent
-        guard let dot = name.lastIndex(of: ".") else { return nil }
+        guard url.isFileURL, let dot = name.lastIndex(of: ".") else { return nil }
         let stem = name[..<dot], ext = String(name[name.index(after: dot)...])
         if let r = stem.range(of: " - ", options: .backwards), stem.contains(" - Disc ") {
             return (String(stem[r.upperBound...]), ext)
@@ -121,11 +121,13 @@ enum ArtworkStore {
 
     static func fetchRemoteArtwork(from url: URL) async -> Data? {
         guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = ArtworkLimits.coverTimeout
         for attempt in 0..<3 {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
             }
-            let outcome = await ArtworkDownload.outcome(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)
+            let outcome = await ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)
             if let data = outcome.data { return data.isEmpty ? nil : data }
             guard outcome.isWorthRetrying else { return nil }
         }
@@ -560,8 +562,9 @@ enum ArtworkStore {
     }
 
     static func removeUnreferencedArtwork() {
-        let files = listedArtworkFiles()
-        remove(removable(files, holders: currentHolders(), regenerating: false))
+        DatabaseStore.holdingWrites {
+            remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: false))
+        }
     }
 
     static func ensureFolderExists() {
@@ -571,8 +574,9 @@ enum ArtworkStore {
     }
 
     static func wipeExtractedFiles() {
-        let files = listedArtworkFiles()
-        remove(removable(files, holders: currentHolders(), regenerating: true))
+        DatabaseStore.holdingWrites {
+            remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: true))
+        }
         registryFile.save([:])
     }
 }
