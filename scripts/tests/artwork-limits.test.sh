@@ -81,10 +81,18 @@ picked=$(body pickedCover $images)
 need "$picked" 'canDecode(data)' "a picked cover over the pixel ceiling is saved"
 need "$picked" 'ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count)' "a picked cover is saved whole whatever its size"
 need "$picked" 'thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)' "a big picked cover is not scaled down before it is saved"
-need "$(body pastedCover $edits)" 'ArtworkLimits.canDecode(' "a pasted picture over the pixel ceiling is encoded whole before any check"
+pasted=$(body pastedCover $edits)
+need "$pasted" 'ArtworkLimits.canDecode(' "a pasted picture over the pixel ceiling is encoded whole before any check"
+need "$pasted" 'board.data(forPasteboardType: $0)' "a pasted picture is decoded and encoded whole (about 200 MB at the pixel ceiling) before it is scaled down, even when the pasteboard holds its file data"
+need "$pasted" 'UTType($0)?.conforms(to: .image) == true' "a pasted picture's file data is looked for under one image type only"
+first=$(print -r -- "$pasted" | grep -nF 'board.data(forPasteboardType:' | head -1 | cut -d: -f1)
+whole=$(print -r -- "$pasted" | grep -nF 'board.image' | head -1 | cut -d: -f1)
+[[ -n $first && -n $whole && $first -lt $whole ]] || { print -r -- "FAIL a pasted picture is decoded whole before its file data is looked for"; fail=1 }
+need "$pasted" 'return { image.jpegData(compressionQuality: 0.9) }' "a pasted picture with no file data is encoded on the main thread"
 for view in $app/Views/Album/LocalAlbumView.swift $app/Views/Album/TagEditorPopoverView.swift; do
   never "$(cat $view)" 'UIPasteboard.general.image' "${view:t} reads a pasted picture without the pixel ceiling"
   need "$(cat $view)" 'AlbumEdits.pastedCover()' "${view:t} reads a pasted picture without the pixel ceiling"
+  never "$(cat $view)" 'jpegData(' "${view:t} encodes a pasted picture whole before it is scaled down"
 done
 out=$tmpdir/artwork-limits-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-limits/main.swift >$tmpdir/build.log 2>&1; then
