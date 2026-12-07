@@ -566,14 +566,18 @@ final class CreateService: ObservableObject {
         }
     }
 
+    static let lanternLimit: Duration = .seconds(30)
+
     func lanternPass(device: String, nonce: String) async throws -> String? {
-        let data = try await call("functions/v1/lantern", body: ["dev": device, "n": nonce])
-        return try Self.lanternReply(data)
+        try Self.lanternReply(try await lanternCall("functions/v1/lantern", body: ["dev": device, "n": nonce]))
     }
 
     func lanternClaim(jws: String, device: String, nonce: String) async throws -> String? {
-        let data = try await call("functions/v1/lantern-claim", body: ["jws": jws, "dev": device, "n": nonce])
-        return try Self.lanternReply(data)
+        try Self.lanternReply(try await lanternCall("functions/v1/lantern-claim", body: ["jws": jws, "dev": device, "n": nonce]))
+    }
+
+    private func lanternCall(_ path: String, body: [String: String]) async throws -> Data {
+        try await Work.deadline(Self.lanternLimit) { @MainActor in try await self.call(path, body: body) }
     }
 
     private nonisolated static func lanternReply(_ data: Data) throws -> String? {
