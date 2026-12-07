@@ -12,7 +12,8 @@ SCHEME=AppleMusicReplica
 # losing it turns every next build into a full 2-4 minute rebuild instead of a
 # ~10s incremental one.
 if [ "${AMR_OPTIMIZE:-0}" = "1" ]; then
-  DD=${AMR_DD:-"$HOME/Library/Developer/Xcode/DerivedData/amr-build-opt"}
+  DD=${AMR_DD:+"$AMR_DD-opt"}
+  DD=${DD:-"$HOME/Library/Developer/Xcode/DerivedData/amr-build-opt"}
   SWIFT_OPT="SWIFT_OPTIMIZATION_LEVEL=-O"
 else
   DD=${AMR_DD:-"$HOME/Library/Developer/Xcode/DerivedData/amr-build"}
