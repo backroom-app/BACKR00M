@@ -8,6 +8,7 @@ enum ArtworkLimits {
     static let longestSide = 12_000
     static let lockScreenPixels = 1560
     static let coverFetchesAtOnce = 4
+    static let motionVariantSide = 1200
 
     static func canDecode(width: Int?, height: Int?) -> Bool {
         guard let width, let height, width > 0, height > 0,
@@ -15,17 +16,21 @@ enum ArtworkLimits {
         return width * height <= mostPixels
     }
 
-    static let motionVariantSide = 1200
-
     static func isMotionVideo(width: Double, height: Double) -> Bool {
         guard width.isFinite, height.isFinite, width > 0, height > 0,
               max(width, height) <= Double(2 * motionVariantSide) else { return false }
         return canDecode(width: Int(width.rounded(.up)), height: Int(height.rounded(.up)))
     }
 
+    static func lockScreenSide(width: Int?, height: Int?) -> Int {
+        guard canDecode(width: width, height: height), let width, let height else { return lockScreenPixels }
+        let long = max(width, height), short = min(width, height)
+        return min((lockScreenPixels * long + short - 1) / short, long)
+    }
+
     static func isLockScreenCover(width: Int?, height: Int?) -> Bool {
-        guard let width, let height, width > 0, height > 0 else { return false }
-        return max(width, height) <= lockScreenPixels
+        guard canDecode(width: width, height: height), let width, let height else { return false }
+        return min(width, height) <= lockScreenPixels + 1
     }
 
     static func isGoodAnswer(status: Int?) -> Bool {
