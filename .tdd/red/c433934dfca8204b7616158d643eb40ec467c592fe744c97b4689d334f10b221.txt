@@ -1,0 +1,16 @@
+test: scripts/tests/module-storage-sealed.test.sh
+time: 2026-12-07T03:16:22Z
+head: 440ee1efceb413f6b33d64f1ae2578b2b53a5d43
+exit: 1
+failure:
+FAIL the sealed module storage test does not build:
+scripts/tests/module-storage-sealed/main.swift:44:41: error: type 'ModuleOrigin' has no member 'storagePrefix'
+   |                                         `- error: type 'ModuleOrigin' has no member 'storagePrefix'
+scripts/tests/module-storage-sealed/main.swift:46:27: error: type 'ModuleOrigin' has no member 'everyStored'
+FAIL module AsyncStorage still reads or writes UserDefaults
+FAIL module AsyncStorage reads from the sealed store
+FAIL module AsyncStorage saves and removes in the sealed store
+FAIL module AsyncStorage moves values saved in UserDefaults before the first read
+FAIL module AsyncStorage keeps its per-module, per-address names
+FAIL old UserDefaults module storage is moved by ModuleOrigin.sealPlainStorage
+FAIL removing a module deletes its sealed storage
