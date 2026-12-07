@@ -1,0 +1,28 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+app=$PWD/AppleMusicReplica
+fail=0
+ranged=$app/Backend/Playback/RangedDownload.swift
+range=$app/Backend/Playback/HTTPRange.swift
+grep -qF 'RangeTotal.verdict(total, most: TrackDownloader.maxDownloadBytes, free: DiskSpace.free())' $ranged || { print -r -- "FAIL a gated song download trusts the server's size, with no byte limit and no free-space check"; fail=1 }
+checked=$(grep -nF 'RangeTotal.verdict(' $ranged | head -1 | cut -d: -f1)
+pieces=$(grep -nF 'fetchPiece(url, at:' $ranged | grep -vF 'func ' | head -1 | cut -d: -f1)
+written=$(grep -nF 'try sink.write(first, at: 0)' $ranged | head -1 | cut -d: -f1)
+if [[ -z $checked || -z $pieces || -z $written || $checked -ge $pieces || $checked -ge $written ]]; then
+  print -r -- "FAIL a gated song download writes or fetches pieces before checking the server's size"; fail=1
+fi
+grep -qF 'case .noRoom: throw CocoaError(.fileWriteOutOfSpace)' $ranged || { print -r -- "FAIL a gated song download too big for the free space does not say the phone is out of space"; fail=1 }
+grep -nE '1024 \* 1024 \* 1024|1 << 3[0-9]|4_294_967_296' $ranged && { print -r -- "FAIL RangedDownload keeps its own copy of the download byte limit"; fail=1 }
+{
+  print -r -- '#if canImport(FoundationNetworking)'
+  print -r -- 'import FoundationNetworking'
+  print -r -- '#endif'
+  cat $range
+} > $tmpdir/HTTPRange.swift
+out=$tmpdir/ranged-download-size-test
+if ! swiftc -swift-version 6 -o "$out" $tmpdir/HTTPRange.swift scripts/tests/ranged-download-size/main.swift >$tmpdir/build.log 2>&1; then
+  echo "FAIL the ranged download size test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
+fi
+SWIFT_BACKTRACE=enable=no "$out" || fail=1
+exit $fail
