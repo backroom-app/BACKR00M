@@ -144,7 +144,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   update public.profiles set display_name = 'Sam', profile_song = '{"title": "Saturn", "artist": "SZA"}',
-    favorites = '[{"title": "A"}, {"title": "B"}, {"title": "C"}, {"title": "D"}]' where id = c;
+    favorites = '[{"title": "A", "artist": "W"}, {"title": "B", "artist": "X"}, {"title": "C", "artist": "Y"}, {"title": "D", "artist": "Z"}]' where id = c;
   get diagnostics n = row_count;
   if n <> 1 then raise exception 'FAIL: someone could not fill in their own profile'; end if;
   begin
@@ -152,11 +152,26 @@ begin
     raise exception 'FAIL: a profile took more than four favorites';
   exception when check_violation then null;
   end;
+  begin
+    update public.profiles set profile_song = '{"title": 7}' where id = c;
+    raise exception 'FAIL: a profile song without a title and artist was saved';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.profiles set profile_song = jsonb_build_object('title', 'T', 'artist', 'A', 'x', repeat('x', 100000)) where id = c;
+    raise exception 'FAIL: a 100 KB profile song was saved';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.profiles set favorites = '[1, {}]' where id = c;
+    raise exception 'FAIL: favorites that are not songs were saved';
+  exception when check_violation then null;
+  end;
   update public.profiles set display_name = 'Hacked' where id = a;
   execute 'reset role';
   select count(*) into n from public.profiles where id = a and display_name = 'Hacked';
   if n <> 0 then raise exception 'FAIL: someone changed another person''s profile'; end if;
-  passed := array_append(passed, 'each person fills in only their own profile, four favorites at most'::text);
+  passed := array_append(passed, 'each person fills in only their own profile: one song and up to four favorites, each a title and artist'::text);
 
   perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
