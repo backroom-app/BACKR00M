@@ -30,8 +30,7 @@ struct ITunesProvider: SearchProvider {
         let rows = try await results(.search, ["term": name, "media": "music", "entity": "musicArtist", "limit": "10"],
                                      what: "artist page")
         let pairs = rows.map { (id: $0.int("artistId").map(String.init), name: $0.string("artistName")) }
-        guard let id = CatalogMerge.artistID(named: name, among: pairs) else { throw SearchError.malformed("artist page") }
-        return id
+        return CatalogMerge.artistID(named: name, among: pairs) ?? ""
     }
 
     private static func artwork(_ entry: [String: Any]) -> URL? {
