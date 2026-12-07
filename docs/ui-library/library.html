@@ -238,7 +238,7 @@ document.getElementById('clear').onclick=()=>{for(const k in picks)delete picks[
 copy.onclick=async()=>{try{await navigator.clipboard.writeText(text());copy.textContent='Copied'}catch(e){copy.textContent='Select the text to the left'}};
 draw();
 const NI=[];for(const e of SC.concat(E))e.v.forEach((v,i)=>NI.push({id:e.id+'-'+'ABC'[i],name:e.name+' '+'ABC'[i]+' ('+v.n+')'}));
-UINotes({page:'library',title:'UI Library',noVerdict:true,items:NI,slot:id=>document.getElementById('n-'+id),area:id=>document.getElementById('n-'+id).parentElement.querySelector('.ph'),card:id=>document.getElementById('n-'+id).parentElement,out:document.getElementById('nsum'),copy:document.getElementById('ncopy'),status:document.getElementById('nst')});
+UINotes({page:'library',cardSel:'.opt',onDel:(id,v)=>{if(!v)return;const i=id.lastIndexOf('-'),e=id.slice(0,i),k=id.slice(i+1);if(picks[e]===k){delete picks[e];const o=lib.querySelector(`.opt[data-e="${e}"][data-k="${k}"]`);o.classList.remove('on');o.setAttribute('aria-checked',false);sum()}},title:'UI Library',noVerdict:true,items:NI,slot:id=>document.getElementById('n-'+id),area:id=>document.getElementById('n-'+id).parentElement.querySelector('.ph'),card:id=>document.getElementById('n-'+id).parentElement,out:document.getElementById('nsum'),copy:document.getElementById('ncopy'),status:document.getElementById('nst')});
 }
 </script>
 </body>
