@@ -7,6 +7,12 @@ extension Lantern {
     private static let finalRefusals: Set<Int> = [403, 409]
 
     @MainActor private static var listener: Task<Void, Never>?
+    @MainActor private static var waiting: Set<UInt64> = []
+
+    @MainActor
+    static var claimsWaiting: Bool {
+        !waiting.isEmpty
+    }
 
     static func products() async throws -> [Product] {
         try await Product.products(for: productIDs)
@@ -46,10 +52,26 @@ extension Lantern {
     }
 
     @MainActor
+    static func claimWaiting() async {
+        let ids = waiting
+        waiting = []
+        for await result in Transaction.unfinished {
+            if case .verified(let transaction) = result, ids.contains(transaction.id) {
+                await claim(result)
+            }
+        }
+    }
+
+    @MainActor
     @discardableResult
     private static func claim(_ result: VerificationResult<Transaction>) async -> Bool {
-        guard case .verified(let transaction) = result, productIDs.contains(transaction.productID),
-              let user = CreateService.shared.socialUserID, let device = device() else { return false }
+        guard case .verified(let transaction) = result, productIDs.contains(transaction.productID) else { return false }
+        guard let user = CreateService.shared.socialUserID, let device = device() else {
+            waiting.insert(transaction.id)
+            return false
+        }
+        waiting.remove(transaction.id)
+        endQuiet()
         do {
             let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device)
             keep(reply, for: user)
@@ -59,6 +81,7 @@ extension Lantern {
             await transaction.finish()
             return false
         } catch {
+            waiting.insert(transaction.id)
             return false
         }
     }

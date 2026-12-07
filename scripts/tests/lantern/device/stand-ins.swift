@@ -77,8 +77,3 @@ final class CreateService {
         return try claimAnswer(jws)
     }
 }
-
-extension Lantern {
-    @MainActor
-    static func listen() {}
-}

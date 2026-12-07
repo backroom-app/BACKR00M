@@ -45,12 +45,16 @@ extension Lantern {
         let now = Date().timeIntervalSince1970
         let uptime = ProcessInfo.processInfo.systemUptime
         save(storedMark().raised(to: now, boot: sinceBoot()))
+        if let lastAsked, uptime - lastAsked < askGap { return }
+        if claimsWaiting {
+            lastAsked = uptime
+            await claimWaiting()
+        }
         let held = KeychainStore.rawRead(account: Account.pass).flatMap { token in
             key.flatMap { verified(token: token, key: $0, user: user, device: device, now: now, mark: 0) }
         }
         let due = held.map { now - $0.issued > renewAfter || $0.expires - now < renewBeforeEnd } ?? true
         guard force || due else { return }
-        if let lastAsked, uptime - lastAsked < askGap { return }
         if !force, quiet(for: user, now: now) { return }
         lastAsked = uptime
         do {
