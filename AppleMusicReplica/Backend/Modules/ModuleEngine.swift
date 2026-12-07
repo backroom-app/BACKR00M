@@ -699,14 +699,7 @@ final class ModuleEngine {
         let artist = dict["artist"] as? String ?? dict["artistName"] as? String ?? ""
         let album = dict["album"] as? String ?? dict["albumName"] as? String
         let albumArtist = dict["albumArtist"] as? String ?? dict["albumArtistName"] as? String
-        let seconds: Double?
-        if let number = dict["duration"] as? NSNumber {
-            seconds = number.doubleValue
-        } else if let number = dict["durationMs"] as? NSNumber {
-            seconds = number.doubleValue / 1000
-        } else {
-            seconds = nil
-        }
+        let seconds = SongLength.reported(seconds: dict["duration"], milliseconds: dict["durationMs"])
         let artworkString = dict["albumCover"] as? String
             ?? dict["artwork"] as? String
             ?? dict["image"] as? String

@@ -165,8 +165,8 @@ final class PlaybackResolver {
         let verdict = pick.ownVersion ? "own version"
             : pick.audios == 1 ? "ONLY ONE AUDIO at the source, not proven to be this version"
             : "NO UPLOAD OF THIS VERSION among \(pick.audios), not proven to be this version"
-        TouchLog.log("version audio \(item.id) \"\(item.title)\" [\(item.albumTitle ?? "-") \(Int(item.duration ?? 0))s] "
-            + "uses \(match.id) [\(match.albumTitle ?? "-") \(Int(match.duration ?? 0))s]: \(verdict)")
+        TouchLog.log("version audio \(item.id) \"\(item.title)\" [\(item.albumTitle ?? "-") \(SongLength.whole(item.duration))s] "
+            + "uses \(match.id) [\(match.albumTitle ?? "-") \(SongLength.whole(match.duration))s]: \(verdict)")
     }
 
     func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack? {
