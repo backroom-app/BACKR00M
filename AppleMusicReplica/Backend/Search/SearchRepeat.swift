@@ -9,6 +9,10 @@ struct SearchRepeat {
         finished && age < reuseFor
     }
 
+    static func finished(complete: Bool, albums: Bool, spotifyWanted: Bool, spotifyAnswered: Bool) -> Bool {
+        complete && albums && (!spotifyWanted || spotifyAnswered)
+    }
+
     mutating func begin(_ query: String) -> Bool {
         if !query.isEmpty, query == shown { return false }
         shown = nil
