@@ -99,7 +99,7 @@ final class SearchService: ObservableObject {
         version: 1,
         memoryLimit: 20,
         isFresh: { _, _ in true },
-        shouldSave: { _ in false }
+        persistence: .memory
     ))
     private var searchTask: Task<Void, Never>?
 
