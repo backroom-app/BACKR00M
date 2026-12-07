@@ -115,6 +115,7 @@ scripts/tests/artist-credits.test.sh || exit 1
 scripts/tests/sound-match-limits.test.sh || exit 1
 scripts/tests/email-code.test.sh || exit 1
 scripts/tests/artwork-limits.test.sh || exit 1
+scripts/tests/play-history.test.sh || exit 1
 scripts/tests/artwork-download.test.sh || exit 1
 scripts/tests/motion-cover.test.sh || exit 1
 scripts/artwork-download-one-path.sh || exit 1
