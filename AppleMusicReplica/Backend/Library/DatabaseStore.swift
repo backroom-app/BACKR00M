@@ -98,8 +98,10 @@ enum DatabaseStore {
         }
     }
 
-    static func reapplying(_ entry: StoredEntry, overrides: [String: TagOverride]) -> StoredEntry {
-        entry.with(item: applyingOverride(to: entry.ownTags?.applied(to: entry.item) ?? entry.item, overrides: overrides))
+    static func reapplying(_ entry: StoredEntry, overrides: [String: TagOverride],
+                           byFilename: [String: [String]]? = nil) -> StoredEntry {
+        entry.with(item: applyingOverride(to: entry.ownTags?.applied(to: entry.item) ?? entry.item,
+                                          overrides: overrides, byFilename: byFilename))
     }
 
     static let databaseVersion = 6
@@ -184,15 +186,6 @@ enum DatabaseStore {
         return out
     }
 
-    /// Last path component WITHOUT `URL(fileURLWithPath:)` — that
-    /// initializer stats the disk (`lstat` via `isDirectory`), so using it
-    /// per key per row turned the fallback scan below into millions of
-    /// syscalls. Pure string work: identical result, zero I/O.
-    private static func filename(ofOverrideKey key: String) -> String {
-        guard let slash = key.lastIndex(of: "/") else { return key }
-        return String(key[key.index(after: slash)...])
-    }
-
     private static func filePath(ofOverrideKey key: String) -> String? {
         if key.hasPrefix("/") { return key }
         guard key.hasPrefix("Documents/") else { return nil }
@@ -224,8 +217,9 @@ enum DatabaseStore {
     static func applyOverridesToEntriesAndPersist() {
         mutate { entries in
             let map = loadTagOverrides()
+            let byFilename = TagOverrideMatch.keysByFilename(map.keys)
             for (pathKey, entry) in entries {
-                let updated = reapplying(entry, overrides: map)
+                let updated = reapplying(entry, overrides: map, byFilename: byFilename)
                 if updated.item != entry.item {
                     entries[pathKey] = updated
                 }
@@ -392,14 +386,17 @@ enum DatabaseStore {
 
     static func applyingOverride(to item: MediaItem,
                                  overrides: [String: TagOverride]? = nil,
+                                 byFilename: [String: [String]]? = nil,
                                  fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> MediaItem {
-        var item = applyingOverrideRaw(to: item, overrides: overrides, fileExists: fileExists)
+        var item = applyingOverrideRaw(to: item, overrides: overrides,
+                                       byFilename: overrides == nil ? nil : byFilename, fileExists: fileExists)
         item.discNumber = MediaItem.discNumber(item.discNumber)
         return item.withCappedTags()
     }
 
     private static func applyingOverrideRaw(to item: MediaItem,
                                             overrides: [String: TagOverride]?,
+                                            byFilename: [String: [String]]?,
                                             fileExists: (String) -> Bool) -> MediaItem {
         let map = overrides ?? loadTagOverrides()
         let key = overrideKey(for: item)
@@ -407,14 +404,9 @@ enum DatabaseStore {
         if ov == nil, case .localFile(let url) = item.source {
             let name = url.lastPathComponent
             if !name.isEmpty {
-                var hits: [TagOverride] = []
-                hits.reserveCapacity(1)
-                for (k, v) in map where filename(ofOverrideKey: k) == name {
-                    guard let path = filePath(ofOverrideKey: k), !fileExists(path) else { continue }
-                    hits.append(v)
-                    if hits.count > 1 { break }
+                ov = TagOverrideMatch.lone(named: name, in: map, byFilename: byFilename) { candidate in
+                    filePath(ofOverrideKey: candidate).map { !fileExists($0) } ?? false
                 }
-                if hits.count == 1 { ov = hits[0] }
             }
         }
         var out = item
@@ -425,7 +417,7 @@ enum DatabaseStore {
 
     static func applyingCustomArtwork(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
         guard let artPath = ov.customArtworkPath, !artPath.isEmpty,
-              let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath)),
+              let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath, isDirectory: false)),
               FileManager.default.fileExists(atPath: url.path) else { return item }
         return item.withArtwork(url)
     }
@@ -494,37 +486,42 @@ enum DatabaseStore {
             if let decodedByPath { return decodedByPath }
             let rows = databaseFile.value ?? []
             let overrides = loadTagOverrides()
+            let byFilename = TagOverrideMatch.keysByFilename(overrides.keys)
             var keyed: [String: StoredEntry] = [:]
             for entry in rows {
-                let updatedEntry = reapplying(entry, overrides: overrides)
-                let itemWithOverride = updatedEntry.item
-                switch itemWithOverride.source {
-                case .localFile(let url):
-                    keyed[url.path] = updatedEntry
-                default:
-                    keyed[itemWithOverride.id] = updatedEntry
-                }
+                let updatedEntry = reapplying(entry, overrides: overrides, byFilename: byFilename)
+                keyed[decodedKey(of: updatedEntry.item)] = updatedEntry
             }
             decodedByPath = keyed
             return keyed
         }
     }
 
+    private static func decodedKey(of item: MediaItem) -> String {
+        if case .localFile(let url) = item.source { return url.path }
+        return item.id
+    }
+
     static func addToLibrary(_ items: [MediaItem]) {
         OfflineDownloadManager.uncancel(ids: items.map(\.id))
         dbWriteLock.withLock { _ in
-            _ = loadEntries()
             decodedByPath.withLock { decodedByPath in
                 var rows = databaseFile.value ?? []
                 var known = Set(rows.map(\.item.id))
-                var changed = false
+                var added: [StoredEntry] = []
                 for item in items where known.insert(item.id).inserted {
-                    rows.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion, ownTags: OwnTags(item)))
-                    changed = true
+                    added.append(StoredEntry(modified: 0, item: item, version: DatabaseStore.databaseVersion, ownTags: OwnTags(item)))
                 }
-                guard changed else { return }
+                guard !added.isEmpty else { return }
+                rows.append(contentsOf: added)
                 databaseFile.save(rows)
-                decodedByPath = nil
+                if decodedByPath != nil {
+                    let overrides = loadTagOverrides()
+                    for entry in added {
+                        let updated = reapplying(entry, overrides: overrides)
+                        decodedByPath?[decodedKey(of: updated.item)] = updated
+                    }
+                }
                 MediaLibrary.databaseChanged()
                 let addedIDs = items.map(\.id)
                 Work.later(.utility) {
