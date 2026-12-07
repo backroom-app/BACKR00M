@@ -83,6 +83,13 @@ enum SameRecording {
         isFresh: { _, _ in true }
     ))
 
+    private static let tries = Store<String, Int>(StorePolicy(
+        name: "SoundMatchTries",
+        version: 1,
+        memoryLimit: 2000,
+        isFresh: { _, _ in true }
+    ))
+
     private static let replacedKey = "amr.soundMatch.replacedFiles.v1"
     private static var replaced = FileDefaults.shared.dictionary(forKey: replacedKey) as? [String: Int] ?? [:]
 
@@ -107,9 +114,17 @@ enum SameRecording {
 
     static func check(_ a: String, _ aFile: URL, _ b: String, _ bFile: URL, titleIsNew: Bool = false) async -> Bool {
         if let known = known(a, b, titleIsNew: titleIsNew) { return known }
-        return (try? await verdicts.value(key(a, b, titleIsNew: titleIsNew)) { _ in
-            guard let same = await sameSound(aFile, bFile, titleIsNew: titleIsNew) else { throw CancellationError() }
-            return same
+        let pair = key(a, b, titleIsNew: titleIsNew)
+        return (try? await verdicts.value(pair) { _ in
+            let tried = await tries.restore(pair) ?? 0
+            guard SoundMatchLimits.shouldTry(after: tried) else { return false }
+            tries.put(tried + 1, for: pair)
+            if let same = await sameSound(aFile, bFile, titleIsNew: titleIsNew) {
+                tries.invalidate(pair)
+                return same
+            }
+            guard SoundMatchLimits.shouldTry(after: tried + 1) else { return false }
+            throw CancellationError()
         }) ?? false
     }
 
