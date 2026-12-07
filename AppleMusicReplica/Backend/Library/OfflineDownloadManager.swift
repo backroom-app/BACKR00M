@@ -627,7 +627,7 @@ final class OfflineDownloadManager: ObservableObject {
                 }
             }
             if writes == nil, destination == .library {
-                Self.flushBatchWrites(repairs: [repair], retiredIDs: item.source.isStream ? [item.id] : [])
+                Self.flushBatchWrites(repairs: [repair], retiredIDs: item.source.isStream ? [item.id] : [], reapplyingTagEdits: true)
             }
             if refreshAfter {
                 await MediaLibrary.shared.refresh(forceScan: true)
@@ -890,7 +890,8 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     static func flushBatchWrites(repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair],
-                                 retiredIDs: Set<String>) {
+                                 retiredIDs: Set<String>,
+                                 reapplyingTagEdits: Bool = false) {
         guard !repairs.isEmpty || !retiredIDs.isEmpty else { return }
         #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
@@ -900,7 +901,9 @@ final class OfflineDownloadManager: ObservableObject {
             forgetDownload(remoteID: r.item.id)
         }
         DatabaseStore.mutate { entries in
-            entries = applyingBatchWrites(to: entries, repairs: repairs, retiredIDs: retiredIDs, isCancelled: isRemovedFromLibrary)
+            entries = applyingBatchWrites(to: entries, repairs: repairs, retiredIDs: retiredIDs,
+                                          overrides: reapplyingTagEdits ? DatabaseStore.loadTagOverrides() : nil,
+                                          isCancelled: isRemovedFromLibrary)
         }
         #if DEBUG
         TouchLog.log("database batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
@@ -910,8 +913,17 @@ final class OfflineDownloadManager: ObservableObject {
     nonisolated static func applyingBatchWrites(to entries: [String: DatabaseStore.StoredEntry],
                                                 repairs: [DownloadBatchWrites.PendingRepair],
                                                 retiredIDs: Set<String>,
+                                                overrides: [String: DatabaseStore.TagOverride]? = nil,
                                                 isCancelled: (String) -> Bool) -> [String: DatabaseStore.StoredEntry] {
         var entries = entries
+        if let overrides {
+            for r in repairs {
+                let key = DatabaseStore.canonicalLocalPath(r.savedURL.path)
+                if let entry = entries[key] {
+                    entries[key] = DatabaseStore.reapplying(entry, overrides: overrides)
+                }
+            }
+        }
         if !retiredIDs.isEmpty {
             entries = entries.filter { _, entry in !retiredIDs.contains(entry.item.id) }
         }
