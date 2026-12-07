@@ -1,0 +1,6 @@
+test: scripts/tests/amr-env-debug-only.test.sh
+time: 2026-12-07T04:34:25Z
+head: ee376d5a82fbd087fa5034fa7afd9c217662307f
+exit: 1
+failure:
+a -amr launch argument read outside #if DEBUG was not caught
