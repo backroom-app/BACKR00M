@@ -1,0 +1,6 @@
+test: scripts/tests/apple-store-lookup.test.sh
+time: 2026-12-07T11:01:53Z
+head: 1823025f82afba868536efd681c2949ad1d3a585
+exit: 1
+failure:
+FAIL songs the shared lookup already answered are each read from disk again instead of taken from the answer
