@@ -395,26 +395,36 @@ final class LibraryState {
         }
         for id in next.keys { nextRenamed[id] = nil }
         var nextVersions = versions
+        var changed: [String] = []
         for (id, album) in next where albums[id] != album {
             nextVersions[id, default: 0] += 1
+            changed.append(id)
         }
-        for id in albums.keys where next[id] == nil { nextVersions[id] = nil }
+        let removed = albums.keys.filter { next[$0] == nil }
+        for id in removed { nextVersions[id] = nil }
+        let albumsChanged = !changed.isEmpty || !removed.isEmpty
+        let orderChanged = albumIDs != order
 
-        if albums != next || albumIDs != order { contentVersion += 1 }
+        if albumsChanged || orderChanged { contentVersion += 1 }
         albumOfSong = owner
-        libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
-                                    uniquingKeysWith: { first, second in min(first, second) })
-        var place: [String: Int] = [:]
-        for track in order.compactMap({ next[$0] }).flatMap(\.tracks) where place[track.id] == nil {
-            place[track.id] = place.count
+        if nextSongs.count != songs.count || nextSongs.keys.contains(where: { songs[$0] == nil }) {
+            libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
+                                        uniquingKeysWith: { first, second in min(first, second) })
         }
-        songPlace = place
+        if orderChanged || !removed.isEmpty
+            || changed.contains(where: { albums[$0]?.tracks.map(\.id) != next[$0]?.tracks.map(\.id) }) {
+            var place: [String: Int] = [:]
+            for track in order.compactMap({ next[$0] }).flatMap(\.tracks) where place[track.id] == nil {
+                place[track.id] = place.count
+            }
+            songPlace = place
+        }
         if songs != nextSongs { songs = nextSongs }
         if kept != nextKept { kept = nextKept }
-        if albums != next { albums = next }
+        if albumsChanged { albums = next }
         if versions != nextVersions { versions = nextVersions }
         if renamed != nextRenamed { renamed = nextRenamed }
-        if albumIDs != order {
+        if orderChanged {
             albumIDs = order
             listVersion += 1
         }
