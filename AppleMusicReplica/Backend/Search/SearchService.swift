@@ -297,11 +297,25 @@ final class SearchService: ObservableObject {
         return CatalogMerge.audioOrder([item] + alternates)
     }
 
+    private let albumTrackLists = Store<String, AlbumTrackList>(StorePolicy(
+        name: "AlbumTracks",
+        version: 1,
+        memoryLimit: 50,
+        isFresh: { _, age in age < 24 * 60 * 60 },
+        shouldSave: { !$0.tracks.isEmpty }
+    ))
+
     func tracks(for album: OnlineAlbum) async throws -> [MediaItem] {
+        try await trackList(for: album).tracks
+    }
+
+    func trackList(for album: OnlineAlbum) async throws -> AlbumTrackList {
         guard let provider = providers.first(where: { $0.id == album.provider }) else {
             throw SearchError.unavailable(album.provider.displayName)
         }
-        return try await provider.albumTracks(album)
+        return try await albumTrackLists.value("\(album.provider.rawValue)|\(album.albumID)") { _ in
+            try await provider.albumTracks(album)
+        }
     }
 
     struct ArtistContent: Codable, Sendable {
