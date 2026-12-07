@@ -100,29 +100,41 @@ enum ArtworkLimits {
     struct MotionLeft: Equatable, Sendable {
         let everything: Bool
         let names: Set<String>
+        let keptForOthers: Set<String>?
         let owners: [String: String]
         let albums: [String: String]
 
         func removes(_ name: String) -> Bool {
-            everything || names.contains(name)
+            if everything { return true }
+            if let keptForOthers { return !keptForOthers.contains(name) }
+            return names.contains(name)
         }
 
-        var changes: Bool { everything || !names.isEmpty }
+        var changes: Bool { everything || keptForOthers != nil || !names.isEmpty }
     }
 
     static func motionLeft(forgetting moduleID: String, servedMotion: Bool, owners: [String: String], albums: [String: String],
                            othersServeMotion: Bool) -> MotionLeft {
         let names = Set(owners.filter { $0.value == moduleID }.keys)
         guard servedMotion || !names.isEmpty else {
-            return MotionLeft(everything: false, names: [], owners: owners, albums: albums)
+            return MotionLeft(everything: false, names: [], keptForOthers: nil, owners: owners, albums: albums)
         }
         guard othersServeMotion else {
-            return MotionLeft(everything: true, names: Set(owners.keys), owners: [:], albums: [:])
+            return MotionLeft(everything: true, names: Set(owners.keys), keptForOthers: nil, owners: [:], albums: [:])
         }
-        let albumIDs = Set(names.compactMap { name in name.lastIndex(of: "_").map { String(name[..<$0]) } })
-        return MotionLeft(everything: false, names: names,
-                          owners: owners.filter { $0.value != moduleID },
-                          albums: albums.filter { !albumIDs.contains($0.value) })
+        let others = owners.filter { $0.value != moduleID }
+        guard servedMotion else {
+            let albumIDs = Set(names.compactMap(motionAlbumID))
+            return MotionLeft(everything: false, names: names, keptForOthers: nil, owners: others,
+                              albums: albums.filter { !albumIDs.contains($0.value) })
+        }
+        let keptIDs = Set(others.keys.compactMap(motionAlbumID))
+        return MotionLeft(everything: false, names: names, keptForOthers: Set(others.keys), owners: others,
+                          albums: albums.filter { keptIDs.contains($0.value) })
+    }
+
+    private static func motionAlbumID(_ name: String) -> String? {
+        name.lastIndex(of: "_").map { String(name[..<$0]) }
     }
 
     static func lockScreenSide(width: Int?, height: Int?) -> Int {
