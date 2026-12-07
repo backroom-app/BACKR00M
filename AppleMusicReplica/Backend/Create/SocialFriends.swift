@@ -22,6 +22,22 @@ enum SocialFriends {
         var name: String { displayName ?? handle.map { "@\($0)" } ?? "No name yet" }
     }
 
+    struct People: Decodable {
+        let list: [Person]
+
+        init(from decoder: Decoder) throws {
+            list = try [Lossy<Person>](from: decoder).compactMap(\.value)
+        }
+    }
+
+    struct Lossy<Value: Decodable>: Decodable {
+        let value: Value?
+
+        init(from decoder: Decoder) throws {
+            value = try? Value(from: decoder)
+        }
+    }
+
     struct Friendship: Decodable, Hashable {
         let requester: String
         let addressee: String
@@ -130,5 +146,17 @@ enum SocialFriends {
         guard let data = Data(base64Encoded: body),
               let claims = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         return claims["sub"] as? String
+    }
+}
+
+extension SocialFriends.Person {
+    init(from decoder: Decoder) throws {
+        let row = try decoder.container(keyedBy: CodingKeys.self)
+        id = try row.decode(String.self, forKey: .id)
+        handle = try? row.decodeIfPresent(String.self, forKey: .handle)
+        displayName = try? row.decodeIfPresent(String.self, forKey: .displayName)
+        profileSong = try? row.decodeIfPresent(SocialFriends.Song.self, forKey: .profileSong)
+        favorites = (try? row.decodeIfPresent([SocialFriends.Lossy<SocialFriends.Song>].self, forKey: .favorites))?
+            .compactMap(\.value)
     }
 }
