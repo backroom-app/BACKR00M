@@ -201,7 +201,7 @@ struct AppleCardsSeeAllView: View {
                 cell(card)
             }
             .buttonStyle(.plain)
-        } else if let url = card.url {
+        } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { cell(card) }
                 .buttonStyle(.plain)
         } else {

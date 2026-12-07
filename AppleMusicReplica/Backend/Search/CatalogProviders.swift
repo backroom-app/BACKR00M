@@ -425,7 +425,8 @@ enum AppleArtistPageFetch {
             let hrefRest = tag[hrefRange.upperBound...]
             guard let hrefEnd = hrefRest.firstIndex(of: "\"") else { i = tagEnd.upperBound; continue }
             let href = "https://music.apple.com" + String(hrefRest[..<hrefEnd])
-            guard href.contains("/album/") || href.contains("/playlist/")
+            guard let url = URL(string: href), AddressCheck.isAppleMusicPage(url),
+                  href.contains("/album/") || href.contains("/playlist/")
                 || href.contains("/artist/") || href.contains("/music-video/") else {
                 i = tagEnd.upperBound
                 continue
@@ -453,7 +454,7 @@ enum AppleArtistPageFetch {
                 title: title,
                 subtitle: subtitle(near: window),
                 artworkURL: artwork(near: card) ?? artwork(near: window),
-                url: URL(string: href),
+                url: url,
                 isExplicit: window.contains("explicit-badge") || window.lowercased().contains("aria-label=\"explicit"),
                 storeID: storeID(from: href)
             ))
