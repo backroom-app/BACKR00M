@@ -59,6 +59,7 @@ grep -qx 'import StoreKit' $store && ! grep -q 'StoreKit' $tmpdir/device/Lantern
 phone=$app/Backend/Support/Lantern+Device.swift
 sed -e 's|return TimeInterval(started\.tv_sec) + TimeInterval(started\.tv_usec) / 1_000_000$|return TestClock.boot|' \
   -e 's|return Date()\.timeIntervalSince1970 - sinceBoot()$|return TestClock.boot|' \
+  -e 's|return bootID(kernel: .*)$|return TestClock.bootID|' \
   -e 's/Date()\.timeIntervalSince1970/TestClock.wall/g' -e 's/ProcessInfo\.processInfo\.systemUptime/TestClock.uptime/g' \
   -e 's|TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000|TestClock.uptime|' \
   $phone > $tmpdir/device/Lantern+Device.swift
@@ -67,6 +68,9 @@ grep -q 'TestClock.wall' $tmpdir/device/Lantern+Device.swift && grep -q 'TestClo
   { echo "FAIL the device test could not give Lantern+Device.swift its own clocks"; fail=1 }
 [[ $(grep -c 'return TestClock.boot$' $tmpdir/device/Lantern+Device.swift) -eq 2 ]] ||
   { echo "FAIL the device test could not give Lantern+Device.swift its own boot time (the kernel's, and the stand-in off Darwin)"; fail=1 }
+[[ $(grep -c 'return TestClock.bootID$' $tmpdir/device/Lantern+Device.swift) -eq 2 ]] &&
+  ! grep -q 'bootID(kernel:' $tmpdir/device/Lantern+Device.swift ||
+  { echo "FAIL the device test could not give Lantern+Device.swift its own boot id (the kernel's, and none off Darwin)"; fail=1 }
 lanterns=($app/Backend/Support/Lantern+*.swift)
 devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift $tmpdir/device/Lantern+Device.swift
          ${${lanterns:#$store}:#$phone} $PWD/scripts/tests/lantern/device/*.swift)
@@ -74,8 +78,10 @@ devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift $tmpdir
 steps() {
   local state=$1; shift
   for s in $@; do
-    LANTERN_KEYCHAIN=$tmpdir/$state.keychain LANTERN_CALLS=$tmpdir/$state.calls LANTERN_SHOP=$tmpdir/$state.shop \
-      "$dev" "$shared" ${(s.:.)s} || fail=1
+    LANTERN_BOOT_ID=$boot_id LANTERN_KEYCHAIN=$tmpdir/$boot_id-$state.keychain \
+      LANTERN_CALLS=$tmpdir/$boot_id-$state.calls LANTERN_SHOP=$tmpdir/$boot_id-$state.shop \
+      "$dev" "$shared" ${(s.:.)s} | tee -a $tmpdir/steps.log
+    (( pipestatus[1] )) && fail=1
   done
 }
 days() {
@@ -84,6 +90,10 @@ days() {
   for day in {1..$count}; do steps $state $each:$day; done
 }
 device_steps() {
+  for boot_id in read unreadable; do each_device_steps; done
+  grep -q '^FAIL' $tmpdir/steps.log && { echo "lantern: the device steps that failed:"; grep '^FAIL' $tmpdir/steps.log | head -30 }
+}
+each_device_steps() {
   steps replay replay
   steps clock clock
   days launch restart-paid restart-launch 5
@@ -100,6 +110,14 @@ device_steps() {
   days harvest wait-paid harvest-plain 5
   days harvestn wait-paid harvest-other 5
   steps late wait-paid late-reply
+  if [[ $boot_id == read ]]; then
+    days aligned aligned-paid aligned-launch 5
+    days alignedm aligned-paid aligned-minutes 5
+    days restore aligned-paid restore-day 5
+    steps stepped wait-paid step-session
+  else
+    steps aligned aligned-paid aligned-launch
+  fi
   steps slow wait-paid slow-reply
   steps ahead free-ahead
   steps heal restart-paid heal
