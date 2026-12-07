@@ -644,15 +644,22 @@ enum LyricVideoRenderer {
 
         func next() -> CGImage? {
             guard output != nil else { return nil }
-            if let buffer = output?.copyNextSampleBuffer() {
+            for _ in 0..<Self.maxSkipped {
+                guard let buffer = output?.copyNextSampleBuffer() else { return restartWhenDone() }
                 if let image = CMSampleBuffer.image(buffer) { return image }
                 if let pixels = CMSampleBufferGetImageBuffer(buffer) {
                     ArtworkDiary.note("motion next: buffer without image fmt=\(String(format: "%08X", CVPixelBufferGetPixelFormatType(pixels))) \(CVPixelBufferGetWidth(pixels))x\(CVPixelBufferGetHeight(pixels))")
                 } else {
                     ArtworkDiary.note("motion next: buffer without pixels")
                 }
-                return next()
             }
+            ArtworkDiary.note("motion next: \(Self.maxSkipped) buffers without image")
+            return nil
+        }
+
+        private static let maxSkipped = 30
+
+        private func restartWhenDone() -> CGImage? {
             let status = reader?.status
             guard status != .reading else { return nil }
             if let reader, let status {
@@ -720,26 +727,47 @@ private extension CMSampleBuffer {
             CVPixelBufferLockBaseAddress(pixels, .readOnly)
         }
         deinit { CVPixelBufferUnlockBaseAddress(pixels, .readOnly) }
+
+        private static let held = Locked<(next: Int, owners: [Int: PixelOwner])>((next: 1, owners: [:]))
+
+        static func hold(_ owner: PixelOwner) -> UnsafeMutableRawPointer? {
+            let token = held.withLock { state in
+                let token = state.next
+                state.next += 1
+                state.owners[token] = owner
+                return token
+            }
+            return UnsafeMutableRawPointer(bitPattern: token)
+        }
+
+        static func drop(_ info: UnsafeMutableRawPointer?) {
+            guard let info else { return }
+            _ = held.withLock { $0.owners.removeValue(forKey: Int(bitPattern: info)) }
+        }
     }
     static func image(_ buffer: CMSampleBuffer) -> CGImage? {
-        guard let pixels = CMSampleBufferGetImageBuffer(buffer) else { return nil }
-        let info = Unmanaged.passRetained(PixelOwner(buffer: buffer, pixels: pixels)).toOpaque()
+        guard let pixels = CMSampleBufferGetImageBuffer(buffer),
+              CVPixelBufferGetPixelFormatType(pixels) == kCVPixelFormatType_32BGRA,
+              !CVPixelBufferIsPlanar(pixels) else { return nil }
+        let owner = PixelOwner(buffer: buffer, pixels: pixels)
+        let width = CVPixelBufferGetWidth(pixels)
+        let height = CVPixelBufferGetHeight(pixels)
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(pixels)
         guard let base = CVPixelBufferGetBaseAddress(pixels),
-              let provider = CGDataProvider(dataInfo: info,
+              width > 0, height > 0, bytesPerRow >= width * 4 else { return nil }
+        let info = PixelOwner.hold(owner)
+        guard let provider = CGDataProvider(dataInfo: info,
                                             data: base,
-                                            size: CVPixelBufferGetDataSize(pixels),
-                                            releaseData: { info, _, _ in
-                                                guard let info else { return }
-                                                Unmanaged<PixelOwner>.fromOpaque(info).release()
-                                            }) else {
-            Unmanaged<PixelOwner>.fromOpaque(info).release()
+                                            size: bytesPerRow * height,
+                                            releaseData: { info, _, _ in PixelOwner.drop(info) }) else {
+            PixelOwner.drop(info)
             return nil
         }
-        return CGImage(width: CVPixelBufferGetWidth(pixels),
-                       height: CVPixelBufferGetHeight(pixels),
+        return CGImage(width: width,
+                       height: height,
                        bitsPerComponent: 8,
                        bitsPerPixel: 32,
-                       bytesPerRow: CVPixelBufferGetBytesPerRow(pixels),
+                       bytesPerRow: bytesPerRow,
                        space: CGColorSpaceCreateDeviceRGB(),
                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue
                                                 | CGBitmapInfo.byteOrder32Little.rawValue),
