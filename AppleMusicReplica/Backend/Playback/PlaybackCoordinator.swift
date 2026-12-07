@@ -644,8 +644,8 @@ final class PlaybackCoordinator: ObservableObject {
         guard !url.isFileURL else { return }
         bufferWatch = item.publisher(for: \.isPlaybackLikelyToKeepUp)
             .combineLatest(item.publisher(for: \.status))
-            .first { keepsUp, status in keepsUp || status == .failed }
             .receive(on: DispatchQueue.main)
+            .first { keepsUp, status in keepsUp || status == .failed }
             .sink { [weak self, weak item] _ in
                 guard let self, let item, self.bufferingItem === item else { return }
                 self.bufferingItem = nil

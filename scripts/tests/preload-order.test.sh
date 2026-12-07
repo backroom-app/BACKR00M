@@ -11,6 +11,7 @@ network=$app/Backend/Playback/NetworkPath.swift
 need $coordinator 'PlaybackRules.cacheOrder(active: active, ahead: ahead, behind: behind, playing: isPlaying)' "preloading does not take its order from PlaybackRules.cacheOrder"
 need $coordinator 'publisher(for: \.isPlaybackLikelyToKeepUp)' "preloading does not wait for a new stream to buffer"
 need $coordinator 'guard !waitingForStreamBuffer else { return }' "new preloads start while the playing stream is still buffering"
+grep -A1 -F '.combineLatest(item.publisher(for: \.status))' $coordinator | grep -qF '.receive(on: DispatchQueue.main)' || { print -r -- "FAIL the buffer watch runs its check before moving to the main thread (the item's updates can come from any thread)"; fail=1 }
 need $network 'path.isConstrained' "preloading does not know about Low Data Mode"
 need $network 'PlaybackRules.mayPreload(wifiOnly: wifiOnly, metered: expensive.current, lowData: lowData.current)' "the network check does not use PlaybackRules.mayPreload"
 out=$tmpdir/preload-order-test
