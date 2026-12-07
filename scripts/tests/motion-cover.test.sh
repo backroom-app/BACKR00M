@@ -80,8 +80,8 @@ shared=$(body sharedSave $motion)
 need "$shared" 'if let job = running[name] { return job }' "a second download of the same motion cover starts while the first one runs"
 need "$shared" 'running[name] = job' "a running motion cover download is not shared with a second caller"
 need "$shared" 'saving.withLock' "the running motion cover downloads are not kept in Locked"
-need "$shared" 'await localizeVideo(remote, aspect: aspect, name: name)' "the shared motion cover download does not save the cover"
-need "$resolved" 'await Self.sharedSave(remote, aspect: aspect, name: name)' "the lock screen and Now Playing download the same motion cover twice at once"
+need "$shared" 'await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly)' "the shared motion cover download does not save the cover"
+need "$resolved" 'await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly)' "the lock screen and Now Playing download the same motion cover twice at once"
 [[ $(grep -c 'localizeVideo(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover is saved outside sharedSave, so two callers can download the same cover at once"; fail=1 }
 checked=$(body checkedMotion $motion)
 need "$checked" 'let found = await check.value' "a second lookup of an old motion cover being checked gets nothing instead of waiting for the check"
@@ -99,6 +99,14 @@ need "$asking" '"getAnimatedArtwork"' "the module call with a time limit does no
 [[ $(grep -c '"getAnimatedArtwork"' $motion) -eq 1 ]] || { print -r -- "FAIL the module is asked for a motion cover outside askModule, with no time limit"; fail=1 }
 need "$shared" 'await Work.value(of: job, within: .seconds(ArtworkLimits.motionSaveSeconds))' "a motion cover host that never finishes keeps the lock-screen prepare busy for the whole session"
 print -r -- "$shared" | grep -A2 -F 'guard let saved else {' | grep -qF 'job.cancel()' || { print -r -- "FAIL a motion cover save that ran past its time limit keeps downloading, and later callers wait on it again"; fail=1 }
+need "$fetch" 'request.allowsConstrainedNetworkAccess = false' "a motion cover downloads in Low Data Mode"
+need "$fetch" 'request.allowsExpensiveNetworkAccess = !reads.wifiOnly' "a motion cover downloads over cellular when Only preload on Wi-Fi is on"
+need "$movie" 'var reads = ArtworkLimits.MotionReads(wifiOnly: wifiOnly)' "a motion cover's reads do not know whether Only preload on Wi-Fi is on"
+need "$resolved" 'let wifiOnly = ModSettings.shared.preloadWifiOnly' "a motion cover lookup does not read Only preload on Wi-Fi"
+gate=$(print -r -- "$resolved" | grep -nF 'guard NetworkPath.mayPreload(wifiOnly: wifiOnly) else { return nil }' | head -1 | cut -d: -f1)
+[[ -n $gate && -n $asked && $gate -lt $asked ]] || { print -r -- "FAIL a motion cover is asked for and downloaded on cellular when Only preload on Wi-Fi is on"; fail=1 }
+tall=$(awk '/\.task\(id: .*modSettings\.animatedCovers/ { copying = 1 } copying { print } copying && /^        }$/ { exit }' $app/Views/NowPlaying/NowPlayingView.swift)
+need "$tall" 'if modSettings.animatedCovers, let track = currentTrack,' "Now Playing fetches the tall motion cover when animated covers are off"
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
