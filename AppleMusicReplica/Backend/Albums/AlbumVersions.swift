@@ -80,7 +80,8 @@ enum SameRecording {
         name: "SoundMatch",
         version: 1,
         memoryLimit: 2000,
-        isFresh: { _, _ in true }
+        isFresh: { _, _ in true },
+        discardAfter: .infinity
     ))
 
     private static let tries = Store<String, Int>(StorePolicy(
@@ -130,6 +131,8 @@ enum SameRecording {
 
     nonisolated private static func sameSound(_ a: URL, _ b: URL, titleIsNew: Bool) async -> Bool? {
         await Work.background(.utility) {
+            if let first = await SoundMatch.seconds(a), let second = await SoundMatch.seconds(b),
+               SoundMatchLimits.lengthsTooFarApart(first, second) { return false }
             guard let first = await SoundMatch.load(a), let second = await SoundMatch.load(b) else { return nil }
             return SoundMatch.compare(first, second, titleIsNew: titleIsNew).isSame
         }
