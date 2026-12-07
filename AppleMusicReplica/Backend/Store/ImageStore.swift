@@ -320,8 +320,7 @@ extension ImageStore {
         if keepOnDisk, let data = diskData(for: url), let image = decode(data, maxPixel: maxPixel) {
             return (image, .disk)
         }
-        guard let (data, response) = try? await URLSession.shared.data(for: request ?? URLRequest(url: url)),
-              ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400,
+        guard let data = await ArtworkDownload.data(for: request ?? URLRequest(url: url), limit: ArtworkLimits.stillBytes),
               let image = decode(data, maxPixel: maxPixel) else { return nil }
         if keepOnDisk {
             Work.later(.utility) { saveDiskData(data, for: url) }

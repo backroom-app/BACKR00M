@@ -125,11 +125,8 @@ enum ArtworkStore {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
             }
-            if let (data, response) = try? await URLSession.shared.data(from: url),
+            if let data = await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes),
                !data.isEmpty {
-                if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-                    continue
-                }
                 return data
             }
         }
