@@ -1,0 +1,8 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T05:33:44Z
+head: 08a2e2f91221efccff5063bd4681316a6502e56f
+exit: 1
+failure:
+FAIL AlbumFactsStore saves an album cover with its own size limit and a full-size decode check
+FAIL AlbumFactsStore checks a downloaded album cover with a full-size decode
+FAIL AlbumFactsStore keeps its own cover byte limit next to ArtworkLimits
