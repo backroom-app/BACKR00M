@@ -4,6 +4,9 @@ declare
   b uuid := gen_random_uuid();
   c uuid := gen_random_uuid();
   d uuid := gen_random_uuid();
+  e uuid := gen_random_uuid();
+  x uuid;
+  ids uuid[];
   dr uuid;
   tr uuid;
   passed text[] := '{}';
@@ -12,7 +15,8 @@ begin
     (a, a || '@rules.invalid', 'authenticated', 'authenticated'),
     (b, b || '@rules.invalid', 'authenticated', 'authenticated'),
     (c, c || '@rules.invalid', 'authenticated', 'authenticated'),
-    (d, d || '@rules.invalid', 'authenticated', 'authenticated');
+    (d, d || '@rules.invalid', 'authenticated', 'authenticated'),
+    (e, e || '@rules.invalid', 'authenticated', 'authenticated');
   insert into auth.users (email, aud, role)
     select gen_random_uuid() || '@rules.invalid', 'authenticated', 'authenticated' from generate_series(1, 100);
 
@@ -123,6 +127,21 @@ begin
   end;
   execute 'reset role';
   passed := array_append(passed, 'the plays limits count by when a play was saved, not the time the phone gives it'::text);
+
+  select array_agg(id) into ids from (select id from auth.users where id not in (a, b, c, d, e) limit 100) t;
+  perform set_config('request.jwt.claims', json_build_object('sub', e, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  foreach x in array ids loop
+    insert into public.friendships (addressee) values (x);
+  end loop;
+  delete from public.friendships where requester = e;
+  begin
+    insert into public.friendships (addressee) values (a);
+    raise exception 'FAIL: cancelling friend requests made room for more the same day';
+  exception when check_violation then null;
+  end;
+  execute 'reset role';
+  passed := array_append(passed, 'cancelled friend requests still count toward the day''s 100'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
