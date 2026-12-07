@@ -258,20 +258,25 @@ final class LyricVideoStore {
     nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) async -> URL? {
         let url = folder.appendingPathComponent("\(LyricClipRenderer.safe(trackID))-cover.jpg")
         if FileManager.default.fileExists(atPath: url.path) {
-            if UIImage(contentsOfFile: url.path) != nil { return url }
+            let size = ImageStore.pixelSize(atPath: url.path)
+            if ArtworkLimits.isLockScreenCover(width: size?.width, height: size?.height) { return url }
             try? FileManager.default.removeItem(at: url)
         }
         guard let artURL else { return nil }
-        let data: Data?
+        let image: UIImage?
         if artURL.isFileURL {
-            data = try? Data(contentsOf: artURL)
+            image = ImageStore.decodeLockScreenFile(atPath: artURL.path)
         } else {
             var request = URLRequest(url: SearchHTTP.artworkSized(artURL.absoluteString, to: 1400) ?? artURL)
             request.timeoutInterval = 15
-            data = try? await URLSession.shared.data(for: request).0
+            image = await ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)
+                .flatMap { ImageStore.decodeLockScreen($0) }
         }
-        guard let data, UIImage(data: data) != nil else { return nil }
-        try? data.write(to: url, options: .atomic)
+        guard let image,
+              ArtworkLimits.isLockScreenCover(width: Int(image.size.width * image.scale),
+                                              height: Int(image.size.height * image.scale)),
+              let jpeg = image.jpegData(compressionQuality: 0.9) else { return nil }
+        try? jpeg.write(to: url, options: .atomic)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
@@ -323,8 +328,7 @@ final class LyricVideoStore {
             } else {
                 let jpg = await Self.coverFile(trackID: tid, artURL: artURL, in: folder)
                 let still: CGImage? = jpg.flatMap { url in
-                    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-                    return CGImageSourceCreateImageAtIndex(src, 0, nil)
+                    ImageStore.decodeLockScreenFile(atPath: url.path)?.cgImage
                 }
                 image = LyricVideoRenderer.frameImage(lines: lines, at: time, still: still)
                     .map { UIImage(cgImage: $0) }

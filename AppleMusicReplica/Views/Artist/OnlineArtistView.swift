@@ -872,7 +872,7 @@ struct OnlineArtistView: View {
             return
         }
         let payload = await ImageStore.shared.load(key) {
-            guard let image = UIImage(contentsOfFile: file.path) else { return nil }
+            guard let image = ImageStore.decodeFile(atPath: file.path, maxPixel: 1200) else { return nil }
             return ImageResult(ImagePayload(image), from: .disk)
         }
         guard !Task.isCancelled else { return }

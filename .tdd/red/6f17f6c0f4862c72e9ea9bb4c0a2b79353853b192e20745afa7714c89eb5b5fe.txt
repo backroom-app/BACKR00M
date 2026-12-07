@@ -1,0 +1,32 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T04:24:53Z
+head: 3212e46653fb85707bc259f752dd39ea1658a57e
+exit: 1
+failure:
+FAIL ImageStore.fetchRemote downloads a cover with no byte limit
+FAIL ImageStore.fetchRemote downloads around the capped download
+FAIL ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork
+FAIL ArtworkStore.fetchRemoteArtwork downloads around the capped download
+FAIL AnimatedArtworkService.fetch downloads with no byte limit
+FAIL AnimatedArtworkService.fetch downloads around the capped download
+FAIL a motion cover video downloads with no byte limit
+FAIL the motion cover's main playlist downloads with no byte limit
+FAIL the motion cover's variant lines accept file and other non-web addresses
+FAIL the motion cover's variant playlist downloads with no byte limit
+FAIL the motion cover's map line accepts file and other non-web addresses
+FAIL the motion cover's piece lines accept file and other non-web addresses
+FAIL a motion cover's pieces download past the movie's byte limit
+FAIL AnimatedArtworkService resolves a playlist line outside ArtworkLimits.playlistAddress:
+393:                                relativeTo: master)?.absoluteURL else { continue }
+417:           let url = URL(string: map, relativeTo: variant.url)?.absoluteURL {
+423:                  let url = URL(string: entry, relativeTo: variant.url)?.absoluteURL else { continue }
+FAIL a minute-long 1200-pixel motion cover still downloads: got false, expected true
+FAIL a motion cover may be bigger than a still cover: got false, expected true
+FAIL a playlist of 500 pieces still downloads: got false, expected true
+FAIL a file line is dropped: got Optional("file:///etc/passwd"), expected nil
+FAIL an upper-case file line is dropped: got Optional("FILE:///private/var/mobile/Containers/Data/Application/x/Documents/Favorites.json"), expected nil
+FAIL a data line is dropped: got Optional("data:video/mp4;base64,AAAAIGZ0eXBpc29t"), expected nil
+FAIL an ftp line is dropped: got Optional("ftp://example.com/video.mp4"), expected nil
+FAIL a script line is dropped: got Optional("javascript:alert(1)"), expected nil
+FAIL a tag line is not an address: got Optional("https://mvod.itunes.apple.com/itunes-assets/a/b/master.m3u8#EXT-X-BYTERANGE:1000@0"), expected nil
+FAIL a line read from a file playlist is dropped: got Optional("file:///tmp/video.mp4"), expected nil

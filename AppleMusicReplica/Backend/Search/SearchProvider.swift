@@ -148,10 +148,8 @@ enum ArtistLogo {
         let height = max(1, sourceHeight ?? fallbackLogoHeight)
         guard let url = SearchHTTP.filled(template.absoluteString, width: 1200, height: height, format: "png"),
               AddressCheck.isAppleArtwork(url) else { return nil }
-        guard let (data, response) = try? await URLSession.shared.data(from: url),
-              let http = response as? HTTPURLResponse,
-              http.statusCode == 200,
-              UIImage(data: data) != nil else {
+        guard let data = await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes),
+              ImageStore.canDecode(data) else {
             return nil
         }
         try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)

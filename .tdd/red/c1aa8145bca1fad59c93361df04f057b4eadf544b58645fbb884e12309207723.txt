@@ -1,0 +1,8 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T04:57:42Z
+head: b9e022381560190a01c7b1bd1f784c755b8802de
+exit: 1
+failure:
+FAIL the Debug Now Playing cover downloads with no size limit and decodes at full size
+FAIL the Debug Now Playing cover downloads around the capped download
+FAIL the Debug Now Playing cover decodes at full size
