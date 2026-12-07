@@ -147,6 +147,7 @@ final class AnimatedArtworkService {
 
 
     private static let albumMotionKey = "AMRAlbumMotion.v1"
+    private static let motionOwnersKey = "AMRMotionOwners.v1"
     private static var enabled: Bool {
         PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
@@ -198,12 +199,58 @@ final class AnimatedArtworkService {
             return nil
         }
         switch await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly) {
-        case .file(let local): return local
+        case .file(let local):
+            Self.own(name, by: module.moduleID)
+            return local
         case .refused: remember(misses, refused: true)
         case .failed: remember(misses, refused: false)
         }
         Self.log.error("could not save \(remote.absoluteString, privacy: .private)")
         return nil
+    }
+
+    private static func own(_ name: String, by moduleID: String) {
+        var owners = FileDefaults.shared.dictionary(forKey: motionOwnersKey) as? [String: String] ?? [:]
+        guard owners[name] != moduleID else { return }
+        owners[name] = moduleID
+        FileDefaults.shared.set(owners, forKey: motionOwnersKey)
+    }
+
+    func forget(moduleID: String) {
+        let others = ModuleRegistry.shared.installed.contains {
+            $0.moduleID != moduleID && $0.hasCapability("animatedArtwork")
+        }
+        let left = ArtworkLimits.motionLeft(forgetting: moduleID,
+                                            owners: FileDefaults.shared.dictionary(forKey: Self.motionOwnersKey) as? [String: String] ?? [:],
+                                            albums: FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:],
+                                            othersServeMotion: others)
+        FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)
+        FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)
+        noMotion = [:]
+        let shown = [localVideoURL, pinnedArtwork?.file].compactMap { $0 }
+        if shown.contains(where: { Self.motionName($0).map(left.removes) ?? false }) {
+            clear()
+            pinnedArtwork = nil
+            MusicBackend.shared.player.republishNowPlaying()
+        }
+        Work.later(.utility) { Self.removeMotionFiles(left) }
+    }
+
+    nonisolated private static func motionName(_ file: URL) -> String? {
+        guard file.pathExtension == "mp4" else { return nil }
+        let stem = file.deletingPathExtension().lastPathComponent
+        for prefix in [checkedPrefix, uncheckedPrefix] where stem.hasPrefix(prefix) {
+            return String(stem.dropFirst(prefix.count))
+        }
+        return nil
+    }
+
+    nonisolated private static func removeMotionFiles(_ left: ArtworkLimits.MotionLeft) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: cacheFolder, includingPropertiesForKeys: nil)) ?? []
+        for file in files {
+            guard let name = motionName(file), left.removes(name) else { continue }
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL? {

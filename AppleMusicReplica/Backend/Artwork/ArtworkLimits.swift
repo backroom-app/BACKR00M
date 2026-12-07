@@ -68,6 +68,29 @@ enum ArtworkLimits {
         }
     }
 
+    struct MotionLeft: Equatable, Sendable {
+        let everything: Bool
+        let names: Set<String>
+        let owners: [String: String]
+        let albums: [String: String]
+
+        func removes(_ name: String) -> Bool {
+            everything || names.contains(name)
+        }
+    }
+
+    static func motionLeft(forgetting moduleID: String, owners: [String: String], albums: [String: String],
+                           othersServeMotion: Bool) -> MotionLeft {
+        guard othersServeMotion else {
+            return MotionLeft(everything: true, names: Set(owners.keys), owners: [:], albums: [:])
+        }
+        let names = Set(owners.filter { $0.value == moduleID }.keys)
+        let albumIDs = Set(names.compactMap { name in name.lastIndex(of: "_").map { String(name[..<$0]) } })
+        return MotionLeft(everything: false, names: names,
+                          owners: owners.filter { $0.value != moduleID },
+                          albums: albums.filter { !albumIDs.contains($0.value) })
+    }
+
     static func lockScreenSide(width: Int?, height: Int?) -> Int {
         guard canDecode(width: width, height: height), let width, let height else { return lockScreenPixels }
         let long = max(width, height), short = min(width, height)
