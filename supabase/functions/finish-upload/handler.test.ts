@@ -1,3 +1,4 @@
+import type { Caller } from "../_shared/caller.ts";
 import type { RpcResult } from "../_shared/lantern.ts";
 import { type FinishUploadDeps, handle, type PendingTrack } from "./handler.ts";
 
@@ -6,6 +7,8 @@ const TRACK = "5b8e2d7f-0a91-4e6b-9a1c-3f2b8c1e7d4a";
 const KEY = `u/${USER}/d/${TRACK}/v1.mp3`;
 const GB = 1073741824;
 
+const confirmed: Caller = { id: USER, email_confirmed_at: "2026-12-01T09:00:00Z", is_anonymous: false };
+
 function equal(actual: unknown, expected: unknown, what: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(`${what}: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
@@ -13,7 +16,7 @@ function equal(actual: unknown, expected: unknown, what: string) {
 }
 
 type Setup = {
-  user?: { id: string } | null;
+  user?: Caller | null;
   track?: PendingTrack | null;
   size?: number | null;
   answers?: Record<string, RpcResult>;
@@ -30,7 +33,7 @@ function deps(setup: Setup = {}) {
   const d: FinishUploadDeps = {
     user: () => {
       calls.push("user");
-      return Promise.resolve(setup.user === undefined ? { id: USER } : setup.user);
+      return Promise.resolve(setup.user === undefined ? confirmed : setup.user);
     },
     track: (id) => {
       calls.push(`track ${id}`);
@@ -96,4 +99,19 @@ Deno.test("a missing, short or over-plan upload is not marked uploaded", async (
   equal({ status: over.status, body: over.body }, { status: 413, body: { error: "storage quota reached (1 GB)" } }, "over plan");
   equal(over.calls.includes(`discard ${TRACK}`), true, "over-plan upload discarded");
   for (const r of [missing, short, over]) equal(r.calls.includes(`uploaded ${TRACK}`), false, "never marked uploaded");
+});
+
+Deno.test("an account with no confirmed email, or an anonymous one, is refused before any database work", async () => {
+  const callers: Caller[] = [
+    { id: USER },
+    { id: USER, email_confirmed_at: null, is_anonymous: false },
+    { id: USER, email_confirmed_at: "", is_anonymous: false },
+    { id: USER, is_anonymous: true },
+    { id: USER, email_confirmed_at: "2026-12-01T09:00:00Z", is_anonymous: true },
+  ];
+  for (const user of callers) {
+    const r = await finish({ track_id: TRACK }, { user });
+    equal({ status: r.status, body: r.body }, { status: 403, body: { error: "confirm your email first" } }, JSON.stringify(user));
+    equal(r.calls, ["user"], `steps for ${JSON.stringify(user)}`);
+  }
 });
