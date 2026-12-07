@@ -1,0 +1,15 @@
+test: scripts/tests/album-facts-file.test.sh
+time: 2026-12-07T10:55:10Z
+head: 7eba43d30eb5449bcb310998c7ade144df174dad
+exit: 1
+failure:
+FAIL the album facts file test does not build:
+scripts/tests/album-facts-file/main.swift:25:57: error: 'Saved' is not a member type of enum 'main.AlbumFactsStore'
+    |                                                         `- error: 'Saved' is not a member type of enum 'main.AlbumFactsStore'
+scripts/tests/album-facts-file/main.swift:29:44: error: 'Saved' is not a member type of enum 'main.AlbumFactsStore'
+FAIL album facts are saved in Album Facts.json
+FAIL saving one album's facts changes only that entry of the facts file
+FAIL album facts no longer go through settings.json
+FAIL artwork cleanup keeps the covers the facts file points at
+FAIL artwork cleanup no longer reads the old settings key
+FAIL the facts file is read off the main thread at launch
