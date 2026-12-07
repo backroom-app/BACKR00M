@@ -1,0 +1,7 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T14:16:04Z
+head: 4f21e07e812e4e985935948fec2605ca5dbcde4c
+exit: 1
+failure:
+FAIL a motion cover lookup cancelled while the module is asked (a quick album skip in Now Playing) is remembered as a 15-minute miss, so the album shows no moving cover anywhere for 15 minutes
+FAIL an album page or Now Playing lookup cancelled while the Apple album is looked up is remembered as a 15-minute miss
