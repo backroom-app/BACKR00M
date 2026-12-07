@@ -1,4 +1,5 @@
 import { adminClient, json, userClient } from "./r2.ts";
+export { parseObject, readCapped } from "./body.ts";
 
 export const BUNDLE_ID = "backroom.backroom.backroom";
 export const PLACEHOLDER_PUBLIC_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
@@ -177,41 +178,6 @@ export async function passAnswer(
     return json({ error: "not configured" }, 500);
   }
   return json({ pass: await signPass(payload, loaded.key) });
-}
-
-export async function readCapped(req: Request, max: number): Promise<string | null> {
-  const declared = req.headers.get("content-length");
-  if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > max)) return null;
-  if (!req.body) return "";
-  const reader = req.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel().catch(() => {});
-      return null;
-    }
-    chunks.push(value);
-  }
-  const all = new Uint8Array(size);
-  let at = 0;
-  for (const chunk of chunks) {
-    all.set(chunk, at);
-    at += chunk.byteLength;
-  }
-  return new TextDecoder().decode(all);
-}
-
-export function parseObject(raw: string): Record<string, unknown> | null {
-  try {
-    const value = JSON.parse(raw);
-    return value !== null && typeof value === "object" && !Array.isArray(value) ? value : null;
-  } catch {
-    return null;
-  }
 }
 
 export async function callerId(req: Request): Promise<string | null> {

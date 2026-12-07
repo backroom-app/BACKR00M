@@ -61,32 +61,6 @@ export async function signatureValid(raw: string, header: string, secret: string
   return !!signed && await signatureMatches(encoder.encode(raw), signed, secret);
 }
 
-export async function readCapped(req: Request, limit: number): Promise<Uint8Array | null> {
-  const declared = Number(req.headers.get("content-length") ?? "0");
-  if (!Number.isFinite(declared) || declared > limit) return null;
-  if (!req.body) return new Uint8Array();
-  const reader = req.body.getReader();
-  const pieces: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > limit) {
-      await reader.cancel();
-      return null;
-    }
-    pieces.push(value);
-  }
-  const body = new Uint8Array(total);
-  let at = 0;
-  for (const piece of pieces) {
-    body.set(piece, at);
-    at += piece.byteLength;
-  }
-  return body;
-}
-
 export function sale(event: StripeEvent): Sale | "ignored" | "malformed" {
   switch (event.type) {
     case "invoice.paid": {

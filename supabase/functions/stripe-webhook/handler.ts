@@ -1,5 +1,6 @@
 import { json } from "../_shared/r2.ts";
-import { readCapped, sale, signatureMatches, signatureParts, type StripeEvent } from "./events.ts";
+import { readCappedBytes } from "../_shared/body.ts";
+import { sale, signatureMatches, signatureParts, type StripeEvent } from "./events.ts";
 
 export const MAX_BODY = 1024 * 1024;
 
@@ -31,7 +32,7 @@ export async function handle(req: Request, deps: WebhookDeps): Promise<Response>
   }
   const signed = signatureParts(req.headers.get("stripe-signature"), deps.nowSeconds);
   if (!signed) return json({ error: "bad signature" }, 400);
-  const body = await readCapped(req, MAX_BODY);
+  const body = await readCappedBytes(req, MAX_BODY);
   if (!body) return json({ error: "too large" }, 413);
   if (!(await signatureMatches(body, signed, secret))) return json({ error: "bad signature" }, 400);
 
