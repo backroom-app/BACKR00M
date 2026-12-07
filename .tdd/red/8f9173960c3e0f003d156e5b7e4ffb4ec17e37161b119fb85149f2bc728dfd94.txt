@@ -1,8 +1,8 @@
 test: scripts/tests/preload-order.test.sh
-time: 2026-12-07T12:17:45Z
-head: 8552fa0340e9ac6db1a3827f3bd7fb1d148f3db9
+time: 2026-12-07T15:10:09Z
+head: f84061f8c00e31c50bd6af9e4890b14a76185826
 exit: 1
 failure:
-FAIL a song paused before its stream buffered keeps holding every preload
-FAIL pausing a song that holds preloads does not start them
-preload order: ok
+FAIL Low Data Mode still preloads (Only preload on Wi-Fi false, metered Optional(true))
+FAIL Low Data Mode still preloads (Only preload on Wi-Fi false, metered Optional(false))
+FAIL Low Data Mode still preloads (Only preload on Wi-Fi false, metered nil)
