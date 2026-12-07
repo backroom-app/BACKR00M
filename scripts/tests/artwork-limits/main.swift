@@ -184,4 +184,16 @@ expect(ArtworkLimits.reusableSize([384], for: 384), 384, "a cached copy of exact
 expect(ArtworkLimits.reusableSize([192], for: 384), nil, "a smaller cached copy is not reused (it would be drawn enlarged)")
 expect(ArtworkLimits.reusableSize([], for: 192), nil, "nothing cached, nothing reused")
 
+expect(ArtworkLimits.keepsPickedCover(width: 1400, height: 1400, bytes: 500_000), true, "a 1400x1400 picked cover is saved as it is")
+expect(ArtworkLimits.keepsPickedCover(width: 2048, height: 1536, bytes: 2 * mb), true, "a picked cover of exactly the saved size is saved as it is")
+expect(ArtworkLimits.keepsPickedCover(width: 4032, height: 3024, bytes: 3 * mb), false, "a 12-megapixel photo is scaled down before it is saved")
+expect(ArtworkLimits.keepsPickedCover(width: 3000, height: 300, bytes: 100_000), false, "a long thin picture is scaled down by its long side")
+expect(ArtworkLimits.keepsPickedCover(width: 1000, height: 1000, bytes: ArtworkLimits.stillBytes + 1), false, "a small picture with more bytes than a cover download may have is saved again small")
+expect(ArtworkLimits.keepsPickedCover(width: 16384, height: 16384, bytes: 32_000), false, "a picture over the pixel ceiling is never saved as it is")
+expect(ArtworkLimits.keepsPickedCover(width: nil, height: 100, bytes: 10), false, "a picture whose size can't be read is never saved as it is")
+expect(ArtworkLimits.keepsPickedCover(width: 0, height: 0, bytes: 10), false, "a picture with no sides is never saved as it is")
+expect(ArtworkLimits.pickedCoverSide >= ArtworkLimits.lockScreenPixels, true, "a picked cover stays sharp on the lock screen")
+expect(ArtworkLimits.pickedCoverSide >= ArtworkLimits.decodeBuckets.max() ?? 0, true, "a picked cover stays sharp at every shared decode size")
+expect(ArtworkLimits.pickedCoverSide * ArtworkLimits.pickedCoverSide <= ArtworkLimits.mostPixels, true, "a scaled-down picked cover is within the pixel ceiling")
+
 exit(failed ? 1 : 0)
