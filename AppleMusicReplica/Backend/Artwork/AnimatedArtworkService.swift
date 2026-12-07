@@ -233,6 +233,7 @@ final class AnimatedArtworkService {
         let wifiOnly = ModSettings.shared.preloadWifiOnly
         guard NetworkPath.mayPreload(wifiOnly: wifiOnly), NetworkPath.isConstrained != true else { return nil }
         guard let remote = await askModule(module, albumID: albumID, type: type) else {
+            if Task.isCancelled { return nil }
             remember(misses, refused: false)
             return nil
         }
@@ -407,6 +408,7 @@ final class AnimatedArtworkService {
         if let storeID { albumID = await resolveAppleAlbumID(storeID: storeID) }
         if albumID == nil { albumID = await resolveAppleAlbumID(album: albumTitle, artist: artist) }
         guard let albumID else {
+            if Task.isCancelled { return nil }
             remember(titleMisses, refused: false)
             return nil
         }
