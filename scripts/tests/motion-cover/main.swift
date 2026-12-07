@@ -146,17 +146,24 @@ expect(ArtworkLimits.MotionReads(wifiOnly: true).wifiOnly, true, "a motion cover
 
 let owners = ["1440_tall": "apple", "1440_square": "apple", "2210_square": "other", "3300_tall": "apple"]
 let albums = ["bully|ye": "1440", "donda 2|ye": "2210", "vultures|ye": "3300", "old|ye": "5000"]
-let sharing = ArtworkLimits.motionLeft(forgetting: "apple", owners: owners, albums: albums, othersServeMotion: true)
+let sharing = ArtworkLimits.motionLeft(forgetting: "apple", servedMotion: true, owners: owners, albums: albums, othersServeMotion: true)
 expect(sharing.removes("1440_tall") && sharing.removes("1440_square") && sharing.removes("3300_tall"), true, "an uninstalled module's motion covers stay on the phone")
 expect(sharing.removes("2210_square"), false, "uninstalling one module removes another module's motion cover")
 expect(sharing.removes("5000_square"), false, "uninstalling one module removes a motion cover whose module is not known while another module serves motion covers")
 expect(sharing.owners, ["2210_square": "other"], "the uninstalled module is still listed as the owner of motion covers")
 expect(sharing.albums, ["donda 2|ye": "2210", "old|ye": "5000"], "Now Playing still points at an uninstalled module's motion cover")
-let alone = ArtworkLimits.motionLeft(forgetting: "apple", owners: owners, albums: albums, othersServeMotion: false)
+let alone = ArtworkLimits.motionLeft(forgetting: "apple", servedMotion: true, owners: owners, albums: albums, othersServeMotion: false)
 expect(alone.removes("2210_square") && alone.removes("5000_square") && alone.removes("test"), true, "with no module left to serve motion covers, older motion covers stay on the phone")
 expect(alone.owners.isEmpty && alone.albums.isEmpty, true, "with no module left to serve motion covers, the motion cover lists are kept")
-let unknown = ArtworkLimits.motionLeft(forgetting: "gone", owners: owners, albums: albums, othersServeMotion: true)
+let unknown = ArtworkLimits.motionLeft(forgetting: "gone", servedMotion: true, owners: owners, albums: albums, othersServeMotion: true)
 expect(unknown.removes("1440_tall") || unknown.owners != owners || unknown.albums != albums, false, "uninstalling a module that saved no motion cover changes the motion covers")
+let lyrics = ArtworkLimits.motionLeft(forgetting: "lyrics", servedMotion: false, owners: owners, albums: albums, othersServeMotion: false)
+expect(lyrics.removes("1440_tall") || lyrics.removes("5000_square") || lyrics.removes("test"), false, "uninstalling a lyrics module while the artwork module failed to load removes every motion cover")
+expect(lyrics.owners == owners && lyrics.albums == albums, true, "uninstalling a lyrics module while the artwork module failed to load empties the motion cover lists")
+expect(lyrics.changes, false, "uninstalling a module that never served motion covers changes the motion covers")
+expect(alone.changes && sharing.changes, true, "uninstalling the motion cover module changes nothing")
+let stray = ArtworkLimits.motionLeft(forgetting: "other", servedMotion: false, owners: owners, albums: albums, othersServeMotion: true)
+expect(stray.removes("2210_square") && stray.owners == ["1440_tall": "apple", "1440_square": "apple", "3300_tall": "apple"], true, "a module that owns saved motion covers keeps them after it is uninstalled because it no longer lists the capability")
 
 expect(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "YE", type: "tall"), ArtworkLimits.motionAlbumKey(album: "BULLY", artist: "Ye", type: "tall"), "two songs of one album restart the lock-screen motion cover when their names differ only in case")
 expect(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "tall") == ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "square"), false, "a square motion cover is kept for the tall lock-screen slot")

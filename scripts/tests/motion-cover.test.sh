@@ -137,10 +137,14 @@ need "$tall" 'if modSettings.animatedCovers, let track = currentTrack,' "Now Pla
 need "$resolved" 'Self.own(name, by: module.moduleID)' "a saved motion cover does not record which module it came from"
 uninstall=$(body uninstall $app/Backend/Modules/ModuleRegistry.swift)
 removed=$(print -r -- "$uninstall" | grep -nF 'installed.removeAll { $0.moduleID == moduleID }' | head -1 | cut -d: -f1)
-forgot=$(print -r -- "$uninstall" | grep -nF 'AnimatedArtworkService.shared.forget(moduleID: moduleID)' | head -1 | cut -d: -f1)
+forgot=$(print -r -- "$uninstall" | grep -nF 'AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)' | head -1 | cut -d: -f1)
+served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork") ?? true' | head -1 | cut -d: -f1)
+[[ -n $served && -n $removed && $served -lt $removed ]] || { print -r -- "FAIL uninstalling a module that never served motion covers removes every motion cover when the artwork module failed to load"; fail=1 }
 [[ -n $removed && -n $forgot && $removed -lt $forgot ]] || { print -r -- "FAIL an uninstalled module's motion covers stay on the phone"; fail=1 }
 forget=$(body forget $motion)
-need "$forget" 'ArtworkLimits.motionLeft(forgetting: moduleID,' "uninstalling a module does not work out which motion covers were its own"
+need "$forget" 'ArtworkLimits.motionLeft(forgetting: moduleID, servedMotion: servedMotion,' "uninstalling a module does not work out which motion covers were its own, or removes them for a module that never served any"
+need "$forget" '|| registry.failedToLoad.contains { $0.moduleID != moduleID }' "uninstalling a module removes every motion cover while the artwork module failed to load and may serve them again"
+need "$forget" 'guard left.changes else { return }' "uninstalling a module that never served motion covers drops the lock-screen motion cover"
 need "$forget" 'FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)' "Now Playing still points at an uninstalled module's motion covers"
 need "$forget" 'FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)' "the uninstalled module is still listed as the owner of motion covers"
 need "$forget" 'Work.later(.utility) { Self.removeMotionFiles(left) }' "an uninstalled module's motion cover files stay on the phone"
