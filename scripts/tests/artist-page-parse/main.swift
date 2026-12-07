@@ -81,8 +81,23 @@ enum Old {
     }
 
     static func motion(_ html: String) -> (URL?, URL?) {
-        (AppleArtistPageFetch.motionVideoURL(html, key: "motionArtistSquare1x1"),
-         AppleArtistPageFetch.motionPoster(html, key: "motionArtistSquare1x1"))
+        (motionVideoURL(html, key: "motionArtistSquare1x1"), motionPoster(html, key: "motionArtistSquare1x1"))
+    }
+
+    static func motionVideoURL(_ html: String, key: String) -> URL? {
+        guard let object = AppleArtistPageFetch.jsonText(after: key, in: html), object.hasPrefix("{"),
+              let v = object.range(of: "\"video\":\"") else { return nil }
+        let rest = object[v.upperBound...]
+        guard let end = rest.firstIndex(of: "\"") else { return nil }
+        return URL(string: String(rest[..<end]))
+    }
+
+    static func motionPoster(_ html: String, key: String) -> URL? {
+        guard let object = AppleArtistPageFetch.jsonText(after: key, in: html), object.hasPrefix("{"),
+              let u = object.range(of: "\"url\":\"https://") else { return nil }
+        let rest = object[u.upperBound...]
+        guard let end = rest.firstIndex(of: "\"") else { return nil }
+        return SearchHTTP.filled("https://" + String(rest[..<end]), width: 1080, height: 1080)
     }
 }
 
