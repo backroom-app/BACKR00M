@@ -1,0 +1,20 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T10:58:30Z
+head: cd30bd17e1e47b8d26b98d83caf61b00ad0d8ce9
+exit: 1
+failure:
+FAIL the shared capped download, guarded file reads, file writes and the bounded decode were flagged:
+Artwork, cover and artist logo downloads go through ArtworkDownload (2xx only, stops at the byte limit); no other line in Backend/Artwork, ImageStore or ArtistLogo code may name URLSession or call a session, even with the label on the next line (iTunes lookups go through ITunesProvider.results):
+/tmp/tmp.UnFZWtP9MK/good/Backend/Artwork/ArtworkCache.swift:7:         "https://example.com" // no longer read with .data(
+FAIL the guard missed a file read after a check compared with == (false == check)
+FAIL the guard missed a file read after a check matched with if case false =
+FAIL the guard missed a file read after a check negated inside !( ... )
+FAIL the guard missed a file read after a guard check compared with !=
+FAIL the guard missed a file read of a variable rebound with let after its check
+FAIL the guard missed a file read of a variable rebound with var after its check
+FAIL the guard missed a file read of a variable rebound on the line after its check
+FAIL the guard missed a file read of a variable rebound after its guard check
+FAIL the guard missed a session task with a space before its parenthesis (dataTask (with:)
+FAIL the guard missed an image source opened with a space before its parenthesis
+FAIL the guard missed a session call split after .data( with a comment after it
+FAIL the guard missed the for: line of a session call split after .data( and a comment
