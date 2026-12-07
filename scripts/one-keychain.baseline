@@ -1,0 +1,2 @@
+AppleMusicReplica/Backend/Modules/ModuleEngine.swift	func hmac(_ data: Data, key: SymmetricKey) -> Data? {
+AppleMusicReplica/Backend/Modules/ModuleEngine.swift	let key = SymmetricKey(data: Data(base64Encoded: keyB64) ?? Data())
