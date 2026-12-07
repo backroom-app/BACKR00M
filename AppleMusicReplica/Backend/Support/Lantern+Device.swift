@@ -7,14 +7,17 @@ extension Lantern {
         static let install = "lantern.c"
         static let newest = "lantern.d"
         static let quiet = "lantern.e"
+        static let refused = "lantern.f"
     }
 
-    static let leftoverAccounts = [Account.pass, Account.quiet]
+    static let leftoverAccounts = [Account.pass, Account.quiet, Account.refused]
 
     static let askGap: TimeInterval = 30
     static let quietAfterNone: TimeInterval = 6 * 3600
     static let renewAfter: TimeInterval = 86400
     static let renewBeforeEnd: TimeInterval = 2 * 86400
+    static let refusedAgainAfter: TimeInterval = 7 * 86400
+    static let refusedKept = 20
 
     @MainActor private static var deviceID: String?
     @MainActor private static var lastAsked: TimeInterval?
@@ -96,6 +99,30 @@ extension Lantern {
 
     private static func startQuiet(for user: String) {
         KeychainStore.rawSave(user + " " + String(Int64(Date().timeIntervalSince1970)), account: Account.quiet)
+    }
+
+    static func refusedLately(_ id: UInt64, for user: String) -> Bool {
+        let now = Date().timeIntervalSince1970
+        return refusals(for: user)[id].map { (0..<refusedAgainAfter).contains(now - $0) } ?? false
+    }
+
+    static func remember(refused id: UInt64, for user: String) {
+        var kept = refusals(for: user)
+        kept[id] = Date().timeIntervalSince1970
+        let newest = kept.sorted { $0.value > $1.value }.prefix(refusedKept).map { "\($0.key):\(Int64($0.value))" }
+        KeychainStore.rawSave(([user] + newest).joined(separator: " "), account: Account.refused)
+    }
+
+    private static func refusals(for user: String) -> [UInt64: TimeInterval] {
+        guard let saved = KeychainStore.rawRead(account: Account.refused)?.split(separator: " "),
+              saved.first.map(String.init) == user else { return [:] }
+        var found: [UInt64: TimeInterval] = [:]
+        for entry in saved.dropFirst() {
+            let parts = entry.split(separator: ":")
+            guard parts.count == 2, let id = UInt64(parts[0]), let at = TimeInterval(parts[1]), abs(at) < 1e15 else { continue }
+            found[id] = at
+        }
+        return found
     }
 
     private static func quiet(for user: String, now: TimeInterval) -> Bool {
