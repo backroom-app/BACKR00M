@@ -1,0 +1,45 @@
+test: scripts/tests/artist-photo.test.sh
+time: 2026-12-07T11:29:51Z
+head: 59a47f7bca35ffe2bb63bd2aefdc13b1613530e9
+exit: 1
+failure:
+
+scripts/tests/artist-photo/main.swift:46:25: error: type 'ArtistPhotoRules' has no member 'idIsFresh'
+44 | expect(ArtistPhotoRules.isPhoto("https://example.com/{w}x{h}bb.jpg"), true, "a template is a photo")
+45 | expect(ArtistPhotoRules.idIsFresh("123", age: 365 * day), true, "a found artist id is kept")
+46 | expect(ArtistPhotoRules.idIsFresh("", age: 2 * day), true, "Apple having no such artist is remembered for days")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'idIsFresh'
+47 | expect(ArtistPhotoRules.idIsFresh("", age: 4 * day), false, "no such artist is asked again after a few days")
+48 | expect(ArtistPhotoRules.photo(inPage: [header]), "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
+
+scripts/tests/artist-photo/main.swift:47:25: error: type 'ArtistPhotoRules' has no member 'idIsFresh'
+45 | expect(ArtistPhotoRules.idIsFresh("123", age: 365 * day), true, "a found artist id is kept")
+46 | expect(ArtistPhotoRules.idIsFresh("", age: 2 * day), true, "Apple having no such artist is remembered for days")
+47 | expect(ArtistPhotoRules.idIsFresh("", age: 4 * day), false, "no such artist is asked again after a few days")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'idIsFresh'
+48 | expect(ArtistPhotoRules.photo(inPage: [header]), "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
+49 | expect(ArtistPhotoRules.photo(inPage: [shelves]), none, "a read page with no header photo confirms there is none")
+
+scripts/tests/artist-photo/main.swift:48:25: error: type 'ArtistPhotoRules' has no member 'photo'
+46 | expect(ArtistPhotoRules.idIsFresh("", age: 2 * day), true, "Apple having no such artist is remembered for days")
+47 | expect(ArtistPhotoRules.idIsFresh("", age: 4 * day), false, "no such artist is asked again after a few days")
+48 | expect(ArtistPhotoRules.photo(inPage: [header]), "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'photo'
+49 | expect(ArtistPhotoRules.photo(inPage: [shelves]), none, "a read page with no header photo confirms there is none")
+50 | expect(ArtistPhotoRules.photo(inPage: []), nil, "a page that could not be read confirms nothing")
+
+scripts/tests/artist-photo/main.swift:49:25: error: type 'ArtistPhotoRules' has no member 'photo'
+47 | expect(ArtistPhotoRules.idIsFresh("", age: 4 * day), false, "no such artist is asked again after a few days")
+48 | expect(ArtistPhotoRules.photo(inPage: [header]), "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
+49 | expect(ArtistPhotoRules.photo(inPage: [shelves]), none, "a read page with no header photo confirms there is none")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'photo'
+50 | expect(ArtistPhotoRules.photo(inPage: []), nil, "a page that could not be read confirms nothing")
+51 | 
+
+scripts/tests/artist-photo/main.swift:50:25: error: type 'ArtistPhotoRules' has no member 'photo'
+48 | expect(ArtistPhotoRules.photo(inPage: [header]), "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
+49 | expect(ArtistPhotoRules.photo(inPage: [shelves]), none, "a read page with no header photo confirms there is none")
+50 | expect(ArtistPhotoRules.photo(inPage: []), nil, "a page that could not be read confirms nothing")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'photo'
+51 | 
+52 | if failures > 0 { exit(1) }

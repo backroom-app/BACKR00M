@@ -60,6 +60,21 @@ var failures = 0
     check(second.map(\.title).contains("Song 2"), "the second search gets its own song")
     let later = await lookup.rows(for: ["1"])
     check(later.map(\.title) == ["Song 1"], "a song whose shared lookup failed is asked again, not saved as missing")
+
+    let savedFolder = folder.appendingPathComponent("saved", isDirectory: true)
+    let disk = StoreDisk<String, MediaItem?>(directory: savedFolder, version: 1, discardAfter: 3600)
+    for id in ["4", "5"] { disk.write(MediaItem(title: "Old \(id)", appleStoreID: id), key: id, savedAt: Date()) }
+    let savedStore = Store<String, MediaItem?>(StorePolicy(name: "AppleStoreLookupSaved", version: 1, memoryLimit: 10,
+                                                           isFresh: { _, _ in true }), directory: savedFolder)
+    var batches: [[String]] = []
+    let batched = AppleStoreLookup(items: savedStore) { ids in
+        batches.append(ids)
+        return ids.compactMap { Int($0) }.map { ["kind": "song", "trackId": $0] }
+    }
+    let three = await batched.rows(for: ["3", "4", "5"])
+    check(batches == [["3", "4", "5"]], "three songs are asked in one lookup")
+    check(three.map(\.title) == ["Song 3", "Song 4", "Song 5"],
+          "songs the shared lookup already answered are each read from disk again instead of taken from the answer")
 }
 
 Task { @MainActor in

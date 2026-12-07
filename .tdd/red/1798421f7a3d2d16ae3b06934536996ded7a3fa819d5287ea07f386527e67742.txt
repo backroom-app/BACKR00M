@@ -1,0 +1,11 @@
+test: scripts/tests/library-search.test.sh
+time: 2026-12-07T11:09:58Z
+head: 80501e87de6c220743eeee4fa189ba8cc26eaabf
+exit: 1
+failure:
+FAIL the library search test does not build:
+scripts/tests/library-search/main.swift:72:18: error: cannot find 'LibrarySearch' in scope
+   |                  `- error: cannot find 'LibrarySearch' in scope
+scripts/tests/library-search/main.swift:76:49: error: cannot infer key path type from context; consider explicitly specifying a root type
+   |                                                 `- error: cannot infer key path type from context; consider explicitly specifying a root type
+scripts/tests/library-search/main.swift:76:97: error: cannot infer key path type from context; consider explicitly specifying a root type

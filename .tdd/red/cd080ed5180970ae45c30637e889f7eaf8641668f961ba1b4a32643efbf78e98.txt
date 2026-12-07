@@ -1,0 +1,8 @@
+test: scripts/tests/module-fetch-bridge.test.sh
+time: 2026-12-07T11:18:57Z
+head: c994df1370310e445a59dc53e6033c0d9a031ebf
+exit: 1
+failure:
+FAIL the module fetch bridge test does not build:
+scripts/tests/module-fetch-bridge/main.swift:15:17: error: cannot find 'ModuleFetchReply' in scope
+   |                 `- error: cannot find 'ModuleFetchReply' in scope

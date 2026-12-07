@@ -1,0 +1,10 @@
+test: scripts/tests/search-order.test.sh
+time: 2026-12-07T11:06:54Z
+head: aafe41823d461c1287176b757d8d6fe2aaab8239
+exit: 1
+failure:
+FAIL the search order test does not build:
+scripts/tests/search-order/main.swift:266:18: error: value of type 'AppleSearchRanking.Order' has no member 'positions'
+    |                  `- error: value of type 'AppleSearchRanking.Order' has no member 'positions'
+scripts/tests/search-order/main.swift:282:31: error: type 'SearchService' has no member 'songAlbums'
+    |                               `- error: type 'SearchService' has no member 'songAlbums'
