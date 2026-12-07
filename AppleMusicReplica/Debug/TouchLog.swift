@@ -8,16 +8,27 @@ enum TouchLog {
     #if DEBUG
     private static let lock = Locked<Void>(())
     private static let start = CFAbsoluteTimeGetCurrent()
+    private static let maxLogBytes: UInt64 = 8 * 1024 * 1024
+    private static let keptTailBytes: UInt64 = 4 * 1024 * 1024
     private static let handle: FileHandle? = {
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("amr-touch.log")
         if !FileManager.default.fileExists(atPath: url.path) {
             FileManager.default.createFile(atPath: url.path, contents: nil)
         }
-        let handle = try? FileHandle(forWritingTo: url)
+        let handle = try? FileHandle(forUpdating: url)
         _ = try? handle?.seekToEnd()
         return handle
     }()
+
+    private static func keepRecentTail(_ handle: FileHandle, size: UInt64) throws {
+        guard size > maxLogBytes else { return }
+        try handle.seek(toOffset: size - keptTailBytes)
+        guard let tail = try handle.readToEnd(),
+              let newline = tail.firstIndex(of: UInt8(ascii: "\n")) else { return }
+        try handle.truncate(atOffset: 0)
+        try handle.write(contentsOf: tail[tail.index(after: newline)...])
+    }
     #endif
 
     static func begin() {
@@ -35,6 +46,7 @@ enum TouchLog {
             do {
                 _ = try handle.seekToEnd()
                 try handle.write(contentsOf: Data(text.utf8))
+                try keepRecentTail(handle, size: handle.offset())
             } catch {
                 print("[touch] log write failed \(error)")
             }
