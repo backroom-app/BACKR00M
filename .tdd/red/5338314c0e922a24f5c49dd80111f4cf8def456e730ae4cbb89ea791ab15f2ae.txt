@@ -1,0 +1,20 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T10:31:02Z
+head: 54278ad9a7ab48b75a3859bf30b7996410725e6c
+exit: 1
+failure:
+FAIL the guard missed a session call with its for: label on the next line (SearchHTTP.session.data()
+FAIL the guard missed the for: line of a session call split after .data(
+FAIL the guard missed a session call with its from: label on the next line (AppleProvider.session.data()
+FAIL the guard missed a session call split after .bytes( with spaces after it
+FAIL the guard missed a call to a look-alike of ArtworkDownload (MyArtworkDownload.data(for:)
+FAIL the guard missed a file read after a check whose true branch returns (if check { return nil })
+FAIL the guard missed a file read in the else branch of a check on the same line
+FAIL the guard missed a file read in a ternary after the check
+FAIL the guard missed a file read in a ternary inside a guard
+FAIL the guard missed a file read after an unused check (let ok = ...)
+FAIL the guard missed a file read after an unused check on the same line
+FAIL the guard missed a file read inside the else block of a guard check
+FAIL the guard missed a file read written contentsOf : (a space before the colon)
+FAIL the guard missed an image source opened from an unchecked address
+FAIL the guard missed an image source opened from an address other than the checked one

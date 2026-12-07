@@ -27,6 +27,11 @@ plant $tmpdir/good/Backend/Artwork/AnimatedArtworkService.swift 'final class Ani
         await ArtworkDownload.data(for: URLRequest(url: url), limit: limit)
     }
 
+    nonisolated private static func split(_ url: URL) async -> Data? {
+        await ArtworkDownload.data(
+            for: URLRequest(url: url), limit: 10)
+    }
+
     nonisolated private static func download(_ files: [URL]) async -> Data? {
         var movie = Data()
         for file in files {
@@ -74,6 +79,20 @@ plant $tmpdir/good/Backend/Store/ImageStore.swift 'enum ImageStore {
 
     private static func diskData(for url: URL) -> Data? {
         try? Data(contentsOf: diskURL(for: url))
+    }
+
+    static func decodeFile(atPath path: String) -> CGImageSource? {
+        CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil)
+    }
+
+    static func checkedSource(_ file: URL, _ folder: URL) -> CGImageSource? {
+        guard AddressCheck.isFile(file, inside: folder) else { return nil }
+        return CGImageSourceCreateWithURL(file as CFURL, nil)
+    }
+
+    static func listedSource(_ file: URL, _ folder: URL) -> CGImageSource? {
+        guard AddressCheck.isFile(file, inside: folder), let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
+        return source
     }
 }'
 plant $tmpdir/good/Backend/Search/SearchProvider.swift 'struct AppleProvider {
@@ -221,6 +240,65 @@ plant $tmpdir/bad/Views/Artist/LogoFetch.swift 'import UIKit
         try? await URLSession.shared.data(from: url).0
     }
 }'
+plant $tmpdir/bad/Backend/Artwork/NextLineLabel.swift 'enum NextLineLabel {
+    static func cover(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            for: r).0
+    }
+    static func logo(_ url: URL) async -> Data? {
+        try? await AppleProvider.session.data(
+            from: url).0
+    }
+    static func stream(_ url: URL) async -> Data? {
+        try? await AppleProvider.session.bytes(   
+            from: url).0
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/LookAlike.swift 'enum LookAlike {
+    static func cover(_ request: URLRequest) async -> Data? {
+        try? await X.MyArtworkDownload.data(for: request, limit: 10)
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/CheckShapes.swift 'enum CheckShapes {
+    static func reversed(_ file: URL, _ f: URL) -> Data? {
+        if AddressCheck.isFile(file, inside: f) { return nil }
+        return try? Data(contentsOf: file)
+    }
+    static func sameLine(_ file: URL, _ f: URL) -> Data? {
+        if AddressCheck.isFile(file, inside: f) { return nil } else { return try? Data(contentsOf: file) }
+    }
+    static func ternary(_ file: URL, _ f: URL) -> Data? {
+        return AddressCheck.isFile(file, inside: f) ? nil : try? Data(contentsOf: file)
+    }
+    static func guardedTernary(_ file: URL, _ f: URL) -> Data? {
+        guard let data = AddressCheck.isFile(file, inside: f) ? nil : try? Data(contentsOf: file) else { return nil }
+        return data
+    }
+    static func unused(_ file: URL, _ f: URL) -> Data? {
+        let ok = AddressCheck.isFile(file, inside: f)
+        return try? Data(contentsOf: file)
+    }
+    static func unusedSameLine(_ file: URL, _ f: URL) -> Data? {
+        let ok = AddressCheck.isFile(file, inside: f); let data = try? Data(contentsOf: file)
+        return data
+    }
+    static func insideElse(_ file: URL, _ f: URL) -> Data? {
+        guard AddressCheck.isFile(file, inside: f) else {
+            return try? Data(contentsOf: file)
+        }
+        return nil
+    }
+    static func spaced(_ file: URL) -> Data? {
+        try? Data(contentsOf : file)
+    }
+    static func image(_ url: URL) -> CGImageSource? {
+        CGImageSourceCreateWithURL(url as CFURL, nil)
+    }
+    static func otherImage(_ url: URL, _ safe: URL, _ f: URL) -> CGImageSource? {
+        guard AddressCheck.isFile(safe, inside: f) else { return nil }
+        return CGImageSourceCreateWithURL(url as CFURL, nil)
+    }
+}'
 plant $tmpdir/bad/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {
     static func still(_ src: CGImageSource) -> CGImage? { CGImageSourceCreateImageAtIndex(src, 0, nil) }
 }'
@@ -261,6 +339,21 @@ caught "/SearchProvider.swift:3:" "an artist logo download around the capped dow
 caught "/SearchProvider.swift:7:" "an unguarded file read in the artist logo code"
 caught "/SearchProvider.swift:13:" "an artist logo download in an extension of ArtistLogo in the same file"
 caught "/LogoFetch.swift:5:" "an artist logo download in an extension of ArtistLogo in another file"
+caught "/NextLineLabel.swift:3:" "a session call with its for: label on the next line (SearchHTTP.session.data()"
+caught "/NextLineLabel.swift:4:" "the for: line of a session call split after .data("
+caught "/NextLineLabel.swift:7:" "a session call with its from: label on the next line (AppleProvider.session.data()"
+caught "/NextLineLabel.swift:11:" "a session call split after .bytes( with spaces after it"
+caught "/LookAlike.swift:3:" "a call to a look-alike of ArtworkDownload (MyArtworkDownload.data(for:)"
+caught "/CheckShapes.swift:4:" "a file read after a check whose true branch returns (if check { return nil })"
+caught "/CheckShapes.swift:7:" "a file read in the else branch of a check on the same line"
+caught "/CheckShapes.swift:10:" "a file read in a ternary after the check"
+caught "/CheckShapes.swift:13:" "a file read in a ternary inside a guard"
+caught "/CheckShapes.swift:18:" "a file read after an unused check (let ok = ...)"
+caught "/CheckShapes.swift:21:" "a file read after an unused check on the same line"
+caught "/CheckShapes.swift:26:" "a file read inside the else block of a guard check"
+caught "/CheckShapes.swift:31:" "a file read written contentsOf : (a space before the colon)"
+caught "/CheckShapes.swift:34:" "an image source opened from an unchecked address"
+caught "/CheckShapes.swift:38:" "an image source opened from an address other than the checked one"
 caught "/LyricVideoStore.swift:2:" "a full-size lyric cover decode with CGImageSourceCreateImageAtIndex"
 caught "/LyricVideoRenderer.swift:2:" "a full-size lyric cover decode with UIImage(contentsOfFile:)"
 caught "/LyricClipRenderer.swift:2:" "a full-size lyric cover decode with UIImage(data:)"
