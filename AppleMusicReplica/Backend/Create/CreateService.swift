@@ -534,13 +534,15 @@ final class CreateService: ObservableObject {
         }
         let bytes = (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         let title = url.deletingPathExtension().lastPathComponent
-        let duration = try? await AVURLAsset(url: url).load(.duration).seconds
+        let duration = (try? await AVURLAsset(url: url).load(.duration).seconds).flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
 
-        struct Signed: Decodable { let track_id: String; let upload_url: URL }
-        let signedData = try await call("functions/v1/sign-upload", body: [
+        struct Signed: Decodable { let track_id: String; let upload_url: URL; let length_saved: Bool? }
+        var signBody: [String: Any] = [
             "drop_id": dropID, "title": title, "filename": url.lastPathComponent,
             "mime": mime, "bytes": bytes,
-        ] as [String: Any])
+        ]
+        if let duration { signBody["duration_s"] = duration }
+        let signedData = try await call("functions/v1/sign-upload", body: signBody)
         let signed = try JSONDecoder().decode(Signed.self, from: signedData)
 
         var put = URLRequest(url: signed.upload_url)
@@ -552,7 +554,7 @@ final class CreateService: ObservableObject {
         }
 
         try await finishUpload(trackID: signed.track_id)
-        if let duration, duration.isFinite, duration > 0 {
+        if let duration, signed.length_saved != true {
             _ = try? await call("rest/v1/tracks?id=eq.\(signed.track_id)", method: "PATCH",
                                 body: ["duration_s": duration])
         }

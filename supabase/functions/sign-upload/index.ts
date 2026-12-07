@@ -1,8 +1,8 @@
-// POST { drop_id, title, artist_text?, filename, mime, bytes }
-//  -> { track_id, upload_url }   (presigned PUT, 10 minutes)
+// POST { drop_id, title, artist_text?, filename, mime, bytes, duration_s? }
+//  -> { track_id, upload_url, length_saved }   (presigned PUT, 10 minutes)
 // The app PUTs exactly `bytes` bytes to upload_url (the URL is signed for that length), then calls finish-upload.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
-import { adminClient, discardTrack, presign, userClient } from "../_shared/r2.ts";
+import { adminClient, discardTrack, eachLimited, presign, userClient } from "../_shared/r2.ts";
 import { adminRpc } from "../_shared/lantern.ts";
 import { handle } from "./handler.ts";
 
@@ -21,7 +21,9 @@ Deno.serve((req) => {
         .select("id, r2_key").eq("owner", owner).eq("uploaded", false)
         .lt("created_at", new Date(Date.now() - 2 * 3600_000).toISOString()).limit(200);
       if (error) console.error(error);
-      for (const t of stale ?? []) await discardTrack(t.id, t.r2_key);
+      await eachLimited(stale ?? [], 16, async (t) => {
+        await discardTrack(t.id, t.r2_key);
+      });
     },
     rpc: adminRpc,
     // Users can't insert tracks themselves (they could point r2_key at someone else's
