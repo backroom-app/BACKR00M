@@ -52,13 +52,18 @@ testKey=$(sed -n 's/^ *"public_key": *"\([A-Za-z0-9+/=]*\)".*/\1/p' $shared)
 mkdir -p $tmpdir/device
 sed "s|^    static let publicKey = \".*\"\$|    static let publicKey = \"$testKey\"|" $core > $tmpdir/device/Lantern.swift
 grep -qF "publicKey = \"$testKey\"" $tmpdir/device/Lantern.swift || { echo "FAIL the device test could not give Lantern.swift the test key"; fail=1 }
+store=$app/Backend/Support/Lantern+Store.swift
+sed '/^import StoreKit$/d' $store > $tmpdir/device/Lantern+Store.swift
+grep -qx 'import StoreKit' $store && ! grep -q 'StoreKit' $tmpdir/device/Lantern+Store.swift ||
+  { echo "FAIL the device test could not swap the App Store for its stand-in"; fail=1 }
 lanterns=($app/Backend/Support/Lantern+*.swift)
-devices=($tmpdir/device/Lantern.swift ${lanterns:#*/Lantern+Store.swift} $PWD/scripts/tests/lantern/device/*.swift)
+devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift ${lanterns:#$store} $PWD/scripts/tests/lantern/device/*.swift)
 
 steps() {
   local state=$1; shift
   for s in $@; do
-    LANTERN_KEYCHAIN=$tmpdir/$state.keychain LANTERN_CALLS=$tmpdir/$state.calls "$dev" "$shared" $s || fail=1
+    LANTERN_KEYCHAIN=$tmpdir/$state.keychain LANTERN_CALLS=$tmpdir/$state.calls LANTERN_SHOP=$tmpdir/$state.shop \
+      "$dev" "$shared" $s || fail=1
   done
 }
 device_steps() {
@@ -66,6 +71,8 @@ device_steps() {
   steps clock clock
   steps quiet quiet-free quiet-again quiet-rules
   steps busy quiet-busy quiet-again
+  steps claim claim-retry claim-signed-out
+  steps launch claim-down claim-launch
 }
 
 print -r -- 'import CryptoKit' > $tmpdir/probe.swift

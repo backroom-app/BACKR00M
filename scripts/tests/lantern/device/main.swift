@@ -62,6 +62,9 @@ final class Phone {
         CreateService.shared.socialUserID = account
         CreateService.shared.passAnswer = { nil }
         CreateService.shared.passAsked = 0
+        CreateService.shared.claimAnswer = { _ in nil }
+        CreateService.shared.claimAsked = []
+        Shop.reset()
     }
 
     var heldPass: String? { KeychainStore.rawRead(account: "lantern.a") }
@@ -212,6 +215,63 @@ final class Phone {
         expect(await asks(quiet: started) { Lantern.keep(self.pass(iat: self.now - 120), for: self.user); KeychainStore.rawDelete(account: "lantern.a") },
                "a new pass ends the quiet time")
     }
+
+    var claims: [String] { CreateService.shared.claimAsked }
+
+    func failing(_ status: Int) -> (String) throws -> String? {
+        { _ in throw CreateService.APIError(message: "refused", status: status) }
+    }
+
+    func claimRetry() async {
+        fresh(as: user)
+        Lantern.keep(nil, for: user)
+        expect(quietSaved != nil, "a free user starts in the quiet time")
+        CreateService.shared.claimAnswer = failing(500)
+        let bought = (try? await Lantern.buy(Product(id: "backroom.lantern.month"))) ?? true
+        expect(!bought && !allowed, "a claim the server could not answer gives no pass")
+        expect(claims.count == 1, "the purchase is claimed once")
+        expect(Shop.saved.finished.isEmpty, "a purchase whose claim failed is left unfinished")
+        expect(quietSaved == nil, "a purchase ends the quiet time")
+        let granted = pass(iat: now - 30)
+        CreateService.shared.claimAnswer = { _ in granted }
+        await Lantern.refresh()
+        expect(claims.count == 2, "the next foreground claims the purchase again")
+        expect(Shop.saved.finished.count == 1, "a purchase claimed at the next foreground is finished")
+        expect(allowed, "the pass from the retried claim allows the extras at once")
+        expect(CreateService.shared.passAsked == 0, "the retried claim's answer is the pass: no second call")
+    }
+
+    func claimSignedOut() async {
+        fresh(as: nil)
+        let year = Shop.add("backroom.lantern.year", token: UUID(uuidString: user))
+        Lantern.listen()
+        await Shop.untilDrained()
+        expect(claims.isEmpty, "with nobody signed in nothing is claimed")
+        expect(!Shop.isFinished(year), "a purchase handed over while signed out is left unfinished")
+        CreateService.shared.socialUserID = user
+        let granted = pass(iat: now - 20)
+        CreateService.shared.claimAnswer = { _ in granted }
+        await Lantern.refresh()
+        expect(claims == ["jws-\(year.id)"], "signing in claims the purchase handed over while signed out")
+        expect(Shop.isFinished(year) && allowed, "that claim finishes the purchase and allows the extras")
+    }
+
+    func claimDown() async {
+        fresh(as: user)
+        CreateService.shared.claimAnswer = failing(503)
+        _ = try? await Lantern.buy(Product(id: "backroom.lantern.keep"))
+        expect(claims.count == 1 && Shop.saved.finished.isEmpty, "a claim that fails leaves the purchase for the next launch")
+    }
+
+    func claimLaunch() async {
+        CreateService.shared.socialUserID = user
+        let granted = pass(iat: now - 10)
+        CreateService.shared.claimAnswer = { _ in granted }
+        Lantern.listen()
+        await Shop.untilDrained()
+        expect(claims.count == 1, "the next launch claims the unfinished purchase StoreKit hands over")
+        expect(Shop.open.isEmpty && allowed, "that claim finishes it and allows the extras")
+    }
 }
 
 guard CommandLine.arguments.count >= 3,
@@ -236,6 +296,14 @@ case "quiet-again":
     await phone.quietAgain()
 case "quiet-rules":
     await phone.quietRules()
+case "claim-retry":
+    await phone.claimRetry()
+case "claim-signed-out":
+    await phone.claimSignedOut()
+case "claim-down":
+    await phone.claimDown()
+case "claim-launch":
+    await phone.claimLaunch()
 default:
     print("FAIL unknown Lantern device step \(CommandLine.arguments[2])")
     exit(1)
