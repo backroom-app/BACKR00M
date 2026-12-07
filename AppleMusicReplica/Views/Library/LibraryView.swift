@@ -360,7 +360,7 @@ struct LibraryView: View {
     private var libraryScroll: some View {
         ScrollView {
             VStack(spacing: 0) {
-                if library.albums.isEmpty {
+                if library.albums.isEmpty, library.isFullyLoaded {
                     emptyAlbumsHint
                 } else {
                     LibraryImportErrorText()

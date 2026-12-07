@@ -1,0 +1,7 @@
+test: scripts/tests/library-load-off-main.test.sh
+time: 2026-12-07T10:30:28Z
+head: 885a4b542b590364745de8c680d2dea4e6d5e94f
+exit: 1
+failure:
+FAIL with no saved first screen (Caches cleared, new phone) the whole library loads on the main thread before the first frame
+FAIL "No music yet" shows while the library is still loading

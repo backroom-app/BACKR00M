@@ -148,17 +148,8 @@ final class MediaLibrary: ObservableObject {
             #if DEBUG
             TouchLog.log("library first screen \(Self.ms(since: started)) albums=\(first.albums.count)")
             #endif
-            fullLoad = Task { await self.loadInBackground() }
-        } else {
-            let (loaded, prints) = Self.loadLibrary()
-            albums = loaded
-            publishedFingerprint = prints
-            isFullyLoaded = true
-            saveFirstScreen()
-            #if DEBUG
-            TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) on-main")
-            #endif
         }
+        fullLoad = Task { await self.loadInBackground() }
         rebuildAlbumIndex()
         LibraryState.shared.apply(.albums(albums))
     }
