@@ -6,9 +6,10 @@ extension Lantern {
         static let mark = "lantern.b"
         static let install = "lantern.c"
         static let newest = "lantern.d"
+        static let quiet = "lantern.e"
     }
 
-    static let leftoverAccounts = [Account.pass]
+    static let leftoverAccounts = [Account.pass, Account.quiet]
 
     static let askGap: TimeInterval = 30
     static let quietAfterNone: TimeInterval = 6 * 3600
@@ -17,7 +18,6 @@ extension Lantern {
 
     @MainActor private static var deviceID: String?
     @MainActor private static var lastAsked: TimeInterval?
-    @MainActor private static var noneFor: (user: String, at: TimeInterval)?
 
     @MainActor
     static func allows(_ feature: Feature) -> Bool {
@@ -51,11 +51,13 @@ extension Lantern {
         let due = held.map { now - $0.issued > renewAfter || $0.expires - now < renewBeforeEnd } ?? true
         guard force || due else { return }
         if let lastAsked, uptime - lastAsked < askGap { return }
-        if !force, held == nil, let noneFor, noneFor.user == user, uptime - noneFor.at < quietAfterNone { return }
+        if !force, quiet(for: user, now: now) { return }
         lastAsked = uptime
         do {
             let reply = try await CreateService.shared.lanternPass(device: device)
             keep(reply, for: user)
+        } catch let refusal as CreateService.APIError where refusal.status == 409 {
+            startQuiet(for: user)
         } catch {
             return
         }
@@ -66,12 +68,12 @@ extension Lantern {
         guard CreateService.shared.socialUserID == user else { return }
         guard let token else {
             KeychainStore.rawDelete(account: Account.pass)
-            noneFor = (user, ProcessInfo.processInfo.systemUptime)
+            startQuiet(for: user)
             return
         }
         guard let key, let device = device(), let pass = signed(token, key: key), pass.user == user,
               pass.device == device, pass.issued > newestIssued() else { return }
-        noneFor = nil
+        endQuiet()
         KeychainStore.rawSave(token, account: Account.pass)
         KeychainStore.rawSave(String(Int64(pass.issued)), account: Account.newest)
         save(storedMark().raised(to: pass.issued, boot: sinceBoot()))
@@ -81,7 +83,21 @@ extension Lantern {
     static func forget() {
         KeychainStore.rawDelete(account: Account.pass)
         lastAsked = nil
-        noneFor = nil
+        endQuiet()
+    }
+
+    static func endQuiet() {
+        KeychainStore.rawDelete(account: Account.quiet)
+    }
+
+    private static func startQuiet(for user: String) {
+        KeychainStore.rawSave(user + " " + String(Int64(Date().timeIntervalSince1970)), account: Account.quiet)
+    }
+
+    private static func quiet(for user: String, now: TimeInterval) -> Bool {
+        guard let saved = KeychainStore.rawRead(account: Account.quiet)?.split(separator: " "), saved.count == 2,
+              saved[0] == user, let started = TimeInterval(saved[1]) else { return false }
+        return (0..<quietAfterNone).contains(now - started)
     }
 
     @MainActor
