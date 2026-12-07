@@ -32,6 +32,8 @@ enum ArtworkLimits {
     static let motionCacheBytes = 200_000_000
     static let motionMissSeconds: TimeInterval = 15 * 60
     static let motionRefusalSeconds: TimeInterval = 7 * 24 * 60 * 60
+    static let motionCallSeconds: TimeInterval = 20
+    static let motionSaveSeconds: TimeInterval = 180
 
     static func motionMissKeys(albumID: String?, album: String?, artist: String, type: String) -> [String] {
         var keys: [String] = []
