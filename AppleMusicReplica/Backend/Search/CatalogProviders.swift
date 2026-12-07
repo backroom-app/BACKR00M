@@ -177,7 +177,7 @@ enum MusicVideoPlayer {
 enum AppleArtistPageFetch {
     static func html(artistID: String) async -> String? {
         guard let html = await ModuleRegistry.shared.webPage("\(AppleStorefront.code)/artist/x/\(artistID)?uo=4"),
-              html.count > 50_000 else { return nil }
+              html.utf8.count > 50_000 else { return nil }
         return html
     }
 
@@ -199,10 +199,12 @@ enum AppleArtistPageFetch {
         let parseStart = CFAbsoluteTimeGetCurrent()
         if let banner = AppleSearchRanking.ogImage(in: html) { page.bannerURL = URL(string: banner) }
         page.backdropURL = headerBackdrop(html) ?? page.bannerURL
-        page.shelves = parseShelves(html)
-        page.topSongOrder = parseTopSongs(html)
-        page.headerVideoURL = motionVideoURL(html, key: "motionArtistSquare1x1")
-        page.headerVideoPoster = motionPoster(html, key: "motionArtistSquare1x1")
+        let heads = headings(in: html)
+        page.shelves = parseShelves(html, heads: heads)
+        page.topSongOrder = parseTopSongs(html, heads: heads)
+        let motion = motion(in: html)
+        page.headerVideoURL = motion.video
+        page.headerVideoPoster = motion.poster
         let logo = parseArtistLogo(html)
         page.artistLogoTemplate = logo.template
         page.artistLogoHeight = logo.height
@@ -231,17 +233,28 @@ enum AppleArtistPageFetch {
 
     /// `"motionArtistSquare1x1":{... "video":"<m3u8>"}` — the header's own
     /// HLS stream, same URL the site's ambient player uses. No auth.
+    static func motion(in html: String) -> (video: URL?, poster: URL?) {
+        guard let object = jsonText(after: "motionArtistSquare1x1", in: html) else { return (nil, nil) }
+        return (motionVideoURL(object), motionPoster(object))
+    }
+
     static func motionVideoURL(_ html: String, key: String) -> URL? {
-        guard let object = jsonText(after: key, in: html), object.hasPrefix("{"),
-              let v = object.range(of: "\"video\":\"") else { return nil }
+        jsonText(after: key, in: html).flatMap(motionVideoURL)
+    }
+
+    static func motionVideoURL(_ object: Substring) -> URL? {
+        guard object.hasPrefix("{"), let v = object.range(of: "\"video\":\"") else { return nil }
         let rest = object[v.upperBound...]
         guard let end = rest.firstIndex(of: "\"") else { return nil }
         return URL(string: String(rest[..<end]))
     }
 
     static func motionPoster(_ html: String, key: String) -> URL? {
-        guard let object = jsonText(after: key, in: html), object.hasPrefix("{"),
-              let u = object.range(of: "\"url\":\"https://") else { return nil }
+        jsonText(after: key, in: html).flatMap(motionPoster)
+    }
+
+    static func motionPoster(_ object: Substring) -> URL? {
+        guard object.hasPrefix("{"), let u = object.range(of: "\"url\":\"https://") else { return nil }
         let rest = object[u.upperBound...]
         guard let end = rest.firstIndex(of: "\"") else { return nil }
         return SearchHTTP.filled("https://" + String(rest[..<end]), width: 1080, height: 1080)
@@ -340,37 +353,35 @@ enum AppleArtistPageFetch {
         return nil
     }
 
-    static func headings(in html: String) -> [(pos: Int, end: Int, name: String)] {
-        var out: [(Int, Int, String)] = []
+    typealias Heading = (pos: String.Index, end: String.Index, name: String)
+
+    static func headings(in html: String) -> [Heading] {
+        var out: [Heading] = []
         var i = html.startIndex
         while let h = html.range(of: "<h2", range: i..<html.endIndex),
               let close = html.range(of: "</h2>", range: h.lowerBound..<html.endIndex),
               let tagEnd = html.range(of: ">", range: h.lowerBound..<close.lowerBound) {
             let inner = String(html[tagEnd.upperBound..<close.lowerBound])
             let name = HTMLText.plain(inner)
-            if !name.isEmpty {
-                out.append((html.distance(from: html.startIndex, to: h.lowerBound),
-                            html.distance(from: html.startIndex, to: close.upperBound), name))
-            }
+            if !name.isEmpty { out.append((h.lowerBound, close.upperBound, name)) }
             i = close.upperBound
         }
         return out
     }
 
     static func parseShelves(_ html: String) -> [ApplePageShelf] {
-        let heads = headings(in: html)
+        parseShelves(html, heads: headings(in: html))
+    }
+
+    static func parseShelves(_ html: String, heads: [Heading]) -> [ApplePageShelf] {
         var out: [ApplePageShelf] = []
         for (n, h) in heads.enumerated() {
             let l = h.name.lowercased()
             if l.contains("africa") || l.contains("asia pacific") || l.contains("europe")
                 || l.contains("latin america") || l.contains("united states") { continue }
             if h.name.count > 40 { continue }
-            let segStart = html.index(html.startIndex, offsetBy: h.end)
-            let segEnd: String.Index
-            if n + 1 < heads.count {
-                segEnd = html.index(html.startIndex, offsetBy: heads[n + 1].pos)
-            } else { segEnd = html.endIndex }
-            let seg = String(html[segStart..<segEnd])
+            let segEnd = n + 1 < heads.count ? heads[n + 1].pos : html.endIndex
+            let seg = String(html[h.end..<segEnd])
             if l == "top songs" { continue }
             let cards = parseCards(seg)
             if !cards.isEmpty { out.append(ApplePageShelf(heading: h.name, cards: cards)) }
@@ -378,16 +389,18 @@ enum AppleArtistPageFetch {
         return out
     }
 
-    static func topSongsSegment(_ html: String) -> String {
-        let heads = headings(in: html)
+    static func topSongsSegment(_ html: String, heads: [Heading]) -> String {
         guard let n = heads.firstIndex(where: { $0.name.lowercased() == "top songs" }) else { return html }
-        let start = html.index(html.startIndex, offsetBy: heads[n].end)
-        let end = n + 1 < heads.count ? html.index(html.startIndex, offsetBy: heads[n + 1].pos) : html.endIndex
-        return String(html[start..<end])
+        let end = n + 1 < heads.count ? heads[n + 1].pos : html.endIndex
+        return String(html[heads[n].end..<end])
     }
 
     static func parseTopSongs(_ page: String) -> [String] {
-        let html = topSongsSegment(page)
+        parseTopSongs(page, heads: headings(in: page))
+    }
+
+    static func parseTopSongs(_ page: String, heads: [Heading]) -> [String] {
+        let html = topSongsSegment(page, heads: heads)
         var out: [String] = []
         var i = html.startIndex
         while let a = html.range(of: "<a", range: i..<html.endIndex) {
