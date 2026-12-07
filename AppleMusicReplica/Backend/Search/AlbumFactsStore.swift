@@ -3,20 +3,40 @@ import UIKit
 
 @MainActor
 enum AlbumFactsStore {
-    private static let defaultsKey = "AMRAlbumFacts.v2"
-    private static var cache: [String: AppleSearchSuggestions.AlbumFacts] = {
-        guard let data = FileDefaults.shared.data(forKey: defaultsKey),
-              let decoded = try? JSONDecoder().decode([String: AppleSearchSuggestions.AlbumFacts].self, from: data)
-        else { return [:] }
-        return decoded
-    }()
+    typealias Saved = [String: AppleSearchSuggestions.AlbumFacts]
+
+    private nonisolated static let settingsKey = "AMRAlbumFacts.v2"
+    nonisolated static let file = SavedFile<Saved>("Album Facts.json", format: .json)
+    private nonisolated static let moved: Void = moveFromSettings()
+
+    nonisolated static func all() -> Saved {
+        _ = moved
+        return file.value ?? [:]
+    }
+
+    nonisolated static func moveFromSettings(file: SavedFile<Saved> = AlbumFactsStore.file, defaults: FileDefaults = .shared) {
+        guard let old = defaults.data(forKey: settingsKey) else { return }
+        if FileManager.default.fileExists(atPath: file.url.path) {
+            guard file.value != nil else { return }
+        } else {
+            guard file.value == nil, let facts = try? JSONDecoder().decode(Saved.self, from: old) else { return }
+            file.update(default: facts) { _ in }
+            #if DEBUG
+            SavedMoveLog.log(settingsKey, file.url.lastPathComponent, ok: true)
+            #endif
+        }
+        Work.io.write {
+            guard FileManager.default.fileExists(atPath: file.url.path) else { return }
+            defaults.removeObject(forKey: settingsKey)
+        }
+    }
 
     private static func key(title: String, artist: String) -> String {
         "\(title.lowercased())|\(artist.lowercased())"
     }
 
     static func facts(title: String, artist: String) -> AppleSearchSuggestions.AlbumFacts? {
-        let saved = cache[key(title: title, artist: artist)]
+        let saved = all()[key(title: title, artist: artist)]
         if let saved { fetchCoverIfMissing(saved, title: title, artist: artist) }
         return saved
     }
@@ -33,10 +53,9 @@ enum AlbumFactsStore {
     }
 
     private static func write(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
-        cache[key(title: title, artist: artist)] = facts
-        if let data = try? JSONEncoder().encode(cache) {
-            FileDefaults.shared.set(data, forKey: defaultsKey)
-        }
+        _ = moved
+        let wanted = key(title: title, artist: artist)
+        file.update(default: [:]) { $0[wanted] = facts }
     }
 
     static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, fileExists: (URL) -> Bool) -> Bool {
@@ -69,23 +88,24 @@ enum AlbumFactsStore {
         overrides[DatabaseStore.overrideKey(for: item)]?.customArtworkPath?.isEmpty == false
     }
 
-    private static func savedCover(for item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> URL? {
-        guard let name = key(for: item, overrides: overrides).flatMap({ cache[$0]?.artworkFile }) else { return nil }
+    private static func savedCover(for item: MediaItem, overrides: [String: DatabaseStore.TagOverride], saved: Saved) -> URL? {
+        guard let name = key(for: item, overrides: overrides).flatMap({ saved[$0]?.artworkFile }) else { return nil }
         let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
         return FileManager.default.fileExists(atPath: file.path) ? file : nil
     }
 
     static func resolved(_ item: MediaItem) -> MediaItem {
-        resolved(item, overrides: DatabaseStore.loadTagOverrides())
+        resolved(item, overrides: DatabaseStore.loadTagOverrides(), saved: all())
     }
 
     static func resolved(_ items: [MediaItem]) -> [MediaItem] {
         let overrides = DatabaseStore.loadTagOverrides()
-        return items.map { resolved($0, overrides: overrides) }
+        let saved = all()
+        return items.map { resolved($0, overrides: overrides, saved: saved) }
     }
 
-    private static func resolved(_ item: MediaItem, overrides: [String: DatabaseStore.TagOverride]) -> MediaItem {
-        guard let cover = savedCover(for: item, overrides: overrides), item.artworkURL != cover else { return item }
+    private static func resolved(_ item: MediaItem, overrides: [String: DatabaseStore.TagOverride], saved: Saved) -> MediaItem {
+        guard let cover = savedCover(for: item, overrides: overrides, saved: saved), item.artworkURL != cover else { return item }
         return item.withArtwork(cover)
     }
 
