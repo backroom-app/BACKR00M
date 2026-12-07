@@ -694,12 +694,14 @@ struct OnlineArtistView: View {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(similarCards, id: \.self) { card in
                             NavigationLink {
-                                OnlineArtistView(artist: OnlineArtist(
-                                    provider: .itunes,
-                                    artistID: card.storeID ?? card.title,
-                                    name: card.title,
-                                    artworkURL: card.artworkURL,
-                                    subtitle: "Artist"))
+                                if let id = card.storeID {
+                                    OnlineArtistView(artist: OnlineArtist(
+                                        provider: .itunes,
+                                        artistID: id,
+                                        name: card.title,
+                                        artworkURL: card.artworkURL,
+                                        subtitle: "Artist"))
+                                }
                             } label: {
                                 VStack(alignment: .center, spacing: 8) {
                                     ArtistPhotoView(name: card.title, size: 99, known: card.artworkURL)
@@ -712,6 +714,7 @@ struct OnlineArtistView: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .disabled(card.storeID == nil)
                         }
                     }
                     .padding(.horizontal, 20)
