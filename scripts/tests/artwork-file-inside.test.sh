@@ -12,4 +12,6 @@ if [[ -z $read || $read != *'AddressCheck.isFile(legacy, inside: artworkFolder),
   echo "FAIL the artwork pass downloads a cover's web address (no timeout, no size limit) on every Library scan"; fail=1
 fi
 print -r -- "$pass" | grep -qF 'if targetURL == nil, entry.item.artworkURL?.isFileURL == false { continue }' || { echo "FAIL the artwork pass drops a song's web cover address before it is saved as a file"; fail=1 }
+ident=$(awk '/static func slotIdentity\(/ { on = 1 } on { print } on && /^    }$/ { exit }' AppleMusicReplica/Backend/Artwork/ArtworkStore.swift)
+print -r -- "$ident" | grep -qF 'guard url.isFileURL, ' || { echo "FAIL the artwork pass reads a web cover address as a saved cover (cover_600_600.jpg becomes cover id 600, a fake candidate and a fake original cover)"; fail=1 }
 exit $fail
