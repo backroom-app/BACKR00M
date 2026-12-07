@@ -115,6 +115,7 @@ final class CreateService: ObservableObject {
         let password: String
         let linkRequest: String
         let usedLinks: String
+        let goodbye: String
 
         init(prefix: String) {
             session = prefix + "session"
@@ -122,6 +123,7 @@ final class CreateService: ObservableObject {
             password = prefix + "password"
             linkRequest = prefix + "linkRequest"
             usedLinks = prefix + "usedLinks"
+            goodbye = prefix + "goodbye"
         }
     }
 
@@ -129,12 +131,16 @@ final class CreateService: ObservableObject {
 
     init(keychainPrefix: String = "create.") {
         key = Keys(prefix: keychainPrefix)
-        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks], unless: KeychainStore.installMarker)
+        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye],
+                                      unless: KeychainStore.installMarker)
         KeychainStore.moveFileValueToKeychain(account: key.session)
         KeychainStore.moveFileValueToKeychain(account: key.email)
         if let raw = KeychainStore.rawRead(account: key.session),
            let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
             session = saved
+        }
+        if KeychainStore.rawRead(account: key.goodbye) != nil {
+            Task { await self.endServerSessions() }
         }
     }
 
@@ -260,14 +266,103 @@ final class CreateService: ObservableObject {
         _ = try await call("auth/v1/recover", body: ["email": email], auth: false)
     }
 
-    func signOut(purge: Bool = true) {
+    func signOut(purge: Bool = true, everywhere: Bool = false) {
         KeychainStore.rawDelete(account: key.linkRequest)
-        let token = session?.accessToken
-        session = nil
-        if let token, let req = request("auth/v1/logout?scope=local", method: "POST", bearer: token) {
-            Task { _ = try? await self.send(req) }
+        if let ended = session {
+            goodbyes = Array((goodbyes + [Goodbye(session: ended, everywhere: everywhere)]).suffix(Self.goodbyesKept))
         }
+        session = nil
+        Task { await self.endServerSessions() }
         if purge { purgeLocalCreateData() }
+    }
+
+    private struct Goodbye: Codable {
+        var session: Session
+        var everywhere: Bool
+    }
+
+    private enum Renewal {
+        case renewed(Session)
+        case ended
+        case unreachable
+    }
+
+    private static let goodbyesKept = 10
+    private var endingServerSessions = false
+
+    private var goodbyes: [Goodbye] {
+        get {
+            KeychainStore.rawRead(account: key.goodbye)
+                .flatMap { try? JSONDecoder().decode([Goodbye].self, from: Data($0.utf8)) } ?? []
+        }
+        set {
+            guard !newValue.isEmpty, let json = try? JSONEncoder().encode(newValue) else {
+                KeychainStore.rawDelete(account: key.goodbye)
+                return
+            }
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.goodbye)
+        }
+    }
+
+    private func replaceGoodbye(_ old: Goodbye, with new: Goodbye?) {
+        var list = goodbyes
+        guard let index = list.firstIndex(where: { $0.session.refreshToken == old.session.refreshToken }) else { return }
+        if let new { list[index] = new } else { list.remove(at: index) }
+        goodbyes = list
+    }
+
+    func endServerSessions() async {
+        guard !endingServerSessions else { return }
+        endingServerSessions = true
+        defer { endingServerSessions = false }
+        var tried = Set<String>()
+        while let next = goodbyes.first(where: { !tried.contains($0.session.refreshToken) }) {
+            tried.insert(next.session.refreshToken)
+            guard await endServerSession(next) else { return }
+        }
+    }
+
+    private func endServerSession(_ goodbye: Goodbye) async -> Bool {
+        var current = goodbye
+        if current.session.expiresAt < Date().addingTimeInterval(60) {
+            switch await renew(current.session) {
+            case .unreachable: return false
+            case .ended:
+                replaceGoodbye(goodbye, with: nil)
+                return true
+            case .renewed(let fresh):
+                current.session = fresh
+                replaceGoodbye(goodbye, with: current)
+            }
+        }
+        let token = current.session.accessToken
+        if let me = SocialFriends.userID(fromAccessToken: token),
+           let path = SocialFriends.ownRowPath("listening_now", column: "user_id", me: me),
+           let req = request(path, method: "DELETE", bearer: token) {
+            guard (try? await send(req)) != nil else { return false }
+        }
+        guard let req = request("auth/v1/logout?scope=\(current.everywhere ? "global" : "local")", method: "POST", bearer: token),
+              let reply = try? await send(req), Self.sessionIsGone(after: reply.1) else { return false }
+        replaceGoodbye(current, with: nil)
+        return true
+    }
+
+    private nonisolated static func sessionIsGone(after response: URLResponse) -> Bool {
+        let status = status(of: response)
+        return isSuccess(response) || ((400..<500).contains(status) && status != 429)
+    }
+
+    private func renew(_ old: Session) async -> Renewal {
+        guard var req = request("auth/v1/token?grant_type=refresh_token", method: "POST", bearer: apiKey),
+              let body = try? JSONSerialization.data(withJSONObject: ["refresh_token": old.refreshToken]) else { return .unreachable }
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = body
+        guard let reply = try? await send(req) else { return .unreachable }
+        let status = Self.status(of: reply.1)
+        if status == 400 || status == 401 { return .ended }
+        guard Self.isSuccess(reply.1),
+              let fresh = try? Self.newSession(fromTokenResponse: reply.0, email: old.email) else { return .unreachable }
+        return .renewed(fresh)
     }
 
     func purgeLocalCreateData() {
@@ -318,7 +413,7 @@ final class CreateService: ObservableObject {
 
     func deleteAccount() async throws {
         _ = try await call("functions/v1/delete-account", body: [String: String]())
-        signOut()
+        signOut(everywhere: true)
         forgetSavedLogin()
     }
 
@@ -328,6 +423,12 @@ final class CreateService: ObservableObject {
     }
 
     func store(tokenResponse data: Data, email: String?) throws {
+        let s = try Self.newSession(fromTokenResponse: data, email: email ?? session?.email)
+        KeychainStore.rawDelete(account: key.linkRequest)
+        session = s
+    }
+
+    private static func newSession(fromTokenResponse data: Data, email: String?) throws -> Session {
         struct Token: Decodable {
             let access_token: String
             let refresh_token: String
@@ -336,11 +437,9 @@ final class CreateService: ObservableObject {
             struct User: Decodable { let email: String? }
         }
         let t = try JSONDecoder().decode(Token.self, from: data)
-        let s = Session(accessToken: t.access_token, refreshToken: t.refresh_token,
-                        expiresAt: Date().addingTimeInterval(t.expires_in),
-                        email: t.user?.email ?? email ?? session?.email)
-        KeychainStore.rawDelete(account: key.linkRequest)
-        session = s
+        return Session(accessToken: t.access_token, refreshToken: t.refresh_token,
+                       expiresAt: Date().addingTimeInterval(t.expires_in),
+                       email: t.user?.email ?? email)
     }
 
     private var refreshing: (token: String, task: Task<Void, Error>)?

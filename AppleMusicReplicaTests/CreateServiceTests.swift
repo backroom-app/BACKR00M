@@ -3,6 +3,7 @@ import XCTest
 
 final class SignInLinkServer: URLProtocol {
     static let emails = Locked<[String: String]>([:])
+    static let seen = Locked<[String]>([])
 
     override class func canInit(with request: URLRequest) -> Bool {
         request.url?.host?.hasSuffix("supabase.co") == true
@@ -11,6 +12,8 @@ final class SignInLinkServer: URLProtocol {
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        let asked = "\(request.httpMethod ?? "GET") \(request.url?.path ?? "")" + (request.url?.query.map { "?" + $0 } ?? "")
+        Self.seen.withLock { $0.append(asked) }
         let bearer = (request.value(forHTTPHeaderField: "Authorization") ?? "").replacingOccurrences(of: "Bearer ", with: "")
         let asksForUser = request.url?.path == "/auth/v1/user"
         let email = asksForUser ? Self.emails.current[bearer] : nil
@@ -36,12 +39,13 @@ final class CreateSignInLinkTests: XCTestCase {
     override func setUp() {
         super.setUp()
         SignInLinkServer.emails.set(["a": "t@example.com", "b": "someone.else@example.com"])
+        SignInLinkServer.seen.set([])
         URLProtocol.registerClass(SignInLinkServer.self)
     }
 
     override func tearDown() {
         URLProtocol.unregisterClass(SignInLinkServer.self)
-        for name in ["session", "email", "linkRequest", "usedLinks"] { KeychainStore.rawDelete(account: prefix + name) }
+        for name in ["session", "email", "linkRequest", "usedLinks", "goodbye"] { KeychainStore.rawDelete(account: prefix + name) }
         KeychainStore.delete(account: prefix + "password")
         super.tearDown()
     }
@@ -131,6 +135,31 @@ final class CreateSignInLinkTests: XCTestCase {
         await open("backroom://auth-callback#access_token=a&refresh_token=r7")
         XCTAssertNil(service.session)
     }
+
+    private let me = "0f8fad5b-d9cb-469f-a165-70867728950e"
+
+    private func signInWithToken() throws {
+        let claims = Data(#"{"sub":"\#(me)","exp":\#(Int(Date().timeIntervalSince1970) + 3600)}"#.utf8).base64EncodedString()
+            .replacingOccurrences(of: "=", with: "").replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+        try service.store(tokenResponse: Data(#"{"access_token":"x.\#(claims).y","refresh_token":"p","expires_in":3600}"#.utf8), email: nil)
+    }
+
+    func testSignOutClearsListeningAndEndsTheServerSession() async throws {
+        try signInWithToken()
+        service.signOut(purge: false)
+        await service.endServerSessions()
+        let seen = SignInLinkServer.seen.current
+        XCTAssertTrue(seen.contains("DELETE /rest/v1/listening_now?user_id=eq.\(me)"), "\(seen)")
+        XCTAssertTrue(seen.contains("POST /auth/v1/logout?scope=local"), "\(seen)")
+        XCTAssertNil(KeychainStore.rawRead(account: prefix + "goodbye"))
+    }
+
+    func testSignOutEverywhereEndsEverySession() async throws {
+        try signInWithToken()
+        service.signOut(purge: false, everywhere: true)
+        await service.endServerSessions()
+        XCTAssertTrue(SignInLinkServer.seen.current.contains("POST /auth/v1/logout?scope=global"))
+    }
 }
 
 final class HeldSignInRenewal: URLProtocol {
@@ -193,7 +222,7 @@ final class CreateSignInRenewalTests: XCTestCase {
     override func tearDown() {
         URLProtocol.unregisterClass(HeldSignInRenewal.self)
         HeldSignInRenewal.arrived.set(nil)
-        for name in ["session", "email", "linkRequest"] { KeychainStore.rawDelete(account: prefix + name) }
+        for name in ["session", "email", "linkRequest", "usedLinks", "goodbye"] { KeychainStore.rawDelete(account: prefix + name) }
         KeychainStore.delete(account: prefix + "password")
         super.tearDown()
     }
