@@ -71,7 +71,11 @@ final class AppleStoreLookup {
         }
         let task = Task { await self.fetch(ids) }
         for each in ids { asking.tasks[each] = task }
-        return await task.value
+        let answer = await task.value
+        for other in ids where other != id {
+            if let item = answer.found[other] { items.put(item, for: other) }
+        }
+        return answer
     }
 
     private func fetch(_ ids: [String]) async -> Answer {
