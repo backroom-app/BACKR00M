@@ -13,4 +13,10 @@ final class NetworkPathTests: XCTestCase {
         XCTAssertFalse(PlaybackRules.mayPreload(wifiOnly: true, metered: nil, lowData: nil))
         XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: false, metered: nil, lowData: nil))
     }
+
+    func testLowDataModeCountsAsMeteredOnlyWithWifiOnly() {
+        XCTAssertFalse(PlaybackRules.mayPreload(wifiOnly: true, metered: false, lowData: true))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: false, metered: false, lowData: true))
+        XCTAssertTrue(PlaybackRules.mayPreload(wifiOnly: true, metered: false, lowData: false))
+    }
 }

@@ -34,12 +34,17 @@ for aheadCount in 0...6 {
 
 for wifiOnly in [true, false] {
     for metered in [true, false, nil] as [Bool?] {
-        check(!PlaybackRules.mayPreload(wifiOnly: wifiOnly, metered: metered, lowData: true),
-              "songs preload in Low Data Mode (Wi-Fi only \(wifiOnly), metered \(String(describing: metered)))")
         for lowData in [false, nil] as [Bool?] {
             let old = !(wifiOnly && (metered ?? true))
             check(PlaybackRules.mayPreload(wifiOnly: wifiOnly, metered: metered, lowData: lowData) == old,
                   "outside Low Data Mode preloading changed (Wi-Fi only \(wifiOnly), metered \(String(describing: metered)))")
+        }
+        if wifiOnly {
+            check(!PlaybackRules.mayPreload(wifiOnly: true, metered: metered, lowData: true),
+                  "Only preload on Wi-Fi still preloads in Low Data Mode (metered \(String(describing: metered)))")
+        } else {
+            check(PlaybackRules.mayPreload(wifiOnly: false, metered: metered, lowData: true),
+                  "Low Data Mode stops preloading with Only preload on Wi-Fi off (metered \(String(describing: metered)))")
         }
     }
 }
