@@ -51,14 +51,18 @@ final class CoverColors: ObservableObject {
                                       space: CGColorSpaceCreateDeviceRGB(),
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-        guard let data = context.data else { return nil }
-        let bytes = data.bindMemory(to: UInt8.self, capacity: side * side * 4)
-        var pixels: [(Double, Double, Double)] = []
-        pixels.reserveCapacity(side * side)
-        for i in stride(from: 0, to: side * side * 4, by: 4) where bytes[i + 3] > 0 {
-            let alpha = Double(bytes[i + 3])
-            pixels.append((min(1, Double(bytes[i]) / alpha), min(1, Double(bytes[i + 1]) / alpha), min(1, Double(bytes[i + 2]) / alpha)))
+        let found: [(Double, Double, Double)]? = withExtendedLifetime(context) {
+            guard let data = context.data else { return nil }
+            let bytes = data.bindMemory(to: UInt8.self, capacity: side * side * 4)
+            var pixels: [(Double, Double, Double)] = []
+            pixels.reserveCapacity(side * side)
+            for i in stride(from: 0, to: side * side * 4, by: 4) where bytes[i + 3] > 0 {
+                let alpha = Double(bytes[i + 3])
+                pixels.append((min(1, Double(bytes[i]) / alpha), min(1, Double(bytes[i + 1]) / alpha), min(1, Double(bytes[i + 2]) / alpha)))
+            }
+            return pixels
         }
+        guard let pixels = found else { return nil }
         return CoverShade.of(pixels: pixels)
     }
 }
