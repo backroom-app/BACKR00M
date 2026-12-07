@@ -21,7 +21,7 @@ func intake(_ chunks: [Int], limit: Int, status: Int? = 200, expected: Int64 = -
 
 let mb = 1024 * 1024
 
-expect(ArtworkLimits.stillBytes >= 16 * mb, true, "a 3000x3000 cover of about 16 MB still downloads")
+expect(ArtworkLimits.stillBytes >= 2048 * 2048 * 4 + 2048 + 8192, true, "a 2048x2048 RGBA PNG that does not compress at all (about 16 MB) still downloads")
 expect(ArtworkLimits.stillBytes <= 32 * mb, true, "a still cover download stops by 32 MB")
 
 expect(ArtworkLimits.canDecode(width: 1, height: 1), true, "a 1x1 cover decodes")
