@@ -56,14 +56,41 @@ Deno.test("when the storage check fails nothing is signed", async () => {
   equal(r.signed, [], "nothing signed");
 });
 
-Deno.test("missing, refused and signed-out requests answer as before without a storage check", async () => {
+Deno.test("missing, refused and signed-out requests answer as before and sign nothing", async () => {
   const cases: [Found, number][] = [["missing", 404], ["denied", 403], ["signed out", 401]];
   for (const [found, status] of cases) {
-    const r = await play({ track_id: TRACK }, found, true);
-    equal(r.status, status, String(found));
-    equal(r.checked, [], "no check");
+    for (const playable of [true, false, null]) {
+      const r = await play({ track_id: TRACK }, found, playable);
+      equal(r.status, status, `${found} with storage check ${playable}`);
+      equal(r.signed, [], "nothing signed");
+    }
+    const shared = await play({ track_id: TRACK, share_token: "t" }, found, true);
+    equal(shared.status, status, `${found} through a share link`);
+    equal(shared.checked, [], "a share link is checked only after the link is good");
   }
   equal((await play({}, { key: "k" }, true)).status, 400, "no track id");
+});
+
+Deno.test("an own track's storage check starts before the owner lookup answers, so the two run together", async () => {
+  const { d, checked } = deps({ key: "k" }, true);
+  let checkStartedFirst: boolean | undefined;
+  d.own = async () => {
+    await Promise.resolve();
+    checkStartedFirst = checked.length === 1;
+    return { key: "k" };
+  };
+  const res = await handle(post({ track_id: TRACK }), d);
+  equal(res.status, 200, "played");
+  equal(checkStartedFirst, true, "storage check already running while the owner lookup ran");
+  equal(checked, [TRACK], "checked once");
+});
+
+Deno.test("a storage check that throws while the owner lookup refuses changes nothing; once owned it is a failed check", async () => {
+  const d = deps("missing", true).d;
+  d.playable = () => Promise.reject(new Error("boom"));
+  equal((await handle(post({ track_id: TRACK }), d)).status, 404, "missing stays missing");
+  d.own = () => Promise.resolve({ key: "k" });
+  equal((await handle(post({ track_id: TRACK }), d)).status, 500, "owned track with a failed check is not signed");
 });
 
 Deno.test("a body over 4 KB is refused before any lookup, also without a length header", async () => {
