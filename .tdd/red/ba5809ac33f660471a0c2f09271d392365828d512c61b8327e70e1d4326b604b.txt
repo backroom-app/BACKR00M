@@ -1,0 +1,16 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:15:38Z
+head: e32e647b8175d29ca02d14d048bc4b806161d7f9
+exit: 1
+failure:
+FAIL a saved motion cover does not record which module it came from
+FAIL an uninstalled module's motion covers stay on the phone
+FAIL uninstalling a module does not work out which motion covers were its own
+FAIL Now Playing still points at an uninstalled module's motion covers
+FAIL the uninstalled module is still listed as the owner of motion covers
+FAIL an uninstalled module's motion cover files stay on the phone
+FAIL the lock screen keeps showing a motion cover whose file was removed
+FAIL the motion cover test does not build:
+scripts/tests/motion-cover/main.swift:102:29: error: type 'ArtworkLimits' has no member 'motionLeft'
+    |                             `- error: type 'ArtworkLimits' has no member 'motionLeft'
+scripts/tests/motion-cover/main.swift:108:27: error: type 'ArtworkLimits' has no member 'motionLeft'

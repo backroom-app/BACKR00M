@@ -1,0 +1,12 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T10:57:35Z
+head: 24cf51ac897f67cc87da26e76dc8d89629ce82a2
+exit: 1
+failure:
+FAIL a module's motion cover address is used without the https check
+FAIL a module's plain http motion cover address is used
+FAIL a motion cover is downloaded from an address that is not https
+FAIL a plain http motion cover address is refused: got true, expected false
+FAIL a plain http variant, map or piece line is dropped: got Optional("http://cdn.example.com/x/video.mp4"), expected nil
+FAIL an upper-case plain http line is dropped: got Optional("HTTP://cdn.example.com/x/video.mp4"), expected nil
+FAIL a line in a plain http playlist is dropped: got Optional("http://cdn.example.com/a/720/index.m3u8"), expected nil

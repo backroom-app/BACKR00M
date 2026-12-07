@@ -54,6 +54,14 @@ final class StoreDisk<Key: StoreKey, Value: Codable & Sendable>: Sendable {
         try? FileManager.default.removeItem(at: fileURL(key))
     }
 
+    func removeAll() {
+        let files = FileManager.default
+        guard let names = try? files.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        for url in names where url.pathExtension == "json" {
+            try? files.removeItem(at: url)
+        }
+    }
+
     private func fileURL(_ key: Key) -> URL {
         directory.appendingPathComponent(key.fileName + ".json")
     }

@@ -1,0 +1,12 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:10:02Z
+head: 6616ede3b7d4986bbaa064cc96a54269c5236311
+exit: 1
+failure:
+FAIL a motion cover that was refused or missed is asked for again before the memo is checked
+FAIL a module that never answers getAnimatedArtwork keeps the motion cover lookup waiting for the whole session
+FAIL the module call with a time limit does not ask for the motion cover
+FAIL a motion cover host that never finishes keeps the lock-screen prepare busy for the whole session
+FAIL a motion cover save that ran past its time limit keeps downloading, and later callers wait on it again
+FAIL a module asked for a motion cover gives up within 30 s: got false, expected true
+FAIL a motion cover save gives up within 5 minutes, and a 50 MB cover has at least a minute: got false, expected true
