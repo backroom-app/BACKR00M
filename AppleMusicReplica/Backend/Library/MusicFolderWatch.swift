@@ -8,8 +8,12 @@ final class MusicFolderWatch: NSObject, NSFilePresenter {
     nonisolated var presentedItemURL: URL? { DatabaseStore.folder }
     nonisolated var presentedItemOperationQueue: OperationQueue { Work.mainOperations }
 
-    @discardableResult
-    func start() -> Bool {
+    func resume() {
+        guard start(), watch.rescans(scannedOnce: MediaLibrary.shared.hasScannedOnce) else { return }
+        Task { await MediaLibrary.shared.refresh(forceScan: true) }
+    }
+
+    private func start() -> Bool {
         guard watch.turnOn() else { return false }
         NSFileCoordinator.addFilePresenter(self)
         return true
