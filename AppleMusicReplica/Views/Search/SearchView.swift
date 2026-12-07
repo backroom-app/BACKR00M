@@ -54,6 +54,7 @@ struct SearchView: View {
     @State private var libraryHits: [LocalSearchIndex.Hit] = []
     @State private var moduleSections: [ModuleSearchSection] = SearchSession.moduleSections
     @State private var moduleSearching = false
+    @State private var moduleQuery: String?
     @State private var playbackError: String?
     @State private var searchTask: Task<Void, Never>?
     @State private var zoomGrid = AlbumZoomGrid()
@@ -288,6 +289,7 @@ struct SearchView: View {
         guard trimmed.count >= SearchQuery.minimumLength, !sources.isEmpty else {
             _ = SearchSession.moduleRepeat.begin("")
             searchTask?.cancel()
+            moduleQuery = nil
             moduleSections = []
             SearchSession.moduleSections = []
             moduleSearching = false
@@ -295,14 +297,17 @@ struct SearchView: View {
         }
         guard settled else {
             searchTask?.cancel()
+            moduleQuery = nil
             moduleSearching = false
             return
         }
+        guard moduleQuery != trimmed else { return }
         guard SearchSession.moduleRepeat.begin(trimmed) else {
             moduleSearching = false
             return
         }
         searchTask?.cancel()
+        moduleQuery = trimmed
         moduleSearching = true
         // Keep previous sections visible while the new query flies.
         searchTask = Task {
@@ -310,6 +315,7 @@ struct SearchView: View {
             moduleSections = collected.sections
             SearchSession.moduleSections = collected.sections
             SearchSession.moduleRepeat.finish(trimmed, answered: collected.answered)
+            if moduleQuery == trimmed { moduleQuery = nil }
             moduleSearching = false
         }
     }
