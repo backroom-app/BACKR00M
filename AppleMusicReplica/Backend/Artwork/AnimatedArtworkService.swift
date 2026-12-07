@@ -122,6 +122,8 @@ final class AnimatedArtworkService {
             == PlaybackCoordinator.animated3x4Key
         let type = wantsTall ? "tall" : "square"
         let aspect = wantsTall ? 0.75 : 1.0
+        let name = "\(albumID)_\(type)"
+        if recentlyMissed(name) { return }
 
         let result = try? await ModuleEngine.shared.callAny(
             moduleID: module.moduleID,
@@ -134,9 +136,8 @@ final class AnimatedArtworkService {
         }
 
         let preview = await ArtworkLoader.uiImage(from: target.artworkURL)
-        guard let local = await Self.localizeVideo(remoteVideo,
-                                                   aspect: aspect,
-                                                   name: "\(albumID)_\(type)") else {
+        guard let local = await Self.localizeVideo(remoteVideo, aspect: aspect, name: name) else {
+            noMotion[name] = Date()
             Self.log.error("could not localize \(remoteVideo.absoluteString, privacy: .private)")
             return
         }
@@ -162,6 +163,11 @@ final class AnimatedArtworkService {
     }
     private var noMotion: [String: Date] = [:]
     private static let missLifetime: TimeInterval = 15 * 60
+
+    private func recentlyMissed(_ key: String) -> Bool {
+        guard let missedAt = noMotion[key] else { return false }
+        return Date().timeIntervalSince(missedAt) < Self.missLifetime
+    }
 
     func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL? {
         guard Self.enabled,
@@ -208,7 +214,7 @@ final class AnimatedArtworkService {
         guard Self.enabled else { return nil }
         let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
         let missKey = "\(key)|\(type)"
-        if let missedAt = noMotion[missKey], Date().timeIntervalSince(missedAt) < Self.missLifetime { return nil }
+        if recentlyMissed(missKey) { return nil }
         let saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
         if let id = saved[key], let file = await Self.checkedMotion("\(id)_\(type)") {
             Work.later(.utility) { Self.markUsed(file) }

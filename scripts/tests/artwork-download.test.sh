@@ -108,6 +108,14 @@ need "$checked" 'motionChecks.withLock({ $0.insert(unchecked.lastPathComponent).
 need "$checked" 'await Work.background(.utility) { Self.hasVideoTrack(unchecked) }' "a saved motion cover is checked on the calling thread, or not with the same check as a new download"
 need "$checked" 'FileManager.default.moveItem(at: unchecked, to: checked)' "an old motion cover that passes the check is not kept as checked, so it is checked on every launch"
 need "$checked" 'try? FileManager.default.removeItem(at: unchecked)' "a saved motion cover that fails the check is kept"
+prepare=$(body prepare $motion)
+need "$prepare" 'let name = "\(albumID)_\(type)"' "the lock-screen motion cover is remembered under a name other than its file's"
+need "$prepare" 'noMotion[name] = Date()' "a motion cover refused for its size is downloaded again on every prepare"
+memo=$(print -r -- "$prepare" | grep -nF 'if recentlyMissed(name) { return }' | head -1 | cut -d: -f1)
+fetched=$(print -r -- "$prepare" | grep -nF 'await Self.localizeVideo(' | head -1 | cut -d: -f1)
+[[ -n $memo && -n $fetched && $memo -lt $fetched ]] || { print -r -- "FAIL prepare does not check the refused motion covers before downloading one again"; fail=1 }
+need "$(body albumMotionVideo $motion)" 'if recentlyMissed(missKey) { return nil }' "prepare and albumMotionVideo remember missing motion covers for different times"
+need "$(body recentlyMissed $motion)" 'Date().timeIntervalSince(missedAt) < Self.missLifetime' "a missing motion cover is remembered for no set time"
 sweep=$(body sweepMotionFiles $motion)
 need "$sweep" 'hasPrefix(uncheckedPrefix)' "the launch sweep does not look for motion covers saved by older builds"
 need "$sweep" 'await checkedMotion(' "the launch sweep does not check motion covers saved by older builds"
