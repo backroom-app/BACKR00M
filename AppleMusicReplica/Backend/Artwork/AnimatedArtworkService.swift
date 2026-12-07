@@ -13,7 +13,7 @@ final class AnimatedArtworkService {
 
     private var artworkKey: String = ""
     private var artworkName = ""
-    private var artworkAlbum: String?
+    private var artworkShown: ArtworkLimits.MotionShown?
     private var artwork: MPMediaItemAnimatedArtwork?
     private var localVideoURL: URL? {
         didSet { Self.keepShown([localVideoURL, pinnedArtwork?.file]) }
@@ -41,6 +41,8 @@ final class AnimatedArtworkService {
     nonisolated private static var cacheFolder: URL {
         URL.cachesDirectory.appendingPathComponent("AnimatedArtwork", isDirectory: true)
     }
+
+    nonisolated static var motionFolder: URL { cacheFolder }
 
     nonisolated private static let aspectTolerance: CGFloat = 0.05
 
@@ -80,7 +82,14 @@ final class AnimatedArtworkService {
     }
 
     private func showsAlbum(of track: MediaItem) -> Bool {
-        artwork != nil && artworkAlbum != nil && Self.albumKey(for: track) == artworkAlbum
+        artwork != nil
+            && artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true
+    }
+
+    private func showing(_ target: MediaItem, albumID: String) {
+        var shown = artworkShown.flatMap { $0.albumID == albumID ? $0 : nil } ?? ArtworkLimits.MotionShown(albumID: albumID)
+        shown.add(album: Self.albumKey(for: target), address: target.artworkURL?.absoluteString, storeID: target.appleStoreID)
+        artworkShown = shown
     }
 
     private static var motionType: String {
@@ -149,7 +158,7 @@ final class AnimatedArtworkService {
         if name == artworkName, let current = artwork, let local = localVideoURL,
            FileManager.default.fileExists(atPath: local.path) {
             keep(target, artwork: current, file: local)
-            artworkAlbum = Self.albumKey(for: target)
+            showing(target, albumID: albumID)
             return
         }
         clear()
@@ -165,7 +174,7 @@ final class AnimatedArtworkService {
         Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .private)")
         artworkKey = target.id
         artworkName = name
-        artworkAlbum = Self.albumKey(for: target)
+        showing(target, albumID: albumID)
         localVideoURL = local
         artwork = NowPlayingAnimatedArtwork.make(
             id: "animated.\(albumID).\(type)",
@@ -186,6 +195,7 @@ final class AnimatedArtworkService {
         PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
     private var noMotion: [String: Date] = [:]
+    private var notRefused: Set<String> = []
     private let refusals = Store<String, Bool>(StorePolicy(
         name: "MotionRefusals",
         version: 1,
@@ -198,7 +208,7 @@ final class AnimatedArtworkService {
         let now = Date()
         for key in keys {
             if let missedAt = noMotion[key], now.timeIntervalSince(missedAt) < ArtworkLimits.motionMissSeconds { return true }
-            await refusals.restore(key)
+            if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }
             if case .fresh = refusals.peek(key) { return true }
         }
         return false
@@ -207,6 +217,7 @@ final class AnimatedArtworkService {
     private func remember(_ keys: [String], refused: Bool) {
         for key in keys {
             if refused {
+                notRefused.remove(key)
                 refusals.put(true, for: key)
             } else {
                 noMotion[key] = Date()
@@ -233,6 +244,7 @@ final class AnimatedArtworkService {
         let wifiOnly = ModSettings.shared.preloadWifiOnly
         guard NetworkPath.mayPreload(wifiOnly: wifiOnly), NetworkPath.isConstrained != true else { return nil }
         guard let remote = await askModule(module, albumID: albumID, type: type) else {
+            if Task.isCancelled { return nil }
             remember(misses, refused: false)
             return nil
         }
@@ -347,7 +359,7 @@ final class AnimatedArtworkService {
         let check = motionChecks.withLock { running -> Task<URL?, Never> in
             if let check = running[name] { return check }
             let check = Task<URL?, Never> {
-                let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked) }
+                let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked, in: cacheFolder) }
                 if fits, (try? FileManager.default.moveItem(at: unchecked, to: checked)) != nil { return checked }
                 try? FileManager.default.removeItem(at: unchecked)
                 return FileManager.default.fileExists(atPath: checked.path) ? checked : nil
@@ -407,6 +419,7 @@ final class AnimatedArtworkService {
         if let storeID { albumID = await resolveAppleAlbumID(storeID: storeID) }
         if albumID == nil { albumID = await resolveAppleAlbumID(album: albumTitle, artist: artist) }
         guard let albumID else {
+            if Task.isCancelled { return nil }
             remember(titleMisses, refused: false)
             return nil
         }
@@ -429,7 +442,7 @@ final class AnimatedArtworkService {
         // `pruneCache` instead.
         artworkKey = ""
         artworkName = ""
-        artworkAlbum = nil
+        artworkShown = nil
         artwork = nil
         localVideoURL = nil
     }
@@ -515,7 +528,7 @@ final class AnimatedArtworkService {
     private enum CropOutcome {
         case notNeeded
         case failed
-        case cropped(URL)
+        case cropped(URL, made: Bool)
     }
 
     private struct SaveJob {
@@ -576,7 +589,7 @@ final class AnimatedArtworkService {
         } catch {
             return .failed
         }
-        guard hasVideoTrack(scratch) else {
+        guard hasVideoTrack(scratch, in: FileManager.default.temporaryDirectory) else {
             try? FileManager.default.removeItem(at: scratch)
             return .refused
         }
@@ -585,21 +598,23 @@ final class AnimatedArtworkService {
             return .failed
         }
 
+        var made = false
         let saved: Saved
-        switch await crop(scratch, aspect: aspect, output: final) {
-        case .cropped(let cropped):
+        switch await crop(scratch, in: FileManager.default.temporaryDirectory, aspect: aspect, output: final) {
+        case .cropped(let cropped, let moved):
+            made = moved
             saved = .file(cropped)
         case .failed:
             saved = .failed
         case .notNeeded:
-            _ = try? FileManager.default.moveItem(at: scratch, to: final)
+            made = (try? FileManager.default.moveItem(at: scratch, to: final)) != nil
             saved = FileManager.default.fileExists(atPath: final.path) ? .file(final) : .failed
         }
         try? FileManager.default.removeItem(at: scratch)
         pruneCache(in: folder)
         guard case .file(let file) = saved else { return saved }
         guard await claim(name, by: moduleID) else {
-            try? FileManager.default.removeItem(at: file)
+            if made { try? FileManager.default.removeItem(at: file) }
             return .failed
         }
         return saved
@@ -697,7 +712,8 @@ final class AnimatedArtworkService {
         return value.isEmpty ? nil : String(value)
     }
 
-    nonisolated private static func hasVideoTrack(_ file: URL) -> Bool {
+    nonisolated private static func hasVideoTrack(_ file: URL, in folder: URL) -> Bool {
+        guard AddressCheck.isFile(file, inside: folder) else { return false }
         let asset = AVURLAsset(url: file)
         guard let track = asset.tracks(withMediaType: .video).first,
               ArtworkLimits.isMotionLength(seconds: CMTimeGetSeconds(asset.duration)) else {
@@ -707,7 +723,8 @@ final class AnimatedArtworkService {
         return ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))
     }
 
-    nonisolated private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> CropOutcome {
+    nonisolated private static func crop(_ file: URL, in folder: URL, aspect: CGFloat, output: URL) async -> CropOutcome {
+        guard AddressCheck.isFile(file, inside: folder) else { return .failed }
         let asset = AVURLAsset(url: file)
         guard let track = asset.tracks(withMediaType: .video).first else { return .failed }
         let size = track.naturalSize.applying(track.preferredTransform)
@@ -757,10 +774,9 @@ final class AnimatedArtworkService {
             try? FileManager.default.removeItem(at: staged)
             return .failed
         }
-        if (try? FileManager.default.moveItem(at: staged, to: output)) == nil {
-            try? FileManager.default.removeItem(at: staged)
-        }
-        return FileManager.default.fileExists(atPath: output.path) ? .cropped(output) : .failed
+        let moved = (try? FileManager.default.moveItem(at: staged, to: output)) != nil
+        if !moved { try? FileManager.default.removeItem(at: staged) }
+        return FileManager.default.fileExists(atPath: output.path) ? .cropped(output, made: moved) : .failed
     }
 
     nonisolated private static func pruneCache(in folder: URL) {
