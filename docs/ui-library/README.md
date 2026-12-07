@@ -26,3 +26,6 @@ Stress finding: item menu B (header + grid) cuts its labels at the largest text 
 ## UI Lab round 1 (lab.html): waiting on keeps
 Owner (Dec 7): "I want u to build experimental ui", and removed the names / text size / phone controls from the library page.
 Experiments: record crate, color wall, mood pad, dial player, type to play, listening river, queue deck.
+
+## Notes (Dec 7)
+Owner wants to comment on parts, e.g. "mostly no, but one thing would fit the app now". Both pages load notes.js: a verdict (lab only: Keep it / Take a part / Not this), pins on the exact spot of a phone, and a free note. Notes save on the device and to each artifact's database, collection `notes`, docs `<page>--<item>`; read them with db_list.

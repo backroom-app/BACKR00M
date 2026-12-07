@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UI Lab</title>
-<meta name="claude:search" content="A lab of experimental interfaces for a dark iPhone music app. Seven working prototypes in phone frames: a record crate you flip through, a wall sorted by cover color, a mood pad that builds a queue, a dial player, type-to-play, a listening history river and a swipeable queue deck. Mark the ones to keep and copy the picks.">
+<meta name="claude:search" content="A lab of experimental interfaces for a dark iPhone music app. Seven working prototypes in phone frames: a record crate you flip through, a wall sorted by cover color, a mood pad that builds a queue, a dial player, type-to-play, a listening history river and a swipeable queue deck. Under each one, give a verdict, pin notes to the exact part you mean, and type what you think.">
 <style>
 /* VOICE: a lab bench: each experiment runs live, plainly labeled.
    IDEA: a row of prototype phones on a dark bench, each one a different way to hold music.
@@ -26,11 +26,11 @@ main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .x.on{border-color:#fff;box-shadow:0 0 0 1px #fff}
 .xh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 4px}
 .xh h2{font-size:17px;margin:0}
-.keep{min-height:36px;border:0;border-radius:99px;padding:0 14px;background:var(--s2);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-.on .keep{background:#fff;color:#000}
+._k{min-height:36px;border:0;border-radius:99px;padding:0 14px;background:var(--s2);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.on ._k{background:#fff;color:#000}
 .x>p{color:var(--sub);font-size:13px;line-height:1.35;margin:2px 4px 8px;min-height:3.9em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ph{width:100%;max-width:340px;height:600px;margin:0 auto;background:#000;border-radius:28px;outline:1px solid #262626;overflow:hidden;position:relative;display:flex;flex-direction:column}
-.how{color:var(--sub);font-size:13px;margin:10px 4px 0}
+.x>p.how{color:var(--sub);font-size:13px;margin:8px 4px 0;min-height:0;display:block}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .art{border-radius:8px;flex:none}
 .f{white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
@@ -99,14 +99,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 .bar button:disabled{opacity:.35}
 @media(prefers-reduced-motion:reduce){.vinyl.spin{animation:none}.card{transition:none}}
 </style>
+<script src="notes.js"></script>
 </head>
 <body>
 <div class="wrap">
   <h1>UI Lab</h1>
-  <p class="lede">Seven new ways to use your music. They're not tweaks of Apple Music's layout. Each phone works: drag it, type in it, flip it. Tap Keep on the ones worth pushing further. The music in them is sample content.</p>
+  <p class="lede">Seven new ways to use your music. They're not tweaks of Apple Music's layout. Each phone works: drag it, type in it, flip it. Under each phone: say Keep it, Take a part or Not this, tap Point at a part to pin the exact spot you mean, and type what you think. The music in them is sample content.</p>
   <main id="m"></main>
 </div>
-<div class="bar"><div class="wrap"><p id="kept">Nothing kept yet.</p><button id="copy" type="button" disabled>Copy picks</button></div></div>
+<div class="bar"><div class="wrap"><p><span id="kept">No notes yet.</span> <span id="nst" class="mut"></span></p><button id="copy" type="button" disabled>Copy notes</button></div></div>
 <script>
 {
 // sample catalog
@@ -130,7 +131,7 @@ const X=[
 {id:'deck',n:'Queue deck',d:'Up Next as a deck of cards. Swipe right to play now, left to skip, up to favorite. The queue becomes something you hold.',how:'Swipe the top card. Undo brings it back.'}
 ];
 const m=document.getElementById('m');
-m.innerHTML=X.map(x=>`<section class="x" id="${x.id}"><div class="xh"><h2>${x.n}</h2><button class="keep" type="button" data-k="${x.id}" aria-pressed="false">Keep</button></div><p>${x.d}</p><div class="fit"><div class="ph" id="p-${x.id}"></div></div><p class="how">${x.how}</p></section>`).join('');
+m.innerHTML=X.map(x=>`<section class="x" id="${x.id}"><div class="xh"><h2>${x.n}</h2></div><p>${x.d}</p><div class="fit"><div class="ph" id="p-${x.id}"></div></div><p class="how">${x.how}</p><div class="ns" id="n-${x.id}"></div></section>`).join('');
 const P=id=>document.getElementById('p-'+id);
 
 // 1 crate
@@ -238,13 +239,8 @@ const P=id=>document.getElementById('p-'+id);
 const fits=[...document.querySelectorAll('.fit')];
 const fit=()=>{const w=fits[0].clientWidth,sc=Math.min(1,w/340,Math.max(.5,(innerHeight-300)/600));for(const f of fits){f.style.setProperty('--s',sc);f.style.height=600*sc+'px'}};
 const fro=new ResizeObserver(fit);fro.observe(fits[0]);addEventListener('resize',fit);fit();
-// keep
-const kept=new Set(),out=document.getElementById('kept'),cp=document.getElementById('copy');
-const txt=()=>'UI Lab keeps: '+X.filter(x=>kept.has(x.id)).map(x=>x.n).join(', ');
-m.addEventListener('click',e=>{const b=e.target.closest('.keep');if(!b)return;const k=b.dataset.k;kept.has(k)?kept.delete(k):kept.add(k);
- b.setAttribute('aria-pressed',kept.has(k));b.textContent=kept.has(k)?'Kept':'Keep';b.closest('.x').classList.toggle('on',kept.has(k));
- out.textContent=kept.size?txt():'Nothing kept yet.';cp.disabled=!kept.size;cp.textContent='Copy picks'});
-cp.onclick=async()=>{try{await navigator.clipboard.writeText(txt());cp.textContent='Copied'}catch(e){cp.textContent='Select the text to the left'}};
+// notes
+UINotes({page:'lab',title:'UI Lab',items:X.map(x=>({id:x.id,name:x.n})),slot:id=>document.getElementById('n-'+id),area:id=>P(id),card:id=>document.getElementById(id),out:document.getElementById('kept'),copy:document.getElementById('copy'),status:document.getElementById('nst')});
 }
 </script>
 </body>
