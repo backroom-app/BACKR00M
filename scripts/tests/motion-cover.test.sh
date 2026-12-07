@@ -76,6 +76,13 @@ missed=$(body recentlyMissed $motion)
 need "$missed" 'ArtworkLimits.motionMissSeconds' "a missing motion cover is remembered for no set time"
 need "$missed" 'await refusals.restore(key)' "a refusal saved in an earlier launch is not read back"
 need "$(cat $motion)" 'isFresh: { _, age in age < ArtworkLimits.motionRefusalSeconds }' "a motion cover refused for its size is remembered for no set time"
+shared=$(body sharedSave $motion)
+need "$shared" 'if let job = running[name] { return job }' "a second download of the same motion cover starts while the first one runs"
+need "$shared" 'running[name] = job' "a running motion cover download is not shared with a second caller"
+need "$shared" 'saving.withLock' "the running motion cover downloads are not kept in Locked"
+need "$shared" 'await localizeVideo(remote, aspect: aspect, name: name)' "the shared motion cover download does not save the cover"
+need "$resolved" 'await Self.sharedSave(remote, aspect: aspect, name: name)' "the lock screen and Now Playing download the same motion cover twice at once"
+[[ $(grep -c 'localizeVideo(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover is saved outside sharedSave, so two callers can download the same cover at once"; fail=1 }
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
