@@ -38,8 +38,8 @@ actor LastFMClient {
     }
 
     nonisolated static func storedAPIKey() -> String? {
-        let value = UserDefaults.standard.string(forKey: LastFMSettings.Keys.apiKey)
-        return trimmed(value)
+        trimmed(KeychainStore.migrateFromDefaults(key: LastFMSettings.Keys.apiKey,
+                                                  account: LastFMSettings.Keys.apiKey))
     }
 
     nonisolated static func storedAPISecret() -> String? {
@@ -55,8 +55,9 @@ actor LastFMClient {
         let key = KeychainStore.read(account: Secret.sessionKey)
             ?? KeychainStore.migrateFromDefaults(key: Secret.sessionKey,
                                                  account: Secret.sessionKey)
-        guard !key.isEmpty,
-              let name = UserDefaults.standard.string(forKey: Secret.sessionName) else { return nil }
+        guard !key.isEmpty else { return nil }
+        let name = KeychainStore.migrateFromDefaults(key: Secret.sessionName, account: Secret.sessionName)
+        guard !name.isEmpty else { return nil }
         return Session(username: name, key: key)
     }
 
@@ -72,13 +73,13 @@ actor LastFMClient {
         }
         let session = Session(username: name, key: key)
         KeychainStore.save(session.key, account: Secret.sessionKey)
-        UserDefaults.standard.set(session.username, forKey: Secret.sessionName)
+        KeychainStore.save(session.username, account: Secret.sessionName)
         return session
     }
 
     func signOut() {
         KeychainStore.delete(account: Secret.sessionKey)
-        UserDefaults.standard.removeObject(forKey: Secret.sessionName)
+        KeychainStore.delete(account: Secret.sessionName)
     }
 
 
