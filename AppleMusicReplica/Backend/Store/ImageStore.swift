@@ -276,7 +276,7 @@ final class ImageStore: Sendable {
 extension ImageStore {
     static func decode(_ data: Data, maxPixel: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil), isWithinCeiling(source) else { return nil }
-        return thumbnail(source, maxPixel: maxPixel) ?? UIImage(data: data)
+        return thumbnail(source, maxPixel: maxPixel)
     }
 
     static func decodeFile(atPath path: String, maxPixel: Int) -> UIImage? {
@@ -302,6 +302,11 @@ extension ImageStore {
     static func canDecode(_ data: Data) -> Bool {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
         return isWithinCeiling(source)
+    }
+
+    static func savableCover(_ data: Data?) -> Data? {
+        guard let data, data.count <= ArtworkLimits.stillBytes, canDecode(data) else { return nil }
+        return data
     }
 
     static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {

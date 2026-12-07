@@ -1,0 +1,6 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T05:34:37Z
+head: cee8f55d0168572525432c1a044e3baa6c657e63
+exit: 1
+failure:
+FAIL ImageStore decodes a cover at full size (up to about 200 MB) when the small decode fails

@@ -1,0 +1,15 @@
+test: scripts/tests/ranged-download-size.test.sh
+time: 2026-12-07T05:37:03Z
+head: ea584783364fb2c13ebc95835c0d23b5a2e90c33
+exit: 1
+failure:
+FAIL a gated song download trusts the server's size, with no byte limit and no free-space check
+FAIL a gated song download writes or fetches pieces before checking the server's size
+FAIL a gated song download too big for the free space does not say the phone is out of space
+FAIL a song one byte over the byte limit is refused: got fits, expected tooBig
+FAIL a song over the byte limit is refused even with room for it: got fits, expected tooBig
+FAIL a server claiming an endless file is refused: got fits, expected tooBig
+FAIL a song bigger than the free space is refused as out of space: got fits, expected noRoom
+FAIL a song one byte over the free space is refused as out of space: got fits, expected noRoom
+FAIL a song over both limits on a full phone is refused as out of space, like other song downloads: got fits, expected noRoom
+FAIL any song is refused as out of space on a full phone: got fits, expected noRoom

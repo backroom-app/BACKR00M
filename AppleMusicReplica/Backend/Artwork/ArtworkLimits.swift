@@ -8,6 +8,7 @@ enum ArtworkLimits {
     static let longestSide = 12_000
     static let lockScreenPixels = 1560
     static let coverFetchesAtOnce = 4
+    static let coverTimeout: TimeInterval = 20
     static let motionVariantSide = 1200
 
     static func canDecode(width: Int?, height: Int?) -> Bool {
@@ -86,9 +87,10 @@ enum ArtworkLimits {
             return true
         }
 
-        mutating func finish(failed: Bool) -> Outcome {
+        mutating func finish(failed: Bool, cancelled: Bool = false, timedOut: Bool = false) -> Outcome {
             defer { data = Data() }
             if let ending { return ending }
+            if cancelled || timedOut { return .refused }
             if failed { return .failed }
             return started ? .data(data) : .refused
         }
