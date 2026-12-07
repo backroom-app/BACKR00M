@@ -55,13 +55,21 @@ final class ModuleEngine {
 
     private init() {}
 
+    nonisolated private static let scriptLog = Logger(subsystem: "backroom", category: "Modules")
+
+    private static func logName(of runtime: ModuleRuntime?) -> String {
+        guard let storage = runtime?.prefix else { return "loading" }
+        return String(storage.prefix(while: { $0 != "@" }))
+    }
+
     private func makeContext(namespace: ModuleRuntime) -> JSContext {
         let context = JSContext()!
         context.name = "8SPINE Module Engine"
         context.exceptionHandler = { [weak namespace] _, exception in
             let message = exception?.toString() ?? "unknown JS error"
             namespace?.lastException = message
-            os_log(.error, "[Modules] JS exception: %{public}@", message)
+            let name = Self.logName(of: namespace)
+            Self.scriptLog.error("JS exception in \(name, privacy: .public): \(message, privacy: .private)")
         }
         installHostBridges(in: context, namespace: namespace)
         return context
@@ -70,8 +78,9 @@ final class ModuleEngine {
     private func installHostBridges(in context: JSContext, namespace: ModuleRuntime) {
         let ownContext = WeakContextBox(context)
         let session = namespace.session
-        let log: @convention(block) (String) -> Void = { message in
-            os_log("[Modules] %{public}@", message)
+        let log: @convention(block) (String) -> Void = { [weak namespace] message in
+            let name = Self.logName(of: namespace)
+            Self.scriptLog.log("\(name, privacy: .public): \(message, privacy: .private)")
         }
         context.setObject(log, forKeyedSubscript: "__nativeLog" as NSString)
 

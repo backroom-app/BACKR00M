@@ -23,8 +23,8 @@ extension ModuleRegistry {
                         guard !hits.isEmpty else { return (index, nil, true) }
                         return (index, ModuleSearchSection(moduleID: module.moduleID, name: module.name, hits: hits), true)
                     } catch {
-                        os_log(.error, "[Modules] search failed for %{public}@: %{public}@",
-                               module.moduleID, error.localizedDescription)
+                        os_log(.error, "[Modules] search failed for %{public}@: %{public}@ %{private}@",
+                               module.moduleID, SafeLog.error(error), error.localizedDescription)
                         return (index, nil, false)
                     }
                 }

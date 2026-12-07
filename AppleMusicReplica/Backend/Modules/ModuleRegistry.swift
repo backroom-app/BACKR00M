@@ -98,8 +98,8 @@ final class ModuleRegistry: ObservableObject {
                 }
                 installed.append(engine.activate(prepared))
             } catch {
-                os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@",
-                       record.url, error.localizedDescription)
+                os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@ %{private}@",
+                       record.moduleID, SafeLog.error(error), error.localizedDescription)
                 failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
                                            reason: error.localizedDescription))
             }
@@ -193,8 +193,8 @@ final class ModuleRegistry: ObservableObject {
         } catch ModuleError.methodMissing {
             return nil
         } catch {
-            os_log(.error, "[Modules] %{public}@ %{public}@ failed: %{public}@",
-                   module.moduleID, method, error.localizedDescription)
+            os_log(.error, "[Modules] %{public}@ %{public}@ failed: %{public}@ %{private}@",
+                   module.moduleID, method, SafeLog.error(error), error.localizedDescription)
             throw error
         }
     }
@@ -350,7 +350,7 @@ final class ModuleRegistry: ObservableObject {
         }
         let result = try await engine.streamURL(moduleID: moduleID, trackID: trackID)
         if let bitrate = result.bitrate {
-            os_log(.info, "[Stream] %{public}@ %{public}@ → %d bps (%{public}@)",
+            os_log(.info, "[Stream] %{public}@ %{private}@ → %d bps (%{public}@)",
                    moduleID, trackID, bitrate, result.declaredQuality ?? "-")
         }
         let playable = await wholeFileURL(result.streamURL, moduleID: moduleID, trackID: trackID)
@@ -382,7 +382,7 @@ final class ModuleRegistry: ObservableObject {
         }
         if let download = await fallback.value {
             cappedModules.insert(moduleID)
-            os_log(.info, "[Stream] %{public}@ capped by the CDN — falling back to the module's whole-file URL",
+            os_log(.info, "[Stream] %{private}@ capped by the CDN — falling back to the module's whole-file URL",
                    trackID)
             return (download, true)
         }
