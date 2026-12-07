@@ -67,10 +67,12 @@ final class CreateService {
     }
 
     var socialUserID: String?
-    var passAnswer: @MainActor () async throws -> String? = { nil }
-    var claimAnswer: @MainActor (String) async throws -> String? = { _ in nil }
+    var passAnswer: @MainActor (String?) async throws -> String? = { _ in nil }
+    var claimAnswer: @MainActor (String, String?) async throws -> String? = { _, _ in nil }
     var passAsked = 0
     var claimAsked: [String] = []
+    var passNonces: [String] = []
+    var claimNonces: [String] = []
 
     var calls: String? {
         ProcessInfo.processInfo.environment["LANTERN_CALLS"]
@@ -82,15 +84,17 @@ final class CreateService {
         FileManager.default.createFile(atPath: calls, contents: Data((old + line + "\n").utf8))
     }
 
-    func lanternPass(device: String) async throws -> String? {
+    func lanternPass(device: String, nonce: String? = nil) async throws -> String? {
         passAsked += 1
+        if let nonce { passNonces.append(nonce) }
         logged("lantern")
-        return try await passAnswer()
+        return try await passAnswer(nonce)
     }
 
-    func lanternClaim(jws: String, device: String) async throws -> String? {
+    func lanternClaim(jws: String, device: String, nonce: String? = nil) async throws -> String? {
         claimAsked.append(jws)
+        if let nonce { claimNonces.append(nonce) }
         logged("lantern-claim")
-        return try await claimAnswer(jws)
+        return try await claimAnswer(jws, nonce)
     }
 }

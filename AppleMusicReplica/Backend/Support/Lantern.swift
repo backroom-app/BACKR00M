@@ -18,6 +18,7 @@ enum Lantern {
         let features: Set<String>
         let issued: TimeInterval
         let expires: TimeInterval
+        let nonce: String?
     }
 
     struct Mark: Equatable {
@@ -98,13 +99,26 @@ enum Lantern {
         let f: [String]
         let iat: Int64
         let exp: Int64
+        let n: String?
     }
 
     static func pass(from payload: Data) -> Pass? {
         guard let body = try? JSONDecoder().decode(Body.self, from: payload), body.v == 1 else { return nil }
         let issued = TimeInterval(body.iat), expires = TimeInterval(body.exp)
         guard expires > issued, expires - issued <= longestLife else { return nil }
-        return Pass(user: body.sub, device: body.dev, features: Set(body.f), issued: issued, expires: expires)
+        return Pass(user: body.sub, device: body.dev, features: Set(body.f), issued: issued, expires: expires, nonce: body.n)
+    }
+
+    static func freshNonce() -> String {
+        var random = SystemRandomNumberGenerator()
+        return padless(Data((0..<16).map { _ in UInt8.random(in: .min ... .max, using: &random) }))
+    }
+
+    static func padless(_ data: Data) -> String {
+        data.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
     }
 
     static func deviceHash(_ installID: Data) -> String {
