@@ -83,13 +83,13 @@ extension Lantern {
         waiting.remove(transaction.id)
         guard asked || !refusedLately(transaction.originalID, for: user) else { return false }
         endQuiet()
-        let nonce = freshNonce()
+        let ask = Ask()
         claimsSent += 1
         claimsOpen += 1
         defer { claimsOpen -= 1 }
         do {
-            let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device, nonce: nonce)
-            keep(reply, for: user, sent: nonce)
+            let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device, nonce: ask.nonce)
+            keep(reply, for: user, asked: ask)
             await transaction.finish()
             return reply != nil
         } catch let refusal as CreateService.APIError where refusal.status == 409 {

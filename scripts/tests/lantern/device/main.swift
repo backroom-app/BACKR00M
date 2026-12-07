@@ -105,9 +105,9 @@ final class Phone {
 
     @discardableResult
     func served(for owner: String? = nil, iat: TimeInterval) -> String {
-        let nonce = Lantern.freshNonce()
-        let token = pass(for: owner, iat: iat, nonce: nonce)
-        Lantern.keep(token, for: owner ?? user, sent: nonce)
+        let ask = Lantern.Ask()
+        let token = pass(for: owner, iat: iat, nonce: ask.nonce)
+        Lantern.keep(token, for: owner ?? user, asked: ask)
         return token
     }
 
@@ -361,6 +361,36 @@ final class Phone {
         expect(CreateService.shared.passAsked == 1, "harvest day \(day): the launch after a restart asks the server")
         expect(heldPass == taken, "harvest day \(day): a harvested pass newer than any seen is kept, but only raises the last time seen")
         expect(!open, "harvest day \(day): a pass fetched while paying (\(kind)) and handed back after a restart gives no extras")
+    }
+
+    func lateReply() async {
+        CreateService.shared.socialUserID = user
+        let asked = realPass + 86400 + 120
+        TestClock.set(wall: asked, uptime: 60 + 86400 + 120)
+        var issued: TimeInterval = 0
+        CreateService.shared.passAnswer = { nonce in
+            issued = TestClock.wall
+            let token = self.pass(iat: issued, nonce: nonce)
+            TestClock.set(wall: TestClock.wall + 60, uptime: TestClock.uptime + 5 * 86400 + 60)
+            return token
+        }
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1, "a pass a day old is renewed")
+        expect(heldPass != nil && markTime >= issued + 4 * 86400,
+               "a reply carrying the nonce but held back 5 days (the clock set back meanwhile) does not set the last time seen back")
+        expect(!allowed, "a reply delivered 5 days of running time after its request is not fresh: no extras with the clock set back")
+    }
+
+    func slowReply() async {
+        CreateService.shared.socialUserID = user
+        TestClock.set(wall: realPass + 7200, uptime: 100)
+        CreateService.shared.passAnswer = { nonce in
+            let token = self.pass(iat: TestClock.wall, nonce: nonce)
+            TestClock.pass(50)
+            return token
+        }
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && allowed, "after a restart, a reply carrying the nonce 50 s after its request is fresh")
     }
 
     func freeAhead() async {
@@ -741,6 +771,10 @@ case "harvest-plain":
     await phone.harvested(day: day, nonce: false)
 case "harvest-other":
     await phone.harvested(day: day, nonce: true)
+case "late-reply":
+    await phone.lateReply()
+case "slow-reply":
+    await phone.slowReply()
 case "clock-back":
     await phone.clockBack()
 case "clock-ahead":
