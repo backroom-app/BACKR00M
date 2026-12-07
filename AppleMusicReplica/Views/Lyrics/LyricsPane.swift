@@ -31,16 +31,7 @@ struct LyricsPane: View {
         LyricsOffsetTip()
         LyricsAttachTip()
     }
-    // FIX(lyrics-clock): must OBSERVE the clock, not just hold it. As a
-    // plain `let` the pane never subscribed to the 0.2s tick, so activeIndex
-    // (and the per-word fill) only recomputed when something else happened
-    // to re-render the pane — the white highlight froze on stale lines
-    // ("active lyrics don't always update"). Only the pane subscribes: the
-    // header, pills and lists above must NOT re-render 5x a second (that's
-    // the whole point of PlaybackClock being its own ObservableObject).
-    // (Not `private`: the memberwise init must stay callable with `clock:`
-    // from QueueHeaderOverlay — and the struct itself is file-private.)
-    @ObservedObject var clock: PlaybackClock
+    let clock: PlaybackClock
     let onSeek: (TimeInterval) -> Void
     /// Reports scroll edges so the parent's fade mask matches this pane's list.
     let onEdges: (Bool, Bool) -> Void
@@ -67,10 +58,8 @@ struct LyricsPane: View {
     @State private var showAttachLyrics = false
     @State private var showOffsetPopover = false
     @State private var timingOffset: TimeInterval = 0
-    /// 20 Hz mirror of the playback clock for lyric flips (see onReceive).
     @State private var lyricNow: TimeInterval = 0
     @ObservedObject private var lyricsAvailability = LyricsService.availability
-    private let lyricTimer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
     private struct OpenMeaning: Equatable, Identifiable {
         let lineIndex: Int
@@ -84,8 +73,6 @@ struct LyricsPane: View {
     /// whole list rather than stopping at the first line still in the future.
     private var activeIndex: Int? {
         guard let lyrics, lyrics.isSynced else { return nil }
-        // Exact data timings (no lookahead): `lyricNow` ticks at 20 Hz, so
-        // flips land within a frame or two of the providers' timestamps.
         let now = lyricNow
         var best: (index: Int, time: TimeInterval)?
         for (index, line) in lyrics.lines.enumerated() {
@@ -129,14 +116,15 @@ struct LyricsPane: View {
             }
         }
         .task(id: track?.id) { await load() }
-        // 20 Hz lyric clock: the shared playback clock ticks at 5 Hz, which
-        // quantizes every line/word flip to ±0.2 s (the "late" feel). This
-        // mirrors it at 50 ms so flips match the data's exact timings; same
-        // value when paused (no churn), gated to synced sheets only.
-        .onReceive(lyricTimer) { _ in
-            guard lyrics?.isSynced == true else { return }
-            lyricNow = clock.time + timingOffset
-        }
+        .onReceive(clock.$time) { followClock(at: $0) }
+        .onChange(of: timingOffset) { followClock(at: clock.time) }
+        .onChange(of: lyrics?.isSynced, initial: true) { followClock(at: clock.time) }
+    }
+
+    private func followClock(at time: TimeInterval) {
+        guard lyrics?.isSynced == true else { return }
+        let now = time + timingOffset
+        if lyricNow != now { lyricNow = now }
     }
 
     /// Refresh: re-resolve every provider and show the next genuinely
@@ -305,11 +293,12 @@ struct LyricsPane: View {
     private var content: some View {
         if let lyrics, !lyrics.lines.isEmpty {
             ScrollViewReader { proxy in
+                let active = activeIndex
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 0) {
                         let firstMeaning = lyrics.lines.firstIndex { $0.meaning != nil }
                         ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
-                            lyricLine(line, index: index, isActive: index == activeIndex)
+                            lyricLine(line, index: index, isActive: index == active)
                                 .popoverTip(index == firstMeaning ? LyricMeaningTip() : nil, arrowEdge: .top)
                                 .id(index)
                         }
@@ -370,7 +359,7 @@ struct LyricsPane: View {
                 // stayed gray and the view never re-centred. Now every tap
                 // (re)arms: the tapped line renders white immediately (its
                 // time is now), and the next line tick scrolls from it.
-                .onChange(of: activeIndex, initial: true) { _, index in
+                .onChange(of: active, initial: true) { _, index in
                     TouchLog.log("lyrics active line=\(index ?? -1) userScrolling=\(userScrolling)")
                     guard let index, !userScrolling else { return }
                     withAnimation(.easeInOut(duration: 0.35)) {
