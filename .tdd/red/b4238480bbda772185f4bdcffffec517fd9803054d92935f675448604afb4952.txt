@@ -1,0 +1,18 @@
+test: scripts/tests/release-strip.test.sh
+time: 2026-12-07T04:34:55Z
+head: da9c4b72cc8f212f3695fbdb159ff6d203830624
+exit: 1
+failure:
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/7031b318-release-strip/scripts/tests/../release-strip.sh
+FAIL the app's Release build is not fully stripped:
+
+FAIL the test change did not apply: Release without STRIP_STYLE
+FAIL the test change did not apply: Release without post-processing
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/7031b318-release-strip/scripts/tests/../release-strip.sh
+FAIL the test change did not apply: Release without a dSYM
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/7031b318-release-strip/scripts/tests/../release-strip.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/7031b318-release-strip/scripts/tests/../release-strip.sh
+FAIL the test change did not apply: reflection metadata turned off
+FAIL the test change did not apply: project.yml Release without hidden symbols
+FAIL the test change did not apply: project.yml Release without stripping copied frameworks
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/7031b318-release-strip/scripts/tests/../release-strip.sh
