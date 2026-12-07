@@ -11,7 +11,7 @@ never() {
 }
 scan=$(awk '/private func scanOnce\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/MediaLibrary.swift)
 [[ -n $scan ]] || { print -r -- "FAIL MediaLibrary.scanOnce not found"; exit 1 }
-progress=$(print -r -- "$scan" | awk '/scanIncremental \{ batch in/ { on = 1 } on { print } on && /Work\.background/ { exit }')
+progress=$(print -r -- "$scan" | awk '/(scanIncremental|\)) \{ batch in/ { on = 1 } on { print } on && /Work\.background/ { exit }')
 need "$progress" 'growing.pending.append(contentsOf: batch)' "scan progress does not just set each batch aside on the main thread"
 never "$progress" 'DatabaseStore.applyingOverride(' "scan progress applies tag edits to each batch on the main thread"
 never "$progress" 'mergingProgress(' "scan progress re-filters every song already shown on the main thread for each batch of 8"
