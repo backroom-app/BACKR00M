@@ -141,6 +141,11 @@ struct SearchView: View {
             typingPaused = false
             apply(newValue)
         }
+        .onChange(of: catalog.settledQuery) { _, settled in
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let settled, settled == trimmed else { return }
+            searchModules(trimmed, settled: true)
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard edgeHeldGlass == nil, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             keyboardTop = frame.minY
@@ -271,17 +276,25 @@ struct SearchView: View {
         // Native catalog providers run unconditionally — they need no module
         // installed, so Search returns results out of the box.
         catalog.search(trimmed)
+        searchModules(trimmed, settled: catalog.settledQuery == trimmed)
+    }
 
+    private func searchModules(_ trimmed: String, settled: Bool) {
         // Full-length sources are already merged into the one catalog list by
         // SearchService, so they are skipped here — otherwise YouTube Music
         // shows up twice, as its own section and inside the results. This
         // covers every YouTube-shaped module, not just the one being used.
         let sources = modules.searchSources.filter { !modules.isPlaybackSource(moduleID: $0.moduleID) }
-        guard !trimmed.isEmpty, !sources.isEmpty else {
+        guard trimmed.count >= SearchQuery.minimumLength, !sources.isEmpty else {
             _ = SearchSession.moduleRepeat.begin("")
             searchTask?.cancel()
             moduleSections = []
             SearchSession.moduleSections = []
+            moduleSearching = false
+            return
+        }
+        guard settled else {
+            searchTask?.cancel()
             moduleSearching = false
             return
         }
