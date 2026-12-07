@@ -1,0 +1,81 @@
+import { cors, json } from "../_shared/r2.ts";
+import type { Rpc } from "../_shared/lantern.ts";
+
+export const MAX_FILE = 500 * 1024 * 1024;
+const TYPES: Record<string, string> = {
+  "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
+  "audio/wav": "wav", "audio/x-wav": "wav", "audio/flac": "flac", "audio/x-flac": "flac",
+  "audio/aac": "aac", "audio/aiff": "aiff",
+};
+const GB = 1073741824;
+
+export type TrackRow = {
+  id: string;
+  drop_id: string;
+  owner: string;
+  title: string;
+  artist_text: string | null;
+  r2_key: string;
+  mime: string;
+  bytes: number;
+};
+
+export type DbError = { code?: string; message?: string };
+
+export type SignUploadDeps = {
+  user: () => Promise<{ id: string } | null>;
+  ownsDrop: (dropId: string) => Promise<boolean>;
+  sweepStale: (owner: string) => Promise<void>;
+  rpc: Rpc;
+  insertTrack: (row: TrackRow) => Promise<DbError | null>;
+  presign: (key: string, bytes: number) => Promise<string>;
+  newId: () => string;
+};
+
+export async function handle(req: Request, deps: SignUploadDeps): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "POST only" }, 405);
+
+  const user = await deps.user();
+  if (!user) return json({ error: "sign in first" }, 401);
+
+  let body: { drop_id?: string; title?: string; artist_text?: string; mime?: string; bytes?: number };
+  try { body = await req.json(); } catch { return json({ error: "bad JSON" }, 400); }
+  const { drop_id, title, artist_text, mime, bytes } = body ?? {};
+  const ext = mime && Object.hasOwn(TYPES, mime) ? TYPES[mime] : undefined;
+  if (!drop_id || !title || !mime || !ext || typeof bytes !== "number" || !Number.isSafeInteger(bytes) || bytes <= 0) return json({ error: "drop_id, title, a supported audio mime and bytes are required" }, 400);
+  if (bytes > MAX_FILE) return json({ error: "file too large (500 MB max)" }, 413);
+
+  if (!(await deps.ownsDrop(drop_id))) return json({ error: "drop not found" }, 404);
+
+  await deps.sweepStale(user.id);
+
+  const used = await deps.rpc("user_bytes", { p_user: user.id });
+  if (used.error) {
+    console.error("user_bytes failed", used.error.code ?? "");
+    return json({ error: "could not start upload" }, 500);
+  }
+  const limit = await deps.rpc("storage_limit", { p_user: user.id });
+  if (limit.error) {
+    console.error("storage_limit failed", limit.error.code ?? "");
+    return json({ error: "could not start upload" }, 500);
+  }
+  const full = () => json({ error: `storage quota reached (${Math.round(Number(limit.data) / GB)} GB)` }, 413);
+  if (Number(used.data ?? 0) + bytes > Number(limit.data)) return full();
+
+  const trackId = deps.newId();
+  const key = `u/${user.id}/${drop_id}/${trackId}/v1.${ext}`;
+  const error = await deps.insertTrack({
+    id: trackId, drop_id, owner: user.id, title, artist_text: artist_text ?? null, r2_key: key, mime, bytes,
+  });
+  if (error) {
+    console.error("track insert failed", error.code ?? "");
+    if (error.code === "23514" && (error.message ?? "").includes("storage quota")) return full();
+    if (error.code === "23514" && (error.message ?? "").includes("being deleted")) {
+      return json({ error: "this account is being deleted" }, 409);
+    }
+    return json({ error: "could not start upload" }, 400);
+  }
+
+  return json({ track_id: trackId, upload_url: await deps.presign(key, bytes) });
+}
