@@ -51,16 +51,19 @@ Later the same day:
 - **Profile card** (`20261207121200`). Signed-in users can read only the public card of other profiles (id, handle, name, avatar key, profile song, favorites), not school or sign-up time, and can change only handle, name, profile song and favorites. School is set only through `set_school` (once every 30 days), and a new member of a school sees only weeks that start after joining. New server functions are callable by nobody until a migration grants them (Postgres used to let anyone call a new function), and leftover sequence rights and grants with no row rule behind them are gone.
 - **Exposure guard.** `supabase/tests/no_data_exposure.sql` fails if any table loses row level security, anon gets any right, a grant has no row rule, a rule ignores the caller, a new SECURITY DEFINER function is callable by users without review, a server-only table becomes writable, or a profile column joins the public card. It also seeds a row in every table and checks a stranger sees none of them. 16 sample bad migrations each make it fail.
 - **Pro** (`20261207121300_lantern.sql`, see "Pro" below).
+- **Free storage only for real accounts** (`20261207121400`). The free 1 GB goes only to an account whose email is confirmed and that is not anonymous; paid and granted plans keep their storage. This matters once "Confirm email" is on.
 
 ### Edge Functions and Worker
 
 - **sign-upload.** Accepts only the audio types in its list (an object-key lookup no longer matches `toString` and the like). It maps the database's quota and account-deletion refusals to 413 and 409.
+- **sign-upload and finish-upload.** Refuse an unconfirmed or anonymous account with 403 "confirm your email first" before any other work. Their steps moved into `handler.ts` with Deno tests.
 - **delete-account.** Calls `begin_account_delete` first and answers 409 "try again in 15 minutes" while an upload may still land.
 - **stripe-webhook.**
   - Rejects signatures older than 5 minutes.
   - Records a sale only when `payment_status` is `paid`.
   - Handles `checkout.session.async_payment_succeeded`.
-  - Its rules moved to `events.ts` with Deno tests.
+  - Its rules moved to `events.ts` and its steps to `handler.ts`, with Deno tests.
+  - Anyone can call it (Stripe sends no Supabase sign-in), so a call with no secret set, no signature header or a stale signature time is refused before the body is read, a body over 1 MB is refused with 413, and the signature is checked over the bytes as sent.
 - **sign-play.** An unreadable share-link expiry counts as expired.
 - **Weekly recap Worker.** Never follows a redirect with the service key, and fails on a reply that is not a number.
 - **Gate.** Every function is type-checked and the Deno tests run (`scripts/tests/edge-functions.test.sh`; skipped without Deno).
@@ -146,8 +149,8 @@ Pro is decided on the server and proven to the phone with a signed pass, so edit
 These need a setting, a decision or the live backend, so the session did not do them:
 
 1. **Apply the backend changes**, after the Mac gate passes:
-   - the 19 migrations from `20261206220100` on, in order (the last two: profile card and Pro);
-   - deploy `sign-upload`, `delete-account`, `stripe-webhook`, `sign-play`, `lantern`, `lantern-claim` and `apple-notifications` (`apple-notifications` with JWT checking off, because Apple sends no user token);
+   - the 20 migrations from `20261206220100` on, in order (the last three: profile card, Pro, and free storage only for confirmed accounts);
+   - deploy `sign-upload`, `finish-upload`, `delete-account`, `stripe-webhook`, `sign-play`, `lantern`, `lantern-claim` and `apple-notifications` (`apple-notifications` with JWT checking off, because Apple sends no user token);
    - redeploy the weekly-recap Worker.
 2. **Pro setup** (once the paid Apple account exists):
    - run `scripts/lantern-key.sh` once: it makes the pass key, sets the private half as a Supabase secret and writes the public half into the app and the server; then deploy `lantern` and `lantern-claim`;
@@ -158,6 +161,9 @@ These need a setting, a decision or the live backend, so the session did not do 
 3. **Stripe dashboard.** Add `checkout.session.async_payment_succeeded` to the webhook's events.
 4. **Supabase Auth settings.**
    - Turn on "Confirm email" (already in TODO).
+   - Email quota: sign-up, code and reset mails come out of one project-wide allowance that anyone can spend. Use your own email sender (custom SMTP) with its own limit. A CAPTCHA (Cloudflare Turnstile) would stop scripted sign-ups, but the app has to send a CAPTCHA token first (not built); turning it on before that breaks sign-in.
+   - Email code length: raise it from 6 to 8-10 digits and shorten how long a code lasts, only after the build that accepts longer codes is on phones (older builds cut codes to 6).
+   - Spend cap: keep Supabase's spend cap on, or set usage alerts. `sign-play` and `stripe-webhook` must answer callers with no sign-in, and Edge Functions have no built-in rate limit, so a flood of calls uses up the project's function allowance.
    - Check the redirect allowlist.
    - Plan the switch of email links to PKCE: today the tokens arrive in the `backroom://` link, and any app that claims the scheme could read them.
 5. **Exposed schemas.** `social_private` should stay out of the API's exposed schemas. Its helpers take any user id and answer yes or no, but signed-in users no longer have USAGE on the schema (migration `20261207121100`), so they cannot call them by name even if it were exposed; the row rules still use them.
