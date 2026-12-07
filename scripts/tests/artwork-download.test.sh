@@ -32,7 +32,7 @@ never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the 
 download=$app/Backend/Artwork/ArtworkDownload.swift
 facts=$app/Backend/Search/AlbumFactsStore.swift
 saved=$(body downloadCover $facts)
-need "$saved" 'let data = ImageStore.savableCover(await ArtworkStore.fetchRemoteArtwork(from: remote))' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check"
+need "$saved" 'let data = await ArtworkStore.fetchRemoteArtwork(from: remote)' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
 never "$saved" 'UIImage(data:' "AlbumFactsStore checks a downloaded album cover with a full-size decode"
 never "$(cat $facts)" 'maxCoverBytes' "AlbumFactsStore keeps its own cover byte limit next to ArtworkLimits"
 logo=$(body fetchPNG $app/Backend/Search/SearchProvider.swift)
