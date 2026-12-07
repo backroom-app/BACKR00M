@@ -38,7 +38,13 @@ final class PlaybackCoordinator: ObservableObject {
         case endOfCurrentTrack
     }
     @Published private(set) var sleepTimerMode: SleepTimerMode = .off
-    @Published private(set) var sleepTimerRemainingSeconds: TimeInterval? = nil
+    var sleepTimerRemainingSeconds: TimeInterval? {
+        switch sleepTimerMode {
+        case .off: return nil
+        case .untilDate(let end): return max(0, end.timeIntervalSinceNow)
+        case .endOfCurrentTrack: return duration > 0 ? max(0, duration - currentTime) : nil
+        }
+    }
     private var sleepFadeStartedAt: Date?
     private static let sleepFadeLength: TimeInterval = 5
 
@@ -1034,12 +1040,10 @@ final class PlaybackCoordinator: ObservableObject {
         endSleepTimer()
         guard let minutes, minutes > 0 else { return }
         sleepTimerMode = .untilDate(Date().addingTimeInterval(TimeInterval(minutes * 60)))
-        sleepTimerRemainingSeconds = TimeInterval(minutes * 60)
     }
 
     private func endSleepTimer() {
         sleepTimerMode = .off
-        sleepTimerRemainingSeconds = nil
         sleepFadeStartedAt = nil
         if overlap == nil {
             avPlayer?.volume = SystemVolume.playerVolume(for: volume)
@@ -1053,7 +1057,6 @@ final class PlaybackCoordinator: ObservableObject {
         switch PlaybackRules.sleepEnding(songRemaining: songRemaining) {
         case .stopAtSongEnd:
             sleepTimerMode = .endOfCurrentTrack
-            sleepTimerRemainingSeconds = songRemaining
         case .fadeNow:
             sleepFadeStartedAt = Date()
         }
@@ -1218,7 +1221,8 @@ final class PlaybackCoordinator: ObservableObject {
         }
 
         guard player.currentItem?.status != .failed else { return }
-        clock.time = player.currentTime().seconds
+        let playhead = player.currentTime().seconds
+        if isPlaying || playhead != clock.time { clock.time = playhead }
         if isPlaying {
             updateNowPlayingInfo(rate: player.rate)
         }
@@ -1232,13 +1236,10 @@ final class PlaybackCoordinator: ObservableObject {
         }
 
         switch sleepTimerMode {
-        case .off:
+        case .off, .endOfCurrentTrack:
             break
-        case .endOfCurrentTrack:
-            sleepTimerRemainingSeconds = max(0, duration - currentTime)
         case .untilDate(let target):
             let rem = target.timeIntervalSinceNow
-            sleepTimerRemainingSeconds = max(0, rem)
             if let started = sleepFadeStartedAt {
                 continueSleepFade(since: started)
             } else if rem <= 0 {
