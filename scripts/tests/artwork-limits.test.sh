@@ -1,0 +1,54 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+app=$PWD/AppleMusicReplica
+fail=0
+body() {
+  [[ -f $2 ]] || return 0
+  awk -v name="$1" '
+    $0 ~ "func " name "\\(" { copying = 1 }
+    copying { print }
+    copying && /^    }$/ { exit }
+  ' $2
+}
+need() {
+  print -r -- "$1" | grep -qF -- "$2" || { print -r -- "FAIL $3"; fail=1 }
+}
+store=$app/Backend/Artwork/LyricVideoStore.swift
+renderer=$app/Backend/Artwork/LyricVideoRenderer.swift
+images=$app/Backend/Store/ImageStore.swift
+download=$app/Backend/Artwork/ArtworkDownload.swift
+cover=$(body coverFile $store)
+need "$cover" 'ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)' "LyricVideoStore.coverFile downloads a cover with no byte limit"
+need "$cover" 'ImageStore.decode($0, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoStore.coverFile decodes a downloaded cover at full pixel size"
+need "$cover" 'ImageStore.decodeFile(atPath: artURL.path, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoStore.coverFile reads a song's own cover file whole"
+need "$cover" 'jpegData(compressionQuality:' "LyricVideoStore.coverFile caches the original bytes instead of the downsized cover"
+need "$cover" 'ArtworkLimits.isLockScreenCover(width: size?.width, height: size?.height)' "LyricVideoStore.coverFile keeps a full-size cached cover from an older build"
+need "$(body stillArtwork $store)" 'ImageStore.decodeFile(atPath: url.path, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoStore.stillArtwork decodes the cached cover at full pixel size"
+need "$(body coverImage $renderer)" 'ImageStore.decodeFile(atPath: url.path, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoRenderer reads a cover file at full pixel size"
+fetched=$(body fetchedCover $renderer)
+need "$fetched" 'ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)' "LyricVideoRenderer downloads a cover with no byte limit"
+need "$fetched" 'ImageStore.decode(data, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoRenderer decodes a downloaded cover at full pixel size"
+full=$(grep -nE 'CGImageSourceCreateImageAtIndex\(|UIImage\(contentsOfFile:|UIImage\(data:|URLSession\.shared\.data\(' $app/Backend/Artwork/Lyric*.swift)
+[[ -z $full ]] || { print -r -- "FAIL the lyric video decodes or downloads a cover outside the bounded path:"; print -r -- "$full"; fail=1 }
+decode=$(body decode $images)
+need "$decode" 'isWithinCeiling(source) else { return nil }' "ImageStore.decode does not refuse a picture over the pixel ceiling"
+checked=$(print -r -- "$decode" | grep -nF 'isWithinCeiling(source)' | head -1 | cut -d: -f1)
+fallback=$(print -r -- "$decode" | grep -nF 'UIImage(data:' | head -1 | cut -d: -f1)
+if [[ -n $fallback && ( -z $checked || $fallback -le $checked ) ]]; then
+  print -r -- "FAIL ImageStore.decode falls back to a full-size decode before checking the picture's size"; fail=1
+fi
+need "$(body decodeFile $images)" 'isWithinCeiling(source) else { return nil }' "ImageStore.decodeFile does not refuse a picture over the pixel ceiling"
+need "$(body isWithinCeiling $images)" 'ArtworkLimits.canDecode(' "ImageStore does not check a picture's size against ArtworkLimits"
+fetch=$(body data $download)
+need "$fetch" 'ArtworkLimits.isWebAddress(request.url)' "ArtworkDownload fetches addresses that are not http or https"
+need "$fetch" 'URLSession.shared.bytes(for: request)' "ArtworkDownload does not stream the answer"
+need "$fetch" 'ArtworkLimits.isGoodAnswer(' "ArtworkDownload reads error pages"
+need "$fetch" 'ArtworkLimits.collect(bytes, limit: limit, expected: response.expectedContentLength)' "ArtworkDownload reads past the byte limit"
+need "$fetch" 'bytes.task.cancel()' "ArtworkDownload keeps downloading an answer it dropped"
+out=$tmpdir/artwork-limits-test
+if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-limits/main.swift >$tmpdir/build.log 2>&1; then
+  echo "FAIL the artwork limits test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
+fi
+SWIFT_BACKTRACE=enable=no "$out" || fail=1
+exit $fail
