@@ -33,6 +33,8 @@ extension Lantern {
     @MainActor private static var deviceID: String?
     @MainActor private static var lastAsked: TimeInterval?
     @MainActor private static var kept = 0
+    @MainActor private static var asking: Task<Void, Never>?
+    @MainActor private static var clockWatch: (any NSObjectProtocol)?
 
     @MainActor
     static func allows(_ feature: Feature) -> Bool {
@@ -46,14 +48,36 @@ extension Lantern {
         let heard = heardThisBoot(mark: mark, boot: boot, booted: booted, id: id)
         let pass = verified(token: token, key: key, user: user, device: device, now: now, mark: mark.at(boot: boot))
         save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot, booted: booted, id: id))
-        guard heard, let pass else { return false }
+        guard heard, let pass else {
+            if pass != nil { askSoon() }
+            return false
+        }
         return pass.features.contains(feature.rawValue)
     }
 
     @MainActor
     static func start() {
         listen()
+        watchClock()
         Task { await refresh() }
+    }
+
+    @MainActor
+    private static func askSoon() {
+        guard asking == nil else { return }
+        if let lastAsked, ProcessInfo.processInfo.systemUptime - lastAsked < askGap { return }
+        asking = Task {
+            await refresh()
+            asking = nil
+        }
+    }
+
+    @MainActor
+    private static func watchClock() {
+        guard clockWatch == nil else { return }
+        clockWatch = NotificationCenter.default.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: nil) { _ in
+            Task { @MainActor in askSoon() }
+        }
     }
 
     @MainActor

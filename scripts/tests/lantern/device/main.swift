@@ -410,19 +410,80 @@ final class Phone {
         }
     }
 
-    func steppedSession() async {
-        CreateService.shared.socialUserID = user
-        online()
-        TestClock.set(wall: realPass + 600, uptime: 660)
-        expect(allowed, "ten minutes into a session the extras are on")
+    func settle() async {
+        for _ in 0..<20 { await Task.yield() }
+    }
+
+    func stepClock(notice: Bool) {
         TestClock.set(wall: TestClock.wall + 2.5, uptime: TestClock.uptime)
+        if notice { NotificationCenter.default.post(name: .NSSystemClockDidChange, object: nil) }
+    }
+
+    func onFor(minutes count: Int) async -> Int {
         var minutes = 0
-        for _ in 0..<60 {
+        for _ in 0..<count {
             TestClock.pass(60)
             if allowed { minutes += 1 }
+            await settle()
         }
-        expect(minutes == 60 && CreateService.shared.passAsked == 0,
-               "with the boot id, network time stepping the clock 2.5 s mid-session costs nothing: on \(minutes)/60 minutes, no call")
+        return minutes
+    }
+
+    func steppedSession(online isOnline: Bool) async {
+        CreateService.shared.socialUserID = user
+        if isOnline { online() } else { offline() }
+        TestClock.set(wall: realPass + 600, uptime: 660)
+        Lantern.start()
+        await settle()
+        expect(allowed && CreateService.shared.passAsked == 0, "ten minutes into a session the extras are on, with no call at launch")
+        stepClock(notice: true)
+        await settle()
+        let net = isOnline ? "online" : "offline"
+        if TestClock.readable {
+            let minutes = await onFor(minutes: 60)
+            expect(minutes == 60 && CreateService.shared.passAsked == 0,
+                   "with the boot id, network time stepping the clock 2.5 s mid-session (\(net)) costs nothing: on \(minutes)/60 minutes, no call")
+            return
+        }
+        guard isOnline else {
+            expect(CreateService.shared.passAsked == 1 && !allowed,
+                   "boot id unreadable, offline: the clock-change notice tries the server once at once, and the extras stay off")
+            let minutes = await onFor(minutes: 10)
+            let tries = CreateService.shared.passAsked
+            expect(minutes == 0 && tries <= 11, "offline, the extras stay off until online, with at most one try per check 30 s apart (\(tries) tries)")
+            online()
+            TestClock.pass(60)
+            expect(!allowed, "back online, a check still answers at once (off) and starts one ask")
+            await settle()
+            expect(CreateService.shared.passAsked == tries + 1 && allowed, "back online, that ask's fresh pass brings the extras back")
+            return
+        }
+        expect(CreateService.shared.passAsked == 1 && allowed,
+               "boot id unreadable: a 2.5 s step mid-session, online: the clock-change notice asks the server at once and its fresh pass brings the extras back")
+        TestClock.pass(60)
+        stepClock(notice: false)
+        expect(!allowed, "boot id unreadable: a step seen first by a check answers at once (off)")
+        await settle()
+        expect(CreateService.shared.passAsked == 2 && allowed, "boot id unreadable: that check starts one ask, and its fresh pass brings the extras back")
+        let minutes = await onFor(minutes: 60)
+        expect(minutes == 60 && CreateService.shared.passAsked == 2,
+               "the rest of the session stays on with no more calls (on \(minutes)/60 minutes, \(CreateService.shared.passAsked) calls)")
+    }
+
+    func backOnline() async {
+        CreateService.shared.socialUserID = user
+        offline()
+        TestClock.restart(wall: realPass + 7200, uptime: 60)
+        Lantern.start()
+        await settle()
+        expect(CreateService.shared.passAsked == 1 && !allowed, "a restart with no network: the launch asks and the extras wait")
+        online()
+        TestClock.pass(60)
+        expect(!allowed, "the network back while the app stays open: a check answers at once and starts one ask")
+        await settle()
+        expect(CreateService.shared.passAsked == 2 && allowed, "the network back while the app stays open: the extras return without a new foreground")
+        _ = await onFor(minutes: 5)
+        expect(CreateService.shared.passAsked == 2, "once the server has answered, checks start no more asks")
     }
 
     func harvested(day: Int, nonce: Bool) async {
@@ -855,8 +916,12 @@ case "aligned-minutes":
     await phone.aligned(day: day, everyMinute: true)
 case "restore-day":
     await phone.aligned(day: day, everyMinute: true, restore: true)
-case "step-session":
-    await phone.steppedSession()
+case "step-online":
+    await phone.steppedSession(online: true)
+case "step-offline":
+    await phone.steppedSession(online: false)
+case "back-online":
+    await phone.backOnline()
 case "harvest-plain":
     await phone.harvested(day: day, nonce: false)
 case "harvest-other":

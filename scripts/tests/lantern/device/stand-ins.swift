@@ -1,5 +1,11 @@
 import Foundation
 
+#if !canImport(Darwin)
+extension Notification.Name {
+    static let NSSystemClockDidChange = Notification.Name("NSSystemClockDidChangeNotification")
+}
+#endif
+
 enum TestClock {
     nonisolated(unsafe) static var wallAt: TimeInterval?
     nonisolated(unsafe) static var uptimeAt: TimeInterval?
