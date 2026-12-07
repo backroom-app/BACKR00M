@@ -29,3 +29,4 @@ Experiments: record crate, color wall, mood pad, dial player, type to play, list
 
 ## Notes (Dec 7)
 Owner wants to comment on parts, e.g. "mostly no, but one thing would fit the app now". Both pages load notes.js: a verdict (lab only: Keep it / Take a part / Not this), pins on the exact spot of a phone, and a free note. Notes save on the device and to each artifact's database, collection `notes`, docs `<page>--<item>`; read them with db_list.
+Delete: every concept has a trash button (both pages). Deleted items hide for good on that device and save to the database with deleted: true; drop them from the next round.
