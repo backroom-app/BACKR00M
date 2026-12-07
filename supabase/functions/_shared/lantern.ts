@@ -1,5 +1,7 @@
 import { adminClient, json, userClient } from "./r2.ts";
+import { LANTERN_PUBLIC_KEY } from "./lantern-pub.ts";
 export { parseObject, readCapped } from "./body.ts";
+export { LANTERN_PUBLIC_KEY };
 
 export const BUNDLE_ID = "backroom.backroom.backroom";
 export const PLACEHOLDER_PUBLIC_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
@@ -45,9 +47,14 @@ export function acceptsSandbox(env: (name: string) => string | undefined): boole
 
 const DEVICE = /^[0-9a-f]{64}$/;
 const USER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const NONCE = /^[A-Za-z0-9_-]{16,43}$/;
 
 export function validDevice(value: unknown): value is string {
   return typeof value === "string" && DEVICE.test(value);
+}
+
+export function validNonce(value: unknown): value is string {
+  return typeof value === "string" && NONCE.test(value);
 }
 
 export function base64url(bytes: Uint8Array): string {
@@ -65,7 +72,7 @@ function fromBase64(text: string): Uint8Array | null {
   }
 }
 
-export type PassPayload = { v: 1; sub: string; dev: string; f: string[]; iat: number; exp: number };
+export type PassPayload = { v: 1; sub: string; dev: string; f: string[]; iat: number; exp: number; n?: string };
 
 export function passPayload(input: {
   sub: string;
@@ -73,25 +80,31 @@ export function passPayload(input: {
   tier: Tier;
   until: string | null;
   now: number;
+  n?: string;
+  sandbox?: boolean;
 }): PassPayload | null {
   if (input.tier !== "pro" && input.tier !== "lifetime") return null;
   const sub = input.sub.toLowerCase();
   if (!USER.test(sub) || !validDevice(input.dev)) return null;
+  if (input.n !== undefined && !validNonce(input.n)) return null;
   const iat = Math.floor(input.now / 1000);
   let exp = iat + PASS_SECONDS;
   if (input.tier === "pro") {
     const end = input.until === null ? NaN : Date.parse(input.until);
     if (!Number.isFinite(end)) return null;
-    exp = Math.min(exp, Math.floor(end / 1000) + GRACE_SECONDS);
+    exp = Math.min(exp, Math.floor(end / 1000) + (input.sandbox === true ? 0 : GRACE_SECONDS));
   }
   if (!(exp > iat)) return null;
-  return { v: 1, sub, dev: input.dev, f: features(input.tier), iat, exp };
+  const payload: PassPayload = { v: 1, sub, dev: input.dev, f: features(input.tier), iat, exp };
+  if (input.n !== undefined) payload.n = input.n;
+  return payload;
 }
 
 export async function signPass(payload: PassPayload, key: CryptoKey): Promise<string> {
-  const bytes = new TextEncoder().encode(
-    JSON.stringify({ v: payload.v, sub: payload.sub, dev: payload.dev, f: payload.f, iat: payload.iat, exp: payload.exp }),
-  );
+  const { v, sub, dev, f, iat, exp, n } = payload;
+  const fields: Record<string, unknown> = { v, sub, dev, f, iat, exp };
+  if (n !== undefined) fields.n = n;
+  const bytes = new TextEncoder().encode(JSON.stringify(fields));
   const signature = new Uint8Array(await crypto.subtle.sign("Ed25519", key, buffer(bytes)));
   return `${base64url(bytes)}.${base64url(signature)}`;
 }
@@ -102,13 +115,12 @@ const PKCS8_ED25519 = [0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2
 
 export type PassKey = { key: CryptoKey } | { problem: string };
 
-export async function passKey(secret: string | undefined, publicKey: string | null): Promise<PassKey> {
+export async function passKey(secret: string | undefined, publicKey: string): Promise<PassKey> {
   if (!secret || secret.trim() === "") return { problem: "LANTERN_SIGNING_KEY is not set" };
-  if (publicKey === null) return { problem: "lantern.pub is missing from the deploy" };
   const pub = fromBase64(publicKey.trim());
-  if (!pub || pub.length !== 32) return { problem: "lantern.pub is not a 32-byte base64 key" };
+  if (!pub || pub.length !== 32) return { problem: "lantern-pub.ts is not a 32-byte base64 key" };
   if (publicKey.trim() === PLACEHOLDER_PUBLIC_KEY || pub.every((b) => b === 0)) {
-    return { problem: "lantern.pub still holds the placeholder; run scripts/lantern-key.sh" };
+    return { problem: "lantern-pub.ts still holds the placeholder; run scripts/lantern-key.sh" };
   }
   const der = fromBase64(secret.trim());
   if (!der || der.length !== 48 || !PKCS8_ED25519.every((b, i) => der[i] === b)) {
@@ -120,7 +132,7 @@ export async function passKey(secret: string | undefined, publicKey: string | nu
     const probe = new TextEncoder().encode("lantern key pair check");
     const signature = await crypto.subtle.sign("Ed25519", key, buffer(probe));
     if (!(await crypto.subtle.verify("Ed25519", check, signature, buffer(probe)))) {
-      return { problem: "LANTERN_SIGNING_KEY does not match lantern.pub" };
+      return { problem: "LANTERN_SIGNING_KEY does not match lantern-pub.ts" };
     }
     return { key };
   } catch {
@@ -140,28 +152,20 @@ export type PassDeps = {
 
 const tooSoon = (error: RpcError) => typeof error.message === "string" && error.message.includes("too soon");
 
+export type PassAsk = { recentAskIsKnown?: boolean; n?: string };
+
 export async function passAnswer(
   deps: PassDeps,
   user: string,
   dev: string,
-  recentAskIsKnown = false,
+  ask: PassAsk = {},
 ): Promise<Response> {
-  const device = await deps.rpc("lantern_device", { p_user: user, p_device: dev });
-  if (device.error) {
-    if (!(recentAskIsKnown && tooSoon(device.error))) {
-      if (tooSoon(device.error)) return json({ error: "too soon" }, 429);
-      console.error("lantern_device failed", device.error.code ?? "");
-      return json({ error: "could not check" }, 500);
-    }
-  } else if (device.data !== true) {
-    return json({ error: "too many devices" }, 409);
-  }
   const state = await deps.rpc("lantern_state", { p_user: user });
   if (state.error) {
     console.error("lantern_state failed", state.error.code ?? "");
     return json({ error: "could not check" }, 500);
   }
-  const row = (Array.isArray(state.data) ? state.data[0] : state.data) as { tier?: unknown; until?: unknown } | null;
+  const row = (Array.isArray(state.data) ? state.data[0] : state.data) as { tier?: unknown; until?: unknown; sandbox?: unknown } | null;
   const tier = row?.tier;
   if (tier !== "pro" && tier !== "lifetime") return json({ pass: null });
   const payload = passPayload({
@@ -170,8 +174,20 @@ export async function passAnswer(
     tier,
     until: typeof row?.until === "string" ? row.until : null,
     now: deps.now(),
+    n: ask.n,
+    sandbox: row?.sandbox === true,
   });
   if (!payload) return json({ pass: null });
+  const device = await deps.rpc("lantern_device", { p_user: user, p_device: dev });
+  if (device.error) {
+    if (!(ask.recentAskIsKnown && tooSoon(device.error))) {
+      if (tooSoon(device.error)) return json({ error: "too soon" }, 429);
+      console.error("lantern_device failed", device.error.code ?? "");
+      return json({ error: "could not check" }, 500);
+    }
+  } else if (device.data !== true) {
+    return json({ error: "too many devices" }, 409);
+  }
   const loaded = await deps.key();
   if (!("key" in loaded)) {
     console.error(`lantern: ${loaded.problem}`);
@@ -199,15 +215,12 @@ export const adminRpc: Rpc = async (fn, args) => {
   }
 };
 
-let publicKeyText: Promise<string | null> | null = null;
-let loadedKey: { secret: string; publicKey: string | null; result: Promise<PassKey> } | null = null;
+let loadedKey: { secret: string; result: Promise<PassKey> } | null = null;
 
-export async function envPassKey(): Promise<PassKey> {
-  publicKeyText ??= Deno.readTextFile(new URL("./lantern.pub", import.meta.url)).then((t) => t.trim(), () => null);
-  const publicKey = await publicKeyText;
+export function envPassKey(): Promise<PassKey> {
   const secret = Deno.env.get("LANTERN_SIGNING_KEY") ?? "";
-  if (!loadedKey || loadedKey.secret !== secret || loadedKey.publicKey !== publicKey) {
-    loadedKey = { secret, publicKey, result: passKey(secret, publicKey) };
+  if (!loadedKey || loadedKey.secret !== secret) {
+    loadedKey = { secret, result: passKey(secret, LANTERN_PUBLIC_KEY) };
   }
   return loadedKey.result;
 }
