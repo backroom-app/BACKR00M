@@ -1,0 +1,6 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:08:54Z
+head: 0ee3e874c6fd3966cc068d8cd6eed2dc6259ce13
+exit: 1
+failure:
+FAIL an old motion_ file is kept next to its checked motion2_ copy, and the sweep visits it on every launch
