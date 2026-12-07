@@ -1,0 +1,7 @@
+test: scripts/tests/function-deploy.test.sh
+time: 2026-12-07T05:44:43Z
+head: e640084839b61df925b9cf47f293acae811113a5
+exit: 1
+failure:
+FAIL deploy settings:
+supabase/config.toml is missing, so a plain deploy turns JWT checking on for every function
