@@ -1,4 +1,4 @@
-import base64, os, re, subprocess, sys
+import base64, hashlib, os, re, subprocess, sys
 root, test_seed, *public = sys.argv[1:]
 skip = {bytes(32)}
 if test_seed:
@@ -10,8 +10,61 @@ for key in public:
         pass
 prefix = bytes.fromhex("302e020100300506032b657004220420")
 named = re.compile(rb"(?i)priv|secret|seed|signing")
-token = re.compile(rb"(?<![A-Za-z0-9+/_=-])([A-Za-z0-9+/_-]{43}=?)(?![A-Za-z0-9+/_=-])|(?<![0-9A-Za-z])([0-9a-fA-F]{64})(?![0-9A-Za-z])")
+token = re.compile(rb"(?<![A-Za-z0-9+/_-])([A-Za-z0-9+/_-]{43}=?)(?![A-Za-z0-9+/_=-])|(?<![0-9A-Za-z])([0-9a-fA-F]{64})(?![0-9A-Za-z])")
+item = rb"(?:0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})"
+array = re.compile(rb"[\[{(]\s*((?:" + item + rb"\s*,\s*){31}(?:(?:" + item + rb"\s*,\s*){16})?" + item + rb")\s*,?\s*[\]})]")
 found = []
+
+P = 2 ** 255 - 19
+D = -121665 * pow(121666, P - 2, P) % P
+
+def x_of(y):
+    x2 = (y * y - 1) * pow(D * y * y + 1, P - 2, P)
+    x = pow(x2, (P + 3) // 8, P)
+    if (x * x - x2) % P:
+        x = x * pow(2, (P - 1) // 4, P) % P
+    return P - x if x & 1 else x
+
+GY = 4 * pow(5, P - 2, P) % P
+G = (x_of(GY), GY, 1, x_of(GY) * GY % P)
+
+def add(a, b):
+    e1, e2 = (a[1] - a[0]) * (b[1] - b[0]) % P, (a[1] + a[0]) * (b[1] + b[0]) % P
+    c, d = 2 * a[3] * b[3] * D % P, 2 * a[2] * b[2] % P
+    e, f, g, h = e2 - e1, d - c, d + c, e2 + e1
+    return (e * f % P, g * h % P, f * g % P, e * h % P)
+
+derived = {}
+
+def public_of(seed):
+    if seed not in derived:
+        s = int.from_bytes(hashlib.sha512(seed).digest()[:32], "little") & ((1 << 254) - 8) | (1 << 254)
+        q, r = (0, 1, 1, 0), G
+        while s:
+            if s & 1:
+                q = add(q, r)
+            r = add(r, r)
+            s >>= 1
+        zi = pow(q[2], P - 2, P)
+        derived[seed] = (q[1] * zi % P | (q[0] * zi % P & 1) << 255).to_bytes(32, "little")
+    return derived[seed]
+
+def live_key():
+    text = os.environ.get("LANTERN_KEY_SCAN_PUB", "").encode()
+    if not text:
+        try:
+            m = re.search(rb'LANTERN_PUBLIC_KEY = "([A-Za-z0-9+/]{43}=)"',
+                          open(os.path.join(root, "supabase/functions/_shared/lantern-pub.ts"), "rb").read())
+        except OSError:
+            return None
+        text = m.group(1) if m else b""
+    try:
+        key = base64.b64decode(text, validate=True)
+    except ValueError:
+        return None
+    return key if len(key) == 32 and any(key) else None
+
+live = live_key()
 
 def b64(text):
     text = text.rstrip(b"=").replace(b"-", b"+").replace(b"_", b"/")
@@ -44,7 +97,7 @@ for raw in filter(None, listed.split(b"\0")):
         der = b64(m.group(1))
         hit(name, "a LANTERN_SIGNING_KEY value", der[16:] if der and len(der) == 48 and der.startswith(prefix) else None)
     if re.search(rb"(?i)2b(?:[\s,:]|0x|\\x){0,6}65(?:[\s,:]|0x|\\x){0,6}70", data):
-        flat = re.sub(rb"0x|\\x|[\s,:]", b"", data)
+        flat = re.sub(rb"(?i)0x|\\x|[\s,:]", b"", data)
     else:
         flat = b""
     for m in re.finditer(rb"(?i)302e020100300506032b657004220420([0-9a-f]{64})", flat):
@@ -69,4 +122,17 @@ for raw in filter(None, listed.split(b"\0")):
             if seed is not None and len(seed) == 32:
                 line = data.count(b"\n", 0, m.start()) + 1
                 hit(f"{name}:{line}", "a 32-byte seed next to a key-like name", seed)
+    if live and b"\0" not in data[:8000]:
+        seeds = []
+        for m in token.finditer(data):
+            seeds.append((m.start(), b64(m.group(1)) if m.group(1) else bytes.fromhex(m.group(2).decode())))
+        for m in array.finditer(data):
+            values = [int(v, 16) if v[:2] in (b"0x", b"0X") else int(v) for v in re.findall(rb"0[xX][0-9a-fA-F]+|[0-9]+", m.group(1))]
+            if all(v < 256 for v in values):
+                raw = bytes(values)
+                seeds.append((m.start(), raw[16:] if len(raw) == 48 and raw.startswith(prefix) else raw))
+        for at, seed in seeds:
+            if seed is not None and len(seed) == 32 and public_of(seed) == live:
+                line = data.count(b"\n", 0, at) + 1
+                hit(f"{name}:{line}", "the private half of the key in lantern-pub.ts")
 print("\n".join(found))
