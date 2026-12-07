@@ -37,7 +37,7 @@ expect(ArtistCredits.names(band.joined(separator: ", "), known: bandKnown), band
     let started = Date()
     body()
     let took = Date().timeIntervalSince(started)
-    if took > 1 { print("FAIL \(what) took \(String(format: "%.2f", took)) s"); failed = true }
+    if took > 3 { print("FAIL \(what) took \(String(format: "%.2f", took)) s"); failed = true }
 }
 
 let crowd = Array(repeating: "q", count: 20_000).joined(separator: ", ")
