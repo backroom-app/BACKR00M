@@ -17,7 +17,7 @@ import SwiftUI
 struct TopSongsSeeAllView: View {
     let artistName: String
     let songs: [MediaItem]
-    let albums: [OnlineAlbum]
+    let albumIndex: ArtistAlbumIndex
 
     @State private var pendingAdd: PendingPlaylistAdd?
     @State private var openAlbum: OnlineAlbum?
@@ -94,7 +94,7 @@ struct TopSongsSeeAllView: View {
     }
 
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
-        OnlineArtistView.loadedAlbum(of: song, in: albums)
+        albumIndex.album(of: song)
     }
 
     /// 12×12 rounded badge, fill #8E8E8E with knocked-out E (same as the rail).
