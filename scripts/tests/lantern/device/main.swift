@@ -368,6 +368,22 @@ final class Phone {
         expect(quietSaved == nil, "\(order): the refresh's late no-pass answer starts no quiet time")
     }
 
+    func grantFree() async {
+        fresh(as: user)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && quietSaved != nil, "a free user's no-pass answer starts the quiet time")
+    }
+
+    func grantRestore() async {
+        CreateService.shared.socialUserID = user
+        echo()
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 0 && !allowed, "a plan granted on the server waits out the quiet time at launch")
+        try? await Lantern.restore()
+        expect(quietSaved == nil, "Restore ends the quiet time")
+        expect(CreateService.shared.passAsked == 1 && allowed, "Restore with nothing to claim asks the server at once and gets the granted pass")
+    }
+
     var quietSaved: String? { KeychainStore.rawRead(account: "lantern.e") }
 
     func quietFree() async {
@@ -594,6 +610,10 @@ case "free-ahead":
     await phone.freeAhead()
 case "heal":
     await phone.heal()
+case "grant-free":
+    await phone.grantFree()
+case "grant-restore":
+    await phone.grantRestore()
 case "race":
     await phone.race(claimFirst: true)
     await phone.race(claimFirst: false)
