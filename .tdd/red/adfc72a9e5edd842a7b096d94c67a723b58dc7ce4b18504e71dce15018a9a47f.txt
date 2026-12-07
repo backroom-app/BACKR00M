@@ -1,0 +1,11 @@
+test: scripts/tests/sound-match-limits.test.sh
+time: 2026-12-07T03:49:05Z
+head: d006d86a94a2781f1c6f3d7e5244eaa336e69103
+exit: 1
+failure:
+FAIL SoundMatch.load decodes a file without checking its length and size first
+FAIL SoundMatch.load keeps decoding with no frame limit
+FAIL SameRecording.check retries a pair that failed, at every launch
+FAIL SameRecording.check must save the try before it decodes, so a check that gets the app killed is not repeated
+FAIL the sound match limits test does not build:
+<unknown>:0: error: error opening input file '/home/user/BACKR00M/.claude/worktrees/wf_7020de24-118-1/AppleMusicReplica/Backend/Albums/SoundMatchLimits.swift' (No such file or directory)
