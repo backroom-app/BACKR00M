@@ -92,11 +92,6 @@ struct ITunesProvider: SearchProvider {
         )
     }
 
-    static func artistID(forAlbum albumID: String) async -> String? {
-        let entry = try? await results(.lookup, ["id": albumID], what: "album artist").first
-        return entry?.int("artistId").map(String.init)
-    }
-
     static func collectionType(title: String, declared: String?) -> String? {
         if title.hasSuffix(" - Single") { return "Single" }
         if title.hasSuffix(" - EP") { return "EP" }
@@ -109,11 +104,15 @@ struct ITunesProvider: SearchProvider {
             .compactMap(album(from:))
     }
 
-    func albumTracks(_ album: OnlineAlbum) async throws -> [MediaItem] {
-        try await Self.results(.lookup, ["id": album.albumID, "entity": "song", "limit": "200"], what: "lookup")
-            .compactMap { entry in
+    func albumTracks(_ album: OnlineAlbum) async throws -> AlbumTrackList {
+        let rows = try await Self.results(.lookup, ["id": album.albumID, "entity": "song", "limit": "200"], what: "lookup")
+        let collection = rows.first { $0.string("wrapperType") == "collection" }
+        return AlbumTrackList(
+            tracks: rows.compactMap { entry in
                 entry.string("wrapperType") == "track" ? Self.item(from: entry, in: album) : nil
-            }
+            },
+            artistID: collection?.int("artistId").map(String.init)
+        )
     }
 
     func artistSongs(_ artistID: String) async throws -> [MediaItem] {

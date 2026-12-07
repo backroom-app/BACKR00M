@@ -173,10 +173,6 @@ struct OnlineAlbumView: View {
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .task { await load() }
-        .task {
-            guard album.artistID == nil, album.provider == .itunes else { return }
-            foundArtistID = await ITunesProvider.artistID(forAlbum: album.albumID)
-        }
         .onChange(of: tracks) {
             refreshInLibrary()
             LibraryState.shared.apply(.remember(tracks))
@@ -203,7 +199,8 @@ struct OnlineAlbumView: View {
         guard tracks.isEmpty, status != .loaded else { return }
         status = .pending
         do {
-            let fetched = try await SearchService.shared.tracks(for: album)
+            let list = try await SearchService.shared.trackList(for: album)
+            let fetched = list.tracks
             TouchLog.log("online album tracks landed \(album.title) id=\(album.albumID) art=\(album.artworkURL?.lastPathComponent ?? "nil") first=\(fetched.first?.albumTitle ?? "nil")")
             // ONE canonical order everywhere (disc → track# → title,
             // unnumbered last): this array feeds both makeAlbum's display AND
@@ -212,6 +209,7 @@ struct OnlineAlbumView: View {
             // which would have desynced row taps from the displayed order.
             let ordered = AlbumPresentation.canonicalOrder(fetched)
             await MainActor.run {
+                if album.artistID == nil { foundArtistID = list.artistID }
                 tracks = ordered
                 status = ordered.isEmpty
                     ? .failed("This album has no playable tracks.")
