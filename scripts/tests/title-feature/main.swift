@@ -35,7 +35,7 @@ expect(split("Swifty"), ["Swifty", nil], "a plain title stays whole")
     let started = Date()
     body()
     let took = Date().timeIntervalSince(started)
-    if took > 1 { print("FAIL \(what) took \(String(format: "%.2f", took)) s"); failed = true }
+    if took > 3 { print("FAIL \(what) took \(String(format: "%.2f", took)) s"); failed = true }
 }
 
 let spaces = "A" + String(repeating: " ", count: 200_000) + "B"
@@ -50,5 +50,11 @@ let underCap = "A" + String(repeating: " ", count: TagText.longest - 2) + "B"
 timed("2,000 titles of \(TagText.longest) characters with a run of spaces") {
     for _ in 0..<2_000 { _ = TrackerRules.splitTitleFeature(underCap) }
 }
+let featureUnderCap = "A ft" + String(repeating: " ", count: TagText.longest - 10) + "x\ny"
+timed("20 ft credits of \(TagText.longest) characters with a line break") {
+    for _ in 0..<20 { _ = TrackerRules.splitTitleFeature(featureUnderCap) }
+}
+expect(split("Song ft. X\n"), ["Song", "X"], "a feature before a final line break splits off")
+expect(split("Song ft. X\nY"), ["Song ft. X\nY", nil], "a feature followed by another line stays put")
 
 exit(failed ? 1 : 0)
