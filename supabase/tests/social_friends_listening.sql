@@ -103,6 +103,11 @@ begin
   if n <> 0 then raise exception 'FAIL: ghost mode still shows listening'; end if;
   execute 'reset role';
   update public.social_settings set ghost_until = null where user_id = b;
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.listening_now where user_id = b;
+  if n <> 0 then raise exception 'FAIL: the song from before ghost mode showed again when it ended'; end if;
+  execute 'reset role';
   passed := array_append(passed, 'ghost mode hides listening and saves no plays'::text);
 
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
