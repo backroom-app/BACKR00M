@@ -138,6 +138,73 @@ ssl=
 for candidate in ${OPENSSL:-} /opt/homebrew/opt/openssl@3/bin/openssl /usr/local/opt/openssl@3/bin/openssl $(command -v openssl); do
   [[ -x $candidate ]] && $candidate genpkey -algorithm ed25519 -out $tmpdir/probe.pem >/dev/null 2>&1 && { ssl=$candidate; break }
 done
+
+fresh_key() {
+  python3 -c '
+import base64
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives import serialization as s
+k = Ed25519PrivateKey.generate()
+seed = k.private_bytes(s.Encoding.Raw, s.PrivateFormat.Raw, s.NoEncryption())
+print(seed.hex(), base64.b64encode(k.public_key().public_bytes(s.Encoding.Raw, s.PublicFormat.Raw)).decode())
+' 2>/dev/null && return
+  [[ -n $ssl ]] && $ssl genpkey -algorithm ed25519 -out $tmpdir/fresh.pem 2>/dev/null || return 1
+  $ssl pkey -in $tmpdir/fresh.pem -text -noout 2>/dev/null | python3 -c '
+import base64, re, sys
+m = re.search(r"priv:\s*((?:[0-9a-f]{2}:?\s*){32})pub:\s*((?:[0-9a-f]{2}:?\s*){32})", sys.stdin.read())
+raw = lambda t: bytes.fromhex(re.sub(r"[:\s]", "", t))
+print(raw(m.group(1)).hex(), base64.b64encode(raw(m.group(2))).decode())
+'
+}
+
+fresh=$tmpdir/fresh
+git init -q $fresh
+mkdir -p $fresh/$shared
+for form in name-0x name-0x-upper neutral-0x neutral-0x-bare secret-b64 secret-b64url secret-hex secret-0x-hex secret-array secret-array-hex openssl-text rust-u8 rust-u8-decimal rust-u8-secret; do
+  pair=(${=$(fresh_key)})
+  if [[ ${#pair} -ne 2 || ! $pair[1] =~ '^[0-9a-f]{64}$' ]]; then
+    echo "lantern-key: the fresh-key forms were skipped (needs python cryptography or an openssl that makes Ed25519 keys)"; break
+  fi
+  file=$(python3 - $fresh $form $pair[1] $pair[2] <<'EOF'
+import base64, os, sys
+probe, form, seed_hex, pub_b64 = sys.argv[1:]
+seed, pub = bytes.fromhex(seed_hex), base64.b64decode(pub_b64)
+full = seed + pub
+url = base64.urlsafe_b64encode(full).decode().rstrip("=")
+def dump(b):
+    rows = [[f"{x:02x}" for x in b[i:i + 15]] for i in range(0, len(b), 15)]
+    return "\n".join("    " + ":".join(r) + (":" if i < len(rows) - 1 else "") for i, r in enumerate(rows))
+name, body = {
+    "name-0x": ("planted.env", f"SIGNING_SEED=0x{seed.hex()}"),
+    "name-0x-upper": ("planted.txt", f"PRIVATE_SEED = 0X{seed.hex().upper()}"),
+    "neutral-0x": ("planted.ts", f'const K = "0x{seed.hex()}";'),
+    "neutral-0x-bare": ("Planted.swift", f"let k = 0x{seed.hex()}"),
+    "secret-b64": ("planted.ts", f'const sk = "{base64.b64encode(full).decode()}";'),
+    "secret-b64url": ("planted.txt", f"k: {url}"),
+    "secret-hex": ("planted.ts", f'const K = "{full.hex()}";'),
+    "secret-0x-hex": ("planted.py", f"k = 0x{full.hex()}"),
+    "secret-array": ("planted.js", "const k = new Uint8Array([" + ", ".join(str(b) for b in full) + "]);"),
+    "secret-array-hex": ("Planted.swift", "let k: [UInt8] = [\n    " + ",\n    ".join(", ".join(f"0x{b:02x}" for b in full[i:i + 16]) for i in range(0, 64, 16)) + ",\n]"),
+    "openssl-text": ("key.txt", f"ED25519 Private-Key:\npriv:\n{dump(seed)}\npub:\n{dump(pub)}"),
+    "rust-u8": ("planted.rs", "const K: [u8; 32] = [" + ", ".join(f"0x{b:02x}u8" for b in seed) + "];"),
+    "rust-u8-decimal": ("planted.rs", "const K: [u8; 32] = [" + ", ".join(f"{b}u8" for b in seed) + "];"),
+    "rust-u8-secret": ("planted.rs", "const K: [u8; 64] = [" + ", ".join(f"{b}_u8" for b in full) + "];"),
+}[form]
+open(os.path.join(probe, name), "w").write(body + "\n")
+print(name)
+EOF
+)
+  git -C $fresh add -f $file
+  print -r -- "export const LANTERN_PUBLIC_KEY = \"$placeholder\";" > $fresh/$shared/lantern-pub.ts
+  git -C $fresh add $shared/lantern-pub.ts
+  if [[ $form == (name-0x|name-0x-upper|openssl-text) ]]; then
+    [[ -n $(leaks $fresh) ]] || { echo "FAIL not caught next to a key-like name (placeholder in lantern-pub.ts): $form ($file)"; fail=1 }
+  fi
+  print -r -- "export const LANTERN_PUBLIC_KEY = \"$pair[2]\";" > $fresh/$shared/lantern-pub.ts
+  [[ -n $(leaks $fresh) ]] || { echo "FAIL not caught as the private half of a fresh key in lantern-pub.ts: $form ($file)"; fail=1 }
+  git -C $fresh rm -qf $file
+done
+
 if [[ -z $ssl ]] || ! python3 -c 'import cryptography' 2>/dev/null; then
   echo "lantern-key: the key script dry run was skipped (needs an openssl that makes Ed25519 keys and python cryptography)"
 else
