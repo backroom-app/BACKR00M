@@ -99,6 +99,8 @@ device_steps() {
   steps drift wait-paid boot-drift
   days harvest wait-paid harvest-plain 5
   days harvestn wait-paid harvest-other 5
+  steps late wait-paid late-reply
+  steps slow wait-paid slow-reply
   steps ahead free-ahead
   steps heal restart-paid heal
   steps second restart-paid restart-same-second

@@ -19,6 +19,16 @@ extension Lantern {
     static let renewBeforeEnd: TimeInterval = 2 * 86400
     static let refusedAgainAfter: TimeInterval = 7 * 86400
     static let refusedKept = 20
+    static let freshWithin: TimeInterval = 60
+
+    struct Ask {
+        let nonce = Lantern.freshNonce()
+        let sent = Lantern.sinceBoot()
+
+        var answeredInTime: Bool {
+            (0...Lantern.freshWithin).contains(Lantern.sinceBoot() - sent)
+        }
+    }
 
     @MainActor private static var deviceID: String?
     @MainActor private static var lastAsked: TimeInterval?
@@ -69,12 +79,12 @@ extension Lantern {
         guard force || due else { return }
         if !force, !waits, quiet(for: user, now: now) { return }
         lastAsked = uptime
-        let nonce = freshNonce()
+        let ask = Ask()
         let before = (kept, claimsSent)
         do {
-            let reply = try await CreateService.shared.lanternPass(device: device, nonce: nonce)
+            let reply = try await CreateService.shared.lanternPass(device: device, nonce: ask.nonce)
             if reply == nil, (kept, claimsSent) != before || claimsOpen > 0 { return }
-            keep(reply, for: user, sent: nonce)
+            keep(reply, for: user, asked: ask)
         } catch let refusal as CreateService.APIError where refusal.status == 409 {
             if (kept, claimsSent) == before, claimsOpen == 0 { startQuiet(for: user) }
         } catch {
@@ -83,7 +93,7 @@ extension Lantern {
     }
 
     @MainActor
-    static func keep(_ token: String?, for user: String, sent nonce: String? = nil) {
+    static func keep(_ token: String?, for user: String, asked: Ask? = nil) {
         guard CreateService.shared.socialUserID == user else { return }
         guard let token else {
             KeychainStore.rawDelete(account: Account.pass)
@@ -93,7 +103,7 @@ extension Lantern {
         guard let key, let device = device(), let pass = signed(token, key: key), pass.user == user,
               pass.device == device else { return }
         let newest = newestIssued()
-        let fresh = nonce != nil && pass.nonce == nonce
+        let fresh = asked.map { pass.nonce == $0.nonce && $0.answeredInTime } ?? false
         guard fresh || pass.issued > newest else { return }
         kept += 1
         endQuiet()
