@@ -36,6 +36,17 @@ test("a server error fails the run without echoing the server's reply", async ()
   await assert.rejects(runWeeklyRecap(env, Date.now(), f.impl), (e) => e.message === "weekly recap failed: 401");
 });
 
+test("never follows a redirect with the service key", async () => {
+  const f = fakeFetch();
+  await runWeeklyRecap(env, Date.now(), f.impl);
+  assert.equal(f.calls[0].init.redirect, "error");
+});
+
+test("a reply that is not a number fails the run without echoing it", async () => {
+  const f = fakeFetch({ status: 200, body: "<html>secret details</html>" });
+  await assert.rejects(runWeeklyRecap(env, Date.now(), f.impl), (e) => e.message === "weekly recap failed: bad reply");
+});
+
 test("missing secrets stop before any request", async () => {
   const f = fakeFetch();
   await assert.rejects(runWeeklyRecap({ SUPABASE_URL: env.SUPABASE_URL }, Date.now(), f.impl), /misconfigured/);
