@@ -181,6 +181,9 @@ need "$forget" 'FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKe
 need "$forget" 'Work.later(.utility) { Self.removeMotionFiles(left) }' "an uninstalled module's motion cover files stay on the phone"
 need "$forget" 'MusicBackend.shared.player.republishNowPlaying()' "the lock screen keeps showing a motion cover whose file was removed"
 need "$(body cachedArtwork $motion)" 'showsAlbum(of: track)' "the lock screen drops the motion cover between two songs of one album"
+preload=$(body preloadNext $app/Backend/Artwork/LyricVideoStore.swift)
+need "$preload" 'renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track)))' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows, and renders its first motion clip on the spot at the song change"
+never "$preload" 'motion: nil)' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows"
 need "$(body motionAssetURL $motion)" 'showsAlbum(of: track)' "the lyric video loses the motion cover between two songs of one album"
 need "$(body showsAlbum $motion)" 'Self.albumKey(for: track) == artworkAlbum' "two songs of one album do not share the motion cover"
 need "$(body albumKey $motion)" 'ArtworkLimits.motionAlbumKey(album: track.albumTitle, artist: track.coverArtist, type: type)' "the lock-screen album key is spelled apart from ArtworkLimits"
