@@ -562,8 +562,9 @@ enum ArtworkStore {
     }
 
     static func removeUnreferencedArtwork() {
-        let files = listedArtworkFiles()
-        remove(removable(files, holders: currentHolders(), regenerating: false))
+        DatabaseStore.holdingWrites {
+            remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: false))
+        }
     }
 
     static func ensureFolderExists() {
@@ -573,8 +574,9 @@ enum ArtworkStore {
     }
 
     static func wipeExtractedFiles() {
-        let files = listedArtworkFiles()
-        remove(removable(files, holders: currentHolders(), regenerating: true))
+        DatabaseStore.holdingWrites {
+            remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: true))
+        }
         registryFile.save([:])
     }
 }
