@@ -1,0 +1,8 @@
+test: scripts/tests/module-secret-field.test.sh
+time: 2026-12-07T03:11:04Z
+head: ab7cd353da75169dffce06d18063f92320cccb70
+exit: 1
+failure:
+FAIL a module setting of type secret or password is typed into a SecureField
+FAIL every module text field has autocorrect and auto-capitals off:
+AppleMusicReplica/Views/Settings/ModulesView.swift:345:                 TextField(setting.label, text: binding(setting.key))
