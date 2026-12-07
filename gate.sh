@@ -81,6 +81,9 @@ scripts/tests/catalog-identity.test.sh || exit 1
 scripts/tests/social-friends.test.sh || exit 1
 node --test supabase/workers/weekly-recap/index.test.mjs >/dev/null || exit 1
 scripts/tests/supabase-rules.test.sh || exit 1
+scripts/tests/haiku-relay.test.sh || exit 1
+scripts/tests/icon-lab-receive.test.sh || exit 1
+scripts/tests/ota-serve.test.sh || exit 1
 scripts/tests/library-twin.test.sh || exit 1
 scripts/one-search-paint.sh || exit 1
 scripts/tests/one-search-paint.test.sh || exit 1
