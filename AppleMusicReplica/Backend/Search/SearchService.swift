@@ -319,7 +319,7 @@ final class SearchService: ObservableObject {
         name: "AlbumTracks",
         version: 1,
         memoryLimit: 50,
-        isFresh: { _, age in age < 24 * 60 * 60 },
+        isFresh: { list, age in !list.tracks.isEmpty && age < 24 * 60 * 60 },
         shouldSave: { !$0.tracks.isEmpty }
     ))
 
