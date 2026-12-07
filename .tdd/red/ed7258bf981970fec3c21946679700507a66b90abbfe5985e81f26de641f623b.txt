@@ -1,0 +1,30 @@
+test: scripts/tests/lantern-one-path.test.sh
+time: 2026-12-07T14:05:05Z
+head: 6f02573375a0cc6d31628c880a318fe2605bf2f9
+exit: 1
+failure:
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept by setting true inside if Lantern.allows
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept by setting false on the next line
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept by toggle() inside if Lantern.allows
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept through an inout argument inside if Lantern.allows
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept inside if !Lantern.allows
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept two lines into a block with a longer condition
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept inside switch Lantern.allows
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer appended to a list
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer inserted into a list
+FAIL not caught by its own check (never assigned to an existing name): a tuple local holding the answer copied into a static
+FAIL not caught by its own check (never the value of a stored property): an allowed answer kept in a tuple global
+FAIL not caught by its own check (never the value of a stored property): an allowed answer kept in a tuple stored property
+FAIL not caught by its own check ((any import of StoreKit): import StoreKit after a block comment
+FAIL not caught by its own check ((any import of StoreKit): import StoreKit after a block comment over two lines
+FAIL not caught by its own check ((any import of StoreKit): a block comment between import and StoreKit
+FAIL not caught by its own check ((any import of StoreKit): import and StoreKit on two lines
+FAIL not caught by its own check ((any import of StoreKit): import struct and StoreKit on two lines
+FAIL not caught by its own check ((any import of StoreKit): import and StoreKit with a comment line between
+FAIL not caught by its own check (not even as part of a name): subscription inside a longer name
+FAIL not caught by its own check (not even as part of a name): Subscription at the end of a name
+FAIL not caught by its own check (not even as part of a name): a type named Subscription
+FAIL not caught by its own check (not even as part of a name): subscription in a name inside Lantern beyond StoreKit's names
+FAIL not caught by its own check (view modifiers): the App Store's manage sheet outside Lantern
+FAIL not caught by its own check (view modifiers): the App Store's refund sheet outside Lantern
+FAIL not caught by its own check (view modifiers): the App Store's offer code sheet on the next line
