@@ -23,6 +23,10 @@ enum ArtworkLimits {
         return canDecode(width: Int(width.rounded(.up)), height: Int(height.rounded(.up)))
     }
 
+    static func isMotionAddress(_ url: URL?) -> Bool {
+        isWebAddress(url) && url?.scheme?.lowercased() == "https"
+    }
+
     static func lockScreenSide(width: Int?, height: Int?) -> Int {
         guard canDecode(width: width, height: height), let width, let height else { return lockScreenPixels }
         let long = max(width, height), short = min(width, height)
@@ -51,8 +55,8 @@ enum ArtworkLimits {
 
     static func playlistAddress(_ line: some StringProtocol, relativeTo playlist: URL) -> URL? {
         let entry = line.trimmingCharacters(in: .whitespaces)
-        guard !entry.isEmpty, !entry.hasPrefix("#"), isWebAddress(playlist),
-              let url = URL(string: entry, relativeTo: playlist)?.absoluteURL, isWebAddress(url) else { return nil }
+        guard !entry.isEmpty, !entry.hasPrefix("#"), isMotionAddress(playlist),
+              let url = URL(string: entry, relativeTo: playlist)?.absoluteURL, isMotionAddress(url) else { return nil }
         return url
     }
 
