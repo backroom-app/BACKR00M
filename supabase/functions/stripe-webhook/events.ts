@@ -24,7 +24,10 @@ function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-export async function signatureValid(raw: string, header: string, secret: string, nowSeconds: number): Promise<boolean> {
+export type Signed = { timestamp: string; signatures: string[] };
+
+export function signatureParts(header: string | null, nowSeconds: number): Signed | null {
+  if (!header) return null;
   let timestamp: string | undefined;
   const signatures: string[] = [];
   for (const part of header.split(",")) {
@@ -32,8 +35,12 @@ export async function signatureValid(raw: string, header: string, secret: string
     if (name === "t") timestamp = value;
     if (name === "v1" && value) signatures.push(value);
   }
-  if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
-  if (Math.abs(nowSeconds - Number(timestamp)) > TOLERANCE_SECONDS) return false;
+  if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return null;
+  if (Math.abs(nowSeconds - Number(timestamp)) > TOLERANCE_SECONDS) return null;
+  return { timestamp, signatures };
+}
+
+export async function signatureMatches(body: Uint8Array, signed: Signed, secret: string): Promise<boolean> {
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
@@ -41,9 +48,43 @@ export async function signatureValid(raw: string, header: string, secret: string
     false,
     ["sign"],
   );
-  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${raw}`));
-  const expected = hex(mac);
-  return signatures.some((sig) => constantTimeEqual(sig, expected));
+  const head = encoder.encode(`${signed.timestamp}.`);
+  const message = new Uint8Array(head.length + body.length);
+  message.set(head);
+  message.set(body, head.length);
+  const expected = hex(await crypto.subtle.sign("HMAC", key, message));
+  return signed.signatures.some((sig) => constantTimeEqual(sig, expected));
+}
+
+export async function signatureValid(raw: string, header: string, secret: string, nowSeconds: number): Promise<boolean> {
+  const signed = signatureParts(header, nowSeconds);
+  return !!signed && await signatureMatches(encoder.encode(raw), signed, secret);
+}
+
+export async function readCapped(req: Request, limit: number): Promise<Uint8Array | null> {
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (!Number.isFinite(declared) || declared > limit) return null;
+  if (!req.body) return new Uint8Array();
+  const reader = req.body.getReader();
+  const pieces: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel();
+      return null;
+    }
+    pieces.push(value);
+  }
+  const body = new Uint8Array(total);
+  let at = 0;
+  for (const piece of pieces) {
+    body.set(piece, at);
+    at += piece.byteLength;
+  }
+  return body;
 }
 
 export function sale(event: StripeEvent): Sale | "ignored" | "malformed" {
