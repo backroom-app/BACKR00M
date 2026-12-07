@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T11:31:44Z
+head: 399fe0b730249d2062115059b1c8a4bdca8864c9
+exit: 1
+failure:
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-paid: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern restart-paid: ok
+lantern restart-offline: ok
+lantern free-ahead: ok
+lantern restart-paid: ok
+lantern heal: ok
+lantern restart-paid: ok
+lantern restart-same-second: ok
+lantern race: ok
+lantern grant-free: ok
+lantern grant-restore: ok
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern renewals-first: ok
+FAIL 30 monthly renewals of a refused purchase cause no claim at launch within the 7 days
+FAIL the refusal is remembered once, for the original purchase
+FAIL a week later one renewal of the refused purchase is sent, not all of them
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok
