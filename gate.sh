@@ -104,6 +104,10 @@ scripts/tests/module-song-length.test.sh || exit 1
 scripts/tests/tracker-length.test.sh || exit 1
 scripts/tests/create-song-length.test.sh || exit 1
 scripts/tests/saved-json-numbers.test.sh || exit 1
+scripts/tests/tag-text.test.sh || exit 1
+scripts/tests/title-feature.test.sh || exit 1
+scripts/tests/artist-credits.test.sh || exit 1
+scripts/tests/sound-match-limits.test.sh || exit 1
 scripts/tests/safe-log.test.sh || exit 1
 scripts/tests/no-public-personal-log.test.sh || exit 1
 scripts/release-nslog.sh || exit 1
