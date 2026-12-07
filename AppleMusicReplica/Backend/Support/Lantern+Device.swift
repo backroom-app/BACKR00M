@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 extension Lantern {
@@ -90,7 +89,8 @@ extension Lantern {
         if let deviceID { return deviceID }
         let saved = { KeychainStore.rawRead(account: Account.install).flatMap { Data(base64Encoded: $0) } }
         if saved()?.count != 32 {
-            let fresh = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+            var random = SystemRandomNumberGenerator()
+            let fresh = Data((0..<32).map { _ in UInt8.random(in: .min ... .max, using: &random) })
             KeychainStore.rawSave(fresh.base64EncodedString(), account: Account.install)
         }
         guard let install = saved(), install.count == 32 else { return nil }
