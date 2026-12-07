@@ -97,4 +97,18 @@ expect((60...300).contains(ArtworkLimits.motionSaveSeconds), true, "a motion cov
 expect(ArtworkLimits.MotionReads().wifiOnly, false, "a motion cover may use cellular unless Only preload on Wi-Fi is on")
 expect(ArtworkLimits.MotionReads(wifiOnly: true).wifiOnly, true, "a motion cover's reads keep Only preload on Wi-Fi")
 
+let owners = ["1440_tall": "apple", "1440_square": "apple", "2210_square": "other", "3300_tall": "apple"]
+let albums = ["bully|ye": "1440", "donda 2|ye": "2210", "vultures|ye": "3300", "old|ye": "5000"]
+let sharing = ArtworkLimits.motionLeft(forgetting: "apple", owners: owners, albums: albums, othersServeMotion: true)
+expect(sharing.removes("1440_tall") && sharing.removes("1440_square") && sharing.removes("3300_tall"), true, "an uninstalled module's motion covers stay on the phone")
+expect(sharing.removes("2210_square"), false, "uninstalling one module removes another module's motion cover")
+expect(sharing.removes("5000_square"), false, "uninstalling one module removes a motion cover whose module is not known while another module serves motion covers")
+expect(sharing.owners, ["2210_square": "other"], "the uninstalled module is still listed as the owner of motion covers")
+expect(sharing.albums, ["donda 2|ye": "2210", "old|ye": "5000"], "Now Playing still points at an uninstalled module's motion cover")
+let alone = ArtworkLimits.motionLeft(forgetting: "apple", owners: owners, albums: albums, othersServeMotion: false)
+expect(alone.removes("2210_square") && alone.removes("5000_square") && alone.removes("test"), true, "with no module left to serve motion covers, older motion covers stay on the phone")
+expect(alone.owners.isEmpty && alone.albums.isEmpty, true, "with no module left to serve motion covers, the motion cover lists are kept")
+let unknown = ArtworkLimits.motionLeft(forgetting: "gone", owners: owners, albums: albums, othersServeMotion: true)
+expect(unknown.removes("1440_tall") || unknown.owners != owners || unknown.albums != albums, false, "uninstalling a module that saved no motion cover changes the motion covers")
+
 exit(failed ? 1 : 0)
