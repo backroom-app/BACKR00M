@@ -272,6 +272,91 @@ final class Phone {
         expect(claims.count == 1, "the next launch claims the unfinished purchase StoreKit hands over")
         expect(Shop.open.isEmpty && allowed, "that claim finishes it and allows the extras")
     }
+
+    func launch() async {
+        Lantern.listen()
+        await Shop.untilDrained()
+    }
+
+    func refusedFirst() async {
+        fresh(as: user)
+        let tokenless = Shop.add("backroom.lantern.month", token: nil)
+        CreateService.shared.claimAnswer = failing(403)
+        await launch()
+        expect(claims.count == 1, "a purchase with no account token is sent to the server once")
+        expect(!Shop.isFinished(tokenless), "a purchase the server refused is left unfinished, so StoreKit keeps it")
+        expect(!allowed, "a refused purchase gives no pass")
+    }
+
+    func refusedAgain() async {
+        CreateService.shared.socialUserID = user
+        CreateService.shared.claimAnswer = failing(403)
+        await launch()
+        expect(claims.isEmpty, "a purchase the server refused is not sent again at the next launch")
+        try? await Lantern.restore()
+        expect(claims.count == 1 && Shop.saved.synced == 1, "Restore sends a refused purchase again")
+        expect(Shop.open.count == 1, "a purchase refused again on Restore is still left unfinished")
+        let granted = pass(iat: now - 40)
+        CreateService.shared.claimAnswer = { _ in granted }
+        try? await Lantern.restore()
+        expect(claims.count == 2 && Shop.open.isEmpty && allowed, "once the server takes it, Restore finishes it")
+    }
+
+    func refusedLater() async {
+        fresh(as: user)
+        let tokenless = Shop.add("backroom.lantern.year", token: nil)
+        KeychainStore.rawSave("\(user) \(tokenless.id):\(Int64(now - 8 * 86400))", account: "lantern.f")
+        CreateService.shared.claimAnswer = failing(403)
+        await launch()
+        expect(claims.count == 1, "a week after it was refused, a purchase is sent once more")
+        let saved = KeychainStore.rawRead(account: "lantern.f") ?? ""
+        expect(saved.hasPrefix(user + " \(tokenless.id):") && !saved.contains(String(Int64(now - 8 * 86400))),
+               "the new refusal is remembered from now")
+        KeychainStore.forgetLeftovers(Lantern.leftoverAccounts)
+        expect(KeychainStore.rawRead(account: "lantern.f") == nil, "a reinstall forgets the refusals")
+    }
+
+    func refusedOther() async {
+        fresh(as: otherUser)
+        let theirs = Shop.add("backroom.lantern.keep", token: UUID(uuidString: user))
+        CreateService.shared.claimAnswer = failing(403)
+        await launch()
+        expect(claims.count == 1 && !Shop.isFinished(theirs), "another account's purchase is refused and left unfinished")
+    }
+
+    func refusedOwner() async {
+        CreateService.shared.socialUserID = user
+        let granted = pass(iat: now - 50)
+        CreateService.shared.claimAnswer = { _ in granted }
+        await launch()
+        expect(claims.count == 1 && Shop.open.isEmpty && allowed,
+               "the purchase's own account claims it at its next launch on this phone")
+    }
+
+    func refusedTaken() async {
+        fresh(as: user)
+        let taken = Shop.add("backroom.lantern.month", token: UUID(uuidString: user))
+        CreateService.shared.claimAnswer = failing(409)
+        await launch()
+        expect(claims.count == 1 && Shop.isFinished(taken), "a purchase tied to another account is finished")
+    }
+
+    func uncheckedFirst() async {
+        fresh(as: user)
+        let unchecked = Shop.add("backroom.lantern.month", token: UUID(uuidString: user))
+        CreateService.shared.claimAnswer = failing(400)
+        await launch()
+        expect(claims.count == 1 && !Shop.isFinished(unchecked), "a purchase the server could not check is left unfinished")
+        await Lantern.refresh()
+        expect(claims.count == 1, "a purchase the server could not check is not sent again at every foreground")
+    }
+
+    func uncheckedAgain() async {
+        CreateService.shared.socialUserID = user
+        CreateService.shared.claimAnswer = failing(400)
+        await launch()
+        expect(claims.count == 1, "a purchase the server could not check is sent again at the next launch")
+    }
 }
 
 guard CommandLine.arguments.count >= 3,
@@ -304,6 +389,22 @@ case "claim-down":
     await phone.claimDown()
 case "claim-launch":
     await phone.claimLaunch()
+case "refused-first":
+    await phone.refusedFirst()
+case "refused-again":
+    await phone.refusedAgain()
+case "refused-later":
+    await phone.refusedLater()
+case "refused-other":
+    await phone.refusedOther()
+case "refused-owner":
+    await phone.refusedOwner()
+case "refused-taken":
+    await phone.refusedTaken()
+case "unchecked-first":
+    await phone.uncheckedFirst()
+case "unchecked-again":
+    await phone.uncheckedAgain()
 default:
     print("FAIL unknown Lantern device step \(CommandLine.arguments[2])")
     exit(1)
