@@ -30,6 +30,15 @@ enum ArtworkLimits {
     static let motionPieces = 64
     static let motionSeconds: Double = 60
     static let motionCacheBytes = 200_000_000
+    static let motionMissSeconds: TimeInterval = 15 * 60
+    static let motionRefusalSeconds: TimeInterval = 7 * 24 * 60 * 60
+
+    static func motionMissKeys(albumID: String?, album: String?, artist: String, type: String) -> [String] {
+        var keys: [String] = []
+        if let album, !album.isEmpty { keys.append("\(album.lowercased())|\(artist.lowercased())|\(type)") }
+        if let albumID { keys.append("\(albumID)_\(type)") }
+        return keys
+    }
 
     static func isMotionLength(seconds: Double) -> Bool {
         seconds.isFinite && seconds > 0 && seconds <= motionSeconds
