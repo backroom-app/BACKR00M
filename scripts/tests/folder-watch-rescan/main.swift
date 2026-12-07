@@ -20,15 +20,15 @@ var late = MusicFolderWatchSwitch()
 check(late.turnOn(), "a watcher first started after the first scan turns on")
 check(late.rescans(scannedOnce: true), "a watcher first started after the first scan rescans what changed before it watched")
 
-for order in [["task", "active"], ["active", "task"]] {
+do {
     var trip = MusicFolderWatchSwitch()
     _ = trip.turnOn()
     _ = trip.turnOff()
     var rescans = 0
-    for _ in order {
+    for _ in 0..<2 {
         if trip.turnOn(), trip.rescans(scannedOnce: true) { rescans += 1 }
     }
-    check(rescans == 1, "back from the background, \(order.joined(separator: " then ")) rescans exactly once")
+    check(rescans == 1, "back from the background, the first start rescans and a second start rescans nothing")
 }
 
 if failures > 0 { exit(1) }
