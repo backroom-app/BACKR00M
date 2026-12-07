@@ -1140,7 +1140,7 @@ struct SearchView: View {
                        title: item.title,
                        subtitle: item.subtitle) {
                 rowMenu {
-                    if let url = item.url {
+                    if let url = item.url, AddressCheck.isAppleMusicPage(url) {
                         Link(destination: url) {
                             Label("Open in Apple Music", systemImage: "arrow.up.right.square")
                         }
