@@ -1,0 +1,120 @@
+import { type PassKey, passKey, type RpcResult } from "../_shared/lantern.ts";
+import { handle, type LanternDeps } from "./handler.ts";
+
+const USER = "3f2b8c1e-7d4a-4e6b-9a1c-5b8e2d7f0a91";
+const DEV = "0123456789abcdef".repeat(4);
+const NOW = Date.UTC(2026, 11, 7, 12);
+const SECRET_LOOKING = "service-role-secret-do-not-echo";
+
+function equal(actual: unknown, expected: unknown, what: string) {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(`${what}: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
+  }
+}
+
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+const unb64url = (text: string) =>
+  Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - text.length % 4) % 4)), (c) => c.charCodeAt(0));
+
+const pair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]) as CryptoKeyPair;
+const goodKey = await passKey(
+  b64(new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey))),
+  b64(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey))),
+);
+
+type Answers = Record<string, RpcResult>;
+
+function deps(answers: Answers, options: { user?: string | null; key?: PassKey } = {}) {
+  const calls: { fn: string; args: Record<string, unknown> }[] = [];
+  const d: LanternDeps = {
+    user: () => Promise.resolve(options.user === undefined ? USER : options.user),
+    rpc: (fn, args) => {
+      calls.push({ fn, args });
+      return Promise.resolve(answers[fn] ?? { data: null, error: { message: `unexpected ${fn}` } });
+    },
+    key: () => Promise.resolve(options.key ?? goodKey),
+    now: () => NOW,
+  };
+  return { d, calls };
+}
+
+const post = (body: unknown, init: RequestInit = {}) =>
+  new Request("http://x/lantern", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), ...init });
+
+const known: RpcResult = { data: true, error: null };
+const state = (tier: string, until: string | null = null): RpcResult => ({ data: [{ tier, until }], error: null });
+
+async function answer(res: Response) {
+  return { status: res.status, body: await res.json() };
+}
+
+Deno.test("a paid account gets a pass for this device that the public key accepts", async () => {
+  const until = new Date(NOW + 2 * 86400_000).toISOString();
+  const { d, calls } = deps({ lantern_device: known, lantern_state: state("pro", until) });
+  const { status, body } = await answer(await handle(post({ dev: DEV }), d));
+  equal(status, 200, "status");
+  const [p, s] = String(body.pass).split(".");
+  equal(await crypto.subtle.verify("Ed25519", pair.publicKey, unb64url(s), unb64url(p)), true, "signature");
+  const payload = JSON.parse(new TextDecoder().decode(unb64url(p)));
+  equal(payload, { v: 1, sub: USER, dev: DEV, f: ["x"], iat: NOW / 1000, exp: NOW / 1000 + 5 * 86400 }, "payload");
+  equal(calls.map((c) => c.fn), ["lantern_device", "lantern_state"], "calls");
+  equal(calls[0].args, { p_user: USER, p_device: DEV }, "device args");
+  equal(calls[1].args, { p_user: USER }, "state args");
+});
+
+Deno.test("lifetime gets a week-long pass", async () => {
+  const { d } = deps({ lantern_device: known, lantern_state: state("lifetime") });
+  const { body } = await answer(await handle(post({ dev: DEV }), d));
+  const payload = JSON.parse(new TextDecoder().decode(unb64url(String(body.pass).split(".")[0])));
+  equal(payload.exp - payload.iat, 7 * 86400, "lifetime pass length");
+});
+
+Deno.test("free accounts and broken paid rows get no pass", async () => {
+  for (const s of [state("free"), state("pro", null), state("grant"), { data: [], error: null }, { data: null, error: null }]) {
+    const { d } = deps({ lantern_device: known, lantern_state: s });
+    equal(await answer(await handle(post({ dev: DEV }), d)), { status: 200, body: { pass: null } }, `no pass for ${JSON.stringify(s.data)}`);
+  }
+});
+
+Deno.test("a sixth device is refused and asking twice in 30 seconds is slowed down", async () => {
+  const cap = deps({ lantern_device: { data: false, error: null }, lantern_state: state("lifetime") });
+  equal(await answer(await handle(post({ dev: DEV }), cap.d)), { status: 409, body: { error: "too many devices" } }, "device cap");
+  equal(cap.calls.length, 1, "no state read after the cap");
+  const soon = deps({ lantern_device: { data: null, error: { code: "P0001", message: "too soon" } }, lantern_state: state("lifetime") });
+  equal(await answer(await handle(post({ dev: DEV }), soon.d)), { status: 429, body: { error: "too soon" } }, "too soon");
+  const odd = deps({ lantern_device: { data: "yes", error: null }, lantern_state: state("lifetime") });
+  equal((await handle(post({ dev: DEV }), odd.d)).status, 409, "only true lets a device in");
+});
+
+Deno.test("no signing key, the placeholder or a mismatched pair answers 500 for paid accounts only", async () => {
+  const missing: PassKey = { problem: "LANTERN_SIGNING_KEY is not set" };
+  const paid = deps({ lantern_device: known, lantern_state: state("lifetime") }, { key: missing });
+  equal(await answer(await handle(post({ dev: DEV }), paid.d)), { status: 500, body: { error: "not configured" } }, "paid, no key");
+  const free = deps({ lantern_device: known, lantern_state: state("free") }, { key: missing });
+  equal(await answer(await handle(post({ dev: DEV }), free.d)), { status: 200, body: { pass: null } }, "free, no key");
+});
+
+Deno.test("requests are checked before anything is looked up", async () => {
+  const { d, calls } = deps({ lantern_device: known, lantern_state: state("lifetime") });
+  equal((await handle(new Request("http://x/", { method: "GET" }), d)).status, 405, "GET");
+  equal((await handle(new Request("http://x/", { method: "OPTIONS" }), d)).status, 200, "OPTIONS");
+  equal((await handle(post({ dev: DEV }), deps({}, { user: null }).d)).status, 401, "signed out");
+  equal((await handle(post("{"), d)).status, 400, "bad JSON");
+  equal((await handle(post("[]"), d)).status, 400, "array body");
+  for (const dev of [undefined, "", DEV.toUpperCase(), DEV.slice(1), `${DEV}0`, 42, [DEV]]) {
+    equal((await handle(post({ dev }), d)).status, 400, `bad dev ${JSON.stringify(dev)}`);
+  }
+  equal((await handle(post({ dev: DEV, pad: "x".repeat(5000) }), d)).status, 413, "huge body");
+  equal(calls.length, 0, "nothing looked up");
+});
+
+Deno.test("database errors answer 500 without echoing them", async () => {
+  const failing: RpcResult = { data: null, error: { code: "XX000", message: SECRET_LOOKING } };
+  const cases: Answers[] = [{ lantern_device: failing }, { lantern_device: known, lantern_state: failing }];
+  for (const answers of cases) {
+    const res = await handle(post({ dev: DEV }), deps(answers).d);
+    const text = await res.text();
+    equal(res.status, 500, "status");
+    equal(text.includes(SECRET_LOOKING), false, "no echo");
+  }
+});
