@@ -1,0 +1,8 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:59:44Z
+head: c51dbda30c0f7c02b3424665a0373cd04a40a52e with three planted bypasses in a copy (extra ArtworkDownload read in movieData, entry guard removed, http address allowed)
+exit: 1
+failure:
+FAIL a module's motion cover address is used without the https check
+FAIL a motion cover is read outside fetch, past the cover's 50 MB total and its network rules
+FAIL a motion cover's media playlist may list any number of entries of the same few files
