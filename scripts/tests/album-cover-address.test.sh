@@ -1,0 +1,30 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+out=$tmpdir/album-cover-address-test
+cover=$tmpdir/album-cover.swift
+pick() {
+  awk -v name="$1" '
+    $0 ~ "static func " name "\\(" { copying = 1 }
+    copying { print }
+    copying && /^    }$/ { copying = 0 }
+  ' $2
+}
+{
+  print -r -- 'import Foundation'
+  print -r -- 'enum AppleSearchRanking {'
+  pick ogImage AppleMusicReplica/Backend/Search/AppleSearchRanking.swift
+  print -r -- '}'
+  print -r -- 'enum Cover {'
+  pick pageArtwork AppleMusicReplica/Backend/Search/AppleSearchSuggestions.swift
+  print -r -- '}'
+} > $cover
+fail=0
+swiftc -o "$out" AppleMusicReplica/Backend/Support/AddressCheck.swift $cover scripts/tests/album-cover-address/main.swift 2>&1 || exit 1
+"$out" || fail=1
+facts=AppleMusicReplica/Backend/Search/AlbumFactsStore.swift
+grep -q 'AddressCheck.isAppleArtwork(remote)' $facts || { echo "FAIL a saved album cover address is fetched without checking it is Apple's artwork host"; fail=1 }
+grep -q 'data.count <= maxCoverBytes' $facts || { echo "FAIL an album cover of any size is saved"; fail=1 }
+grep -q 'UIImage(data: data) != nil' $facts || { echo "FAIL album cover bytes are saved without checking they are a picture"; fail=1 }
+grep -q 'scheme == "https" || scheme == "http"' AppleMusicReplica/Backend/Artwork/ArtworkStore.swift || { echo "FAIL remote artwork fetch reads file addresses"; fail=1 }
+exit $fail
