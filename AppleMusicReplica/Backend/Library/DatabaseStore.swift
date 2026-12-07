@@ -540,17 +540,21 @@ enum DatabaseStore {
         }
     }
 
-    private static func plantCachedArtwork(_ stored: [URL: URL]) -> Bool {
+    private static func plantCachedArtwork(_ stored: [URL: URL], lost: inout [URL]) -> Bool {
         guard !stored.isEmpty else { return false }
-        return mutate { entries in
-            let stored = stored.filter { FileManager.default.fileExists(atPath: $0.value.path) }
-            guard !stored.isEmpty else { return }
+        var gone: [URL] = []
+        let planted = mutate { entries in
+            let kept = stored.filter { FileManager.default.fileExists(atPath: $0.value.path) }
+            gone = stored.keys.filter { kept[$0] == nil }
+            guard !kept.isEmpty else { return }
             for (key, entry) in entries {
                 guard let remote = entry.item.artworkURL,
-                      let file = stored[remote] else { continue }
+                      let file = kept[remote] else { continue }
                 entries[key] = entry.with(item: entry.item.withArtwork(file))
             }
         }
+        lost += gone
+        return planted
     }
 
     static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
@@ -572,7 +576,14 @@ enum DatabaseStore {
         }
         guard !targets.isEmpty else { return }
         let byURL = Dictionary(grouping: targets.keys, by: { targets[$0]! })
-        var planted = false
+        let first = await saveCovers(byURL)
+        var planted = first.planted
+        if !first.lost.isEmpty, await saveCovers(byURL.filter { first.lost.contains($0.key) }).planted { planted = true }
+        guard planted else { return }
+        await MediaLibrary.shared.republishCachedLibrary()
+    }
+
+    private static func saveCovers(_ byURL: [URL: [String]]) async -> (planted: Bool, lost: [URL]) {
         await withTaskGroup(of: (URL, URL)?.self) { group in
             var waiting = byURL.makeIterator()
             for _ in 0..<ArtworkLimits.coverFetchesAtOnce {
@@ -581,21 +592,22 @@ enum DatabaseStore {
             }
             var finished: [URL: URL] = [:]
             var results = 0
+            var planted = false
+            var lost: [URL] = []
             while let result = await group.next() {
                 results += 1
                 if let (remote, file) = result { finished[remote] = file }
                 if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {
-                    if plantCachedArtwork(finished) { planted = true }
+                    if plantCachedArtwork(finished, lost: &lost) { planted = true }
                     finished = [:]
                 }
                 if let (remote, rows) = waiting.next() {
                     group.addTask { await savedCover(remote, sampleKey: rows[0]) }
                 }
             }
-            if plantCachedArtwork(finished) { planted = true }
+            if plantCachedArtwork(finished, lost: &lost) { planted = true }
+            return (planted, lost)
         }
-        guard planted else { return }
-        await MediaLibrary.shared.republishCachedLibrary()
     }
 
     private static func savedCover(_ remote: URL, sampleKey: String) async -> (URL, URL)? {
