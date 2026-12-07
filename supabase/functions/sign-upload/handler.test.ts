@@ -1,3 +1,4 @@
+import type { Caller } from "../_shared/caller.ts";
 import type { RpcResult } from "../_shared/lantern.ts";
 import { type DbError, handle, MAX_FILE, type SignUploadDeps, type TrackRow } from "./handler.ts";
 
@@ -6,6 +7,8 @@ const DROP = "9a1c5b8e-2d7f-4e6b-8c1e-3f2b7d4a0a91";
 const TRACK = "5b8e2d7f-0a91-4e6b-9a1c-3f2b8c1e7d4a";
 const GB = 1073741824;
 
+const confirmed: Caller = { id: USER, email_confirmed_at: "2026-12-01T09:00:00Z", is_anonymous: false };
+
 function equal(actual: unknown, expected: unknown, what: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(`${what}: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
@@ -13,7 +16,7 @@ function equal(actual: unknown, expected: unknown, what: string) {
 }
 
 type Setup = {
-  user?: { id: string } | null;
+  user?: Caller | null;
   owns?: boolean;
   answers?: Record<string, RpcResult>;
   insertError?: DbError | null;
@@ -29,7 +32,7 @@ function deps(setup: Setup = {}) {
   const d: SignUploadDeps = {
     user: () => {
       calls.push("user");
-      return Promise.resolve(setup.user === undefined ? { id: USER } : setup.user);
+      return Promise.resolve(setup.user === undefined ? confirmed : setup.user);
     },
     ownsDrop: (id) => {
       calls.push(`drop ${id}`);
@@ -121,4 +124,20 @@ Deno.test("the database's own limits answer as storage full or account closing",
   const other = await sign(body, { insertError: { code: "23505", message: "duplicate" } });
   equal(other.status, 400, "other insert error");
   equal(other.calls.includes("presign 1000"), false, "nothing signed after a failed insert");
+});
+
+Deno.test("an account with no confirmed email, or an anonymous one, is refused before any database work", async () => {
+  const callers: Caller[] = [
+    { id: USER },
+    { id: USER, email_confirmed_at: null, is_anonymous: false },
+    { id: USER, email_confirmed_at: "", is_anonymous: false },
+    { id: USER, is_anonymous: true },
+    { id: USER, email_confirmed_at: "2026-12-01T09:00:00Z", is_anonymous: true },
+  ];
+  for (const user of callers) {
+    const r = await sign(body, { user });
+    equal({ status: r.status, body: r.body }, { status: 403, body: { error: "confirm your email first" } }, JSON.stringify(user));
+    equal(r.calls, ["user"], `steps for ${JSON.stringify(user)}`);
+    equal(r.rows, [], "no row");
+  }
 });
