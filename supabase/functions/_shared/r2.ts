@@ -47,9 +47,37 @@ export async function presign(
   return (await signer.sign()).url.toString();
 }
 
-export async function deleteObject(key: string): Promise<void> {
-  const res = await r2().fetch(objectURL(key), { method: "DELETE" });
+async function deleteWith(client: AwsClient, key: string): Promise<void> {
+  const res = await client.fetch(objectURL(key), { method: "DELETE" });
   if (!res.ok && res.status !== 404) throw new Error(`R2 delete ${res.status}`);
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  await deleteWith(r2(), key);
+}
+
+/** Runs `work` on every item, at most `limit` at once. After the first failure no new item starts; it rethrows once the running ones end. */
+export async function eachLimited<T>(items: T[], limit: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  let failure: { error: unknown } | undefined;
+  const worker = async () => {
+    while (!failure && next < items.length) {
+      const item = items[next++];
+      try {
+        await work(item);
+      } catch (error) {
+        failure ??= { error };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+  if (failure) throw failure.error;
+}
+
+/** Deletes every key (a missing one counts as deleted), 16 at a time over one R2 client. */
+export async function deleteObjects(keys: string[], concurrency = 16): Promise<void> {
+  const client = r2();
+  await eachLimited(keys, concurrency, (key) => deleteWith(client, key));
 }
 
 export async function discardTrack(trackId: string, key: string): Promise<boolean> {

@@ -1,7 +1,7 @@
 // POST {}  -> { deleted: true }   (409 while an upload started in the last 15 minutes may still land in R2)
 // In-app account deletion (App Review 5.1.1(v)): removes every R2 object under
 // the caller's prefix, then the auth user; the database rows cascade from it.
-import { adminClient, cors, deleteObject, json, listKeys, userClient } from "../_shared/r2.ts";
+import { adminClient, cors, deleteObjects, json, listKeys, userClient } from "../_shared/r2.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
   // Objects first: if this fails part-way the account still exists and the user can retry.
   // Listing the prefix also finds objects with no row, and a table select would stop at 1000 rows.
   try {
-    for (const key of await listKeys(`u/${user.id}/`)) await deleteObject(key);
+    await deleteObjects(await listKeys(`u/${user.id}/`));
   } catch (e) {
     console.error(e);
     return json({ error: "could not delete audio" }, 500);
