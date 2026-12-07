@@ -364,12 +364,12 @@ struct LocalAlbumView: View {
             // button). Fully-local files no-op inside download() while
             // stream tracks in the album actually fetch.
             onDownloadAlbum: {
-                let items = AlbumVersions.versions(of: currentAlbum, in: library.albums).flatMap(\.tracks)
+                let items = library.versions(of: currentAlbum).flatMap(\.tracks)
                 let title = currentAlbum.title
                 Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
             },
             onCancelAlbumDownload: {
-                AlbumDownloads.cancel(AlbumVersions.versions(of: currentAlbum, in: library.albums).flatMap(\.tracks))
+                AlbumDownloads.cancel(library.versions(of: currentAlbum).flatMap(\.tracks))
             },
             onShareAlbum: {
                 ShareKit.present([shareText(for: display)])
@@ -739,10 +739,11 @@ struct AlbumVersionsPage: View {
     @State private var versions: [LocalAlbum]
     @State private var page: Int
     @State private var extras: [String: Set<String>] = [:]
+    @State private var neighborsReady = false
 
     init(album: LocalAlbum) {
         self.album = album
-        let found = AlbumVersions.versions(of: album, in: MediaLibrary.shared.albums)
+        let found = MediaLibrary.shared.versions(of: album)
         _versions = State(initialValue: found)
         _page = State(initialValue: found.firstIndex { $0.id == album.id } ?? 0)
         var known: [String: Set<String>] = [:]
@@ -761,9 +762,15 @@ struct AlbumVersionsPage: View {
             LocalAlbumView(album: album)
         } else {
             SwipePager(count: versions.count, page: $page, cards: true,
-                       background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) }) { index in
-                LocalAlbumView(album: versions[index], onlyTracks: index == 0 ? nil : extras[versions[index].id])
+                       background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) },
+                       onProgress: { if $0.neighbor != nil, !neighborsReady { neighborsReady = true } }) { index in
+                if index == page || neighborsReady {
+                    LocalAlbumView(album: versions[index], onlyTracks: index == 0 ? nil : extras[versions[index].id])
+                } else {
+                    Color.clear
+                }
             }
+            .background(TransitionEndProbe { neighborsReady = true })
             .task(id: versions.map(\.id)) {
                 guard let regular = versions.first else { return }
                 for version in versions.dropFirst() where extras[version.id] == nil {

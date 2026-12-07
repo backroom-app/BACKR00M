@@ -1,0 +1,36 @@
+test: scripts/tests/album-versions-index.test.sh
+time: 2026-12-07T11:23:45Z
+head: a89b965ec08b55dca24df49d067e6d4747b9ae78
+exit: 1
+failure:
+scripts/tests/album-versions-index/main.swift:44:30: error: type 'AlbumEditions' has no member 'members'
+42 |     Album(id: "c", title: "Donda", artist: "Kanye West", tracks: 27),
+43 | ]
+44 | let fixedMap = AlbumEditions.members(of: groups(fixed), id: \.id)
+   |                              `- error: type 'AlbumEditions' has no member 'members'
+45 | check(looked("a", in: fixedMap) == ["a", "b"], "the regular finds its deluxe")
+46 | check(looked("b", in: fixedMap) == ["a", "b"], "the deluxe finds its regular, regular first")
+
+scripts/tests/album-versions-index/main.swift:44:61: error: cannot infer key path type from context; consider explicitly specifying a root type
+42 |     Album(id: "c", title: "Donda", artist: "Kanye West", tracks: 27),
+43 | ]
+44 | let fixedMap = AlbumEditions.members(of: groups(fixed), id: \.id)
+   |                                                             `- error: cannot infer key path type from context; consider explicitly specifying a root type
+45 | check(looked("a", in: fixedMap) == ["a", "b"], "the regular finds its deluxe")
+46 | check(looked("b", in: fixedMap) == ["a", "b"], "the deluxe finds its regular, regular first")
+
+scripts/tests/album-versions-index/main.swift:59:29: error: type 'AlbumEditions' has no member 'members'
+57 |                             tracks: next(4) == 0 ? 0 : next(25)))
+58 |     }
+59 |     let map = AlbumEditions.members(of: groups(albums), id: \.id)
+   |                             `- error: type 'AlbumEditions' has no member 'members'
+60 |     for id in albums.map(\.id) + ["absent"] {
+61 |         let old = scanned(id, in: albums)
+
+scripts/tests/album-versions-index/main.swift:59:61: error: cannot infer key path type from context; consider explicitly specifying a root type
+57 |                             tracks: next(4) == 0 ? 0 : next(25)))
+58 |     }
+59 |     let map = AlbumEditions.members(of: groups(albums), id: \.id)
+   |                                                             `- error: cannot infer key path type from context; consider explicitly specifying a root type
+60 |     for id in albums.map(\.id) + ["absent"] {
+61 |         let old = scanned(id, in: albums)
