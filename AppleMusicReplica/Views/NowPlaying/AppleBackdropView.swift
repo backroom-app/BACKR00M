@@ -37,6 +37,7 @@ struct AppleBackdropView: UIViewRepresentable {
     /// from the halfway point of the open — so the build now waits for
     /// `isActive`.
     var isActive: Bool = true
+    var isShown: Bool = true
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
@@ -70,6 +71,7 @@ struct AppleBackdropView: UIViewRepresentable {
         // properties on main and hand the work to a background task.
         let coordinator = context.coordinator
         coordinator.view = view
+        coordinator.shown = isShown
         // Record the desired artwork/playback NOW (before the renderer exists);
         // the build completion applies whatever is current when it lands, so a
         // track change during the build can't leave stale art on screen.
@@ -95,6 +97,7 @@ struct AppleBackdropView: UIViewRepresentable {
             context.coordinator.buildRenderer(pixelFormat: view.colorPixelFormat,
                                               displayScale: Float(view.contentScaleFactor))
         }
+        context.coordinator.shown = isShown
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -119,6 +122,9 @@ struct AppleBackdropView: UIViewRepresentable {
         private var desiredFallback = ""
         private var desiredAudioURL: URL?
         private var desiredPlaying = false
+        var shown = true {
+            didSet { if shown != oldValue, renderer != nil { view?.isPaused = !shown } }
+        }
 
         /// True once the Metal build has been kicked off (it is started
         /// lazily, the first time the popup opens, so a launch never pays for
@@ -148,7 +154,7 @@ struct AppleBackdropView: UIViewRepresentable {
                     view.delegate = renderer
                     self.attach(renderer: renderer)
                     self.installPinchGesture(on: view)
-                    view.isPaused = false
+                    view.isPaused = !self.shown
                 }
             }
         }
