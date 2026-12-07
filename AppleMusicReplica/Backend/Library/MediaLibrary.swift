@@ -598,8 +598,12 @@ final class MediaLibrary: ObservableObject {
 
     private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
         func isFileBacked(_ album: LocalAlbum) -> Bool { album.tracks.allSatisfy { $0.source.isLocalFile } }
+        var titleKeys: [String: String] = [:]
         func titleKey(_ item: MediaItem) -> String {
-            OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
+            if let known = titleKeys[item.title] { return known }
+            let key = OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
+            titleKeys[item.title] = key
+            return key
         }
         func sameSong(_ local: MediaItem, _ streamed: MediaItem) -> Bool {
             guard titleKey(local) == titleKey(streamed) else { return false }
@@ -609,16 +613,15 @@ final class MediaLibrary: ObservableObject {
         var result = albums
         let localIndices = result.indices.filter { isFileBacked(result[$0]) }
         guard !localIndices.isEmpty else { return albums }
+        let localKeys = localIndices.map { (index: $0, title: result[$0].title.tagFolded, artists: foldedAlbumArtists(result[$0])) }
         var dropped = Set<Int>()
         for i in result.indices where result[i].tracks.allSatisfy({ !$0.source.isLocalFile }) {
             let title = result[i].title.tagFolded
             let artists = foldedAlbumArtists(result[i])
-            guard let li = localIndices.first(where: { li in
-                let local = result[li]
-                let localArtists = foldedAlbumArtists(local)
-                return local.title.tagFolded == title
-                    && (localArtists.isEmpty || artists.isEmpty || !localArtists.isDisjoint(with: artists))
-            }) else { continue }
+            guard let li = localKeys.first(where: { local in
+                local.title == title
+                    && (local.artists.isEmpty || artists.isEmpty || !local.artists.isDisjoint(with: artists))
+            })?.index else { continue }
             let local = result[li]
             let missing = result[i].tracks.filter { track in !local.tracks.contains { sameSong($0, track) } }
             if !missing.isEmpty {
