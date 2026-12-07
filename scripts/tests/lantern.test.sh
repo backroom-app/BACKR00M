@@ -57,12 +57,16 @@ sed '/^import StoreKit$/d' $store > $tmpdir/device/Lantern+Store.swift
 grep -qx 'import StoreKit' $store && ! grep -q 'StoreKit' $tmpdir/device/Lantern+Store.swift ||
   { echo "FAIL the device test could not swap the App Store for its stand-in"; fail=1 }
 phone=$app/Backend/Support/Lantern+Device.swift
-sed -e 's/Date()\.timeIntervalSince1970/TestClock.wall/g' -e 's/ProcessInfo\.processInfo\.systemUptime/TestClock.uptime/g' \
+sed -e 's|return TimeInterval(started\.tv_sec) + TimeInterval(started\.tv_usec) / 1_000_000$|return TestClock.boot|' \
+  -e 's|return Date()\.timeIntervalSince1970 - sinceBoot()$|return TestClock.boot|' \
+  -e 's/Date()\.timeIntervalSince1970/TestClock.wall/g' -e 's/ProcessInfo\.processInfo\.systemUptime/TestClock.uptime/g' \
   -e 's|TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000|TestClock.uptime|' \
   $phone > $tmpdir/device/Lantern+Device.swift
 grep -q 'TestClock.wall' $tmpdir/device/Lantern+Device.swift && grep -q 'TestClock.uptime' $tmpdir/device/Lantern+Device.swift &&
-  ! grep -qE 'Date\(|systemUptime|clock_gettime' $tmpdir/device/Lantern+Device.swift ||
+  ! grep -qE 'Date\(|systemUptime|clock_gettime|tv_usec' $tmpdir/device/Lantern+Device.swift ||
   { echo "FAIL the device test could not give Lantern+Device.swift its own clocks"; fail=1 }
+[[ $(grep -c 'return TestClock.boot$' $tmpdir/device/Lantern+Device.swift) -eq 2 ]] ||
+  { echo "FAIL the device test could not give Lantern+Device.swift its own boot time (the kernel's, and the stand-in off Darwin)"; fail=1 }
 lanterns=($app/Backend/Support/Lantern+*.swift)
 devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift $tmpdir/device/Lantern+Device.swift
          ${${lanterns:#$store}:#$phone} $PWD/scripts/tests/lantern/device/*.swift)
@@ -87,6 +91,12 @@ device_steps() {
   days honest restart-paid restart-honest 5
   days steady restart-paid steady-honest 5
   steps offline restart-paid restart-offline
+  days waited wait-paid wait-launch 5
+  days waitedm wait-paid wait-minutes 5
+  steps waitednone wait-paid wait-none
+  steps setback wait-paid clock-back
+  steps setahead wait-paid clock-ahead
+  steps drift wait-paid boot-drift
   steps ahead free-ahead
   steps heal restart-paid heal
   steps second restart-paid restart-same-second

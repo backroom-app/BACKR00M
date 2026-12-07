@@ -171,23 +171,23 @@ final class Phone {
         fresh(as: user)
         Lantern.keep(pass(iat: now - 3600), for: user)
         expect(allowed, "a fresh pass allows the extras")
-        let boot = Lantern.sinceBoot()
-        KeychainStore.rawSave("\(Int64(now)) \(boot - 7200)", account: "lantern.b")
+        let boot = Lantern.sinceBoot(), started = TestClock.boot
+        KeychainStore.rawSave("\(Int64(now)) \(boot - 7200) \(started)", account: "lantern.b")
         expect(!allowed, "a clock that stood still while the phone kept running for 2 hours is refused")
-        KeychainStore.rawSave("\(Int64(now)) \(boot - 120)", account: "lantern.b")
+        KeychainStore.rawSave("\(Int64(now)) \(boot - 120) \(started)", account: "lantern.b")
         expect(allowed, "2 minutes of running time, inside the 5-minute slack, is accepted")
-        KeychainStore.rawSave("\(Int64(now)) \(boot + 86400)", account: "lantern.b")
+        KeychainStore.rawSave("\(Int64(now)) \(boot + 86400) \(started)", account: "lantern.b")
         expect(!allowed, "after a restart a held pass waits for the server")
         Lantern.keep(pass(iat: now - 1800), for: user)
         expect(allowed, "after a restart a newer pass from the server brings the extras back")
-        KeychainStore.rawSave("\(Int64(now + 7200)) \(boot + 86400)", account: "lantern.b")
+        KeychainStore.rawSave("\(Int64(now + 7200)) \(boot + 86400) \(started)", account: "lantern.b")
         expect(!allowed, "after a restart a clock set back behind the last time seen is still refused")
         Lantern.keep(pass(iat: now - 900), for: user)
-        KeychainStore.rawSave(String(Int64(now - 600)), account: "lantern.b")
-        expect(allowed, "a last time seen saved without the running time still counts")
-        let saved = KeychainStore.rawRead(account: "lantern.b")?.split(separator: " ") ?? []
-        expect(saved.count == 2 && saved.last.flatMap { TimeInterval($0) }.map { abs($0 - Lantern.sinceBoot()) < 60 } == true,
-               "the last time seen is saved with the phone's running time")
+        KeychainStore.rawSave("\(Int64(now - 600)) \(boot - 60)", account: "lantern.b")
+        expect(!allowed, "a last time seen saved without the boot time counts as another boot: the held pass waits for the server")
+        let saved = KeychainStore.rawRead(account: "lantern.b")?.split(separator: " ").compactMap { TimeInterval($0) } ?? []
+        expect(saved.count == 3 && abs(saved[1] - Lantern.sinceBoot()) < 60 && abs(saved[2] - TestClock.boot) < 1,
+               "the last time seen is saved with the phone's running time and boot time")
         expect(markTime >= now, "the last time seen moves up to the phone's clock")
     }
 
@@ -257,6 +257,86 @@ final class Phone {
         TestClock.pass(300)
         await Lantern.refresh()
         expect(CreateService.shared.passAsked == 2 && allowed, "back online, the next foreground brings the extras back")
+    }
+
+    var savedMark: [TimeInterval] {
+        KeychainStore.rawRead(account: "lantern.b")?.split(separator: " ").compactMap { TimeInterval($0) } ?? []
+    }
+
+    func waitPaid() async {
+        fresh(as: user)
+        TestClock.set(wall: realPass, uptime: 60)
+        echo()
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && allowed,
+               "a paying phone online a minute after a restart gets a pass carrying its nonce")
+    }
+
+    func waitPast(day: Int, everyMinute: Bool) async {
+        CreateService.shared.socialUserID = user
+        offline()
+        let saved = savedMark
+        TestClock.set(wall: (saved.first ?? realPass) + 30, uptime: max(100, (saved.count > 1 ? saved[1] : 60) + 40))
+        await Lantern.refresh()
+        var open = allowed
+        for _ in 0..<(everyMinute ? 60 : 0) {
+            TestClock.pass(60)
+            open = allowed || open
+        }
+        let when = everyMinute ? "checked every minute for an hour" : "checked at launch"
+        expect(CreateService.shared.passAsked == 1, "wait-past attack day \(day): the launch after a restart asks the server")
+        expect(!open, "wait-past attack day \(day) (a feature \(when)): a restart, a wait until the running clock "
+               + "passes the saved one and the clock set 30 s past the last time seen give no extras")
+    }
+
+    func waitNone() async {
+        CreateService.shared.socialUserID = user
+        CreateService.shared.passAnswer = { _ in nil }
+        TestClock.set(wall: realPass + 30, uptime: 100)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1, "wait-past attack with the network on: the launch after a restart asks once")
+        expect(!allowed, "wait-past attack with the network on: the server's no-pass answer leaves no extras")
+    }
+
+    func clockBack() async {
+        CreateService.shared.socialUserID = user
+        offline()
+        TestClock.set(wall: realPass + 600 - 60, uptime: 60 + 600)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1, "the clock set back a minute without a restart: the next foreground asks the server")
+        expect(!allowed, "the clock set back a minute without a restart (inside the 5-minute slack): the held pass waits for the server")
+        TestClock.pass(60)
+        expect(!allowed, "the clock set back without a restart: still no extras a minute later while offline")
+        echo()
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 2 && allowed, "the clock set back without a restart: a fresh pass from the server brings the extras back")
+    }
+
+    func clockAhead() async {
+        CreateService.shared.socialUserID = user
+        offline()
+        TestClock.set(wall: realPass + 600 + 3600, uptime: 60 + 600)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && !allowed,
+               "the clock set an hour ahead without a restart: the held pass waits for the server too")
+    }
+
+    func bootDrift() async {
+        CreateService.shared.socialUserID = user
+        echo()
+        TestClock.set(wall: realPass + 3600 + 1.5, uptime: 60 + 3600)
+        await Lantern.refresh()
+        var open = allowed
+        for _ in 0..<30 {
+            TestClock.pass(60)
+            open = open && allowed
+        }
+        expect(open && CreateService.shared.passAsked == 0,
+               "network time moving the boot time by 1.5 s (inside the 2 s slack) keeps the pass, with no call")
+        TestClock.set(wall: TestClock.wall + 2, uptime: TestClock.uptime)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && allowed,
+               "network time moving the boot time by 3.5 s in all is one call to the server, and the extras stay on")
     }
 
     func freeAhead() async {
@@ -634,6 +714,20 @@ case "steady-honest":
     await phone.honestDay(day, restart: false, online: day != 4)
 case "restart-offline":
     await phone.restartOffline()
+case "wait-paid":
+    await phone.waitPaid()
+case "wait-launch":
+    await phone.waitPast(day: day, everyMinute: false)
+case "wait-minutes":
+    await phone.waitPast(day: day, everyMinute: true)
+case "wait-none":
+    await phone.waitNone()
+case "clock-back":
+    await phone.clockBack()
+case "clock-ahead":
+    await phone.clockAhead()
+case "boot-drift":
+    await phone.bootDrift()
 case "free-ahead":
     await phone.freeAhead()
 case "heal":

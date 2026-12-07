@@ -31,11 +31,11 @@ extension Lantern {
         #endif
         guard let user = CreateService.shared.socialUserID, let device = device(), let key,
               let token = KeychainStore.rawRead(account: Account.pass) else { return false }
-        let now = Date().timeIntervalSince1970, boot = sinceBoot()
+        let now = Date().timeIntervalSince1970, boot = sinceBoot(), booted = bootTime()
         let mark = storedMark()
-        let heard = heardThisBoot(mark: mark, boot: boot)
+        let heard = heardThisBoot(mark: mark, boot: boot, booted: booted)
         let pass = verified(token: token, key: key, user: user, device: device, now: now, mark: mark.at(boot: boot))
-        save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot))
+        save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot, booted: booted))
         guard heard, let pass else { return false }
         return pass.features.contains(feature.rawValue)
     }
@@ -51,14 +51,14 @@ extension Lantern {
         guard let user = CreateService.shared.socialUserID, let device = device() else { return }
         let now = Date().timeIntervalSince1970
         let uptime = ProcessInfo.processInfo.systemUptime
-        let mark = storedMark(), boot = sinceBoot()
-        var heard = heardThisBoot(mark: mark, boot: boot)
-        if KeychainStore.rawRead(account: Account.pass) != nil { save(mark.raised(to: now, boot: boot)) }
+        let mark = storedMark(), boot = sinceBoot(), booted = bootTime()
+        var heard = heardThisBoot(mark: mark, boot: boot, booted: booted)
+        if KeychainStore.rawRead(account: Account.pass) != nil { save(mark.raised(to: now, boot: boot, booted: booted)) }
         if let lastAsked, uptime - lastAsked < askGap { return }
         if claimsWaiting {
             lastAsked = uptime
             await claimWaiting()
-            heard = heardThisBoot(mark: storedMark(), boot: sinceBoot())
+            heard = heardThisBoot(mark: storedMark(), boot: sinceBoot(), booted: bootTime())
         }
         let seen = storedMark().at(boot: sinceBoot())
         let held = KeychainStore.rawRead(account: Account.pass).flatMap { token in
@@ -99,9 +99,9 @@ extension Lantern {
         endQuiet()
         KeychainStore.rawSave(token, account: Account.pass)
         KeychainStore.rawSave(String(Int64(max(pass.issued, newest))), account: Account.newest)
-        let boot = sinceBoot()
-        save((fresh ? Mark(time: 0, boot: nil) : storedMark()).raised(to: pass.issued, boot: boot))
-        KeychainStore.rawSave(String(boot), account: Account.heard)
+        let boot = sinceBoot(), booted = bootTime()
+        save((fresh ? Mark(time: 0, boot: nil) : storedMark()).raised(to: pass.issued, boot: boot, booted: booted))
+        KeychainStore.rawSave(Mark(time: pass.issued, boot: boot, booted: booted).saved, account: Account.heard)
     }
 
     @MainActor
@@ -172,9 +172,21 @@ extension Lantern {
         #endif
     }
 
-    private static func heardThisBoot(mark: Mark, boot: TimeInterval) -> Bool {
-        guard let saved = KeychainStore.rawRead(account: Account.heard) else { return false }
-        if let at = TimeInterval(saved), at.isFinite, at <= boot, mark.boot.map({ $0 <= boot }) ?? true { return true }
+    static func bootTime() -> TimeInterval {
+        #if canImport(Darwin)
+        var mib: [Int32] = [CTL_KERN, KERN_BOOTTIME]
+        var started = timeval()
+        var size = MemoryLayout<timeval>.stride
+        if sysctl(&mib, u_int(mib.count), &started, &size, nil, 0) == 0, started.tv_sec > 0 {
+            return TimeInterval(started.tv_sec) + TimeInterval(started.tv_usec) / 1_000_000
+        }
+        #endif
+        return Date().timeIntervalSince1970 - sinceBoot()
+    }
+
+    private static func heardThisBoot(mark: Mark, boot: TimeInterval, booted: TimeInterval) -> Bool {
+        let heard = KeychainStore.rawRead(account: Account.heard).flatMap(Mark.init(saved:))
+        if let heard, heard.sameBoot(boot, booted: booted), mark.sameBoot(boot, booted: booted) { return true }
         KeychainStore.rawDelete(account: Account.heard)
         return false
     }

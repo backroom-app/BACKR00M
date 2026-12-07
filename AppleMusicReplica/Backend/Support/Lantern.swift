@@ -24,25 +24,25 @@ enum Lantern {
     struct Mark: Equatable {
         let time: TimeInterval
         let boot: TimeInterval?
+        let booted: TimeInterval?
 
-        init(time: TimeInterval, boot: TimeInterval?) {
+        init(time: TimeInterval, boot: TimeInterval?, booted: TimeInterval? = nil) {
             self.time = time
             self.boot = boot
+            self.booted = booted
         }
 
         init?(saved: String) {
             let parts = saved.split(separator: " ", omittingEmptySubsequences: false)
-            guard (1...2).contains(parts.count), let time = TimeInterval(parts[0]), time.isFinite else { return nil }
-            guard parts.count == 2 else {
-                self.init(time: time, boot: nil)
-                return
-            }
-            guard let boot = TimeInterval(parts[1]), boot.isFinite else { return nil }
-            self.init(time: time, boot: boot)
+            guard (1...3).contains(parts.count), let time = TimeInterval(parts[0]), time.isFinite else { return nil }
+            let rest = parts.dropFirst().compactMap { TimeInterval($0) }.filter(\.isFinite)
+            guard rest.count == parts.count - 1 else { return nil }
+            self.init(time: time, boot: rest.first, booted: rest.count == 2 ? rest[1] : nil)
         }
 
         var saved: String {
-            boot.map { "\(Int64(time)) \($0)" } ?? String(Int64(time))
+            guard let boot else { return String(Int64(time)) }
+            return booted.map { "\(Int64(time)) \(boot) \($0)" } ?? "\(Int64(time)) \(boot)"
         }
 
         func at(boot now: TimeInterval) -> TimeInterval {
@@ -50,16 +50,21 @@ enum Lantern {
             return time + (now - boot) * (1 - clockDrift)
         }
 
-        func raised(to seen: TimeInterval, boot now: TimeInterval) -> Mark? {
-            guard seen.isFinite, now.isFinite else { return nil }
+        func sameBoot(_ now: TimeInterval, booted started: TimeInterval) -> Bool {
+            guard let boot, let booted, boot <= now else { return false }
+            return abs(booted - started) <= bootSlack
+        }
+
+        func raised(to seen: TimeInterval, boot now: TimeInterval, booted started: TimeInterval) -> Mark? {
+            guard seen.isFinite, now.isFinite, started.isFinite else { return nil }
             let top = max(at(boot: now), seen)
-            let otherBoot = boot.map { $0 > now } ?? true
-            guard top.isFinite, abs(top) < 1e15, otherBoot || top - time >= markStep else { return nil }
-            return Mark(time: top, boot: now)
+            guard top.isFinite, abs(top) < 1e15, !sameBoot(now, booted: started) || top - time >= markStep else { return nil }
+            return Mark(time: top, boot: now, booted: started)
         }
     }
 
     static let clockSlack: TimeInterval = 300
+    static let bootSlack: TimeInterval = 2
     static let markStep: TimeInterval = 60
     static let clockDrift = 0.001
     static let longestLife: TimeInterval = 7 * 86400
