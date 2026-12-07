@@ -240,6 +240,7 @@
 		C2DB5D371833CD3FE87FB8BE /* LyricsPopovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F16BF58507CB6F12FB3DD83 /* LyricsPopovers.swift */; };
 		7BCF07C5FF15A97CCF1FA149 /* MCUIContentLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2ABB3908EE4F4AC3426F957 /* MCUIContentLookup.swift */; };
 		7C7BD199A4458A65D1FBC5A0 /* SavedFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7802DD14B593737F44159122 /* SavedFolder.swift */; };
+		BEA577DEFA9A939D086F0BDF /* SealedPlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8259D0645A1C9C9A4A7E1A60 /* SealedPlace.swift */; };
 		7D5B0CFFEFEBA74C2E68468A /* ScrobbleServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4080E9B24CCD3FC4ED93601C /* ScrobbleServiceTests.swift */; };
 		7D8EFA6662C8271E3CC97474 /* MCUIFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8CB494447362A6659B4020 /* MCUIFeed.swift */; };
 		7DCA94C7D657EF03E65AD4B5 /* NowPlayingArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91CC01D99C0CA5CEBF6776A2 /* NowPlayingArtwork.swift */; };
@@ -743,6 +744,7 @@
 		754B5FDAA6BC2FD529FA4D00 /* ArtistSectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSectionHeader.swift; sourceTree = "<group>"; };
 		757EDBFF00614C3CEDB81669 /* ArtistCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistCatalogView.swift; sourceTree = "<group>"; };
 		7802DD14B593737F44159122 /* SavedFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedFolder.swift; sourceTree = "<group>"; };
+		8259D0645A1C9C9A4A7E1A60 /* SealedPlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SealedPlace.swift; sourceTree = "<group>"; };
 		78BC1CB78F400CB9E8328A34 /* MCUIWindowPropertiesGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIWindowPropertiesGeometry.swift; sourceTree = "<group>"; };
 		793D2E994A8BC85F54386413 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		7A3F49CC647EA98E946570D4 /* FavoritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
@@ -1379,6 +1381,7 @@
 				61D9DB150A434FD04264E2A5 /* LRUCache.swift */,
 				E3515F97E023B7726D1D4B45 /* SavedFile.swift */,
 				7802DD14B593737F44159122 /* SavedFolder.swift */,
+				8259D0645A1C9C9A4A7E1A60 /* SealedPlace.swift */,
 				C65B42ECDC8BADC0898C35DD /* Store.swift */,
 				30F969C553C7F25B1B6FB0C2 /* StoreDisk.swift */,
 			);
@@ -2329,6 +2332,7 @@
 				D814DE0ED0CB9F061883A8A4 /* SafeLog.swift in Sources */,
 				1335BA0730035B63AF5AE002 /* SavedFile.swift in Sources */,
 				7C7BD199A4458A65D1FBC5A0 /* SavedFolder.swift in Sources */,
+				BEA577DEFA9A939D086F0BDF /* SealedPlace.swift in Sources */,
 				9483411D12FAE4CED4975680 /* SavedMatches.swift in Sources */,
 				856C5FC3DB24BB81D442284F /* ScanQueue.swift in Sources */,
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
