@@ -23,4 +23,12 @@ enum SoundMatchLimits {
         guard a.isFinite, b.isFinite else { return false }
         return abs(a - b) > 3
     }
+
+    static func rewritten(_ paths: [String], now: [String: TimeInterval],
+                          saved: (String) -> TimeInterval?) -> [String] {
+        paths.filter { path in
+            guard let before = saved(path) else { return false }
+            return before != (now[path] ?? 0)
+        }
+    }
 }
