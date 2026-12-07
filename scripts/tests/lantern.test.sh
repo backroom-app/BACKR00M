@@ -87,6 +87,7 @@ device_steps() {
   days honest restart-paid restart-honest 5
   days steady restart-paid steady-honest 5
   steps offline restart-paid restart-offline
+  steps ahead free-ahead
   steps quiet quiet-free quiet-again quiet-rules
   steps busy quiet-busy quiet-again
   steps claim claim-retry claim-signed-out

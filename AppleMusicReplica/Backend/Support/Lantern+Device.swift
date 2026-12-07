@@ -52,7 +52,7 @@ extension Lantern {
         let uptime = ProcessInfo.processInfo.systemUptime
         let mark = storedMark(), boot = sinceBoot()
         var heard = heardThisBoot(mark: mark, boot: boot)
-        save(mark.raised(to: now, boot: boot))
+        if KeychainStore.rawRead(account: Account.pass) != nil { save(mark.raised(to: now, boot: boot)) }
         if let lastAsked, uptime - lastAsked < askGap { return }
         if claimsWaiting {
             lastAsked = uptime

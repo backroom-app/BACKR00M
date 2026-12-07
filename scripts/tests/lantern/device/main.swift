@@ -239,6 +239,21 @@ final class Phone {
         expect(CreateService.shared.passAsked == 2 && allowed, "back online, the next foreground brings the extras back")
     }
 
+    func freeAhead() async {
+        fresh(as: user)
+        TestClock.set(wall: realPass + 365 * 86400, uptime: longRun)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && !allowed, "a free user with the clock a year ahead gets no pass")
+        TestClock.set(wall: realPass + 60, uptime: longRun + 120)
+        CreateService.shared.claimAnswer = { _ in self.pass(iat: TestClock.wall) }
+        let bought = (try? await Lantern.buy(Product(id: "backroom.lantern.month"))) ?? false
+        expect(bought && allowed, "a free user who once had the clock a year ahead and fixed it gets the extras after buying")
+        TestClock.pass(86400)
+        online()
+        await Lantern.refresh()
+        expect(allowed, "and the next day too")
+    }
+
     var quietSaved: String? { KeychainStore.rawRead(account: "lantern.e") }
 
     func quietFree() async {
@@ -461,6 +476,8 @@ case "steady-honest":
     await phone.honestDay(day, restart: false, online: day != 4)
 case "restart-offline":
     await phone.restartOffline()
+case "free-ahead":
+    await phone.freeAhead()
 case "quiet-free":
     await phone.quietFree()
 case "quiet-busy":
