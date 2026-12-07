@@ -141,7 +141,8 @@ func run(sharedPath: String?) -> Int32 {
         expect(check(text) == nil, "garbage input \(index) is refused")
     }
 
-    let saved = Lantern.Mark(time: now, boot: 1000)
+    let started = 1_700_000_000.5
+    let saved = Lantern.Mark(time: now, boot: 1000, booted: started)
     expect(saved.at(boot: 1000) == now, "the last time seen counts as saved at the same running time")
     expect(abs(saved.at(boot: 1060) - (now + 60 * (1 - Lantern.clockDrift))) < 1e-6,
            "the last time seen moves up by the running time since it was saved, less the allowed drift")
@@ -160,28 +161,51 @@ func run(sharedPath: String?) -> Int32 {
     expect(check(good, now: now, mark: Lantern.Mark(time: now + 3600, boot: 9000).at(boot: 30)) == nil,
            "after a restart a clock set back behind the last time seen is still refused")
 
-    expect(saved.raised(to: now + 30, boot: 1000) == nil, "a step under a minute is not saved")
-    expect(saved.raised(to: now + 120, boot: 1000) == Lantern.Mark(time: now + 120, boot: 1000),
+    expect(saved.sameBoot(1000, booted: started) && saved.sameBoot(90000, booted: started),
+           "the same boot: the running clock has not gone down and the boot time is the one saved")
+    expect(saved.sameBoot(1100, booted: started + Lantern.bootSlack) && saved.sameBoot(1100, booted: started - 1.5),
+           "a boot time within the 2 s slack (network time nudging the clock) is the same boot")
+    expect(!saved.sameBoot(999, booted: started), "a running clock below the saved one is a restart")
+    expect(!saved.sameBoot(5000, booted: started + 10), "a boot time 10 s off is a restart, even with the running clock past the saved one")
+    expect(!saved.sameBoot(5000, booted: started - 3600), "a clock set back an hour moves the boot time, and counts as a restart")
+    expect(!saved.sameBoot(5000, booted: started + Lantern.bootSlack + 0.5), "a boot time just past the slack is a restart")
+    expect(!Lantern.Mark(time: now, boot: 1000).sameBoot(5000, booted: started), "a last time seen with no boot time counts as another boot")
+    expect(!Lantern.Mark(time: now, boot: nil, booted: started).sameBoot(5000, booted: started),
+           "a last time seen with no running time counts as another boot")
+    expect(!saved.sameBoot(.nan, booted: started) && !saved.sameBoot(5000, booted: .nan),
+           "a running time or boot time that is not a number is never the same boot")
+    expect(Lantern.bootSlack > 0 && Lantern.bootSlack <= 2, "the boot time slack is at most 2 s")
+
+    expect(saved.raised(to: now + 30, boot: 1000, booted: started) == nil, "a step under a minute is not saved")
+    expect(saved.raised(to: now + 30, boot: 1000, booted: started + 1) == nil,
+           "a step under a minute with the boot time inside the slack is not saved")
+    expect(saved.raised(to: now + 30, boot: 1000, booted: started + 5) == Lantern.Mark(time: now + 30, boot: 1000, booted: started + 5),
+           "a boot time past the slack is saved at once, even for a small step")
+    expect(saved.raised(to: now + 120, boot: 1000, booted: started) == Lantern.Mark(time: now + 120, boot: 1000, booted: started),
            "the phone's clock raises the last time seen")
-    expect(saved.raised(to: now - 5000, boot: 1100).map { $0.time >= saved.at(boot: 1100) } ?? true,
+    expect(saved.raised(to: now - 5000, boot: 1100, booted: started).map { $0.time >= saved.at(boot: 1100) } ?? true,
            "a clock behind the last time seen never lowers it")
-    expect(saved.raised(to: now + 5000, boot: 1100) == Lantern.Mark(time: now + 5000, boot: 1100),
+    expect(saved.raised(to: now + 5000, boot: 1100, booted: started) == Lantern.Mark(time: now + 5000, boot: 1100, booted: started),
            "a clock ahead of the running time raises the last time seen to the clock")
-    expect(saved.raised(to: now - 5000, boot: 10) == Lantern.Mark(time: now, boot: 10),
-           "after a restart the last time seen is saved again with the new running time, never lower")
-    expect(Lantern.Mark(time: now, boot: nil).raised(to: now, boot: 10) == Lantern.Mark(time: now, boot: 10),
+    expect(saved.raised(to: now - 5000, boot: 10, booted: started + 9000) == Lantern.Mark(time: now, boot: 10, booted: started + 9000),
+           "after a restart the last time seen is saved again with the new running time and boot time, never lower")
+    expect(Lantern.Mark(time: now, boot: nil).raised(to: now, boot: 10, booted: started) == Lantern.Mark(time: now, boot: 10, booted: started),
            "a last time seen with no running time is saved again with it")
-    expect(saved.raised(to: 1e16, boot: 1000) == nil, "an absurd time is not saved")
-    expect(saved.raised(to: .nan, boot: 1100).map { $0.time.isFinite && $0.time >= saved.at(boot: 1100) } ?? true,
+    expect(Lantern.Mark(time: now, boot: 1000).raised(to: now, boot: 1010, booted: started)
+           == Lantern.Mark(time: now + 10 * (1 - Lantern.clockDrift), boot: 1010, booted: started),
+           "a last time seen with no boot time is saved again with it")
+    expect(saved.raised(to: 1e16, boot: 1000, booted: started) == nil, "an absurd time is not saved")
+    expect(saved.raised(to: .nan, boot: 1100, booted: started).map { $0.time.isFinite && $0.time >= saved.at(boot: 1100) } ?? true,
            "a time that is not a number never lowers the last time seen")
-    expect(saved.raised(to: .infinity, boot: 1100) == nil, "an endless time is not saved")
-    expect(saved.raised(to: now + 120, boot: .infinity) == nil, "a running time that is not a number is not saved")
+    expect(saved.raised(to: .infinity, boot: 1100, booted: started) == nil, "an endless time is not saved")
+    expect(saved.raised(to: now + 120, boot: .infinity, booted: started) == nil, "a running time that is not a number is not saved")
+    expect(saved.raised(to: now + 120, boot: 1100, booted: .nan) == nil, "a boot time that is not a number is not saved")
 
     var session = saved
     var checks = 0
     for minute in 1...60 {
         let boot = 1000 + Double(minute) * 60
-        if let next = session.raised(to: now + Double(minute) * 60, boot: boot) {
+        if let next = session.raised(to: now + Double(minute) * 60, boot: boot, booted: started) {
             session = next
             checks += 1
         }
@@ -192,7 +216,7 @@ func run(sharedPath: String?) -> Int32 {
     var held = saved
     for minute in 1...60 {
         let boot = 1000 + Double(minute) * 60
-        held = held.raised(to: now + 120, boot: boot) ?? held
+        held = held.raised(to: now + 120, boot: boot, booted: started) ?? held
     }
     expect(held.time >= now + 3600 * (1 - Lantern.clockDrift) - Lantern.markStep,
            "with the clock held still, the saved time still follows the running time")
@@ -203,9 +227,13 @@ func run(sharedPath: String?) -> Int32 {
            "a last time seen saved without the running time still reads")
     expect(Lantern.Mark(saved: "1800000000 12.5") == Lantern.Mark(time: 1_800_000_000, boot: 12.5),
            "a last time seen with the running time reads")
-    let written = Lantern.Mark(time: 1_800_000_000, boot: 1234.5)
-    expect(Lantern.Mark(saved: written.saved) == written, "the saved last time seen reads back")
-    for text in ["", " ", "x", "1 2 3", "1  2", "1 ", " 1", "nan", "inf", "1 nan", "1 inf", "1 x"] {
+    expect(Lantern.Mark(saved: "1800000000 12.5 1700000000.25") == Lantern.Mark(time: 1_800_000_000, boot: 12.5, booted: 1_700_000_000.25),
+           "a last time seen with the running time and boot time reads")
+    let written = Lantern.Mark(time: 1_800_000_000, boot: 1234.5, booted: 1_700_000_123.456789)
+    expect(Lantern.Mark(saved: written.saved) == written, "the saved last time seen reads back, boot time to the microsecond")
+    let older = Lantern.Mark(time: 1_800_000_000, boot: 1234.5)
+    expect(Lantern.Mark(saved: older.saved) == older, "a last time seen with no boot time reads back")
+    for text in ["", " ", "x", "1 2 3 4", "1  2", "1 ", " 1", "nan", "inf", "1 nan", "1 inf", "1 x", "1 2 nan", "1 2 x", "1 2 ", "1 2 inf"] {
         expect(Lantern.Mark(saved: text) == nil, "a broken last time seen '\(text)' does not read")
     }
 
