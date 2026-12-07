@@ -39,13 +39,8 @@ for wifiOnly in [true, false] {
             check(PlaybackRules.mayPreload(wifiOnly: wifiOnly, metered: metered, lowData: lowData) == old,
                   "outside Low Data Mode preloading changed (Wi-Fi only \(wifiOnly), metered \(String(describing: metered)))")
         }
-        if wifiOnly {
-            check(!PlaybackRules.mayPreload(wifiOnly: true, metered: metered, lowData: true),
-                  "Only preload on Wi-Fi still preloads in Low Data Mode (metered \(String(describing: metered)))")
-        } else {
-            check(PlaybackRules.mayPreload(wifiOnly: false, metered: metered, lowData: true),
-                  "Low Data Mode stops preloading with Only preload on Wi-Fi off (metered \(String(describing: metered)))")
-        }
+        check(!PlaybackRules.mayPreload(wifiOnly: wifiOnly, metered: metered, lowData: true),
+              "Low Data Mode still preloads (Only preload on Wi-Fi \(wifiOnly), metered \(String(describing: metered)))")
     }
 }
 
