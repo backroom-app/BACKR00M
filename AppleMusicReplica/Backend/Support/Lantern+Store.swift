@@ -81,7 +81,7 @@ extension Lantern {
             return false
         }
         waiting.remove(transaction.id)
-        guard asked || !refusedLately(transaction.id, for: user) else { return false }
+        guard asked || !refusedLately(transaction.originalID, for: user) else { return false }
         endQuiet()
         let nonce = freshNonce()
         claimsSent += 1
@@ -96,7 +96,7 @@ extension Lantern {
             await transaction.finish()
             return false
         } catch let refusal as CreateService.APIError where refusal.status == 403 {
-            remember(refused: transaction.id, for: user)
+            remember(refused: transaction.originalID, for: user)
             return false
         } catch let refusal as CreateService.APIError where refusal.status.map(nextLaunchOnly.contains) ?? false {
             return false
