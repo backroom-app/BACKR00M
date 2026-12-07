@@ -95,8 +95,30 @@ found=$(echo "$guarded" | awk '
     while (k-- > 0) s = s "#"
     return s
   }
+  function rxend(s, i, h) {
+    while (i <= length(s)) {
+      if (substr(s, i, 1) == "\\") { i += 2; continue }
+      if (substr(s, i, 1 + h) == "/" hashes(h)) return i + 1 + h
+      i++
+    }
+    return 0
+  }
+  function lead(s,   k) {
+    while (1) {
+      sub(/^[ \t]+/, "", s)
+      if (substr(s, 1, 2) != "/*") return s
+      k = index(substr(s, 3), "*/")
+      if (k == 0) return s
+      s = substr(s, k + 4)
+    }
+  }
   function code(s,   out, i, n, c, d, j, h) {
     out = ""; n = length(s); d = 0; i = 1
+    if (rx) {
+      i = rxend(s, 1, rxh)
+      if (i == 0) return ""
+      rx = 0; out = " "
+    }
     while (i <= n) {
       c = substr(s, i, 1)
       if (blk > 0) {
@@ -124,6 +146,11 @@ found=$(echo "$guarded" | awk '
       if (c == "#" || c == "\"") {
         j = i
         while (substr(s, j, 1) == "#") j++
+        if (j > i && substr(s, j, 1) == "/") {
+          h = j - i
+          if (substr(s, j + 1) ~ /^[ \t]*$/) { rx = 1; rxh = h; out = out " "; break }
+          if ((h = rxend(s, j + 1, h)) > 0) { out = out " "; i = h; continue }
+        }
         if (substr(s, j, 1) == "\"") {
           h = j - i
           if (d == 0 && substr(s, j, 3) == "\"\"\"") { ml = 1; mlh = h; out = out substr(s, i, h + 3); i = j + 3; continue }
@@ -177,7 +204,7 @@ found=$(echo "$guarded" | awk '
     whole = (file ~ /\/Backend\/Artwork\// || file ~ /\/Backend\/Store\/ImageStore\.swift$/)
     shared = (file ~ /\/Backend\/Artwork\/ArtworkDownload\.swift$/)
     store = (file ~ /\/Backend\/Store\/ImageStore\.swift$/)
-    before = ""; beforeSrc = ""; earlierSrc = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0
+    before = ""; beforeSrc = ""; earlierSrc = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0; rx = 0; rxh = 0
     while ((getline line < file) > 0) {
       n++
       $0 = line
@@ -197,11 +224,12 @@ found=$(echo "$guarded" | awk '
         gsub(/(^|[^A-Za-z0-9_.])ArtworkDownload\.(data|outcome)\(/, " ", t)
         gsub(/(^|[^A-Za-z0-9_.])ArtworkDownload\.(data|outcome)\(/, " ", r)
         same = (t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*(for|from|with)[ \t]*:/ || r ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*(for|from|with)[ \t]*:/)
-        task = (t ~ /(data|download|upload|stream|webSocket)Task[ \t]*\(/ || r ~ /(data|download|upload|stream|webSocket)Task[ \t]*\(/)
-        ends = (t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/)
-        if (line ~ /URLSession/ || same || task || ends || (open && line ~ /^[ \t]*(for|from|with)[ \t]*:/))
+        task = (t ~ /(data|download|upload|stream|webSocket)Task(Publisher)?[ \t]*\(/ || r ~ /(data|download|upload|stream|webSocket)Task(Publisher)?[ \t]*\(/)
+        ends = (t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*((for|from|with)[ \t]*)?$/)
+        label = (src ~ /^[ \t]*((for|from|with)[ \t]*)?:/ || lead(line) ~ /^((for|from|with)[ \t]*)?:/)
+        if (line ~ /URLSession/ || same || task || ends || (open && label))
           print "fetch " file ":" n ": " line
-        if (ends || r ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/) open = 1
+        if (ends || r ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*((for|from|with)[ \t]*)?$/) open = 1
         else if (t !~ /^[ \t]*$/) open = 0
       }
       rest = line; head = ""
@@ -223,6 +251,16 @@ found=$(echo "$guarded" | awk '
         t = rest; sub(/^[ \t]+/, "", t)
         if (index(t, "URL(fileURLWithPath:") != 1 && unguarded(head, rest, "image"))
           print "image " file ":" n ": " line
+        head = head cut
+      }
+      rest = line; head = ""
+      while (match(rest, /AV(URLAsset|Asset|PlayerItem|QueuePlayer|Player)(\.init)?[ \t]*\([ \t]*url[ \t]*:/)) {
+        head = head substr(rest, 1, RSTART - 1)
+        cut = substr(rest, RSTART, RLENGTH)
+        rest = substr(rest, RSTART + RLENGTH)
+        t = rest; sub(/^[ \t]+/, "", t)
+        if (index(t, "URL(fileURLWithPath:") != 1 && unguarded(head, rest, "image"))
+          print "media " file ":" n ": " line
         head = head cut
       }
       if (logo && one) logo = 0
@@ -247,6 +285,12 @@ images=$(echo "$found" | sed -n 's/^image //p')
 if [ -n "$images" ]; then
   echo "Backend/Artwork, ImageStore and ArtistLogo code open an image source (CGImageSourceCreateWithURL) only from URL(fileURLWithPath:) or after the same AddressCheck.isFile check as a file read:"
   echo "$images"
+  fail=1
+fi
+media=$(echo "$found" | sed -n 's/^media //p')
+if [ -n "$media" ]; then
+  echo "Backend/Artwork, ImageStore and ArtistLogo code open audio or video with AVFoundation (AVURLAsset, AVAsset, AVPlayerItem, AVPlayer, AVQueuePlayer with url:) only from URL(fileURLWithPath:) or after the same AddressCheck.isFile check as a file read; AVFoundation would stream a web address past the byte limits:"
+  echo "$media"
   fail=1
 fi
 decodes=$(grep -nE 'CGImageSourceCreateImageAtIndex\(|UIImage\(contentsOfFile:|UIImage\(data:|CIImage\(contentsOf:|CIImage\(data:' "$root"/Backend/Artwork/Lyric*.swift)

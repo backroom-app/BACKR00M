@@ -1,0 +1,6 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T14:23:57Z
+head: 0d77c15783b58d85bc4c23a85f249695c70fadbd
+exit: 1
+failure:
+FAIL a saved motion cover is checked on the calling thread, not with the same check as a new download, or without checking it is a file in the motion cover folder

@@ -32,7 +32,7 @@ final class ArtworkCache {
 
     func remember(_ url: URL, pixels: Int, keepsOnDisk: Bool = false) async {
         guard storedPixels(for: url) < pixels else { return }
-        if let running = ImageStore.shared.running(.remote(url), .plain, atLeast: pixels) {
+        if let running = ImageStore.shared.runningAny(.remote(url), .plain, atLeast: pixels) {
             _ = await running.value
             return
         }
@@ -46,7 +46,7 @@ final class ArtworkCache {
         var seen = Set<URL>()
         for url in urls where !url.isFileURL && seen.insert(url).inserted {
             if storedPixels(for: url) >= pixels { continue }
-            if let running = ImageStore.shared.running(.remote(url), .plain, atLeast: pixels) {
+            if let running = ImageStore.shared.runningAny(.remote(url), .plain, atLeast: pixels) {
                 previous = running
                 continue
             }

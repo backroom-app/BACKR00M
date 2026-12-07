@@ -1,0 +1,19 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T14:17:57Z
+head: 2f145f108f76d89cdef4d9b01128fc1539f0ffbb
+exit: 1
+failure:
+FAIL two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup
+FAIL the lock screen matches a song to its moving cover by album title and artist alone, so a self-titled album keeps another's cover
+FAIL the lock screen does not remember which songs and which Apple album its motion cover belongs to, or forgets a song the lookup found to be of the same album
+FAIL a song the lookup found to be of the shown album is looked up again on every play
+FAIL the songs shown with one moving cover are kept when another album's cover replaces it
+FAIL the lock screen does not remember which songs its motion cover belongs to
+FAIL a cleared moving cover keeps the songs it was shown with
+FAIL a lock-screen refusal is kept under a key other than the cover's file name, or also under the album's title: got ["bully|ye|tall", "1440_tall"], expected ["1440_tall"]
+FAIL a refusal of a cover whose Apple album is known stops another album with the same title and artist from looking its Apple album up: got false, expected true
+FAIL a refused or missed moving cover of one self-titled album (the Blue Album) stops another album with the same title and artist (the Green Album): got false, expected true
+FAIL a song of the Green Album (same title, same artist) keeps the Blue Album's moving cover with no lookup: got true, expected false
+FAIL a song with no cover address and no store id keeps the shown album's moving cover with no lookup: got true, expected false
+FAIL a song of the album with its own cover file keeps the moving cover before the lookup says it is the same album: got true, expected false
+FAIL adding one song to the shown album lets a song of another album keep its moving cover: got true, expected false

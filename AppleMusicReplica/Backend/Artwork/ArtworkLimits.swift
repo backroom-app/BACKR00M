@@ -36,15 +36,35 @@ enum ArtworkLimits {
     static let motionSaveSeconds: TimeInterval = 180
 
     static func motionMissKeys(albumID: String?, album: String?, artist: String, type: String) -> [String] {
-        var keys: [String] = []
-        if let key = motionAlbumKey(album: album, artist: artist, type: type) { keys.append(key) }
-        if let albumID { keys.append("\(albumID)_\(type)") }
-        return keys
+        if let albumID { return ["\(albumID)_\(type)"] }
+        return motionAlbumKey(album: album, artist: artist, type: type).map { [$0] } ?? []
     }
 
     static func motionAlbumKey(album: String?, artist: String, type: String) -> String? {
         guard let album, !album.isEmpty else { return nil }
         return "\(album.lowercased())|\(artist.lowercased())|\(type)"
+    }
+
+    struct MotionShown: Equatable, Sendable {
+        let albumID: String
+        private var songs: Set<String> = []
+
+        init(albumID: String) {
+            self.albumID = albumID
+        }
+
+        func shows(album: String?, address: String?, storeID: String?) -> Bool {
+            !songs.isDisjoint(with: Self.marks(album: album, address: address, storeID: storeID))
+        }
+
+        mutating func add(album: String?, address: String?, storeID: String?) {
+            songs.formUnion(Self.marks(album: album, address: address, storeID: storeID))
+        }
+
+        private static func marks(album: String?, address: String?, storeID: String?) -> [String] {
+            guard let album else { return [] }
+            return [address.map { "\(album)|cover|\($0)" }, storeID.map { "\(album)|song|\($0)" }].compactMap { $0 }
+        }
     }
 
     static func isMotionLength(seconds: Double) -> Bool {
@@ -80,29 +100,41 @@ enum ArtworkLimits {
     struct MotionLeft: Equatable, Sendable {
         let everything: Bool
         let names: Set<String>
+        let keptForOthers: Set<String>?
         let owners: [String: String]
         let albums: [String: String]
 
         func removes(_ name: String) -> Bool {
-            everything || names.contains(name)
+            if everything { return true }
+            if let keptForOthers { return !keptForOthers.contains(name) }
+            return names.contains(name)
         }
 
-        var changes: Bool { everything || !names.isEmpty }
+        var changes: Bool { everything || keptForOthers != nil || !names.isEmpty }
     }
 
     static func motionLeft(forgetting moduleID: String, servedMotion: Bool, owners: [String: String], albums: [String: String],
                            othersServeMotion: Bool) -> MotionLeft {
         let names = Set(owners.filter { $0.value == moduleID }.keys)
         guard servedMotion || !names.isEmpty else {
-            return MotionLeft(everything: false, names: [], owners: owners, albums: albums)
+            return MotionLeft(everything: false, names: [], keptForOthers: nil, owners: owners, albums: albums)
         }
         guard othersServeMotion else {
-            return MotionLeft(everything: true, names: Set(owners.keys), owners: [:], albums: [:])
+            return MotionLeft(everything: true, names: Set(owners.keys), keptForOthers: nil, owners: [:], albums: [:])
         }
-        let albumIDs = Set(names.compactMap { name in name.lastIndex(of: "_").map { String(name[..<$0]) } })
-        return MotionLeft(everything: false, names: names,
-                          owners: owners.filter { $0.value != moduleID },
-                          albums: albums.filter { !albumIDs.contains($0.value) })
+        let others = owners.filter { $0.value != moduleID }
+        guard servedMotion else {
+            let albumIDs = Set(names.compactMap(motionAlbumID))
+            return MotionLeft(everything: false, names: names, keptForOthers: nil, owners: others,
+                              albums: albums.filter { !albumIDs.contains($0.value) })
+        }
+        let keptIDs = Set(others.keys.compactMap(motionAlbumID))
+        return MotionLeft(everything: false, names: names, keptForOthers: Set(others.keys), owners: others,
+                          albums: albums.filter { keptIDs.contains($0.value) })
+    }
+
+    private static func motionAlbumID(_ name: String) -> String? {
+        name.lastIndex(of: "_").map { String(name[..<$0]) }
     }
 
     static func lockScreenSide(width: Int?, height: Int?) -> Int {
@@ -216,11 +248,22 @@ extension ArtworkLimits {
 
     static let largestReuse = 2
 
+    static func isReusable(_ size: Int, for pixels: Int) -> Bool {
+        size >= pixels && size <= pixels * largestReuse
+    }
+
     static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int? {
-        cached.filter { $0 >= pixels && $0 <= pixels * largestReuse }.min()
+        cached.filter { isReusable($0, for: pixels) }.min()
     }
 
     static let pickedCoverSide = 2048
+
+    static func pickedCoverSize(width: Int?, height: Int?) -> (width: Int, height: Int)? {
+        guard canDecode(width: width, height: height), let width, let height else { return nil }
+        let long = max(width, height)
+        guard long > pickedCoverSide else { return (width, height) }
+        return (max(1, (width * pickedCoverSide + long / 2) / long), max(1, (height * pickedCoverSide + long / 2) / long))
+    }
 
     static func keepsPickedCover(width: Int?, height: Int?, bytes: Int) -> Bool {
         guard canDecode(width: width, height: height), let width, let height else { return false }

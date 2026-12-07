@@ -1,0 +1,10 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T14:19:48Z
+head: d737870bdb710250757c7dc1523769fea92771f3
+exit: 1
+failure:
+FAIL a motion cover saved after its module was uninstalled stays on the phone, or a save whose claim fails deletes a cover another save made (files are named by album, not by module)
+FAIL a save whose move failed because the cover is already there deletes that cover when its claim fails
+FAIL a cropped save whose move failed because the cover is already there deletes that cover when its claim fails
+FAIL the motion cover crop does not say whether it made the saved file
+FAIL the motion cover crop does not say whether it made the saved file

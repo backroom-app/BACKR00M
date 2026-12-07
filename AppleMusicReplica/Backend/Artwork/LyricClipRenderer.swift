@@ -102,6 +102,7 @@ enum LyricClipRenderer {
         let began = Date()
         ArtworkDiary.note("clip started \(name) len=\(String(format: "%.1f", range.end - range.start))s")
         if let motion {
+            guard AddressCheck.isFile(motion, inside: AnimatedArtworkService.motionFolder) else { return .noArt }
             let probe = AVURLAsset(url: motion)
             guard (try? await probe.loadTracks(withMediaType: .video).first) != nil,
                   ((try? await probe.load(.duration).seconds) ?? 0) > 0.5 else {
