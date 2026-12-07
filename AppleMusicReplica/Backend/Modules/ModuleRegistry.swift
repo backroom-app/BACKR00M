@@ -120,11 +120,13 @@ final class ModuleRegistry: ObservableObject {
         let prepared = try engine.prepare(script: script, sourceURL: url)
         let info = prepared.info
         guard !ModuleMoves.blocked(url: url.absoluteString, moduleID: info.moduleID) else {
+            engine.discard(prepared)
             throw ModuleError.loadFailed("This module isn't available in BACKD00R.")
         }
         do {
             try saveScript(info.moduleID, script)
         } catch {
+            engine.discard(prepared)
             throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
         }
         engine.activate(prepared)
