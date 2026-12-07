@@ -1,6 +1,6 @@
 test: scripts/tests/title-feature.test.sh
-time: 2026-12-07T03:45:20Z
-head: dbf5567f9a417a683ac74e7e5df36deb5cb4e612
+time: 2026-12-07T03:53:16Z
+head: b618d179ac5ada47ecc7e40bdee8629d2455c44b
 exit: 1
 failure:
-FAIL splitting a title's feature credit was still running after 20 s
+FAIL 20 ft credits of 500 characters with a line break took 6.98 s
