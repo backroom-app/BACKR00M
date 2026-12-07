@@ -114,3 +114,15 @@ enum ArtworkLimits {
         return (500..<600).contains(status)
     }
 }
+
+extension ArtworkLimits {
+    static let decodeBuckets = [192, 384, 512, 768, 1024, 1400]
+
+    static func decodeBucket(_ pixels: Int) -> Int {
+        decodeBuckets.first { $0 >= pixels } ?? pixels
+    }
+
+    static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int? {
+        cached.filter { $0 >= pixels }.min()
+    }
+}
