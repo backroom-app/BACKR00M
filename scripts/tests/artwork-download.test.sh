@@ -51,16 +51,19 @@ need "$vitrine" 'return await ArtworkLoader.uiImage(from: url)' "the Debug Now P
 never "$vitrine" 'URLSession' "the Debug Now Playing cover downloads around the capped download"
 never "$vitrine" 'UIImage(data:' "the Debug Now Playing cover decodes at full size"
 cache=$(body cacheLibraryArtwork $app/Backend/Library/DatabaseStore.swift)
-need "$cache" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
-need "$cache" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
-never "$cache" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
-need "$cache" 'if let (remote, file) = result { finished[remote] = file }' "DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together"
-need "$cache" 'if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
-[[ $(print -r -- "$cache" | grep -cF 'if plantCachedArtwork(finished) { planted = true }') -eq 2 ]] || { print -r -- "FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end"; fail=1 }
-never "$cache" 'plantCachedArtwork([remote: file])' "DatabaseStore.cacheLibraryArtwork rewrites the whole library once per cover"
+batches=$(body saveCovers $app/Backend/Library/DatabaseStore.swift)
+need "$batches" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
+need "$batches" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
+never "$cache$batches" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
+need "$batches" 'if let (remote, file) = result { finished[remote] = file }' "DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together"
+need "$batches" 'if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
+[[ $(print -r -- "$batches" | grep -cF 'if plantCachedArtwork(finished, lost: &lost) { planted = true }') -eq 2 ]] || { print -r -- "FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end, noting the covers deleted before their plant"; fail=1 }
+never "$cache$batches" 'plantCachedArtwork([remote: file]' "DatabaseStore.cacheLibraryArtwork rewrites the whole library once per cover"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'guard !stored.isEmpty else { return false }' "DatabaseStore reads and compares the whole library to plant no covers"
-never "$cache" 'plantCachedArtwork(stored)' "DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files"
+never "$cache$batches" 'plantCachedArtwork(stored' "DatabaseStore.cacheLibraryArtwork points songs at their saved covers only after every download ends, so a Library scan in between deletes the unreferenced files"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'FileManager.default.fileExists(atPath: $0.value.path)' "DatabaseStore points songs at a saved cover a Library scan has already deleted"
+need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'gone = stored.keys.filter { kept[$0] == nil }' "a cover a Library scan deleted between its save and its plant is dropped without a note, so its songs keep the web address for good"
+need "$cache" 'if !first.lost.isEmpty, await saveCovers(byURL.filter { first.lost.contains($0.key) }).planted { planted = true }' "a cover a Library scan deleted between its save and its plant is not saved again, so its songs keep the web address for good"
 sweep=$(body removeUnreferencedArtwork $store)
 need "$sweep" 'DatabaseStore.holdingWrites {' "a Library scan lists and deletes unreferenced covers while a cover is being planted, so a song can point at a deleted cover file"
 need "$sweep" 'remove(removable(listedArtworkFiles(), holders: currentHolders(), regenerating: false))' "the unreferenced cover cleanup lists the folder or reads the holders outside the library write lock"

@@ -1,0 +1,12 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T11:02:15Z
+head: 5db03bb283bfd930e0a7cbf8fbc3475c66bee5aa
+exit: 1
+failure:
+FAIL DatabaseStore.cacheLibraryArtwork starts every cover download at once
+FAIL DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes
+FAIL DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together
+FAIL DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches
+FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end, noting the covers deleted before their plant
+FAIL a cover a Library scan deleted between its save and its plant is dropped without a note, so its songs keep the web address for good
+FAIL a cover a Library scan deleted between its save and its plant is not saved again, so its songs keep the web address for good
