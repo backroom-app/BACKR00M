@@ -22,6 +22,7 @@ final class SearchService: ObservableObject {
     @Published private(set) var alternateSources: [String: [MediaItem]] = [:]
 
     @Published private(set) var albums: [OnlineAlbum] = []
+    @Published private(set) var songAlbums: [String: OnlineAlbum] = [:]
 
     @Published private(set) var rows: [SearchRow] = [] {
         didSet {
@@ -36,7 +37,10 @@ final class SearchService: ObservableObject {
     private var suggestionsArePosed = false
 
     #if DEBUG
-    func setRowsForSnapshot(_ posed: [SearchRow]) { rows = posed }
+    func setRowsForSnapshot(_ posed: [SearchRow]) {
+        rows = posed
+        songAlbums = Self.songAlbums(in: posed, albums: albums)
+    }
     #endif
 
     #if DEBUG
@@ -123,6 +127,7 @@ final class SearchService: ObservableObject {
             sections = []
             alternateSources = [:]
             albums = []
+            songAlbums = [:]
             rows = []
             if !suggestionsArePosed { suggestions = [] }
             isSearching = false
@@ -130,6 +135,7 @@ final class SearchService: ObservableObject {
             return
         }
         self.albums = []
+        songAlbums = [:]
         let saved = searches.cached(query).value
         if let saved { paint(saved, query: query) }
         isShowingCached = false
@@ -247,6 +253,7 @@ final class SearchService: ObservableObject {
         sections = built.sections
         alternateSources = built.alternates
         rows = Self.buildRows(ranked: visible(snapshot.ranked), songs: built.songs, albums: albums, query: query)
+        songAlbums = Self.songAlbums(in: rows, albums: albums)
         self.albums = albums
     }
 
@@ -577,14 +584,18 @@ final class SearchService: ObservableObject {
 
     nonisolated static func demoteVariants(_ songs: [MediaItem], query: String = "", spotifyOrdered: Bool = false) -> [MediaItem] {
         guard !spotifyOrdered else { return songs }
+        let variant = songs.map(isVariant)
+        guard variant.contains(true) else { return songs }
         let asked = versionWords(in: query)
+        let first: [Bool]
         if !asked.isEmpty {
-            let wanted = { (s: MediaItem) in isVariant(s) && !versionWords(in: s.title).isDisjoint(with: asked) }
-            return songs.filter(wanted) + songs.filter { !wanted($0) }
+            first = songs.indices.map { variant[$0] && !versionWords(in: songs[$0].title).isDisjoint(with: asked) }
+        } else {
+            let keys = songs.map(variantKey)
+            let plain = Set(songs.indices.filter { !variant[$0] }.map { keys[$0] })
+            first = songs.indices.map { !(variant[$0] && plain.contains(keys[$0])) }
         }
-        let plain = Set(songs.filter { !isVariant($0) }.map(variantKey))
-        let demote = { (s: MediaItem) in isVariant(s) && plain.contains(variantKey(s)) }
-        return songs.filter { !demote($0) } + songs.filter(demote)
+        return songs.indices.filter { first[$0] }.map { songs[$0] } + songs.indices.filter { !first[$0] }.map { songs[$0] }
     }
 
     nonisolated static func variantKey(_ song: MediaItem) -> String {
@@ -595,10 +606,10 @@ final class SearchService: ObservableObject {
     }
 
     private nonisolated static let variantWords = CatalogMerge.otherVersionWords.union(["edit"]).sorted()
+    private nonisolated static let variantPattern = #"(?i)[\(\[\-][^\)\]]*\b("# + variantWords.joined(separator: "|") + #")\b"#
 
     nonisolated static func isVariant(_ song: MediaItem) -> Bool {
-        song.title.range(of: #"(?i)[\(\[\-][^\)\]]*\b("# + variantWords.joined(separator: "|") + #")\b"#,
-                         options: .regularExpression) != nil
+        song.title.range(of: variantPattern, options: .regularExpression) != nil
     }
 
     nonisolated static func versionWords(in text: String) -> Set<String> {
@@ -627,14 +638,22 @@ final class SearchService: ObservableObject {
         var rows: [SearchRow] = []
         var usedSongs = Set<String>()
         var usedAlbums = Set<String>()
+        var keepsVariants: Bool?
+        var plainTwins: [String: [MediaItem]]?
+        func twin(of song: MediaItem) -> MediaItem? {
+            let keeps = keepsVariants ?? !versionWords(in: query).isEmpty
+            keepsVariants = keeps
+            guard !keeps else { return nil }
+            let twins = plainTwins ?? Dictionary(grouping: songs.filter { !isVariant($0) }, by: variantKey)
+            plainTwins = twins
+            return twins[variantKey(song)]?.first { !usedSongs.contains($0.id) }
+        }
 
         for item in ranked {
             switch item.kind {
             case "song":
                 guard var song = songsByStore[item.id] ?? songsByKey[item.key] else { continue }
-                if isVariant(song), versionWords(in: query).isEmpty, let twin = songs.first(where: {
-                    !isVariant($0) && variantKey($0) == variantKey(song) && !usedSongs.contains($0.id)
-                }) { song = twin }
+                if isVariant(song), let twin = twin(of: song) { song = twin }
                 guard usedSongs.insert(song.id).inserted else { continue }
                 rows.append(.song(song))
             case "album":
@@ -667,12 +686,11 @@ final class SearchService: ObservableObject {
                      ranking: AppleSearchRanking.Order) -> [MediaItem] {
         guard !ranking.isEmpty, rows.count > 1 else { return rows }
 
-        let ordered = rows.enumerated().sorted { lhs, rhs in
-            let left = ranking.position(appleID: lhs.element.appleStoreID,
-                                        key: CatalogMerge.matchKey(lhs.element))
-            let right = ranking.position(appleID: rhs.element.appleStoreID,
-                                         key: CatalogMerge.matchKey(rhs.element))
-            switch (left, right) {
+        let positions = ranking.positions
+        let place = rows.map { positions.position(appleID: $0.appleStoreID, key: CatalogMerge.matchKey($0)) }
+        let score = rows.map { SearchRelevance.score($0, query: query) }
+        return rows.indices.sorted { lhs, rhs in
+            switch (place[lhs], place[rhs]) {
             case let (l?, r?):
                 if l != r { return l < r }
             case (_?, nil):
@@ -682,13 +700,25 @@ final class SearchService: ObservableObject {
             case (nil, nil):
                 break
             }
-            let leftScore = SearchRelevance.score(lhs.element, query: query)
-            let rightScore = SearchRelevance.score(rhs.element, query: query)
-            if leftScore != rightScore { return leftScore > rightScore }
-            return lhs.offset < rhs.offset
-        }.map(\.element)
+            if score[lhs] != score[rhs] { return score[lhs] > score[rhs] }
+            return lhs < rhs
+        }.map { rows[$0] }
+    }
 
-        return ordered
+    static func songAlbums(in rows: [SearchRow], albums: [OnlineAlbum]) -> [String: OnlineAlbum] {
+        guard !albums.isEmpty else { return [:] }
+        var byKey: [String: OnlineAlbum] = [:]
+        for album in albums {
+            let key = CatalogMerge.matchKey(album)
+            if byKey[key] == nil { byKey[key] = album }
+        }
+        var found: [String: OnlineAlbum] = [:]
+        for row in rows {
+            guard case .song(let song) = row, let title = song.albumTitle, !title.isEmpty,
+                  let album = byKey[CatalogMerge.matchKey(title: title, artist: song.artistName)] else { continue }
+            found[song.id] = album
+        }
+        return found
     }
 
     private func record(success id: SearchProviderID) {
