@@ -2,12 +2,34 @@ do $$
 declare
   sa uuid := gen_random_uuid();
   sb uuid := gen_random_uuid();
+  sc uuid := gen_random_uuid();
+  sr uuid := gen_random_uuid();
+  sn uuid := gen_random_uuid();
+  sg uuid := gen_random_uuid();
+  gb bigint := 1073741824;
   res text;
   st record;
+  ent record;
+  u uuid;
+  dr uuid;
+  old_track uuid;
+  new_track uuid;
   passed text[] := '{}';
 begin
   insert into auth.users (id, email, aud, role)
-    select x, x || '@rules.invalid', 'authenticated', 'authenticated' from unnest(array[sa, sb]) x;
+    select x, x || '@rules.invalid', 'authenticated', 'authenticated' from unnest(array[sa, sb, sc, sr, sn, sg]) x;
+  alter table public.tracks disable trigger tracks_limit_per_hour;
+  foreach u in array array[sr, sn] loop
+    insert into public.drops (owner, title) values (u, 'S') returning id into dr;
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, uploaded, created_at)
+      values (dr, u, 'Old', 'u/' || u || '/1', 'audio/mpeg', 600 * 1048576, true, now() - interval '20 days');
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, uploaded, created_at)
+      values (dr, u, 'New', 'u/' || u || '/2', 'audio/mpeg', 600 * 1048576, true, now() - interval '19 days');
+  end loop;
+  insert into public.drops (owner, title) values (sc, 'C') returning id into dr;
+  insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, created_at)
+    select dr, sc, 'T', 'u/' || sc || '/b' || gs, 'audio/mpeg', 1, now() - interval '2 hours' from generate_series(1, 2000) gs;
+  alter table public.tracks enable trigger tracks_limit_per_hour;
 
   execute 'set local role service_role';
   res := public.apple_claim(sa, 'o-sa1', 't-sa1', 'backroom.lantern.month', 'pro', 'Sandbox', now() - interval '6 days', now() + interval '1 day', null);
@@ -34,6 +56,79 @@ begin
   end if;
   execute 'reset role';
   passed := array_append(passed, 'the 7 days start at the earliest sandbox purchase, and a real purchase is never cut by them'::text);
+
+  execute 'set local role service_role';
+  res := public.apple_claim(sc, 'o-sc', 't-sc', 'backroom.lantern.year', 'pro', 'Sandbox', now(), now() + interval '1 day', null);
+  select * into st from public.lantern_state(sc);
+  if st.tier <> 'pro' or st.until <> now() + interval '1 day' then raise exception 'FAIL: a sandbox plan gives no pass: %', row_to_json(st); end if;
+  if public.storage_limit(sc) <> gb then
+    raise exception 'FAIL: a sandbox plan gives % bytes of storage (free is 1 GB)', public.storage_limit(sc);
+  end if;
+  execute 'reset role';
+  begin
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes) values (dr, sc, 'T', 'u/' || sc || '/2001', 'audio/mpeg', 1);
+    raise exception 'FAIL: a sandbox plan let in a 2001st track (free stops at 2000)';
+  exception when check_violation then
+    if sqlerrm <> 'too many tracks' then raise; end if;
+  end;
+  passed := array_append(passed, 'a sandbox plan gives the pass but only free storage (1 GB) and the free 2000-track cap'::text);
+
+  execute 'set local role service_role';
+  res := public.apple_claim(sr, 'o-sr', 't-sr', 'backroom.lantern.month', 'pro', 'Production', now() - interval '20 days', now() + interval '10 days', null);
+  res := public.apple_notice('n-sr-refund', 'REFUND', null, 'o-sr', 't-sr', 'backroom.lantern.month', 'pro', 'Production',
+                             now() + interval '10 days', now(), sr, 499, 'USD');
+  select id into old_track from public.tracks where owner = sr and title = 'Old';
+  select id into new_track from public.tracks where owner = sr and title = 'New';
+  if public.track_playable(new_track) then raise exception 'FAIL: a refunded plan kept playing past 1 GB'; end if;
+  res := public.apple_claim(sr, 'o-sr-tf', 't-sr-tf', 'backroom.lantern.month', 'pro', 'Sandbox', now(), now() + interval '1 day', null);
+  if (select s.tier from public.lantern_state(sr) s) <> 'pro' then raise exception 'FAIL: a sandbox plan after a refund gives no pass'; end if;
+  if public.track_playable(new_track) or not public.track_playable(old_track) or public.storage_limit(sr) <> gb then
+    raise exception 'FAIL: a sandbox plan after a refund brought back playing past 1 GB or more storage (% bytes)', public.storage_limit(sr);
+  end if;
+  execute 'reset role';
+  select * into ent from public.entitlements where user_id = sr;
+  if ent.revoked_at is null then raise exception 'FAIL: a sandbox plan cleared the refund mark: %', row_to_json(ent); end if;
+  update public.apple_transactions
+     set purchased_at = purchased_at - interval '9 days', expires_at = expires_at - interval '9 days', revoked_at = revoked_at - interval '9 days'
+   where user_id = sr;
+  execute 'set local role service_role';
+  perform public.recompute_entitlement(sr);
+  if public.track_playable(new_track) then raise exception 'FAIL: after a sandbox plan ended, a refunded account got 30 days of playing past 1 GB'; end if;
+  execute 'reset role';
+  select * into ent from public.entitlements where user_id = sr;
+  if ent.revoked_at is null then raise exception 'FAIL: the refund mark is gone after a sandbox plan ended: %', row_to_json(ent); end if;
+  passed := array_append(passed, 'a sandbox purchase after a real refund never brings back playing past 1 GB, during it or after (A8)'::text);
+
+  execute 'set local role service_role';
+  res := public.apple_claim(sn, 'o-sn', 't-sn', 'backroom.lantern.month', 'pro', 'Sandbox', now(), now() + interval '1 day', null);
+  select id into old_track from public.tracks where owner = sn and title = 'Old';
+  select id into new_track from public.tracks where owner = sn and title = 'New';
+  if not (public.track_playable(old_track) and public.track_playable(new_track)) then
+    raise exception 'FAIL: a never-paid account stopped playing its uploads during a sandbox plan';
+  end if;
+  execute 'reset role';
+  update public.apple_transactions set purchased_at = purchased_at - interval '60 days', expires_at = expires_at - interval '60 days'
+   where original_transaction_id = 'o-sn';
+  execute 'set local role service_role';
+  perform public.recompute_entitlement(sn);
+  if not (public.track_playable(old_track) and public.track_playable(new_track)) then
+    raise exception 'FAIL: a sandbox plan that ended 53 days ago made a never-paid account stop playing its uploads past 1 GB';
+  end if;
+  if (select s.tier from public.lantern_state(sn) s) <> 'free' or public.storage_limit(sn) <> gb then
+    raise exception 'FAIL: a never-paid account after a sandbox plan reads more than free';
+  end if;
+  execute 'reset role';
+  passed := array_append(passed, 'a sandbox purchase does not count as paying: a never-paid account keeps playing its uploads during and after it'::text);
+
+  execute 'set local role service_role';
+  perform public.set_grant(sg, 'pro', now() + interval '30 days', 5 * gb);
+  perform public.end_grant(sg, 'now');
+  res := public.apple_claim(sg, 'o-sg', 't-sg', 'backroom.lantern.month', 'pro', 'Sandbox', now(), now() + interval '1 day', null);
+  if (select s.tier from public.lantern_state(sg) s) <> 'pro' or public.storage_limit(sg) <> gb then
+    raise exception 'FAIL: a sandbox plan after an ended grant reads % with % bytes', (select s.tier from public.lantern_state(sg) s), public.storage_limit(sg);
+  end if;
+  execute 'reset role';
+  passed := array_append(passed, 'a sandbox plan after an ended grant gives the pass and free storage'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
