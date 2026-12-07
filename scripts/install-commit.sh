@@ -6,7 +6,7 @@ commit=$(git -C $root rev-parse --short ${1:-create-backend}) || exit 1
 clean=$root/.claude/worktrees/install-clean
 last_file=$HOME/.amr-last-install
 [[ -d $clean ]] || git -C $root worktree add -q --detach $clean $commit || exit 1
-git -C $clean checkout -q -- . && git -C $clean checkout -q --detach $commit || exit 1
+git -C $clean checkout -q -- . && git -C $clean checkout -q --detach $commit && git -C $clean clean -fdq -- AppleMusicReplica docs/legal Packages Stubs || exit 1
 last=$(cat $last_file 2>/dev/null)
 print -r -- "Installing $commit ($(git -C $root log -1 --format=%cd --date=format:'%b %-d %-I:%M%p' $commit))"
 if [[ -n $last ]] && git -C $root merge-base --is-ancestor $last $commit 2>/dev/null; then
