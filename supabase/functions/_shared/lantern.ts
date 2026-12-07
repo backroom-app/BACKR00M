@@ -81,6 +81,7 @@ export function passPayload(input: {
   until: string | null;
   now: number;
   n?: string;
+  sandbox?: boolean;
 }): PassPayload | null {
   if (input.tier !== "pro" && input.tier !== "lifetime") return null;
   const sub = input.sub.toLowerCase();
@@ -91,7 +92,7 @@ export function passPayload(input: {
   if (input.tier === "pro") {
     const end = input.until === null ? NaN : Date.parse(input.until);
     if (!Number.isFinite(end)) return null;
-    exp = Math.min(exp, Math.floor(end / 1000) + GRACE_SECONDS);
+    exp = Math.min(exp, Math.floor(end / 1000) + (input.sandbox === true ? 0 : GRACE_SECONDS));
   }
   if (!(exp > iat)) return null;
   const payload: PassPayload = { v: 1, sub, dev: input.dev, f: features(input.tier), iat, exp };
@@ -164,7 +165,7 @@ export async function passAnswer(
     console.error("lantern_state failed", state.error.code ?? "");
     return json({ error: "could not check" }, 500);
   }
-  const row = (Array.isArray(state.data) ? state.data[0] : state.data) as { tier?: unknown; until?: unknown } | null;
+  const row = (Array.isArray(state.data) ? state.data[0] : state.data) as { tier?: unknown; until?: unknown; sandbox?: unknown } | null;
   const tier = row?.tier;
   if (tier !== "pro" && tier !== "lifetime") return json({ pass: null });
   const payload = passPayload({
@@ -174,6 +175,7 @@ export async function passAnswer(
     until: typeof row?.until === "string" ? row.until : null,
     now: deps.now(),
     n: ask.n,
+    sandbox: row?.sandbox === true,
   });
   if (!payload) return json({ pass: null });
   const device = await deps.rpc("lantern_device", { p_user: user, p_device: dev });

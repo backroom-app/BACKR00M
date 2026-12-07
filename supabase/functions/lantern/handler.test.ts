@@ -116,6 +116,22 @@ Deno.test("free accounts get no pass and leave no device row", async () => {
   equal(await answer(await handle(post({ dev: DEV }), soon.d)), { status: 200, body: { pass: null } }, "free asking again");
 });
 
+Deno.test("a sandbox plan's pass ends when its sandbox time ends, with no grace days", async () => {
+  const t = NOW / 1000;
+  const sandboxState = (until: string, sandbox: unknown): RpcResult => ({ data: [{ tier: "pro", until, sandbox }], error: null });
+  const exp = async (s: RpcResult) => {
+    const { status, body } = await answer(await handle(post({ dev: DEV }), deps({ lantern_device: known, lantern_state: s }).d));
+    equal(status, 200, "status");
+    return body.pass === null ? null : JSON.parse(new TextDecoder().decode(unb64url(String(body.pass).split(".")[0]))).exp;
+  };
+  const inTwoDays = new Date(NOW + 2 * 86400_000).toISOString();
+  equal(await exp(sandboxState(inTwoDays, true)), t + 2 * 86400, "sandbox: the pass ends at the sandbox end");
+  equal(await exp(sandboxState(new Date(NOW - 1000).toISOString(), true)), null, "sandbox time already over: no pass");
+  equal(await exp(sandboxState(inTwoDays, false)), t + 5 * 86400, "paid: 3 grace days after the plan's end");
+  equal(await exp(sandboxState(inTwoDays, "yes")), t + 5 * 86400, "only true means sandbox");
+  equal(await exp(state("pro", inTwoDays)), t + 5 * 86400, "a database without the sandbox column keeps the grace");
+});
+
 Deno.test("a paid row with no end date gets no pass", async () => {
   const { d } = deps({ lantern_device: known, lantern_state: state("pro", null) });
   equal(await answer(await handle(post({ dev: DEV }), d)), { status: 200, body: { pass: null } }, "no pass");
