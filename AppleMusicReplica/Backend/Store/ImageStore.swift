@@ -317,6 +317,13 @@ extension ImageStore {
         return data
     }
 
+    static func pickedCover(_ data: Data?) -> Data? {
+        guard let data, canDecode(data), let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let size = pixelSize(source)
+        if ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count) { return data }
+        return thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)
+    }
+
     static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
         return pixelSize(source)
