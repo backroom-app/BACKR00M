@@ -570,13 +570,17 @@ enum LibraryScanner {
         if isDir.boolValue {
             let folderName = sourceURL.lastPathComponent
             let targetRoot = folder.appendingPathComponent(folderName, isDirectory: true)
+            guard isLinkFree(targetRoot, under: folder) else { throw ImportError.unreadable(folderName) }
             try? fm.createDirectory(at: targetRoot, withIntermediateDirectories: true)
-            guard let enumerator = fm.enumerator(at: sourceURL, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else {
+            let kinds: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey]
+            guard let enumerator = fm.enumerator(at: sourceURL, includingPropertiesForKeys: kinds, options: [.skipsHiddenFiles]) else {
                 return 0
             }
             var count = 0
             let allURLs = enumerator.allObjects.compactMap { $0 as? URL }
             for fileURL in allURLs {
+                let kind = try? fileURL.resourceValues(forKeys: Set(kinds))
+                guard kind?.isRegularFile == true, kind?.isSymbolicLink != true else { continue }
                 let ext = fileURL.pathExtension.lowercased()
                 if ext == "zip" {
                     count += (try? extractZIPArchive(at: fileURL, into: targetRoot)) ?? 0
@@ -584,6 +588,7 @@ enum LibraryScanner {
                     let rel = DatabaseStore.pathComponents(of: fileURL.path, under: sourceURL.path)?
                         .joined(separator: "/") ?? fileURL.lastPathComponent
                     let wanted = targetRoot.appendingPathComponent(rel)
+                    guard isLinkFree(wanted.deletingLastPathComponent(), under: targetRoot) else { continue }
                     try? fm.createDirectory(at: wanted.deletingLastPathComponent(), withIntermediateDirectories: true)
                     guard let dest = fm.importDestination(for: fileURL, in: wanted.deletingLastPathComponent()) else {
                         if supportedExtensions.contains(ext) { count += 1 }
@@ -601,6 +606,7 @@ enum LibraryScanner {
         if ext == "zip" {
             let subfolderName = sourceURL.deletingPathExtension().lastPathComponent
             let destFolder = folder.appendingPathComponent(subfolderName, isDirectory: true)
+            guard isLinkFree(destFolder, under: folder) else { throw ImportError.unreadable(sourceURL.lastPathComponent) }
             return try extractZIPArchive(at: sourceURL, into: destFolder)
         } else if supportedExtensions.contains(ext) {
             _ = try await importFile(from: sourceURL)
@@ -631,6 +637,7 @@ enum LibraryScanner {
         for entry in entries {
             let isAudio = supportedExtensions.contains((entry.path as NSString).pathExtension.lowercased())
             let outURL = destinationFolder.appendingPathComponent(entry.path)
+            guard isLinkFree(outURL.deletingLastPathComponent(), under: destinationFolder) else { continue }
             try? fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
             if entry.method == ZIPDirectory.storedMethod {
@@ -655,6 +662,18 @@ enum LibraryScanner {
             }
         }
         return extractedAudioCount
+    }
+
+    private static func isLinkFree(_ directory: URL, under root: URL) -> Bool {
+        guard DatabaseStore.canonicalLocalPath(directory.path) != DatabaseStore.canonicalLocalPath(root.path) else { return true }
+        guard let parts = DatabaseStore.pathComponents(of: directory.path, under: root.path) else { return false }
+        var walked = root
+        for part in parts {
+            walked.appendPathComponent(part)
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: walked.path) else { return true }
+            if attributes[.type] as? FileAttributeType == .typeSymbolicLink { return false }
+        }
+        return true
     }
 
     private static func writeImported(_ data: Data, to wanted: URL) -> Bool {
