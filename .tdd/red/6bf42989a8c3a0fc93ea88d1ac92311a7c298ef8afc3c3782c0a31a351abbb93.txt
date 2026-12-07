@@ -1,0 +1,12 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T05:35:38Z
+head: 078bce5201a0b7e2a2076d5935a3e87aacc29101
+exit: 1
+failure:
+FAIL a motion cover saved by an older build is handed out without the pixel size check
+FAIL a motion cover saved by an older build is handed out without the pixel size check
+FAIL a motion cover saved by an older build is handed out without the pixel size check
+FAIL a motion cover saved by an older build is handed out without the pixel size check
+FAIL a saved motion cover is checked on the calling thread, or not with the same check as a new download
+FAIL a saved motion cover that fails the check is kept
+FAIL a saved motion cover is never checked when it is first asked for without waiting

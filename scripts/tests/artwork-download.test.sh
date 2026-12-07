@@ -71,6 +71,15 @@ need "$pieces" 'ArtworkLimits.playlistAddress(map, relativeTo: variant.url)' "th
 need "$pieces" 'ArtworkLimits.playlistAddress(line, relativeTo: variant.url)' "the motion cover's piece lines accept file and other non-web addresses"
 need "$pieces" 'fetch(file, limit: ArtworkLimits.motionBytes - movie.count)' "a motion cover's pieces download past the movie's byte limit"
 need "$(body hasVideoTrack $motion)" 'ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))' "a motion cover video of any pixel size is kept"
+need "$(body cachedAlbumMotionVideo $motion)" 'Self.isCheckedMotion(file)' "a motion cover saved by an older build is handed out without the pixel size check"
+need "$(body albumMotionVideo $motion)" 'let file = await Self.checkedMotion(Self.motionFile("\(id)_\(type)"))' "a motion cover saved by an older build is handed out without the pixel size check"
+localize=$(body localizeVideo $motion)
+need "$localize" 'if let cached = await checkedMotion(final) {' "a motion cover saved by an older build is handed out without the pixel size check"
+never "$localize" 'if FileManager.default.fileExists(atPath: final.path) { markUsed(final); return final }' "a motion cover saved by an older build is handed out without the pixel size check"
+checked=$(body checkedMotion $motion)
+need "$checked" 'await Work.background(.utility) { Self.hasVideoTrack(file) }' "a saved motion cover is checked on the calling thread, or not with the same check as a new download"
+need "$checked" 'try? FileManager.default.removeItem(at: file)' "a saved motion cover that fails the check is kept"
+need "$(body isCheckedMotion $motion)" 'Work.later(.utility) { _ = await Self.checkedMotion(file) }' "a saved motion cover is never checked when it is first asked for without waiting"
 need "$variants" 'ArtworkLimits.motionVariantSide' "the motion cover's variant limit is not the one ArtworkLimits checks videos against"
 never "$(cat $motion)" 'maxLongEdge' "AnimatedArtworkService keeps its own variant limit next to ArtworkLimits"
 loose=$(grep -nF 'relativeTo:' $motion | grep -vF 'ArtworkLimits.playlistAddress(')
