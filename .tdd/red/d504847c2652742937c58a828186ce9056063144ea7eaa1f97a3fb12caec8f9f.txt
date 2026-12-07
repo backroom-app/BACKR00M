@@ -1,0 +1,7 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T12:07:13Z
+head: bce1670fed9ca9e32e73ce6a1444b27efe711ad2
+exit: 1
+failure:
+FAIL the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows, and renders its first motion clip on the spot at the song change
+FAIL the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows
