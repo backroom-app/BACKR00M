@@ -96,6 +96,10 @@ The rules tests now run on a throwaway local Postgres in the gate (`scripts/supa
   - Album notes show addresses as plain text.
   - The artwork pass reads only from the Artwork folder.
   - Tracker cache files are named by SHA-256 and checked against their address.
+- **Image and video code.**
+  - Lyric video motion frames are read only from 32-bit BGRA buffers and claim exactly their rows of bytes; a run of empty frames is skipped at most 30 times instead of recursing; the pixel buffer is kept alive by a token list rather than a hand-balanced retain.
+  - Cover colors and the Now Playing backdrop read their drawing bitmaps only while the bitmap is guaranteed alive.
+  - Song lengths from Create track rows pass the same range check as every other source.
   - Gated stream hosts match only googlevideo.com.
 
 ### Tooling
