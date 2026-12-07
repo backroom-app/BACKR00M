@@ -24,18 +24,16 @@ enum KeychainStore {
         return (value?.isEmpty ?? true) ? nil : value
     }
 
-    static func rawSave(_ value: String, account: String) {
-        guard !value.isEmpty else { rawDelete(account: account); return }
-        let data = Data(value.utf8)
+    @discardableResult
+    static func rawSave(_ value: String, account: String) -> OSStatus {
+        guard !value.isEmpty else { rawDelete(account: account); return errSecSuccess }
+        let item: [String: Any] = [kSecValueData as String: Data(value.utf8),
+                                   kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
         var query = query(account: account)
-        let status = SecItemCopyMatching(query as CFDictionary, nil)
-        if status == errSecSuccess {
-            SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        } else {
-            query[kSecValueData as String] = data
-            query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-            SecItemAdd(query as CFDictionary, nil)
-        }
+        let status = SecItemUpdate(query as CFDictionary, item as CFDictionary)
+        guard status == errSecItemNotFound else { return status }
+        query.merge(item) { $1 }
+        return SecItemAdd(query as CFDictionary, nil)
     }
 
     static func rawDelete(account: String) {
@@ -109,7 +107,7 @@ enum KeychainStore {
         lock.withLock { _ in
             var dict = file.value ?? [:]
             guard let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
-            if rawRead(account: account) == nil { rawSave(value, account: account) }
+            if rawRead(account: account) == nil, rawSave(value, account: account) != errSecSuccess { return }
             store(dict)
         }
     }
