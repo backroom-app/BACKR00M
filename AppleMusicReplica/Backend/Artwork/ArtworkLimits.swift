@@ -86,14 +86,19 @@ enum ArtworkLimits {
         func removes(_ name: String) -> Bool {
             everything || names.contains(name)
         }
+
+        var changes: Bool { everything || !names.isEmpty }
     }
 
-    static func motionLeft(forgetting moduleID: String, owners: [String: String], albums: [String: String],
+    static func motionLeft(forgetting moduleID: String, servedMotion: Bool, owners: [String: String], albums: [String: String],
                            othersServeMotion: Bool) -> MotionLeft {
+        let names = Set(owners.filter { $0.value == moduleID }.keys)
+        guard servedMotion || !names.isEmpty else {
+            return MotionLeft(everything: false, names: [], owners: owners, albums: albums)
+        }
         guard othersServeMotion else {
             return MotionLeft(everything: true, names: Set(owners.keys), owners: [:], albums: [:])
         }
-        let names = Set(owners.filter { $0.value == moduleID }.keys)
         let albumIDs = Set(names.compactMap { name in name.lastIndex(of: "_").map { String(name[..<$0]) } })
         return MotionLeft(everything: false, names: names,
                           owners: owners.filter { $0.value != moduleID },
