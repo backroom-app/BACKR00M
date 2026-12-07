@@ -46,8 +46,22 @@ expect(ArtistPhotoRules.idIsFresh("123", age: 365 * day), true, "a found artist 
 expect(ArtistPhotoRules.idIsFresh("", age: 2 * day), true, "Apple having no such artist is remembered for days")
 expect(ArtistPhotoRules.idIsFresh("", age: 4 * day), false, "no such artist is asked again after a few days")
 expect(ArtistPhotoRules.photo(inPage: [header]), "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
-expect(ArtistPhotoRules.photo(inPage: [shelves]), none, "a read page with no header photo confirms there is none")
+let bareHeader: [String: Any] = ["sections": [["id": "x.ArtistDetailHeader", "items": [["title": "Nova"]]]]]
+expect(ArtistPhotoRules.photo(inPage: [bareHeader]), none, "a page whose artist header has no photo confirms there is none")
+expect(ArtistPhotoRules.photo(inPage: [shelves]), nil, "a page without the artist header (a new layout) confirms nothing")
 expect(ArtistPhotoRules.photo(inPage: []), nil, "a page that could not be read confirms nothing")
+expect(ArtistPhotoRules.photo(inCatalog: catalog), "https://example.com/nova/{w}x{h}bb.jpg", "the catalog answer gives the photo")
+expect(ArtistPhotoRules.photo(inCatalog: bare), none, "the catalog answering for the artist without artwork confirms there is none")
+expect(ArtistPhotoRules.photo(inCatalog: Data(#"{"errors":[{"status":"401"}]}"#.utf8)), nil, "a refused catalog call confirms nothing")
+expect(ArtistPhotoRules.photo(inCatalog: Data(#"{"data":[]}"#.utf8)), nil, "an empty catalog answer confirms nothing")
+expect(ArtistPhotoRules.photo(inCatalog: Data("nonsense".utf8)), nil, "an unreadable catalog answer confirms nothing")
+let found = "https://example.com/p/{w}x{h}bb.jpg"
+expect(ArtistPhotoRules.photo(amp: found, page: nil), found, "the catalog photo wins")
+expect(ArtistPhotoRules.photo(amp: none, page: found), found, "the page photo shows when the catalog has none")
+expect(ArtistPhotoRules.photo(amp: nil, page: found), found, "the page photo shows when the catalog call failed")
+expect(ArtistPhotoRules.photo(amp: nil, page: none), none, "the page's header with no photo confirms there is none")
+expect(ArtistPhotoRules.photo(amp: none, page: nil), none, "the catalog's answer stands when the page's layout is not understood")
+expect(ArtistPhotoRules.photo(amp: nil, page: nil), nil, "a failed catalog call and a page not understood confirm nothing")
 
 if failures > 0 { exit(1) }
 print("ok: artist photo rules")
