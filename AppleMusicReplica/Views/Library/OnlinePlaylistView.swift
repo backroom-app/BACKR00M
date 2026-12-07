@@ -17,7 +17,6 @@ import SwiftUI
 struct OnlinePlaylistView: View {
     let playlist: OnlinePlaylist
 
-    @ObservedObject private var player = MusicBackend.shared.player
     @State private var tracks: [MediaItem] = []
     @State private var page: ApplePlaylist?
     @State private var isLoading = true
@@ -34,54 +33,57 @@ struct OnlinePlaylistView: View {
                                        systemImage: "exclamationmark.triangle",
                                        description: Text(failure))
             } else {
-                AlbumDetailView(
-                    album: AlbumPresentation.makePlaylistAlbum(
-                        name: page?.title ?? playlist.title,
-                        // The curator line. The row's own subtitle already
-                        // carries it for search rows ("Playlist · Apple Music
-                        // Hits"), but the page's `subtitleLinks` is the same
-                        // string without Apple's kind prefix.
-                        curator: page?.curator ?? playlist.curator ?? "Apple Music",
-                        artworkURL: page?.artworkURL ?? playlist.artworkURL
-                            ?? tracks.first?.artworkURL,
-                        tracks: tracks
-                    ),
-                    onPlay: { start(shuffled: false) },
-                    onShuffle: { start(shuffled: true) },
-                    onSelectSong: { index in play(at: index) },
-                    menuActions: [
-                        AlbumMenuAction(title: "Add to Library",
-                                        systemImage: "plus.square") {
-                            DatabaseStore.addToLibrary(tracks)
-                        },
-                        AlbumMenuAction(title: "Download Offline",
-                                        systemImage: DownloadMenuSymbol.name) {
-                            let items = tracks
-                            let title = page?.title ?? playlist.title
-                            Task {
-                                await OfflineDownloadManager.shared.downloadBatch(items, label: title)
-                            }
-                        },
-                        AlbumMenuAction(title: "Share",
-                                        systemImage: "square.and.arrow.up") {
-                            ShareKit.present([sharePayload])
-                        },
-                        AlbumMenuAction(title: "Add to Playlist…",
-                                        systemImage: "text.badge.plus") {
-                            pendingAdd = PendingPlaylistAdd(items: tracks)
-                        }
-                    ],
-                    onAddSongToPlaylist: { song in
-                        guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                        pendingAdd = PendingPlaylistAdd(items: [track])
-                    },
-                    onDownloadSong: { song in
-                        guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                        Task { await OfflineDownloadManager.shared.download(track) }
-                    },
-                    activeSourceID: player.currentTrack?.id,
-                    activeIsPlaying: player.isPlaying
+                let display = AlbumPresentation.makePlaylistAlbum(
+                    name: page?.title ?? playlist.title,
+                    // The curator line. The row's own subtitle already
+                    // carries it for search rows ("Playlist · Apple Music
+                    // Hits"), but the page's `subtitleLinks` is the same
+                    // string without Apple's kind prefix.
+                    curator: page?.curator ?? playlist.curator ?? "Apple Music",
+                    artworkURL: page?.artworkURL ?? playlist.artworkURL
+                        ?? tracks.first?.artworkURL,
+                    tracks: tracks
                 )
+                PlayingMark { activeSourceID, activeIsPlaying in
+                    AlbumDetailView(
+                        album: display,
+                        onPlay: { start(shuffled: false) },
+                        onShuffle: { start(shuffled: true) },
+                        onSelectSong: { index in play(at: index) },
+                        menuActions: [
+                            AlbumMenuAction(title: "Add to Library",
+                                            systemImage: "plus.square") {
+                                DatabaseStore.addToLibrary(tracks)
+                            },
+                            AlbumMenuAction(title: "Download Offline",
+                                            systemImage: DownloadMenuSymbol.name) {
+                                let items = tracks
+                                let title = page?.title ?? playlist.title
+                                Task {
+                                    await OfflineDownloadManager.shared.downloadBatch(items, label: title)
+                                }
+                            },
+                            AlbumMenuAction(title: "Share",
+                                            systemImage: "square.and.arrow.up") {
+                                ShareKit.present([sharePayload])
+                            },
+                            AlbumMenuAction(title: "Add to Playlist…",
+                                            systemImage: "text.badge.plus") {
+                                pendingAdd = PendingPlaylistAdd(items: tracks)
+                            }
+                        ],
+                        onAddSongToPlaylist: { song in
+                            guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                            pendingAdd = PendingPlaylistAdd(items: [track])
+                        },
+                        onDownloadSong: { song in
+                            guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                            Task { await OfflineDownloadManager.shared.download(track) }
+                        },
+                        activeSourceID: activeSourceID,
+                        activeIsPlaying: activeIsPlaying
+                    )
+                }
             }
         }
         // No title in the toolbar: the album name is already the header, and
@@ -125,7 +127,7 @@ struct OnlinePlaylistView: View {
 
     private func play(at index: Int) {
         guard tracks.indices.contains(index) else { return }
-        Task { try? await player.play(tracks[index], queue: tracks) }
+        Task { try? await MusicBackend.shared.player.play(tracks[index], queue: tracks) }
     }
 
     /// The playlist's own Apple URL when we have it, else the Apple URL for its

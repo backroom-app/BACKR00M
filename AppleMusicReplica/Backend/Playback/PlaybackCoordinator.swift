@@ -38,7 +38,7 @@ final class PlaybackCoordinator: ObservableObject {
         case endOfCurrentTrack
     }
     @Published private(set) var sleepTimerMode: SleepTimerMode = .off
-    @Published private(set) var sleepTimerRemainingSeconds: TimeInterval? = nil
+    private(set) var sleepTimerRemainingSeconds: TimeInterval? = nil
     private var sleepFadeStartedAt: Date?
     private static let sleepFadeLength: TimeInterval = 5
 
