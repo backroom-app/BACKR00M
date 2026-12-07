@@ -87,6 +87,16 @@ scripts/tests/ota-serve.test.sh || exit 1
 scripts/tests/edge-functions.test.sh || exit 1
 scripts/tests/module-origin.test.sh || exit 1
 scripts/tests/module-settings.test.sh || exit 1
+scripts/tests/zip-limits.test.sh || exit 1
+scripts/tests/song-length-range.test.sh || exit 1
+scripts/tests/flac-cut-short.test.sh || exit 1
+scripts/tests/social-people-decode.test.sh || exit 1
+scripts/tests/album-cover-address.test.sh || exit 1
+scripts/tests/album-notes-text.test.sh || exit 1
+scripts/tests/apple-music-link.test.sh || exit 1
+scripts/tests/artist-logo-file.test.sh || exit 1
+scripts/tests/artwork-file-inside.test.sh || exit 1
+scripts/tests/stream-gated-host.test.sh || exit 1
 scripts/tests/library-twin.test.sh || exit 1
 scripts/one-search-paint.sh || exit 1
 scripts/tests/one-search-paint.test.sh || exit 1
