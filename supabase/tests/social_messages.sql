@@ -3,6 +3,8 @@ declare
   a uuid := gen_random_uuid();
   b uuid := gen_random_uuid();
   c uuid := gen_random_uuid();
+  d uuid := gen_random_uuid();
+  e uuid := gen_random_uuid();
   n int;
   m bigint;
   passed text[] := '{}';
@@ -10,7 +12,9 @@ begin
   insert into auth.users (id, email, aud, role) values
     (a, a || '@rules.invalid', 'authenticated', 'authenticated'),
     (b, b || '@rules.invalid', 'authenticated', 'authenticated'),
-    (c, c || '@rules.invalid', 'authenticated', 'authenticated');
+    (c, c || '@rules.invalid', 'authenticated', 'authenticated'),
+    (d, d || '@rules.invalid', 'authenticated', 'authenticated'),
+    (e, e || '@rules.invalid', 'authenticated', 'authenticated');
   insert into public.friendships (requester, addressee, status, accepted_at) values (a, b, 'accepted', now());
 
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
@@ -155,6 +159,20 @@ begin
   end;
   execute 'reset role';
   passed := array_append(passed, 'signed-out visitors read nothing'::text);
+
+  insert into public.friendships (requester, addressee, status, accepted_at) values (d, e, 'accepted', now());
+  perform set_config('request.jwt.claims', json_build_object('sub', d, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.messages (recipient, reaction, song_title, song_artist)
+    select e, '🔥', 'Saturn', 'SZA' from generate_series(1, 100);
+  begin
+    insert into public.messages (recipient, reaction, song_title, song_artist) values (e, '🔥', 'Saturn', 'SZA');
+    raise exception 'FAIL: one friend put more than 100 reactions a day in someone''s Inbox';
+  exception when check_violation then null;
+  end;
+  insert into public.messages (recipient, body) values (e, 'still talking');
+  execute 'reset role';
+  passed := array_append(passed, 'one friend sends at most 100 reactions a day to the same person; chat goes on'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
