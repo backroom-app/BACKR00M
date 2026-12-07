@@ -81,7 +81,7 @@ final class AppleStoreLookup {
             do {
                 results = try await ask(batch)
             } catch {
-                os_log(.info, "[AppleLookup] lookup failed for %d id(s): %{public}@", batch.count, error.localizedDescription)
+                os_log(.info, "[AppleLookup] lookup failed for %d id(s): %{public}@ %{private}@", batch.count, SafeLog.error(error), error.localizedDescription)
                 answer.unanswered.formUnion(batch)
                 continue
             }
