@@ -10,9 +10,12 @@ for key in public:
         pass
 prefix = bytes.fromhex("302e020100300506032b657004220420")
 named = re.compile(rb"(?i)priv|secret|seed|signing")
-token = re.compile(rb"(?<![A-Za-z0-9+/_-])([A-Za-z0-9+/_-]{43}=?)(?![A-Za-z0-9+/_=-])|(?<![0-9A-Za-z])([0-9a-fA-F]{64})(?![0-9A-Za-z])")
-item = rb"(?:0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})"
-array = re.compile(rb"[\[{(]\s*((?:" + item + rb"\s*,\s*){31}(?:(?:" + item + rb"\s*,\s*){16})?" + item + rb")\s*,?\s*[\]})]")
+token = re.compile(rb"(?<![A-Za-z0-9+/_-])([A-Za-z0-9+/_-]{86}(?:==)?|[A-Za-z0-9+/_-]{43}=?)(?![A-Za-z0-9+/_=-])"
+                   rb"|(?:(?<![0-9A-Za-z])|(?<=(?<![0-9A-Za-z])0[xX]))([0-9a-fA-F]{128}|[0-9a-fA-F]{64})(?![0-9A-Za-z])")
+colon = re.compile(rb"(?<![0-9A-Fa-f:])((?:[0-9a-fA-F]{2}:\s*){31}[0-9a-fA-F]{2})(?![0-9A-Fa-f:])")
+number = rb"(0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})(?:_?u8)?"
+item = rb"(?:0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})(?:_?u8)?"
+array = re.compile(rb"[\[{(]\s*((?:" + item + rb"\s*,\s*){31}(?:(?:" + item + rb"\s*,\s*){32}|(?:" + item + rb"\s*,\s*){16})?" + item + rb")\s*,?\s*[\]})]")
 found = []
 
 P = 2 ** 255 - 19
@@ -73,6 +76,13 @@ def b64(text):
     except ValueError:
         return None
 
+def seed_of(raw):
+    if raw is None:
+        return None
+    if len(raw) == 48 and raw.startswith(prefix):
+        return raw[16:]
+    return raw[:32] if len(raw) in (32, 64) else None
+
 def hit(name, what, seed=None):
     if seed is None or seed not in skip:
         found.append(f"{name}: {what}")
@@ -122,15 +132,20 @@ for raw in filter(None, listed.split(b"\0")):
             if seed is not None and len(seed) == 32:
                 line = data.count(b"\n", 0, m.start()) + 1
                 hit(f"{name}:{line}", "a 32-byte seed next to a key-like name", seed)
+        for m in colon.finditer(data):
+            if named.search(data[max(0, m.start() - 40):m.start()]):
+                line = data.count(b"\n", 0, m.start()) + 1
+                hit(f"{name}:{line}", "a 32-byte seed next to a key-like name", bytes.fromhex(re.sub(rb"[:\s]", b"", m.group(1)).decode()))
     if live and b"\0" not in data[:8000]:
         seeds = []
         for m in token.finditer(data):
-            seeds.append((m.start(), b64(m.group(1)) if m.group(1) else bytes.fromhex(m.group(2).decode())))
+            seeds.append((m.start(), seed_of(b64(m.group(1)) if m.group(1) else bytes.fromhex(m.group(2).decode()))))
+        for m in colon.finditer(data):
+            seeds.append((m.start(), bytes.fromhex(re.sub(rb"[:\s]", b"", m.group(1)).decode())))
         for m in array.finditer(data):
-            values = [int(v, 16) if v[:2] in (b"0x", b"0X") else int(v) for v in re.findall(rb"0[xX][0-9a-fA-F]+|[0-9]+", m.group(1))]
+            values = [int(v, 16) if v[:2] in (b"0x", b"0X") else int(v) for v in re.findall(number, m.group(1))]
             if all(v < 256 for v in values):
-                raw = bytes(values)
-                seeds.append((m.start(), raw[16:] if len(raw) == 48 and raw.startswith(prefix) else raw))
+                seeds.append((m.start(), seed_of(bytes(values))))
         for at, seed in seeds:
             if seed is not None and len(seed) == 32 and public_of(seed) == live:
                 line = data.count(b"\n", 0, at) + 1
