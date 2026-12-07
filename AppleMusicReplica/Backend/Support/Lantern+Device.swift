@@ -8,9 +8,10 @@ extension Lantern {
         static let newest = "lantern.d"
         static let quiet = "lantern.e"
         static let refused = "lantern.f"
+        static let heard = "lantern.g"
     }
 
-    static let leftoverAccounts = [Account.pass, Account.quiet, Account.refused]
+    static let leftoverAccounts = [Account.pass, Account.quiet, Account.refused, Account.heard]
 
     static let askGap: TimeInterval = 30
     static let quietAfterNone: TimeInterval = 6 * 3600
@@ -31,9 +32,11 @@ extension Lantern {
               let token = KeychainStore.rawRead(account: Account.pass) else { return false }
         let now = Date().timeIntervalSince1970, boot = sinceBoot()
         let mark = storedMark()
+        let heard = heardThisBoot(mark: mark, boot: boot)
         let pass = verified(token: token, key: key, user: user, device: device, now: now, mark: mark.at(boot: boot))
         save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot))
-        return pass?.features.contains(feature.rawValue) ?? false
+        guard heard, let pass else { return false }
+        return pass.features.contains(feature.rawValue)
     }
 
     @MainActor
@@ -47,18 +50,22 @@ extension Lantern {
         guard let user = CreateService.shared.socialUserID, let device = device() else { return }
         let now = Date().timeIntervalSince1970
         let uptime = ProcessInfo.processInfo.systemUptime
-        save(storedMark().raised(to: now, boot: sinceBoot()))
+        let mark = storedMark(), boot = sinceBoot()
+        var heard = heardThisBoot(mark: mark, boot: boot)
+        save(mark.raised(to: now, boot: boot))
         if let lastAsked, uptime - lastAsked < askGap { return }
         if claimsWaiting {
             lastAsked = uptime
             await claimWaiting()
+            heard = heardThisBoot(mark: storedMark(), boot: sinceBoot())
         }
         let held = KeychainStore.rawRead(account: Account.pass).flatMap { token in
             key.flatMap { verified(token: token, key: $0, user: user, device: device, now: now, mark: 0) }
         }
-        let due = held.map { now - $0.issued > renewAfter || $0.expires - now < renewBeforeEnd } ?? true
+        let waits = held != nil && !heard
+        let due = waits || held.map { now - $0.issued > renewAfter || $0.expires - now < renewBeforeEnd } ?? true
         guard force || due else { return }
-        if !force, quiet(for: user, now: now) { return }
+        if !force, !waits, quiet(for: user, now: now) { return }
         lastAsked = uptime
         do {
             let reply = try await CreateService.shared.lanternPass(device: device)
@@ -83,12 +90,15 @@ extension Lantern {
         endQuiet()
         KeychainStore.rawSave(token, account: Account.pass)
         KeychainStore.rawSave(String(Int64(pass.issued)), account: Account.newest)
-        save(storedMark().raised(to: pass.issued, boot: sinceBoot()))
+        let boot = sinceBoot()
+        save(storedMark().raised(to: pass.issued, boot: boot))
+        KeychainStore.rawSave(String(boot), account: Account.heard)
     }
 
     @MainActor
     static func forget() {
         KeychainStore.rawDelete(account: Account.pass)
+        KeychainStore.rawDelete(account: Account.heard)
         lastAsked = nil
         endQuiet()
     }
@@ -151,6 +161,13 @@ extension Lantern {
         #else
         ProcessInfo.processInfo.systemUptime
         #endif
+    }
+
+    private static func heardThisBoot(mark: Mark, boot: TimeInterval) -> Bool {
+        guard let saved = KeychainStore.rawRead(account: Account.heard) else { return false }
+        if let at = TimeInterval(saved), at.isFinite, at <= boot, mark.boot.map({ $0 <= boot }) ?? true { return true }
+        KeychainStore.rawDelete(account: Account.heard)
+        return false
     }
 
     private static func storedMark() -> Mark {
