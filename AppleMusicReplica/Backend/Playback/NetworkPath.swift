@@ -5,7 +5,6 @@ enum NetworkPath {
     private static let expensive = Locked<Bool?>(nil)
     private static let lowData = Locked<Bool?>(nil)
     private static let online = Locked<Bool?>(nil)
-    private static let constrained = Locked<Bool?>(nil)
     private static let lane = Work.Lane("app.amr.network-path")
     private static let monitor = NWPathMonitor()
     private static let watching: Void = {
@@ -13,7 +12,6 @@ enum NetworkPath {
             let metered = path.isExpensive
             let constrained = path.isConstrained
             let reachable = path.status == .satisfied
-            constrained.set(path.isConstrained)
             let meteredChanged = expensive.withLock { value in
                 defer { value = metered }
                 return value != metered
@@ -47,7 +45,7 @@ enum NetworkPath {
 
     static var isConstrained: Bool? {
         _ = watching
-        return constrained.current
+        return lowData.current
     }
 
     static func start() {
