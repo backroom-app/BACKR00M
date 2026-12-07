@@ -3,9 +3,7 @@ import Combine
 import Foundation
 
 enum DatabaseStore {
-    static var folder: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    }
+    static let folder: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
     static let appFolderNames = ["Archive", "Favorites", "Artwork", "Lyrics"]
 
