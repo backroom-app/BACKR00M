@@ -33,28 +33,62 @@ found=$(echo "$guarded" | awk '
   }
   function loose(seg) {
     gsub(/try\?|as\?|\?\./, "", seg)
-    return (seg ~ /\|\||==|!=|[?{};]/ || seg ~ /(^|[^A-Za-z0-9_])case([^A-Za-z0-9_]|$)/)
+    return (seg ~ /\|\||==|!=|~=|[?{};]/ || seg ~ /(^|[^A-Za-z0-9_])case([^A-Za-z0-9_]|$)/)
   }
-  function negated(seg) {
-    return (seg ~ /![ \t(]*$/ || index(seg, "!AddressCheck.isFile(") > 0 || index(seg, "!(") > 0)
+  function trim(s) {
+    sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s)
+    return s
   }
-  function word(s, w,   i, b, a) {
-    while ((i = index(s, w)) > 0) {
-      b = substr(s, i - 1, 1)
-      a = substr(s, i + length(w), 1)
-      if ((i == 1 || b !~ /[A-Za-z0-9_.]/) && a !~ /[A-Za-z0-9_]/) return 1
-      s = substr(s, i + length(w))
+  function last(s, w,   i, k) {
+    k = 0
+    while ((i = index(substr(s, k + 1), w)) > 0) k += i
+    return k
+  }
+  function level(s, upto,   i, c, d) {
+    d = 0
+    for (i = 1; i <= length(s); i++) {
+      c = substr(s, i, 1)
+      if (c == "(" || c == "[") d++
+      else if (c == ")" || c == "]") { d--; if (upto && d == 0) return i }
     }
-    return 0
+    return upto ? 0 : d
   }
-  function rebinds(seg, v,   names) {
-    while (match(seg, /(^|[^A-Za-z0-9_])(let|var)[ \t]/)) {
-      seg = substr(seg, RSTART + RLENGTH)
-      names = seg
-      sub(/=.*$/, "", names)
-      if (word(names, v)) return 1
-    }
-    return 0
+  function alone(pre) {
+    pre = trim(pre)
+    if (pre == "") return 1
+    if (index(pre, "\"") || index(pre, "/") || index(pre, "\\") || index(pre, "#")) return 0
+    return (pre ~ /,$/ && level(pre, 0) == 0 && !loose(pre))
+  }
+  function folder(args, v) {
+    args = trim(args)
+    if (index(args, v) != 1) return 0
+    return (substr(args, length(v) + 1) ~ /^[ \t]*,[ \t]*inside[ \t]*:[ \t]*[A-Za-z_][A-Za-z0-9_.]*(\(\))?$/)
+  }
+  function opened(s) {
+    s = trim(s)
+    return (s ~ /,$/ || s ~ /^(if|guard)$/)
+  }
+  function cond(s, v, after,   k, c, pre) {
+    k = last(s, "AddressCheck.isFile(")
+    if (k == 0) return 0
+    c = level(substr(s, k + 19), 1)
+    if (c == 0) return 0
+    c += k + 18
+    if (!folder(substr(s, k + 20, c - k - 20), v)) return 0
+    pre = substr(s, 1, k - 1)
+    if (pre ~ /^(if|guard)([ \t]|$)/) sub(/^(if|guard)[ \t]*/, "", pre)
+    else if (!after) return 0
+    return alone(pre) ? c : 0
+  }
+  function bound(s, bind) {
+    s = trim(s)
+    if (!bind && s ~ /^(if|guard)[ \t]+(let|var)[ \t]/) sub(/^(if|guard)[ \t]+/, "", s)
+    if (s ~ /^(let|var)[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) sub(/^(let|var)[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*=[ \t]*/, "", s)
+    else if (bind) return 0
+    else if (s ~ /^return([ \t]|$)/) sub(/^return[ \t]*/, "", s)
+    sub(/^try[?!]?([ \t]+|$)/, "", s)
+    sub(/^await([ \t]+|$)/, "", s)
+    return s == ""
   }
   function hashes(k,   s) {
     s = ""
@@ -104,38 +138,46 @@ found=$(echo "$guarded" | awk '
     }
     return out
   }
-  function checked(head, v, prev,   call, t, p, i, e) {
-    call = "AddressCheck.isFile(" v ", inside:"
-    t = head; sub(/^[ \t]+/, "", t)
-    i = index(t, call)
-    if (i > 0) {
-      if (t !~ /^(if|guard)[ \t]/) return 0
-      return !(negated(substr(t, 1, i - 1)) || loose(substr(t, 1, i - 1)) || loose(substr(t, i)) || rebinds(substr(t, i), v))
+  function checked(head, v, kind,   t, p, c, e, body) {
+    t = trim(head)
+    if (kind == "read") {
+      if (t !~ /[A-Za-z_][A-Za-z0-9_.]*[ \t]*\($/) return 0
+      sub(/[A-Za-z_][A-Za-z0-9_.]*[ \t]*\($/, "", t)
+      t = trim(t)
     }
-    p = prev; sub(/^[ \t]+/, "", p); sub(/[ \t]+$/, "", p)
-    i = index(p, call)
-    if (i == 0 || negated(p)) return 0
-    if (p ~ /^guard[ \t]/) {
-      e = index(p, " else {")
-      if (e < i || p !~ /\}$/) return 0
-      return !(loose(substr(p, 7, i - 7)) || loose(substr(p, i, e - i)) || rebinds(t, v))
+    if (index(t, "AddressCheck.isFile(") > 0) {
+      c = cond(t, v, opened(beforeSrc))
+      return (c > 0 && substr(t, c + 1) ~ /^[ \t]*,/ && bound(substr(t, c + 1 + index(substr(t, c + 1), ",")), 1))
     }
-    if (p ~ /,$/ && t ~ /^(let|var)[ \t]/) return !(loose(p) || loose(t) || rebinds(substr(p, i), v) || rebinds(t, v))
+    p = trim(before)
+    if (p ~ /^guard[ \t]/ && p ~ /\}$/ && match(p, /[ \t]else[ \t]*\{/)) {
+      body = substr(p, RSTART + RLENGTH, length(p) - RSTART - RLENGTH)
+      e = trim(substr(p, 1, RSTART - 1))
+      c = cond(e, v, 0)
+      return (c == length(e) && body !~ /[{};]/ && bound(t, 0))
+    }
+    if (p ~ /,$/) {
+      e = trim(substr(p, 1, length(p) - 1))
+      c = cond(e, v, opened(earlierSrc))
+      return (c > 0 && c == length(e) && bound(t, 1))
+    }
     return 0
   }
-  function unguarded(head, rest, prev,   v, t) {
-    t = $0
-    sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t)
-    if (store && t == "try? Data(contentsOf: diskURL(for: url))" && prev ~ /static func diskData\(for url: URL\) -> Data\? \{[ \t]*$/) return 0
+  function unguarded(head, rest, kind,   v, t) {
+    t = trim($0)
+    if (store && t == "try? Data(contentsOf: diskURL(for: url))" && before ~ /static func diskData\(for url: URL\) -> Data\? \{[ \t]*$/) return 0
     v = arg(rest)
-    return (v == "" || !checked(head, v, prev))
+    return (v == "" || !checked(head, v, kind))
+  }
+  function moved() {
+    earlierSrc = beforeSrc; before = line; beforeSrc = src
   }
   {
     file = $0
     whole = (file ~ /\/Backend\/Artwork\// || file ~ /\/Backend\/Store\/ImageStore\.swift$/)
     shared = (file ~ /\/Backend\/Artwork\/ArtworkDownload\.swift$/)
     store = (file ~ /\/Backend\/Store\/ImageStore\.swift$/)
-    before = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0
+    before = ""; beforeSrc = ""; earlierSrc = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0
     while ((getline line < file) > 0) {
       n++
       $0 = line
@@ -146,9 +188,9 @@ found=$(echo "$guarded" | awk '
           logo = 1; ind = line; sub(/[^ \t].*$/, "", ind)
           one = (t ~ /\{/ && t ~ /\}$/)
         } else if (logo && t == ind "}") {
-          logo = 0; before = line; open = 0; continue
+          logo = 0; moved(); open = 0; continue
         }
-        if (!logo) { before = line; open = 0; continue }
+        if (!logo) { moved(); open = 0; continue }
       }
       if (!shared) {
         t = src; r = line
@@ -169,7 +211,7 @@ found=$(echo "$guarded" | awk '
         rest = substr(rest, RSTART + RLENGTH)
         opener = head
         if (opener ~ /^[ \t]*$/) opener = before
-        if (opener !~ /(write|append|insert|appending)\([ \t]*$/ && unguarded(head, rest, before))
+        if (opener !~ /(write|append|insert|appending)\([ \t]*$/ && unguarded(head, rest, "read"))
           print "read " file ":" n ": " line
         head = head cut
       }
@@ -179,12 +221,12 @@ found=$(echo "$guarded" | awk '
         cut = substr(rest, RSTART, RLENGTH)
         rest = substr(rest, RSTART + RLENGTH)
         t = rest; sub(/^[ \t]+/, "", t)
-        if (index(t, "URL(fileURLWithPath:") != 1 && unguarded(head, rest, before))
+        if (index(t, "URL(fileURLWithPath:") != 1 && unguarded(head, rest, "image"))
           print "image " file ":" n ": " line
         head = head cut
       }
       if (logo && one) logo = 0
-      before = line
+      moved()
     }
     close(file)
   }
@@ -197,7 +239,7 @@ if [ -n "$fetches" ]; then
 fi
 reads=$(echo "$found" | sed -n 's/^read //p')
 if [ -n "$reads" ]; then
-  echo "Backend/Artwork, ImageStore and ArtistLogo code read a file (contentsOf:) only after AddressCheck.isFile(<the same variable>, inside: ...) in the same if/guard condition list, or on the line after a one-line guard with that check; never negated, with no ||, ==, !=, case, ?, { or ; around it and no let or var giving the variable a new value before the read (ImageStore's own disk-cache read in diskData is the one exception):"
+  echo "Backend/Artwork, ImageStore and ArtistLogo code read a file (contentsOf:) only right after AddressCheck.isFile(<the same variable>, inside: <a name>): as the next condition of the same if/guard (let <name> = try? Data(contentsOf: <variable>)), or on the line after a one-line guard ending in that check (only return, let <name> = or the read itself on that line). The check is a condition of its own (nothing before it but if, guard or whole conditions ending in a comma; nothing after it but a comma or else) and nothing sits between it and the read (ImageStore's own disk-cache read in diskData is the one exception):"
   echo "$reads"
   fail=1
 fi
