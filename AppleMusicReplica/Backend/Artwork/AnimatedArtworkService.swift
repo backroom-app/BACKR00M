@@ -461,7 +461,9 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static func hasVideoTrack(_ file: URL) -> Bool {
-        guard let track = AVURLAsset(url: file).tracks(withMediaType: .video).first else {
+        let asset = AVURLAsset(url: file)
+        guard let track = asset.tracks(withMediaType: .video).first,
+              ArtworkLimits.isMotionLength(seconds: CMTimeGetSeconds(asset.duration)) else {
             return false
         }
         let size = track.naturalSize
@@ -487,11 +489,12 @@ final class AnimatedArtworkService {
             cropRect = CGRect(x: 0, y: (height - newHeight) / 2, width: width, height: newHeight)
         }
 
+        let length = CMTimeMinimum(asset.duration, CMTime(seconds: ArtworkLimits.motionSeconds, preferredTimescale: 600))
         let composition = AVMutableVideoComposition()
         composition.renderSize = cropRect.size
         composition.frameDuration = CMTime(value: 1, timescale: 30)
         let instruction = AVMutableVideoCompositionInstruction()
-        instruction.timeRange = CMTimeRange(start: .zero, duration: asset.duration)
+        instruction.timeRange = CMTimeRange(start: .zero, duration: length)
         let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: track)
         layerInstruction.setTransform(
             track.preferredTransform.concatenating(
@@ -506,6 +509,7 @@ final class AnimatedArtworkService {
             return .failed
         }
         session.videoComposition = composition
+        session.timeRange = CMTimeRange(start: .zero, duration: length)
         session.shouldOptimizeForNetworkUse = false
         let staged = output.deletingLastPathComponent().appendingPathComponent("crop_\(UUID().uuidString).mp4")
         do {

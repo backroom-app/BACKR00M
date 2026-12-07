@@ -1,0 +1,17 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:01:13Z
+head: 3d28e6f29e3aeef16d2de99dd2f3a66d8279e5ed
+exit: 1
+failure:
+FAIL a motion cover video of any length is saved and cropped
+FAIL the motion cover crop does not stop at the length limit
+FAIL the motion cover crop draws past the length limit
+FAIL the motion cover crop writes past the length limit
+FAIL the motion cover crop runs over the whole video, whatever its length
+FAIL a motion cover plays at most a minute: got 3600.0, expected 60.0
+FAIL a motion cover longer than a minute is refused: got true, expected false
+FAIL an hour-long motion cover is refused: got true, expected false
+FAIL a motion cover with no length is refused: got true, expected false
+FAIL a motion cover with a negative length is refused: got true, expected false
+FAIL a motion cover whose length is not a number is refused: got true, expected false
+FAIL a motion cover of endless length is refused: got true, expected false
