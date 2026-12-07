@@ -50,10 +50,10 @@ enum Lantern {
         }
 
         func raised(to seen: TimeInterval, boot now: TimeInterval) -> Mark? {
-            let current = at(boot: now)
-            let top = max(current, seen)
+            guard seen.isFinite, now.isFinite else { return nil }
+            let top = max(at(boot: now), seen)
             let otherBoot = boot.map { $0 > now } ?? true
-            guard top.isFinite, abs(top) < 1e15, now.isFinite, otherBoot || top - current >= markStep else { return nil }
+            guard top.isFinite, abs(top) < 1e15, otherBoot || top - time >= markStep else { return nil }
             return Mark(time: top, boot: now)
         }
     }

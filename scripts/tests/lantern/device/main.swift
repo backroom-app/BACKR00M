@@ -9,6 +9,8 @@ struct SharedKey: Decodable {
     let test_seed_hex: String
 }
 
+struct Offline: Error {}
+
 func encoded(_ data: Data) -> String {
     data.base64EncodedString()
         .replacingOccurrences(of: "+", with: "-")
@@ -54,6 +56,8 @@ final class Phone {
     }
 
     func fresh(as account: String?) {
+        TestClock.wallAt = nil
+        TestClock.uptimeAt = nil
         let install = KeychainStore.items["lantern.c"]
         KeychainStore.items = [:]
         if let install { KeychainStore.items["lantern.c"] = install }
@@ -153,15 +157,86 @@ final class Phone {
         KeychainStore.rawSave("\(Int64(now)) \(boot - 120)", account: "lantern.b")
         expect(allowed, "2 minutes of running time, inside the 5-minute slack, is accepted")
         KeychainStore.rawSave("\(Int64(now)) \(boot + 86400)", account: "lantern.b")
-        expect(allowed, "after a restart the last time seen counts as it was")
+        expect(!allowed, "after a restart a held pass waits for the server")
+        Lantern.keep(pass(iat: now - 1800), for: user)
+        expect(allowed, "after a restart a newer pass from the server brings the extras back")
         KeychainStore.rawSave("\(Int64(now + 7200)) \(boot + 86400)", account: "lantern.b")
         expect(!allowed, "after a restart a clock set back behind the last time seen is still refused")
+        Lantern.keep(pass(iat: now - 900), for: user)
         KeychainStore.rawSave(String(Int64(now - 600)), account: "lantern.b")
         expect(allowed, "a last time seen saved without the running time still counts")
         let saved = KeychainStore.rawRead(account: "lantern.b")?.split(separator: " ") ?? []
         expect(saved.count == 2 && saved.last.flatMap { TimeInterval($0) }.map { abs($0 - Lantern.sinceBoot()) < 60 } == true,
                "the last time seen is saved with the phone's running time")
         expect(markTime >= now, "the last time seen moves up to the phone's clock")
+    }
+
+    let realPass: TimeInterval = 1_800_000_000
+    let longRun: TimeInterval = 400_000
+
+    func online() {
+        CreateService.shared.passAnswer = { self.pass(iat: TestClock.wall) }
+    }
+
+    func offline() {
+        CreateService.shared.passAnswer = { throw Offline() }
+    }
+
+    func restartPaid() async {
+        fresh(as: user)
+        TestClock.set(wall: realPass, uptime: longRun)
+        online()
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && allowed, "a paying phone online gets a pass that allows the extras")
+    }
+
+    func restartAttack(day: Int, everyMinute: Bool) async {
+        CreateService.shared.socialUserID = user
+        offline()
+        TestClock.set(wall: realPass + 120, uptime: 90 + TimeInterval(day))
+        await Lantern.refresh()
+        var open = allowed
+        for _ in 0..<(everyMinute ? 60 : 0) {
+            TestClock.pass(60)
+            open = allowed || open
+        }
+        let when = everyMinute ? "checked every minute" : "checked at launch"
+        expect(CreateService.shared.passAsked == 1, "restart attack day \(day): the launch after a restart asks the server")
+        expect(!open, "restart attack day \(day) (a feature \(when)): a restart and the clock set just after the last real pass give no extras")
+    }
+
+    func honestDay(_ day: Int, restart: Bool, online isOnline: Bool = true) async {
+        CreateService.shared.socialUserID = user
+        if isOnline { online() } else { offline() }
+        let wall = realPass + TimeInterval(day) * 86400 + TimeInterval(day % 3) * 3600
+        TestClock.set(wall: wall, uptime: restart ? 90 + TimeInterval(day) : longRun + wall - realPass)
+        await Lantern.refresh()
+        var open = allowed
+        for _ in 0..<30 {
+            TestClock.pass(60)
+            open = open && allowed
+        }
+        let how = restart ? "after a restart" : "with no restart"
+        expect(open, "honest day \(day) \(how)\(isOnline ? "" : ", offline"): the extras are on at launch and all session")
+        let asked = CreateService.shared.passAsked
+        expect(restart ? asked == 1 : asked <= 1, "honest day \(day) \(how): at most one call to the server at launch")
+    }
+
+    func restartOffline() async {
+        CreateService.shared.socialUserID = user
+        offline()
+        TestClock.set(wall: realPass + 3600, uptime: 60)
+        KeychainStore.rawSave("\(user) \(Int64(realPass + 3000))", account: "lantern.e")
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1,
+               "the launch after a restart asks, though the pass is an hour old and a quiet time is set")
+        expect(!allowed, "after a restart with no network the extras wait for the server")
+        TestClock.pass(60)
+        expect(!allowed, "after a restart with no network the extras are still off a minute later")
+        online()
+        TestClock.pass(300)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 2 && allowed, "back online, the next foreground brings the extras back")
     }
 
     var quietSaved: String? { KeychainStore.rawRead(account: "lantern.e") }
@@ -218,7 +293,7 @@ final class Phone {
 
     var claims: [String] { CreateService.shared.claimAsked }
 
-    func failing(_ status: Int) -> (String) throws -> String? {
+    func failing(_ status: Int) -> @MainActor (String) async throws -> String? {
         { _ in throw CreateService.APIError(message: "refused", status: status) }
     }
 
@@ -367,12 +442,25 @@ guard CommandLine.arguments.count >= 3,
     exit(1)
 }
 let phone = Phone(signer: signer)
+let day = CommandLine.arguments.dropFirst(3).first.flatMap { Int($0) } ?? 0
 switch CommandLine.arguments[2] {
 case "replay":
     await phone.replay()
     phone.honest()
 case "clock":
     phone.clock()
+case "restart-paid":
+    await phone.restartPaid()
+case "restart-launch":
+    await phone.restartAttack(day: day, everyMinute: false)
+case "restart-minutes":
+    await phone.restartAttack(day: day, everyMinute: true)
+case "restart-honest":
+    await phone.honestDay(day, restart: true)
+case "steady-honest":
+    await phone.honestDay(day, restart: false, online: day != 4)
+case "restart-offline":
+    await phone.restartOffline()
 case "quiet-free":
     await phone.quietFree()
 case "quiet-busy":

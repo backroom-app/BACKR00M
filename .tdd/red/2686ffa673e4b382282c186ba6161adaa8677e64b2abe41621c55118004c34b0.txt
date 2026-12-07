@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T11:18:14Z
+head: 9fb5b87e552f0dcfa6c0701b84328267e7fa9635
+exit: 1
+failure:
+FAIL restart attack day 3: the launch after a restart asks the server
+FAIL restart attack day 3 (a feature checked every minute): a restart and the clock set just after the last real pass give no extras
+FAIL restart attack day 4: the launch after a restart asks the server
+FAIL restart attack day 4 (a feature checked every minute): a restart and the clock set just after the last real pass give no extras
+FAIL restart attack day 5: the launch after a restart asks the server
+FAIL restart attack day 5 (a feature checked every minute): a restart and the clock set just after the last real pass give no extras
+lantern restart-paid: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+FAIL honest day 3 after a restart: at most one call to the server at launch
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-paid: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern restart-paid: ok
+FAIL the launch after a restart asks, though the pass is an hour old and a quiet time is set
+FAIL after a restart with no network the extras wait for the server
+FAIL after a restart with no network the extras are still off a minute later
+FAIL back online, the next foreground brings the extras back
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok
