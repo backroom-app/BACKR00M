@@ -1,0 +1,21 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T10:20:04Z
+head: c09aadc17bb7a48a6ae75d1004d17a9e7a7ee583
+exit: 1
+failure:
+lantern: ok
+lantern replay: ok
+lantern clock: ok
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+FAIL a purchase ends the quiet time
+FAIL the next foreground claims the purchase again
+FAIL a purchase claimed at the next foreground is finished
+FAIL the pass from the retried claim allows the extras at once
+FAIL signing in claims the purchase handed over while signed out
+FAIL that claim finishes the purchase and allows the extras
+lantern claim-down: ok
+lantern claim-launch: ok

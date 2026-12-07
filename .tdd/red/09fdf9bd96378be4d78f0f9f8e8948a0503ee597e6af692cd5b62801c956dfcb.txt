@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T12:33:31Z
+head: c6a2ff95457580096250223913ab905ad6dabf7f
+exit: 1
+failure:
+lantern wait-paid: ok
+FAIL harvest day 1: a pass fetched while paying (with no nonce) and handed back after a restart gives no extras
+FAIL harvest day 2: a pass fetched while paying (with no nonce) and handed back after a restart gives no extras
+FAIL harvest day 3: a pass fetched while paying (with no nonce) and handed back after a restart gives no extras
+FAIL harvest day 4: a pass fetched while paying (with no nonce) and handed back after a restart gives no extras
+FAIL harvest day 5: a pass fetched while paying (with no nonce) and handed back after a restart gives no extras
+lantern wait-paid: ok
+FAIL harvest day 1: a pass fetched while paying (with another request's nonce) and handed back after a restart gives no extras
+FAIL harvest day 2: a pass fetched while paying (with another request's nonce) and handed back after a restart gives no extras
+FAIL harvest day 3: a pass fetched while paying (with another request's nonce) and handed back after a restart gives no extras
+FAIL harvest day 4: a pass fetched while paying (with another request's nonce) and handed back after a restart gives no extras
+FAIL harvest day 5: a pass fetched while paying (with another request's nonce) and handed back after a restart gives no extras
+lantern free-ahead: ok
+lantern restart-paid: ok
+lantern heal: ok
+lantern restart-paid: ok
+lantern restart-same-second: ok
+lantern race: ok
+lantern grant-free: ok
+lantern grant-restore: ok
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern renewals-first: ok
+lantern renewals-again: ok
+lantern renewals-week-later: ok
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok

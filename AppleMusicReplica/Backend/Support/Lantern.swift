@@ -18,9 +18,63 @@ enum Lantern {
         let features: Set<String>
         let issued: TimeInterval
         let expires: TimeInterval
+        let nonce: String?
+    }
+
+    struct Mark: Equatable {
+        let time: TimeInterval
+        let boot: TimeInterval?
+        let booted: TimeInterval?
+        let bootID: String?
+
+        init(time: TimeInterval, boot: TimeInterval?, booted: TimeInterval? = nil, bootID: String? = nil) {
+            self.time = time
+            self.boot = boot
+            self.booted = booted
+            self.bootID = booted == nil ? nil : bootID.flatMap(Lantern.bootID)
+        }
+
+        init?(saved: String) {
+            let parts = saved.split(separator: " ", omittingEmptySubsequences: false)
+            guard (1...4).contains(parts.count), let time = TimeInterval(parts[0]), time.isFinite else { return nil }
+            let numbers = parts.dropFirst().prefix(2)
+            let rest = numbers.compactMap { TimeInterval($0) }.filter(\.isFinite)
+            let id = parts.count == 4 ? Lantern.bootID(String(parts[3])) : nil
+            guard rest.count == numbers.count, parts.count < 4 || id != nil else { return nil }
+            self.init(time: time, boot: rest.first, booted: rest.count == 2 ? rest[1] : nil, bootID: id)
+        }
+
+        var saved: String {
+            guard let boot else { return String(Int64(time)) }
+            guard let booted else { return "\(Int64(time)) \(boot)" }
+            return bootID.map { "\(Int64(time)) \(boot) \(booted) \($0)" } ?? "\(Int64(time)) \(boot) \(booted)"
+        }
+
+        func at(boot now: TimeInterval) -> TimeInterval {
+            guard let boot, boot <= now else { return time }
+            return time + (now - boot) * (1 - clockDrift)
+        }
+
+        func sameBoot(_ now: TimeInterval, booted started: TimeInterval, id: String?) -> Bool {
+            guard let boot, let booted, boot <= now else { return false }
+            if let bootID, let id { return bootID == id }
+            return abs(booted - started) <= bootSlack
+        }
+
+        func raised(to seen: TimeInterval, boot now: TimeInterval, booted started: TimeInterval, id: String?) -> Mark? {
+            guard seen.isFinite, now.isFinite, started.isFinite else { return nil }
+            let top = max(at(boot: now), seen)
+            let next = Mark(time: top, boot: now, booted: started, bootID: id)
+            let same = sameBoot(now, booted: started, id: next.bootID) && bootID == next.bootID
+            guard top.isFinite, abs(top) < 1e15, !same || top - time >= markStep else { return nil }
+            return next
+        }
     }
 
     static let clockSlack: TimeInterval = 300
+    static let bootSlack: TimeInterval = 2
+    static let markStep: TimeInterval = 60
+    static let clockDrift = 0.001
     static let longestLife: TimeInterval = 7 * 86400
     static let longestToken = 4096
 
@@ -58,14 +112,37 @@ enum Lantern {
         let f: [String]
         let iat: Int64
         let exp: Int64
+        let n: String?
     }
 
     static func pass(from payload: Data) -> Pass? {
         guard let body = try? JSONDecoder().decode(Body.self, from: payload), body.v == 1 else { return nil }
         let issued = TimeInterval(body.iat), expires = TimeInterval(body.exp)
         guard expires > issued, expires - issued <= longestLife else { return nil }
-        return Pass(user: body.sub, device: body.dev, features: Set(body.f), issued: issued, expires: expires)
+        return Pass(user: body.sub, device: body.dev, features: Set(body.f), issued: issued, expires: expires, nonce: body.n)
     }
+
+    static func freshNonce() -> String {
+        var random = SystemRandomNumberGenerator()
+        return padless(Data((0..<16).map { _ in UInt8.random(in: .min ... .max, using: &random) }))
+    }
+
+    static func padless(_ data: Data) -> String {
+        data.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    static func bootID(_ text: String) -> String? {
+        (1...64).contains(text.utf8.count) && text.utf8.allSatisfy({ bootIDLetters.contains($0) }) ? text : nil
+    }
+
+    static func bootID(kernel text: [CChar]) -> String? {
+        bootID(String(decoding: text.prefix { $0 != 0 }.map { UInt8(truncatingIfNeeded: $0) }, as: UTF8.self))
+    }
+
+    private static let bootIDLetters = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-".utf8)
 
     static func deviceHash(_ installID: Data) -> String {
         SHA256.hash(data: installID).map { String(format: "%02x", $0) }.joined()

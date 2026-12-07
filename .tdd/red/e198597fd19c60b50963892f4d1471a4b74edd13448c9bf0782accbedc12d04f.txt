@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T11:24:03Z
+head: 89676c22b990539143b7b9181e896a58c68ae507
+exit: 1
+failure:
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-paid: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern restart-paid: ok
+lantern restart-offline: ok
+lantern free-ahead: ok
+lantern restart-paid: ok
+FAIL the next refresh asks, and the server's pass carrying the app's nonce brings the extras back the same day
+FAIL the fresh pass sets the last time seen back to its issue time
+FAIL the pass kept carries the nonce last, after exp, and still verifies
+FAIL with the clock behind the last time seen the refresh asks
+FAIL the next fresh pass heals it again
+FAIL every ask carries a nonce: 16 random bytes in 22 base64url characters
+FAIL a claim answered with the claim's own nonce heals the last time seen too
+FAIL every request has its own nonce
+lantern restart-paid: ok
+FAIL after a restart, a pass carrying the nonce the app just sent counts even when it is no newer
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok

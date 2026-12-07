@@ -1,0 +1,34 @@
+test: scripts/tests/lantern-one-path.test.sh
+time: 2026-12-07T11:34:25Z
+head: 86316a8e54038dc34a148bde254871c9f180b85f
+exit: 1
+failure:
+FAIL the allowed places were flagged:
+Lantern.allows is asked fresh every time: never saved, stored or kept in a static, view state or a file (a kept answer outlives the pass and can be edited):
+App/Views/Good.swift:16:     static var canExport: Bool { Lantern.allows(.extras) }
+App code never names the paid plan, not even as part of a name or in a string (pro, paid, premium, purchase, subscriber, subscribed, tier, trial, entitlement; StoreKit's own purchase calls only in Lantern*.swift):
+App/Backend/Support/Lantern+Store.swift:6: for await intent in PurchaseIntent.intents { _ = intent }
+App/Backend/Support/Lantern+Store.swift:7: let when = transaction.purchaseDate
+App/Backend/Support/Lantern+Store.swift:8: let first = transaction.originalPurchaseDate
+App/Views/Good.swift:27: let earbuds = "AirPods Pro"
+App/Views/Good.swift:28: let codec = "ProRes 422"
+App/Views/Good.swift:29: let screen = "ProMotion"
+FAIL not caught: internal import StoreKit
+FAIL not caught: public import StoreKit
+FAIL not caught: package import StoreKit
+FAIL not caught: private import StoreKit
+FAIL not caught: fileprivate import StoreKit
+FAIL not caught: @preconcurrency internal import StoreKit
+FAIL not caught: @_spi(Private) import StoreKit
+FAIL not caught: @_spi(Private) public import struct StoreKit
+FAIL not caught: import StoreKit after another import on one line
+FAIL not caught: import StoreKit right after a semicolon
+FAIL not caught: a Lantern name inside a raw multi-line string
+FAIL not caught: a Lantern name on the closing line of a multi-line string
+FAIL not caught: an allowed answer kept in a static, on the next line
+FAIL not caught: an allowed answer kept in a stored property
+FAIL not caught: an allowed answer kept in an observable model, on the next line
+FAIL not caught: an allowed answer passed into kept view state
+FAIL not caught: an allowed answer kept in a global
+FAIL not caught: an allowed answer saved in settings.json one line later
+FAIL not caught: an allowed answer saved with .set( two lines later

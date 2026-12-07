@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T12:27:07Z
+head: 36540a43e9b3588919dee99de8033daeed4dccac
+exit: 1
+failure:
+lantern wait-paid: ok
+FAIL wait-past attack with the network on: the launch after a restart asks once
+FAIL wait-past attack with the network on: the server's no-pass answer leaves no extras
+lantern wait-paid: ok
+FAIL the clock set back a minute without a restart: the next foreground asks the server
+FAIL the clock set back a minute without a restart (inside the 5-minute slack): the held pass waits for the server
+FAIL the clock set back without a restart: still no extras a minute later while offline
+FAIL the clock set back without a restart: a fresh pass from the server brings the extras back
+lantern wait-paid: ok
+FAIL the clock set an hour ahead without a restart: the held pass waits for the server too
+lantern wait-paid: ok
+FAIL network time moving the boot time by 3.5 s in all is one call to the server, and the extras stay on
+lantern free-ahead: ok
+lantern restart-paid: ok
+lantern heal: ok
+lantern restart-paid: ok
+lantern restart-same-second: ok
+lantern race: ok
+lantern grant-free: ok
+lantern grant-restore: ok
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern renewals-first: ok
+lantern renewals-again: ok
+lantern renewals-week-later: ok
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok

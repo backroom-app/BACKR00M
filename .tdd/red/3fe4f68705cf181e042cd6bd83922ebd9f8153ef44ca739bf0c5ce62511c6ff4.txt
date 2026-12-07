@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T12:36:42Z
+head: 75198c6c93a69570f736f091ecfea9272bc0ada1
+exit: 1
+failure:
+lantern harvest-plain: ok
+lantern wait-paid: ok
+lantern harvest-other: ok
+lantern harvest-other: ok
+lantern harvest-other: ok
+lantern harvest-other: ok
+lantern harvest-other: ok
+lantern wait-paid: ok
+FAIL a reply carrying the nonce but held back 5 days (the clock set back meanwhile) does not set the last time seen back
+FAIL a reply delivered 5 days of running time after its request is not fresh: no extras with the clock set back
+lantern wait-paid: ok
+lantern slow-reply: ok
+lantern free-ahead: ok
+lantern restart-paid: ok
+lantern heal: ok
+lantern restart-paid: ok
+lantern restart-same-second: ok
+lantern race: ok
+lantern grant-free: ok
+lantern grant-restore: ok
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern renewals-first: ok
+lantern renewals-again: ok
+lantern renewals-week-later: ok
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok
