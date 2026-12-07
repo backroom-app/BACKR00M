@@ -1,0 +1,10 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T10:25:54Z
+head: 6409e318cb4a207816d9c52f94bd10b653b56101
+exit: 1
+failure:
+FAIL DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together
+FAIL DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches
+FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end
+FAIL DatabaseStore.cacheLibraryArtwork rewrites the whole library once per cover
+FAIL DatabaseStore reads and compares the whole library to plant no covers
