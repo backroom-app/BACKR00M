@@ -50,7 +50,7 @@ savable=$(body savableCover $images)
 need "$savable" 'data.count <= ArtworkLimits.stillBytes' "a cover is saved with no byte limit"
 need "$savable" 'canDecode(data)' "a cover is saved without checking its pixel size"
 whole=$(cat $download 2>/dev/null)
-fetch=$(body outcome $download)
+fetch=$(body answer $download)
 need "$fetch" 'ArtworkLimits.isWebAddress(request.url)' "ArtworkDownload fetches addresses that are not http or https"
 need "$fetch" 'URLSession.shared.dataTask(with: request)' "ArtworkDownload does not keep the caller's request (timeouts, headers, cache policy)"
 need "$fetch" 'task.delegate = ' "ArtworkDownload does not read the answer in pieces through its own delegate"

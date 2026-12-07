@@ -1,0 +1,10 @@
+test: scripts/tests/ranged-download-size.test.sh
+time: 2026-12-07T11:05:18Z
+head: e2ee4fa7d1e7bab50c2e13422c5a60d76352b6fe
+exit: 1
+failure:
+FAIL a gated song piece is read whole into memory before its size is checked, so a host can answer a range with far more than the piece
+FAIL a cancelled gated song piece is reported as a host failure
+32:        let (data, response) = try await URLSession.shared.data(for: request)
+FAIL RangedDownload reads a piece around the capped read
+FAIL the capped read does not keep the answer's Content-Range, so a gated song can't learn its size from a capped piece

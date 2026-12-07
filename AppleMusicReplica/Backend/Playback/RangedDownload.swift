@@ -28,12 +28,15 @@ enum RangedDownload {
     }
 
     private static func fetch(_ url: URL, _ start: Int64, _ end: Int64) async throws -> (Data, Int64) {
-        let request = URLRequest(url: url, bytes: start...end)
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw Failure(description: "no HTTP response") }
-        switch http.statusCode {
+        let answer = await ArtworkDownload.answer(for: URLRequest(url: url, bytes: start...end), limit: Int(end - start + 1))
+        try Task.checkCancellation()
+        guard let status = answer.status else { throw Failure(description: "no HTTP response") }
+        guard let data = answer.outcome.data else {
+            throw Failure(description: "HTTP \(status) at byte \(start) was refused or cut off (pieces stop at \(end - start + 1) bytes)")
+        }
+        switch status {
         case 206:
-            guard let range = http.value(forHTTPHeaderField: "Content-Range"),
+            guard let range = answer.contentRange,
                   let totalText = range.split(separator: "/").last,
                   let total = Int64(totalText) else {
                 throw Failure(description: "206 without a usable Content-Range")
@@ -42,7 +45,7 @@ enum RangedDownload {
         case 200 where start == 0:
             return (data, Int64(data.count)) // the host ignored Range: this is the whole file
         default:
-            throw Failure(description: "HTTP \(http.statusCode) at byte \(start)")
+            throw Failure(description: "HTTP \(status) at byte \(start)")
         }
     }
 

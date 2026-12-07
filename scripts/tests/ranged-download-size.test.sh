@@ -14,6 +14,12 @@ if [[ -z $checked || -z $pieces || -z $written || $checked -ge $pieces || $check
 fi
 grep -qF 'case .noRoom: throw CocoaError(.fileWriteOutOfSpace)' $ranged || { print -r -- "FAIL a gated song download too big for the free space does not say the phone is out of space"; fail=1 }
 grep -nE '1024 \* 1024 \* 1024|1 << 3[0-9]|4_294_967_296' $ranged && { print -r -- "FAIL RangedDownload keeps its own copy of the download byte limit"; fail=1 }
+piece=$(awk '/func fetch\(/ { c = 1 } c { print } c && /^    }$/ { exit }' $ranged)
+print -r -- "$piece" | grep -qF 'await ArtworkDownload.answer(for: URLRequest(url: url, bytes: start...end), limit: Int(end - start + 1))' || { print -r -- "FAIL a gated song piece is read whole into memory before its size is checked, so a host can answer a range with far more than the piece"; fail=1 }
+print -r -- "$piece" | grep -qF 'try Task.checkCancellation()' || { print -r -- "FAIL a cancelled gated song piece is reported as a host failure"; fail=1 }
+grep -nF 'URLSession' $ranged && { print -r -- "FAIL RangedDownload reads a piece around the capped read"; fail=1 }
+need=$(grep -nF 'state.contentRange = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Range")' $app/Backend/Artwork/ArtworkDownload.swift)
+[[ -n $need ]] || { print -r -- "FAIL the capped read does not keep the answer's Content-Range, so a gated song can't learn its size from a capped piece"; fail=1 }
 {
   print -r -- '#if canImport(FoundationNetworking)'
   print -r -- 'import FoundationNetworking'
