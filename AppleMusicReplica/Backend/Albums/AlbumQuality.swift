@@ -50,7 +50,7 @@ enum AlbumQualityScanner {
     private static func warm(_ keys: [String]) async {
         for key in keys where !notSaved.contains(key) {
             guard case .notReady = files.peek(key) else { continue }
-            if await files.restore(key) == nil { notSaved.insert(key) }
+            if case .notSaved = await files.restoring(key) { notSaved.insert(key) }
         }
     }
 
