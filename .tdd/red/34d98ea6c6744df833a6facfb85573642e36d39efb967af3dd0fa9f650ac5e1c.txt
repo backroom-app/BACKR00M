@@ -1,0 +1,23 @@
+test: scripts/tests/song-length-range.test.sh
+time: 2026-12-07T02:01:15Z
+head: cf31a7d114b651afe2363438a0cd10b4c1b6a854
+exit: 1
+failure:
+Swift/IntegerTypes.swift:8841: Fatal error: Double value cannot be converted to Int because the result would be greater than Int.max
+Current stack trace:
+0    libswiftCore.so                    0x00007f539435f0f0 swift_reportError + 33
+1    libswiftCore.so                    0x00007f5394713530 _swift_stdlib_reportFatalErrorInFile + 109
+2    libswiftCore.so                    0x00007f539436da7b <unavailable> + 1497723
+3    libswiftCore.so                    0x00007f53944f8f20 _assertionFailure(_:_:file:line:flags:) + 328
+4    song-length-range-test             0x000055675dbe622e <unavailable> + 8750
+5    song-length-range-test             0x000055675dbe6b69 <unavailable> + 11113
+6    song-length-range-test             0x000055675dbe7679 <unavailable> + 13945
+7    libc.so.6                          0x00007f5392e2a1ca <unavailable> + 172490
+8    libc.so.6                          0x00007f5392e2a200 __libc_start_main + 139
+9    song-length-range-test             0x000055675dbe5ac5 <unavailable> + 6853
+FAIL a song length out of range crashes or shows wrong
+FAIL a file's length is range-checked when it is read
+FAIL album and playlist rows take whole seconds from SongLength.whole
+FAIL the album minutes line skips lengths out of range
+FAIL the album footer adds lengths that cannot overflow
+FAIL Last.fm gets a length only when it is in range
