@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-view=AppleMusicReplica/Views/Settings/ModulesView.swift
+app=$PWD/AppleMusicReplica
+view=$app/Views/Settings/ModulesView.swift
 fail=0
 control=$(awk '/func control\(for setting: ModuleSetting\)/,/^    }$/' $view)
 [[ -n $control ]] || { echo "FAIL ModulesView.control(for:) not found (moved?)"; exit 1 }
