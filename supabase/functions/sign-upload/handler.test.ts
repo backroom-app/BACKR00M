@@ -1,6 +1,6 @@
 import type { Caller } from "../_shared/caller.ts";
 import type { RpcResult } from "../_shared/lantern.ts";
-import { type DbError, handle, MAX_FILE, type SignUploadDeps, type TrackRow } from "./handler.ts";
+import { type DbError, handle, MAX_FILE, type SignUploadDeps, type TrackRow, usableDuration } from "./handler.ts";
 
 const USER = "3f2b8c1e-7d4a-4e6b-9a1c-5b8e2d7f0a91";
 const DROP = "9a1c5b8e-2d7f-4e6b-8c1e-3f2b7d4a0a91";
@@ -74,14 +74,28 @@ Deno.test("a signed-in owner gets an upload address for a new track row", async 
   const key = `u/${USER}/${DROP}/${TRACK}/v1.mp3`;
   equal({ status: r.status, body: r.body }, {
     status: 200,
-    body: { track_id: TRACK, upload_url: `https://r2.example/${key}?signed` },
+    body: { track_id: TRACK, upload_url: `https://r2.example/${key}?signed`, length_saved: false },
   }, "answer");
   equal(r.rows, [{
     id: TRACK, drop_id: DROP, owner: USER, title: "Song", artist_text: null, r2_key: key, mime: "audio/mpeg", bytes: 1000,
+    duration_s: null,
   }], "row written");
-  equal(r.calls, [
-    "user", `drop ${DROP}`, `sweep ${USER}`, `rpc user_bytes ${USER}`, `rpc storage_limit ${USER}`, "insert", "presign 1000",
-  ], "steps");
+  equal(r.calls, ["user", `drop ${DROP}`, `sweep ${USER}`, "insert", "presign 1000"], "steps: the quota is checked once, by the insert");
+});
+
+Deno.test("a usable song length is saved with the row, anything else leaves it empty and never fails the upload", async () => {
+  const r = await sign({ ...body, duration_s: 201.5 });
+  equal(r.status, 200, "status");
+  equal(r.rows[0]?.duration_s, 201.5, "length saved with the row");
+  equal(r.body.length_saved, true, "the app is told it was saved");
+  for (const bad of [0, -3, 86401, "201", null, true, [1], { s: 1 }]) {
+    const b = await sign({ ...body, duration_s: bad });
+    equal(b.status, 200, `upload still starts with ${JSON.stringify(bad)}`);
+    equal(b.rows[0]?.duration_s, null, `no length kept for ${JSON.stringify(bad)}`);
+    equal(b.body.length_saved, false, `the app keeps its own save for ${JSON.stringify(bad)}`);
+  }
+  for (const odd of [NaN, Infinity, -Infinity]) equal(usableDuration(odd), null, String(odd));
+  equal(usableDuration(86400), 86400, "a full day is allowed");
 });
 
 Deno.test("signed-out callers, bad requests and other people's drops get nothing", async () => {
@@ -102,18 +116,18 @@ Deno.test("signed-out callers, bad requests and other people's drops get nothing
   equal(notMine.calls, ["user", `drop ${DROP}`], "other drop steps");
 });
 
-Deno.test("a full account is refused before any row is written", async () => {
+Deno.test("a full account is refused by the database's insert check and gets nothing signed", async () => {
+  const full = { code: "23514", message: "storage quota reached" };
   const r = await sign(body, {
-    answers: { user_bytes: { data: GB - 999, error: null }, storage_limit: { data: GB, error: null } },
+    insertError: full,
+    answers: { storage_limit: { data: 50 * GB, error: null } },
   });
-  equal({ status: r.status, body: r.body }, { status: 413, body: { error: "storage quota reached (1 GB)" } }, "full");
-  equal(r.rows, [], "no row");
+  equal({ status: r.status, body: r.body }, { status: 413, body: { error: "storage quota reached (50 GB)" } }, "full");
+  equal(r.calls, ["user", `drop ${DROP}`, `sweep ${USER}`, "insert", `rpc storage_limit ${USER}`], "plan size read only to word the refusal");
 
-  const failed = await sign(body, {
-    answers: { user_bytes: { data: 0, error: null }, storage_limit: { data: null, error: { code: "42501" } } },
-  });
-  equal(failed.status, 500, "limit check failed");
-  equal(failed.rows, [], "no row after a failed check");
+  const unknown = await sign(body, { insertError: full, answers: { storage_limit: { data: null, error: { code: "42501" } } } });
+  equal({ status: unknown.status, body: unknown.body }, { status: 413, body: { error: "storage quota reached" } }, "still refused when the plan size can't be read");
+  equal(unknown.calls.includes("presign 1000"), false, "nothing signed");
 });
 
 Deno.test("the database's own limits answer as storage full or account closing", async () => {

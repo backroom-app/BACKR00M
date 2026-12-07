@@ -1,0 +1,10 @@
+create index messages_sender_time on public.messages (sender, created_at);
+create index notifications_message on public.notifications (message_id) where message_id is not null;
+create index notifications_recap on public.notifications (recap_id) where recap_id is not null;
+create index friendships_addressee on public.friendships (addressee);
+create index blocks_blocked on public.blocks (blocked);
+create index school_listeners_user on public.school_listeners (user_id);
+create index drops_owner_created_idx on public.drops (owner, created_at);
+create index share_links_drop_idx on public.share_links (drop_id);
+create index reports_reporter_created_idx on public.reports (reporter, created_at);
+create index reports_track_idx on public.reports (track_id);
