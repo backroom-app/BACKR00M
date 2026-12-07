@@ -91,6 +91,42 @@ expect(ArtworkLimits.motionMissKeys(albumID: "1440", album: nil, artist: "Ye", t
 expect(ArtworkLimits.motionMissKeys(albumID: "1440", album: "", artist: "Ye", type: "square"), ["1440_square"], "an empty album title is not a key")
 expect(Set(lockScreen).isDisjoint(with: Set(ArtworkLimits.motionMissKeys(albumID: "1440", album: "Bully", artist: "Ye", type: "square"))), true, "a refused tall cover does not stop the square one")
 
+func motionRead(status: Int?, expected: Int64 = -1, chunks: [Int] = [10], limit: Int = 1000,
+                failed: Bool = false, cancelled: Bool = false, timedOut: Bool = false) -> ArtworkLimits.Outcome {
+    var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: true)
+    if intake.start(status: status, expected: expected) {
+        for size in chunks {
+            guard intake.add(Data(repeating: 1, count: size)) else { break }
+        }
+    }
+    return intake.finish(failed: failed, cancelled: cancelled, timedOut: timedOut)
+}
+expect(motionRead(status: 200), .data(Data(repeating: 1, count: 10)), "a motion cover piece within the limit gives its bytes")
+expect(motionRead(status: 200, chunks: [400], failed: true, timedOut: true), .failed, "a motion cover piece that stalls until the time limit is refused for a week instead of tried again in 15 minutes")
+expect(motionRead(status: nil, chunks: [], failed: true, timedOut: true), .failed, "a motion cover host that never answers within the time limit is refused for a week")
+expect(motionRead(status: 200, chunks: [400], failed: true, cancelled: true), .failed, "a motion cover download cancelled halfway is refused for a week")
+expect(motionRead(status: nil, chunks: [], failed: true, cancelled: true), .failed, "a motion cover download cancelled before any answer is refused for a week")
+expect(motionRead(status: 429, failed: true, cancelled: true), .failed, "a 429 from the motion cover host is refused for a week")
+expect(motionRead(status: 403, failed: true, cancelled: true), .failed, "an expired motion cover address (403) is refused for a week")
+expect(motionRead(status: 404, failed: true, cancelled: true), .failed, "a 404 from the motion cover host is refused for a week")
+expect(motionRead(status: 503, failed: true, cancelled: true), .failed, "a 503 from the motion cover host is refused for a week")
+expect(motionRead(status: 200, chunks: [], failed: false), .data(Data()), "an empty motion cover answer is not a size refusal")
+var unanswered = ArtworkLimits.Intake(limit: 1000, onlyTooBigRefused: true)
+expect(unanswered.finish(failed: false), .failed, "a motion cover read that ends with no answer is refused for a week")
+expect(motionRead(status: 200, expected: 5000), .refused, "a motion cover piece announcing more than the cover has left is tried again every 15 minutes")
+expect(motionRead(status: 200, expected: 5000, failed: true, cancelled: true), .refused, "a motion cover piece refused for its announced size is tried again after the cancel")
+expect(motionRead(status: 200, chunks: [600, 600], failed: true, cancelled: true), .refused, "a motion cover piece that grows past what the cover has left is tried again every 15 minutes")
+expect(motionRead(status: 200, chunks: [600, 600], failed: true, timedOut: true), .refused, "a motion cover piece stopped at the limit is tried again when it then times out")
+expect(motionRead(status: 200, chunks: [1], limit: 0), .refused, "a motion cover piece read once the cover's total is used up is tried again every 15 minutes")
+var still = ArtworkLimits.Intake(limit: 1000)
+_ = still.start(status: 200, expected: -1)
+expect(still.finish(failed: true, timedOut: true), .refused, "a still cover that times out is tried again (the still-cover rule changed)")
+var stillCancel = ArtworkLimits.Intake(limit: 1000)
+expect(stillCancel.finish(failed: true, cancelled: true), .refused, "a still cover download cancelled before any answer is tried again (the still-cover rule changed)")
+var stillMissing = ArtworkLimits.Intake(limit: 1000)
+_ = stillMissing.start(status: 404, expected: -1)
+expect(stillMissing.finish(failed: true, cancelled: true), .refused, "a still cover's 404 is tried again (the still-cover rule changed)")
+
 expect((5...30).contains(ArtworkLimits.motionCallSeconds), true, "a module asked for a motion cover gives up within 30 s")
 expect((60...300).contains(ArtworkLimits.motionSaveSeconds), true, "a motion cover save gives up within 5 minutes, and a 50 MB cover has at least a minute")
 
