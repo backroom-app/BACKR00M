@@ -147,16 +147,6 @@ export async function passAnswer(
   dev: string,
   recentAskIsKnown = false,
 ): Promise<Response> {
-  const device = await deps.rpc("lantern_device", { p_user: user, p_device: dev });
-  if (device.error) {
-    if (!(recentAskIsKnown && tooSoon(device.error))) {
-      if (tooSoon(device.error)) return json({ error: "too soon" }, 429);
-      console.error("lantern_device failed", device.error.code ?? "");
-      return json({ error: "could not check" }, 500);
-    }
-  } else if (device.data !== true) {
-    return json({ error: "too many devices" }, 409);
-  }
   const state = await deps.rpc("lantern_state", { p_user: user });
   if (state.error) {
     console.error("lantern_state failed", state.error.code ?? "");
@@ -173,6 +163,16 @@ export async function passAnswer(
     now: deps.now(),
   });
   if (!payload) return json({ pass: null });
+  const device = await deps.rpc("lantern_device", { p_user: user, p_device: dev });
+  if (device.error) {
+    if (!(recentAskIsKnown && tooSoon(device.error))) {
+      if (tooSoon(device.error)) return json({ error: "too soon" }, 429);
+      console.error("lantern_device failed", device.error.code ?? "");
+      return json({ error: "could not check" }, 500);
+    }
+  } else if (device.data !== true) {
+    return json({ error: "too many devices" }, 409);
+  }
   const loaded = await deps.key();
   if (!("key" in loaded)) {
     console.error(`lantern: ${loaded.problem}`);

@@ -82,7 +82,7 @@ Deno.test("a verified purchase is tied to the caller and answered with a fresh p
   const { status, body, calls } = await claim({ jws: await signed(yearly()), dev: DEV });
   equal(status, 200, "status");
   equal(typeof body.pass, "string", "pass");
-  equal(calls.map((c) => c.fn), ["apple_claim", "lantern_device", "lantern_state"], "calls");
+  equal(calls.map((c) => c.fn), ["apple_claim", "lantern_state", "lantern_device"], "calls");
   equal(calls[0].args, {
     p_user: USER,
     p_original: "2000000000000001",
@@ -115,6 +115,13 @@ Deno.test("a claim right after the launch refresh still gets its pass", async ()
   const { status, body } = await claim({ jws: await signed(yearly()), dev: DEV }, answers);
   equal(status, 200, "status");
   equal(typeof body.pass, "string", "pass");
+});
+
+Deno.test("a claim that leaves the account free answers no pass and takes no device place", async () => {
+  const free = { ...everything, lantern_state: { data: [{ tier: "free", until: null }], error: null } };
+  const { status, body, calls } = await claim({ jws: await signed(yearly()), dev: DEV }, free);
+  equal({ status, body }, { status: 200, body: { pass: null } }, "answer");
+  equal(calls.map((c) => c.fn), ["apple_claim", "lantern_state"], "calls");
 });
 
 Deno.test("a refunded purchase passes its revocation on", async () => {
