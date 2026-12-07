@@ -66,8 +66,14 @@ enum KeychainStore {
     private static let lock = Locked(())
     private static let loadedKey = Locked<SymmetricKey?>(nil)
 
-    private static let file = SavedFile<[String: String]>(
-        CredentialsFile.name, format: CredentialsFile.format(key: { try masterKey() }))
+    private static let file = sealedFile()
+
+    private static func sealedFile() -> SavedFile<[String: String]> {
+        let place = SealedPlace.live.adopt(CredentialsFile.name,
+                                           movingFrom: DatabaseStore.folder.appendingPathComponent(CredentialsFile.name),
+                                           backup: AppDataRegistry.backupURL(CredentialsFile.name))
+        return SavedFile(url: place.url, backupURL: place.backupURL, format: CredentialsFile.format(key: { try masterKey() }))
+    }
 
     private static func masterKey() throws -> SymmetricKey {
         try loadedKey.withLock { loaded in
