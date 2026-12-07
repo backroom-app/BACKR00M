@@ -494,13 +494,14 @@ extension CreateService {
     }
 
     func socialProfile(_ id: String) async throws -> SocialFriends.Person? {
-        let found: SocialFriends.People = try await get(SocialFriends.profilePath(id: id))
+        guard let path = SocialFriends.profilePath(id: id) else { return nil }
+        let found: SocialFriends.People = try await get(path)
         return found.list.first
     }
 
     func saveSocialProfile(song: SocialFriends.Song?, favorites: [SocialFriends.Song]) async throws {
         guard let me = socialUserID else { throw APIError.signInFirst }
-        _ = try await call("rest/v1/profiles?id=eq.\(me)", method: "PATCH",
+        _ = try await call(try Self.checked(SocialFriends.ownRowPath("profiles", column: "id", me: me)), method: "PATCH",
                            body: SocialFriends.profileChange(song: song, favorites: favorites))
     }
 
@@ -513,7 +514,8 @@ extension CreateService {
 
     func clearListening() async throws {
         guard let me = socialUserID else { throw APIError.signInFirst }
-        _ = try await call("rest/v1/listening_now?user_id=eq.\(me)", method: "DELETE", body: nil)
+        _ = try await call(try Self.checked(SocialFriends.ownRowPath("listening_now", column: "user_id", me: me)),
+                           method: "DELETE", body: nil)
     }
 
     func saveGhost(until: String?) async throws {
@@ -539,12 +541,17 @@ extension CreateService {
     func acceptFriend(_ id: String) async throws {
         guard let me = socialUserID else { throw APIError.signInFirst }
         let now = ISO8601DateFormatter().string(from: Date())
-        _ = try await call("rest/v1/friendships?requester=eq.\(id)&addressee=eq.\(me)", method: "PATCH",
+        _ = try await call(try Self.checked(SocialFriends.acceptPath(from: id, me: me)), method: "PATCH",
                            body: ["status": "accepted", "accepted_at": now])
     }
 
     func endFriendship(_ id: String) async throws {
         guard let me = socialUserID else { throw APIError.signInFirst }
-        _ = try await call(SocialFriends.pairPath(me: me, other: id), method: "DELETE", body: nil)
+        _ = try await call(try Self.checked(SocialFriends.pairPath(me: me, other: id)), method: "DELETE", body: nil)
+    }
+
+    private static func checked(_ path: String?) throws -> String {
+        guard let path else { throw APIError(message: APIError.somethingWentWrong) }
+        return path
     }
 }
