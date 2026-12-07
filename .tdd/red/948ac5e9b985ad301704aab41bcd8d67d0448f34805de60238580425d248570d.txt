@@ -1,0 +1,9 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T05:33:08Z
+head: 1af55fe024eefbbe99ff9ad57c1f1301d1b636c8
+exit: 1
+failure:
+FAIL an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit
+FAIL an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit
+FAIL a cover is saved with no byte limit
+FAIL a cover is saved without checking its pixel size

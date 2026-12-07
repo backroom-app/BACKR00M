@@ -31,10 +31,6 @@ final class AnimatedArtworkService {
     ))
     private var preparing = false
     private var pendingTrack: MediaItem?
-    private static let launchTrim: Void = {
-        let folder = cacheFolder
-        Work.later(.utility) { pruneCache(in: folder) }
-    }()
 
     private init() {}
 
@@ -45,8 +41,11 @@ final class AnimatedArtworkService {
     nonisolated private static let aspectTolerance: CGFloat = 0.05
     nonisolated private static let maxMovieFiles = 500
 
-    nonisolated private static func motionFile(_ name: String) -> URL {
-        cacheFolder.appendingPathComponent("motion_\(name).mp4")
+    nonisolated private static let checkedPrefix = "motion2_"
+    nonisolated private static let uncheckedPrefix = "motion_"
+
+    nonisolated static func motionFile(_ name: String, checked: Bool = true) -> URL {
+        cacheFolder.appendingPathComponent((checked ? checkedPrefix : uncheckedPrefix) + name + ".mp4")
     }
 
 
@@ -77,7 +76,6 @@ final class AnimatedArtworkService {
 
     func prepare(for track: MediaItem) async {
         guard Self.enabled else { return }
-        _ = Self.launchTrim
         // Pin with a choice: resolve the CHOSEN track, not the playing one.
         let target = effectiveTrackOverride ?? track
         if preparing {
@@ -124,6 +122,8 @@ final class AnimatedArtworkService {
             == PlaybackCoordinator.animated3x4Key
         let type = wantsTall ? "tall" : "square"
         let aspect = wantsTall ? 0.75 : 1.0
+        let name = "\(albumID)_\(type)"
+        if recentlyMissed(name) { return }
 
         let result = try? await ModuleEngine.shared.callAny(
             moduleID: module.moduleID,
@@ -136,9 +136,8 @@ final class AnimatedArtworkService {
         }
 
         let preview = await ArtworkLoader.uiImage(from: target.artworkURL)
-        guard let local = await Self.localizeVideo(remoteVideo,
-                                                   aspect: aspect,
-                                                   name: "\(albumID)_\(type)") else {
+        guard let local = await Self.localizeVideo(remoteVideo, aspect: aspect, name: name) else {
+            noMotion[name] = Date()
             Self.log.error("could not localize \(remoteVideo.absoluteString, privacy: .private)")
             return
         }
@@ -165,6 +164,11 @@ final class AnimatedArtworkService {
     private var noMotion: [String: Date] = [:]
     private static let missLifetime: TimeInterval = 15 * 60
 
+    private func recentlyMissed(_ key: String) -> Bool {
+        guard let missedAt = noMotion[key] else { return false }
+        return Date().timeIntervalSince(missedAt) < Self.missLifetime
+    }
+
     func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL? {
         guard Self.enabled,
               let id = (FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String])?[
@@ -179,20 +183,43 @@ final class AnimatedArtworkService {
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
     }
 
+    nonisolated private static let motionChecks = Locked<Set<String>>([])
+
+    nonisolated private static func checkedMotion(_ name: String) async -> URL? {
+        let checked = motionFile(name)
+        if FileManager.default.fileExists(atPath: checked.path) { return checked }
+        let unchecked = motionFile(name, checked: false)
+        guard FileManager.default.fileExists(atPath: unchecked.path),
+              motionChecks.withLock({ $0.insert(unchecked.lastPathComponent).inserted }) else { return nil }
+        defer { motionChecks.withLock { _ = $0.remove(unchecked.lastPathComponent) } }
+        let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked) }
+        if fits, (try? FileManager.default.moveItem(at: unchecked, to: checked)) != nil { return checked }
+        try? FileManager.default.removeItem(at: unchecked)
+        return FileManager.default.fileExists(atPath: checked.path) ? checked : nil
+    }
+
+    nonisolated static func sweepMotionFiles() async {
+        let folder = cacheFolder
+        pruneCache(in: folder)
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension == "mp4" {
+            let stem = file.deletingPathExtension().lastPathComponent
+            guard stem.hasPrefix(uncheckedPrefix) else { continue }
+            _ = await checkedMotion(String(stem.dropFirst(uncheckedPrefix.count)))
+        }
+    }
+
     func albumMotionVideo(albumTitle: String, artist: String, type: String = "square",
                           storeID: String? = nil) async -> URL? {
         guard Self.enabled else { return nil }
         let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
         let missKey = "\(key)|\(type)"
-        if let missedAt = noMotion[missKey], Date().timeIntervalSince(missedAt) < Self.missLifetime { return nil }
+        if recentlyMissed(missKey) { return nil }
         let saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
-        func cachedFile(_ id: String) -> URL? {
-            let file = Self.motionFile("\(id)_\(type)")
-            guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        if let id = saved[key], let file = await Self.checkedMotion("\(id)_\(type)") {
             Work.later(.utility) { Self.markUsed(file) }
             return file
         }
-        if let id = saved[key], let file = cachedFile(id) { return file }
 
         var albumID: String?
         if let storeID { albumID = await resolveAppleAlbumID(storeID: storeID) }
@@ -243,11 +270,8 @@ final class AnimatedArtworkService {
     private func resolveAppleAlbumID(storeID: String) async -> String? {
         let key = AlbumLinkKey(raw: "id:\(storeID)")
         return try? await appleAlbums.value(key) { _ in
-            guard let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)") else { throw AlbumLinkMiss() }
-            let (data, _) = try await URLSession.shared.data(from: url)
-            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let id = ((json["results"] as? [[String: Any]])?.first?["collectionId"]).map({ "\($0)" })
-            else { throw AlbumLinkMiss() }
+            let results = try await ITunesProvider.results(.lookup, ["id": storeID, "country": "us"], what: "album link")
+            guard let id = results.first?["collectionId"].map({ "\($0)" }) else { throw AlbumLinkMiss() }
             return id
         }
     }
@@ -256,18 +280,8 @@ final class AnimatedArtworkService {
         let term = "\(albumTitle) \(artistName)"
         let key = AlbumLinkKey(raw: term)
         return try? await appleAlbums.value(key) { _ in
-            var components = URLComponents(string: "https://itunes.apple.com/search")!
-            components.queryItems = [
-                URLQueryItem(name: "term", value: term),
-                URLQueryItem(name: "media", value: "music"),
-                URLQueryItem(name: "limit", value: "10"),
-            ]
-            guard let url = components.url else { throw AlbumLinkMiss() }
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            guard let results = json?["results"] as? [[String: Any]], !results.isEmpty else {
-                throw AlbumLinkMiss()
-            }
+            let results = try await ITunesProvider.results(.search, ["term": term, "media": "music", "limit": "10", "country": "us"], what: "album link")
+            guard !results.isEmpty else { throw AlbumLinkMiss() }
             let album = albumTitle.lowercased()
             let artist = artistName.lowercased()
             let id = results.first {
@@ -328,7 +342,10 @@ final class AnimatedArtworkService {
         let folder = cacheFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = motionFile(name)
-        if FileManager.default.fileExists(atPath: final.path) { markUsed(final); return final }
+        if let cached = await checkedMotion(name) {
+            markUsed(cached)
+            return cached
+        }
 
         pruneCache(in: folder)
 
