@@ -683,7 +683,7 @@ struct ArtistCatalogView: View {
                                   trackID: row.track.stableID,
                                   streamURL: url),
             trackNumber: row.indexInEra + 1,
-            year: TrackerRules.trackYear(row.track))
+            year: TrackerRules.trackYear(row.track)).withCappedTags()
     }
 }
 

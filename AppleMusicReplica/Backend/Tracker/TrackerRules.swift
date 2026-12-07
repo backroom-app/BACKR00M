@@ -31,7 +31,7 @@ extension TrackerRules {
     }
 
     static func trackArtistName(_ track: V3Track, trackerArtist: String) -> String {
-        let raw = track.name.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = TagText.capped(track.name.title).trimmingCharacters(in: .whitespacesAndNewlines)
         let artist = splitArtistPrefix(raw).artist ?? trackerArtist
         if let feat = featuredArtists(in: raw, credits: track.notes.map { [$0] } ?? []),
            !artist.localizedCaseInsensitiveContains(feat) {
@@ -41,7 +41,7 @@ extension TrackerRules {
     }
 
     static func cleanTrackTitle(_ title: String) -> String {
-        OfflineDownloadManager.sanitizedDownloadTitle(splitArtistPrefix(title).title)
+        OfflineDownloadManager.sanitizedDownloadTitle(splitArtistPrefix(TagText.capped(title)).title)
     }
 
     static func trackYear(_ track: V3Track) -> Int? {
