@@ -25,6 +25,33 @@ final class DownloadRepairTests: XCTestCase {
         XCTAssertEqual(out[scannedURL.path]?.item.albumTitle, "Album")
     }
 
+    func testOneDownloadSwapsTheStreamRowForTheFileRowInOneWrite() {
+        let streamed = stream("a")
+        let entries = [streamed.id: DatabaseStore.StoredEntry(modified: 0, item: streamed, version: DatabaseStore.databaseVersion)]
+        let out = OfflineDownloadManager.applyingBatchWrites(to: entries, repairs: [repair("a", path: "/private/var" + tail)],
+                                                             retiredIDs: [streamed.id], isCancelled: { _ in false })
+        XCTAssertEqual(Array(out.keys), ["/private/var" + tail])
+        XCTAssertEqual(out["/private/var" + tail]?.item.albumTitle, "Album")
+        XCTAssertEqual(out["/private/var" + tail]?.item.source.isLocalFile, true)
+    }
+
+    func testOneDownloadPutsItsTagEditsOnARowARescanAlreadyMadeForItsFile() {
+        let fileURL = URL(fileURLWithPath: "/private/var" + tail)
+        let scanned = MediaItem(id: DatabaseStore.localID(fileURL), title: "Song", artistName: "Queen", albumTitle: "File Album",
+                                albumArtistName: nil, duration: 200, artworkURL: nil, source: .localFile(fileURL: fileURL))
+        let entries = [fileURL.path: DatabaseStore.StoredEntry(modified: 7, item: scanned, version: DatabaseStore.databaseVersion,
+                                                               ownTags: DatabaseStore.OwnTags(scanned))]
+        let edits = [DatabaseStore.canonicalOverrideKey(fileURL.path): DatabaseStore.TagOverride(albumTitle: "Download Album")]
+        let batch = OfflineDownloadManager.applyingBatchWrites(to: entries, repairs: [repair("a", path: fileURL.path)], retiredIDs: [],
+                                                               isCancelled: { _ in false })
+        XCTAssertEqual(batch[fileURL.path]?.item.albumTitle, "File Album")
+        let one = OfflineDownloadManager.applyingBatchWrites(to: entries, repairs: [repair("a", path: fileURL.path)], retiredIDs: [],
+                                                             overrides: edits, isCancelled: { _ in false })
+        XCTAssertEqual(one[fileURL.path]?.item.albumTitle, "Download Album")
+        XCTAssertEqual(one[fileURL.path]?.item.id, scanned.id)
+        XCTAssertEqual(one[fileURL.path]?.modified, 7)
+    }
+
     func testASongDeletedDuringItsDownloadGetsNoRow() {
         let out = OfflineDownloadManager.applyingBatchWrites(
             to: [:], repairs: [repair("kept", path: "/private/var/kept.m4a"), repair("deleted", path: "/private/var/deleted.m4a")],

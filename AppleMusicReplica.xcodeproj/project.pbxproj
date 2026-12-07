@@ -178,6 +178,7 @@
 		595DB6F5294CFBBE2EA6F30B /* ApplePlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28598DD94F059A757AEE13B6 /* ApplePlaylist.swift */; };
 		59B2F1A0054607BE30585A33 /* PopupBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA65E01263D312EFD5B69A3 /* PopupBar.swift */; };
 		5AA974364B80E9F870C03AEB /* TagFold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8B66311FC9736280F33008 /* TagFold.swift */; };
+		6B5F1365902F2C52D2B7433B /* TagOverrideMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 339B53E2D40F18F194174CEA /* TagOverrideMatch.swift */; };
 		5B1921098E7A1CBB380972C6 /* MediaLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D7FAE952C32B277A905179E /* MediaLibrary.swift */; };
 		5B9095ABCC2585C118837E6C /* SGRPreviewPlate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27FD50D496796FEC8AB6B038 /* SGRPreviewPlate.swift */; };
 		5C4609E8B1F1076AFB1B50A0 /* MenuLabTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 469FC3F56E658DFF4AEF936F /* MenuLabTests.swift */; };
@@ -263,6 +264,7 @@
 		849E38973DF04978B4FB704D /* MCUIMetadataAccessoryID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960B0763B6509729138A41B2 /* MCUIMetadataAccessoryID.swift */; };
 		84DABE42180B0A5E2325CDF4 /* FavoritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3F49CC647EA98E946570D4 /* FavoritesStore.swift */; };
 		856C5FC3DB24BB81D442284F /* ScanQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9C4C396C28873CCA190E8D /* ScanQueue.swift */; };
+		2FE99CD1A9DE38880D4784F0 /* ScanProgressList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC445ECEE7F3A5031876859 /* ScanProgressList.swift */; };
 		85C0CE480A09DA669A6CB2D4 /* SGRSettingsPreviewPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25B77DC685BEC398E86C0C0 /* SGRSettingsPreviewPlay.swift */; };
 		86A331DC350F9461D5AEB144 /* LocalSearchIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8FCA1A6FDBC975A7290350 /* LocalSearchIndex.swift */; };
 		86AEAD926966F8CE3987B59E /* SavedFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F694940DFC60E96410CB292 /* SavedFileTests.swift */; };
@@ -674,6 +676,7 @@
 		48DB71AFE8ECECD01222831C /* SheetHeights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHeights.swift; sourceTree = "<group>"; };
 		495AE0C5901E5D8B5B9151B8 /* ImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStore.swift; sourceTree = "<group>"; };
 		4A9C4C396C28873CCA190E8D /* ScanQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanQueue.swift; sourceTree = "<group>"; };
+		8AC445ECEE7F3A5031876859 /* ScanProgressList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanProgressList.swift; sourceTree = "<group>"; };
 		4AD192D62FEA3867876075A3 /* ListenClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenClockTests.swift; sourceTree = "<group>"; };
 		4AE3C69A05E54F88E4388F45 /* AlbumZoomPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumZoomPush.swift; sourceTree = "<group>"; };
 		CCE5270E64319F857D0708D2 /* AlbumPageLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPageLink.swift; sourceTree = "<group>"; };
@@ -743,6 +746,7 @@
 		6CE78434F79835169B464C63 /* LibraryPins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPins.swift; sourceTree = "<group>"; };
 		6E78E5BC2D529902F9E8FF8E /* SavedFolderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedFolderTests.swift; sourceTree = "<group>"; };
 		6E8B66311FC9736280F33008 /* TagFold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagFold.swift; sourceTree = "<group>"; };
+		339B53E2D40F18F194174CEA /* TagOverrideMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagOverrideMatch.swift; sourceTree = "<group>"; };
 		6F0C35064372D9885E69AD9A /* HTTPRange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPRange.swift; sourceTree = "<group>"; };
 		6FAC015132B4B554BD820223 /* StorageBreakdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageBreakdown.swift; sourceTree = "<group>"; };
 		848B6F7A9CF438D2B7B94A4F /* TagText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagText.swift; sourceTree = "<group>"; };
@@ -1849,7 +1853,9 @@
 				091F896547D6AA082ECEFB0C /* PlayHistoryStore.swift */,
 				F203ED18C1E652DA4ABD66FC /* PlaylistStore.swift */,
 				4A9C4C396C28873CCA190E8D /* ScanQueue.swift */,
+				8AC445ECEE7F3A5031876859 /* ScanProgressList.swift */,
 				6E8B66311FC9736280F33008 /* TagFold.swift */,
+				339B53E2D40F18F194174CEA /* TagOverrideMatch.swift */,
 				2A286158C325AF9428623BEE /* TrackOrder.swift */,
 				CB6AB5969BA1EFBD2FD1BE0F /* VersionedMemo.swift */,
 				6127BB24447167EE06874967 /* ZIPDirectory.swift */,
@@ -2373,6 +2379,7 @@
 				BEA577DEFA9A939D086F0BDF /* SealedPlace.swift in Sources */,
 				9483411D12FAE4CED4975680 /* SavedMatches.swift in Sources */,
 				856C5FC3DB24BB81D442284F /* ScanQueue.swift in Sources */,
+				2FE99CD1A9DE38880D4784F0 /* ScanProgressList.swift in Sources */,
 				AF1AF95FF0C91A345D4411A2 /* ScrobbleService.swift in Sources */,
 				19A460718B368B6E41ACFDC5 /* SearchGlassModel.swift in Sources */,
 				1AD09EA41E3473B7A365BF9D /* SearchProvider.swift in Sources */,
@@ -2415,6 +2422,7 @@
 				5797DDB6C054D6385025518E /* TabBarStripBlocker.swift in Sources */,
 				9E51A47C9827F62ADFAA6F29 /* TagEditorPopoverView.swift in Sources */,
 				5AA974364B80E9F870C03AEB /* TagFold.swift in Sources */,
+				6B5F1365902F2C52D2B7433B /* TagOverrideMatch.swift in Sources */,
 				8C60201EE9D85018E6E9A225 /* Theme.swift in Sources */,
 				E537B94F18964CC78D246985 /* Tips.swift in Sources */,
 				CD1D9AC46DF6CC273681888D /* ToolbarChrome.swift in Sources */,

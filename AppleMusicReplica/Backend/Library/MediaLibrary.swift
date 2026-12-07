@@ -70,9 +70,20 @@ extension MediaItem {
 
 @MainActor
 private final class LibraryScanAccumulator {
-    var tracks: [MediaItem]
+    var cached: [MediaItem]
+    var list: ScanProgressList?
+    var pending: [MediaItem] = []
     var lastPublish: Date = .distantPast
-    init(_ tracks: [MediaItem]) { self.tracks = tracks }
+    init(_ cached: [MediaItem]) { self.cached = cached }
+
+    func take() -> (cached: [MediaItem], list: ScanProgressList?, pending: [MediaItem]) {
+        defer {
+            cached = []
+            list = nil
+            pending = []
+        }
+        return (cached, list, pending)
+    }
 }
 
 @MainActor
@@ -137,17 +148,8 @@ final class MediaLibrary: ObservableObject {
             #if DEBUG
             TouchLog.log("library first screen \(Self.ms(since: started)) albums=\(first.albums.count)")
             #endif
-            fullLoad = Task { await self.loadInBackground() }
-        } else {
-            let (loaded, prints) = Self.loadLibrary()
-            albums = loaded
-            publishedFingerprint = prints
-            isFullyLoaded = true
-            saveFirstScreen()
-            #if DEBUG
-            TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) on-main")
-            #endif
         }
+        fullLoad = Task { await self.loadInBackground() }
         rebuildAlbumIndex()
         LibraryState.shared.apply(.albums(albums))
     }
@@ -312,17 +314,23 @@ final class MediaLibrary: ObservableObject {
         let (cached, _) = await Self.cachedSnapshot()
         let growing = LibraryScanAccumulator(cached)
         let tracks = await LibraryScanner.scanIncremental { batch in
-            let incoming = batch.map { DatabaseStore.applyingOverride(to: $0) }
-            growing.tracks = LibraryScanner.mergingProgress(growing.tracks, with: incoming)
+            growing.pending.append(contentsOf: batch)
             guard Date().timeIntervalSince(growing.lastPublish) > 1.0 else { return }
             growing.lastPublish = Date()
-            let snapshot = growing.tracks
+            let taken = growing.take()
             let shown = self.albums
-            let grouped = await Work.background(.userInitiated) { () -> [LocalAlbum]? in
+            let (list, grouped) = await Work.background(.userInitiated) { () -> (ScanProgressList, [LocalAlbum]?) in
+                var list = taken.list ?? ScanProgressList(taken.cached)
+                let pending = taken.pending
+                let overrides = DatabaseStore.loadTagOverrides()
+                let byFilename = TagOverrideMatch.keysByFilename(overrides.keys)
+                list.merge(pending.map { DatabaseStore.applyingOverride(to: $0, overrides: overrides, byFilename: byFilename) })
+                let snapshot = list.tracks
                 ArtistCredits.relearn(from: snapshot)
                 let next = Self.group(intoAlbums: snapshot)
-                return Self.shape(of: next) == Self.shape(of: shown) ? nil : next
+                return (list, Self.shape(of: next) == Self.shape(of: shown) ? nil : next)
             }
+            growing.list = list
             if let grouped {
                 self.publishGeneration += 1
                 self.publishedFingerprint = []
@@ -598,8 +606,12 @@ final class MediaLibrary: ObservableObject {
 
     private nonisolated static func droppingStreamTwins(_ albums: [LocalAlbum]) -> [LocalAlbum] {
         func isFileBacked(_ album: LocalAlbum) -> Bool { album.tracks.allSatisfy { $0.source.isLocalFile } }
+        var titleKeys: [String: String] = [:]
         func titleKey(_ item: MediaItem) -> String {
-            OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
+            if let known = titleKeys[item.title] { return known }
+            let key = OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
+            titleKeys[item.title] = key
+            return key
         }
         func sameSong(_ local: MediaItem, _ streamed: MediaItem) -> Bool {
             guard titleKey(local) == titleKey(streamed) else { return false }
@@ -609,16 +621,15 @@ final class MediaLibrary: ObservableObject {
         var result = albums
         let localIndices = result.indices.filter { isFileBacked(result[$0]) }
         guard !localIndices.isEmpty else { return albums }
+        let localKeys = localIndices.map { (index: $0, title: result[$0].title.tagFolded, artists: foldedAlbumArtists(result[$0])) }
         var dropped = Set<Int>()
         for i in result.indices where result[i].tracks.allSatisfy({ !$0.source.isLocalFile }) {
             let title = result[i].title.tagFolded
             let artists = foldedAlbumArtists(result[i])
-            guard let li = localIndices.first(where: { li in
-                let local = result[li]
-                let localArtists = foldedAlbumArtists(local)
-                return local.title.tagFolded == title
-                    && (localArtists.isEmpty || artists.isEmpty || !localArtists.isDisjoint(with: artists))
-            }) else { continue }
+            guard let li = localKeys.first(where: { local in
+                local.title == title
+                    && (local.artists.isEmpty || artists.isEmpty || !local.artists.isDisjoint(with: artists))
+            })?.index else { continue }
             let local = result[li]
             let missing = result[i].tracks.filter { track in !local.tracks.contains { sameSong($0, track) } }
             if !missing.isEmpty {
