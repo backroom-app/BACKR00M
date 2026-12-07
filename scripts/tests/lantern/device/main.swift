@@ -160,6 +160,58 @@ final class Phone {
                "the last time seen is saved with the phone's running time")
         expect(markTime >= now, "the last time seen moves up to the phone's clock")
     }
+
+    var quietSaved: String? { KeychainStore.rawRead(account: "lantern.e") }
+
+    func quietFree() async {
+        fresh(as: user)
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1, "a free user with no pass is asked once")
+        expect(quietSaved?.hasPrefix(user + " ") == true, "the no-pass answer starts a quiet time kept in the Keychain")
+    }
+
+    func quietBusy() async {
+        fresh(as: user)
+        CreateService.shared.passAnswer = { throw CreateService.APIError(message: "too many devices", status: 409) }
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1, "a user at the device limit is asked once")
+        expect(quietSaved?.hasPrefix(user + " ") == true, "the too-many-devices answer starts the quiet time too")
+    }
+
+    func quietAgain() async {
+        CreateService.shared.socialUserID = user
+        CreateService.shared.passAnswer = { nil }
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 0, "the quiet time holds across a relaunch: the server is not asked again")
+    }
+
+    func asks(quiet planted: String?, as account: String? = nil, force: Bool = false,
+              before: () -> Void = {}) async -> Bool {
+        Lantern.forget()
+        CreateService.shared.socialUserID = account ?? user
+        CreateService.shared.passAnswer = { nil }
+        CreateService.shared.passAsked = 0
+        if let planted { KeychainStore.rawSave(planted, account: "lantern.e") }
+        before()
+        await Lantern.refresh(force: force)
+        return CreateService.shared.passAsked > 0
+    }
+
+    func quietRules() async {
+        fresh(as: user)
+        let started = "\(user) \(Int64(now - 3600))"
+        expect(await asks(quiet: started) == false, "an hour into the quiet time the server is not asked")
+        expect(await asks(quiet: started, force: true), "a forced refresh asks during the quiet time")
+        expect(await asks(quiet: started, as: otherUser), "another account is asked during someone else's quiet time")
+        expect(await asks(quiet: "\(user) \(Int64(now - Lantern.quietAfterNone - 60))"), "after 6 hours the server is asked again")
+        expect(await asks(quiet: "\(user) \(Int64(now + 3600))"), "a quiet time that starts later than now (clock set back) asks")
+        expect(await asks(quiet: "\(user)"), "a broken quiet time asks")
+        expect(await asks(quiet: started) { Lantern.forget() }, "sign-out ends the quiet time")
+        expect(await asks(quiet: started) { KeychainStore.forgetLeftovers(Lantern.leftoverAccounts) },
+               "a reinstall ends the quiet time")
+        expect(await asks(quiet: started) { Lantern.keep(self.pass(iat: self.now - 120), for: self.user); KeychainStore.rawDelete(account: "lantern.a") },
+               "a new pass ends the quiet time")
+    }
 }
 
 guard CommandLine.arguments.count >= 3,
@@ -176,6 +228,14 @@ case "replay":
     phone.honest()
 case "clock":
     phone.clock()
+case "quiet-free":
+    await phone.quietFree()
+case "quiet-busy":
+    await phone.quietBusy()
+case "quiet-again":
+    await phone.quietAgain()
+case "quiet-rules":
+    await phone.quietRules()
 default:
     print("FAIL unknown Lantern device step \(CommandLine.arguments[2])")
     exit(1)
