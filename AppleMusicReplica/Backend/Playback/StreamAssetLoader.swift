@@ -75,7 +75,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
               let http = response as? HTTPURLResponse else { return false }
         let playable = http.statusCode == 206
         if !playable {
-            os_log(.info, "[Stream] CDN capped %{public}@ at its first MiB (last byte → %d)",
+            os_log(.info, "[Stream] CDN capped %{private}@ at its first MiB (last byte → %d)",
                    url.host ?? "-", http.statusCode)
         }
         return playable
