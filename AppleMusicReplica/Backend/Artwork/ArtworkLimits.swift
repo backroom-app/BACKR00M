@@ -15,6 +15,14 @@ enum ArtworkLimits {
         return width * height <= mostPixels
     }
 
+    static let motionVariantSide = 1200
+
+    static func isMotionVideo(width: Double, height: Double) -> Bool {
+        guard width.isFinite, height.isFinite, width > 0, height > 0,
+              max(width, height) <= Double(2 * motionVariantSide) else { return false }
+        return canDecode(width: Int(width.rounded(.up)), height: Int(height.rounded(.up)))
+    }
+
     static func isLockScreenCover(width: Int?, height: Int?) -> Bool {
         guard let width, let height, width > 0, height > 0 else { return false }
         return max(width, height) <= lockScreenPixels

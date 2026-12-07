@@ -13,6 +13,19 @@ expect((2...8).contains(ArtworkLimits.coverFetchesAtOnce), true, "a few Library 
 expect(ArtworkLimits.playlistBytes >= 256 * 1024, true, "a playlist of 500 pieces still downloads")
 expect(ArtworkLimits.playlistBytes <= 2 * mb, true, "a playlist download stops by 2 MB")
 
+expect(ArtworkLimits.motionVariantSide, 1200, "motion cover variants are picked up to 1200 pixels")
+expect(ArtworkLimits.isMotionVideo(width: 1200, height: 1200), true, "a 1200x1200 motion cover is kept")
+expect(ArtworkLimits.isMotionVideo(width: 1080, height: 1440), true, "a tall 1080x1440 motion cover is kept")
+expect(ArtworkLimits.isMotionVideo(width: 2400, height: 1800), true, "a motion cover twice the variant limit is kept")
+expect(ArtworkLimits.isMotionVideo(width: 2401, height: 100), false, "a motion cover wider than twice the variant limit is refused")
+expect(ArtworkLimits.isMotionVideo(width: 100, height: 2401), false, "a motion cover taller than twice the variant limit is refused")
+expect(ArtworkLimits.isMotionVideo(width: 3840, height: 2160), false, "a 4K motion cover is refused")
+expect(ArtworkLimits.isMotionVideo(width: 16384, height: 16384), false, "a 16384x16384 motion cover is refused")
+expect(ArtworkLimits.isMotionVideo(width: 0, height: 1200), false, "a motion cover with no width is refused")
+expect(ArtworkLimits.isMotionVideo(width: 1200, height: -1), false, "a motion cover with a negative height is refused")
+expect(ArtworkLimits.isMotionVideo(width: .nan, height: 1200), false, "a motion cover whose width is not a number is refused")
+expect(ArtworkLimits.isMotionVideo(width: .infinity, height: 1200), false, "a motion cover of endless width is refused")
+
 let master = URL(string: "https://mvod.itunes.apple.com/itunes-assets/a/b/master.m3u8")!
 func address(_ line: String, _ base: URL = master) -> String? {
     ArtworkLimits.playlistAddress(line, relativeTo: base)?.absoluteString

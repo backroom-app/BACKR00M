@@ -43,7 +43,6 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static let aspectTolerance: CGFloat = 0.05
-    nonisolated private static let maxLongEdge = 1200
     nonisolated private static let maxMovieFiles = 500
 
     nonisolated private static func motionFile(_ name: String) -> URL {
@@ -394,7 +393,7 @@ final class AnimatedArtworkService {
         let hevc = pool.filter { $0.codec.lowercased().hasPrefix("hvc1")
             || $0.codec.lowercased().hasPrefix("hev1") }
         let codecs = hevc.isEmpty ? pool : hevc
-        let withinCap = codecs.filter { $0.longEdge <= maxLongEdge }
+        let withinCap = codecs.filter { $0.longEdge <= ArtworkLimits.motionVariantSide }
         if let best = withinCap.max(by: { $0.longEdge < $1.longEdge }) { return best }
         return codecs.min(by: { $0.longEdge < $1.longEdge })
     }
@@ -448,7 +447,7 @@ final class AnimatedArtworkService {
             return false
         }
         let size = track.naturalSize
-        return size.width > 0 && size.height > 0
+        return ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))
     }
 
     nonisolated private static func crop(_ file: URL, aspect: CGFloat, output: URL) async -> CropOutcome {
