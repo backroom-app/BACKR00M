@@ -192,6 +192,7 @@
 		60227455630A5FBE4B33F63A /* TrackInfoPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD345A35E8DA2FAE8237578 /* TrackInfoPopoverView.swift */; };
 		60CB8359BEF322A72E6138E3 /* DownloadFileNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88947190FA82DF49375AB3A /* DownloadFileNameTests.swift */; };
 		611A456867F46A1CFBDEB6BE /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CAA497087E50580C0F79777 /* KeychainStore.swift */; };
+		ED75F5E6E412E5F9A3E9DF45 /* Lantern.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F5221D19A1F3CBBD34E2206 /* Lantern.swift */; };
 		615F0620083A44F213BC3867 /* ReportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5E12F9688C08FCB63792AC /* ReportSheet.swift */; };
 		620EE6C772305A60821BE8FA /* LibraryListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658A26DCB5A848EEA790873D /* LibraryListsView.swift */; };
 		170D42EFD1C583444B354BAA /* LocalArtistCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB40C67CA51F410C7E31F55 /* LocalArtistCatalogView.swift */; };
@@ -756,6 +757,7 @@
 		7ABA06A25C9E953B24EF6D45 /* Cancellation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cancellation.swift; sourceTree = "<group>"; };
 		7B00C4BAF00341CFBDDEE2F8 /* TTMLParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTMLParser.swift; sourceTree = "<group>"; };
 		7CAA497087E50580C0F79777 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		8F5221D19A1F3CBBD34E2206 /* Lantern.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lantern.swift; sourceTree = "<group>"; };
 		7DD345A35E8DA2FAE8237578 /* TrackInfoPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackInfoPopoverView.swift; sourceTree = "<group>"; };
 		7E0409FEC1FF107D247D2068 /* MCUIMetadataParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIMetadataParts.swift; sourceTree = "<group>"; };
 		8034984F15B5642DCCF7192A /* AlbumActionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumActionRow.swift; sourceTree = "<group>"; };
@@ -1716,6 +1718,7 @@
 				01E03C088EE11DED06D18232 /* Hex.swift */,
 				7CAA497087E50580C0F79777 /* KeychainStore.swift */,
 				956838C24B1D8D93788E6539 /* KeyWindow.swift */,
+				8F5221D19A1F3CBBD34E2206 /* Lantern.swift */,
 				F20414C336743034D7ADABEC /* PrivateSymbol.swift */,
 				8B91A8526B6276B910F7CF4C /* SafeLog.swift */,
 				6FAC015132B4B554BD820223 /* StorageBreakdown.swift */,
@@ -2156,6 +2159,7 @@
 				E58045BDB812CD49BBD15C25 /* JSValueReading.swift in Sources */,
 				00D83165578FAFA542587628 /* KeyWindow.swift in Sources */,
 				611A456867F46A1CFBDEB6BE /* KeychainStore.swift in Sources */,
+				ED75F5E6E412E5F9A3E9DF45 /* Lantern.swift in Sources */,
 				502B3DBAEC483ACFFDBC13D5 /* LNPopupSkipInstaller.swift in Sources */,
 				8FC5F5E7AC1E9DF88A85DE48 /* LRUCache.swift in Sources */,
 				8FC880D3E5850CF50AF3C2F3 /* LastFMClient.swift in Sources */,
