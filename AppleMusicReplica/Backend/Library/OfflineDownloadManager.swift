@@ -598,16 +598,13 @@ final class OfflineDownloadManager: ObservableObject {
                 }
                 return item.artworkURL
             }()
-            if let writes {
-                DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
-                writes.repairs.append(.init(savedURL: savedURL,
-                                            cleanTitle: cleanTitle,
-                                            item: item,
-                                            repairedAlbum: repairedAlbum,
-                                            repairedArt: repairedArt))
-            } else {
-                DatabaseStore.setTagOverrides([savedURL.path: override])
-            }
+            DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
+            let repair = DownloadBatchWrites.PendingRepair(savedURL: savedURL,
+                                                           cleanTitle: cleanTitle,
+                                                           item: item,
+                                                           repairedAlbum: repairedAlbum,
+                                                           repairedArt: repairedArt)
+            writes?.repairs.append(repair)
 
             SameRecording.fileReplaced(DatabaseStore.localID(savedURL))
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: savedURL))
@@ -627,12 +624,10 @@ final class OfflineDownloadManager: ObservableObject {
                     Self.retire(item, writes: writes)
                 } else {
                     Self.stashRetiredStreamRow(item)
-                    DatabaseStore.deleteFromDatabase(itemIDs: [item.id], cancellingDownloads: false)
                 }
             }
             if writes == nil, destination == .library {
-                Self.repairDatabaseRow(.init(savedURL: savedURL, cleanTitle: cleanTitle, item: item,
-                                             repairedAlbum: repairedAlbum, repairedArt: repairedArt))
+                Self.flushBatchWrites(repairs: [repair], retiredIDs: item.source.isStream ? [item.id] : [])
             }
             if refreshAfter {
                 await MediaLibrary.shared.refresh(forceScan: true)
@@ -892,12 +887,6 @@ final class OfflineDownloadManager: ObservableObject {
         repaired.isExplicit = existing?.isExplicit ?? item.isExplicit
         repaired.isrc = item.isrc ?? existing?.isrc
         return (repaired, mtime)
-    }
-
-    private static func repairDatabaseRow(_ repair: DownloadBatchWrites.PendingRepair) {
-        DatabaseStore.mutate { entries in
-            entries = applyingBatchWrites(to: entries, repairs: [repair], retiredIDs: [], isCancelled: isRemovedFromLibrary)
-        }
     }
 
     static func flushBatchWrites(repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair],
