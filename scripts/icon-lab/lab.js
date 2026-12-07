@@ -272,7 +272,7 @@ const save = (name, c) => { const a = document.createElement("a"); a.download = 
 $("send").onclick = async () => {
   const p = P(), send = async (name, c) => {
     const blob = typeof c === "string" ? new Blob([c], { type: "image/svg+xml" }) : await new Promise(r => c.toBlob(r, "image/png"));
-    return (await fetch(`http://127.0.0.1:8767/${name}`, { method: "POST", body: blob })).text();
+    return (await fetch(`http://127.0.0.1:8767/${name}`, { method: "POST", body: blob, headers: { "X-Lab-Token": location.hash.slice(1) } })).text();
   };
   try { $("status").textContent = [await send("noise.png", noiseLayerOut(p)), await send("note.svg", noteSVG(p))].join(", "); }
   catch { $("status").textContent = "receiver not running"; }
