@@ -93,6 +93,7 @@ export type IssueOptions = {
   hash?: "SHA-256" | "SHA-384";
   issuerName?: string;
   serial?: number;
+  validity?: Uint8Array;
 };
 
 export const DEFAULT_NOT_BEFORE = Date.UTC(2025, 0, 1);
@@ -116,7 +117,7 @@ export async function issue(o: IssueOptions): Promise<Uint8Array> {
     smallInteger(o.serial ?? 7),
     algorithm,
     name(o.issuerName ?? o.issuer.name),
-    sequence(time(o.notBefore ?? DEFAULT_NOT_BEFORE), time(o.notAfter ?? DEFAULT_NOT_AFTER)),
+    o.validity ?? sequence(time(o.notBefore ?? DEFAULT_NOT_BEFORE), time(o.notAfter ?? DEFAULT_NOT_AFTER)),
     name(o.subject.name),
     spki,
     element(0xa3, sequence(...exts)),
