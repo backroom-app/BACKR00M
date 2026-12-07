@@ -258,11 +258,15 @@ struct LibraryAlbumsView: View {
     private var albumSort: Binding<AlbumSortChoice> {
         Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
     }
-    private var shownAlbums: [LocalAlbum] {
-        let folded = Self.foldedAlbums.value(version: state.contentVersion) {
+    private var foldedAlbums: [LocalAlbum] {
+        Self.foldedAlbums.value(version: state.contentVersion) {
             AlbumVersions.folded(MediaLibrary.shared.recentAlbums)
         }
-        return AlbumOrder.arrange(folded, choice: albumSort.wrappedValue, saved: AlbumOrder.decode(albumOrderRaw))
+    }
+    private var shownAlbums: [LocalAlbum] {
+        let choice = albumSort.wrappedValue
+        let saved = choice.sort == .custom ? AlbumOrder.decode(albumOrderRaw) : []
+        return AlbumOrder.arrange(foldedAlbums, choice: choice, saved: saved)
     }
     @ObservedObject private var mod = ModSettings.shared
     @State private var zoomGrid = AlbumZoomGrid()
@@ -359,7 +363,7 @@ struct LibraryAlbumsView: View {
                 })
             }
         }
-        .task(id: state.contentVersion) { coverColors.warm(shownAlbums.map(\.artworkURL)) }
+        .task(id: state.contentVersion) { coverColors.warm(foldedAlbums.map(\.artworkURL)) }
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
