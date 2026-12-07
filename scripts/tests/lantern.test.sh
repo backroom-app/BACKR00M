@@ -73,6 +73,11 @@ device_steps() {
   steps busy quiet-busy quiet-again
   steps claim claim-retry claim-signed-out
   steps launch claim-down claim-launch
+  steps refused refused-first refused-again
+  steps later refused-later
+  steps owner refused-other refused-owner
+  steps taken refused-taken
+  steps unchecked unchecked-first unchecked-again
 }
 
 print -r -- 'import CryptoKit' > $tmpdir/probe.swift

@@ -1,0 +1,26 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T10:22:36Z
+head: 8a7e61c87a193561215915b4496b265a6470db4e
+exit: 1
+failure:
+lantern: ok
+lantern replay: ok
+lantern clock: ok
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+FAIL a purchase the server refused is left unfinished, so StoreKit keeps it
+FAIL a purchase refused again on Restore is still left unfinished
+FAIL the new refusal is remembered from now
+FAIL a reinstall forgets the refusals
+FAIL another account's purchase is refused and left unfinished
+FAIL the purchase's own account claims it at its next launch on this phone
+lantern refused-taken: ok
+FAIL a purchase the server could not check is not sent again at every foreground
+lantern unchecked-again: ok
