@@ -18,6 +18,7 @@ window.UINotes = function (cfg) {
 .nt .vd button[aria-pressed=true]{background:#fff;color:#000}
 .nt .vd button[data-v=no][aria-pressed=true]{background:#5a5a5e;color:#fff}
 .nt .pinb{flex:none;width:100%;background:none;box-shadow:inset 0 0 0 1px #3a3a3c;color:#c8c8cc}
+.nt .pinb[hidden]{display:none}
 .nt .pinb[aria-pressed=true]{background:#fff;color:#000;box-shadow:none}
 .nt textarea,.nt input{width:100%;background:#151517;border:1px solid #2a2a2b;border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:8px 10px;line-height:1.35}
 .nt textarea{min-height:58px;resize:vertical}
@@ -43,8 +44,8 @@ window.UINotes = function (cfg) {
   function mount(id) {
     const s = st(id), slot = cfg.slot(id), area = cfg.area(id);
     slot.innerHTML = `<div class="nt"><div class="vd" role="group" aria-label="Verdict"${cfg.noVerdict ? ' hidden' : ''}>${VERD.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
-<button type="button" class="pinb" aria-pressed="false">Point at a part</button><ol></ol>
-<textarea rows="2" placeholder="What to keep, what to drop, or the one thing that would fit the app as it looks now"></textarea></div>`;
+<button type="button" class="pinb" aria-pressed="false"${cfg.noPins && cfg.noPins(id) ? ' hidden' : ''}>Point at a part</button><ol></ol>
+<textarea rows="2" placeholder="${cfg.placeholder ? cfg.placeholder(id) : 'What to keep, what to drop, or the one thing that would fit the app as it looks now'}"></textarea></div>`;
     area.classList.add('vphone');
     if (getComputedStyle(area).position === 'static') area.style.position = 'relative';
     const pl = document.createElement('div'); pl.className = 'pl'; area.appendChild(pl);
