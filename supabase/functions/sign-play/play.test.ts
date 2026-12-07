@@ -65,3 +65,43 @@ Deno.test("missing, refused and signed-out requests answer as before without a s
   }
   equal((await play({}, { key: "k" }, true)).status, 400, "no track id");
 });
+
+Deno.test("a body over 4 KB is refused before any lookup, also without a length header", async () => {
+  const looked: string[] = [];
+  const d = deps({ key: "k" }, true).d;
+  d.shared = (token) => {
+    looked.push(`shared ${token.length}`);
+    return Promise.resolve("denied");
+  };
+  d.own = () => {
+    looked.push("own");
+    return Promise.resolve("signed out");
+  };
+  const big = JSON.stringify({ track_id: TRACK, share_token: "t".repeat(8 * 1024) });
+  equal((await handle(post(JSON.parse(big)), d)).status, 413, "announced");
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (let i = 0; i < 64; i++) controller.enqueue(new TextEncoder().encode("x".repeat(1024)));
+      controller.close();
+    },
+  });
+  equal((await handle(new Request("http://x/sign-play", { method: "POST", body: stream }), d)).status, 413, "streamed");
+  equal(looked, [], "no lookup");
+});
+
+Deno.test("a track id or share token that is not text is refused before any lookup", async () => {
+  const looked: string[] = [];
+  const d = deps({ key: "k" }, true).d;
+  d.shared = () => {
+    looked.push("shared");
+    return Promise.resolve("denied");
+  };
+  d.own = () => {
+    looked.push("own");
+    return Promise.resolve("missing");
+  };
+  for (const body of [{ track_id: 5 }, { track_id: [TRACK] }, { track_id: TRACK, share_token: { a: 1 } }, [TRACK], null, "x"]) {
+    equal((await handle(post(body), d)).status, 400, JSON.stringify(body));
+  }
+  equal(looked, [], "no lookup");
+});
