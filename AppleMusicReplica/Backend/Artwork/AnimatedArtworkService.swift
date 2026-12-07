@@ -15,7 +15,9 @@ final class AnimatedArtworkService {
     private var artworkName = ""
     private var artworkAlbum: String?
     private var artwork: MPMediaItemAnimatedArtwork?
-    private var localVideoURL: URL?
+    private var localVideoURL: URL? {
+        didSet { Self.keepShown([localVideoURL, pinnedArtwork?.file]) }
+    }
     private struct AlbumLinkKey: StoreKey {
         let raw: String
         var fileName: String {
@@ -54,7 +56,9 @@ final class AnimatedArtworkService {
     /// Pin mode with an owner-chosen track: every track gets the chosen
     /// cover. Pin mode with NO choice behaves per-track (nothing is ever
     /// pinned by default — a random first resolution must not stick).
-    private var pinnedArtwork: (key: String, artwork: MPMediaItemAnimatedArtwork, file: URL)?
+    private var pinnedArtwork: (key: String, artwork: MPMediaItemAnimatedArtwork, file: URL)? {
+        didSet { Self.keepShown([localVideoURL, pinnedArtwork?.file]) }
+    }
     private var pinEnabled: Bool { ModSettings.shared.pinAnimatedArtwork }
     /// The track whose art we actually resolve/serve: the owner's pinned
     /// choice when pinning is on, else the playing track.
@@ -110,7 +114,8 @@ final class AnimatedArtworkService {
         }
         // Pin mode with a choice: nothing past this point may touch the
         // live artwork except a re-resolution of the choice itself.
-        if pinEnabled, let choice = effectiveTrackOverride, let pinned = pinnedArtwork, pinned.key == choice.id {
+        if pinEnabled, let choice = effectiveTrackOverride, let pinned = pinnedArtwork, pinned.key == choice.id,
+           FileManager.default.fileExists(atPath: pinned.file.path) {
             Self.markUsedOnce(pinned.file)
             return
         }
@@ -300,6 +305,15 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static let usedThisSession = Locked<Set<String>>([])
+    nonisolated private static let shown = Locked<Set<String>>([])
+
+    private static func keepShown(_ files: [URL?]) {
+        shown.set(Set(files.compactMap { $0?.lastPathComponent }))
+    }
+
+    nonisolated private static func isShown(_ file: URL) -> Bool {
+        shown.withLock { $0.contains(file.lastPathComponent) }
+    }
 
     nonisolated private static func markUsedOnce(_ file: URL) {
         guard usedThisSession.withLock({ $0.insert(file.lastPathComponent).inserted }) else { return }
@@ -539,7 +553,7 @@ final class AnimatedArtworkService {
             try? FileManager.default.removeItem(at: scratch)
             return .refused
         }
-        guard FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes) else {
+        guard FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes, keeping: isShown) else {
             try? FileManager.default.removeItem(at: scratch)
             return .failed
         }
@@ -718,6 +732,6 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static func pruneCache(in folder: URL) {
-        FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes)
+        FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes, keeping: isShown)
     }
 }
