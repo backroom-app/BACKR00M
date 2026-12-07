@@ -1,7 +1,21 @@
 # UI library picks
 
-How it works: each element gets a round of variants in an artifact. The owner taps the ones they like, and the next round mixes those until one is left. The winner then goes into the app's shared component (for example `Views/Shared/UniversalButton.swift`).
+Goal: one UI library that covers every screen and can't break. That means:
+- Looks (effects) are locked once picked. Rounds after that change structure: what an element holds and where things sit.
+- Every layout is tried with very long names, the largest text size and an iPhone SE before it can be picked.
+- Each winner becomes one shared component, and a gate rule stops hand-made copies (same pattern as the rules in CLAUDE.md).
 
-| Element | Round | Artifact | Picks | Winner |
-|---|---|---|---|---|
-| Action button (`.universal`) | 1 | https://claude.ai/artifact/KNLJuhGbr1vi52wLFwGVFV | waiting | |
+Live page: https://claude.ai/artifact/KNLJuhGbr1vi52wLFwGVFV (library.html)
+
+## Decisions
+
+| Element | Pick | Notes |
+|---|---|---|
+| Action button look | A (Today) | Solid accent capsule, glass sheen (`.universal`). Owner: "I don't want effects over structure, I want new structure." |
+
+## Structure round 1 (library.html): waiting on picks
+Album actions, song row, album tile, setting row, section header, page header, sheet, download state, item menu, page switching, empty state.
+Stress finding: item menu B (header + grid) cuts its labels at the largest text size.
+
+## Found in the code (Dec 7)
+173 hand-set font sizes (~25 values) and ~15 corner radii outside the shared pieces. After the picks: a small set of type and radius tokens, and a gate rule against raw sizes.
