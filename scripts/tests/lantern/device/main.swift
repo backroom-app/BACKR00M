@@ -139,6 +139,27 @@ final class Phone {
         Lantern.keep(theirs, for: otherUser)
         expect(heldPass == theirs && allowed, "the next account's fresh pass is kept and allows the extras")
     }
+
+    func clock() {
+        fresh(as: user)
+        Lantern.keep(pass(iat: now - 3600), for: user)
+        expect(allowed, "a fresh pass allows the extras")
+        let boot = Lantern.sinceBoot()
+        KeychainStore.rawSave("\(Int64(now)) \(boot - 7200)", account: "lantern.b")
+        expect(!allowed, "a clock that stood still while the phone kept running for 2 hours is refused")
+        KeychainStore.rawSave("\(Int64(now)) \(boot - 120)", account: "lantern.b")
+        expect(allowed, "2 minutes of running time, inside the 5-minute slack, is accepted")
+        KeychainStore.rawSave("\(Int64(now)) \(boot + 86400)", account: "lantern.b")
+        expect(allowed, "after a restart the last time seen counts as it was")
+        KeychainStore.rawSave("\(Int64(now + 7200)) \(boot + 86400)", account: "lantern.b")
+        expect(!allowed, "after a restart a clock set back behind the last time seen is still refused")
+        KeychainStore.rawSave(String(Int64(now - 600)), account: "lantern.b")
+        expect(allowed, "a last time seen saved without the running time still counts")
+        let saved = KeychainStore.rawRead(account: "lantern.b")?.split(separator: " ") ?? []
+        expect(saved.count == 2 && saved.last.flatMap { TimeInterval($0) }.map { abs($0 - Lantern.sinceBoot()) < 60 } == true,
+               "the last time seen is saved with the phone's running time")
+        expect(markTime >= now, "the last time seen moves up to the phone's clock")
+    }
 }
 
 guard CommandLine.arguments.count >= 3,
@@ -153,6 +174,8 @@ switch CommandLine.arguments[2] {
 case "replay":
     await phone.replay()
     phone.honest()
+case "clock":
+    phone.clock()
 default:
     print("FAIL unknown Lantern device step \(CommandLine.arguments[2])")
     exit(1)

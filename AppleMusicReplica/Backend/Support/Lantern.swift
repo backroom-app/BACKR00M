@@ -20,7 +20,47 @@ enum Lantern {
         let expires: TimeInterval
     }
 
+    struct Mark: Equatable {
+        let time: TimeInterval
+        let boot: TimeInterval?
+
+        init(time: TimeInterval, boot: TimeInterval?) {
+            self.time = time
+            self.boot = boot
+        }
+
+        init?(saved: String) {
+            let parts = saved.split(separator: " ", omittingEmptySubsequences: false)
+            guard (1...2).contains(parts.count), let time = TimeInterval(parts[0]), time.isFinite else { return nil }
+            guard parts.count == 2 else {
+                self.init(time: time, boot: nil)
+                return
+            }
+            guard let boot = TimeInterval(parts[1]), boot.isFinite else { return nil }
+            self.init(time: time, boot: boot)
+        }
+
+        var saved: String {
+            boot.map { "\(Int64(time)) \($0)" } ?? String(Int64(time))
+        }
+
+        func at(boot now: TimeInterval) -> TimeInterval {
+            guard let boot, boot <= now else { return time }
+            return time + (now - boot) * (1 - clockDrift)
+        }
+
+        func raised(to seen: TimeInterval, boot now: TimeInterval) -> Mark? {
+            let current = at(boot: now)
+            let top = max(current, seen)
+            let otherBoot = boot.map { $0 > now } ?? true
+            guard top.isFinite, abs(top) < 1e15, now.isFinite, otherBoot || top - current >= markStep else { return nil }
+            return Mark(time: top, boot: now)
+        }
+    }
+
     static let clockSlack: TimeInterval = 300
+    static let markStep: TimeInterval = 60
+    static let clockDrift = 0.001
     static let longestLife: TimeInterval = 7 * 86400
     static let longestToken = 4096
 

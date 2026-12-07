@@ -131,6 +131,49 @@ func run(sharedPath: String?) -> Int32 {
         expect(check(text) == nil, "garbage input \(index) is refused")
     }
 
+    let saved = Lantern.Mark(time: now, boot: 1000)
+    expect(saved.at(boot: 1000) == now, "the last time seen counts as saved at the same running time")
+    expect(abs(saved.at(boot: 1060) - (now + 60 * (1 - Lantern.clockDrift))) < 1e-6,
+           "the last time seen moves up by the running time since it was saved, less the allowed drift")
+    expect(Lantern.clockDrift > 0 && Lantern.clockDrift <= 0.001, "the allowed drift of the running clock is at most 0.1%")
+    let month = 30.0 * 86400
+    expect(check(good, now: now, mark: Lantern.Mark(time: now - month, boot: 1000).at(boot: 1000 + month * 1.0005)) == ["x"],
+           "a running clock 0.05% fast for a month in one boot does not lock out an honest phone")
+    expect(saved.at(boot: 999) == now, "after a restart the last time seen counts as saved")
+    expect(Lantern.Mark(time: now, boot: nil).at(boot: 5000) == now, "a last time seen with no running time counts as saved")
+    expect(check(good, now: now, mark: saved.at(boot: 1000 + 7200)) == nil,
+           "a clock that stood still for 2 hours of running time is refused")
+    expect(check(good, now: now, mark: saved.at(boot: 1000 + 240)) == ["x"],
+           "a clock 4 minutes behind the running time, inside the slack, is accepted")
+    expect(check(good, now: now, mark: Lantern.Mark(time: now, boot: 9000).at(boot: 30)) == ["x"],
+           "after a restart the clock is held only to the last time seen")
+    expect(check(good, now: now, mark: Lantern.Mark(time: now + 3600, boot: 9000).at(boot: 30)) == nil,
+           "after a restart a clock set back behind the last time seen is still refused")
+
+    expect(saved.raised(to: now + 30, boot: 1000) == nil, "a step under a minute is not saved")
+    expect(saved.raised(to: now + 120, boot: 1000) == Lantern.Mark(time: now + 120, boot: 1000),
+           "the phone's clock raises the last time seen")
+    expect(saved.raised(to: now - 5000, boot: 1100) == nil, "a clock behind the last time seen never lowers it")
+    expect(saved.raised(to: now + 5000, boot: 1100) == Lantern.Mark(time: now + 5000, boot: 1100),
+           "a clock ahead of the running time raises the last time seen to the clock")
+    expect(saved.raised(to: now - 5000, boot: 10) == Lantern.Mark(time: now, boot: 10),
+           "after a restart the last time seen is saved again with the new running time, never lower")
+    expect(Lantern.Mark(time: now, boot: nil).raised(to: now, boot: 10) == Lantern.Mark(time: now, boot: 10),
+           "a last time seen with no running time is saved again with it")
+    expect(saved.raised(to: 1e16, boot: 1000) == nil, "an absurd time is not saved")
+    expect(saved.raised(to: .nan, boot: 1100) == nil, "a time that is not a number is not saved")
+    expect(saved.raised(to: now + 120, boot: .infinity) == nil, "a running time that is not a number is not saved")
+
+    expect(Lantern.Mark(saved: "1800000000") == Lantern.Mark(time: 1_800_000_000, boot: nil),
+           "a last time seen saved without the running time still reads")
+    expect(Lantern.Mark(saved: "1800000000 12.5") == Lantern.Mark(time: 1_800_000_000, boot: 12.5),
+           "a last time seen with the running time reads")
+    let written = Lantern.Mark(time: 1_800_000_000, boot: 1234.5)
+    expect(Lantern.Mark(saved: written.saved) == written, "the saved last time seen reads back")
+    for text in ["", " ", "x", "1 2 3", "1  2", "1 ", " 1", "nan", "inf", "1 nan", "1 inf", "1 x"] {
+        expect(Lantern.Mark(saved: text) == nil, "a broken last time seen '\(text)' does not read")
+    }
+
     expect(Lantern.deviceHash(Data(count: 32)) == "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
            "the device id is the lowercase SHA-256 of the install id")
     expect(device.count == 64 && device == device.lowercased(), "the device id is 64 lowercase hex characters")
