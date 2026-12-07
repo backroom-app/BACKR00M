@@ -1,7 +1,9 @@
+import http.client
 import io
 import json
 import os
 import sys
+import threading
 import unittest
 from unittest import mock
 
@@ -340,6 +342,73 @@ class KeyTests(unittest.TestCase):
     def test_key_from_environment(self):
         with mock.patch.dict(os.environ, {"LITHOSAI_API_KEY": "from-env"}):
             self.assertEqual(relay.load_lithos_key(), "from-env")
+
+
+class RequestGuardTests(unittest.TestCase):
+    def setUp(self):
+        self.forwarded = []
+
+        def forward(handler, *args):
+            self.forwarded.append(handler.path)
+            handler.send_json(200, {"forwarded": True})
+
+        patches = [
+            mock.patch.object(relay.Relay, "passthrough", forward),
+            mock.patch.object(relay.Relay, "haiku_messages", forward),
+            mock.patch.object(relay, "LITHOS_KEY", "test-key"),
+            mock.patch.object(relay, "log_line"),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.server = relay.ThreadingHTTPServer(("127.0.0.1", 0), relay.Relay)
+        self.server.daemon_threads = True
+        self.port = self.server.server_address[1]
+        thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def send(self, headers):
+        body = json.dumps({"model": "claude-haiku-5-5", "max_tokens": 10,
+                           "messages": [{"role": "user", "content": "x"}]}).encode("utf-8")
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        try:
+            conn.request("POST", "/v1/messages", body=body,
+                         headers=dict({"Content-Type": "text/plain"}, **headers))
+            resp = conn.getresponse()
+            return resp.status, resp.read()
+        finally:
+            conn.close()
+
+    def test_local_client_is_served(self):
+        status, _ = self.send({"Host": "127.0.0.1:%d" % self.port})
+        self.assertEqual(status, 200)
+        self.assertEqual(self.forwarded, ["/v1/messages"])
+
+    def test_localhost_name_is_served(self):
+        status, _ = self.send({"Host": "localhost:%d" % self.port})
+        self.assertEqual(status, 200)
+
+    def test_web_page_post_is_refused(self):
+        status, _ = self.send({"Host": "127.0.0.1:%d" % self.port, "Origin": "https://evil.example"})
+        self.assertEqual(status, 403)
+        self.assertEqual(self.forwarded, [])
+
+    def test_null_origin_is_refused(self):
+        status, _ = self.send({"Host": "127.0.0.1:%d" % self.port, "Origin": "null"})
+        self.assertEqual(status, 403)
+        self.assertEqual(self.forwarded, [])
+
+    def test_rebound_host_is_refused(self):
+        status, _ = self.send({"Host": "evil.example:%d" % self.port})
+        self.assertEqual(status, 403)
+        self.assertEqual(self.forwarded, [])
+
+    def test_other_port_is_refused(self):
+        status, _ = self.send({"Host": "127.0.0.1:%d" % (self.port + 1)})
+        self.assertEqual(status, 403)
+        self.assertEqual(self.forwarded, [])
 
 
 if __name__ == "__main__":
