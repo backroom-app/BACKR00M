@@ -1,5 +1,22 @@
 import Foundation
 
+enum TestClock {
+    nonisolated(unsafe) static var wallAt: TimeInterval?
+    nonisolated(unsafe) static var uptimeAt: TimeInterval?
+
+    static var wall: TimeInterval { wallAt ?? Date().timeIntervalSince1970 }
+    static var uptime: TimeInterval { uptimeAt ?? ProcessInfo.processInfo.systemUptime }
+
+    static func set(wall: TimeInterval, uptime: TimeInterval) {
+        wallAt = wall
+        uptimeAt = uptime
+    }
+
+    static func pass(_ seconds: TimeInterval) {
+        set(wall: wall + seconds, uptime: uptime + seconds)
+    }
+}
+
 enum KeychainStore {
     nonisolated(unsafe) static var items: [String: String] = loaded()
 
@@ -50,8 +67,8 @@ final class CreateService {
     }
 
     var socialUserID: String?
-    var passAnswer: () throws -> String? = { nil }
-    var claimAnswer: (String) throws -> String? = { _ in nil }
+    var passAnswer: @MainActor () async throws -> String? = { nil }
+    var claimAnswer: @MainActor (String) async throws -> String? = { _ in nil }
     var passAsked = 0
     var claimAsked: [String] = []
 
@@ -68,12 +85,12 @@ final class CreateService {
     func lanternPass(device: String) async throws -> String? {
         passAsked += 1
         logged("lantern")
-        return try passAnswer()
+        return try await passAnswer()
     }
 
     func lanternClaim(jws: String, device: String) async throws -> String? {
         claimAsked.append(jws)
         logged("lantern-claim")
-        return try claimAnswer(jws)
+        return try await claimAnswer(jws)
     }
 }

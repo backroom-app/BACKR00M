@@ -153,7 +153,8 @@ func run(sharedPath: String?) -> Int32 {
     expect(saved.raised(to: now + 30, boot: 1000) == nil, "a step under a minute is not saved")
     expect(saved.raised(to: now + 120, boot: 1000) == Lantern.Mark(time: now + 120, boot: 1000),
            "the phone's clock raises the last time seen")
-    expect(saved.raised(to: now - 5000, boot: 1100) == nil, "a clock behind the last time seen never lowers it")
+    expect(saved.raised(to: now - 5000, boot: 1100).map { $0.time >= saved.at(boot: 1100) } ?? true,
+           "a clock behind the last time seen never lowers it")
     expect(saved.raised(to: now + 5000, boot: 1100) == Lantern.Mark(time: now + 5000, boot: 1100),
            "a clock ahead of the running time raises the last time seen to the clock")
     expect(saved.raised(to: now - 5000, boot: 10) == Lantern.Mark(time: now, boot: 10),
@@ -161,8 +162,32 @@ func run(sharedPath: String?) -> Int32 {
     expect(Lantern.Mark(time: now, boot: nil).raised(to: now, boot: 10) == Lantern.Mark(time: now, boot: 10),
            "a last time seen with no running time is saved again with it")
     expect(saved.raised(to: 1e16, boot: 1000) == nil, "an absurd time is not saved")
-    expect(saved.raised(to: .nan, boot: 1100) == nil, "a time that is not a number is not saved")
+    expect(saved.raised(to: .nan, boot: 1100).map { $0.time.isFinite && $0.time >= saved.at(boot: 1100) } ?? true,
+           "a time that is not a number never lowers the last time seen")
+    expect(saved.raised(to: .infinity, boot: 1100) == nil, "an endless time is not saved")
     expect(saved.raised(to: now + 120, boot: .infinity) == nil, "a running time that is not a number is not saved")
+
+    var session = saved
+    var checks = 0
+    for minute in 1...60 {
+        let boot = 1000 + Double(minute) * 60
+        if let next = session.raised(to: now + Double(minute) * 60, boot: boot) {
+            session = next
+            checks += 1
+        }
+    }
+    expect(session.time >= now + 3600 - Lantern.markStep && session.boot ?? 0 >= 1000 + 3600 - Lantern.markStep,
+           "an hour in one boot, checked every minute, saves the last time seen to within a minute of the end")
+    expect(checks <= 60, "the last time seen is saved at most once a minute")
+    var held = saved
+    for minute in 1...60 {
+        let boot = 1000 + Double(minute) * 60
+        held = held.raised(to: now + 120, boot: boot) ?? held
+    }
+    expect(held.time >= now + 3600 * (1 - Lantern.clockDrift) - Lantern.markStep,
+           "with the clock held still, the saved time still follows the running time")
+    expect(held.at(boot: 10) >= now + 3600 * (1 - Lantern.clockDrift) - Lantern.markStep,
+           "after a restart the last time seen is where the running time had taken it, not where the session began")
 
     expect(Lantern.Mark(saved: "1800000000") == Lantern.Mark(time: 1_800_000_000, boot: nil),
            "a last time seen saved without the running time still reads")

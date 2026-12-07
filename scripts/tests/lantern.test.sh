@@ -56,19 +56,37 @@ store=$app/Backend/Support/Lantern+Store.swift
 sed '/^import StoreKit$/d' $store > $tmpdir/device/Lantern+Store.swift
 grep -qx 'import StoreKit' $store && ! grep -q 'StoreKit' $tmpdir/device/Lantern+Store.swift ||
   { echo "FAIL the device test could not swap the App Store for its stand-in"; fail=1 }
+phone=$app/Backend/Support/Lantern+Device.swift
+sed -e 's/Date()\.timeIntervalSince1970/TestClock.wall/g' -e 's/ProcessInfo\.processInfo\.systemUptime/TestClock.uptime/g' \
+  -e 's|TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000|TestClock.uptime|' \
+  $phone > $tmpdir/device/Lantern+Device.swift
+grep -q 'TestClock.wall' $tmpdir/device/Lantern+Device.swift && grep -q 'TestClock.uptime' $tmpdir/device/Lantern+Device.swift &&
+  ! grep -qE 'Date\(|systemUptime|clock_gettime' $tmpdir/device/Lantern+Device.swift ||
+  { echo "FAIL the device test could not give Lantern+Device.swift its own clocks"; fail=1 }
 lanterns=($app/Backend/Support/Lantern+*.swift)
-devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift ${lanterns:#$store} $PWD/scripts/tests/lantern/device/*.swift)
+devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift $tmpdir/device/Lantern+Device.swift
+         ${${lanterns:#$store}:#$phone} $PWD/scripts/tests/lantern/device/*.swift)
 
 steps() {
   local state=$1; shift
   for s in $@; do
     LANTERN_KEYCHAIN=$tmpdir/$state.keychain LANTERN_CALLS=$tmpdir/$state.calls LANTERN_SHOP=$tmpdir/$state.shop \
-      "$dev" "$shared" $s || fail=1
+      "$dev" "$shared" ${(s.:.)s} || fail=1
   done
+}
+days() {
+  local state=$1 first=$2 each=$3 count=$4 day
+  steps $state $first
+  for day in {1..$count}; do steps $state $each:$day; done
 }
 device_steps() {
   steps replay replay
   steps clock clock
+  days launch restart-paid restart-launch 5
+  days minutes restart-paid restart-minutes 5
+  days honest restart-paid restart-honest 5
+  days steady restart-paid steady-honest 5
+  steps offline restart-paid restart-offline
   steps quiet quiet-free quiet-again quiet-rules
   steps busy quiet-busy quiet-again
   steps claim claim-retry claim-signed-out
