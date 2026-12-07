@@ -301,7 +301,7 @@ private struct ModuleSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             for setting in module.settings {
-                values[setting.key] = ModuleEngine.settingValue(moduleID: module.moduleID, key: setting.key)
+                values[setting.key] = ModuleEngine.settingValue(module, key: setting.key)
                     ?? setting.defaultValue ?? ""
             }
         }
@@ -324,7 +324,7 @@ private struct ModuleSettingsView: View {
     private func binding(_ key: String) -> Binding<String> {
         return Binding(get: { values[key] ?? "" }, set: { new in
             values[key] = new
-            ModuleEngine.setSettingValue(new, moduleID: module.moduleID, key: key)
+            ModuleEngine.setSettingValue(new, module: module, key: key)
             ModuleRegistry.shared.clearStreamCache() // e.g. a new quality must re-resolve
         })
     }

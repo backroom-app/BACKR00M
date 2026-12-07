@@ -1,0 +1,15 @@
+test: scripts/tests/module-settings.test.sh
+time: 2026-12-07T01:58:09Z
+head: c55eee12b69e64d37bb72597a6aa8a50f4476467
+exit: 1
+failure:
+FAIL the module settings test does not build:
+scripts/tests/module-settings/main.swift:21:41: error: type 'ModuleOrigin' has no member 'setting'
+   |                                         `- error: type 'ModuleOrigin' has no member 'setting'
+scripts/tests/module-settings/main.swift:26:26: error: type 'ModuleOrigin' has no member 'everySetting'
+FAIL a module's saved settings are named by its id and the key alone
+FAIL settings are still read or written by module id alone
+FAIL module settings are named by ModuleOrigin.setting
+FAIL a module from another address that takes over an id starts without the old module's settings
+FAIL removing a module deletes its saved settings
+FAIL settings saved before the change are carried over once at load
