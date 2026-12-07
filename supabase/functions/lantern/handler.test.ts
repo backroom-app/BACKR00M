@@ -132,6 +132,16 @@ Deno.test("a sandbox plan's pass ends when its sandbox time ends, with no grace 
   equal(await exp(state("pro", inTwoDays)), t + 5 * 86400, "a database without the sandbox column keeps the grace");
 });
 
+Deno.test("paid time with sandbox time ending within its grace keeps the paid plan's grace days", async () => {
+  const t = NOW / 1000;
+  const paidEnd = new Date(NOW + 86400_000).toISOString();
+  const answered: RpcResult = { data: [{ tier: "pro", until: paidEnd, sandbox: false }], error: null };
+  const { status, body } = await answer(await handle(post({ dev: DEV }), deps({ lantern_device: known, lantern_state: answered }).d));
+  equal(status, 200, "status");
+  const payload = JSON.parse(new TextDecoder().decode(unb64url(String(body.pass).split(".")[0])));
+  equal(payload.exp, t + 4 * 86400, "paid +1 d and sandbox +2 d: lantern_state answers the paid end, and the pass runs to +4 d");
+});
+
 Deno.test("a paid row with no end date gets no pass", async () => {
   const { d } = deps({ lantern_device: known, lantern_state: state("pro", null) });
   equal(await answer(await handle(post({ dev: DEV }), d)), { status: 200, body: { pass: null } }, "no pass");
