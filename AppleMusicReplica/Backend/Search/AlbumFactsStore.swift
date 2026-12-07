@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 @MainActor
 enum AlbumFactsStore {
@@ -92,9 +93,12 @@ enum AlbumFactsStore {
         fetchCoverIfMissing(facts, title: title, artist: artist)
     }
 
+    private static let maxCoverBytes = 20 * 1024 * 1024
+
     private static func downloadCover(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async {
-        guard let remote = facts.artworkURL.flatMap(URL.init(string:)),
-              let data = await ArtworkStore.fetchRemoteArtwork(from: remote) else { return }
+        guard let remote = facts.artworkURL.flatMap(URL.init(string:)), AddressCheck.isAppleArtwork(remote),
+              let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
+              data.count <= maxCoverBytes, UIImage(data: data) != nil else { return }
         let slot = ArtworkStore.albumKey(title: title, artist: artist)
         guard let file = await Work.background(.utility, { ArtworkStore.storeSlotArtwork(data: data, key: slot, disc: 1) })
         else { return }

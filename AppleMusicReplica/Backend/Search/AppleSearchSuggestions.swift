@@ -134,7 +134,8 @@ final class AppleSearchSuggestions {
     /// `og:image` is a 1200x630 crop (`.../1200x630wp-60.jpg`); the same path
     /// with a square size asks for the whole cover.
     nonisolated static func pageArtwork(in html: String) -> String? {
-        guard let url = AppleSearchRanking.ogImage(in: html), url.contains("mzstatic.com"), let slash = url.lastIndex(of: "/") else { return nil }
+        guard let url = AppleSearchRanking.ogImage(in: html), AddressCheck.isAppleArtwork(URL(string: url)),
+              let slash = url.lastIndex(of: "/") else { return nil }
         return String(url[..<slash]) + "/1400x1400bb.jpg"
     }
 
