@@ -109,6 +109,10 @@ scripts/tests/title-feature.test.sh || exit 1
 scripts/tests/artist-credits.test.sh || exit 1
 scripts/tests/sound-match-limits.test.sh || exit 1
 scripts/tests/email-code.test.sh || exit 1
+scripts/tests/artwork-limits.test.sh || exit 1
+scripts/tests/artwork-download.test.sh || exit 1
+scripts/artwork-download-one-path.sh || exit 1
+scripts/tests/artwork-download-one-path.test.sh || exit 1
 scripts/tests/safe-log.test.sh || exit 1
 scripts/tests/no-public-personal-log.test.sh || exit 1
 scripts/release-nslog.sh || exit 1

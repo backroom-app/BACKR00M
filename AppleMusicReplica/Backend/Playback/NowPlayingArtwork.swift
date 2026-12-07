@@ -47,10 +47,6 @@ enum NowPlayingArtwork {
                                   height: drawn.height))
         }
     }
-
-    static func downsample(_ data: Data) -> UIImage? {
-        ImageStore.decode(data, maxPixel: maxPixel)
-    }
 }
 
 /// The animated-artwork counterpart of `NowPlayingArtwork`.
@@ -115,7 +111,7 @@ final class NowPlayingArtworkStore {
         let image: UIImage
         let origin: ImageOrigin
         if url.isFileURL {
-            guard let data = try? Data(contentsOf: url), let decoded = NowPlayingArtwork.downsample(data) else {
+            guard let decoded = ImageStore.decodeFile(atPath: url.path, maxPixel: NowPlayingArtwork.maxPixel) else {
                 log.error("cover not available: \(url.lastPathComponent, privacy: .private)")
                 return nil
             }
