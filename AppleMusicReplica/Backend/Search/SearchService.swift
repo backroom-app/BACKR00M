@@ -84,6 +84,7 @@ final class SearchService: ObservableObject {
         var albums: [OnlineAlbum]?
         var ranked: [AppleSearchRanking.CatalogItem] = []
         var finished = false
+        var module: String?
 
         func filling(from saved: SearchSnapshot?) -> SearchSnapshot {
             guard let saved else { return self }
@@ -143,7 +144,7 @@ final class SearchService: ObservableObject {
         let saved = cached.value
         if let saved { paint(saved, query: query) }
         isShowingCached = false
-        if case .fresh = cached {
+        if case .fresh(let kept) = cached, kept.module == ModuleRegistry.shared.playbackSource?.moduleID {
             isSearching = false
             settledQuery = query
             repeatGuard.finish(query, answered: true)
@@ -236,7 +237,10 @@ final class SearchService: ObservableObject {
             let spotify = await spotifyOrder
             lap("spotify")
             if !Task.isCancelled {
-                full.finished = complete && albums != nil
+                full.finished = SearchRepeat.finished(complete: complete, albums: albums != nil,
+                                                      spotifyWanted: SpotifySettings.shared.isConfigured,
+                                                      spotifyAnswered: !spotify.isEmpty)
+                full.module = ModuleRegistry.shared.playbackSource?.moduleID
                 if !spotify.isEmpty {
                     full.ranking = appleSnapshot.order.preferring(spotify)
                     if let rows = ordered(full.ranking) { full.results[.itunes] = rows }
