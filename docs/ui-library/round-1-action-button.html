@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI Library: Action Button</title>
+<meta name="claude:search" content="A design picker for a dark iPhone music app's main action button. Eight button variants sit in dark phone-style panels; tap the ones you like to mark them, then copy your picks. Looks like an iOS dark mode component gallery or a design review board.">
+<style>
+/* VOICE: a quiet review board; the buttons are the only loud thing.
+   IDEA: a contact sheet of the app's own sheets, one button per frame.
+   PICTURE: each card is a slice of a dark app sheet with the button in place.
+   COLOUR and TYPE: app black #000, card #1c1c1e, accent #ff0040 (switchable); SF / Inter.
+   LAYOUT: modest title, grid of cards, sticky pick bar at the bottom. */
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--line:#2a2a2b;--ink:#fff;--sub:#8d8d94;--acc:#ff0040}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+header{padding:28px max(5vw,16px) 8px;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+.lede{color:var(--sub);margin:0 0 18px;max-width:62ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--sub);font-size:14px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:#fff}
+.sw:focus-visible,.card:focus-visible,.bar button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;padding:16px max(5vw,16px);max-width:1240px;margin:auto}
+.card{position:relative;background:#0d0d0e;border:1px solid var(--line);border-radius:22px;padding:14px;cursor:pointer;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#444}
+.card.on{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.tag{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 10px}
+.tag b{font-size:17px}.tag span{color:var(--sub);font-size:13px}
+.chk{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:1.5px solid #555;display:grid;place-items:center;font-size:15px;font-weight:700}
+.on .chk{background:#fff;color:#000;border-color:#fff}
+.tag{padding-right:30px}
+.sheet{background:var(--card);border-radius:18px;padding:18px 16px 16px}
+.grab{width:36px;height:5px;border-radius:3px;background:#48484a;margin:-8px auto 14px}
+.sheet h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.sheet p{margin:0 0 16px;color:var(--sub);font-size:14px;line-height:1.4}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--sub);font-size:13px}
+.why{color:var(--sub);font-size:13.5px;margin:10px 4px 2px;line-height:1.4}
+/* the button family */
+.b{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;font-family:inherit;font-weight:500;font-size:17px;line-height:1.1;color:#fff;padding:14px;cursor:pointer;user-select:none;transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .15s,background .15s}
+.b.sm{width:auto;padding:7px 14px;font-size:15px}
+.b svg{width:16px;height:16px;fill:currentColor}
+.b:active{transform:scale(1.04)}
+.vA{background:var(--acc);border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.2)}
+.vB{background:rgba(255,255,255,.09);border-radius:99px;backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.15)}
+.vC{background:var(--acc);border-radius:99px;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 22px -4px color-mix(in srgb,var(--acc) 70%,transparent)}
+.vD{background:color-mix(in srgb,var(--acc) 22%,#1c1c1e);border-radius:99px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent)}
+.vE{background:var(--acc);border-radius:13px;font-weight:600}
+.vF{background:transparent;border-radius:99px;box-shadow:inset 0 0 0 1.25px rgba(255,255,255,.55)}
+.vG{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 78%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 80%,#000));border-radius:99px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.vH{background:#fff;color:#000;border-radius:99px;font-weight:600}
+.b.off{background:#3a3a3c;color:#8d8d94;box-shadow:none;cursor:default}
+.b.off:active{transform:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(20,20,22,.86);backdrop-filter:blur(24px);border-top:1px solid var(--line);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar p{margin:0;flex:1 1 220px;font-size:15px}
+.bar p em{color:var(--sub);font-style:normal}
+.bar button{min-height:44px;border:0;border-radius:99px;padding:0 20px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
+#copy{background:#fff;color:#000}#clear{background:#2c2c2e;color:#fff}
+#copy:disabled{opacity:.35;cursor:default}
+@media(prefers-reduced-motion:reduce){.b,.card{transition:none}.b:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Round 1: the action button</h1>
+  <p class="lede">This is the red capsule the app uses for Play, Import audio, Save and the other main actions. Tap every card you like. Press a button to feel its press. Then copy your picks into chat, and round 2 will mix what you picked.</p>
+  <div class="tools" role="group" aria-label="Accent color">Accent:
+    <span id="sws"></span>
+  </div>
+</header>
+<main id="grid"></main>
+<div class="bar"><div>
+  <p id="picks"><em>Nothing picked yet.</em></p>
+  <button id="clear" type="button">Clear</button>
+  <button id="copy" type="button" disabled>Copy picks</button>
+</div></div>
+<script>
+{
+const V=[
+ {k:'A',n:'Today',note:'What ships now: solid accent, glass sheen, medium weight.',c:'vA'},
+ {k:'B',n:'Glass',note:'See-through liquid glass with white text, no color fill.',c:'vB'},
+ {k:'C',n:'Glow',note:'Today’s button with bolder text and a soft accent glow under it.',c:'vC'},
+ {k:'D',n:'Tinted',note:'Dark tint of the accent with a thin accent edge. Quieter.',c:'vD'},
+ {k:'E',n:'Squared',note:'Solid accent with rounded corners instead of a pill.',c:'vE'},
+ {k:'F',n:'Outline',note:'Hairline white outline, no fill. The lightest option.',c:'vF'},
+ {k:'G',n:'Lit',note:'Accent with light falling from the top, like a lit key.',c:'vG'},
+ {k:'H',n:'White',note:'White fill, black text, like the Sign in with Apple button.',c:'vH'}
+];
+const play='<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
+const shuf='<svg viewBox="0 0 16 16"><path d="M11 2l3 2.5-3 2.5V5.2H9.6L5.4 11H2V9.6h2.7L9 3.8h2zM2 4.2h3.4l1.3 1.8-.8 1.1-1.2-1.5H2zm9 5.6l3 2.5-3 2.5v-1.6H9.6l-1.3-1.8.8-1.1 1.2 1.5H11z"/></svg>';
+const grid=document.getElementById('grid');
+grid.innerHTML=V.map(v=>`
+ <div class="card" tabindex="0" role="checkbox" aria-checked="false" data-k="${v.k}">
+  <div class="chk" aria-hidden="true">${v.k}</div>
+  <div class="tag"><b>${v.k}. ${v.n}</b></div>
+  <div class="sheet">
+   <div class="grab"></div>
+   <h3>Import audio</h3>
+   <p>Pick audio files, zip files or whole folders to add to your library.</p>
+   <button type="button" class="b ${v.c}">Choose Files</button>
+   <div class="row">
+    <button type="button" class="b sm ${v.c}">${play}Play</button>
+    <button type="button" class="b sm ${v.c}">${shuf}Shuffle</button>
+    <button type="button" class="b sm ${v.c} off">Saved</button>
+   </div>
+  </div>
+  <p class="why">${v.note}</p>
+ </div>`).join('');
+const picked=new Set();
+const out=document.getElementById('picks'),copy=document.getElementById('copy');
+const text=()=>'Round 1 action button picks: '+[...picked].sort().map(k=>k+' ('+V.find(v=>v.k===k).n+')').join(', ');
+function render(){
+ for(const c of grid.children){const on=picked.has(c.dataset.k);c.classList.toggle('on',on);c.setAttribute('aria-checked',on)}
+ if(!picked.size){out.innerHTML='<em>Nothing picked yet.</em>';copy.disabled=true}
+ else{out.textContent=text();copy.disabled=false;copy.textContent='Copy picks'}
+ try{localStorage.setItem('uilib-r1',JSON.stringify([...picked]))}catch(e){}
+}
+grid.addEventListener('click',e=>{
+ if(e.target.closest('.b'))return;
+ const c=e.target.closest('.card');if(!c)return;
+ const k=c.dataset.k;picked.has(k)?picked.delete(k):picked.add(k);render();
+});
+grid.addEventListener('keydown',e=>{
+ const c=e.target.closest('.card');if(c&&(e.key===' '||e.key==='Enter')){e.preventDefault();c.click()}
+});
+document.getElementById('clear').onclick=()=>{picked.clear();render()};
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText(text());copy.textContent='Copied'}
+ catch(e){copy.textContent='Select the text to the left'}
+};
+const AC=[['Red','#ff0040'],['Pink','#ff375f'],['Orange','#ff9f0a'],['Green','#30d158'],['Blue','#0a84ff'],['Purple','#bf5af2']];
+const sws=document.getElementById('sws');
+sws.innerHTML=AC.map(([n,h],i)=>`<button class="sw" type="button" aria-label="${n}" aria-pressed="${i===0}" style="background:${h}" data-h="${h}"></button>`).join(' ');
+sws.addEventListener('click',e=>{
+ const b=e.target.closest('.sw');if(!b)return;
+ document.documentElement.style.setProperty('--acc',b.dataset.h);
+ for(const s of sws.children)s.setAttribute('aria-pressed',s===b);
+});
+try{for(const k of JSON.parse(localStorage.getItem('uilib-r1')||'[]'))picked.add(k)}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
