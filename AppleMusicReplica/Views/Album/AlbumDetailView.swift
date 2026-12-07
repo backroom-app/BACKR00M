@@ -131,7 +131,7 @@ struct AlbumDetailView: View {
     @State private var songs: [Song]
     /// Screen-space top of each later disc's header (disc 2+), keyed by disc.
     /// The page background switches to that disc's cover from there down.
-    @State private var discBackdropTops: [Int: CGFloat] = [:]
+    @State private var discBackdropTops = DiscBackdropTops()
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
     @State private var listReady = false
@@ -282,7 +282,7 @@ struct AlbumDetailView: View {
                 AlbumBackdrop(url: album.artworkURL)
                     .ignoresSafeArea()
                 ForEach(discBackdrops, id: \.disc) { item in
-                    DiscBackdropLayer(url: item.url, top: discBackdropTops[item.disc])
+                    DiscBackdropLayer(url: item.url, disc: item.disc, tops: discBackdropTops)
                 }
             }
             if showsList {
@@ -1107,14 +1107,14 @@ struct AlbumDetailView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
                         guard !isPlaylist, section.id.hasPrefix("disc-"), let disc = Int(section.id.dropFirst(5)), disc > 1,
                               let url = section.songs.first?.artworkURL, url != album.artworkURL else { return }
-                        discBackdropTops[disc] = y
+                        discBackdropTops.tops[disc] = y
                     }
                     .onDisappear {
                         // The list recycles the row once it leaves the screen;
                         // park the edge fully above or below so a fast fling
                         // never leaves it stuck mid-screen.
-                        guard let disc = Int(section.id.dropFirst(5)), let y = discBackdropTops[disc] else { return }
-                        discBackdropTops[disc] = y < UIScreen.main.bounds.midY ? -.infinity : .infinity
+                        guard let disc = Int(section.id.dropFirst(5)), let y = discBackdropTops.tops[disc] else { return }
+                        discBackdropTops.tops[disc] = y < UIScreen.main.bounds.midY ? -.infinity : .infinity
                     }
             }
             // The header's bottom pad delivers the traced gap header box

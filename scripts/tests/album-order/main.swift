@@ -17,6 +17,13 @@ func ids(_ sort: AlbumSort, saved: [String] = []) -> [String] {
 }
 
 expect(ids(.recentlyAdded), ["c", "a", "b"], "recently added keeps the newest first")
+var keysBuilt = 0
+let counted: (A) -> AlbumSortKeys = { keysBuilt += 1; return keys($0) }
+expect(AlbumOrder.arrange(recent, sort: .recentlyAdded, saved: [], keys: counted).map(\.id), ["c", "a", "b"],
+       "recently added with counted keys")
+expect(AlbumOrder.arrange(recent, sort: .recentlyAdded, flipped: true, saved: [], keys: counted).map(\.id), ["b", "a", "c"],
+       "recently added flipped with counted keys")
+expect(["\(keysBuilt)"], ["0"], "recently added never builds sort keys")
 expect(ids(.title), ["a", "b", "c"], "title ignores case")
 expect(ids(.artist), ["b", "c", "a"], "artist A to Z")
 expect(ids(.year), ["c", "b", "a"], "year newest first")

@@ -187,3 +187,16 @@ struct QualityPopover: View {
         .arrowPopoverStyle(padding: 0)
     }
 }
+
+struct PlayingMark<Content: View>: View {
+    @ObservedObject private var player = MusicBackend.shared.player
+    private let content: (String?, Bool) -> Content
+
+    init(@ViewBuilder content: @escaping (_ activeSourceID: String?, _ activeIsPlaying: Bool) -> Content) {
+        self.content = content
+    }
+
+    var body: some View {
+        content(player.currentTrack?.id, player.isPlaying)
+    }
+}

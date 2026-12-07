@@ -7,10 +7,12 @@ import UIKit
 /// disc above is seamless. Hidden until the header has been seen.
 struct DiscBackdropLayer: View {
     let url: URL
-    let top: CGFloat?
+    let disc: Int
+    let tops: DiscBackdropTops
     private static let fade: CGFloat = 120
 
     var body: some View {
+        let top = tops.tops[disc]
         AlbumBackdrop(url: url)
             .ignoresSafeArea()
             .mask {
@@ -26,6 +28,11 @@ struct DiscBackdropLayer: View {
             }
             .allowsHitTesting(false)
     }
+}
+
+@MainActor @Observable
+final class DiscBackdropTops {
+    var tops: [Int: CGFloat] = [:]
 }
 
 struct AlbumBackdrop: UIViewRepresentable {

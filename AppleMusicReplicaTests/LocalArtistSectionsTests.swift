@@ -19,22 +19,30 @@ final class LocalArtistSectionsTests: XCTestCase {
     private lazy var otherDebut = song("b1", "Not Mine", artist: "Other", album: "Debut")
     private lazy var otherSecond = song("b2", "Also Not Mine", artist: "Other", album: "Second")
 
-    private var songs: [MediaItem] { [intro, opener, otherDebut, later, otherSecond, loose, feature] }
-
     private var albums: [LocalAlbum] {
         [LocalAlbum(id: "other-second", title: "Second", artistName: "Other", artworkURL: nil, tracks: [otherSecond]),
          LocalAlbum(id: "second", title: "Second", artistName: "Guest Host", artworkURL: nil, tracks: [later]),
-         LocalAlbum(id: "debut", title: "Debut", artistName: "Artist", artworkURL: nil, tracks: [opener, intro]),
+         LocalAlbum(id: "debut", title: "Debut", artistName: "Artist", artworkURL: nil, tracks: [intro, opener]),
+         LocalAlbum(id: "other-debut", title: "Debut", artistName: "Other", artworkURL: nil, tracks: [otherDebut]),
+         LocalAlbum(id: "loose", title: "Unknown Album", artistName: "Artist", artworkURL: nil, tracks: [loose]),
          LocalAlbum(id: "comp", title: "Comp", artistName: "Various Artists", artworkURL: nil, tracks: [feature])]
     }
 
     private func build(_ artist: String = "Artist") -> LocalArtistSections {
-        LocalArtistSections.build(artist: artist, songs: songs, albums: albums, version: 7)
+        let lookup = LibraryArtistLookup(albums: albums) { $0 }
+        return LocalArtistSections.build(artist: artist, lookup: lookup, index: lookup.matchIndex(), version: 7)
     }
 
     func testArtistTracksKeepLibraryOrderAndSkipOtherArtists() {
-        XCTAssertEqual(build().tracks.map(\.id), ["a1", "a2", "a3", "a4", "a5"])
-        XCTAssertEqual(build("  artist ").tracks.map(\.id), ["a1", "a2", "a3", "a4", "a5"])
+        XCTAssertEqual(build().tracks.map(\.id), ["a3", "a1", "a2", "a4", "a5"])
+        XCTAssertEqual(build("  artist ").tracks.map(\.id), ["a3", "a1", "a2", "a4", "a5"])
+    }
+
+    func testLookupDropsTracksTheLibraryNoLongerHas() {
+        let lookup = LibraryArtistLookup(albums: albums) { $0.id == "a1" ? nil : $0 }
+        let built = LocalArtistSections.build(artist: "Artist", lookup: lookup, index: lookup.matchIndex(), version: 7)
+        XCTAssertEqual(built.tracks.map(\.id), ["a3", "a2", "a4", "a5"])
+        XCTAssertEqual(lookup.songs(named: "Artist").map(\.id), ["a3", "a4", "a5"])
     }
 
     func testSectionsSortByYearThenUnsortedLast() {

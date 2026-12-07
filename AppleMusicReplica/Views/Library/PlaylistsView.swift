@@ -111,7 +111,6 @@ struct PlaylistDetailView: View {
     let playlistID: UUID
     private let state = LibraryState.shared
     private let store = PlaylistStore.shared
-    @ObservedObject private var player = MusicBackend.shared.player
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var draftName = ""
@@ -132,38 +131,40 @@ struct PlaylistDetailView: View {
                     artworkURL: items.first(where: { $0.artworkURL != nil })?.artworkURL,
                     tracks: items
                 )
-                AlbumDetailView(
-                    album: display,
-                    onPlay: { start(items, shuffled: false) },
-                    onShuffle: { start(items, shuffled: true) },
-                    onSelectSong: { index in playAt(items, index) },
-                    menuActions: [
-                        AlbumMenuAction(title: "Rename", systemImage: "pencil") {
-                            draftName = playlistName
-                            renaming = true
+                PlayingMark { activeSourceID, activeIsPlaying in
+                    AlbumDetailView(
+                        album: display,
+                        onPlay: { start(items, shuffled: false) },
+                        onShuffle: { start(items, shuffled: true) },
+                        onSelectSong: { index in playAt(items, index) },
+                        menuActions: [
+                            AlbumMenuAction(title: "Rename", systemImage: "pencil") {
+                                draftName = playlistName
+                                renaming = true
+                            },
+                            AlbumMenuAction(title: "Delete Playlist",
+                                            systemImage: "trash",
+                                            role: .destructive) {
+                                confirmDelete = true
+                            }
+                        ],
+                        onDeleteSong: { song in
+                            if let sourceID = song.sourceID {
+                                store.remove(itemID: sourceID, from: playlistID)
+                            }
                         },
-                        AlbumMenuAction(title: "Delete Playlist",
-                                        systemImage: "trash",
-                                        role: .destructive) {
-                            confirmDelete = true
-                        }
-                    ],
-                    onDeleteSong: { song in
-                        if let sourceID = song.sourceID {
-                            store.remove(itemID: sourceID, from: playlistID)
-                        }
-                    },
-                    onReorderSongs: { ids in
-                        store.reorder(id: playlistID, orderedItemIDs: ids)
-                    },
-                    // Playlists are ordered lists, not tagged albums: rows
-                    // never carry the duplicate warning or its archive
-                    // actions (an album screen owns file moves) — the
-                    // duplicate closures stay at their default nil.
-                    activeSourceID: player.currentTrack?.id,
-                    activeIsPlaying: player.isPlaying,
-                    libraryPin: LibraryPin(kind: .playlist, key: playlistID.uuidString)
-                )
+                        onReorderSongs: { ids in
+                            store.reorder(id: playlistID, orderedItemIDs: ids)
+                        },
+                        // Playlists are ordered lists, not tagged albums: rows
+                        // never carry the duplicate warning or its archive
+                        // actions (an album screen owns file moves) — the
+                        // duplicate closures stay at their default nil.
+                        activeSourceID: activeSourceID,
+                        activeIsPlaying: activeIsPlaying,
+                        libraryPin: LibraryPin(kind: .playlist, key: playlistID.uuidString)
+                    )
+                }
             }
         }
         .alert("Rename Playlist", isPresented: $renaming) {
@@ -192,7 +193,7 @@ struct PlaylistDetailView: View {
 
     private func playAt(_ items: [MediaItem], _ index: Int) {
         guard items.indices.contains(index) else { return }
-        Task { try? await player.play(items[index], queue: items) }
+        Task { try? await MusicBackend.shared.player.play(items[index], queue: items) }
     }
 }
 

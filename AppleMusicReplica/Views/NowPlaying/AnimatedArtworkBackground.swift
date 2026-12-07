@@ -23,6 +23,7 @@ struct AnimatedArtworkBackground: View {
     /// popup content is mounted at launch, so building eagerly cost seconds
     /// of shader compilation before the Library was usable.
     var isActive: Bool = true
+    var isShown: Bool = true
 
     var body: some View {
         Group {
@@ -35,7 +36,8 @@ struct AnimatedArtworkBackground: View {
                     fallbackName: fallbackName,
                     audioFileURL: audioFileURL,
                     isPlaying: isPlaying,
-                    isActive: isActive
+                    isActive: isActive,
+                    isShown: isShown
                 )
             }
         }

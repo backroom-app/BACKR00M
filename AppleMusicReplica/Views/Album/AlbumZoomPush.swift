@@ -386,6 +386,8 @@ private struct AlbumTileTouch: UIGestureRecognizerRepresentable {
         private var farthest: CGFloat = 0
         private var frames = 0
         private var prepared = false
+        private var caughtScroll = false
+        private weak var touchView: UIView?
         private var link: CADisplayLink?
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -393,6 +395,8 @@ private struct AlbumTileTouch: UIGestureRecognizerRepresentable {
                 return finish(moved: prepared)
             }
             start = touch.location(in: view)
+            touchView = touch.view
+            caughtScroll = scrolling
             onDown()
             let link = CADisplayLink(target: self, selector: #selector(tick))
             link.add(to: .main, forMode: .common)
@@ -420,15 +424,30 @@ private struct AlbumTileTouch: UIGestureRecognizerRepresentable {
             start = nil
             farthest = 0
             prepared = false
+            caughtScroll = false
+            touchView = nil
         }
 
         @objc private func tick() {
             frames += 1
             guard frames >= Self.stillFrames else { return }
             stopWatching()
-            guard start != nil, farthest <= Self.stillSlop else { return }
+            guard start != nil, farthest <= Self.stillSlop, !caughtScroll, !scrolling else { return }
             prepared = true
             onStill()
+        }
+
+        private var scrolling: Bool {
+            Self.scrolls(touchView) || Self.scrolls(view)
+        }
+
+        private static func scrolls(_ view: UIView?) -> Bool {
+            var scroll = (view as? UIScrollView) ?? view?.enclosingScrollView
+            while let current = scroll {
+                if current.isDecelerating || current.isDragging { return true }
+                scroll = current.enclosingScrollView
+            }
+            return false
         }
 
         private func stopWatching() {

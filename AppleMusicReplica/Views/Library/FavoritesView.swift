@@ -9,14 +9,11 @@ import SwiftUI
 /// keeps the old illustration.
 struct FavoritesView: View {
     private let state = LibraryState.shared
-    @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
-
-    private var items: [MediaItem] { state.favoriteSongs }
 
     /// The favorites list rendered as an ordered playlist-style album: rows
     /// numbered 1…n, flat (no disc headers), swipe-to-remove.
-    private var favoritesAlbum: Album {
+    private func favoritesAlbum(_ items: [MediaItem]) -> Album {
         let songs = items.enumerated().map { index, track in
             Song(number: index + 1,
                  title: track.title,
@@ -35,26 +32,30 @@ struct FavoritesView: View {
     }
 
     var body: some View {
+        let items = state.favoriteSongs
         Group {
             if items.isEmpty {
                 emptyList
             } else {
-                AlbumDetailView(
-                    album: favoritesAlbum,
-                    onPlay: { start(shuffled: false) },
-                    onShuffle: { start(shuffled: true) },
-                    onSelectSong: { index in playAt(index) },
-                    onAddSongToPlaylist: { song in
-                        guard let track = items.first(where: { $0.id == song.sourceID }) else { return }
-                        pendingAdd = PendingPlaylistAdd(items: [track])
-                    },
-                    onDeleteSong: { song in
-                        // Swipe-to-remove = unfavorite the song.
-                        if let id = song.sourceID, let item = items.first(where: { $0.id == id }) { state.apply(.favorite(item, false)) }
-                    },
-                    activeSourceID: player.currentTrack?.id,
-                    activeIsPlaying: player.isPlaying
-                )
+                let album = favoritesAlbum(items)
+                PlayingMark { activeSourceID, activeIsPlaying in
+                    AlbumDetailView(
+                        album: album,
+                        onPlay: { start(items, shuffled: false) },
+                        onShuffle: { start(items, shuffled: true) },
+                        onSelectSong: { index in playAt(items, index) },
+                        onAddSongToPlaylist: { song in
+                            guard let track = items.first(where: { $0.id == song.sourceID }) else { return }
+                            pendingAdd = PendingPlaylistAdd(items: [track])
+                        },
+                        onDeleteSong: { song in
+                            // Swipe-to-remove = unfavorite the song.
+                            if let id = song.sourceID, let item = items.first(where: { $0.id == id }) { state.apply(.favorite(item, false)) }
+                        },
+                        activeSourceID: activeSourceID,
+                        activeIsPlaying: activeIsPlaying
+                    )
+                }
                 .sheet(item: $pendingAdd) { add in
                     AddToPlaylistSheet(items: add.items)
                 }
@@ -79,12 +80,12 @@ struct FavoritesView: View {
         .padding(.horizontal, 40)
     }
 
-    private func start(shuffled: Bool) {
+    private func start(_ items: [MediaItem], shuffled: Bool) {
         StartPlayback.album(items, shuffled: shuffled)
     }
 
-    private func playAt(_ index: Int) {
+    private func playAt(_ items: [MediaItem], _ index: Int) {
         guard items.indices.contains(index) else { return }
-        Task { try? await player.play(items[index], queue: items) }
+        Task { try? await MusicBackend.shared.player.play(items[index], queue: items) }
     }
 }

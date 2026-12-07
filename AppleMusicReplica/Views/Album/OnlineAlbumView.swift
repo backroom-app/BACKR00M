@@ -71,13 +71,18 @@ struct OnlineAlbumView: View {
     }
 
     private func refreshInLibrary() {
-        let rows = Set(DatabaseStore.cachedTracks().map(\.id))
+        guard !tracks.isEmpty else {
+            inLibrary = false
+            libraryAlbum = nil
+            return
+        }
+        let rows = DatabaseStore.loadEntries()
         let downloaded = tracks.reduce(into: [String: String]()) { found, track in
             if let url = OfflineDownloadManager.localURL(forRemoteID: track.id) {
                 found[track.id] = DatabaseStore.localID(url)
             }
         }
-        inLibrary = !tracks.isEmpty && tracks.allSatisfy { rows.contains($0.id) || downloaded[$0.id] != nil }
+        inLibrary = tracks.allSatisfy { rows[$0.id] != nil || downloaded[$0.id] != nil }
         guard inLibrary else {
             libraryAlbum = nil
             return
@@ -178,7 +183,6 @@ struct OnlineAlbumView: View {
             LibraryState.shared.apply(.remember(tracks))
         }
         .onChange(of: LibraryState.shared.contentVersion) { refreshInLibrary() }
-        .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in refreshInLibrary() }
         .task {
             // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.
             guard album.provider == .itunes, AlbumFactsStore.needsFetch(title: album.title, artist: album.artistName) else { return }
