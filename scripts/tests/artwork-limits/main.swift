@@ -189,6 +189,13 @@ expect(ArtworkLimits.reusableSize([1024], for: 512), 1024, "a cached copy of exa
 expect(ArtworkLimits.reusableSize([1024], for: 384), nil, "a cached copy more than twice the size asked is not reused; the small size is decoded")
 expect(ArtworkLimits.reusableSize([1400], for: 768), 1400, "the album header (768) reuses the 1400 copy")
 expect(zip(ArtworkLimits.decodeBuckets, ArtworkLimits.decodeBuckets.dropFirst()).allSatisfy { ArtworkLimits.reusableSize([$1], for: $0) == $1 }, true, "a cached copy at the next shared size up is always reused")
+expect(ArtworkLimits.isReusable(1400, for: 192), false, "a 48 pt row waits on the 1400 bar and palette decode in progress and keeps that copy (about seven times its size on screen, so it looks jagged)")
+expect(ArtworkLimits.isReusable(384, for: 192), true, "a decode in progress up to twice the size asked is not shared")
+expect(ArtworkLimits.isReusable(1024, for: 512), true, "a decode in progress of exactly twice the size asked is not shared")
+expect(ArtworkLimits.isReusable(1024, for: 384), false, "a decode in progress more than twice the size asked is shared")
+expect(ArtworkLimits.isReusable(384, for: 384), true, "a decode in progress of exactly the size asked is not shared")
+expect(ArtworkLimits.isReusable(192, for: 384), false, "a smaller decode in progress is shared (it would be drawn enlarged)")
+expect(stride(from: 1, through: 1500, by: 7).allSatisfy { asked in stride(from: 1, through: 3200, by: 13).allSatisfy { ArtworkLimits.isReusable($0, for: asked) == (ArtworkLimits.reusableSize([$0], for: asked) != nil) } }, true, "a decode in progress is shared by a rule other than the one for a cached copy")
 
 expect(ArtworkLimits.keepsPickedCover(width: 1400, height: 1400, bytes: 500_000), true, "a 1400x1400 picked cover is saved as it is")
 expect(ArtworkLimits.keepsPickedCover(width: 2048, height: 1536, bytes: 2 * mb), true, "a picked cover of exactly the saved size is saved as it is")

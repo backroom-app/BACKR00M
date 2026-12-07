@@ -248,8 +248,12 @@ extension ArtworkLimits {
 
     static let largestReuse = 2
 
+    static func isReusable(_ size: Int, for pixels: Int) -> Bool {
+        size >= pixels && size <= pixels * largestReuse
+    }
+
     static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int? {
-        cached.filter { $0 >= pixels && $0 <= pixels * largestReuse }.min()
+        cached.filter { isReusable($0, for: pixels) }.min()
     }
 
     static let pickedCoverSide = 2048
