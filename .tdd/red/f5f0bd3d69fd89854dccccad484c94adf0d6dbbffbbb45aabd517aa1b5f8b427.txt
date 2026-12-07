@@ -1,0 +1,7 @@
+test: scripts/tests/artist-albums.test.sh
+time: 2026-12-07T11:26:07Z
+head: b7e281c089df725aee6932bcc3b5f2ba52dcf79f
+exit: 1
+failure:
+FAIL the artist albums test does not build:
+<unknown>:0: error: error opening input file '/home/user/BACKR00M/.claude/worktrees/wf_b5745def-23e-5/AppleMusicReplica/Backend/Search/ArtistAlbumIndex.swift' (No such file or directory)

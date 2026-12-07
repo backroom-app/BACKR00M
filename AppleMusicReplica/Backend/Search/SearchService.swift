@@ -409,7 +409,7 @@ final class SearchService: ObservableObject {
                 return .noParsedPage
             }
             group.addTask { .songs(await Self.settle { try await provider.artistSongs(artistID) }) }
-            group.addTask { .albums(await Self.settle { try await provider.artistAlbums(artistID) }) }
+            group.addTask { .albums(await Self.settle { OnlineAlbum.editions(try await provider.artistAlbums(artistID)) }) }
             group.addTask { .videos(await Self.settle { try await provider.artistVideos(artistID) }) }
             for await part in group {
                 switch part {
@@ -418,7 +418,7 @@ final class SearchService: ObservableObject {
                     landedParts += 1
                     publishPart("songs")
                 case .albums(.success(let value)):
-                    content.albums = OnlineAlbum.editions(value)
+                    content.albums = value
                     landedParts += 1
                     publishPart("albums")
                 case .videos(.success(let value)):
