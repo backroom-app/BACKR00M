@@ -9,6 +9,7 @@ let mb = 1024 * 1024
 expect(ArtworkLimits.motionBytes >= 40 * mb, true, "a minute-long 1200-pixel motion cover still downloads")
 expect(ArtworkLimits.motionBytes <= 128 * mb, true, "a motion cover download stops by 128 MB")
 expect(ArtworkLimits.motionBytes > ArtworkLimits.stillBytes, true, "a motion cover may be bigger than a still cover")
+expect((2...8).contains(ArtworkLimits.coverFetchesAtOnce), true, "a few Library covers download at a time, never all at once")
 expect(ArtworkLimits.playlistBytes >= 256 * 1024, true, "a playlist of 500 pieces still downloads")
 expect(ArtworkLimits.playlistBytes <= 2 * mb, true, "a playlist download stops by 2 MB")
 
