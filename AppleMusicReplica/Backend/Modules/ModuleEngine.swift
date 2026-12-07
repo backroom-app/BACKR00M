@@ -352,9 +352,22 @@ final class ModuleEngine {
         ModuleOrigin.hex(SHA256.hash(data: Data(sourceURL.absoluteString.utf8)))
     }
 
+    func discard(_ module: Prepared) {
+        module.runtime.stop()
+    }
+
     func prepare(script rawScript: String, sourceURL: URL) throws -> Prepared {
-        let code = Self.unwrapModuleScript(rawScript)
         let namespace = ModuleRuntime()
+        do {
+            return try evaluate(script: rawScript, sourceURL: sourceURL, in: namespace)
+        } catch {
+            namespace.stop()
+            throw error
+        }
+    }
+
+    private func evaluate(script rawScript: String, sourceURL: URL, in namespace: ModuleRuntime) throws -> Prepared {
+        let code = Self.unwrapModuleScript(rawScript)
         let context = makeContext(namespace: namespace)
         let wrapper = """
         (function () {
