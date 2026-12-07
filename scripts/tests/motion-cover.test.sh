@@ -83,6 +83,10 @@ need "$shared" 'saving.withLock' "the running motion cover downloads are not kep
 need "$shared" 'await localizeVideo(remote, aspect: aspect, name: name)' "the shared motion cover download does not save the cover"
 need "$resolved" 'await Self.sharedSave(remote, aspect: aspect, name: name)' "the lock screen and Now Playing download the same motion cover twice at once"
 [[ $(grep -c 'localizeVideo(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover is saved outside sharedSave, so two callers can download the same cover at once"; fail=1 }
+checked=$(body checkedMotion $motion)
+need "$checked" 'let found = await check.value' "a second lookup of an old motion cover being checked gets nothing instead of waiting for the check"
+need "$checked" 'running[name] = check' "a running motion cover check is not shared with a second lookup"
+never "$checked" '.inserted }) else { return nil }' "a second lookup of an old motion cover being checked gets nothing instead of waiting for the check"
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1

@@ -1,0 +1,6 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T11:08:19Z
+head: 03a81e60bec24f61c8edfe23e9de0246680c17a4
+exit: 1
+failure:
+FAIL the same old motion cover can be checked twice at once
