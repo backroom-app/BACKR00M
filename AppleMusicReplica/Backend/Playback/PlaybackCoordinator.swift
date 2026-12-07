@@ -102,7 +102,9 @@ final class PlaybackCoordinator: ObservableObject {
 
     private var avPlayer: AVPlayer?
     private let deadLinks = DeadLinkRecovery()
-    private var pausedByUser = false
+    private var pausedByUser = false {
+        didSet { if pausedByUser, !oldValue, bufferingItem != nil { pumpCache() } }
+    }
     private var avEndObserver: AnyCancellable?
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
@@ -634,7 +636,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private var waitingForStreamBuffer: Bool {
-        guard let item = bufferingItem, item === currentPlayerItem else { return false }
+        guard !pausedByUser, let item = bufferingItem, item === currentPlayerItem else { return false }
         return item.status != .failed
     }
 
