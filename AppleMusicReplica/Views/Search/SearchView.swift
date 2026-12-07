@@ -51,8 +51,7 @@ struct SearchView: View {
     @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     @ObservedObject private var catalog = SearchService.shared
-    @State private var songHits: [MediaItem] = []
-    @State private var albumHits: [LocalAlbum] = []
+    @State private var libraryHits: [LocalSearchIndex.Hit] = []
     @State private var moduleSections: [ModuleSearchSection] = SearchSession.moduleSections
     @State private var moduleSearching = false
     @State private var playbackError: String?
@@ -265,10 +264,7 @@ struct SearchView: View {
     }
 
     private func apply(_ text: String) {
-        // Local is instant and synchronous.
-        let hits = index.search(text)
-        albumHits = hits.albums
-        songHits = hits.songs
+        if scope == .library { libraryHits = index.ranked(text) }
 
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -529,6 +525,7 @@ struct SearchView: View {
             switchingScope = false
             if pickedScope != scope {
                 shownPhase = .bar
+                if pickedScope == .library { libraryHits = index.ranked(query) }
                 scope = pickedScope
             }
             morph(toward: glassPhase, using: SearchGlassModel.scopeGrow)
@@ -812,7 +809,7 @@ struct SearchView: View {
     private var resultRowCount: Int {
         switch scope {
         case .library:
-            return albumHits.count + songHits.count
+            return libraryHits.count
         case .appleMusic:
             return catalog.suggestions.count + catalog.rows.count
                 + moduleSections.reduce(0) { $0 + $1.hits.count }
@@ -1208,7 +1205,7 @@ struct SearchView: View {
     @ViewBuilder
     private var librarySections: some View {
         Section {
-            ForEach(LocalSearchIndex.combined(query, songs: songHits, albums: albumHits)) { hit in
+            ForEach(libraryHits) { hit in
                 switch hit {
                 case .album(let album): libraryAlbumRow(album)
                 case .song(let song): librarySongRow(song)
