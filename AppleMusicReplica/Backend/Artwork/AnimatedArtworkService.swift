@@ -300,24 +300,20 @@ final class AnimatedArtworkService {
 
 
     private static func videoURL(in value: Any) -> URL? {
-        if let string = value as? String, string.hasPrefix("http") {
-            return URL(string: string)
-        }
-        var candidates: [String] = []
+        var candidates: [URL] = []
         func walk(_ value: Any) {
             if let dict = value as? [String: Any] {
                 for (_, child) in dict { walk(child) }
             } else if let array = value as? [Any] {
                 for child in array { walk(child) }
-            } else if let string = value as? String, string.hasPrefix("http") {
-                candidates.append(string)
+            } else if let string = value as? String, let url = URL(string: string), ArtworkLimits.isMotionAddress(url) {
+                candidates.append(url)
             }
         }
         walk(value)
-        if let direct = candidates.first(where: {
-            $0.contains(".mp4") || $0.contains(".mov")
-        }) { return URL(string: direct) }
-        return candidates.first.flatMap { URL(string: $0) }
+        return candidates.first {
+            $0.absoluteString.contains(".mp4") || $0.absoluteString.contains(".mov")
+        } ?? candidates.first
     }
 
     private struct Variant {
@@ -377,6 +373,7 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> Data? {
+        guard ArtworkLimits.isMotionAddress(remote) else { return nil }
         guard remote.absoluteString.lowercased().contains(".m3u8") else {
             return await fetch(remote, limit: ArtworkLimits.motionBytes)
         }
