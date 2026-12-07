@@ -3,6 +3,7 @@ import SwiftUI
 struct QueueFileRows: View {
     @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var duplicates = DuplicateLibrary.shared
+    private let state = LibraryState.shared
     @State private var missingTracks: [MediaItem] = []
     @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
     @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
@@ -58,19 +59,12 @@ struct QueueFileRows: View {
         } message: {
             Text(databaseMessage ?? "")
         }
-        .task {
+        .task(id: state.refreshes) {
             if !library.isScanning {
                 missingTracks = DatabaseStore.missingTracks()
             }
             archivedFiles = LibraryScanner.listArchivedFiles()
             artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
-        }
-        .onChange(of: library.isScanning) { _, scanning in
-            if !scanning {
-                missingTracks = DatabaseStore.missingTracks()
-                archivedFiles = LibraryScanner.listArchivedFiles()
-                artworkAlbums = ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
-            }
         }
     }
 
