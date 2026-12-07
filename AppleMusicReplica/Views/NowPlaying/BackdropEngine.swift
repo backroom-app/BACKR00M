@@ -137,11 +137,15 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         let w = 32, h = 32
         var buf = [UInt8](repeating: 0, count: w * h * 4)
         let cs = CGColorSpaceCreateDeviceRGB()
-        guard let ctx = CGContext(data: &buf, width: w, height: h, bitsPerComponent: 8,
-                                  bytesPerRow: w * 4, space: cs,
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return 0 }
-        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let drawn = buf.withUnsafeMutableBytes { bytes -> Bool in
+            guard let ctx = CGContext(data: bytes.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: cs,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return 0 }
         var top: Float = 0, bot: Float = 0
         for y in 0..<h {
             for x in 0..<w {
