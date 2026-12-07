@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 script=scripts/sign-install.sh
-choice=$(awk '/^if \[ "\$\{AMR_OPTIMIZE:-0\}" = "1" \]; then$/ { on = 1 } on { print } on && /^fi$/ { exit }' $script)
+choice=$(awk 'index($0, "if [ \"${AMR_OPTIMIZE:-0}\" = \"1\" ]; then") == 1 { on = 1 } on { print } on && $0 == "fi" { exit }' $script)
 [[ -n $choice ]] || { echo "FAIL sign-install.sh no longer picks its build folder from AMR_OPTIMIZE"; exit 1 }
 fail=0
 folder() {
