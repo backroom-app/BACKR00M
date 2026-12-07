@@ -35,7 +35,9 @@ struct PlayHistoryList {
         guard !isLoaded else { return false }
         var next = stored
         var changed = false
-        for change in held where Self.apply(change, to: &next, limit: limit) { changed = true }
+        for change in held {
+            if Self.apply(change, to: &next, limit: limit) { changed = true }
+        }
         entries = next
         held = []
         isLoaded = true
