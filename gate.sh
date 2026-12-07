@@ -89,6 +89,7 @@ scripts/tests/haiku-relay.test.sh || exit 1
 scripts/tests/icon-lab-receive.test.sh || exit 1
 scripts/tests/ota-serve.test.sh || exit 1
 scripts/tests/edge-functions.test.sh || exit 1
+scripts/tests/function-deploy.test.sh || exit 1
 scripts/tests/module-origin.test.sh || exit 1
 scripts/tests/module-settings.test.sh || exit 1
 scripts/tests/module-settings-sealed.test.sh || exit 1

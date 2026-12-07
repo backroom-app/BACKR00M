@@ -5,6 +5,7 @@ import {
   BUNDLE_ID,
   bundleId,
   features,
+  LANTERN_PUBLIC_KEY,
   passKey,
   passPayload,
   PLACEHOLDER_PUBLIC_KEY,
@@ -12,6 +13,7 @@ import {
   PRODUCTS,
   readCapped,
   signPass,
+  validNonce,
 } from "./lantern.ts";
 
 const PKCS8_PREFIX = "302e020100300506032b657004220420";
@@ -61,6 +63,37 @@ Deno.test("the server rebuilds the shared test pass byte for byte", async () => 
     now: fixture.iat * 1000,
   })!;
   equal(await signPass(pro, key), fixture.token, "pro with a long paid period signs the same pass");
+});
+
+Deno.test("a nonce is signed last; without one the shared test pass is unchanged", async () => {
+  const secret = b64(hexBytes(PKCS8_PREFIX + fixture.test_seed_hex));
+  const key = await loaded(secret, fixture.public_key);
+  const n = "AAECAwQFBgcICQoLDA0ODw";
+  const payload = passPayload({ sub: fixture.user, dev: fixture.device, tier: "lifetime", until: null, now: fixture.iat * 1000, n });
+  if (!payload) throw new Error("no payload with a nonce");
+  const token = await signPass(payload, key);
+  const text = new TextDecoder().decode(unb64url(token.split(".")[0]));
+  equal(text, `${fixture.payload_json.slice(0, -1)},"n":"${n}"}`, "payload bytes with n");
+  const plain = passPayload({ sub: fixture.user, dev: fixture.device, tier: "lifetime", until: null, now: fixture.iat * 1000 })!;
+  equal(Object.hasOwn(plain, "n"), false, "no n field without a nonce");
+  equal(await signPass(plain, key), fixture.token, "no nonce: the shared test pass byte for byte");
+  equal(await signPass({ ...plain, n: undefined }, key), fixture.token, "an undefined nonce is left out");
+  for (const bad of ["", "a".repeat(15), "a".repeat(44), "abcdefgh+ijklmnop", "a".repeat(21) + "="]) {
+    equal(passPayload({ sub: USER, dev: DEV, tier: "lifetime", until: null, now: NOW, n: bad }), null, `bad nonce ${bad}`);
+  }
+  equal(validNonce("a".repeat(16)) && validNonce("a".repeat(43)) && validNonce("AAECAwQFBgcICQoLDA0ODw"), true, "good nonces");
+  equal(validNonce("a".repeat(15)) || validNonce("a".repeat(44)) || validNonce(16) || validNonce(null), false, "bad nonces");
+});
+
+Deno.test("sandbox time gets no grace days; paid time keeps them", () => {
+  const until = new Date(NOW + 2 * 86400_000).toISOString();
+  const t = NOW / 1000;
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until, now: NOW, sandbox: true })!.exp, t + 2 * 86400, "sandbox end");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until, now: NOW, sandbox: false })!.exp, t + 5 * 86400, "paid end + 3 days");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until, now: NOW })!.exp, t + 5 * 86400, "no flag: paid");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until: new Date(NOW - 1000).toISOString(), now: NOW, sandbox: true }), null, "sandbox over");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until: new Date(NOW - 1000).toISOString(), now: NOW })!.exp, t - 1 + 3 * 86400, "paid grace");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "lifetime", until: null, now: NOW, sandbox: true })!.exp, t + 7 * 86400, "lifetime ignores the flag");
 });
 
 Deno.test("a signed pass verifies with the public key and fails once touched", async () => {
@@ -136,7 +169,7 @@ Deno.test("python's cryptography library accepts the pass and refuses a touched 
 Deno.test("the signing key is refused when missing, the placeholder, malformed or not the published pair", async () => {
   const pair = await keyPair();
   const other = await keyPair();
-  const problem = async (secret: string | undefined, publicKey: string | null) => {
+  const problem = async (secret: string | undefined, publicKey: string) => {
     const result = await passKey(secret, publicKey);
     if ("key" in result) throw new Error("accepted a bad key");
     if (pair.secret && result.problem.includes(pair.secret)) throw new Error("problem echoes the secret");
@@ -144,7 +177,6 @@ Deno.test("the signing key is refused when missing, the placeholder, malformed o
   };
   await problem(undefined, pair.publicKey);
   await problem("", pair.publicKey);
-  await problem(pair.secret, null);
   await problem(pair.secret, PLACEHOLDER_PUBLIC_KEY);
   await problem(pair.secret, "AAAA");
   await problem(pair.secret, other.publicKey);
@@ -152,6 +184,16 @@ Deno.test("the signing key is refused when missing, the placeholder, malformed o
   await problem(b64(new Uint8Array(48)), pair.publicKey);
   await problem(pair.secret.slice(0, 40), pair.publicKey);
   await loaded(` ${pair.secret}\n`, `${pair.publicKey}\n`);
+});
+
+Deno.test("the published public key is part of the code, so every deploy carries it", async () => {
+  equal(/^[A-Za-z0-9+/]{43}=$/.test(LANTERN_PUBLIC_KEY), true, "lantern-pub.ts holds one 32-byte base64 key");
+  const pair = await keyPair();
+  const result = await passKey(pair.secret, LANTERN_PUBLIC_KEY);
+  equal("key" in result, false, "a secret that is not the published pair is refused");
+  if (!("key" in result) && LANTERN_PUBLIC_KEY === PLACEHOLDER_PUBLIC_KEY) {
+    equal(result.problem.includes("placeholder"), true, "the placeholder is named, not a missing file");
+  }
 });
 
 Deno.test("pass lifetimes: pro stops three days after the paid period, lifetime runs a week", () => {

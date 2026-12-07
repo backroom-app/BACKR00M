@@ -1,6 +1,6 @@
 import { cors, json } from "../_shared/r2.ts";
 import { transactionInfo, verifyAppleJWS } from "../_shared/apple.ts";
-import { type PassDeps, parseObject, passAnswer, product, readCapped, validDevice } from "../_shared/lantern.ts";
+import { type PassDeps, parseObject, passAnswer, product, readCapped, validDevice, validNonce } from "../_shared/lantern.ts";
 
 export const MAX_BODY = 64 * 1024;
 
@@ -24,6 +24,7 @@ export async function handle(req: Request, deps: ClaimDeps): Promise<Response> {
   if (!body) return json({ error: "bad JSON" }, 400);
   if (typeof body.jws !== "string" || body.jws === "") return json({ error: "jws required" }, 400);
   if (body.dev !== undefined && !validDevice(body.dev)) return json({ error: "dev must be 64 lowercase hex characters" }, 400);
+  if (body.n !== undefined && !validNonce(body.n)) return json({ error: "bad n" }, 400);
 
   const checked = await verifyAppleJWS(body.jws, { roots: await deps.roots(), now: deps.now() });
   if (!checked.ok) {
@@ -63,5 +64,5 @@ export async function handle(req: Request, deps: ClaimDeps): Promise<Response> {
     return json({ error: "could not record" }, 500);
   }
   if (body.dev === undefined) return json({ claimed: true });
-  return passAnswer(deps, user, body.dev as string, true);
+  return passAnswer(deps, user, body.dev as string, { recentAskIsKnown: true, n: body.n });
 }
