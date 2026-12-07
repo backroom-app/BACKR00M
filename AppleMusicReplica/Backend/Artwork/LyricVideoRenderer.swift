@@ -215,12 +215,12 @@ enum LyricVideoRenderer {
         guard case .cover(let url) = background, let url else { return nil }
         var request = URLRequest(url: SearchHTTP.artworkSized(url.absoluteString, to: 1400) ?? url)
         request.timeoutInterval = 15
-        guard let (data, _) = try? await URLSession.shared.data(for: request) else {
+        guard let data = await ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes) else {
             ArtworkDiary.note("cover fetch FAILED \(url.absoluteString.suffix(48))")
             return nil
         }
         ArtworkDiary.note("cover fetch ok \(data.count) bytes")
-        return UIImage(data: data)?.cgImage
+        return ImageStore.decode(data, maxPixel: ArtworkLimits.lockScreenPixels)?.cgImage
     }
 
     nonisolated static func timeline(_ lyrics: Lyrics) -> [(time: TimeInterval, text: String, translation: String?)] {
@@ -704,7 +704,7 @@ private extension LyricVideoRenderer.Background {
 
     func coverImage() -> CGImage? {
         guard case .cover(let url) = self, let url, url.isFileURL else { return nil }
-        return UIImage(contentsOfFile: url.path)?.cgImage
+        return ImageStore.decodeFile(atPath: url.path, maxPixel: ArtworkLimits.lockScreenPixels)?.cgImage
     }
 }
 
