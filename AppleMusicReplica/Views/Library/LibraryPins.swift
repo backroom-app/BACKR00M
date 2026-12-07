@@ -107,7 +107,7 @@ struct ArtistMenu: View {
     private let state = LibraryState.shared
 
     var body: some View {
-        let songs = LibraryListsMemo.shared.libraryTracks(state).filter { $0.libraryArtist == name }
+        let songs = LibraryListsMemo.shared.artistLookup(state).songs(named: name)
         let pin = LibraryPin(kind: .artist, key: name)
         Group {
             Button { StartPlayback.album(songs, shuffled: false) } label: { Label("Play", systemImage: "play.fill") }

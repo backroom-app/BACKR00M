@@ -22,6 +22,7 @@ scripts/tests/tap-zone.test.sh || exit 1
 scripts/artist-photo-one-path.sh || exit 1
 scripts/tests/artist-photo-one-path.test.sh || exit 1
 scripts/tests/artist-photo.test.sh || exit 1
+scripts/tests/artist-index.test.sh || exit 1
 scripts/artist-credit-one-splitter.sh || exit 1
 scripts/action-pill-one-path.sh || exit 1
 scripts/delete-all-floating.sh || exit 1
@@ -79,6 +80,7 @@ scripts/tests/lyric-late.test.sh || exit 1
 scripts/tests/dead-link.test.sh || exit 1
 scripts/tests/saved-match.test.sh || exit 1
 scripts/tests/catalog-identity.test.sh || exit 1
+scripts/tests/album-versions-index.test.sh || exit 1
 scripts/tests/social-friends.test.sh || exit 1
 node --test supabase/workers/weekly-recap/index.test.mjs >/dev/null || exit 1
 scripts/tests/supabase-rules.test.sh || exit 1

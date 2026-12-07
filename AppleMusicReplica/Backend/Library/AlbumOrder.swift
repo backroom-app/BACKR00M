@@ -1,4 +1,6 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
 import Foundation
 
 enum AlbumSort: String, CaseIterable, Identifiable {
@@ -124,6 +126,7 @@ enum AlbumOrder {
 
     static func arrange<T>(_ recent: [T], sort: AlbumSort, flipped: Bool = false, saved: [String],
                            resolve: (String) -> String = { $0 }, keys: (T) -> AlbumSortKeys) -> [T] {
+        if sort == .recentlyAdded { return flipped ? recent.reversed() : recent }
         let keyed = recent.map { (item: $0, key: keys($0)) }
         let before = titleBefore
         func ordered(_ l: String, _ r: String) -> Bool { flipped ? before(r, l) : before(l, r) }

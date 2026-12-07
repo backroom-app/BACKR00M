@@ -1,0 +1,45 @@
+test: scripts/tests/artist-index.test.sh
+time: 2026-12-07T12:29:53Z
+head: c8f76e7daa4e07607d7d8ef834a375d10da5506c
+exit: 1
+failure:
+
+scripts/tests/artist-index/main.swift:63:18: error: cannot find 'ArtistSongIndex' in scope
+61 | ]
+62 | let fixedIndex = indexed(fixed)
+63 | let fixedNamed = ArtistSongIndex.positions(of: fixed.map(\.libraryArtist))
+   |                  `- error: cannot find 'ArtistSongIndex' in scope
+64 | check(fixedIndex.songs(by: "Kanye West", primary: primary("Kanye West")) == [0, 2], "Kanye's own and lower-case songs")
+65 | check(fixedIndex.songs(by: "Playboi Carti", primary: primary("Playboi Carti")) == [1], "album artist decides the library artist")
+
+scripts/tests/artist-index/main.swift:76:17: error: cannot find 'ArtistSongIndex' in scope
+74 |     }
+75 |     let index = indexed(tracks)
+76 |     let named = ArtistSongIndex.positions(of: tracks.map(\.libraryArtist))
+   |                 `- error: cannot find 'ArtistSongIndex' in scope
+77 |     for artist in names + tracks.map(\.libraryArtist) {
+78 |         let matcher = OldMatcher(artist)
+
+scripts/tests/artist-index/main.swift:89:34: error: cannot infer key path type from context; consider explicitly specifying a root type
+87 |     var counts: [String: Int] = [:]
+88 |     for track in tracks { counts[track.libraryArtist, default: 0] += 1 }
+89 |     if counts != named.mapValues(\.count) { check(false, "round \(round): artist counts differ") }
+   |                                  `- error: cannot infer key path type from context; consider explicitly specifying a root type
+90 | }
+91 | 
+
+scripts/tests/artist-index/main.swift:39:5: error: cannot find 'ArtistSongIndex' in scope
+37 | 
+38 | func indexed(_ tracks: [Track]) -> ArtistSongIndex {
+39 |     ArtistSongIndex(tracks.map {
+   |     `- error: cannot find 'ArtistSongIndex' in scope
+40 |         ArtistSongIndex.Song(libraryArtist: $0.libraryArtist, artistName: $0.artistName, albumArtistName: $0.albumArtistName)
+41 |     })
+
+scripts/tests/artist-index/main.swift:40:9: error: cannot find 'ArtistSongIndex' in scope
+38 | func indexed(_ tracks: [Track]) -> ArtistSongIndex {
+39 |     ArtistSongIndex(tracks.map {
+40 |         ArtistSongIndex.Song(libraryArtist: $0.libraryArtist, artistName: $0.artistName, albumArtistName: $0.albumArtistName)
+   |         `- error: cannot find 'ArtistSongIndex' in scope
+41 |     })
+42 | }

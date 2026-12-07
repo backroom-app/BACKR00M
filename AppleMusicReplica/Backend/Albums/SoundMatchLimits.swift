@@ -18,4 +18,17 @@ enum SoundMatchLimits {
     static func shouldTry(after tries: Int) -> Bool {
         tries < mostTries
     }
+
+    static func lengthsTooFarApart(_ a: Double, _ b: Double) -> Bool {
+        guard a.isFinite, b.isFinite else { return false }
+        return abs(a - b) > 3
+    }
+
+    static func rewritten(_ paths: [String], now: [String: TimeInterval],
+                          saved: (String) -> TimeInterval?) -> [String] {
+        paths.filter { path in
+            guard let before = saved(path) else { return false }
+            return before != (now[path] ?? 0)
+        }
+    }
 }
