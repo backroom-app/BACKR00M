@@ -1,0 +1,25 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:52:05Z
+head: cdd9957cdf98bbd6dee7ffa3ca7e78c8ae9bea05
+exit: 1
+failure:
+FAIL a motion cover read is not capped at what the cover has left, or one that times out, is cancelled or gets a 4xx page is refused for a week
+FAIL a motion cover read does not count against the cover's total
+FAIL an empty motion cover answer is refused for a week
+FAIL a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page
+FAIL a motion cover read cancelled before it starts is refused for a week
+FAIL a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page
+FAIL a motion cover save cancelled at its time limit is refused for a week, or one refused for its size or address is remembered like a network miss
+FAIL a second download of the same motion cover starts while the first one runs
+FAIL a running motion cover download is not shared with a second caller
+FAIL a caller that joins a running motion cover save is not counted, so the first caller's time limit cancels the save under it and the second caller records a week-long refusal
+FAIL a motion cover save that ran past one caller's time limit is cancelled while another caller still waits on it (that caller records a week-long refusal), or one no caller waits on keeps downloading
+FAIL a motion cover save is cancelled at one caller's time limit while another caller still waits on it
+FAIL a motion cover piece that stalls until the time limit is refused for a week instead of tried again in 15 minutes: got refused, expected failed
+FAIL a motion cover host that never answers within the time limit is refused for a week: got refused, expected failed
+FAIL a motion cover download cancelled halfway is refused for a week: got refused, expected failed
+FAIL a motion cover download cancelled before any answer is refused for a week: got refused, expected failed
+FAIL a 429 from the motion cover host is refused for a week: got refused, expected failed
+FAIL an expired motion cover address (403) is refused for a week: got refused, expected failed
+FAIL a 404 from the motion cover host is refused for a week: got refused, expected failed
+FAIL a motion cover read that ends with no answer is refused for a week: got refused, expected failed

@@ -28,8 +28,14 @@ calls=$(print -r -- "$movie" | grep -c 'fetch(')
 counted=$(print -r -- "$movie" | grep -c 'reads: &reads')
 [[ $calls -ge 4 && $calls -eq $counted ]] || { print -r -- "FAIL a motion cover's playlist or piece is read outside the cover's total"; fail=1 }
 fetch=$(body fetch $motion)
-need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist))' "a motion cover read is not capped at what the cover has left"
-need "$fetch" 'reads.took(data.count)' "a motion cover read does not count against the cover's total"
+need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)' "a motion cover read is not capped at what the cover has left, or one that times out, is cancelled or gets a 4xx page is refused for a week"
+need "$fetch" 'guard reads.took(data.count) else { return .refused }' "a motion cover read does not count against the cover's total"
+need "$fetch" 'guard !data.isEmpty else { return .failed }' "an empty motion cover answer is refused for a week"
+download=$app/Backend/Artwork/ArtworkDownload.swift
+outcome=$(body outcome $download)
+need "$outcome" 'var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
+need "$outcome" 'guard !Task.isCancelled else { return intake.finish(failed: true, cancelled: true) }' "a motion cover read cancelled before it starts is refused for a week"
+need "$outcome" 'let reader = Reader(intake)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
 need "$(body pieces $motion)" 'files.count <= ArtworkLimits.motionPieces' "a motion cover's media playlist may list any number of files"
 never "$(cat $motion)" 'maxMovieFiles' "AnimatedArtworkService keeps its own piece limit next to ArtworkLimits"
 track=$(body hasVideoTrack $motion)
@@ -56,7 +62,7 @@ need "$variants" 'if let best = withinCap.max(by: { $0.longEdge < $1.longEdge })
 never "$variants" 'codecs.min(' "a motion cover whose every variant is over the side limit is downloaded and then refused"
 need "$variants" 'return nil' "a motion cover whose every variant is over the side limit is downloaded and then refused"
 print -r -- "$localize" | grep -qE 'func localizeVideo\(.*\) async -> Saved \{' || { print -r -- "FAIL localizeVideo does not tell a refused motion cover from a failed download"; fail=1 }
-need "$localize" 'case .refused: return .refused' "a motion cover refused for its size or address is remembered like a network miss"
+need "$localize" 'case .refused: return Task.isCancelled ? .failed : .refused' "a motion cover save cancelled at its time limit is refused for a week, or one refused for its size or address is remembered like a network miss"
 print -r -- "$localize" | grep -A3 -F 'guard hasVideoTrack(scratch) else {' | grep -qF 'return .refused' || { print -r -- "FAIL a motion cover video refused for its pixel size or length is remembered like a network miss"; fail=1 }
 resolved=$(body resolvedMotion $motion)
 memo=$(print -r -- "$resolved" | grep -nF 'if await recentlyMissed(misses) { return nil }' | head -1 | cut -d: -f1)
@@ -77,8 +83,9 @@ need "$missed" 'ArtworkLimits.motionMissSeconds' "a missing motion cover is reme
 need "$missed" 'await refusals.restore(key)' "a refusal saved in an earlier launch is not read back"
 need "$(cat $motion)" 'isFresh: { _, age in age < ArtworkLimits.motionRefusalSeconds }' "a motion cover refused for its size is remembered for no set time"
 shared=$(body sharedSave $motion)
-need "$shared" 'if let job = running[name] { return job }' "a second download of the same motion cover starts while the first one runs"
-need "$shared" 'running[name] = job' "a running motion cover download is not shared with a second caller"
+need "$shared" 'if let shared = running[name] {' "a second download of the same motion cover starts while the first one runs"
+need "$shared" 'running[name] = SaveJob(job: job, waiting: 1)' "a running motion cover download is not shared with a second caller"
+need "$shared" 'running[name]?.waiting += 1' "a caller that joins a running motion cover save is not counted, so the first caller's time limit cancels the save under it and the second caller records a week-long refusal"
 need "$shared" 'saving.withLock' "the running motion cover downloads are not kept in Locked"
 need "$shared" 'await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly)' "the shared motion cover download does not save the cover"
 need "$resolved" 'await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly)' "the lock screen and Now Playing download the same motion cover twice at once"
@@ -98,7 +105,8 @@ need "$asking" 'try? await Work.deadline(.seconds(ArtworkLimits.motionCallSecond
 need "$asking" '"getAnimatedArtwork"' "the module call with a time limit does not ask for the motion cover"
 [[ $(grep -c '"getAnimatedArtwork"' $motion) -eq 1 ]] || { print -r -- "FAIL the module is asked for a motion cover outside askModule, with no time limit"; fail=1 }
 need "$shared" 'await Work.value(of: job, within: .seconds(ArtworkLimits.motionSaveSeconds))' "a motion cover host that never finishes keeps the lock-screen prepare busy for the whole session"
-print -r -- "$shared" | grep -A2 -F 'guard let saved else {' | grep -qF 'job.cancel()' || { print -r -- "FAIL a motion cover save that ran past its time limit keeps downloading, and later callers wait on it again"; fail=1 }
+print -r -- "$shared" | grep -A2 -F 'guard let saved else {' | grep -qF 'if alone { job.cancel() }' || { print -r -- "FAIL a motion cover save that ran past one caller's time limit is cancelled while another caller still waits on it (that caller records a week-long refusal), or one no caller waits on keeps downloading"; fail=1 }
+need "$shared" 'guard shared.waiting > 1 else {' "a motion cover save is cancelled at one caller's time limit while another caller still waits on it"
 need "$fetch" 'request.allowsConstrainedNetworkAccess = false' "a motion cover downloads in Low Data Mode"
 need "$fetch" 'request.allowsExpensiveNetworkAccess = !reads.wifiOnly' "a motion cover downloads over cellular when Only preload on Wi-Fi is on"
 need "$movie" 'var reads = ArtworkLimits.MotionReads(wifiOnly: wifiOnly)' "a motion cover's reads do not know whether Only preload on Wi-Fi is on"
