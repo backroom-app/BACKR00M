@@ -29,9 +29,14 @@ serverIDs=$(grep -oE '"backroom\.lantern\.[A-Za-z0-9_.]+"' $shared/lantern.ts 2>
 testSeed=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["test_seed_hex"])' scripts/tests/lantern/server-token.json 2>/dev/null)
 [[ $testSeed =~ '^[0-9a-f]{64}$' ]] || { echo "FAIL the shared test key could not be read"; fail=1 }
 testKey=$(python3 -c 'import base64, sys; print(base64.b64encode(bytes.fromhex("302e020100300506032b657004220420" + sys.argv[1])).decode())' "$testSeed" 2>/dev/null)
+testPub=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["public_key"])' scripts/tests/lantern/server-token.json 2>/dev/null)
+placeholder=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 leaks() { python3 scripts/lantern-key-leaks.py $1 "$testSeed" ${appKey:+"$appKey"} ${serverKey:+"$serverKey"} }
 found=$(leaks .) || { echo "FAIL the key scan did not run"; fail=1 }
 [[ -z $found ]] || { echo "FAIL private key material is committed:"; print -r -- "$found"; fail=1 }
+otherPub=$(python3 -c 'import base64, os; print(base64.b64encode(os.urandom(32)).decode())')
+found=$(LANTERN_KEY_SCAN_PUB=$otherPub leaks .) || { echo "FAIL the key scan did not run with a live public key"; fail=1 }
+[[ -z $found ]] || { echo "FAIL with a live public key, the repo is reported:"; print -r -- "$found"; fail=1 }
 
 probe=$tmpdir/probe
 git init -q $probe
@@ -57,22 +62,28 @@ for planted in '-----BEGIN PRIV''ATE KEY-----' '-----BEGIN OPENSSH PRIV''ATE KEY
   [[ -n $(leaks $probe) ]] || { echo "FAIL not caught as key material: $planted"; fail=1 }
   git -C $probe rm -qf planted.txt
 done
-for form in binary hex hex-spaced hex-bytes seed seed-url jwk jwk-lines wrapped wrapped-url der-file key-file secret-env; do
+for form in binary hex hex-spaced hex-bytes hex-bytes-upper seed seed-url seed-env seed-env-url jwk jwk-lines wrapped wrapped-url der-file key-file secret-env; do
   file=$(python3 - $probe $form <<'EOF'
-import base64, json, os, sys
+import base64, json, os, re, sys
 probe, form = sys.argv[1:]
+url = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+mixed = lambda t: len(set(t)) >= 20 and all(re.search(c, t) for c in ("[0-9]", "[A-Z]", "[a-z]"))
 seed = os.urandom(32)
+while not (mixed(base64.b64encode(seed).decode()) and mixed(url(seed))):
+    seed = os.urandom(32)
 der = bytes.fromhex("302e020100300506032b657004220420") + seed
 b64 = base64.b64encode(der).decode()
-url = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
 jwk = {"kty": "OKP", "crv": "Ed25519", "d": url(seed), "x": url(os.urandom(32))}
 name, body = {
     "binary": ("blob.bin", der),
     "hex": ("planted.txt", der.hex()),
     "hex-spaced": ("planted.txt", "\n".join(" ".join(f"{b:02X}" for b in der[i:i + 16]) for i in range(0, 48, 16))),
     "hex-bytes": ("planted.swift", "let k: [UInt8] = [" + ", ".join(f"0x{b:02x}" for b in der) + "]"),
+    "hex-bytes-upper": ("planted.swift", "let k: [UInt8] = [" + ", ".join(f"0X{b:02X}" for b in der) + "]"),
     "seed": ("planted.txt", f'signing_seed = "{base64.b64encode(seed).decode()}"'),
     "seed-url": ("planted.yml", f"private: {url(seed)}"),
+    "seed-env": ("planted.env", f"LANTERN_SEED={base64.b64encode(seed).decode()}"),
+    "seed-env-url": ("planted.txt", f"private_key={url(seed)}"),
     "jwk": ("planted.json", json.dumps(jwk, separators=(",", ":"))),
     "jwk-lines": ("planted.json", json.dumps(jwk, indent=2)),
     "wrapped": ("planted.txt", "\n".join(b64[i:i + 20] for i in range(0, 64, 20))),
@@ -88,6 +99,39 @@ EOF
   git -C $probe add -f $file
   [[ -n $(leaks $probe) ]] || { echo "FAIL not caught as key material: $form ($file)"; fail=1 }
   git -C $probe rm -qf $file
+done
+
+derived=$tmpdir/derived
+git init -q $derived
+mkdir -p $derived/$shared
+for form in name-above name-far neutral neutral-url neutral-hex swift-bytes decimal-bytes der-bytes-decimal; do
+  print -r -- "export const LANTERN_PUBLIC_KEY = \"$placeholder\";" > $derived/$shared/lantern-pub.ts
+  git -C $derived add $shared/lantern-pub.ts
+  file=$(python3 - $derived $form "$testSeed" <<'EOF'
+import base64, os, sys
+probe, form, seed_hex = sys.argv[1:]
+seed = bytes.fromhex(seed_hex)
+b64 = base64.b64encode(seed).decode()
+url = base64.urlsafe_b64encode(seed).decode().rstrip("=")
+name, body = {
+    "name-above": ("planted.yml", f'lantern_signing:\n  value: "{b64}"'),
+    "name-far": ("planted.env", f"SIGNING_KEY_FOR_THE_PASS_SERVER_PRODUCTION_VALUE={b64}"),
+    "neutral": ("planted.ts", f'export const K = "{b64}";'),
+    "neutral-url": ("planted.txt", f"k: {url}"),
+    "neutral-hex": ("planted.ts", f'const K = "{seed.hex()}";'),
+    "swift-bytes": ("Planted.swift", "let k: [UInt8] = [\n    " + ", ".join(f"0x{b:02x}" for b in seed) + ",\n]"),
+    "decimal-bytes": ("planted.py", "k = bytes([" + ", ".join(str(b) for b in seed) + "])"),
+    "der-bytes-decimal": ("planted.c", "unsigned char k[] = {" + ",".join(str(b) for b in bytes.fromhex("302e020100300506032b657004220420") + seed) + "};"),
+}[form]
+open(os.path.join(probe, name), "w").write(body + "\n")
+print(name)
+EOF
+)
+  git -C $derived add -f $file
+  [[ -z $(leaks $derived) ]] || { echo "FAIL with the placeholder in lantern-pub.ts, the test seed is reported: $form"; leaks $derived; fail=1 }
+  print -r -- "export const LANTERN_PUBLIC_KEY = \"$testPub\";" > $derived/$shared/lantern-pub.ts
+  [[ -n $(leaks $derived) ]] || { echo "FAIL not caught as the private half of lantern-pub.ts: $form ($file)"; fail=1 }
+  git -C $derived rm -qf $file
 done
 
 ssl=
