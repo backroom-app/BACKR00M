@@ -46,6 +46,12 @@ The 12 migrations `20261207120000` to `20261207121100`, on top of the five Dec 6
 
 The rules tests now run on a throwaway local Postgres in the gate (`scripts/supabase-rules.sh`; skipped when the machine has no Postgres).
 
+Later the same day:
+
+- **Profile card** (`20261207121200`). Signed-in users can read only the public card of other profiles (id, handle, name, avatar key, profile song, favorites), not school or sign-up time, and can change only handle, name, profile song and favorites. School is set only through `set_school` (once every 30 days), and a new member of a school sees only weeks that start after joining. New server functions are callable by nobody until a migration grants them (Postgres used to let anyone call a new function), and leftover sequence rights and grants with no row rule behind them are gone.
+- **Exposure guard.** `supabase/tests/no_data_exposure.sql` fails if any table loses row level security, anon gets any right, a grant has no row rule, a rule ignores the caller, a new SECURITY DEFINER function is callable by users without review, a server-only table becomes writable, or a profile column joins the public card. It also seeds a row in every table and checks a stranger sees none of them. 16 sample bad migrations each make it fail.
+- **Pro** (`20261207121300_lantern.sql`, see "Pro" below).
+
 ### Edge Functions and Worker
 
 - **sign-upload.** Accepts only the audio types in its list (an object-key lookup no longer matches `toString` and the like). It maps the database's quota and account-deletion refusals to 413 and 409.
@@ -102,6 +108,26 @@ The rules tests now run on a throwaway local Postgres in the gate (`scripts/supa
   - Song lengths from Create track rows pass the same range check as every other source.
   - Gated stream hosts match only googlevideo.com.
 
+### Pro (code name Lantern)
+
+Pro is decided on the server and proven to the phone with a signed pass, so editing a file, a setting or the clock cannot unlock it. The design is in the first commit messages (`git log c64a5fa8..ca8aa348`).
+
+- **Server truth.** `public.entitlements` is written only by the database itself, from Apple purchases (`apple_transactions`, one original purchase belongs to one account forever) and operator grants. Refunds and revocations take Pro away; lifetime survives a monthly plan ending; sandbox (TestFlight and App Review) purchases count for at most 7 days. Users can read only their own row and call none of the new functions.
+- **Apple.** `lantern-claim` checks the App Store's signed transaction against the pinned Apple Root CA G3 (fingerprint checked; every check fails closed on a mismatch), the bundle id, the product list and that the purchase was made for the signed-in account (appAccountToken). `apple-notifications` takes Apple's server notifications (renewals, expiry, refunds) the same way; replays change nothing.
+- **The pass.** `lantern` hands a signed-in device a pass signed with an Ed25519 key that lives only in a Supabase secret: user, device, features, valid at most 7 days. Free users get none. A device cap of 5 per account and at most one request per device every 30 seconds.
+- **The app** (`Backend/Support/Lantern*.swift`) checks the pass's signature, user, device and dates on every use, keeps it in the Keychain on this device only (never in Files, settings.json or UserDefaults), refuses a clock moved back, and asks for a new one about once a day. Purchases go through StoreKit 2 with the account id attached and are finished only after the server answers. No paywall or feature uses it yet; `Lantern.allows(.extras)` is the one check. Neutral names only: the gate refuses words like isPro or premium anywhere in the app, plan keys in settings, and StoreKit or pass code outside the Lantern files.
+- **Storage after a plan ends.** Uploads above the free 1 GB stop playing 30 days after a paid plan ends or at once after a refund (`sign-play` answers 402); nothing is deleted.
+- **Uploads.** At most 600 new tracks an hour and 2,000 in total on the free plan (50,000 paid).
+- **Release builds** strip symbols (`scripts/release-strip.sh` keeps it that way; Debug untouched).
+- **Limit.** A patched app on a jailbroken phone can skip any check on the phone. Only server features (storage, sharing) are truly locked, so keep offline Pro features few.
+
+### Privacy on the phone
+
+- **Logs.** Song titles, artists, addresses, file names and module output are private in the phone's log; errors show only their kind and number (`SafeLog.error`); no `NSLog` outside Debug. A lint rule and `scripts/release-nslog.sh` keep it so.
+- **Secrets.** The sealed secrets file moved from the Files-visible Documents folder to Application Support (not backed up). The Last.fm username and key and module storage are sealed too, not in UserDefaults. Secret module settings are typed into a hidden field. Create and Social use their own web session with no shared cache or cookies.
+- **Saved files.** A song length that is not a real number no longer stops a whole file (Library, playlists) from saving.
+- **Slow input.** Song, artist and album names are capped at 500 characters where they come in; the "feat." split and artist credit split stay fast on any input; the duplicate check skips files over 20 minutes or 1 GB and stops retrying a pair after two failures.
+
 ### Tooling
 
 - **Helper relay.** Answers only local clients, never web pages.
@@ -120,24 +146,30 @@ The rules tests now run on a throwaway local Postgres in the gate (`scripts/supa
 These need a setting, a decision or the live backend, so the session did not do them:
 
 1. **Apply the backend changes**, after the Mac gate passes:
-   - the 17 migrations from `20261206220100` on, in order;
-   - deploy `sign-upload`, `delete-account`, `stripe-webhook` and `sign-play`;
+   - the 19 migrations from `20261206220100` on, in order (the last two: profile card and Pro);
+   - deploy `sign-upload`, `delete-account`, `stripe-webhook`, `sign-play`, `lantern`, `lantern-claim` and `apple-notifications` (`apple-notifications` with JWT checking off, because Apple sends no user token);
    - redeploy the weekly-recap Worker.
-2. **Stripe dashboard.** Add `checkout.session.async_payment_succeeded` to the webhook's events.
-3. **Supabase Auth settings.**
+2. **Pro setup** (once the paid Apple account exists):
+   - run `scripts/lantern-key.sh` once: it makes the pass key, sets the private half as a Supabase secret and writes the public half into the app and the server; then deploy `lantern` and `lantern-claim`;
+   - create the products `backroom.lantern.month`, `backroom.lantern.year` and `backroom.lantern.keep` for the app id `backroom.backroom.backroom` (Debug builds use another id, so buying works only in TestFlight or sandbox builds);
+   - point App Store Server Notifications (version 2) at `/functions/v1/apple-notifications`;
+   - TestFlight testers get only 7 days from a sandbox purchase; give real testers an operator grant instead;
+   - decide which offline features Pro unlocks and design the paywall; update the App Store privacy answers (purchases: yes).
+3. **Stripe dashboard.** Add `checkout.session.async_payment_succeeded` to the webhook's events.
+4. **Supabase Auth settings.**
    - Turn on "Confirm email" (already in TODO).
    - Check the redirect allowlist.
    - Plan the switch of email links to PKCE: today the tokens arrive in the `backroom://` link, and any app that claims the scheme could read them.
-4. **Exposed schemas.** `social_private` should stay out of the API's exposed schemas. Its helpers take any user id and answer yes or no, but signed-in users no longer have USAGE on the schema (migration `20261207121100`), so they cannot call them by name even if it were exposed; the row rules still use them.
-5. **Supabase MCP.** `.mcp.json` gives every agent session write and deploy rights on the live project while agents read rows any user can write (reports, messages). Add `read_only=true` to its address and switch it off only to apply migrations, or put an ask rule on its write tools.
-6. **Git history.** It still holds the mitmproxy CA private key and a Spotify login reply. The owner chose to keep history (Nov 30). Remove the proxy certificate from the phone and Mac, and change the Spotify password; both are already in TODO. Purge history before the repo is ever shared.
-7. **Reactions.** The app does not send reactions to the server yet. When it does, the "no" stamp needs a value in the server's reaction list (migration `20261207120300`); the seven emoji stamps are already there.
-8. **Share links.** `sign-play` gives a one-hour play address and never checks `allow_download`. Decide whether a no-download link should get a shorter address.
-9. **School charts.** One person's plays can put any song at the top of their school's chart. Decide on a per-person cap or a minimum number of listeners.
-10. **Takedowns.** Taken-down tracks keep their audio file in R2.
-11. **Modules.**
+5. **Exposed schemas.** `social_private` should stay out of the API's exposed schemas. Its helpers take any user id and answer yes or no, but signed-in users no longer have USAGE on the schema (migration `20261207121100`), so they cannot call them by name even if it were exposed; the row rules still use them.
+6. **Supabase MCP.** `.mcp.json` gives every agent session write and deploy rights on the live project while agents read rows any user can write (reports, messages). Add `read_only=true` to its address and switch it off only to apply migrations, or put an ask rule on its write tools.
+7. **Git history.** It still holds the mitmproxy CA private key and a Spotify login reply. The owner chose to keep history (Nov 30). Remove the proxy certificate from the phone and Mac, and change the Spotify password; both are already in TODO. Purge history before the repo is ever shared.
+8. **Reactions.** The app does not send reactions to the server yet. When it does, the "no" stamp needs a value in the server's reaction list (migration `20261207120300`); the seven emoji stamps are already there.
+9. **Share links.** `sign-play` gives a one-hour play address and never checks `allow_download`. Decide whether a no-download link should get a shorter address.
+10. **School charts.** One person's plays can put any song at the top of their school's chart. Decide on a per-person cap or a minimum number of listeners.
+11. **Takedowns.** Taken-down tracks keep their audio file in R2.
+12. **Modules.**
     - Ask before a module with the same id from a different address replaces an installed one (today it starts with empty settings and storage instead).
     - Limits for what a module may keep (its storage) and fetch (response size), and a time limit for loading a script. A tight limit could break real modules that cache large scripts, so the session left them for a decision.
-12. **Debug sign-in.** Debug builds use a fixed password for test accounts on the live project.
-13. **Haiku relay.** Decide whether helper requests should go to the third-party model at all.
-14. **Edge Function packages.** No `deno.lock` pins the `npm:` and `jsr:` imports.
+13. **Debug sign-in.** Debug builds use a fixed password for test accounts on the live project.
+14. **Haiku relay.** Decide whether helper requests should go to the third-party model at all.
+15. **Edge Function packages.** No `deno.lock` pins the `npm:` and `jsr:` imports.

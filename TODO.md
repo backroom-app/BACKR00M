@@ -13,7 +13,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Security audit (Dec 7, same branch; docs/HANDOFF-2026-12-07-security-audit.md)
 - [ ] Compile on the Mac first (same as the bug sweep: nothing was built for iOS). About 60 fix commits touch sign-in, Social, Keychain, modules, import, search, artwork and downloads.
-- [ ] (?) Twelve more Supabase migrations (20261207120000 to 20261207121100), four Edge Functions (sign-upload, delete-account, stripe-webhook, sign-play) and the weekly-recap Worker were tested locally only. Apply after the five Dec 6 migrations, only with the owner's OK.
+- [ ] (?) Fourteen more Supabase migrations (20261207120000 to 20261207121300; the last two are the profile card and Pro), seven Edge Functions (sign-upload, delete-account, stripe-webhook, sign-play, lantern, lantern-claim, apple-notifications) and the weekly-recap Worker were tested locally only. Apply after the five Dec 6 migrations, only with the owner's OK. apple-notifications is deployed with JWT checking off.
 - [ ] (?) Stripe dashboard: add checkout.session.async_payment_succeeded to the webhook's events.
 - [ ] (?) Supabase settings: "Confirm email" on (anyone can now pre-register someone else's address with a password and later share that account); check the redirect allowlist; keep social_private out of the exposed schemas (signed-in users can no longer call its helpers by name either way); plan email links with PKCE (tokens now arrive in the backroom:// link).
 - [ ] (?) Supabase MCP in .mcp.json can write and deploy on the live project while agents read rows any user writes: make it read-only except when applying migrations?
@@ -25,6 +25,14 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Debug builds sign test accounts in with a fixed password on the live project; the Haiku relay sends helper requests to a third-party model; no deno.lock pins the Edge Functions' packages.
 - [ ] Still open from the audit's hardening notes: animated artwork playlist lines accept file: addresses and have no size cap; remote album covers are fetched on the calling thread during the artwork pass.
 - [ ] (?) Owner to check on phone: email-link sign-in, sign out, Find Friends, Social settings switches, ghost mode, installing a module and changing its settings (they now move into the sealed Credentials.json at the first launch; check a module with a saved key still works), ZIP and folder import, Silence Trim, a lyric video with a moving cover (motion frames changed), artist logos, Open in Apple Music, song downloads.
+
+## Pro and privacy (Dec 7, same branch; "Pro" and "Privacy on the phone" in docs/HANDOFF-2026-12-07-security-audit.md)
+- [ ] (?) Pro setup, once the paid Apple account exists: run `scripts/lantern-key.sh` once (needs openssl@3 and the supabase CLI), deploy lantern and lantern-claim; create backroom.lantern.month, .year and .keep for backroom.backroom.backroom; point App Store Server Notifications V2 at /functions/v1/apple-notifications.
+- [ ] (?) Which offline features Pro unlocks (only `Lantern.allows(.extras)` exists), the paywall design, and the App Store privacy answers (purchases: yes).
+- [ ] (?) TestFlight purchases give at most 7 days of Pro; give real testers an operator grant. Debug builds use another app id, so buying can only be tried in TestFlight or sandbox builds.
+- [ ] (?) Upload caps: 600 new tracks an hour, 2,000 in total free, 50,000 paid. Tune?
+- [ ] The app keeps the school on the phone only; send it with `set_school` when school charts go live (the server ignores direct school edits now).
+- [ ] (?) Owner to check on phone: module settings and storage after the first launch (moved into Application Support/Sealed), Last.fm still signed in, Create sign-in and uploads, a long-titled song imports fine.
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
