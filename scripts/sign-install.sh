@@ -11,7 +11,13 @@ SCHEME=AppleMusicReplica
 # Derived data lives OUTSIDE /tmp on purpose: /tmp is wiped on reboot, and
 # losing it turns every next build into a full 2-4 minute rebuild instead of a
 # ~10s incremental one.
-DD=${AMR_DD:-"$HOME/Library/Developer/Xcode/DerivedData/amr-build"}
+if [ "${AMR_OPTIMIZE:-0}" = "1" ]; then
+  DD=${AMR_DD:-"$HOME/Library/Developer/Xcode/DerivedData/amr-build-opt"}
+  SWIFT_OPT="SWIFT_OPTIMIZATION_LEVEL=-O"
+else
+  DD=${AMR_DD:-"$HOME/Library/Developer/Xcode/DerivedData/amr-build"}
+  SWIFT_OPT=""
+fi
 CONFIG=${CONFIG:-Debug}
 TEAM=${AMR_TEAM:-LZ47QLAB4J}
 DEVICE=FF21BA15-09C3-540F-83CC-702FA21B0F90      # Adam iphone (iPhone 13)
@@ -42,7 +48,7 @@ if [ "${1:-}" != "--no-build" ]; then
   "$(dirname "$0")/refresh-stub-cache.sh" "$DD"
   /usr/bin/lockf -k -t 3600 /tmp/amr-build.lockfile xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration "$CONFIG" \
     -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
-    -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" build
+    -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" ${SWIFT_OPT:+"$SWIFT_OPT"} build
 fi
 APP="$DD/Build/Products/${CONFIG}-iphoneos/AppleMusicReplica.app"
 
