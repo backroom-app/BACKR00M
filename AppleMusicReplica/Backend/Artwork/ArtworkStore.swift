@@ -128,7 +128,7 @@ enum ArtworkStore {
                 try? await Task.sleep(nanoseconds: 400_000_000)
             }
             let outcome = await ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)
-            if let data = outcome.data { return data.isEmpty ? nil : data }
+            if let data = outcome.data { return data.isEmpty ? nil : ImageStore.savableCover(data) }
             guard outcome.isWorthRetrying else { return nil }
         }
         return nil

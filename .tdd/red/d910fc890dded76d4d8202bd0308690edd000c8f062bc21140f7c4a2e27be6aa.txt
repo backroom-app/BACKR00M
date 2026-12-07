@@ -1,0 +1,7 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T11:07:06Z
+head: 5df32daf32e5da8b830cc955d66966b1df81f784
+exit: 1
+failure:
+FAIL a cover saved from a web address (a module add, a song download) is written without the pixel size check
+FAIL an artist logo is saved from the web without the same size and pixel check as covers
