@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UI Library: Structure</title>
-<meta name="claude:search" content="A structure picker for a dark iPhone music app's UI library. Each element, such as song rows, album tiles, sheets, settings rows and page headers, is shown in three different layouts inside phone-width frames, with stress controls for long names, large text and small screens. Pick one layout per element and copy the picks. Works like a design review board or component gallery.">
+<meta name="claude:search" content="A structure picker for a dark iPhone music app's UI library. Each element, such as song rows, album tiles, sheets, settings rows and page headers, is shown in three different layouts inside phone-width frames, with stress controls for long names, large text and small screens. Pick one layout per element, pin notes on parts and copy the picks. Works like a design review board or component gallery.">
 <style>
 /* VOICE: a quiet review board; the layouts are the subject, effects stay fixed (button look A).
    IDEA: a contact sheet: one row per element, three phone slices side by side.
@@ -77,17 +77,18 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 h2.g{font-size:28px;margin:34px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script src="notes.js"></script>
 </head>
 <body>
 <header class="wrap">
   <h1>UI library: pick the structure</h1>
-  <p class="lede">The button look is locked to A (Today). Screens come first: three ways to put each whole page together, what is on it and in what order. Scroll inside each phone. Then come the single elements that build those screens. Pick one per element and copy your picks.</p>
+  <p class="lede">The button look is locked to A (Today). Screens come first: three ways to put each whole page together, what is on it and in what order. Scroll inside each phone. Then come the single elements that build those screens. Pick one per element. Under each layout you can pin a note on the exact part you mean, or type what you think.</p>
 </header>
 <main id="lib"></main>
 <div class="bar"><div class="wrap">
-  <p id="picks">Nothing picked yet.</p>
+  <p><span id="picks">Nothing picked yet.</span><br><span id="nsum"></span> <span id="nst"></span></p>
   <button id="clear" type="button">Clear</button>
-  <button id="copy" type="button" disabled>Copy picks</button>
+  <button id="copy" type="button" disabled>Copy picks</button><button id="ncopy" type="button" disabled style="background:#fff;color:#000">Copy notes</button>
 </div></div>
 <script>
 {
@@ -213,7 +214,7 @@ const picks={};
 try{Object.assign(picks,JSON.parse(localStorage.getItem('uilib-struct')||'{}'))}catch(e){}
 const lib=document.getElementById('lib');
 function draw(){
- const sec=e=>`<section id="${e.id}"><div class="wrap"><h2>${e.name}</h2><p>${e.why}</p><div class="opts" role="radiogroup" aria-label="${e.name}">${e.v.map((v,i)=>{const k='ABC'[i];const on=picks[e.id]===k;return `<div class="opt${on?' on':''}" role="radio" tabindex="0" aria-checked="${on}" data-e="${e.id}" data-k="${k}"><div class="oh"><b>${k}. ${v.n}</b></div><div class="ph">${v.h()}</div><p class="why">${v.d}</p></div>`}).join('')}</div></div></section>`;
+ const sec=e=>`<section id="${e.id}"><div class="wrap"><h2>${e.name}</h2><p>${e.why}</p><div class="opts" role="radiogroup" aria-label="${e.name}">${e.v.map((v,i)=>{const k='ABC'[i];const on=picks[e.id]===k;return `<div class="opt${on?' on':''}" role="radio" tabindex="0" aria-checked="${on}" data-e="${e.id}" data-k="${k}"><div class="oh"><b>${k}. ${v.n}</b></div><div class="ph">${v.h()}</div><p class="why">${v.d}</p><div class="ns" id="n-${e.id}-${k}"></div></div>`}).join('')}</div></div></section>`;
  lib.innerHTML=`<div class="wrap"><h2 class="g">Screens</h2></div>`+SC.map(sec).join('')+`<div class="wrap"><h2 class="g">Elements</h2></div>`+E.map(sec).join('');
  sum();
 }
@@ -227,15 +228,17 @@ function sum(){
  try{localStorage.setItem('uilib-struct',JSON.stringify(picks))}catch(e){}
 }
 lib.addEventListener('click',ev=>{
- const o=ev.target.closest('.opt');if(!o)return;
+ if(ev.target.closest('.ns,.pl'))return;const o=ev.target.closest('.opt');if(!o)return;
  picks[o.dataset.e]===o.dataset.k?delete picks[o.dataset.e]:picks[o.dataset.e]=o.dataset.k;
  for(const s of lib.querySelectorAll(`.opt[data-e="${o.dataset.e}"]`)){const on=picks[o.dataset.e]===s.dataset.k;s.classList.toggle('on',on);s.setAttribute('aria-checked',on)}
  sum();
 });
-lib.addEventListener('keydown',ev=>{const o=ev.target.closest('.opt');if(o&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();o.click()}});
-document.getElementById('clear').onclick=()=>{for(const k in picks)delete picks[k];draw()};
+lib.addEventListener('keydown',ev=>{if(ev.target.closest('.ns'))return;const o=ev.target.closest('.opt');if(o&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();o.click()}});
+document.getElementById('clear').onclick=()=>{for(const k in picks)delete picks[k];for(const o of lib.querySelectorAll('.opt')){o.classList.remove('on');o.setAttribute('aria-checked',false)}sum()};
 copy.onclick=async()=>{try{await navigator.clipboard.writeText(text());copy.textContent='Copied'}catch(e){copy.textContent='Select the text to the left'}};
 draw();
+const NI=[];for(const e of SC.concat(E))e.v.forEach((v,i)=>NI.push({id:e.id+'-'+'ABC'[i],name:e.name+' '+'ABC'[i]+' ('+v.n+')'}));
+UINotes({page:'library',title:'UI Library',noVerdict:true,items:NI,slot:id=>document.getElementById('n-'+id),area:id=>document.getElementById('n-'+id).parentElement.querySelector('.ph'),card:id=>document.getElementById('n-'+id).parentElement,out:document.getElementById('nsum'),copy:document.getElementById('ncopy'),status:document.getElementById('nst')});
 }
 </script>
 </body>
