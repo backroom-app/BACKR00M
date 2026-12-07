@@ -304,6 +304,11 @@ extension ImageStore {
         return isWithinCeiling(source)
     }
 
+    static func savableCover(_ data: Data?) -> Data? {
+        guard let data, data.count <= ArtworkLimits.stillBytes, canDecode(data) else { return nil }
+        return data
+    }
+
     static func pixelSize(atPath path: String) -> (width: Int, height: Int)? {
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
         return pixelSize(source)
