@@ -1,31 +1,68 @@
 import XCTest
 @testable import Backroom
 
+final class SignInLinkServer: URLProtocol {
+    static let emails = Locked<[String: String]>([:])
+
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host?.hasSuffix("supabase.co") == true
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let bearer = (request.value(forHTTPHeaderField: "Authorization") ?? "").replacingOccurrences(of: "Bearer ", with: "")
+        let asksForUser = request.url?.path == "/auth/v1/user"
+        let email = asksForUser ? Self.emails.current[bearer] : nil
+        let status = asksForUser && email == nil ? 401 : 200
+        let body = email.map { #"{"email":"\#($0)"}"# } ?? "{}"
+        guard let url = request.url,
+              let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) else { return }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
 @MainActor
 final class CreateSignInLinkTests: XCTestCase {
     private let prefix = "test.link."
     private lazy var service = CreateService(keychainPrefix: prefix)
     private let link = URL(string: "backroom://auth-callback#access_token=a&refresh_token=r&expires_in=3600")!
+    private let brokenLink = "That sign-in link didn't work. Send a new one."
+
+    override func setUp() {
+        super.setUp()
+        SignInLinkServer.emails.set(["a": "t@example.com", "b": "someone.else@example.com"])
+        URLProtocol.registerClass(SignInLinkServer.self)
+    }
 
     override func tearDown() {
+        URLProtocol.unregisterClass(SignInLinkServer.self)
         for name in ["session", "email", "linkRequest", "usedLinks"] { KeychainStore.rawDelete(account: prefix + name) }
         KeychainStore.delete(account: prefix + "password")
         super.tearDown()
     }
 
-    func testUsedSignInLinkIsRefusedTheSecondTime() {
+    private func open(_ address: String) async {
+        await service.handleCallback(URL(string: address)!)?.value
+    }
+
+    func testUsedSignInLinkIsRefusedTheSecondTime() async {
         service.noteLinkRequested(for: "t@example.com")
-        service.handleCallback(link)
+        await service.handleCallback(link)?.value
         service.signOut(purge: false)
         service.noteLinkRequested(for: "t@example.com")
-        service.handleCallback(link)
+        await service.handleCallback(link)?.value
         XCTAssertNil(service.session)
     }
 
     func testFailedLinkShowsTheAppsOwnSentence() {
         service.noteLinkRequested(for: "t@example.com")
         service.handleCallback(URL(string: "backroom://auth-callback#error=access_denied&error_description=Email+link+is+invalid+or+has+expired")!)
-        XCTAssertEqual(service.callbackError, "That sign-in link didn't work. Send a new one.")
+        XCTAssertEqual(service.callbackError, brokenLink)
     }
 
     func testOldLinkErrorClearsOnSignIn() throws {
@@ -35,20 +72,63 @@ final class CreateSignInLinkTests: XCTestCase {
         XCTAssertNil(service.callbackError)
     }
 
-    func testUnrequestedSignInLinkIsIgnored() {
-        service.handleCallback(link)
+    func testUnrequestedSignInLinkIsIgnored() async {
+        await service.handleCallback(link)?.value
         XCTAssertNil(service.session)
     }
 
-    func testRequestedSignInLinkSignsIn() {
-        service.noteLinkRequested(for: "t@example.com")
-        service.handleCallback(link)
+    func testRequestedSignInLinkSignsIn() async {
+        service.noteLinkRequested(for: "T@Example.com")
+        await service.handleCallback(link)?.value
         XCTAssertEqual(service.session?.refreshToken, "r")
+        XCTAssertEqual(service.session?.email, "t@example.com")
     }
 
     func testLinkToAnotherAddressIsIgnored() {
         service.noteLinkRequested(for: "t@example.com")
         service.handleCallback(URL(string: "backroom://other#access_token=a&refresh_token=r")!)
+        XCTAssertNil(service.session)
+    }
+
+    func testLinkAfterCodeSignInAndSignOutIsIgnored() async throws {
+        service.noteLinkRequested(for: "t@example.com")
+        try service.store(tokenResponse: Data(#"{"access_token":"a","refresh_token":"p","expires_in":3600}"#.utf8), email: "t@example.com")
+        service.signOut(purge: false)
+        await open("backroom://auth-callback#access_token=a&refresh_token=r2")
+        XCTAssertNil(service.session)
+    }
+
+    func testLinkAfterSignOutWithoutSignInIsIgnored() async {
+        service.noteLinkRequested(for: "t@example.com")
+        service.signOut(purge: false)
+        await open("backroom://auth-callback#access_token=a&refresh_token=r3")
+        XCTAssertNil(service.session)
+    }
+
+    func testOldRequestIsIgnored() async {
+        service.noteLinkRequested(for: "t@example.com", at: Date().addingTimeInterval(-2 * 3600))
+        await service.handleCallback(link)?.value
+        XCTAssertNil(service.session)
+    }
+
+    func testLinkForAnotherAccountIsRefused() async {
+        service.noteLinkRequested(for: "t@example.com")
+        await open("backroom://auth-callback#access_token=b&refresh_token=r4")
+        XCTAssertNil(service.session)
+        XCTAssertEqual(service.callbackError, brokenLink)
+    }
+
+    func testLinkTheServerDoesNotKnowIsRefused() async {
+        service.noteLinkRequested(for: "t@example.com")
+        await open("backroom://auth-callback#access_token=unknown&refresh_token=r5")
+        XCTAssertNil(service.session)
+        XCTAssertEqual(service.callbackError, brokenLink)
+    }
+
+    func testOneRequestLetsOneLinkThrough() async {
+        service.noteLinkRequested(for: "t@example.com")
+        await open("backroom://auth-callback#access_token=b&refresh_token=r6")
+        await open("backroom://auth-callback#access_token=a&refresh_token=r7")
         XCTAssertNil(service.session)
     }
 }

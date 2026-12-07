@@ -40,6 +40,11 @@ check(SocialFriends.userID(fromAccessToken: token(#"{"sub":"\#(me)","role":"auth
 check(SocialFriends.userID(fromAccessToken: token(#"{"sub":"\#(me.uppercased())"}"#)) == me, "an upper-case id reads the same")
 check(SocialFriends.userID(fromAccessToken: "garbage") == nil, "bad token gives no id")
 check(SocialFriends.userID(fromAccessToken: token(#"{"sub":"x&id=neq.y"}"#)) == nil, "a token id that is not an id is refused")
+check(SocialFriends.expiry(fromAccessToken: token(#"{"sub":"\#(me)","exp":1765000000}"#)) == Date(timeIntervalSince1970: 1765000000), "sign-in ends when the token says")
+check(SocialFriends.expiry(fromAccessToken: token(#"{"sub":"\#(me)","exp":1765000000.5}"#)) == Date(timeIntervalSince1970: 1765000000.5), "a fractional end time reads")
+check(SocialFriends.expiry(fromAccessToken: token(#"{"sub":"\#(me)"}"#)) == nil, "a token with no end time gives none")
+check(SocialFriends.expiry(fromAccessToken: token(#"{"exp":"soon"}"#)) == nil, "an end time that is not a number gives none")
+check(SocialFriends.expiry(fromAccessToken: "a") == nil, "a token that is not a token gives no end time")
 
 let listPath = SocialFriends.profilesPath(ids: [other, "x),id.neq.(y", third]) ?? ""
 check(listPath.contains("in.(\(other),\(third))"), "only real ids go into the people list: \(listPath)")

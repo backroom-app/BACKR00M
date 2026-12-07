@@ -167,13 +167,22 @@ enum SocialFriends {
     }
 
     static func userID(fromAccessToken token: String) -> String? {
+        (claims(of: token)?["sub"] as? String).flatMap(checkedID)
+    }
+
+    static func expiry(fromAccessToken token: String) -> Date? {
+        guard let exp = claims(of: token)?["exp"] else { return nil }
+        guard let seconds = (exp as? Double) ?? (exp as? Int).map(Double.init), seconds.isFinite else { return nil }
+        return Date(timeIntervalSince1970: seconds)
+    }
+
+    private static func claims(of token: String) -> [String: Any]? {
         let parts = token.split(separator: ".")
         guard parts.count == 3 else { return nil }
         var body = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         body += String(repeating: "=", count: (4 - body.count % 4) % 4)
-        guard let data = Data(base64Encoded: body),
-              let claims = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        return (claims["sub"] as? String).flatMap(checkedID)
+        guard let data = Data(base64Encoded: body) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     }
 }
 
