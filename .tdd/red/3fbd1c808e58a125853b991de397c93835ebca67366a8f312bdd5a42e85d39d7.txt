@@ -1,0 +1,28 @@
+test: scripts/tests/lantern-one-path.test.sh
+time: 2026-12-07T12:44:46Z
+head: 26de49a8ae2b2319abe97e79df3c70f49515b694
+exit: 1
+failure:
+FAIL the allowed places were flagged:
+Only Lantern*.swift and CreateService name the Lantern server functions (no "lantern" in any other string, multi-line strings too):
+App/Views/Good.swift:65:     if Lantern.allows(.extras) { show() }
+Lantern.allows is never the value of a stored property or global (also on the next line, or in a closure run once), and a local holding it is never saved with .set( or the Keychain:
+App/Views/Good.swift:34:     let action = Action { Lantern.allows(.extras) }
+App/Views/Good.swift:35:     let button = Action(title: "Go") { Lantern.allows(.extras) }
+App/Views/Good.swift:37:     var on = false { didSet { if on && !Lantern.allows(.extras) { on = false } } }
+App/Views/Good.swift:42:     }
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned to a published property in a method
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned to self.on in an init
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer put into view state storage (_on = State(initialValue:))
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned to x.y
+FAIL not caught by its own check (never assigned to an existing name): a local holding the answer copied into a static
+FAIL not caught by its own check (never assigned to an existing name): a local holding the answer copied into a property on the same line
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned to view state in onAppear
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned to an existing local
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned on the next line
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned, split after Lantern
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer folded into an existing name
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer assigned after a comment holding three quotes
+FAIL not caught by its own check (never the value of a stored property): an allowed answer kept in a stored property, = on the next line
+FAIL not caught by its own check (never the value of a stored property): an allowed answer kept in a static let, split after Lantern
+FAIL not caught by its own check (never the value of a stored property): an allowed answer kept in a stored property of a generic type with a where clause

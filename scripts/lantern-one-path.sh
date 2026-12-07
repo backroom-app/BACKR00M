@@ -27,19 +27,43 @@ report "The App Store is used only in Backend/Support/Lantern*.swift (any import
   close ARGV if eof;
 ' $outside /dev/null)"
 
-report "Only Lantern*.swift and CreateService name the Lantern server functions (no \"lantern\" in any other string, multi-line strings too):" "$(perl -ne '
-  BEGIN { $long = 0 }
-  sub named { my $text = shift; for my $piece ($text =~ /"((?:[^"\\]|\\.)*)"/g) { return 1 if $piece =~ /lantern/i } return 0 }
-  my ($rest, $hit) = ($_, 0);
-  while (length $rest) {
+scan='
+sub scan {
+  my ($line) = @_;
+  return ($line, "") if !$long && index($line, q(")) < 0 && index($line, "//") < 0;
+  my ($code, $text, $i, $n) = ("", "", 0, length $line);
+  while ($i < $n) {
     if ($long) {
-      if ($rest =~ /^(.*?)"""(.*)$/s) { my ($inside, $after) = ($1, $2); $hit ||= $inside =~ /lantern/i; ($rest, $long) = ($after, 0) }
-      else { $hit ||= $rest =~ /lantern/i; $rest = "" }
-    } elsif ($rest =~ /^(.*?)"""(.*)$/s) { my ($before, $after) = ($1, $2); $hit ||= named($before); ($rest, $long) = ($after, 1) }
-    else { $hit ||= named($rest); $rest = "" }
+      my $end = index($line, q("""), $i);
+      if ($end < 0) { $text .= substr($line, $i); last }
+      $text .= substr($line, $i, $end - $i) . " ";
+      $code .= q("");
+      ($i, $long) = ($end + 3, 0);
+      next;
+    }
+    if (substr($line, $i, 3) eq q(""")) { ($i, $long) = ($i + 3, 1); next }
+    my $c = substr($line, $i, 1);
+    if ($c eq q(")) {
+      my $j = $i + 1;
+      $j += substr($line, $j, 1) eq "\\" ? 2 : 1 while $j < $n && substr($line, $j, 1) ne q(");
+      $text .= substr($line, $i + 1, $j - $i - 1) . " ";
+      $code .= q("");
+      $i = $j + 1;
+      next;
+    }
+    last if substr($line, $i, 2) eq "//";
+    $code .= $c;
+    $i++;
   }
-  print "$ARGV:$.: $_" if $hit;
-  if (eof) { $long = 0; close ARGV }
+  return ($code, $text);
+}
+'
+
+report "Only Lantern*.swift and CreateService name the Lantern server functions (no \"lantern\" in any other string, multi-line strings too):" "$(perl -ne "$scan"'
+  $long = 0 if $. == 1;
+  my ($code, $text) = scan($_);
+  print "$ARGV:$.: $_" if $text =~ /lantern/i;
+  close ARGV if eof;
 ' ${outside:#*/Backend/Create/CreateService.swift} /dev/null)"
 
 report "Lantern.allows is asked fresh every time: never saved, stored or kept in a static, view state or a file (a kept answer outlives the pass and can be edited):" "$(perl -ne '
@@ -48,39 +72,48 @@ report "Lantern.allows is asked fresh every time: never saved, stored or kept in
   close ARGV if eof;
 ' $outside /dev/null)"
 
-report "Lantern.allows is never the value of a stored property or global (also on the next line, or in a closure run once), and a local holding it is never saved with .set( or the Keychain:" "$(perl -ne '
-  if ($. == 1) { @scope = (); $long = 0; $next = 0; %held = () }
-  my ($rest, $code) = ($_, "");
-  while (length $rest) {
-    if ($long) {
-      if ($rest =~ /"""(.*)$/s) { ($rest, $long) = ($1, 0); $code .= q("") } else { $rest = "" }
-    } elsif ($rest =~ /^(.*?)"""(.*)$/s) { my ($before, $after) = ($1, $2); $code .= $before; ($rest, $long) = ($after, 1) }
-    else { $code .= $rest; $rest = "" }
+report "Lantern.allows is never the value of a stored property or global (also split over two lines, or in a closure run once; a closure handed to a type or a property observer that asks each time is fine), and a local holding it is never saved with .set( or the Keychain:" "$(perl -ne "$scan"'
+  sub stored {
+    my ($value) = @_;
+    my ($before) = $value =~ /^([^{]*)/;
+    if ($value =~ /^\s*$/) { $next = 1 }
+    elsif ($before =~ /\bLantern\s*\.\s*allows\b/) { $hit = 1 }
+    elsif ($value =~ /\bLantern\s*(?:\.\s*)?$/) { $tail = 1 }
   }
-  $code =~ s/"(?:[^"\\]|\\.)*"/""/g;
-  $code =~ s{//.*}{}s;
+  if ($. == 1) { @scope = (); $long = 0; ($next, $tail, $declared) = (0, 0, 0); %held = () }
+  my ($code) = scan($_);
   my $allows = qr/\bLantern\s*\.\s*allows\b/;
-  my $hit = $next && $code =~ $allows;
-  $next = 0;
+  $hit = ($next && $code =~ $allows) || ($tail && $code =~ /^\s*(?:\.\s*)?allows\b/) ? 1 : 0;
+  my $after = $declared && $code =~ /^\s*=(?!=)(.*)$/s ? $1 : undef;
+  ($next, $tail, $declared) = (0, 0, 0);
+  stored($after) if defined $after;
   for my $name (keys %held) {
     $hit = 1 if $code =~ /\.set\(\s*\Q$name\E\s*[,)]|rawSave\([^)]*\b\Q$name\E\b/;
     delete $held{$name} if --$held{$name} <= 0;
   }
   my ($head, $pos) = ("", 0);
   for my $part (split /([{};])/, $code) {
+    my $top = $scope[-1];
+    if ($top && $top->{first} && $part =~ /\S/) {
+      $top->{kind} = "code" if $part =~ /^\s*(?:didSet|willSet)\b/;
+      $top->{first} = 0;
+    }
     my $kind = @scope ? $scope[-1]{kind} : "file";
     if ($part eq "{") {
       if (($kind eq "type" || $kind eq "file") && $head =~ /\b(?:var|let)\s+\w+[^={]*=(.*)$/s) {
-        push @scope, { kind => "keep", literal => ($1 =~ /^\s*$/ ? 1 : 0), seen => 0 };
-      } elsif ($head =~ /\b(?:class|struct|enum|actor|extension|protocol)\b/ && $head !~ /\b(?:func|init|var|let|case)\b|=/) {
+        my $value = $1;
+        my $literal = $value =~ /^\s*$/ ? 1 : 0;
+        my $handed = $value =~ /^\s*(?!Task\b)[A-Z]\w*(?:<[^{}]*>)?\s*(?:\([^{}]*)?$/ ? 1 : 0;
+        push @scope, { kind => "keep", literal => $literal || $handed, seen => 0, first => !($literal || $handed) };
+      } elsif ($head =~ /\b(?:class|struct|enum|actor|extension|protocol)\b/ && $head !~ /\b(?:func|init|var|let|case)\b|(?<![=!<>])=(?!=)/) {
         push @scope, { kind => "type" };
       } else {
         push @scope, { kind => "code" };
       }
       $head = "";
     } elsif ($part eq "}") {
-      my $top = pop @scope;
-      $hit = 1 if $top && $top->{kind} eq "keep" && $top->{seen} && (!$top->{literal} || substr($code, $pos + 1) =~ /^\s*\(/);
+      my $done = pop @scope;
+      $hit = 1 if $done && $done->{kind} eq "keep" && $done->{seen} && (!$done->{literal} || substr($code, $pos + 1) =~ /^\s*\(/);
       $head = "";
     } elsif ($part eq ";") {
       $head = "";
@@ -88,9 +121,9 @@ report "Lantern.allows is never the value of a stored property or global (also o
       if ($part =~ $allows) { $_->{seen} = 1 for grep { $_->{kind} eq "keep" } @scope }
       if ($kind eq "type" || $kind eq "file") {
         if ($part =~ /\b(?:var|let)\s+\w+[^={]*=(.*)$/s) {
-          my $value = $1 . substr($code, $pos + length $part);
-          if ($value =~ /^\s*$/) { $next = 1 }
-          elsif ($value !~ /^\s*\{/ && $value =~ $allows) { $hit = 1 }
+          stored($1 . substr($code, $pos + length $part));
+        } elsif ($part =~ /\b(?:var|let)\s+\w+\s*(?::[^={}]*)?$/ && substr($code, $pos + length $part) =~ /^\s*$/) {
+          $declared = 1;
         }
       } elsif ($part =~ /\b(?:let|var)\s+(\w+)\s*(?::[^=]*)?=\s*(?:(?:try|await)\s+)*Lantern\s*\.\s*allows\b/) {
         $held{$1} = 10;
@@ -98,6 +131,37 @@ report "Lantern.allows is never the value of a stored property or global (also o
       $head .= $part;
     }
     $pos += length $part;
+  }
+  print "$ARGV:$.: $_" if $hit;
+  close ARGV if eof;
+' $outside /dev/null)"
+
+report "Lantern.allows is never assigned to an existing name (a property, view state, wrapper storage or a variable, also by way of a local holding it): only new let/var locals, if, guard, return and arguments ask it:" "$(perl -ne "$scan"'
+  if ($. == 1) { $long = 0; ($next, $tail) = (0, 0); %held = () }
+  my ($code) = scan($_);
+  my $allows = qr/\bLantern\s*\.\s*allows\b/;
+  my $hit = ($next && $code =~ $allows) || ($tail && $code =~ /^\s*(?:\.\s*)?allows\b/);
+  ($next, $tail) = (0, 0);
+  for my $name (keys %held) { delete $held{$name} if --$held{$name} < 0 }
+  my @parts = split /([{};])/, $code;
+  for my $i (0 .. $#parts) {
+    my $part = $parts[$i];
+    next if $part =~ /^[{};]$/;
+    my $last = !grep { /\S/ } @parts[$i + 1 .. $#parts];
+    $hit = 1 if $part =~ /\b(?:initialValue|wrappedValue)\s*:\s*(?:(?:try|await)\s+)*Lantern\s*\.\s*allows\b/;
+    if ($part =~ /^(.*?)(?<![=!<>])=(?!=)(.*)$/s) {
+      my ($left, $right) = ($1, $2);
+      $left =~ s/^\s*(?:case\b[^:]*|default)\s*:\s*//;
+      my $open = () = $left =~ /[(\[]/g;
+      my $shut = () = $left =~ /[)\]]/g;
+      if ($open <= $shut && $left =~ /[\w)\]]\s*[-+*\/%&|^]?\s*$/ && $left !~ /\b(?:let|var|case|typealias|associatedtype)\b/) {
+        $hit = 1 if $right =~ $allows;
+        $next = 1 if $last && $right =~ /^\s*$/;
+        $tail = 1 if $last && $right =~ /\bLantern\s*(?:\.\s*)?$/;
+        for my $name (keys %held) { $hit = 1 if $right =~ /^\s*(?:(?:try|await)\s+)*\Q$name\E\s*$/ }
+      }
+    }
+    $held{$1} = 10 if $part =~ /\b(?:let|var)\s+(\w+)\s*(?::[^=]*)?=\s*(?:(?:try|await)\s+)*Lantern\s*\.\s*allows\b/;
   }
   print "$ARGV:$.: $_" if $hit;
   close ARGV if eof;
