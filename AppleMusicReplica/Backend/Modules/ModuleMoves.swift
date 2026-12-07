@@ -52,6 +52,37 @@ enum ModuleOrigin {
     static func storage(moduleID: String, origin: String) -> String {
         anyOrigin(moduleID: moduleID) + origin + "."
     }
+
+    static let settingPrefix = "moduleSetting."
+
+    static func settings(moduleID: String, origin: String) -> String {
+        settingPrefix + storage(moduleID: moduleID, origin: origin)
+    }
+
+    static func everySetting(moduleID: String) -> String {
+        settingPrefix + anyOrigin(moduleID: moduleID)
+    }
+
+    static func setting(_ key: String, in settings: String) -> String {
+        settings + Data(key.utf8).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    static func legacySettings(saved: [String],
+                               installed: [(moduleID: String, origin: String, keys: [String])]) -> (copy: [String: String], drop: [String]) {
+        var claims: [String: Set<String>] = [:]
+        for module in installed {
+            let namespace = settings(moduleID: module.moduleID, origin: module.origin)
+            for key in module.keys {
+                claims[settingPrefix + module.moduleID + "." + key, default: []].insert(setting(key, in: namespace))
+            }
+        }
+        let copy = claims.compactMapValues { $0.count == 1 ? $0.first : nil }
+        let old = saved.filter { $0.hasPrefix(settingPrefix) && !$0.contains("@") }
+        return (copy, Set(old).union(claims.keys).sorted())
+    }
 }
 
 struct ModuleStreamLinks {
