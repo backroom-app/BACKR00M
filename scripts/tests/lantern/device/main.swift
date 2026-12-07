@@ -1,0 +1,161 @@
+import Foundation
+#if canImport(CryptoKit)
+import CryptoKit
+#else
+import Crypto
+#endif
+
+struct SharedKey: Decodable {
+    let test_seed_hex: String
+}
+
+func encoded(_ data: Data) -> String {
+    data.base64EncodedString()
+        .replacingOccurrences(of: "+", with: "-")
+        .replacingOccurrences(of: "/", with: "_")
+        .replacingOccurrences(of: "=", with: "")
+}
+
+func bytes(hex: String) -> Data {
+    var out = Data()
+    var rest = Substring(hex)
+    while rest.count >= 2, let byte = UInt8(rest.prefix(2), radix: 16) {
+        out.append(byte)
+        rest = rest.dropFirst(2)
+    }
+    return out
+}
+
+@MainActor
+final class Phone {
+    let signer: Curve25519.Signing.PrivateKey
+    let user = "3f2b8c1e-7d4a-4e6b-9a1c-5b8e2d7f0a91"
+    let otherUser = "9d1e0c2b-1111-4a2b-8c3d-4e5f6a7b8c9d"
+    let now = Date().timeIntervalSince1970.rounded(.down)
+    var failures: Int32 = 0
+
+    init(signer: Curve25519.Signing.PrivateKey) {
+        self.signer = signer
+    }
+
+    func expect(_ ok: Bool, _ what: String) {
+        if !ok {
+            print("FAIL \(what)")
+            failures += 1
+        }
+    }
+
+    func pass(for owner: String? = nil, device: String? = nil, iat: TimeInterval, life: TimeInterval = 6 * 86400) -> String {
+        let dev = device ?? Lantern.device() ?? ""
+        let body = Data(("{\"v\":1,\"sub\":\"\(owner ?? user)\",\"dev\":\"\(dev)\",\"f\":[\"x\"],"
+            + "\"iat\":\(Int64(iat)),\"exp\":\(Int64(iat + life))}").utf8)
+        let signature = (try? signer.signature(for: body)) ?? Data()
+        return encoded(body) + "." + encoded(signature)
+    }
+
+    func fresh(as account: String?) {
+        let install = KeychainStore.items["lantern.c"]
+        KeychainStore.items = [:]
+        if let install { KeychainStore.items["lantern.c"] = install }
+        KeychainStore.written()
+        Lantern.forget()
+        CreateService.shared.socialUserID = account
+        CreateService.shared.passAnswer = { nil }
+        CreateService.shared.passAsked = 0
+    }
+
+    var heldPass: String? { KeychainStore.rawRead(account: "lantern.a") }
+
+    var markTime: TimeInterval {
+        KeychainStore.rawRead(account: "lantern.b")?.split(separator: " ").first.flatMap { TimeInterval($0) } ?? 0
+    }
+
+    func setMark(_ time: TimeInterval) {
+        KeychainStore.rawSave(String(Int64(time)), account: "lantern.b")
+    }
+
+    var allowed: Bool { Lantern.allows(.extras) }
+
+    func replay() async {
+        fresh(as: user)
+        let first = pass(iat: now - 7200)
+        Lantern.keep(first, for: user)
+        expect(allowed, "a fresh pass from the server is kept and allows the extras")
+
+        let ahead = now + 30 * 86400
+        setMark(ahead)
+        expect(!allowed, "with the clock set back behind the last time seen, the pass is refused")
+        Lantern.keep(pass(iat: now - 3 * 86400), for: user)
+        expect(markTime >= ahead, "a replayed older pass leaves the last time seen where it was")
+        expect(heldPass == first, "a replayed older pass does not replace the newer one")
+        expect(!allowed, "a replayed older pass does not allow the extras with the clock set back")
+        Lantern.keep(first, for: user)
+        expect(markTime >= ahead, "a replay of the newest pass leaves the last time seen where it was")
+        expect(!allowed, "a replay of the newest pass does not allow the extras with the clock set back")
+
+        let newer = pass(iat: now - 60)
+        Lantern.keep(newer, for: user)
+        expect(heldPass == newer, "a newer pass is kept")
+        expect(markTime >= ahead, "a newer pass never lowers the last time seen")
+        expect(!allowed, "a newer pass does not undo a clock set back")
+
+        Lantern.forget()
+        CreateService.shared.passAnswer = { first }
+        await Lantern.refresh(force: true)
+        expect(CreateService.shared.passAsked == 1, "with no pass held the server is asked")
+        expect(markTime >= ahead, "an old pass handed back by the network leaves the last time seen where it was")
+        expect(!allowed, "an old pass handed back by the network does not allow the extras")
+
+        KeychainStore.forgetLeftovers(Lantern.leftoverAccounts)
+        expect(markTime >= ahead, "a reinstall keeps the last time seen")
+        Lantern.keep(first, for: user)
+        expect(heldPass == nil, "after a reinstall, a replayed old pass is not kept")
+        expect(!allowed, "after a reinstall, a replayed old pass does not allow the extras")
+        Lantern.keep(newer, for: user)
+        expect(heldPass == nil, "after a reinstall, a replay of the newest pass is not kept")
+        Lantern.keep(pass(iat: now - 30), for: user)
+        expect(markTime >= ahead, "a pass the app never saw, fetched while paying, cannot lower the last time seen")
+        expect(!allowed, "a pass the app never saw does not undo a clock set back")
+    }
+
+    func honest() {
+        fresh(as: user)
+        Lantern.keep(pass(iat: now - 3600), for: user)
+        expect(allowed, "a fresh pass allows the extras")
+        let renewed = pass(iat: now - 60)
+        Lantern.keep(renewed, for: user)
+        expect(heldPass == renewed && allowed, "a renewed pass is kept and allows the extras")
+        Lantern.keep(pass(device: String(repeating: "0", count: 64), iat: now - 30), for: user)
+        expect(heldPass == renewed, "a pass for another device is not kept")
+        Lantern.keep(pass(for: otherUser, iat: now - 30), for: user)
+        expect(heldPass == renewed, "a pass for another account is not kept")
+
+        Lantern.forget()
+        expect(heldPass == nil, "sign-out deletes the pass")
+        CreateService.shared.socialUserID = otherUser
+        Lantern.keep(pass(for: user, iat: now - 20), for: user)
+        expect(heldPass == nil, "a pass that lands after the account changed is dropped")
+        let theirs = pass(for: otherUser, iat: now - 10)
+        Lantern.keep(theirs, for: otherUser)
+        expect(heldPass == theirs && allowed, "the next account's fresh pass is kept and allows the extras")
+    }
+}
+
+guard CommandLine.arguments.count >= 3,
+      let raw = FileManager.default.contents(atPath: CommandLine.arguments[1]),
+      let shared = try? JSONDecoder().decode(SharedKey.self, from: raw),
+      let signer = try? Curve25519.Signing.PrivateKey(rawRepresentation: bytes(hex: shared.test_seed_hex)) else {
+    print("FAIL the Lantern device test needs the shared test key and a step")
+    exit(1)
+}
+let phone = Phone(signer: signer)
+switch CommandLine.arguments[2] {
+case "replay":
+    await phone.replay()
+    phone.honest()
+default:
+    print("FAIL unknown Lantern device step \(CommandLine.arguments[2])")
+    exit(1)
+}
+if phone.failures == 0 { print("lantern \(CommandLine.arguments[2]): ok") }
+exit(phone.failures == 0 ? 0 : 1)

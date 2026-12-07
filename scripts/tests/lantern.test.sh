@@ -47,6 +47,24 @@ sys.exit(fail)
 EOF
 
 out=$tmpdir/lantern-test
+dev=$tmpdir/lantern-device
+testKey=$(sed -n 's/^ *"public_key": *"\([A-Za-z0-9+/=]*\)".*/\1/p' $shared)
+mkdir -p $tmpdir/device
+sed "s|^    static let publicKey = \".*\"\$|    static let publicKey = \"$testKey\"|" $core > $tmpdir/device/Lantern.swift
+grep -qF "publicKey = \"$testKey\"" $tmpdir/device/Lantern.swift || { echo "FAIL the device test could not give Lantern.swift the test key"; fail=1 }
+lanterns=($app/Backend/Support/Lantern+*.swift)
+devices=($tmpdir/device/Lantern.swift ${lanterns:#*/Lantern+Store.swift} $PWD/scripts/tests/lantern/device/*.swift)
+
+steps() {
+  local state=$1; shift
+  for s in $@; do
+    LANTERN_KEYCHAIN=$tmpdir/$state.keychain LANTERN_CALLS=$tmpdir/$state.calls "$dev" "$shared" $s || fail=1
+  done
+}
+device_steps() {
+  steps replay replay
+}
+
 print -r -- 'import CryptoKit' > $tmpdir/probe.swift
 if swiftc -typecheck $tmpdir/probe.swift >/dev/null 2>&1; then
   if swiftc -swift-version 6 -o "$out" "$core" "$test" >$tmpdir/build.log 2>&1; then
@@ -54,23 +72,33 @@ if swiftc -typecheck $tmpdir/probe.swift >/dev/null 2>&1; then
   else
     echo "FAIL the Lantern pass test does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
   fi
+  if swiftc -swift-version 6 -o "$dev" $devices >$tmpdir/build-device.log 2>&1; then
+    device_steps
+  else
+    echo "FAIL the Lantern device test does not build:"; grep -m5 'error:' $tmpdir/build-device.log; fail=1
+  fi
 else
   pkg=$tmpdir/pkg
-  mkdir -p $pkg/Sources/LanternCheck
+  mkdir -p $pkg/Sources/LanternCheck $pkg/Sources/LanternDevice
   cp "$core" "$test" $pkg/Sources/LanternCheck/
+  cp $devices $pkg/Sources/LanternDevice/
   cat > $pkg/Package.swift <<'EOF'
 // swift-tools-version:6.0
 import PackageDescription
+let crypto: Target.Dependency = .product(name: "Crypto", package: "swift-crypto")
 let package = Package(
     name: "LanternCheck",
     dependencies: [.package(url: "https://github.com/apple/swift-crypto.git", exact: "3.10.0")],
-    targets: [.executableTarget(name: "LanternCheck", dependencies: [.product(name: "Crypto", package: "swift-crypto")])]
+    targets: [.executableTarget(name: "LanternCheck", dependencies: [crypto]),
+              .executableTarget(name: "LanternDevice", dependencies: [crypto])]
 )
 EOF
   if ! swift package --package-path $pkg --scratch-path $tmpdir/build resolve >$tmpdir/resolve.log 2>&1; then
     echo "lantern: skipped, no CryptoKit (swift-crypto could not be fetched)"
   elif swift build --package-path $pkg --scratch-path $tmpdir/build >$tmpdir/build.log 2>&1; then
     $tmpdir/build/debug/LanternCheck "$shared" || fail=1
+    dev=$tmpdir/build/debug/LanternDevice
+    device_steps
   else
     echo "FAIL the Lantern pass test does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
   fi
