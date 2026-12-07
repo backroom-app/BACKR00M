@@ -103,6 +103,7 @@ scripts/tests/module-reload-id.test.sh || exit 1
 scripts/tests/module-song-length.test.sh || exit 1
 scripts/tests/tracker-length.test.sh || exit 1
 scripts/tests/create-song-length.test.sh || exit 1
+scripts/tests/saved-json-numbers.test.sh || exit 1
 scripts/tests/safe-log.test.sh || exit 1
 scripts/tests/no-public-personal-log.test.sh || exit 1
 scripts/release-nslog.sh || exit 1

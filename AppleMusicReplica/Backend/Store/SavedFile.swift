@@ -9,7 +9,7 @@ struct SavedFileFormat<Value>: Sendable {
 extension SavedFileFormat where Value: Codable & Sendable {
     static var json: SavedFileFormat<Value> {
         SavedFileFormat(encode: { try StableJSON.encoder().encode($0) },
-                        decode: { try JSONDecoder().decode(Value.self, from: $0) })
+                        decode: { try StableJSON.decoder().decode(Value.self, from: $0) })
     }
 }
 
