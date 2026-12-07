@@ -94,4 +94,7 @@ expect(Set(lockScreen).isDisjoint(with: Set(ArtworkLimits.motionMissKeys(albumID
 expect((5...30).contains(ArtworkLimits.motionCallSeconds), true, "a module asked for a motion cover gives up within 30 s")
 expect((60...300).contains(ArtworkLimits.motionSaveSeconds), true, "a motion cover save gives up within 5 minutes, and a 50 MB cover has at least a minute")
 
+expect(ArtworkLimits.MotionReads().wifiOnly, false, "a motion cover may use cellular unless Only preload on Wi-Fi is on")
+expect(ArtworkLimits.MotionReads(wifiOnly: true).wifiOnly, true, "a motion cover's reads keep Only preload on Wi-Fi")
+
 exit(failed ? 1 : 0)

@@ -191,11 +191,13 @@ final class AnimatedArtworkService {
     private func resolvedMotion(named name: String, aspect: CGFloat, module: ModuleInfo, albumID: String,
                                 type: String, misses: [String]) async -> URL? {
         if await recentlyMissed(misses) { return nil }
+        let wifiOnly = ModSettings.shared.preloadWifiOnly
+        guard NetworkPath.mayPreload(wifiOnly: wifiOnly) else { return nil }
         guard let remote = await askModule(module, albumID: albumID, type: type) else {
             remember(misses, refused: false)
             return nil
         }
-        switch await Self.sharedSave(remote, aspect: aspect, name: name) {
+        switch await Self.sharedSave(remote, aspect: aspect, name: name, wifiOnly: wifiOnly) {
         case .file(let local): return local
         case .refused: remember(misses, refused: true)
         case .failed: remember(misses, refused: false)
@@ -389,10 +391,10 @@ final class AnimatedArtworkService {
 
     nonisolated private static let saving = Locked<[String: Task<Saved, Never>]>([:])
 
-    nonisolated private static func sharedSave(_ remote: URL, aspect: CGFloat, name: String) async -> Saved {
+    nonisolated private static func sharedSave(_ remote: URL, aspect: CGFloat, name: String, wifiOnly: Bool) async -> Saved {
         let job = saving.withLock { running -> Task<Saved, Never> in
             if let job = running[name] { return job }
-            let job = Task { await localizeVideo(remote, aspect: aspect, name: name) }
+            let job = Task { await localizeVideo(remote, aspect: aspect, name: name, wifiOnly: wifiOnly) }
             running[name] = job
             return job
         }
@@ -410,7 +412,7 @@ final class AnimatedArtworkService {
     /// The result is cached at a path derived from the album and aspect, because
     /// the system re-requests these assets and the API asks for them to come
     /// back quickly.
-    nonisolated private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String) async -> Saved {
+    nonisolated private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String, wifiOnly: Bool) async -> Saved {
         let folder = cacheFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = motionFile(name)
@@ -420,7 +422,7 @@ final class AnimatedArtworkService {
         }
 
         let movie: Data
-        switch await movieData(remote, aspect: aspect) {
+        switch await movieData(remote, aspect: aspect, wifiOnly: wifiOnly) {
         case .data(let data): movie = data
         case .refused: return .refused
         case .failed: return .failed
@@ -452,9 +454,9 @@ final class AnimatedArtworkService {
         return saved
     }
 
-    nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> ArtworkLimits.Outcome {
+    nonisolated private static func movieData(_ remote: URL, aspect: CGFloat, wifiOnly: Bool) async -> ArtworkLimits.Outcome {
         guard ArtworkLimits.isMotionAddress(remote) else { return .refused }
-        var reads = ArtworkLimits.MotionReads()
+        var reads = ArtworkLimits.MotionReads(wifiOnly: wifiOnly)
         guard remote.absoluteString.lowercased().contains(".m3u8") else {
             return await fetch(remote, playlist: false, reads: &reads)
         }
@@ -477,7 +479,9 @@ final class AnimatedArtworkService {
 
     nonisolated private static func fetch(_ url: URL, playlist: Bool,
                                           reads: inout ArtworkLimits.MotionReads) async -> ArtworkLimits.Outcome {
-        let request = URLRequest(url: url)
+        var request = URLRequest(url: url)
+        request.allowsConstrainedNetworkAccess = false
+        request.allowsExpensiveNetworkAccess = !reads.wifiOnly
         let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist))
         guard let data = outcome.data else { return outcome }
         guard !data.isEmpty, reads.took(data.count) else { return .refused }

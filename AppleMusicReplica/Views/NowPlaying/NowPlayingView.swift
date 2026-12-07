@@ -1214,7 +1214,7 @@ struct NowPlayingView: View {
         .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.albumArtistName ?? currentTrack?.artistName ?? "")|\(modSettings.animatedCovers)") {
             // The old cover stays until the next is known, then they crossfade (like the backdrop).
             var found: URL?
-            if let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
+            if modSettings.animatedCovers, let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
                 // Saved on disk: swap now, before the static cover gets a frame on screen.
                 let artist = track.albumArtistName ?? track.artistName
                 if let cached = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
