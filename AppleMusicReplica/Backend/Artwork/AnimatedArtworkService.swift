@@ -31,13 +31,6 @@ final class AnimatedArtworkService {
     ))
     private var preparing = false
     private var pendingTrack: MediaItem?
-    private static let launchTrim: Void = {
-        let folder = cacheFolder
-        Work.later(.utility) {
-            pruneCache(in: folder)
-            await checkMotionFiles(in: folder)
-        }
-    }()
 
     private init() {}
 
@@ -48,8 +41,11 @@ final class AnimatedArtworkService {
     nonisolated private static let aspectTolerance: CGFloat = 0.05
     nonisolated private static let maxMovieFiles = 500
 
-    nonisolated private static func motionFile(_ name: String) -> URL {
-        cacheFolder.appendingPathComponent("motion_\(name).mp4")
+    nonisolated private static let checkedPrefix = "motion2_"
+    nonisolated private static let uncheckedPrefix = "motion_"
+
+    nonisolated static func motionFile(_ name: String, checked: Bool = true) -> URL {
+        cacheFolder.appendingPathComponent((checked ? checkedPrefix : uncheckedPrefix) + name + ".mp4")
     }
 
 
@@ -80,7 +76,6 @@ final class AnimatedArtworkService {
 
     func prepare(for track: MediaItem) async {
         guard Self.enabled else { return }
-        _ = Self.launchTrim
         // Pin with a choice: resolve the CHOSEN track, not the playing one.
         let target = effectiveTrackOverride ?? track
         if preparing {
@@ -172,9 +167,8 @@ final class AnimatedArtworkService {
         guard Self.enabled,
               let id = (FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String])?[
                 "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
-        _ = Self.launchTrim
         let file = Self.motionFile("\(id)_\(type)")
-        guard FileManager.default.fileExists(atPath: file.path), Self.isCheckedMotion(file) else { return nil }
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         Work.later(.utility) { Self.markUsed(file) }
         return file
     }
@@ -183,34 +177,29 @@ final class AnimatedArtworkService {
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
     }
 
-    nonisolated private static let checkedMotionFiles = Locked<Set<String>>([])
+    nonisolated private static let motionChecks = Locked<Set<String>>([])
 
-    nonisolated private static func isCheckedMotion(_ file: URL) -> Bool {
-        if checkedMotionFiles.withLock({ $0.contains(file.path) }) { return true }
-        Work.later(.utility) { _ = await Self.checkedMotion(file) }
-        return false
+    nonisolated private static func checkedMotion(_ name: String) async -> URL? {
+        let checked = motionFile(name)
+        if FileManager.default.fileExists(atPath: checked.path) { return checked }
+        let unchecked = motionFile(name, checked: false)
+        guard FileManager.default.fileExists(atPath: unchecked.path),
+              motionChecks.withLock({ $0.insert(unchecked.lastPathComponent).inserted }) else { return nil }
+        defer { motionChecks.withLock { _ = $0.remove(unchecked.lastPathComponent) } }
+        let fits = await Work.background(.utility) { Self.hasVideoTrack(unchecked) }
+        if fits, (try? FileManager.default.moveItem(at: unchecked, to: checked)) != nil { return checked }
+        try? FileManager.default.removeItem(at: unchecked)
+        return FileManager.default.fileExists(atPath: checked.path) ? checked : nil
     }
 
-    nonisolated private static func checkedMotion(_ file: URL) async -> URL? {
-        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        if checkedMotionFiles.withLock({ $0.contains(file.path) }) { return file }
-        let fits = await Work.background(.utility) { Self.hasVideoTrack(file) }
-        guard fits else {
-            try? FileManager.default.removeItem(at: file)
-            return nil
-        }
-        return markChecked(file)
-    }
-
-    nonisolated private static func markChecked(_ file: URL) -> URL {
-        checkedMotionFiles.withLock { _ = $0.insert(file.path) }
-        return file
-    }
-
-    nonisolated private static func checkMotionFiles(in folder: URL) async {
+    nonisolated static func sweepMotionFiles() async {
+        let folder = cacheFolder
+        pruneCache(in: folder)
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        for file in files where file.lastPathComponent.hasPrefix("motion_") {
-            _ = await checkedMotion(file)
+        for file in files where file.pathExtension == "mp4" {
+            let stem = file.deletingPathExtension().lastPathComponent
+            guard stem.hasPrefix(uncheckedPrefix) else { continue }
+            _ = await checkedMotion(String(stem.dropFirst(uncheckedPrefix.count)))
         }
     }
 
@@ -221,7 +210,7 @@ final class AnimatedArtworkService {
         let missKey = "\(key)|\(type)"
         if let missedAt = noMotion[missKey], Date().timeIntervalSince(missedAt) < Self.missLifetime { return nil }
         let saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
-        if let id = saved[key], let file = await Self.checkedMotion(Self.motionFile("\(id)_\(type)")) {
+        if let id = saved[key], let file = await Self.checkedMotion("\(id)_\(type)") {
             Work.later(.utility) { Self.markUsed(file) }
             return file
         }
@@ -347,7 +336,7 @@ final class AnimatedArtworkService {
         let folder = cacheFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = motionFile(name)
-        if let cached = await checkedMotion(final) {
+        if let cached = await checkedMotion(name) {
             markUsed(cached)
             return cached
         }
@@ -369,7 +358,7 @@ final class AnimatedArtworkService {
         switch await crop(scratch, aspect: aspect, output: final) {
         case .cropped(let cropped):
             try? FileManager.default.removeItem(at: scratch)
-            return markChecked(cropped)
+            return cropped
         case .failed:
             try? FileManager.default.removeItem(at: scratch)
             return nil
@@ -377,7 +366,7 @@ final class AnimatedArtworkService {
             if (try? FileManager.default.moveItem(at: scratch, to: final)) == nil {
                 try? FileManager.default.removeItem(at: scratch)
             }
-            return FileManager.default.fileExists(atPath: final.path) ? markChecked(final) : nil
+            return FileManager.default.fileExists(atPath: final.path) ? final : nil
         }
     }
 
