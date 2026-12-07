@@ -40,6 +40,20 @@ enum ModuleMoves {
     }
 }
 
+enum ModuleOrigin {
+    static func hex<Digest: Sequence>(_ digest: Digest) -> String where Digest.Element == UInt8 {
+        digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func anyOrigin(moduleID: String) -> String {
+        moduleID + "@"
+    }
+
+    static func storage(moduleID: String, origin: String) -> String {
+        anyOrigin(moduleID: moduleID) + origin + "."
+    }
+}
+
 struct ModuleStreamLinks {
     struct Source: Equatable {
         let moduleID: String
