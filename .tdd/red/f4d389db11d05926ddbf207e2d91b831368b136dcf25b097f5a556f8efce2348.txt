@@ -1,13 +1,13 @@
 test: scripts/tests/supabase-rules.test.sh
-time: 2026-12-07T01:55:55Z
-head: 5e1e296a2eba9565a15c6a2b252fca690952c3a0
+time: 2026-12-07T01:56:25Z
+head: 81c6cdd82042580fcbfbde4d4cc64e96c4e2a92d
 exit: 1
 failure:
 pass create_tab.sql
-FAIL limits.sql:
-psql:/home/user/BACKR00M/supabase/tests/limits.sql:128: ERROR:  FAIL: plays saved moments ago stopped counting once their stated time aged out
-CONTEXT:  PL/pgSQL function inline_code_block line 121 at RAISE
+pass limits.sql
 pass payments.sql
-pass social_friends_listening.sql
+FAIL social_friends_listening.sql:
+psql:/home/user/BACKR00M/supabase/tests/social_friends_listening.sql:204: ERROR:  FAIL: a block made by changing an old block kept the friendship
+CONTEXT:  PL/pgSQL function inline_code_block line 199 at RAISE
 pass social_messages.sql
 pass social_weekly_recap.sql
