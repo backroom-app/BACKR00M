@@ -84,6 +84,7 @@ function oid(value: Uint8Array): string | null {
 }
 
 function time(node: Tlv): number | null {
+  if (node.value.length > 15) return null;
   const text = String.fromCharCode(...node.value);
   const m = node.tag === 0x17
     ? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/.exec(text)
@@ -273,6 +274,14 @@ export async function verifyAppleJWS(
   jws: unknown,
   options: { roots: readonly Uint8Array[]; now: number },
 ): Promise<Checked> {
+  try {
+    return await check(jws, options);
+  } catch {
+    return fail("error");
+  }
+}
+
+async function check(jws: unknown, options: { roots: readonly Uint8Array[]; now: number }): Promise<Checked> {
   if (typeof jws !== "string" || jws.length === 0 || jws.length > MAX_JWS) return fail("size");
   const parts = jws.split(".");
   if (parts.length !== 3) return fail("shape");
