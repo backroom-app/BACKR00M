@@ -28,6 +28,11 @@ enum ArtworkLimits {
     }
 
     static let motionPieces = 64
+    static let motionSeconds: Double = 60
+
+    static func isMotionLength(seconds: Double) -> Bool {
+        seconds.isFinite && seconds > 0 && seconds <= motionSeconds
+    }
 
     struct MotionReads: Sendable {
         private(set) var left = motionBytes
