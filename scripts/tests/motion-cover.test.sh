@@ -40,8 +40,19 @@ need "$crop" 'let length = CMTimeMinimum(asset.duration, CMTime(seconds: Artwork
 need "$crop" 'instruction.timeRange = CMTimeRange(start: .zero, duration: length)' "the motion cover crop draws past the length limit"
 need "$crop" 'session.timeRange = CMTimeRange(start: .zero, duration: length)' "the motion cover crop writes past the length limit"
 never "$crop" 'duration: asset.duration)' "the motion cover crop runs over the whole video, whatever its length"
+localize=$(body localizeVideo $motion)
+fetched=$(print -r -- "$localize" | grep -nF 'await movieData(' | head -1 | cut -d: -f1)
+room=$(print -r -- "$localize" | grep -nF 'FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes)' | head -1 | cut -d: -f1)
+written=$(print -r -- "$localize" | grep -nF 'movie.write(to: scratch' | head -1 | cut -d: -f1)
+cropped=$(print -r -- "$localize" | grep -nF 'await crop(' | head -1 | cut -d: -f1)
+pruned=$(print -r -- "$localize" | grep -nF 'pruneCache(in: folder)' | tail -1 | cut -d: -f1)
+[[ -n $fetched && -n $room && -n $written && $fetched -lt $room && $room -lt $written ]] || { print -r -- "FAIL a motion cover is saved without making room for it in the motion cover budget first"; fail=1 }
+[[ -n $cropped && -n $pruned && $pruned -gt $cropped ]] || { print -r -- "FAIL the motion cover folder is not trimmed again after a new cover is moved or cropped into it"; fail=1 }
+need "$(body pruneCache $motion)" 'FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes)' "the motion cover folder is trimmed to a limit other than ArtworkLimits.motionCacheBytes"
+never "$(cat $motion)" '200_000_000' "AnimatedArtworkService keeps its own motion cover budget next to ArtworkLimits"
+need "$crop" 'session.fileLengthLimit = Int64(ArtworkLimits.motionBytes)' "a cropped motion cover can be bigger than the motion cover byte limit"
 out=$tmpdir/motion-cover-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

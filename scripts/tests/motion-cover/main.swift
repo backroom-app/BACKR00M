@@ -61,4 +61,22 @@ expect(ArtworkLimits.isMotionLength(seconds: -1), false, "a motion cover with a 
 expect(ArtworkLimits.isMotionLength(seconds: .nan), false, "a motion cover whose length is not a number is refused")
 expect(ArtworkLimits.isMotionLength(seconds: .infinity), false, "a motion cover of endless length is refused")
 
+expect(ArtworkLimits.motionCacheBytes, 200_000_000, "saved motion covers take at most 200 MB")
+expect(ArtworkLimits.motionCacheBytes >= 2 * ArtworkLimits.motionBytes, true, "a new motion cover always fits once older ones are cleared")
+let day = Date(timeIntervalSince1970: 1_800_000_000)
+func saved(_ name: String, _ size: Int, _ age: Double) -> FolderTrim.Entry {
+    FolderTrim.Entry(url: URL(fileURLWithPath: "/tmp/AnimatedArtwork/\(name).mp4"), size: size, date: day.addingTimeInterval(-age))
+}
+let folder = [saved("old", 80, 300), saved("mid", 60, 200), saved("new", 40, 100)]
+func names(_ urls: [URL]?) -> [String]? {
+    urls?.map { $0.deletingPathExtension().lastPathComponent }
+}
+expect(names(FolderTrim.room(for: 20, in: folder, limit: 200)), [], "a movie that fits clears nothing")
+expect(names(FolderTrim.room(for: 50, in: folder, limit: 200)), ["old"], "the oldest motion cover goes to make room for a new one")
+expect(names(FolderTrim.room(for: 170, in: folder, limit: 200)), ["old", "mid", "new"], "older motion covers go oldest first until the new one fits")
+expect(names(FolderTrim.room(for: 201, in: folder, limit: 200)), nil, "a movie bigger than the whole budget is refused")
+expect(names(FolderTrim.room(for: -1, in: folder, limit: 200)), nil, "a movie of negative size is refused")
+expect(names(FolderTrim.room(for: 200, in: [], limit: 200)), [], "a movie the size of the budget fits an empty folder")
+expect(names(FolderTrim.room(for: 10, in: [saved("huge", 500, 1)], limit: 200)), ["huge"], "a folder already over budget is cleared for a new movie")
+
 exit(failed ? 1 : 0)
