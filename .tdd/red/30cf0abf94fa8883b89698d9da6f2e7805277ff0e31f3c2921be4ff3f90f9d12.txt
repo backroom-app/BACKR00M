@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T11:27:54Z
+head: 629bc085a56b15c51a3f3228660f1ba6618dee18
+exit: 1
+failure:
+lantern restart-paid: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-paid: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern restart-paid: ok
+lantern restart-offline: ok
+lantern free-ahead: ok
+lantern restart-paid: ok
+lantern heal: ok
+lantern restart-paid: ok
+lantern restart-same-second: ok
+FAIL a claim in flight, then a refresh: the refresh's late no-pass answer leaves the claim's pass
+FAIL a claim in flight, then a refresh: the refresh's late no-pass answer starts no quiet time
+FAIL a refresh in flight, then a claim: the refresh's late no-pass answer leaves the claim's pass
+FAIL a refresh in flight, then a claim: the refresh's late no-pass answer starts no quiet time
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok

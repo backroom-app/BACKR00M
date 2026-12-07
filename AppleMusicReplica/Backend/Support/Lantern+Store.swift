@@ -4,9 +4,17 @@ import StoreKit
 extension Lantern {
     static let productIDs: Set<String> = ["backroom.lantern.month", "backroom.lantern.year", "backroom.lantern.keep"]
 
-    private static let finalRefusals: Set<Int> = [403, 409]
+    private static let nextLaunchOnly = Set(400..<500).subtracting([401, 403, 408, 409, 429])
 
     @MainActor private static var listener: Task<Void, Never>?
+    @MainActor private static var waiting: Set<UInt64> = []
+    @MainActor private(set) static var claimsSent = 0
+    @MainActor private(set) static var claimsOpen = 0
+
+    @MainActor
+    static var claimsWaiting: Bool {
+        !waiting.isEmpty
+    }
 
     static func products() async throws -> [Product] {
         try await Product.products(for: productIDs)
@@ -19,7 +27,7 @@ extension Lantern {
               let account = UUID(uuidString: user) else { throw CreateService.APIError.signInFirst }
         switch try await product.purchase(options: [.appAccountToken(account)]) {
         case .success(let result):
-            return await claim(result)
+            return await claim(result, asked: true)
         case .pending, .userCancelled:
             return false
         @unknown default:
@@ -29,10 +37,18 @@ extension Lantern {
 
     @MainActor
     static func restore() async throws {
-        try await AppStore.sync()
-        for await result in Transaction.currentEntitlements {
-            await claim(result)
+        endQuiet()
+        var given = false
+        do {
+            try await AppStore.sync()
+            for await result in Transaction.currentEntitlements {
+                given = await claim(result, asked: true) || given
+            }
+        } catch {
+            await refresh(force: true)
+            throw error
         }
+        if !given { await refresh(force: true) }
     }
 
     @MainActor
@@ -46,19 +62,46 @@ extension Lantern {
     }
 
     @MainActor
+    static func claimWaiting() async {
+        let ids = waiting
+        waiting = []
+        for await result in Transaction.unfinished {
+            if case .verified(let transaction) = result, ids.contains(transaction.id) {
+                await claim(result)
+            }
+        }
+    }
+
+    @MainActor
     @discardableResult
-    private static func claim(_ result: VerificationResult<Transaction>) async -> Bool {
-        guard case .verified(let transaction) = result, productIDs.contains(transaction.productID),
-              let user = CreateService.shared.socialUserID, let device = device() else { return false }
+    private static func claim(_ result: VerificationResult<Transaction>, asked: Bool = false) async -> Bool {
+        guard case .verified(let transaction) = result, productIDs.contains(transaction.productID) else { return false }
+        guard let user = CreateService.shared.socialUserID, let device = device() else {
+            waiting.insert(transaction.id)
+            return false
+        }
+        waiting.remove(transaction.id)
+        guard asked || !refusedLately(transaction.originalID, for: user) else { return false }
+        endQuiet()
+        let ask = Ask()
+        claimsSent += 1
+        claimsOpen += 1
+        defer { claimsOpen -= 1 }
         do {
-            let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device)
-            keep(reply, for: user)
+            let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device, nonce: ask.nonce)
+            keep(reply, for: user, asked: ask)
             await transaction.finish()
             return reply != nil
-        } catch let refused as CreateService.APIError where refused.status.map(finalRefusals.contains) ?? false {
+        } catch let refusal as CreateService.APIError where refusal.status == 409 {
             await transaction.finish()
             return false
+        } catch let refusal as CreateService.APIError where refusal.status == 403 {
+            remember(refused: transaction.originalID, for: user)
+            return false
+        } catch let refusal as CreateService.APIError where refusal.status.map(nextLaunchOnly.contains) ?? false {
+            return false
         } catch {
+            waiting.insert(transaction.id)
             return false
         }
     }
