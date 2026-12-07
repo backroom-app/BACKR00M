@@ -1,0 +1,6 @@
+test: scripts/tests/artist-credits.test.sh
+time: 2026-12-07T03:47:52Z
+head: 5111d297a663df0963353873df5f3c5641dfe6a3
+exit: 1
+failure:
+FAIL splitting an artist credit was still running after 20 s
