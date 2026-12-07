@@ -80,7 +80,7 @@ struct Album: Identifiable {
 
     var footerText: String {
         let count = songs.count
-        let totalMinutes = songs.reduce(0) { $0 + $1.durationSeconds } / 60
+        let totalMinutes = songs.reduce(0) { $0 + SongLength.whole(TimeInterval($1.durationSeconds)) } / 60
         let songLabel = count == 1 ? "song" : "songs"
         return "\(count) \(songLabel), \(totalMinutes) minutes"
     }

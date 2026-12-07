@@ -1,14 +1,25 @@
 import Foundation
 
 enum SongLength {
+    static let longest: TimeInterval = 10_000_000
+
+    static func usable(_ seconds: TimeInterval?) -> TimeInterval? {
+        guard let seconds, seconds.isFinite, seconds >= 0, seconds <= longest else { return nil }
+        return seconds
+    }
+
+    static func whole(_ seconds: TimeInterval?) -> Int {
+        usable(seconds).map { Int($0.rounded()) } ?? 0
+    }
+
     static func clock(_ seconds: TimeInterval) -> String {
-        let total = seconds.isFinite ? max(0, Int(seconds.rounded())) : 0
+        let total = whole(seconds)
         guard total >= 3600 else { return String(format: "%d:%02d", total / 60, total % 60) }
         return String(format: "%d:%02d:%02d", total / 3600, total / 60 % 60, total % 60)
     }
 
     static func text(_ seconds: TimeInterval?) -> String? {
-        guard let seconds, seconds > 0 else { return nil }
+        guard let seconds = usable(seconds), seconds > 0 else { return nil }
         return clock(seconds)
     }
 }
