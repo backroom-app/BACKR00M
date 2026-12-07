@@ -1,0 +1,6 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T11:51:14Z
+head: 7b5a67d5a2e38143d0f4cef871dea15a234ed930
+exit: 1
+failure:
+FAIL a cover a Library scan deleted between its save and its plant is dropped without a note (so its songs keep the web address for good), or is saved again when no song points at its address any more
