@@ -1,0 +1,13 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T12:02:39Z
+head: 52683251fa1e195a371cc42cf0b9b57c5d4b9410
+exit: 1
+failure:
+FAIL uninstalling a module that never served motion covers removes every motion cover when the artwork module failed to load
+FAIL an uninstalled module's motion covers stay on the phone
+FAIL uninstalling a module does not work out which motion covers were its own, or removes them for a module that never served any
+FAIL uninstalling a module removes every motion cover while the artwork module failed to load and may serve them again
+FAIL uninstalling a module that never served motion covers drops the lock-screen motion cover
+FAIL uninstalling a lyrics module while the artwork module failed to load removes every motion cover: got true, expected false
+FAIL uninstalling a lyrics module while the artwork module failed to load empties the motion cover lists: got false, expected true
+FAIL uninstalling a module that never served motion covers changes the motion covers: got true, expected false
