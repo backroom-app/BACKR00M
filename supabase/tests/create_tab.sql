@@ -3,6 +3,9 @@ declare
   a uuid := gen_random_uuid();
   u uuid := gen_random_uuid();
   ud uuid;
+  w uuid := gen_random_uuid();
+  wd uuid;
+  ok boolean;
   dr uuid;
   n int;
   passed text[] := '{}';
@@ -41,6 +44,32 @@ begin
   exception when check_violation then null;
   end;
   passed := array_append(passed, 'the database refuses an upload past the storage plan, however many start at once'::text);
+
+  execute 'set local role service_role';
+  ok := public.begin_account_delete(u);
+  execute 'reset role';
+  if ok then raise exception 'FAIL: an account was let into deletion while an upload link it just got may still be used'; end if;
+  insert into auth.users (id, email, aud, role) values (w, w || '@rules.invalid', 'authenticated', 'authenticated');
+  insert into public.drops (owner, title) values (w, 'Old') returning id into wd;
+  execute 'set local role service_role';
+  ok := public.begin_account_delete(w);
+  execute 'reset role';
+  if not ok then raise exception 'FAIL: an account with no recent uploads could not start deletion'; end if;
+  begin
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes) values (wd, w, 'Late', 'u/' || w || '/late', 'audio/mpeg', 1);
+    raise exception 'FAIL: an upload started while the account was being deleted';
+  exception when check_violation then null;
+  end;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', w, 'role', 'authenticated')::text, true);
+  begin
+    perform public.begin_account_delete(w);
+    raise exception 'FAIL: the app could start account deletion directly';
+  exception when insufficient_privilege then null;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  passed := array_append(passed, 'account deletion waits out fresh upload links and no upload starts once it begins'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;

@@ -60,6 +60,9 @@ Deno.serve(async (req) => {
     if (error.code === "23514" && (error.message ?? "").includes("storage quota")) {
       return json({ error: `storage quota reached (${Math.round(Number(limit) / 1073741824)} GB)` }, 413);
     }
+    if (error.code === "23514" && (error.message ?? "").includes("being deleted")) {
+      return json({ error: "this account is being deleted" }, 409);
+    }
     return json({ error: "could not start upload" }, 400);
   }
 
