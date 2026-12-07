@@ -29,6 +29,23 @@ func bytes(hex: String) -> Data {
 }
 
 @MainActor
+final class Gate {
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    private var isOpen = false
+
+    func open() {
+        isOpen = true
+        waiters.forEach { $0.resume() }
+        waiters = []
+    }
+
+    func wait() async {
+        if isOpen { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+}
+
+@MainActor
 final class Phone {
     let signer: Curve25519.Signing.PrivateKey
     let user = "3f2b8c1e-7d4a-4e6b-9a1c-5b8e2d7f0a91"
@@ -321,6 +338,36 @@ final class Phone {
         expect(allowed, "after a restart, a pass carrying the nonce the app just sent counts even when it is no newer")
     }
 
+    func race(claimFirst: Bool) async {
+        fresh(as: user)
+        let claimSent = Gate(), claimBack = Gate(), passSent = Gate(), passBack = Gate()
+        CreateService.shared.claimAnswer = { _, nonce in
+            claimSent.open()
+            await claimBack.wait()
+            return self.pass(iat: TestClock.wall, nonce: nonce)
+        }
+        CreateService.shared.passAnswer = { _ in
+            passSent.open()
+            await passBack.wait()
+            return nil
+        }
+        let buy = { Task { (try? await Lantern.buy(Product(id: "backroom.lantern.month"))) ?? false } }
+        let ask = { Task { await Lantern.refresh() } }
+        let buying = claimFirst ? buy() : nil
+        if claimFirst { await claimSent.wait() }
+        let refreshing = ask()
+        await passSent.wait()
+        let bought = buying ?? buy()
+        await claimSent.wait()
+        claimBack.open()
+        let order = claimFirst ? "a claim in flight, then a refresh" : "a refresh in flight, then a claim"
+        expect(await bought.value && allowed, "\(order): the claim's pass allows the extras")
+        passBack.open()
+        await refreshing.value
+        expect(allowed && heldPass != nil, "\(order): the refresh's late no-pass answer leaves the claim's pass")
+        expect(quietSaved == nil, "\(order): the refresh's late no-pass answer starts no quiet time")
+    }
+
     var quietSaved: String? { KeychainStore.rawRead(account: "lantern.e") }
 
     func quietFree() async {
@@ -547,6 +594,9 @@ case "free-ahead":
     await phone.freeAhead()
 case "heal":
     await phone.heal()
+case "race":
+    await phone.race(claimFirst: true)
+    await phone.race(claimFirst: false)
 case "restart-same-second":
     await phone.restartSameSecond()
 case "quiet-free":
