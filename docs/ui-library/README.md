@@ -5,7 +5,9 @@ Goal: one UI library that covers every screen and can't break. That means:
 - Every layout is tried with very long names, the largest text size and an iPhone SE before it can be picked.
 - Each winner becomes one shared component, and a gate rule stops hand-made copies (same pattern as the rules in CLAUDE.md).
 
-Live page: https://claude.ai/artifact/KNLJuhGbr1vi52wLFwGVFV (library.html)
+Live pages:
+- Library (screens + elements): https://claude.ai/artifact/KNLJuhGbr1vi52wLFwGVFV (library.html)
+- UI Lab (experimental, working prototypes): https://claude.ai/artifact/H65eKTLHYjybfDkwutfPcw (lab.html)
 
 ## Decisions
 
@@ -20,3 +22,7 @@ Stress finding: item menu B (header + grid) cuts its labels at the largest text 
 
 ## Found in the code (Dec 7)
 173 hand-set font sizes (~25 values) and ~15 corner radii outside the shared pieces. After the picks: a small set of type and radius tokens, and a gate rule against raw sizes.
+
+## UI Lab round 1 (lab.html): waiting on keeps
+Owner (Dec 7): "I want u to build experimental ui", and removed the names / text size / phone controls from the library page.
+Experiments: record crate, color wall, mood pad, dial player, type to play, listening river, queue deck.
