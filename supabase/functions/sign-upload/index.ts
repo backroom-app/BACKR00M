@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
   let body: { drop_id?: string; title?: string; artist_text?: string; mime?: string; bytes?: number };
   try { body = await req.json(); } catch { return json({ error: "bad JSON" }, 400); }
   const { drop_id, title, artist_text, mime, bytes } = body;
-  const ext = mime ? TYPES[mime] : undefined;
+  const ext = mime && Object.hasOwn(TYPES, mime) ? TYPES[mime] : undefined;
   if (!drop_id || !title || !ext || typeof bytes !== "number" || !Number.isSafeInteger(bytes) || bytes <= 0) return json({ error: "drop_id, title, a supported audio mime and bytes are required" }, 400);
   if (bytes > MAX_FILE) return json({ error: "file too large (500 MB max)" }, 413);
 
