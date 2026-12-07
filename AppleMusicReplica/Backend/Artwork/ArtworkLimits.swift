@@ -122,8 +122,10 @@ extension ArtworkLimits {
         decodeBuckets.first { $0 >= pixels } ?? pixels
     }
 
+    static let largestReuse = 2
+
     static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int? {
-        cached.filter { $0 >= pixels }.min()
+        cached.filter { $0 >= pixels && $0 <= pixels * largestReuse }.min()
     }
 
     static let pickedCoverSide = 2048
