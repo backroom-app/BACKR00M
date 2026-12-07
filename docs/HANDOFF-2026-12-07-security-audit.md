@@ -179,3 +179,13 @@ These need a setting, a decision or the live backend, so the session did not do 
 13. **Debug sign-in.** Debug builds use a fixed password for test accounts on the live project.
 14. **Haiku relay.** Decide whether helper requests should go to the third-party model at all.
 15. **Edge Function packages.** No `deno.lock` pins the `npm:` and `jsr:` imports.
+
+## Speed
+
+A speed sweep (Dec 7) read the app and backend for slow loading and wasted work. 73 leads were found, and 71 survived a second check. The ranked list, with what each costs and why, is in `docs/speed-2026-12-07.md`. Seven fixers then worked in parallel (library, playback, launch, backend, Search and artists, history, screens), each with a review and a fix-up, and their branches were merged. `git log --merges --grep "Merge speed fixes"` lists them.
+
+- Not compiled for iOS. TODO "Speed" lists the Mac steps and the phone checks.
+- `AMR_OPTIMIZE=1 scripts/sign-install.sh` builds Debug with `-O` in its own build folder. Measure album and artist page timings that way before chasing them further; every install so far was unoptimized.
+- Held back on purpose: Play History's smaller file layout (branch `speed-history-format`), because a build from an older branch cannot read it. The moving lock-screen cover and the cover-size decode leads went into artwork round 4 instead.
+- Backend: three new migrations (foreign-key indexes, the weekly recap in one pass, `friends_listening` and `find_people`) and faster sign-play, delete-account, sign-upload and finish-upload. Same rule as the rest: tested locally only, applied only with the owner's OK. sign-upload must go out after migrations `20261207120400` and `20261207121300`.
+- Leads not done: switching the app's Social reads to the new functions (after the migration is live), the Apple catalog API for artist pages (read the per-part timings first), and the preload choices in TODO.
