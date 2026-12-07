@@ -172,6 +172,15 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         Work.io.write { disk.remove(key) }
     }
 
+    func invalidateAll() {
+        clears += 1
+        loads = [:]
+        memory = LRUCache(limit: policy.memoryLimit)
+        guard policy.persistence == .disk else { return }
+        let disk = disk
+        Work.io.write { disk.removeAll() }
+    }
+
     private func isFresh(_ entry: Entry) -> Bool {
         policy.isFresh(entry.value, Date().timeIntervalSince(entry.stamped))
     }
