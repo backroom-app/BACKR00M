@@ -1,13 +1,13 @@
 test: scripts/tests/supabase-rules.test.sh
-time: 2026-12-07T02:02:07Z
-head: 9d88a28d0553bbb17036dc0dd09ad5802d219012
+time: 2026-12-07T02:02:29Z
+head: c51c2534de3afdb73ea3475a1286d2064667218b
 exit: 1
 failure:
 pass create_tab.sql
 pass limits.sql
 pass payments.sql
-FAIL social_friends_listening.sql:
-psql:/home/user/BACKR00M/supabase/tests/social_friends_listening.sql:224: ERROR:  FAIL: the song from before ghost mode showed again when it ended
-CONTEXT:  PL/pgSQL function inline_code_block line 109 at RAISE
-pass social_messages.sql
+pass social_friends_listening.sql
+FAIL social_messages.sql:
+psql:/home/user/BACKR00M/supabase/tests/social_messages.sql:178: ERROR:  FAIL: one friend put more than 100 reactions a day in someone's Inbox
+CONTEXT:  PL/pgSQL function inline_code_block line 170 at RAISE
 pass social_weekly_recap.sql
