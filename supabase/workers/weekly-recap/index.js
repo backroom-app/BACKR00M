@@ -8,7 +8,15 @@ async function callOnce(fetchImpl, url, init) {
   } catch {
     return { retry: true, error: "weekly recap failed: network" };
   }
-  if (res.ok) return { made: Number(await res.json()) };
+  if (res.ok) {
+    let made;
+    try {
+      made = Number(await res.json());
+    } catch {
+      made = NaN;
+    }
+    return Number.isFinite(made) ? { made } : { retry: false, error: "weekly recap failed: bad reply" };
+  }
   return { retry: res.status >= 500 || res.status === 429, error: `weekly recap failed: ${res.status}` };
 }
 
@@ -19,7 +27,7 @@ export async function runWeeklyRecap(env, scheduledTime, fetchImpl = fetch, slee
   weekEnd.setUTCMinutes(0, 0, 0);
   const headers = { apikey: key, "Content-Type": "application/json" };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
-  const init = { method: "POST", headers, body: JSON.stringify({ week_end: weekEnd.toISOString() }) };
+  const init = { method: "POST", headers, redirect: "error", body: JSON.stringify({ week_end: weekEnd.toISOString() }) };
   for (let attempt = 0; ; attempt++) {
     const result = await callOnce(fetchImpl, `${env.SUPABASE_URL}/rest/v1/rpc/run_weekly_recap`, init);
     if ("made" in result) return result.made;
