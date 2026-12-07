@@ -172,6 +172,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## App Store (paid Apple account: do last)
 - [ ] Sign in with Apple, submit, privacy link.
+- [x] The privacy manifest declares the system boot time (`NSPrivacyAccessedAPICategorySystemBootTime`, reason 35F9.1: time between events in the app; the boot time never leaves the phone), which Lantern reads (`systemUptime`, `clock_gettime_nsec_np`, `sysctl` kern.boottime). Apple's list names only `systemUptime` and `mach_absolute_time()`; kern.boottime is the boot time itself, so the same entry covers it. `scripts/tests/boot-time-reason.test.sh` keeps it declared (Dec 7).
 - [x] Release does not ship the crash capture: amrInstallCrashHandler is empty outside Debug (checked Dec 7). Remove the Debug capture before release if it is no longer wanted.
 - [ ] {{EFFECTIVE_DATE}} in the legal files, at release.
 - [ ] (?) Mature-content answers for the age rating.
