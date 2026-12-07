@@ -291,17 +291,18 @@ final class MediaLibrary: ObservableObject {
     func refresh(forceScan: Bool = false) async {
         defer { LibraryState.shared.apply(.refreshed) }
         await ready()
-        await publishFromDatabase()
-        guard forceScan || !hasScannedOnce else { return }
+        guard forceScan || !hasScannedOnce else {
+            await publishFromDatabase()
+            return
+        }
         guard scanQueue.request(forced: forceScan) else {
             await scanRun?.value
             return
         }
         let run = Task { @MainActor in
-            self.isScanning = true
             Activity.scanStarted()
             repeat { await self.scanOnce() } while self.scanQueue.finish()
-            self.isScanning = false
+            if self.isScanning { self.isScanning = false }
             Activity.scanEnded()
         }
         scanRun = run
@@ -309,9 +310,11 @@ final class MediaLibrary: ObservableObject {
     }
 
     private func scanOnce() async {
-        let (cached, _) = await Self.cachedSnapshot()
+        let cached = await Work.background(.userInitiated) { Self.relearnedTracks() }
         let growing = LibraryScanAccumulator(cached)
-        let tracks = await LibraryScanner.scanIncremental { batch in
+        let tracks = await LibraryScanner.scanIncremental(onPlanned: {
+            if !self.isScanning { self.isScanning = true }
+        }) { batch in
             let incoming = batch.map { DatabaseStore.applyingOverride(to: $0) }
             growing.tracks = LibraryScanner.mergingProgress(growing.tracks, with: incoming)
             guard Date().timeIntervalSince(growing.lastPublish) > 1.0 else { return }
@@ -341,10 +344,15 @@ final class MediaLibrary: ObservableObject {
         await publishFromDatabase()
     }
 
+    private nonisolated static func relearnedTracks() -> [MediaItem] {
+        let cached = DatabaseStore.cachedTracks()
+        ArtistCredits.relearn(from: cached)
+        return cached
+    }
+
     private nonisolated static func cachedSnapshot() async -> ([MediaItem], Set<String>) {
         await Work.background(.userInitiated) {
-            let cached = DatabaseStore.cachedTracks()
-            ArtistCredits.relearn(from: cached)
+            let cached = relearnedTracks()
             return (cached, fingerprint(of: cached))
         }
     }
