@@ -13,3 +13,19 @@ enum MusicFolderChange {
             || (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
     }
 }
+
+struct MusicFolderWatchSwitch {
+    private(set) var isOn = false
+
+    mutating func turnOn() -> Bool {
+        guard !isOn else { return false }
+        isOn = true
+        return true
+    }
+
+    mutating func turnOff() -> Bool {
+        guard isOn else { return false }
+        isOn = false
+        return true
+    }
+}

@@ -1,0 +1,12 @@
+test: scripts/tests/folder-watch-rescan.test.sh
+time: 2026-12-07T10:42:41Z
+head: eb551b5a0b7711319022e79eb66de17beb2930b9
+exit: 1
+failure:
+FAIL the folder watch test does not build:
+scripts/tests/folder-watch-rescan/main.swift:8:13: error: cannot find 'MusicFolderWatchSwitch' in scope
+   |             `- error: cannot find 'MusicFolderWatchSwitch' in scope
+scripts/tests/folder-watch-rescan/main.swift:5:37: error: main actor-isolated var 'failures' can not be mutated from a nonisolated context
+FAIL MusicFolderWatch.start() says whether the watcher was off
+FAIL returning to the app rescans only when the watcher had been off
+FAIL showing the Library page again reloads only until the first scan

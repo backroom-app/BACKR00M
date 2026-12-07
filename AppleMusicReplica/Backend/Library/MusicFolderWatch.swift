@@ -3,20 +3,20 @@ import Foundation
 @MainActor
 final class MusicFolderWatch: NSObject, NSFilePresenter {
     static let shared = MusicFolderWatch()
-    private var watching = false
+    private var watch = MusicFolderWatchSwitch()
 
     nonisolated var presentedItemURL: URL? { DatabaseStore.folder }
     nonisolated var presentedItemOperationQueue: OperationQueue { Work.mainOperations }
 
-    func start() {
-        guard !watching else { return }
-        watching = true
+    @discardableResult
+    func start() -> Bool {
+        guard watch.turnOn() else { return false }
         NSFileCoordinator.addFilePresenter(self)
+        return true
     }
 
     func stop() {
-        guard watching else { return }
-        watching = false
+        guard watch.turnOff() else { return }
         NSFileCoordinator.removeFilePresenter(self)
     }
 
