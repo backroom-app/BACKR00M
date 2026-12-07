@@ -67,7 +67,7 @@ enum PlaybackRules {
     }
 
     static func mayPreload(wifiOnly: Bool, metered: Bool?, lowData: Bool?) -> Bool {
-        lowData != true && !(wifiOnly && (metered ?? true))
+        !(wifiOnly && ((metered ?? true) || lowData == true))
     }
 
     static func carriedRows(from old: [String], to new: [String]) -> [Int?] {
