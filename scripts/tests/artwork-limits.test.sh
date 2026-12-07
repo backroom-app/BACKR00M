@@ -75,6 +75,17 @@ start=$(print -r -- "$resolved" | grep -nF 'ImageStore.shared.load(' | head -1 |
 [[ -n $skip && -n $start && $skip -lt $start ]] || { print -r -- "FAIL a file cover still decodes after the view that asked for it is gone"; fail=1 }
 need "$(body cachedFileImage $view)" 'ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))' "a file cover cached at a larger size is not shown in a smaller view"
 need "$(body reusable $images)" 'ArtworkLimits.reusableSize(' "ImageStore picks a cached copy to reuse outside the size rule in ArtworkLimits"
+edits=$app/Views/Album/AlbumEditPanel.swift
+need "$(body storeCover $edits)" 'guard let data = ImageStore.pickedCover(await makeData()) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
+picked=$(body pickedCover $images)
+need "$picked" 'canDecode(data)' "a picked cover over the pixel ceiling is saved"
+need "$picked" 'ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count)' "a picked cover is saved whole whatever its size"
+need "$picked" 'thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)' "a big picked cover is not scaled down before it is saved"
+need "$(body pastedCover $edits)" 'ArtworkLimits.canDecode(' "a pasted picture over the pixel ceiling is encoded whole before any check"
+for view in $app/Views/Album/LocalAlbumView.swift $app/Views/Album/TagEditorPopoverView.swift; do
+  never "$(cat $view)" 'UIPasteboard.general.image' "${view:t} reads a pasted picture without the pixel ceiling"
+  need "$(cat $view)" 'AlbumEdits.pastedCover()' "${view:t} reads a pasted picture without the pixel ceiling"
+done
 out=$tmpdir/artwork-limits-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-limits/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the artwork limits test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1

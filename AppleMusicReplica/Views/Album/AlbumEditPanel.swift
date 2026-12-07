@@ -9,9 +9,17 @@ enum AlbumEdits {
         let key = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let slot = key.isEmpty ? "custom.\(UUID().uuidString)" : key
         return await Work.background(.userInitiated) { () -> URL? in
-            guard let data = await makeData() else { return nil }
+            guard let data = ImageStore.pickedCover(await makeData()) else { return nil }
             return ArtworkStore.storeSlotArtwork(data: data, key: slot, disc: disc)
         }
+    }
+
+    @MainActor
+    static func pastedCover() -> UIImage? {
+        guard let image = UIPasteboard.general.image,
+              ArtworkLimits.canDecode(width: Int((image.size.width * image.scale).rounded(.up)),
+                                      height: Int((image.size.height * image.scale).rounded(.up))) else { return nil }
+        return image
     }
 
     @MainActor

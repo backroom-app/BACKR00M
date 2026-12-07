@@ -174,7 +174,7 @@ struct TagEditorPopoverView: View {
     }
 
     private func pasteArtworkFromClipboard() {
-        guard let img = UIPasteboard.general.image else { return }
+        guard let img = AlbumEdits.pastedCover() else { return }
         storeCustomCover { img.jpegData(compressionQuality: 0.9) }
     }
 
