@@ -61,7 +61,7 @@ need "$whole" 'completionHandler(accepted ? .allow : .cancel)' "ArtworkDownload 
 need "$whole" 'intake.add(data)' "ArtworkDownload does not count the pieces it reads"
 need "$whole" 'dataTask.cancel()' "ArtworkDownload keeps downloading past the byte limit"
 need "$whole" 'didCompleteWithError' "ArtworkDownload never finishes when the download ends"
-need "$whole" 'state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true)' "ArtworkDownload counts a download the caller cancelled as a failure worth another try"
+need "$whole" 'state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true, timedOut: (error as? URLError)?.code == .timedOut)' "ArtworkDownload counts a download the caller cancelled, or one that timed out, as a failure worth another try"
 need "$whole" 'Locked(' "ArtworkDownload keeps its shared state outside Locked"
 never "$whole" 'bytes(for:' "ArtworkDownload still reads the answer one byte at a time"
 never "$(cat $app/Backend/Artwork/ArtworkLimits.swift)" 'func collect' "ArtworkLimits still has the one-byte-at-a-time collect"

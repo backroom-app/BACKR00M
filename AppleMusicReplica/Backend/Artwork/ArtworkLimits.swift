@@ -87,10 +87,10 @@ enum ArtworkLimits {
             return true
         }
 
-        mutating func finish(failed: Bool, cancelled: Bool = false) -> Outcome {
+        mutating func finish(failed: Bool, cancelled: Bool = false, timedOut: Bool = false) -> Outcome {
             defer { data = Data() }
             if let ending { return ending }
-            if cancelled { return .refused }
+            if cancelled || timedOut { return .refused }
             if failed { return .failed }
             return started ? .data(data) : .refused
         }
