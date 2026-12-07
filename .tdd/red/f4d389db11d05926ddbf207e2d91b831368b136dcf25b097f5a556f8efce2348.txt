@@ -1,11 +1,11 @@
 test: scripts/tests/supabase-rules.test.sh
-time: 2026-12-07T01:58:16Z
-head: 1c6e48c90fa4a0cb0d2cbfe8a5eca47ef63d8e95
+time: 2026-12-07T01:59:56Z
+head: a5501099ba1473741122ed894b506389353ac475
 exit: 1
 failure:
 FAIL create_tab.sql:
-psql:/home/user/BACKR00M/supabase/tests/create_tab.sql:75: ERROR:  function public.begin_account_delete(uuid) does not exist
-CONTEXT:  PL/pgSQL function inline_code_block line 49 at assignment
+psql:/home/user/BACKR00M/supabase/tests/create_tab.sql:98: ERROR:  FAIL: a signed-in user could empty a whole table
+CONTEXT:  PL/pgSQL function inline_code_block line 79 at RAISE
 pass limits.sql
 pass payments.sql
 pass social_friends_listening.sql
