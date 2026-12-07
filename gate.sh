@@ -179,6 +179,7 @@ scripts/tests/one-song-length.test.sh || exit 1
 scripts/song-pages-one-path.sh || exit 1
 scripts/tests/song-pages.test.sh || exit 1
 scripts/tests/music-folder-change.test.sh || exit 1
+scripts/tests/folder-watch-rescan.test.sh || exit 1
 scripts/tests/favorites-file.test.sh || exit 1
 scripts/tests/music-models.test.sh || exit 1
 scripts/tests/tracker-text.test.sh || exit 1
