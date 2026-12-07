@@ -44,7 +44,7 @@ fi
 need "$(body decodeFile $images)" 'isWithinCeiling(source) else { return nil }' "ImageStore.decodeFile does not refuse a picture over the pixel ceiling"
 need "$(body isWithinCeiling $images)" 'ArtworkLimits.canDecode(' "ImageStore does not check a picture's size against ArtworkLimits"
 whole=$(cat $download 2>/dev/null)
-fetch=$(body data $download)
+fetch=$(body outcome $download)
 need "$fetch" 'ArtworkLimits.isWebAddress(request.url)' "ArtworkDownload fetches addresses that are not http or https"
 need "$fetch" 'URLSession.shared.dataTask(with: request)' "ArtworkDownload does not keep the caller's request (timeouts, headers, cache policy)"
 need "$fetch" 'task.delegate = ' "ArtworkDownload does not read the answer in pieces through its own delegate"

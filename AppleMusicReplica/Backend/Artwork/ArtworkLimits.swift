@@ -45,16 +45,16 @@ enum ArtworkLimits {
         let limit: Int
         private var data = Data()
         private var started = false
-        private var stopped = false
+        private var ending: Outcome?
 
         init(limit: Int) {
             self.limit = limit
         }
 
         mutating func start(status: Int?, expected: Int64) -> Bool {
-            guard !started, !stopped, limit >= 0, isGoodAnswer(status: status),
+            guard !started, ending == nil, limit >= 0, isGoodAnswer(status: status),
                   fits(expected: expected, limit: limit) else {
-                stopped = true
+                ending = ending ?? (isServerError(status: status) ? .failed : .refused)
                 return false
             }
             started = true
@@ -63,8 +63,8 @@ enum ArtworkLimits {
         }
 
         mutating func add(_ chunk: Data) -> Bool {
-            guard started, !stopped, chunk.count <= limit - data.count else {
-                stopped = true
+            guard started, ending == nil, chunk.count <= limit - data.count else {
+                ending = ending ?? .refused
                 data = Data()
                 return false
             }
@@ -72,10 +72,29 @@ enum ArtworkLimits {
             return true
         }
 
-        mutating func finish(failed: Bool) -> Data? {
+        mutating func finish(failed: Bool) -> Outcome {
             defer { data = Data() }
-            guard started, !stopped, !failed else { return nil }
+            if let ending { return ending }
+            if failed { return .failed }
+            return started ? .data(data) : .refused
+        }
+    }
+
+    enum Outcome: Equatable, Sendable {
+        case data(Data)
+        case refused
+        case failed
+
+        var data: Data? {
+            guard case .data(let data) = self else { return nil }
             return data
         }
+
+        var isWorthRetrying: Bool { self == .failed }
+    }
+
+    static func isServerError(status: Int?) -> Bool {
+        guard let status else { return false }
+        return (500..<600).contains(status)
     }
 }
