@@ -18,8 +18,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,
 header{padding-top:28px}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
 .lede{color:var(--sub);margin:0 0 16px;max-width:66ch}
-.ctl{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:10px 0}
-.ctl .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;color:var(--sub)}
 .seg{display:inline-flex;background:var(--s1);border-radius:10px;padding:2px;gap:2px}
 .seg button{border:0;background:none;color:#fff;font:inherit;font-size:13.5px;padding:7px 11px;border-radius:8px;cursor:pointer;min-height:34px}
 .seg button[aria-pressed=true]{background:#48484a}
@@ -83,13 +81,8 @@ h2.g{font-size:28px;margin:34px 0 0}
 <body>
 <header class="wrap">
   <h1>UI library: pick the structure</h1>
-  <p class="lede">The button look is locked to A (Today). Screens come first: three ways to put each whole page together, what is on it and in what order. Scroll inside each phone. Then come the single elements that build those screens. Use the controls to try each layout with long names, big text and a small phone. A layout that breaks there is out. Pick one per element and copy your picks.</p>
+  <p class="lede">The button look is locked to A (Today). Screens come first: three ways to put each whole page together, what is on it and in what order. Scroll inside each phone. Then come the single elements that build those screens. Pick one per element and copy your picks.</p>
 </header>
-<div class="ctl"><div class="wrap">
-  Names <span class="seg" data-c="long"><button aria-pressed="true" data-v="0">Short</button><button aria-pressed="false" data-v="1">Very long</button></span>
-  Text size <span class="seg" data-c="ts"><button aria-pressed="true" data-v="1">Default</button><button aria-pressed="false" data-v="1.18">Large</button><button aria-pressed="false" data-v="1.42">Largest</button></span>
-  Phone <span class="seg" data-c="w"><button aria-pressed="true" data-v="390px">iPhone 16</button><button aria-pressed="false" data-v="320px">iPhone SE</button></span>
-</div></div>
 <main id="lib"></main>
 <div class="bar"><div class="wrap">
   <p id="picks">Nothing picked yet.</p>
@@ -242,11 +235,6 @@ lib.addEventListener('click',ev=>{
 lib.addEventListener('keydown',ev=>{const o=ev.target.closest('.opt');if(o&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();o.click()}});
 document.getElementById('clear').onclick=()=>{for(const k in picks)delete picks[k];draw()};
 copy.onclick=async()=>{try{await navigator.clipboard.writeText(text());copy.textContent='Copied'}catch(e){copy.textContent='Select the text to the left'}};
-document.querySelector('.ctl').addEventListener('click',ev=>{
- const b=ev.target.closest('.seg button');if(!b)return;const seg=b.parentElement,c=seg.dataset.c;
- for(const x of seg.children)x.setAttribute('aria-pressed',x===b);
- if(c==='long'){S.long=+b.dataset.v;draw()}else document.documentElement.style.setProperty('--'+c,b.dataset.v);
-});
 draw();
 }
 </script>
