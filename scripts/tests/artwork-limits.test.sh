@@ -14,6 +14,9 @@ body() {
 need() {
   print -r -- "$1" | grep -qF -- "$2" || { print -r -- "FAIL $3"; fail=1 }
 }
+never() {
+  print -r -- "$1" | grep -qF -- "$2" && { print -r -- "FAIL $3"; fail=1 }
+}
 store=$app/Backend/Artwork/LyricVideoStore.swift
 renderer=$app/Backend/Artwork/LyricVideoRenderer.swift
 images=$app/Backend/Store/ImageStore.swift
@@ -40,12 +43,21 @@ if [[ -n $fallback && ( -z $checked || $fallback -le $checked ) ]]; then
 fi
 need "$(body decodeFile $images)" 'isWithinCeiling(source) else { return nil }' "ImageStore.decodeFile does not refuse a picture over the pixel ceiling"
 need "$(body isWithinCeiling $images)" 'ArtworkLimits.canDecode(' "ImageStore does not check a picture's size against ArtworkLimits"
+whole=$(cat $download 2>/dev/null)
 fetch=$(body data $download)
 need "$fetch" 'ArtworkLimits.isWebAddress(request.url)' "ArtworkDownload fetches addresses that are not http or https"
-need "$fetch" 'URLSession.shared.bytes(for: request)' "ArtworkDownload does not stream the answer"
-need "$fetch" 'ArtworkLimits.isGoodAnswer(' "ArtworkDownload reads error pages"
-need "$fetch" 'ArtworkLimits.collect(bytes, limit: limit, expected: response.expectedContentLength)' "ArtworkDownload reads past the byte limit"
-need "$fetch" 'bytes.task.cancel()' "ArtworkDownload keeps downloading an answer it dropped"
+need "$fetch" 'URLSession.shared.dataTask(with: request)' "ArtworkDownload does not keep the caller's request (timeouts, headers, cache policy)"
+need "$fetch" 'task.delegate = ' "ArtworkDownload does not read the answer in pieces through its own delegate"
+need "$fetch" 'withTaskCancellationHandler' "ArtworkDownload keeps downloading after the caller is cancelled"
+need "$fetch" 'task.cancel()' "ArtworkDownload keeps downloading after the caller is cancelled"
+need "$whole" 'intake.start(status: (response as? HTTPURLResponse)?.statusCode, expected: response.expectedContentLength)' "ArtworkDownload does not check the answer's status and announced length before reading"
+need "$whole" 'completionHandler(accepted ? .allow : .cancel)' "ArtworkDownload reads an answer it refused"
+need "$whole" 'intake.add(data)' "ArtworkDownload does not count the pieces it reads"
+need "$whole" 'dataTask.cancel()' "ArtworkDownload keeps downloading past the byte limit"
+need "$whole" 'didCompleteWithError' "ArtworkDownload never finishes when the download ends"
+need "$whole" 'Locked(' "ArtworkDownload keeps its shared state outside Locked"
+never "$whole" 'bytes(for:' "ArtworkDownload still reads the answer one byte at a time"
+never "$(cat $app/Backend/Artwork/ArtworkLimits.swift)" 'func collect' "ArtworkLimits still has the one-byte-at-a-time collect"
 out=$tmpdir/artwork-limits-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-limits/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the artwork limits test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
