@@ -14,6 +14,7 @@ struct ChoreographedBackdrop: View {
     let fallbackName: String
     let audioFileURL: URL?
     let isPlaying: Bool
+    let isOpen: Bool
 
     @ObservedObject private var transition = PopupTransitionProgress.shared
 
@@ -29,7 +30,7 @@ struct ChoreographedBackdrop: View {
                 // nothing is lost, and a cold launch no longer pays ~5s of
                 // Metal shader compilation before the Library responds.
                 isActive: amrFrameworkTransition || transition.progress > 0 || transition.transitioning,
-                isShown: transition.progress > 0 || transition.transitioning)
+                isShown: isOpen || transition.progress > 0 || transition.transitioning)
                 // Round 7: +2pt framing contained the blur INSIDE the glass pane
                 // (the glass mask clipped its edges). The blur must sit behind the
                 // glass, not inside it (owner spec: "not masked inside the glass")
