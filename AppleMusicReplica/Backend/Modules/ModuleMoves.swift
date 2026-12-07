@@ -24,6 +24,12 @@ enum ModuleMoves {
         (200..<300).contains(status) ? nil : "That address answered with error \(status)."
     }
 
+    static func reloadProblem(saved: String, declared: String, loaded: [String]) -> String? {
+        if declared != saved { return "It changed its name since it was added. Remove it and add it again." }
+        if loaded.contains(declared) { return "Another module already uses its name. Remove it and add it again." }
+        return nil
+    }
+
     static func admit(_ text: String) -> URL? {
         guard let url = URL(string: current(text.trimmingCharacters(in: .whitespacesAndNewlines))),
               url.scheme?.lowercased() == "https" else { return nil }

@@ -329,10 +329,6 @@ final class ModuleEngine {
         fileprivate let runtime: ModuleRuntime
     }
 
-    func install(script rawScript: String, sourceURL: URL) throws -> ModuleInfo {
-        activate(try prepare(script: rawScript, sourceURL: sourceURL))
-    }
-
     @discardableResult
     func activate(_ module: Prepared) -> ModuleInfo {
         let moduleID = module.info.moduleID
