@@ -1,0 +1,8 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T10:26:27Z
+head: 6306820d10c32fcb428831025dc2e631568abe87
+exit: 1
+failure:
+FAIL ArtworkDownload counts a download the caller cancelled, or one that timed out, as a failure worth another try
+FAIL a cover address that stops sending until the time limit is not tried again (one 20 s try, not three): got true, expected false
+FAIL a cover address that never answers within the time limit is not tried again (one 20 s try, not three): got true, expected false
