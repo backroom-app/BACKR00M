@@ -438,6 +438,14 @@ final class Phone {
         expect(allowed && CreateService.shared.passAsked == 0, "ten minutes into a session the extras are on, with no call at launch")
         stepClock(notice: true)
         await settle()
+        #if DEBUG
+        let logged = TouchLog.lines.filter { $0.hasPrefix("boot check ") }
+        let said = "boot id " + (TestClock.readable ? "read" : "unreadable")
+        expect(logged.count == 2 && logged[0].hasPrefix("boot check launch: kern.boottime ")
+               && logged[1].hasPrefix("boot check clock changed: kern.boottime ")
+               && logged.allSatisfy { $0.hasSuffix(said) && !$0.contains(TestClock.bootIDAt) },
+               "Debug builds log a boot check at launch and at a clock change, saying whether the boot id was read, never the id: \(logged)")
+        #endif
         let net = isOnline ? "online" : "offline"
         if TestClock.readable {
             let minutes = await onFor(minutes: 60)

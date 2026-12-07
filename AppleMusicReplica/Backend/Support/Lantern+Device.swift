@@ -59,7 +59,15 @@ extension Lantern {
     static func start() {
         listen()
         watchClock()
+        logBoot("launch")
         Task { await refresh() }
+    }
+
+    private static func logBoot(_ moment: String) {
+        #if DEBUG
+        let id = currentBootID() == nil ? "unreadable" : "read"
+        TouchLog.log("boot check \(moment): kern.boottime \(String(format: "%.3f", bootTime())), running \(Int(sinceBoot())) s, boot id \(id)")
+        #endif
     }
 
     @MainActor
@@ -76,6 +84,7 @@ extension Lantern {
     private static func watchClock() {
         guard clockWatch == nil else { return }
         clockWatch = NotificationCenter.default.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: nil) { _ in
+            logBoot("clock changed")
             Task { @MainActor in askSoon() }
         }
     }
