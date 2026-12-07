@@ -101,14 +101,36 @@ begin
   end if;
   insert into public.entitlements (user_id, plan, pro_until, source, storage_bytes)
     values (g3old, 'pro', now() - interval '40 days', 'grant', 500 * gb);
+  passed := array_append(passed, 'end_grant now stops playback past 1 GB at once; lapse keeps it 30 days from the grant''s end, like any lapsed plan (G3)'::text);
+
   execute 'set local role service_role';
-  perform public.end_grant(g3old, 'lapse');
-  select id into new_track from public.tracks where owner = g3old and title = 'New';
-  if public.track_playable(new_track) then
-    raise exception 'FAIL: ending a grant that ran out 40 days ago with lapse gave 30 new days of playing';
+  foreach fn in array array[
+    'select public.end_grant(''' || g3now || ''', ''lapse'')',
+    'select public.end_grant(''' || g3now || ''', ''now'')',
+    'select public.end_grant(''' || g3lapse || ''', ''lapse'')',
+    'select public.end_grant(''' || g3lapse || ''', ''now'')',
+    'select public.end_grant(''' || g3old || ''', ''lapse'')',
+    'select public.end_grant(''' || g3old || ''', ''now'')'] loop
+    refused := false;
+    begin
+      execute fn;
+    exception when others then
+      refused := true;
+    end;
+    if not refused then raise exception 'FAIL: end_grant ran on a grant that had already ended: %', fn; end if;
+  end loop;
+  foreach u in array array[g3now, g3old] loop
+    select id into new_track from public.tracks where owner = u and title = 'New';
+    if public.track_playable(new_track) then
+      raise exception 'FAIL: running end_grant again on an ended grant gave 30 new days of playing past 1 GB (G7)';
+    end if;
+  end loop;
+  select id into new_track from public.tracks where owner = g3lapse and title = 'New';
+  if not public.track_playable(new_track) then
+    raise exception 'FAIL: a refused end_grant cut the 30 days a lapsed grant still has';
   end if;
   execute 'reset role';
-  passed := array_append(passed, 'end_grant now stops playback past 1 GB at once; lapse keeps it 30 days from the grant''s end, like any lapsed plan (G3)'::text);
+  passed := array_append(passed, 'end_grant refuses a grant that has already ended (by end_grant or its own end), so running it again gives no new 30 days (G7)'::text);
 
   execute 'set local role service_role';
   perform public.set_grant(gl, 'lifetime', null, null);
