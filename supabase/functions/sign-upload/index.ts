@@ -1,5 +1,5 @@
-// POST { drop_id, title, artist_text?, filename, mime, bytes }
-//  -> { track_id, upload_url }   (presigned PUT, 10 minutes)
+// POST { drop_id, title, artist_text?, filename, mime, bytes, duration_s? }
+//  -> { track_id, upload_url, length_saved }   (presigned PUT, 10 minutes)
 // The app PUTs exactly `bytes` bytes to upload_url (the URL is signed for that length), then calls finish-upload.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import { adminClient, discardTrack, eachLimited, presign, userClient } from "../_shared/r2.ts";

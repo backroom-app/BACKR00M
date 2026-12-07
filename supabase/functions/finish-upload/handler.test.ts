@@ -75,6 +75,34 @@ Deno.test("a whole upload within the plan is marked uploaded", async () => {
   ], "steps");
 });
 
+Deno.test("the used and allowed storage are read at the same time, and either failing stops the upload", async () => {
+  const { d, calls } = deps();
+  const plain = d.rpc;
+  let bothAsked: boolean | undefined;
+  d.rpc = async (fn, args) => {
+    const answer = plain(fn, args);
+    if (fn === "user_bytes") {
+      await Promise.resolve();
+      bothAsked = calls.includes(`rpc storage_limit ${USER}`);
+    }
+    return await answer;
+  };
+  const res = await handle(post({ track_id: TRACK }), d);
+  equal(res.status, 200, "finished");
+  equal(bothAsked, true, "the plan size was already asked while the used storage was read");
+
+  for (const failing of ["user_bytes", "storage_limit"]) {
+    const r = await finish({ track_id: TRACK }, {
+      answers: {
+        user_bytes: failing === "user_bytes" ? { data: null, error: { code: "57014" } } : { data: 1000, error: null },
+        storage_limit: failing === "storage_limit" ? { data: null, error: { code: "57014" } } : { data: GB, error: null },
+      },
+    });
+    equal(r.status, 500, `${failing} failed`);
+    equal(r.calls.includes(`uploaded ${TRACK}`), false, `not marked uploaded when ${failing} failed`);
+  }
+});
+
 Deno.test("signed-out callers, missing ids and finished tracks change nothing", async () => {
   const signedOut = await finish({ track_id: TRACK }, { user: null });
   equal({ status: signedOut.status, body: signedOut.body }, { status: 401, body: { error: "sign in first" } }, "signed out");
