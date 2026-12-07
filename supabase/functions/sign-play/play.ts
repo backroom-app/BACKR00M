@@ -24,12 +24,13 @@ export async function handle(req: Request, deps: PlayDeps): Promise<Response> {
   if (typeof track_id !== "string" || !track_id) return json({ error: "track_id required" }, 400);
   if (share_token !== undefined && typeof share_token !== "string") return json({ error: "bad share_token" }, 400);
 
+  const early = share_token ? null : deps.playable(track_id).catch(() => null);
   const found = share_token ? await deps.shared(share_token, track_id) : await deps.own(track_id);
   if (found === "signed out") return json({ error: "sign in first" }, 401);
   if (found === "denied") return json({ error: "link invalid or expired" }, 403);
   if (found === "missing") return json({ error: "track not found" }, 404);
 
-  const playable = await deps.playable(track_id);
+  const playable = await (early ?? deps.playable(track_id));
   if (playable === null) return json({ error: "could not check" }, 500);
   if (!playable) return json({ error: "over your storage plan" }, 402);
   return json({ play_url: await deps.presign(found.key) });
