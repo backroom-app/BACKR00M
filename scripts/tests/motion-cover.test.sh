@@ -42,7 +42,8 @@ track=$(body hasVideoTrack $motion)
 need "$track" 'ArtworkLimits.isMotionLength(seconds: CMTimeGetSeconds(asset.duration))' "a motion cover video of any length is saved and cropped"
 need "$track" 'ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))' "a motion cover video of any pixel size is kept"
 crop=$(body crop $motion)
-need "$crop" 'let length = CMTimeMinimum(asset.duration, CMTime(seconds: ArtworkLimits.motionSeconds, preferredTimescale: 600))' "the motion cover crop does not stop at the length limit"
+need "$crop" 'let limit = CMTime(seconds: ArtworkLimits.motionSeconds, preferredTimescale: 600)' "the motion cover crop does not stop at the length limit"
+need "$crop" 'let length = ArtworkLimits.isKnownLength(seconds: CMTimeGetSeconds(asset.duration)) ? CMTimeMinimum(asset.duration, limit) : limit' "the motion cover crop does not stop at the length limit, or crops a cover that reports no length to nothing"
 need "$crop" 'instruction.timeRange = CMTimeRange(start: .zero, duration: length)' "the motion cover crop draws past the length limit"
 need "$crop" 'session.timeRange = CMTimeRange(start: .zero, duration: length)' "the motion cover crop writes past the length limit"
 never "$crop" 'duration: asset.duration)' "the motion cover crop runs over the whole video, whatever its length"
