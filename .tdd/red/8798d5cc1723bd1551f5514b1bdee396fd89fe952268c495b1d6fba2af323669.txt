@@ -1,0 +1,8 @@
+test: scripts/tests/stream-gated-host.test.sh
+time: 2026-12-07T02:05:52Z
+head: 77a26263ce5ff682e5c752f3958eaf55e7d31c77
+exit: 1
+failure:
+ok: gated stream hosts match only the domain and its subdomains
+FAIL gated stream hosts are matched by plain name ending, so evilgooglevideo.com counts
+FAIL gated stream hosts still match any host ending in the same letters
