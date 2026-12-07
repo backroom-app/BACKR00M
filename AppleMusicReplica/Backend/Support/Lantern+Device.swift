@@ -41,11 +41,11 @@ extension Lantern {
         #endif
         guard let user = CreateService.shared.socialUserID, let device = device(), let key,
               let token = KeychainStore.rawRead(account: Account.pass) else { return false }
-        let now = Date().timeIntervalSince1970, boot = sinceBoot(), booted = bootTime()
+        let now = Date().timeIntervalSince1970, boot = sinceBoot(), booted = bootTime(), id = currentBootID()
         let mark = storedMark()
-        let heard = heardThisBoot(mark: mark, boot: boot, booted: booted)
+        let heard = heardThisBoot(mark: mark, boot: boot, booted: booted, id: id)
         let pass = verified(token: token, key: key, user: user, device: device, now: now, mark: mark.at(boot: boot))
-        save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot, booted: booted))
+        save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot, booted: booted, id: id))
         guard heard, let pass else { return false }
         return pass.features.contains(feature.rawValue)
     }
@@ -61,14 +61,14 @@ extension Lantern {
         guard let user = CreateService.shared.socialUserID, let device = device() else { return }
         let now = Date().timeIntervalSince1970
         let uptime = ProcessInfo.processInfo.systemUptime
-        let mark = storedMark(), boot = sinceBoot(), booted = bootTime()
-        var heard = heardThisBoot(mark: mark, boot: boot, booted: booted)
-        if KeychainStore.rawRead(account: Account.pass) != nil { save(mark.raised(to: now, boot: boot, booted: booted)) }
+        let mark = storedMark(), boot = sinceBoot(), booted = bootTime(), id = currentBootID()
+        var heard = heardThisBoot(mark: mark, boot: boot, booted: booted, id: id)
+        if KeychainStore.rawRead(account: Account.pass) != nil { save(mark.raised(to: now, boot: boot, booted: booted, id: id)) }
         if let lastAsked, uptime - lastAsked < askGap { return }
         if claimsWaiting {
             lastAsked = uptime
             await claimWaiting()
-            heard = heardThisBoot(mark: storedMark(), boot: sinceBoot(), booted: bootTime())
+            heard = heardThisBoot(mark: storedMark(), boot: sinceBoot(), booted: bootTime(), id: currentBootID())
         }
         let seen = storedMark().at(boot: sinceBoot())
         let held = KeychainStore.rawRead(account: Account.pass).flatMap { token in
@@ -109,15 +109,15 @@ extension Lantern {
         endQuiet()
         KeychainStore.rawSave(token, account: Account.pass)
         KeychainStore.rawSave(String(Int64(max(pass.issued, newest))), account: Account.newest)
-        let boot = sinceBoot(), booted = bootTime()
+        let boot = sinceBoot(), booted = bootTime(), id = currentBootID()
         guard fresh else {
             let mark = storedMark()
-            _ = heardThisBoot(mark: mark, boot: boot, booted: booted)
-            save(mark.raised(to: pass.issued, boot: boot, booted: booted))
+            _ = heardThisBoot(mark: mark, boot: boot, booted: booted, id: id)
+            save(mark.raised(to: pass.issued, boot: boot, booted: booted, id: id))
             return
         }
-        save(Mark(time: 0, boot: nil).raised(to: pass.issued, boot: boot, booted: booted))
-        KeychainStore.rawSave(Mark(time: pass.issued, boot: boot, booted: booted).saved, account: Account.heard)
+        save(Mark(time: 0, boot: nil).raised(to: pass.issued, boot: boot, booted: booted, id: id))
+        KeychainStore.rawSave(Mark(time: pass.issued, boot: boot, booted: booted, bootID: id).saved, account: Account.heard)
     }
 
     @MainActor
@@ -200,9 +200,21 @@ extension Lantern {
         return Date().timeIntervalSince1970 - sinceBoot()
     }
 
-    private static func heardThisBoot(mark: Mark, boot: TimeInterval, booted: TimeInterval) -> Bool {
+    static func currentBootID() -> String? {
+        #if canImport(Darwin)
+        var size = 0
+        guard sysctlbyname("kern.bootsessionuuid", nil, &size, nil, 0) == 0, (2...128).contains(size) else { return nil }
+        var text = [CChar](repeating: 0, count: size)
+        guard sysctlbyname("kern.bootsessionuuid", &text, &size, nil, 0) == 0 else { return nil }
+        return bootID(kernel: text)
+        #else
+        return bootID(kernel: [])
+        #endif
+    }
+
+    private static func heardThisBoot(mark: Mark, boot: TimeInterval, booted: TimeInterval, id: String?) -> Bool {
         let heard = KeychainStore.rawRead(account: Account.heard).flatMap(Mark.init(saved:))
-        if let heard, heard.sameBoot(boot, booted: booted), mark.sameBoot(boot, booted: booted) { return true }
+        if let heard, heard.sameBoot(boot, booted: booted, id: id), mark.sameBoot(boot, booted: booted, id: id) { return true }
         KeychainStore.rawDelete(account: Account.heard)
         return false
     }

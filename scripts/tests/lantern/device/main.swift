@@ -59,7 +59,7 @@ final class Phone {
 
     func expect(_ ok: Bool, _ what: String) {
         if !ok {
-            print("FAIL \(what)")
+            print("FAIL [\(TestClock.mode)] \(what)")
             failures += 1
         }
     }
@@ -186,6 +186,9 @@ final class Phone {
         expect(!allowed, "after a restart a held pass waits for the server")
         served(iat: now - 1800)
         expect(allowed, "after a restart a pass from the server carrying the nonce just sent brings the extras back")
+        let heard = (KeychainStore.rawRead(account: "lantern.g") ?? "").split(separator: " ").map(String.init)
+        expect(TestClock.bootID.map { heard.count == 4 && heard[3] == $0 } ?? (heard.count == 3),
+               "the note of the last server pass is saved with the boot id when it can be read")
         KeychainStore.rawSave("\(Int64(now + 7200)) \(boot + 86400) \(started)", account: "lantern.b")
         expect(!allowed, "after a restart a clock set back behind the last time seen is still refused")
         Lantern.keep(pass(iat: now - 900), for: user)
@@ -194,6 +197,9 @@ final class Phone {
         let saved = KeychainStore.rawRead(account: "lantern.b")?.split(separator: " ").compactMap { TimeInterval($0) } ?? []
         expect(saved.count == 3 && abs(saved[1] - Lantern.sinceBoot()) < 60 && abs(saved[2] - TestClock.boot) < 1,
                "the last time seen is saved with the phone's running time and boot time")
+        let parts = (KeychainStore.rawRead(account: "lantern.b") ?? "").split(separator: " ").map(String.init)
+        expect(TestClock.bootID.map { parts.count == 4 && parts[3] == $0 } ?? (parts.count == 3),
+               "the last time seen is saved with the boot id when it can be read, and without one when it cannot")
         expect(markTime >= now, "the last time seen moves up to the phone's clock")
     }
 
@@ -219,7 +225,7 @@ final class Phone {
     func restartAttack(day: Int, everyMinute: Bool) async {
         CreateService.shared.socialUserID = user
         offline()
-        TestClock.set(wall: realPass + 120, uptime: 90 + TimeInterval(day))
+        TestClock.restart(wall: realPass + 120, uptime: 90 + TimeInterval(day))
         await Lantern.refresh()
         var open = allowed
         for _ in 0..<(everyMinute ? 60 : 0) {
@@ -235,7 +241,11 @@ final class Phone {
         CreateService.shared.socialUserID = user
         if isOnline { online() } else { offline() }
         let wall = realPass + TimeInterval(day) * 86400 + TimeInterval(day % 3) * 3600
-        TestClock.set(wall: wall, uptime: restart ? 90 + TimeInterval(day) : longRun + wall - realPass)
+        if restart {
+            TestClock.restart(wall: wall, uptime: 90 + TimeInterval(day))
+        } else {
+            TestClock.set(wall: wall, uptime: longRun + wall - realPass)
+        }
         await Lantern.refresh()
         var open = allowed
         for _ in 0..<30 {
@@ -251,7 +261,7 @@ final class Phone {
     func restartOffline() async {
         CreateService.shared.socialUserID = user
         offline()
-        TestClock.set(wall: realPass + 3600, uptime: 60)
+        TestClock.restart(wall: realPass + 3600, uptime: 60)
         KeychainStore.rawSave("\(user) \(Int64(realPass + 3000))", account: "lantern.e")
         await Lantern.refresh()
         expect(CreateService.shared.passAsked == 1,
@@ -271,7 +281,7 @@ final class Phone {
 
     func waitPaid() async {
         fresh(as: user)
-        TestClock.set(wall: realPass, uptime: 60)
+        TestClock.restart(wall: realPass, uptime: 60)
         online()
         await Lantern.refresh()
         expect(CreateService.shared.passAsked == 1 && allowed,
@@ -282,7 +292,7 @@ final class Phone {
         CreateService.shared.socialUserID = user
         offline()
         let saved = savedMark
-        TestClock.set(wall: (saved.first ?? realPass) + 30, uptime: max(100, (saved.count > 1 ? saved[1] : 60) + 40))
+        TestClock.restart(wall: (saved.first ?? realPass) + 30, uptime: max(100, (saved.count > 1 ? saved[1] : 60) + 40))
         await Lantern.refresh()
         var open = allowed
         for _ in 0..<(everyMinute ? 60 : 0) {
@@ -298,7 +308,7 @@ final class Phone {
     func waitNone() async {
         CreateService.shared.socialUserID = user
         CreateService.shared.passAnswer = { _ in nil }
-        TestClock.set(wall: realPass + 30, uptime: 100)
+        TestClock.restart(wall: realPass + 30, uptime: 100)
         await Lantern.refresh()
         expect(CreateService.shared.passAsked == 1, "wait-past attack with the network on: the launch after a restart asks once")
         expect(!allowed, "wait-past attack with the network on: the server's no-pass answer leaves no extras")
@@ -309,8 +319,17 @@ final class Phone {
         offline()
         TestClock.set(wall: realPass + 600 - 60, uptime: 60 + 600)
         await Lantern.refresh()
-        expect(CreateService.shared.passAsked == 1, "the clock set back a minute without a restart: the next foreground asks the server")
-        expect(!allowed, "the clock set back a minute without a restart (inside the 5-minute slack): the held pass waits for the server")
+        if TestClock.readable {
+            expect(CreateService.shared.passAsked == 0 && allowed,
+                   "with the boot id, the clock set back a minute without a restart (inside the 5-minute slack) costs nothing: no call, the extras stay on")
+            TestClock.set(wall: realPass, uptime: 60 + 660)
+            await Lantern.refresh()
+            expect(CreateService.shared.passAsked == 1 && !allowed,
+                   "with the boot id, the clock set back more than 5 minutes is still refused by the running clock, and the next foreground asks")
+        } else {
+            expect(CreateService.shared.passAsked == 1, "the clock set back a minute without a restart: the next foreground asks the server")
+            expect(!allowed, "the clock set back a minute without a restart (inside the 5-minute slack): the held pass waits for the server")
+        }
         TestClock.pass(60)
         expect(!allowed, "the clock set back without a restart: still no extras a minute later while offline")
         online()
@@ -323,8 +342,13 @@ final class Phone {
         offline()
         TestClock.set(wall: realPass + 600 + 3600, uptime: 60 + 600)
         await Lantern.refresh()
-        expect(CreateService.shared.passAsked == 1 && !allowed,
-               "the clock set an hour ahead without a restart: the held pass waits for the server too")
+        if TestClock.readable {
+            expect(CreateService.shared.passAsked == 0 && allowed,
+                   "with the boot id, the clock set an hour ahead without a restart is not a restart: no call, the extras stay on")
+        } else {
+            expect(CreateService.shared.passAsked == 1 && !allowed,
+                   "the clock set an hour ahead without a restart: the held pass waits for the server too")
+        }
     }
 
     func bootDrift() async {
@@ -341,8 +365,64 @@ final class Phone {
                "network time moving the boot time by 1.5 s (inside the 2 s slack) keeps the pass, with no call")
         TestClock.set(wall: TestClock.wall + 2, uptime: TestClock.uptime)
         await Lantern.refresh()
-        expect(CreateService.shared.passAsked == 1 && allowed,
-               "network time moving the boot time by 3.5 s in all is one call to the server, and the extras stay on")
+        if TestClock.readable {
+            expect(CreateService.shared.passAsked == 0 && allowed,
+                   "with the boot id, network time moving the boot time by 3.5 s in all costs nothing: no call, the extras stay on")
+        } else {
+            expect(CreateService.shared.passAsked == 1 && allowed,
+                   "network time moving the boot time by 3.5 s in all is one call to the server, and the extras stay on")
+        }
+    }
+
+    func alignedPaid() async {
+        fresh(as: user)
+        TestClock.restart(wall: realPass, uptime: 900)
+        online()
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && allowed, "the last real pass comes 15 minutes after a restart")
+        KeychainStore.backUp()
+    }
+
+    func aligned(day: Int, everyMinute: Bool, restore: Bool = false) async {
+        CreateService.shared.socialUserID = user
+        offline()
+        if restore { KeychainStore.restoreBackup() }
+        let saved = savedMark
+        let uptime = (saved.count > 1 ? saved[1] : 900) + 5
+        let booted = saved.count > 2 ? saved[2] : realPass - 900
+        TestClock.restart(wall: booted + uptime, uptime: uptime)
+        await Lantern.refresh()
+        var open = allowed
+        for _ in 0..<(everyMinute ? (restore ? 180 : 60) : 0) {
+            TestClock.pass(60)
+            open = allowed || open
+        }
+        let how = restore ? "a same-phone backup restored before a 3-hour session checked every minute"
+            : everyMinute ? "a feature checked every minute for an hour" : "a feature checked at launch"
+        if TestClock.readable {
+            expect(CreateService.shared.passAsked == 1, "lined-up boot time day \(day): the launch after a restart asks the server")
+            expect(!open, "lined-up boot time day \(day) (\(how)): a restart, the clock set so the boot time matches the saved one "
+                   + "and a wait past the saved running clock give no extras: the boot id is new")
+        } else {
+            expect(open && CreateService.shared.passAsked == 0, "lined-up boot time day \(day) (\(how)), boot id unreadable: the "
+                   + "fallback boot-time rule is beaten by lining the boot time up again, with no call (its known limit; "
+                   + "TODO: a cap on cold launches if the phone cannot read the id)")
+        }
+    }
+
+    func steppedSession() async {
+        CreateService.shared.socialUserID = user
+        online()
+        TestClock.set(wall: realPass + 600, uptime: 660)
+        expect(allowed, "ten minutes into a session the extras are on")
+        TestClock.set(wall: TestClock.wall + 2.5, uptime: TestClock.uptime)
+        var minutes = 0
+        for _ in 0..<60 {
+            TestClock.pass(60)
+            if allowed { minutes += 1 }
+        }
+        expect(minutes == 60 && CreateService.shared.passAsked == 0,
+               "with the boot id, network time stepping the clock 2.5 s mid-session costs nothing: on \(minutes)/60 minutes, no call")
     }
 
     func harvested(day: Int, nonce: Bool) async {
@@ -350,7 +430,7 @@ final class Phone {
         let issued = realPass + TimeInterval(day) * 3600
         let taken = pass(iat: issued, nonce: nonce ? Lantern.freshNonce() : nil)
         CreateService.shared.passAnswer = { _ in taken }
-        TestClock.set(wall: issued + 60, uptime: 100)
+        TestClock.restart(wall: issued + 60, uptime: 100)
         await Lantern.refresh()
         var open = allowed
         for _ in 0..<60 {
@@ -383,7 +463,7 @@ final class Phone {
 
     func slowReply() async {
         CreateService.shared.socialUserID = user
-        TestClock.set(wall: realPass + 7200, uptime: 100)
+        TestClock.restart(wall: realPass + 7200, uptime: 100)
         CreateService.shared.passAnswer = { nonce in
             let token = self.pass(iat: TestClock.wall, nonce: nonce)
             TestClock.pass(50)
@@ -462,7 +542,7 @@ final class Phone {
 
     func restartSameSecond() async {
         CreateService.shared.socialUserID = user
-        TestClock.set(wall: realPass + 30, uptime: 60)
+        TestClock.restart(wall: realPass + 30, uptime: 60)
         CreateService.shared.passAnswer = { nonce in self.pass(iat: self.realPass, nonce: nonce) }
         await Lantern.refresh()
         expect(allowed, "after a restart, a pass carrying the nonce the app just sent counts even when it is no newer")
@@ -767,6 +847,16 @@ case "wait-minutes":
     await phone.waitPast(day: day, everyMinute: true)
 case "wait-none":
     await phone.waitNone()
+case "aligned-paid":
+    await phone.alignedPaid()
+case "aligned-launch":
+    await phone.aligned(day: day, everyMinute: false)
+case "aligned-minutes":
+    await phone.aligned(day: day, everyMinute: true)
+case "restore-day":
+    await phone.aligned(day: day, everyMinute: true, restore: true)
+case "step-session":
+    await phone.steppedSession()
 case "harvest-plain":
     await phone.harvested(day: day, nonce: false)
 case "harvest-other":
@@ -836,5 +926,5 @@ default:
     print("FAIL unknown Lantern device step \(CommandLine.arguments[2])")
     exit(1)
 }
-if phone.failures == 0 { print("lantern \(CommandLine.arguments[2]): ok") }
+if phone.failures == 0 { print("lantern \(CommandLine.arguments[2]) [\(TestClock.mode)]: ok") }
 exit(phone.failures == 0 ? 0 : 1)
