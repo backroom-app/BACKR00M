@@ -231,7 +231,11 @@ struct PlaybackBarRow: View {
                 }
             }
             .padding(.top, 28.18)
-            .task(id: songKey) {
+            .task(id: modSettings.waveformScrubber ? songKey : nil) {
+                guard modSettings.waveformScrubber else {
+                    waveformBars = []
+                    return
+                }
                 var bars: [Float] = []
                 if let url = audioFileURL, let env = await AudioEnvelope.load(url: url) { bars = env.waveformBars }
                 guard !Task.isCancelled else { return }

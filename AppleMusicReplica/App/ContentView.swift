@@ -128,7 +128,7 @@ struct ContentView: View {
         // systemBackground effect view is hidden by the driver.
         .popupContentBackgroundColor(nil)
         .popupItems(selection: queueTrackID) {
-            LibraryState.shared.queueSongs.map { popupItem(for: $0) }
+            LibraryState.shared.barSongs.map { popupItem(for: $0) }
         }
         // Keep the bar's thin progress line live off the clock alone:
         // the 5 Hz rebuild of this whole tree (and every popup item)

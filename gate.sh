@@ -138,6 +138,8 @@ scripts/tests/lantern-key.test.sh || exit 1
 scripts/release-strip.sh || exit 1
 scripts/tests/release-strip.test.sh || exit 1
 scripts/tests/library-twin.test.sh || exit 1
+scripts/tests/queue-rows.test.sh || exit 1
+scripts/tests/preload-order.test.sh || exit 1
 scripts/one-search-paint.sh || exit 1
 scripts/tests/one-search-paint.test.sh || exit 1
 scripts/tests-no-live-signin.sh || exit 1

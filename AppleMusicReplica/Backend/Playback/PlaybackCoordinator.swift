@@ -38,7 +38,13 @@ final class PlaybackCoordinator: ObservableObject {
         case endOfCurrentTrack
     }
     @Published private(set) var sleepTimerMode: SleepTimerMode = .off
-    @Published private(set) var sleepTimerRemainingSeconds: TimeInterval? = nil
+    var sleepTimerRemainingSeconds: TimeInterval? {
+        switch sleepTimerMode {
+        case .off: return nil
+        case .untilDate(let end): return max(0, end.timeIntervalSinceNow)
+        case .endOfCurrentTrack: return duration > 0 ? max(0, duration - currentTime) : nil
+        }
+    }
     private var sleepFadeStartedAt: Date?
     private static let sleepFadeLength: TimeInterval = 5
 
@@ -75,6 +81,8 @@ final class PlaybackCoordinator: ObservableObject {
     private var cacheSkip: Set<String> = []
     private var cacheAttempts: [String: Int] = [:]
     private var envelopeWarmedID: String?
+    private weak var bufferingItem: AVPlayerItem?
+    private var bufferWatch: AnyCancellable?
     private var keptThisSession: [String] = []
     private var settingsBag = Set<AnyCancellable>()
     private static let sessionCap = 60
@@ -94,7 +102,9 @@ final class PlaybackCoordinator: ObservableObject {
 
     private var avPlayer: AVPlayer?
     private let deadLinks = DeadLinkRecovery()
-    private var pausedByUser = false
+    private var pausedByUser = false {
+        didSet { if pausedByUser, !oldValue, bufferingItem != nil { pumpCache() } }
+    }
     private var avEndObserver: AnyCancellable?
     private var tickTimer: Timer?
     private var remoteCommandsWired = false
@@ -232,6 +242,8 @@ final class PlaybackCoordinator: ObservableObject {
 
 
     func persistSession() {
+        lastSessionFingerprint = sessionFingerprint
+        lastSessionSaveAt = Date()
         guard let track = currentTrack else {
             PlaybackSessionStore.shared.clear()
             return
@@ -243,8 +255,12 @@ final class PlaybackCoordinator: ObservableObject {
                                  elapsed: clock.time,
                                  queueDuration: duration > 0 ? duration : nil,
                                  shuffled: isShuffled,
-                                 listOrder: listOrder)
+                                 listOrder: isShuffled ? listOrder : [])
         )
+    }
+
+    private var sessionFingerprint: String {
+        "\(queue.count):\(queue.first?.id ?? "-"):\(queue.last?.id ?? "-"):\(queuePosition):\(currentTrack?.id ?? "-")"
     }
 
     @discardableResult
@@ -572,12 +588,7 @@ final class PlaybackCoordinator: ObservableObject {
 
 
     private func syncDiskSlots(active: MediaItem, ahead: [MediaItem], behind: [MediaItem]) {
-        var ordered: [MediaItem] = []
-        for k in 0..<max(ahead.count, behind.count) {
-            if k < ahead.count { ordered.append(ahead[k]) }
-            if k < behind.count { ordered.append(behind[k]) }
-        }
-        ordered = isPlaying ? ordered + [active] : [active] + ordered
+        var ordered = PlaybackRules.cacheOrder(active: active, ahead: ahead, behind: behind, playing: isPlaying)
         if ModSettings.shared.preloadWindow == 0 { ordered = []; keptThisSession = [] }
         cacheWanted = ordered.filter(isCacheable)
         let keepIDs = Set(cacheWanted.map(\.id)).union(keptThisSession)
@@ -624,8 +635,30 @@ final class PlaybackCoordinator: ObservableObject {
         cacheTokens.removeAll()
     }
 
+    private var waitingForStreamBuffer: Bool {
+        guard !pausedByUser, let item = bufferingItem, item === currentPlayerItem else { return false }
+        return item.status != .failed
+    }
+
+    private func holdPreloadsUntilBuffered(_ item: AVPlayerItem, url: URL) {
+        bufferWatch = nil
+        bufferingItem = url.isFileURL ? nil : item
+        guard !url.isFileURL else { return }
+        bufferWatch = item.publisher(for: \.isPlaybackLikelyToKeepUp)
+            .combineLatest(item.publisher(for: \.status))
+            .receive(on: DispatchQueue.main)
+            .first { keepsUp, status in keepsUp || status == .failed }
+            .sink { [weak self, weak item] _ in
+                guard let self, let item, self.bufferingItem === item else { return }
+                self.bufferingItem = nil
+                self.bufferWatch = nil
+                self.pumpCache()
+            }
+    }
+
     private func startCacheDownloads(checked: Set<String>, have: Set<String>) {
         guard NetworkPath.mayPreload(wifiOnly: ModSettings.shared.preloadWifiOnly) else { return }
+        guard !waitingForStreamBuffer else { return }
         while cacheTasks.count < Self.cacheConcurrency,
               let next = cacheWanted.first(where: {
                   cacheTasks[$0.id] == nil && !cacheSkip.contains($0.id)
@@ -718,6 +751,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func attachEngine(url: URL) -> (AVPlayer, AVPlayerItem) {
         let item = makePlayerItem(for: url)
         item.audioTimePitchAlgorithm = .varispeed
+        holdPreloadsUntilBuffered(item, url: url)
         let player = AVPlayer(playerItem: item)
         // FIX(airplay): audio-only route. External playback (allowed by
         // default) makes picking a Mac open QuickTime with an audio
@@ -1034,12 +1068,10 @@ final class PlaybackCoordinator: ObservableObject {
         endSleepTimer()
         guard let minutes, minutes > 0 else { return }
         sleepTimerMode = .untilDate(Date().addingTimeInterval(TimeInterval(minutes * 60)))
-        sleepTimerRemainingSeconds = TimeInterval(minutes * 60)
     }
 
     private func endSleepTimer() {
         sleepTimerMode = .off
-        sleepTimerRemainingSeconds = nil
         sleepFadeStartedAt = nil
         if overlap == nil {
             avPlayer?.volume = SystemVolume.playerVolume(for: volume)
@@ -1053,7 +1085,6 @@ final class PlaybackCoordinator: ObservableObject {
         switch PlaybackRules.sleepEnding(songRemaining: songRemaining) {
         case .stopAtSongEnd:
             sleepTimerMode = .endOfCurrentTrack
-            sleepTimerRemainingSeconds = songRemaining
         case .fadeNow:
             sleepFadeStartedAt = Date()
         }
@@ -1165,6 +1196,7 @@ final class PlaybackCoordinator: ObservableObject {
         tickTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        tickTimer?.tolerance = 0.05
     }
 
     private var timingTapAt: CFAbsoluteTime?
@@ -1218,7 +1250,8 @@ final class PlaybackCoordinator: ObservableObject {
         }
 
         guard player.currentItem?.status != .failed else { return }
-        clock.time = player.currentTime().seconds
+        let playhead = player.currentTime().seconds
+        if isPlaying || playhead != clock.time { clock.time = playhead }
         if isPlaying {
             updateNowPlayingInfo(rate: player.rate)
         }
@@ -1232,13 +1265,10 @@ final class PlaybackCoordinator: ObservableObject {
         }
 
         switch sleepTimerMode {
-        case .off:
+        case .off, .endOfCurrentTrack:
             break
-        case .endOfCurrentTrack:
-            sleepTimerRemainingSeconds = max(0, duration - currentTime)
         case .untilDate(let target):
             let rem = target.timeIntervalSinceNow
-            sleepTimerRemainingSeconds = max(0, rem)
             if let started = sleepFadeStartedAt {
                 continueSleepFade(since: started)
             } else if rem <= 0 {
@@ -1246,14 +1276,8 @@ final class PlaybackCoordinator: ObservableObject {
             }
         }
 
-        if isPlaying {
-            let fingerprint = "\(queue.count):\(queue.first?.id ?? "-"):\(queue.last?.id ?? "-"):\(queuePosition):\(currentTrack?.id ?? "-")"
-            let now = Date()
-            if fingerprint != lastSessionFingerprint || now.timeIntervalSince(lastSessionSaveAt) >= 60 {
-                lastSessionSaveAt = now
-                lastSessionFingerprint = fingerprint
-                persistSession()
-            }
+        if isPlaying, sessionFingerprint != lastSessionFingerprint || Date().timeIntervalSince(lastSessionSaveAt) >= 60 {
+            persistSession()
         }
 
         if isCrossfadeEnabled {

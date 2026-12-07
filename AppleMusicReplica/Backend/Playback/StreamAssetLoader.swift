@@ -88,15 +88,21 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse,
               let total = totalLength(of: http), total > 0 else { return nil }
-        shared.remember(total, for: url)
+        let type = http.statusCode == 206 ? contentType(fromHeader: http.value(forHTTPHeaderField: "Content-Type")) : nil
+        shared.remember(total, type: type, for: url)
         return total
     }
 
 
+    private struct Head {
+        let total: Int64
+        let contentType: String?
+    }
+
     private struct State {
         var feeds: [ObjectIdentifier: Feed] = [:]
         var pendingInfo: Set<ObjectIdentifier> = []
-        var lengths: [String: Int64] = [:]
+        var lengths: [String: Head] = [:]
         var lengthOrder: [String] = []
     }
     private let state = Locked(State())
@@ -111,15 +117,19 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
 
     private override init() { super.init() }
 
-    private func cachedLength(_ url: URL) -> Int64? {
+    private func cachedHead(_ url: URL) -> Head? {
         state.withLock { $0.lengths[url.absoluteString] }
     }
 
-    private func remember(_ total: Int64, for url: URL) {
+    private func cachedLength(_ url: URL) -> Int64? {
+        cachedHead(url)?.total
+    }
+
+    private func remember(_ total: Int64, type: String? = nil, for url: URL) {
         let key = url.absoluteString
         state.withLock { state in
             if state.lengths.index(forKey: key) == nil { state.lengthOrder.append(key) }
-            state.lengths[key] = total
+            state.lengths[key] = Head(total: total, contentType: type ?? state.lengths[key]?.contentType)
             while state.lengthOrder.count > Self.lengthCacheLimit {
                 state.lengths.removeValue(forKey: state.lengthOrder.removeFirst())
             }
@@ -204,6 +214,13 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
                       key: ObjectIdentifier) async {
         let info = box.info
         let request = box.request
+        if let known = cachedHead(remote), let type = known.contentType {
+            info.contentType = type
+            info.contentLength = known.total
+            info.isByteRangeAccessSupported = true
+            finish(request, key: key)
+            return
+        }
         do {
             var head = URLRequest(url: remote, bytes: 0...0)
             head.timeoutInterval = 20
@@ -212,10 +229,11 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
                   (200..<300).contains(http.statusCode) else {
                 throw URLError(.badServerResponse)
             }
-            info.contentType = Self.contentType(fromHeader: http.value(forHTTPHeaderField: "Content-Type"))
+            let type = Self.contentType(fromHeader: http.value(forHTTPHeaderField: "Content-Type"))
+            info.contentType = type
             if let total = Self.totalLength(of: http), total > 0 {
                 info.contentLength = total
-                remember(total, for: remote)
+                remember(total, type: http.statusCode == 206 ? type : nil, for: remote)
             }
             info.isByteRangeAccessSupported = http.statusCode == 206
             finish(request, key: key)
