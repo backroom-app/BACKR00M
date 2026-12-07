@@ -4,14 +4,34 @@ enum TestClock {
     nonisolated(unsafe) static var wallAt: TimeInterval?
     nonisolated(unsafe) static var uptimeAt: TimeInterval?
     nonisolated(unsafe) static var bootAt: TimeInterval?
+    nonisolated(unsafe) static var bootIDAt = kernel.flatMap { FileManager.default.contents(atPath: $0) }
+        .map { String(decoding: $0, as: UTF8.self) } ?? "0F00D000-0000-4000-8000-000000000001"
 
     static var wall: TimeInterval { wallAt ?? Date().timeIntervalSince1970 }
     static var uptime: TimeInterval { uptimeAt ?? ProcessInfo.processInfo.systemUptime }
     static var boot: TimeInterval { bootAt ?? wall - uptime }
 
+    static var kernel: String? {
+        ProcessInfo.processInfo.environment["LANTERN_KEYCHAIN"].map { $0 + ".boot" }
+    }
+
+    static var readable: Bool {
+        ProcessInfo.processInfo.environment["LANTERN_BOOT_ID"] != "unreadable"
+    }
+
+    static var bootID: String? { readable ? bootIDAt : nil }
+
+    static var mode: String { readable ? "boot id read" : "boot id unreadable" }
+
     static func set(wall: TimeInterval, uptime: TimeInterval) {
         wallAt = wall
         uptimeAt = uptime
+    }
+
+    static func restart(wall: TimeInterval, uptime: TimeInterval) {
+        bootIDAt = UUID().uuidString
+        if let kernel { FileManager.default.createFile(atPath: kernel, contents: Data(bootIDAt.utf8)) }
+        set(wall: wall, uptime: uptime)
     }
 
     static func pass(_ seconds: TimeInterval) {
@@ -54,6 +74,22 @@ enum KeychainStore {
 
     static func forgetLeftovers(_ accounts: [String]) {
         accounts.forEach { rawDelete(account: $0) }
+    }
+
+    static var backup: String? {
+        file.map { $0 + ".backup" }
+    }
+
+    static func backUp() {
+        guard let backup, let data = try? JSONEncoder().encode(items) else { return }
+        FileManager.default.createFile(atPath: backup, contents: data)
+    }
+
+    static func restoreBackup() {
+        guard let backup, let data = FileManager.default.contents(atPath: backup),
+              let saved = try? JSONDecoder().decode([String: String].self, from: data) else { return }
+        items = saved
+        written()
     }
 }
 
