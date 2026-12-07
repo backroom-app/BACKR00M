@@ -460,6 +460,10 @@ enum DatabaseStore {
 
     private static let dbWriteLock = Locked(())
 
+    static func holdingWrites(_ body: () -> Void) {
+        dbWriteLock.withLock { _ in body() }
+    }
+
     static func migrateTrackNumberPrefixes() {
         mutate { entries in
             if let cleaned = trackNumberCleanup(entries, overrides: loadTagOverrides()) { entries = cleaned }
@@ -537,7 +541,10 @@ enum DatabaseStore {
     }
 
     private static func plantCachedArtwork(_ stored: [URL: URL]) -> Bool {
-        mutate { entries in
+        guard !stored.isEmpty else { return false }
+        return mutate { entries in
+            let stored = stored.filter { FileManager.default.fileExists(atPath: $0.value.path) }
+            guard !stored.isEmpty else { return }
             for (key, entry) in entries {
                 guard let remote = entry.item.artworkURL,
                       let file = stored[remote] else { continue }
@@ -565,22 +572,29 @@ enum DatabaseStore {
         }
         guard !targets.isEmpty else { return }
         let byURL = Dictionary(grouping: targets.keys, by: { targets[$0]! })
-        var stored: [URL: URL] = [:]
+        var planted = false
         await withTaskGroup(of: (URL, URL)?.self) { group in
             var waiting = byURL.makeIterator()
             for _ in 0..<ArtworkLimits.coverFetchesAtOnce {
                 guard let (remote, rows) = waiting.next() else { break }
                 group.addTask { await savedCover(remote, sampleKey: rows[0]) }
             }
+            var finished: [URL: URL] = [:]
+            var results = 0
             while let result = await group.next() {
-                if let (remote, file) = result { stored[remote] = file }
+                results += 1
+                if let (remote, file) = result { finished[remote] = file }
+                if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {
+                    if plantCachedArtwork(finished) { planted = true }
+                    finished = [:]
+                }
                 if let (remote, rows) = waiting.next() {
                     group.addTask { await savedCover(remote, sampleKey: rows[0]) }
                 }
             }
+            if plantCachedArtwork(finished) { planted = true }
         }
-        guard !stored.isEmpty else { return }
-        guard plantCachedArtwork(stored) else { return }
+        guard planted else { return }
         await MediaLibrary.shared.republishCachedLibrary()
     }
 

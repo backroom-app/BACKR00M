@@ -1,0 +1,10 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T10:27:14Z
+head: cc129e4963edc1098930db8908a73a1e447392c5
+exit: 1
+failure:
+FAIL the lock-screen motion cover is remembered under a name other than its file's
+FAIL a motion cover refused for its size is downloaded again on every prepare
+FAIL prepare does not check the refused motion covers before downloading one again
+FAIL prepare and albumMotionVideo remember missing motion covers for different times
+FAIL a missing motion cover is remembered for no set time

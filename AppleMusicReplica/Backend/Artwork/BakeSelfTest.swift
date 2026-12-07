@@ -6,11 +6,9 @@ enum BakeSelfTest {
         let docs = DatabaseStore.folder
         guard FileManager.default.fileExists(atPath: docs.appendingPathComponent("bake-test.txt").path) else { return }
         let caches = URL.cachesDirectory
-        let motion = caches
-            .appendingPathComponent("AnimatedArtwork", isDirectory: true)
-            .appendingPathComponent("motion_test.mp4")
+        let motion = AnimatedArtworkService.motionFile("test")
         guard FileManager.default.fileExists(atPath: motion.path) else {
-            ArtworkDiary.note("baketest no motion_test.mp4")
+            ArtworkDiary.note("baketest no \(motion.lastPathComponent)")
             return
         }
         ArtworkDiary.note("baketest start")

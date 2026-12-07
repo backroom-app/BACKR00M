@@ -1,0 +1,27 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T10:23:47Z
+head: 267de41423caf0665de04c31e81117fb02588d2c
+exit: 1
+failure:
+FAIL a checked motion cover is not handed out at once after a launch
+FAIL a checked motion cover is handed out only after a check this launch, so every launch loses motion until the check ends
+FAIL AnimatedArtworkService remembers checked motion covers in memory only, so every launch checks them again
+FAIL the motion cover check starts on the first lookup instead of at app start
+FAIL a motion cover saved by an older build is handed out without the pixel size check
+FAIL a motion cover saved by an older build is handed out without the pixel size check
+FAIL motion cover file names are not built in one place with a checked and an unchecked prefix
+FAIL a motion cover file name is built outside AnimatedArtworkService.motionFile:
+/home/user/BACKR00M/.claude/worktrees/wf_8749426b-1d6-1/AppleMusicReplica/Backend/Artwork/AnimatedArtworkService.swift:52:        cacheFolder.appendingPathComponent("motion_\(name).mp4")
+/home/user/BACKR00M/.claude/worktrees/wf_8749426b-1d6-1/AppleMusicReplica/Backend/Artwork/AnimatedArtworkService.swift:212:        for file in files where file.lastPathComponent.hasPrefix("motion_") {
+/home/user/BACKR00M/.claude/worktrees/wf_8749426b-1d6-1/AppleMusicReplica/Backend/Artwork/BakeSelfTest.swift:11:            .appendingPathComponent("motion_test.mp4")
+FAIL motion covers checked by this build do not get their own file name
+FAIL motion covers saved by older builds are not told apart by name
+FAIL a motion cover already checked is checked again
+FAIL the same old motion cover can be checked twice at once
+FAIL a saved motion cover is checked on the calling thread, or not with the same check as a new download
+FAIL an old motion cover that passes the check is not kept as checked, so it is checked on every launch
+FAIL a saved motion cover that fails the check is kept
+FAIL the launch sweep does not look for motion covers saved by older builds
+FAIL the launch sweep does not check motion covers saved by older builds
+FAIL old motion covers are not checked at app start
+FAIL the bake test builds its motion file name outside motionFile
