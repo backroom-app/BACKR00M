@@ -1,0 +1,14 @@
+{
+ "about": "Test key only. It signs nothing real; the real key is made by scripts/lantern-key.sh.",
+ "test_seed_hex": "2c9b5c6031e4b6698b277824f91471117de1eecc1bfc703aec11ba294ef47e9a",
+ "public_key": "VcipjRrQ2lw9X2wcQZl795OnhtKVwQioRDqpA9pDg9A=",
+ "user": "3f2b8c1e-7d4a-4e6b-9a1c-5b8e2d7f0a91",
+ "device": "254fa0b83f75aae800cf3bfbf739414a71055413e6ed14f4778af21ddfae960a",
+ "features": [
+  "x"
+ ],
+ "iat": 1796601600,
+ "exp": 1797206400,
+ "payload_json": "{\"v\":1,\"sub\":\"3f2b8c1e-7d4a-4e6b-9a1c-5b8e2d7f0a91\",\"dev\":\"254fa0b83f75aae800cf3bfbf739414a71055413e6ed14f4778af21ddfae960a\",\"f\":[\"x\"],\"iat\":1796601600,\"exp\":1797206400}",
+ "token": "eyJ2IjoxLCJzdWIiOiIzZjJiOGMxZS03ZDRhLTRlNmItOWExYy01YjhlMmQ3ZjBhOTEiLCJkZXYiOiIyNTRmYTBiODNmNzVhYWU4MDBjZjNiZmJmNzM5NDE0YTcxMDU1NDEzZTZlZDE0ZjQ3NzhhZjIxZGRmYWU5NjBhIiwiZiI6WyJ4Il0sImlhdCI6MTc5NjYwMTYwMCwiZXhwIjoxNzk3MjA2NDAwfQ.VCsfWm5p4th7Yy_-cNe0ZHjAGODI4Uj_GEvFNvro44w4N_b5TpPHTn_ShetpCLqnn5C-RhtMUiXkae_hLgchBw"
+}
