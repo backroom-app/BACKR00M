@@ -90,7 +90,7 @@ final class AppleSearchRanking {
               let kind = descriptor["kind"] as? String,
               listKinds.contains(kind),
               let identifiers = descriptor["identifiers"] as? [String: Any],
-              let id = identifiers["storeAdamID"] as? String,
+              let id = identifiers["storeAdamID"] as? String, AddressCheck.isStoreID(id),
               let title = raw["title"] as? String, !title.isEmpty else { return }
 
         let subtitle = (raw["subtitle"] as? String ?? "")
