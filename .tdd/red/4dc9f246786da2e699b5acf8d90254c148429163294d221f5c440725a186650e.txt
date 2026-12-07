@@ -1,0 +1,16 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T14:21:55Z
+head: 087776f7236e14a107afdf8ac26a72371b4ac0d9
+exit: 1
+failure:
+FAIL Paste Image takes the first image type's data even when ImageIO cannot read it (an SVG, for one) and saves nothing
+FAIL a pasted picture with no file data is encoded on the main thread, or encoded whole before it is scaled down
+FAIL a pasted picture with no file data is encoded whole before it is scaled down
+FAIL a pasted picture with no file data is not checked against the pixel ceiling, or not scaled like a picked photo
+FAIL a pasted picture with no file data is encoded whole before it is scaled down
+FAIL a pasted picture with no file data is drawn at the screen's scale, three times the saved size
+FAIL a pasted 12-megapixel picture with no file data is encoded whole before it is scaled down: got Optional([4032, 3024]), expected Optional([2048, 1536])
+FAIL a tall pasted picture is not scaled by its long side: got Optional([3024, 4032]), expected Optional([1536, 2048])
+FAIL a long thin pasted picture is not scaled by its long side: got Optional([3000, 300]), expected Optional([2048, 205])
+FAIL a one-pixel-thin pasted picture scales to no pixels: got Optional([12000, 1]), expected Optional([2048, 1])
+FAIL a pasted picture is drawn larger than a picked cover is saved, or with no pixels on a side: got false, expected true

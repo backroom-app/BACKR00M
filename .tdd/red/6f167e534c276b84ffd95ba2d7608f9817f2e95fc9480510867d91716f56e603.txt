@@ -1,0 +1,6 @@
+test: scripts/tests/ranged-download-size.test.sh
+time: 2026-12-07T14:15:35Z
+head: f84061f8c00e31c50bd6af9e4890b14a76185826
+exit: 1
+failure:
+FAIL a gated song piece is read whole into memory before its size is checked, so a host can answer a range with far more than the piece

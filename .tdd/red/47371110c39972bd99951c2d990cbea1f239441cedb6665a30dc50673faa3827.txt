@@ -1,0 +1,10 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T14:23:58Z
+head: 0d77c15783b58d85bc4c23a85f249695c70fadbd
+exit: 1
+failure:
+FAIL the lock-screen lyric still opens a clip address with AVFoundation without checking it is a file in the lyric video folder
+FAIL the lyric video folder and the folder its stills are checked against can drift apart
+FAIL the lyric video opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder
+FAIL the lyric video opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder
+FAIL a lyric clip opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder
