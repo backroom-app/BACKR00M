@@ -220,7 +220,7 @@ enum LyricVideoRenderer {
             return nil
         }
         ArtworkDiary.note("cover fetch ok \(data.count) bytes")
-        return ImageStore.decode(data, maxPixel: ArtworkLimits.lockScreenPixels)?.cgImage
+        return ImageStore.decodeLockScreen(data)?.cgImage
     }
 
     nonisolated static func timeline(_ lyrics: Lyrics) -> [(time: TimeInterval, text: String, translation: String?)] {
@@ -704,7 +704,7 @@ private extension LyricVideoRenderer.Background {
 
     func coverImage() -> CGImage? {
         guard case .cover(let url) = self, let url, url.isFileURL else { return nil }
-        return ImageStore.decodeFile(atPath: url.path, maxPixel: ArtworkLimits.lockScreenPixels)?.cgImage
+        return ImageStore.decodeLockScreenFile(atPath: url.path)?.cgImage
     }
 }
 

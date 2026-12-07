@@ -1,0 +1,32 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T05:00:43Z
+head: c96821a23e42daa04a5af20af27bf3fb01821da7
+exit: 1
+failure:
+FAIL LyricVideoStore.coverFile decodes a downloaded cover at full pixel size, or a wide one too small for the lock screen
+FAIL LyricVideoStore.coverFile reads a song's own cover file whole, or a wide one too small for the lock screen
+FAIL LyricVideoStore.stillArtwork decodes the cached cover at full pixel size, or a wide one too small for the lock screen
+FAIL LyricVideoRenderer reads a cover file at full pixel size, or a wide one too small for the lock screen
+FAIL LyricVideoRenderer decodes a downloaded cover at full pixel size, or a wide one too small for the lock screen
+FAIL a wide lock-screen cover is decoded 1560 on its long side and drawn enlarged
+FAIL the lock-screen decode does not refuse a picture over the pixel ceiling
+FAIL the lock-screen decode does not size a wide cover by its short side
+FAIL a thin cached cover kept at its own size is kept: got false, expected true
+FAIL a 3:2 cached cover decoded 1560 high is kept: got false, expected true
+FAIL a cached cover the decode rounded one pixel over is kept: got false, expected true
+FAIL a 1920x1080 cached cover at its own size is kept: got false, expected true
+FAIL a small square cover decodes at its own size: got 1560, expected 1400
+FAIL a 1920x1080 cover decodes at its own size, not shrunk to 1560 wide: got 1560, expected 1920
+FAIL a 3840x2160 cover decodes 1560 high: got 1560, expected 2774
+FAIL a tall 2160x3840 cover decodes 1560 wide: got 1560, expected 2774
+FAIL the long side is rounded up so the short side reaches 1560: got 1560, expected 2341
+FAIL a long thin cover decodes 1560 high: got 1560, expected 11700
+FAIL a long thin cover shorter than 1560 decodes at its own size: got 1560, expected 12000
+FAIL a 3000x2000 cover decodes with its short side at 1560 (got 1040.0): got false, expected true
+FAIL a 3001x2000 cover decodes with its short side at 1560 (got 1039.6534488503833): got false, expected true
+FAIL a 2999x1999 cover decodes with its short side at 1560 (got 1039.8266088696232): got false, expected true
+FAIL a 4000x1561 cover decodes with its short side at 1560 (got 608.79): got false, expected true
+FAIL a 1561x4000 cover decodes with its short side at 1560 (got 608.79): got false, expected true
+FAIL a 5000x1700 cover decodes with its short side at 1560 (got 530.4): got false, expected true
+FAIL a 10000x5000 cover decodes with its short side at 1560 (got 780.0): got false, expected true
+FAIL a 12000x4166 cover decodes with its short side at 1560 (got 541.58): got false, expected true

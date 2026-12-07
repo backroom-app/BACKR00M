@@ -285,6 +285,20 @@ extension ImageStore {
         return thumbnail(source, maxPixel: maxPixel)
     }
 
+    static func decodeLockScreen(_ data: Data) -> UIImage? {
+        CGImageSourceCreateWithData(data as CFData, nil).flatMap(lockScreenThumbnail)
+    }
+
+    static func decodeLockScreenFile(atPath path: String) -> UIImage? {
+        CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil).flatMap(lockScreenThumbnail)
+    }
+
+    private static func lockScreenThumbnail(_ source: CGImageSource) -> UIImage? {
+        let size = pixelSize(source)
+        guard ArtworkLimits.canDecode(width: size?.width, height: size?.height) else { return nil }
+        return thumbnail(source, maxPixel: ArtworkLimits.lockScreenSide(width: size?.width, height: size?.height))
+    }
+
     static func canDecode(_ data: Data) -> Bool {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
         return isWithinCeiling(source)
