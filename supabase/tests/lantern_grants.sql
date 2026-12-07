@@ -14,6 +14,9 @@ declare
   gq uuid := gen_random_uuid();
   gsb uuid := gen_random_uuid();
   g10 uuid := gen_random_uuid();
+  gpn uuid := gen_random_uuid();
+  gpl uuid := gen_random_uuid();
+  gpr uuid := gen_random_uuid();
   gb bigint := 1073741824;
   res text;
   st record;
@@ -27,9 +30,9 @@ declare
   passed text[] := '{}';
 begin
   insert into auth.users (id, email, aud, role, email_confirmed_at)
-    select x, x || '@rules.invalid', 'authenticated', 'authenticated', now() from unnest(array[g1, g2, g3now, g3lapse, g3old, gl, gr, ga, g4, g1b, gp, gq, gsb, g10]) x;
+    select x, x || '@rules.invalid', 'authenticated', 'authenticated', now() from unnest(array[g1, g2, g3now, g3lapse, g3old, gl, gr, ga, g4, g1b, gp, gq, gsb, g10, gpn, gpl, gpr]) x;
   alter table public.tracks disable trigger tracks_limit_per_hour;
-  foreach u in array array[g3now, g3lapse, g3old] loop
+  foreach u in array array[g3now, g3lapse, g3old, gpn, gpl, gpr] loop
     insert into public.drops (owner, title) values (u, 'G') returning id into dr;
     insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, uploaded, created_at)
       values (dr, u, 'Old', 'u/' || u || '/1', 'audio/mpeg', 600 * 1048576, true, now() - interval '2 hours');
@@ -132,6 +135,51 @@ begin
   end if;
   execute 'reset role';
   passed := array_append(passed, 'end_grant refuses a grant that has already ended (by end_grant or its own end), so running it again gives no new 30 days (G7)'::text);
+
+  execute 'set local role service_role';
+  res := public.apple_claim(gpn, 'o-gpn', 't-gpn', 'backroom.lantern.month', 'pro', 'Production', now() - interval '10 days', now() + interval '20 days', null);
+  res := public.apple_claim(gpl, 'o-gpl', 't-gpl', 'backroom.lantern.month', 'pro', 'Production', now() - interval '10 days', now() + interval '20 days', null);
+  execute 'reset role';
+  update public.apple_transactions set purchased_at = purchased_at - interval '30 days', expires_at = expires_at - interval '30 days'
+   where original_transaction_id in ('o-gpn', 'o-gpl');
+  execute 'set local role service_role';
+  foreach u in array array[gpn, gpl] loop
+    perform public.recompute_entitlement(u);
+    select id into new_track from public.tracks where owner = u and title = 'New';
+    if not public.track_playable(new_track) then
+      raise exception 'FAIL: a monthly plan that ended 10 days ago stopped playing past 1 GB before any grant';
+    end if;
+    perform public.set_grant(u, 'pro', now() + interval '3 days', null);
+  end loop;
+  perform public.end_grant(gpn, 'now');
+  perform public.end_grant(gpl, 'lapse');
+  foreach u in array array[gpn, gpl] loop
+    select id into new_track from public.tracks where owner = u and title = 'New';
+    if not public.track_playable(new_track) then
+      raise exception 'FAIL: a grant ended with % took away the 20 days of playing past 1 GB the user''s own plan still had', (case when u = gpn then 'now' else 'lapse' end);
+    end if;
+  end loop;
+  execute 'reset role';
+  select * into ent from public.entitlements where user_id = gpn;
+  if ent.lapsed_at is distinct from now() - interval '10 days' then
+    raise exception 'FAIL: end_grant now did not keep the lapse of the user''s own plan (ended 10 days ago): %', row_to_json(ent);
+  end if;
+  select * into ent from public.entitlements where user_id = gpl;
+  if ent.lapsed_at is distinct from now() then
+    raise exception 'FAIL: end_grant lapse over a plan that ended 10 days ago did not give its full 30 days: %', row_to_json(ent);
+  end if;
+  execute 'set local role service_role';
+  res := public.apple_claim(gpr, 'o-gpr1', 't-gpr1', 'backroom.lantern.month', 'pro', 'Production', now() - interval '50 days', now() - interval '20 days', null);
+  res := public.apple_claim(gpr, 'o-gpr2', 't-gpr2', 'backroom.lantern.year', 'pro', 'Production', now() - interval '35 days', now() - interval '5 days', now() - interval '8 days');
+  select id into new_track from public.tracks where owner = gpr and title = 'New';
+  if public.track_playable(new_track) then raise exception 'FAIL: a refunded last plan kept playing past 1 GB'; end if;
+  perform public.set_grant(gpr, 'pro', now() + interval '3 days', null);
+  perform public.end_grant(gpr, 'now');
+  if public.track_playable(new_track) then
+    raise exception 'FAIL: end_grant now gave the days of an older plan to an account whose last plan was refunded';
+  end if;
+  execute 'reset role';
+  passed := array_append(passed, 'ending a grant keeps the days of playing past 1 GB the user''s own ended plan still has (now keeps them, lapse gives its full 30), and gives none when that plan was refunded'::text);
 
   execute 'set local role service_role';
   perform public.set_grant(gl, 'lifetime', null, null);
