@@ -125,6 +125,7 @@ enum LibraryScanner {
     }
 
     static func scanIncremental(
+        onPlanned: @MainActor @Sendable () async -> Void = {},
         onProgress: @MainActor @Sendable ([MediaItem]) async -> Void = { _ in }
     ) async -> [MediaItem] {
         ensureVisibleFolder()
@@ -147,6 +148,7 @@ enum LibraryScanner {
 
         let toParse = plan.toParse
         Activity.scanPlanned(total: toParse.count)
+        if !toParse.isEmpty || !plan.removedPaths.isEmpty { await onPlanned() }
         let parsed: [String: MediaItem] = await withTaskGroup(
             of: TrackParseResult.self,
             returning: [String: MediaItem].self
@@ -214,7 +216,7 @@ enum LibraryScanner {
         }
 
         if changed || oldEntries.isEmpty {
-            DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
+            await DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
             ArtworkStore.removeUnreferencedArtwork()
         }
         return byPath.values.map(\.item)
@@ -338,7 +340,7 @@ enum LibraryScanner {
     private static func audioFiles(in folder: URL) -> [URL] {
         guard let enumerator = FileManager.default.enumerator(
             at: folder,
-            includingPropertiesForKeys: nil,
+            includingPropertiesForKeys: [.contentModificationDateKey, .isSymbolicLinkKey],
             options: [.skipsHiddenFiles]
         ) else { return [] }
         let root = folder.path
@@ -347,7 +349,8 @@ enum LibraryScanner {
         for case let url as URL in enumerator
         where supportedExtensions.contains(url.pathExtension.lowercased()) {
             if isReserved(url.path, under: root) { continue }
-            if isReserved(url.resolvingSymlinksInPath().path, under: resolvedRoot) { continue }
+            if (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink != false,
+               isReserved(url.resolvingSymlinksInPath().path, under: resolvedRoot) { continue }
             urls.append(url)
         }
         return urls

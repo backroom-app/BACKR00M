@@ -104,4 +104,23 @@ final class AlbumFactsTests: XCTestCase {
         XCTAssertFalse(AlbumFactsStore.coverMissing(saved, fileExists: { _ in true }))
         XCTAssertFalse(AlbumFactsStore.coverMissing(Apple.AlbumFacts(), fileExists: { _ in false }))
     }
+
+    func testFactsLeaveSettingsOnlyOnceTheirFileIsSaved() {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let defaults = FileDefaults(url: root.appendingPathComponent("settings.json"),
+                                    backupURL: root.appendingPathComponent("settings.backup.json"))
+        let facts: AlbumFactsStore.Saved = [
+            "red|taylor swift": Apple.AlbumFacts(notes: "Notes", artworkURL: "https://example.com/a.jpg", artworkFile: "red.jpg"),
+        ]
+        defaults.set(try? JSONEncoder().encode(facts), forKey: "AMRAlbumFacts.v2")
+        let url = root.appendingPathComponent("Album Facts.json")
+        let file = SavedFile<AlbumFactsStore.Saved>(url: url, backupURL: url.appendingPathExtension("backup"), format: .json)
+        AlbumFactsStore.moveFromSettings(file: file, defaults: defaults)
+        Work.io.flushBlocking()
+        XCTAssertEqual(file.value?["red|taylor swift"]?.artworkFile, "red.jpg")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        XCTAssertNil(defaults.data(forKey: "AMRAlbumFacts.v2"))
+    }
 }

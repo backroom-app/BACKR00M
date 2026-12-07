@@ -25,6 +25,7 @@ struct Backd00rApp: App {
         // the flag file is on the device. No playback, no user needed.
         Work.later(.utility) { await BakeSelfTest.runIfFlagged() }
         Work.later(.utility) { await AnimatedArtworkService.sweepMotionFiles() }
+        Work.later(.utility) { _ = AlbumFactsStore.all() }
         // Artwork disk cache: AsyncImage (playlist mosaics, grids, rows)
         // re-downloaded every cold start because ArtworkView.fileCache is
         // memory-only. A shared 512 MB disk cache makes repeat views
