@@ -336,6 +336,10 @@ private struct ModuleSettingsView: View {
             Toggle(setting.label, isOn: Binding(
                 get: { values[setting.key] == "true" },
                 set: { binding(setting.key).wrappedValue = $0 ? "true" : "false" }))
+        case "secret", "password":
+            SecureField(setting.label, text: binding(setting.key))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
         case "text":
             TextField(setting.label, text: binding(setting.key))
                 .textInputAutocapitalization(.never)
@@ -343,6 +347,8 @@ private struct ModuleSettingsView: View {
         default: // "selector" and anything unknown that ships options
             if setting.options.isEmpty {
                 TextField(setting.label, text: binding(setting.key))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
             } else {
                 Picker(setting.label, selection: binding(setting.key)) {
                     ForEach(setting.options, id: \.value) { Text($0.label).tag($0.value) }
