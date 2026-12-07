@@ -1,0 +1,166 @@
+do $$
+declare
+  g1 uuid := gen_random_uuid();
+  g2 uuid := gen_random_uuid();
+  g3now uuid := gen_random_uuid();
+  g3lapse uuid := gen_random_uuid();
+  g3old uuid := gen_random_uuid();
+  gl uuid := gen_random_uuid();
+  gr uuid := gen_random_uuid();
+  ga uuid := gen_random_uuid();
+  gb bigint := 1073741824;
+  res text;
+  st record;
+  ent record;
+  u uuid;
+  dr uuid;
+  old_track uuid;
+  new_track uuid;
+  refused boolean;
+  fn text;
+  passed text[] := '{}';
+begin
+  insert into auth.users (id, email, aud, role, email_confirmed_at)
+    select x, x || '@rules.invalid', 'authenticated', 'authenticated', now() from unnest(array[g1, g2, g3now, g3lapse, g3old, gl, gr, ga]) x;
+  alter table public.tracks disable trigger tracks_limit_per_hour;
+  foreach u in array array[g3now, g3lapse, g3old] loop
+    insert into public.drops (owner, title) values (u, 'G') returning id into dr;
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, uploaded, created_at)
+      values (dr, u, 'Old', 'u/' || u || '/1', 'audio/mpeg', 600 * 1048576, true, now() - interval '2 hours');
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, uploaded, created_at)
+      values (dr, u, 'New', 'u/' || u || '/2', 'audio/mpeg', 600 * 1048576, true, now() - interval '1 hour');
+  end loop;
+  alter table public.tracks enable trigger tracks_limit_per_hour;
+
+  execute 'set local role service_role';
+  res := public.apple_claim(g1, 'o-g1', 't-g1', 'backroom.lantern.year', 'pro', 'Production', now() - interval '6 days', now() + interval '359 days', null);
+  perform public.set_grant(g1, 'pro', now() + interval '5 days', 500 * gb);
+  select * into st from public.lantern_state(g1);
+  if st.tier <> 'pro' or st.until <> now() + interval '359 days' or public.storage_limit(g1) <> 50 * gb then
+    raise exception 'FAIL: a 5-day grant over a live yearly plan left % with % bytes (the yearly plan should stay)', row_to_json(st), public.storage_limit(g1);
+  end if;
+  execute 'reset role';
+  select * into ent from public.entitlements where user_id = g1;
+  if ent.source <> 'apple' or ent.storage_bytes is not null then
+    raise exception 'FAIL: a grant shorter than the live purchase stayed on the row: %', row_to_json(ent);
+  end if;
+  passed := array_append(passed, 'a grant shorter than a live purchase leaves the purchase in charge, so nothing is left to run out (G1)'::text);
+
+  execute 'set local role service_role';
+  res := public.apple_claim(g2, 'o-g2', 't-g2', 'backroom.lantern.month', 'pro', 'Production', now() - interval '10 days', now() + interval '20 days', null);
+  perform public.set_grant(g2, 'pro', now() + interval '100 days', 500 * gb);
+  select * into st from public.lantern_state(g2);
+  if st.tier <> 'pro' or st.until <> now() + interval '100 days' or public.storage_limit(g2) <> 500 * gb then
+    raise exception 'FAIL: a grant longer than the live monthly plan did not apply: % with % bytes', row_to_json(st), public.storage_limit(g2);
+  end if;
+  perform public.end_grant(g2, 'now');
+  select * into st from public.lantern_state(g2);
+  if st.tier <> 'pro' or st.until <> now() + interval '20 days' or public.storage_limit(g2) <> 50 * gb then
+    raise exception 'FAIL: ending a grant left % with % bytes while the monthly plan is still paid', row_to_json(st), public.storage_limit(g2);
+  end if;
+  execute 'reset role';
+  select * into ent from public.entitlements where user_id = g2;
+  if ent.source <> 'apple' or ent.storage_bytes is not null then
+    raise exception 'FAIL: the ended grant''s 500 GB stayed on the row: %', row_to_json(ent);
+  end if;
+  passed := array_append(passed, 'ending a grant gives a live purchase back at once, with the plan''s own size (G2)'::text);
+
+  execute 'set local role service_role';
+  perform public.set_grant(g3now, 'pro', now() + interval '100 days', 500 * gb);
+  perform public.set_grant(g3lapse, 'lifetime', null, 200 * gb);
+  if public.storage_limit(g3lapse) <> 200 * gb or (select s.tier from public.lantern_state(g3lapse) s) <> 'lifetime' then
+    raise exception 'FAIL: a lifetime grant with its own size reads % bytes', public.storage_limit(g3lapse);
+  end if;
+  perform public.end_grant(g3now, 'now');
+  perform public.end_grant(g3lapse, 'lapse');
+  foreach u in array array[g3now, g3lapse] loop
+    select * into st from public.lantern_state(u);
+    if st.tier <> 'free' or public.storage_limit(u) <> gb then
+      raise exception 'FAIL: an ended grant reads % with % bytes', row_to_json(st), public.storage_limit(u);
+    end if;
+  end loop;
+  select id into old_track from public.tracks where owner = g3now and title = 'Old';
+  select id into new_track from public.tracks where owner = g3now and title = 'New';
+  if not public.track_playable(old_track) or public.track_playable(new_track) then
+    raise exception 'FAIL: a grant ended with now did not stop playback past 1 GB at once';
+  end if;
+  select id into old_track from public.tracks where owner = g3lapse and title = 'Old';
+  select id into new_track from public.tracks where owner = g3lapse and title = 'New';
+  if not (public.track_playable(old_track) and public.track_playable(new_track)) then
+    raise exception 'FAIL: a grant ended with lapse did not keep 30 days of playing past 1 GB';
+  end if;
+  execute 'reset role';
+  select * into ent from public.entitlements where user_id = g3lapse;
+  if ent.lapsed_at <> now() or ent.storage_bytes is not null or ent.source <> 'grant' then
+    raise exception 'FAIL: a grant ended with lapse reads %', row_to_json(ent);
+  end if;
+  insert into public.entitlements (user_id, plan, pro_until, source, storage_bytes)
+    values (g3old, 'pro', now() - interval '40 days', 'grant', 500 * gb);
+  execute 'set local role service_role';
+  perform public.end_grant(g3old, 'lapse');
+  select id into new_track from public.tracks where owner = g3old and title = 'New';
+  if public.track_playable(new_track) then
+    raise exception 'FAIL: ending a grant that ran out 40 days ago with lapse gave 30 new days of playing';
+  end if;
+  execute 'reset role';
+  passed := array_append(passed, 'end_grant now stops playback past 1 GB at once; lapse keeps it 30 days from the grant''s end, like any lapsed plan (G3)'::text);
+
+  execute 'set local role service_role';
+  perform public.set_grant(gl, 'lifetime', null, null);
+  res := public.apple_claim(gl, 'o-gl', 't-gl', 'backroom.lantern.month', 'pro', 'Production', now(), now() + interval '30 days', null);
+  if (select s.tier from public.lantern_state(gl) s) <> 'lifetime' or public.storage_limit(gl) <> 75 * gb then
+    raise exception 'FAIL: a monthly purchase replaced a lifetime grant';
+  end if;
+  perform public.set_grant(gl, 'pro', now() + interval '10 days', 5 * gb);
+  select * into st from public.lantern_state(gl);
+  if st.until <> now() + interval '30 days' or public.storage_limit(gl) <> 50 * gb then
+    raise exception 'FAIL: changing a grant to one shorter than the live purchase did not let the purchase take over: %', row_to_json(st);
+  end if;
+  res := public.apple_claim(gr, 'o-gr', 't-gr', 'backroom.lantern.month', 'pro', 'Production', now() - interval '10 days', now() + interval '20 days', now());
+  if (select s.tier from public.lantern_state(gr) s) <> 'free' then raise exception 'FAIL: a refunded purchase still reads paid'; end if;
+  perform public.set_grant(gr, 'pro', now() + interval '30 days', null);
+  select * into st from public.lantern_state(gr);
+  if st.tier <> 'pro' or st.until <> now() + interval '30 days' or public.storage_limit(gr) <> 50 * gb then
+    raise exception 'FAIL: a grant to someone with a refunded purchase reads %', row_to_json(st);
+  end if;
+  execute 'reset role';
+  passed := array_append(passed, 'changing a grant recomputes too, and a grant after a refund is a clean plan'::text);
+
+  execute 'set local role service_role';
+  res := public.apple_claim(ga, 'o-ga', 't-ga', 'backroom.lantern.month', 'pro', 'Production', now(), now() + interval '30 days', null);
+  foreach fn in array array[
+    'select public.set_grant(''' || ga || ''', ''free'', null, null)',
+    'select public.set_grant(''' || ga || ''', ''pro'', null, null)',
+    'select public.set_grant(''' || ga || ''', ''pro'', now() - interval ''1 day'', null)',
+    'select public.set_grant(''' || ga || ''', ''lifetime'', now() + interval ''1 day'', null)',
+    'select public.set_grant(''' || ga || ''', ''pro'', now() + interval ''1 day'', 0)',
+    'select public.set_grant(null, ''pro'', now() + interval ''1 day'', null)',
+    'select public.end_grant(''' || ga || ''', ''now'')',
+    'select public.end_grant(''' || g2 || ''', ''lapse'')',
+    'select public.end_grant(''' || gr || ''', ''later'')',
+    'select public.end_grant(''' || gen_random_uuid() || ''', ''now'')'] loop
+    refused := false;
+    begin
+      execute fn;
+    exception when others then
+      refused := true;
+    end;
+    if not refused then raise exception 'FAIL: accepted %', fn; end if;
+  end loop;
+  select * into st from public.lantern_state(ga);
+  if st.tier <> 'pro' or st.until <> now() + interval '30 days' then raise exception 'FAIL: a refused end_grant changed a bought plan'; end if;
+  execute 'reset role';
+  passed := array_append(passed, 'grants are only pro with a future end or lifetime with none; end_grant ends only a grant, with now or lapse'::text);
+
+  foreach fn in array array['public.set_grant(uuid,text,timestamptz,bigint)', 'public.end_grant(uuid,text)'] loop
+    if has_function_privilege('authenticated', fn, 'EXECUTE') or has_function_privilege('anon', fn, 'EXECUTE') then
+      raise exception 'FAIL: signed-in users or anon can call %', fn;
+    end if;
+    if not has_function_privilege('service_role', fn, 'EXECUTE') then
+      raise exception 'FAIL: the server cannot call %', fn;
+    end if;
+  end loop;
+  passed := array_append(passed, 'only the server (and the SQL editor) can set or end a grant'::text);
+
+  raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
+end $$;
