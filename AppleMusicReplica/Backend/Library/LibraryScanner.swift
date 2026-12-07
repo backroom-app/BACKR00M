@@ -11,12 +11,6 @@ enum LibraryScanner {
 
     static let lyricExtensions: Set<String> = ["lrc", "ttml"]
     static let imageExtensions: Set<String> = ["jpg", "jpeg", "png"]
-    private static let zipEndRecordSignature: UInt32 = 0x06054b50
-    private static let zipCentralHeaderSignature: UInt32 = 0x02014b50
-    private static let zipLocalHeaderSignature: UInt32 = 0x04034b50
-    private static let zipEndRecordSearchWindow = 65_557
-    private static let zipStoredMethod: UInt16 = 0
-    private static let zipDeflateMethod: UInt16 = 8
 
     static func isNumericGenreCode(_ value: String) -> Bool {
         value.allSatisfy { $0.isNumber || $0 == "(" || $0 == ")" }
@@ -616,94 +610,41 @@ enum LibraryScanner {
 
     static func extractZIPArchive(at zipURL: URL, into destinationFolder: URL) throws -> Int {
         let data = try Data(contentsOf: zipURL, options: .mappedIfSafe)
-        let count = data.count
-        guard count >= 22 else { throw ImportError.unreadable(zipURL.lastPathComponent) }
-
-        func u16(_ offset: Int) -> UInt16 {
-            guard offset + 2 <= count else { return 0 }
-            return UInt16(data[offset]) | (UInt16(data[offset + 1]) << 8)
-        }
-        func u32(_ offset: Int) -> UInt32 {
-            guard offset + 4 <= count else { return 0 }
-            return UInt32(data[offset])
-                | (UInt32(data[offset + 1]) << 8)
-                | (UInt32(data[offset + 2]) << 16)
-                | (UInt32(data[offset + 3]) << 24)
-        }
-
-        var eocdOffset = -1
-        let minSearch = max(0, count - zipEndRecordSearchWindow)
-        for idx in stride(from: count - 22, through: minSearch, by: -1) {
-            if u32(idx) == zipEndRecordSignature {
-                eocdOffset = idx
-                break
+        let entries: [ZIPDirectory.Entry]
+        do {
+            entries = try ZIPDirectory.entries(in: data) { path in
+                let ext = (path as NSString).pathExtension.lowercased()
+                return supportedExtensions.contains(ext) || lyricExtensions.contains(ext) || imageExtensions.contains(ext)
             }
+        } catch {
+            throw ImportError.unreadable(zipURL.lastPathComponent)
         }
-        guard eocdOffset >= 0 else { throw ImportError.unreadable(zipURL.lastPathComponent) }
-
-        let totalEntries = Int(u16(eocdOffset + 10))
-        let cdOffset = Int(u32(eocdOffset + 16))
         let fm = FileManager.default
         try fm.createDirectory(at: destinationFolder, withIntermediateDirectories: true)
 
-        var cursor = cdOffset
         var extractedAudioCount = 0
-
-        for _ in 0..<totalEntries {
-            guard cursor + 46 <= count, u32(cursor) == zipCentralHeaderSignature else { break }
-            let method = u16(cursor + 10)
-            let compressedSize = Int(u32(cursor + 20))
-            let uncompressedSize = Int(u32(cursor + 24))
-            let nameLen = Int(u16(cursor + 28))
-            let extraLen = Int(u16(cursor + 30))
-            let commentLen = Int(u16(cursor + 32))
-            let localHeaderOffset = Int(u32(cursor + 42))
-
-            let nameStart = cursor + 46
-            guard nameStart + nameLen <= count else { break }
-            let rawName = String(decoding: data[nameStart..<(nameStart + nameLen)], as: UTF8.self)
-            cursor = nameStart + nameLen + extraLen + commentLen
-
-            if rawName.hasSuffix("/") || rawName.contains("__MACOSX/") || rawName.hasPrefix(".") {
-                continue
-            }
-            let sanitizedRel = rawName
-                .split(separator: "/")
-                .filter { $0 != ".." && $0 != "." && !$0.hasPrefix(".") }
-                .joined(separator: "/")
-            guard !sanitizedRel.isEmpty else { continue }
-
-            let ext = (sanitizedRel as NSString).pathExtension.lowercased()
-            let isAudio = supportedExtensions.contains(ext)
-            let isLyricOrArt = lyricExtensions.contains(ext) || imageExtensions.contains(ext)
-            guard isAudio || isLyricOrArt else { continue }
-
-            guard localHeaderOffset + 30 <= count, u32(localHeaderOffset) == zipLocalHeaderSignature else { continue }
-            let localNameLen = Int(u16(localHeaderOffset + 26))
-            let localExtraLen = Int(u16(localHeaderOffset + 28))
-            let dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen
-            guard dataStart + compressedSize <= count else { continue }
-
-            let outURL = destinationFolder.appendingPathComponent(sanitizedRel)
+        for entry in entries {
+            let isAudio = supportedExtensions.contains((entry.path as NSString).pathExtension.lowercased())
+            let outURL = destinationFolder.appendingPathComponent(entry.path)
             try? fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
-            if method == zipStoredMethod {
-                let slice = data.subdata(in: dataStart..<(dataStart + compressedSize))
+            if entry.method == ZIPDirectory.storedMethod {
+                let slice = data.subdata(in: entry.data)
                 if writeImported(slice, to: outURL), isAudio { extractedAudioCount += 1 }
-            } else if method == zipDeflateMethod && uncompressedSize > 0 && uncompressedSize <= 250_000_000 {
-                var outBuffer = [UInt8](repeating: 0, count: uncompressedSize)
-                let decodedSize = data[dataStart..<(dataStart + compressedSize)].withUnsafeBytes { src -> Int in
+            } else if entry.method == ZIPDirectory.deflateMethod && entry.size > 0 && entry.size <= 250_000_000 {
+                var outBuffer = [UInt8](repeating: 0, count: entry.size)
+                let decodedSize = data[entry.data].withUnsafeBytes { src -> Int in
                     guard let base = src.bindMemory(to: UInt8.self).baseAddress else { return 0 }
                     return compression_decode_buffer(
                         &outBuffer,
-                        uncompressedSize,
+                        entry.size,
                         base,
-                        compressedSize,
+                        entry.data.count,
                         nil,
                         COMPRESSION_ZLIB
                     )
                 }
-                if decodedSize == uncompressedSize, writeImported(Data(outBuffer), to: outURL), isAudio {
+                if decodedSize == entry.size, writeImported(Data(outBuffer), to: outURL), isAudio {
                     extractedAudioCount += 1
                 }
             }
