@@ -55,7 +55,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     private nonisolated static func storeRemap(_ value: [String: String]) {
         FileDefaults.shared.set(value, forKey: remapKey)
-        remapCache.set(nil)
+        remapCache.set(value)
         videoIDsCache.set(nil)
     }
 
@@ -74,8 +74,10 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     private nonisolated static func buildRemap() -> [String: String] {
-        let raw = FileDefaults.shared.dictionary(forKey: remapKey) as? [String: String] ?? [:]
-        let docs = DatabaseStore.folder.path
+        rebased(FileDefaults.shared.dictionary(forKey: remapKey) as? [String: String] ?? [:], documents: DatabaseStore.folder.path)
+    }
+
+    nonisolated static func rebased(_ raw: [String: String], documents docs: String) -> [String: String] {
         guard let app = docs.range(of: "/Application/") else { return raw.mapValues(DatabaseStore.canonicalLocalPath) }
         let current = docs[app.upperBound...].prefix { $0 != "/" }
         return raw.mapValues { path in
@@ -94,7 +96,7 @@ final class OfflineDownloadManager: ObservableObject {
         guard !remoteID.isEmpty else { return }
         remapLock.withLock { _ in
             var map = loadRemap()
-            map[remoteID] = localURL.path
+            map[remoteID] = DatabaseStore.canonicalLocalPath(localURL.path)
             storeRemap(map)
         }
     }

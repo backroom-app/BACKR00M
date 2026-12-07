@@ -504,19 +504,8 @@ enum ArtworkStore {
         }
     }
 
-    private struct SavedAlbumCover: Decodable {
-        let artworkFile: String?
-    }
-
     private static func savedAlbumCovers() -> [URL?] {
-        guard let data = FileDefaults.shared.data(forKey: "AMRAlbumFacts.v2") else { return [] }
-        do {
-            return try JSONDecoder().decode([String: SavedAlbumCover].self, from: data).values
-                .map { cover in cover.artworkFile.map { artworkFolder.appendingPathComponent($0) } }
-        } catch {
-            SavedFiles.report("saved album covers unreadable", "saved album covers could not be read: \(error.localizedDescription)")
-            return []
-        }
+        AlbumFactsStore.all().values.map { facts in facts.artworkFile.map { artworkFolder.appendingPathComponent($0) } }
     }
 
     private struct HeldOutside {

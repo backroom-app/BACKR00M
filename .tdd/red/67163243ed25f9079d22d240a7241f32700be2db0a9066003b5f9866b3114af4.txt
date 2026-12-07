@@ -1,0 +1,12 @@
+test: scripts/tests/download-map-cache.test.sh
+time: 2026-12-07T10:49:21Z
+head: 45fd290175acd47ea3e07a00079022a2e60f0c08
+exit: 1
+failure:
+FAIL the download map test does not build:
+scripts/tests/download-map-cache/main.swift:31:41: error: type 'OfflineDownloadMap' has no member 'rebased'
+   |                                         `- error: type 'OfflineDownloadMap' has no member 'rebased'
+scripts/tests/download-map-cache/main.swift:36:42: error: type 'OfflineDownloadMap' has no member 'rebased'
+FAIL the download map is read back through rebased
+FAIL a new download is saved with the same path spelling the map is read back with
+FAIL saving the download map keeps it in memory instead of rebuilding it on the next read
