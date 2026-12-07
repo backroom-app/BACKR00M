@@ -1,0 +1,32 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T04:49:45Z
+head: 725f46570a351348336b542832c16dd2bfd95045
+exit: 1
+failure:
+FAIL ArtworkDownload does not keep the caller's request (timeouts, headers, cache policy)
+FAIL ArtworkDownload does not read the answer in pieces through its own delegate
+FAIL ArtworkDownload keeps downloading after the caller is cancelled
+FAIL ArtworkDownload does not check the answer's status and announced length before reading
+FAIL ArtworkDownload reads an answer it refused
+FAIL ArtworkDownload does not count the pieces it reads
+FAIL ArtworkDownload keeps downloading past the byte limit
+FAIL ArtworkDownload never finishes when the download ends
+FAIL ArtworkDownload keeps its shared state outside Locked
+FAIL ArtworkDownload still reads the answer one byte at a time
+FAIL ArtworkLimits still has the one-byte-at-a-time collect
+FAIL a short answer in two pieces is read whole, in order: got nil, expected Optional(5 bytes)
+FAIL an answer of exactly the limit is read whole: got nil, expected Optional(10)
+FAIL reading stops at the piece that passes the limit: got 3, expected 2
+FAIL an answer far over the limit stops being read at the first piece past the limit: got 1000, expected 5
+FAIL an answer announcing more than the limit is not read at all: got 2, expected 0
+FAIL an answer of unknown length is read up to the limit: got nil, expected Optional(800)
+FAIL an answer of unknown length stops being read at the limit: got 4, expected 3
+FAIL an answer lying about its length stops being read at the limit: got 3, expected 2
+FAIL an answer shorter than it announced keeps what came: got nil, expected Optional(5)
+FAIL an answer announcing no length keeps what came, up to the limit: got nil, expected Optional(7)
+FAIL an empty answer reads as empty: got nil, expected Optional(0 bytes)
+FAIL empty pieces are fine: got nil, expected Optional(3)
+FAIL a 404 page is not read: got 1, expected 0
+FAIL a piece before the answer is refused: got true, expected false
+FAIL a piece after the limit was passed is refused: got true, expected false
+FAIL a second answer on one request is refused: got true, expected false

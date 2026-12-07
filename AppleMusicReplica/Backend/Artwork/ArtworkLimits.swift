@@ -41,15 +41,41 @@ enum ArtworkLimits {
         return url
     }
 
-    static func collect<Bytes: AsyncSequence>(_ bytes: Bytes, limit: Int, expected: Int64) async throws -> Data?
-    where Bytes.Element == UInt8 {
-        guard limit >= 0, fits(expected: expected, limit: limit) else { return nil }
-        var data = Data()
-        if expected > 0 { data.reserveCapacity(Int(expected)) }
-        for try await byte in bytes {
-            guard data.count < limit else { return nil }
-            data.append(byte)
+    struct Intake: Sendable {
+        let limit: Int
+        private var data = Data()
+        private var started = false
+        private var stopped = false
+
+        init(limit: Int) {
+            self.limit = limit
         }
-        return data
+
+        mutating func start(status: Int?, expected: Int64) -> Bool {
+            guard !started, !stopped, limit >= 0, isGoodAnswer(status: status),
+                  fits(expected: expected, limit: limit) else {
+                stopped = true
+                return false
+            }
+            started = true
+            if expected > 0 { data.reserveCapacity(Int(expected)) }
+            return true
+        }
+
+        mutating func add(_ chunk: Data) -> Bool {
+            guard started, !stopped, chunk.count <= limit - data.count else {
+                stopped = true
+                data = Data()
+                return false
+            }
+            data.append(chunk)
+            return true
+        }
+
+        mutating func finish(failed: Bool) -> Data? {
+            defer { data = Data() }
+            guard started, !stopped, !failed else { return nil }
+            return data
+        }
     }
 }
