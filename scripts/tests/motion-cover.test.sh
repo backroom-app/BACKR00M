@@ -51,6 +51,31 @@ pruned=$(print -r -- "$localize" | grep -nF 'pruneCache(in: folder)' | tail -1 |
 need "$(body pruneCache $motion)" 'FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes)' "the motion cover folder is trimmed to a limit other than ArtworkLimits.motionCacheBytes"
 never "$(cat $motion)" '200_000_000' "AnimatedArtworkService keeps its own motion cover budget next to ArtworkLimits"
 need "$crop" 'session.fileLengthLimit = Int64(ArtworkLimits.motionBytes)' "a cropped motion cover can be bigger than the motion cover byte limit"
+variants=$(body bestVariant $motion)
+need "$variants" 'if let best = withinCap.max(by: { $0.longEdge < $1.longEdge }) { return best }' "the motion cover's best variant is not the largest within the side limit"
+never "$variants" 'codecs.min(' "a motion cover whose every variant is over the side limit is downloaded and then refused"
+need "$variants" 'return nil' "a motion cover whose every variant is over the side limit is downloaded and then refused"
+print -r -- "$localize" | grep -qE 'func localizeVideo\(.*\) async -> Saved \{' || { print -r -- "FAIL localizeVideo does not tell a refused motion cover from a failed download"; fail=1 }
+need "$localize" 'case .refused: return .refused' "a motion cover refused for its size or address is remembered like a network miss"
+print -r -- "$localize" | grep -A3 -F 'guard hasVideoTrack(scratch) else {' | grep -qF 'return .refused' || { print -r -- "FAIL a motion cover video refused for its pixel size or length is remembered like a network miss"; fail=1 }
+resolved=$(body resolvedMotion $motion)
+memo=$(print -r -- "$resolved" | grep -nF 'if await recentlyMissed(misses) { return nil }' | head -1 | cut -d: -f1)
+asked=$(print -r -- "$resolved" | grep -nF '"getAnimatedArtwork"' | head -1 | cut -d: -f1)
+[[ -n $memo && -n $asked && $memo -lt $asked ]] || { print -r -- "FAIL a motion cover that was refused or missed is asked for again before the memo is checked"; fail=1 }
+need "$resolved" 'case .refused: remember(misses, refused: true)' "a refused motion cover is not remembered as refused"
+need "$resolved" 'case .failed: remember(misses, refused: false)' "a motion cover whose download failed is not remembered"
+need "$(body prepare $motion)" 'let misses = ArtworkLimits.motionMissKeys(albumID: albumID, album: target.albumTitle,' "the lock screen remembers a refused motion cover under a key Now Playing never checks"
+need "$(body prepare $motion)" 'misses: misses)' "the lock screen does not check or record its misses"
+album=$(body albumMotionVideo $motion)
+need "$album" 'ArtworkLimits.motionMissKeys(albumID: nil, album: albumTitle, artist: artist, type: type)' "Now Playing and album pages do not check a refusal the lock screen recorded"
+need "$album" 'ArtworkLimits.motionMissKeys(albumID: albumID, album: albumTitle, artist: artist, type: type)' "Now Playing and album pages remember a refused motion cover under a key the lock screen never checks"
+remembered=$(body remember $motion)
+need "$remembered" 'refusals.put(true, for: key)' "a motion cover refused for its size is remembered only in memory, so every launch downloads it again"
+need "$remembered" 'noMotion[key] = Date()' "a motion cover that could not be fetched is not remembered"
+missed=$(body recentlyMissed $motion)
+need "$missed" 'ArtworkLimits.motionMissSeconds' "a missing motion cover is remembered for no set time"
+need "$missed" 'await refusals.restore(key)' "a refusal saved in an earlier launch is not read back"
+need "$(cat $motion)" 'isFresh: { _, age in age < ArtworkLimits.motionRefusalSeconds }' "a motion cover refused for its size is remembered for no set time"
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1

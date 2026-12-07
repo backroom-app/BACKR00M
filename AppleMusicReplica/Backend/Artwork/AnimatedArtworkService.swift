@@ -122,24 +122,14 @@ final class AnimatedArtworkService {
         let type = wantsTall ? "tall" : "square"
         let aspect = wantsTall ? 0.75 : 1.0
         let name = "\(albumID)_\(type)"
-        if recentlyMissed(name) { return }
-
-        let result = try? await ModuleEngine.shared.callAny(
-            moduleID: module.moduleID,
-            method: "getAnimatedArtwork",
-            args: [albumID, "us", type]
-        )
-        guard let remoteVideo = result.flatMap(Self.videoURL(in:)) else {
+        let misses = ArtworkLimits.motionMissKeys(albumID: albumID, album: target.albumTitle,
+                                                  artist: target.coverArtist, type: type)
+        guard let local = await resolvedMotion(named: name, aspect: aspect, module: module, albumID: albumID,
+                                               type: type, misses: misses) else {
             Self.log.info("album \(albumID) has no motion asset")
             return
         }
-
         let preview = await ArtworkLoader.uiImage(from: target.artworkURL)
-        guard let local = await Self.localizeVideo(remoteVideo, aspect: aspect, name: name) else {
-            noMotion[name] = Date()
-            Self.log.error("could not localize \(remoteVideo.absoluteString, privacy: .private)")
-            return
-        }
         Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .private)")
         artworkKey = target.id
         localVideoURL = local
@@ -161,11 +151,50 @@ final class AnimatedArtworkService {
         PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
     private var noMotion: [String: Date] = [:]
-    private static let missLifetime: TimeInterval = 15 * 60
+    private let refusals = Store<String, Bool>(StorePolicy(
+        name: "MotionRefusals",
+        version: 1,
+        memoryLimit: 200,
+        isFresh: { _, age in age < ArtworkLimits.motionRefusalSeconds },
+        discardAfter: ArtworkLimits.motionRefusalSeconds
+    ))
 
-    private func recentlyMissed(_ key: String) -> Bool {
-        guard let missedAt = noMotion[key] else { return false }
-        return Date().timeIntervalSince(missedAt) < Self.missLifetime
+    private func recentlyMissed(_ keys: [String]) async -> Bool {
+        let now = Date()
+        for key in keys {
+            if let missedAt = noMotion[key], now.timeIntervalSince(missedAt) < ArtworkLimits.motionMissSeconds { return true }
+            await refusals.restore(key)
+            if case .fresh = refusals.peek(key) { return true }
+        }
+        return false
+    }
+
+    private func remember(_ keys: [String], refused: Bool) {
+        for key in keys {
+            if refused {
+                refusals.put(true, for: key)
+            } else {
+                noMotion[key] = Date()
+            }
+        }
+    }
+
+    private func resolvedMotion(named name: String, aspect: CGFloat, module: ModuleInfo, albumID: String,
+                                type: String, misses: [String]) async -> URL? {
+        if await recentlyMissed(misses) { return nil }
+        let result = try? await ModuleEngine.shared.callAny(
+            moduleID: module.moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
+        guard let remote = result.flatMap(Self.videoURL(in:)) else {
+            remember(misses, refused: false)
+            return nil
+        }
+        switch await Self.localizeVideo(remote, aspect: aspect, name: name) {
+        case .file(let local): return local
+        case .refused: remember(misses, refused: true)
+        case .failed: remember(misses, refused: false)
+        }
+        Self.log.error("could not save \(remote.absoluteString, privacy: .private)")
+        return nil
     }
 
     func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL? {
@@ -212,27 +241,27 @@ final class AnimatedArtworkService {
                           storeID: String? = nil) async -> URL? {
         guard Self.enabled else { return nil }
         let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
-        let missKey = "\(key)|\(type)"
-        if recentlyMissed(missKey) { return nil }
         let saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
         if let id = saved[key], let file = await Self.checkedMotion("\(id)_\(type)") {
             Work.later(.utility) { Self.markUsed(file) }
             return file
         }
-
+        let titleMisses = ArtworkLimits.motionMissKeys(albumID: nil, album: albumTitle, artist: artist, type: type)
+        if await recentlyMissed(titleMisses) { return nil }
+        guard let module = artworkModule() else {
+            remember(titleMisses, refused: false)
+            return nil
+        }
         var albumID: String?
         if let storeID { albumID = await resolveAppleAlbumID(storeID: storeID) }
         if albumID == nil { albumID = await resolveAppleAlbumID(album: albumTitle, artist: artist) }
-        guard let module = artworkModule(), let albumID else {
-            noMotion[missKey] = Date()
+        guard let albumID else {
+            remember(titleMisses, refused: false)
             return nil
         }
-        let result = try? await ModuleEngine.shared.callAny(
-            moduleID: module.moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
-        guard let remote = result.flatMap(Self.videoURL(in:)),
-              let local = await Self.localizeVideo(remote, aspect: type == "tall" ? 0.75 : 1.0,
-                                                   name: "\(albumID)_\(type)") else {
-            noMotion[missKey] = Date()
+        let misses = ArtworkLimits.motionMissKeys(albumID: albumID, album: albumTitle, artist: artist, type: type)
+        guard let local = await resolvedMotion(named: "\(albumID)_\(type)", aspect: type == "tall" ? 0.75 : 1.0,
+                                               module: module, albumID: albumID, type: type, misses: misses) else {
             return nil
         }
         var latest = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
@@ -324,6 +353,12 @@ final class AnimatedArtworkService {
         var longEdge: Int { max(width, height) }
     }
 
+    private enum Saved: Sendable {
+        case file(URL)
+        case refused
+        case failed
+    }
+
     private enum CropOutcome {
         case notNeeded
         case failed
@@ -333,37 +368,42 @@ final class AnimatedArtworkService {
     /// The result is cached at a path derived from the album and aspect, because
     /// the system re-requests these assets and the API asks for them to come
     /// back quickly.
-    nonisolated private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String) async -> URL? {
+    nonisolated private static func localizeVideo(_ remote: URL, aspect: CGFloat, name: String) async -> Saved {
         let folder = cacheFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = motionFile(name)
         if let cached = await checkedMotion(name) {
             markUsed(cached)
-            return cached
+            return .file(cached)
         }
 
-        guard let movie = await movieData(remote, aspect: aspect).data,
-              FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes) else { return nil }
+        let movie: Data
+        switch await movieData(remote, aspect: aspect) {
+        case .data(let data): movie = data
+        case .refused: return .refused
+        case .failed: return .failed
+        }
+        guard FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes) else { return .failed }
         let scratch = folder.appendingPathComponent("scratch_\(UUID().uuidString).mp4")
         do {
             try movie.write(to: scratch, options: .atomic)
         } catch {
-            return nil
+            return .failed
         }
         guard hasVideoTrack(scratch) else {
             try? FileManager.default.removeItem(at: scratch)
-            return nil
+            return .refused
         }
 
-        let saved: URL?
+        let saved: Saved
         switch await crop(scratch, aspect: aspect, output: final) {
         case .cropped(let cropped):
-            saved = cropped
+            saved = .file(cropped)
         case .failed:
-            saved = nil
+            saved = .failed
         case .notNeeded:
             _ = try? FileManager.default.moveItem(at: scratch, to: final)
-            saved = FileManager.default.fileExists(atPath: final.path) ? final : nil
+            saved = FileManager.default.fileExists(atPath: final.path) ? .file(final) : .failed
         }
         try? FileManager.default.removeItem(at: scratch)
         pruneCache(in: folder)
@@ -421,7 +461,7 @@ final class AnimatedArtworkService {
         let codecs = hevc.isEmpty ? pool : hevc
         let withinCap = codecs.filter { $0.longEdge <= ArtworkLimits.motionVariantSide }
         if let best = withinCap.max(by: { $0.longEdge < $1.longEdge }) { return best }
-        return codecs.min(by: { $0.longEdge < $1.longEdge })
+        return nil
     }
 
     nonisolated private static func pieces(in text: String, playlist: URL) -> [URL]? {

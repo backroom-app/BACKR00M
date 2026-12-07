@@ -1,0 +1,27 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T11:04:13Z
+head: c35488d47c2a71d7566261aa7b209a3a2037fb1d
+exit: 1
+failure:
+FAIL a motion cover whose every variant is over the side limit is downloaded and then refused
+FAIL localizeVideo does not tell a refused motion cover from a failed download
+FAIL a motion cover refused for its size or address is remembered like a network miss
+FAIL a motion cover video refused for its pixel size or length is remembered like a network miss
+FAIL a motion cover that was refused or missed is asked for again before the memo is checked
+FAIL a refused motion cover is not remembered as refused
+FAIL a motion cover whose download failed is not remembered
+FAIL the lock screen remembers a refused motion cover under a key Now Playing never checks
+FAIL the lock screen does not check or record its misses
+FAIL Now Playing and album pages do not check a refusal the lock screen recorded
+FAIL Now Playing and album pages remember a refused motion cover under a key the lock screen never checks
+FAIL a motion cover refused for its size is remembered only in memory, so every launch downloads it again
+FAIL a motion cover that could not be fetched is not remembered
+FAIL a missing motion cover is remembered for no set time
+FAIL a refusal saved in an earlier launch is not read back
+FAIL a motion cover refused for its size is remembered for no set time
+FAIL a motion cover refused for its size is not fetched again for at least a day: got false, expected true
+FAIL a size refusal is remembered much longer than a network miss: got false, expected true
+FAIL a lock-screen refusal is kept under the cover's file name: got false, expected true
+FAIL a motion cover refused for the lock screen is not fetched again for Now Playing: got false, expected true
+FAIL a song with no album title is remembered under its cover's file name only: got [], expected ["1440_square"]
+FAIL an empty album title is not a key: got [], expected ["1440_square"]

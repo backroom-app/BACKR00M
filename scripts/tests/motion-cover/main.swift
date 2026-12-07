@@ -79,4 +79,16 @@ expect(names(FolderTrim.room(for: -1, in: folder, limit: 200)), nil, "a movie of
 expect(names(FolderTrim.room(for: 200, in: [], limit: 200)), [], "a movie the size of the budget fits an empty folder")
 expect(names(FolderTrim.room(for: 10, in: [saved("huge", 500, 1)], limit: 200)), ["huge"], "a folder already over budget is cleared for a new movie")
 
+expect(ArtworkLimits.motionMissSeconds, 15 * 60, "a motion cover that could not be fetched is tried again after 15 minutes")
+expect(ArtworkLimits.motionRefusalSeconds >= 24 * 60 * 60, true, "a motion cover refused for its size is not fetched again for at least a day")
+expect(ArtworkLimits.motionRefusalSeconds >= 24 * ArtworkLimits.motionMissSeconds, true, "a size refusal is remembered much longer than a network miss")
+let lockScreen = ArtworkLimits.motionMissKeys(albumID: "1440", album: "BULLY", artist: "Ye", type: "tall")
+let nowPlaying = ArtworkLimits.motionMissKeys(albumID: nil, album: "Bully", artist: "YE", type: "tall")
+expect(lockScreen.contains("1440_tall"), true, "a lock-screen refusal is kept under the cover's file name")
+expect(!nowPlaying.isEmpty && Set(nowPlaying).isSubset(of: Set(lockScreen)), true, "a motion cover refused for the lock screen is not fetched again for Now Playing")
+expect(Set(ArtworkLimits.motionMissKeys(albumID: "1440", album: "Bully", artist: "Ye", type: "tall")), Set(lockScreen), "Now Playing records a refusal under the same keys the lock screen checks")
+expect(ArtworkLimits.motionMissKeys(albumID: "1440", album: nil, artist: "Ye", type: "square"), ["1440_square"], "a song with no album title is remembered under its cover's file name only")
+expect(ArtworkLimits.motionMissKeys(albumID: "1440", album: "", artist: "Ye", type: "square"), ["1440_square"], "an empty album title is not a key")
+expect(Set(lockScreen).isDisjoint(with: Set(ArtworkLimits.motionMissKeys(albumID: "1440", album: "Bully", artist: "Ye", type: "square"))), true, "a refused tall cover does not stop the square one")
+
 exit(failed ? 1 : 0)
