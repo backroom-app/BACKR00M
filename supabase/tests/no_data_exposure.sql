@@ -15,6 +15,7 @@ declare
   exposed text[] := array['public', 'social_private'];
   dangling_baseline text[] := '{}';
   sequence_baseline text[] := '{}';
+  social_reads text[] := array['social_private.friend_ids(uuid)', 'public.friends_listening()', 'public.find_people(text)'];
   anon_functions text[] := '{}';
   definer_for_users text[] := array['public.school_chart(date)', 'social_private.are_friends(uuid,uuid)', 'social_private.is_blocked(uuid,uuid)',
                                     'social_private.is_ghost(uuid)', 'social_private.my_school()', 'social_private.takes_messages(uuid)',
@@ -141,7 +142,7 @@ begin
                        and (has_schema_privilege('authenticated', btrim(s, ' "'), 'CREATE') or has_schema_privilege('anon', btrim(s, ' "'), 'CREATE'))) then
         problems := array_append(problems, r.fn || ': SECURITY DEFINER search_path names a schema users can create objects in');
       end if;
-      if has_function_privilege('authenticated', r.oid, 'EXECUTE') and not r.sig = any(definer_for_users) then
+      if has_function_privilege('authenticated', r.oid, 'EXECUTE') and not (r.sig = any(definer_for_users) or r.sig = any(social_reads)) then
         problems := array_append(problems, r.fn || ': a new SECURITY DEFINER function signed-in users can call (review it, then list it here)');
       end if;
     end if;
