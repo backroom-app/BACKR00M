@@ -82,6 +82,19 @@ if let base {
     check(SocialFriends.ago(base, now: base.addingTimeInterval(2 * 86400)) == "2d", "days")
     check(SocialFriends.ago(base, now: base.addingTimeInterval(-50)) == "Now", "clock skew is Now")
 }
+let savedSettings = try? JSONDecoder().decode([SocialFriends.Settings].self, from: Data(#"[{"friend_requests":false,"who_can_message":"nobody","school_rankings":false}]"#.utf8))
+check(savedSettings == [SocialFriends.Settings(friendRequests: false, messagesFromNobody: true, schoolRankings: false)], "saved Social settings read from the backend")
+let openSettings = try? JSONDecoder().decode(SocialFriends.Settings.self, from: Data(#"{"friend_requests":true,"who_can_message":"friends","school_rankings":true}"#.utf8))
+check(openSettings == SocialFriends.Settings(friendRequests: true, messagesFromNobody: false, schoolRankings: true), "default Social settings read")
+let closed = SocialFriends.Settings(friendRequests: false, messagesFromNobody: true, schoolRankings: false).row
+check(closed["friend_requests"] as? Bool == false, "friend requests off is sent")
+check(closed["who_can_message"] as? String == "nobody", "messages from nobody is sent with the backend's word")
+check(closed["school_rankings"] as? Bool == false, "school rankings off is sent")
+check(Set(closed.keys) == ["friend_requests", "who_can_message", "school_rankings"], "only the three settings are sent, ghost mode is left alone")
+check(SocialFriends.Settings(friendRequests: true, messagesFromNobody: false, schoolRankings: true).row["who_can_message"] as? String == "friends", "messages from friends is sent with the backend's word")
+check(SocialFriends.settingsPath(me: me) == "rest/v1/social_settings?select=friend_requests,who_can_message,school_rankings&user_id=eq.\(me)", "your own Social settings are asked for")
+check(SocialFriends.settingsPath(me: "x&user_id=neq.y") == nil, "Social settings are never asked for with a bad id")
+
 let listen = try? JSONDecoder().decode([SocialFriends.Listen].self, from: Data(#"[{"user_id":"u","title":"t","artist":"a","started_at":"2026-11-30T12:00:00+00:00"}]"#.utf8))
 check(listen?.first?.userID == "u", "friends' listening reads")
 
