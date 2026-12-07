@@ -71,15 +71,35 @@ need "$pieces" 'ArtworkLimits.playlistAddress(map, relativeTo: variant.url)' "th
 need "$pieces" 'ArtworkLimits.playlistAddress(line, relativeTo: variant.url)' "the motion cover's piece lines accept file and other non-web addresses"
 need "$pieces" 'fetch(file, limit: ArtworkLimits.motionBytes - movie.count)' "a motion cover's pieces download past the movie's byte limit"
 need "$(body hasVideoTrack $motion)" 'ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))' "a motion cover video of any pixel size is kept"
-need "$(body cachedAlbumMotionVideo $motion)" 'Self.isCheckedMotion(file)' "a motion cover saved by an older build is handed out without the pixel size check"
-need "$(body albumMotionVideo $motion)" 'let file = await Self.checkedMotion(Self.motionFile("\(id)_\(type)"))' "a motion cover saved by an older build is handed out without the pixel size check"
+cached=$(body cachedAlbumMotionVideo $motion)
+need "$cached" 'let file = Self.motionFile("\(id)_\(type)")' "the motion cover lookup builds its file name outside motionFile"
+need "$cached" 'guard FileManager.default.fileExists(atPath: file.path) else { return nil }' "a checked motion cover is not handed out at once after a launch"
+never "$cached" 'isCheckedMotion' "a checked motion cover is handed out only after a check this launch, so every launch loses motion until the check ends"
+never "$(cat $motion)" 'checkedMotionFiles' "AnimatedArtworkService remembers checked motion covers in memory only, so every launch checks them again"
+never "$(cat $motion)" 'launchTrim' "the motion cover check starts on the first lookup instead of at app start"
+need "$(body albumMotionVideo $motion)" 'let file = await Self.checkedMotion("\(id)_\(type)")' "a motion cover saved by an older build is handed out without the pixel size check"
 localize=$(body localizeVideo $motion)
-need "$localize" 'if let cached = await checkedMotion(final) {' "a motion cover saved by an older build is handed out without the pixel size check"
+need "$localize" 'let final = motionFile(name)' "a new motion cover is saved under a name other than the checked one"
+need "$localize" 'if let cached = await checkedMotion(name) {' "a motion cover saved by an older build is handed out without the pixel size check"
 never "$localize" 'if FileManager.default.fileExists(atPath: final.path) { markUsed(final); return final }' "a motion cover saved by an older build is handed out without the pixel size check"
+named=$(body motionFile $motion)
+need "$named" 'cacheFolder.appendingPathComponent((checked ? checkedPrefix : uncheckedPrefix) + name + ".mp4")' "motion cover file names are not built in one place with a checked and an unchecked prefix"
+names=$(grep -nE '"motion[0-9]*_|appendingPathComponent\("motion' $app/Backend/Artwork/*.swift $app/App/*.swift | grep -vE 'static let (checked|unchecked)Prefix = "motion2?_"$')
+[[ -z $names ]] || { print -r -- "FAIL a motion cover file name is built outside AnimatedArtworkService.motionFile:"; print -r -- "$names"; fail=1 }
+need "$(cat $motion)" 'static let checkedPrefix = "motion2_"' "motion covers checked by this build do not get their own file name"
+need "$(cat $motion)" 'static let uncheckedPrefix = "motion_"' "motion covers saved by older builds are not told apart by name"
 checked=$(body checkedMotion $motion)
-need "$checked" 'await Work.background(.utility) { Self.hasVideoTrack(file) }' "a saved motion cover is checked on the calling thread, or not with the same check as a new download"
-need "$checked" 'try? FileManager.default.removeItem(at: file)' "a saved motion cover that fails the check is kept"
-need "$(body isCheckedMotion $motion)" 'Work.later(.utility) { _ = await Self.checkedMotion(file) }' "a saved motion cover is never checked when it is first asked for without waiting"
+need "$checked" 'if FileManager.default.fileExists(atPath: checked.path) { return checked }' "a motion cover already checked is checked again"
+need "$checked" 'motionChecks.withLock({ $0.insert(unchecked.lastPathComponent).inserted })' "the same old motion cover can be checked twice at once"
+need "$checked" 'await Work.background(.utility) { Self.hasVideoTrack(unchecked) }' "a saved motion cover is checked on the calling thread, or not with the same check as a new download"
+need "$checked" 'FileManager.default.moveItem(at: unchecked, to: checked)' "an old motion cover that passes the check is not kept as checked, so it is checked on every launch"
+need "$checked" 'try? FileManager.default.removeItem(at: unchecked)' "a saved motion cover that fails the check is kept"
+sweep=$(body sweepMotionFiles $motion)
+need "$sweep" 'hasPrefix(uncheckedPrefix)' "the launch sweep does not look for motion covers saved by older builds"
+need "$sweep" 'await checkedMotion(' "the launch sweep does not check motion covers saved by older builds"
+need "$(cat $app/App/BackroomApp.swift)" 'Work.later(.utility) { await AnimatedArtworkService.sweepMotionFiles() }' "old motion covers are not checked at app start"
+bake=$(cat $app/Backend/Artwork/BakeSelfTest.swift)
+need "$bake" 'AnimatedArtworkService.motionFile("test")' "the bake test builds its motion file name outside motionFile"
 need "$variants" 'ArtworkLimits.motionVariantSide' "the motion cover's variant limit is not the one ArtworkLimits checks videos against"
 never "$(cat $motion)" 'maxLongEdge' "AnimatedArtworkService keeps its own variant limit next to ArtworkLimits"
 loose=$(grep -nF 'relativeTo:' $motion | grep -vF 'ArtworkLimits.playlistAddress(')

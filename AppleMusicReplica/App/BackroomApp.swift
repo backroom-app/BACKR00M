@@ -24,6 +24,7 @@ struct Backd00rApp: App {
         // Headless bake benchmark (see BakeSelfTest): runs on launch when
         // the flag file is on the device. No playback, no user needed.
         Work.later(.utility) { await BakeSelfTest.runIfFlagged() }
+        Work.later(.utility) { await AnimatedArtworkService.sweepMotionFiles() }
         // Artwork disk cache: AsyncImage (playlist mosaics, grids, rows)
         // re-downloaded every cold start because ArtworkView.fileCache is
         // memory-only. A shared 512 MB disk cache makes repeat views
