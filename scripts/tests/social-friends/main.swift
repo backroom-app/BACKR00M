@@ -5,8 +5,11 @@ func check(_ ok: Bool, _ what: String) {
     if !ok { failed += 1; print("FAIL: \(what)") }
 }
 
-let me = "aaaa-1"
-let other = "bbbb-2"
+let me = "0f8fad5b-d9cb-469f-a165-70867728950e"
+let other = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+let third = "3b241101-e2bb-4255-8caf-4136c566a962"
+let fourth = "6ec0bd7f-11c0-43da-975e-2a8ad9ebae0b"
+let fifth = "16fd2706-8baf-433b-82eb-8c7fada847da"
 
 check(SocialFriends.searchPath(for: "a", me: me) == nil, "one letter does not search")
 check(SocialFriends.searchPath(for: "  ", me: me) == nil, "blank does not search")
@@ -19,20 +22,37 @@ check(SocialFriends.cleaned("  maya   o'neil ") == "maya o'neil", "spaces squeez
 
 let rows = [
     SocialFriends.Friendship(requester: me, addressee: other, status: "pending"),
-    SocialFriends.Friendship(requester: "cccc-3", addressee: me, status: "pending"),
-    SocialFriends.Friendship(requester: "dddd-4", addressee: me, status: "accepted"),
+    SocialFriends.Friendship(requester: third, addressee: me, status: "pending"),
+    SocialFriends.Friendship(requester: fourth, addressee: me, status: "accepted"),
 ]
 check(SocialFriends.state(of: other, me: me, in: rows) == .requested, "sent request shows Requested")
-check(SocialFriends.state(of: "cccc-3", me: me, in: rows) == .incoming, "received request shows Accept")
-check(SocialFriends.state(of: "dddd-4", me: me, in: rows) == .friends, "accepted is friends")
-check(SocialFriends.state(of: "eeee-5", me: me, in: rows) == .none, "no row is Add")
-check(SocialFriends.others(me: me, in: rows) == [other, "cccc-3", "dddd-4"], "the other person of each row")
+check(SocialFriends.state(of: third, me: me, in: rows) == .incoming, "received request shows Accept")
+check(SocialFriends.state(of: fourth, me: me, in: rows) == .friends, "accepted is friends")
+check(SocialFriends.state(of: fifth, me: me, in: rows) == .none, "no row is Add")
+check(SocialFriends.others(me: me, in: rows) == [other, third, fourth], "the other person of each row")
 
-let claims = #"{"sub":"\#(me)","role":"authenticated"}"#
-let body = Data(claims.utf8).base64EncodedString()
-    .replacingOccurrences(of: "=", with: "").replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
-check(SocialFriends.userID(fromAccessToken: "x.\(body).y") == me, "user id read from the sign-in token")
+func token(_ claims: String) -> String {
+    let body = Data(claims.utf8).base64EncodedString()
+        .replacingOccurrences(of: "=", with: "").replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+    return "x.\(body).y"
+}
+check(SocialFriends.userID(fromAccessToken: token(#"{"sub":"\#(me)","role":"authenticated"}"#)) == me, "user id read from the sign-in token")
+check(SocialFriends.userID(fromAccessToken: token(#"{"sub":"\#(me.uppercased())"}"#)) == me, "an upper-case id reads the same")
 check(SocialFriends.userID(fromAccessToken: "garbage") == nil, "bad token gives no id")
+check(SocialFriends.userID(fromAccessToken: token(#"{"sub":"x&id=neq.y"}"#)) == nil, "a token id that is not an id is refused")
+
+let listPath = SocialFriends.profilesPath(ids: [other, "x),id.neq.(y", third]) ?? ""
+check(listPath.contains("in.(\(other),\(third))"), "only real ids go into the people list: \(listPath)")
+check(!listPath.contains("neq"), "a bad id never reaches the filter")
+check(SocialFriends.profilesPath(ids: ["nope"]) == nil, "no real ids means no request")
+check((SocialFriends.profilePath(id: "\(other)&select=email") as String?) == nil, "a profile id that is not an id is refused")
+check((SocialFriends.profilePath(id: other) as String?)?.contains("id=eq.\(other)") == true, "a real profile id is asked for")
+check((SocialFriends.pairPath(me: me, other: "x,addressee.eq.y") as String?) == nil, "a friend id that is not an id is refused")
+check(SocialFriends.ownRowPath("listening_now", column: "user_id", me: me) == "rest/v1/listening_now?user_id=eq.\(me)", "your own row is asked for by id")
+check(SocialFriends.ownRowPath("profiles", column: "id", me: "x&or=(id.neq.y)") == nil, "your own row is never asked for with a bad id")
+check(SocialFriends.acceptPath(from: other, me: me) == "rest/v1/friendships?requester=eq.\(other)&addressee=eq.\(me)", "accepting names the request")
+check(SocialFriends.acceptPath(from: "x&status=eq.accepted", me: me) == nil, "accepting a bad id is refused")
+check((SocialFriends.pairPath(me: me, other: other) as String?)?.removingPercentEncoding?.contains("and(requester.eq.\(me),addressee.eq.\(other))") == true, "the pair filter names both people")
 
 let person = SocialFriends.Person(id: other, handle: "nora", displayName: nil)
 check(person.name == "@nora", "handle shown when there is no name")
