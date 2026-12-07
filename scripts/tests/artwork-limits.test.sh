@@ -75,6 +75,8 @@ start=$(print -r -- "$resolved" | grep -nF 'ImageStore.shared.load(' | head -1 |
 [[ -n $skip && -n $start && $skip -lt $start ]] || { print -r -- "FAIL a file cover still decodes after the view that asked for it is gone"; fail=1 }
 need "$(body cachedFileImage $view)" 'ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))' "a file cover cached at a larger size is not shown in a smaller view"
 need "$(body reusable $images)" 'ArtworkLimits.reusableSize(' "ImageStore picks a cached copy to reuse outside the size rule in ArtworkLimits"
+need "$(body running $images)" 'ArtworkLimits.isReusable($0.key.pixels, for: pixels)' "a file cover waits on a decode in progress more than twice its size and keeps that jagged copy"
+need "$(body reusableSize $app/Backend/Artwork/ArtworkLimits.swift)" 'isReusable($0, for: pixels)' "a cached copy and a decode in progress are shared by two different size rules"
 edits=$app/Views/Album/AlbumEditPanel.swift
 need "$(body storeCover $edits)" 'guard let data = ImageStore.pickedCover(await makeData()) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
 picked=$(body pickedCover $images)

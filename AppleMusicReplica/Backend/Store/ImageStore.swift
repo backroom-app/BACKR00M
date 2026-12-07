@@ -208,6 +208,13 @@ final class ImageStore: Sendable {
 
     func running(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
         state.withLock {
+            $0.inFlight.filter { $0.key.source == source && $0.key.variant == variant && ArtworkLimits.isReusable($0.key.pixels, for: pixels) }
+                .min { $0.key.pixels < $1.key.pixels }?.value.task
+        }
+    }
+
+    func runningAny(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
+        state.withLock {
             $0.inFlight.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value.task
         }
     }
