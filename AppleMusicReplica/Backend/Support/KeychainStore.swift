@@ -3,6 +3,10 @@ import Foundation
 import Security
 
 enum KeychainStore {
+    struct KeyUnavailable: Error {
+        let status: OSStatus
+    }
+
     private static var service: String {
         Bundle.main.bundleIdentifier ?? "backroom"
     }
@@ -13,13 +17,18 @@ enum KeychainStore {
          kSecAttrAccount as String: account]
     }
 
-    static func rawRead(account: String) -> String? {
+    private static func copy(account: String) -> (status: OSStatus, data: Data?) {
         var query = query(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data else { return nil }
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        return (status, result as? Data)
+    }
+
+    static func rawRead(account: String) -> String? {
+        let found = copy(account: account)
+        guard found.status == errSecSuccess, let data = found.data else { return nil }
         let value = String(data: data, encoding: .utf8)
         return (value?.isEmpty ?? true) ? nil : value
     }
@@ -55,47 +64,72 @@ enum KeychainStore {
 
     private static let masterAccount = "credentials.masterkey"
     private static let lock = Locked(())
+    private static let loadedKey = Locked<SymmetricKey?>(nil)
 
     private static let file = SavedFile<[String: String]>(
-        CredentialsFile.name, format: CredentialsFile.format(key: { masterKey }))
+        CredentialsFile.name, format: CredentialsFile.format(key: { try masterKey() }))
 
-    private static var masterKey: SymmetricKey {
-        if let b64 = rawRead(account: masterAccount), let d = Data(base64Encoded: b64), d.count == 32 {
-            return SymmetricKey(data: d)
+    private static func masterKey() throws -> SymmetricKey {
+        try loadedKey.withLock { loaded in
+            if let loaded { return loaded }
+            let key = try storedMasterKey() ?? newMasterKey()
+            loaded = key
+            return key
         }
+    }
+
+    private static func storedMasterKey() throws -> SymmetricKey? {
+        let found = copy(account: masterAccount)
+        guard found.status != errSecItemNotFound else { return nil }
+        guard found.status == errSecSuccess else { throw KeyUnavailable(status: found.status) }
+        guard let text = found.data.flatMap({ String(data: $0, encoding: .utf8) }),
+              let bytes = Data(base64Encoded: text), bytes.count == 32 else { return nil }
+        return SymmetricKey(data: bytes)
+    }
+
+    private static func newMasterKey() throws -> SymmetricKey {
         let key = SymmetricKey(size: .bits256)
-        rawSave(key.withUnsafeBytes { Data($0) }.base64EncodedString(), account: masterAccount)
+        let status = rawSave(key.withUnsafeBytes { Data($0) }.base64EncodedString(), account: masterAccount)
+        guard status == errSecSuccess else { throw KeyUnavailable(status: status) }
         return key
     }
 
-    private static func store(_ dict: [String: String]) {
-        _ = masterKey
-        file.save(dict)
+    private static func secrets() -> [String: String]? {
+        do {
+            _ = try masterKey()
+        } catch {
+            SavedFiles.report("saved skipped \(CredentialsFile.name)",
+                              "\(CredentialsFile.name) was left as it is: its Keychain key could not be read (\(error))")
+            return nil
+        }
+        return file.value ?? [:]
     }
 
     static func read(account: String) -> String? {
         lock.withLock { _ in
-            var dict = file.value ?? [:]
+            guard var dict = secrets() else { return nil }
             if let v = dict[account], !v.isEmpty { return v }
             guard let old = rawRead(account: account) else { return nil }
             dict[account] = old
-            store(dict)
+            file.save(dict)
             rawDelete(account: account)
             return old
         }
     }
 
-    static func save(_ value: String, account: String) {
+    @discardableResult
+    static func save(_ value: String, account: String) -> Bool {
         lock.withLock { _ in
-            var dict = file.value ?? [:]
+            if value.isEmpty { rawDelete(account: account) }
+            guard var dict = secrets() else { return false }
             if value.isEmpty {
-                rawDelete(account: account)
-                guard dict.removeValue(forKey: account) != nil else { return }
+                guard dict.removeValue(forKey: account) != nil else { return true }
             } else {
-                guard dict[account] != value else { return }
+                guard dict[account] != value else { return true }
                 dict[account] = value
             }
-            store(dict)
+            file.save(dict)
+            return true
         }
     }
 
@@ -105,18 +139,16 @@ enum KeychainStore {
 
     static func moveFileValueToKeychain(account: String) {
         lock.withLock { _ in
-            var dict = file.value ?? [:]
-            guard let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
+            guard var dict = secrets(), let value = dict.removeValue(forKey: account), !value.isEmpty else { return }
             if rawRead(account: account) == nil, rawSave(value, account: account) != errSecSuccess { return }
-            store(dict)
+            file.save(dict)
         }
     }
 
     static func migrateFromDefaults(key: String, account: String) -> String {
         if let current = read(account: account) { return current }
         let legacy = UserDefaults.standard.string(forKey: key) ?? ""
-        if !legacy.isEmpty {
-            save(legacy, account: account)
+        if !legacy.isEmpty, save(legacy, account: account) {
             UserDefaults.standard.removeObject(forKey: key)
         }
         return legacy
