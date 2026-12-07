@@ -107,6 +107,17 @@ gate=$(print -r -- "$resolved" | grep -nF 'guard NetworkPath.mayPreload(wifiOnly
 [[ -n $gate && -n $asked && $gate -lt $asked ]] || { print -r -- "FAIL a motion cover is asked for and downloaded on cellular when Only preload on Wi-Fi is on"; fail=1 }
 tall=$(awk '/\.task\(id: .*modSettings\.animatedCovers/ { copying = 1 } copying { print } copying && /^        }$/ { exit }' $app/Views/NowPlaying/NowPlayingView.swift)
 need "$tall" 'if modSettings.animatedCovers, let track = currentTrack,' "Now Playing fetches the tall motion cover when animated covers are off"
+need "$resolved" 'Self.own(name, by: module.moduleID)' "a saved motion cover does not record which module it came from"
+uninstall=$(body uninstall $app/Backend/Modules/ModuleRegistry.swift)
+removed=$(print -r -- "$uninstall" | grep -nF 'installed.removeAll { $0.moduleID == moduleID }' | head -1 | cut -d: -f1)
+forgot=$(print -r -- "$uninstall" | grep -nF 'AnimatedArtworkService.shared.forget(moduleID: moduleID)' | head -1 | cut -d: -f1)
+[[ -n $removed && -n $forgot && $removed -lt $forgot ]] || { print -r -- "FAIL an uninstalled module's motion covers stay on the phone"; fail=1 }
+forget=$(body forget $motion)
+need "$forget" 'ArtworkLimits.motionLeft(forgetting: moduleID,' "uninstalling a module does not work out which motion covers were its own"
+need "$forget" 'FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)' "Now Playing still points at an uninstalled module's motion covers"
+need "$forget" 'FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)' "the uninstalled module is still listed as the owner of motion covers"
+need "$forget" 'Work.later(.utility) { Self.removeMotionFiles(left) }' "an uninstalled module's motion cover files stay on the phone"
+need "$forget" 'MusicBackend.shared.player.republishNowPlaying()' "the lock screen keeps showing a motion cover whose file was removed"
 out=$tmpdir/motion-cover-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
