@@ -132,18 +132,19 @@ enum LyricsService {
                 waiting.append((slot, key, audio))
             }
         }
-        await withTaskGroup(of: (slot: Int, key: String, lines: [String]?).self) { group in
+        await withTaskGroup(of: (slot: Int, key: String, tags: TagLyrics).self) { group in
             var queue = waiting[...]
             var running = 0
             while running > 0 || !queue.isEmpty {
                 while running < 4, !Task.isCancelled, let job = queue.popFirst() {
-                    group.addTask { (job.slot, job.key, await Self.embeddedLyrics(at: job.audio).map(LyricFileRead.texts)) }
+                    group.addTask { (job.slot, job.key, await Self.embeddedLyrics(at: job.audio)) }
                     running += 1
                 }
                 guard running > 0, let done = await group.next() else { break }
                 running -= 1
-                embeddedLines.put(done.lines, for: done.key)
-                embedded[done.slot] = done.lines
+                let lines = done.tags.sheet.map(LyricFileRead.texts)
+                if done.tags.canKeep(cancelled: Task.isCancelled) { embeddedLines.put(lines, for: done.key) }
+                embedded[done.slot] = lines
             }
         }
         return zip(tracks, reads).enumerated().compactMap { slot, pair in
@@ -396,38 +397,42 @@ enum LyricsService {
 
     private static func embeddedLyrics(_ track: MediaItem) async -> Lyrics? {
         guard case .localFile(let url) = track.source else { return nil }
-        return await embeddedLyrics(at: url)
+        return await embeddedLyrics(at: url).sheet
     }
 
-    private nonisolated static func embeddedLyrics(at url: URL) async -> Lyrics? {
+    private nonisolated static func embeddedLyrics(at url: URL) async -> TagLyrics {
         let asset = AVURLAsset(url: url)
         // No `.vorbisComment`: AVMetadataFormat has no such member (and
         // AVFoundation can't read FLAC tags anyway) — it never compiled.
         let formats: [AVMetadataFormat] = [.id3Metadata, .iTunesMetadata,
                                             .quickTimeMetadata]
+        var complete = true
         for format in formats {
-            guard let items = try? await asset.loadMetadata(for: format) else { continue }
+            let items: [AVMetadataItem]
+            do { items = try await asset.loadMetadata(for: format) } catch { complete = false; continue }
             for item in items {
                 let id = item.identifier?.rawValue.lowercased() ?? ""
                 guard id.contains("lyric") || id.contains("uslt") || id == "lyrics" else { continue }
-                guard let text = try? await item.load(.stringValue),
+                let value: String?
+                do { value = try await item.load(.stringValue) } catch { complete = false; continue }
+                guard let text = value,
                       !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
                 if text.contains("[") {
                     let parsed = parseLRC(text)
                     if !parsed.lines.isEmpty {
                         var hit = parsed
                         hit.source = "Embedded"
-                        return hit
+                        return .found(hit)
                     }
                 }
                 let plain = text.split(separator: "\n", omittingEmptySubsequences: false)
                     .map { LyricLine(time: nil, text: String($0)) }
                 if !plain.isEmpty {
-                    return Lyrics(lines: plain, source: "Embedded")
+                    return .found(Lyrics(lines: plain, source: "Embedded"))
                 }
             }
         }
-        return nil
+        return complete ? .nothing : .unread
     }
 
     static nonisolated func stripVersionTag(_ raw: String) -> String {
