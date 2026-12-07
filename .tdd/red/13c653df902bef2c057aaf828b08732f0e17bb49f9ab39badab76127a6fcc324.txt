@@ -1,0 +1,13 @@
+test: scripts/tests/no-secret-in-settings.test.sh
+time: 2026-12-07T03:08:28Z
+head: 7c01b87ea21435a1915c1858146d588d2f79e7c0
+exit: 1
+failure:
+FAIL a secret is kept in settings.json or UserDefaults:
+Secrets (tokens, passwords, API keys, sessions, cookies) go through KeychainStore.save or rawSave, never settings.json (FileDefaults, @FileStorage) or UserDefaults:
+AppleMusicReplica/Backend/LastFM/LastFMSettings.swift:9:         didSet { UserDefaults.standard.set(apiKey, forKey: Keys.apiKey) }
+AppleMusicReplica/Backend/LastFM/LastFMSettings.swift:27:         apiKey = defaults.string(forKey: Keys.apiKey) ?? ""
+AppleMusicReplica/Backend/LastFM/LastFMClient.swift:41:         let value = UserDefaults.standard.string(forKey: LastFMSettings.Keys.apiKey)
+AppleMusicReplica/Backend/LastFM/LastFMClient.swift:59:               let name = UserDefaults.standard.string(forKey: Secret.sessionName) else { return nil }
+AppleMusicReplica/Backend/LastFM/LastFMClient.swift:75:         UserDefaults.standard.set(session.username, forKey: Secret.sessionName)
+AppleMusicReplica/Backend/LastFM/LastFMClient.swift:81:         UserDefaults.standard.removeObject(forKey: Secret.sessionName)
