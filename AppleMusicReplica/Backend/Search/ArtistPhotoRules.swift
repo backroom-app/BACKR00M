@@ -20,22 +20,38 @@ enum ArtistPhotoRules {
     static func idIsFresh(_ id: String, age: TimeInterval) -> Bool { !id.isEmpty || age < confirmedMissStays }
 
     static func photo(inPage pages: [[String: Any]]) -> String? {
-        guard !pages.isEmpty else { return nil }
+        guard header(inPage: pages) != nil else { return nil }
         return template(inPage: pages) ?? noPhoto
     }
 
+    static func photo(inCatalog data: Data) -> String? {
+        guard artist(inCatalog: data)?["attributes"] is [String: Any] else { return nil }
+        return template(inCatalog: data) ?? noPhoto
+    }
+
+    static func photo(amp: String?, page: String?) -> String? {
+        if let amp, isPhoto(amp) { return amp }
+        return page ?? amp
+    }
+
     static func template(inCatalog data: Data) -> String? {
-        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        let artist = (root?["data"] as? [[String: Any]])?.first
-        let artwork = (artist?["attributes"] as? [String: Any])?["artwork"] as? [String: Any]
+        let artwork = (artist(inCatalog: data)?["attributes"] as? [String: Any])?["artwork"] as? [String: Any]
         return artwork?["url"] as? String
     }
 
     static func template(inPage pages: [[String: Any]]) -> String? {
-        let sections = pages.flatMap { $0["sections"] as? [[String: Any]] ?? [] }
-        let header = sections.first { ($0["id"] as? String)?.contains("ArtistDetailHeader") == true }
-        let item = (header?["items"] as? [[String: Any]])?.first
+        let item = (header(inPage: pages)?["items"] as? [[String: Any]])?.first
         let circle = (item?["circleArtwork"] as? [String: Any])?["dictionary"] as? [String: Any]
         return circle?["url"] as? String
+    }
+
+    private static func artist(inCatalog data: Data) -> [String: Any]? {
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        return (root?["data"] as? [[String: Any]])?.first
+    }
+
+    private static func header(inPage pages: [[String: Any]]) -> [String: Any]? {
+        let sections = pages.flatMap { $0["sections"] as? [[String: Any]] ?? [] }
+        return sections.first { ($0["id"] as? String)?.contains("ArtistDetailHeader") == true }
     }
 }

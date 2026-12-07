@@ -35,10 +35,10 @@ enum ArtistPhotos {
     private static func find(_ name: String) async -> String? {
         guard let id = await ArtistPageLink.id(name) else { return nil }
         guard !id.isEmpty else { return ArtistPhotoRules.noPhoto }
-        if let template = await AppleSearchSuggestions.shared.artistPhotoTemplate(artistID: id) {
-            return template
-        }
+        let amp = await AppleSearchSuggestions.shared.artistPhoto(artistID: id)
+        if let amp, ArtistPhotoRules.isPhoto(amp) { return amp }
         guard let html = await AppleArtistPageFetch.html(artistID: id) else { return nil }
-        return await Work.background { ArtistPhotoRules.photo(inPage: AppleSearchRanking.pageData(in: html)) }
+        let page = await Work.background { ArtistPhotoRules.photo(inPage: AppleSearchRanking.pageData(in: html)) }
+        return ArtistPhotoRules.photo(amp: amp, page: page)
     }
 }
