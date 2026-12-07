@@ -59,6 +59,27 @@ enum ModuleOrigin {
         anyOrigin(moduleID: moduleID) + origin + "."
     }
 
+    static let storagePrefix = "moduleStorage."
+
+    static func stored(_ key: String, in storage: String) -> String {
+        storagePrefix + storage + key
+    }
+
+    static func everyStored(moduleID: String) -> String {
+        storagePrefix + anyOrigin(moduleID: moduleID)
+    }
+
+    static func sealPlainStorage(_ plain: [String: String], drop: (String) -> Void,
+                                 seal: ((inout [String: String]) -> Void) -> Bool) -> Bool {
+        let found = plain.filter { $0.key.hasPrefix(storagePrefix) }
+        guard !found.isEmpty else { return true }
+        guard seal({ store in
+            for (key, value) in found where store[key] == nil { store[key] = value }
+        }) else { return false }
+        found.keys.forEach(drop)
+        return true
+    }
+
     static let settingPrefix = "moduleSetting."
 
     static func settings(moduleID: String, origin: String) -> String {
