@@ -220,8 +220,8 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
             info.isByteRangeAccessSupported = http.statusCode == 206
             finish(request, key: key)
         } catch {
-            os_log(.error, "[Stream] content info failed: %{public}@",
-                   error.localizedDescription)
+            os_log(.error, "[Stream] content info failed: %{public}@ %{private}@",
+                   SafeLog.error(error), error.localizedDescription)
             finish(request, key: key, error: error)
         }
     }
@@ -313,7 +313,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
     }
 
     private func fail(_ feed: Feed, error: Error) {
-        os_log(.error, "[Stream] byte fetch failed: %{public}@", error.localizedDescription)
+        os_log(.error, "[Stream] byte fetch failed: %{public}@ %{private}@", SafeLog.error(error), error.localizedDescription)
         let wasCancelled = state.withLock { state in
             state.feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
             return feed.cancelled

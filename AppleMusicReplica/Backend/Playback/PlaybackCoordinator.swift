@@ -197,7 +197,7 @@ final class PlaybackCoordinator: ObservableObject {
             do {
                 try configureAudioSession()
             } catch {
-                Self.log.error("Resume after interruption failed: \(String(describing: error), privacy: .public)")
+                Self.log.error("Resume after interruption failed: \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
                 return
             }
             setPlaying(true)
@@ -279,7 +279,7 @@ final class PlaybackCoordinator: ObservableObject {
             do {
                 try await self.play(track, startAt: resumeAt)
             } catch {
-                Self.log.error("Resume of restored session failed: \(String(describing: error), privacy: .public)")
+                Self.log.error("Resume of restored session failed: \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
                 self.reportPlayFailure(error, for: track)
             }
         }
@@ -691,7 +691,7 @@ final class PlaybackCoordinator: ObservableObject {
             if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
                 return .cancelled
             }
-            Self.log.error("Preload of \(name, privacy: .private) failed: \(String(describing: error), privacy: .public)")
+            Self.log.error("Preload of \(name, privacy: .private) failed: \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
             return .retry
         }
     }
@@ -786,7 +786,7 @@ final class PlaybackCoordinator: ObservableObject {
                          },
                          giveUp: { [weak self] error in
                              guard let self else { return }
-                             Self.log.error("Stream of \"\(track.title, privacy: .private)\" died: \(String(describing: error), privacy: .public)")
+                             Self.log.error("Stream of \"\(track.title, privacy: .private)\" died: \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
                              ModuleRegistry.shared.streamLinkFailed(link)
                              self.streamGaveUp?(track)
                              self.preloaded = self.preloaded.filter { $0.value.url != link }
@@ -958,7 +958,7 @@ final class PlaybackCoordinator: ObservableObject {
             do {
                 try await play(item)
             } catch {
-                Self.log.error("Queue entry \(index) \"\(item.title, privacy: .public)\" failed to play: \(String(describing: error), privacy: .public)")
+                Self.log.error("Queue entry \(index) \"\(item.title, privacy: .private)\" failed to play: \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
                 reportPlayFailure(error, for: item)
                 if queuePosition == index {
                     let near = min(oldPosition, queue.count - 1)
