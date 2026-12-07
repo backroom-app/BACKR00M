@@ -151,6 +151,7 @@ final class ModuleRegistry: ObservableObject {
         } else {
             installed.append(info)
         }
+        if info.hasCapability("animatedArtwork") { AnimatedArtworkService.shared.forgetMisses() }
         applyTracker()
         return info
     }

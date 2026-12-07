@@ -1,0 +1,15 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T12:03:33Z
+head: 830916b0e1a41bda534b0f0281483e74ce182304
+exit: 1
+failure:
+FAIL a motion cover refused under one module stays refused for a week after another module that could serve it is installed
+FAIL a motion cover missed under one module is not asked for from the module installed next
+FAIL uninstalling the motion cover module keeps its refusals for a week
+FAIL installing a module that serves motion covers keeps another module's refusals for a week
+FAIL a refusal read back from disk while the motion refusals are cleared comes back
+FAIL clearing a Store keeps its values in memory
+FAIL clearing a Store keeps its running loads
+FAIL clearing a Store keeps its saved files
+FAIL clearing a Store's saved files leaves some of them
+FAIL uninstalling a module clears the motion cover misses outside forgetMisses

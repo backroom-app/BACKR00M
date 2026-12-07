@@ -142,9 +142,25 @@ served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first
 [[ -n $served && -n $removed && $served -lt $removed ]] || { print -r -- "FAIL uninstalling a module that never served motion covers removes every motion cover when the artwork module failed to load"; fail=1 }
 [[ -n $removed && -n $forgot && $removed -lt $forgot ]] || { print -r -- "FAIL an uninstalled module's motion covers stay on the phone"; fail=1 }
 forget=$(body forget $motion)
+misses=$(body forgetMisses $motion)
+need "$misses" 'refusals.invalidateAll()' "a motion cover refused under one module stays refused for a week after another module that could serve it is installed"
+need "$misses" 'noMotion = [:]' "a motion cover missed under one module is not asked for from the module installed next"
+cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion || left.changes { forgetMisses() }' | head -1 | cut -d: -f1)
+early=$(print -r -- "$forget" | grep -nF 'guard left.changes else { return }' | head -1 | cut -d: -f1)
+[[ -n $cleared && -n $early && $cleared -lt $early ]] || { print -r -- "FAIL uninstalling the motion cover module keeps its refusals for a week"; fail=1 }
+installing=$(body installModule $app/Backend/Modules/ModuleRegistry.swift)
+need "$installing" 'if info.hasCapability("animatedArtwork") { AnimatedArtworkService.shared.forgetMisses() }' "installing a module that serves motion covers keeps another module's refusals for a week"
+store=$app/Backend/Store/Store.swift
+all=$(body invalidateAll $store)
+need "$all" 'clears += 1' "a refusal read back from disk while the motion refusals are cleared comes back"
+need "$all" 'memory = LRUCache(limit: policy.memoryLimit)' "clearing a Store keeps its values in memory"
+need "$all" 'loads = [:]' "clearing a Store keeps its running loads"
+need "$all" 'Work.io.write { disk.removeAll() }' "clearing a Store keeps its saved files"
+need "$(body removeAll $app/Backend/Store/StoreDisk.swift)" 'for url in names where url.pathExtension == "json" {' "clearing a Store's saved files leaves some of them"
 need "$forget" 'ArtworkLimits.motionLeft(forgetting: moduleID, servedMotion: servedMotion,' "uninstalling a module does not work out which motion covers were its own, or removes them for a module that never served any"
 need "$forget" '|| registry.failedToLoad.contains { $0.moduleID != moduleID }' "uninstalling a module removes every motion cover while the artwork module failed to load and may serve them again"
 need "$forget" 'guard left.changes else { return }' "uninstalling a module that never served motion covers drops the lock-screen motion cover"
+never "$forget" '        noMotion = [:]' "uninstalling a module clears the motion cover misses outside forgetMisses"
 need "$forget" 'FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)' "Now Playing still points at an uninstalled module's motion covers"
 need "$forget" 'FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)' "the uninstalled module is still listed as the owner of motion covers"
 need "$forget" 'Work.later(.utility) { Self.removeMotionFiles(left) }' "an uninstalled module's motion cover files stay on the phone"
