@@ -9,7 +9,7 @@ enum AlbumPresentation {
         return Song(
             number: track.trackNumber ?? index + 1,
             title: row.title,
-            durationSeconds: Int((track.duration ?? 0).rounded()),
+            durationSeconds: SongLength.whole(track.duration),
             backendIndex: index,
             sourceID: track.id,
             // Disc 0 means "unset" (see AlbumSection.groups): legacy rows in
@@ -156,7 +156,7 @@ enum AlbumPresentation {
             Song(
                 number: index + 1,
                 title: rowTitleAndArtists(track: track, albumArtists: nil).title,
-                durationSeconds: Int((track.duration ?? 0).rounded()),
+                durationSeconds: SongLength.whole(track.duration),
                 backendIndex: index,
                 sourceID: track.id,
                 discNumber: nil, // playlists are always a flat single list
@@ -189,7 +189,7 @@ enum AlbumPresentation {
     }
 
     private static func metadata(songCount: Int, durations: [TimeInterval]) -> String {
-        let minutes = Int(durations.reduce(0, +) / 60)
+        let minutes = Int(durations.compactMap(SongLength.usable).reduce(0, +) / 60)
         let label = songCount == 1 ? "song" : "songs"
         return "\(songCount) \(label), \(minutes) minutes"
     }

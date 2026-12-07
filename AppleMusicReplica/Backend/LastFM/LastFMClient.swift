@@ -84,8 +84,8 @@ actor LastFMClient {
 
     func updateNowPlaying(_ item: ScrobbleItem) async throws {
         var params = playParams(item)
-        if let duration = item.duration {
-            params["duration"] = String(Int(duration.rounded()))
+        if let duration = SongLength.usable(item.duration) {
+            params["duration"] = String(SongLength.whole(duration))
         }
         let response = try await perform(
             method: "track.updateNowPlaying", params: params, usesSessionKey: true
