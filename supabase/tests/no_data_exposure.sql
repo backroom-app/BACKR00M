@@ -28,6 +28,11 @@ declare
   profile_card_baseline text[] := '{}';
   cross_user_readable text[] := array['public.profiles'];
   own_rows_only text[] := array['public.entitlements'];
+  service_only_functions text[] := array['public.set_grant(uuid,text,timestamptz,bigint)', 'public.end_grant(uuid,text)',
+                                          'public.recompute_entitlement(uuid)', 'public.lantern_state(uuid)', 'public.lantern_device(uuid,text)',
+                                          'public.storage_limit(uuid)', 'public.track_playable(uuid)',
+                                          'public.apple_claim(uuid,text,text,text,text,text,timestamptz,timestamptz,timestamptz)',
+                                          'public.apple_notice(text,text,text,text,text,text,text,text,timestamptz,timestamptz,uuid,integer,text)'];
   server_columns text[] := array[
     'public.tracks.id', 'public.tracks.owner', 'public.tracks.drop_id', 'public.tracks.r2_key', 'public.tracks.bytes', 'public.tracks.mime',
     'public.tracks.uploaded', 'public.tracks.version', 'public.tracks.removed_at', 'public.tracks.removed_reason', 'public.tracks.created_at',
@@ -160,6 +165,17 @@ begin
     end if;
   end loop;
   passed := array_append(passed, 'SECURITY DEFINER functions have a fixed search_path, none is callable by anon, and the user-callable ones are listed'::text);
+
+  for r in select unnest(service_only_functions) as fn loop
+    if to_regprocedure(r.fn) is null then
+      problems := array_append(problems, r.fn || ': listed service-only function is gone (update this test)');
+    elsif has_function_privilege('authenticated', r.fn, 'EXECUTE') or has_function_privilege('anon', r.fn, 'EXECUTE') then
+      problems := array_append(problems, r.fn || ': signed-in users or anon can call a function only the server may call (grants, plans, purchases)');
+    elsif not has_function_privilege('service_role', r.fn, 'EXECUTE') then
+      problems := array_append(problems, r.fn || ': the server (service_role) cannot call it');
+    end if;
+  end loop;
+  passed := array_append(passed, 'grant, plan and purchase functions are callable by the server only'::text);
 
   for r in
     select n.nspname as nsp from pg_namespace n
