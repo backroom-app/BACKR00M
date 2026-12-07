@@ -41,9 +41,9 @@ need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist
 need "$fetch" 'guard reads.took(data.count) else { return .refused }' "a motion cover read does not count against the cover's total"
 need "$fetch" 'guard !data.isEmpty else { return .failed }' "an empty motion cover answer is refused for a week"
 download=$app/Backend/Artwork/ArtworkDownload.swift
-outcome=$(body outcome $download)
+outcome=$(body answer $download)
 need "$outcome" 'var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
-need "$outcome" 'guard !Task.isCancelled else { return intake.finish(failed: true, cancelled: true) }' "a motion cover read cancelled before it starts is refused for a week"
+need "$outcome" 'Answer(outcome: intake.finish(failed: true, cancelled: true)' "a motion cover read cancelled before it starts is refused for a week"
 need "$outcome" 'let reader = Reader(intake)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
 need "$(body pieces $motion)" 'files.count <= ArtworkLimits.motionPieces' "a motion cover's media playlist may list any number of files"
 need "$(body pieces $motion)" 'guard entries <= ArtworkLimits.motionPieces else { return nil }' "a motion cover's media playlist may list any number of entries of the same few files"
