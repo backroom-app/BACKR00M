@@ -307,7 +307,7 @@ struct OnlineArtistView: View {
             // correctly; the album cards now do the same.
             if let a = album(for: card) {
                 NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { row }.buttonStyle(.plain)
-            } else if let url = card.url {
+            } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
                 Link(destination: url) { row }.buttonStyle(.plain)
             }
         }
@@ -536,7 +536,7 @@ struct OnlineArtistView: View {
             .buttonStyle(.plain)
         } else if let a = album(for: card) {
             NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { artView }.buttonStyle(.plain)
-        } else if let url = card.url {
+        } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { artView }.buttonStyle(.plain)
         } else {
             artView
