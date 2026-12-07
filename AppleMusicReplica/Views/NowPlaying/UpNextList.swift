@@ -5,7 +5,6 @@ struct UpNextList: View {
     var onPlayUpNext: (Int) -> Void
     var onEdges: (Bool, Bool) -> Void = { _, _ in }
     @ObservedObject private var player = MusicBackend.shared.player
-    private var upNext: [MediaItem] { LibraryState.shared.upNextSongs }
     @State private var queueRows: [QueueRow] = []
     @State private var draggedRowID: UUID?
     @State private var dragStartIndex: Int?
@@ -65,25 +64,26 @@ struct UpNextList: View {
         }
         .scrollDisabled(draggedRowID != nil)
         .onAppear { syncQueueRows() }
-        .onChange(of: upNext) { _, _ in syncQueueRows() }
+        .onChange(of: UpNextSource.current) { _, _ in syncQueueRows() }
         .scrollEdgeTracker(onEdgeChange: onEdges)
     }
 
     private func syncQueueRows() {
         guard draggedRowID == nil else { return }
-        var carried = queueRows
+        let upNext = LibraryState.shared.upNextSongs
+        let carried = PlaybackRules.carriedRows(from: queueRows.map(\.item.id), to: upNext.map(\.id))
         var fresh: [QueueRow] = []
         fresh.reserveCapacity(upNext.count)
-        for item in upNext {
-            if let i = carried.firstIndex(where: { $0.item.id == item.id }) {
-                var row = carried.remove(at: i)
+        for (item, index) in zip(upNext, carried) {
+            if let index {
+                var row = queueRows[index]
                 row.item = item
                 fresh.append(row)
             } else {
                 fresh.append(QueueRow(item: item))
             }
         }
-        queueRows = fresh
+        if fresh != queueRows { queueRows = fresh }
         if let open = openRowID, !fresh.contains(where: { $0.uid == open }) {
             openRowID = nil
         }
@@ -288,10 +288,22 @@ struct UpNextRow: View {
 /// One Continue Playing row with a stable identity across reorders (the
 /// player queue can hold the same song twice, so item id alone can't key
 /// rows — see syncQueueRows).
-private struct QueueRow: Identifiable {
+private struct QueueRow: Identifiable, Equatable {
     let uid = UUID()
     var item: MediaItem
     var id: UUID { uid }
+}
+
+private struct UpNextSource: Equatable {
+    let queue: [String]
+    let position: Int
+    let songs: [String: MediaItem]
+    let kept: [String: MediaItem]
+
+    @MainActor static var current: UpNextSource {
+        let state = LibraryState.shared
+        return UpNextSource(queue: state.queue, position: state.queuePosition, songs: state.songs, kept: state.kept)
+    }
 }
 
 /// Interactive wrapper around `UpNextRow` providing:

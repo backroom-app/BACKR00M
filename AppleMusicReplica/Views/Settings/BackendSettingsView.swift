@@ -211,7 +211,7 @@ struct BackendSettingsView: View {
             }
             SettingRow {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
-                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload.")
+                settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload. Low Data Mode counts as cellular.")
             }
         } header: {
             Text("Mod settings")

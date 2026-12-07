@@ -1,0 +1,6 @@
+test: scripts/tests/library-twin.test.sh
+time: 2026-12-07T12:18:03Z
+head: 742076ce00291bfffb72adf3b920f15588371500
+exit: 1
+failure:
+FAIL: a lookup cleans the same title 201 times instead of once

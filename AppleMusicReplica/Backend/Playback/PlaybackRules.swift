@@ -56,6 +56,35 @@ enum PlaybackRules {
         return .stopAtSongEnd
     }
 
+    static func barWindow(position: Int, count: Int) -> Range<Int> {
+        guard count > 0 else { return 0..<0 }
+        let at = min(max(position, 0), count - 1)
+        return max(at - 2, 0)..<min(at + 3, count)
+    }
+
+    static func cacheOrder<Item>(active: Item, ahead: [Item], behind: [Item], playing: Bool) -> [Item] {
+        playing ? ahead + behind + [active] : [active] + ahead + behind
+    }
+
+    static func mayPreload(wifiOnly: Bool, metered: Bool?, lowData: Bool?) -> Bool {
+        !(wifiOnly && ((metered ?? true) || lowData == true))
+    }
+
+    static func carriedRows(from old: [String], to new: [String]) -> [Int?] {
+        var first: [String: Int] = [:]
+        first.reserveCapacity(old.count)
+        var later = [Int](repeating: -1, count: old.count)
+        for index in old.indices.reversed() {
+            if let next = first[old[index]] { later[index] = next }
+            first[old[index]] = index
+        }
+        return new.map { id in
+            guard let index = first[id], index >= 0 else { return nil }
+            first[id] = later[index]
+            return index
+        }
+    }
+
     static func upcomingIndex(position: Int, count: Int, repeatMode: PlaybackCoordinator.RepeatMode) -> Int? {
         guard count > 0, repeatMode != .one else { return nil }
         let candidate = position + 1

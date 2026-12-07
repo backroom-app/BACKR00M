@@ -1,0 +1,14 @@
+test: scripts/tests/preload-order.test.sh
+time: 2026-12-07T10:28:49Z
+head: 9b8d8525cce489bc0ff3ead97c2218f22f72dde1
+exit: 1
+failure:
+FAIL preloading does not take its order from PlaybackRules.cacheOrder
+FAIL preloading does not wait for a new stream to buffer
+FAIL new preloads start while the playing stream is still buffering
+FAIL preloading does not know about Low Data Mode
+FAIL the network check does not use PlaybackRules.mayPreload
+FAIL the preload order test does not build:
+scripts/tests/preload-order/main.swift:24:39: error: type 'PlaybackRules' has no member 'cacheOrder'
+   |                                       `- error: type 'PlaybackRules' has no member 'cacheOrder'
+scripts/tests/preload-order/main.swift:37:30: error: type 'PlaybackRules' has no member 'mayPreload'
