@@ -47,10 +47,11 @@ final class Phone {
         }
     }
 
-    func pass(for owner: String? = nil, device: String? = nil, iat: TimeInterval, life: TimeInterval = 6 * 86400) -> String {
+    func pass(for owner: String? = nil, device: String? = nil, iat: TimeInterval, life: TimeInterval = 6 * 86400,
+              nonce: String? = nil) -> String {
         let dev = device ?? Lantern.device() ?? ""
         let body = Data(("{\"v\":1,\"sub\":\"\(owner ?? user)\",\"dev\":\"\(dev)\",\"f\":[\"x\"],"
-            + "\"iat\":\(Int64(iat)),\"exp\":\(Int64(iat + life))}").utf8)
+            + "\"iat\":\(Int64(iat)),\"exp\":\(Int64(iat + life))" + (nonce.map { ",\"n\":\"\($0)\"" } ?? "") + "}").utf8)
         let signature = (try? signer.signature(for: body)) ?? Data()
         return encoded(body) + "." + encoded(signature)
     }
@@ -64,10 +65,12 @@ final class Phone {
         KeychainStore.written()
         Lantern.forget()
         CreateService.shared.socialUserID = account
-        CreateService.shared.passAnswer = { nil }
+        CreateService.shared.passAnswer = { _ in nil }
         CreateService.shared.passAsked = 0
-        CreateService.shared.claimAnswer = { _ in nil }
+        CreateService.shared.claimAnswer = { _, _ in nil }
         CreateService.shared.claimAsked = []
+        CreateService.shared.passNonces = []
+        CreateService.shared.claimNonces = []
         Shop.reset()
     }
 
@@ -107,7 +110,7 @@ final class Phone {
         expect(!allowed, "a newer pass does not undo a clock set back")
 
         Lantern.forget()
-        CreateService.shared.passAnswer = { first }
+        CreateService.shared.passAnswer = { _ in first }
         await Lantern.refresh(force: true)
         expect(CreateService.shared.passAsked == 1, "with no pass held the server is asked")
         expect(markTime >= ahead, "an old pass handed back by the network leaves the last time seen where it was")
@@ -175,11 +178,11 @@ final class Phone {
     let longRun: TimeInterval = 400_000
 
     func online() {
-        CreateService.shared.passAnswer = { self.pass(iat: TestClock.wall) }
+        CreateService.shared.passAnswer = { _ in self.pass(iat: TestClock.wall) }
     }
 
     func offline() {
-        CreateService.shared.passAnswer = { throw Offline() }
+        CreateService.shared.passAnswer = { _ in throw Offline() }
     }
 
     func restartPaid() async {
@@ -245,13 +248,77 @@ final class Phone {
         await Lantern.refresh()
         expect(CreateService.shared.passAsked == 1 && !allowed, "a free user with the clock a year ahead gets no pass")
         TestClock.set(wall: realPass + 60, uptime: longRun + 120)
-        CreateService.shared.claimAnswer = { _ in self.pass(iat: TestClock.wall) }
+        CreateService.shared.claimAnswer = { _, _ in self.pass(iat: TestClock.wall) }
         let bought = (try? await Lantern.buy(Product(id: "backroom.lantern.month"))) ?? false
         expect(bought && allowed, "a free user who once had the clock a year ahead and fixed it gets the extras after buying")
         TestClock.pass(86400)
         online()
         await Lantern.refresh()
         expect(allowed, "and the next day too")
+    }
+
+    func echo() {
+        CreateService.shared.passAnswer = { nonce in self.pass(iat: TestClock.wall, nonce: nonce) }
+    }
+
+    func isNonce(_ text: String) -> Bool {
+        text.count == 22 && Lantern.unpadded(text)?.count == 16
+    }
+
+    func setAhead(thenFixAt wall: TimeInterval) {
+        TestClock.set(wall: realPass + 365 * 86400, uptime: TestClock.uptime + 60)
+        _ = allowed
+        TestClock.set(wall: wall, uptime: TestClock.uptime + 60)
+    }
+
+    func heal() async {
+        CreateService.shared.socialUserID = user
+        echo()
+        TestClock.set(wall: realPass + 600, uptime: longRun + 600)
+        expect(allowed, "a paying phone has the extras")
+        setAhead(thenFixAt: realPass + 720)
+        expect(!allowed, "with the clock a year ahead for a minute and then fixed, the extras are off")
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 1 && allowed,
+               "the next refresh asks, and the server's pass carrying the app's nonce brings the extras back the same day")
+        expect(markTime < realPass + 86400, "the fresh pass sets the last time seen back to its issue time")
+        let healed = heldPass
+        expect(healed.flatMap { Lantern.unpadded($0.split(separator: ".")[0]) }.map { String(decoding: $0, as: UTF8.self) }?
+               .hasSuffix(",\"n\":\"\(CreateService.shared.passNonces.last ?? "-")\"}") == true,
+               "the pass kept carries the nonce last, after exp, and still verifies")
+
+        setAhead(thenFixAt: realPass + 840)
+        CreateService.shared.passAnswer = { _ in healed }
+        await Lantern.refresh()
+        expect(CreateService.shared.passAsked == 2, "with the clock behind the last time seen the refresh asks")
+        expect(markTime >= realPass + 365 * 86400 && !allowed, "a replayed pass with an old nonce does not lower the last time seen")
+        CreateService.shared.passAnswer = { _ in self.pass(iat: TestClock.wall) }
+        TestClock.pass(60)
+        await Lantern.refresh()
+        expect(markTime >= realPass + 365 * 86400 && !allowed,
+               "a newer pass with no nonce (an older server) is kept but only raises the last time seen")
+        echo()
+        TestClock.pass(60)
+        await Lantern.refresh()
+        expect(allowed, "the next fresh pass heals it again")
+
+        let sent = CreateService.shared.passNonces
+        expect(sent.count == 4 && sent.allSatisfy(isNonce), "every ask carries a nonce: 16 random bytes in 22 base64url characters")
+        CreateService.shared.claimAnswer = { _, nonce in self.pass(iat: TestClock.wall, nonce: nonce) }
+        setAhead(thenFixAt: realPass + 1200)
+        let bought = (try? await Lantern.buy(Product(id: "backroom.lantern.year"))) ?? false
+        expect(bought && allowed, "a claim answered with the claim's own nonce heals the last time seen too")
+        let claimed = CreateService.shared.claimNonces
+        expect(claimed.count == 1 && claimed.allSatisfy(isNonce) && Set(sent + claimed).count == sent.count + claimed.count,
+               "every request has its own nonce")
+    }
+
+    func restartSameSecond() async {
+        CreateService.shared.socialUserID = user
+        TestClock.set(wall: realPass + 30, uptime: 60)
+        CreateService.shared.passAnswer = { nonce in self.pass(iat: self.realPass, nonce: nonce) }
+        await Lantern.refresh()
+        expect(allowed, "after a restart, a pass carrying the nonce the app just sent counts even when it is no newer")
     }
 
     var quietSaved: String? { KeychainStore.rawRead(account: "lantern.e") }
@@ -265,7 +332,7 @@ final class Phone {
 
     func quietBusy() async {
         fresh(as: user)
-        CreateService.shared.passAnswer = { throw CreateService.APIError(message: "too many devices", status: 409) }
+        CreateService.shared.passAnswer = { _ in throw CreateService.APIError(message: "too many devices", status: 409) }
         await Lantern.refresh()
         expect(CreateService.shared.passAsked == 1, "a user at the device limit is asked once")
         expect(quietSaved?.hasPrefix(user + " ") == true, "the too-many-devices answer starts the quiet time too")
@@ -273,7 +340,7 @@ final class Phone {
 
     func quietAgain() async {
         CreateService.shared.socialUserID = user
-        CreateService.shared.passAnswer = { nil }
+        CreateService.shared.passAnswer = { _ in nil }
         await Lantern.refresh()
         expect(CreateService.shared.passAsked == 0, "the quiet time holds across a relaunch: the server is not asked again")
     }
@@ -282,7 +349,7 @@ final class Phone {
               before: () -> Void = {}) async -> Bool {
         Lantern.forget()
         CreateService.shared.socialUserID = account ?? user
-        CreateService.shared.passAnswer = { nil }
+        CreateService.shared.passAnswer = { _ in nil }
         CreateService.shared.passAsked = 0
         if let planted { KeychainStore.rawSave(planted, account: "lantern.e") }
         before()
@@ -308,8 +375,8 @@ final class Phone {
 
     var claims: [String] { CreateService.shared.claimAsked }
 
-    func failing(_ status: Int) -> @MainActor (String) async throws -> String? {
-        { _ in throw CreateService.APIError(message: "refused", status: status) }
+    func failing(_ status: Int) -> @MainActor (String, String?) async throws -> String? {
+        { _, _ in throw CreateService.APIError(message: "refused", status: status) }
     }
 
     func claimRetry() async {
@@ -323,7 +390,7 @@ final class Phone {
         expect(Shop.saved.finished.isEmpty, "a purchase whose claim failed is left unfinished")
         expect(quietSaved == nil, "a purchase ends the quiet time")
         let granted = pass(iat: now - 30)
-        CreateService.shared.claimAnswer = { _ in granted }
+        CreateService.shared.claimAnswer = { _, _ in granted }
         await Lantern.refresh()
         expect(claims.count == 2, "the next foreground claims the purchase again")
         expect(Shop.saved.finished.count == 1, "a purchase claimed at the next foreground is finished")
@@ -340,7 +407,7 @@ final class Phone {
         expect(!Shop.isFinished(year), "a purchase handed over while signed out is left unfinished")
         CreateService.shared.socialUserID = user
         let granted = pass(iat: now - 20)
-        CreateService.shared.claimAnswer = { _ in granted }
+        CreateService.shared.claimAnswer = { _, _ in granted }
         await Lantern.refresh()
         expect(claims == ["jws-\(year.id)"], "signing in claims the purchase handed over while signed out")
         expect(Shop.isFinished(year) && allowed, "that claim finishes the purchase and allows the extras")
@@ -356,7 +423,7 @@ final class Phone {
     func claimLaunch() async {
         CreateService.shared.socialUserID = user
         let granted = pass(iat: now - 10)
-        CreateService.shared.claimAnswer = { _ in granted }
+        CreateService.shared.claimAnswer = { _, _ in granted }
         Lantern.listen()
         await Shop.untilDrained()
         expect(claims.count == 1, "the next launch claims the unfinished purchase StoreKit hands over")
@@ -387,7 +454,7 @@ final class Phone {
         expect(claims.count == 1 && Shop.saved.synced == 1, "Restore sends a refused purchase again")
         expect(Shop.open.count == 1, "a purchase refused again on Restore is still left unfinished")
         let granted = pass(iat: now - 40)
-        CreateService.shared.claimAnswer = { _ in granted }
+        CreateService.shared.claimAnswer = { _, _ in granted }
         try? await Lantern.restore()
         expect(claims.count == 2 && Shop.open.isEmpty && allowed, "once the server takes it, Restore finishes it")
     }
@@ -417,7 +484,7 @@ final class Phone {
     func refusedOwner() async {
         CreateService.shared.socialUserID = user
         let granted = pass(iat: now - 50)
-        CreateService.shared.claimAnswer = { _ in granted }
+        CreateService.shared.claimAnswer = { _, _ in granted }
         await launch()
         expect(claims.count == 1 && Shop.open.isEmpty && allowed,
                "the purchase's own account claims it at its next launch on this phone")
@@ -478,6 +545,10 @@ case "restart-offline":
     await phone.restartOffline()
 case "free-ahead":
     await phone.freeAhead()
+case "heal":
+    await phone.heal()
+case "restart-same-second":
+    await phone.restartSameSecond()
 case "quiet-free":
     await phone.quietFree()
 case "quiet-busy":
