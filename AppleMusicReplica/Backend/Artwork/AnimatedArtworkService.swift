@@ -39,7 +39,6 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static let aspectTolerance: CGFloat = 0.05
-    nonisolated private static let maxMovieFiles = 500
 
     nonisolated private static let checkedPrefix = "motion2_"
     nonisolated private static let uncheckedPrefix = "motion_"
@@ -346,7 +345,7 @@ final class AnimatedArtworkService {
         pruneCache(in: folder)
 
         let scratch = folder.appendingPathComponent("scratch_\(UUID().uuidString).mp4")
-        guard let movie = await movieData(remote, aspect: aspect) else { return nil }
+        guard let movie = await movieData(remote, aspect: aspect).data else { return nil }
         do {
             try movie.write(to: scratch, options: .atomic)
         } catch {
@@ -372,25 +371,39 @@ final class AnimatedArtworkService {
         }
     }
 
-    nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> Data? {
-        guard ArtworkLimits.isMotionAddress(remote) else { return nil }
+    nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> ArtworkLimits.Outcome {
+        guard ArtworkLimits.isMotionAddress(remote) else { return .refused }
+        var reads = ArtworkLimits.MotionReads()
         guard remote.absoluteString.lowercased().contains(".m3u8") else {
-            return await fetch(remote, limit: ArtworkLimits.motionBytes)
+            return await fetch(remote, playlist: false, reads: &reads)
         }
-        guard let variant = await bestVariant(of: remote, aspect: aspect) else { return nil }
-        return await download(variant)
+        let master = await fetch(remote, playlist: true, reads: &reads)
+        guard let masterText = master.data else { return master }
+        guard let text = String(data: masterText, encoding: .utf8),
+              let variant = bestVariant(in: text, master: remote, aspect: aspect) else { return .refused }
+        let media = await fetch(variant.url, playlist: true, reads: &reads)
+        guard let mediaText = media.data else { return media }
+        guard let text = String(data: mediaText, encoding: .utf8),
+              let files = pieces(in: text, playlist: variant.url) else { return .refused }
+        var movie = Data()
+        for file in files {
+            let piece = await fetch(file, playlist: false, reads: &reads)
+            guard let chunk = piece.data else { return piece }
+            movie.append(chunk)
+        }
+        return movie.isEmpty ? .refused : .data(movie)
     }
 
-    nonisolated private static func fetch(_ url: URL, limit: Int) async -> Data? {
-        guard let data = await ArtworkDownload.data(for: URLRequest(url: url), limit: limit) else { return nil }
-        return data.isEmpty ? nil : data
+    nonisolated private static func fetch(_ url: URL, playlist: Bool,
+                                          reads: inout ArtworkLimits.MotionReads) async -> ArtworkLimits.Outcome {
+        let request = URLRequest(url: url)
+        let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist))
+        guard let data = outcome.data else { return outcome }
+        guard !data.isEmpty, reads.took(data.count) else { return .refused }
+        return outcome
     }
 
-
-    nonisolated private static func bestVariant(of master: URL, aspect: CGFloat) async -> Variant? {
-        guard let data = await fetch(master, limit: ArtworkLimits.playlistBytes),
-              let text = String(data: data, encoding: .utf8) else { return nil }
-
+    nonisolated private static func bestVariant(in text: String, master: URL, aspect: CGFloat) -> Variant? {
         let lines = text.split(whereSeparator: \.isNewline).map(String.init)
         var all: [Variant] = []
         for (index, line) in lines.enumerated() where line.hasPrefix("#EXT-X-STREAM-INF") {
@@ -412,30 +425,21 @@ final class AnimatedArtworkService {
         return codecs.min(by: { $0.longEdge < $1.longEdge })
     }
 
-    /// Fetch the media bytes for a rendition. Apple packs each rendition into a
-    /// single MP4 addressed by byte ranges, so one request gets the whole video;
-    /// a playlist that really is split across files is concatenated instead.
-    nonisolated private static func download(_ variant: Variant) async -> Data? {
-        guard let data = await fetch(variant.url, limit: ArtworkLimits.playlistBytes),
-              let text = String(data: data, encoding: .utf8) else { return nil }
-
+    nonisolated private static func pieces(in text: String, playlist: URL) -> [URL]? {
         var files: [URL] = []
         if let map = quoted(after: "#EXT-X-MAP:URI=", in: text),
-           let url = ArtworkLimits.playlistAddress(map, relativeTo: variant.url) {
+           let url = ArtworkLimits.playlistAddress(map, relativeTo: playlist) {
             files.append(url)
         }
+        var entries = 0
         for line in text.split(whereSeparator: \.isNewline) {
-            guard let url = ArtworkLimits.playlistAddress(line, relativeTo: variant.url) else { continue }
+            guard let url = ArtworkLimits.playlistAddress(line, relativeTo: playlist) else { continue }
+            entries += 1
+            guard entries <= ArtworkLimits.motionPieces else { return nil }
             if !files.contains(url) { files.append(url) }
         }
-        guard !files.isEmpty, files.count <= maxMovieFiles else { return nil }
-
-        var movie = Data()
-        for file in files {
-            guard let chunk = await fetch(file, limit: ArtworkLimits.motionBytes - movie.count) else { return nil }
-            movie.append(chunk)
-        }
-        return movie.isEmpty ? nil : movie
+        guard !files.isEmpty, files.count <= ArtworkLimits.motionPieces else { return nil }
+        return files
     }
 
     nonisolated private static func resolution(in line: String) -> (width: Int, height: Int)? {

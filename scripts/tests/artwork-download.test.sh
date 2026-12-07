@@ -73,17 +73,18 @@ for fn in currentHolders listedArtworkFiles removable remove; do
 done
 need "$(body data $download)" 'await outcome(for: request, limit: limit).data' "ArtworkDownload.data and ArtworkDownload.outcome download in two different ways"
 fetch=$(body fetch $motion)
-need "$fetch" 'ArtworkDownload.data(for: URLRequest(url: url), limit: limit)' "AnimatedArtworkService.fetch downloads with no byte limit"
+need "$fetch" 'await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist))' "AnimatedArtworkService.fetch downloads with no byte limit"
 never "$fetch" 'URLSession' "AnimatedArtworkService.fetch downloads around the capped download"
-need "$(body movieData $motion)" 'fetch(remote, limit: ArtworkLimits.motionBytes)' "a motion cover video downloads with no byte limit"
+movie=$(body movieData $motion)
+need "$movie" 'fetch(remote, playlist: false, reads: &reads)' "a motion cover video downloads with no byte limit"
 variants=$(body bestVariant $motion)
-need "$variants" 'fetch(master, limit: ArtworkLimits.playlistBytes)' "the motion cover's main playlist downloads with no byte limit"
+need "$movie" 'fetch(remote, playlist: true, reads: &reads)' "the motion cover's main playlist downloads with no byte limit"
 need "$variants" 'ArtworkLimits.playlistAddress(lines[index + 1], relativeTo: master)' "the motion cover's variant lines accept file and other non-web addresses"
-pieces=$(body download $motion)
-need "$pieces" 'fetch(variant.url, limit: ArtworkLimits.playlistBytes)' "the motion cover's variant playlist downloads with no byte limit"
-need "$pieces" 'ArtworkLimits.playlistAddress(map, relativeTo: variant.url)' "the motion cover's map line accepts file and other non-web addresses"
-need "$pieces" 'ArtworkLimits.playlistAddress(line, relativeTo: variant.url)' "the motion cover's piece lines accept file and other non-web addresses"
-need "$pieces" 'fetch(file, limit: ArtworkLimits.motionBytes - movie.count)' "a motion cover's pieces download past the movie's byte limit"
+pieces=$(body pieces $motion)
+need "$movie" 'fetch(variant.url, playlist: true, reads: &reads)' "the motion cover's variant playlist downloads with no byte limit"
+need "$pieces" 'ArtworkLimits.playlistAddress(map, relativeTo: playlist)' "the motion cover's map line accepts file and other non-web addresses"
+need "$pieces" 'ArtworkLimits.playlistAddress(line, relativeTo: playlist)' "the motion cover's piece lines accept file and other non-web addresses"
+need "$movie" 'fetch(file, playlist: false, reads: &reads)' "a motion cover's pieces download past the movie's byte limit"
 need "$(body hasVideoTrack $motion)" 'ArtworkLimits.isMotionVideo(width: Double(size.width), height: Double(size.height))' "a motion cover video of any pixel size is kept"
 cached=$(body cachedAlbumMotionVideo $motion)
 need "$cached" 'let file = Self.motionFile("\(id)_\(type)")' "the motion cover lookup builds its file name outside motionFile"
