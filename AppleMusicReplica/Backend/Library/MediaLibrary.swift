@@ -112,7 +112,7 @@ final class MediaLibrary: ObservableObject {
         await fullLoad?.value
     }
     private(set) var albumIndex: LibraryAlbumIndex = .empty
-    private var albumsVersion = 0
+    private(set) var albumsVersion = 0
     var albumIndexIsCurrent: Bool { albumIndex.version == albumsVersion }
     private var indexWaiters: [CheckedContinuation<Void, Never>] = []
 
