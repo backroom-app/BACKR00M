@@ -14,6 +14,10 @@ let outcome: Product.PurchaseResult? = nil
 for await intent in PurchaseIntent.intents { _ = intent }
 let when = transaction.purchaseDate
 let first = transaction.originalPurchaseDate
+let info: Product.SubscriptionInfo? = product.subscription
+let group = transaction.subscriptionGroupID
+let period: Product.SubscriptionPeriod? = info?.subscriptionPeriod
+let sheet = view.manageSubscriptionsSheet(isPresented: shown)
 EOF
 cat > $app/Backend/Support/Lantern.swift <<'EOF'
 let key = try? Curve25519.Signing.PublicKey(rawRepresentation: Data())
@@ -86,6 +90,29 @@ struct Wheel<T> where T == Int {
 func later() {
     // a """ in a comment
     if Lantern.allows(.extras) { show() }
+}
+final class Feed {
+    private var subscriptions = Set<AnyCancellable>()
+    func start() {
+        feed.sink { _ in }.store(in: &subscriptions)
+        subscription = manager.$jobs.sink { _ in }
+        let value = object.objectForKeyedSubscript("x")
+    }
+}
+func blocks() {
+    if Lantern.allows(.extras) { var shown = false; shown = true; show(shown) }
+    if Lantern.allows(.extras) {
+        let open = true
+        show(open)
+        if open == true { show() }
+    }
+    if on { shown = true }
+    if Lantern.allows(.extras) { show() }
+    shown = true
+    let (on, x) = (Lantern.allows(.extras), 1)
+    show(on, x)
+    /* import StoreKit is not used here */
+    let w = 1
 }
 EOF
 print -r -- 'let premium = "Apple port"' > $app/Views/MCUI/Port.swift
@@ -225,6 +252,33 @@ bad $app/Views/Bad.swift $'struct S<T> where T == Int {\n    let on = Lantern.al
 bad $app/Views/Bad.swift 'let on = [1].map { _ in Lantern.allows(.extras) }.first' "an allowed answer kept in a global by a closure run once" $k_stored
 bad $app/Views/Bad.swift $'final class M {\n    let on = Task { Lantern.allows(.extras) }\n}' "an allowed answer kept by a Task that runs once" $k_stored
 bad $app/Views/Bad.swift $'func show() {\n    // a """ in a comment\n    let path = "lantern-claim"\n}' "a Lantern name in a string after a comment holding three quotes" $k_names
+
+k_modifiers='view modifiers'
+bad $app/Views/Bad.swift $'func load() {\n    if Lantern.allows(.extras) { on = true }\n}' "an allowed answer kept by setting true inside if Lantern.allows" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    if Lantern.allows(.extras) {\n        model.on = false\n    }\n}' "an allowed answer kept by setting false on the next line" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    if Lantern.allows(.extras) { on.toggle() }\n}' "an allowed answer kept by toggle() inside if Lantern.allows" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    if Lantern.allows(.extras) {\n        set(&on)\n    }\n}' "an allowed answer kept through an inout argument inside if Lantern.allows" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    if !Lantern.allows(.extras) { self.locked = true }\n}' "an allowed answer kept inside if !Lantern.allows" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    if ready && Lantern.allows(.extras) {\n        show()\n        Saved.on = true\n    }\n}' "an allowed answer kept two lines into a block with a longer condition" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    switch Lantern.allows(.extras) {\n    case true: on = true\n    default: break\n    }\n}' "an allowed answer kept inside switch Lantern.allows" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    seen.append(Lantern.allows(.extras))\n}' "an allowed answer appended to a list" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    flags.insert(Lantern.allows(.extras), at: 0)\n}' "an allowed answer inserted into a list" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    let (on, x) = (Lantern.allows(.extras), 1)\n    Saved.flag = on\n}' "a tuple local holding the answer copied into a static" $k_assigned
+bad $app/Views/Bad.swift 'let (on, x) = (Lantern.allows(.extras), 1)' "an allowed answer kept in a tuple global" $k_stored
+bad $app/Views/Bad.swift $'final class M {\n    let (on, count) = (Lantern.allows(.extras), 0)\n}' "an allowed answer kept in a tuple stored property" $k_stored
+bad $app/Views/Bad.swift '/* x */ import StoreKit' "import StoreKit after a block comment" $k_import
+bad $app/Views/Bad.swift $'/* a\n   b */ import StoreKit' "import StoreKit after a block comment over two lines" $k_import
+bad $app/Views/Bad.swift 'import /* x */ StoreKit' "a block comment between import and StoreKit" $k_import
+bad $app/Views/Bad.swift $'import\n    StoreKit' "import and StoreKit on two lines" $k_import
+bad $app/Views/Bad.swift $'import struct\n    StoreKit.Product' "import struct and StoreKit on two lines" $k_import
+bad $app/Views/Bad.swift $'@preconcurrency import\n// a comment\nStoreKit' "import and StoreKit with a comment line between" $k_import
+bad $app/Views/Bad.swift 'let subscriptionEnds = Date()' "subscription inside a longer name" $k_pieces
+bad $app/Views/Bad.swift 'var hasSubscription = false' "Subscription at the end of a name" $k_pieces
+bad $app/Views/Bad.swift 'struct Subscription {}' "a type named Subscription" $k_pieces
+bad $app/Backend/Support/Lantern+Bad.swift 'let subscriptionEnds = 1' "subscription in a name inside Lantern beyond StoreKit's names" $k_pieces
+bad $app/Views/Bad.swift 'let sheet = Text("").manageSubscriptionsSheet(isPresented: $shown)' "the App Store's manage sheet outside Lantern" $k_modifiers
+bad $app/Views/Bad.swift 'let sheet = view.refundRequestSheet(for: id, isPresented: $shown)' "the App Store's refund sheet outside Lantern" $k_modifiers
+bad $app/Views/Bad.swift $'let view = Text("")\n    .offerCodeRedemption(isPresented: $shown)' "the App Store's offer code sheet on the next line" $k_modifiers
 
 [[ $fail -eq 0 ]] && echo "lantern-one-path: ok"
 exit $fail
