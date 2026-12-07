@@ -185,6 +185,7 @@ scripts/tests/library-decode.test.sh || exit 1
 scripts/tests/download-one-write.test.sh || exit 1
 scripts/tests/scan-progress.test.sh || exit 1
 scripts/tests/library-load-off-main.test.sh || exit 1
+scripts/tests/library-commit.test.sh || exit 1
 scripts/tests/tracker-text.test.sh || exit 1
 scripts/tests/share-text.test.sh || exit 1
 scripts/tests/share-text-guard.test.sh || exit 1
