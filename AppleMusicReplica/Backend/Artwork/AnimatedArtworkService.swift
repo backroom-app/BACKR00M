@@ -12,6 +12,8 @@ final class AnimatedArtworkService {
                                     category: "AnimatedArtwork")
 
     private var artworkKey: String = ""
+    private var artworkName = ""
+    private var artworkAlbum: String?
     private var artwork: MPMediaItemAnimatedArtwork?
     private var localVideoURL: URL?
     private struct AlbumLinkKey: StoreKey {
@@ -66,11 +68,32 @@ final class AnimatedArtworkService {
            let pinned = pinnedArtwork, pinned.key == choice.id {
             return pinned.artwork
         }
-        return artworkKey == track.id ? artwork : nil
+        return artworkKey == track.id || showsAlbum(of: track) ? artwork : nil
     }
 
     func motionAssetURL(for track: MediaItem) -> URL? {
-        artworkKey == track.id ? localVideoURL : nil
+        artworkKey == track.id || showsAlbum(of: track) ? localVideoURL : nil
+    }
+
+    private func showsAlbum(of track: MediaItem) -> Bool {
+        artwork != nil && artworkAlbum != nil && Self.albumKey(for: track) == artworkAlbum
+    }
+
+    private static var motionType: String {
+        PlaybackCoordinator.preferredAnimatedArtworkKey == PlaybackCoordinator.animated3x4Key ? "tall" : "square"
+    }
+
+    private static func albumKey(for track: MediaItem) -> String? {
+        let type = motionType
+        return ArtworkLimits.motionAlbumKey(album: track.albumTitle, artist: track.coverArtist, type: type)
+    }
+
+    private func keep(_ target: MediaItem, artwork current: MPMediaItemAnimatedArtwork, file: URL) {
+        artworkKey = target.id
+        if pinEnabled, effectiveTrackOverride != nil {
+            pinnedArtwork = (key: target.id, artwork: current, file: file)
+        }
+        Self.markUsedOnce(file)
     }
 
     func prepare(for track: MediaItem) async {
@@ -88,14 +111,12 @@ final class AnimatedArtworkService {
         // Pin mode with a choice: nothing past this point may touch the
         // live artwork except a re-resolution of the choice itself.
         if pinEnabled, let choice = effectiveTrackOverride, let pinned = pinnedArtwork, pinned.key == choice.id {
-            let file = pinned.file
-            Work.later(.utility) { Self.markUsed(file) }
+            Self.markUsedOnce(pinned.file)
             return
         }
-        if target.id == artworkKey, let current = artwork, let local = localVideoURL {
-            if pinEnabled, effectiveTrackOverride != nil {
-                pinnedArtwork = (key: target.id, artwork: current, file: local)
-            }
+        if let current = artwork, let local = localVideoURL, target.id == artworkKey || showsAlbum(of: target),
+           FileManager.default.fileExists(atPath: local.path) {
+            keep(target, artwork: current, file: local)
             return
         }
         preparing = true
@@ -106,22 +127,27 @@ final class AnimatedArtworkService {
                 Task { await self.prepare(for: pending) }
             }
         }
-        clear()
-
         guard let module = artworkModule() else {
+            clear()
             Self.log.info("no artwork module available")
             return
         }
         guard let albumID = await resolveAppleAlbumID(for: target) else {
+            clear()
             Self.log.info("no Apple album for \"\(target.title, privacy: .private)\"")
             return
         }
 
-        let wantsTall = PlaybackCoordinator.preferredAnimatedArtworkKey
-            == PlaybackCoordinator.animated3x4Key
-        let type = wantsTall ? "tall" : "square"
-        let aspect = wantsTall ? 0.75 : 1.0
+        let type = Self.motionType
+        let aspect = type == "tall" ? 0.75 : 1.0
         let name = "\(albumID)_\(type)"
+        if name == artworkName, let current = artwork, let local = localVideoURL,
+           FileManager.default.fileExists(atPath: local.path) {
+            keep(target, artwork: current, file: local)
+            artworkAlbum = Self.albumKey(for: target)
+            return
+        }
+        clear()
         let misses = ArtworkLimits.motionMissKeys(albumID: albumID, album: target.albumTitle,
                                                   artist: target.coverArtist, type: type)
         guard let local = await resolvedMotion(named: name, aspect: aspect, module: module, albumID: albumID,
@@ -132,6 +158,8 @@ final class AnimatedArtworkService {
         let preview = await ArtworkLoader.uiImage(from: target.artworkURL)
         Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .private)")
         artworkKey = target.id
+        artworkName = name
+        artworkAlbum = Self.albumKey(for: target)
         localVideoURL = local
         artwork = NowPlayingAnimatedArtwork.make(
             id: "animated.\(albumID).\(type)",
@@ -191,6 +219,10 @@ final class AnimatedArtworkService {
 
     private func resolvedMotion(named name: String, aspect: CGFloat, module: ModuleInfo, albumID: String,
                                 type: String, misses: [String]) async -> URL? {
+        if let saved = await Self.checkedMotion(name) {
+            Self.markUsedOnce(saved)
+            return saved
+        }
         if await recentlyMissed(misses) { return nil }
         let wifiOnly = ModSettings.shared.preloadWifiOnly
         guard NetworkPath.mayPreload(wifiOnly: wifiOnly) else { return nil }
@@ -259,12 +291,19 @@ final class AnimatedArtworkService {
                 "\(albumTitle.lowercased())|\(artist.lowercased())"] else { return nil }
         let file = Self.motionFile("\(id)_\(type)")
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        Work.later(.utility) { Self.markUsed(file) }
+        Self.markUsedOnce(file)
         return file
     }
 
     nonisolated private static func markUsed(_ file: URL) {
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
+    }
+
+    nonisolated private static let usedThisSession = Locked<Set<String>>([])
+
+    nonisolated private static func markUsedOnce(_ file: URL) {
+        guard usedThisSession.withLock({ $0.insert(file.lastPathComponent).inserted }) else { return }
+        Work.later(.utility) { markUsed(file) }
     }
 
     nonisolated private static let motionChecks = Locked<[String: Task<URL?, Never>]>([:])
@@ -314,7 +353,7 @@ final class AnimatedArtworkService {
         let key = "\(albumTitle.lowercased())|\(artist.lowercased())"
         let saved = FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:]
         if let id = saved[key], let file = await Self.checkedMotion("\(id)_\(type)") {
-            Work.later(.utility) { Self.markUsed(file) }
+            Self.markUsedOnce(file)
             return file
         }
         let titleMisses = ArtworkLimits.motionMissKeys(albumID: nil, album: albumTitle, artist: artist, type: type)
@@ -348,6 +387,8 @@ final class AnimatedArtworkService {
         // would break artwork still on screen. The on-disk cache is pruned by
         // `pruneCache` instead.
         artworkKey = ""
+        artworkName = ""
+        artworkAlbum = nil
         artwork = nil
         localVideoURL = nil
     }
@@ -464,7 +505,7 @@ final class AnimatedArtworkService {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let final = motionFile(name)
         if let cached = await checkedMotion(name) {
-            markUsed(cached)
+            markUsedOnce(cached)
             return .file(cached)
         }
 
