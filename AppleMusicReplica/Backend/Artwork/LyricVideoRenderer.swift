@@ -592,7 +592,12 @@ enum LyricVideoRenderer {
         private var output: AVAssetReaderTrackOutput?
 
         init(url: URL?) {
-            asset = url.map { AVURLAsset(url: $0) }
+            asset = url.flatMap(Self.opened)
+        }
+
+        private static func opened(_ file: URL) -> AVURLAsset? {
+            guard AddressCheck.isFile(file, inside: AnimatedArtworkService.motionFolder) else { return nil }
+            return AVURLAsset(url: file)
         }
 
         func start() async -> Bool {
