@@ -183,6 +183,7 @@ never "$forget" '        noMotion = [:]' "uninstalling a module clears the motio
 need "$forget" 'FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)' "Now Playing still points at an uninstalled module's motion covers"
 need "$forget" 'FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)' "the uninstalled module is still listed as the owner of motion covers"
 need "$forget" 'Work.later(.utility) { Self.removeMotionFiles(left) }' "an uninstalled module's motion cover files stay on the phone"
+need "$(body removeMotionFiles $motion)" 'guard let name = motionName(file), left.removes(name) else { continue }' "uninstalling the module that served motion covers keeps the files saved before owners were recorded"
 need "$forget" 'MusicBackend.shared.player.republishNowPlaying()' "the lock screen keeps showing a motion cover whose file was removed"
 need "$(body cachedArtwork $motion)" 'showsAlbum(of: track)' "the lock screen drops the motion cover between two songs of one album"
 preload=$(body preloadNext $app/Backend/Artwork/LyricVideoStore.swift)
