@@ -1,0 +1,12 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T04:35:52Z
+head: 98f92292f6bd3e1f4135673b80e8715d2a669afd
+exit: 1
+failure:
+cp: cannot stat '/tmp/tmp.Q0cbE8Mkgj/w/AppleMusicReplica/Backend/Support/Lantern.swift': No such file or directory
+FAIL the Lantern pass test does not build:
+/tmp/tmp.iog7ZvBq55/pkg/Sources/LanternCheck/main.swift:47:18: error: cannot find 'Lantern' in scope
+    |                  `- error: cannot find 'Lantern' in scope
+/tmp/tmp.iog7ZvBq55/pkg/Sources/LanternCheck/main.swift:48:23: error: cannot find 'Lantern' in scope
+    |                       `- error: cannot find 'Lantern' in scope
+/tmp/tmp.iog7ZvBq55/pkg/Sources/LanternCheck/main.swift:65:9: error: cannot find 'Lantern' in scope

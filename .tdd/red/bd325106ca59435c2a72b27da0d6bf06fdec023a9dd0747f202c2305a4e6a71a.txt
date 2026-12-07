@@ -1,0 +1,30 @@
+test: scripts/tests/lantern-one-path.test.sh
+time: 2026-12-07T04:34:26Z
+head: eec7741831f9bfeaf64a06a14740f84fe3ce47db
+exit: 1
+failure:
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+FAIL the allowed places were flagged:
+
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
+zsh: can't open input file: /tmp/tmp.m7s4lqfDg9/42ff7477-lantern-one-path/scripts/tests/../lantern-one-path.sh
