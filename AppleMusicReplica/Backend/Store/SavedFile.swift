@@ -51,7 +51,7 @@ enum SavedFiles {
     static let log = Logger(subsystem: "AppleMusicReplica", category: "SavedFile")
 
     static func report(_ short: String, _ detail: String) {
-        log.error("\(detail, privacy: .public)")
+        log.error("\(detail, privacy: .private)")
         #if DEBUG
         TouchLog.log(short)
         #endif

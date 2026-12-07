@@ -20,6 +20,7 @@ import os
 @MainActor
 final class PlaybackResolver {
     static let shared = PlaybackResolver()
+    private static let log = Logger(subsystem: "backroom", category: "Playback")
 
     private let saved: Store<String, MediaItem>
     private let matches: SavedMatches<MediaItem>
@@ -95,8 +96,7 @@ final class PlaybackResolver {
                 return try await resolve(candidate, presentingAs: item, via: module)
             } catch {
                 failure = error
-                os_log(.info, "[Playback] %{public}@ via %{public}@ failed: %{public}@",
-                       item.title, candidate.sourceLabel, error.localizedDescription)
+                Self.log.info("\(item.title, privacy: .private) via \(candidate.sourceLabel, privacy: .public) failed: \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
             }
         }
         throw failure ?? ResolveError.noMatch

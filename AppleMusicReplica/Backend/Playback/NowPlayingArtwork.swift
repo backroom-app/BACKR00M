@@ -116,7 +116,7 @@ final class NowPlayingArtworkStore {
         let origin: ImageOrigin
         if url.isFileURL {
             guard let data = try? Data(contentsOf: url), let decoded = NowPlayingArtwork.downsample(data) else {
-                log.error("cover not available: \(url.lastPathComponent, privacy: .public)")
+                log.error("cover not available: \(url.lastPathComponent, privacy: .private)")
                 return nil
             }
             image = decoded
@@ -124,13 +124,13 @@ final class NowPlayingArtworkStore {
         } else {
             guard let fetched = await ImageStore.fetchRemote(url, maxPixel: NowPlayingArtwork.maxPixel,
                                                              keepOnDisk: true) else {
-                log.error("cover not available: \(url.absoluteString, privacy: .public)")
+                log.error("cover not available: \(url.absoluteString, privacy: .private)")
                 return nil
             }
             image = fetched.image
             origin = fetched.origin
         }
-        log.info("cover ready for \"\(title, privacy: .public)\"")
+        log.info("cover ready for \"\(title, privacy: .private)\"")
         return ImageResult(ImagePayload(object: NowPlayingArtwork.artwork(for: image), cost: ImagePayload.cost(of: image)),
                            from: origin)
     }

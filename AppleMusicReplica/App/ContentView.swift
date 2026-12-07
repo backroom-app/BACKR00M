@@ -268,9 +268,11 @@ struct ContentView: View {
             var art = barArt.filter { entry in neighbours.contains { $0.id == entry.key } }
             art[trackID] = loaded
             barArt = art
+            #if DEBUG
             if loaded == nil, let url = player.currentTrack?.artworkURL {
                 NSLog("[AMR] bar art missing for %@", url.lastPathComponent)
             }
+            #endif
             for song in neighbours where barArt[song.id] == nil {
                 guard !Task.isCancelled else { return }
                 guard let image = await ArtworkLoader.barImage(from: song.artworkURL) else { continue }
