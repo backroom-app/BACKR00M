@@ -3,9 +3,11 @@ import Foundation
 enum TestClock {
     nonisolated(unsafe) static var wallAt: TimeInterval?
     nonisolated(unsafe) static var uptimeAt: TimeInterval?
+    nonisolated(unsafe) static var bootAt: TimeInterval?
 
     static var wall: TimeInterval { wallAt ?? Date().timeIntervalSince1970 }
     static var uptime: TimeInterval { uptimeAt ?? ProcessInfo.processInfo.systemUptime }
+    static var boot: TimeInterval { bootAt ?? wall - uptime }
 
     static func set(wall: TimeInterval, uptime: TimeInterval) {
         wallAt = wall
