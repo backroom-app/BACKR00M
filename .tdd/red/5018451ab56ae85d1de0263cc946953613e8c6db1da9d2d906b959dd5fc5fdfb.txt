@@ -1,0 +1,45 @@
+test: scripts/tests/ota-serve.test.sh
+time: 2026-12-07T01:59:23Z
+head: 82039b939d01e7cfdabbc1416731f0d725a724bb
+exit: 1
+failure:
+======================================================================
+FAIL: test_post_to_another_path_is_refused (__main__.ServeTests.test_post_to_another_path_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/ota-serve/test_serve.py", line 165, in test_post_to_another_path_is_refused
+    self.assertEqual(status, 404)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 404
+
+======================================================================
+FAIL: test_upload_with_a_wrong_key_is_refused (__main__.ServeTests.test_upload_with_a_wrong_key_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/ota-serve/test_serve.py", line 134, in test_upload_with_a_wrong_key_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+======================================================================
+FAIL: test_upload_without_a_length_is_refused (__main__.ServeTests.test_upload_without_a_length_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/ota-serve/test_serve.py", line 159, in test_upload_without_a_length_is_refused
+    self.assertEqual(status, 411)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 411
+
+======================================================================
+FAIL: test_upload_without_the_key_is_refused (__main__.ServeTests.test_upload_without_the_key_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/ota-serve/test_serve.py", line 128, in test_upload_without_the_key_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.482s
+
+FAILED (failures=7)
