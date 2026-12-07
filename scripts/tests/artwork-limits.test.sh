@@ -23,15 +23,19 @@ images=$app/Backend/Store/ImageStore.swift
 download=$app/Backend/Artwork/ArtworkDownload.swift
 cover=$(body coverFile $store)
 need "$cover" 'ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)' "LyricVideoStore.coverFile downloads a cover with no byte limit"
-need "$cover" 'ImageStore.decode($0, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoStore.coverFile decodes a downloaded cover at full pixel size"
-need "$cover" 'ImageStore.decodeFile(atPath: artURL.path, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoStore.coverFile reads a song's own cover file whole"
+need "$cover" 'ImageStore.decodeLockScreen($0)' "LyricVideoStore.coverFile decodes a downloaded cover at full pixel size, or a wide one too small for the lock screen"
+need "$cover" 'ImageStore.decodeLockScreenFile(atPath: artURL.path)' "LyricVideoStore.coverFile reads a song's own cover file whole, or a wide one too small for the lock screen"
 need "$cover" 'jpegData(compressionQuality:' "LyricVideoStore.coverFile caches the original bytes instead of the downsized cover"
 need "$cover" 'ArtworkLimits.isLockScreenCover(width: size?.width, height: size?.height)' "LyricVideoStore.coverFile keeps a full-size cached cover from an older build"
-need "$(body stillArtwork $store)" 'ImageStore.decodeFile(atPath: url.path, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoStore.stillArtwork decodes the cached cover at full pixel size"
-need "$(body coverImage $renderer)" 'ImageStore.decodeFile(atPath: url.path, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoRenderer reads a cover file at full pixel size"
+need "$(body stillArtwork $store)" 'ImageStore.decodeLockScreenFile(atPath: url.path)' "LyricVideoStore.stillArtwork decodes the cached cover at full pixel size, or a wide one too small for the lock screen"
+need "$(body coverImage $renderer)" 'ImageStore.decodeLockScreenFile(atPath: url.path)' "LyricVideoRenderer reads a cover file at full pixel size, or a wide one too small for the lock screen"
 fetched=$(body fetchedCover $renderer)
 need "$fetched" 'ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)' "LyricVideoRenderer downloads a cover with no byte limit"
-need "$fetched" 'ImageStore.decode(data, maxPixel: ArtworkLimits.lockScreenPixels)' "LyricVideoRenderer decodes a downloaded cover at full pixel size"
+need "$fetched" 'ImageStore.decodeLockScreen(data)' "LyricVideoRenderer decodes a downloaded cover at full pixel size, or a wide one too small for the lock screen"
+never "$(cat $app/Backend/Artwork/Lyric*.swift)" 'maxPixel: ArtworkLimits.lockScreenPixels' "a wide lock-screen cover is decoded 1560 on its long side and drawn enlarged"
+fill=$(body lockScreenThumbnail $images)
+need "$fill" 'ArtworkLimits.canDecode(width: size?.width, height: size?.height)' "the lock-screen decode does not refuse a picture over the pixel ceiling"
+need "$fill" 'maxPixel: ArtworkLimits.lockScreenSide(width: size?.width, height: size?.height)' "the lock-screen decode does not size a wide cover by its short side"
 full=$(grep -nE 'CGImageSourceCreateImageAtIndex\(|UIImage\(contentsOfFile:|UIImage\(data:|URLSession\.shared\.data\(' $app/Backend/Artwork/Lyric*.swift)
 [[ -z $full ]] || { print -r -- "FAIL the lyric video decodes or downloads a cover outside the bounded path:"; print -r -- "$full"; fail=1 }
 decode=$(body decode $images)
