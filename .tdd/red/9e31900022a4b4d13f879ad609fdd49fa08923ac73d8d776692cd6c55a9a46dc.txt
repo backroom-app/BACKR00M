@@ -1,0 +1,13 @@
+test: scripts/tests/scan-progress.test.sh
+time: 2026-12-07T10:29:23Z
+head: df0a52f15c9f8d000eddff06ca39380477899745
+exit: 1
+failure:
+FAIL scan progress does not just set each batch aside on the main thread
+FAIL scan progress applies tag edits to each batch on the main thread
+FAIL scan progress re-filters every song already shown on the main thread for each batch of 8
+FAIL scan progress does not merge the waiting batches, with their tag edits, off the main thread
+FAIL scan progress does not build the keyed song list off the main thread
+FAIL the album grouping and the scan list key a file in two places
+FAIL the scan progress test does not build:
+<unknown>:0: error: error opening input file '/home/user/BACKR00M/.claude/worktrees/wf_b5745def-23e-1/AppleMusicReplica/Backend/Library/ScanProgressList.swift' (No such file or directory)
