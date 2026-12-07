@@ -39,7 +39,7 @@ final class NWPathMonitor: @unchecked Sendable {
 
 enum PlaybackRules {
     static func mayPreload(wifiOnly: Bool, metered: Bool?, lowData: Bool?) -> Bool {
-        !(wifiOnly && ((metered ?? true) || lowData == true))
+        lowData != true && !(wifiOnly && (metered ?? true))
     }
 }
 
