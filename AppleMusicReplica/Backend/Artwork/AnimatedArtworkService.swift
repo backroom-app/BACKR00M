@@ -529,8 +529,7 @@ final class AnimatedArtworkService {
         case .refused: return Task.isCancelled ? .failed : .refused
         case .failed: return .failed
         }
-        guard FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes) else { return .failed }
-        let scratch = folder.appendingPathComponent("scratch_\(UUID().uuidString).mp4")
+        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("scratch_\(UUID().uuidString).mp4")
         do {
             try movie.write(to: scratch, options: .atomic)
         } catch {
@@ -539,6 +538,10 @@ final class AnimatedArtworkService {
         guard hasVideoTrack(scratch) else {
             try? FileManager.default.removeItem(at: scratch)
             return .refused
+        }
+        guard FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes) else {
+            try? FileManager.default.removeItem(at: scratch)
+            return .failed
         }
 
         let saved: Saved
