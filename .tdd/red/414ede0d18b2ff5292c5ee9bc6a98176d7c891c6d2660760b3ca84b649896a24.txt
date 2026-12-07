@@ -1,0 +1,14 @@
+test: scripts/tests/folder-watch-rescan.test.sh
+time: 2026-12-07T12:57:52Z
+head: 02da3b69c829671117810d34757e59bb16927fd9
+exit: 1
+failure:
+FAIL the folder watch test does not build:
+scripts/tests/folder-watch-rescan/main.swift:10:14: error: value of type 'MusicFolderWatchSwitch' has no member 'rescans'
+   |              `- error: value of type 'MusicFolderWatchSwitch' has no member 'rescans'
+scripts/tests/folder-watch-rescan/main.swift:16:13: error: value of type 'MusicFolderWatchSwitch' has no member 'rescans'
+FAIL turning the watcher back on rescans only when it had been off, after a trip to the background or the first scan
+FAIL returning to the app does not go through MusicFolderWatch.resume()
+FAIL showing the Library page does not go through MusicFolderWatch.resume(), so a start there can swallow the rescan
+FAIL the Library page starts the watcher without asking whether to rescan
+FAIL the Library page starts a forced rescan of its own

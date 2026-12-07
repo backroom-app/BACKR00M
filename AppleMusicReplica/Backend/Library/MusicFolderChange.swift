@@ -16,6 +16,7 @@ enum MusicFolderChange {
 
 struct MusicFolderWatchSwitch {
     private(set) var isOn = false
+    private var wasOff = false
 
     mutating func turnOn() -> Bool {
         guard !isOn else { return false }
@@ -26,6 +27,11 @@ struct MusicFolderWatchSwitch {
     mutating func turnOff() -> Bool {
         guard isOn else { return false }
         isOn = false
+        wasOff = true
         return true
+    }
+
+    func rescans(scannedOnce: Bool) -> Bool {
+        scannedOnce || wasOff
     }
 }

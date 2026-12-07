@@ -305,13 +305,13 @@ struct LibraryView: View {
             }
             .modifier(LibraryJumpDestination())
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active, MusicFolderWatch.shared.start() {
-                    Task { await library.refresh(forceScan: true) }
+                if phase == .active {
+                    MusicFolderWatch.shared.resume()
                 } else if phase == .background {
                     MusicFolderWatch.shared.stop()
                 }
             }
-            .task { MusicFolderWatch.shared.start() }
+            .task { MusicFolderWatch.shared.resume() }
             .onOpenURL { url in
                 guard url.isFileURL else { return }
                 Task {
