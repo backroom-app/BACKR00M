@@ -1,0 +1,6 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T14:15:20Z
+head: f84061f8c00e31c50bd6af9e4890b14a76185826
+exit: 1
+failure:
+FAIL ArtworkDownload.answer picks onlyTooBigRefused for a caller that does not say it, so a caller can drop it unseen
