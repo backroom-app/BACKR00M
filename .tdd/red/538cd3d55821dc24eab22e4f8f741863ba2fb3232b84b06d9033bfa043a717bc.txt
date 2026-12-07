@@ -1,0 +1,6 @@
+test: scripts/tests/release-nslog.test.sh
+time: 2026-12-07T03:13:16Z
+head: 2eb37e9c33d72b8d4632b2f5230f09abed770b14
+exit: 1
+failure:
+scripts/release-nslog.sh is missing
