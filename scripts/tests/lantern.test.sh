@@ -64,6 +64,8 @@ steps() {
 device_steps() {
   steps replay replay
   steps clock clock
+  steps quiet quiet-free quiet-again quiet-rules
+  steps busy quiet-busy quiet-again
 }
 
 print -r -- 'import CryptoKit' > $tmpdir/probe.swift
