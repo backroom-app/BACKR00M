@@ -11,6 +11,21 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Five new Supabase migrations (20261206220100 to 20261206220500: server time for limits, play bounds and daily cap, school chart hides blocked users, school rankings removed on account delete, Stripe refunds per charge) were tested on a local database only. Apply to the live backend only with the owner's OK.
 - [ ] (?) Terms of service: the legal pages now list Paid plans and the support address; bump the terms version at release (owner).
 
+## Security audit (Dec 7, same branch; docs/HANDOFF-2026-12-07-security-audit.md)
+- [ ] Compile on the Mac first (same as the bug sweep: nothing was built for iOS). About 60 fix commits touch sign-in, Social, Keychain, modules, import, search, artwork and downloads.
+- [ ] (?) Eleven more Supabase migrations (20261207120000 to 20261207121000), four Edge Functions (sign-upload, delete-account, stripe-webhook, sign-play) and the weekly-recap Worker were tested locally only. Apply after the five Dec 6 migrations, only with the owner's OK.
+- [ ] (?) Stripe dashboard: add checkout.session.async_payment_succeeded to the webhook's events.
+- [ ] (?) Supabase settings: "Confirm email" on (anyone can now pre-register someone else's address with a password and later share that account); check the redirect allowlist; keep social_private out of the exposed schemas; plan email links with PKCE (tokens now arrive in the backroom:// link).
+- [ ] (?) Supabase MCP in .mcp.json can write and deploy on the live project while agents read rows any user writes: make it read-only except when applying migrations?
+- [ ] (?) The app's "no" reaction stamp has no value the server accepts yet: pick one.
+- [ ] (?) Share links: sign-play gives a one-hour play address and never checks allow_download. Shorter address for no-download links?
+- [ ] (?) School charts: one person's plays can put any song at the top. Per-person cap or a minimum number of listeners?
+- [ ] Taken-down tracks keep their audio file in R2.
+- [ ] (?) Ask before a module with the same id from another address replaces an installed one (it now starts with empty settings and storage).
+- [ ] (?) Debug builds sign test accounts in with a fixed password on the live project; the Haiku relay sends helper requests to a third-party model; no deno.lock pins the Edge Functions' packages.
+- [ ] Still open from the audit's hardening notes: animated artwork playlist lines accept file: addresses and have no size cap; remote album covers are fetched on the calling thread during the artwork pass.
+- [ ] (?) Owner to check on phone: email-link sign-in, sign out, Find Friends, Social settings switches, ghost mode, installing a module and changing its settings, ZIP and folder import, Silence Trim, artist logos, Open in Apple Music, song downloads.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).
