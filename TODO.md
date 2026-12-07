@@ -21,7 +21,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Share links: sign-play gives a one-hour play address and never checks allow_download. Shorter address for no-download links?
 - [ ] (?) School charts: one person's plays can put any song at the top. Per-person cap or a minimum number of listeners?
 - [ ] Taken-down tracks keep their audio file in R2.
-- [ ] (?) Ask before a module with the same id from another address replaces an installed one (it now starts with empty settings and storage).
+- [ ] (?) Ask before a module with the same id from another address replaces an installed one (it now starts with empty settings and storage). Also pick limits for a module's storage, fetch size and script load time (none today).
 - [ ] (?) Debug builds sign test accounts in with a fixed password on the live project; the Haiku relay sends helper requests to a third-party model; no deno.lock pins the Edge Functions' packages.
 - [ ] Still open from the audit's hardening notes: animated artwork playlist lines accept file: addresses and have no size cap; remote album covers are fetched on the calling thread during the artwork pass.
 - [ ] (?) Owner to check on phone: email-link sign-in, sign out, Find Friends, Social settings switches, ghost mode, installing a module and changing its settings, ZIP and folder import, Silence Trim, artist logos, Open in Apple Music, song downloads.

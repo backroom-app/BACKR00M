@@ -4,7 +4,7 @@ Branch `claude/weekly-usage-cleanup-5jsojs`. The audit read the code at 07b08288
 
 ## Before anything else
 
-Nothing here was compiled for iOS. The session ran on Linux: changed Swift files were parsed and linted, the new Swift tests that need only Foundation were built and run, and the fix agents type-checked the app code they changed against small stand-ins for the iOS frameworks. On the Mac:
+Nothing here was compiled for iOS. The session ran on Linux: changed Swift files were parsed and linted, the new Swift tests that need only Foundation were built and run, and the fix agents type-checked the app code they changed against small stand-ins for the iOS frameworks. A separate review then read every changed Swift file against the iOS calls it makes and found no compile errors; that is a reading, not a build. On the Mac:
 
 1. `./gate.sh` (it compiles the whole app through `scripts/app-typecheck.sh`). Fix any compile error first.
 2. `scripts/sign-install.sh`, then the phone checks in TODO.md under "Security audit".
@@ -79,6 +79,8 @@ The rules tests now run on a throwaway local Postgres in the gate (`scripts/supa
   - A refused module stops running.
   - Link, tracker and artwork addresses must be web addresses (no `file:`).
   - A module from a new address drops the old one's saved stream links.
+  - A module keeps the name it was added under. One whose script now gives another name, or a name already taken, is stopped and listed as failed; remove it and add it again.
+  - A module's song length is kept only when it is a real, in-range number. Before, a length that was not a number or was huge crashed the Library and Now Playing, even after relaunch and after the module was removed. Saved rows are read safely too.
 - **Import.**
   - ZIPs get a size budget (free space, total size, entry count), and overlapping or inflated entries are refused.
   - Folder and ZIP import never follow symbolic links.
@@ -127,7 +129,9 @@ These need a setting, a decision or the live backend, so the session did not do 
 8. **Share links.** `sign-play` gives a one-hour play address and never checks `allow_download`. Decide whether a no-download link should get a shorter address.
 9. **School charts.** One person's plays can put any song at the top of their school's chart. Decide on a per-person cap or a minimum number of listeners.
 10. **Takedowns.** Taken-down tracks keep their audio file in R2.
-11. **Modules.** Ask before a module with the same id from a different address replaces an installed one (today it starts with empty settings and storage instead).
+11. **Modules.**
+    - Ask before a module with the same id from a different address replaces an installed one (today it starts with empty settings and storage instead).
+    - Limits for what a module may keep (its storage) and fetch (response size), and a time limit for loading a script. A tight limit could break real modules that cache large scripts, so the session left them for a decision.
 12. **Debug sign-in.** Debug builds use a fixed password for test accounts on the live project.
 13. **Haiku relay.** Decide whether helper requests should go to the third-party model at all.
 14. **Edge Function packages.** No `deno.lock` pins the `npm:` and `jsr:` imports.
