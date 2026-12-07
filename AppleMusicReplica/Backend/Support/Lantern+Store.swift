@@ -37,10 +37,18 @@ extension Lantern {
 
     @MainActor
     static func restore() async throws {
-        try await AppStore.sync()
-        for await result in Transaction.currentEntitlements {
-            await claim(result, asked: true)
+        endQuiet()
+        var given = false
+        do {
+            try await AppStore.sync()
+            for await result in Transaction.currentEntitlements {
+                given = await claim(result, asked: true) || given
+            }
+        } catch {
+            await refresh(force: true)
+            throw error
         }
+        if !given { await refresh(force: true) }
     }
 
     @MainActor
