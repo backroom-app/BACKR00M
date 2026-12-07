@@ -54,6 +54,13 @@ Open: album page scrolled down (wheel buttons Shuffle, Edit, Download in the rig
 For the app change later: a gate test that pins show EqualizerBars (owner: "make a test too").
 Notes are in the artifact database under page `round3`.
 
+## Round 4 (round-4.html, published as the UI Library link, Dec 7)
+From the owner's round 3 notes, still artifacts only.
+Settled: artist page + stays in the top bar; Pinned keeps no heading and has no link on the page; round 3 builds with no notes stay as built.
+Built: Pin History in a pin's long-press menu. The menu is today's LocalAlbumMenu (or PlaylistMenu / ArtistMenu) with Edit Pins and Pin History added next to Unpin. Pin History lists the current pins and older ones (pin one again, max 8). Edit Pins wiggles the pins for dragging; the check ends it.
+Open: album page buttons now fly from the wheel into the top bar as the wheel slides under it, and back on the way up (Edit comes out of the wheel's middle, since it sits on the wheel's back side); A into the right pill, B into their own pill (owner noted B, A not deleted). Empty Library: A just the message (icon, "No music yet", one line, Import audio), B the same plus a gray New Playlist tile under Playlists.
+Notes are in the artifact database under page `round4`.
+
 ## Found in the code (Dec 7)
 173 hand-set font sizes (~25 values) and ~15 corner radii outside the shared pieces. After the picks: a small set of type and radius tokens, and a gate rule against raw sizes.
 
