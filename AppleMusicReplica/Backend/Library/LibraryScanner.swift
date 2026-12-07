@@ -568,7 +568,7 @@ enum LibraryScanner {
         }
 
         if isDir.boolValue {
-            let folderName = sourceURL.lastPathComponent
+            let folderName = importFolderName(sourceURL.lastPathComponent)
             let targetRoot = folder.appendingPathComponent(folderName, isDirectory: true)
             guard isLinkFree(targetRoot, under: folder) else { throw ImportError.unreadable(folderName) }
             try? fm.createDirectory(at: targetRoot, withIntermediateDirectories: true)
@@ -604,7 +604,7 @@ enum LibraryScanner {
 
         let ext = sourceURL.pathExtension.lowercased()
         if ext == "zip" {
-            let subfolderName = sourceURL.deletingPathExtension().lastPathComponent
+            let subfolderName = importFolderName(sourceURL.deletingPathExtension().lastPathComponent)
             let destFolder = folder.appendingPathComponent(subfolderName, isDirectory: true)
             guard isLinkFree(destFolder, under: folder) else { throw ImportError.unreadable(sourceURL.lastPathComponent) }
             return try extractZIPArchive(at: sourceURL, into: destFolder)
@@ -614,6 +614,13 @@ enum LibraryScanner {
         } else {
             throw ImportError.unsupportedFormat(sourceURL.lastPathComponent)
         }
+    }
+
+    static func importFolderName(_ raw: String) -> String {
+        let name = OfflineDownloadManager.artistFolderName(raw)
+        let isDataFile = ["json", "txt"].contains((name as NSString).pathExtension.lowercased())
+            || AppDataRegistry.tracked.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+        return isDataFile ? name + "_" : name
     }
 
     static func extractZIPArchive(at zipURL: URL, into destinationFolder: URL) throws -> Int {
