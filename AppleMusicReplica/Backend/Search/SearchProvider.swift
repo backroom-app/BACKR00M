@@ -132,17 +132,22 @@ enum ArtistLogo {
             .appendingPathComponent("ArtistLogos", isDirectory: true)
     }
 
+    private static func logoFile(artistID: String) -> URL {
+        cacheDir.appendingPathComponent("\(artistID.fileName).png")
+    }
+
     static func cachedFile(artistID: String) -> URL? {
-        let url = cacheDir.appendingPathComponent("\(artistID).png")
+        let url = logoFile(artistID: artistID)
         return (try? url.checkResourceIsReachable()) == true ? url : nil
     }
 
     static func fetchPNG(from template: URL,
                          sourceHeight: Int?,
                          artistID: String) async -> URL? {
-        guard template.host?.hasSuffix("mzstatic.com") == true else { return nil }
+        guard AddressCheck.isAppleArtwork(template) else { return nil }
         let height = max(1, sourceHeight ?? fallbackLogoHeight)
-        guard let url = SearchHTTP.filled(template.absoluteString, width: 1200, height: height, format: "png") else { return nil }
+        guard let url = SearchHTTP.filled(template.absoluteString, width: 1200, height: height, format: "png"),
+              AddressCheck.isAppleArtwork(url) else { return nil }
         guard let (data, response) = try? await URLSession.shared.data(from: url),
               let http = response as? HTTPURLResponse,
               http.statusCode == 200,
@@ -150,7 +155,7 @@ enum ArtistLogo {
             return nil
         }
         try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
-        let file = cacheDir.appendingPathComponent("\(artistID).png")
+        let file = logoFile(artistID: artistID)
         guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
         return file
     }
