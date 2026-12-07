@@ -56,15 +56,53 @@ found=$(echo "$guarded" | awk '
     }
     return 0
   }
-  function code(s,   i, c, q) {
-    q = 0
-    for (i = 1; i <= length(s); i++) {
-      c = substr(s, i, 1)
-      if (q && c == "\\") i++
-      else if (c == "\"") q = !q
-      else if (!q && c == "/" && substr(s, i + 1, 1) == "/") return substr(s, 1, i - 1)
-    }
+  function hashes(k,   s) {
+    s = ""
+    while (k-- > 0) s = s "#"
     return s
+  }
+  function code(s,   out, i, n, c, d, j, h) {
+    out = ""; n = length(s); d = 0; i = 1
+    while (i <= n) {
+      c = substr(s, i, 1)
+      if (blk > 0) {
+        if (c == "/" && substr(s, i + 1, 1) == "*") { blk++; i += 2 }
+        else if (c == "*" && substr(s, i + 1, 1) == "/") { blk--; i += 2; out = out " " }
+        else i++
+        continue
+      }
+      if ((d == 0 && ml) || (d > 0 && kind[d] == "s")) {
+        h = (d == 0) ? mlh : hash[d]
+        if (c == "\\" && substr(s, i + 1, h) == hashes(h)) {
+          j = i + 1 + h
+          out = out substr(s, i, j - i + 1)
+          if (substr(s, j, 1) == "(") { d++; kind[d] = "p"; depth[d] = 1 }
+          i = j + 1
+          continue
+        }
+        if (d == 0 && substr(s, i, 3 + h) == "\"\"\"" hashes(h)) { ml = 0; out = out substr(s, i, 3 + h); i += 3 + h; continue }
+        if (d > 0 && substr(s, i, 1 + h) == "\"" hashes(h)) { out = out substr(s, i, 1 + h); i += 1 + h; d--; continue }
+        out = out c; i++
+        continue
+      }
+      if (c == "/" && substr(s, i + 1, 1) == "/") break
+      if (c == "/" && substr(s, i + 1, 1) == "*") { blk = 1; i += 2; out = out " "; continue }
+      if (c == "#" || c == "\"") {
+        j = i
+        while (substr(s, j, 1) == "#") j++
+        if (substr(s, j, 1) == "\"") {
+          h = j - i
+          if (d == 0 && substr(s, j, 3) == "\"\"\"") { ml = 1; mlh = h; out = out substr(s, i, h + 3); i = j + 3; continue }
+          d++; kind[d] = "s"; hash[d] = h
+          out = out substr(s, i, h + 1); i = j + 1
+          continue
+        }
+      }
+      if (d > 0 && c == "(") depth[d]++
+      if (d > 0 && c == ")") { depth[d]--; if (depth[d] == 0) d-- }
+      out = out c; i++
+    }
+    return out
   }
   function checked(head, v, prev,   call, t, p, i, e) {
     call = "AddressCheck.isFile(" v ", inside:"
@@ -97,10 +135,11 @@ found=$(echo "$guarded" | awk '
     whole = (file ~ /\/Backend\/Artwork\// || file ~ /\/Backend\/Store\/ImageStore\.swift$/)
     shared = (file ~ /\/Backend\/Artwork\/ArtworkDownload\.swift$/)
     store = (file ~ /\/Backend\/Store\/ImageStore\.swift$/)
-    before = ""; logo = 0; n = 0; open = 0
+    before = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0
     while ((getline line < file) > 0) {
       n++
       $0 = line
+      src = code(line)
       if (!whole) {
         t = line; sub(/[ \t]+$/, "", t)
         if (!logo && line ~ /^([^\/"]*[^A-Za-z0-9_\/"])?(enum|extension)[ \t]+ArtistLogo([^A-Za-z0-9_]|$)/) {
@@ -112,11 +151,16 @@ found=$(echo "$guarded" | awk '
         if (!logo) { before = line; open = 0; continue }
       }
       if (!shared) {
-        t = code(line)
+        t = src; r = line
         gsub(/(^|[^A-Za-z0-9_.])ArtworkDownload\.(data|outcome)\(/, " ", t)
-        if (line ~ /URLSession/ || t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*(for|from|with)[ \t]*:/ || t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/ || (open && t ~ /^[ \t]*(for|from|with)[ \t]*:/) || t ~ /(data|download|upload|stream|webSocket)Task[ \t]*\(/)
+        gsub(/(^|[^A-Za-z0-9_.])ArtworkDownload\.(data|outcome)\(/, " ", r)
+        same = (t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*(for|from|with)[ \t]*:/ || r ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*(for|from|with)[ \t]*:/)
+        task = (t ~ /(data|download|upload|stream|webSocket)Task[ \t]*\(/ || r ~ /(data|download|upload|stream|webSocket)Task[ \t]*\(/)
+        ends = (t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/)
+        if (line ~ /URLSession/ || same || task || ends || (open && line ~ /^[ \t]*(for|from|with)[ \t]*:/))
           print "fetch " file ":" n ": " line
-        open = (t ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/)
+        if (ends || r ~ /\.(data|bytes|download|upload)[ \t]*\([ \t]*$/) open = 1
+        else if (t !~ /^[ \t]*$/) open = 0
       }
       rest = line; head = ""
       while (match(rest, /contentsOf[ \t]*:/)) {

@@ -351,6 +351,58 @@ plant $tmpdir/bad/Backend/Artwork/LooseChecks.swift 'enum LooseChecks {
         let site = "https://example.com"; return try? await SearchHTTP.session.data(
             for: r).0
     }
+    static func interpolated(_ host: String?) async -> Data? {
+        let link = "\(host ?? "https://is1-ssl.mzstatic.com")/image"; return try? await SearchHTTP.session.data(from: URL(string: link)!).0
+    }
+    static func slashesInInterpolation(_ r: URLRequest) async -> Data? {
+        let a = "\("//")"; _ = a; let d = try? await SearchHTTP.session.data(for: r).0
+        return d
+    }
+    static func rawString(_ r: URLRequest) async -> Data? {
+        let a = #"a"b//"#; _ = a; let d = try? await SearchHTTP.session.data(for: r).0
+        return d
+    }
+    static func rawTask(_ r: URLRequest) {
+        let a = #"a"b//"#; _ = a; SearchHTTP.session.dataTask(with: r).resume()
+    }
+    static func interpolatedSplit(_ host: String?) async -> Data? {
+        let link = "\(host ?? "https://is1-ssl.mzstatic.com")/image"; _ = link; let d = try? await SearchHTTP.session.data( // the cover
+            from: URL(string: link)!).0
+        return d
+    }
+    static func quotedComment(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( // the "cover"
+            for: r).0
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/FetchComments.swift 'enum FetchComments {
+    static func blockComment(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( /* the cover */
+            for: r).0
+    }
+    static func blockBetween(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( /* the cover */ for: r).0
+    }
+    static func commentLine(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            // the cover
+            for: r).0
+    }
+    static func longComment(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data( /* the
+            cover */
+            for: r).0
+    }
+    static func afterLongString(_ r: URLRequest) async -> Data? {
+        let note = """
+            "
+            """; let d = try? await SearchHTTP.session.data( // the cover
+            for: r).0
+        return d
+    }
+    static func taskWithComment(_ r: URLRequest) {
+        SearchHTTP.session.dataTask /* the cover */ (with: r).resume()
+    }
 }'
 plant $tmpdir/bad/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {
     static func still(_ src: CGImageSource) -> CGImage? { CGImageSourceCreateImageAtIndex(src, 0, nil) }
@@ -421,6 +473,22 @@ caught "/LooseChecks.swift:42:" "a session call split after .data( with a commen
 caught "/LooseChecks.swift:43:" "the for: line of a session call split after .data( and a comment"
 caught "/LooseChecks.swift:46:" "a session call split after .data( on a line with a web address in a string"
 caught "/LooseChecks.swift:47:" "the for: line of a session call split on a line with a web address in a string"
+caught "/LooseChecks.swift:50:" "a session call after a web address inside a string interpolation (the // is not a comment)"
+caught "/LooseChecks.swift:53:" "a session call after // in a string inside an interpolation"
+caught "/LooseChecks.swift:57:" "a session call after // in a raw string"
+caught "/LooseChecks.swift:61:" "a session task after // in a raw string"
+caught "/LooseChecks.swift:64:" "a session call split after .data( and a comment, on a line with a web address inside an interpolation"
+caught "/LooseChecks.swift:65:" "the from: line of a session call split on a line with a web address inside an interpolation"
+caught "/LooseChecks.swift:69:" "a session call split after .data( and a comment holding a quote"
+caught "/LooseChecks.swift:70:" "the for: line of a session call split after .data( and a comment holding a quote"
+caught "/FetchComments.swift:3:" "a session call split after .data( and a /* */ comment"
+caught "/FetchComments.swift:4:" "the for: line of a session call split after .data( and a /* */ comment"
+caught "/FetchComments.swift:7:" "a session call with a /* */ comment between .data( and for:"
+caught "/FetchComments.swift:12:" "the for: line of a session call split by a comment-only line"
+caught "/FetchComments.swift:17:" "the for: line of a session call split by a /* */ comment over two lines"
+caught "/FetchComments.swift:22:" "a session call split after .data( on the line that ends a multi-line string"
+caught "/FetchComments.swift:23:" "the for: line of a session call split on the line that ends a multi-line string"
+caught "/FetchComments.swift:27:" "a session task with a /* */ comment before its parenthesis"
 caught "/LyricVideoStore.swift:2:" "a full-size lyric cover decode with CGImageSourceCreateImageAtIndex"
 caught "/LyricVideoRenderer.swift:2:" "a full-size lyric cover decode with UIImage(contentsOfFile:)"
 caught "/LyricClipRenderer.swift:2:" "a full-size lyric cover decode with UIImage(data:)"
