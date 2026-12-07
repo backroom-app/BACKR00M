@@ -1,0 +1,23 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T11:00:59Z
+head: 90c98427acdc651019888ae31a94be8a5dc84c09
+exit: 1
+failure:
+FAIL a file cover decodes once for each exact pixel size instead of a few shared sizes
+FAIL a file cover decodes again when a larger copy is already cached
+FAIL a file cover decodes again while a larger decode of it is running
+FAIL a file cover still decodes after the view that asked for it is gone
+FAIL a file cover cached at a larger size is not shown in a smaller view
+FAIL ImageStore picks a cached copy to reuse outside the size rule in ArtworkLimits
+FAIL a 48 pt song row cover decodes in the smallest shared size: got 144, expected 192
+FAIL a 56 pt row shares the 48 pt row's decode: got 168, expected 192
+FAIL a tiny request takes the smallest shared size: got 1, expected 192
+FAIL a zero request takes the smallest shared size: got 0, expected 192
+FAIL three- and four-column grid tiles share one decode: got 345, expected 384
+FAIL a two-column tile decodes at 512, not 768: got 507, expected 512
+FAIL Now Playing (249 pt) shares the album header's decode: got 748, expected 768
+FAIL the album header (254 pt) decodes at 768: got 762, expected 768
+FAIL a 320 pt cover decodes at 1024: got 960, expected 1024
+FAIL views up to 1400 pixels share at most six decodes of a cover: got false, expected true
+FAIL the smallest cached copy at least the size asked is reused: got nil, expected Optional(768)
+FAIL a cached copy of exactly the size asked is reused: got nil, expected Optional(384)

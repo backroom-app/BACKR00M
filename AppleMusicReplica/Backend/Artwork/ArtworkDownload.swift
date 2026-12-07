@@ -1,14 +1,28 @@
 import Foundation
 
 enum ArtworkDownload {
+    struct Answer: Sendable {
+        let outcome: ArtworkLimits.Outcome
+        let status: Int?
+        let contentRange: String?
+    }
+
     static func data(for request: URLRequest, limit: Int) async -> Data? {
         await outcome(for: request, limit: limit).data
     }
 
     static func outcome(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool = false) async -> ArtworkLimits.Outcome {
+        await answer(for: request, limit: limit, onlyTooBigRefused: onlyTooBigRefused).outcome
+    }
+
+    static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool = false) async -> Answer {
         var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)
-        guard ArtworkLimits.isWebAddress(request.url) else { return .refused }
-        guard !Task.isCancelled else { return intake.finish(failed: true, cancelled: true) }
+        guard ArtworkLimits.isWebAddress(request.url) else {
+            return Answer(outcome: .refused, status: nil, contentRange: nil)
+        }
+        guard !Task.isCancelled else {
+            return Answer(outcome: intake.finish(failed: true, cancelled: true), status: nil, contentRange: nil)
+        }
         let reader = Reader(intake)
         let task = URLSession.shared.dataTask(with: request)
         task.delegate = reader
@@ -25,8 +39,10 @@ enum ArtworkDownload {
     private final class Reader: NSObject, URLSessionDataDelegate, Sendable {
         private struct State {
             var intake: ArtworkLimits.Intake
-            var waiting: CheckedContinuation<ArtworkLimits.Outcome, Never>?
-            var outcome: ArtworkLimits.Outcome?
+            var status: Int?
+            var contentRange: String?
+            var waiting: CheckedContinuation<Answer, Never>?
+            var answer: Answer?
         }
 
         private let state: Locked<State>
@@ -35,10 +51,10 @@ enum ArtworkDownload {
             state = Locked(State(intake: intake))
         }
 
-        func wait(_ continuation: CheckedContinuation<ArtworkLimits.Outcome, Never>) {
-            let ready = state.withLock { state -> ArtworkLimits.Outcome? in
-                if state.outcome == nil { state.waiting = continuation }
-                return state.outcome
+        func wait(_ continuation: CheckedContinuation<Answer, Never>) {
+            let ready = state.withLock { state -> Answer? in
+                if state.answer == nil { state.waiting = continuation }
+                return state.answer
             }
             if let ready { continuation.resume(returning: ready) }
         }
@@ -46,7 +62,9 @@ enum ArtworkDownload {
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                         completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void) {
             let accepted = state.withLock { state in
-                state.intake.start(status: (response as? HTTPURLResponse)?.statusCode, expected: response.expectedContentLength)
+                state.status = (response as? HTTPURLResponse)?.statusCode
+                state.contentRange = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Range")
+                return state.intake.start(status: (response as? HTTPURLResponse)?.statusCode, expected: response.expectedContentLength)
             }
             completionHandler(accepted ? .allow : .cancel)
         }
@@ -57,14 +75,15 @@ enum ArtworkDownload {
         }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
-            let (waiting, outcome) = state.withLock { state -> (CheckedContinuation<ArtworkLimits.Outcome, Never>?, ArtworkLimits.Outcome?) in
-                guard state.outcome == nil else { return (nil, nil) }
+            let (waiting, answer) = state.withLock { state -> (CheckedContinuation<Answer, Never>?, Answer?) in
+                guard state.answer == nil else { return (nil, nil) }
                 let outcome = state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true, timedOut: (error as? URLError)?.code == .timedOut)
-                state.outcome = outcome
+                let answer = Answer(outcome: outcome, status: state.status, contentRange: state.contentRange)
+                state.answer = answer
                 defer { state.waiting = nil }
-                return (state.waiting, outcome)
+                return (state.waiting, answer)
             }
-            if let waiting, let outcome { waiting.resume(returning: outcome) }
+            if let waiting, let answer { waiting.resume(returning: answer) }
         }
     }
 }
