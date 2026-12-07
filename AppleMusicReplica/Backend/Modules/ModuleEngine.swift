@@ -730,7 +730,7 @@ final class ModuleEngine {
             s = s.replacingOccurrences(of: "w60-h60", with: "w544-h544")
             s = s.replacingOccurrences(of: "w120-h120", with: "w544-h544")
         }
-        return URL(string: s)
+        return webURL(s)
     }
 
     private static func settingString(_ raw: Any?) -> String? {
