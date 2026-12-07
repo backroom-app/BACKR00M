@@ -1,5 +1,13 @@
+import Foundation
+
 struct SearchRepeat {
+    static let reuseFor: TimeInterval = 5 * 60
+
     private(set) var shown: String?
+
+    static func reuses(finished: Bool, age: TimeInterval) -> Bool {
+        finished && age < reuseFor
+    }
 
     mutating func begin(_ query: String) -> Bool {
         if !query.isEmpty, query == shown { return false }
