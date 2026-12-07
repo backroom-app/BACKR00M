@@ -7,6 +7,7 @@ enum ArtworkLimits {
     static let mostPixels = 50_000_000
     static let longestSide = 12_000
     static let lockScreenPixels = 1560
+    static let coverFetchesAtOnce = 4
 
     static func canDecode(width: Int?, height: Int?) -> Bool {
         guard let width, let height, width > 0, height > 0,
