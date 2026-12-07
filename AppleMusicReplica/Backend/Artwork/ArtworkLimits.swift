@@ -36,15 +36,35 @@ enum ArtworkLimits {
     static let motionSaveSeconds: TimeInterval = 180
 
     static func motionMissKeys(albumID: String?, album: String?, artist: String, type: String) -> [String] {
-        var keys: [String] = []
-        if let key = motionAlbumKey(album: album, artist: artist, type: type) { keys.append(key) }
-        if let albumID { keys.append("\(albumID)_\(type)") }
-        return keys
+        if let albumID { return ["\(albumID)_\(type)"] }
+        return motionAlbumKey(album: album, artist: artist, type: type).map { [$0] } ?? []
     }
 
     static func motionAlbumKey(album: String?, artist: String, type: String) -> String? {
         guard let album, !album.isEmpty else { return nil }
         return "\(album.lowercased())|\(artist.lowercased())|\(type)"
+    }
+
+    struct MotionShown: Equatable, Sendable {
+        let albumID: String
+        private var songs: Set<String> = []
+
+        init(albumID: String) {
+            self.albumID = albumID
+        }
+
+        func shows(album: String?, address: String?, storeID: String?) -> Bool {
+            !songs.isDisjoint(with: Self.marks(album: album, address: address, storeID: storeID))
+        }
+
+        mutating func add(album: String?, address: String?, storeID: String?) {
+            songs.formUnion(Self.marks(album: album, address: address, storeID: storeID))
+        }
+
+        private static func marks(album: String?, address: String?, storeID: String?) -> [String] {
+            guard let album else { return [] }
+            return [address.map { "\(album)|cover|\($0)" }, storeID.map { "\(album)|song|\($0)" }].compactMap { $0 }
+        }
     }
 
     static func isMotionLength(seconds: Double) -> Bool {

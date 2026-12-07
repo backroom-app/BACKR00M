@@ -13,7 +13,7 @@ final class AnimatedArtworkService {
 
     private var artworkKey: String = ""
     private var artworkName = ""
-    private var artworkAlbum: String?
+    private var artworkShown: ArtworkLimits.MotionShown?
     private var artwork: MPMediaItemAnimatedArtwork?
     private var localVideoURL: URL? {
         didSet { Self.keepShown([localVideoURL, pinnedArtwork?.file]) }
@@ -80,7 +80,14 @@ final class AnimatedArtworkService {
     }
 
     private func showsAlbum(of track: MediaItem) -> Bool {
-        artwork != nil && artworkAlbum != nil && Self.albumKey(for: track) == artworkAlbum
+        artwork != nil
+            && artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true
+    }
+
+    private func showing(_ target: MediaItem, albumID: String) {
+        var shown = artworkShown.flatMap { $0.albumID == albumID ? $0 : nil } ?? ArtworkLimits.MotionShown(albumID: albumID)
+        shown.add(album: Self.albumKey(for: target), address: target.artworkURL?.absoluteString, storeID: target.appleStoreID)
+        artworkShown = shown
     }
 
     private static var motionType: String {
@@ -149,7 +156,7 @@ final class AnimatedArtworkService {
         if name == artworkName, let current = artwork, let local = localVideoURL,
            FileManager.default.fileExists(atPath: local.path) {
             keep(target, artwork: current, file: local)
-            artworkAlbum = Self.albumKey(for: target)
+            showing(target, albumID: albumID)
             return
         }
         clear()
@@ -165,7 +172,7 @@ final class AnimatedArtworkService {
         Self.log.info("ready: album \(albumID) \(type) -> \(local.lastPathComponent, privacy: .private)")
         artworkKey = target.id
         artworkName = name
-        artworkAlbum = Self.albumKey(for: target)
+        showing(target, albumID: albumID)
         localVideoURL = local
         artwork = NowPlayingAnimatedArtwork.make(
             id: "animated.\(albumID).\(type)",
@@ -431,7 +438,7 @@ final class AnimatedArtworkService {
         // `pruneCache` instead.
         artworkKey = ""
         artworkName = ""
-        artworkAlbum = nil
+        artworkShown = nil
         artwork = nil
         localVideoURL = nil
     }
