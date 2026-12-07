@@ -85,6 +85,17 @@ Deno.test("a nonce is signed last; without one the shared test pass is unchanged
   equal(validNonce("a".repeat(15)) || validNonce("a".repeat(44)) || validNonce(16) || validNonce(null), false, "bad nonces");
 });
 
+Deno.test("sandbox time gets no grace days; paid time keeps them", () => {
+  const until = new Date(NOW + 2 * 86400_000).toISOString();
+  const t = NOW / 1000;
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until, now: NOW, sandbox: true })!.exp, t + 2 * 86400, "sandbox end");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until, now: NOW, sandbox: false })!.exp, t + 5 * 86400, "paid end + 3 days");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until, now: NOW })!.exp, t + 5 * 86400, "no flag: paid");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until: new Date(NOW - 1000).toISOString(), now: NOW, sandbox: true }), null, "sandbox over");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "pro", until: new Date(NOW - 1000).toISOString(), now: NOW })!.exp, t - 1 + 3 * 86400, "paid grace");
+  equal(passPayload({ sub: USER, dev: DEV, tier: "lifetime", until: null, now: NOW, sandbox: true })!.exp, t + 7 * 86400, "lifetime ignores the flag");
+});
+
 Deno.test("a signed pass verifies with the public key and fails once touched", async () => {
   const pair = await keyPair();
   const key = await loaded(pair.secret, pair.publicKey);

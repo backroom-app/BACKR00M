@@ -6,6 +6,11 @@ declare
   sr uuid := gen_random_uuid();
   sn uuid := gen_random_uuid();
   sg uuid := gen_random_uuid();
+  sx1 uuid := gen_random_uuid();
+  sx2 uuid := gen_random_uuid();
+  sx3 uuid := gen_random_uuid();
+  sx4 uuid := gen_random_uuid();
+  sx5 uuid := gen_random_uuid();
   gb bigint := 1073741824;
   res text;
   st record;
@@ -17,7 +22,7 @@ declare
   passed text[] := '{}';
 begin
   insert into auth.users (id, email, aud, role)
-    select x, x || '@rules.invalid', 'authenticated', 'authenticated' from unnest(array[sa, sb, sc, sr, sn, sg]) x;
+    select x, x || '@rules.invalid', 'authenticated', 'authenticated' from unnest(array[sa, sb, sc, sr, sn, sg, sx1, sx2, sx3, sx4, sx5]) x;
   alter table public.tracks disable trigger tracks_limit_per_hour;
   foreach u in array array[sr, sn] loop
     insert into public.drops (owner, title) values (u, 'S') returning id into dr;
@@ -129,6 +134,37 @@ begin
   end if;
   execute 'reset role';
   passed := array_append(passed, 'a sandbox plan after an ended grant gives the pass and free storage'::text);
+
+  execute 'set local role service_role';
+  res := public.apple_claim(sx1, 'o-sx1', 't-sx1', 'backroom.lantern.month', 'pro', 'Sandbox', now(), now() + interval '1 day', null);
+  res := public.apple_claim(sx2, 'o-sx2', 't-sx2', 'backroom.lantern.month', 'pro', 'Production', now(), now() + interval '30 days', null);
+  res := public.apple_claim(sx2, 'o-sx2-tf', 't-sx2-tf', 'backroom.lantern.month', 'pro', 'Sandbox', now(), now() + interval '1 day', null);
+  res := public.apple_claim(sx3, 'o-sx3', 't-sx3', 'backroom.lantern.month', 'pro', 'Production', now() - interval '28 days', now() + interval '2 days', null);
+  res := public.apple_claim(sx3, 'o-sx3-tf', 't-sx3-tf', 'backroom.lantern.month', 'pro', 'Sandbox', now(), now() + interval '5 days', null);
+  res := public.apple_claim(sx4, 'o-sx4', 't-sx4', 'backroom.lantern.keep', 'lifetime', 'Production', now(), null, null);
+  res := public.apple_claim(sx4, 'o-sx4-tf', 't-sx4-tf', 'backroom.lantern.month', 'pro', 'Sandbox', now(), now() + interval '1 day', null);
+  select * into st from public.lantern_state(sx1);
+  if st.tier <> 'pro' or st.until <> now() + interval '1 day' or st.sandbox is distinct from true then
+    raise exception 'FAIL: a sandbox-only plan does not say so: %', row_to_json(st);
+  end if;
+  select * into st from public.lantern_state(sx2);
+  if st.tier <> 'pro' or st.until <> now() + interval '30 days' or st.sandbox is distinct from false then
+    raise exception 'FAIL: a paid plan that outlasts sandbox time reads %', row_to_json(st);
+  end if;
+  select * into st from public.lantern_state(sx3);
+  if st.tier <> 'pro' or st.until <> now() + interval '5 days' or st.sandbox is distinct from true then
+    raise exception 'FAIL: sandbox time that outlasts the paid plan reads %', row_to_json(st);
+  end if;
+  select * into st from public.lantern_state(sx4);
+  if st.tier <> 'lifetime' or st.until is not null or st.sandbox is distinct from false then
+    raise exception 'FAIL: lifetime with sandbox time reads %', row_to_json(st);
+  end if;
+  select * into st from public.lantern_state(sx5);
+  if st.tier <> 'free' or st.until is not null or st.sandbox is distinct from false then
+    raise exception 'FAIL: an account with no row reads %', row_to_json(st);
+  end if;
+  execute 'reset role';
+  passed := array_append(passed, 'lantern_state says when the plan''s end is sandbox time (the pass then gets no grace days), and never for paid time, lifetime or free'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
