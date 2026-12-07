@@ -125,4 +125,11 @@ extension ArtworkLimits {
     static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int? {
         cached.filter { $0 >= pixels }.min()
     }
+
+    static let pickedCoverSide = 2048
+
+    static func keepsPickedCover(width: Int?, height: Int?, bytes: Int) -> Bool {
+        guard canDecode(width: width, height: height), let width, let height else { return false }
+        return max(width, height) <= pickedCoverSide && bytes <= stillBytes
+    }
 }
