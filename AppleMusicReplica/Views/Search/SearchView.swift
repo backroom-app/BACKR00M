@@ -1190,11 +1190,7 @@ struct SearchView: View {
 
     /// The album in the current results this song belongs to, if any.
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
-        guard let albumTitle = song.albumTitle, !albumTitle.isEmpty else { return nil }
-        let key = CatalogMerge.matchKey(title: albumTitle, artist: song.artistName)
-        return catalog.albums.first {
-            CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key
-        }
+        catalog.songAlbums[song.id]
     }
 
     /// The 3-dot menu for rows that cannot play. Songs use `songDots`.
