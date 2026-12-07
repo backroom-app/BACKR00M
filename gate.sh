@@ -100,6 +100,7 @@ scripts/tests/stream-gated-host.test.sh || exit 1
 scripts/tests/track-downloader-size.test.sh || exit 1
 scripts/tests/module-reload-id.test.sh || exit 1
 scripts/tests/module-song-length.test.sh || exit 1
+scripts/tests/tracker-length.test.sh || exit 1
 scripts/tests/library-twin.test.sh || exit 1
 scripts/one-search-paint.sh || exit 1
 scripts/tests/one-search-paint.test.sh || exit 1

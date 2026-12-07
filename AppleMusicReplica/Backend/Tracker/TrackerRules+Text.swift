@@ -21,7 +21,7 @@ enum TrackerRules {
         guard let first = length?.split(whereSeparator: \.isWhitespace).first else { return nil }
         let parts = first.split(separator: ":", omittingEmptySubsequences: false).map { Double($0) }
         guard !parts.isEmpty, !parts.contains(nil) else { return nil }
-        return parts.reduce(0) { $0 * 60 + ($1 ?? 0) }
+        return SongLength.usable(parts.reduce(0) { $0 * 60 + ($1 ?? 0) })
     }
 
     static func isDeadMarking(_ value: String) -> Bool {
