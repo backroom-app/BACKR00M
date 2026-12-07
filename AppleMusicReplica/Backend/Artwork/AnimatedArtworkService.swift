@@ -231,7 +231,7 @@ final class AnimatedArtworkService {
         }
         if await recentlyMissed(misses) { return nil }
         let wifiOnly = ModSettings.shared.preloadWifiOnly
-        guard NetworkPath.mayPreload(wifiOnly: wifiOnly) else { return nil }
+        guard NetworkPath.mayPreload(wifiOnly: wifiOnly), NetworkPath.isConstrained != true else { return nil }
         guard let remote = await askModule(module, albumID: albumID, type: type) else {
             remember(misses, refused: false)
             return nil
