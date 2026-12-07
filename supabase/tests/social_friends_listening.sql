@@ -3,13 +3,17 @@ declare
   a uuid := gen_random_uuid();
   b uuid := gen_random_uuid();
   c uuid := gen_random_uuid();
+  f uuid := gen_random_uuid();
+  y uuid := gen_random_uuid();
   n int;
   passed text[] := '{}';
 begin
   insert into auth.users (id, email, aud, role) values
     (a, a || '@rules.invalid', 'authenticated', 'authenticated'),
     (b, b || '@rules.invalid', 'authenticated', 'authenticated'),
-    (c, c || '@rules.invalid', 'authenticated', 'authenticated');
+    (c, c || '@rules.invalid', 'authenticated', 'authenticated'),
+    (f, f || '@rules.invalid', 'authenticated', 'authenticated'),
+    (y, y || '@rules.invalid', 'authenticated', 'authenticated');
 
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
@@ -180,6 +184,21 @@ begin
   end;
   execute 'reset role';
   passed := array_append(passed, 'signed-out visitors read nothing'::text);
+
+  insert into public.friendships (requester, addressee, status, accepted_at) values (c, f, 'accepted', now());
+  perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.blocks (blocked) values (y);
+  begin
+    update public.blocks set blocked = f where blocked = y;
+  exception when insufficient_privilege then null;
+  end;
+  execute 'reset role';
+  select count(*) into n from public.friendships where (requester = c and addressee = f) or (requester = f and addressee = c);
+  if n <> 0 and exists (select 1 from public.blocks where blocker = c and blocked = f) then
+    raise exception 'FAIL: a block made by changing an old block kept the friendship';
+  end if;
+  passed := array_append(passed, 'changing a block cannot keep a friendship alive'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
