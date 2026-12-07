@@ -1,0 +1,13 @@
+test: scripts/tests/module-origin.test.sh
+time: 2026-12-07T01:56:58Z
+head: 07b082882ff6fae9bf935ff59073e49fdcd8d73a
+exit: 1
+failure:
+FAIL the module origin test does not build:
+scripts/tests/module-origin/main.swift:10:7: error: cannot find 'ModuleOrigin' in scope
+   |       `- error: cannot find 'ModuleOrigin' in scope
+scripts/tests/module-origin/main.swift:11:7: error: cannot find 'ModuleOrigin' in scope
+FAIL a module's storage is told apart by only 4 bytes of the hash of its address
+FAIL module storage is named by ModuleOrigin.storage
+FAIL a module from another address that takes over an id starts without the old module's storage
+FAIL removing a module deletes its storage

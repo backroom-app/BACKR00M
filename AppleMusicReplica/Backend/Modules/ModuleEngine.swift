@@ -335,11 +335,18 @@ final class ModuleEngine {
     @discardableResult
     func activate(_ module: Prepared) -> ModuleInfo {
         let moduleID = module.info.moduleID
-        let origin = SHA256.hash(data: Data(module.info.sourceURL.absoluteString.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
-        module.runtime.prefix = "\(moduleID)@\(origin)."
+        let prefix = ModuleOrigin.storage(moduleID: moduleID, origin: Self.origin(of: module.info.sourceURL))
+        if let running = runtimes[moduleID]?.prefix, running != prefix {
+            forgetStorage(moduleID)
+        }
+        module.runtime.prefix = prefix
         moduleObjects[moduleID] = module.object
         runtimes.updateValue(module.runtime, forKey: moduleID)?.stop()
         return module.info
+    }
+
+    private nonisolated static func origin(of sourceURL: URL) -> String {
+        ModuleOrigin.hex(SHA256.hash(data: Data(sourceURL.absoluteString.utf8)))
     }
 
     func prepare(script rawScript: String, sourceURL: URL) throws -> Prepared {
@@ -444,7 +451,11 @@ final class ModuleEngine {
     func remove(moduleID: String) {
         moduleObjects[moduleID] = nil
         runtimes.removeValue(forKey: moduleID)?.stop()
-        let stored = Self.storagePrefix + moduleID + "@"
+        forgetStorage(moduleID)
+    }
+
+    private func forgetStorage(_ moduleID: String) {
+        let stored = Self.storagePrefix + ModuleOrigin.anyOrigin(moduleID: moduleID)
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(stored) {
             defaults.removeObject(forKey: key)
         }
