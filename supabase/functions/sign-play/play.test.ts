@@ -1,0 +1,67 @@
+import { type Found, handle, type PlayDeps } from "./play.ts";
+
+const TRACK = "5b8e2d7f-0a91-4e6b-9a1c-3f2b8c1e7d4a";
+
+function equal(actual: unknown, expected: unknown, what: string) {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(`${what}: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
+  }
+}
+
+function deps(found: Found, playable: boolean | null) {
+  const checked: string[] = [];
+  const signed: string[] = [];
+  const d: PlayDeps = {
+    shared: () => Promise.resolve(found),
+    own: () => Promise.resolve(found),
+    playable: (id) => {
+      checked.push(id);
+      return Promise.resolve(playable);
+    },
+    presign: (key) => {
+      signed.push(key);
+      return Promise.resolve(`https://r2.example/${key}?signed`);
+    },
+  };
+  return { d, checked, signed };
+}
+
+const post = (body: unknown) => new Request("http://x/sign-play", { method: "POST", body: JSON.stringify(body) });
+
+async function play(body: unknown, found: Found, playable: boolean | null) {
+  const { d, checked, signed } = deps(found, playable);
+  const res = await handle(post(body), d);
+  return { status: res.status, body: await res.json(), checked, signed };
+}
+
+Deno.test("a playable track gets a play address after the storage check", async () => {
+  for (const body of [{ track_id: TRACK }, { track_id: TRACK, share_token: "t" }]) {
+    const r = await play(body, { key: "u/a/b/c/v1.m4a" }, true);
+    equal({ status: r.status, body: r.body }, { status: 200, body: { play_url: "https://r2.example/u/a/b/c/v1.m4a?signed" } }, "answer");
+    equal(r.checked, [TRACK], "checked this track");
+  }
+});
+
+Deno.test("a track over the owner's storage plan is not signed, for the owner or a share link", async () => {
+  for (const body of [{ track_id: TRACK }, { track_id: TRACK, share_token: "t" }]) {
+    const r = await play(body, { key: "u/a/b/c/v1.m4a" }, false);
+    equal({ status: r.status, body: r.body }, { status: 402, body: { error: "over your storage plan" } }, "over plan");
+    equal(r.signed, [], "nothing signed");
+  }
+});
+
+Deno.test("when the storage check fails nothing is signed", async () => {
+  const r = await play({ track_id: TRACK }, { key: "k" }, null);
+  equal(r.status, 500, "status");
+  equal(r.signed, [], "nothing signed");
+});
+
+Deno.test("missing, refused and signed-out requests answer as before without a storage check", async () => {
+  const cases: [Found, number][] = [["missing", 404], ["denied", 403], ["signed out", 401]];
+  for (const [found, status] of cases) {
+    const r = await play({ track_id: TRACK }, found, true);
+    equal(r.status, status, String(found));
+    equal(r.checked, [], "no check");
+  }
+  equal((await play({}, { key: "k" }, true)).status, 400, "no track id");
+});
