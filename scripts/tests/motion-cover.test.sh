@@ -114,6 +114,11 @@ need "$checked" 'let found = await check.value' "a second lookup of an old motio
 need "$checked" 'running[name] = check' "a running motion cover check is not shared with a second lookup"
 never "$checked" '.inserted }) else { return nil }' "a second lookup of an old motion cover being checked gets nothing instead of waiting for the check"
 sweep=$(body sweepMotionFiles $motion)
+need "$sweep" 'await keepOwners(of: present)' "the motion cover owner list keeps an entry for every cover ever saved, and rewrites settings.json for each new one"
+listed=$(print -r -- "$sweep" | grep -nF 'let present = Set(' | head -1 | cut -d: -f1)
+checks=$(print -r -- "$sweep" | grep -nF '_ = await checkedMotion(name)' | tail -1 | cut -d: -f1)
+[[ -n $listed && -n $checks && $checks -lt $listed ]] || { print -r -- "FAIL the motion cover owner list is pruned before the launch check removes refused old covers"; fail=1 }
+need "$(body keepOwners $motion)" 'owners.filter { present.contains($0.key) || FileManager.default.fileExists(atPath: motionFile($0.key).path) }' "the motion cover owner list keeps entries whose files are gone"
 print -r -- "$sweep" | grep -A2 -F 'if FileManager.default.fileExists(atPath: motionFile(name).path) {' | grep -qF 'try? FileManager.default.removeItem(at: file)' || { print -r -- "FAIL an old motion_ file is kept next to its checked motion2_ copy, and the sweep visits it on every launch"; fail=1 }
 bake=$(cat $app/Backend/Artwork/BakeSelfTest.swift)
 waited=$(print -r -- "$bake" | grep -nF 'await AnimatedArtworkService.checkedMotion("test")' | head -1 | cut -d: -f1)

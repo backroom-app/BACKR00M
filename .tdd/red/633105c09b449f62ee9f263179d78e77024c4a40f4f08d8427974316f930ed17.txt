@@ -1,0 +1,8 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T12:06:11Z
+head: b1072b069d0c31f84ecc1e147313632ea3fcd55f
+exit: 1
+failure:
+FAIL the motion cover owner list keeps an entry for every cover ever saved, and rewrites settings.json for each new one
+FAIL the motion cover owner list is pruned before the launch check removes refused old covers
+FAIL the motion cover owner list keeps entries whose files are gone

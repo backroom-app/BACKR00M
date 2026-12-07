@@ -376,6 +376,16 @@ final class AnimatedArtworkService {
             }
             _ = await checkedMotion(name)
         }
+        let left = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        let present = Set(left.compactMap(motionName))
+        await keepOwners(of: present)
+    }
+
+    private static func keepOwners(of present: Set<String>) {
+        let owners = FileDefaults.shared.dictionary(forKey: motionOwnersKey) as? [String: String] ?? [:]
+        let kept = owners.filter { present.contains($0.key) || FileManager.default.fileExists(atPath: motionFile($0.key).path) }
+        guard kept.count != owners.count else { return }
+        FileDefaults.shared.set(kept, forKey: motionOwnersKey)
     }
 
     func albumMotionVideo(albumTitle: String, artist: String, type: String = "square",
