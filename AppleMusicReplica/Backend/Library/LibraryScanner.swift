@@ -460,7 +460,7 @@ enum LibraryScanner {
             artistName: MediaItem.nonBlank(artist) ?? "",
             albumTitle: MediaItem.nonBlank(album),
             albumArtistName: MediaItem.nonBlank(albumArtist),
-            duration: duration.isFinite ? duration : nil,
+            duration: SongLength.usable(duration),
             artworkURL: nil,
             source: .localFile(fileURL: url),
             discNumber: discNumber,
