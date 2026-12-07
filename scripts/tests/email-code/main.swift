@@ -38,6 +38,14 @@ expect(EmailCode.submits(from: "1234567", to: "123456"), false, "deleting a digi
 expect(EmailCode.submits(from: "123456", to: ""), false, "clearing the code sends nothing")
 expect(EmailCode.submits(from: "123456", to: "123456a"), false, "a typed letter sends nothing")
 
+expect(EmailCode.digits(in: "123456123456"), "123456", "a 6-digit code filled in twice is kept once")
+expect(EmailCode.digits(in: "1234567812345678"), "12345678", "an 8-digit code filled in twice is kept once")
+expect(EmailCode.digits(in: "12345678901234567890"), "1234567890", "a 10-digit code filled in twice is kept once")
+expect(EmailCode.digits(in: "123456123457"), "1234561234", "12 digits that are not one code twice are cut to 10")
+expect(EmailCode.submits(from: "", to: "123456123456"), true, "a 6-digit code filled in twice is sent")
+expect(EmailCode.submits(from: "", to: "1234567890 1234567890"), true, "a 10-digit code filled in twice is sent")
+expect(EmailCode.submits(from: "", to: "123456123457"), false, "12 digits that are not one code twice are not sent")
+
 expect(EmailCode.boxes(for: ""), 6, "6 boxes before anything is typed")
 expect(EmailCode.boxes(for: "123"), 6, "6 boxes while typing the first digits")
 expect(EmailCode.boxes(for: "123456"), 6, "6 full boxes at 6 digits")
