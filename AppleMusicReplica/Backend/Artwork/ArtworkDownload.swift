@@ -57,7 +57,7 @@ enum ArtworkDownload {
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
             let (waiting, outcome) = state.withLock { state -> (CheckedContinuation<ArtworkLimits.Outcome, Never>?, ArtworkLimits.Outcome?) in
                 guard state.outcome == nil else { return (nil, nil) }
-                let outcome = state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true)
+                let outcome = state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true, timedOut: (error as? URLError)?.code == .timedOut)
                 state.outcome = outcome
                 defer { state.waiting = nil }
                 return (state.waiting, outcome)
