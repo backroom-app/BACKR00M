@@ -46,6 +46,14 @@ Every Today comes from the code (two read-only code reads, Dec 7). Picks shown b
 Open questions: album page scrolled down (side header, version swipe only at the top), pinned first tap plays (how the playing pin shows), Stats graph button, Stats page switcher (top or bottom, the Search switcher look), Library artist page (tabs or one timeline, both with a year index), Search cards before typing (keyboard up or down), menus (row of 4 icons or row of 3 with names, one album menu everywhere).
 Notes are in the artifact database under page `round2`.
 
+## Round 3 (round-3.html, published as the UI Library link, Dec 7)
+Built from the owner's round 2 notes, still artifacts only.
+Settled: Stats pages swipe only (no switcher); menus keep today's rows (no row of 4 icons); album page has no side header (the music bar already shows the song).
+Built: pinned first tap only plays, the pin and the album row show the album view's EqualizerBars (AlbumSongRow.swift:274); Stats chart button turns every page into its graph, and holding the bars shows a card pointing at that day (Overview: top artist, album, song; other pages: top 3 of that page); Search genre cards 3 across, scrolling hides the keyboard, a pull at the top or a tap on the field brings it back; playlist rows put the length next to the download ring; Settings account card with Apple's proportions ("@username", then "0.4 GB of 1 GB used", no parentheses); empty Library with no pencil (Edit Pins moves to the album long-press menu) and New Playlist in place of See All.
+Open: album page scrolled down (wheel buttons Shuffle, Edit, Download in the right pill, or their own pill after Back); pins See All (link alone or a Pinned heading); artist page + for a new group (after the tabs or in the top bar). The artist page opens on All (every release by year), then Albums, Singles & EPs, Compilations, Features, Side Projects.
+For the app change later: a gate test that pins show EqualizerBars (owner: "make a test too").
+Notes are in the artifact database under page `round3`.
+
 ## Found in the code (Dec 7)
 173 hand-set font sizes (~25 values) and ~15 corner radii outside the shared pieces. After the picks: a small set of type and radius tokens, and a gate rule against raw sizes.
 
