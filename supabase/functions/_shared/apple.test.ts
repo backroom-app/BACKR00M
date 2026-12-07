@@ -7,7 +7,7 @@ import {
   verifyAppleJWS,
 } from "./apple.ts";
 import { APPLE_ROOT_CA_G3_BASE64, APPLE_ROOT_CA_G3_SHA256, appleRoots } from "./apple-root-g3.ts";
-import { appleLikeChain, base64url, issue, party, signJWS } from "./apple-test-chain.ts";
+import { appleLikeChain, base64url, element, issue, party, sequence, signJWS } from "./apple-test-chain.ts";
 
 const NOW = Date.UTC(2026, 11, 7, 12);
 const DAY = 86400_000;
@@ -140,6 +140,12 @@ Deno.test("garbage, huge and non-string inputs are refused", async () => {
   }
   await refused(await signJWS(chain, payload({ pad: "x".repeat(300 * 1024) })), [chain.rootDer], "size", "huge payload");
   await refused(await signJWS(chain, payload({ signedDate: "yesterday" })), [chain.rootDer], "signedDate", "signedDate not a number");
+});
+
+Deno.test("a certificate with an oversized date field is refused, not thrown", async () => {
+  const huge = element(0x17, new TextEncoder().encode("0".repeat(60 * 1024)));
+  const chain = await appleLikeChain({ leaf: { validity: sequence(huge, huge) } });
+  await refused(await signJWS(chain, payload()), [chain.rootDer], "cert", "oversized date");
 });
 
 Deno.test("nothing verifies when no root is pinned", async () => {
