@@ -24,7 +24,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Ask before a module with the same id from another address replaces an installed one (it now starts with empty settings and storage). Also pick limits for a module's storage, fetch size and script load time (none today).
 - [ ] (?) Debug builds sign test accounts in with a fixed password on the live project; the Haiku relay sends helper requests to a third-party model; no deno.lock pins the Edge Functions' packages.
 - [ ] Still open from the audit's hardening notes: animated artwork playlist lines accept file: addresses and have no size cap; remote album covers are fetched on the calling thread during the artwork pass.
-- [ ] (?) Owner to check on phone: email-link sign-in, sign out, Find Friends, Social settings switches, ghost mode, installing a module and changing its settings, ZIP and folder import, Silence Trim, artist logos, Open in Apple Music, song downloads.
+- [ ] (?) Owner to check on phone: email-link sign-in, sign out, Find Friends, Social settings switches, ghost mode, installing a module and changing its settings (they now move into the sealed Credentials.json at the first launch; check a module with a saved key still works), ZIP and folder import, Silence Trim, artist logos, Open in Apple Music, song downloads.
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.

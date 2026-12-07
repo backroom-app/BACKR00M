@@ -80,6 +80,8 @@ The rules tests now run on a throwaway local Postgres in the gate (`scripts/supa
   - Link, tracker and artwork addresses must be web addresses (no `file:`).
   - A module from a new address drops the old one's saved stream links.
   - A module keeps the name it was added under. One whose script now gives another name, or a name already taken, is stopped and listed as failed; remove it and add it again.
+  - What you type into a module's settings (an API key, token or cookie too) is kept in the sealed Credentials.json, not in the plain settings.json the Files app shows. Old values move over at the next launch. Like the Spotify and Last.fm keys, they stay on this phone and do not come back from a backup on a new phone.
+  - Tracker song lengths such as "inf" or "1e300" are dropped before a song is added to the Library.
   - A module's song length is kept only when it is a real, in-range number. Before, a length that was not a number or was huge crashed the Library and Now Playing, even after relaunch and after the module was removed. Saved rows are read safely too.
 - **Import.**
   - ZIPs get a size budget (free space, total size, entry count), and overlapping or inflated entries are refused.
