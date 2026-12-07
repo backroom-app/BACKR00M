@@ -77,6 +77,11 @@ enum RangedDownload {
 
         let (first, total) = try await fetchRetrying(url, 0, chunk - 1)
         guard !first.isEmpty, total > 0 else { throw Failure(description: "empty first range") }
+        switch RangeTotal.verdict(total, most: TrackDownloader.maxDownloadBytes, free: DiskSpace.free()) {
+        case .fits: break
+        case .tooBig: throw Failure(description: "\(total) bytes is over the download limit")
+        case .noRoom: throw CocoaError(.fileWriteOutOfSpace)
+        }
         try sink.write(first, at: 0)
         var done = Int64(first.count)
         func report() { progress?(min(1, Double(done) / Double(total))) }
