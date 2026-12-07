@@ -202,17 +202,20 @@ func run(sharedPath: String?) -> Int32 {
     expect(saved.raised(to: now + 120, boot: 1100, booted: .nan) == nil, "a boot time that is not a number is not saved")
 
     var session = saved
-    var checks = 0
-    for minute in 1...60 {
-        let boot = 1000 + Double(minute) * 60
-        if let next = session.raised(to: now + Double(minute) * 60, boot: boot, booted: started) {
+    var saves = 0
+    var tooSoon = 0
+    for check in 1...600 {
+        let boot = 1000 + Double(check) * 6
+        if let next = session.raised(to: now + Double(check) * 6, boot: boot, booted: started) {
+            if boot - (session.boot ?? 0) < Lantern.markStep { tooSoon += 1 }
             session = next
-            checks += 1
+            saves += 1
         }
     }
     expect(session.time >= now + 3600 - Lantern.markStep && session.boot ?? 0 >= 1000 + 3600 - Lantern.markStep,
-           "an hour in one boot, checked every minute, saves the last time seen to within a minute of the end")
-    expect(checks <= 60, "the last time seen is saved at most once a minute")
+           "an hour in one boot, checked every 6 s, saves the last time seen to within a minute of the end")
+    expect((59...61).contains(saves), "600 checks 6 s apart over an hour save the last time seen about 60 times, once a minute (saved \(saves) times)")
+    expect(tooSoon == 0, "no save comes less than a minute of running time after the last one (\(tooSoon) did)")
     var held = saved
     for minute in 1...60 {
         let boot = 1000 + Double(minute) * 60
