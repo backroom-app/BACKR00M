@@ -7,7 +7,6 @@ struct ArtistPhotoView: View {
     var fallback: URL? = nil
 
     private let state = LibraryState.shared
-    private static let albumArt = VersionedMemo<URL?>()
     @State private var found: (name: String, url: URL?)?
 
     private var photo: URL? {
@@ -17,9 +16,7 @@ struct ArtistPhotoView: View {
     }
 
     private var album: URL? {
-        fallback ?? Self.albumArt.value(version: state.contentVersion, key: name) {
-            LibraryListsMemo.shared.libraryTracks(state).first { $0.libraryArtist == name }?.artworkURL
-        }
+        fallback ?? LibraryListsMemo.shared.artistLookup(state).firstSong(named: name)?.artworkURL
     }
 
     var body: some View {

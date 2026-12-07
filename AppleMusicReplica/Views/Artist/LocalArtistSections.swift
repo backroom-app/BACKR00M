@@ -25,29 +25,20 @@ struct LocalArtistSections: Equatable, Sendable, Codable {
     let sections: [LocalArtistSection]
     let albums: [String: AlbumMatch]
 
-    private struct Matcher {
-        let target: String
-        let primary: String
-
-        init(_ artist: String) {
-            target = artist.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            primary = ArtistCredits.primary(artist).lowercased()
-        }
-
-        func callAsFunction(_ track: MediaItem) -> Bool {
-            track.libraryArtist.lowercased() == primary
-                || track.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target
-                || (track.albumArtistName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == target)
-        }
-    }
-
-    static func build(artist: String, songs: [MediaItem], albums: [LocalAlbum], version: Int) -> LocalArtistSections {
-        let isBy = Matcher(artist)
+    static func build(artist: String, lookup: LibraryArtistLookup, index: ArtistSongIndex,
+                      version: Int) -> LocalArtistSections {
+        let found = index.songs(by: artist, primary: ArtistCredits.primary(artist))
         var matches: [String: AlbumMatch] = [:]
-        for album in albums where matches[album.title] == nil && album.tracks.contains(where: { isBy($0) }) {
-            matches[album.title] = AlbumMatch(id: album.id, group: ArtistAlbumGroup.of(album, artist: artist))
+        var lastOwner: Int?
+        for position in found where lookup.albumOfSong[position] != lastOwner {
+            let owner = lookup.albumOfSong[position]
+            lastOwner = owner
+            let album = lookup.albums[owner]
+            if matches[album.title] == nil {
+                matches[album.title] = AlbumMatch(id: album.id, group: ArtistAlbumGroup.of(album, artist: artist))
+            }
         }
-        let tracks = songs.filter { isBy($0) }
+        let tracks = found.map { lookup.songs[$0] }
         return LocalArtistSections(version: version, tracks: tracks,
                                    sections: sections(from: tracks, albums: matches), albums: matches)
     }
@@ -91,6 +82,88 @@ struct LocalArtistSections: Equatable, Sendable, Codable {
     }
 }
 
+struct ArtistSongIndex: Sendable {
+    struct Song: Sendable {
+        let libraryArtist: String
+        let artistName: String
+        let albumArtistName: String?
+    }
+
+    private let byLowercased: [String: [Int]]
+    private let byCredit: [String: [Int]]
+
+    init(_ songs: [Song]) {
+        var byLowercased: [String: [Int]] = [:]
+        var byCredit: [String: [Int]] = [:]
+        for (position, song) in songs.enumerated() {
+            byLowercased[song.libraryArtist.lowercased(), default: []].append(position)
+            let name = Self.credit(song.artistName)
+            byCredit[name, default: []].append(position)
+            if let album = song.albumArtistName.map(Self.credit), album != name {
+                byCredit[album, default: []].append(position)
+            }
+        }
+        self.byLowercased = byLowercased
+        self.byCredit = byCredit
+    }
+
+    static func positions(of names: [String]) -> [String: [Int]] {
+        var found: [String: [Int]] = [:]
+        for (position, name) in names.enumerated() {
+            found[name, default: []].append(position)
+        }
+        return found
+    }
+
+    private static func credit(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    func songs(by artist: String, primary: String) -> [Int] {
+        Set((byLowercased[primary.lowercased()] ?? []) + (byCredit[Self.credit(artist)] ?? [])).sorted()
+    }
+}
+
+struct LibraryArtistLookup: Sendable {
+    let songs: [MediaItem]
+    let albums: [LocalAlbum]
+    let albumOfSong: [Int]
+    let libraryArtists: [String]
+    let named: [String: [Int]]
+
+    @MainActor
+    static func make(_ state: LibraryState) -> LibraryArtistLookup {
+        let albums = state.albumIDs.compactMap { state.album($0) }
+        var songs: [MediaItem] = []
+        var albumOfSong: [Int] = []
+        for (owner, album) in albums.enumerated() {
+            for track in album.tracks {
+                guard let song = state.song(track.id) else { continue }
+                songs.append(song)
+                albumOfSong.append(owner)
+            }
+        }
+        let libraryArtists = songs.map(\.libraryArtist)
+        return LibraryArtistLookup(songs: songs, albums: albums, albumOfSong: albumOfSong,
+                                   libraryArtists: libraryArtists, named: ArtistSongIndex.positions(of: libraryArtists))
+    }
+
+    func matchIndex() -> ArtistSongIndex {
+        ArtistSongIndex(songs.indices.map {
+            ArtistSongIndex.Song(libraryArtist: libraryArtists[$0], artistName: songs[$0].artistName,
+                                 albumArtistName: songs[$0].albumArtistName)
+        })
+    }
+
+    func songs(named artist: String) -> [MediaItem] {
+        (named[artist] ?? []).map { songs[$0] }
+    }
+
+    func firstSong(named artist: String) -> MediaItem? {
+        named[artist]?.first.map { songs[$0] }
+    }
+}
+
 @MainActor
 enum LocalArtistSectionsCache {
     static let store = Store<String, LocalArtistSections>(StorePolicy(
@@ -104,17 +177,14 @@ enum LocalArtistSectionsCache {
         "\(version)|\(search)|\(artist)"
     }
 
-    private static func snapshot(_ state: LibraryState) -> ([MediaItem], [LocalAlbum]) {
-        (LibraryListsMemo.shared.libraryTracks(state), state.albumIDs.compactMap { state.album($0) })
-    }
-
     static func now(artist: String, state: LibraryState) -> LocalArtistSections {
         let version = state.contentVersion
         let id = key(artist, version, "")
         if let hit = store.cached(id).value { return hit }
         let started = CFAbsoluteTimeGetCurrent()
-        let (songs, albums) = snapshot(state)
-        let built = LocalArtistSections.build(artist: artist, songs: songs, albums: albums, version: version)
+        let memo = LibraryListsMemo.shared
+        let built = LocalArtistSections.build(artist: artist, lookup: memo.artistLookup(state),
+                                              index: memo.artistIndex(state), version: version)
         store.put(built, for: id)
         log(built, started, cached: false)
         return built
@@ -128,9 +198,10 @@ enum LocalArtistSectionsCache {
             log(hit, started, cached: true)
             return hit
         }
-        let (songs, albums) = snapshot(state)
+        let lookup = LibraryListsMemo.shared.artistLookup(state)
+        let index = LibraryListsMemo.shared.artistIndex(state)
         let built = await Work.background {
-            LocalArtistSections.build(artist: artist, songs: songs, albums: albums, version: version)
+            LocalArtistSections.build(artist: artist, lookup: lookup, index: index, version: version)
         }
         store.put(built, for: id)
         log(built, started, cached: false)

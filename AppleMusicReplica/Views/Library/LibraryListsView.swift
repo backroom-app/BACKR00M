@@ -19,6 +19,8 @@ final class LibraryListsMemo {
     private let songLists = VersionedMemo<[String]>()
     private let artistRows = VersionedMemo<[ArtistRow]>()
     private let foldedRecent = VersionedMemo<[LocalAlbum]>()
+    private let artistLookups = VersionedMemo<LibraryArtistLookup>()
+    private let artistIndexes = VersionedMemo<ArtistSongIndex>()
     private let recentQueue = VersionedMemo<[MediaItem]>()
 
     private init() {}
@@ -49,14 +51,18 @@ final class LibraryListsMemo {
         }
     }
 
+    func artistLookup(_ state: LibraryState) -> LibraryArtistLookup {
+        artistLookups.value(version: state.contentVersion) { LibraryArtistLookup.make(state) }
+    }
+
+    func artistIndex(_ state: LibraryState) -> ArtistSongIndex {
+        artistIndexes.value(version: state.contentVersion) { artistLookup(state).matchIndex() }
+    }
+
     func artists(_ state: LibraryState) -> [ArtistRow] {
         artistRows.value(version: state.contentVersion) {
-            var counts: [String: Int] = [:]
-            for song in libraryTracks(state) {
-                counts[song.libraryArtist, default: 0] += 1
-            }
-            return counts
-                .map { ArtistRow(name: $0.key, count: $0.value) }
+            artistLookup(state).named
+                .map { ArtistRow(name: $0.key, count: $0.value.count) }
                 .sorted {
                     if $0.count != $1.count { return $0.count > $1.count }
                     return $0.name.localizedStandardCompare($1.name) == .orderedAscending

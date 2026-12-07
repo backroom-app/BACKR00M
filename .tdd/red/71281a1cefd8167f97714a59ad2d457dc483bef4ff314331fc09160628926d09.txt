@@ -1,0 +1,36 @@
+test: scripts/tests/artist-index.test.sh
+time: 2026-12-07T11:30:28Z
+head: c8f76e7daa4e07607d7d8ef834a375d10da5506c
+exit: 1
+failure:
+scripts/tests/artist-index/main.swift:38:36: error: cannot find type 'ArtistSongIndex' in scope
+36 | }
+37 | 
+38 | func indexed(_ tracks: [Track]) -> ArtistSongIndex {
+   |                                    `- error: cannot find type 'ArtistSongIndex' in scope
+39 |     ArtistSongIndex(tracks.map {
+40 |         ArtistSongIndex.Song(libraryArtist: $0.libraryArtist, artistName: $0.artistName, albumArtistName: $0.albumArtistName)
+
+scripts/tests/artist-index/main.swift:86:43: error: cannot infer key path type from context; consider explicitly specifying a root type
+84 |     var counts: [String: Int] = [:]
+85 |     for track in tracks { counts[track.libraryArtist, default: 0] += 1 }
+86 |     if counts != index.byArtist.mapValues(\.count) { check(false, "round \(round): artist counts differ") }
+   |                                           `- error: cannot infer key path type from context; consider explicitly specifying a root type
+87 | }
+88 | 
+
+scripts/tests/artist-index/main.swift:39:5: error: cannot find 'ArtistSongIndex' in scope
+37 | 
+38 | func indexed(_ tracks: [Track]) -> ArtistSongIndex {
+39 |     ArtistSongIndex(tracks.map {
+   |     `- error: cannot find 'ArtistSongIndex' in scope
+40 |         ArtistSongIndex.Song(libraryArtist: $0.libraryArtist, artistName: $0.artistName, albumArtistName: $0.albumArtistName)
+41 |     })
+
+scripts/tests/artist-index/main.swift:40:9: error: cannot find 'ArtistSongIndex' in scope
+38 | func indexed(_ tracks: [Track]) -> ArtistSongIndex {
+39 |     ArtistSongIndex(tracks.map {
+40 |         ArtistSongIndex.Song(libraryArtist: $0.libraryArtist, artistName: $0.artistName, albumArtistName: $0.albumArtistName)
+   |         `- error: cannot find 'ArtistSongIndex' in scope
+41 |     })
+42 | }
