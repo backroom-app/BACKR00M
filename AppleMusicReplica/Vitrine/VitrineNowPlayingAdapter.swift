@@ -28,7 +28,7 @@ final class VitrineNowPlayingAdapter: ObservableObject {
         let (c, l) = await (img, lyr)
         guard track.id == key else { return }
         cover = c
-        lines = Self.vitrineLines(from: l, durationMs: Int((track.duration ?? 0) * 1000))
+        lines = Self.vitrineLines(from: l, durationMs: Int((SongLength.usable(track.duration) ?? 0) * 1000))
         ready = true
     }
 
