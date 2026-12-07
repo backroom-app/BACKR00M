@@ -39,6 +39,11 @@ struct LibraryAlbumIndex: Sendable {
 
     func album(id: String) -> LocalAlbum? { byID[id] }
 
+    func versions(of album: LocalAlbum) -> [LocalAlbum] {
+        guard let ids = candidates.versions[album.id] else { return [byID[album.id] ?? album] }
+        return ids.compactMap { byID[$0] }
+    }
+
     private func others(_ list: [LocalAlbum]?, than id: String) -> [LocalAlbum] {
         Array((list ?? []).lazy.filter { $0.id != id }.prefix(Self.railLimit))
     }

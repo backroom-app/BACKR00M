@@ -125,6 +125,10 @@ final class MediaLibrary: ObservableObject {
     private(set) var albumIndex: LibraryAlbumIndex = .empty
     private(set) var albumsVersion = 0
     var albumIndexIsCurrent: Bool { albumIndex.version == albumsVersion }
+
+    func versions(of album: LocalAlbum) -> [LocalAlbum] {
+        albumIndexIsCurrent ? albumIndex.versions(of: album) : AlbumVersions.versions(of: album, in: albums)
+    }
     private var indexWaiters: [CheckedContinuation<Void, Never>] = []
 
     func indexed() async {
@@ -672,6 +676,7 @@ extension MediaLibrary {
     struct DuplicateCandidates: Sendable {
         let byTrack: [String: [VersionDuplicates.Entry]]
         let release: [String: Int]
+        let versions: [String: [String]]
 
         var allEntries: [VersionDuplicates.Entry] {
             var seen = Set<String>()
@@ -734,14 +739,16 @@ extension MediaLibrary {
             }
         }
         var release: [String: Int] = [:]
-        for (index, group) in AlbumVersions.groups(albums).enumerated() where group.count > 1 {
+        let groups = AlbumVersions.groups(albums)
+        for (index, group) in groups.enumerated() where group.count > 1 {
             for album in group { release[album.id] = index }
         }
         var byTrack: [String: [VersionDuplicates.Entry]] = [:]
         for group in VersionDuplicates.candidates(entries) {
             for entry in group { byTrack[entry.trackID] = group }
         }
-        return DuplicateCandidates(byTrack: byTrack, release: release)
+        return DuplicateCandidates(byTrack: byTrack, release: release,
+                                   versions: AlbumEditions.members(of: groups, id: \.id))
     }
 }
 

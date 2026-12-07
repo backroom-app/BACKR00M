@@ -136,6 +136,12 @@ enum LibraryScanner {
         var modifiedTimes: [String: TimeInterval] = [:]
         for url in urls { modifiedTimes[url.path] = modificationDate(of: url) }
         let plan = planScan(urls: urls, modifiedTimes: modifiedTimes, oldEntries: oldEntries)
+        let rewritten = SoundMatchLimits.rewritten(plan.toParse.map(\.path), now: modifiedTimes) {
+            oldEntries[$0]?.modified
+        }
+        if !rewritten.isEmpty {
+            await SameRecording.filesReplaced(rewritten.map { DatabaseStore.localID(URL(fileURLWithPath: $0)) })
+        }
 
         var changed = false
         var byPath: [String: DatabaseStore.StoredEntry] = oldEntries

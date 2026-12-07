@@ -1,0 +1,12 @@
+test: scripts/tests/sound-match-limits.test.sh
+time: 2026-12-07T12:28:39Z
+head: ade89ba2c898bbeaebbdc158c2e0f43411f16c04
+exit: 1
+failure:
+FAIL a song file changed outside the app keeps its old sound verdicts for good
+FAIL a pair given up after failed tries is saved as different for good and never tried again
+FAIL a pair given up after failed tries is not known as different, so every screen asks again
+FAIL the sound match limits test does not build:
+scripts/tests/sound-match-limits/main.swift:45:25: error: type 'SoundMatchLimits' has no member 'rewritten'
+   |                         `- error: type 'SoundMatchLimits' has no member 'rewritten'
+scripts/tests/sound-match-limits/main.swift:47:1: error: type 'Any' cannot conform to 'Equatable' [#ProtocolTypeNonConformance]
