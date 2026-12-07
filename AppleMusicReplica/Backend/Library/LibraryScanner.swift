@@ -11,6 +11,8 @@ enum LibraryScanner {
 
     static let lyricExtensions: Set<String> = ["lrc", "ttml"]
     static let imageExtensions: Set<String> = ["jpg", "jpeg", "png"]
+    private static let zipMaxTotalBytes: Int64 = 8_000_000_000
+    private static let zipFreeReserve: Int64 = 1_000_000_000
 
     static func isNumericGenreCode(_ value: String) -> Bool {
         value.allSatisfy { $0.isNumber || $0 == "(" || $0 == ")" }
@@ -619,6 +621,9 @@ enum LibraryScanner {
         } catch {
             throw ImportError.unreadable(zipURL.lastPathComponent)
         }
+        let unpacked = entries.reduce(Int64(0)) { $0 + Int64($1.size) }
+        let room = min(zipMaxTotalBytes, DiskSpace.free().map { $0 - zipFreeReserve } ?? zipMaxTotalBytes)
+        guard unpacked <= room else { throw ImportError.unreadable(zipURL.lastPathComponent) }
         let fm = FileManager.default
         try fm.createDirectory(at: destinationFolder, withIntermediateDirectories: true)
 
@@ -629,9 +634,9 @@ enum LibraryScanner {
             try? fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
             if entry.method == ZIPDirectory.storedMethod {
-                let slice = data.subdata(in: entry.data)
-                if writeImported(slice, to: outURL), isAudio { extractedAudioCount += 1 }
-            } else if entry.method == ZIPDirectory.deflateMethod && entry.size > 0 && entry.size <= 250_000_000 {
+                guard writeImported(data.subdata(in: entry.data), to: outURL) else { throw ImportError.copyFailed }
+                if isAudio { extractedAudioCount += 1 }
+            } else if entry.method == ZIPDirectory.deflateMethod {
                 var outBuffer = [UInt8](repeating: 0, count: entry.size)
                 let decodedSize = data[entry.data].withUnsafeBytes { src -> Int in
                     guard let base = src.bindMemory(to: UInt8.self).baseAddress else { return 0 }
@@ -644,9 +649,9 @@ enum LibraryScanner {
                         COMPRESSION_ZLIB
                     )
                 }
-                if decodedSize == entry.size, writeImported(Data(outBuffer), to: outURL), isAudio {
-                    extractedAudioCount += 1
-                }
+                guard decodedSize == entry.size else { continue }
+                guard writeImported(Data(outBuffer), to: outURL) else { throw ImportError.copyFailed }
+                if isAudio { extractedAudioCount += 1 }
             }
         }
         return extractedAudioCount
