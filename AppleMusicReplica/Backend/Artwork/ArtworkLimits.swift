@@ -29,6 +29,7 @@ enum ArtworkLimits {
 
     static let motionPieces = 64
     static let motionSeconds: Double = 60
+    static let motionCacheBytes = 200_000_000
 
     static func isMotionLength(seconds: Double) -> Bool {
         seconds.isFinite && seconds > 0 && seconds <= motionSeconds

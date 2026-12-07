@@ -342,10 +342,9 @@ final class AnimatedArtworkService {
             return cached
         }
 
-        pruneCache(in: folder)
-
+        guard let movie = await movieData(remote, aspect: aspect).data,
+              FolderTrim.makeRoom(for: movie.count, in: folder, limit: ArtworkLimits.motionCacheBytes) else { return nil }
         let scratch = folder.appendingPathComponent("scratch_\(UUID().uuidString).mp4")
-        guard let movie = await movieData(remote, aspect: aspect).data else { return nil }
         do {
             try movie.write(to: scratch, options: .atomic)
         } catch {
@@ -356,19 +355,19 @@ final class AnimatedArtworkService {
             return nil
         }
 
+        let saved: URL?
         switch await crop(scratch, aspect: aspect, output: final) {
         case .cropped(let cropped):
-            try? FileManager.default.removeItem(at: scratch)
-            return cropped
+            saved = cropped
         case .failed:
-            try? FileManager.default.removeItem(at: scratch)
-            return nil
+            saved = nil
         case .notNeeded:
-            if (try? FileManager.default.moveItem(at: scratch, to: final)) == nil {
-                try? FileManager.default.removeItem(at: scratch)
-            }
-            return FileManager.default.fileExists(atPath: final.path) ? final : nil
+            _ = try? FileManager.default.moveItem(at: scratch, to: final)
+            saved = FileManager.default.fileExists(atPath: final.path) ? final : nil
         }
+        try? FileManager.default.removeItem(at: scratch)
+        pruneCache(in: folder)
+        return saved
     }
 
     nonisolated private static func movieData(_ remote: URL, aspect: CGFloat) async -> ArtworkLimits.Outcome {
@@ -510,6 +509,7 @@ final class AnimatedArtworkService {
         }
         session.videoComposition = composition
         session.timeRange = CMTimeRange(start: .zero, duration: length)
+        session.fileLengthLimit = Int64(ArtworkLimits.motionBytes)
         session.shouldOptimizeForNetworkUse = false
         let staged = output.deletingLastPathComponent().appendingPathComponent("crop_\(UUID().uuidString).mp4")
         do {
@@ -525,6 +525,6 @@ final class AnimatedArtworkService {
     }
 
     nonisolated private static func pruneCache(in folder: URL) {
-        FolderTrim.trim(folder, limit: 200_000_000)
+        FolderTrim.trim(folder, limit: ArtworkLimits.motionCacheBytes)
     }
 }
