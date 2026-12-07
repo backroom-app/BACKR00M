@@ -114,11 +114,13 @@ each_device_steps() {
     days aligned aligned-paid aligned-launch 5
     days alignedm aligned-paid aligned-minutes 5
     days restore aligned-paid restore-day 5
-    steps stepped wait-paid step-session
   else
     steps aligned aligned-paid aligned-launch
   fi
   steps slow wait-paid slow-reply
+  steps stepped wait-paid step-online
+  steps steppedoff wait-paid step-offline
+  steps back wait-paid back-online
   steps ahead free-ahead
   steps heal restart-paid heal
   steps second restart-paid restart-same-second
