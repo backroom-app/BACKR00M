@@ -138,14 +138,22 @@ final class AppleSearchSuggestions {
         return String(url[..<slash]) + "/1400x1400bb.jpg"
     }
 
+    private nonisolated static let notesMarker = #"data-testid="truncate-text""#
+
     nonisolated static func pageNotes(in html: String) -> String? {
-        guard let regex = try? NSRegularExpression(
-                pattern: #"<p[^>]*data-testid="truncate-text"[^>]*>(.*?)</p>"#,
-                options: [.dotMatchesLineSeparators]),
-              let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
-              let range = Range(match.range(at: 1), in: html) else { return nil }
-        let text = notesMarkdown(String(html[range]))
-        return text.isEmpty ? nil : text
+        var from = html.startIndex
+        while let marker = html.range(of: notesMarker, range: from..<html.endIndex) {
+            let before = html[from..<marker.lowerBound]
+            from = marker.upperBound
+            let tagStart = before.lastIndex(of: ">").map { before.index(after: $0) } ?? before.startIndex
+            guard before[tagStart...].contains("<p") else { continue }
+            guard let tagEnd = html[marker.upperBound...].firstIndex(of: ">") else { return nil }
+            let body = html.index(after: tagEnd)
+            guard let close = html.range(of: "</p>", range: body..<html.endIndex) else { return nil }
+            let text = notesMarkdown(String(html[body..<close.lowerBound]))
+            return text.isEmpty ? nil : text
+        }
+        return nil
     }
 
     func albumFacts(forTrackID trackID: String) async -> AlbumFacts? {
@@ -236,7 +244,7 @@ final class AppleSearchSuggestions {
             .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
             .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
         return HTMLText.decodingEntities(marked)
-            .replacingOccurrences(of: #"([\\*_\[\]`])"#, with: #"\\$1"#, options: .regularExpression)
+            .replacingOccurrences(of: #"([\\*_\[\]`<])"#, with: #"\\$1"#, options: .regularExpression)
             .replacingOccurrences(of: italicMark, with: "*")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
