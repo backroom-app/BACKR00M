@@ -218,7 +218,7 @@ final class ModuleRegistry: ObservableObject {
             return
         }
         func url(_ key: String) -> URL? {
-            engine.text(moduleID: module.moduleID, key: key).flatMap(URL.init(string:))
+            engine.text(moduleID: module.moduleID, key: key).flatMap(ModuleEngine.webURL)
         }
         TrackerAPI.shared = TrackerAPI(configuration: .init(
             trackerBaseURL: url("trackerBaseURL"),
@@ -230,7 +230,7 @@ final class ModuleRegistry: ObservableObject {
 
     private func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
         let resolved = try? await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
-        return (resolved as? String).flatMap(URL.init(string:))
+        return (resolved as? String).flatMap(ModuleEngine.webURL)
     }
 
     func webPage(_ path: String) async -> String? {
