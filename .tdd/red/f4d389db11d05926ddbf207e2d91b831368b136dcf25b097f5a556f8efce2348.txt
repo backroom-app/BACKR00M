@@ -1,13 +1,13 @@
 test: scripts/tests/supabase-rules.test.sh
-time: 2026-12-07T02:02:29Z
-head: c51c2534de3afdb73ea3475a1286d2064667218b
+time: 2026-12-07T02:26:13Z
+head: bdd882ea02218538be8cb3a2c6038aa639033126
 exit: 1
 failure:
 pass create_tab.sql
 pass limits.sql
 pass payments.sql
-pass social_friends_listening.sql
-FAIL social_messages.sql:
-psql:/home/user/BACKR00M/supabase/tests/social_messages.sql:178: ERROR:  FAIL: one friend put more than 100 reactions a day in someone's Inbox
-CONTEXT:  PL/pgSQL function inline_code_block line 170 at RAISE
+FAIL social_friends_listening.sql:
+psql:/home/user/BACKR00M/supabase/tests/social_friends_listening.sql:239: ERROR:  FAIL: the friend check can be called by name from the app
+CONTEXT:  PL/pgSQL function inline_code_block line 190 at RAISE
+pass social_messages.sql
 pass social_weekly_recap.sql

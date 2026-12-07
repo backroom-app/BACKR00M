@@ -13,9 +13,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Security audit (Dec 7, same branch; docs/HANDOFF-2026-12-07-security-audit.md)
 - [ ] Compile on the Mac first (same as the bug sweep: nothing was built for iOS). About 60 fix commits touch sign-in, Social, Keychain, modules, import, search, artwork and downloads.
-- [ ] (?) Eleven more Supabase migrations (20261207120000 to 20261207121000), four Edge Functions (sign-upload, delete-account, stripe-webhook, sign-play) and the weekly-recap Worker were tested locally only. Apply after the five Dec 6 migrations, only with the owner's OK.
+- [ ] (?) Twelve more Supabase migrations (20261207120000 to 20261207121100), four Edge Functions (sign-upload, delete-account, stripe-webhook, sign-play) and the weekly-recap Worker were tested locally only. Apply after the five Dec 6 migrations, only with the owner's OK.
 - [ ] (?) Stripe dashboard: add checkout.session.async_payment_succeeded to the webhook's events.
-- [ ] (?) Supabase settings: "Confirm email" on (anyone can now pre-register someone else's address with a password and later share that account); check the redirect allowlist; keep social_private out of the exposed schemas; plan email links with PKCE (tokens now arrive in the backroom:// link).
+- [ ] (?) Supabase settings: "Confirm email" on (anyone can now pre-register someone else's address with a password and later share that account); check the redirect allowlist; keep social_private out of the exposed schemas (signed-in users can no longer call its helpers by name either way); plan email links with PKCE (tokens now arrive in the backroom:// link).
 - [ ] (?) Supabase MCP in .mcp.json can write and deploy on the live project while agents read rows any user writes: make it read-only except when applying migrations?
 - [ ] (?) When reactions go to the server, the "no" stamp needs a value in the server's reaction list (20261207120300); the seven emoji stamps are there.
 - [ ] (?) Share links: sign-play gives a one-hour play address and never checks allow_download. Shorter address for no-download links?

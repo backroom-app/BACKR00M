@@ -29,7 +29,7 @@ The full report is in `docs/security-audit-2026-12-07/` (REPORT.md, FINDINGS-DET
 
 ### Database (new migrations, local only)
 
-The 11 migrations `20261207120000` to `20261207121000`, on top of the five Dec 6 ones:
+The 12 migrations `20261207120000` to `20261207121100`, on top of the five Dec 6 ones:
 
 - **Abuse limits.** They count only the caller's own rows. Before, inserting a row for someone else revealed their count.
 - **Plays daily cap.** It counts by when a play was saved, not by the `played_at` the app sends.
@@ -42,6 +42,7 @@ The 11 migrations `20261207120000` to `20261207121000`, on top of the five Dec 6
 - **Friend requests.** Cancelled requests still count toward the daily 100.
 - **Ghost mode.** Turning it on deletes the shared song on the server.
 - **Reactions.** One friend can send at most 100 a day to the same person.
+- **Helper checks.** Signed-in users can no longer call the `social_private` helpers (friend, block, ghost checks) by name; the row rules still use them. The old test checked the helpers' former `public` name, so it could never fail.
 
 The rules tests now run on a throwaway local Postgres in the gate (`scripts/supabase-rules.sh`; skipped when the machine has no Postgres).
 
@@ -111,7 +112,7 @@ The rules tests now run on a throwaway local Postgres in the gate (`scripts/supa
 These need a setting, a decision or the live backend, so the session did not do them:
 
 1. **Apply the backend changes**, after the Mac gate passes:
-   - the 16 migrations from `20261206220100` on, in order;
+   - the 17 migrations from `20261206220100` on, in order;
    - deploy `sign-upload`, `delete-account`, `stripe-webhook` and `sign-play`;
    - redeploy the weekly-recap Worker.
 2. **Stripe dashboard.** Add `checkout.session.async_payment_succeeded` to the webhook's events.
@@ -119,7 +120,7 @@ These need a setting, a decision or the live backend, so the session did not do 
    - Turn on "Confirm email" (already in TODO).
    - Check the redirect allowlist.
    - Plan the switch of email links to PKCE: today the tokens arrive in the `backroom://` link, and any app that claims the scheme could read them.
-4. **Exposed schemas.** Check that `social_private` is not in the API's exposed schemas. Its helpers take any user id and answer yes or no.
+4. **Exposed schemas.** `social_private` should stay out of the API's exposed schemas. Its helpers take any user id and answer yes or no, but signed-in users no longer have USAGE on the schema (migration `20261207121100`), so they cannot call them by name even if it were exposed; the row rules still use them.
 5. **Supabase MCP.** `.mcp.json` gives every agent session write and deploy rights on the live project while agents read rows any user can write (reports, messages). Add `read_only=true` to its address and switch it off only to apply migrations, or put an ask rule on its write tools.
 6. **Git history.** It still holds the mitmproxy CA private key and a Spotify login reply. The owner chose to keep history (Nov 30). Remove the proxy certificate from the phone and Mac, and change the Spotify password; both are already in TODO. Purge history before the repo is ever shared.
 7. **Reactions.** The app does not send reactions to the server yet. When it does, the "no" stamp needs a value in the server's reaction list (migration `20261207120300`); the seven emoji stamps are already there.

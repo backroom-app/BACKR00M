@@ -185,6 +185,21 @@ begin
     raise exception 'FAIL: the friend check is still callable from the app';
   exception when undefined_function or insufficient_privilege then null;
   end;
+  begin
+    perform social_private.are_friends(a, b);
+    raise exception 'FAIL: the friend check can be called by name from the app';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform social_private.is_blocked(a, b);
+    raise exception 'FAIL: the block check can be called by name from the app';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform social_private.is_ghost(a);
+    raise exception 'FAIL: the ghost check can be called by name from the app';
+  exception when insufficient_privilege then null;
+  end;
   execute 'reset role';
   passed := array_append(passed, 'helper checks are not callable from the app'::text);
 
