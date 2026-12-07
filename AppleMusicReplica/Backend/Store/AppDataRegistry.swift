@@ -23,15 +23,15 @@ final class AppDataRegistry: Sendable {
     enum Kind { case deleted, modified }
     struct Change { let name: String; let kind: Kind }
 
-    private struct Stamp {
+    private struct FileSeen {
         let size: Int
         let modified: Date
 
-        static func of(_ url: URL) -> Stamp? {
+        static func of(_ url: URL) -> FileSeen? {
             guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
                   let size = (attributes[.size] as? NSNumber)?.intValue,
                   let modified = attributes[.modificationDate] as? Date else { return nil }
-            return Stamp(size: size, modified: modified)
+            return FileSeen(size: size, modified: modified)
         }
     }
 
@@ -41,19 +41,19 @@ final class AppDataRegistry: Sendable {
         var size: Int?
         var modified: Date?
 
-        init(sha256: String, previous: String? = nil, stamp: Stamp? = nil) {
+        init(sha256: String, previous: String? = nil, stamp: FileSeen? = nil) {
             self.sha256 = sha256
             self.previous = previous
             size = stamp?.size
             modified = stamp?.modified
         }
 
-        func matches(_ stamp: Stamp) -> Bool {
+        func matches(_ stamp: FileSeen) -> Bool {
             guard let size, let modified else { return false }
             return size == stamp.size && abs(modified.timeIntervalSince(stamp.modified)) < 0.000_001
         }
 
-        mutating func stamp(_ stamp: Stamp) {
+        mutating func stamp(_ stamp: FileSeen) {
             size = stamp.size
             modified = stamp.modified
         }
@@ -114,7 +114,7 @@ final class AppDataRegistry: Sendable {
     }
 
     private func record(_ name: String, _ data: Data, in m: inout [String: Entry]) {
-        m[name] = Entry(sha256: Self.digest(data), stamp: Stamp.of(fileURL(name)))
+        m[name] = Entry(sha256: Self.digest(data), stamp: FileSeen.of(fileURL(name)))
         guard Self.isReadable(data) else { return }
         keepBackup(name, data)
     }
@@ -139,7 +139,7 @@ final class AppDataRegistry: Sendable {
         var found: [Change] = []
         var restamped = false
         for (name, entry) in m {
-            let stamp = Stamp.of(fileURL(name))
+            let stamp = FileSeen.of(fileURL(name))
             if let stamp, entry.matches(stamp) { continue }
             guard let data = try? Data(contentsOf: fileURL(name)) else {
                 found.append(Change(name: name, kind: .deleted))
@@ -173,7 +173,7 @@ final class AppDataRegistry: Sendable {
         saveManifest(m)
         try data.write(to: fileURL(name), options: .atomic)
         keepBackup(name, data)
-        guard let stamp = Stamp.of(fileURL(name)) else { return }
+        guard let stamp = FileSeen.of(fileURL(name)) else { return }
         m[name]?.stamp(stamp)
         saveManifest(m)
     }
@@ -264,7 +264,7 @@ final class AppDataRegistry: Sendable {
             if let data = try? Data(contentsOf: backupURL(name)) {
                 do {
                     try data.write(to: fileURL(name), options: .atomic)
-                    m[name] = Entry(sha256: Self.digest(data), stamp: Stamp.of(fileURL(name)))
+                    m[name] = Entry(sha256: Self.digest(data), stamp: FileSeen.of(fileURL(name)))
                     restored = true
                 } catch {
                     SavedFiles.report("data undo failed \(name)", "\(name) could not be put back: \(error.localizedDescription)")
