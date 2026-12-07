@@ -1,0 +1,7 @@
+test: scripts/tests/album-notes-text.test.sh
+time: 2026-12-07T02:03:22Z
+head: e3a732eccaedb6f6dd39516e5c5534b59dd2adfe
+exit: 1
+failure:
+FAIL reading album notes from many unclosed marked paragraphs takes more than 5 seconds
+FAIL an angle-bracket address in album notes stays a tappable link: Out now. <backroom://auth-callback#access\_token=x> and <https://evil.example>
