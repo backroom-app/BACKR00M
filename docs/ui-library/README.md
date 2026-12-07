@@ -28,17 +28,23 @@ Round 1 drew "Today" from Apple Music instead of this app, so it offered things 
 | Page switching | Segmented, but sliding titles also work: depends on the place | Structure pick + note. Page header: "Chips > dots but it depends" |
 | Album actions | Keep the app's button carousel | Pin on A: "We have carousel for these buttons though"; B and C deleted |
 | Download state | Keep Today | All three deleted |
-| Sheet | Keep Today | B and C deleted. Question on A: does Import audio need a second press? |
-| Section header | Keep the chevron on the title | Pin on B: "Don't we have a arrow to open it"; C deleted |
+| Sheet | Keep Today | B and C deleted. Answered: there is no Import audio sheet; one tap opens the Files picker (LibraryView.swift:291) |
+| Section header | Keep Today: title on the left, gray "See All ›" on the right (LibraryHome.swift:3); the title opens nothing | Pin on B: "Don't we have a arrow to open it"; C deleted |
 | Empty state | Today's text plus an Import audio button below it, no icon | Pin on A; B and C deleted |
-| Settings home | Keep Today (search + groups) and add an account card on top; no quick switches | Pins on B ("This is how it's rn") and C |
+| Settings home | Keep Today's rows (no search field in the app) and add an account card on top; no quick switches | Pins on B ("This is how it's rn") and C |
 | Setting rows | On/off settings are a switch on the row (no menu); a page only where a setting has several parts | Pin on C |
 | Album and playlist tiles | No play button on tiles in album or playlist lists. A pinned item plays on the first tap and opens on the second | Pin on album tile C |
 | Song rows | Depends on the place. Playlists get the full-detail row; album art only in playlists | Pins on song rows A, B, C |
 | Album page | Keep Today; when scrolled down, the header becomes the side header (small art beside the title), and the regular/deluxe swipe is off while scrolled down | Pin on B; C deleted |
 | Artist page | Tabs, but different tabs from round 1's. Idea: a year index on the right edge to jump through eras (like App Library) | Pins on B and C |
 | Stats overview | A button in the top bar opens a graph view (not always on screen) | Pin on B; C deleted |
-| Library home Today pill | A see-through pill over art "isn't readable": floating pills over busy content need a readable background | Pin on Library home A |
+| Library home Today pill | Floating buttons stay solid: the star circle and Import audio pill already are (UniversalButton.swift:7); round 1 drew the pill see-through by mistake | Pin on Library home A |
+
+## Round 2 (round-2.html, published as the UI Library link, Dec 7)
+Owner (Dec 7): "Only artifacts for me to review nothing in the actual code". No app code changes from this work.
+Every Today comes from the code (two read-only code reads, Dec 7). Picks shown built next to Today: Library shelves, playlist full-detail rows, Settings account card, empty Library Import audio button.
+Open questions: album page scrolled down (side header, version swipe only at the top), pinned first tap plays (how the playing pin shows), Stats graph button, Stats page switcher (top or bottom, the Search switcher look), Library artist page (tabs or one timeline, both with a year index), Search cards before typing (keyboard up or down), menus (row of 4 icons or row of 3 with names, one album menu everywhere).
+Notes are in the artifact database under page `round2`.
 
 ## Found in the code (Dec 7)
 173 hand-set font sizes (~25 values) and ~15 corner radii outside the shared pieces. After the picks: a small set of type and radius tokens, and a gate rule against raw sizes.
