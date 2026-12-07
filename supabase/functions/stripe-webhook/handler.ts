@@ -1,5 +1,7 @@
 import { json } from "../_shared/r2.ts";
-import { sale, signatureValid, type StripeEvent } from "./events.ts";
+import { readCapped, sale, signatureMatches, signatureParts, type StripeEvent } from "./events.ts";
+
+export const MAX_BODY = 1024 * 1024;
 
 export type DbError = { code?: string; message?: string };
 
@@ -22,19 +24,19 @@ export type WebhookDeps = {
 export async function handle(req: Request, deps: WebhookDeps): Promise<Response> {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
-  const raw = await req.text();
   const secret = deps.secret;
   if (!secret) {
     console.error("missing secret STRIPE_WEBHOOK_SECRET");
     return json({ error: "bad signature" }, 400);
   }
-  const header = req.headers.get("stripe-signature");
-  if (!header || !(await signatureValid(raw, header, secret, deps.nowSeconds))) {
-    return json({ error: "bad signature" }, 400);
-  }
+  const signed = signatureParts(req.headers.get("stripe-signature"), deps.nowSeconds);
+  if (!signed) return json({ error: "bad signature" }, 400);
+  const body = await readCapped(req, MAX_BODY);
+  if (!body) return json({ error: "too large" }, 413);
+  if (!(await signatureMatches(body, signed, secret))) return json({ error: "bad signature" }, 400);
 
   let event: StripeEvent;
-  try { event = JSON.parse(raw); } catch { return json({ error: "bad JSON" }, 400); }
+  try { event = JSON.parse(new TextDecoder().decode(body)); } catch { return json({ error: "bad JSON" }, 400); }
 
   const result = sale(event);
   if (result === "ignored") return json({ ok: true, ignored: true });

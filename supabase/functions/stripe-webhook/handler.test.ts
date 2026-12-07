@@ -99,3 +99,47 @@ Deno.test("unsigned, wrongly signed, stale and ignored events record nothing", a
   equal(await answer(await handle(await signed(lifetime), deps({ secret: null }).d)), [400, { error: "bad signature" }], "no secret");
   equal(calls, [], "nothing recorded");
 });
+
+Deno.test("an unsigned or stale call is refused before its body is read", async () => {
+  const { d, calls } = deps();
+  const unsigned = post(lifetime);
+  equal(await answer(await handle(unsigned, d)), [400, { error: "bad signature" }], "no header");
+  equal(unsigned.bodyUsed, false, "unsigned body left unread");
+  const odd = post(lifetime, { "stripe-signature": "v1=abc" });
+  equal(await answer(await handle(odd, d)), [400, { error: "bad signature" }], "no time");
+  equal(odd.bodyUsed, false, "body without a time left unread");
+  const stale = await signed(lifetime, now - 301);
+  equal(await answer(await handle(stale, d)), [400, { error: "bad signature" }], "stale");
+  equal(stale.bodyUsed, false, "stale body left unread");
+  const noSecret = await signed(lifetime);
+  equal(await answer(await handle(noSecret, deps({ secret: null }).d)), [400, { error: "bad signature" }], "no secret");
+  equal(noSecret.bodyUsed, false, "body left unread without a secret");
+  equal(calls, [], "nothing recorded");
+});
+
+Deno.test("a body over the limit is refused without reading all of it", async () => {
+  const { d, calls } = deps();
+  const header = { "stripe-signature": `t=${now},v1=${"0".repeat(64)}` };
+  const declared = post("{}", { ...header, "content-length": String(8 * 1024 * 1024) });
+  equal((await handle(declared, d)).status, 413, "announced too big");
+  equal(declared.bodyUsed, false, "announced body left unread");
+  let pulled = 0;
+  const piece = new Uint8Array(64 * 1024);
+  const endless = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulled++;
+      if (pulled > 1000) controller.close();
+      else controller.enqueue(piece);
+    },
+  });
+  equal((await handle(post(endless, header), d)).status, 413, "streamed too big");
+  equal(pulled < 40, true, `stopped reading after ${pulled} pieces`);
+  equal(calls, [], "nothing recorded");
+});
+
+Deno.test("the signature is checked over the bytes as sent", async () => {
+  const { d } = deps();
+  const body = new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]);
+  const req = post(body, { "stripe-signature": await sign(body, now) });
+  equal(await answer(await handle(req, d)), [400, { error: "bad JSON" }], "signed bytes that are not text pass the signature");
+});
