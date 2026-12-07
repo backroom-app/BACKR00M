@@ -253,6 +253,7 @@ struct RadioView: View {
     }
 
     private func refreshSummary() async {
+        await history.loaded()
         if talliedWindow == window {
             try? await Task.sleep(nanoseconds: 600_000_000)
             guard !Task.isCancelled else { return }
