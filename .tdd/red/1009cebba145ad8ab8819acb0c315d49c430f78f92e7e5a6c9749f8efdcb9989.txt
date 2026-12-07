@@ -1,0 +1,16 @@
+test: scripts/tests/one-keychain.test.sh
+time: 2026-12-07T03:14:13Z
+head: 3f7e25c72089a1016157bcc276578bd59a358909
+exit: 1
+failure:
+FAIL the one Keychain and sealing path was flagged:
+zsh: can't open input file: scripts/one-keychain.sh
+FAIL the guard missed TokenVault.swift
+FAIL the guard missed TokenRead.swift
+FAIL the guard missed SignIn.swift
+FAIL the guard missed Seal.swift
+FAIL the guard missed KeychainStoreCopy.swift
+FAIL a baselined site was flagged:
+zsh: can't open input file: scripts/one-keychain.sh
+FAIL the app has Keychain or sealing calls outside KeychainStore:
+zsh: can't open input file: scripts/one-keychain.sh
