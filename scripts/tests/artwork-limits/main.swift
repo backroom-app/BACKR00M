@@ -5,33 +5,18 @@ var failed = false
     if actual != expected { print("FAIL \(what): got \(actual), expected \(expected)"); failed = true }
 }
 
-final class Pulls: @unchecked Sendable {
-    var count = 0
-}
-
-struct CountedBytes: AsyncSequence, Sendable {
-    typealias Element = UInt8
-    let total: Int
-    let pulls: Pulls
-
-    struct AsyncIterator: AsyncIteratorProtocol {
-        let total: Int
-        let pulls: Pulls
-
-        mutating func next() async -> UInt8? {
-            if pulls.count >= total { return nil }
-            pulls.count += 1
-            return UInt8(truncatingIfNeeded: pulls.count)
+func intake(_ chunks: [Int], limit: Int, status: Int? = 200, expected: Int64 = -1,
+            failed: Bool = false) -> (data: Data?, taken: Int, offered: Int) {
+    var intake = ArtworkLimits.Intake(limit: limit)
+    var taken = 0, offered = 0
+    if intake.start(status: status, expected: expected) {
+        for size in chunks {
+            offered += 1
+            guard intake.add(Data(repeating: UInt8(truncatingIfNeeded: offered), count: size)) else { break }
+            taken += 1
         }
     }
-
-    func makeAsyncIterator() -> AsyncIterator { AsyncIterator(total: total, pulls: pulls) }
-}
-
-func collected(_ total: Int, limit: Int, expected: Int64 = -1) async -> (data: Data?, pulled: Int) {
-    let pulls = Pulls()
-    let data = try? await ArtworkLimits.collect(CountedBytes(total: total, pulls: pulls), limit: limit, expected: expected)
-    return (data ?? nil, pulls.count)
+    return (intake.finish(failed: failed), taken, offered)
 }
 
 let mb = 1024 * 1024
@@ -86,19 +71,47 @@ expect(ArtworkLimits.isWebAddress(URL(string: "ftp://example.com/cover.png")), f
 expect(ArtworkLimits.isWebAddress(URL(string: "https:///cover.png")), false, "an address with no host is not fetched")
 expect(ArtworkLimits.isWebAddress(nil), false, "no address is not fetched")
 
-let small = await collected(5, limit: 10)
-expect(small.data, Data([1, 2, 3, 4, 5]), "a short answer is read whole")
-let exact = await collected(10, limit: 10)
-expect(exact.data?.count, 10, "an answer of exactly the limit is read whole")
-let over = await collected(11, limit: 10)
+let short = intake([3, 2], limit: 10)
+expect(short.data, Data([1, 1, 1, 2, 2]), "a short answer in two pieces is read whole, in order")
+expect(intake([5, 5], limit: 10).data?.count, 10, "an answer of exactly the limit is read whole")
+let over = intake([5, 6, 1], limit: 10)
 expect(over.data == nil, true, "an answer one byte over the limit is dropped")
-let long = await collected(1_000_000, limit: 1000)
+expect(over.offered, 2, "reading stops at the piece that passes the limit")
+let long = intake(Array(repeating: 16_384, count: 1000), limit: 65_536)
 expect(long.data == nil, true, "an answer far over the limit is dropped")
-expect(long.pulled <= 1001, true, "an answer far over the limit stops being read just past the limit")
-let announced = await collected(1_000_000, limit: 1000, expected: 2000)
+expect(long.offered, 5, "an answer far over the limit stops being read at the first piece past the limit")
+let announced = intake([500, 500], limit: 1000, expected: 2000)
 expect(announced.data == nil, true, "an answer announcing more than the limit is dropped")
-expect(announced.pulled, 0, "an answer announcing more than the limit is not read at all")
-let empty = await collected(0, limit: 10)
-expect(empty.data, Data(), "an empty answer reads as empty")
+expect(announced.offered, 0, "an answer announcing more than the limit is not read at all")
+expect(intake([400, 400], limit: 1000).data?.count, 800, "an answer of unknown length is read up to the limit")
+let unknownOver = intake([400, 400, 400, 400], limit: 1000)
+expect(unknownOver.data == nil, true, "an answer of unknown length past the limit is dropped")
+expect(unknownOver.offered, 3, "an answer of unknown length stops being read at the limit")
+let lyingShort = intake([600, 600, 600], limit: 1000, expected: 10)
+expect(lyingShort.data == nil, true, "an answer that announces 10 bytes and sends more than the limit is dropped")
+expect(lyingShort.offered, 2, "an answer lying about its length stops being read at the limit")
+expect(intake([5], limit: 1000, expected: 1000).data?.count, 5, "an answer shorter than it announced keeps what came")
+expect(intake([7], limit: 1000, expected: 0).data?.count, 7, "an answer announcing no length keeps what came, up to the limit")
+expect(intake([], limit: 10).data, Data(), "an empty answer reads as empty")
+expect(intake([0, 3, 0], limit: 3).data?.count, 3, "empty pieces are fine")
+let notFound = intake([10], limit: 1000, status: 404)
+expect(notFound.data == nil, true, "a 404 page is dropped")
+expect(notFound.offered, 0, "a 404 page is not read")
+expect(intake([10], limit: 1000, status: 500).data == nil, true, "a 500 page is dropped")
+expect(intake([10], limit: 1000, status: 304).data == nil, true, "a 304 answer is dropped")
+expect(intake([10], limit: 1000, status: nil).data == nil, true, "an answer that is not HTTP is dropped")
+expect(intake([10, 10], limit: 1000, failed: true).data == nil, true, "an answer cut off by a network error is dropped")
+expect(intake([1], limit: -1).data == nil, true, "a negative limit takes nothing")
+var early = ArtworkLimits.Intake(limit: 100)
+expect(early.add(Data([1])), false, "a piece before the answer is refused")
+expect(early.finish(failed: false) == nil, true, "a download that never got an answer gives nothing")
+var stopped = ArtworkLimits.Intake(limit: 4)
+_ = stopped.start(status: 200, expected: -1)
+_ = stopped.add(Data([1, 2, 3, 4, 5]))
+expect(stopped.add(Data([1])), false, "a piece after the limit was passed is refused")
+expect(stopped.finish(failed: false) == nil, true, "a download stopped at the limit gives nothing, even when the server closes cleanly")
+var twice = ArtworkLimits.Intake(limit: 100)
+_ = twice.start(status: 200, expected: -1)
+expect(twice.start(status: 200, expected: -1), false, "a second answer on one request is refused")
 
 exit(failed ? 1 : 0)
