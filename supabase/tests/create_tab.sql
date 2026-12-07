@@ -6,6 +6,7 @@ declare
   w uuid := gen_random_uuid();
   wd uuid;
   ok boolean;
+  sl uuid;
   dr uuid;
   n int;
   passed text[] := '{}';
@@ -70,6 +71,28 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
   passed := array_append(passed, 'account deletion waits out fresh upload links and no upload starts once it begins'::text);
+
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin
+    truncate public.social_settings;
+    raise exception 'FAIL: a signed-in user could empty a whole table';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.share_links (drop_id, token) values (dr, 'aaaa');
+    raise exception 'FAIL: a share link took a token the app chose';
+  exception when insufficient_privilege then null;
+  end;
+  insert into public.share_links (drop_id) values (dr) returning id into sl;
+  begin
+    update public.share_links set drop_id = gen_random_uuid() where id = sl;
+    raise exception 'FAIL: a share link could be moved to another album';
+  exception when insufficient_privilege then null;
+  end;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
+  passed := array_append(passed, 'the app cannot empty tables, pick share tokens or move share links'::text);
 
   raise exception 'ALL PASSED (rolled back, nothing kept): %', array_to_string(passed, '; ');
 end $$;
