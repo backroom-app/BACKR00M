@@ -533,10 +533,15 @@ enum ArtworkStore {
         var user: [URL?] = DatabaseStore.loadTagOverrides().values.map { $0.customArtworkPath.map { URL(fileURLWithPath: $0) } }
         user += entries.filter { $0.item.localFileURL == nil }.map(\.item.artworkURL)
         user += outside.covers
-        user += LibraryScanner.listArchivedFiles().filter { !outside.archived.contains($0.url.lastPathComponent) }
-            .map { LibraryScanner.archivedInfo(for: $0.url)?.artworkURL }
+        user += archivedNames().filter { !outside.archived.contains($0) }
+            .map { LibraryScanner.archivedInfo(for: LibraryScanner.archiveFolder.appendingPathComponent($0))?.artworkURL }
         holders.userFiles = user
         return holders
+    }
+
+    private static func archivedNames() -> [String] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: LibraryScanner.archiveFolder.path)) ?? []
+        return names.filter { !$0.hasPrefix(".") && LibraryScanner.supportedExtensions.contains(($0 as NSString).pathExtension.lowercased()) }
     }
 
     private static func listedArtworkFiles() -> [URL] {
