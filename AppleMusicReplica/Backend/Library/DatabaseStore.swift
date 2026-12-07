@@ -541,7 +541,8 @@ enum DatabaseStore {
     }
 
     private static func plantCachedArtwork(_ stored: [URL: URL]) -> Bool {
-        mutate { entries in
+        guard !stored.isEmpty else { return false }
+        return mutate { entries in
             let stored = stored.filter { FileManager.default.fileExists(atPath: $0.value.path) }
             guard !stored.isEmpty else { return }
             for (key, entry) in entries {
@@ -578,12 +579,20 @@ enum DatabaseStore {
                 guard let (remote, rows) = waiting.next() else { break }
                 group.addTask { await savedCover(remote, sampleKey: rows[0]) }
             }
+            var finished: [URL: URL] = [:]
+            var results = 0
             while let result = await group.next() {
-                if let (remote, file) = result, plantCachedArtwork([remote: file]) { planted = true }
+                results += 1
+                if let (remote, file) = result { finished[remote] = file }
+                if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {
+                    if plantCachedArtwork(finished) { planted = true }
+                    finished = [:]
+                }
                 if let (remote, rows) = waiting.next() {
                     group.addTask { await savedCover(remote, sampleKey: rows[0]) }
                 }
             }
+            if plantCachedArtwork(finished) { planted = true }
         }
         guard planted else { return }
         await MediaLibrary.shared.republishCachedLibrary()
