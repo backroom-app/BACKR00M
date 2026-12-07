@@ -23,9 +23,40 @@ final class AppDataRegistry: Sendable {
     enum Kind { case deleted, modified }
     struct Change { let name: String; let kind: Kind }
 
+    private struct Stamp {
+        let size: Int
+        let modified: Date
+
+        static func of(_ url: URL) -> Stamp? {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let size = (attributes[.size] as? NSNumber)?.intValue,
+                  let modified = attributes[.modificationDate] as? Date else { return nil }
+            return Stamp(size: size, modified: modified)
+        }
+    }
+
     private struct Entry: Codable {
         let sha256: String
         var previous: String?
+        var size: Int?
+        var modified: Date?
+
+        init(sha256: String, previous: String? = nil, stamp: Stamp? = nil) {
+            self.sha256 = sha256
+            self.previous = previous
+            size = stamp?.size
+            modified = stamp?.modified
+        }
+
+        func matches(_ stamp: Stamp) -> Bool {
+            guard let size, let modified else { return false }
+            return size == stamp.size && abs(modified.timeIntervalSince(stamp.modified)) < 0.000_001
+        }
+
+        mutating func stamp(_ stamp: Stamp) {
+            size = stamp.size
+            modified = stamp.modified
+        }
     }
 
     private struct Watched {
@@ -83,7 +114,7 @@ final class AppDataRegistry: Sendable {
     }
 
     private func record(_ name: String, _ data: Data, in m: inout [String: Entry]) {
-        m[name] = Entry(sha256: Self.digest(data))
+        m[name] = Entry(sha256: Self.digest(data), stamp: Stamp.of(fileURL(name)))
         guard Self.isReadable(data) else { return }
         keepBackup(name, data)
     }
@@ -106,23 +137,31 @@ final class AppDataRegistry: Sendable {
         if let found = s.found { return found }
         var m = manifest()
         var found: [Change] = []
+        var restamped = false
         for (name, entry) in m {
+            let stamp = Stamp.of(fileURL(name))
+            if let stamp, entry.matches(stamp) { continue }
             guard let data = try? Data(contentsOf: fileURL(name)) else {
                 found.append(Change(name: name, kind: .deleted))
                 continue
             }
             let now = Self.digest(data)
-            if now != entry.sha256, now != entry.previous { found.append(Change(name: name, kind: .modified)) }
+            if now != entry.sha256, now != entry.previous {
+                found.append(Change(name: name, kind: .modified))
+            } else if let stamp {
+                m[name]?.stamp(stamp)
+                restamped = true
+            }
         }
         found.sort { $0.name < $1.name }
+        let before = m.count
         if found.isEmpty {
-            let before = m.count
             for name in tracked where m[name] == nil {
                 guard let data = try? Data(contentsOf: fileURL(name)) else { continue }
                 record(name, data, in: &m)
             }
-            if m.count != before { saveManifest(m) }
         }
+        if restamped || m.count != before { saveManifest(m) }
         s.found = found
         s.asking = Set(found.map(\.name))
         return found
@@ -134,6 +173,9 @@ final class AppDataRegistry: Sendable {
         saveManifest(m)
         try data.write(to: fileURL(name), options: .atomic)
         keepBackup(name, data)
+        guard let stamp = Stamp.of(fileURL(name)) else { return }
+        m[name]?.stamp(stamp)
+        saveManifest(m)
     }
 
     private func finishAnswer(_ s: inout State) -> [@MainActor @Sendable () -> Void] {
@@ -222,7 +264,7 @@ final class AppDataRegistry: Sendable {
             if let data = try? Data(contentsOf: backupURL(name)) {
                 do {
                     try data.write(to: fileURL(name), options: .atomic)
-                    m[name] = Entry(sha256: Self.digest(data))
+                    m[name] = Entry(sha256: Self.digest(data), stamp: Stamp.of(fileURL(name)))
                     restored = true
                 } catch {
                     SavedFiles.report("data undo failed \(name)", "\(name) could not be put back: \(error.localizedDescription)")
