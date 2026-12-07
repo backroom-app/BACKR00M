@@ -2,7 +2,7 @@ import Foundation
 
 enum ArtworkLimits {
     static let stillBytes = 20 * 1024 * 1024
-    static let motionBytes = 100 * 1024 * 1024
+    static let motionBytes = 50 * 1024 * 1024
     static let playlistBytes = 1024 * 1024
     static let mostPixels = 50_000_000
     static let longestSide = 12_000
@@ -25,6 +25,25 @@ enum ArtworkLimits {
 
     static func isMotionAddress(_ url: URL?) -> Bool {
         isWebAddress(url) && url?.scheme?.lowercased() == "https"
+    }
+
+    static let motionPieces = 64
+
+    struct MotionReads: Sendable {
+        private(set) var left = motionBytes
+
+        func limit(playlist: Bool) -> Int {
+            playlist ? min(playlistBytes, left) : left
+        }
+
+        mutating func took(_ count: Int) -> Bool {
+            guard count >= 0, count <= left else {
+                left = 0
+                return false
+            }
+            left -= count
+            return true
+        }
     }
 
     static func lockScreenSide(width: Int?, height: Int?) -> Int {

@@ -1,0 +1,12 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T10:59:43Z
+head: e46a7ac35367302dd7a18ccd34b094bf56aa21a3
+exit: 1
+failure:
+FAIL AnimatedArtworkService.fetch downloads with no byte limit
+FAIL a motion cover video downloads with no byte limit
+FAIL the motion cover's main playlist downloads with no byte limit
+FAIL the motion cover's variant playlist downloads with no byte limit
+FAIL the motion cover's map line accepts file and other non-web addresses
+FAIL the motion cover's piece lines accept file and other non-web addresses
+FAIL a motion cover's pieces download past the movie's byte limit
