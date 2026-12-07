@@ -76,6 +76,32 @@ enum ModuleOrigin {
             .replacingOccurrences(of: "=", with: "")
     }
 
+    static let sealedPrefix = "module."
+
+    static func sealed(_ setting: String) -> String {
+        sealedPrefix + setting
+    }
+
+    static func moveSealed(_ store: inout [String: String], from old: String, to new: String) {
+        let from = sealed(old)
+        let to = sealed(new)
+        guard from != to else { return }
+        for (account, value) in store where account.hasPrefix(from) {
+            let target = to + account.dropFirst(from.count)
+            if store[target] == nil { store[target] = value }
+            store[account] = nil
+        }
+    }
+
+    static func sealPlainSettings(keys: [String], plain: (String) -> String?, drop: (String) -> Void,
+                                  seal: ((inout [String: String]) -> Void) -> Bool) {
+        let found = keys.filter { $0.hasPrefix(settingPrefix) }.compactMap { key in plain(key).map { (key: key, value: $0) } }
+        guard !found.isEmpty, seal({ store in
+            for (key, value) in found where store[sealed(key)] == nil { store[sealed(key)] = value }
+        }) else { return }
+        found.forEach { drop($0.key) }
+    }
+
     static func legacySettings(saved: [String],
                                installed: [(moduleID: String, origin: String, keys: [String])]) -> (copy: [String: String], drop: [String]) {
         var claims: [String: Set<String>] = [:]

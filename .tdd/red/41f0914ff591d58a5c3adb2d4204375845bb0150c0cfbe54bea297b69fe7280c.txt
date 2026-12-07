@@ -1,0 +1,18 @@
+test: scripts/tests/module-settings-sealed.test.sh
+time: 2026-12-07T02:42:27Z
+head: 82b85488ee918b92b7a1d778c4a177f5a45bcbdb
+exit: 1
+failure:
+FAIL the sealed module settings test does not build:
+scripts/tests/module-settings-sealed/main.swift:41:20: error: type 'ModuleOrigin' has no member 'sealed'
+    |                    `- error: type 'ModuleOrigin' has no member 'sealed'
+scripts/tests/module-settings-sealed/main.swift:41:57: error: type 'ModuleOrigin' has no member 'sealedPrefix'
+FAIL a module setting typed in Settings is still written to settings.json
+FAIL a module setting typed in Settings is saved in the sealed store
+FAIL module settings are still read from settings.json
+FAIL module settings are read from the sealed store
+FAIL removing a module deletes its sealed settings
+FAIL a module moved to a new address keeps its sealed settings
+FAIL module settings saved in plain text before are sealed at load
+FAIL the sealed store can be read without asking the Keychain
+FAIL the sealed store can change a group of values at once
