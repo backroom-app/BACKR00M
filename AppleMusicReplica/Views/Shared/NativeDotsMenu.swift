@@ -21,7 +21,7 @@ struct NativeDotsMenu: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .custom)
-        button.setImage(UIImage(systemName: "ellipsis"), for: .normal)
+        button.setImage(UIImage.icon(systemName: "ellipsis"), for: .normal)
         button.tintColor = amrPlainMenusOn() ? .white : nil
         button.showsMenuAsPrimaryAction = true
         let coordinator = context.coordinator
@@ -46,20 +46,20 @@ struct NativeDotsMenu: UIViewRepresentable {
         if let addToLibrary, let shareItems {
             var inlineChildren: [UIMenuElement] = [
                 UIAction(title: "Add to Library",
-                         image: UIImage(systemName: "plus.square")) { _ in
+                         image: UIImage.icon(systemName: "plus.square")) { _ in
                     addToLibrary()
                 }
             ]
             if let downloadOffline {
                 inlineChildren.append(
                     UIAction(title: "Download Offline",
-                             image: UIImage(systemName: DownloadMenuSymbol.name)) { _ in
+                             image: UIImage.icon(systemName: DownloadMenuSymbol.name)) { _ in
                         downloadOffline()
                     }
                 )
             }
             inlineChildren.append(
-                UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up")) { _ in
+                UIAction(title: "Share", image: UIImage.icon(systemName: "square.and.arrow.up")) { _ in
                     ShareKit.present(shareItems())
                 }
             )
@@ -68,7 +68,7 @@ struct NativeDotsMenu: UIViewRepresentable {
             ]
             if hasAlbum {
                 children.append(
-                    UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
+                    UIAction(title: "Go to Album", image: UIImage.icon(systemName: "square.stack")) { _ in
                         coordinator.parent.onGoToAlbum()
                     }
                 )
@@ -77,19 +77,19 @@ struct NativeDotsMenu: UIViewRepresentable {
         }
         // Legacy (artist Popular rows): play first — the row body seeks.
         var children = [
-            UIAction(title: "Play", image: UIImage(systemName: "play.fill")) { _ in
+            UIAction(title: "Play", image: UIImage.icon(systemName: "play.fill")) { _ in
                 coordinator.parent.onPlay()
             }
         ]
         if hasAlbum {
             children.append(
-                UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
+                UIAction(title: "Go to Album", image: UIImage.icon(systemName: "square.stack")) { _ in
                     coordinator.parent.onGoToAlbum()
                 }
             )
         }
         children.append(
-            UIAction(title: "Add to Playlist…", image: UIImage(systemName: "text.badge.plus")) { _ in
+            UIAction(title: "Add to Playlist…", image: UIImage.icon(systemName: "text.badge.plus")) { _ in
                 coordinator.parent.onAddToPlaylist()
             }
         )

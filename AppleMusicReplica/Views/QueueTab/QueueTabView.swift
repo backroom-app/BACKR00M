@@ -189,7 +189,7 @@ struct QueueTabView: View {
                 } else {
                     StatsRow(title: "Library up to date",
                              detail: activity.scanFinished.map { "Checked \($0.formatted(date: .omitted, time: .shortened))" }) {
-                        Image(systemName: "checkmark")
+                        Image(icon: "checkmark")
                     }
                 }
                 StatsRow(title: "Up Next") {
@@ -219,7 +219,7 @@ private struct DownloadProgressMark: View {
         if progress.error != nil {
             Text("Failed")
         } else if progress.isCompleted {
-            Image(systemName: "checkmark")
+            Image(icon: "checkmark")
         } else {
             DownloadRing(progress: progress.progress, diameter: 20)
         }

@@ -174,7 +174,7 @@ struct SocialFavoriteFourPage: View {
                                 Text(song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
                             }
                             Spacer(minLength: 8)
-                            if picked.contains(song.id) { Image(systemName: "checkmark").foregroundStyle(.white) }
+                            if picked.contains(song.id) { Image(icon: "checkmark").foregroundStyle(.white) }
                         }
                     }
                     .buttonStyle(.plain)

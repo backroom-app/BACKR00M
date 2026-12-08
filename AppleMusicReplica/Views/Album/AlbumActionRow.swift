@@ -140,7 +140,7 @@ struct CircleActionButton: View {
             // 22.67 x 18.00pt against our 20.33 x 16.33pt at 17pt (same
             // 1.11x on both axes), so 17 left the glyph visibly small in
             // its 48pt circle.
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
@@ -168,7 +168,7 @@ struct ActionPill: View {
             // 13.40 and "Play" 33.00 vs 31.30 — so a centred 18pt block was
             // 1pt out on each side (owner: play button too far right).
             HStack(spacing: 6) {
-                Image(systemName: icon)
+                Image(icon: icon)
                     .font(.system(size: 17.3, weight: .semibold))
                 Text(title)
                     .font(.system(size: 17.3, weight: .semibold))

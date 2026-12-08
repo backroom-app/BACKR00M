@@ -30,7 +30,7 @@ struct OnlinePlaylistView: View {
                 Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let failure {
                 ContentUnavailableView("Playlist unavailable",
-                                       systemImage: "exclamationmark.triangle",
+                                       icon: "exclamationmark.triangle",
                                        description: Text(failure))
             } else {
                 let display = AlbumPresentation.makePlaylistAlbum(

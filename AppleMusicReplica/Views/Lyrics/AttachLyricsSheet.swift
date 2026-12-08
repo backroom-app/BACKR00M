@@ -33,7 +33,7 @@ struct AttachLyricsSheet: View {
                     Button {
                         showFileImporter = true
                     } label: {
-                        Label("Import .lrc / .ttml / .txt File…", systemImage: "doc.badge.plus")
+                        Label("Import .lrc / .ttml / .txt File…", icon: "doc.badge.plus")
                     }
                     .buttonStyle(.glassPill)
                 }
