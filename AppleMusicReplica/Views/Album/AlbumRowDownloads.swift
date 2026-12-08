@@ -178,6 +178,7 @@ struct RowDownloadAccessory: View {
             }
         }
     }
+}
 
 private struct RowDownloadLive: View {
     @ObservedObject private var downloads = OfflineDownloadManager.shared
