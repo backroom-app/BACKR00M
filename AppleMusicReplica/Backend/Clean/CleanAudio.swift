@@ -168,7 +168,7 @@ enum VocalSplitter {
         guard let url = modelURL else { throw CleanAudioError.noModel }
         return try await Work.background(.userInitiated) {
             let configuration = MLModelConfiguration()
-            configuration.computeUnits = .all
+            configuration.computeUnits = .cpuAndNeuralEngine
             let model = try MLModel(contentsOf: url, configuration: configuration)
             return try await split(audio, model: model, progress: progress)
         }
