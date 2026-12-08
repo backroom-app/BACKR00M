@@ -119,7 +119,7 @@ struct OnlineAlbumView: View {
                 LocalAlbumView(album: libraryAlbum)
             } else if case .failed(let message) = status {
                 ContentUnavailableView("Album unavailable",
-                                       systemImage: "exclamationmark.triangle",
+                                       icon: "exclamationmark.triangle",
                                        description: Text(message))
             } else {
                 AlbumDetailView(

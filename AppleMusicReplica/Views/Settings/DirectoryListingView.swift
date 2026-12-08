@@ -26,7 +26,7 @@ struct DirectoryListingView: View {
                             DirectoryListingView(directoryURL: folderURL, isRoot: false)
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "folder.fill")
+                                Image(icon: "folder.fill")
                                     .foregroundStyle(Palette.pillIcon)
                                 Text(folderURL.lastPathComponent)
                                     .foregroundStyle(.white)

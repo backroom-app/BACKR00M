@@ -150,8 +150,8 @@ struct SocialMessageRow: View {
                 .glassEffect((message.fromMe ? Glass.regular.tint(.white.opacity(0.18)) : .regular).interactive(),
                              in: .rect(cornerRadius: 19, style: .continuous))
                 .contextMenu {
-                    Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = message.text }
-                    Button("Show Time", systemImage: "clock", action: onTap)
+                    Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
+                    Button("Show Time", icon: "clock", action: onTap)
                 }
             }
             if !message.fromMe { Spacer(minLength: 60) }

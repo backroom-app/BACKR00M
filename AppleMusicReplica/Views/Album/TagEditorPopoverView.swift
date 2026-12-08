@@ -45,13 +45,13 @@ struct TagEditorPopoverView: View {
                 ListActionSection {
                     HStack(spacing: 8) {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                            Label("Choose from Photos", systemImage: "photo.on.rectangle")
+                            Label("Choose from Photos", icon: "photo.on.rectangle")
                         }
                         .buttonStyle(.glassPill)
                         Button {
                             pasteArtworkFromClipboard()
                         } label: {
-                            Label("Paste Image", systemImage: "doc.on.clipboard")
+                            Label("Paste Image", icon: "doc.on.clipboard")
                         }
                         .buttonStyle(.glassPill)
                     }

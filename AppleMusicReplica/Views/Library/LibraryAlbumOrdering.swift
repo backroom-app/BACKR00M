@@ -38,7 +38,7 @@ struct LibraryAlbumsTools: View {
                     withAnimation(.smooth(duration: 0.45)) { choice = choice.tapped(option) }
                 } label: {
                     if option == choice.sort {
-                        Label(option.label, systemImage: choice.arrowSymbol)
+                        Label(option.label, icon: choice.arrowSymbol)
                     } else {
                         Text(option.label)
                     }
