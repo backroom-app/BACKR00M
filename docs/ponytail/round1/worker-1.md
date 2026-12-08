@@ -2,10 +2,10 @@ What this repo does: An iPhone/iPad app that recreates Apple Music over the user
 
 ## Must fix
 
-1. **A fresh clone cannot build** (`AppleMusicReplica.xcodeproj/project.pbxproj:L16,L152,L725`)
+1. **A fresh clone cannot build** (`Backroom.xcodeproj/project.pbxproj:L16,L152,L725`)
    - **What this is:** The app target compiles `Backend/Local/SilenceTrimmer.swift`.
    - **Problem:** That file is not in the repository — this round's file inventory lists it as untracked — while the checked-in project still names it as a build input, so a new clone fails with "Build input file cannot be found".
-   - **Fix:** `git add AppleMusicReplica/Backend/Local/SilenceTrimmer.swift`. If the file is not wanted, delete its build file, file reference and group entry instead.
+   - **Fix:** `git add Backroom/Backend/Local/SilenceTrimmer.swift`. If the file is not wanted, delete its build file, file reference and group entry instead.
    - **If we skip it:** Only this working copy builds; CI and every other machine fail before compiling a line.
 
 2. **The album footer says "0 minutes" while the tracklist loads** (`Models.swift:L53-58`, `Views/AlbumPresentation.swift:L68-80`, `Views/OnlineAlbumView.swift:L56`)
@@ -66,7 +66,7 @@ What this repo does: An iPhone/iPad app that recreates Apple Music over the user
     - **Fix:** Remove both from Resources and from their groups; delete `MusicViews2.txt`.
     - **If we skip it:** Dead weight in every install.
 
-11. **The MusicKit entitlements file is never applied** (`AppleMusicReplica.entitlements:L5`, `project.yml:L89-90`)
+11. **The MusicKit entitlements file is never applied** (`Backroom.entitlements:L5`, `project.yml:L89-90`)
     - **What this is:** The entitlements file declares `com.apple.developer.music-kit`.
     - **Problem:** No build setting points at it (`CODE_SIGN_ENTITLEMENTS` is commented out) and no source imports MusicKit, so it grants nothing and reads as a capability the app does not have.
     - **Fix:** Delete the file and the stale comment, or wire it and use MusicKit deliberately.
@@ -79,8 +79,8 @@ Lean: -801 Swift lines, -0 dependencies possible.
 Not checked: I read all twelve files in this slice in full:
 `BackroomApp.swift`, `ContentView.swift`, `Models.swift`, `PlaybackState.swift`,
 `Theme.swift`, `BackdropBlurMask.swift`, `BackdropLUT.swift`, `ImpressionistPalette.swift`,
-`project.yml`, `Info.plist`, `AppleMusicReplica.entitlements`,
-`AppleMusicReplica.xcodeproj/project.pbxproj`.
+`project.yml`, `Info.plist`, `Backroom.entitlements`,
+`Backroom.xcodeproj/project.pbxproj`.
 I also opened the neighbours each finding names (`PlaybackCoordinator`, `ModSettings`,
 `MusicViews`, `AlbumPresentation`, `AlbumDetailView`, `OnlineAlbumView`, and LNPopupUI's
 customizer) to confirm the cases. I did not read or audit the other 17 slices, and I did not

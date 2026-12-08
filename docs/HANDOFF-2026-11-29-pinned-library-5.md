@@ -25,7 +25,7 @@ ab-17, word for word (latest, the open task):
 - Fade (UNCOMMITTED, finished): new Views/TrailingFade.swift used by TileLabel (StatsLook.swift) and MarqueeText; gate rule in tile-grid-one-path.sh (+test, red proof d51e2ba3...); CLAUDE.md row. tile-grid and song-row-badge tests pass, lint passes, whole app compiled 23:33, doctor ok, fade checked in a macOS render. TODO.md lines for it already went into 901e7a71 (Social chat swept them in).
 
 ## Next
-1. Commit the fade (/verify first). git add exact files one by one (a hook refuses folders): AppleMusicReplica.xcodeproj/project.pbxproj (only the 4 TrailingFade lines; check the diff), Views/TrailingFade.swift, Views/NowPlayingView.swift, Views/StatsLook.swift, CLAUDE.md, scripts/tile-grid-one-path.sh, scripts/tests/tile-grid-one-path.test.sh, scripts/tests/song-row-badge.test.sh, .tdd/red/d51e2ba39e67ea1ba6d343c7cc131c2b78b03bab352ddcbfabcc96d7fec0877e.txt. Check `git diff --cached --stat` first: the index is shared with the Social chat. Trailers: `Closes-bug: grid names should not end in dots, fade out at the art's edge` and `Test-edit: song row badge test now compiles the shared fade file`. Don't add scripts/tests/page-dots.test.sh.
+1. Commit the fade (/verify first). git add exact files one by one (a hook refuses folders): Backroom.xcodeproj/project.pbxproj (only the 4 TrailingFade lines; check the diff), Views/TrailingFade.swift, Views/NowPlayingView.swift, Views/StatsLook.swift, CLAUDE.md, scripts/tile-grid-one-path.sh, scripts/tests/tile-grid-one-path.test.sh, scripts/tests/song-row-badge.test.sh, .tdd/red/d51e2ba39e67ea1ba6d343c7cc131c2b78b03bab352ddcbfabcc96d7fec0877e.txt. Check `git diff --cached --stat` first: the index is shared with the Social chat. Trailers: `Closes-bug: grid names should not end in dots, fade out at the art's edge` and `Test-edit: song row badge test now compiles the shared fade file`. Don't add scripts/tests/page-dots.test.sh.
 2. Ask applemusicreplica-94 to install, then tell ab-17.
 3. Pinned Library checks from handoff 3 that are still unanswered (ask ab-17).
 
@@ -42,9 +42,9 @@ Older, on 11:28pm build and not mentioned by the owner yet: turn the phone sidew
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Views/NowPlayingView.swift
-     M AppleMusicReplica/Views/StatsLook.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Views/NowPlayingView.swift
+     M Backroom/Views/StatsLook.swift
      M CLAUDE.md
      M scripts/tests/page-dots.test.sh
      M scripts/tests/song-row-badge.test.sh
@@ -54,7 +54,7 @@ Uncommitted:
     ?? .claude/worktrees/
     ?? .gate-passed
     ?? .tdd/red/d51e2ba39e67ea1ba6d343c7cc131c2b78b03bab352ddcbfabcc96d7fec0877e.txt
-    ?? AppleMusicReplica/Views/TrailingFade.swift
+    ?? Backroom/Views/TrailingFade.swift
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.swiftinterface
     ?? Stubs/_AppIntents_SwiftUI.framework/Modules/_AppIntents_SwiftUI.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface

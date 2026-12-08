@@ -1,5 +1,5 @@
 #!/bin/sh
-root="${1:-$(dirname "$0")/../AppleMusicReplica}"
+root="${1:-$(dirname "$0")/../Backroom}"
 fail=0
 for file in Backend/Artwork/ArtworkDownload.swift Backend/Store/ImageStore.swift \
   Backend/Artwork/LyricVideoStore.swift Backend/Artwork/LyricVideoRenderer.swift; do

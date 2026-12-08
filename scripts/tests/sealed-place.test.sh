@@ -1,11 +1,11 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 keychain=$app/Backend/Support/KeychainStore.swift
 fail=0
 out=$tmpdir/sealed-place-test
-if swiftc -o "$out" AppleMusicReplica/Backend/Store/SealedPlace.swift scripts/tests/sealed-place/main.swift >$tmpdir/build.log 2>&1; then
+if swiftc -o "$out" Backroom/Backend/Store/SealedPlace.swift scripts/tests/sealed-place/main.swift >$tmpdir/build.log 2>&1; then
   mkdir -p $tmpdir/work
   "$out" $tmpdir/work || fail=1
 else

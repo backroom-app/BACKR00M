@@ -8,7 +8,7 @@
 a local library of a few thousand tracks, up to 50k play-history rows, and a
 handful of installed search modules.
 
-`What this repo does:` This is an Apple Music replica for iOS: a SwiftUI shell
+`What this repo does:` This is Backroom, a music player for iOS: a SwiftUI shell
 around a local music library (imported through the Files app), online catalog
 search, streamed playback with an LNPopup-style now-playing bar, animated
 artwork and Metal backdrops, and a stats page backed by play history and

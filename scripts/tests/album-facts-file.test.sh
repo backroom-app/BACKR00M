@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 fail=0
 store=$app/Backend/Search/AlbumFactsStore.swift
 grep -v '^import os$' $app/Backend/Store/SavedFile.swift > $tmpdir/SavedFile.swift

@@ -5,7 +5,7 @@ struct LinkToolbar: View {
         VStack {
             Text("About")
                 .toolbar {
-                    ToolbarItem { Link("Help", destination: URL(string: "https://backd00r.app")!) }
+                    ToolbarItem { Link("Help", destination: URL(string: "https://joinbackroom.app")!) }
                 }
             Button("Sign out") {}
         }

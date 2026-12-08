@@ -3,12 +3,12 @@
 13:25:47  Acquired usage assertion.
 Launched application with com.thirdparty.musicreplica bundle identifier.
 Waiting for the application to terminate…
-2026-11-28 13:25:48.309 AppleMusicReplica[54957:10148638] [AMR][launch] app init at +41ms
+2026-11-28 13:25:48.309 Backroom[54957:10148638] [AMR][launch] app init at +41ms
 [touch] touchlog started 2026-11-28T18:25:48Z Build 8e601ee0+dirty · Nov 28 1:25 PM
 [BD-BLEEDREF] launch: bleedReferenceFill=false
-2026-11-28 13:25:48.446 AppleMusicReplica[54957:10148638] [AMR][launch] first content body at +179ms
+2026-11-28 13:25:48.446 Backroom[54957:10148638] [AMR][launch] first content body at +179ms
 [touch] library albums changed n=9 of 9 was 0 first=16*29 what=added by $s8Backroom12MediaLibraryCACyc33_44F0CBC26EAF3855FC8E68A47DF19DAFLlfc < $s8Backroom12MediaLibraryCACyc33_44F0CBC26EAF3855FC8E68A47DF19DAFLlfC < $s8Backroom12MediaLibraryC6shared_WZ
-2026-11-28 13:25:48.458 AppleMusicReplica[54957:10148638] [AMR][launch] library albums published (9) at +191ms
+2026-11-28 13:25:48.458 Backroom[54957:10148638] [AMR][launch] library albums published (9) at +191ms
 [touch] state launch albums=9 songs=0 favorites=15 playlists=0 queue=43
 [touch] library first screen 8 albums=9
 [touch] album build index 0 off-main albums=9
@@ -31,7 +31,7 @@ Waiting for the application to terminate…
 [touch] mcui artwork view appear geometry=primary placement=miniPlayer style=mini primary=Optional(Backroom.MCUI.NowPlayingLookupID(id: Backroom.MCUI.NowPlayingLookupID.ID.external("catalog.itunes:1440742918")))
 [touch] mcui art tile appear id=Optional("catalog.itunes:1440742918") url=true size=<w: 30.0; h: 30.0>
 [touch] mcui backdrop layout bounds=(0.0, 0.0, 348.0, 48.0) host=(inf, inf, 0.0, 0.0) inWindow=true superview=PassthroughView index=0 top=BackdropView hostHidden=true hostAlpha=-1.0
-2026-11-28 13:25:48.748 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 439ms at +481ms
+2026-11-28 13:25:48.748 Backroom[54957:10148647] [AMR][stall] main blocked 439ms at +481ms
 [touch] mcui backdrop image arrived image=false size=<w: 0.0; h: 0.0> host=false
 [touch] stats dots anchorY=685 bar=(21.0, 705.0, 348.0, 48.0) originY=0 h=844 barView=win=true hidden=false alpha=1.0
 [BD] backdrop path: APPLE MediaCoreUI
@@ -45,7 +45,7 @@ Waiting for the application to terminate…
 [touch] image plain 1400x1400bb.jpg@748 from decode 86ms
 [touch] mcui feed backdrop image=true url=true size=<w: 1400.0; h: 1400.0>
 [touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@168 from decode 24ms
-2026-11-28 13:25:48.933 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 63ms at +613ms
+2026-11-28 13:25:48.933 Backroom[54957:10148647] [AMR][stall] main blocked 63ms at +613ms
 [touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@168 from decode 18ms
 [touch] image plain Whole Lotta Red V1 - Disc 1 - 29vb6foq18vxt.png@168 from decode 49ms
 [touch] image plain Whole Lotta Red V1 - Disc 1 - 29vb6foq18vxt.png@168 from decode 51ms
@@ -64,12 +64,12 @@ Waiting for the application to terminate…
 [touch] library launch load 344 albums=9 off-main
 [touch] album build index 2 off-main albums=9
 [touch] image plain Whole Lotta Red V2 - Disc 1 - 1bouelrx3tr3a.png@168 from decode 190ms
-2026-11-28 13:25:49.149 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 42ms at +881ms
+2026-11-28 13:25:49.149 Backroom[54957:10148647] [AMR][stall] main blocked 42ms at +881ms
 [touch] window touch-down (387, 751) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
 [touch] window touch-down (248, 446) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
 [touch] page swipe refused (vertical) vx=93 vy=426
 [AMR-FILELIST] wrote 308 audio files to /private/var/mobile/Containers/Data/Application/0A2090D6-5A5F-41B1-B449-C561FE9840DD/tmp/amr-filelist.txt
-2026-11-28 13:25:54.963 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 108ms at +6695ms
+2026-11-28 13:25:54.963 Backroom[54957:10148647] [AMR][stall] main blocked 108ms at +6695ms
 [touch] window touch-down (198, 782) ignoringEvents=false  hit=_UITabButton hidden=false alpha=1.00 uie=true supers=[ContentView,_UITabBarItemPlatterView,UITabBar,_UITabBarContainerView] navTransition=false anims=0
 [touch] album tile APPEAR Eternal Atake 2
 [touch] album tile APPEAR 16*29
@@ -80,7 +80,7 @@ Waiting for the application to terminate…
 [touch] album tile APPEAR Eternal Atake V2
 [touch] album tile APPEAR Die Lit Deluxe
 [touch] album tile APPEAR I AM MUSIC
-2026-11-28 13:25:55.359 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 121ms at +7092ms
+2026-11-28 13:25:55.359 Backroom[54957:10148647] [AMR][stall] main blocked 121ms at +7092ms
 [touch] image plain 16-29 - Disc 1 - 10gdvkgz08mbx.jpg@326 from decode 6ms
 [touch] image plain Eternal Atake 2 - Disc 1 - 1x7l2eksn25hu.jpg@188 from decode 6ms
 [touch] image plain I Am Music - Disc 1 - 8dzngi799b6.png@326 from decode 15ms
@@ -111,9 +111,9 @@ Waiting for the application to terminate…
 [touch] library pull phase idle -> tracking
 [touch] library pull phase tracking -> peeking
 [touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
-2026-11-28 13:25:56.065 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 62ms at +7797ms
+2026-11-28 13:25:56.065 Backroom[54957:10148647] [AMR][stall] main blocked 62ms at +7797ms
 [touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
-2026-11-28 13:25:56.132 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 54ms at +7865ms
+2026-11-28 13:25:56.132 Backroom[54957:10148647] [AMR][stall] main blocked 54ms at +7865ms
 [touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
 [touch] library pull released, opening search
 [touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
@@ -129,16 +129,16 @@ Waiting for the application to terminate…
 [touch] search mini bar none
 [touch] search glass top 85 content top 47 focused false keyboard top 844
 [touch] keyboard peek field resigned
-2026-11-28 13:25:57.364 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 143ms at +9096ms
+2026-11-28 13:25:57.364 Backroom[54957:10148647] [AMR][stall] main blocked 143ms at +9096ms
 [touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
 [touch] keyboard peek hand-off done
-2026-11-28 13:25:57.411 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 41ms at +9144ms
+2026-11-28 13:25:57.411 Backroom[54957:10148647] [AMR][stall] main blocked 41ms at +9144ms
 [touch] search glass top 86 content top 47 focused true keyboard top 516
 [touch] search glass top 87 content top 47 focused true keyboard top 516
 [touch] search glass top 88 content top 47 focused true keyboard top 516
 [touch] window touch-down (261, 471) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
 [touch] search dissolve
-2026-11-28 13:25:58.656 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 54ms at +10389ms
+2026-11-28 13:25:58.656 Backroom[54957:10148647] [AMR][stall] main blocked 54ms at +10389ms
 [touch] search glass top 87 content top 47 focused false keyboard top 9999
 [touch] search glass top 86 content top 47 focused false keyboard top 9999
 [touch] search glass top 85 content top 47 focused false keyboard top 9999
@@ -161,14 +161,14 @@ Waiting for the application to terminate…
 [touch] search glass top 58 content top 47 focused false keyboard top 9999
 [touch] search glass top 56 content top 47 focused false keyboard top 9999
 [touch] search glass top 53 content top 47 focused false keyboard top 9999
-2026-11-28 13:25:59.136 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 65ms at +10869ms
+2026-11-28 13:25:59.136 Backroom[54957:10148647] [AMR][stall] main blocked 65ms at +10869ms
 [touch] search view disappear
 [touch] window touch-down (261, 374) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
 [touch] library pull phase idle -> tracking
 [touch] library pull phase tracking -> peeking
 [touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
 [touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
-2026-11-28 13:25:59.609 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 52ms at +11342ms
+2026-11-28 13:25:59.609 Backroom[54957:10148647] [AMR][stall] main blocked 52ms at +11342ms
 [touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
 [touch] library pull released, opening search
 [touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
@@ -185,15 +185,15 @@ Waiting for the application to terminate…
 [touch] search glass top 85 content top 47 focused false keyboard top 844
 [touch] keyboard peek field resigned
 [touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
-2026-11-28 13:26:00.263 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 90ms at +11996ms
+2026-11-28 13:26:00.263 Backroom[54957:10148647] [AMR][stall] main blocked 90ms at +11996ms
 [touch] keyboard peek hand-off done
 [touch] search glass top 86 content top 47 focused true keyboard top 516
-2026-11-28 13:26:00.328 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 58ms at +12061ms
+2026-11-28 13:26:00.328 Backroom[54957:10148647] [AMR][stall] main blocked 58ms at +12061ms
 [touch] search glass top 87 content top 47 focused true keyboard top 516
 [touch] search glass top 88 content top 47 focused true keyboard top 516
 [touch] window touch-down (265, 444) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
 [touch] search dissolve
-2026-11-28 13:26:01.141 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 50ms at +12873ms
+2026-11-28 13:26:01.141 Backroom[54957:10148647] [AMR][stall] main blocked 50ms at +12873ms
 [touch] search glass top 87 content top 47 focused false keyboard top 9999
 [touch] search glass top 86 content top 47 focused false keyboard top 9999
 [touch] search glass top 85 content top 47 focused false keyboard top 9999
@@ -216,7 +216,7 @@ Waiting for the application to terminate…
 [touch] search glass top 57 content top 47 focused false keyboard top 9999
 [touch] search glass top 55 content top 47 focused false keyboard top 9999
 [touch] search glass top 53 content top 47 focused false keyboard top 9999
-2026-11-28 13:26:01.632 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 57ms at +13365ms
+2026-11-28 13:26:01.632 Backroom[54957:10148647] [AMR][stall] main blocked 57ms at +13365ms
 [touch] search view disappear
 [touch] window touch-down (261, 373) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
 [touch] library pull phase idle -> tracking
@@ -224,7 +224,7 @@ Waiting for the application to terminate…
 [touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
 [touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
 [touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
-2026-11-28 13:26:01.920 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 53ms at +13653ms
+2026-11-28 13:26:01.920 Backroom[54957:10148647] [AMR][stall] main blocked 53ms at +13653ms
 [touch] library pull released, opening search
 [touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
 [touch] library pull phase peeking -> idle
@@ -239,16 +239,16 @@ Waiting for the application to terminate…
 [touch] search mini bar none
 [touch] search glass top 85 content top 47 focused false keyboard top 844
 [touch] keyboard peek field resigned
-2026-11-28 13:26:02.595 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 92ms at +14328ms
+2026-11-28 13:26:02.595 Backroom[54957:10148647] [AMR][stall] main blocked 92ms at +14328ms
 [touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
 [touch] keyboard peek hand-off done
-2026-11-28 13:26:02.653 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 51ms at +14386ms
+2026-11-28 13:26:02.653 Backroom[54957:10148647] [AMR][stall] main blocked 51ms at +14386ms
 [touch] search glass top 86 content top 47 focused true keyboard top 516
 [touch] search glass top 87 content top 47 focused true keyboard top 516
 [touch] search glass top 88 content top 47 focused true keyboard top 516
 [touch] window touch-down (264, 459) ignoringEvents=false  hit=HostingView hidden=false alpha=1.00 uie=true supers=[UIViewControllerWrapperView,UINavigationTransitionView,UILayoutContainerView,UIKitPlatformViewHost<PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>>] navTransition=false anims=0
 [touch] search dissolve
-2026-11-28 13:26:03.489 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 53ms at +15222ms
+2026-11-28 13:26:03.489 Backroom[54957:10148647] [AMR][stall] main blocked 53ms at +15222ms
 [touch] search glass top 87 content top 47 focused false keyboard top 9999
 [touch] search glass top 86 content top 47 focused false keyboard top 9999
 [touch] search glass top 85 content top 47 focused false keyboard top 9999
@@ -271,10 +271,10 @@ Waiting for the application to terminate…
 [touch] search glass top 57 content top 47 focused false keyboard top 9999
 [touch] search glass top 55 content top 47 focused false keyboard top 9999
 [touch] search glass top 53 content top 47 focused false keyboard top 9999
-2026-11-28 13:26:03.974 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 55ms at +15707ms
+2026-11-28 13:26:03.974 Backroom[54957:10148647] [AMR][stall] main blocked 55ms at +15707ms
 [touch] search view disappear
-2026-11-28 13:26:17.187 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 64ms at +28920ms
-2026-11-28 13:26:23.536 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 57ms at +35268ms
+2026-11-28 13:26:17.187 Backroom[54957:10148647] [AMR][stall] main blocked 64ms at +28920ms
+2026-11-28 13:26:23.536 Backroom[54957:10148647] [AMR][stall] main blocked 57ms at +35268ms
 [touch] artwork reconcile 349 rows in 6ms
 [touch] library incremental scan finished: 349 tracks -> 9 albums
 [touch] state watch fired refreshed
@@ -307,10 +307,10 @@ Waiting for the application to terminate…
 [touch] search mini bar none
 [touch] search glass top 85 content top 47 focused false keyboard top 844
 [touch] keyboard peek field resigned
-2026-11-28 13:26:48.075 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 126ms at +59808ms
+2026-11-28 13:26:48.075 Backroom[54957:10148647] [AMR][stall] main blocked 126ms at +59808ms
 [touch] keyboard peek release end host UIInputSetHostView frame (0.0, 0.0, 390.0, 0.0) transform ty 0 window none
 [touch] keyboard peek hand-off done
-2026-11-28 13:26:48.124 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 42ms at +59856ms
+2026-11-28 13:26:48.124 Backroom[54957:10148647] [AMR][stall] main blocked 42ms at +59856ms
 [touch] search glass top 86 content top 47 focused true keyboard top 516
 [touch] search glass top 87 content top 47 focused true keyboard top 516
 [touch] search glass top 88 content top 47 focused true keyboard top 516
@@ -349,14 +349,14 @@ Waiting for the application to terminate…
 [touch] search glass top 5 content top 47 focused false keyboard top 9999
 [touch] search glass top 3 content top 47 focused false keyboard top 9999
 [touch] search glass top 0 content top 47 focused false keyboard top 9999
-2026-11-28 13:26:50.557 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 61ms at +62290ms
+2026-11-28 13:26:50.557 Backroom[54957:10148647] [AMR][stall] main blocked 61ms at +62290ms
 [touch] search view disappear
 [touch] window touch-down (244, 345) ignoringEvents=false  hit=PlatformGroupContainer hidden=false alpha=1.00 uie=true supers=[HostingScrollView,PlatformContainer,HostingView,UIViewControllerWrapperView] navTransition=false anims=0
 [touch] library pull phase idle -> tracking
 [touch] library pull phase tracking -> peeking
 [touch] keyboard peek waiting for the keyboard windows UIWindow,UITextEffectsWindow
 [touch] keyboard peek host found after keyboard will change frame: UIInputSetHostView(328) < UIInputSetContainerView(844) < UIRemoteKeyboardWindow(844)
-2026-11-28 13:26:50.748 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 45ms at +62481ms
+2026-11-28 13:26:50.748 Backroom[54957:10148647] [AMR][stall] main blocked 45ms at +62481ms
 [touch] keyboard peek peek host UIInputSetHostView frame (0.0, 784.0, 390.0, 328.0) transform ty 268 window UIRemoteKeyboardWindow
 [touch] library pull released, opening search
 [touch] keyboard peek release start host UIInputSetHostView frame (0.0, 516.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
@@ -373,9 +373,9 @@ Waiting for the application to terminate…
 [touch] search glass top 85 content top 47 focused false keyboard top 844
 [touch] keyboard peek field resigned
 [touch] keyboard peek release end host UIInputSetHostView frame (0.0, 844.0, 390.0, 328.0) transform ty 0 window UIRemoteKeyboardWindow
-2026-11-28 13:26:50.834 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 79ms at +62567ms
+2026-11-28 13:26:50.834 Backroom[54957:10148647] [AMR][stall] main blocked 79ms at +62567ms
 [touch] keyboard peek hand-off done
-2026-11-28 13:26:50.882 AppleMusicReplica[54957:10148647] [AMR][stall] main blocked 41ms at +62615ms
+2026-11-28 13:26:50.882 Backroom[54957:10148647] [AMR][stall] main blocked 41ms at +62615ms
 [touch] search glass top 86 content top 47 focused true keyboard top 516
 [touch] search glass top 87 content top 47 focused true keyboard top 516
 [touch] search glass top 88 content top 47 focused true keyboard top 516
