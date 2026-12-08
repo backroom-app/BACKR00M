@@ -38,14 +38,14 @@ Owner checks for 1c79a5ce (not yet given as a list): no yellow warnings on Bully
 ## Repo state
 Uncommitted:
      M .tdd/red/851a5b5f300d1d91473e48de59dd8cbb5cf65cca0a2d45861ca3f551848d51ff.txt
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Backend/Local/AlbumOrder.swift
-     M AppleMusicReplica/Backend/Local/PlayHistoryStore.swift
-     M AppleMusicReplica/Views/LibraryAlbumOrdering.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/PageDotsPlacement.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/UniversalButton.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Backend/Local/AlbumOrder.swift
+     M Backroom/Backend/Local/PlayHistoryStore.swift
+     M Backroom/Views/LibraryAlbumOrdering.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/PageDotsPlacement.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/UniversalButton.swift
      M scripts/tests/album-order/main.swift
      M scripts/tests/page-dots/main.swift
     ?? .claude/skills/verify/evidence/

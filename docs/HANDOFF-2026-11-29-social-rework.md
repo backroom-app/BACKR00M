@@ -42,8 +42,8 @@ Given via ab-17: build 2:46am (f18b9cea): dots flat on Library and Social, uprig
 ## Repo state
 Uncommitted:
      M .claude/skills/verify/launch.sh
-     M AppleMusicReplica/LaunchHooks.swift
-     M AppleMusicReplica/Views/LibraryView.swift
+     M Backroom/LaunchHooks.swift
+     M Backroom/Views/LibraryView.swift
      M docs/DEBUG-HOOKS.md
      M scripts/tests/page-dots.test.sh
     ?? .claude/skills/verify/evidence/

@@ -11,7 +11,7 @@ Current batch the owner asked for (via ab-17), all to ship together:
 6. NEW, not started: the music bar shrinks on scroll but no longer grows back at the top. Probably the new Library page and See All pages aren't hooked into the shared music-bar scroll tracking. Failing test if possible, fix with the shared piece.
 7. CORRECTION to 6: the music bar never shrinks at all on the new Library page (so it never grows either). Hook the page's scroll into the shared music-bar scroll tracking. Check the See All pages too.
 8. Songs See All must use the same compact song row as the Library page's Songs section (LibrarySongRow in LibraryHome.swift): one shared row piece.
-9. BEFORE asking 37 to install (owner is frustrated: "jeez this is so bad"; don't use the owner as the tester): compare the new Library page with the old one (git show 2033d067^:AppleMusicReplica/Views/LibraryView.swift) for every behavior: music bar collapse/expand, swiping between pages (no freeze), context menus, See All lists, reordering. Mark each one same or different. Take screenshots of the Library page and Songs See All next to Stats (verify skill / phone screen capture). Send ab-17 that list together with the install request.
+9. BEFORE asking 37 to install (owner is frustrated: "jeez this is so bad"; don't use the owner as the tester): compare the new Library page with the old one (git show 2033d067^:Backroom/Views/LibraryView.swift) for every behavior: music bar collapse/expand, swiping between pages (no freeze), context menus, See All lists, reordering. Mark each one same or different. Take screenshots of the Library page and Songs See All next to Stats (verify skill / phone screen capture). Send ab-17 that list together with the install request.
 Dropped by the owner: album/artist reorder changes (reordering stays exactly as it was).
 
 ## Owner's last 10 messages (word for word)
@@ -37,7 +37,7 @@ NOT MINE in LibraryView.swift: the Social chat's hunks (HomePage.shown / SocialV
 1. Add LibraryPins.drop. Check that LibraryHomeShelf.sideInset and LibraryTileLabels have no users left, and delete them if so (LibraryTileLabels is still defined in LibraryHome.swift).
 2. Top-bar fix: add `TopBarButton(systemName:label:action:)` (Button { Image(systemName:).foregroundStyle(.white) }.accessibilityLabel) and `TopBarMenu` to ToolbarChrome.swift. Use them in StatsToolbar (RadioView, share + ellipsis), LibraryEditItem (LibraryView: drop circularEllipsisChrome; set sharedBackgroundVisibility(hidden ? .hidden : .visible) like Stats), and LibraryAlbumsTools (LibraryAlbumOrdering: sort Menu label + pencil). Run scripts/tests/top-bar-one-button.test.sh to green. Add it to gate.sh and a CLAUDE.md row.
 3. Gate rule for the grids: a script banning `LazyVGrid(` in LibraryHome.swift and RadioView.swift, and `onGeometryChange(...size.width` feeding a cell width in LibraryHome.swift (grids go through TileGridView / TileGrid.side). Script + test + gate.sh + CLAUDE.md row.
-4. Music bar grow-back (item 6 above): find the shared music-bar scroll tracking the old Library scroll used (grep MiniBar / tabBarMinimize / tabBarFollowsShownPage / onScrollGeometryChange in LibraryView history: git show 2033d067^:AppleMusicReplica/Views/LibraryView.swift). Red test first if it's testable.
+4. Music bar grow-back (item 6 above): find the shared music-bar scroll tracking the old Library scroll used (grep MiniBar / tabBarMinimize / tabBarFollowsShownPage / onScrollGeometryChange in LibraryView history: git show 2033d067^:Backroom/Views/LibraryView.swift). Red test first if it's testable.
 5. swiftlint on the touched files, scripts/app-typecheck.sh (run in the background; it queues on a lock), then commit one fix per commit (grids+freeze, top bar, drop box+drop fix, music bar), with Closes-bug: trailers for the bug fixes (freeze, drop, top bar, music bar).
 6. Update TODO.md (Pinned Library line: morph is built now, plus the batch). SendMessage ab-17: the commits, ready for installer 37, and the phone check list below. Tell applemusicreplica-4c (Artist Photos chat) the files are free; the round case of ArtworkGridTile in StatsLook.swift is the one place for their ArtistPhotoView.
 
@@ -55,17 +55,17 @@ To send with the next build: 1) Library grids look like Stats. 2) No freeze when
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Backend/Artwork/ArtworkCache.swift
-     M AppleMusicReplica/Backend/Local/LibraryPinList.swift
-     M AppleMusicReplica/Backend/Search/AppleSearchSuggestions.swift
-     M AppleMusicReplica/Views/ArtworkView.swift
-     M AppleMusicReplica/Views/LibraryHome.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/PageDotsPlacement.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/Social/SocialView.swift
-     M AppleMusicReplica/Views/StatsLook.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Backend/Artwork/ArtworkCache.swift
+     M Backroom/Backend/Local/LibraryPinList.swift
+     M Backroom/Backend/Search/AppleSearchSuggestions.swift
+     M Backroom/Views/ArtworkView.swift
+     M Backroom/Views/LibraryHome.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/PageDotsPlacement.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/Social/SocialView.swift
+     M Backroom/Views/StatsLook.swift
      M scripts/tests/library-pins/main.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/page-dots/main.swift

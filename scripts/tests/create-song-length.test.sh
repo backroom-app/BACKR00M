@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-app=AppleMusicReplica
+app=Backroom
 fail=0
 item=$(awk '/func mediaItem\(_ track: Track/,/^    }$/' $app/Backend/Create/CreateService.swift)
 [[ -n $item ]] || { echo "FAIL CreateService.mediaItem(_:dropTitle:) not found (moved?)"; exit 1 }

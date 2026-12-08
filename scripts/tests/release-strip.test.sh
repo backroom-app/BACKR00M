@@ -2,7 +2,7 @@
 here=${0:A:h}/..
 root=${0:A:h}/../..
 t=$(mktemp -d); trap 'rm -rf $t' EXIT
-pbx=$root/AppleMusicReplica.xcodeproj/project.pbxproj
+pbx=$root/Backroom.xcodeproj/project.pbxproj
 yml=$root/project.yml
 fail=0
 

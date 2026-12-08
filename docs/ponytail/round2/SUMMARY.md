@@ -1,4 +1,4 @@
-# Ponytail audit — AppleMusicReplica, round 2 (delta, read-only)
+# Ponytail audit — Backroom, round 2 (delta, read-only)
 
 2026-10-27. Solo follow-up to round 1 (2026-10-25). Round 1's must-fixes are
 in; since then Builds 20–24 landed plus a large uncommitted tree (landscape
@@ -68,7 +68,7 @@ with mini-bar.
      the whole folder for no reason.
 
 4. **38KB of notes ship inside the app bundle**
-   (`AppleMusicReplica.xcodeproj/project.pbxproj:102,177,326,688`)
+   (`Backroom.xcodeproj/project.pbxproj:102,177,326,688`)
    - **What this is:** `Views/MusicViews2.txt` (38KB, Oct 13) is a member of
      the Resources build phase, and `ContentView.swift.orig` /
      `BackroomApp.swift.orig` are tracked in git.
