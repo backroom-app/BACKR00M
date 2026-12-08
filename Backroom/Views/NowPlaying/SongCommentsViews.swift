@@ -27,7 +27,7 @@ struct SongCommentCountButton: View {
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.large)
-        .accessibilityLabel(isOn ? "Close comments" : "\(comments.count) comments")
+        .accessibilityLabel(isOn ? "Close comments" : String(comments.count) + " comments")
         .animation(.easeOut(duration: 0.2), value: isOn)
     }
 
@@ -321,7 +321,7 @@ struct SongCommentsPane: View {
         VStack(alignment: .leading, spacing: 6) {
             if let target = comments.replyTo {
                 HStack(spacing: 6) {
-                    Text(target.isMine ? "Replying to yourself" : "Replying to @\(target.user)")
+                    Text(target.isMine ? "Replying to yourself" : "Replying to @" + target.user)
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.65))
                         .lineLimit(1)
@@ -482,7 +482,7 @@ struct SongCommentRow: View {
 
     private var names: some View {
         HStack(spacing: 6) {
-            Text(comment.isMine ? "You" : "@\(comment.user)")
+            Text(comment.isMine ? "You" : "@" + comment.user)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white)
             if comment.isFriend {
@@ -552,9 +552,7 @@ struct SongCommentRow: View {
                 .foregroundStyle(.white.opacity(0.55))
             }
             if !isReply, comment.shownReplies > 0 {
-                let open = comments.expanded.contains(comment.id)
-                let n = comment.shownReplies
-                Button(open ? "Hide replies" : "View \(n) \(n > 1 ? "replies" : "reply")") {
+                Button(repliesTitle) {
                     comments.toggleReplies(comment.id)
                 }
                 .buttonStyle(.plain)
@@ -563,6 +561,12 @@ struct SongCommentRow: View {
             }
         }
         .padding(.top, 2)
+    }
+
+    private var repliesTitle: String {
+        let n = comment.shownReplies
+        if comments.expanded.contains(comment.id) { return "Hide replies" }
+        return n > 1 ? "View \(n) replies" : "View 1 reply"
     }
 
     private var likeButton: some View {
