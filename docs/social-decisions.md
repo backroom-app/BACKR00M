@@ -79,3 +79,9 @@ Every Social chat reads this first and adds each new owner decision here the mom
 
 ## Owner, Nov 30 (via ab-07)
 - "Settings looks fine": Settings › Social approved as in the still (rankings switch with its note, School, Friend requests, Messages from, Profile song, Favorite four).
+
+## Owner, Dec 8: links, QR codes and sending songs
+- Asked for links and QR codes on Social profiles; Supabase work waits until the connector is signed in. Built Debug-only on branch claude/social-profile-links-qr-abhw74: profile links `joinbackroom.app/u/<code>` (the account id, so a name change keeps the link), a QR card with Copy Link, Save Image and More, profile links opening in the app, and a web page for the link.
+- Sharing shows Backroom's own share card first; the system share sheet stays one tap away (More).
+- Draft of sending songs to friends and link previews: https://claude.ai/artifact/9B5Ut2syN8afGjsThGpFqP. Waiting on the owner's picks (sending A or B, preview A or B) and on where song audio comes from, so song links are not built yet.
+- A song link's web page never plays a store preview or points to another music service (owner: "that's dumb"). The owner's own Create uploads can play in full there.
