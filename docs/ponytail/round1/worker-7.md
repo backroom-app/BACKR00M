@@ -6,8 +6,8 @@
 `Backroom/Views/BackdropShaders.metal` (693 lines).
 Read-only: no source changed, nothing built or run.
 
-**What this repo does:** This slice is the animated album-art backdrop of an Apple
-Music replica for iPhone: a Metal view that blurs the playing cover and animates a
+**What this repo does:** This slice is the animated album-art backdrop of Backroom, a
+music player for iPhone: a Metal view that blurs the playing cover and animates a
 rotating, washed colour field behind the player. It now carries two engines — a
 legacy fallback transcribed from Apple's fallback shaders, and a direct path that
 runs Apple's own decoded gs4 shader — plus palette extraction and debug probes.

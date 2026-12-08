@@ -1,6 +1,6 @@
 # Worker 19 — domain models (`MusicModels.swift`)
 
-**What this repo does:** a SwiftUI Apple Music replica. It scans a local music
+**What this repo does:** Backroom, a SwiftUI music player. It scans a local music
 folder into a JSON metadata database, searches Apple/Deezer/Audius/Spotify
 catalogs, plays local files and streamed previews through AVFoundation, resolves
 lyrics from several providers, and scrobbles to Last.fm. This slice is the shared
