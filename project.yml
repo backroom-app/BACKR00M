@@ -82,7 +82,7 @@ targets:
         PRODUCT_NAME: AppleMusicReplica
         # Swift module name (shows in the binary's symbols); the Debug .app keeps its old file name.
         PRODUCT_MODULE_NAME: Backroom
-        INFOPLIST_KEY_CFBundleDisplayName: BACKD00R
+        INFOPLIST_KEY_CFBundleDisplayName: BACKROOM
         SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
         # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
         # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app

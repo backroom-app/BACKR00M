@@ -2,39 +2,39 @@
 import SwiftUI
 import UIKit
 
-@MainActor final class Backd00rController: MCUI.NowPlayingController {
-    typealias Lookup = Backd00rLookup
-    typealias HostedContent = Backd00rHostedView
+@MainActor final class BackroomController: MCUI.NowPlayingController {
+    typealias Lookup = BackroomLookup
+    typealias HostedContent = BackroomHostedView
 
     let player: PlaybackCoordinator
     private let feed: MCUIFeed
-    private let miniPlayerMenu: Backd00rMiniPlayerMenu
+    private let miniPlayerMenu: BackroomMiniPlayerMenu
 
     init(player: PlaybackCoordinator, feed: MCUIFeed) {
         self.player = player
         self.feed = feed
-        self.miniPlayerMenu = Backd00rMiniPlayerMenu(player: player)
+        self.miniPlayerMenu = BackroomMiniPlayerMenu(player: player)
         feed.viewModel.primaryMetadata.showsAccessories = true
         feed.viewModel.contextMenu.isVisible = true
     }
 
     var viewModel: MCUI.NPVM.NowPlayingViewModel { feed.viewModel }
 
-    var viewProvider: MCUI.ViewProvider<MCUI.NowPlayingLookupID, Backd00rLookup> {
+    var viewProvider: MCUI.ViewProvider<MCUI.NowPlayingLookupID, BackroomLookup> {
         let track = MCUIFrame.track(from: player)
         let artwork = track == nil ? [MCUIFrame.artworkID(for: nil)] : [MCUIFrame.artworkID(for: nil), MCUIFrame.artworkID(for: track)]
-        let ids = artwork + [Backd00rItem.favorite, Backd00rItem.contextMenu, Backd00rItem.lyricsButton, Backd00rItem.queueButton]
-        return MCUI.ViewProvider(ids: ids, lookup: Backd00rLookup(player: player, hostedContent: viewModel.hostedContent, ids: ids))
+        let ids = artwork + [BackroomItem.favorite, BackroomItem.contextMenu, BackroomItem.lyricsButton, BackroomItem.queueButton]
+        return MCUI.ViewProvider(ids: ids, lookup: BackroomLookup(player: player, hostedContent: viewModel.hostedContent, ids: ids))
     }
 
-    var hostedContent: MCUI.ContentLookup<MCUI.NPVM.NowPlayingHostedContentID, Backd00rHostedView> {
+    var hostedContent: MCUI.ContentLookup<MCUI.NPVM.NowPlayingHostedContentID, BackroomHostedView> {
         let player = player
         let hosted = viewModel.hostedContent
         return MCUI.ContentLookup(firstItemID: nil, lookup: { content in
             #if DEBUG
             TouchLog.log("mcui hosted lookup content=\(content.id) displayed=\(hosted.displayedContent?.id ?? "nil")")
             #endif
-            return Backd00rHostedView(player: player, hostedContent: hosted, content: content)
+            return BackroomHostedView(player: player, hostedContent: hosted, content: content)
         })
     }
 
@@ -43,7 +43,7 @@ import UIKit
     var footerButtonLayout: MCUI.NowPlayingFooterLayout {
         MCUI.NowPlayingFooterLayout(layout: .single { _ in
             MCUI.NowPlayingLayoutBuilder.Component(values: [
-                .group([.lookup(Backd00rItem.lyricsButton), .route, .lookup(Backd00rItem.queueButton)])
+                .group([.lookup(BackroomItem.lyricsButton), .route, .lookup(BackroomItem.queueButton)])
             ])
         })
     }
@@ -53,8 +53,8 @@ import UIKit
         let square = ID.SizingBehavior(value: .square)
         return MCUI.NowPlayingMetadataAccessoryLayout { _ in
             MCUI.NowPlayingLayoutBuilder.Component(values: [
-                .single(ID(lookupID: Backd00rItem.favorite, sizingBehavior: square)),
-                .single(ID(lookupID: Backd00rItem.contextMenu, sizingBehavior: square))
+                .single(ID(lookupID: BackroomItem.favorite, sizingBehavior: square)),
+                .single(ID(lookupID: BackroomItem.contextMenu, sizingBehavior: square))
             ])
         }
     }

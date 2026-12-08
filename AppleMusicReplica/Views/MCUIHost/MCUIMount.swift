@@ -5,10 +5,10 @@ import UIKit
 @MainActor final class MCUISession {
     static let shared = MCUISession()
 
-    private var controller: Backd00rController?
+    private var controller: BackroomController?
     private var swipe: MCUIMiniSwipe?
     private var artworkSwipe: MCUIMiniSwipe?
-    private var installation: MCUI.NowPlayingInstallation<Backd00rController>?
+    private var installation: MCUI.NowPlayingInstallation<BackroomController>?
     private weak var tabBarController: UITabBarController?
 
     func attach(to tabBarController: UITabBarController, player: PlaybackCoordinator) {
@@ -18,7 +18,7 @@ import UIKit
         defer { installSwipe(on: tabBarController, player: player) }
         guard self.tabBarController !== tabBarController else { return }
         self.tabBarController = tabBarController
-        let controller = Backd00rController(player: player, feed: MCUIFeed(player: player))
+        let controller = BackroomController(player: player, feed: MCUIFeed(player: player))
         self.controller = controller
         installation = controller.install(in: tabBarController, configuration: MCUI.NowPlayingInstallationConfiguration(lifecycle: .init()))
         #if DEBUG

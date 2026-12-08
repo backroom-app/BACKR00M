@@ -1,4 +1,4 @@
-# How to remake the BACKD00R icons
+# How to remake the Backroom icons
 
 | File | Used for | Source |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ Do not click **Send layers** for the circle icon. It writes into the app icon.
 
 ## Remake the profile picture
 
-The picture is a Blender render of a sky with the BACKD00R whole note as a solar eclipse, in the app's colours. `brand/sky/eclipse.py` renders the sky, adds the eclipse, and applies the colours.
+The picture is a Blender render of a sky with the Backroom whole note as a solar eclipse, in the app's colours. `brand/sky/eclipse.py` renders the sky, adds the eclipse, and applies the colours.
 
 Use a private repository with this workflow. Copy `brand/sky/sky.py` to `blender/real.py`. Copy the other files from `brand/sky` into `blender`.
 
