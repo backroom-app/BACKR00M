@@ -37,11 +37,11 @@ jobs:
         run: |
           mkdir Payload
           cp -R build/dd/Build/Products/Debug-iphoneos/AppleMusicReplica.app Payload/
-          zip -qry "BACKD00R-${GITHUB_SHA::8}.ipa" Payload
+          zip -qry "Backroom-${GITHUB_SHA::8}.ipa" Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: BACKD00R-ipa
-          path: BACKD00R-*.ipa
+          name: Backroom-ipa
+          path: Backroom-*.ipa
           retention-days: 14
       - if: failure()
         uses: actions/upload-artifact@v4

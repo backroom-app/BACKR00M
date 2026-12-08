@@ -92,19 +92,19 @@ html = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BACKD00R Font and Icons</title>
-<meta name="claude:search" content="BACKD00R music app: titles in uppercase IBM Plex Mono, Apple's font with dotted zeros for everything else, and two hand-drawn icon styles, shown on the UI Library screens next to today's look.">
+<title>Backroom Font and Icons</title>
+<meta name="claude:search" content="Backroom music app: titles in uppercase IBM Plex Mono, Apple's font with dotted zeros for everything else, and two hand-drawn icon styles, shown on the UI Library screens next to today's look.">
 <style>{css}
 {page_css}</style>
 </head>
 <body>
 <div class="wrap">
-  <h1>BACKD00R: font and icons</h1>
+  <h1>Backroom: font and icons</h1>
   <p class="lede">Titles in IBM Plex Mono, everything else in Apple's font with a dot in every zero, and hand-drawn icons, on the screens from the UI Library. Nothing in the app changes from this page.</p>
 
   <h2 class="sec">Font</h2>
   <p class="secp">Titles only: IBM Plex Mono, upper case, regular weight, a little spacing between letters. Everything else stays Apple's font, with a dot in each zero (Apple's font has no dotted zero: in the app it would come from one tiny font of our own that holds only the dotted zero, so every other letter stays Apple's).</p>
-  <div class="word">BACKD00R</div>
+  <div class="word">Backroom</div>
   <div class="vs">
     <div class="card"><small>Library</small><div class="ttl" style="font-size:28px">Library</div><div class="ttl" style="font-size:18px;margin-top:10px">Recently Added</div><div style="font-size:17px;margin-top:6px">Songs for the Long Drive Home</div><div class="zz" style="font-size:15px;color:#8d8d94">Mira Lux · 2020 · 10 songs, 40 min</div></div>
     <div class="card"><small>Stats and Settings</small><div class="ttl" style="font-size:28px">Stats</div><div class="zz" style="font-size:22px;font-weight:700;margin-top:8px">1,040 tracks · 2,100 plays</div><div class="zz" style="font-size:15px;color:#8d8d94;margin-top:4px">0.4 GB of 1 GB used</div></div>

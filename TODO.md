@@ -61,7 +61,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Apply live once the Supabase connector is signed in to the session (it isn't now): owner OK'd 20261208100000 (my_storage) and 20261208110000 (profile photos, with the delete-account function) on Dec 8. They go after the Dec 6-7 migrations above; owner was asked whether that OK covers those too and hasn't said.
 - [ ] Social: once 20261207130200 is live, switch the notes row to rpc/friends_listening (one call instead of two) and Find Friends to rpc/find_people. find_people needs 3 letters (owner OK, Dec 7): someone whose display name is 1-2 letters is found only by their handle.
 
-## Personality (Dec 8, branch claude/backroom-personality-ich3us; docs/BACKD00R-PERSONALITY-PLAN.md)
+## Personality (Dec 8, branch claude/backroom-personality-ich3us; docs/BACKROOM-PERSONALITY-PLAN.md)
 - [ ] (?) Owner to check on phone (IPA from the IPA GitHub Actions job, sideloaded): hand-drawn SF Symbols everywhere but Now Playing and Chroma; Settings > General > Icons switches Apple / pencil / marker (reopen the app). Say which places look bad and they go back to Apple's symbols.
 - [ ] Titles in IBM Plex Mono and a dot in every zero: not in the app yet.
 
