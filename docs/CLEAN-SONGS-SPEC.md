@@ -76,10 +76,9 @@ table; **no audio and no lyric text ever leave the phone.**
 
 ```
 clean_map {
-  isrc            text            -- from ShazamKit or tags; nullable
+  isrc            text            -- from tags / catalog; nullable
   title_key       text            -- tagFolded title + "\n" + artist (duplicate checker key)
   length_ms       int
-  shazam_sig      bytea           -- ShazamKit signature of the whole song
   sound_print     bytea           -- SoundMatch 32-band print, one frame per ~0.5 s (~10 KB)
   fades           jsonb           -- [[start_s, end_s], ...] — times only, no words
   word_count      int
@@ -88,18 +87,13 @@ clean_map {
 }
 ```
 
-### Like Shazam
+### Our own Shazam
 
-ShazamKit (built into iOS, free) does two jobs:
-
-- **Identify.** Get the ISRC / Apple Music ID even for local files with bad tags,
-  so maps are found by a real song ID.
-- **Coarse line-up.** Match the user's audio against the map's `shazam_sig` in a
-  custom catalog; its match offset says roughly where the copies line up.
-
-ShazamKit's offset is not word-accurate, so the strict check below uses our own
-`SoundMatch` (Backend/Albums/SoundMatch.swift), the same code as the duplicate
-checker.
+No ShazamKit. `SoundMatch` (Backend/Albums/SoundMatch.swift, the duplicate
+checker's code) already does what Shazam would: its print identifies the
+recording, and `bestShift` + `refine` line two copies up to the sample. Maps are
+found by `isrc` / `title_key` + length, then `SoundMatch` decides. The song is
+decoded for the vocal split anyway, so the print is nearly free.
 
 ### When a map is applied (must be the exact same recording)
 
@@ -112,11 +106,12 @@ clean (and uploads its own map for that version).
    remasters, extended intros.
 3. **Same sound.** Print the user's copy with `SoundMatch` and compare it to
    `sound_print` on the **strictest** setting (the `titleIsNew` 0.1% threshold),
-   with the line-up offset at **0 ± 10 ms**. A shift means every fade misses its
+   with the offset `SoundMatch` finds at **0 ± 10 ms**. A shift means every fade misses its
    word, so it fails.
 4. **Spot check.** Run `SpeechAnalyzer` on the vocals stem for just ~2 s around
-   each fade and confirm a listed word is there. A few seconds total. This also
-   stops junk maps.
+   each fade and confirm a listed word is there. A few seconds total. Not a
+   repeat of check 3: check 3 proves the copy is the same recording, this proves
+   the map's fades land on bad words (catches junk or wrong maps).
 
 A map is offered to others only after **2 phones** produced matching fades
 (`confirmations >= 2`). Until then, a phone that finds it still does the full
@@ -144,12 +139,10 @@ the offset is 0, cleaning one cleans both (same fades, no new listen).
 2. Listen + find words on the full mix, fade the whole mix (no split yet).
 3. Vocal split model → fade vocals only.
 4. Save, [C] badge, switch back.
-5. Clean maps: print, ShazamKit, match checks, upload, confirmations.
+5. Clean maps: print, match checks, upload, confirmations.
 
 ## Open questions
 
 - A copy that sounds identical but starts later (extra silence): reject (current
   rule, "100% the same") or shift the fades by the offset and rely on the spot check?
 - Streaming-only tracks: clean only once downloaded?
-- ShazamKit needs the ShazamKit App Service turned on for the app ID in the
-  developer portal.
