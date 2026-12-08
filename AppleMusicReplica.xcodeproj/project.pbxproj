@@ -189,6 +189,7 @@
 		5D035B47E3BDE1D1502FE133 /* SocialInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F77D1907E45AE9FCD87CF4 /* SocialInbox.swift */; };
 		5D966FCF2048431C5FCE6A43 /* MCUITransportButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48B017A04112BC7BC7939569 /* MCUITransportButtons.swift */; };
 		5DDCA98AD0B8C10C0101ABF9 /* LibraryHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340BE5858E5AE5C4B5B46F9D /* LibraryHome.swift */; };
+		7A1C3E5F9B2D4860A1C3E5F9 /* PinHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C3E5F9B2D4861A1C3E5F9 /* PinHistoryView.swift */; };
 		5ED38BB9D465AFBA05F3F4F7 /* AlbumMergerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3135D87A3C5AD568A20386FB /* AlbumMergerView.swift */; };
 		5F029B0DE1E154CE48450820 /* VitrineNowPlayingAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72148BD4B8910B76FF5AB32 /* VitrineNowPlayingAdapter.swift */; };
 		5F53D94EB7CDE0832477A516 /* MCUITrackSectionRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F86F3735262915C9F980D46 /* MCUITrackSectionRows.swift */; };
@@ -634,6 +635,7 @@
 		335783E5331CBB17F4D10728 /* MCUIControllerTraitHandlers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerTraitHandlers.swift; sourceTree = "<group>"; };
 		337530C4011B33251911B1B9 /* MCUINowPlayingViewController+Transitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MCUINowPlayingViewController+Transitions.swift"; sourceTree = "<group>"; };
 		340BE5858E5AE5C4B5B46F9D /* LibraryHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryHome.swift; sourceTree = "<group>"; };
+		7A1C3E5F9B2D4861A1C3E5F9 /* PinHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinHistoryView.swift; sourceTree = "<group>"; };
 		345734B193850212258CB01F /* LockScreenSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenSlot.swift; sourceTree = "<group>"; };
 		34E8EAAF5DA5BA4227A4E3FE /* ArtworkKeepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkKeepTests.swift; sourceTree = "<group>"; };
 		34F7AD301F592C154B50D047 /* VitrineLyricsClip.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VitrineLyricsClip.h; sourceTree = "<group>"; };
@@ -1831,6 +1833,7 @@
 				B232A1CCEED5C44B540C2A21 /* HomePage.swift */,
 				476846EDA22A2F911858175D /* LibraryAlbumOrdering.swift */,
 				340BE5858E5AE5C4B5B46F9D /* LibraryHome.swift */,
+				7A1C3E5F9B2D4861A1C3E5F9 /* PinHistoryView.swift */,
 				A27D577A6235C86A4C51CE3A /* LibraryJump.swift */,
 				658A26DCB5A848EEA790873D /* LibraryListsView.swift */,
 				0EB40C67CA51F410C7E31F55 /* LocalArtistCatalogView.swift */,
@@ -2209,6 +2212,7 @@
 				370217BC97E76B20CF50AEC3 /* LibraryAlbumOrdering.swift in Sources */,
 				BA300C1DD7D6C1F875A2936F /* LibraryFirstScreen.swift in Sources */,
 				5DDCA98AD0B8C10C0101ABF9 /* LibraryHome.swift in Sources */,
+				7A1C3E5F9B2D4860A1C3E5F9 /* PinHistoryView.swift in Sources */,
 				04805BE32D8D393263322EE4 /* LibraryJump.swift in Sources */,
 				620EE6C772305A60821BE8FA /* LibraryListsView.swift in Sources */,
 				170D42EFD1C583444B354BAA /* LocalArtistCatalogView.swift in Sources */,

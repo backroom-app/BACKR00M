@@ -5,25 +5,43 @@ final class LibraryPins: ObservableObject {
     static let shared = LibraryPins()
     private static let key = "amr.libraryPins.v1"
 
+    private static let historyFile = SavedFile<[String]>("Pin History.json", format: .json)
+
     @Published private(set) var pins: [LibraryPin]
+    @Published private(set) var history: [LibraryPin]
 
     private init() {
         pins = LibraryPinList.decode(FileDefaults.shared.stringArray(forKey: Self.key) ?? [])
+        history = LibraryPinList.decodeHistory(Self.historyFile.value ?? [])
     }
 
     var canPin: Bool { LibraryPinList.canPin(shown) }
 
-    private var shown: [LibraryPin] {
+    var current: [LibraryPin] { shown }
+
+    var earlier: [LibraryPin] {
+        let older = LibraryPinList.earlier(history, pins: pins)
+        return settled ? LibraryPinList.keeping(older) { exists($0) } : older
+    }
+
+    private var settled: Bool {
         let library = MediaLibrary.shared
-        guard library.isFullyLoaded, !library.isScanning else { return pins }
+        return library.isFullyLoaded && !library.isScanning
+    }
+
+    private func exists(_ pin: LibraryPin) -> Bool {
+        let library = MediaLibrary.shared
         let state = LibraryState.shared
-        return LibraryPinList.keeping(pins) { pin in
-            switch pin.kind {
-            case .album: library.albums.contains { $0.id == pin.key }
-            case .playlist: state.playlistNames[pin.key] != nil
-            case .artist: LibraryListsMemo.shared.artists(state).contains { $0.name == pin.key }
-            }
+        switch pin.kind {
+        case .album: return library.albums.contains { $0.id == pin.key }
+        case .playlist: return state.playlistNames[pin.key] != nil
+        case .artist: return LibraryListsMemo.shared.artists(state).contains { $0.name == pin.key }
         }
+    }
+
+    private var shown: [LibraryPin] {
+        guard settled else { return pins }
+        return LibraryPinList.keeping(pins) { exists($0) }
     }
 
     func isPinned(_ pin: LibraryPin) -> Bool { pins.contains(pin) }
@@ -33,6 +51,7 @@ final class LibraryPins: ObservableObject {
     }
 
     func unpin(_ pin: LibraryPin) {
+        if pins.contains(pin) { remember(pin) }
         save(LibraryPinList.unpinning(pin, in: pins))
     }
 
@@ -48,10 +67,41 @@ final class LibraryPins: ObservableObject {
         return true
     }
 
+    private func remember(_ pin: LibraryPin) {
+        let next = LibraryPinList.remembering(pin, in: history)
+        history = next
+        Self.historyFile.save(LibraryPinList.encode(next))
+    }
+
     private func save(_ next: [LibraryPin]) {
         guard next != pins else { return }
         withAnimation(.smooth(duration: 0.3)) { pins = next }
         FileDefaults.shared.set(LibraryPinList.encode(next), forKey: Self.key)
+    }
+}
+
+@MainActor
+final class PinEditMode: ObservableObject {
+    static let shared = PinEditMode()
+    @Published var editing = false
+    @Published var showingHistory = false
+}
+
+struct PinManageMenuItems: View {
+    let pin: LibraryPin
+    @ObservedObject private var pins = LibraryPins.shared
+
+    var body: some View {
+        if pins.isPinned(pin) {
+            Button {
+                withAnimation(.smooth(duration: 0.3)) { PinEditMode.shared.editing = true }
+            } label: {
+                Label("Edit Pins", systemImage: "pencil")
+            }
+            Button { PinEditMode.shared.showingHistory = true } label: {
+                Label("Pin History", systemImage: "clock.arrow.circlepath")
+            }
+        }
     }
 }
 
@@ -85,6 +135,7 @@ struct PinMenuItem: View {
 
 struct PlaylistMenu: View {
     let id: String
+    var managesPins = false
     private let state = LibraryState.shared
 
     var body: some View {
@@ -98,12 +149,14 @@ struct PlaylistMenu: View {
             Divider()
             PinMenuItem(pin: pin, spot: .pin)
             PinMenuItem(pin: pin, spot: .unpin)
+            if managesPins { PinManageMenuItems(pin: pin) }
         }
     }
 }
 
 struct ArtistMenu: View {
     let name: String
+    var managesPins = false
     private let state = LibraryState.shared
 
     var body: some View {
@@ -115,6 +168,7 @@ struct ArtistMenu: View {
             Divider()
             PinMenuItem(pin: pin, spot: .pin)
             PinMenuItem(pin: pin, spot: .unpin)
+            if managesPins { PinManageMenuItems(pin: pin) }
         }
     }
 }

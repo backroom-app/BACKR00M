@@ -282,7 +282,7 @@ struct ExplicitBadge: View {
 /// The active song's number-column replacement: 5 theme-tint bars that
 /// dance while playing and freeze as low dots while paused (the "....."
 /// in trace 0175 — a paused song's wavetable, not a button).
-private struct EqualizerBars: View {
+struct EqualizerBars: View {
     let playing: Bool
     var body: some View {
         TimelineView(.animation) { context in

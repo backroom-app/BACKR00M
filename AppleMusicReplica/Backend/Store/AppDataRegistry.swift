@@ -12,7 +12,7 @@ final class AppDataRegistry: Sendable {
         "Artwork Registry.json", "Artwork Choices.json", "Scrobble Queue.json",
         "Modules.json", "settings.json", FavoritesFile.name,
         "Pending Downloads.json", "Retired Stream Rows.json",
-        "Favorite Items.json", "Lyric Overrides.json",
+        "Favorite Items.json", "Lyric Overrides.json", "Pin History.json",
     ]
 
     static let live = AppDataRegistry(
