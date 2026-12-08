@@ -84,6 +84,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - Kept on purpose: the dated handoffs, the Dec 7 security audit and the social stills archive still say BACKD00R, as records of that time; `AMR` settings keys, env vars and log names keep their prefix, because renaming the keys would reset saved settings.
 
 ## Profile links and QR codes (Dec 8, branch claude/social-profile-links-qr-abhw74)
+- Standing rule (owner via the manager chat, Dec 8): at the end of every turn, this branch's chat sends a 2-4 line update to the manager session session_017c3W6tBcPbPrnZug41sr8X with send_message, ending in "NEXT (me): ..." and "NEED (user): ..." lines, even when nothing changed.
 - [ ] Profile links are `https://joinbackroom.app/u/<code>`, the code being the account id in 22 web-safe letters (`BackroomLink`, test `scripts/tests/backroom-link.test.sh`).
 - [ ] (?) Web page for profile links: `website/u.html` with "Open in Backroom" (`backroom://u/<code>`) and "Get the app"; a broken code says so. `website/_redirects` sends every `/u/<code>` to it, which works on Cloudflare Pages (the plan; owner, Dec 8: "Idk cloudflare", so hosting is not confirmed). Another host needs its own rewrite rule. No name or photo on the page or in the link preview until Supabase has a public profile card (later, with the owner's OK).
 - [ ] Later, with the paid Apple account: universal links (Associated Domains plus `apple-app-site-association` on the site), so joinbackroom.app links open the app directly; the app already reads them (`BackroomLink.profileID`).
