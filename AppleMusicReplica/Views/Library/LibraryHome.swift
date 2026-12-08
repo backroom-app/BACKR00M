@@ -123,7 +123,8 @@ struct LibraryHome: View {
             } else {
                 TileGridView(columns: LibraryHomeShelf.pinColumns) {
                     ForEach(pinned) { entry in
-                        pinLink(entry, side: side)
+                        PinnedTile(entry: entry, side: side, zoomGrid: zoomGrid,
+                                   onAddToPlaylist: onAddToPlaylist, onDelete: onDelete)
                     }
                 }
             }
@@ -151,18 +152,6 @@ struct LibraryHome: View {
                 withAnimation(.easeOut(duration: 0.15)) { dropTargeted = now }
             }
             .animation(.easeOut(duration: 0.15), value: dropTargeted)
-    }
-
-    @ViewBuilder
-    private func pinLink(_ entry: LibraryPinnedEntry, side: CGFloat) -> some View {
-        switch entry.item {
-        case .album(let album):
-            albumTile(album, side: side, zoom: zoomGrid, titleOnly: true)
-        case .playlist(let id):
-            playlistLink(id, side: side, titleOnly: true)
-        case .artist(let name):
-            artistLink(name, side: side)
-        }
     }
 
     @ViewBuilder
@@ -282,15 +271,98 @@ struct LibraryHome: View {
     }
 }
 
+struct PinnedTile: View {
+    let entry: LibraryPinnedEntry
+    let side: CGFloat
+    let zoomGrid: AlbumZoomGrid
+    let onAddToPlaylist: ([MediaItem]) -> Void
+    let onDelete: (LocalAlbum) -> Void
+
+    @ObservedObject private var player = MusicBackend.shared.player
+    @State private var opened = false
+    private let state = LibraryState.shared
+
+    private var songs: [MediaItem] {
+        switch entry.item {
+        case .album(let album): album.tracks
+        case .playlist(let id): state.playlistSongs(id)
+        case .artist(let name): LibraryListsMemo.shared.artistLookup(state).songs(named: name)
+        }
+    }
+
+    private var nowPlaying: Bool? {
+        guard let id = player.currentTrack?.id, songs.contains(where: { $0.id == id }) else { return nil }
+        return player.isPlaying
+    }
+
+    private func tapped() {
+        guard nowPlaying == nil else {
+            open()
+            return
+        }
+        StartPlayback.album(songs, shuffled: false)
+    }
+
+    private func open() {
+        if case .album(let album) = entry.item {
+            zoomGrid.open(album)
+        } else {
+            opened = true
+        }
+    }
+
+    var body: some View {
+        tile
+            .contentShape(Rectangle())
+            .onTapGesture { tapped() }
+            .contextMenu { menu }
+            .plainMenuTint()
+            .navigationDestination(isPresented: $opened) { destination }
+    }
+
+    @ViewBuilder
+    private var tile: some View {
+        switch entry.item {
+        case .album(let album):
+            LibraryAlbumTile(album: album, side: side, zoom: zoomGrid, titleOnly: true, nowPlaying: nowPlaying, opensOnTap: false)
+                .contentShape(.contextMenuPreview, Rectangle())
+        case .playlist(let id):
+            LibraryPlaylistTile(id: id, side: side, titleOnly: true, nowPlaying: nowPlaying)
+        case .artist(let name):
+            LibraryArtistTile(name: name, side: side, nowPlaying: nowPlaying)
+        }
+    }
+
+    @ViewBuilder
+    private var menu: some View {
+        switch entry.item {
+        case .album(let album): LocalAlbumMenu(album: album, onAddToPlaylist: onAddToPlaylist, onDelete: onDelete, managesPins: true)
+        case .playlist(let id): PlaylistMenu(id: id, managesPins: true)
+        case .artist(let name): ArtistMenu(name: name, managesPins: true)
+        }
+    }
+
+    @ViewBuilder
+    private var destination: some View {
+        switch entry.item {
+        case .album: EmptyView()
+        case .playlist(let id): PlaylistDetailView(playlistID: UUID(uuidString: id) ?? UUID())
+        case .artist(let name): LocalArtistCatalogView(artistName: name)
+        }
+    }
+}
+
 struct LibraryAlbumTile: View {
     let album: LocalAlbum
     let side: CGFloat
     let zoom: AlbumZoomGrid?
     var titleOnly = false
+    var nowPlaying: Bool?
+    var opensOnTap = true
 
     var body: some View {
         let corner = TileGrid.corner(side)
-        GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side) {
+        GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side, nowPlaying: nowPlaying) {
             ArtworkView(url: album.artworkURL, size: side, cornerRadius: corner)
                 .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
                 .albumZoomSource(album, in: zoom, side: side)
@@ -298,7 +370,7 @@ struct LibraryAlbumTile: View {
             AlbumDownloadIcon(tracks: album.tracks, label: album.title)
         }
         .frame(width: side, alignment: .leading)
-        .albumZoomTap(album, in: zoom)
+        .albumZoomTap(album, in: opensOnTap ? zoom : nil)
     }
 }
 
@@ -306,13 +378,14 @@ struct LibraryPlaylistTile: View {
     let id: String
     let side: CGFloat
     var titleOnly = false
+    var nowPlaying: Bool?
     private let state = LibraryState.shared
 
     var body: some View {
         let songs = state.playlistSongs(id)
         GridTile(title: state.playlistNames[id] ?? "",
                  subtitle: titleOnly ? nil : songs.isEmpty ? "No songs" : "\(songs.count) \(songs.count == 1 ? "song" : "songs")",
-                 side: side) {
+                 side: side, nowPlaying: nowPlaying) {
             MosaicArtworkView(items: songs, size: side)
         }
         .frame(width: side, alignment: .leading)
@@ -322,9 +395,10 @@ struct LibraryPlaylistTile: View {
 struct LibraryArtistTile: View {
     let name: String
     let side: CGFloat
+    var nowPlaying: Bool?
 
     var body: some View {
-        ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, round: true)
+        ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, round: true, nowPlaying: nowPlaying)
             .frame(width: side)
     }
 }

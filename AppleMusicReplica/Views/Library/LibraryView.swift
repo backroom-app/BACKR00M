@@ -113,7 +113,7 @@ final class LibraryAlbumsFeed: ObservableObject {
 }
 
 /// The top-right buttons for the current page. The first slot is shared
-/// (pencil on Library, search on Social) so its glass stays and its icon
+/// (checkmark while editing pins on Library, search on Social) so its glass stays and its icon
 /// crossfades; Social's picture splits off into its own glass. The slot
 /// observes the chrome itself, so its glass hides with the button on scroll
 /// without re-running LibraryView.body.
@@ -126,7 +126,7 @@ private struct LibraryTrailingToolbar: ToolbarContent {
 
     private var firstGlass: Visibility {
         switch page {
-        case .library: (chrome.hidden && !editing) || chrome.searchCovering || shown.pill < 0.5 ? .hidden : .visible
+        case .library: !editing || chrome.searchCovering || shown.pill < 0.5 ? .hidden : .visible
         case .social: chrome.searchCovering ? .hidden : .visible
         case .settings: .hidden
         }
@@ -164,15 +164,16 @@ private struct LibraryEditItem: View {
     let fadeSeconds: Double
 
     var body: some View {
-        TopBarButton(systemName: editing ? "checkmark" : "pencil", label: editing ? "Finish Editing" : "Edit") {
-            withAnimation(.smooth(duration: 0.3)) { editing.toggle() }
-            TouchLog.log("library pins edit \(editing ? "began" : "ended")")
+        if editing {
+            TopBarButton(systemName: "checkmark", label: "Finish Editing") {
+                withAnimation(.smooth(duration: 0.3)) { editing = false }
+                TouchLog.log("library pins edit ended")
+            }
+            .opacity(chrome.searchCovering ? 0 : 1)
+            .opacity(shown.pill)
+            .disabled(shown.pill < 0.5)
+            .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
         }
-        .opacity(chrome.hidden && !editing ? 0 : 1)
-        .opacity(chrome.searchCovering ? 0 : 1)
-        .opacity(shown.pill)
-        .disabled(shown.pill < 0.5)
-        .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
     }
 }
 
@@ -261,6 +262,10 @@ struct LibraryView: View {
     @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
     @State private var pendingAdd: PendingPlaylistAdd?
+    @ObservedObject private var pinEdit = PinEditMode.shared
+    private let store = PlaylistStore.shared
+    @State private var creatingPlaylist = false
+    @State private var draftPlaylistName = ""
     @State private var zoomGrid = AlbumZoomGrid()
     #if DEBUG
     @ObservedObject private var socialInbox = SocialInboxState.shared
@@ -327,9 +332,19 @@ struct LibraryView: View {
                     LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, shown: pencil, editing: $editingPins, fadeSeconds: fadeSeconds)
+                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, shown: pencil, editing: $pinEdit.editing, fadeSeconds: fadeSeconds)
             }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
+            .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
+            .alert("New Playlist", isPresented: $creatingPlaylist) {
+                TextField("Name", text: $draftPlaylistName)
+                Button("Create") {
+                    let name = draftPlaylistName
+                    draftPlaylistName = ""
+                    store.create(name: name)
+                }
+                Button("Cancel", role: .cancel) { draftPlaylistName = "" }
+            }
             .albumDeleteAlerts($albumPendingDeletion)
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
@@ -364,9 +379,9 @@ struct LibraryView: View {
                 } else {
                     LibraryImportErrorText()
                         .padding(.horizontal, TileGrid.inset)
+                    LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: presentAddToPlaylist,
+                                onDelete: { albumPendingDeletion = $0 })
                 }
-                LibraryHome(editing: editingPins, zoomGrid: zoomGrid, onAddToPlaylist: presentAddToPlaylist,
-                            onDelete: { albumPendingDeletion = $0 })
             }
             .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
         }
@@ -379,7 +394,6 @@ struct LibraryView: View {
         LibraryTitleScrollFade(chrome: chrome, trigger: fadeTriggerPts, seconds: fadeSeconds)
     }
 
-    @State private var editingPins = false
     /// The page the top-right buttons show; set inside an animation so the
     /// icons crossfade and the glass splits or merges on a page change.
     @State private var toolbarPage: HomePage = .library
@@ -418,17 +432,35 @@ struct LibraryView: View {
 
     private var emptyAlbumsHint: some View {
         VStack(spacing: 6) {
+            Image(systemName: "music.note")
+                .font(.system(size: 44))
+                .foregroundStyle(Palette.secondaryText)
+                .padding(.bottom, 8)
             Text("No music yet")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.55))
-            Text("In the Files app, open On My iPhone → Music and drag your audio files into that folder.")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.white)
+            Text("Import songs, or put them in Files → On My iPhone → Music.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
+            HStack(spacing: 14.33) {
+                Button { importing = true } label: {
+                    Label("Import Audio", systemImage: "square.and.arrow.down")
+                        .frame(width: 132, height: 20)
+                }
+                .buttonStyle(.universal)
+                Button { creatingPlaylist = true } label: {
+                    Label("New Playlist", systemImage: "text.badge.plus")
+                        .frame(width: 132, height: 20)
+                }
+                .buttonStyle(.universal)
+            }
+            .fixedSize()
+            .padding(.top, 18)
             LibraryImportErrorText()
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 40)
+        .padding(.top, 120)
         .padding(.horizontal, 32)
     }
 

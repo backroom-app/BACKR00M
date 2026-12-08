@@ -349,6 +349,7 @@ struct LocalAlbumMenu: View {
     let album: LocalAlbum
     let onAddToPlaylist: ([MediaItem]) -> Void
     let onDelete: (LocalAlbum) -> Void
+    var managesPins = false
     // Not observed: the menu is built on long-press, and player ticks
     // must not re-render the grids that host it.
     private let player = MusicBackend.shared.player
@@ -400,6 +401,7 @@ struct LocalAlbumMenu: View {
             Divider()
             Button(role: .destructive) { onDelete(album) } label: { DeleteFromLibraryLabel() }
             PinMenuItem(pin: LibraryPin(kind: .album, key: album.id), spot: .unpin)
+            if managesPins { PinManageMenuItems(pin: LibraryPin(kind: .album, key: album.id)) }
         }
     }
 }
