@@ -403,7 +403,7 @@ struct LyricsPane: View {
         Group {
             // Background/accent vocals (a line that is entirely parenthesized
             // like "(808 Mafia)" or bracketed like "[hook]") sit on their
-            // own line, right-aligned — Apple's own backing-vocal treatment.
+            // own line, right-aligned — the reference app's own backing-vocal treatment.
             // The line still participates in the normal active/inactive flow;
             // only the alignment changes.
             let isBackdrop = Self.isBackdropVocal(line.text)
@@ -456,7 +456,7 @@ struct LyricsPane: View {
         guard line.meaning != nil else { return base }
         // Genius annotation: a dotted underline straight from Text.LineStyle
         // (iOS 16+) — no custom shape needed. It hugs the glyphs and wraps with
-        // them, exactly like Apple Music's own annotation affordance, so it
+        // them, exactly like the reference app's own annotation affordance, so it
         // cannot shift layout. It composes through the per-word spans below
         // untouched: those override color only. `underlineStyle` is a View
         // modifier, not a Text one — `underline(_:pattern:)` keeps the
@@ -483,7 +483,7 @@ struct LyricsPane: View {
                 // unfocused line tone — the line fills left to right with
                 // light, not color.
                 .foregroundColor(.white.opacity(sung ? 1 : 0.42))
-                // FIX(lyrics-raise): the subtle per-word lift Apple's lyrics
+                // FIX(lyrics-raise): the subtle per-word lift the reference lyrics
                 // do as each word lands. Drawn by LiftRenderer, not
                 // baselineOffset: an offset made the line taller, so every
                 // line below it moved down and back (owner: "inactive lyrics

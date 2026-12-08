@@ -1,7 +1,7 @@
 // Vitrine port of Shared/AnimatedArtwork/SGMotionClip.m (My-Name-Is-Jeff/vitrine, GPL-3.0).
 // SGMotionClipCut + SGMotionClipShape verbatim. Omitted: SGMotionCanvasAsk/InReply/Outranks,
 // which serialize Spotify's Canvas-service protobuf (Shared/AdBlock/Protobuf.h) — Spotify-only,
-// no host for it in this app. Apple Music animated covers (VitrineMotionCatalog) take that path.
+// no host for it in this app. Catalog animated covers (VitrineMotionCatalog) take that path.
 #import <AVFoundation/AVFoundation.h>
 #import "VitrineMotionClip.h"
 

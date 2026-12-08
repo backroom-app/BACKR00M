@@ -74,7 +74,7 @@ static NSString *plain(NSString *name) {
 
 NSString *SGMotionNameKey(NSString *name) {
     if (![name isKindOfClass:NSString.class]) return @"";
-    // Apple Music adds " - Single" and " - EP" to names Spotify gives bare.
+    // The catalog adds " - Single" and " - EP" to names Spotify gives bare.
     NSRange dash = [name rangeOfString:@" - "];
     if (dash.location != NSNotFound) name = [name substringToIndex:dash.location];
     NSString *edition = @"\\([^)]*\\)|\\[[^\\]]*\\]";
@@ -99,7 +99,7 @@ NSString *SGMotionSearchName(NSString *name) {
     return bare.length ? bare : name;
 }
 
-// Apple Music may credit several artists where Spotify names the lead, so either name may hold the
+// The catalog may credit several artists where Spotify names the lead, so either name may hold the
 // other as a run of whole words.
 static BOOL sameArtist(NSString *a, NSString *b) {
     if (!a.length || !b.length) return NO;
@@ -377,7 +377,7 @@ void SGMotionSongsWithISRC(NSString *isrc, void (^done)(NSArray *songs)) {
         return;
     }
     lookUp([@"isrc\n" stringByAppendingString:isrc], done, ^(void (^answer)(id, BOOL)) {
-        // The phone's own country first, as Apple sells some recordings only there; then the US catalog.
+        // The phone's own country first, as the store sells some recordings only there; then the US catalog.
         NSString *region = NSLocale.currentLocale.countryCode.lowercaseString;
         if (![region rangeOfString:@"^[a-z]{2}$" options:NSRegularExpressionSearch].length) region = @"us";
         // filter[isrc] and fields[songs], the brackets escaped: iOS before 17 makes no URL of them bare.
