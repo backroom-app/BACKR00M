@@ -187,7 +187,7 @@ struct SearchView: View {
             try? await Task.sleep(for: .milliseconds(500))
             if !Task.isCancelled { typingPaused = true }
         }
-        .task(id: index.songs.count) {
+        .task(id: LibraryState.shared.contentVersion) {
             genreCards = Self.genreCounts(in: index.songs)
         }
         #if DEBUG
