@@ -386,6 +386,7 @@ struct LibraryView: View {
             }
             .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
         }
+        .scrollBounceBehavior(.always, axes: .vertical)
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
         .modifier(fadesTitle)
