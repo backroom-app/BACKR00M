@@ -1,6 +1,5 @@
 #if DEBUG
 import CoreImage.CIFilterBuiltins
-import Photos
 import SwiftUI
 import UIKit
 
@@ -28,13 +27,14 @@ struct SocialShareProfileButton: View {
     }
 }
 
-struct SocialProfileCodeCard: View {
+struct BackroomCodeCard<Middle: View>: View {
     let link: URL
-    let person: SocialPerson
-    let face: UIImage?
+    let title: String
     let caption: String
-    static let codeSide: CGFloat = 280
-    static let faceSide: CGFloat = 58
+    let label: String
+    @ViewBuilder let middle: Middle
+    static var codeSide: CGFloat { 280 }
+    static var width: CGFloat { codeSide + 52 }
 
     var body: some View {
         VStack(spacing: 2) {
@@ -44,13 +44,11 @@ struct SocialProfileCodeCard: View {
                         .interpolation(.none)
                         .resizable()
                         .frame(width: Self.codeSide, height: Self.codeSide)
-                        .accessibilityLabel("QR code for \(person.name)")
+                        .accessibilityLabel(label)
                 }
                 middle
-                    .padding(6)
-                    .background(Circle().fill(.white))
             }
-            Text(person.name)
+            Text(title)
                 .font(.title2.weight(.heavy))
                 .foregroundStyle(.black)
                 .lineLimit(1)
@@ -59,12 +57,29 @@ struct SocialProfileCodeCard: View {
             Text(caption)
                 .font(.subheadline)
                 .foregroundStyle(.black.opacity(0.55))
+                .lineLimit(1)
         }
         .padding(.horizontal, 26)
         .padding(.top, 26)
         .padding(.bottom, 22)
-        .frame(width: Self.codeSide + 52)
+        .frame(width: Self.width)
         .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(.white))
+    }
+}
+
+struct SocialProfileCodeCard: View {
+    let link: URL
+    let person: SocialPerson
+    let face: UIImage?
+    let caption: String
+    static let faceSide: CGFloat = 58
+
+    var body: some View {
+        BackroomCodeCard(link: link, title: person.name, caption: caption, label: "QR code for \(person.name)") {
+            middle
+                .padding(6)
+                .background(Circle().fill(.white))
+        }
     }
 
     @ViewBuilder private var middle: some View {
@@ -87,14 +102,48 @@ struct SocialProfileCodeCard: View {
     }
 }
 
+struct BackroomCodeSheetBody<Card: View>: View {
+    let link: URL
+    let label: String
+    @ViewBuilder let card: Card
+    let share: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            card
+            SocialLinkBar(link: link, label: label) {
+                UIPasteboard.general.url = link
+                Haptics.success()
+            }
+            .frame(width: BackroomCodeCard<EmptyView>.width)
+            Button(action: share) {
+                Label("Share", icon: "square.and.arrow.up")
+            }
+            .buttonStyle(.glassPill)
+            .frame(width: BackroomCodeCard<EmptyView>.width)
+            .padding(.top, 4)
+        }
+    }
+}
+
+@MainActor
+enum BackroomCodeImage {
+    static func share(_ card: some View, link: URL) {
+        let renderer = ImageRenderer(content: card.padding(28).background(Color.black))
+        renderer.scale = 3
+        if let image = renderer.uiImage {
+            ShareKit.present(image: image, link: link)
+        } else {
+            ShareKit.present([link])
+        }
+    }
+}
+
 struct SocialProfileCodeSheet: View {
     let id: String
     @State private var person: SocialPerson
     @ObservedObject private var account = CreateService.shared
     @State private var face: UIImage?
-    @State private var copied = false
-    @State private var saved = false
-    @State private var saveProblem = false
     @State private var height: CGFloat = 640
 
     init(id: String, person: SocialPerson) {
@@ -109,17 +158,11 @@ struct SocialProfileCodeSheet: View {
     var body: some View {
         Group {
             if let link = BackroomLink.profile(id) {
-                VStack(spacing: 14) {
+                BackroomCodeSheetBody(link: link, label: "Profile link") {
                     SocialProfileCodeCard(link: link, person: person, face: face, caption: caption)
-                    SocialLinkBar(link: link) { copy(link) }
-                        .frame(width: SocialProfileCodeCard.codeSide + 52)
-                    HStack(spacing: 10) {
-                        action(copied ? "Copied" : "Copy Link", icon: copied ? "checkmark" : "link") { copy(link) }
-                        action(saved ? "Saved" : "Save to Photos", icon: saved ? "checkmark" : "photo") { save(link) }
-                        action("Other Apps", icon: "square.and.arrow.up") { ShareKit.present([link]) }
-                    }
-                    .frame(width: SocialProfileCodeCard.codeSide + 52)
-                    .padding(.top, 4)
+                } share: {
+                    BackroomCodeImage.share(SocialProfileCodeCard(link: link, person: person, face: face, caption: caption),
+                                            link: link)
                 }
                 .padding(.top, 24)
                 .padding(.bottom, 12)
@@ -131,33 +174,10 @@ struct SocialProfileCodeSheet: View {
                                        description: Text("Sign in on the Create tab first."))
             }
         }
-        .alert("Couldn't save the image", isPresented: $saveProblem) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Let Backroom add photos in Settings, then try again.")
-        }
         .task(id: id) { await refresh() }
         .tint(nil)
         .sheetHeights([.height(height)])
         .preferredColorScheme(.dark)
-    }
-
-    private func action(_ title: String, icon: String, run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            VStack(spacing: 7) {
-                Image(icon: icon)
-                    .font(.title3)
-                Text(title)
-                    .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 76)
-            .contentShape(.rect(cornerRadius: 22, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22, style: .continuous))
     }
 
     private func refresh() async {
@@ -166,36 +186,11 @@ struct SocialProfileCodeSheet: View {
         }
         face = await AvatarPicture.load(person.avatarPath, side: SocialProfileCodeCard.faceSide)
     }
-
-    private func copy(_ link: URL) {
-        UIPasteboard.general.url = link
-        Haptics.success()
-        copied = true
-    }
-
-    private func save(_ link: URL) {
-        let card = SocialProfileCodeCard(link: link, person: person, face: face, caption: caption)
-            .padding(28)
-            .background(Color.black)
-        let renderer = ImageRenderer(content: card)
-        renderer.scale = 3
-        guard let png = renderer.uiImage?.pngData() else {
-            saveProblem = true
-            return
-        }
-        Task {
-            if await ProfileCodePhotos.add(png) {
-                Haptics.success()
-                saved = true
-            } else {
-                saveProblem = true
-            }
-        }
-    }
 }
 
 struct SocialLinkBar: View {
     let link: URL
+    let label: String
     let copy: () -> Void
     @Environment(\.openURL) private var openURL
 
@@ -221,23 +216,8 @@ struct SocialLinkBar: View {
             Button("Copy Link", icon: "doc.on.doc", action: copy)
             ShareLink(item: link) { Label("Share…", icon: "square.and.arrow.up") }
         }
-        .accessibilityLabel("Profile link")
+        .accessibilityLabel(label)
         .accessibilityHint("Copies the link. Touch and hold for more.")
-    }
-}
-
-enum ProfileCodePhotos {
-    static func add(_ png: Data) async -> Bool {
-        let access = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-        guard access == .authorized || access == .limited else { return false }
-        do {
-            try await PHPhotoLibrary.shared().performChanges {
-                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
-            }
-            return true
-        } catch {
-            return false
-        }
     }
 }
 
@@ -250,11 +230,25 @@ final class SocialLinkOpener: ObservableObject {
         let id: String
     }
 
+    @Published var songMissing = false
+
     func open(_ url: URL) -> Bool {
+        if let song = BackroomLink.songID(from: url) {
+            Task { await play(song) }
+            return true
+        }
         guard let id = BackroomLink.profileID(from: url) else { return false }
         NowPlayingClose.now()
         opened = OpenedProfile(id: id)
         return true
+    }
+
+    private func play(_ id: String) async {
+        guard let item = await ITunesProvider.song(id: id) else {
+            songMissing = true
+            return
+        }
+        SocialPlay.play(item)
     }
 }
 
@@ -262,7 +256,13 @@ struct SocialLinkSheet: ViewModifier {
     @ObservedObject private var opener = SocialLinkOpener.shared
 
     func body(content: Content) -> some View {
-        content.sheet(item: $opener.opened) { SocialLinkProfile(id: $0.id) }
+        content
+            .sheet(item: $opener.opened) { SocialLinkProfile(id: $0.id) }
+            .alert("Couldn't find this song", isPresented: $opener.songMissing) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Check your connection, or ask your friend to send the link again.")
+            }
     }
 }
 

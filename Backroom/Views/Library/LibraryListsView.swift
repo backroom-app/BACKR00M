@@ -172,7 +172,7 @@ struct LibrarySongsView: View {
                             Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
                                 Label("Add to Playlist…", icon: "text.badge.plus")
                             }
-                            Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
+                            Button { ShareKit.song(song) } label: {
                                 Label("Share…", icon: "square.and.arrow.up")
                             }
                         }

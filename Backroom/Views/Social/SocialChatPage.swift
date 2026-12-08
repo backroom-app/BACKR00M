@@ -8,6 +8,7 @@ struct SocialMessage: Identifiable, Hashable {
     let time: String
     var day: String?
     var repliedTo: SocialSong?
+    var song: MediaItem?
 }
 
 extension SocialSample {
@@ -35,7 +36,7 @@ struct SocialChatPage: View {
     init(person: SocialPerson, fromProfile: Bool = false) {
         self.person = person
         self.fromProfile = fromProfile
-        _messages = State(initialValue: SocialSample.messages(with: person))
+        _messages = State(initialValue: SocialSample.messages(with: person) + SongOutbox.shared.messages(for: person))
     }
 
     var body: some View {
@@ -138,20 +139,26 @@ struct SocialMessageRow: View {
                     Button { onPlay(song) } label: { SocialRepliedCard(song: song, person: person) }
                         .buttonStyle(.plain)
                 }
-                Button(action: onTap) {
-                    Text(message.text)
-                        .font(.body)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
-                        .contentShape(.rect(cornerRadius: 19, style: .continuous))
+                if let song = message.song {
+                    Button { SocialPlay.play(song) } label: { SocialSentSongCard(item: song) }
+                        .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .glassEffect((message.fromMe ? Glass.regular.tint(.white.opacity(0.18)) : .regular).interactive(),
-                             in: .rect(cornerRadius: 19, style: .continuous))
-                .contextMenu {
-                    Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
-                    Button("Show Time", icon: "clock", action: onTap)
+                if !message.text.isEmpty {
+                    Button(action: onTap) {
+                        Text(message.text)
+                            .font(.body)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 9)
+                            .contentShape(.rect(cornerRadius: 19, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect((message.fromMe ? Glass.regular.tint(.white.opacity(0.18)) : .regular).interactive(),
+                                 in: .rect(cornerRadius: 19, style: .continuous))
+                    .contextMenu {
+                        Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
+                        Button("Show Time", icon: "clock", action: onTap)
+                    }
                 }
             }
             if !message.fromMe { Spacer(minLength: 60) }
