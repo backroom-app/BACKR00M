@@ -41,11 +41,11 @@ enum CleanPipeline {
         track.title.tagFolded + "\n" + track.artistName.tagFolded
     }
 
-    static func run(_ track: MediaItem, listenFully: Bool, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> CleanRecord {
+    static func run(_ track: MediaItem, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> CleanRecord {
         let source = try await sourceFile(for: track, send: send)
         let sharing = CreateService.shared.canShareCleanMaps
-        send(.follow(sharing && !listenFully ? CleanStep.fromMap : CleanStep.full))
-        send(.start(sharing && !listenFully ? .mapFound : .split))
+        send(.follow(sharing ? CleanStep.fromMap : CleanStep.full))
+        send(.start(sharing ? .mapFound : .split))
         let audio = try await off { try await CleanAudio.read(source) }
         let print = await Work.background { CleanPrint.make(audio) }
         let lengthMs = Int((audio.seconds * 1000).rounded())
@@ -56,7 +56,7 @@ enum CleanPipeline {
             let rows = (try? await CreateService.shared.findCleanMaps(isrc: track.isrc, titleKey: titleKey(for: track), lengthMs: lengthMs)) ?? []
             let matches = await Work.background { matching(rows, print: print) }
             candidate = matches.first
-            trusted = listenFully ? nil : matches.first { $0.row.confirmations >= trustedAfter && $0.row.listVersion >= WorkSafeWords.version }
+            trusted = matches.first { $0.row.confirmations >= trustedAfter && $0.row.listVersion >= WorkSafeWords.version }
         }
 
         if let trusted {
@@ -122,10 +122,9 @@ enum CleanPipeline {
         }
         let record = CleanRecord(file: file, fades: plan.fades, wordCount: plan.wordCount, unclear: plan.unclear,
                                  listVersion: WorkSafeWords.version, playClean: true, made: Date())
-        CleanLibrary.shared.store(record, for: track.id)
-        if source != track.localFileURL {
-            CleanLibrary.shared.store(record, for: DatabaseStore.localID(source))
-        }
+        var owners = Set(SongCopies.of(track.id)).union([track.id])
+        if source != track.localFileURL { owners.formUnion(SongCopies.of(DatabaseStore.localID(source))) }
+        for owner in owners { CleanLibrary.shared.store(record, for: owner) }
         send(.finish(.save, words: nil))
 
         if sharing, trusted == nil, !plan.fades.isEmpty {

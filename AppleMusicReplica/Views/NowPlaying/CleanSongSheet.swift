@@ -75,14 +75,10 @@ struct CleanSongSheet: View {
                     .buttonStyle(.glassPill)
             }
         } else if let record {
-            VStack(spacing: 10) {
-                Button(record.playClean ? "Play Explicit" : "Play Clean") {
-                    jobs.setClean(!record.playClean, for: track)
-                }
-                .buttonStyle(.glassPill)
-                Button("Report Missed Word") { jobs.start(track, listenFully: true) }
-                    .buttonStyle(.glassPill)
+            Button(record.playClean ? "Play Explicit" : "Play Clean") {
+                jobs.setClean(!record.playClean, for: track)
             }
+            .buttonStyle(.glassPill)
         } else {
             Button("Clean Song") { jobs.start(track) }
                 .buttonStyle(.glassPill)

@@ -46,4 +46,17 @@ check(DuplicateFinder.songProgress(pairs, done: 0) == (0, 5), "progress counts s
 check(DuplicateFinder.songProgress(pairs, done: 1) == (1, 5), "a song is done once all its pairs are heard (b yes, a not yet)")
 check(DuplicateFinder.songProgress(pairs, done: 2) == (3, 5), "after a's last pair: a, b, c done")
 check(DuplicateFinder.songProgress(pairs, done: 3) == (5, 5), "all songs heard")
+let twins = [
+    "t1": C(trackID: "t1", isLossless: false, bitrate: 258, bytes: 9_900_000, codec: "AAC"),
+    "t2": C(trackID: "t2", isLossless: false, bitrate: 256, bytes: 9_800_000, codec: "AAC"),
+    "t3": C(trackID: "t3", isLossless: false, bitrate: 128, bytes: 4_900_000, codec: "AAC"),
+    "t4": C(trackID: "t4", isLossless: true, bitrate: 900, bytes: 31_000_000, codec: "ALAC"),
+    "t5": C(trackID: "t5", isLossless: false, bitrate: 256, bytes: 9_800_000, codec: "MP3"),
+]
+let twinGroups = DuplicateFinder.groups([["t1", "t2", "t3", "t4", "t5"]], quality: twins)
+check(DuplicateFinder.automatic(twinGroups, quality: twins) == ["t2"], "only the same-quality twin goes without asking (\(DuplicateFinder.automatic(twinGroups, quality: twins)))")
+check(DuplicateFinder.automatic(twinGroups, quality: twins, keptByHand: ["t2"]).isEmpty, "a copy kept by hand is never removed automatically")
+check(!DuplicateFinder.identical(twins["t1"]!, twins["t3"]!), "a different bitrate is a question, not a removal")
+check(!DuplicateFinder.identical(twins["t2"]!, twins["t5"]!), "a different format is a question, not a removal")
+check(!DuplicateFinder.identical(C(trackID: "u1", isLossless: false, bitrate: 256, bytes: 1), C(trackID: "u2", isLossless: false, bitrate: 256, bytes: 1)), "an unknown format is never removed automatically")
 exit(failed ? 1 : 0)
