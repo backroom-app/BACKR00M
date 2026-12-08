@@ -547,6 +547,7 @@ final class PlaybackCoordinator: ObservableObject {
         let neighbours = [ahead.first, behind.first].compactMap { $0 }
         let ids = neighbours.map(\.id)
         updateKept(windowIDs: [current.id] + (ahead + behind).map(\.id))
+        CleanJobs.shared.cleanAhead(ahead.first)
         if diskPreloadEnabled { syncDiskSlots(active: current, ahead: ahead, behind: behind) }
         if avPlayer == nil, envelopeWarmedID != current.id {
             envelopeWarmedID = current.id

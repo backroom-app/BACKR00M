@@ -70,7 +70,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Tune `CleanPrintCompare` limits on real songs: the same file must match, a remaster or radio edit must not.
 - [ ] (?) Migration 20261208120000 (clean_maps) was tested on a local database only. Apply to the live backend only with the owner's OK; until then shared maps quietly do nothing.
 - [ ] (?) Vocal split is now Demucs (owner, Dec 8): 53 MB with 8-bit weights, checked into git. Owner to check on phone how long a 3-minute song takes (it was about 16 times slower than the old model on a computer) and whether the phone gets hot; if too slow, clean in pieces ahead of playback.
-- [ ] Not built yet: cleaning one copy doesn't clean its duplicates on the phone (`SameRecording`); cleaning in pieces ahead of playback if it is slow; [C] in Search and artist rows.
+- [ ] (?) Owner to check on phone (Dec 8, second round, written on Linux): one clean covers every copy of the same recording (`SongCopies`); the [C] badge shows in Search (song rows now show E too) and on artist pages (one shared `ExplicitBadge`); with Settings › Clean Explicit Songs Ahead on (Debug, on by default), the next explicit song in the queue that is saved on the phone is cleaned while the current one plays, quietly, and stays explicit if you switched it back; a clean keeps going for a while after leaving the app (always while music plays); Duplicate Finder archives copies identical in format and quality without asking (same recording, same codec, bitrate within 3%), and still asks about copies of different quality.
+- [ ] Not built yet: cleaning in pieces ahead of where the song is playing, if a whole song turns out slow on the phone.
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.

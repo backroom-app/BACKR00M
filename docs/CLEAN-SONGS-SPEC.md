@@ -201,8 +201,20 @@ only (the [E] tap and the ••• menu's Make Clean / Play Explicit / Play Cle
   6.5 dB with Open-Unmix, music kept 13.3 vs 11.1 dB; about 16 times slower on
   a computer's CPU (phone speed unknown). The app does the spectrogram itself
   (`DemucsLayout`); details and rebuild in `scripts/vocal-split/README.md`.
-- Badges: `CleanBadge.letter` in album rows, popular rows, Library song rows,
-  the Now Playing title and the swipe preview.
+- Badges: one shared `ExplicitBadge` (`.song`, `.list`, `.nowPlaying`;
+  gate check `one-explicit-badge`) everywhere: album rows, popular rows,
+  Library songs, Search, artist pages and See All, the Now Playing title and
+  the swipe preview.
+- Copies: a clean is stored for every copy of the same recording
+  (`SongCopies`, the same groups Duplicate Finder uses). Copies identical in
+  format and quality are archived by Duplicate Finder without asking; copies
+  of different quality are still a question (owner, Dec 8).
+- Ahead and in the background: Settings › Clean Explicit Songs Ahead (Debug,
+  on by default) cleans the next explicit queued song that is saved on the
+  phone, hooked into the player's preload scheduling; each clean holds
+  background time, and runs on the CPU and Neural Engine only (no GPU, which
+  iOS stops in the background). No Report Missed Word button (owner: users
+  shouldn't have to point at words).
 - Storage: "Clean versions" line in the Queue tab with Delete Clean Versions.
 - Backend: `supabase/migrations/20261208120000_clean_maps.sql` (no user on a
   map; votes are hashed per map and user; a map only ever gains fades; read
