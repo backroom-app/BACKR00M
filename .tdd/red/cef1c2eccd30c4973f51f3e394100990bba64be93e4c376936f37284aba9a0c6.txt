@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T13:39:02Z
+head: 789e12b15d426a29aa6593c742c9bb142bd90087
+exit: 1
+failure:
+lantern refused-later [boot id unreadable]: ok
+lantern renewals-first [boot id unreadable]: ok
+lantern renewals-again [boot id unreadable]: ok
+lantern renewals-week-later [boot id unreadable]: ok
+lantern refused-other [boot id unreadable]: ok
+lantern refused-owner [boot id unreadable]: ok
+lantern refused-taken [boot id unreadable]: ok
+lantern unchecked-first [boot id unreadable]: ok
+lantern unchecked-again [boot id unreadable]: ok
+lantern: the device steps that failed:
+FAIL [boot id read] the note of the last server pass is saved with the boot id when it can be read
+FAIL [boot id read] the last time seen is saved with the boot id when it can be read, and without one when it cannot
+FAIL [boot id read] with the boot id, the clock set back a minute without a restart (inside the 5-minute slack) costs nothing: no call, the extras stay on
+FAIL [boot id read] with the boot id, the clock set back more than 5 minutes is still refused by the running clock, and the next foreground asks
+FAIL [boot id read] the clock set back without a restart: a fresh pass from the server brings the extras back
+FAIL [boot id read] with the boot id, the clock set an hour ahead without a restart is not a restart: no call, the extras stay on
+FAIL [boot id read] with the boot id, network time moving the boot time by 3.5 s in all costs nothing: no call, the extras stay on
+FAIL [boot id read] lined-up boot time day 1: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 1 (a feature checked at launch): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 2: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 2 (a feature checked at launch): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 3: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 3 (a feature checked at launch): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 4: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 4 (a feature checked at launch): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 5: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 5 (a feature checked at launch): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 1: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 1 (a feature checked every minute for an hour): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 2: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 2 (a feature checked every minute for an hour): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 3: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 3 (a feature checked every minute for an hour): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 4: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 4 (a feature checked every minute for an hour): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 5: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 5 (a feature checked every minute for an hour): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 1: the launch after a restart asks the server
+FAIL [boot id read] lined-up boot time day 1 (a same-phone backup restored before a 3-hour session checked every minute): a restart, the clock set so the boot time matches the saved one and a wait past the saved running clock give no extras: the boot id is new
+FAIL [boot id read] lined-up boot time day 2: the launch after a restart asks the server

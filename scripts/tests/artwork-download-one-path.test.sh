@@ -136,6 +136,31 @@ extension ArtistLogo {
         ImageStore.decodeFile(atPath: file.path, maxPixel: shownWidth)
     }
 }'
+plant $tmpdir/good/Backend/Artwork/MotionFiles.swift 'enum MotionFiles {
+    static func checked(_ file: URL, in folder: URL) -> AVURLAsset? {
+        guard AddressCheck.isFile(file, inside: folder) else { return nil }
+        return AVURLAsset(url: file)
+    }
+    static func bound(_ file: URL, in folder: URL) -> Bool {
+        guard AddressCheck.isFile(file, inside: folder) else { return false }
+        let asset = AVURLAsset(url: file)
+        return asset.isPlayable
+    }
+    static func listed(_ file: URL?, in folder: URL) -> AVPlayerItem? {
+        guard let file, AddressCheck.isFile(file, inside: folder), let item = AVPlayerItem(url: file) else { return nil }
+        return item
+    }
+    static func named(_ path: String) -> AVURLAsset {
+        AVURLAsset(url: URL(fileURLWithPath: path))
+    }
+    static let address = #/"https://example.com"/#
+    static let slashes = #/a//b/#
+    static let wide = ##/a/#b/##
+    static func capped(_ r: URLRequest) async -> Data? {
+        await ArtworkDownload.data(
+            for: r, limit: 10)
+    }
+}'
 out=$(sh $guard $tmpdir/good 2>&1) || { print -r -- "FAIL the shared capped download, guarded file reads, file writes and the bounded decode were flagged:"; print -r -- "$out"; fail=1 }
 cp -R $tmpdir/good $tmpdir/bad
 plant $tmpdir/bad/Backend/Artwork/CoverFetch.swift 'enum CoverFetch {
@@ -489,6 +514,84 @@ plant $tmpdir/bad/Backend/Artwork/LyricVideoRenderer.swift 'enum LyricVideoRende
 plant $tmpdir/bad/Backend/Artwork/LyricClipRenderer.swift 'enum LyricClipRenderer {
     static func cover(_ data: Data) -> CGImage? { UIImage(data: data)?.cgImage }
 }'
+plant $tmpdir/bad/Backend/Artwork/OpenLabel.swift 'enum OpenLabel {
+    static func cover(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(for
+            : r).0
+    }
+    static func logo(_ url: URL) async -> Data? {
+        try? await AppleProvider.session.bytes( from
+            : url).0
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/Publisher.swift 'enum Publisher {
+    static func cover(_ r: URLRequest) -> AnyPublisher<Data, Never> {
+        SearchHTTP.session.dataTaskPublisher(for: r).map(\.data).replaceError(with: Data()).eraseToAnyPublisher()
+    }
+    static func spaced(_ r: URLRequest) -> AnyPublisher<Data, Never> {
+        SearchHTTP.session.dataTaskPublisher (for: r).map(\.data).replaceError(with: Data()).eraseToAnyPublisher()
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/RegexThenFetch.swift 'enum RegexThenFetch {
+    static let re = #/\/*x/#
+    static func cover(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            /* c */ for: r).0
+    }
+    static let wide = ##/a/#b/##
+    static func logo(_ url: URL) async -> Data? {
+        try? await SearchHTTP.session.data(
+            /* c */ /* d */ from: url).0
+    }
+    static let lines = #/
+        a/*b
+        /#
+    static func again(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            for: r).0
+    }
+    static let bare = /a\/*b/
+    static func plain(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            /* c */ for: r).0
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/MotionOpen.swift 'enum MotionOpen {
+    static func remote(_ remote: URL) -> AVURLAsset {
+        AVURLAsset(url: remote)
+    }
+    static func plain(_ remote: URL) -> AVAsset {
+        AVAsset(url: remote)
+    }
+    static func item(_ remote: URL) -> AVPlayerItem {
+        AVPlayerItem(url: remote)
+    }
+    static func spaced(_ remote: URL) -> AVURLAsset {
+        AVURLAsset (url : remote, options: nil)
+    }
+    static func other(_ file: URL, _ remote: URL, _ f: URL) -> AVURLAsset? {
+        guard AddressCheck.isFile(file, inside: f) else { return nil }
+        return AVURLAsset(url: remote)
+    }
+    static func each(_ urls: [URL]) -> [AVURLAsset] {
+        urls.map { AVURLAsset(url: $0) }
+    }
+    static func player(_ remote: URL) -> AVPlayer {
+        AVPlayer(url: remote)
+    }
+    static func built(_ remote: URL) -> AVURLAsset {
+        AVURLAsset.init(url: remote)
+    }
+    static func negated(_ file: URL, _ f: URL) -> AVURLAsset? {
+        guard !AddressCheck.isFile(file, inside: f) else { return nil }
+        return AVURLAsset(url: file)
+    }
+}'
+plant $tmpdir/bad/Views/Artist/LogoVideo.swift 'extension ArtistLogo {
+    static func clip(_ url: URL) -> AVURLAsset {
+        AVURLAsset(url: url)
+    }
+}'
 out=$(sh $guard $tmpdir/bad 2>&1)
 [[ $? -ne 0 ]] || { print -r -- "FAIL uncapped artwork downloads, unguarded file reads and full-size lyric cover decodes passed the guard"; fail=1 }
 caught "/CoverFetch.swift:2:" "a cover download with URLSession.shared.data(for:)"
@@ -579,6 +682,29 @@ caught "/ReadShapes.swift:48:" "a file read of a variable changed inside the che
 caught "/ReadShapes.swift:54:" "a file read of a variable a call between the check and the read can change"
 caught "/ReadShapes.swift:60:" "a file read after a guard line that changes the variable after its else block"
 caught "/ReadShapes.swift:63:" "a file read after a check inside a call whose strings hold parentheses"
+caught "/OpenLabel.swift:3:" "a session call whose label ends the line with its colon on the next (.data(for)"
+caught "/OpenLabel.swift:4:" "the colon line of a session call split after .data(for"
+caught "/OpenLabel.swift:7:" "a session call split after .bytes( from with spaces after it"
+caught "/OpenLabel.swift:8:" "the colon line of a session call split after .bytes( from"
+caught "/Publisher.swift:3:" "a session publisher (dataTaskPublisher(for:)"
+caught "/Publisher.swift:6:" "a session publisher with a space before its parenthesis"
+caught "/RegexThenFetch.swift:4:" "a session call split after .data( below a regex literal holding /* (#/.../#)"
+caught "/RegexThenFetch.swift:5:" "the for: line after a /* */ comment of a session call split below a regex literal holding /*"
+caught "/RegexThenFetch.swift:9:" "a session call split after .data( below a regex literal with two hashes holding /#"
+caught "/RegexThenFetch.swift:10:" "the from: line after two /* */ comments of a session call split after .data("
+caught "/RegexThenFetch.swift:16:" "a session call split after .data( below a regex literal over several lines holding /*"
+caught "/RegexThenFetch.swift:17:" "the for: line of a session call split below a regex literal over several lines"
+caught "/RegexThenFetch.swift:22:" "the for: line after a /* */ comment of a session call split below a bare regex literal holding /*"
+caught "/MotionOpen.swift:3:" "AVURLAsset(url:) opening an unchecked address (AVFoundation streams a web address past the byte limits)"
+caught "/MotionOpen.swift:6:" "AVAsset(url:) opening an unchecked address"
+caught "/MotionOpen.swift:9:" "AVPlayerItem(url:) opening an unchecked address"
+caught "/MotionOpen.swift:12:" "AVURLAsset (url : ...) with spaces opening an unchecked address"
+caught "/MotionOpen.swift:16:" "AVURLAsset(url:) opening an address other than the checked one"
+caught "/MotionOpen.swift:19:" "AVURLAsset(url:) in a closure opening each address it is handed"
+caught "/MotionOpen.swift:22:" "AVPlayer(url:) opening an unchecked address"
+caught "/MotionOpen.swift:25:" "AVURLAsset.init(url:) opening an unchecked address"
+caught "/MotionOpen.swift:29:" "AVURLAsset(url:) after a negated folder check"
+caught "/LogoVideo.swift:3:" "AVURLAsset(url:) in an extension of ArtistLogo in another file"
 caught "/LyricVideoStore.swift:2:" "a full-size lyric cover decode with CGImageSourceCreateImageAtIndex"
 caught "/LyricVideoRenderer.swift:2:" "a full-size lyric cover decode with UIImage(contentsOfFile:)"
 caught "/LyricClipRenderer.swift:2:" "a full-size lyric cover decode with UIImage(data:)"
