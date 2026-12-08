@@ -140,8 +140,7 @@ struct ContentView: View {
         }
     }
 
-    var body: some View {
-        let _ = LaunchProbe.mark("first content body")
+    private var tabs: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         let libraryBadge: Text? = FloatingCircle.countText(unread.count).map { Text($0) }
@@ -181,6 +180,11 @@ struct ContentView: View {
                                             player: player, skipGate: skipGate))
         .modifier(NowPlayingHostMount(host: NowPlayingHost.current, player: player, skipGate: skipGate))
         .tint(ModSettings.accent)
+    }
+
+    var body: some View {
+        let _ = LaunchProbe.mark("first content body")
+        tabs
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
             NavigationStack { AlbumVersionsPage(album: album) }
