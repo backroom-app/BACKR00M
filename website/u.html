@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:title" content="Add me on Backroom">
   <meta property="og:description" content="Open this link on your iPhone to see the profile in Backroom and add a friend.">
-  <link rel="stylesheet" href="/styles.css?v=d25f255f">
+  <link rel="stylesheet" href="/styles.css?v=4ccb1220">
 </head>
 <body ondragstart="return false">
   <div class="top-blur" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
@@ -41,30 +41,56 @@
   </header>
 
   <main>
-    <section class="hero wrap">
-      <h1 id="profile-title">Add me on Backroom.</h1>
+
+    <section class="hero wrap share-hero">
+      <div class="hero-title">
+        <h1 id="profile-title">Add me on Backroom.</h1>
+        <div class="stage" aria-hidden="true">
+          <div class="stage-spectrum"></div>
+        </div>
+      </div>
       <p class="lead" id="profile-lead">Open this link on your iPhone to see the profile in Backroom and add a friend.</p>
-      <div class="action-row" id="profile-actions">
-        <a class="action-pill action-download" id="profile-open" href="/index.html"><span>Open in Backroom</span></a>
-        <a class="action-pill" href="/index.html#download"><span>Get the app</span></a>
+      <div class="action-row">
+        <a class="action-pill action-open" id="profile-open" href="/index.html"><span>Open in Backroom</span></a>
+        <a class="action-pill action-download" href="#download"><svg aria-hidden="true"><use href="/img/icons.svg?v=722ce498#appstore"/></svg><span>Get the App</span></a>
+      </div>
+      <div class="carousel" role="region" aria-roledescription="carousel" aria-label="App preview">
+        <div class="carousel-track">
+          <figure class="slide" role="group" aria-roledescription="slide" aria-label="1 of 3"><img src="/img/preview/library.webp" alt="Library tab" loading="lazy"></figure>
+          <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 3"><img src="/img/preview/album.webp" alt="Album page" loading="lazy"></figure>
+          <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 of 3"><img src="/img/preview/search.webp" alt="Search" loading="lazy"></figure>
+        </div>
+        <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="carousel-arrow carousel-next" aria-label="Next"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="carousel-dots" role="tablist" aria-label="Choose slide"></div>
       </div>
     </section>
+
+    <section class="features wrap" aria-labelledby="features-title">
+      <p class="eyebrow">Features</p>
+      <h2 class="section-title" id="features-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg> Everything in one room</h2>
+      <p class="section-lead">Your library, your uploads and your share links, in one app.</p>
+      <div class="media" role="tabpanel" id="feature-panel" aria-labelledby="tab-local">
+        <p>Keep your music close. Your library stays on your device.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Features">
+        <button type="button" class="tab" role="tab" id="tab-local" aria-controls="feature-panel" aria-selected="true" tabindex="0" data-description="Keep your music close. Your library stays on your device.">Local library</button>
+        <button type="button" class="tab" role="tab" id="tab-uploads" aria-controls="feature-panel" aria-selected="false" data-description="Add your own versions and keep them with the rest of your music.">Uploads</button>
+        <button type="button" class="tab" role="tab" id="tab-share" aria-controls="feature-panel" aria-selected="false" data-description="Send a link to something you uploaded.">Share links</button>
+        <button type="button" class="tab" role="tab" id="tab-lyrics" aria-controls="feature-panel" aria-selected="false" data-description="Follow along while a song plays.">Lyrics</button>
+        <button type="button" class="tab" role="tab" id="tab-now" aria-controls="feature-panel" aria-selected="false" data-description="A Now Playing player for your music.">Now Playing</button>
+      </div>
+    </section>
+
+    <section class="private wrap" aria-labelledby="private-title">
+      <h2 class="section-title" id="private-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Your data, your say</h2>
+      <ul class="points">
+        <li>Your library stays on your device</li>
+        <li>We don't sell personal data</li>
+        <li>Takedown requests go to <a href="mailto:support@joinbackroom.app">support@joinbackroom.app</a></li>
+      </ul>
+    </section>
   </main>
-  <script>
-    (function () {
-      var parts = location.pathname.split("/").filter(Boolean);
-      var code = parts.length === 2 && parts[0] === "u" ? parts[1] : "";
-      var ok = /^[A-Za-z0-9_-]{21}[AQgw]$/.test(code);
-      var open = document.getElementById("profile-open");
-      if (ok) {
-        open.href = "backroom://u/" + code;
-      } else {
-        open.remove();
-        document.getElementById("profile-title").textContent = "This link is broken.";
-        document.getElementById("profile-lead").textContent = "Ask your friend to send their profile link again.";
-      }
-    })();
-  </script>
 
   <footer class="site-footer">
     <div class="foot-wrap">
@@ -86,6 +112,21 @@
       </div>
     </div>
   </footer>
+  <script>
+    (function () {
+      var parts = location.pathname.split("/").filter(Boolean);
+      var code = parts.length === 2 && parts[0] === "u" ? parts[1] : "";
+      var ok = /^[A-Za-z0-9_-]{21}[AQgw]$/.test(code);
+      var open = document.getElementById("profile-open");
+      if (ok) {
+        open.href = "backroom://u/" + code;
+      } else {
+        open.remove();
+        document.getElementById("profile-title").textContent = "This link is broken.";
+        document.getElementById("profile-lead").textContent = "Ask your friend to send their profile link again.";
+      }
+    })();
+  </script>
   <script src="/site.js?v=15320524"></script>
 </body>
 </html>
