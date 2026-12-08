@@ -42,6 +42,7 @@ private struct PullDownProbe: UIViewRepresentable {
         var onPull: () -> Void = {}
         private weak var scroll: UIScrollView?
         private var offsetWatch: NSKeyValueObservation?
+        private var sizeWatch: NSKeyValueObservation?
         private var phase = Phase.idle {
             didSet { if phase != oldValue { TouchLog.log("library pull phase \(oldValue.rawValue) -> \(phase.rawValue)") } }
         }
@@ -53,6 +54,9 @@ private struct PullDownProbe: UIViewRepresentable {
             offsetWatch = scrollView.observe(\UIScrollView.contentOffset, options: [.new]) { [weak self] view, _ in
                 MainActor.assumeIsolated { self?.holdTop(view) }
             }
+            sizeWatch = scrollView.observe(\UIScrollView.contentSize, options: [.new]) { [weak self] view, _ in
+                MainActor.assumeIsolated { self?.holdTop(view) }
+            }
             holdTop(scrollView)
         }
 
@@ -60,8 +64,13 @@ private struct PullDownProbe: UIViewRepresentable {
             view.contentOffset.y <= -view.adjustedContentInset.top + 0.5
         }
 
+        private func canScroll(_ view: UIScrollView) -> Bool {
+            let insets = view.adjustedContentInset
+            return view.contentSize.height + insets.top + insets.bottom > view.bounds.height + 0.5
+        }
+
         private func holdTop(_ view: UIScrollView) {
-            let bounce = !atTop(view)
+            let bounce = !atTop(view) || !canScroll(view)
             if view.bounces != bounce { view.bounces = bounce }
         }
 
