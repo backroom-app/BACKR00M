@@ -3,6 +3,7 @@ import SwiftUI
 nonisolated struct StatsRanked: Sendable, Equatable {
     let name: String
     let plays: Int
+    let artworkURL: URL?
 }
 
 nonisolated struct StatsDay: Identifiable, Sendable, Equatable {
@@ -18,16 +19,16 @@ nonisolated struct StatsDay: Identifiable, Sendable, Equatable {
 nonisolated enum StatsDaily {
     static let maxBars = 90
 
-    private typealias Counts = [String: (name: String, plays: Int)]
+    private typealias Counts = [String: (name: String, plays: Int, artwork: URL?)]
 
-    private static func bump(_ counts: inout Counts, _ name: String) {
+    private static func bump(_ counts: inout Counts, _ name: String, _ artwork: URL?) {
         let key = name.lowercased()
-        counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1)
+        counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1, counts[key]?.artwork ?? artwork)
     }
 
     private static func top(_ counts: Counts) -> [StatsRanked] {
         let ranked = counts.values
-            .map { StatsRanked(name: $0.name, plays: $0.plays) }
+            .map { StatsRanked(name: $0.name, plays: $0.plays, artworkURL: $0.artwork) }
             .sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }
         return Array(ranked.prefix(3))
     }
@@ -60,11 +61,11 @@ nonisolated enum StatsDaily {
             guard offset >= 0, index < count else { continue }
             seconds[index] += entry.heardSeconds
             let artist = entry.item.libraryArtist
-            if !artist.isEmpty { bump(&artists[index], artist) }
+            if !artist.isEmpty { bump(&artists[index], artist, entry.item.artworkURL) }
             if let album = entry.item.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !album.isEmpty {
-                bump(&albums[index], album)
+                bump(&albums[index], album, entry.item.artworkURL)
             }
-            bump(&songs[index], entry.item.title)
+            bump(&songs[index], entry.item.title, entry.item.artworkURL)
         }
 
         return (0..<count).map { index in
@@ -87,11 +88,12 @@ struct StatsGraphView: View {
 
     @State private var held: Int?
     @State private var barsFrame: CGRect = .zero
+    @State private var cardHeight: CGFloat = 100
 
     private static let barsHeight: CGFloat = 110
     private static let barGap: CGFloat = 2
     private static let cardWidth: CGFloat = 186
-    private static let cardHeight: CGFloat = 100
+    private static let cardCoverSize: CGFloat = 22
     private static let cardGap: CGFloat = 10
     private static let arrowSide: CGFloat = 12
 
@@ -198,6 +200,8 @@ struct StatsGraphView: View {
         let id: Int
         let name: String
         let note: String
+        let artworkURL: URL?
+        let round: Bool
     }
 
     private func rows(for day: StatsDay) -> [CardRow] {
@@ -206,14 +210,17 @@ struct StatsGraphView: View {
         case .overview:
             let picks = [(day.artists, "artist"), (day.albums, "album"), (day.songs, "song")]
             return picks.enumerated().compactMap { index, pick in
-                pick.0.first.map { CardRow(id: index, name: $0.name, note: pick.1) }
+                pick.0.first.map {
+                    CardRow(id: index, name: $0.name, note: pick.1, artworkURL: $0.artworkURL, round: index == 0)
+                }
             }
         case .artists: lists = [(day.artists, "")]
         case .albums: lists = [(day.albums, "")]
         case .songs: lists = [(day.songs, "")]
         }
         return (lists.first?.list ?? []).enumerated().map { index, item in
-            CardRow(id: index, name: item.name, note: item.plays == 1 ? "1 play" : "\(item.plays) plays")
+            CardRow(id: index, name: item.name, note: item.plays == 1 ? "1 play" : "\(item.plays) plays",
+                    artworkURL: item.artworkURL, round: kind == .artists)
         }
     }
 
@@ -222,8 +229,8 @@ struct StatsGraphView: View {
         let barX = (CGFloat(day.id) + 0.5) * slot
         let left = min(max(barX - Self.cardWidth / 2, -StatsLook.gutter / 2), width - Self.cardWidth + StatsLook.gutter / 2)
         let topLimit = (UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0) + TopBarSize.glass
-        let above = barsFrame.minY - topLimit >= Self.cardHeight + Self.cardGap
-        let cardY = above ? -(Self.cardHeight + Self.cardGap) : Self.barsHeight + Self.cardGap
+        let above = barsFrame.minY - topLimit >= cardHeight + Self.cardGap
+        let cardY = above ? -(cardHeight + Self.cardGap) : Self.barsHeight + Self.cardGap
         let arrowX = min(max(barX, left + 18), left + Self.cardWidth - 18)
         let arrowY = above ? -Self.cardGap : Self.barsHeight + Self.cardGap
         let fill = Color(uiColor: .systemGray5)
@@ -234,9 +241,11 @@ struct StatsGraphView: View {
                 .rotationEffect(.degrees(45))
                 .position(x: arrowX, y: arrowY)
             cardBody(for: day)
-                .frame(width: Self.cardWidth, height: Self.cardHeight, alignment: .topLeading)
+                .frame(width: Self.cardWidth, alignment: .topLeading)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
                 .background(fill, in: RoundedRectangle(cornerRadius: 12))
-                .position(x: left + Self.cardWidth / 2, y: cardY + Self.cardHeight / 2)
+                .position(x: left + Self.cardWidth / 2, y: cardY + cardHeight / 2)
         }
         .allowsHitTesting(false)
     }
@@ -255,6 +264,7 @@ struct StatsGraphView: View {
             .padding(.bottom, 2)
             ForEach(rows(for: day)) { row in
                 HStack(spacing: 7) {
+                    cover(row)
                     Text(row.name)
                         .font(.system(size: 12))
                         .foregroundStyle(.white)
@@ -268,5 +278,14 @@ struct StatsGraphView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private func cover(_ row: CardRow) -> some View {
+        if row.round {
+            ArtistPhotoView(name: row.name, size: Self.cardCoverSize, fallback: row.artworkURL)
+        } else {
+            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize, cornerRadius: 4)
+        }
     }
 }
