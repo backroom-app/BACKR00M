@@ -9,7 +9,7 @@ enum AppTab: Hashable {
     /// instead of rendering a blank tab.
     static var libraryTabIcon: String {
         let wanted = "music.note.square.stack.fill"
-        if UIImage(systemName: wanted) != nil { return wanted }
+        if UIImage.icon(systemName: wanted) != nil { return wanted }
         return "square.stack"
     }
     case home
@@ -145,28 +145,28 @@ struct ContentView: View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         TabView(selection: $router.tab) {
-            Tab("Trackers", systemImage: "location.fill", value: AppTab.home) {
+            Tab("Trackers", icon: "location.fill", value: AppTab.home) {
                 HomeExploreView()
                     .tint(.white)
             }
 
-            Tab("Stats", systemImage: "chart.bar.xaxis", value: AppTab.radio) {
+            Tab("Stats", icon: "chart.bar.xaxis", value: AppTab.radio) {
                 RadioView()
                     .tint(.white)
             }
 
-            Tab("Library", systemImage: libraryIcon, value: AppTab.library) {
+            Tab("Library", icon: libraryIcon, value: AppTab.library) {
                 LibraryView()
                     .tint(.white)
             }
             .badge(FloatingCircle.countText(unread.count).map { Text($0) })
 
-            Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
+            Tab("Create", icon: "square.and.arrow.up.on.square", value: AppTab.create) {
                 CreateView()
                     .tint(.white)
             }
 
-            Tab("Queue", systemImage: "list.bullet.rectangle", value: AppTab.queue) {
+            Tab("Queue", icon: "list.bullet.rectangle", value: AppTab.queue) {
                 QueueTabView()
                     .tint(.white)
             }

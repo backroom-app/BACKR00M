@@ -159,7 +159,7 @@ struct LibrarySongsView: View {
         let items = self.items
         return Group {
             if items.isEmpty {
-                ContentUnavailableView("No Songs", systemImage: "music.note",
+                ContentUnavailableView("No Songs", icon: "music.note",
                                        description: Text("Import music into the Music folder to see it here."))
             } else {
                 List {
@@ -170,10 +170,10 @@ struct LibrarySongsView: View {
                         .buttonStyle(.plain)
                         .contextMenu {
                             Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
-                                Label("Add to Playlist…", systemImage: "text.badge.plus")
+                                Label("Add to Playlist…", icon: "text.badge.plus")
                             }
                             Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                                Label("Share…", systemImage: "square.and.arrow.up")
+                                Label("Share…", icon: "square.and.arrow.up")
                             }
                         }
                         .listRowBackground(Color.clear)
@@ -229,7 +229,7 @@ struct LibraryArtistsView: View {
         let rows = self.rows
         return Group {
             if rows.isEmpty {
-                ContentUnavailableView("No Artists", systemImage: "music.mic",
+                ContentUnavailableView("No Artists", icon: "music.mic",
                                        description: Text("Import music to see artists here."))
             } else {
                 List {
@@ -324,7 +324,7 @@ struct LibraryAlbumsView: View {
         let sortedAlbums = shownAlbums
         return Group {
             if sortedAlbums.isEmpty {
-                ContentUnavailableView("No Albums", systemImage: "square.stack",
+                ContentUnavailableView("No Albums", icon: "square.stack",
                                        description: Text("Import music to see albums here."))
             } else if editing {
                 ScrollView {

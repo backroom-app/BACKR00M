@@ -30,7 +30,7 @@ if [[ -n "$barbg" ]]; then
   print -r -- "The top bar never shows a background (owner, Nov 30): no switch for it and no way to show it. Use hidesToolbarBackground() (ToolbarChrome.swift); the icons keep their own glass."
   print -r -- "$barbg"; exit 1
 fi
-sized=$( { grep -rn -A6 -E 'ToolbarItem(Group)?\(' "$root" --include='*.swift' | grep -E 'SocialAvatar\(.*side: *[0-9]'; grep -rn -A8 'Image(systemName: "xmark")' "$root" --include='*.swift' | grep -E 'glassEffect\(.*in: *(\.circle|Circle\(\))'; } )
+sized=$( { grep -rn -A6 -E 'ToolbarItem(Group)?\(' "$root" --include='*.swift' | grep -E 'SocialAvatar\(.*side: *[0-9]'; grep -rn -A8 -E 'Image\((systemName|icon): "xmark"\)' "$root" --include='*.swift' | grep -E 'glassEffect\(.*in: *(\.circle|Circle\(\))'; } )
 if [[ -n "$sized" ]]; then
   print -r -- "Top-bar pictures are TopBarSize.glass, the glass buttons' size, and close buttons are the system close button: no hand-sized pictures or hand-made glass circles in a top bar."
   print -r -- "$sized"; exit 1

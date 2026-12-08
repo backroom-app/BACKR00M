@@ -98,7 +98,7 @@ struct ModulesScreen: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showIcons = true } label: {
-                    Image(systemName: "questionmark.circle")
+                    Image(icon: "questionmark.circle")
                 }
                 .accessibilityLabel("What the icons mean")
                 .popover(isPresented: $showIcons) {
@@ -192,8 +192,8 @@ struct ModulesScreen: View {
 
     private func jobIcons(_ roles: [ModuleRole], art: Bool) -> some View {
         HStack(spacing: 6) {
-            ForEach(roles) { Image(systemName: $0.icon) }
-            if art { Image(systemName: "photo") }
+            ForEach(roles) { Image(icon: $0.icon) }
+            if art { Image(icon: "photo") }
         }
         .font(.caption)
         .foregroundStyle(.secondary)

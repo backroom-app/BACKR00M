@@ -102,7 +102,7 @@ struct DuplicateOverview: View {
             .padding(.horizontal, 40)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ContentUnavailableView("No duplicates", systemImage: "square.on.square",
+            ContentUnavailableView("No duplicates", icon: "square.on.square",
                 description: Text("Songs saved more than once show here."))
         }
     }
@@ -180,7 +180,7 @@ struct DuplicateReviewView: View {
     var body: some View {
         VStack(spacing: 16) {
             if review.cards.isEmpty || review.done {
-                ContentUnavailableView("All reviewed", systemImage: "checkmark.circle",
+                ContentUnavailableView("All reviewed", icon: "checkmark.circle",
                     description: Text("Copies you swiped left are in Deleted Songs."))
             } else {
                 Text("\(review.shown) of \(review.cards.count)")
@@ -200,9 +200,9 @@ struct DuplicateReviewView: View {
                 .padding(.horizontal, 32)
                 .zIndex(1)
                 HStack {
-                    Label("Archive", systemImage: "chevron.left")
+                    Label("Archive", icon: "chevron.left")
                     Spacer()
-                    Label("Keep", systemImage: "chevron.right")
+                    Label("Keep", icon: "chevron.right")
                         .labelStyle(TrailingIconLabel())
                 }
                 .font(.subheadline)

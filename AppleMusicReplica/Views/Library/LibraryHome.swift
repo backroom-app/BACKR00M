@@ -17,7 +17,7 @@ struct LibrarySeeAllHeader<Destination: View>: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text("See All")
-                        Image(systemName: "chevron.right")
+                        Image(icon: "chevron.right")
                             .font(.footnote.weight(.semibold))
                     }
                     .font(.subheadline)
@@ -259,10 +259,10 @@ struct LibraryHome: View {
                 .buttonStyle(.plain)
                 .contextMenu {
                     Button { onAddToPlaylist([song]) } label: {
-                        Label("Add to Playlist…", systemImage: "text.badge.plus")
+                        Label("Add to Playlist…", icon: "text.badge.plus")
                     }
                     Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                        Label("Share…", systemImage: "square.and.arrow.up")
+                        Label("Share…", icon: "square.and.arrow.up")
                     }
                 }
                 .plainMenuTint()

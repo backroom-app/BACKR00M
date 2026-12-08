@@ -65,7 +65,7 @@ struct PinHistoryView: View {
             }
             Spacer(minLength: 8)
             Button { toggle(pin, pinned: pinned) } label: {
-                Image(systemName: pinned ? "pin.fill" : "pin")
+                Image(icon: pinned ? "pin.fill" : "pin")
                     .font(.body)
                     .foregroundStyle(pinned ? Color.white : Palette.secondaryText)
                     .frame(width: 44, height: 44)

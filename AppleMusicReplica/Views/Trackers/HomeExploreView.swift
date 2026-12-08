@@ -211,7 +211,7 @@ private struct ArtistNameRow: View {
                 .foregroundStyle(.white)
                 .lineLimit(1)
             if artist.isBest {
-                Image(systemName: "star.fill")
+                Image(icon: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.yellow)
             }

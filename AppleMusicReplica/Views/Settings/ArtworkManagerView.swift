@@ -18,7 +18,7 @@ struct ArtworkManagerView: View {
         Group {
             if artworkAlbums.isEmpty {
                 if loaded {
-                    ContentUnavailableView("No artwork choices", systemImage: "photo.on.rectangle.angled",
+                    ContentUnavailableView("No artwork choices", icon: "photo.on.rectangle.angled",
                         description: Text("Albums with more than one cover show up here."))
                 } else {
                     Color.clear
@@ -45,7 +45,7 @@ struct ArtworkManagerView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     Spacer(minLength: 4)
-                                    Image(systemName: "chevron.up.chevron.down")
+                                    Image(icon: "chevron.up.chevron.down")
                                         .font(.footnote.weight(.semibold))
                                         .foregroundStyle(.secondary)
                                 }
@@ -156,7 +156,7 @@ private struct AlbumArtworkEditor: View {
                         Button {
                             apply(contentID: nil, disc: disc.disc)
                         } label: {
-                            Label("Use automatic (most common)", systemImage: "wand.and.stars")
+                            Label("Use automatic (most common)", icon: "wand.and.stars")
                         }
                         .buttonStyle(.universalCompact)
                     }
@@ -181,7 +181,7 @@ private struct AlbumArtworkEditor: View {
                                 .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
                                 .frame(width: 100, height: 100)
                             if selected {
-                                Image(systemName: "checkmark.circle.fill")
+                                Image(icon: "checkmark.circle.fill")
                                     .font(.system(size: 20))
                                     .foregroundStyle(ModSettings.shared.accentColor)
                                     .background(Circle().fill(.black.opacity(0.65)))

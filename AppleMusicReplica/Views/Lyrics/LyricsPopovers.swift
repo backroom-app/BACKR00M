@@ -92,7 +92,7 @@ struct GeniusButton: View {
 
     var body: some View {
         Button { openURL(url) } label: {
-            Label("Open in Genius", systemImage: "arrow.up.right.square")
+            Label("Open in Genius", icon: "arrow.up.right.square")
         }
         .buttonStyle(.universal)
     }

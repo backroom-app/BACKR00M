@@ -105,7 +105,7 @@ struct DockedDownloadGlyph: View {
 
     var body: some View {
         let shown = AlbumDownloadSummary.shown(started: phase, AlbumRowDownload.statuses(songs))
-        Image(systemName: DockedDownloadButton.symbol(shown))
+        Image(icon: DockedDownloadButton.symbol(shown))
     }
 }
 
