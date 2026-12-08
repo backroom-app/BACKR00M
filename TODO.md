@@ -80,7 +80,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - Kept on purpose: the dated handoffs, the Dec 7 security audit and the social stills archive still say BACKD00R, as records of that time; `AMR` settings keys, env vars and log names keep their prefix, because renaming the keys would reset saved settings.
 
 ## Profile links and QR codes (Dec 8, branch claude/social-profile-links-qr-abhw74)
-- [ ] Profile links are `https://joinbackroom.app/u/<code>`, the code being the account id in 22 web-safe letters (`BackroomLink`, test `scripts/tests/backroom-link.test.sh`). The app opens them and `backroom://u/<code>`. Still to build in this branch: the QR card, opening links in the app, the web page.
+- [ ] Profile links are `https://joinbackroom.app/u/<code>`, the code being the account id in 22 web-safe letters (`BackroomLink`, test `scripts/tests/backroom-link.test.sh`). Still to build in this branch: the web page.
+- [ ] Compile on the Mac first: the QR card and link opening (`SocialProfileCode.swift`, Debug only like the rest of Social) were written on Linux, where SwiftUI can't be built.
+- [ ] (?) Owner to check on phone (signed in on Create): the QR button at the top right of your profile and of someone's profile opens a white card with the QR code (your picture or initial in the middle), your name and "Scan to add me on Backroom", the short link under it, and Copy Link, Save Image (asks once to add photos) and More (the system share sheet). The phone's Camera app reads the code. Opening `backroom://u/<code>` (Notes or Safari) closes Now Playing and shows that profile with Add Friend; signed out, it asks you to sign in. A link opened while another sheet is up does not show yet.
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
