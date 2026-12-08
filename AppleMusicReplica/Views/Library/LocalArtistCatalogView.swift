@@ -55,6 +55,7 @@ enum ArtistPagePlaceholders {
 }
 
 enum ArtistPage: Hashable {
+    case all
     case group(ArtistAlbumGroup)
     case custom(String)
     case placeholder(Int)
@@ -163,6 +164,74 @@ private struct NewArtistGroupSheet: View {
     }
 }
 
+struct ArtistTabBar: View {
+    let titles: [String]
+    let index: Int
+    let onSelect: (Int) -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(titles.indices, id: \.self) { i in
+                        Text(titles[i])
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(i == index ? Color.black : Color.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(i == index ? Color.white : Palette.controlBackground, in: Capsule())
+                            .contentShape(Capsule())
+                            .onTapGesture { onSelect(i) }
+                            .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
+                            .id(i)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+            }
+            .onChange(of: index) { _, new in
+                withAnimation(.snappy) { proxy.scrollTo(new, anchor: .center) }
+            }
+        }
+    }
+}
+
+struct ArtistYearIndex: View {
+    let years: [Int]
+    let onJump: (Int) -> Void
+    @State private var current: Int?
+    private let rowHeight: CGFloat = 16
+    private let inset: CGFloat = 6
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(years, id: \.self) { y in
+                Text(String(y))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(current == y ? Color.white : Palette.secondaryText)
+                    .frame(height: rowHeight)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, inset)
+        .glassEffect(.regular, in: .capsule)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    let row = min(max(Int((value.location.y - inset) / rowHeight), 0), years.count - 1)
+                    guard years[row] != current else { return }
+                    current = years[row]
+                    onJump(years[row])
+                    PageSwipeHaptic.tick()
+                }
+                .onEnded { _ in current = nil }
+        )
+        .padding(.trailing, 4)
+        .accessibilityLabel("Jump to year")
+    }
+}
+
 struct LocalArtistCatalogView: View {
     let artistName: String
 
@@ -172,7 +241,7 @@ struct LocalArtistCatalogView: View {
     @ObservedObject private var customStore = ArtistCustomGroups.shared
     @State private var filter = ""
     @State private var pendingAdd: PendingPlaylistAdd?
-    @State private var selected: ArtistPage = .group(.albums)
+    @State private var selected: ArtistPage = .all
     @State private var linkedArtist: OnlineArtist?
     @State private var openArtistPage: OnlineArtist?
     @State private var showNewGroup = false
@@ -191,20 +260,50 @@ struct LocalArtistCatalogView: View {
 
     private var pages: [ArtistPage] {
         let present = Set(all.sections.map(\.group))
-        return ArtistAlbumGroup.allCases.filter(present.contains).map(ArtistPage.group)
+        return [ArtistPage.all]
+            + ArtistAlbumGroup.allCases.filter(present.contains).map(ArtistPage.group)
             + customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
             + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
     }
 
     private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
         switch page {
+        case .all:
+            return newestFirst(all)
         case .group(let group):
-            return all.filter { $0.group == group }
+            return newestFirst(all.filter { $0.group == group })
         case .custom(let id):
             let ids = Set(customStore.groups(for: artistName).first { $0.id == id }?.albumIDs ?? [])
-            return all.filter { $0.albumID.map(ids.contains) ?? false }
+            return newestFirst(all.filter { $0.albumID.map(ids.contains) ?? false })
         case .placeholder(let n):
             return ArtistPagePlaceholders.sections(page: n, artist: artistName, cover: all.first?.coverURL)
+        }
+    }
+
+    private func year(of section: EraSection) -> Int? {
+        section.tracks.compactMap(\.year).first
+    }
+
+    private func newestFirst(_ list: [EraSection]) -> [EraSection] {
+        list.enumerated().sorted { a, b in
+            let ya = year(of: a.element) ?? Int.min
+            let yb = year(of: b.element) ?? Int.min
+            return ya != yb ? ya > yb : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    private func title(of page: ArtistPage) -> String {
+        switch page {
+        case .all: return "All"
+        case .group(let group):
+            switch group {
+            case .albums: return "Albums"
+            case .singles: return "Singles & EPs"
+            case .compilations: return "Compilations"
+            case .featured: return "Features"
+            }
+        case .custom(let id): return customStore.groups(for: artistName).first { $0.id == id }?.name ?? "Group"
+        case .placeholder(let n): return "Page \(n + 1)"
         }
     }
 
@@ -231,9 +330,23 @@ struct LocalArtistCatalogView: View {
 
     private func pageScroll(_ page: ArtistPage, _ all: [EraSection]) -> some View {
         let list = sections(for: page, in: all)
-        return ScrollView(showsIndicators: false) {
+        var firstOfYear: [Int: String] = [:]
+        for section in list {
+            if let y = year(of: section), firstOfYear[y] == nil { firstOfYear[y] = section.id }
+        }
+        let years = list.compactMap { year(of: $0) }.reduce(into: [Int]()) { if !$0.contains($1) { $0.append($1) } }
+        return ScrollViewReader { proxy in
+          ScrollView(showsIndicators: false) {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(list) { section in
+                    if let y = year(of: section), firstOfYear[y] == section.id {
+                        Text(String(y))
+                            .font(.title2.bold())
+                            .foregroundStyle(.white)
+                            .padding(.leading, 20)
+                            .padding(.top, 26)
+                            .id("year-\(y)")
+                    }
                     eraSectionView(section)
                 }
                 if list.isEmpty {
@@ -244,6 +357,12 @@ struct LocalArtistCatalogView: View {
                 }
             }
             .padding(.bottom, 60)
+          }
+          .overlay(alignment: .trailing) {
+              if years.count > 1 {
+                  ArtistYearIndex(years: years) { y in proxy.scrollTo("year-\(y)", anchor: .top) }
+              }
+          }
         }
     }
 
@@ -252,9 +371,9 @@ struct LocalArtistCatalogView: View {
         let index = list.firstIndex(of: selected) ?? 0
         let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
         let shownSections = LocalArtistSectionsCache.searched(all, artist: artistName, search: filter).sections
-        return ZStack {
+        let pagesStack = ZStack {
             if list.isEmpty {
-                pageScroll(.group(.albums), shownSections)
+                pageScroll(.all, shownSections)
             }
             ForEach(Array(list.enumerated()), id: \.element) { position, page in
                 pageScroll(page, shownSections)
@@ -265,12 +384,13 @@ struct LocalArtistCatalogView: View {
         }
         .pageSwipe(pageCount: list.count, onChanged: swipeChanged, onEnded: swipeEnded)
         .tabBarFollowsShownPage(index)
-        .overlay {
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { swipe.drag.pageWidth = $0 }
+        return pagesStack
+        .safeAreaInset(edge: .top, spacing: 0) {
             if list.count > 1 {
-                StatsPageDots(count: list.count, index: index)
+                ArtistTabBar(titles: list.map(title(of:)), index: index) { selected = list[$0] }
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { swipe.drag.pageWidth = $0 }
         .task(id: "\(state.contentVersion)|\(artistName)") {
             let artist = artistName
             model = (artist, await LocalArtistSectionsCache.load(artist: artist, state: state))
@@ -294,7 +414,7 @@ struct LocalArtistCatalogView: View {
                     if let customID = shown?.customID {
                         Button(role: .destructive) {
                             customStore.remove(id: customID, for: artistName)
-                            selected = .group(.albums)
+                            selected = .all
                         } label: {
                             Label("Delete Group", systemImage: "trash")
                         }
