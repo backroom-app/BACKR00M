@@ -42,7 +42,7 @@ struct NowPlayingView: View {
     var currentTrack: MediaItem? = nil
     /// The engine, **when the playing row is a music video** (nil otherwise) —
     /// the art slot draws its frames in place of the cover, letterboxed on
-    /// black, so a video plays here rather than handing the user to Apple Music.
+    /// black, so a video plays here rather than handing the user to the music service.
     var videoPlayer: AVPlayer? = nil
     /// Live playback position. Observed ONLY by the scrub row (below), so the
     /// player's 0.2s tick can't invalidate this whole view (or re-create the
@@ -106,7 +106,7 @@ struct NowPlayingView: View {
     /// Cache the layout frame and re-derive the endpoint whenever the visual
     /// size inputs change.
     @State private var lastArtFrame: CGRect = .zero
-    /// Apple's tall animated cover for this album, when it has one. It replaces the square art:
+    /// The catalog's tall animated cover for this album, when it has one. It replaces the square art:
     /// full-screen behind the UI, shrunk (center-cropped) into the queue/lyrics header slot.
     @State private var tallCoverURL: URL?
     @State private var airplayPressed = false
@@ -321,16 +321,16 @@ struct NowPlayingView: View {
                 }
                 .buttonStyle(.plain)
                 .offset(y: -0.5)
-                .padding(.trailing, 69.67) // gives Apple's 73 ink gap, play and pause alike
+                .padding(.trailing, 69.67) // gives the reference app's 73 ink gap, play and pause alike
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         // FIX(np-pause): official pause ink 39.67pt -> 49.0. Frame stays
-                        // 35.7 (no clip, layout-neutral). Play is smaller: Apple's ink
-                        // is 31.67 x 35.67, and 49 drew it 36 x 40.33.
+                        // 35.7 (no clip, layout-neutral). Play is smaller: the reference
+                        // app's ink is 31.67 x 35.67, and 49 drew it 36 x 40.33.
                         .font(.system(size: isPlaying ? 49.0 : 43.3))
                         .frame(width: 31.7, height: 35.7)
                         // Built-in play↔pause morph (the disappear/appear):
-                        // the replace symbol effect at 2x (Apple Music's
+                        // the replace symbol effect at 2x (the reference app's
                         // snappier timing), plus the tap pulse. The explicit
                         // animation only fires on isPlaying flips, so the
                         // pulse's own spring is untouched.
@@ -351,7 +351,7 @@ struct NowPlayingView: View {
                 // circle lives in .background so the traced 31.7x35.7 layout
                 // slot (and the 73/69.33 ink gaps) never move.
                 .buttonStyle(PlayCirclePressStyle())
-                .padding(.trailing, 69.66) // gives Apple's 69.33 ink gap
+                .padding(.trailing, 69.66) // gives the reference app's 69.33 ink gap
                 Button(action: { firePulse(\.pulseNext); onNext() }) {
                     Image(systemName: "forward.fill")
                         .font(.system(size: 29.9))
@@ -371,7 +371,7 @@ struct NowPlayingView: View {
             .padding(.top, compact ? 0 : 42.64)
     }
 
-    /// Apple's artist-line menu: each row names where it goes underneath.
+    /// The reference app's artist-line menu: each row names where it goes underneath.
     private func artistMenuRows() -> [UIMenuElement] { artistMenuRows(albumSymbol: "square.stack") }
 
     /// The 3-dot menu draws Go to Album with a note-in-square; the artist menu uses square.stack.
@@ -402,7 +402,7 @@ struct NowPlayingView: View {
                 Image(systemName: "speaker.fill")
                     .font(.system(size: 14.2))
                     // FIX(speaker-white): full white whenever the volume bar is
-                    // expanded (traced Apple behavior) — playback state only
+                    // expanded (traced reference-app behavior) — playback state only
                     // dims the collapsed row.
                     .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.45))
                     .blendMode(.plusLighter)
@@ -427,7 +427,7 @@ struct NowPlayingView: View {
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 13.9))
                     // FIX(speaker-white): full white whenever the volume bar is
-                    // expanded (traced Apple behavior) — playback state only
+                    // expanded (traced reference-app behavior) — playback state only
                     // dims the collapsed row.
                     .foregroundStyle(.white.opacity(volExpanded ? 1.0 : 0.45))
                     .blendMode(.plusLighter)
@@ -472,7 +472,7 @@ struct NowPlayingView: View {
                         .foregroundStyle(.white.opacity(lyricsOpacity))
                         .blendMode(.plusLighter)
                         .opacity(lyricsActive ? 0 : 1)
-                        // Active (Apple): the disc and the quotes are filled; the bubble, outline
+                        // Active (reference app): the disc and the quotes are filled; the bubble, outline
                         // and all, is open.
                         .background(
                             Circle()
@@ -489,7 +489,7 @@ struct NowPlayingView: View {
                                 }
                                 .opacity(lyricsActive ? 1 : 0)
                         )
-                        // Apple swaps the two states instantly; showPane's animation faded them.
+                        // The reference app swaps the two states instantly; showPane's animation faded them.
                         .transaction { $0.animation = nil }
                         // FIX(lyrics-tap): the glyph frame (~22x21) was the
                         // whole hit area, next to the queue button's 44pt
@@ -505,7 +505,7 @@ struct NowPlayingView: View {
                 .disabled(currentTrack == nil)
     }
 
-    /// Semibold: Apple's bubble stroke measured 1.34x ours at regular (IMG_0404).
+    /// Semibold: the reference app's bubble stroke measured 1.34x ours at regular (IMG_0404).
     private func lyricsGlyph(_ name: String) -> some View {
         Image(systemName: name)
             .font(.system(size: 20.6, weight: .semibold))
@@ -610,7 +610,7 @@ struct NowPlayingView: View {
                     Button {
                         if let currentTrack { favorites.toggle(currentTrack) }
                     } label: {
-                        // Semibold: Apple's stroke measured 1.29x ours at regular (IMG_0404).
+                        // Semibold: the reference app's stroke measured 1.29x ours at regular (IMG_0404).
                         // FIX(star-center): the SF star glyph carries extra
                         // whitespace below its optical center (offsetY).
                         IconBox(systemName: FavoriteSymbol.state(songFavorited),
@@ -715,7 +715,7 @@ struct NowPlayingView: View {
                                 .allowsHitTesting(false)
                                 .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
                         }
-                    // Apple's secondary controls ADD a fixed brightness to whatever is behind them
+                    // The reference app's secondary controls ADD a fixed brightness to whatever is behind them
                     // Additive (plusLighter), like every translucent Now Playing control.
                     let artistWidth = Self.textWidth(shownArtists, size: 19.85, weight: .regular)
                     // Always the SwiftUI marquee (additive like every other
@@ -734,7 +734,7 @@ struct NowPlayingView: View {
                                 .allowsHitTesting(false)
                                 .popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
                         }
-                        // Tap the artist: Apple's Go to Album / Go to Artist menu. Covers the text only.
+                        // Tap the artist: the reference app's Go to Album / Go to Artist menu. Covers the text only.
                         .overlay(alignment: .topLeading) {
                             TapMenuButton(children: artistMenuRows)
                                 .frame(width: min(artistWidth, 240.33))
@@ -819,8 +819,8 @@ struct NowPlayingView: View {
             .padding(.trailing, 32)
             .padding(.top, compact ? 0 : 90.33)
             // Queue open: the song/artist/2-dot row fades OUT with a short
-            // 45pt upward drift — NOT a long linear slide. Apple's actual
-            // behavior (measured frame-by-frame from a 60fps recording): the
+            // 45pt upward drift — NOT a long linear slide. The reference app's
+            // actual behavior (measured frame-by-frame from a 60fps recording): the
             // text slides up ~45pt total while fading to 0 over ~0.13s, and a
             // NEW compact copy fades in at the top (the overlay). The small
             // drift + crossfade at two positions is the "illusion of sliding
@@ -856,7 +856,7 @@ struct NowPlayingView: View {
             } else if let artworkURL {
                 ArtworkView(url: artworkURL, size: 249.33,
                             cornerRadius: showQueue ? queueHeaderCornerRadius : nil)
-                    // Apple's animated cover for the playing track's exact album
+                    // The catalog's animated cover for the playing track's exact album
                     // (title + artist must match; fetched on first sight, then saved).
                     .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,
                                    artist: currentTrack?.albumArtistName ?? currentTrack?.artistName,
@@ -893,10 +893,10 @@ struct NowPlayingView: View {
     }
 
     /// Native morph: THE artwork (animated cover included), following the active slot
-    /// (mini player slot or `nativeArtSource`) like Apple's ArtworkView (isSource: false).
+    /// (mini player slot or `nativeArtSource`) like the reference app's ArtworkView (isSource: false).
     @ViewBuilder private var nativeArtFollower: some View {
         if let m = nativeMorph, nativeMorphActive {
-            // Apple's ArtworkView order: Color.clear.overlay(art)...matchedGeometryEffect LAST,
+            // The reference app's ArtworkView order: Color.clear.overlay(art)...matchedGeometryEffect LAST,
             // so the whole art takes the slot's frame (effect first = art sized to the screen).
             Color.clear
                 .overlay {
@@ -930,7 +930,7 @@ struct NowPlayingView: View {
             // not explain the band (RMS 39.9 vs 40.9 for a flat field).
             //
             // The argument for removing it rather than retuning it: the layer
-            // was never decoded from Apple's binary. gs4/backgroundLayer have
+            // was never decoded from the original shaders. gs4/backgroundLayer have
             // no artwork texture and no UI-layer bleed term, so the only
             // evidence for it was a band diff that 45T showed the field model
             // cannot separate from its own residual. On device it read as the
@@ -977,7 +977,7 @@ struct NowPlayingView: View {
             // Flattened first: otherwise the static art and the animated cover each cast one, and
             // the doubled shadow (measured 0.38 for 0.2) jumped against the flight's at landing.
             .compositingGroup()
-            // Paused values fitted to Apple's screenshot; the flight mirrors both in amrRunArtShadow.
+            // Paused values fitted to the reference screenshot; the flight mirrors both in amrRunArtShadow.
             .shadow(color: .black.opacity(amrFrameworkTransition
                                           ? (isPlaying ? 0.4 : 0.1)
                                           : (shadowLanded ? 0.4 : 0)),
@@ -1042,7 +1042,7 @@ struct NowPlayingView: View {
                 // SILKY ART FLIGHT: a fast spring carries the art into the
                 // header slot — gentle acceleration off the tap, and no hard
                 // stop at the landing (the old linear glide snapped to rest).
-                // Settles ~0.26s, matching the measured Apple recording
+                // Settles ~0.26s, matching the measured reference recording
                 // ("t=0.26 art settles"). Damping 0.85 keeps any overshoot
                 // under a pixel, so the art never visibly crosses the header
                 // text. Scale + translation share ONE curve, so the cover
@@ -1260,12 +1260,12 @@ struct NowPlayingView: View {
         // swipe here either starved forever or literally dismissed the
         // popover on a horizontal swipe.
         // Animated artwork backdrop: the palette-drawn living mesh gradient
-        // (Apple Music's fullscreen field). This is the CHEAP version — the
+        // (the reference app's fullscreen field). This is the CHEAP version — the
         // native GPU MeshGradient alone, no 36pt blur / drawingGroup
         // re-raster (the old combo re-rendered every frame, stuttered behind
         // the pull-to-dismiss drag, and read as liquid glass). The mesh
         // already smooths its colors; the wash (saturation/brightness/veil)
-        // keeps it looking like Apple's muted field.
+        // keeps it looking like the reference app's muted field.
         .background {
             // ANIMATION SPEC (now-playing-animation.md): dismissal stack —
             // glass UNDER blur (Q21). The GlassPane is the liquid-glass
@@ -1287,7 +1287,7 @@ struct NowPlayingView: View {
                         // shader's flat gray (BackdropEngine guards !isEmpty).
                         fallbackName: "",
                         audioFileURL: backdropAudioURL,
-                        // Native path: Apple pauses the backdrop unless expanded + full screen.
+                        // Native path: the reference app pauses the backdrop unless expanded + full screen.
                         isPlaying: isPlaying && (nativeMorph.map { $0.state.backdropRuns } ?? true),
                         isOpen: isOpen)
                     tallCoverLayer
@@ -1508,7 +1508,7 @@ struct NowPlayingView: View {
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
-        // Vitrine animated fullscreen album art (Apple Music motion cover,
+        // Vitrine animated fullscreen album art (catalog motion cover,
         // fluid fallback) with time-synced lyrics over it. Clock-observed so
         // the sung line tracks the music; seek goes through the real scrub.
         #if DEBUG

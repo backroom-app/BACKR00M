@@ -16,7 +16,7 @@ struct AlbumDownloadControl: View {
     let fraction: Double
     let action: () -> Void
 
-    /// Apple's arc never starts below a quarter of the circle: the first
+    /// The reference arc never starts below a quarter of the circle: the first
     /// real byte of progress would otherwise draw a hairline.
     private var arc: CGFloat {
         switch phase {
@@ -125,11 +125,11 @@ struct AlbumDownloadControl: View {
 
 // MARK: - Per-row download ring
 
-/// Apple's per-song ring while an album is downloading: a 2pt outline, 12.67pt
+/// The reference app's per-song ring while an album is downloading: a 2pt outline, 12.67pt
 /// across (x 965-1002 px at @3x), grey with the white arc filling clockwise
 /// from the top — the same ring as the header's button at row scale. The row
 /// keeps a 32pt tap/space cell so the title never moves when the ring becomes
-/// Apple's offline disc once the file lands.
+/// the reference app's offline disc once the file lands.
 struct RowDownloadRing: View {
     /// 0...1 for this track's job.
     let progress: Double
@@ -162,7 +162,7 @@ struct DownloadRing: View {
 
 // MARK: - Downloaded row indicator
 
-/// Apple's per-row "this track is offline" mark: a filled disc with the
+/// The reference app's per-row "this track is offline" mark: a filled disc with the
 /// down arrow KNOCKED OUT of it (the glyph is a hole showing the row behind,
 /// not a dark letter), 12.5pt across, sitting left of the row's dots.
 struct DownloadedTrackDisc: View {

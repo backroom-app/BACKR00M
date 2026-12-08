@@ -34,7 +34,7 @@ struct PlayCirclePressStyle: ButtonStyle {
 // FIX(queue-hit): instant touch-down feedback, no spring fade.
 // Plain style gives zero press indication, so taps feel dead until
 // release. This scales immediately while pressed and snaps back.
-/// Lyrics / AirPlay / queue: Apple's dim on press, never a size change (0.5 is the owner's estimate).
+/// Lyrics / AirPlay / queue: the reference app's dim on press, never a size change (0.5 is the owner's estimate).
 struct DimPressStyle: ButtonStyle {
     static let pressedOpacity = 0.5
     func makeBody(configuration: Configuration) -> some View {

@@ -144,7 +144,7 @@ import UIKit
     /// sheet flight, and both run at once. Enabled, the open renders TWICE
     /// over: the sheet still rises from the dock while the content also
     /// blooms out of the capsule. That is not what the reference recording
-    /// shows, and not what "like Apple's" means — Apple has ONE motion, and
+    /// shows, and not what "like the reference app" means — it has ONE motion, and
     /// here that motion is the sheet itself, now carrying the measured spring
     /// (dampingRatio 0.78 over 0.45s) in LNPopupController.mm.
     ///
@@ -197,7 +197,7 @@ import UIKit
     /// (LNPopupController.mm), so zoom and sheet share one curve instead of
     /// the zoom being an independently-tuned layer effect that fights it.
     ///
-    /// This is the Apple-shaped answer: a damping ratio plus a natural
+    /// This is the UIKit-shaped answer: a damping ratio plus a natural
     /// frequency, which is exactly what UISpringTimingParameters carries —
     /// rather than a hand-tuned bezier.
     private static let zoomMass: CGFloat = 1
@@ -743,7 +743,7 @@ import UIKit
         glassView = view
     }
 
-    /// Apple's close glass, from the HD trace (f106-135, rmse 0.25pt): two
+    /// The reference app's close glass, from the HD trace (f106-135, rmse 0.25pt): two
     /// plain springs, position and size, both seeded with the release velocity.
     ///   top edge / center x: bounce 0.2 (zeta 0.80), perceptual 0.34s — the
     ///     top falls fast and dips ~10pt past the bar.

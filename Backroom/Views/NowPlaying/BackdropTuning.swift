@@ -1,9 +1,9 @@
 import Foundation
 
-// Apple Music's animated backdrop, rebuilt from the reverse-engineered
+// The reference app's animated backdrop, rebuilt from the reverse-engineered
 // ShaderFallbackKit engine (see re/SHADER_DECODED.md for the decoded
 // metallib + driver findings). The shader math in BackdropShaders.metal is
-// Apple's verbatim; the numbers below are the constants extracted from the
+// the reference app's verbatim; the numbers below are the constants extracted from the
 // real MusicApplication.framework, with the few label ambiguities called out.
 enum BackdropTuning {
     // MARK: Panache (the REAL engine) — ROUND 38/39. Schema keys decoded from the
@@ -13,7 +13,7 @@ enum BackdropTuning {
     // AIR-forced: the oklab matrices and the white fade target
     // (0x3FEFFF2AE/0x3FEFFFDFC/0x3FF001B6E ≈ (0.99986, 0.99994, 1.00033)).
     nonisolated(unsafe) static var panacheEnabled = true
-    // ROUND 42 A/B: zero the params of layers whose blend weight is 0 (Apple
+    // ROUND 42 A/B: zero the params of layers whose blend weight is 0 (the reference app
     // fills weight+params together at runtime; params alone can NaN-poison).
     nonisolated(unsafe) static var panacheZeroInertLayerParams = false
     nonisolated(unsafe) static var panacheBgSpeed: Float = 0.10          // DEFAULT-UNTIL-DECODED
@@ -41,7 +41,7 @@ enum BackdropTuning {
     // values are retained only because the current build's motion is tuned around them:
     // **unsourced**, do not cite them.
     nonisolated(unsafe) static var layerPeriods: [Float] = [194.0, 158.0, 288.0]
-    // Coverage zooms. Apple scales model geometry; equivalent UV zoom here.
+    // Coverage zooms. The reference engine scales model geometry; equivalent UV zoom here.
     //
     // NOT DECODED — these are unfitted placeholders. Do not cite a source for
     // them.
@@ -84,7 +84,7 @@ enum BackdropTuning {
     // (selector slot 0xd9dec0, verified by the selector decoder): control points
     // (0.35, 0.0, 0.25, 1.0) at 0x8b0a9c, and (1.0, 0.0, 0.35, 1.0) at 0x8b0b38.
     // So 0.35 is NOT decoded as a saturation. It is retained only because it is the
-    // value the current build is tuned around; treat it as unsourced, not as Apple's.
+    // value the current build is tuned around; treat it as unsourced, not as the reference app's.
     //
     // ROUND 34 — set to the IDENTITY, because a retracted number is not evidence and the
     // wash's saturate stage is the first of the two stages that were eating the colour.
@@ -140,7 +140,7 @@ enum BackdropTuning {
     nonisolated(unsafe) static var blurAmountPortrait: Float = 85
     nonisolated(unsafe) static var blurAmountLandscape: Float = 120
     nonisolated(unsafe) static var blurNorm: Float = 786
-    /// Apple's law, in raster pixels. Landscape uses the wide `environment` variant.
+    /// The reference app's law, in raster pixels. Landscape uses the wide `environment` variant.
     static func blurSigma(rasterWidth: Int, rasterHeight: Int) -> Float {
         let amount = rasterWidth > rasterHeight ? blurAmountLandscape : blurAmountPortrait
         return (amount / blurNorm) * Float(min(rasterWidth, rasterHeight))
@@ -242,8 +242,8 @@ enum BackdropTuning {
     // to `pinch_fragment` (the only shader in the library with air.sample_texture_3d),
     // i.e. it grades the PINCH pass, not the steady backdrop.
     //
-    // Applying it in the layer path (as we did, default ON) therefore put Apple's own
-    // cube in a place Apple never puts it, which shifts every colour in the field. The
+    // Applying it in the layer path (as we did, default ON) therefore put the reference engine's own
+    // cube in a place that engine never puts it, which shifts every colour in the field. The
     // asset and the loader decode stay in BackdropLUT.swift; this flag is the A/B.
     nonisolated(unsafe) static var useLUT: Bool = false
 
@@ -256,7 +256,7 @@ enum BackdropTuning {
     // `effectWithVariableBlurRadius:imageMask:scale:`.
     // So the blur is a base `blurredTexture` PLUS blur composited through masks,
     // not one uniform radius. We now mix the base blur with a further-blurred copy
-    // through Apple's own mask (BackdropBlurMask.swift).
+    // through MediaCoreUI's own mask (BackdropBlurMask.swift).
     nonisolated(unsafe) static var blurMaskEnabled: Bool = true
     /// `imageMask` supplies the *radius* multiplier, so mask alpha is the amount of
     /// extra blur. The asset is 0 at the top rising to 255 by y ~= 165/241; flip
@@ -270,7 +270,7 @@ enum BackdropTuning {
     /// SAME sigma, so it was only sqrt(2) x the base radius and the mask could not
     /// change the blur by more than ~41%. A variable blur with that little range is
     /// indistinguishable from a constant blur, which is why the mask never visibly
-    /// smoothed the field. Apple's `_kCAFilterVariableBlur` with an `imageMask`
+    /// smoothed the field. The system's `_kCAFilterVariableBlur` with an `imageMask`
     /// varies the radius across the filter's range, so this is a genuinely larger
     /// blur. Only the multiplier is a guess; the mechanism is not.
     // 1.0, not the 3.0 multiplier. The MECHANISM is decoded (a variable-radius blur
@@ -348,13 +348,13 @@ enum BackdropTuning {
     /// value that is not an invention. The `+ spectrum.z * 0.166` term in the wash IS
     /// decoded (AIR literal) and still applies.
     ///
-    /// ROUND 46 — MEASURED. Apple's own `saturation` uniform is less than 1: the
+    /// ROUND 46 — MEASURED. The reference app's own `saturation` uniform is less than 1: the
     /// backdrop's chroma is *reduced* relative to its luma, on every album measured.
     /// Least squares over the three recordings gives a post-scrim chroma gain of
     /// 0.4199 against a post-scrim luma gain of 0.5986, and the decoded stage order
     /// is saturation -> clamp -> scrim, so
     ///     saturation = chromaGain / lumaGain = 0.4199 / 0.5986.
-    /// At 1.0 we were shipping the artwork's chroma untouched, roughly 2.4x Apple's
+    /// At 1.0 we were shipping the artwork's chroma untouched, roughly 2.4x the reference
     /// chroma gain — the "colour is very off" complaint, and worst on saturated art
     /// (whole lotta red v2, sat 0.985) exactly as expected.
     nonisolated(unsafe) static var treatmentVibrancy: Float = 0.7014
@@ -368,9 +368,9 @@ enum BackdropTuning {
     /// `scrimMaxOpacity` at 0.0, nothing darkened the backdrop at all, so we were
     /// drawing the blurred artwork at essentially full brightness.
     ///
-    /// Derived from three real Apple recordings, not from a fit to our own render
+    /// Derived from three real reference recordings, not from a fit to our own render
     /// (`reverse/measure_apple_backdrop.py` -> `measurements/apple_backdrop.json`).
-    /// Apple's backdrop luma over the artwork's own mean luma, in the uv.y 0.20-0.40
+    /// The reference backdrop luma over the artwork's own mean luma, in the uv.y 0.20-0.40
     /// band, for three albums spanning sat 0.000 / 0.370 / 0.775:
     ///     amber 0.604 · red 0.486 · d0ctor 0.539   -> mean 0.543
     /// Corrected for the axial scrim already present at that height
@@ -387,7 +387,7 @@ enum BackdropTuning {
     /// backdrop adapts per track.
     ///
     /// NOT DECODED — and flagged as such deliberately: the numeric mapping from
-    /// luminance to treatment values lives in Apple's luminance-curve table,
+    /// luminance to treatment values lives in the reference app's luminance-curve table,
     /// which we do not have. This is a *stated hypothesis*, not a decode:
     /// brighter artwork gets less treatment (it already carries its own light),
     /// darker artwork gets more (the field needs lifting). Flip the sign here if
@@ -404,7 +404,7 @@ enum BackdropTuning {
     //     warpTimingFunction, warpTimingSpeed, textureTransitionMix, pinchMix,
     //     uniforms, spectrumAnalysis, aspectRatio, renderers
     // so the crossfade is driven by a *timing function*, not a straight ramp.
-    // Ours was linear, which reaches its midpoint on a line where Apple eases.
+    // Ours was linear, which reaches its midpoint on a line where the reference app eases.
     // The dylib references the standard CA presets
     // (_kCAMediaTimingFunctionLinear / EaseIn / EaseOut / EaseInEaseOut).
     /// **DECODED** — and it is the one thing that *is* a CA bezier.
@@ -433,7 +433,7 @@ enum BackdropTuning {
     /// Peak opacity of the axial darkening scrim.
     ///
     /// ROUND 46 — MEASURED, and the luminance->opacity map is now DISPROVEN rather
-    /// than merely undecoded. Apple darkens the backdrop steadily from top to bottom
+    /// than merely undecoded. The reference app darkens the backdrop steadily from top to bottom
     /// by the same factor on all three recordings, regardless of artwork luminance:
     ///     amber  top/bottom 1.429   (art luma 0.282)
     ///     red    top/bottom 1.461   (art luma 0.573)
@@ -443,7 +443,7 @@ enum BackdropTuning {
     /// `max(0, lum - 0.5) * 2` cannot be right — it would give amber zero and
     /// red/d0ctor roughly a fifth of this. D = 1 - 1/1.45.
     nonisolated(unsafe) static var scrimMaxOpacity: Float = 0.310
-    /// Whether dark artwork gets a lightening scrim at the top. Apple's measured
+    /// Whether dark artwork gets a lightening scrim at the top. The measured reference
     /// top band is its BRIGHTEST on all three albums, including the dark amber one,
     /// and that is fully accounted for by the constant darkening above. No
     /// lightening term is supported by the data, so it stays off rather than guessed.
@@ -452,7 +452,7 @@ enum BackdropTuning {
     /// Which way the two scrims are assigned.
     ///
     /// ROUND 46: the luminance-driven half of this hypothesis is now DISPROVEN by
-    /// measurement, not merely undecoded — Apple darkens top-to-bottom by the same
+    /// measurement, not merely undecoded — the reference app darkens top-to-bottom by the same
     /// 1.45x on a 0.282-luma album and a 0.573-luma one alike, which the
     /// `excess`/`deficit` gating could not produce. `scrimOpacities(forLuminance:)`
     /// now returns a flat `scrimMaxOpacity` and ignores its argument, so this flag
@@ -514,7 +514,7 @@ enum BackdropTuning {
     /// (byte-identical IR in three libraries), and that clamp is what turns pass 1's
     /// blurred artwork into a field. But the numbers `(0.25, 1.0)` came from the same
     /// mis-attributed tuple as `saturation` above — ROUND 30 proved that tuple is a
-    /// `CAMediaTimingFunction`'s control points. Kept as tuning; not Apple's values.
+    /// `CAMediaTimingFunction`'s control points. Kept as tuning; not the reference app's values.
     ///
     /// ROUND 34: the fragment no longer reads these two scalars — it builds its range from
     /// `artworkMean` x `treatmentMapRange` (see backdropTreatment). Retained so the
@@ -522,7 +522,7 @@ enum BackdropTuning {
     nonisolated(unsafe) static var treatmentColorRange: SIMD2<Float> = SIMD2(0.25, 1.0)
 
     static func scrimOpacities(forLuminance lum: Float) -> (lighten: Float, darken: Float) {
-        // ROUND 46: the luminance parameter is now unused. Apple applies the same
+        // ROUND 46: the luminance parameter is now unused. The reference app applies the same
         // top-to-bottom darkening to all three measured albums regardless of their
         // luminance (top/bottom 1.429 / 1.461 / 1.472 for art luma 0.282 / 0.573 /
         // 0.544), so the old `excess`/`deficit` gating was an invention that would

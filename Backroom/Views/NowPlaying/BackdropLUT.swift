@@ -1,11 +1,11 @@
 import Foundation
 
-// Apple's artwork colour LUT, extracted verbatim from the live backdrop engine.
+// The system's MediaCoreUI artwork colour LUT, extracted verbatim from the live backdrop engine.
 //
 // Source: MediaCoreUI.framework/Assets.car, image "BackdropLUT"
 // (RenditionName "ArtworkLUT.png"), 32x1024, RGB8, deepmap2-compressed.
 //
-// It is a 32x32x32 3D colour cube flattened to a 2D image, and Apple uploads it
+// It is a 32x32x32 3D colour cube flattened to a 2D image, and MediaCoreUI uploads it
 // as an MTLTextureType.texture3D. Decoded from MediaCoreUI:
 //
 //   FUN_1c5ada50c  loads it:  CGImageGetWidth == 0x20, CGImageGetHeight == 0x400
@@ -31,7 +31,7 @@ import Foundation
 // byte-exact with no asset-catalog repacking or colour management in the way.
 /// Inflate a compressed blob that may be either zlib-wrapped or raw DEFLATE.
 ///
-/// This exists because of a silent failure that cost several rounds: Apple's
+/// This exists because of a silent failure that cost several rounds: Foundation's
 /// `NSData.decompressed(using: .zlib)` takes a **raw DEFLATE** stream (RFC 1951)
 /// and rejects a **zlib-wrapped** one (RFC 1950, the `78 da` header). Python's
 /// `zlib.compress` — which generated every blob in this project — emits the

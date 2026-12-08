@@ -61,7 +61,7 @@ extension BackdropRenderer {
     /// layers (Music names: colorPalette / PaletteWash / setBackgroundConfiguration:).
     /// Extraction: k-means-ish bucket pick — dominant colours by chroma-weighted
     /// count in hue buckets, deduped. Order = descending significance. This mirrors
-    /// what the palette NAMES imply (an ordered palette), exact Apple method unknown
+    /// what the palette NAMES imply (an ordered palette), exact reference method unknown
     /// (flagged). Stage 2 uses all six; stage 1 uses 0-3 for the gradient corners.
     // ROUND 43 DECODED — Artwork Luminance Analysis (MediaCoreUI FUN_1c5adf710):
     // L = mean over 16 samples of sqrt(0.299*r^2 + 0.587*g^2 + 0.114*b^2) with
@@ -230,11 +230,11 @@ extension BackdropRenderer {
             out.append(c)
             if out.count == 6 { break }
         }
-        // Do NOT pad by repeating the last colour. Apple feeds six DISTINCT
+        // Do NOT pad by repeating the last colour. The reference app feeds six DISTINCT
         // palette slots; duplicates destroy the blob field. If bucketing found
         // fewer than six, grade the dominant colour along lightness/chroma so
         // the remaining slots are still distinct and ordered by significance.
-        // This ramp is a HYPOTHESIS, not a decoded Apple behaviour -- AMR-UNIF4
+        // This ramp is a HYPOTHESIS, not a decoded reference behaviour -- AMR-UNIF4
         // overrides exist for testing alternatives without a rebuild.
         if !out.isEmpty {
             let dom = out[0]
