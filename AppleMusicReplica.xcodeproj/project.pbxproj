@@ -281,6 +281,7 @@
 		8B9DF4A97B883D761D9FD652 /* ModuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5649ADCD79C392A44393B26 /* ModuleRegistry.swift */; };
 		8C56220D1F663F25521F0C9D /* RadioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4831AF5F1A2F8BDF7985DB1B /* RadioView.swift */; };
 		C2431D106B6225768AC7299C /* StatsPageDots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05A31C00C92127F0EFC12814 /* StatsPageDots.swift */; };
+		6B8D1E2F3A4B5C6D7E8F9A01 /* StatsGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7C0D1E2F3A4B5C6D7E8F90 /* StatsGraph.swift */; };
 		5B2156AC73DC4434EC8C8882 /* HorizontalPageSwipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA5A43F7E56F175E91CEA28 /* HorizontalPageSwipe.swift */; };
 		8C60201EE9D85018E6E9A225 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCF29553DF6BD2832AE5E9F /* Theme.swift */; };
 		8C89805B33F73F6E67758E95 /* VitrineWordTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BAF61FB0405EBAAAB803C6 /* VitrineWordTiming.swift */; };
@@ -675,6 +676,7 @@
 		476846EDA22A2F911858175D /* LibraryAlbumOrdering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryAlbumOrdering.swift; sourceTree = "<group>"; };
 		4831AF5F1A2F8BDF7985DB1B /* RadioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioView.swift; sourceTree = "<group>"; };
 		05A31C00C92127F0EFC12814 /* StatsPageDots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsPageDots.swift; sourceTree = "<group>"; };
+		5A7C0D1E2F3A4B5C6D7E8F90 /* StatsGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsGraph.swift; sourceTree = "<group>"; };
 		3EA5A43F7E56F175E91CEA28 /* HorizontalPageSwipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorizontalPageSwipe.swift; sourceTree = "<group>"; };
 		48B017A04112BC7BC7939569 /* MCUITransportButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUITransportButtons.swift; sourceTree = "<group>"; };
 		48DB71AFE8ECECD01222831C /* SheetHeights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetHeights.swift; sourceTree = "<group>"; };
@@ -1352,6 +1354,7 @@
 			children = (
 				4831AF5F1A2F8BDF7985DB1B /* RadioView.swift */,
 				05A31C00C92127F0EFC12814 /* StatsPageDots.swift */,
+				5A7C0D1E2F3A4B5C6D7E8F90 /* StatsGraph.swift */,
 				3EA5A43F7E56F175E91CEA28 /* HorizontalPageSwipe.swift */,
 			);
 			path = Stats;
@@ -2371,6 +2374,7 @@
 				52E21E57ACBFB8E2296A939D /* QueueTabView.swift in Sources */,
 				8C56220D1F663F25521F0C9D /* RadioView.swift in Sources */,
 				C2431D106B6225768AC7299C /* StatsPageDots.swift in Sources */,
+				6B8D1E2F3A4B5C6D7E8F9A01 /* StatsGraph.swift in Sources */,
 				5B2156AC73DC4434EC8C8882 /* HorizontalPageSwipe.swift in Sources */,
 				17BDE4BF7B1E0995EC2812DC /* RangedDownload.swift in Sources */,
 				DFC7EE3B13F98491CB5FF88C /* RecentSearches.swift in Sources */,
