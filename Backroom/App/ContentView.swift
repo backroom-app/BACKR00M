@@ -145,8 +145,7 @@ struct ContentView: View {
         Tab(title, icon: icon, value: value, content: content)
     }
 
-    var body: some View {
-        let _ = LaunchProbe.mark("first content body")
+    @ViewBuilder private var tabs: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         TabView(selection: $router.tab) {
@@ -185,6 +184,10 @@ struct ContentView: View {
                                             player: player, skipGate: skipGate))
         .modifier(NowPlayingHostMount(host: NowPlayingHost.current, player: player, skipGate: skipGate))
         .tint(ModSettings.accent)
+    }
+
+    @ViewBuilder private var tabsWithTasks: some View {
+        tabs
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
             NavigationStack { AlbumVersionsPage(album: album) }
@@ -299,6 +302,11 @@ struct ContentView: View {
         .overlay { MiniBarTipAnchor(enabled: player.currentTrack != nil && !router.isPopupOpen) }
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)   // tips are glass only, no dark fill (owner)
+    }
+
+    var body: some View {
+        let _ = LaunchProbe.mark("first content body")
+        tabsWithTasks
         .popup(
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.
