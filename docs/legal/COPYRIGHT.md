@@ -1,4 +1,4 @@
-# BACKD00R Copyright Policy
+# Backroom Copyright Policy
 
 Effective {{EFFECTIVE_DATE}}
 

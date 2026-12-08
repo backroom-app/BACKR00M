@@ -21,7 +21,7 @@ enum TrackNavMenuRows {
 }
 
 #if MCUI_LIVE
-enum Backd00rItem {
+enum BackroomItem {
     static let favorite = MCUI.NowPlayingLookupID(id: .external("favorite"))
     static let contextMenu = MCUI.NowPlayingLookupID(id: .internal("ContextMenuButton"))
     static let lyricsButton = MCUI.NowPlayingLookupID(id: .external("lyrics"))
@@ -30,49 +30,49 @@ enum Backd00rItem {
     static let queue = MCUI.NPVM.NowPlayingHostedContentID.queue
 }
 
-typealias Backd00rToggle = MCUI.NowPlayingHostedContentToggleButton<MCUI._NowPlayingHostedContentToggleButtonTitleIconContent<Image>>
+typealias BackroomToggle = MCUI.NowPlayingHostedContentToggleButton<MCUI._NowPlayingHostedContentToggleButtonTitleIconContent<Image>>
 
-@MainActor enum Backd00rToggles {
-    static let lyrics = Backd00rToggle(.lookup(Backd00rItem.lyricsButton), presenting: Backd00rItem.lyrics, title: "Lyrics") {
+@MainActor enum BackroomToggles {
+    static let lyrics = BackroomToggle(.lookup(BackroomItem.lyricsButton), presenting: BackroomItem.lyrics, title: "Lyrics") {
         Image(systemName: "quote.bubble")
     }
-    static let queue = Backd00rToggle(.lookup(Backd00rItem.queueButton), presenting: Backd00rItem.queue, title: "Queue") {
+    static let queue = BackroomToggle(.lookup(BackroomItem.queueButton), presenting: BackroomItem.queue, title: "Queue") {
         Image(systemName: "list.bullet")
     }
 }
 
-struct Backd00rLookup: MCUI.ViewLookup {
+struct BackroomLookup: MCUI.ViewLookup {
     let player: PlaybackCoordinator
     let hostedContent: MCUI.NPVM.HostedContent
     let ids: [MCUI.NowPlayingLookupID]
 
     var storage: EmptyView { EmptyView() }
 
-    func view(atIndex index: Int) -> Backd00rLookupView {
-        Backd00rLookupView(player: player, hostedContent: hostedContent, id: ids[index])
+    func view(atIndex index: Int) -> BackroomLookupView {
+        BackroomLookupView(player: player, hostedContent: hostedContent, id: ids[index])
     }
 }
 
-struct Backd00rLookupView: View {
+struct BackroomLookupView: View {
     let player: PlaybackCoordinator
     let hostedContent: MCUI.NPVM.HostedContent
     let id: MCUI.NowPlayingLookupID
 
     var body: some View {
         switch id {
-        case Backd00rItem.favorite:
-            Backd00rFavoriteButton(player: player)
-        case Backd00rItem.contextMenu:
-            Backd00rContextMenuButton(player: player)
-        case Backd00rItem.lyricsButton:
-            Backd00rToggles.lyrics.content
+        case BackroomItem.favorite:
+            BackroomFavoriteButton(player: player)
+        case BackroomItem.contextMenu:
+            BackroomContextMenuButton(player: player)
+        case BackroomItem.lyricsButton:
+            BackroomToggles.lyrics.content
                 #if DEBUG
-                .modifier(Backd00rSelectLog(hostedContent: hostedContent, button: "lyrics"))
+                .modifier(BackroomSelectLog(hostedContent: hostedContent, button: "lyrics"))
                 #endif
-        case Backd00rItem.queueButton:
-            Backd00rToggles.queue.content
+        case BackroomItem.queueButton:
+            BackroomToggles.queue.content
                 #if DEBUG
-                .modifier(Backd00rSelectLog(hostedContent: hostedContent, button: "queue"))
+                .modifier(BackroomSelectLog(hostedContent: hostedContent, button: "queue"))
                 #endif
         default:
             if case .external(let trackID) = id.id {
@@ -85,7 +85,7 @@ struct Backd00rLookupView: View {
 }
 
 #if DEBUG
-struct Backd00rSelectLog: ViewModifier {
+struct BackroomSelectLog: ViewModifier {
     let hostedContent: MCUI.NPVM.HostedContent
     let button: String
 
@@ -101,7 +101,7 @@ struct Backd00rSelectLog: ViewModifier {
 }
 #endif
 
-struct Backd00rFavoriteButton: View {
+struct BackroomFavoriteButton: View {
     @ObservedObject var player: PlaybackCoordinator
     @ObservedObject private var favorites = FavoritesStore.shared
 
@@ -122,10 +122,10 @@ struct Backd00rFavoriteButton: View {
     }
 }
 
-struct Backd00rContextMenuButton: View {
+struct BackroomContextMenuButton: View {
     @ObservedObject var player: PlaybackCoordinator
     @ObservedObject private var favorites = FavoritesStore.shared
-    @State private var anchor = Backd00rAnchor()
+    @State private var anchor = BackroomAnchor()
 
     var body: some View {
         let track = player.currentTrack
@@ -136,26 +136,26 @@ struct Backd00rContextMenuButton: View {
                 if let track { favorites.toggle(track) }
             },
             onAddToPlaylist: {
-                if let track { Backd00rPresenter.addToPlaylist(track, from: anchor.view) }
+                if let track { BackroomPresenter.addToPlaylist(track, from: anchor.view) }
             },
             onTrackInfo: {
-                if let track { Backd00rPresenter.trackInfo(track, from: anchor.view) }
+                if let track { BackroomPresenter.trackInfo(track, from: anchor.view) }
             },
             plain: true,
             track: track,
             navRows: { TrackNavMenuRows.rows(for: player.currentTrack, albumSymbol: "music.note.square") }
         )
         .frame(width: AccessoryCircle.diameter, height: AccessoryCircle.diameter)
-        .background(Backd00rAnchorView(anchor: anchor))
+        .background(BackroomAnchorView(anchor: anchor))
     }
 }
 
-@MainActor final class Backd00rAnchor {
+@MainActor final class BackroomAnchor {
     weak var view: UIView?
 }
 
-struct Backd00rAnchorView: UIViewRepresentable {
-    let anchor: Backd00rAnchor
+struct BackroomAnchorView: UIViewRepresentable {
+    let anchor: BackroomAnchor
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
@@ -169,7 +169,7 @@ struct Backd00rAnchorView: UIViewRepresentable {
     }
 }
 
-struct Backd00rSheetHost<Content: View>: View {
+struct BackroomSheetHost<Content: View>: View {
     let content: Content
     let close: () -> Void
     @State private var presented = true
@@ -180,7 +180,7 @@ struct Backd00rSheetHost<Content: View>: View {
     }
 }
 
-@MainActor enum Backd00rPresenter {
+@MainActor enum BackroomPresenter {
     @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
         func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
     }
@@ -194,7 +194,7 @@ struct Backd00rSheetHost<Content: View>: View {
         guard var top = view?.window?.rootViewController else { return }
         while let presented = top.presentedViewController { top = presented }
         let presenter = top
-        let host = UIHostingController(rootView: Backd00rSheetHost(content: content, close: { [weak presenter] in presenter?.dismiss(animated: false) }))
+        let host = UIHostingController(rootView: BackroomSheetHost(content: content, close: { [weak presenter] in presenter?.dismiss(animated: false) }))
         host.view.backgroundColor = .clear
         host.modalPresentationStyle = .overFullScreen
         presenter.present(host, animated: false)
@@ -216,7 +216,7 @@ struct Backd00rSheetHost<Content: View>: View {
     }
 }
 
-@MainActor final class Backd00rMiniPlayerMenu: NSObject, UIContextMenuInteractionDelegate {
+@MainActor final class BackroomMiniPlayerMenu: NSObject, UIContextMenuInteractionDelegate {
     private let player: PlaybackCoordinator
 
     init(player: PlaybackCoordinator) {
@@ -231,8 +231,8 @@ struct Backd00rSheetHost<Content: View>: View {
             let menu = DotMenuButton.Coordinator(
                 favorited: favorites.isFavorite(songID: track.id),
                 onToggleFavorite: { favorites.toggle(track) },
-                onAddToPlaylist: { Backd00rPresenter.addToPlaylist(track, from: anchor) },
-                onTrackInfo: { Backd00rPresenter.trackInfo(track, from: anchor) }
+                onAddToPlaylist: { BackroomPresenter.addToPlaylist(track, from: anchor) },
+                onTrackInfo: { BackroomPresenter.trackInfo(track, from: anchor) }
             )
             menu.track = track
             menu.navRows = { TrackNavMenuRows.rows(for: track, albumSymbol: "music.note.square") }
@@ -241,19 +241,19 @@ struct Backd00rSheetHost<Content: View>: View {
     }
 }
 
-struct Backd00rHostedView: View {
+struct BackroomHostedView: View {
     @ObservedObject var player: PlaybackCoordinator
     let hostedContent: MCUI.NPVM.HostedContent
     let content: MCUI.NPVM.NowPlayingHostedContentID
 
     var body: some View {
         Group {
-            if content == Backd00rItem.lyrics {
+            if content == BackroomItem.lyrics {
                 LyricsPane(track: player.currentTrack,
                            clock: player.clock,
                            onSeek: { player.seek(to: $0) },
                            onEdges: { _, _ in })
-            } else if content == Backd00rItem.queue {
+            } else if content == BackroomItem.queue {
                 UpNextList(onPlayUpNext: { player.playAtQueueIndex(player.queuePosition + 1 + $0) })
             }
         }

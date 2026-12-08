@@ -174,7 +174,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Founder discount; album cap growing with storage.
 
 ## From ChatGPT's feature list (Nov 28; not built yet)
-- [ ] Lyric meanings from BACKD00R itself; lock-screen lyrics; karaoke + vocal removal (paid).
+- [ ] Lyric meanings from Backroom itself; lock-screen lyrics; karaoke + vocal removal (paid).
 - [ ] Stats: Last.fm, stats.fm, scrobbling.
 - [ ] Module marketplace; YouTube Music as the default module.
 - [ ] Animated launch screen.
@@ -184,9 +184,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Prices discussed, not final: Free 1 GB; Local Pro ~$2.50/mo; Pro $4.99/mo or $39/yr, 50 GB; Student ~$24/yr; Lifetime $80, 75 GB. 500-song free limit may be outdated.
 
 ## Onboarding (owner, Nov 26)
-- [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a BACKD00R interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to BACKD00R". Nothing in the app yet.
+- [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a Backroom interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to Backroom". Nothing in the app yet.
 - [ ] Owner chose the cover study ladder (not 1:1; told about the copying risk). Owner refines after seeing a video.
-- [ ] App rename to BACKD00R: owner's idea, separate from the onboarding video.
+- [ ] App rename to Backroom: owner's idea, separate from the onboarding video.
 
 ## Website (owner, Nov 25)
 - [ ] (?) Where Download points before release.
