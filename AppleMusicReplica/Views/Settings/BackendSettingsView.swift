@@ -26,8 +26,6 @@ struct BackendSettingsView: View {
     @State private var spotifyBusy = false
     @State private var spotifyTried = false
 
-    @ObservedObject private var library = MediaLibrary.shared
-    @State private var databaseMessage: String?
     @State private var showFileImporter = false
 
     var body: some View {
@@ -85,29 +83,7 @@ struct BackendSettingsView: View {
             } message: {
                 Text(message ?? "")
             }
-            .alert("Database", isPresented: Binding(
-                get: { databaseMessage != nil },
-                set: { if !$0 { databaseMessage = nil } }
-            )) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(databaseMessage ?? "")
-            }
-            .fileImporter(
-                isPresented: importing ?? $showFileImporter,
-                allowedContentTypes: [.audio, .zip, .folder],
-                allowsMultipleSelection: true
-            ) { result in
-                guard case .success(let urls) = result, !urls.isEmpty else { return }
-                Task {
-                    var totalImported = 0
-                    for url in urls {
-                        totalImported += (try? await LibraryScanner.importAnyItem(from: url)) ?? 0
-                    }
-                    await library.refresh(forceScan: true)
-                    databaseMessage = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
-                }
-            }
+            .modifier(AudioImportPicker(isPresented: $showFileImporter, enabled: importing == nil))
         .tint(nil)
         .preferredColorScheme(.dark)
     }
@@ -470,6 +446,43 @@ private struct SettingsAccountCard: View {
         guard service.isSignedIn else { return "Sign in to your Backroom account" }
         guard person?.displayName != nil, let handle = person?.handle else { return nil }
         return "@\(handle)"
+    }
+}
+
+struct AudioImportPicker: ViewModifier {
+    @Binding var isPresented: Bool
+    var enabled = true
+    @State private var message: String?
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if enabled {
+            content
+                .alert("Database", isPresented: Binding(
+                    get: { message != nil },
+                    set: { if !$0 { message = nil } }
+                )) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(message ?? "")
+                }
+                .fileImporter(
+                    isPresented: $isPresented,
+                    allowedContentTypes: [.audio, .zip, .folder],
+                    allowsMultipleSelection: true
+                ) { result in
+                    guard case .success(let urls) = result, !urls.isEmpty else { return }
+                    Task {
+                        var totalImported = 0
+                        for url in urls {
+                            totalImported += (try? await LibraryScanner.importAnyItem(from: url)) ?? 0
+                        }
+                        await MediaLibrary.shared.refresh(forceScan: true)
+                        message = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
+                    }
+                }
+        } else {
+            content
+        }
     }
 }
 

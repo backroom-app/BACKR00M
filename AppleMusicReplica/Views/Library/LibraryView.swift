@@ -296,6 +296,7 @@ struct LibraryView: View {
                                  title: "Import Audio", onCircle: tapCircle, onPill: { importing = true }) {
                 HomeCircleIcon(swipe: circle)
             }
+            .modifier(AudioImportPicker(isPresented: $importing))
             .background(Color.black)
             .onChange(of: libraryPage, initial: true) {
                 #if DEBUG
