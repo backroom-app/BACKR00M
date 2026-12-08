@@ -293,7 +293,7 @@ struct LibraryView: View {
                 }
             }
             .floatingMorphButton(morph, label: HomePage.floatingCircle(on: HomePage.shown[libraryPage], favorites: 0, unread: 0).label,
-                                 title: "Import audio", onCircle: tapCircle, onPill: { importing = true }) {
+                                 title: "Import Audio", onCircle: tapCircle, onPill: { importing = true }) {
                 HomeCircleIcon(swipe: circle)
             }
             .background(Color.black)
