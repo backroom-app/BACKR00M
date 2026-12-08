@@ -257,7 +257,7 @@ struct SearchView: View {
         Button {
             presentAddToPlaylist(items)
         } label: {
-            Label("Add to Playlist…", systemImage: "text.badge.plus")
+            Label("Add to Playlist…", icon: "text.badge.plus")
         }
     }
 
@@ -424,7 +424,7 @@ struct SearchView: View {
                     }
                 } label: {
                     HStack(spacing: 9) {
-                        Image(systemName: "clock.arrow.circlepath")
+                        Image(icon: "clock.arrow.circlepath")
                             .font(.body)
                             .foregroundStyle(.secondary)
                         Text(term).font(.body).lineLimit(1)
@@ -1044,7 +1044,7 @@ struct SearchView: View {
             }
         } label: {
             HStack(spacing: 9) {
-                Image(systemName: "magnifyingglass")
+                Image(icon: "magnifyingglass")
                     .font(.system(size: 17, weight: .regular))
                     .foregroundStyle(.secondary)
                     .frame(width: 16.3)
@@ -1220,7 +1220,7 @@ struct SearchView: View {
                 rowMenu {
                     if let url = item.url, AddressCheck.isAppleMusicPage(url) {
                         Link(destination: url) {
-                            Label("Open in Apple Music", systemImage: "arrow.up.right.square")
+                            Label("Open in Apple Music", icon: "arrow.up.right.square")
                         }
                     }
                 }
@@ -1234,7 +1234,7 @@ struct SearchView: View {
     /// pixels, which makes the dots feel dead — this makes the whole 32×44
     /// frame tappable.
     private var dotsGlyph: some View {
-        Image(systemName: "ellipsis")
+        Image(icon: "ellipsis")
             .foregroundStyle(.white)
             .frame(width: 32, height: 44)
             .contentShape(Rectangle())
@@ -1313,7 +1313,7 @@ struct SearchView: View {
                 ShareKit.present([ShareText.album(album.title, album.artistName,
                                                   trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
             } label: {
-                Label("Share…", systemImage: "square.and.arrow.up")
+                Label("Share…", icon: "square.and.arrow.up")
             }
         }
         .plainMenuTint()
@@ -1330,7 +1330,7 @@ struct SearchView: View {
         .contextMenu {
             addToPlaylistButton([song])
             Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                Label("Share…", systemImage: "square.and.arrow.up")
+                Label("Share…", icon: "square.and.arrow.up")
             }
         }
         .plainMenuTint()
@@ -1377,7 +1377,7 @@ struct SearchView: View {
                     .contextMenu {
                         addToPlaylistButton([song])
                         Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                            Label("Share…", systemImage: "square.and.arrow.up")
+                            Label("Share…", icon: "square.and.arrow.up")
                         }
                     }
                     .plainMenuTint()
@@ -1459,7 +1459,7 @@ struct SearchView: View {
     }
 
     private func chevron() -> some View {
-        Image(systemName: "chevron.right")
+        Image(icon: "chevron.right")
             .font(.system(size: 14, weight: .medium))
             .foregroundStyle(Color(white: 0.50))
             .scaleEffect(y: 39.0 / 37.0)

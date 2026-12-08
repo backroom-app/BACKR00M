@@ -127,7 +127,7 @@ private struct CreateSignInView: View {
                         .onSubmit(emailSubmit)
                     if !usePassword {
                         Button(action: send) {
-                            Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
+                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
                         }
                         .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
                         .disabled(busy || !email.contains("@"))
@@ -142,7 +142,7 @@ private struct CreateSignInView: View {
                             .focused($passwordFocused)
                             .onSubmit(submitPassword)
                         Button(action: submitPassword) {
-                            Image(systemName: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16)
+                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16)
                         }
                         .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
                         .disabled(busy || password.isEmpty || !email.contains("@"))
@@ -388,7 +388,7 @@ private struct PlaceholderArt: View {
         let n = Self.palette.count
         RoundedRectangle(cornerRadius: 12)
             .fill(Self.palette[((seed * 7) % n + n) % n])
-            .overlay(Image(systemName: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
+            .overlay(Image(icon: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
     }
 }
 
@@ -436,16 +436,16 @@ private struct CreateDropsView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Menu("Account", systemImage: "person.crop.circle") {
+                Menu("Account", icon: "person.crop.circle") {
                     if let email = service.session?.email { Text(email) }
                     if service.avatarsAvailable {
-                        Button("Choose Photo", systemImage: "photo") { pickingPhoto = true }
+                        Button("Choose Photo", icon: "photo") { pickingPhoto = true }
                         if avatar.path != nil {
-                            Button("Remove Photo", systemImage: "person.crop.circle.badge.minus") { removePhoto() }
+                            Button("Remove Photo", icon: "person.crop.circle.badge.minus") { removePhoto() }
                         }
                     }
-                    Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { service.signOut() }
-                    Button("Delete Account…", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                    Button("Sign Out", icon: "rectangle.portrait.and.arrow.right") { service.signOut() }
+                    Button("Delete Account…", icon: "trash", role: .destructive) { confirmDelete = true }
                 }
             }
         }
@@ -488,7 +488,7 @@ private struct CreateDropsView: View {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Palette.controlBackground)
                     .frame(width: 169, height: 169)
-                    .overlay(Image(systemName: "plus")
+                    .overlay(Image(icon: "plus")
                         .font(.system(size: 34, weight: .semibold))
                         .foregroundStyle(Palette.pillIcon))
                 Text("New Drop")

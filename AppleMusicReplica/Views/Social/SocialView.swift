@@ -162,13 +162,13 @@ struct SocialNotesRow: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button("Add to Favorites", systemImage: FavoriteSymbol.action(false)) { onSoon(SocialSoon(title: "Add to Favorites")) }
-                        Button("Go to Artist", systemImage: "music.microphone") { onSoon(SocialSoon(title: note.song.artist)) }
-                        Button("Add to Playlist", systemImage: "text.badge.plus") { onSoon(SocialSoon(title: "Add to Playlist")) }
+                        Button("Add to Favorites", icon: FavoriteSymbol.action(false)) { onSoon(SocialSoon(title: "Add to Favorites")) }
+                        Button("Go to Artist", icon: "music.microphone") { onSoon(SocialSoon(title: note.song.artist)) }
+                        Button("Add to Playlist", icon: "text.badge.plus") { onSoon(SocialSoon(title: "Add to Playlist")) }
                         ShareLink(item: ShareText.card(note.song.title, note.song.artist)) {
-                            Label("Share Song", systemImage: "square.and.arrow.up")
+                            Label("Share Song", icon: "square.and.arrow.up")
                         }
-                        Button("Report", systemImage: "exclamationmark.bubble", role: .destructive) { onSoon(SocialSoon(title: "Report")) }
+                        Button("Report", icon: "exclamationmark.bubble", role: .destructive) { onSoon(SocialSoon(title: "Report")) }
                     }
                 }
             }
@@ -269,7 +269,7 @@ struct SocialReplySheet: View {
                             }
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "play.fill")
+                        Image(icon: "play.fill")
                             .font(.title3)
                             .foregroundStyle(.white)
                     }

@@ -37,7 +37,7 @@ struct SettingsSongRow<Trailing: View>: View {
             } else {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(.quaternary)
-                    .overlay(Image(systemName: "music.note").foregroundStyle(.secondary))
+                    .overlay(Image(icon: "music.note").foregroundStyle(.secondary))
             }
         } trailing: {
             trailing
@@ -88,7 +88,7 @@ extension SettingsSongRow where Trailing == EmptyView {
 
 struct RowChevron: View {
     var body: some View {
-        Image(systemName: "chevron.right")
+        Image(icon: "chevron.right")
             .font(.footnote.weight(.semibold))
             .foregroundStyle(.tertiary)
     }

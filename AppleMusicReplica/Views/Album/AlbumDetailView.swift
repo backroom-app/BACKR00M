@@ -347,15 +347,15 @@ struct AlbumDetailView: View {
     @ViewBuilder
     private func flyerGlyph(_ slot: Int) -> some View {
         switch slot {
-        case 0: Image(systemName: "shuffle")
-        case 1: Image(systemName: "pencil")
+        case 0: Image(icon: "shuffle")
+        case 1: Image(icon: "pencil")
         default:
             if justAddedToLibrary {
-                Image(systemName: "checkmark")
+                Image(icon: "checkmark")
             } else if onDownloadAlbum != nil {
                 DockedDownloadGlyph(songs: songs, phase: downloadPhase)
             } else {
-                Image(systemName: "plus")
+                Image(icon: "plus")
             }
         }
     }
@@ -614,7 +614,7 @@ struct AlbumDetailView: View {
                 Button {
                     beginAlbumDownload()
                 } label: {
-                    Label("Download", systemImage: DownloadMenuSymbol.name)
+                    Label("Download", icon: DownloadMenuSymbol.name)
                 }
             }
             let favoriteItems = songs.compactMap(\.sourceID).compactMap { favorites.item(forSourceID: $0) }
@@ -628,14 +628,14 @@ struct AlbumDetailView: View {
                         favorites.toggle(item)
                     }
                 } label: {
-                    Label(FavoriteSymbol.actionTitle(allFavorite), systemImage: FavoriteSymbol.action(allFavorite))
+                    Label(FavoriteSymbol.actionTitle(allFavorite), icon: FavoriteSymbol.action(allFavorite))
                 }
             }
             if let share = onShareAlbum {
                 Button {
                     share()
                 } label: {
-                    Label("Share", systemImage: "square.and.arrow.up")
+                    Label("Share", icon: "square.and.arrow.up")
                 }
             }
         }
@@ -657,7 +657,7 @@ struct AlbumDetailView: View {
                 action.action()
             } label: {
                 Label(action.title.replacingOccurrences(of: "…", with: ""),
-                      systemImage: action.systemImage)
+                      icon: action.systemImage)
             }
         }
 
@@ -667,14 +667,14 @@ struct AlbumDetailView: View {
             Button {
                 next.action()
             } label: {
-                Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
+                Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")
             }
         }
         if let playAfter = onPlayAfter {
             Button {
                 playAfter()
             } label: {
-                Label("Play After", systemImage: "text.line.last.and.arrowtriangle.forward")
+                Label("Play After", icon: "text.line.last.and.arrowtriangle.forward")
             }
         }
 
@@ -683,7 +683,7 @@ struct AlbumDetailView: View {
         // Apple's feedback entry: there is no recommendation backend to feed,
         // so it only closes the menu.
         Button {} label: {
-            Label("Suggest Less", systemImage: "hand.thumbsdown")
+            Label("Suggest Less", icon: "hand.thumbsdown")
         }
 
         if let del = deleteAlbumAction {
@@ -804,7 +804,7 @@ struct AlbumDetailView: View {
                         archiveRow(song)
                     } label: {
                         Label("Move to Archive from '\(album.title)'",
-                              systemImage: "archivebox")
+                              icon: "archivebox")
                             .foregroundStyle(.red)
                     }
                 }
@@ -813,12 +813,12 @@ struct AlbumDetailView: View {
                         onArchiveDuplicate?(duplicate.sourceID)
                     } label: {
                         Label("Move to Archive from '\(duplicate.albumTitle)'",
-                              systemImage: "archivebox")
+                              icon: "archivebox")
                             .foregroundStyle(.red)
                     }
                 }
             } label: {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(icon: "exclamationmark.triangle.fill")
                     // badge box 330,1206 30x28 -> 10x9.33pt at 12pt (symbolic)
                     .font(.system(size: 12))
                     .foregroundStyle(.yellow)
@@ -1223,7 +1223,7 @@ struct AlbumDetailView: View {
                 RoundedRectangle(cornerRadius: 9)
                     .fill(Palette.controlBackground)
                     .frame(width: ArtworkView.albumHeaderSide, height: ArtworkView.albumHeaderSide)
-                    .overlay(Image(systemName: "music.note")
+                    .overlay(Image(icon: "music.note")
                         .resizable()
                         .scaledToFit()
                         .frame(height: ArtworkView.albumHeaderSide * 0.3)
@@ -1454,35 +1454,35 @@ struct AlbumDetailView: View {
                 if let item { favorites.toggle(item) }
             } label: {
                 Label(FavoriteSymbol.actionTitle(isFavorite),
-                      systemImage: FavoriteSymbol.action(isFavorite))
+                      icon: FavoriteSymbol.action(isFavorite))
             }
             .disabled(item == nil)
             if onAddSongToPlaylist != nil {
                 Button {
                     onAddSongToPlaylist?(song)
                 } label: {
-                    Label("Add to Playlist…", systemImage: "text.badge.plus")
+                    Label("Add to Playlist…", icon: "text.badge.plus")
                 }
             }
             if onDownloadSong != nil {
                 Button {
                     onDownloadSong?(song)
                 } label: {
-                    Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+                    Label("Download Offline", icon: DownloadMenuSymbol.name)
                 }
             }
             if onReportSong != nil {
                 Button(role: .destructive) {
                     onReportSong?(song)
                 } label: {
-                    Label("Report…", systemImage: "flag")
+                    Label("Report…", icon: "flag")
                 }
             }
             if onShowSongInfo != nil {
                 Button {
                     onShowSongInfo?(song)
                 } label: {
-                    Label("Track Info…", systemImage: "info.circle")
+                    Label("Track Info…", icon: "info.circle")
                 }
             }
             if let editCart, editCart.reordering, !editCart.moveTargets.isEmpty {
@@ -1491,7 +1491,7 @@ struct AlbumDetailView: View {
                         Button(target.title) { editCart.onMoveSong(song, target.id) }
                     }
                 } label: {
-                    Label("Move to Album", systemImage: "arrow.right.circle")
+                    Label("Move to Album", icon: "arrow.right.circle")
                 }
             }
             let duplicates = duplicateCopies?(song) ?? []
@@ -1510,7 +1510,7 @@ struct AlbumDetailView: View {
                         archiveRow(song)
                     } label: {
                         Label("Move to Archive (from this album)",
-                              systemImage: "archivebox")
+                              icon: "archivebox")
                             .foregroundStyle(.red)
                     }
                     // One action per OTHER album's copy: the user picks
@@ -1520,7 +1520,7 @@ struct AlbumDetailView: View {
                             onArchiveDuplicate?(duplicate.sourceID)
                         } label: {
                             Label("Move to Archive (from \(duplicate.albumTitle))",
-                                  systemImage: "archivebox")
+                                  icon: "archivebox")
                                 .foregroundStyle(.red)
                         }
                     }
@@ -1528,7 +1528,7 @@ struct AlbumDetailView: View {
             }
         } else {
             // Preview/sample songs have no backend id to favorite.
-            Button {} label: { Label(FavoriteSymbol.actionTitle(false), systemImage: FavoriteSymbol.action(false)) }.disabled(true)
+            Button {} label: { Label(FavoriteSymbol.actionTitle(false), icon: FavoriteSymbol.action(false)) }.disabled(true)
         }
     }
 
@@ -1752,7 +1752,7 @@ struct AlbumDetailView: View {
             rowMenuHost(live: live) {
                 rowActions(for: song)
             } label: {
-                Image(systemName: "ellipsis")
+                Image(icon: "ellipsis")
                     .font(.system(size: 16, weight: .medium))
                     .seeThrough(Palette.rowDots)
                     .frame(width: 44, height: 44)
@@ -1791,7 +1791,7 @@ struct AlbumDetailView: View {
                     }
                 } label: {
                     HStack(spacing: 0) {
-                        Image(systemName: "ellipsis")
+                        Image(icon: "ellipsis")
                             .font(.system(size: 16, weight: .medium))
                             .seeThrough(Palette.rowDots)
                             .frame(width: 44, height: 44)
