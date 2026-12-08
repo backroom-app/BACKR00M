@@ -4,6 +4,7 @@ enum BackroomLink {
     static let site = "joinbackroom.app"
     static let appScheme = "backroom"
     static let profileFolder = "u"
+    static let songFolder = "s"
     private static let codeLength = 22
     private static let codeLetters = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 
@@ -15,14 +16,32 @@ enum BackroomLink {
         id(fromCode: code) == nil ? nil : URL(string: "\(appScheme)://\(profileFolder)/\(code)")
     }
 
-    static func shortText(_ url: URL) -> String {
-        let whole = (url.host ?? "") + url.path
-        return whole.count > 29 ? String(whole.prefix(28)) + "…" : whole
+    static func text(_ url: URL) -> String {
+        (url.host ?? "") + url.path
+    }
+
+    static func song(_ catalogID: String) -> URL? {
+        isSongNumber(catalogID) ? URL(string: "https://\(site)/\(songFolder)/\(catalogID)") : nil
+    }
+
+    static func appSong(id: String) -> URL? {
+        isSongNumber(id) ? URL(string: "\(appScheme)://\(songFolder)/\(id)") : nil
+    }
+
+    static func songID(from url: URL) -> String? {
+        let parts = folders(of: url)
+        guard parts.count == 2, parts[0].lowercased() == songFolder, isSongNumber(parts[1]) else { return nil }
+        return parts[1]
+    }
+
+    private static func isSongNumber(_ text: String) -> Bool {
+        (1...15).contains(text.count) && text.first != "0"
+            && text.unicodeScalars.allSatisfy { ("0"..."9").contains($0) }
     }
 
     static func profileID(from url: URL) -> String? {
         let parts = folders(of: url)
-        guard parts.count == 2, parts[0] == profileFolder else { return nil }
+        guard parts.count == 2, parts[0].lowercased() == profileFolder else { return nil }
         return id(fromCode: parts[1])
     }
 
