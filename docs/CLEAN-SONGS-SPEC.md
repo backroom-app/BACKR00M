@@ -182,7 +182,7 @@ listen).
 
 ## Build order
 
-1. Sheet + step list with fake progress (feel it on the phone).
+1. Sheet + step list with fake progress (feel it on the phone). **Built Dec 8** (Debug builds; `CleanRun`, `CleanSongSheet`; audio unchanged).
 2. Listen + find words on the full mix, fade the whole mix (no split yet).
 3. Vocal split model → fade vocals only.
 4. Save, [C] badge, switch back.
