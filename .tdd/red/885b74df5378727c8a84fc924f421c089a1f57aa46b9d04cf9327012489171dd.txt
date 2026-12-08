@@ -1,0 +1,6 @@
+test: scripts/tests/song-preview.test.sh
+time: 2026-12-08T20:47:29Z
+head: 2a03055381c45f215fc3e790d18c825c9e0d4ab6
+exit: 1
+failure:
+song-preview: website/functions/lib/song-preview.js is missing
