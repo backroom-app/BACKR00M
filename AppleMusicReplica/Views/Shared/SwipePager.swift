@@ -17,6 +17,10 @@ private final class PagerHeight {
     var reported: PagerProgress?
 }
 
+final class PagerGate {
+    var open = true
+}
+
 struct SwipePager<Page: View>: View {
     let count: Int
     @Binding var page: Int
@@ -33,6 +37,7 @@ struct SwipePager<Page: View>: View {
     @State private var swipe = PageSwipeState()
     @State private var shown = PagerProgress()
     @State private var pageHeight: CGFloat = 0
+    @State private var gate = PagerGate()
 
     private var neighborIndex: Int? { swipe.neighbor }
 
@@ -42,7 +47,7 @@ struct SwipePager<Page: View>: View {
     }
 
     private func swipeChanged(_ dx: CGFloat) {
-        guard enabled else { return }
+        guard enabled, swipe.dragging || gate.open else { return }
         if !swipe.dragging { PageSwipeHaptic.prepare() }
         if swipe.grab(dx: dx, index: page, count: count, onLand: land) { PageSwipeHaptic.fire() }
         heightDriver.stop()
@@ -97,6 +102,7 @@ struct SwipePager<Page: View>: View {
                     content(index)
                         .environment(\.pagerShowsPage, index == page)
                         .environment(\.pagerDrawsBackground, background != nil)
+                        .environment(\.pagerGate, gate)
                         .allowsHitTesting(index == page)
                         .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page), height: pageHeight,
                                            towardPage: swipe.neighbor != nil))
@@ -253,6 +259,7 @@ extension View {
 extension EnvironmentValues {
     @Entry var pagerShowsPage = true
     @Entry var pagerDrawsBackground = false
+    @Entry var pagerGate: PagerGate? = nil
 }
 
 struct PageCard: ViewModifier {
