@@ -474,7 +474,7 @@ private struct SettingsImportButton: ViewModifier {
 
     func body(content: Content) -> some View {
         if shown {
-            content.floatingUniversalButton("Import audio", inTab: inTab, action: action)
+            content.floatingUniversalButton("Import Audio", inTab: inTab, action: action)
         } else {
             content
         }
