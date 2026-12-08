@@ -32,6 +32,8 @@ private struct StatsTitleItem: View {
 private struct StatsToolbar: ToolbarContent {
     let title: String
     let hidden: Bool
+    let graph: Bool
+    let toggleGraph: () -> Void
     let share: () -> Void
     let openSettings: () -> Void
 
@@ -41,6 +43,9 @@ private struct StatsToolbar: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItemGroup(placement: .topBarTrailing) {
+            TopBarButton(systemName: graph ? "chart.bar.fill" : "chart.bar",
+                         label: graph ? "Hide Graph" : "Show Graph", action: toggleGraph)
+                .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share Stats", action: share)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "ellipsis", label: "Settings", action: openSettings)
@@ -71,6 +76,9 @@ struct RadioView: View {
     @State private var summary = PlayHistoryStore.StatsSummary.empty
     @State private var talliedWindow: PlayHistoryStore.StatsWindow?
     @State private var summaryVersion = 0
+    @State private var days: [StatsDay] = []
+    @FileStorage("statsGraph") private var graphRaw = ""
+    private var graphOn: Bool { graphRaw == "on" }
     @State private var window: PlayHistoryStore.StatsWindow = .months1
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
@@ -141,12 +149,25 @@ struct RadioView: View {
                     .font(.footnote).foregroundStyle(.orange)
                     .padding(.horizontal, 20)
             }
+            if graphOn {
+                StatsGraphView(days: days, kind: graphKind(of: page), window: window)
+                    .padding(.top, 8)
+            }
             switch page {
             case .overview: overviewPage(summary)
             case .artists: artistsPage(summary)
             case .albums: albumsPage(summary)
             case .songs: songsPage(summary)
             }
+        }
+    }
+
+    private func graphKind(of page: Page) -> StatsGraphKind {
+        switch page {
+        case .overview: .overview
+        case .artists: .artists
+        case .albums: .albums
+        case .songs: .songs
         }
     }
 
@@ -208,6 +229,8 @@ struct RadioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
+                             graph: graphOn,
+                             toggleGraph: { graphRaw = graphOn ? "" : "on" },
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
             }
@@ -242,7 +265,7 @@ struct RadioView: View {
         case .songs: songsLayout
         }
         return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
-                            summary: summaryVersion, history: history.statsRevision,
+                            summary: summaryVersion, graph: graphOn, history: history.statsRevision,
                             library: LibraryState.shared.contentVersion, playError: playError,
                             linked: shown == .overview && isStatsAccountLinked)
     }
@@ -260,11 +283,13 @@ struct RadioView: View {
         }
         let entries = history.statsEntries
         let window = window
-        let result = await Work.background(.userInitiated) {
-            PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams)
+        let (result, daily) = await Work.background(.userInitiated) {
+            (PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams),
+             StatsDaily.days(entries: entries, window: window))
         }
         guard !Task.isCancelled else { return }
         summary = result
+        days = daily
         talliedWindow = window
         summaryVersion += 1
     }
@@ -756,6 +781,7 @@ nonisolated private struct StatsPageKey: Equatable, Sendable {
     let layout: String?
     let window: String
     let summary: Int
+    let graph: Bool
     let history: Int
     let library: Int
     let playError: String?
