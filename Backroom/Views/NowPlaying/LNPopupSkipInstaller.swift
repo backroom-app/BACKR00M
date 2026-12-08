@@ -24,12 +24,12 @@ final class LNPopupSkipGate: ObservableObject {
     /// The artist text in window coordinates: taps there open its menu, not a swipe.
     var artistTapRect: CGRect = .null
     /// Bottom of the swipe band (drag bar + artwork + both title lines).
-    static let swipeBandBottom: CGFloat = 544
+    static let swipeBandBottom: CGFloat = SongComments.enabled ? 522 : 544
     /// Art band: full-width swipes over the drag bar + artwork (art bottom).
-    static let artBandBottom: CGFloat = 465.66
+    static let artBandBottom: CGFloat = SongComments.enabled ? 456.66 : 465.66
     /// Title band: swipes over the text column only (x < this), so the
     /// favorite / 3-dot circles at the right stay tappable.
-    static let titleBandRight: CGFloat = 273
+    static let titleBandRight: CGFloat = SongComments.enabled ? 197 : 273
     /// Live drag translation.x (rubber-banding is applied SwiftUI-side).
     @Published var dragX: CGFloat = 0
     @Published var dragging = false
