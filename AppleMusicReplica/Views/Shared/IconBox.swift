@@ -17,7 +17,7 @@ struct IconBox: View {
     var touchTarget: CGFloat? = nil
 
     var body: some View {
-        Image(systemName: systemName)
+        Image(icon: systemName)
             .font(font)
             .offset(y: offsetY)
             .frame(width: size, height: size)

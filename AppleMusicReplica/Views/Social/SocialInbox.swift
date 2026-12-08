@@ -104,7 +104,7 @@ struct SocialRecapCard: View {
                     .foregroundStyle(.white.opacity(0.75))
             }
             Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
+            Image(icon: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.75))
         }

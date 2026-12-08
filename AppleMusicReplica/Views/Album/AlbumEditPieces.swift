@@ -41,7 +41,7 @@ struct CoverEditButtons: View {
 
     private func pill(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
+            Label(title, icon: icon)
                 .labelStyle(.titleAndIcon)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.white)

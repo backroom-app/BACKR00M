@@ -250,11 +250,11 @@ struct AlbumEditPanel: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     Button { draft.undo() } label: {
-                        Image(systemName: "arrow.uturn.backward")
+                        Image(icon: "arrow.uturn.backward")
                     }
                     .disabled(!draft.canUndo)
                     Button { draft.redo() } label: {
-                        Image(systemName: "arrow.uturn.forward")
+                        Image(icon: "arrow.uturn.forward")
                     }
                     .disabled(!draft.canRedo)
                 }
@@ -296,7 +296,7 @@ private struct AlbumInfoEditor: View {
 
             ListActionSection {
                 Button(role: .destructive) { confirmReset = true } label: {
-                    Label("Reset to File Tags", systemImage: "arrow.counterclockwise")
+                    Label("Reset to File Tags", icon: "arrow.counterclockwise")
                 }
                 .buttonStyle(.glassPill)
             }
@@ -336,7 +336,7 @@ struct AlbumEditDot: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "pencil")
+            Image(icon: "pencil")
                 .font(.title.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(width: 66, height: 66)

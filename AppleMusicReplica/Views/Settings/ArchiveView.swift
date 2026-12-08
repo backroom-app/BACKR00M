@@ -13,7 +13,7 @@ struct ArchiveView: View {
     var body: some View {
         Group {
             if files.isEmpty {
-                ContentUnavailableView("No deleted songs", systemImage: "trash",
+                ContentUnavailableView("No deleted songs", icon: "trash",
                     description: Text("Songs you delete wait here until you recover them or delete them permanently."))
             } else {
                 deleteAllFloating(List(selection: $selection) {
