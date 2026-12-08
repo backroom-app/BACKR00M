@@ -140,8 +140,8 @@ struct ContentView: View {
         }
     }
 
-    var body: some View {
-        let _ = LaunchProbe.mark("first content body")
+    @ViewBuilder
+    private var tabs: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         TabView(selection: $router.tab) {
@@ -185,6 +185,11 @@ struct ContentView: View {
             NavigationStack { AlbumVersionsPage(album: album) }
             .tint(nil)
         }
+    }
+
+    @ViewBuilder
+    private var tabsAndLaunchWork: some View {
+        tabs
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
         // now, not pixels, so the overlay only made the screen unusable. The
         // flag still enables the frame log.)
@@ -294,6 +299,11 @@ struct ContentView: View {
         .overlay { MiniBarTipAnchor(enabled: player.currentTrack != nil && !router.isPopupOpen) }
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)   // tips are glass only, no dark fill (owner)
+    }
+
+    var body: some View {
+        let _ = LaunchProbe.mark("first content body")
+        tabsAndLaunchWork
         .popup(
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.
