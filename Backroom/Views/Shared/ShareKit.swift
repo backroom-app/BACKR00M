@@ -23,6 +23,33 @@ enum ShareKit {
         top.present(sheet, animated: true)
     }
 
+    @MainActor
+    static func present(image: UIImage, link: URL) {
+        guard let top = TopController.shown else { return }
+        let sheet = UIActivityViewController(activityItems: [image, link], applicationActivities: nil)
+        if let view = top.view {
+            sheet.popoverPresentationController?.sourceView = view
+            sheet.popoverPresentationController?.sourceRect =
+                CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
+        }
+        top.present(sheet, animated: true)
+    }
+
+    @MainActor
+    static func song(_ item: MediaItem) {
+        #if DEBUG
+        FittedSheet.present { close in SongShareSheet(item: item, close: close) }
+        #else
+        present(items(for: item))
+        #endif
+    }
+
+    static func songLink(_ item: MediaItem) -> URL? {
+        guard case .catalogTrack(let provider, let trackID, _) = item.source,
+              provider == SearchProviderID.itunes.rawValue else { return nil }
+        return BackroomLink.song(trackID)
+    }
+
     /// Share payload for a catalog row: the vendor's own URL when the
     /// provider maps to one, falling back to a "Title: Artist" text card.
     static func items(for item: MediaItem) -> [any Sendable] {
@@ -37,5 +64,14 @@ enum ShareKit {
         }
         if let link { return [link] }
         return [ShareText.card(item.title, item.artistName)]
+    }
+}
+
+@MainActor
+enum TopController {
+    static var shown: UIViewController? {
+        guard var top = UIApplication.shared.appKeyWindow?.rootViewController else { return nil }
+        while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
+        return top
     }
 }

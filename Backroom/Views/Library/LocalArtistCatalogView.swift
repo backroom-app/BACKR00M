@@ -528,7 +528,7 @@ struct LocalArtistCatalogView: View {
                     Label("Add to Playlist…", icon: "text.badge.plus")
                 }
                 Button {
-                    ShareKit.present([ShareText.card(track.title, track.artistName)])
+                    ShareKit.song(track)
                 } label: {
                     Label("Share…", icon: "square.and.arrow.up")
                 }
