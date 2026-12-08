@@ -144,6 +144,7 @@ struct ContentView: View {
         let _ = LaunchProbe.mark("first content body")
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
+        let libraryBadge: Text? = FloatingCircle.countText(unread.count).map { Text($0) }
         TabView(selection: $router.tab) {
             Tab("Trackers", systemImage: "location.fill", value: AppTab.home) {
                 HomeExploreView()
@@ -159,7 +160,7 @@ struct ContentView: View {
                 LibraryView()
                     .tint(.white)
             }
-            .badge(FloatingCircle.countText(unread.count).map { Text($0) })
+            .badge(libraryBadge)
 
             Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
                 CreateView()
