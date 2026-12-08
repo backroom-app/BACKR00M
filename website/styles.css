@@ -1010,3 +1010,13 @@ body {
     display: none;
   }
 }
+
+.share-hero .action-pill {
+  width: 172px;
+}
+
+.action-open {
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
