@@ -139,8 +139,7 @@ struct CleanSongSheet: View {
                     .font(.body)
                     .foregroundStyle(state == .waiting ? Color.secondary : Color.primary)
                 if step == .save, state == .done {
-                    ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                  fill: .white.opacity(0.85), blend: .normal, letter: "C")
+                    ExplicitBadge.nowPlaying(letter: "C")
                 }
             }
             .frame(height: Self.circle)

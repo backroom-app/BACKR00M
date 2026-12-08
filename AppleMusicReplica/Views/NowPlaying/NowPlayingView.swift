@@ -712,9 +712,7 @@ struct NowPlayingView: View {
                                     edgeFade: explicit && titleWidth <= badgedWindow ? 0 : 18,
                                     resetTrigger: isOpen)
                         if explicit {
-                            ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                          fill: .white.opacity(0.85), blend: .normal,
-                                          letter: CleanBadge.letter(for: currentTrack?.id))
+                            ExplicitBadge.nowPlaying(currentTrack?.id)
                                 .padding(8)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
@@ -785,9 +783,7 @@ struct NowPlayingView: View {
                                                     edgeFade: next.isExplicit && titleWidth <= badgedWindow ? 0 : 18,
                                                     resetTrigger: isOpen)
                                         if next.isExplicit {
-                                            ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                                          fill: .white.opacity(0.85), blend: .normal,
-                                                          letter: next.isClean ? "C" : "E")
+                                            ExplicitBadge.nowPlaying(letter: next.isClean ? "C" : "E")
                                         }
                                     }
                                             .frame(height: 23.555, alignment: .top)

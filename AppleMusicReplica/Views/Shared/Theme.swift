@@ -9,6 +9,7 @@ enum Palette {
     static let secondaryText = Color(hex: 0x8D8D94)
     /// Track numbers in the album song list (#808080 per trace eyedropper).
     static let trackNumber = Color(hex: 0x808080)
+    static let explicitBadge = Color(hex: 0x8E8E8E)
     static let rowDots = Color(hex: 0x8C8C92)
     /// "Album artists" line under grid tiles — real pixel (130,130,135).
     static let gridSubtitle = Color(hex: 0x828287)
