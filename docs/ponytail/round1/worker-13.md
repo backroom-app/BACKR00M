@@ -54,7 +54,7 @@ What this repo does: this is a macOS SwiftUI clone of Apple Music. It plays a lo
    - **Fix:** Fold `<br>` into the word stream (append "\n" to the previous word), and replace "\n" with " " in `exportLRC`.
    - **If we skip it:** some word-timed files lose their line breaks, and their offline copies lose timing for the second half.
 
-9. **The TTML parser and the Genius matcher have no tests** (`AppleMusicReplicaTests/LyricsParsingTests.swift`)
+9. **The TTML parser and the Genius matcher have no tests** (`BackroomTests/LyricsParsingTests.swift`)
    - **What this is:** The LRC parser has seven tests. `TTMLParser` (the main word-sync source) and `GeniusMeanings.apply` (the pure line matcher) have none.
    - **Problem:** A whitespace-folding or time-format regression in TTML silently mangles or drops every word-timed sheet, and a matching regression underlines the wrong lines. Neither fails a test today.
    - **Fix:** Add three focused tests: a two-span paragraph with spaces and a `<br>`, a paragraph whose spans have no `end`, and one `titleMatches` case that must reject a different song.

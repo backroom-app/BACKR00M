@@ -2,7 +2,7 @@
 cd "${0:A:h}/.."
 mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 baseline=${RELEASE_NSLOG_BASELINE:-scripts/release-nslog.baseline}
 current=$(find "$root" -name '*.swift' \( -path '*/Backend/*' -o -path '*/App/*' -o -path '*/Views/*' \) \
   ! -path '*/Views/MCUI/*' ! -path '*/Views/Settings/Chroma/*' -exec awk '

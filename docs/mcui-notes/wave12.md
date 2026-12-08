@@ -47,7 +47,7 @@ Key: 0x1cdee8944 is a SwiftUI ForEach.create thunk, not Apple accessory logic; t
 # w12-c2 notes: Transitions helper (MCUINowPlayingViewController+Transitions.swift)
 
 ## Output
-- File: /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController+Transitions.swift
+- File: /Users/ab/Projects/AppleMusicReplica/Backroom/Views/MCUI/MCUINowPlayingViewController+Transitions.swift
 - Methods (Apple order in the file): collapseToMiniBar(animated:) [0x1ce1b9694], setSystemGlass() [0x1ce1b9b08, dark-style function], nowPlayingPresentationState() [0x1ce1ba3cc].
 - Wrapped in #if MCUI_NEEDS_MCUI && MCUI_NEEDS_NPVM. Main file not edited.
 
@@ -88,7 +88,7 @@ Key: 0x1cdee8944 is a SwiftUI ForEach.create thunk, not Apple accessory logic; t
 
 w12-a1 progress record: MiniPlayerAccessoryView ForEach content (0x1ce13a7b8)
 
-Result: no Swift change made to AppleMusicReplica/Views/MCUI/MCUINowPlayingView+MiniPlayerContent.swift.
+Result: no Swift change made to Backroom/Views/MCUI/MCUINowPlayingView+MiniPlayerContent.swift.
 
 Findings
 1. Full disassembly of 0x1ce13a7b8 read (586 lines, d-1ce13a7b8.s). It has no ID branches, no float constants, no per-ID switch. Only PAC checks branch.
@@ -114,7 +114,7 @@ Gaps to close (blockers)
 # w12-a2 progress notes
 
 ## Done
-- New file: AppleMusicReplica/Views/MCUI/MCUIMiniPlayerAccessoryID.swift
+- New file: Backroom/Views/MCUI/MCUIMiniPlayerAccessoryID.swift
   - MCUI.NowPlayingMiniPlayerAccessoryID (struct, Hashable, let value: Value) 0x1ce24cbd4
   - .Value (enum, Hashable: standard(String), lookup(NowPlayingLookupID)) 0x1ce24cc98
   - .SizingBehavior (struct, Hashable, let value: Value) 0x1ce24cbf0
@@ -133,7 +133,7 @@ Gaps to close (blockers)
 - No view-model types were needed, so no MCUI_NEEDS_MCUI / MCUI_NEEDS_NPVM gate was added to the new file.
 
 ## Checks
-- `scripts/mcui-typecheck.sh` (no flags): FAILED with "input file 'AppleMusicReplica/Views/MCUI/MCUIMiniBarParts.swift' was modified during the build" (twice). Another helper is editing that file. Stop rule hit; not rerun.
+- `scripts/mcui-typecheck.sh` (no flags): FAILED with "input file 'Backroom/Views/MCUI/MCUIMiniBarParts.swift' was modified during the build" (twice). Another helper is editing that file. Stop rule hit; not rerun.
 - `scripts/mcui-typecheck.sh MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM`: same "modified during the build" error. grep AccessoryID: 0 lines. Not a real result for the new file.
 - Baseline before my file was added: no-flag typecheck exit 0.
 

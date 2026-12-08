@@ -40,14 +40,14 @@ None given yet.
 
 ## Repo state
 Uncommitted (none from this chat; other chats own these):
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Views/HomePage.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/Social/SocialChatPage.swift
-     M AppleMusicReplica/Views/Social/SocialInbox.swift
-     M AppleMusicReplica/Views/Social/SocialSample.swift
-     M AppleMusicReplica/Views/Social/SocialView.swift
-     M AppleMusicReplica/Views/UniversalButton.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Views/HomePage.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/Social/SocialChatPage.swift
+     M Backroom/Views/Social/SocialInbox.swift
+     M Backroom/Views/Social/SocialSample.swift
+     M Backroom/Views/Social/SocialView.swift
+     M Backroom/Views/UniversalButton.swift
      M CLAUDE.md
      M TODO.md
      M gate.sh
@@ -55,7 +55,7 @@ Uncommitted (none from this chat; other chats own these):
     ?? .claude/skills/verify/evidence/
     ?? .gate-passed
     ?? .tdd/red/c1cbfc45a72ac412dcf1dd4df7eeb643c5515496de7b6ce96b9ed12f5ad12f7b.txt
-    ?? AppleMusicReplica/Views/FloatingCircle.swift
+    ?? Backroom/Views/FloatingCircle.swift
     ?? Stubs/*/arm64-apple-ios-simulator*.swiftinterface (6 files)
     ?? TIPS.md, docs/MONETIZATION-PLAN.md, docs/briefs/, ota/*.bak, scripts/hooks/__pycache__/, scripts/tests/floating-circle*
 Not pushed:

@@ -17,7 +17,7 @@ Changed since that message: other chats DID start, each in its own worktree (`do
 - Phone off or busy: wait. Don't ask the owner to plug it in.
 
 ## Done (verified)
-SP below = `/private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/ee5887da-d230-406d-a1fd-8a11c3dd4e3a/scratchpad` (a restart can wipe it).
+SP below = `/private/tmp/claude-503/-Users-ab-Projects-Backroom/ee5887da-d230-406d-a1fd-8a11c3dd4e3a/scratchpad` (a restart can wipe it).
 - Worktree `/Users/ab/Projects/amr-folders`, branch `folders`, fast-forwarded to 11aaa634.
 - Untouched copy (at 6ff19b01) compiled: BUILD SUCCEEDED, with `SP/wt-build.sh` (own build folder `SP/dd`, 673M).
 - Plan checked against current files: 317 Swift files, 139 move, 178 stay, none missing or doubled; the 4 new ones sit in staying folders.
@@ -46,7 +46,7 @@ None (no build).
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
      M scripts/tests/page-dots.test.sh
     ?? .claude/skills/verify/evidence/
     ?? .gate-passed

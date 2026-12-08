@@ -39,21 +39,21 @@ None. iTunes search has no artist pictures, so the photo comes from the catalog 
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Backend/Artwork/ArtworkCache.swift
-     M AppleMusicReplica/Backend/Local/LibraryPinList.swift
-     M AppleMusicReplica/Backend/Search/AppleSearchSuggestions.swift
-     M AppleMusicReplica/Views/AlbumArtistsPopover.swift
-     M AppleMusicReplica/Views/AppleSeeAllViews.swift
-     M AppleMusicReplica/Views/ArtworkView.swift
-     M AppleMusicReplica/Views/LibraryHome.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/OnlineArtistView.swift
-     M AppleMusicReplica/Views/PageDotsPlacement.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/SearchView.swift
-     M AppleMusicReplica/Views/Social/SocialView.swift
-     M AppleMusicReplica/Views/StatsLook.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Backend/Artwork/ArtworkCache.swift
+     M Backroom/Backend/Local/LibraryPinList.swift
+     M Backroom/Backend/Search/AppleSearchSuggestions.swift
+     M Backroom/Views/AlbumArtistsPopover.swift
+     M Backroom/Views/AppleSeeAllViews.swift
+     M Backroom/Views/ArtworkView.swift
+     M Backroom/Views/LibraryHome.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/OnlineArtistView.swift
+     M Backroom/Views/PageDotsPlacement.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/SearchView.swift
+     M Backroom/Views/Social/SocialView.swift
+     M Backroom/Views/StatsLook.swift
      M scripts/tests/library-pins/main.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/page-dots/main.swift

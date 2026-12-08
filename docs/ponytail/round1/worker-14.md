@@ -6,7 +6,7 @@ Skill: `docs/ponytail/PONYTAIL-AUDIT.md` (fetched by URL, sha256 in `SLICES.md`)
 
 ## What this repo does:
 
-AppleMusicReplica is a SwiftUI Apple Music clone for iPhone and iPad. This slice
+Backroom is a SwiftUI Apple Music clone for iPhone and iPad. This slice
 is the lock-screen artwork pipeline: it takes synced lyrics and the album's
 motion cover, encodes short video clips with the words baked into the frames,
 and hands them to iOS 26's animated-artwork slot, with a still frame for the

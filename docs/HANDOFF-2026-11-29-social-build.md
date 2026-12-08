@@ -42,9 +42,9 @@ None yet: pieces 1-2 are not on the phone.
 ## Repo state
 Uncommitted:
      M .tdd/red/ebe228f0ded80fcd61db772b5a2971a7a3e6f79dc87694f8b6b3cbf9ceb7cdb0.txt
-     M AppleMusicReplica/Views/PageDotsPlacement.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/UniversalButton.swift
+     M Backroom/Views/PageDotsPlacement.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/UniversalButton.swift
      M docs/HANDOFF-2026-11-29-social-build.md
      M scripts/tests/page-dots.test.sh
      M scripts/tests/page-dots/main.swift

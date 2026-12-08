@@ -2,7 +2,7 @@
 cd "${0:A:h}/.."
 mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 baseline=${TOOLBAR_NO_TINT_BASELINE:-scripts/toolbar-no-tint.baseline}
 current=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' -exec awk '
   FNR == 1 { open = 0; depth = 0 }

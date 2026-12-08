@@ -19,10 +19,10 @@ You are the Social chat only. Report to the go-between ab-17 (SendMessage), not 
 - 5651b759 Debug hook AMR_HOME_PAGE=library|social|settings (compiled).
 - cc281566 Social item pages use shared SettingsArtRow (new, SettingsSongRow now built on it) — compiled; installed by 5c as build 3:19am. The Library-style Social it belongs to (08897e57) is REJECTED by the owner; will be replaced.
 - ba195335 TODO.md Social line holds all design decisions so far (read it).
-- Stills (claude.ai artifacts, sources in /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/b3ab27c1-3049-444e-a33f-c55aefeef0f0/scratchpad): round 3 flow https://claude.ai/artifact/BU63tdGSnDnpAoCoVMQrz2 (social-flow-3.html, awaiting owner); next round https://claude.ai/artifact/PQB6hxLdX3gRphSajN4fES (owner: messy; school page liked, Settings liked); round 5 https://claude.ai/artifact/KcZHW5NXADPPYyWKkqsZC7 (social-round5.html) published, NOT yet looked at in a browser and NOT yet sent to ab-17.
+- Stills (claude.ai artifacts, sources in /private/tmp/claude-503/-Users-ab-Projects-Backroom/b3ab27c1-3049-444e-a33f-c55aefeef0f0/scratchpad): round 3 flow https://claude.ai/artifact/BU63tdGSnDnpAoCoVMQrz2 (social-flow-3.html, awaiting owner); next round https://claude.ai/artifact/PQB6hxLdX3gRphSajN4fES (owner: messy; school page liked, Settings liked); round 5 https://claude.ai/artifact/KcZHW5NXADPPYyWKkqsZC7 (social-round5.html) published, NOT yet looked at in a browser and NOT yet sent to ab-17.
 
 ## Update (chat applemusicreplica-31)
-Round 5 checked in the browser, fixed (Inbox 4 reactions, podium B fits, NO stamp readable, profile friends line, Settings rows) and sent to ab-17 with the 7 questions. Source now: /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/social-round5.html. Waiting for owner picks.
+Round 5 checked in the browser, fixed (Inbox 4 reactions, podium B fits, NO stamp readable, profile friends line, Settings rows) and sent to ab-17 with the 7 questions. Source now: /private/tmp/claude-503/-Users-ab-Projects-Backroom/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/social-round5.html. Waiting for owner picks.
 Then (ab-17 relayed owner): TWO pages, Social = listening now + chats together, Inbox = reactions + recaps; order Library, Social, Inbox, Settings; no school card on Social. ONE link only from now on: https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z (source social-rounds/ in the scratchpad above; each new round goes on top as "Round N" + Latest tag, older rounds below as round5.html/round4.html frames). Round 6 sent to ab-17.
 
 ## Next
@@ -40,7 +40,7 @@ None on the phone that matters: build 3:19am has the rejected Library-style Soci
 ## Repo state
 Uncommitted:
      M .tdd/red/ebe228f0ded80fcd61db772b5a2971a7a3e6f79dc87694f8b6b3cbf9ceb7cdb0.txt
-     M AppleMusicReplica/Views/PageDotsPlacement.swift
+     M Backroom/Views/PageDotsPlacement.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/page-dots/main.swift
     ?? .claude/skills/verify/evidence/

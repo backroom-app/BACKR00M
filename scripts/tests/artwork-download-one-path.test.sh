@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 guard=scripts/artwork-download-one-path.sh
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 fail=0
 plant() {
   mkdir -p ${1:h}

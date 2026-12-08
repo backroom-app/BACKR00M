@@ -3,7 +3,7 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "AppleMusicReplica")
+ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "Backroom")
 SKIP = ("Views/MCUI/", "Views/MCUIHost/", "Views/NowPlaying/", "Views/Settings/Chroma/", "Vitrine/", "Views/Shared/HandIcons.swift")
 CALLS = {"Label", "Button", "Menu", "ContentUnavailableView", "Tab"}
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*$")

@@ -25,7 +25,7 @@ Owner (via ab-17, the go-between; reply to ab-17 in 4 lines max): (1) run the Bu
 - red proof for 94938f18's download-ring test saved (.tdd/red/09ee...), tdd-check passes.
 
 ## Next
-1. Sound check: both folders are already pulled to /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/48d21b20-7dfa-4365-a96d-e545bace421c/scratchpad/bully/reg and /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/48d21b20-7dfa-4365-a96d-e545bace421c/scratchpad/bully/dlx (pulled after the owner's re-download; check that the reg files differ from dlx with md5 first). Write a small Mac swift script that compiles AppleMusicReplica/Backend/Local/SoundMatch.swift and compares each same-numbered pair (01-14, 16-18) with SoundMatch.compare(...).isSame; the regular has 15 BEAUTY AND THE BEAST, the deluxe has 19-20 + mp3 visualizers extra. Report the songs that differ to ab-17.
+1. Sound check: both folders are already pulled to /private/tmp/claude-503/-Users-ab-Projects-Backroom/48d21b20-7dfa-4365-a96d-e545bace421c/scratchpad/bully/reg and /private/tmp/claude-503/-Users-ab-Projects-Backroom/48d21b20-7dfa-4365-a96d-e545bace421c/scratchpad/bully/dlx (pulled after the owner's re-download; check that the reg files differ from dlx with md5 first). Write a small Mac swift script that compiles Backroom/Backend/Local/SoundMatch.swift and compares each same-numbered pair (01-14, 16-18) with SoundMatch.compare(...).isSame; the regular has 15 BEAUTY AND THE BEAST, the deluxe has 19-20 + mp3 visualizers extra. Report the songs that differ to ab-17.
 2. Zero stretch: in scripts/tests/page-swipe/main.swift change the edge expectations to edgeDrag(...) == 0 (both ends) and drop the "little give" one (requirement changed: add a 'Test-edit: owner wants zero stretch' trailer if needed), run scripts/tdd-red.sh, then set dragX = canMove ? total : 0 in PageSwipeDrag.changed and remove rubberBand/edgeStretch. Typecheck in the background (scripts/app-typecheck.sh; the output ends "ok: whole app compiles"; grep for "error"). Commit, then ask the installer applemusicreplica-37 to install.
 3. Artist page: confirm in code that OnlineArtistView merges library albums (AlbumEditions.group, 934241a7 "Artist page shows deluxe and regular together"): the regular shows because it's in the library. Verify before answering.
 4. New owner request (via ab-17): on an album page, an album shown under "Other Versions" must not appear again in the "More by <artist>" row (Bully regular shows in both). One rule through the shared AlbumEditions grouping: in LocalAlbumView.parts, moreBy comes from index.sameArtist(as:) and otherVersions from index.sameTitle(as:); drop from moreBy every album in the same AlbumEditions group / in otherVersions (also check OnlineAlbumView). Test first (a pure filter + a scripts/tests case), then commit and ask applemusicreplica-37 to install.
@@ -43,15 +43,15 @@ Build 1:08am (HEAD 797d8766): 1) regular BULLY, drag right: barely moves, no zoo
 ## Repo state
 Uncommitted:
      M .swiftlint.yml
-     M AppleMusicReplica/Backend/Local/DuplicateLibrary.swift
-     M AppleMusicReplica/Backend/Local/MediaLibrary.swift
-     M AppleMusicReplica/ContentView.swift
-     M AppleMusicReplica/Views/DuplicatesView.swift
-     M AppleMusicReplica/Views/LyricsPane.swift
-     M AppleMusicReplica/Views/PageSwipeLanding.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/SheetHeights.swift
-     M AppleMusicReplica/Views/SwipeDeckCard.swift
+     M Backroom/Backend/Local/DuplicateLibrary.swift
+     M Backroom/Backend/Local/MediaLibrary.swift
+     M Backroom/ContentView.swift
+     M Backroom/Views/DuplicatesView.swift
+     M Backroom/Views/LyricsPane.swift
+     M Backroom/Views/PageSwipeLanding.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/SheetHeights.swift
+     M Backroom/Views/SwipeDeckCard.swift
      M CLAUDE.md
      M gate.sh
      M scripts/tests/page-swipe/main.swift

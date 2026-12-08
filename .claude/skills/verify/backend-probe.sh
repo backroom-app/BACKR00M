@@ -1,7 +1,7 @@
 #!/bin/bash
 BASE=https://vijczwrpucywnpjxfoex.supabase.co
 OUT="$(cd "$(dirname "$0")" && pwd)/evidence/backend-$(date +%Y%m%d-%H%M%S).txt"
-KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_]*' /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Backend/Create/CreateService.swift | head -1)
+KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_]*' /Users/ab/Projects/AppleMusicReplica/Backroom/Backend/Create/CreateService.swift | head -1)
 fail=0
 check() {
   local name=$1 want=$2 got=$3

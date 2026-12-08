@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}" || exit 1
-pbx=${1:-AppleMusicReplica.xcodeproj/project.pbxproj}
+pbx=${1:-Backroom.xcodeproj/project.pbxproj}
 yml=${2:-project.yml}
 fail=0
 settings=(
@@ -28,14 +28,14 @@ debug=$(config com.thirdparty.musicreplica Debug)
 [[ -n $debug ]] || { print -r -- "release-strip: the app's Debug settings (com.thirdparty.musicreplica) were not found in $pbx"; exit 1 }
 
 yamlRelease=$(awk '
-  /^  AppleMusicReplica:$/ { target = 1; next }
+  /^  Backroom:$/ { target = 1; next }
   target && /^  [^ ]/ { target = 0 }
   target && /^        Release:$/ { inside = 1; next }
   inside { match($0, /^ */); if (RLENGTH <= 8 && length($0) > RLENGTH) inside = 0 }
   inside { print }
 ' $yml)
 yamlDebug=$(awk '
-  /^  AppleMusicReplica:$/ { target = 1; next }
+  /^  Backroom:$/ { target = 1; next }
   target && /^  [^ ]/ { target = 0 }
   target && /^        Debug:$/ { inside = 1; next }
   inside { match($0, /^ */); if (RLENGTH <= 8 && length($0) > RLENGTH) inside = 0 }

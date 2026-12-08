@@ -13,6 +13,6 @@ Library edge menu (PullActions) is gone. Settings becomes a page you swipe to fr
 1. Owner checks on phone: swipe Library -> Settings and back; pencil -> drag the 5 rows; Settings rows push correctly inside Library's stack.
 2. Title: still says "Library" on the Settings page. Make it slide like Stats (StatsTitleItem / StatsSwipeState in RadioView.swift; SwipePager has onProgress). Ideally one shared sliding-title piece for Stats and Library.
 3. Page dots for Library (StatsPageDots) if owner wants them.
-4. AppleMusicReplica/Views/PullActions.swift is now unused but still in project.pbxproj (left because pbxproj has other uncommitted edits): remove both.
+4. Backroom/Views/PullActions.swift is now unused but still in project.pbxproj (left because pbxproj has other uncommitted edits): remove both.
 5. ab-e8 asked: keep 6ea6eab3 header button rules (no glass on Library/NP header buttons; reload hides with others when Albums is tapped). Untouched by this rework.
 6. Push when owner says fixed.

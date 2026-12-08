@@ -1,7 +1,7 @@
 #!/bin/sh
 cd "$(dirname "$0")/.." || exit 1
 bad=0
-for f in AppleMusicReplica/Views/MCUI/*.swift; do
+for f in Backroom/Views/MCUI/*.swift; do
   out=$(xcrun swiftc -parse -parse-as-library "$f" 2>&1 | grep ' error: ')
   [ -n "$out" ] && { echo "$out"; bad=1; }
 done

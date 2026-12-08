@@ -1,8 +1,8 @@
 # Ponytail audit — worker 4 of 18
 
-Slice: `AppleMusicReplica/Views/MusicViews.swift` (3,396 lines),
-`AppleMusicReplica/Views/AlbumDetailView.swift` (944 lines),
-`AppleMusicReplica/Views/AlbumPresentation.swift` (149 lines).
+Slice: `Backroom/Views/MusicViews.swift` (3,396 lines),
+`Backroom/Views/AlbumDetailView.swift` (944 lines),
+`Backroom/Views/AlbumPresentation.swift` (149 lines).
 
 Skill: `docs/ponytail/PONYTAIL-AUDIT.md` (sha256
 `2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28`),

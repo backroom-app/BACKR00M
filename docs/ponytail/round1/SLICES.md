@@ -16,7 +16,7 @@ report in the audit skill's format to `docs/ponytail/round1/worker-N.md`.
 
 | Worker | Area | Files |
 |---|---|---|
-| 1 | App shell, palette, build config | `BackroomApp.swift`, `ContentView.swift`, `Models.swift`, `PlaybackState.swift`, `Theme.swift`, `BackdropBlurMask.swift`, `BackdropLUT.swift`, `ImpressionistPalette.swift`, `project.yml`, `Info.plist`, `AppleMusicReplica.entitlements`, `AppleMusicReplica.xcodeproj/project.pbxproj` |
+| 1 | App shell, palette, build config | `BackroomApp.swift`, `ContentView.swift`, `Models.swift`, `PlaybackState.swift`, `Theme.swift`, `BackdropBlurMask.swift`, `BackdropLUT.swift`, `ImpressionistPalette.swift`, `project.yml`, `Info.plist`, `Backroom.entitlements`, `Backroom.xcodeproj/project.pbxproj` |
 | 2 | Popup transition, morph, own sheet | `Views/PopupTransition.swift`, `Views/NativeMorphDriver.swift`, `Views/OwnSheet/*.swift` |
 | 3 | Now playing, queue, playback menu | `Views/NowPlayingView.swift`, `Views/QueueListView.swift`, `Views/PlaybackMenuContent.swift` |
 | 4 | Music views and album screens | `Views/MusicViews.swift`, `Views/AlbumDetailView.swift`, `Views/AlbumPresentation.swift` |
@@ -33,5 +33,5 @@ report in the audit skill's format to `docs/ponytail/round1/worker-N.md`.
 | 15 | LastFM, modules, bundled JS module | `Backend/LastFM/*.swift`, `Backend/Modules/*.swift`, `Resources/BundledModules/youtubeMusicDirect.js` |
 | 16 | Vitrine (Swift and ObjC) | `Vitrine/*.swift`, `Vitrine/*.m`, `Vitrine/*.h` |
 | 17 | LNPopupUI package | `Packages/LNPopupUI/Package.swift`, `Packages/LNPopupUI/Sources/LNPopupUI/**` |
-| 18 | ArtistGridKit, tests, UI test | `Packages/ArtistGridKit/Sources/**`, `Packages/ArtistGridKit/Tests/**`, `AppleMusicReplicaTests/*.swift`, `MenuLabUITests/*.swift` |
+| 18 | ArtistGridKit, tests, UI test | `Packages/ArtistGridKit/Sources/**`, `Packages/ArtistGridKit/Tests/**`, `BackroomTests/*.swift`, `MenuLabUITests/*.swift` |
 | 19 | Persisted models | `Backend/Models/MusicModels.swift` |

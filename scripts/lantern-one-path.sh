@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}" || exit 1
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 fail=0
 all=(${(f)"$(find "$root" -name '*.swift' | sort)"})
 (( ${#all} )) || { print -r -- "lantern-one-path: no Swift files under $root"; exit 1 }
