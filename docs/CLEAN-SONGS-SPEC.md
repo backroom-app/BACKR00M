@@ -168,25 +168,53 @@ If `SameRecording` already says two library songs are the same recording,
 cleaning one cleans both (same fades, shifted by the measured offset, no new
 listen).
 
-## Files (planned)
+## As built (Dec 8, written on Linux, not compiled for iOS)
 
-- `Backend/Clean/CleanPipeline.swift`: split → listen → find → fade → save; reports step progress
-- `Backend/Clean/WorkSafeWords.swift`: the list + word forms, versioned
-- `Backend/Clean/CleanMap.swift`: model, Supabase fetch/upload, match checks
-- `Backend/Clean/CleanPrint.swift`: `SoundMatch` print as a compact saved form
-- `Backend/Clean/CleanLibrary.swift`: which songs have a clean file; [E]/[C] state through `LibraryState.apply`
-- `Views/NowPlaying/CleanSongSheet.swift`: sheet + step list
-- `supabase/migrations/…_clean_maps.sql`: table + row rules (insert by signed-in users, read by all signed-in users)
-- Model: `Song.isClean` / `MediaItem.isClean`; badge shows [C] when clean, in the
-  same spot as [E] (right after the title, per the song-row badge gate)
+Steps 2 to 5 are written in one go (owner: "do all of it"), so step 2's
+whole-mix fade was skipped: the vocal split came with it. Still Debug builds
+only (the [E] tap and the ••• menu's Make Clean / Play Explicit / Play Clean).
+
+- `Backend/Clean/CleanPipeline.swift`: download (streaming songs) → read →
+  print → shared map lookup → split → listen (or spot check a trusted map) →
+  find → fade → save → share the map. Sends `CleanEvent`s to the sheet.
+- `Backend/Clean/CleanJobs.swift`: one run per song, kept when the sheet is
+  swiped down (the work goes on; reopening shows where it is); swaps the
+  playing song to the clean or explicit file at the same time.
+- `Backend/Clean/CleanAudio.swift`: decode to 44.1 kHz stereo, the vocal split
+  (`VocalSplitter`), the fade (`CleanMixer`: clean = mix − vocals × (1 − gain),
+  30 ms ramps), AAC writer, and `CleanPrint.make`.
+- `Backend/Clean/CleanListener.swift`: `SpeechAnalyzer` on the vocals, whole
+  song or only around a map's fades (the spot check).
+- `Backend/Clean/CleanPlan.swift`, `WorkSafeWords.swift`: words → fades, the
+  lyrics help, "couldn't hear clearly" parts, the spot check rule.
+- `Backend/Clean/CleanPrint.swift`: our own sound print (10 ms loudness +
+  16 bands every 0.1 s) and the same-recording check (offset, length within
+  0.1 s after the offset, loudness and band gaps after removing a level
+  change). Thresholds are first guesses: tune on the phone.
+- `Backend/Clean/CleanLibrary.swift`: `Clean Songs.json` (`SavedFile`) and the
+  files in Application Support/Clean (outside the music folder, so scans
+  never see them). Not in `LibraryState`: the clean copy is a playback choice,
+  not library data.
+- Model: Open-Unmix UMX-HQ vocals (MIT), 18 MB fp16 Core ML
+  (`Resources/VocalSplit.mlpackage`, rebuild notes in `scripts/vocal-split/`).
+  Demucs-class models were over budget or non-commercial (UMX-L is CC BY-NC-SA).
+- Badges: `CleanBadge.letter` in album rows, popular rows, Library song rows,
+  the Now Playing title and the swipe preview.
+- Storage: "Clean versions" line in the Queue tab with Delete Clean Versions.
+- Backend: `supabase/migrations/20261208120000_clean_maps.sql` (no user on a
+  map; votes are hashed per map and user; a map only ever gains fades; read
+  and write only through `find_clean_maps` / `submit_clean_map`). Rules test:
+  `supabase/tests/clean_maps.sql`. **Not on the live backend.**
+- Tests: `scripts/tests/clean-run`, `clean-words`, `clean-print` (gate).
 
 ## Build order
 
-1. Sheet + step list with fake progress (feel it on the phone). **Built Dec 8** (Debug builds; `CleanRun`, `CleanSongSheet`; audio unchanged).
-2. Listen + find words on the full mix, fade the whole mix (no split yet).
-3. Vocal split model → fade vocals only.
-4. Save, [C] badge, switch back.
-5. Clean maps: print, match checks, upload, confirmations.
+1. Sheet + step list with fake progress. **Built Dec 8.**
+2. Listen + find words. **Written Dec 8.**
+3. Vocal split model → fade vocals only. **Written Dec 8.**
+4. Save, [C] badge, switch back. **Written Dec 8.**
+5. Clean maps: print, match checks, upload, confirmations. **Written Dec 8**
+   (table waits for the owner's OK to go live).
 
 ## Streaming songs
 

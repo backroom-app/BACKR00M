@@ -161,7 +161,7 @@ struct SongRow: View {
                             // did, which splits the reference's own slack
                             // between a one-line row (0.34 low) and a
                             // two-line one (0.33 high) instead of 0.33/0.66.
-                            ExplicitBadge()
+                            ExplicitBadge(letter: CleanBadge.letter(for: song.sourceID))
                                 // The 0.33 that used to be an offset on the
                                 // badge itself, folded into the baseline the
                                 // chip is anchored by — same ink, but the
