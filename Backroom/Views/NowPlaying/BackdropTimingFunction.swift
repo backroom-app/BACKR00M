@@ -2,12 +2,12 @@ import QuartzCore
 
 /// A Core Animation timing function evaluated in Swift, for the backdrop's
 /// crossfade. The control points are read from `CAMediaTimingFunction` itself
-/// rather than hardcoded, so they are Apple's values, not invented ones.
+/// rather than hardcoded, so they are the system's values, not invented ones.
 enum BackdropTimingFunction {
     case linear, easeIn, easeOut, easeInEaseOut
-    /// Apple's goal-lerp curve, read off the integrator's instructions (0x8c7408).
+    /// The Music binary's goal-lerp curve, read off the integrator's instructions (0x8c7408).
     case smoothstep
-    /// Apple's crossfade curve, read off the constructor call (0x8bbac8): (0, 0, 0.3, 1).
+    /// The Music binary's crossfade curve, read off the constructor call (0x8bbac8): (0, 0, 0.3, 1).
     case custom
 
     private var caName: CAMediaTimingFunctionName {

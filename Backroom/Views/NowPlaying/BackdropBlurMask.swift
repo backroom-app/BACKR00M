@@ -1,6 +1,6 @@
 import Foundation
 
-// Apple's variable-blur mask, extracted verbatim from the live backdrop engine.
+// The system's MediaCoreUI variable-blur mask, extracted verbatim from the live backdrop engine.
 //
 // Source: MediaCoreUI.framework/Assets.car, image "variable-blur-mask"
 // (RenditionName "blur-input-mask.png"), 196x241, Monochrome, gray gamma 2.2.

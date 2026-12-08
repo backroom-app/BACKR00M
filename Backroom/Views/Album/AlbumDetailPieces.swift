@@ -1,17 +1,17 @@
 import SwiftUI
 
-/// Apple's own Lossless wave, shipped as a template image (Assets.xcassets ›
+/// The reference app's own Lossless wave, shipped as a template image (Assets.xcassets ›
 /// LosslessGlyph) so the real artwork is what renders — no SF Symbol is that
 /// glyph (`waveform` is a bar chart, `waveform.path` an angular ECG line) and
 /// a hand-drawn stand-in overshot its 8pt frame by 2x, which is why our genre
 /// row measured 15.33 tall against the reference's 10.33. The reference inks
 /// the badge 14.33 wide; the artwork's own aspect (1.555) puts it at 9.21 high.
 struct LosslessGlyph: View {
-    /// Apple's inline badge inks 14.33 x 7.67 (aspect 1.87); the shipped
+    /// The reference inline badge inks 14.33 x 7.67 (aspect 1.87); the shipped
     /// artwork's own aspect is 1.555, so it is FILLED into that box — the ink
     /// box is what has to line up with the reference (it measured 1.33 too
     /// tall and 0.67 low before).
-    /// 14.67 x 8.00, from the fresh trace: Apple's glyph inks 14.67 x 7.67
+    /// 14.67 x 8.00, from the fresh trace: the reference glyph inks 14.67 x 7.67
     /// (222.33-237.00 / 452.00-459.67); at the old 14.33 x 7.67 box ours
     /// measured 14.33 x 7.33.
     static let inkWidth: CGFloat = 14.67
@@ -43,7 +43,7 @@ struct AlbumDescription: View {
 
     /// The copy with inline markdown applied, so an emphasised album name
     /// ("since *Whole Lotta Red*, appearing" — the reference italicises the
-    /// title inside the sentence) renders the way Apple shows it. Falls back
+    /// title inside the sentence) renders the way the reference shows it. Falls back
     /// to the plain string when the markdown cannot be parsed.
     private var attributed: AttributedString {
         (try? AttributedString(
@@ -70,7 +70,7 @@ struct AlbumDescription: View {
     }
 
     var body: some View {
-        // Preview + MORE are ONE target (system plain style = Apple's press
+        // Preview + MORE are ONE target (system plain style = the reference app's press
         // dim), opening the full notes in a popover whose arrow points at
         // the block's centre.
         if !truncated {
@@ -80,7 +80,7 @@ struct AlbumDescription: View {
             .buttonStyle(.plain)
             .popover(isPresented: $showFull) {
                 ScrollView {
-                    copy(lines: nil, color: .white) // popover body is white, like Apple's
+                    copy(lines: nil, color: .white) // popover body is white, like the reference's
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(16)
                 }

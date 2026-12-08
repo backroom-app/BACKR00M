@@ -67,7 +67,7 @@ final class ArtMorphController {
         startFrame = start
         endFrame = end
         // Owner (2026-10-20): OPEN art flies STRAIGHT between its slots (the
-        // animator's direct travel). CLOSE art takes the Apple swoop: down
+        // animator's direct travel). CLOSE art takes the reference app's swoop: down
         // first, sideways second — a plain quadratic whose control sits at
         // (start.x, end.y), not a hand-tuned spline.
         // Radii are passed in per ENDPOINT IDENTITY (see beginMorph):
