@@ -17,6 +17,7 @@ struct BackendSettingsView: View {
     @ObservedObject private var spotify = SpotifySettings.shared
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
+    @FileStorage(HandIcons.key) private var handIcons = HandIcons.fallback
 
 
     @State private var username = ""
@@ -67,7 +68,7 @@ struct BackendSettingsView: View {
                 if !embedded {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark")
+                        Image(icon: "xmark")
                             // White, always: never the tab tint (the leak
                             // that painted it red).
                             .foregroundStyle(.white)
@@ -101,7 +102,7 @@ struct BackendSettingsView: View {
             if let username = scrobbles.username {
                 LabeledContent("Connected as", value: username)
                 if let error = scrobbles.lastError {
-                    Label(error, systemImage: "exclamationmark.triangle")
+                    Label(error, icon: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(.orange)
                 }
@@ -197,7 +198,19 @@ struct BackendSettingsView: View {
         }
     }
 
-    private var appearanceSection: some View {
+    @ViewBuilder private var appearanceSection: some View {
+        Section {
+            SettingRow {
+                Picker("Icons", selection: $handIcons) {
+                    Text("Apple").tag("apple")
+                    Text("Hand-drawn pencil").tag("sketch")
+                    Text("Hand-drawn marker").tag("marker")
+                }
+                settingDescription("Reopen the app to change every icon.")
+            }
+        } header: {
+            Text("Icons")
+        }
         Section {
             SettingRow {
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
@@ -225,7 +238,7 @@ struct BackendSettingsView: View {
 
     private func settingsTile(_ title: String, icon: String, detail: String = "") -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(width: 29, height: 29)
@@ -299,10 +312,10 @@ struct BackendSettingsView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             if spotify.isConfigured, spotifyClient.lastError == nil {
-                Label("Connected", systemImage: "checkmark.circle")
+                Label("Connected", icon: "checkmark.circle")
                     .foregroundStyle(.green)
             } else if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy || spotifyTried {
-                Label(error, systemImage: "exclamationmark.triangle")
+                Label(error, icon: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }
@@ -429,7 +442,7 @@ private struct SettingsAccountCard: View {
                         .font(.title2.weight(.semibold))
                         .foregroundStyle(.white)
                 } else {
-                    Image(systemName: "person.fill")
+                    Image(icon: "person.fill")
                         .font(.system(size: 28))
                         .foregroundStyle(.secondary)
                 }

@@ -65,7 +65,7 @@ struct PinHistoryView: View {
             }
             Spacer(minLength: 8)
             Button { toggle(pin, pinned: pinned) } label: {
-                Image(systemName: pinned ? "pin.fill" : "pin")
+                Image(icon: pinned ? "pin.fill" : "pin")
                     .font(.body)
                     .foregroundStyle(pinned ? Color.white : Palette.secondaryText)
                     .frame(width: 44, height: 44)
@@ -116,11 +116,13 @@ struct PinHistoryView: View {
 
     private func subtitle(_ pin: LibraryPin) -> String {
         switch pin.kind {
-        case .album: "Album · " + (album(pin)?.artistName ?? "")
+        case .album:
+            return "Album · " + (album(pin)?.artistName ?? "")
         case .playlist:
             let count = state.playlistSongs(pin.key).count
             return "Playlist · \(count) \(count == 1 ? "song" : "songs")"
-        case .artist: "Artist"
+        case .artist:
+            return "Artist"
         }
     }
 }

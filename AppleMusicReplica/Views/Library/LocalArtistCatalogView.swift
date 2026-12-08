@@ -408,7 +408,7 @@ struct LocalArtistCatalogView: View {
                     Button {
                         openArtistPage = linkedArtist
                     } label: {
-                        Label("Open Artist Page", systemImage: "music.mic")
+                        Label("Open Artist Page", icon: "music.mic")
                     }
                     .disabled(linkedArtist == nil)
                     if let customID = shown?.customID {
@@ -416,7 +416,7 @@ struct LocalArtistCatalogView: View {
                             customStore.remove(id: customID, for: artistName)
                             selected = .all
                         } label: {
-                            Label("Delete Group", systemImage: "trash")
+                            Label("Delete Group", icon: "trash")
                         }
                     }
                 }
@@ -515,25 +515,25 @@ struct LocalArtistCatalogView: View {
                     favorites.toggle(track)
                 } label: {
                     Label(FavoriteSymbol.actionTitle(isFav),
-                          systemImage: FavoriteSymbol.action(isFav))
+                          icon: FavoriteSymbol.action(isFav))
                 }
                 Button {
                     player.playNext([track])
                 } label: {
-                    Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
+                    Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")
                 }
                 Button {
                     pendingAdd = PendingPlaylistAdd(items: [track])
                 } label: {
-                    Label("Add to Playlist…", systemImage: "text.badge.plus")
+                    Label("Add to Playlist…", icon: "text.badge.plus")
                 }
                 Button {
                     ShareKit.present([ShareText.card(track.title, track.artistName)])
                 } label: {
-                    Label("Share…", systemImage: "square.and.arrow.up")
+                    Label("Share…", icon: "square.and.arrow.up")
                 }
             } label: {
-                Image(systemName: "ellipsis")
+                Image(icon: "ellipsis")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)

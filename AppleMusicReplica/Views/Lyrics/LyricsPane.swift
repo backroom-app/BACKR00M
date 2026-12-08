@@ -203,7 +203,7 @@ struct LyricsPane: View {
             showOffsetPopover = true
         } label: {
             HStack(spacing: 2) {
-                Image(systemName: "timer")
+                Image(icon: "timer")
                     .font(.system(size: 13, weight: .semibold))
                 if abs(timingOffset) >= 0.05 {
                     Text(String(format: "%+.1fs", timingOffset))
@@ -376,7 +376,7 @@ struct LyricsPane: View {
                     Button {
                         showAttachLyrics = true
                     } label: {
-                        Label("Attach Lyrics…", systemImage: "paperclip")
+                        Label("Attach Lyrics…", icon: "paperclip")
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)

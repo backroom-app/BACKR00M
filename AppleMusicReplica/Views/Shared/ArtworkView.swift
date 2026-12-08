@@ -205,7 +205,7 @@ struct ArtworkView: View {
                     .fill(Palette.controlBackground)
             }
         }
-        .overlay(Image(systemName: "music.note")
+        .overlay(Image(icon: "music.note")
             .font(.system(size: size * 0.3))
             .foregroundStyle(.white.opacity(0.4)))
     }
@@ -300,7 +300,7 @@ enum ArtworkLoader {
             )
             UIColor(red: CGFloat(0x1C) / 255, green: CGFloat(0x1C) / 255, blue: CGFloat(0x1E) / 255, alpha: 1).setFill()
             path.fill()
-            if let glyph = UIImage(systemName: "music.note")?
+            if let glyph = UIImage.icon(systemName: "music.note")?
                 .withTintColor(UIColor.white.withAlphaComponent(0.4)) {
                 let s = px * 0.3
                 glyph.draw(in: CGRect(x: (px - s) / 2, y: (px - s) / 2, width: s, height: s))

@@ -87,7 +87,7 @@ struct ArtistPlayButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "play.fill")
+            Image(icon: "play.fill")
                 .font(.footnote)
         }
         .buttonStyle(.universalCircle)

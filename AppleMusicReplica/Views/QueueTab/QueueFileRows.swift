@@ -127,7 +127,7 @@ struct QueueFileRows: View {
             Button {
                 deleteMissing([song.id])
             } label: {
-                Image(systemName: "trash")
+                Image(icon: "trash")
                     .font(.body)
                     .foregroundStyle(.red)
                     .frame(width: 40, height: 40)

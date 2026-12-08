@@ -32,10 +32,10 @@ struct TopSongsSeeAllView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
-                            Label("Add to Playlist…", systemImage: "text.badge.plus")
+                            Label("Add to Playlist…", icon: "text.badge.plus")
                         }
                         Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                            Label("Share…", systemImage: "square.and.arrow.up")
+                            Label("Share…", icon: "square.and.arrow.up")
                         }
                     }
                     .plainMenuTint()

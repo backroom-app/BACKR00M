@@ -173,14 +173,14 @@ custom_rules:
     severity: error
   one_song_row:
     name: "Hand-built song row"
-    regex: "Image\\(systemName: \"music\\.note\"\\)"
+    regex: "Image\\((systemName|icon): \"music\\.note\"\\)"
     included: "Views/Settings/"
     excluded: "SettingRow\\.swift|Views/Settings/Chroma/"
     message: "Use SettingsSongRow for song and file rows in settings lists"
     severity: error
   no_custom_row_chevron:
     name: "Custom row chevron"
-    regex: "systemName: \"chevron\\.(up|down)\""
+    regex: "(systemName|icon): \"chevron\\.(up|down)\""
     included: "Views/Settings/"
     excluded: "ArtworkManagerView\\.swift"
     message: "Rows use the default chevron (RowChevron or NavigationLink)."

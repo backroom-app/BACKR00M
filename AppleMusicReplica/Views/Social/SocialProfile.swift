@@ -106,15 +106,15 @@ struct SocialFindFriends: View {
 
     @ViewBuilder private var emptyState: some View {
         if me == nil {
-            ContentUnavailableView("Sign in to find friends", systemImage: "person.2",
+            ContentUnavailableView("Sign in to find friends", icon: "person.2",
                                    description: Text("Sign in on the Create tab first."))
         } else if let problem, !listed {
-            ContentUnavailableView("Couldn't reach Social", systemImage: "wifi.exclamationmark",
+            ContentUnavailableView("Couldn't reach Social", icon: "wifi.exclamationmark",
                                    description: Text(problem))
         } else if typed, found.isEmpty, !searching {
             ContentUnavailableView.search(text: query)
         } else if !typed, known.isEmpty {
-            ContentUnavailableView("No friends yet", systemImage: "person.2",
+            ContentUnavailableView("No friends yet", icon: "person.2",
                                    description: Text("Search for someone's name to add them."))
         }
     }
@@ -453,7 +453,7 @@ struct SocialProfilePage: View {
             }
             Spacer(minLength: 0)
             Button { SocialPlay.play(song) } label: {
-                Image(systemName: "play.fill")
+                Image(icon: "play.fill")
                     .font(.title3)
                     .foregroundStyle(.black)
                     .frame(width: 44, height: 44)
@@ -577,7 +577,7 @@ struct SocialSchoolPage: View {
                 NavigationLink { SocialTop50Page() } label: {
                     HStack {
                         Text("Top songs").font(.headline).foregroundStyle(Palette.secondaryText)
-                        Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.secondaryText)
+                        Image(icon: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.secondaryText)
                     }
                 }
                 .buttonStyle(.plain)
@@ -638,8 +638,8 @@ struct SocialChartRow: View {
         switch row.move {
         case nil: Text("New").font(.caption2).foregroundStyle(.red)
         case 0?: Text("–").font(.caption2).foregroundStyle(Palette.secondaryText)
-        case let step? where step > 0: Label("\(step)", systemImage: "arrowtriangle.up.fill").labelStyle(SocialMoveLabel()).foregroundStyle(Palette.success)
-        case let step?: Label("\(-step)", systemImage: "arrowtriangle.down.fill").labelStyle(SocialMoveLabel()).foregroundStyle(.red)
+        case let step? where step > 0: Label("\(step)", icon: "arrowtriangle.up.fill").labelStyle(SocialMoveLabel()).foregroundStyle(Palette.success)
+        case let step?: Label("\(-step)", icon: "arrowtriangle.down.fill").labelStyle(SocialMoveLabel()).foregroundStyle(.red)
         }
     }
 }

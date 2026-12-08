@@ -224,7 +224,7 @@ private struct HomeCircleIcon: View {
     private func face(_ page: HomePage) -> some View {
         let circle = HomePage.floatingCircle(on: page, favorites: LibraryState.shared.favorites.count, unread: unread.count)
         return HStack(spacing: 1) {
-            Image(systemName: circle.symbol)
+            Image(icon: circle.symbol)
             if let count = circle.countText {
                 Text(count)
                     .font(.caption2.weight(.bold))
@@ -434,7 +434,7 @@ struct LibraryView: View {
 
     private var emptyAlbumsHint: some View {
         VStack(spacing: 6) {
-            Image(systemName: "music.note")
+            Image(icon: "music.note")
                 .font(.system(size: 44))
                 .foregroundStyle(Palette.secondaryText)
                 .padding(.bottom, 8)
@@ -447,12 +447,12 @@ struct LibraryView: View {
                 .multilineTextAlignment(.center)
             HStack(spacing: 14.33) {
                 Button { importing = true } label: {
-                    Label("Import Audio", systemImage: "square.and.arrow.down")
+                    Label("Import Audio", icon: "square.and.arrow.down")
                         .frame(width: 132, height: 20)
                 }
                 .buttonStyle(.universal)
                 Button { creatingPlaylist = true } label: {
-                    Label("New Playlist", systemImage: "text.badge.plus")
+                    Label("New Playlist", icon: "text.badge.plus")
                         .frame(width: 132, height: 20)
                 }
                 .buttonStyle(.universal)

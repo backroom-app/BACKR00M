@@ -65,7 +65,7 @@ struct FavoritesView: View {
 
     private var emptyList: some View {
         VStack(spacing: 10) {
-            Image(systemName: "star")
+            Image(icon: "star")
                 .font(.system(size: 34))
                 .foregroundStyle(.white.opacity(0.4))
             Text("No favorites yet")

@@ -96,10 +96,10 @@ struct PinManageMenuItems: View {
             Button {
                 withAnimation(.smooth(duration: 0.3)) { PinEditMode.shared.editing = true }
             } label: {
-                Label("Edit Pins", systemImage: "pencil")
+                Label("Edit Pins", icon: "pencil")
             }
             Button { PinEditMode.shared.showingHistory = true } label: {
-                Label("Pin History", systemImage: "clock.arrow.circlepath")
+                Label("Pin History", icon: "clock.arrow.circlepath")
             }
         }
     }
@@ -118,7 +118,7 @@ struct PinMenuItem: View {
         case .pin:
             if !pinned {
                 Button { pins.pin(pin) } label: {
-                    Label("Pin \(pin.kind.noun)", systemImage: "pin")
+                    Label("Pin \(pin.kind.noun)", icon: "pin")
                 }
                 .disabled(!pins.canPin)
             }
@@ -126,7 +126,7 @@ struct PinMenuItem: View {
             if pinned {
                 Divider()
                 Button { pins.unpin(pin) } label: {
-                    Label("Unpin \(pin.kind.noun)", systemImage: "pin.slash")
+                    Label("Unpin \(pin.kind.noun)", icon: "pin.slash")
                 }
             }
         }
@@ -142,9 +142,9 @@ struct PlaylistMenu: View {
         let songs = state.playlistSongs(id)
         let pin = LibraryPin(kind: .playlist, key: id)
         Group {
-            Button { StartPlayback.album(songs, shuffled: false) } label: { Label("Play", systemImage: "play.fill") }
+            Button { StartPlayback.album(songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
                 .disabled(songs.isEmpty)
-            Button { StartPlayback.album(songs, shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
+            Button { StartPlayback.album(songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
                 .disabled(songs.isEmpty)
             Divider()
             PinMenuItem(pin: pin, spot: .pin)
@@ -163,8 +163,8 @@ struct ArtistMenu: View {
         let songs = LibraryListsMemo.shared.artistLookup(state).songs(named: name)
         let pin = LibraryPin(kind: .artist, key: name)
         Group {
-            Button { StartPlayback.album(songs, shuffled: false) } label: { Label("Play", systemImage: "play.fill") }
-            Button { StartPlayback.album(songs, shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
+            Button { StartPlayback.album(songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
+            Button { StartPlayback.album(songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
             Divider()
             PinMenuItem(pin: pin, spot: .pin)
             PinMenuItem(pin: pin, spot: .unpin)

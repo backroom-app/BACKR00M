@@ -129,7 +129,7 @@ struct OnlineArtistView: View {
                 Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let failure {
                 ContentUnavailableView("Artist unavailable",
-                                        systemImage: "exclamationmark.triangle",
+                                        icon: "exclamationmark.triangle",
                                         description: Text(failure))
             } else {
                 ScrollView {
@@ -265,7 +265,7 @@ struct OnlineArtistView: View {
                 Text(text)
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(.white)
-                Image(systemName: "chevron.right")
+                Image(icon: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
@@ -329,10 +329,10 @@ struct OnlineArtistView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
-                            Label("Add to Playlist…", systemImage: "text.badge.plus")
+                            Label("Add to Playlist…", icon: "text.badge.plus")
                         }
                         Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
-                            Label("Share…", systemImage: "square.and.arrow.up")
+                            Label("Share…", icon: "square.and.arrow.up")
                         }
                     }
                     .plainMenuTint()

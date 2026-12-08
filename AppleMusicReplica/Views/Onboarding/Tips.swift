@@ -12,35 +12,35 @@ struct MiniBarTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Now Playing") }
     var message: Text? { Text("Tap to open, swipe to skip songs.") }
-    var image: Image? { Image(systemName: "hand.tap") }
+    var image: Image? { Image(icon: "hand.tap") }
 }
 
 struct NowPlayingSwipeTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Swipe to skip") }
     var message: Text? { Text("Swipe the artwork or title to skip songs.") }
-    var image: Image? { Image(systemName: "arrow.left.and.right") }
+    var image: Image? { Image(icon: "arrow.left.and.right") }
 }
 
 struct ArtistMenuTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Tap to open the album or artist") }
     var message: Text? { nil }
-    var image: Image? { Image(systemName: "person.crop.circle") }
+    var image: Image? { Image(icon: "person.crop.circle") }
 }
 
 struct QueueSwipeTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Swipe to remove from queue") }
     var message: Text? { nil }
-    var image: Image? { Image(systemName: "trash") }
+    var image: Image? { Image(icon: "trash") }
 }
 
 struct LyricMeaningTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Lyric meanings") }
     var message: Text? { Text("Hold an underlined lyric to see what it means.") }
-    var image: Image? { Image(systemName: "text.quote") }
+    var image: Image? { Image(icon: "text.quote") }
 }
 
 // The four lyrics buttons (drafted copy, the owner rewrites it). Shown one at a
@@ -49,56 +49,56 @@ struct LyricsReloadTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Try different lyrics") }
     var message: Text? { Text("Each tap shows the next version found for this song, from another source.") }
-    var image: Image? { Image(systemName: "arrow.clockwise") }
+    var image: Image? { Image(icon: "arrow.clockwise") }
 }
 
 struct LyricsStarTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Keep these lyrics") }
     var message: Text? { Text("Always use this version for this song. Tap again to let the app choose.") }
-    var image: Image? { Image(systemName: "star") }
+    var image: Image? { Image(icon: "star") }
 }
 
 struct LyricsOffsetTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Lyrics out of sync?") }
     var message: Text? { Text("Move them earlier or later for this song.") }
-    var image: Image? { Image(systemName: "timer") }
+    var image: Image? { Image(icon: "timer") }
 }
 
 struct LyricsAttachTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Add your own lyrics") }
     var message: Text? { Text("From a .lrc or .ttml file, pasted text, or a search.") }
-    var image: Image? { Image(systemName: "paperclip") }
+    var image: Image? { Image(icon: "paperclip") }
 }
 
 struct LongPressTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("More options") }
     var message: Text? { Text("Press and hold any tile to manage it.") }
-    var image: Image? { Image(systemName: "hand.point.up.left") }
+    var image: Image? { Image(icon: "hand.point.up.left") }
 }
 
 struct TrackSwipeTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Swipe to delete/archive a song") }
     var message: Text? { nil }
-    var image: Image? { Image(systemName: "hand.draw") }
+    var image: Image? { Image(icon: "hand.draw") }
 }
 
 struct QualityTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Tap to see audio quality of all songs") }
     var message: Text? { nil }
-    var image: Image? { Image(systemName: "waveform") }
+    var image: Image? { Image(icon: "waveform") }
 }
 
 struct StatsSwipeTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
     var title: Text { Text("Swipe left or right to see other Stats") }
     var message: Text? { nil }
-    var image: Image? { Image(systemName: "arrow.left.and.right") }
+    var image: Image? { Image(icon: "arrow.left.and.right") }
 }
 
 /// TipKit's default layout pins the icon to the top, beside the title; this keeps
@@ -146,7 +146,7 @@ struct TipCard: View {
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button(action: onClose) {
-                Image(systemName: "xmark")
+                Image(icon: "xmark")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .padding(6)
