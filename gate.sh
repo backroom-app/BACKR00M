@@ -237,6 +237,8 @@ scripts/tests/np-close-window-watchers.test.sh || exit 1
 scripts/tests/np-no-touch-trackers.test.sh || exit 1
 scripts/tests/meaning-pages.test.sh || exit 1
 scripts/tests/clean-run.test.sh || exit 1
+scripts/tests/clean-words.test.sh || exit 1
+scripts/tests/clean-print.test.sh || exit 1
 scripts/one-enclosing-scroll.sh || exit 1
 scripts/one-sliding-title.sh || exit 1
 scripts/tests/one-sliding-title.test.sh || exit 1

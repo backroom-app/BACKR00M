@@ -377,7 +377,17 @@ struct NowPlayingView: View {
 
     /// The 3-dot menu draws Go to Album with a note-in-square; the artist menu uses square.stack.
     private func artistMenuRows(albumSymbol: String) -> [UIMenuElement] {
-        TrackNavMenuRows.rows(for: currentTrack, albumSymbol: albumSymbol)
+        var rows = TrackNavMenuRows.rows(for: currentTrack, albumSymbol: albumSymbol)
+        #if DEBUG
+        if let track = currentTrack, track.isExplicit {
+            let clean = CleanLibrary.shared.record(for: track.id)
+            let title = clean == nil ? "Make Clean" : clean?.playClean == true ? "Play Explicit" : "Play Clean"
+            rows.append(UIAction(title: title, image: UIImage(systemName: "checkmark.shield")) { _ in
+                cleanTrack = track
+            })
+        }
+        #endif
+        return rows
     }
 
     // shortcut: copies the backdrop's eased crossfade (MediaCoreUI curve 0,0,.3,1), not yet read
@@ -703,7 +713,8 @@ struct NowPlayingView: View {
                                     resetTrigger: isOpen)
                         if explicit {
                             ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                          fill: .white.opacity(0.85), blend: .normal)
+                                          fill: .white.opacity(0.85), blend: .normal,
+                                          letter: CleanBadge.letter(for: currentTrack?.id))
                                 .padding(8)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
@@ -775,7 +786,8 @@ struct NowPlayingView: View {
                                                     resetTrigger: isOpen)
                                         if next.isExplicit {
                                             ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                                          fill: .white.opacity(0.85), blend: .normal)
+                                                          fill: .white.opacity(0.85), blend: .normal,
+                                                          letter: next.isClean ? "C" : "E")
                                         }
                                     }
                                             .frame(height: 23.555, alignment: .top)

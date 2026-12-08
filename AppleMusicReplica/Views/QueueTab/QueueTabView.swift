@@ -76,6 +76,13 @@ struct QueueTabView: View {
                         }
                     }
                 }
+                if storage.rows.contains(where: { $0.category == .clean }) {
+                    DestructiveButton("Delete Clean Versions") {
+                        CleanLibrary.shared.removeAll()
+                        Task { if let measured = await AppStorageSizes.current(remeasure: true) { self.storage = measured } }
+                    }
+                    .padding(.horizontal, StatsLook.gutter)
+                }
             } else {
                 StatsRow(title: "Measuring…") { ProgressView() }
             }

@@ -14,6 +14,9 @@ extension PlaybackCoordinator {
 
     func playbackURL(for track: MediaItem, bypassPreload: Bool = false, localMatches: Bool = true,
                              fromWeb: Bool = false) async throws -> URL {
+        if !fromWeb, let clean = CleanLibrary.shared.cleanURL(for: track.id) {
+            return clean
+        }
         if fromWeb || !localMatches {
             if !fromWeb, case .catalogTrack(_, let trackID, _) = track.source,
                let own = OfflineDownloadManager.localURL(forRemoteID: trackID) {
