@@ -8,6 +8,15 @@ final class LibraryJump: ObservableObject {
     func open(_ destination: TrackDestination?) {
         TouchLog.log("library jump \(destination?.id ?? "found nothing")")
         guard let destination else { return }
+        NowPlayingClose.now()
+        AppRouter.shared.tab = .library
+        page = destination
+    }
+}
+
+@MainActor
+enum NowPlayingClose {
+    static func now() {
         if NowPlayingHost.current == .native {
             NativeNowPlayingPresenter.shared.collapse()
         }
@@ -17,8 +26,6 @@ final class LibraryJump: ObservableObject {
         }
         #endif
         AppRouter.shared.isPopupOpen = false
-        AppRouter.shared.tab = .library
-        page = destination
     }
 }
 
