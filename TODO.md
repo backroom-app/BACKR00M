@@ -79,6 +79,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] App Store Connect: check the name Backroom is free and reserve it when the app record is made (with the App Store items below).
 - Kept on purpose: the dated handoffs, the Dec 7 security audit and the social stills archive still say BACKD00R, as records of that time; `AMR` settings keys, env vars and log names keep their prefix, because renaming the keys would reset saved settings.
 
+## Profile links and QR codes (Dec 8, branch claude/social-profile-links-qr-abhw74)
+- [ ] Profile links are `https://joinbackroom.app/u/<code>`, the code being the account id in 22 web-safe letters (`BackroomLink`, test `scripts/tests/backroom-link.test.sh`). The app opens them and `backroom://u/<code>`. Still to build in this branch: the QR card, opening links in the app, the web page.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).
