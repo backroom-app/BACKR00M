@@ -24,26 +24,20 @@ BACKD00R and nothing else.
 
 ## Workstreams
 
-1. **Efficiency audit (first, read only).** List every job the app is used for:
-   play an album, play one song, play next, find a song in the Library, search
-   the catalog, download, lyrics, fix lyrics, stats, share, Create upload,
-   Social, and so on. For each: taps and screens today, where it lives in the
-   code, and the fastest path we could give it. Shown as an artifact, Today next
-   to Target. Its findings drive workstream 4.
-2. **Font.** One BACKD00R typeface for titles, numbers and labels (the zeros in
-   the name are a starting point), and a small set of type sizes in place of the
-   hand-set ones, with a gate rule against raw sizes. The font's licence must
-   allow embedding in an app.
-3. **Icons.** Our own icon set on one grid and one stroke, in place of SF Symbols on
+1. **Font: IBM Plex Mono** (owner, Dec 8). SIL Open Font License, free to bundle
+   in the app. A small set of type sizes in place of the hand-set ones, with a
+   gate rule against raw sizes.
+2. **Icons.** Our own icon set on one grid and one stroke, in place of SF Symbols on
    the app's own screens: tab bar, top bar, menus, rows, floating buttons. One
    `Icon` piece, with a gate rule that `systemName:` appears only inside it.
    Start with the twenty or so icons seen most.
-4. **Less "app".** Fewer screens, sheets and chrome where the audit finds them.
-   Each change comes from a row of the audit.
+3. **Less "app".** Fewer screens, sheets and chrome, only on screens the owner
+   names.
 
 ## Not in this work
 
 - Accent color (already a setting).
+- An audit of every job in the app (owner: too many tokens).
 - Onboarding and the launch scene: onboarding explains how to use the app, and
   is separate work.
 - Copy rewrites, sounds, textures or other decoration that makes no job faster.
@@ -58,7 +52,10 @@ the exact screen. Nothing goes into the app until the owner OKs it. Each pick
 becomes one shared piece with a gate rule. PROJECT.md's "traced, not guessed"
 still covers the Apple ports; new BACKD00R pieces get their own numbers.
 
-## Open questions for the owner
+## Most used icons today (Dec 8, outside the Now Playing port)
 
-1. Font: free to pick, or is there one in mind?
-2. Icons: drawn from scratch, or a licensed set redrawn to match?
+text.badge.plus 17, square.and.arrow.up 17, ellipsis 11, trash 10, play.fill 9,
+music.note 8, chevron.right 8, checkmark 8, pencil 7, xmark 6, plus 6, shuffle 5,
+exclamationmark.triangle 5, text.line.first.and.arrowtriangle.forward 4,
+square.stack 4, scissors 4, archivebox 4, plus.square 3, paperclip 3,
+music.mic 3, forward.fill 3, arrow.clockwise 3, waveform 2, timer 2.
