@@ -171,6 +171,7 @@ final class CreateService: ObservableObject {
 
     static let callback = "backroom://auth-callback"
     @Published var callbackError: String?
+    @Published private(set) var avatarsAvailable = true
 
     private static let brokenLink = "That sign-in link didn't work. Send a new one."
     private static let linkRequestLife: TimeInterval = 3600
@@ -700,21 +701,29 @@ extension CreateService {
 
     func findPeople(_ text: String) async throws -> [SocialFriends.Person] {
         guard let me = socialUserID else { throw APIError.signInFirst }
-        guard let path = SocialFriends.searchPath(for: text, me: me) else { return [] }
-        let found: SocialFriends.People = try await get(path)
-        return found.list
+        return try await profileRows { SocialFriends.searchPath(for: text, me: me, avatar: $0) }
     }
 
     func people(ids: [String]) async throws -> [SocialFriends.Person] {
-        guard let path = SocialFriends.profilesPath(ids: ids) else { return [] }
-        let found: SocialFriends.People = try await get(path)
-        return found.list
+        try await profileRows { SocialFriends.profilesPath(ids: ids, avatar: $0) }
     }
 
     func socialProfile(_ id: String) async throws -> SocialFriends.Person? {
-        guard let path = SocialFriends.profilePath(id: id) else { return nil }
-        let found: SocialFriends.People = try await get(path)
-        return found.list.first
+        try await profileRows { SocialFriends.profilePath(id: id, avatar: $0) }.first
+    }
+
+    private func profileRows(_ path: (Bool) -> String?) async throws -> [SocialFriends.Person] {
+        if avatarsAvailable, let withAvatar = path(true) {
+            do {
+                let found: SocialFriends.People = try await get(withAvatar)
+                return found.list
+            } catch let failure as APIError where failure.status == 400 {
+                avatarsAvailable = false
+            }
+        }
+        guard let plain = path(false) else { return [] }
+        let found: SocialFriends.People = try await get(plain)
+        return found.list
     }
 
     func saveSocialProfile(song: SocialFriends.Song?, favorites: [SocialFriends.Song]) async throws {
