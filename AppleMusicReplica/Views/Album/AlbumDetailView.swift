@@ -1800,7 +1800,7 @@ struct AlbumDetailView: View {
                                 .font(.system(size: 16))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            if song.isExplicit { ExplicitBadge(letter: CleanBadge.letter(for: song.sourceID)) }
+                            if song.isExplicit { ExplicitBadge.song(song.sourceID) }
                         }
                         Spacer(minLength: 8)
                     }

@@ -55,6 +55,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Download arrow / progress / check comes from `AlbumDownloadSummary` | `scripts/tests/download-phase.test.sh` (gate) |
 | Whether a song is downloaded or downloading comes only from `AlbumDownloads` (it also checks the saved downloads) | `scripts/download-status-one-path.sh` + `scripts/tests/download-status-one-path.test.sh` (gate) |
 | Album page see-through text, icons and dividers (they take on the album color like Apple Music) use `.seeThrough(color)`; song names stay white | `scripts/see-through-one-path.sh` + `scripts/tests/see-through-one-path.test.sh` (gate) |
+| The explicit badge (E, or C for a cleaned song) comes only from `ExplicitBadge.song` / `.list` / `.nowPlaying` (Views/Shared/ExplicitBadge.swift; the Apple Now Playing port is exempt) | `scripts/one-explicit-badge.sh` + `scripts/tests/one-explicit-badge.test.sh` (gate) |
 | Download progress is the shared `DownloadRing`, never a bar or slider | `scripts/download-ring-only.sh` + `scripts/tests/download-ring-only.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Artwork, ImageStore and `ArtistLogo` code calls no session but `ArtworkDownload`, and reads with `contentsOf:` only right after `AddressCheck.isFile` on the same variable (ImageStore's disk cache excepted); lyric covers decode only through `ImageStore` | `scripts/artwork-download-one-path.sh` + tests (gate) |

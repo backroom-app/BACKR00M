@@ -29,10 +29,9 @@ enum SongLength { static func text(_ seconds: TimeInterval?) -> String? { "3:20"
 
 @MainActor enum Seen { static var badge: CGRect = .null }
 
-enum CleanBadge { static func letter(for id: String?) -> String { "E" } }
-
 struct ExplicitBadge: View {
     var letter = "E"
+    static func song(_ id: String?) -> ExplicitBadge { ExplicitBadge() }
     var body: some View {
         Color.white.frame(width: 11, height: 11)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("row")) } action: { Seen.badge = $0 }
