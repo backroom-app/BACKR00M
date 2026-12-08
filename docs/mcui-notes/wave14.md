@@ -17,7 +17,7 @@ Stale pseudo-code to clean: second init ~line 1253 and wave10_controllerInitPart
 
 # w14 K2 notes (source edits only, no build, no typecheck run)
 
-## Changed in AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift
+## Changed in Backroom/Views/MCUI/MCUINowPlayingViewController.swift
 - j61 getter 0x1ce1ba3cc: placeholder `unread_1ce1ba3cc() -> UInt8` replaced by `nowPlayingPresentationState() -> NPVM.DeviceMetrics`.
   Logic from the asm: read vm (+0xa8 windowProperties).deviceMetrics. If it is non-nil (byte +0x11 != 5), return it.
   Otherwise call j31 (0x1ce1b5df8) to get view H. If H.window is nil and self.view.window is non-nil, host = that window; else host = H.
@@ -120,7 +120,7 @@ Stale pseudo-code to clean: second init ~line 1253 and wave10_controllerInitPart
 # Wave 14, helper K4: collapse end (0x1ce1b9694), closure 0x1ce1bc3c4, 0x1ce1bc350
 
 ## What was done
-- New file AppleMusicReplica/Views/MCUI/MCUIControllerCollapseEnd.swift (gated MCUI_NEEDS_NPVM): extension of MCUI.NowPlayingViewController with
+- New file Backroom/Views/MCUI/MCUIControllerCollapseEnd.swift (gated MCUI_NEEDS_NPVM): extension of MCUI.NowPlayingViewController with
   - unread_1ce1bc350(): literal port. Sets miniPlayerContainer.hidesBackground to isMiniPlayerInstalled.
   - unread_1ce1bc3c4(reversed:ctx:): literal port of closure 0x1ce1bc3c4 (reversed branch: delegate call, phase = collapsing, spring animation to mini style; else branch: unread_1ce1b9f0c when not interactive).
   - collapseEnd(animated:): literal port of j51 0x1ce1b9694 (the old placeholder was "UNREAD 0x1ce1b9694"). Called from AnimationController.animationEnded at 0x1ce1bc8d8 (animationEnded calls it with w0 = 1 when the phase is 4 = collapsing).
@@ -215,7 +215,7 @@ Other notes:
 
 # Wave 14 K6 notes: child screen inits (source edits only, no build)
 
-File: /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift (only the three classes below)
+File: /Users/ab/Projects/AppleMusicReplica/Backroom/Views/MCUI/MCUINowPlayingViewController.swift (only the three classes below)
 
 ## Where the real inits are (found by bl targets)
 - The allocations are NOT in the main init 0x1cded4854. They are in 0x1cdeec8b4 (the NowPlayingViewController function that calls super viewDidLoad at 0x1cdeecb38, then builds the children). Dumped to d-1cdeec8b4.s.
@@ -272,8 +272,8 @@ Read (d-1ce1be690.s, function body 0x1ce1be690):
 # K7 notes: NowPlayingViewController loadView / viewDidLoad / viewDidLayoutSubviews
 
 ## Where the code went
-- AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift: three overrides inside the generic class `NowPlayingViewController<Controller>`, just above `required init?(coder:)`.
-- AppleMusicReplica/Views/MCUI/MCUIControllerViewLoad.swift (new): `#if MCUI_NEEDS_NPVM` extension with three UNREAD stubs: unread_1ce1b6060(UIWindow?), unread_1cdeea6d4(NPVM.NowPlayingViewModel) -> BackdropView, unread_1cdee76c8(Bool).
+- Backroom/Views/MCUI/MCUINowPlayingViewController.swift: three overrides inside the generic class `NowPlayingViewController<Controller>`, just above `required init?(coder:)`.
+- Backroom/Views/MCUI/MCUIControllerViewLoad.swift (new): `#if MCUI_NEEDS_NPVM` extension with three UNREAD stubs: unread_1ce1b6060(UIWindow?), unread_1cdeea6d4(NPVM.NowPlayingViewModel) -> BackdropView, unread_1cdee76c8(Bool).
 - Not touched: the wave13 notes file, other helpers' regions.
 
 ## Thunks (ObjC imp -> Swift body)
@@ -344,7 +344,7 @@ Things needed before this can be ported: 0x1cdeec13c, 0x1cdeeddac, 0x1cdeede48, 
 # Wave 14 B1 notes: environment keys for mini player content
 
 ## What is now code
-- New file AppleMusicReplica/Views/MCUI/MCUIEnvironmentKeys.swift.
+- New file Backroom/Views/MCUI/MCUIEnvironmentKeys.swift.
 - layout (0x1ce1f9a40): computed EnvironmentValues property that returns mcuiDeviceMetrics.layout (DeviceMetricsKey, already in MCUIArtwork.swift). Default nil.
   - Apple reads the layout through DeviceMetricsKey. Its default (0x1cdeef2b0 -> once-init 0x1cdf3fe88) has layout byte 0x11 = 4, which is nil. Size and sizeClass are also nil.
   - Keypath getter chain 0x1cdebf4c4 -> 0x1cded860c is a generic keypath getter. Its first component (0x1cded8aa4) is the subscript getter for the key; that key's metadata accessor 0x1cdee37b8 uses the same lazy cache slot as the DeviceMetrics default, so the key is DeviceMetricsKey. Confidence: medium-high.
@@ -368,7 +368,7 @@ Things needed before this can be ported: 0x1cdeec13c, 0x1cdeeddac, 0x1cdeede48, 
 # Wave 14 B2 notes: mini player content switch-on errors
 
 ## Done in code
-- New file AppleMusicReplica/Views/MCUI/MCUITapAndWidth.swift.
+- New file Backroom/Views/MCUI/MCUITapAndWidth.swift.
   - TapExcludedGeometries (0x1ce24aad4): @Observable class, fields leadingAccessories: CGRect?, trailingAccessories: CGRect? (type record order). No init read; Optional vars default to nil by Swift rules.
   - ApplyingWidthConstraints (0x1ce249810): ViewModifier with a body stub that traps (UNREAD 0x1cdecf388). Fields NOT ported: _layout (Environment<DeviceMetrics.Layout?>; typecheck fails on the layout key because DeviceMetrics.Layout is not a class, owned elsewhere), _windowProperties (Environment<WindowProperties>; init and default not read), __regularConstraint (LazyState<WidthConstraint>; init closure 0x1cdeef348 not read).
   - EnvironmentValues.UNREAD_0x1ce1f9d18: Bool stub (trap). Keypath 0x1ce1f9d18 is a WritableKeyPath<EnvironmentValues, Bool>, getter 0x1cdf027f0 -> thunk 0x1cdebf4c4 chain. That same generic thunk is the one behind the layout keypath 0x1ce1f9a40, so the env key cannot be read from the getter. The key identity is in the keypath pattern (leaf type Bool, pattern at 0x1ce1f9d18) and not decoded. Not named.
@@ -500,13 +500,13 @@ unread_1ce210238, unread_1ce1412d4, unread_1cdee71c4, unread_1ce141d4c, unread_1
 
 ## Ported in this task
 
-- New file AppleMusicReplica/Views/MCUI/MCUIBundle.swift: `extension Bundle { static let mediaCoreUI }`, same identifier and fallback as Apple's initializer. Address comments only.
-- AppleMusicReplica/Vitrine/AMRPrivateUIKit.h: added `@interface MPAVRoute : NSObject` with `BOOL isDeviceRoute` and `NSString *routeName` (readonly). These are the only two members the Swift code uses (MiniPlayerContent.swift:347-358).
+- New file Backroom/Views/MCUI/MCUIBundle.swift: `extension Bundle { static let mediaCoreUI }`, same identifier and fallback as Apple's initializer. Address comments only.
+- Backroom/Vitrine/AMRPrivateUIKit.h: added `@interface MPAVRoute : NSObject` with `BOOL isDeviceRoute` and `NSString *routeName` (readonly). These are the only two members the Swift code uses (MiniPlayerContent.swift:347-358).
   - Assumption: routeName is declared non-null (NS_ASSUME_NONNULL region) because the Swift call `Text(route.routeName)` needs a String. Apple's nullability is not read.
   - Member types are from the notes: -[MPAVRoute isDeviceRoute] at 0x1cdf76f14 (BOOL), -[MPAVRoute routeName] at 0x1cdf76f3c (bridged to String).
   - Init and the rest of MPAVRoute are not declared (not used).
 
 ## Still open
 
-- Duplicate of the same bundle: AppleMusicReplica/Views/MCUI/MCUICAPackageView.swift:15 has `MCUI.bundle_0x1e7926bc8 = Bundle(identifier: "com.apple.MediaCoreUI") ?? Bundle.main`. Same code as the new extension. Not changed (file not in this task). Should switch to `Bundle.mediaCoreUI` and delete the fileprivate copy.
+- Duplicate of the same bundle: Backroom/Views/MCUI/MCUICAPackageView.swift:15 has `MCUI.bundle_0x1e7926bc8 = Bundle(identifier: "com.apple.MediaCoreUI") ?? Bundle.main`. Same code as the new extension. Not changed (file not in this task). Should switch to `Bundle.mediaCoreUI` and delete the fileprivate copy.
 - Strings from MediaCoreUI are not available in the app (see above).

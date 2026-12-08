@@ -11,8 +11,8 @@ notes=$tmpdir/album-notes.swift
     /static func (notesMarkdown|pageNotes)\(/ { copying = 1 }
     copying { print }
     copying && /^    }$/ { copying = 0 }
-  ' AppleMusicReplica/Backend/Search/AppleSearchSuggestions.swift
+  ' Backroom/Backend/Search/AppleSearchSuggestions.swift
   print -r -- '}'
 } > $notes
-swiftc -o "$out" AppleMusicReplica/Backend/Search/HTMLText.swift $notes scripts/tests/album-notes-text/main.swift 2>&1 || exit 1
+swiftc -o "$out" Backroom/Backend/Search/HTMLText.swift $notes scripts/tests/album-notes-text/main.swift 2>&1 || exit 1
 "$out"

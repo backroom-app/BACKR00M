@@ -49,22 +49,22 @@ On b5da7197 (11:40pm): 8) swipe Library/Social/Inbox/Settings, no freeze; 9) tap
 ## Repo state
 Uncommitted:
      M .tdd/red/c1cbfc45a72ac412dcf1dd4df7eeb643c5515496de7b6ce96b9ed12f5ad12f7b.txt
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
-     M AppleMusicReplica/Backend/Local/AlbumDownloadSummary.swift
-     M AppleMusicReplica/Backend/Local/AlbumDownloads.swift
-     M AppleMusicReplica/Backend/Search/AppleStoreLookup.swift
-     M AppleMusicReplica/Backend/Search/SearchRepeat.swift
-     M AppleMusicReplica/Backend/Search/SearchService.swift
-     M AppleMusicReplica/ContentView.swift
-     M AppleMusicReplica/Views/AlbumDetailView.swift
-     M AppleMusicReplica/Views/FloatingCircle.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/LyricsPane.swift
-     M AppleMusicReplica/Views/SearchView.swift
-     M AppleMusicReplica/Views/Social/SocialSample.swift
-     M AppleMusicReplica/Views/Social/SocialView.swift
-     M AppleMusicReplica/Views/ToolbarChrome.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom/Backend/Local/AlbumDownloadSummary.swift
+     M Backroom/Backend/Local/AlbumDownloads.swift
+     M Backroom/Backend/Search/AppleStoreLookup.swift
+     M Backroom/Backend/Search/SearchRepeat.swift
+     M Backroom/Backend/Search/SearchService.swift
+     M Backroom/ContentView.swift
+     M Backroom/Views/AlbumDetailView.swift
+     M Backroom/Views/FloatingCircle.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/LyricsPane.swift
+     M Backroom/Views/SearchView.swift
+     M Backroom/Views/Social/SocialSample.swift
+     M Backroom/Views/Social/SocialView.swift
+     M Backroom/Views/ToolbarChrome.swift
      M CLAUDE.md
      M gate.sh
      M scripts/tests/download-phase/main.swift

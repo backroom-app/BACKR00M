@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
-f=AppleMusicReplica/Views/Trackers/HomeExploreView.swift
+f=Backroom/Views/Trackers/HomeExploreView.swift
 [[ -f $f ]] || { print -r -- "home-grid-one-path: no file $f (moved? update this guard)"; exit 1 }
 hits=$(grep -n -E '(GridItem|LazyVGrid)\(.*spacing:' "$f" | grep -v 'spacing: MediaGrid\.gap')
 if [[ -n "$hits" ]]; then

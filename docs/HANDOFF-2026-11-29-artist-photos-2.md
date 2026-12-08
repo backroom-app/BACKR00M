@@ -41,10 +41,10 @@ Sent to ab-17 for the next install (no build yet), internet on:
 
 ## Repo state
 Uncommitted:
-     D AppleMusicReplica/Views/Social/SocialActivity.swift
-     D AppleMusicReplica/Views/Social/SocialCommunities.swift
-     D AppleMusicReplica/Views/Social/SocialInbox.swift
-     D AppleMusicReplica/Views/Social/SocialListeningNow.swift
+     D Backroom/Views/Social/SocialActivity.swift
+     D Backroom/Views/Social/SocialCommunities.swift
+     D Backroom/Views/Social/SocialInbox.swift
+     D Backroom/Views/Social/SocialListeningNow.swift
      M scripts/tests/page-dots.test.sh
     ?? .claude/skills/verify/evidence/
     ?? .claude/worktrees/

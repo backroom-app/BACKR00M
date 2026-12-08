@@ -1,12 +1,12 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 registry=$app/Backend/Modules/ModuleRegistry.swift
 view=$app/Views/Settings/ModulesView.swift
 fail=0
 out=$tmpdir/module-reload-id-test
-if swiftc -o "$out" AppleMusicReplica/Backend/Modules/ModuleMoves.swift scripts/tests/module-reload-id/main.swift >$tmpdir/build.log 2>&1; then
+if swiftc -o "$out" Backroom/Backend/Modules/ModuleMoves.swift scripts/tests/module-reload-id/main.swift >$tmpdir/build.log 2>&1; then
   "$out" || fail=1
 else
   echo "FAIL the module reload test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1

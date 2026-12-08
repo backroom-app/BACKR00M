@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 fail=0
 grep -v '^import Network$' $app/Backend/Playback/NetworkPath.swift > $tmpdir/NetworkPath.swift
 locked=()

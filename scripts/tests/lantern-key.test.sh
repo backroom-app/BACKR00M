@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/../..}" || exit 1
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=AppleMusicReplica
+app=Backroom
 support=$app/Backend/Support
 shared=supabase/functions/_shared
 fail=0
@@ -86,7 +86,7 @@ if not ok:
     print("FAIL the secret the key script set is not the private half of the public key it wrote")
 sys.exit(0 if ok else 1)
 EOF
-    [[ $(cd $repo && find . -type f | sort) == $'./AppleMusicReplica/Backend/Support/Lantern.swift\n./scripts/lantern-key.sh\n./supabase/functions/_shared/lantern.pub' ]] \
+    [[ $(cd $repo && find . -type f | sort) == $'./Backroom/Backend/Support/Lantern.swift\n./scripts/lantern-key.sh\n./supabase/functions/_shared/lantern.pub' ]] \
       || { echo "FAIL the key script left files in the repo"; fail=1 }
     OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh >/dev/null 2>&1 \
       && { echo "FAIL the key script replaced a key without --rotate"; fail=1 }

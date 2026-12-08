@@ -26,7 +26,7 @@ Current ask (owner calls it foundational, via ab-17): (1) the gap between Import
 
 ## Next
 1. Install ff4d99fa for applemusicreplica-61 right away (stops swipes past the first/last album version), tell 61 and ab-17. The tree is clean of my edits now.
-2. Bottom stack work, UNCOMMITTED, saved as docs/WIP-bottom-stack.patch. Re-apply: `git apply --exclude='.tdd/*' docs/WIP-bottom-stack.patch` (its red proof .tdd/red/9a833da6...txt is already on disk, untracked: commit it with the fix). Contents: new AppleMusicReplica/Views/BottomStack.swift (Lane minX/maxX/maxY from the measured music bar + tab bar frames; gap = tabBar.minY - bar.maxY, remembered when docked; with the bar docked or absent the row uses the tab bar's edges; Insets for the floating row), PageDotsPlacement.spot/turn now take the lane (buttonInset removed), MiniBarFrame (Tips.swift) gets tabBar/tabFrame/lane + debug log "bottom stack bar= tab= gap= lane=", TabBarStripBlocker sets MiniBarFrame.shared.tabBar, RadioView dots use bar.lane, UniversalButton's FloatingUniversalButton places the row from BottomStack.insets (FloatingRowPlacement; fallback = system default padding when no bars). Test scripts/tests/bottom-stack.test.sh (5 devices) was red (31 FAIL) and is green; page-dots test updated to the lane API (needs a `Test-edit:` trailer).
+2. Bottom stack work, UNCOMMITTED, saved as docs/WIP-bottom-stack.patch. Re-apply: `git apply --exclude='.tdd/*' docs/WIP-bottom-stack.patch` (its red proof .tdd/red/9a833da6...txt is already on disk, untracked: commit it with the fix). Contents: new Backroom/Views/BottomStack.swift (Lane minX/maxX/maxY from the measured music bar + tab bar frames; gap = tabBar.minY - bar.maxY, remembered when docked; with the bar docked or absent the row uses the tab bar's edges; Insets for the floating row), PageDotsPlacement.spot/turn now take the lane (buttonInset removed), MiniBarFrame (Tips.swift) gets tabBar/tabFrame/lane + debug log "bottom stack bar= tab= gap= lane=", TabBarStripBlocker sets MiniBarFrame.shared.tabBar, RadioView dots use bar.lane, UniversalButton's FloatingUniversalButton places the row from BottomStack.insets (FloatingRowPlacement; fallback = system default padding when no bars). Test scripts/tests/bottom-stack.test.sh (5 devices) was red (31 FAIL) and is green; page-dots test updated to the lane API (needs a `Test-edit:` trailer).
    Not done yet: run scripts/app-typecheck.sh (not compiled yet!), add bottom-stack.test.sh to gate.sh, add a gate rule (e.g. scripts/floating-row-one-layout.sh + test) blocking hand-set insets/gaps in floating bottom rows (no numeric .padding in FloatingUniversalButton, no buttonInset constants), CLAUDE.md row, commit, install.
    Risk to check on the phone: in iOS 26 the UITabBar view's frame may be wider/taller than its visible glass pill, which would make the docked/no-music lane and the measured gap wrong. Install Debug, pull the touch log, read the "bottom stack" lines and compare with a screenshot (verify skill) before telling the owner it's done.
 3. Owner checks waiting (below).
@@ -43,7 +43,7 @@ Earlier, skipped by the owner: download circle cancel, ring on tiles; album sort
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.pbxproj
+     M Backroom.xcodeproj/project.pbxproj
     ?? .claude/skills/verify/evidence/
     ?? .gate-passed
     ?? .tdd/red/9a833da6e5395ef77f25119b61717cd54a86ae299842f2d00076e41259afcb2a.txt

@@ -30,7 +30,7 @@ D. Speed: the artist page is published as soon as Apple's page is parsed, before
 
 ## Next
 1. Send ab-13 this (the send was blocked by the context hook): "Speed chat: 4 changes written, waiting for your go to compile: offline search retries; songs no longer vanish; artist page keeps born/bio and shows before the extra facts finish. For whoever edits LyricsPane.swift: after a skip, a slow lookup for the previous song can replace the new song's lyrics. In load(), take the result into a local, then `guard !Task.isCancelled else { return }` before assigning `lyrics` (and don't clear `loading` for a cancelled load). Or tell me it's free."
-2. On "go": scripts/app-typecheck.sh in background (Bash timeout over 60s only with run_in_background). Run /verify before each commit. Commit A, B, C, D separately, only your files. SearchService.swift holds A, C and D: split with `git apply --cached` (copies of the pre-D versions: scratchpad of the old chat /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/0c75928f-f4e6-41a0-9ca2-508ecb23adf4/scratchpad/snap/; may be gone). Add the two new tests to gate.sh in the same commits, staging only your lines (gate.sh has other chats' edits). Include the .tdd/red proof files. Add `Closes-bug:` or `No-test:` trailers (D: No-test).
+2. On "go": scripts/app-typecheck.sh in background (Bash timeout over 60s only with run_in_background). Run /verify before each commit. Commit A, B, C, D separately, only your files. SearchService.swift holds A, C and D: split with `git apply --cached` (copies of the pre-D versions: scratchpad of the old chat /private/tmp/claude-503/-Users-ab-Projects-Backroom/0c75928f-f4e6-41a0-9ca2-508ecb23adf4/scratchpad/snap/; may be gone). Add the two new tests to gate.sh in the same commits, staging only your lines (gate.sh has other chats' edits). Include the .tdd/red proof files. Add `Closes-bug:` or `No-test:` trailers (D: No-test).
 3. Ask applemusicreplica-7d to install, pull the touch log (command in docs/HANDOFF-2026-11-29-installer-night.md, --source Documents/amr-touch.log), grep -a "timing artist". Compare "artist part page early" vs "artist part page". Before (Nov 29 logs): first paint 61-290 ms, Apple page 1.2-4.3 s (typically 3 s). Then tell ab-13 what to check: open a few artists not opened lately.
 4. If the web page itself is the slow part, consider showing the disk copy in the first frame after relaunch (OnlineArtistView.init reads memory only; SearchService artistPages.restore).
 5. Remaining findings (fix with red test first, or propose as next tasks):
@@ -53,24 +53,24 @@ None given yet.
 ## Repo state
 Uncommitted:
      M .tdd/red/c1cbfc45a72ac412dcf1dd4df7eeb643c5515496de7b6ce96b9ed12f5ad12f7b.txt
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
-     M AppleMusicReplica/Backend/Local/AlbumDownloadSummary.swift
-     M AppleMusicReplica/Backend/Local/AlbumDownloads.swift
-     M AppleMusicReplica/Backend/Search/AppleStoreLookup.swift
-     M AppleMusicReplica/Backend/Search/CatalogProviders.swift
-     M AppleMusicReplica/Backend/Search/SearchRepeat.swift
-     M AppleMusicReplica/Backend/Search/SearchService.swift
-     M AppleMusicReplica/ContentView.swift
-     M AppleMusicReplica/Views/AlbumDetailView.swift
-     M AppleMusicReplica/Views/FloatingCircle.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/LyricsPane.swift
-     M AppleMusicReplica/Views/SearchView.swift
-     M AppleMusicReplica/Views/Social/SocialSample.swift
-     M AppleMusicReplica/Views/Social/SocialView.swift
-     M AppleMusicReplica/Views/ToolbarChrome.swift
-     M AppleMusicReplicaTests/SearchLogicTests.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom/Backend/Local/AlbumDownloadSummary.swift
+     M Backroom/Backend/Local/AlbumDownloads.swift
+     M Backroom/Backend/Search/AppleStoreLookup.swift
+     M Backroom/Backend/Search/CatalogProviders.swift
+     M Backroom/Backend/Search/SearchRepeat.swift
+     M Backroom/Backend/Search/SearchService.swift
+     M Backroom/ContentView.swift
+     M Backroom/Views/AlbumDetailView.swift
+     M Backroom/Views/FloatingCircle.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/LyricsPane.swift
+     M Backroom/Views/SearchView.swift
+     M Backroom/Views/Social/SocialSample.swift
+     M Backroom/Views/Social/SocialView.swift
+     M Backroom/Views/ToolbarChrome.swift
+     M BackroomTests/SearchLogicTests.swift
      M CLAUDE.md
 Not pushed:
     3e632475 Handoff: installer paused on the owner's order, one-command install ready, build reuse next

@@ -366,7 +366,7 @@ luminance/saturation matrix reproduces it. Only the real cube does.
 
 ### Shipped
 
-* `AppleMusicReplica/BackdropLUT.swift` — the cube, zlib-compressed RGBA8
+* `Backroom/BackdropLUT.swift` — the cube, zlib-compressed RGBA8
   (131072 raw bytes → 78629 → base64). Verified byte-exact by round-tripping the
   blob out of the Swift source and comparing against the PNG pixels; the
   `78**` zlib header matches `NSData.decompressed(using: .zlib)`.
@@ -569,7 +569,7 @@ alongside a `texture2d<half, sample> source`. Round 4 called `ColorReplacements`
 That is the palette/colour-replacement mechanism and it has no counterpart in our engine.
 
 ### 6e. Status: shipped
-* `AppleMusicReplica/BackdropLUT.swift` — the cube, zlib-compressed RGBA8, byte-exact
+* `Backroom/BackdropLUT.swift` — the cube, zlib-compressed RGBA8, byte-exact
   (131072 raw bytes -> 78629 compressed), so no asset-catalog repacking or colour
   management can alter it.
 * `BackdropShaders.metal` — `backdropGrade()` added; `backdropFragment` now takes
@@ -2767,7 +2767,7 @@ Two things this corrected:
 ### 2. THE BUG — the depth test was never enabled
 
 `grep -rn "MTLDepthStencilDescriptor|setDepthStencilState|makeDepthStencilState|depthCompareFunction"
-AppleMusicReplica/` returned **zero hits**. Pass 1 attached a depth texture and set
+Backroom/` returned **zero hits**. Pass 1 attached a depth texture and set
 `depthAttachmentPixelFormat`, but bound no depth-stencil state, so Metal's default apply:
 compare `.always`, write enabled. Every instance passed, every instance wrote, and **the last
 one drawn owned every pixel**. The comment claiming "the nearest instance (z = 0) wins

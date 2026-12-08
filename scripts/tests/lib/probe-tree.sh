@@ -1,10 +1,10 @@
 probe_root=$(mktemp -d "${TMPDIR:-/tmp}/amr-probe.XXXXXX") || exit 1
 trap 'rm -rf "$probe_root"' EXIT
-mkdir -p "$probe_root/AppleMusicReplica"
-rsync -a --include='*/' --include='*.swift' --exclude='*' AppleMusicReplica/ "$probe_root/AppleMusicReplica/" || exit 1
+mkdir -p "$probe_root/Backroom"
+rsync -a --include='*/' --include='*.swift' --exclude='*' Backroom/ "$probe_root/Backroom/" || exit 1
 
 probe_run() {
-  local script=$1 name=$2 body=$3 f="$probe_root/AppleMusicReplica/Views/$2"
+  local script=$1 name=$2 body=$3 f="$probe_root/Backroom/Views/$2"
   mkdir -p "${f:h}"
   rm -f "$probe_root/kept"
   [[ -f $f ]] && cp "$f" "$probe_root/kept"

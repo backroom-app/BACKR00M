@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 fail=0
 out=$tmpdir/saved-json-numbers-test
 if swiftc -swift-version 6 -o "$out" $app/Backend/Store/StableJSON.swift scripts/tests/saved-json-numbers/main.swift >$tmpdir/build.log 2>&1; then

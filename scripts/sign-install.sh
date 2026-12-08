@@ -6,8 +6,8 @@
 # profile + codesign) died when that cert expired 2026-11-11; see git history.
 set -euo pipefail
 [ -n "${AMR_PHONE_LOCKED:-}" ] || AMR_PHONE_LOCKED=1 exec /usr/bin/lockf -k -t 3600 /tmp/amr-phone.lockfile "$0" "$@"
-PROJ="$(cd "$(dirname "$0")/.." && pwd)/AppleMusicReplica.xcodeproj"
-SCHEME=AppleMusicReplica
+PROJ="$(cd "$(dirname "$0")/.." && pwd)/Backroom.xcodeproj"
+SCHEME=Backroom
 # Derived data lives OUTSIDE /tmp on purpose: /tmp is wiped on reboot, and
 # losing it turns every next build into a full 2-4 minute rebuild instead of a
 # ~10s incremental one.
@@ -51,7 +51,7 @@ if [ "${1:-}" != "--no-build" ]; then
     -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
     -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" ${SWIFT_OPT:+"$SWIFT_OPT"} build
 fi
-APP="$DD/Build/Products/${CONFIG}-iphoneos/AppleMusicReplica.app"
+APP="$DD/Build/Products/${CONFIG}-iphoneos/Backroom.app"
 
 # The bundle id we install is the one the build produced -- never a guess.
 BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")

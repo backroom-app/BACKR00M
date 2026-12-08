@@ -37,7 +37,7 @@ def load_receiver():
 
 
 receive = load_receiver()
-ASSETS = os.path.join(WORK, "AppleMusicReplica/Backroom.icon/Assets")
+ASSETS = os.path.join(WORK, "Backroom/Backroom.icon/Assets")
 TOKEN = getattr(receive, "TOKEN", "no token in receive.py")
 
 

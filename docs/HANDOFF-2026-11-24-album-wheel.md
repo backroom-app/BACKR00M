@@ -6,7 +6,7 @@ Hand-off for the next chat about the album page buttons.
 The album page's button row is a wheel of glass carts (local albums only, when they have the third button).
 - Cart 1: Shuffle / Play / Download-check (as before).
 - Cart 2: Artwork / Edit / Merge. Artwork opens the album tag editor with the photo picker already open; Edit opens the tag editor; Merge opens the merge sheet.
-- Code: `ActionWheel`, `WheelSlot`, `TiltedCapsule` at the bottom of `AppleMusicReplica/Views/AlbumActionRow.swift`; wired in `AlbumDetailView.pillsRow` via `AlbumEditCart`; `LocalAlbumView` passes the actions.
+- Code: `ActionWheel`, `WheelSlot`, `TiltedCapsule` at the bottom of `Backroom/Views/AlbumActionRow.swift`; wired in `AlbumDetailView.pillsRow` via `AlbumEditCart`; `LocalAlbumView` passes the actions.
 - Online albums and anything without a third button keep the old plain row.
 
 ## How it behaves (owner approved each of these)

@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 rows=$app/Views/QueueTab/QueueFileRows.swift
 library=$app/Backend/Library/MediaLibrary.swift
 fail=0

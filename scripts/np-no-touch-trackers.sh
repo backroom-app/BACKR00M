@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 hits=$(find "$root" -name '*.swift' -exec awk '
   FNR == 1 { armed = 0 }
   /simultaneousGesture\(/ { armed = 4 }

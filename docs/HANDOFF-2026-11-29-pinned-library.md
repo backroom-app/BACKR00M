@@ -54,19 +54,19 @@ None yet: nothing installed. Planned list: sections and sizes, See All for each,
 ## Repo state
 Uncommitted:
      M .tdd/red/1927decff3080c55eca6e2257b5c5827517db24fa7928d626adbebed7103dec4.txt
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Backend/Local/DuplicateLibrary.swift
-     M AppleMusicReplica/Backend/Search/CatalogIdentity.swift
-     M AppleMusicReplica/Backend/Search/PlaybackResolver.swift
-     M AppleMusicReplica/Views/AlbumActionMenu.swift
-     M AppleMusicReplica/Views/DuplicatesView.swift
-     M AppleMusicReplica/Views/LibraryAlbumOrdering.swift
-     M AppleMusicReplica/Views/LibraryListsView.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/OnlineArtistView.swift
-     M AppleMusicReplica/Views/PlaylistsView.swift
-     M AppleMusicReplica/Views/QueueFileRows.swift
-     M AppleMusicReplica/Views/UniversalButton.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Backend/Local/DuplicateLibrary.swift
+     M Backroom/Backend/Search/CatalogIdentity.swift
+     M Backroom/Backend/Search/PlaybackResolver.swift
+     M Backroom/Views/AlbumActionMenu.swift
+     M Backroom/Views/DuplicatesView.swift
+     M Backroom/Views/LibraryAlbumOrdering.swift
+     M Backroom/Views/LibraryListsView.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/OnlineArtistView.swift
+     M Backroom/Views/PlaylistsView.swift
+     M Backroom/Views/QueueFileRows.swift
+     M Backroom/Views/UniversalButton.swift
      M TODO.md
      M scripts/tests/catalog-identity/main.swift
      M scripts/tests/duplicate-library.test.sh

@@ -1,8 +1,8 @@
-# BACKD00R Privacy Policy
+# Backroom Privacy Policy
 
 Effective {{EFFECTIVE_DATE}}
 
-BACKD00R ("we") runs BACKD00R. Contact: support@joinbackroom.app.
+Backroom ("we") runs Backroom. Contact: support@joinbackroom.app.
 
 ## What we collect
 

@@ -1,6 +1,6 @@
 # Worker 19 — domain models (`MusicModels.swift`)
 
-**What this repo does:** a SwiftUI Apple Music replica. It scans a local music
+**What this repo does:** Backroom, a SwiftUI music player. It scans a local music
 folder into a JSON metadata database, searches Apple/Deezer/Audius/Spotify
 catalogs, plays local files and streamed previews through AVFoundation, resolves
 lyrics from several providers, and scrobbles to Last.fm. This slice is the shared
@@ -12,7 +12,7 @@ launch and written on every scan and tag edit.
 
 ## Must fix
 
-1. **A lyrics-schema change makes every saved lyric sheet unreadable** (`AppleMusicReplica/Backend/Models/MusicModels.swift:L245-L280`, decoded at `AppleMusicReplica/Backend/Lyrics/LyricsService.swift:L388-L395`)
+1. **A lyrics-schema change makes every saved lyric sheet unreadable** (`Backroom/Backend/Models/MusicModels.swift:L245-L280`, decoded at `Backroom/Backend/Lyrics/LyricsService.swift:L388-L395`)
    - **What this is:** `Lyrics`, `LyricLine` and `LyricWord` are saved as JSON
      sidecars under `Lyrics/*.json` and loaded with
      `JSONDecoder().decode(Lyrics.self, …)` inside a `try?`.
@@ -30,7 +30,7 @@ launch and written on every scan and tag edit.
    - **If we skip it:** every lyric sheet saved by an earlier build silently
      stops loading; the app re-fetches over the network or shows nothing.
 
-2. **`MediaItem.id` says "stable" but is the absolute file path** (`MusicModels.swift:L8-L11`, built at `AppleMusicReplica/Backend/Local/LibraryScanner.swift:L477`)
+2. **`MediaItem.id` says "stable" but is the absolute file path** (`MusicModels.swift:L8-L11`, built at `Backroom/Backend/Local/LibraryScanner.swift:L477`)
    - **What this is:** a local row's id is `local.<url.path>`, documented as
      "Stable identifier".
    - **Problem:** renaming a file, moving the library folder, or mounting the
@@ -49,7 +49,7 @@ launch and written on every scan and tag edit.
    - **Cross-slice:** the id is built in `LibraryScanner`, and the consumers are
      `FavoritesStore`, `PlaylistStore`, `PlayHistoryStore` and `TagOverride`.
 
-3. **One unreadable row empties the whole metadata database** (`MusicModels.swift:L91-L113`; `AppleMusicReplica/Backend/Local/DatabaseStore.swift:L447-L457`)
+3. **One unreadable row empties the whole metadata database** (`MusicModels.swift:L91-L113`; `Backroom/Backend/Local/DatabaseStore.swift:L447-L457`)
    - **What this is:** `DatabaseStore.loadEntries` decodes `[StoredEntry]`, and
      every `StoredEntry` contains a `MediaItem`.
    - **Problem:** `MediaItem.init(from:)` throws for a missing or wrong-typed
@@ -92,7 +92,7 @@ launch and written on every scan and tag edit.
      — tolerant of a missing key, strict about a wrong type, like the rest.
    - **If we skip it:** explicit tracks can show clean with no signal.
 
-6. **The Last.fm pending queue has the same schema trap** (`MusicModels.swift:L286-L294`; `AppleMusicReplica/Backend/LastFM/ScrobbleService.swift:L154-L164`)
+6. **The Last.fm pending queue has the same schema trap** (`MusicModels.swift:L286-L294`; `Backroom/Backend/LastFM/ScrobbleService.swift:L154-L164`)
    - **What this is:** `[ScrobbleItem]` is persisted to
      `Documents/Scrobble Queue.json` and decoded with `try?`.
    - **Problem:** synthesized `Codable` requires every non-optional key. Adding

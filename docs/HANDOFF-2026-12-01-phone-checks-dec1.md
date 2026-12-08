@@ -69,12 +69,12 @@ Owner wants each check worded as: where in the app → what you'll see (not code
 
 ## Dead ends
 - First "what to check" list was built from `git log --all`, which mixed in side-branch commits not on the phone; owner caught it. Use `git log create-backend` only.
-- `xcrun devicectl` tunnel to the phone failed all day ("tunnel connection failed", RemotePairingError 4), even after killing CoreDeviceService/remotepairingd. Install that worked: zip DerivedData/amr-build/.../AppleMusicReplica.app into Payload/ → `pymobiledevice3 apps install amr.ipa` (doesn't launch the app; owner opens it). Then write the commit to ~/.amr-last-install.
+- `xcrun devicectl` tunnel to the phone failed all day ("tunnel connection failed", RemotePairingError 4), even after killing CoreDeviceService/remotepairingd. Install that worked: zip DerivedData/amr-build/.../Backroom.app into Payload/ → `pymobiledevice3 apps install amr.ipa` (doesn't launch the app; owner opens it). Then write the commit to ~/.amr-last-install.
 - Helper cap is 4 at once (hook); helper model/effort must be set explicitly (haiku medium / sonnet high).
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
      M scripts/tests/page-dots.test.sh
     ?? .claude/skills/verify/evidence/
     ?? .gate-passed

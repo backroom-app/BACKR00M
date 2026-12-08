@@ -1,5 +1,5 @@
 #!/bin/zsh
-root=${${1:-${0:A:h}/../AppleMusicReplica}:A}
+root=${${1:-${0:A:h}/../Backroom}:A}
 [[ -d $root ]] || { print -r -- "artist-play-one-path: no folder $root"; exit 1 }
 files=(${(f)"$(find "$root" \( -name OnlineArtistView.swift -o -name ArtistCatalogView.swift -o -name LocalArtistCatalogView.swift \))"})
 (( $#files )) || { print -r -- "artist-play-one-path: no artist page files under $root"; exit 1 }

@@ -119,11 +119,11 @@ The order says what to look at first. It is not a severity.
 - **In plain words:** Debug builds sign in with a password that is fixed in the source code. When they make a new account, they make it on the production project with that same password. Anyone who can read the source could sign in to any such account that still exists and is confirmed.
 - **Boundary:** anyone with the source, its history or a Debug build, against the accounts that Debug builds made on the live project.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Create/CreateService.swift:189` (the live project's publishable key is at line 10).
-  2. `AppleMusicReplica/Views/Create/CreateView.swift:44`: the fixed password, inside `#if DEBUG` (lines 41-49). The test address is at line 43.
-  3. `AppleMusicReplica/Views/Create/CreateView.swift:215`
-  4. `AppleMusicReplica/Views/Create/CreateView.swift:225` (226)
-  5. Sink: `AppleMusicReplica/Backend/Create/CreateService.swift:212`: sign-up with that password (lines 9 and 214).
+  1. `Backroom/Backend/Create/CreateService.swift:189` (the live project's publishable key is at line 10).
+  2. `Backroom/Views/Create/CreateView.swift:44`: the fixed password, inside `#if DEBUG` (lines 41-49). The test address is at line 43.
+  3. `Backroom/Views/Create/CreateView.swift:215`
+  4. `Backroom/Views/Create/CreateView.swift:225` (226)
+  5. Sink: `Backroom/Backend/Create/CreateService.swift:212`: sign-up with that password (lines 9 and 214).
 - **Verified evidence:**
   - `CreateService.swift:9`.
   - `CreateView.swift:43`: the test address is `tester@backroom.test`. From `29dd6dd9` (Nov 10 2026) until `605e4291` (Nov 12) it was `tester@sideshow.test`.
@@ -147,9 +147,9 @@ The order says what to look at first. It is not a severity.
 - **In plain words:** With Confirm email off, anyone can sign up any email address with a password they choose, without proving they own the address. If the real owner of that address later signs in with an email code, the code may sign them into that same account. The person who registered it would still know the password and could still sign in.
 - **Boundary:** an anonymous caller with the publishable key, against a later user's Create and Social account.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Create/CreateService.swift:212`: sign-up with email and password (request built at 454; headers at 428-429).
+  1. `Backroom/Backend/Create/CreateService.swift:212`: sign-up with email and password (request built at 454; headers at 428-429).
   2. `CreateService.swift:214`
-  3. `AppleMusicReplica/Views/Create/CreateView.swift:217` (25, 33, 46)
+  3. `Backroom/Views/Create/CreateView.swift:217` (25, 33, 46)
   4. `CreateService.swift:139`: email code request that may create the user (141).
   5. `CreateService.swift:183`: the code check returns a session for the pre-registered user id. The link path in `handleCallback` (151-167) reaches the same result. Neither checks whether the account existed before the request.
   6. Sink: `CreateService.swift:303`: the session is saved.
@@ -176,11 +176,11 @@ The order says what to look at first. It is not a severity.
 - **In plain words:** The email sign-in link uses the implicit flow. When it is tapped, the access and refresh tokens are put into a `backroom://` address. iOS does not reserve custom schemes for one app, so another installed app that also claims `backroom` could receive those tokens.
 - **Boundary:** another app on the same phone, against the user's session tokens.
 - **Source trace:**
-  1. `AppleMusicReplica/Views/Create/CreateView.swift:217` (46)
-  2. `AppleMusicReplica/Backend/Create/CreateService.swift:139`: the code request (built at 425) sends no `code_challenge`.
-  3. `Info.plist:15`: the custom scheme. There are no associated domains, and `AppleMusicReplica.entitlements` holds only the MusicKit entitlement.
+  1. `Backroom/Views/Create/CreateView.swift:217` (46)
+  2. `Backroom/Backend/Create/CreateService.swift:139`: the code request (built at 425) sends no `code_challenge`.
+  3. `Info.plist:15`: the custom scheme. There are no associated domains, and `Backroom.entitlements` holds only the MusicKit entitlement.
   4. Sink: `CreateService.swift:158`: tokens are read from the link.
-- **Verified evidence:** `CreateService.swift:144`, `:156` (git grep finds no `code_challenge` or `code_verifier`), `:425`; `Info.plist:9`; `AppleMusicReplica.entitlements:5`; `README.md:150`; `CreateView.swift:40`; commit `baa05a11`; `AppleMusicReplicaTests/CreateServiceTests.swift:8`. The record names the full fix as code-only email, or PKCE plus a universal link.
+- **Verified evidence:** `CreateService.swift:144`, `:156` (git grep finds no `code_challenge` or `code_verifier`), `:425`; `Info.plist:9`; `Backroom.entitlements:5`; `README.md:150`; `CreateView.swift:40`; commit `baa05a11`; `BackroomTests/CreateServiceTests.swift:8`. The record names the full fix as code-only email, or PKCE plus a universal link.
 - **Exact blocker:** whether the live email templates contain `{{ .ConfirmationURL }}` (a link) at all; the redirect allowlist and Site URL (`baa05a11` set `sideshow://auth-callback`; `605e4291` renamed the scheme); how iOS chooses when two apps claim the same scheme.
 - **Bounded local next step:** the source checks are complete. Optional: an XCTest that builds `CreateService(keychainPrefix:)` with a test prefix and a request stub like the one in `HeldSignInRenewal`, and asserts that the code request sends `code_challenge` and `s256`. It fails at this commit.
 - **Owner-observed check:** read the email templates and the URL configuration (read-only). The two conditions are: a template sends a link, and the redirect is accepted (the allowlist matches `backroom://auth-callback`, or the Site URL is a `backroom://` address or has the host `auth-callback`). If either one does not hold, the record says the lead can be rejected. Only if both hold: on a test iPhone with a dummy account, install a throwaway app that declares the `backroom` scheme and logs the address it receives. Afterwards sign the dummy account out globally and delete the throwaway app and the account.
@@ -237,14 +237,14 @@ The order says what to look at first. It is not a severity.
 
 ### 7. Anyone can use up the sign-in email allowance
 
-- **Record:** `AppleMusicReplica/Backend/Create/CreateService.swift:sendCode+sendPasswordReset:anonymous-callers-drain-project-wide-auth-email-quota`
+- **Record:** `Backroom/Backend/Create/CreateService.swift:sendCode+sendPasswordReset:anonymous-callers-drain-project-wide-auth-email-quota`
 - **In plain words:** The email code request and the password reset request need only the publishable key, and the app sends no CAPTCHA token. If the email rate limit is one budget for the whole project, one person could keep it used up with about as many requests an hour as the limit, each to a different address of their own (far below any per-IP or per-address limit). Every user's sign-in codes and reset emails would then fail for as long as they keep sending. People who signed up by email code have no password, so after a sign-out or on a new phone they could not get back in meanwhile.
 - **Boundary:** an anonymous caller with the publishable key, against the project-wide email budget.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Create/CreateService.swift:139`: email code request that may create users.
+  1. `Backroom/Backend/Create/CreateService.swift:139`: email code request that may create users.
   2. `CreateService.swift:454`: no `captcha_token` anywhere.
   3. `CreateService.swift:222`: password reset (`recover`).
-  4. `AppleMusicReplica/Views/Create/CreateView.swift:217`
+  4. `Backroom/Views/Create/CreateView.swift:217`
   5. Sink: `CreateService.swift:83`: a 429 answer shows "Too many attempts. Try again in a few minutes."
 - **Verified evidence:** `CreateService.swift:10`; `CreateView.swift:33`, `:40` (a note says custom SMTP is needed) and `:194`; `TODO.md:114` and `:115` (Emailit); `docs/social-decisions.md:75`; `supabase/migrations/20261109120000_create_tab.sql:102` (each sign-up leaves rows behind). The built-in mailer allows about 2 emails an hour (commits `49def551`, `78452fc1`). Custom SMTP defaults to about 30 an hour. Some Auth versions skip this limit when autoconfirm is on.
 - **Exact blocker:** the live email rate limit and whether all callers share it; Confirm email and autoconfirm behaviour; which mailer is set, and its own caps or auto-reload; any CAPTCHA, Send Email hook or firewall rule; any per-IP limit.
@@ -257,12 +257,12 @@ The order says what to look at first. It is not a severity.
 
 ### 8. Six-digit email codes guessed from many IP addresses
 
-- **Record:** `AppleMusicReplica/Backend/Create/CreateService.swift:verify:six-digit-email-otp-guesses-bounded-only-per-ip`
+- **Record:** `Backroom/Backend/Create/CreateService.swift:verify:six-digit-email-otp-guesses-bounded-only-per-ip`
 - **In plain words:** Email codes are 6 digits. The repository shows no limit on wrong guesses per account, only a limit per IP address. Someone with many IP addresses could keep guessing while a code is valid and might sign in as that account.
 - **Boundary:** an anonymous caller with many IP addresses, against any account that signs in by email code.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Create/CreateService.swift:139`: a code is requested.
-  2. `AppleMusicReplica/Views/Create/CreateView.swift:269`: the field keeps 6 digits (sent at 271).
+  1. `Backroom/Backend/Create/CreateService.swift:139`: a code is requested.
+  2. `Backroom/Views/Create/CreateView.swift:269`: the field keeps 6 digits (sent at 271).
   3. `CreateService.swift:183`: the code check.
   4. Sink: `CreateService.swift:184`: tokens are returned.
 - **Verified evidence:** `CreateService.swift:79`, `:454` and `:10`; `CreateView.swift:217` and `:40`. There are 10^6 possible codes. If the hosted Auth keeps a code valid after wrong guesses for its whole lifetime (1 hour by default), the only bound is the per-IP "token verifications" limit (by default 30 per 5 minutes per IP) times the number of IP addresses. An even chance against one code then needs about 500,000 guesses (about 1,400 IP-hours). The local auth-js 2.65.0 error list has no "attempts used up" error (this is not proof). A new code replaces the old one. Custom SMTP is still pending.
@@ -278,7 +278,7 @@ The order says what to look at first. It is not a severity.
 - **In plain words:** Every free account gets 1 GB of storage. Making an account costs nothing and, with Confirm email off, needs no proof of an email address. So one person can make many accounts (sometimes called account minting) and multiply the free storage and every per-account limit.
 - **Boundary:** anyone who makes accounts, against the R2 storage bill and the per-account abuse limits.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Create/CreateService.swift:212`: sign-up (9-10, 213-217).
+  1. `Backroom/Backend/Create/CreateService.swift:212`: sign-up (9-10, 213-217).
   2. `supabase/migrations/20261109120000_create_tab.sql:102`: a profile is made for every new user.
   3. `supabase/functions/sign-upload/index.ts:18`
   4. `supabase/functions/sign-upload/index.ts:49`
@@ -303,7 +303,7 @@ The order says what to look at first. It is not a severity.
 - **In plain words:** sign-upload hands out a presigned PUT address that stays valid for 10 minutes. The track row can disappear sooner, or the whole account can be deleted, while the address still works. Audio uploaded then sits in R2 with no row pointing at it, so nothing tracks it, counts it or deletes it.
 - **Variants named in the record:**
   - 1a: the same address is used again within 10 minutes after a finished upload and an account deletion.
-  - 1b: sign-upload runs between delete-account's check and the user delete (no reuse needed). An honest multi-file upload (`AppleMusicReplica/Views/Create/CreateView.swift:590-606`) can hit this.
+  - 1b: sign-upload runs between delete-account's check and the user delete (no reuse needed). An honest multi-file upload (`Backroom/Views/Create/CreateView.swift:590-606`) can hit this.
   - 1c: a PUT is still streaming more than 30 minutes after signing.
   - 2: finish-upload discards a track that goes over quota, and the address is then used again.
 - **Boundary:** a signed-in account owner, against untracked R2 storage and the promise that deleting an account removes its audio.
@@ -355,10 +355,10 @@ The order says what to look at first. It is not a severity.
   2. `supabase/migrations/20261130120000_social_friends_listening.sql:7` (8)
   3. `supabase/migrations/20261130120000_social_friends_listening.sql:91` (74)
   4. `supabase/migrations/20261130120000_social_friends_listening.sql:83`
-  5. `AppleMusicReplica/Views/Social/SocialProfile.swift:180` (87, 89; Debug builds only)
-  6. `AppleMusicReplica/Backend/Create/SocialFriends.swift:97` (70, 89, 101)
-  7. Sink: `AppleMusicReplica/Backend/Create/CreateService.swift:464` (442)
-- **Verified evidence:** `supabase/migrations/20261130120000_social_friends_listening.sql:8`; `supabase/migrations/20261109120000_create_tab.sql:9` (`avatar_key`); `supabase/migrations/20261130120000_social_friends_listening.sql:74`; `supabase/tests/social_friends_listening.sql:147`; `AppleMusicReplica/Backend/Create/SocialFriends.swift:70` and `:4`; `AppleMusicReplica/Views/Social/SocialProfile.swift:150` (468) and `:422`; `AppleMusicReplica/Views/Library/HomePage.swift:5`; messages have size bounds (`supabase/migrations/20261130130000_social_messages_notifications.sql:8`, 8-11) that these columns lack. Local run `agents/vw2a-02/artifacts/profile_size_result.txt` lines 9, 12 and 13: about 3.2 MB of profile song and favorites was accepted and stored at 3,203,253 bytes; a 1 MiB `avatar_key` was accepted; a fifth favorite was refused; the other user's Find Friends response was 3,230,488 bytes. The hunter's larger run accepted 16 MB and returned a 9.4 MB response.
+  5. `Backroom/Views/Social/SocialProfile.swift:180` (87, 89; Debug builds only)
+  6. `Backroom/Backend/Create/SocialFriends.swift:97` (70, 89, 101)
+  7. Sink: `Backroom/Backend/Create/CreateService.swift:464` (442)
+- **Verified evidence:** `supabase/migrations/20261130120000_social_friends_listening.sql:8`; `supabase/migrations/20261109120000_create_tab.sql:9` (`avatar_key`); `supabase/migrations/20261130120000_social_friends_listening.sql:74`; `supabase/tests/social_friends_listening.sql:147`; `Backroom/Backend/Create/SocialFriends.swift:70` and `:4`; `Backroom/Views/Social/SocialProfile.swift:150` (468) and `:422`; `Backroom/Views/Library/HomePage.swift:5`; messages have size bounds (`supabase/migrations/20261130130000_social_messages_notifications.sql:8`, 8-11) that these columns lack. Local run `agents/vw2a-02/artifacts/profile_size_result.txt` lines 9, 12 and 13: about 3.2 MB of profile song and favorites was accepted and stored at 3,203,253 bytes; a 1 MiB `avatar_key` was accepted; a fifth favorite was refused; the other user's Find Friends response was 3,230,488 bytes. The hunter's larger run accepted 16 MB and returned a 9.4 MB response.
 - **Exact blocker:** the gateway's request body limit; timeouts and response size limits; the plan's disk and egress terms; client memory.
 - **Bounded local next step:** done. For the fix, the record's regression plan bounds `profile_song` to the shape the app writes (only a string title and artist of 1-300 characters each), applies the same rule to each favorite, limits `avatar_key` length, and extends `supabase/tests/social_friends_listening.sql` with cases that must be refused and a 300-character non-Latin title that must pass.
 - **Owner-observed check:** steps 1, 2, 5 and 6 on a staging or throwaway Supabase project with two throwaway accounts (never production users or the live project); steps 3 and 4 are read-only looks at the live project.
@@ -385,7 +385,7 @@ The order says what to look at first. It is not a severity.
   6. `supabase/migrations/20261124127000_drops_per_hour_and_track_fuse.sql:18`
   7. `supabase/migrations/20261112120000_no_client_deletes.sql:6`
   8. Sink: `supabase/migrations/20261109120000_create_tab.sql:26`
-- **Verified evidence:** `supabase/migrations/20261109120000_create_tab.sql:25` and `:30`; `supabase/migrations/20261124130000_uploaded_server_only.sql:1`; `supabase/functions/sign-upload/index.ts:25` and `:35`; `supabase/migrations/20261124131000_entitlements_and_storage_limit.sql:21`; `supabase/functions/finish-upload/index.ts:50`; `supabase/migrations/20261206220100_limits_use_server_time.sql:47`; `AppleMusicReplica/Backend/Create/CreateService.swift:381` (397-398: the app never writes the column); `supabase/functions/sign-play/index.ts:26`. Local runs on a throwaway Postgres 16 with all 23 migrations (dummy users, rolled back): `agents/vw3-01/artifacts/vw3_tracks_text_amplify_check.txt` lines 108 and 119 (one UPDATE over 40 own rows grew the table by 11,165,696 bytes and wrote 11 MB of WAL, the database's change log, while `user_bytes` stayed at 40); `agents/h3-db-tracks/artifacts/tracks_text_quota_check.txt` lines 128 and 141-157. `duration_s` is also unbounded. 1,000 rows of 1 MiB each come to about 1 GiB.
+- **Verified evidence:** `supabase/migrations/20261109120000_create_tab.sql:25` and `:30`; `supabase/migrations/20261124130000_uploaded_server_only.sql:1`; `supabase/functions/sign-upload/index.ts:25` and `:35`; `supabase/migrations/20261124131000_entitlements_and_storage_limit.sql:21`; `supabase/functions/finish-upload/index.ts:50`; `supabase/migrations/20261206220100_limits_use_server_time.sql:47`; `Backroom/Backend/Create/CreateService.swift:381` (397-398: the app never writes the column); `supabase/functions/sign-play/index.ts:26`. Local runs on a throwaway Postgres 16 with all 23 migrations (dummy users, rolled back): `agents/vw3-01/artifacts/vw3_tracks_text_amplify_check.txt` lines 108 and 119 (one UPDATE over 40 own rows grew the table by 11,165,696 bytes and wrote 11 MB of WAL, the database's change log, while `user_bytes` stayed at 40); `agents/h3-db-tracks/artifacts/tracks_text_quota_check.txt` lines 128 and 141-157. `duration_s` is also unbounded. 1,000 rows of 1 MiB each come to about 1 GiB.
 - **Exact blocker:** the live plan's disk limit and what happens when the disk is full.
 - **Bounded local next step:** done. The record's fix plan, kept as a regression case in `supabase/tests/create_tab.sql`: length and range checks on `artist_text` and `duration_s` (added NOT VALID, then existing rows trimmed, then validated), removing the authenticated UPDATE right on `artist_text`, a type and length check in sign-upload, and a per-owner total track cap under a lock.
 - **Owner-observed check** (read-only, in the live project's SQL editor and dashboard; nothing is written):
@@ -432,22 +432,22 @@ The order says what to look at first. It is not a severity.
 
 ### 15. A private upload's signed play address may land in the phone log as public
 
-- **Record:** `AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift:cacheAudio:public-error-description-carries-signed-stream-url`
+- **Record:** `Backroom/Backend/Playback/PlaybackCoordinator.swift:cacheAudio:public-error-description-carries-signed-stream-url`
 - **In plain words:** To play a private Create upload, the app gets a presigned address that works for one hour. If preloading that audio fails, the app writes the error to the unified log, marked public. If the error text includes the address, anyone given a log archive within that hour could play the private upload.
 - **Boundary:** anyone given the phone's log (a sysdiagnose, a paired Mac, a support bundle), against a private upload, for up to one hour.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift:332` (524)
-  2. `AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift:667`
-  3. `AppleMusicReplica/Backend/Playback/PlaybackCoordinator+StreamURL.swift:65`
-  4. `AppleMusicReplica/Backend/Create/CreateService.swift:412`
+  1. `Backroom/Backend/Playback/PlaybackCoordinator.swift:332` (524)
+  2. `Backroom/Backend/Playback/PlaybackCoordinator.swift:667`
+  3. `Backroom/Backend/Playback/PlaybackCoordinator+StreamURL.swift:65`
+  4. `Backroom/Backend/Create/CreateService.swift:412`
   5. `supabase/functions/sign-play/index.ts:37` (`supabase/functions/_shared/r2.ts:44`): the one-hour address.
-  6. `AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift:672` (`RangedDownload.swift:123`)
+  6. `Backroom/Backend/Playback/PlaybackCoordinator.swift:672` (`RangedDownload.swift:123`)
   7. `Packages/TrackerKit/Sources/TrackerKit/TrackDownloader.swift:70`
-  8. `AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift:691`
-  9. Sink: `AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift:694`: the error is logged as public (Logger subsystem `backroom`, category `Playback`, line 950).
+  8. `Backroom/Backend/Playback/PlaybackCoordinator.swift:691`
+  9. Sink: `Backroom/Backend/Playback/PlaybackCoordinator.swift:694`: the error is logged as public (Logger subsystem `backroom`, category `Playback`, line 950).
 - **Verified evidence:**
   - The same pattern is at `PlaybackCoordinator.swift:789`, `:200`, `:282` and `:961`; no address carrying a signature is visible at 200, 282 or 961.
-  - `AppleMusicReplica/Backend/Settings/ModSettings.swift:137` (a preload window of 5) and 139 (Wi-Fi only is off by default); `PlaybackCoordinator.swift:514`; `AppleMusicReplica/Backend/Playback/StreamAssetLoader.swift:29`.
+  - `Backroom/Backend/Settings/ModSettings.swift:137` (a preload window of 5) and 139 (Wi-Fi only is off by default); `PlaybackCoordinator.swift:514`; `Backroom/Backend/Playback/StreamAssetLoader.swift:29`.
   - `PlaybackCoordinator.swift:645`: up to three tries, 2 s and 4 s apart (resets at 119-120 and 155-156); up to three preloads at once (line 74).
   - The object key in the address contains the user id.
 - **Exact blocker:** whether `String(describing:)` of the error prints `NSErrorFailingURLStringKey` with the signature; whether the unified log keeps such a line and where it cuts long lines (the address is about 450 characters and appears twice); the AVFoundation variant at line 789; tokens in module addresses.
@@ -458,16 +458,16 @@ The order says what to look at first. It is not a severity.
 
 ### 16. Create lists kept in the shared web cache across sign-out
 
-- **Record:** `AppleMusicReplica/Backend/Create/CreateService.swift:call:shared-urlcache-holds-account-rest-lists-across-signout`
+- **Record:** `Backroom/Backend/Create/CreateService.swift:call:shared-urlcache-holds-account-rest-lists-across-signout`
 - **In plain words:** Create's list requests (and Social's, in Debug builds) go through the app's shared web cache (128 MB in memory, 512 MB on disk). Their addresses are the same for every account, and sign-out does not clear that cache. If the server's answers allow caching, the next account on the same phone could be shown the previous account's lists.
 - **Boundary:** account A against account B on a shared install.
 - **Source trace:**
-  1. `AppleMusicReplica/Views/Create/CreateView.swift:441`
-  2. `AppleMusicReplica/Backend/Create/CreateService.swift:328`
-  3. `AppleMusicReplica/Backend/Create/CreateService.swift:464` (headers at 428-429)
-  4. `AppleMusicReplica/App/BackroomApp.swift:30`: the shared cache, 128 MB memory and 512 MB disk.
-  5. `AppleMusicReplica/Backend/Create/CreateService.swift:227`: sign-out (clean-up at 234-266; forced sign-out at 319; account delete at 280-284), with no cache clear.
-  6. Sink: `AppleMusicReplica/Views/Create/CreateView.swift:486`: the list is shown.
+  1. `Backroom/Views/Create/CreateView.swift:441`
+  2. `Backroom/Backend/Create/CreateService.swift:328`
+  3. `Backroom/Backend/Create/CreateService.swift:464` (headers at 428-429)
+  4. `Backroom/App/BackroomApp.swift:30`: the shared cache, 128 MB memory and 512 MB disk.
+  5. `Backroom/Backend/Create/CreateService.swift:227`: sign-out (clean-up at 234-266; forced sign-out at 319; account delete at 280-284), with no cache clear.
+  6. Sink: `Backroom/Views/Create/CreateView.swift:486`: the list is shown.
 - **Verified evidence:** `CreateService.swift:363`: track lists are keyed by drop id (`CreateView.swift:576`). In Debug builds, friendships (530) and friends' listening (525, from `SocialFriends.swift:49`) take the same path and would get around `listening_friends` (migration lines 105-106). Other parts of the app already use sessions with no shared cache (`StreamAssetLoader.swift` 106-109, `ModuleEngine.swift` 50). Stock PostgREST adds no freshness lifetime. The cache file on disk (`Cache.db`) is a hardening matter only.
 - **Exact blocker:** the caching headers the live gateway sends; whether the iOS 26 network stack reuses a cached answer for a request that has an Authorization header.
 - **Bounded local next step:** a simulator XCTest that uses the same cache settings and a localhost stub that answers differently per bearer token. Call as A, then as B. The lead holds if B gets A's answer and the stub sees no second request.
@@ -477,21 +477,21 @@ The order says what to look at first. It is not a severity.
 
 ### 17. Module API keys saved in plain text in `settings.json`
 
-- **Record:** `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:setSettingValue:module-text-settings-plaintext-in-files-visible-settings-json`
+- **Record:** `Backroom/Backend/Modules/ModuleEngine.swift:setSettingValue:module-text-settings-plaintext-in-files-visible-settings-json`
 - **In plain words:** Text settings that a module asks for, such as an API key or token, are saved in plain text in `settings.json`. That file sits in the folder the Files app can see. Anyone given a copy of that folder could read the keys. The app's own App Store answers say module keys are in the Keychain.
 - **Boundary:** anyone who gets a copy of the folder (another app with a folder grant, someone it is shared or AirDropped to, a paired Mac, a backup), against module credentials.
 - **Source trace:**
-  1. `AppleMusicReplica/Views/Settings/ModulesView.swift:339` (343-345)
-  2. `AppleMusicReplica/Views/Settings/ModulesView.swift:327`
-  3. `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:591` (`5c8a5d9f` removed the Keychain path)
-  4. `AppleMusicReplica/Backend/Settings/FileDefaults.swift:23` (12)
-  5. `AppleMusicReplica/Backend/Store/SavedFile.swift:85`
-  6. `AppleMusicReplica/Backend/Store/SavedFile.swift:247`
-  7. Sink: `AppleMusicReplica/Backend/Store/AppDataRegistry.swift:135` (a backup copy at 79)
+  1. `Backroom/Views/Settings/ModulesView.swift:339` (343-345)
+  2. `Backroom/Views/Settings/ModulesView.swift:327`
+  3. `Backroom/Backend/Modules/ModuleEngine.swift:591` (`5c8a5d9f` removed the Keychain path)
+  4. `Backroom/Backend/Settings/FileDefaults.swift:23` (12)
+  5. `Backroom/Backend/Store/SavedFile.swift:85`
+  6. `Backroom/Backend/Store/SavedFile.swift:247`
+  7. Sink: `Backroom/Backend/Store/AppDataRegistry.swift:135` (a backup copy at 79)
 - **Verified evidence:**
   - `docs/APP-STORE-ANSWERS.md:59` says module keys are in the Keychain.
-  - Other secrets are sealed: `AppleMusicReplica/Backend/Search/SpotifySettings.swift:18`, `AppleMusicReplica/Backend/LastFM/LastFMSettings.swift:12` (`LastFMClient` 74), `AppleMusicReplica/Backend/Support/KeychainStore.swift:61` (36), `AppleMusicReplica/Backend/Store/CredentialsFile.swift:12`.
-  - `Info.plist:27` and 29 (the Documents folder is shared with Files); `AppleMusicReplica/Backend/Store/AppDataRegistry.swift:13`; `AppleMusicReplica/Backend/Library/LibraryScanner.swift:301`.
+  - Other secrets are sealed: `Backroom/Backend/Search/SpotifySettings.swift:18`, `Backroom/Backend/LastFM/LastFMSettings.swift:12` (`LastFMClient` 74), `Backroom/Backend/Support/KeychainStore.swift:61` (36), `Backroom/Backend/Store/CredentialsFile.swift:12`.
+  - `Info.plist:27` and 29 (the Documents folder is shared with Files); `Backroom/Backend/Store/AppDataRegistry.swift:13`; `Backroom/Backend/Library/LibraryScanner.swift:301`.
   - `ModuleEngine.swift:599` hands the value back to the module. `ModuleEngine.swift:130`: module AsyncStorage in UserDefaults is a hardening matter only.
 - **Exact blocker:** there are no module scripts in the repository, so which modules ask for keys is unknown; how iOS exposes the file in practice.
 - **Bounded local next step:** an XCTest with dummy values. Use a fixture module with an `apiKey` text setting and an `oldKey` debrid setting. Save `DUMMY-MODULE-KEY` and `DUMMY-OLD-KEY`, plus a temporary Spotify secret through `SpotifySettings`. Call `Work.io.flushBlocking()`. Read both copies of `settings.json` and `Credentials.json`, then clean up.
@@ -501,23 +501,23 @@ The order says what to look at first. It is not a severity.
 
 ### 18. Lock-screen lyrics decode covers at full pixel size
 
-- **Record:** `AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:coverFile+stillArtwork+coverImage:cover-decoded-at-native-pixel-size-no-byte-cap`
+- **Record:** `Backroom/Backend/Artwork/LyricVideoStore.swift:coverFile+stillArtwork+coverImage:cover-decoded-at-native-pixel-size-no-byte-cap`
 - **In plain words:** When Lockscreen lyrics is on, the app turns the song's cover into an image at its full pixel size. A small file can describe a huge image: a 16384 x 16384 PNG of about 1 MB (or about 32 KB in 1-bit gray) needs about 1 GiB of memory once decoded. Such a cover could push the app out of memory while playing.
-- **Gates:** the setting is off by default (`AppleMusicReplica/Backend/Settings/ModSettings.swift:129`), and the song needs synced lyrics.
+- **Gates:** the setting is off by default (`Backroom/Backend/Settings/ModSettings.swift:129`), and the song needs synced lyrics.
 - **Where the cover can come from:** an imported file's embedded art (`LibraryScanner.swift` 399, 451, 478-481; `ArtworkStore.swift` 97, 107) with LRC lyrics (`LyricsService.swift` 389-394), with no module needed; or a module (`LyricsService.swift` 435-453), whose JavaScript engine has no limits (`ModuleEngine.swift` 57-66). A module cover is saved through `OfflineDownloadManager.swift` 559-571.
 - **Boundary:** an imported file or a module, against the app's memory while playing.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:643`
-  2. `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:662`
-  3. `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:297`
-  4. `AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift:1311`
-  5. `AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:302` (319, 324)
-  6. `AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:271`: no size cap, no status check, 15 s timeout; the file is read whole at 267.
-  7. `AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:273`: a `UIImage(data:)` check; cached at 274.
-  8. `AppleMusicReplica/Backend/Artwork/LyricVideoStore.swift:327`: `CGImageSourceCreateImageAtIndex(src, 0, nil)`, with no size option.
-  9. `AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift:246`
-  10. Sink: `AppleMusicReplica/Backend/Artwork/LyricVideoRenderer.swift:351`: compose (bake at 463, `coverImage` at 700, `fetchedCover` at 223).
-- **Verified evidence:** `LyricVideoStore.swift:419` and `:261`; `AppleMusicReplica/Backend/Artwork/LyricClipRenderer.swift:177`; `LyricVideoRenderer.swift:700` and `:223` (216-218). A sibling path is bounded: `AppleMusicReplica/Backend/Playback/NowPlayingArtwork.swift:52` decodes at most 1200 pixels (`ImageStore` 287-294). Also `AppleMusicReplica/Backend/Playback/MusicBackend.swift:80` (88); `AppleMusicReplica/Backend/Library/LibraryScanner.swift:481`; `AppleMusicReplica/Backend/Lyrics/LyricsService.swift:390` and `:442`; `ModuleEngine.swift:58`; `AppleMusicReplica/Backend/Library/OfflineDownloadManager.swift:568`. Fixture sizes from `agents/vw5-01/artifacts/mkpng.py`: the RGBA PNG is 1,043,718 bytes and the 1-bit gray PNG 32,697 bytes; each decodes to 1,073,741,824 bytes.
+  1. `Backroom/Backend/Modules/ModuleEngine.swift:643`
+  2. `Backroom/Backend/Modules/ModuleEngine.swift:662`
+  3. `Backroom/Backend/Modules/ModuleRegistry.swift:297`
+  4. `Backroom/Backend/Playback/PlaybackCoordinator.swift:1311`
+  5. `Backroom/Backend/Artwork/LyricVideoStore.swift:302` (319, 324)
+  6. `Backroom/Backend/Artwork/LyricVideoStore.swift:271`: no size cap, no status check, 15 s timeout; the file is read whole at 267.
+  7. `Backroom/Backend/Artwork/LyricVideoStore.swift:273`: a `UIImage(data:)` check; cached at 274.
+  8. `Backroom/Backend/Artwork/LyricVideoStore.swift:327`: `CGImageSourceCreateImageAtIndex(src, 0, nil)`, with no size option.
+  9. `Backroom/Backend/Artwork/LyricVideoRenderer.swift:246`
+  10. Sink: `Backroom/Backend/Artwork/LyricVideoRenderer.swift:351`: compose (bake at 463, `coverImage` at 700, `fetchedCover` at 223).
+- **Verified evidence:** `LyricVideoStore.swift:419` and `:261`; `Backroom/Backend/Artwork/LyricClipRenderer.swift:177`; `LyricVideoRenderer.swift:700` and `:223` (216-218). A sibling path is bounded: `Backroom/Backend/Playback/NowPlayingArtwork.swift:52` decodes at most 1200 pixels (`ImageStore` 287-294). Also `Backroom/Backend/Playback/MusicBackend.swift:80` (88); `Backroom/Backend/Library/LibraryScanner.swift:481`; `Backroom/Backend/Lyrics/LyricsService.swift:390` and `:442`; `ModuleEngine.swift:58`; `Backroom/Backend/Library/OfflineDownloadManager.swift:568`. Fixture sizes from `agents/vw5-01/artifacts/mkpng.py`: the RGBA PNG is 1,043,718 bytes and the 1-bit gray PNG 32,697 bytes; each decodes to 1,073,741,824 bytes.
 - **Exact blocker:** whether ImageIO and CoreGraphics allocate a full-size buffer when drawing; the memory limit for two or three parallel decodes of about 1 GiB each in the background.
 - **Bounded local next step:** on a Mac or in the simulator, call `coverFile(trackID: "t", artURL: <rgba.png>, in: <mktemp -d folder>)`, then `frameImage`. Measure `phys_footprint`. Repeat with `UIImage(contentsOfFile:)`, and with the bounded `ImageStore.decode(maxPixel: 1200)` as a baseline. Repeat with the gray PNG. Expect about 1 GiB against a few MB.
 - **Owner-observed check:** on a throwaway install on a test iPhone, turn Lockscreen lyrics on. Import a test file with the RGBA PNG as its art and LRC lyrics. Play it and lock the phone. Watch the memory gauge and look for a `JetsamEvent` report in Analytics. Relaunch, then delete the test file.
@@ -526,25 +526,25 @@ The order says what to look at first. It is not a severity.
 
 ### 19. Cover downloads with no size limit, saved in Documents
 
-- **Record:** `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:fetchRemoteArtwork+storeSlotArtwork:uncapped-decoded-artwork-body-buffered-and-persisted`
+- **Record:** `Backroom/Backend/Artwork/ArtworkStore.swift:fetchRemoteArtwork+storeSlotArtwork:uncapped-decoded-artwork-body-buffered-and-persisted`
 - **In plain words:** Cover addresses from modules and from tracker sheets are downloaded whole into memory, with no size limit, and saved unchanged in the Documents folder. A cover server that sends a huge or highly compressed body could use up the app's memory or the phone's storage, and the file can stay after the song is removed.
 - **Boundary:** a module author or a tracker sheet editor, against the device's memory and storage.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:643` (`URL(string:)` at 662)
-  2. `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:297`
-  3. `AppleMusicReplica/Backend/Library/DatabaseStore.swift:533`
-  4. `AppleMusicReplica/Backend/Library/DatabaseStore.swift:575`: all cover downloads start at once.
-  5. `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:127`: three attempts.
-  6. `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:132`: any non-empty 2xx answer, or any non-HTTP answer, is kept.
-  7. Sink: `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:97` (`storeSlotArtwork`, saved as `Documents/Artwork/<Album> - Disc N - <hash>.<png|jpg>`).
+  1. `Backroom/Backend/Modules/ModuleEngine.swift:643` (`URL(string:)` at 662)
+  2. `Backroom/Backend/Modules/ModuleRegistry.swift:297`
+  3. `Backroom/Backend/Library/DatabaseStore.swift:533`
+  4. `Backroom/Backend/Library/DatabaseStore.swift:575`: all cover downloads start at once.
+  5. `Backroom/Backend/Artwork/ArtworkStore.swift:127`: three attempts.
+  6. `Backroom/Backend/Artwork/ArtworkStore.swift:132`: any non-empty 2xx answer, or any non-HTTP answer, is kept.
+  7. Sink: `Backroom/Backend/Artwork/ArtworkStore.swift:97` (`storeSlotArtwork`, saved as `Documents/Artwork/<Album> - Disc N - <hash>.<png|jpg>`).
 - **Verified evidence:**
   - `ArtworkStore.swift:139`: the file type is chosen from the PNG signature bytes only.
   - `ArtworkStore.swift:520` (519): files are kept while any row refers to them.
-  - `AppleMusicReplica/Backend/Library/DatabaseStore.swift:646`: deleting a row only filters it out. Files are cleaned only by a scan that sees changes (`LibraryScanner` 218-220), by Reload Library (`QueueFileRows` 153-154, then `regenerateDatabase` and `wipeExtractedFiles` at `DatabaseStore` 655-656), or by picking a disc cover (`ArtworkManagerView` 207, then `applyArtworkPass` 349-352, which does nothing while the Library is empty).
-  - `AppleMusicReplica/Backend/Library/OfflineDownloadManager.swift:562` (568-571, 591) fetches a cover per downloaded song; `OfflineDownloadManager.swift:554` excludes audio from backup but not covers.
-  - `AppleMusicReplica/Backend/Store/ImageStore.swift:305`; `ArtworkCache.swift` 89 (8 s idle timeout); `ArtworkView` 162-166 (4 retries); `LibraryHome.swift` 296.
-  - `ArtworkStore.swift:239`; `AppleMusicReplica/Backend/Library/LibraryScanner.swift:270`.
-  - `AppleMusicReplica/Backend/Tracker/TrackerRules.swift:25` (`ModuleRegistry` 206-219; `ArtistCatalogRegroup` 41; `ArtistCatalogView` 681 and 567): the tracker route.
+  - `Backroom/Backend/Library/DatabaseStore.swift:646`: deleting a row only filters it out. Files are cleaned only by a scan that sees changes (`LibraryScanner` 218-220), by Reload Library (`QueueFileRows` 153-154, then `regenerateDatabase` and `wipeExtractedFiles` at `DatabaseStore` 655-656), or by picking a disc cover (`ArtworkManagerView` 207, then `applyArtworkPass` 349-352, which does nothing while the Library is empty).
+  - `Backroom/Backend/Library/OfflineDownloadManager.swift:562` (568-571, 591) fetches a cover per downloaded song; `OfflineDownloadManager.swift:554` excludes audio from backup but not covers.
+  - `Backroom/Backend/Store/ImageStore.swift:305`; `ArtworkCache.swift` 89 (8 s idle timeout); `ArtworkView` 162-166 (4 retries); `LibraryHome.swift` 296.
+  - `ArtworkStore.swift:239`; `Backroom/Backend/Library/LibraryScanner.swift:270`.
+  - `Backroom/Backend/Tracker/TrackerRules.swift:25` (`ModuleRegistry` 206-219; `ArtistCatalogRegroup` 41; `ArtistCatalogView` 681 and 567): the tracker route.
   - For scale: a harmful module can already use up memory within one session through its own fetch. This path adds two things: the effect stays on disk and across launches after the module is removed, and tracker sheet data reaches the same place through a harmless tracker module.
   - If Foundation expands a compressed body (Content-Encoding gzip or br) before the app sees it, a small body becomes one roughly 1000 times larger, or more, in memory and on disk. A body over the memory limit would end the app before anything is stored, so the row keeps its remote address and the cover is fetched again at every launch.
 - **Exact blocker:** how Foundation expands a compressed body and whether it caps that; the per-app memory limit; whether the launch scan or a tile reaches the cover before the user can remove it.
@@ -560,19 +560,19 @@ The order says what to look at first. It is not a severity.
 
 ### 20. A Library scan waits on each remote cover
 
-- **Record:** `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:reconcileArtwork:synchronous-remote-artwork-fetch-per-row-every-scan`
+- **Record:** `Backroom/Backend/Artwork/ArtworkStore.swift:reconcileArtwork:synchronous-remote-artwork-fetch-per-row-every-scan`
 - **In plain words:** During a Library scan, the artwork pass downloads each module or tracker `https` cover one at a time and waits for each. A cover server that never answers, or answers very slowly, can hold the scan up. Whether this repeats after a relaunch depends on Foundation's timeout.
 - **Reviewer correction (part of the record):** a scan that finishes clears the remote address (`ArtworkStore.swift:281-288`; `LibraryScanner.swift` 212-219; `DatabaseStore.swift` 625-627). It repeats only if no scan ever finishes, which needs a server that trickles data, or enough rows times the timeout to outlast the session. It does not run on the main thread.
 - **Boundary:** a module author or tracker editor, against one user's device.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:643` (an album title is needed, 633; 662)
-  2. `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:297`
-  3. `AppleMusicReplica/Backend/Library/DatabaseStore.swift:528` (532-533; `ArtistCatalogView` 567)
-  4. `AppleMusicReplica/Backend/Library/DatabaseStore.swift:575`
-  5. `AppleMusicReplica/Views/Library/LibraryView.swift:338` (`MediaLibrary` 312, 317-331)
-  6. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:213` (the scan commits at 219)
-  7. Sink: `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:239`: a synchronous `Data(contentsOf:)`, one after another.
-- **Verified evidence:** `ArtworkStore.swift:53` and `:286`; `LibraryScanner.swift:214`, `:219` and `:270`; `DatabaseStore.swift:626`; `AppleMusicReplica/Backend/Library/MediaLibrary.swift:313`; `AppleMusicReplica/Backend/Library/ScanQueue.swift:5`; `ArtworkStore.swift:351` (holds the database write lock, `DatabaseStore` 240); `AppleMusicReplica/Backend/Artwork/ArtworkCache.swift:89`; `AppleMusicReplica/Backend/Tracker/TrackerRules.swift:25`.
+  1. `Backroom/Backend/Modules/ModuleEngine.swift:643` (an album title is needed, 633; 662)
+  2. `Backroom/Backend/Modules/ModuleRegistry.swift:297`
+  3. `Backroom/Backend/Library/DatabaseStore.swift:528` (532-533; `ArtistCatalogView` 567)
+  4. `Backroom/Backend/Library/DatabaseStore.swift:575`
+  5. `Backroom/Views/Library/LibraryView.swift:338` (`MediaLibrary` 312, 317-331)
+  6. `Backroom/Backend/Library/LibraryScanner.swift:213` (the scan commits at 219)
+  7. Sink: `Backroom/Backend/Artwork/ArtworkStore.swift:239`: a synchronous `Data(contentsOf:)`, one after another.
+- **Verified evidence:** `ArtworkStore.swift:53` and `:286`; `LibraryScanner.swift:214`, `:219` and `:270`; `DatabaseStore.swift:626`; `Backroom/Backend/Library/MediaLibrary.swift:313`; `Backroom/Backend/Library/ScanQueue.swift:5`; `ArtworkStore.swift:351` (holds the database write lock, `DatabaseStore` 240); `Backroom/Backend/Artwork/ArtworkCache.swift:89`; `Backroom/Backend/Tracker/TrackerRules.swift:25`.
 - **Exact blocker:** how iOS 26 Foundation handles a synchronous `Data(contentsOf:)` against a silent or trickling server: idle timeout, whether each byte resets it, any total deadline, and what happens when the app is suspended.
 - **Bounded local next step:** in the simulator with no outside network, run a loopback listener in mode A (silent) and mode B (one byte every 20 s), capped at 15 minutes. Seed `addToLibrary` with a `MediaItem` (id `module.test:1`, album `Album`, `artworkURL` pointing at the listener) and let the cover cache fail. Run `scanIncremental`. Check that it returns, that the cover is nil, and that a second scan makes no request. Try 20 rows to see how the wait multiplies.
 - **Owner-observed check:** on a test device with a fresh Debug install and an empty library, add a throwaway module with an album named "Probe" whose cover points at a LAN trickle server with a trusted certificate. Read the TouchLog lines `artwork reconcile N rows in Xms` and `library incremental scan finished` for modes A and B. Confirm the cover address is gone and no request is made on the second launch. Delete everything afterwards.
@@ -581,25 +581,25 @@ The order says what to look at first. It is not a severity.
 
 ### 21. The duplicate check decodes long files whole at every launch
 
-- **Record:** `AppleMusicReplica/Backend/Albums/SoundMatch.swift:load:uncapped-whole-file-pcm-decode-retried-after-failure`
+- **Record:** `Backroom/Backend/Albums/SoundMatch.swift:load:uncapped-whole-file-pcm-decode-retried-after-failure`
 - **In plain words:** At every launch, Release builds included, the duplicate check compares songs that share a title and artist by decoding both files into memory in full, with no limit. A failed check is not remembered, so it runs again at the next launch. One very long imported or module-downloaded file could get the app killed at every start.
 - **Boundary:** an imported file, a ZIP or a module download, against the user's device memory. Client-side, one user.
 - **Source trace:**
-  1. `AppleMusicReplica/App/BackroomApp.swift:206`: `.duplicateOffer()` on every launch, Release too.
-  2. `AppleMusicReplica/Views/QueueTab/DuplicatesView.swift:171`
-  3. `AppleMusicReplica/Backend/Duplicates/DuplicateLibrary.swift:67` (after 59-60)
-  4. `AppleMusicReplica/Backend/Library/MediaLibrary.swift:663`: pairs are keyed on title and artist only.
-  5. `AppleMusicReplica/Backend/Library/LibraryAlbumIndex.swift:86`
-  6. `AppleMusicReplica/Backend/Duplicates/DuplicateLibrary.swift:75`
-  7. `AppleMusicReplica/Backend/Albums/AlbumVersions.swift:118`: runs through `Work.background` (`Task.detached`, `Work.swift:57`); a nil result throws at 111 and the check returns false at 113.
-  8. `AppleMusicReplica/Backend/Store/Store.swift:229`: a result is kept only after success (223-224).
-  9. Sink: `AppleMusicReplica/Backend/Albums/SoundMatch.swift:272`: `left += l; right += r` (buffers at 13-23 and 276).
+  1. `Backroom/App/BackroomApp.swift:206`: `.duplicateOffer()` on every launch, Release too.
+  2. `Backroom/Views/QueueTab/DuplicatesView.swift:171`
+  3. `Backroom/Backend/Duplicates/DuplicateLibrary.swift:67` (after 59-60)
+  4. `Backroom/Backend/Library/MediaLibrary.swift:663`: pairs are keyed on title and artist only.
+  5. `Backroom/Backend/Library/LibraryAlbumIndex.swift:86`
+  6. `Backroom/Backend/Duplicates/DuplicateLibrary.swift:75`
+  7. `Backroom/Backend/Albums/AlbumVersions.swift:118`: runs through `Work.background` (`Task.detached`, `Work.swift:57`); a nil result throws at 111 and the check returns false at 113.
+  8. `Backroom/Backend/Store/Store.swift:229`: a result is kept only after success (223-224).
+  9. Sink: `Backroom/Backend/Albums/SoundMatch.swift:272`: `left += l; right += r` (buffers at 13-23 and 276).
 - **Verified evidence:**
   - `SoundMatch.swift:241`: audio is decoded to 22,050 Hz stereo 32-bit float, which is 176.4 KB per second of audio whatever the source format.
   - Peak memory is about 0.35 MB per second of the second file plus 0.18 MB per second of the first. Three hours need about 4 GB; 24 hours need over 15 GB.
   - Silent FLAC takes about 0.56 MB per hour (1.7 MB for 3 hours, 13 MB for 24 hours). An 8 kbps MP3 is about 86 MB per 24 hours. Both fit under the ZIP importer's 250 MB per-file cap.
   - `SoundMatch.swift:254` and `:15`; `AlbumVersions.swift:111`, `:25` (a 3 s length filter) and `:189` (Dictionary order changes per launch); `Store.swift:224`; `Work.swift:57`.
-  - `AppleMusicReplica/Views/Album/LocalAlbumView.swift:467`; `AppleMusicReplica/Backend/Library/LibraryScanner.swift:25` (formats; FLAC tags at 442-444); `AppleMusicReplica/Backend/Library/OfflineDownloadManager.swift:583`; `Info.plist:27`.
+  - `Backroom/Views/Album/LocalAlbumView.swift:467`; `Backroom/Backend/Library/LibraryScanner.swift:25` (formats; FLAC tags at 442-444); `Backroom/Backend/Library/OfflineDownloadManager.swift:583`; `Info.plist:27`.
 - **Exact blocker:** the iOS app cannot run on the audit machine, so the decode and memory growth were not observed. Whether AVAssetReader decodes a very long, low-bitrate file to the end, and whether jetsam ends the app before a result is saved; if the reader fails early, the check retries every launch but nothing is killed. Whether a shorter length written in the file's header matters (this affects only the regular/deluxe path).
 - **Bounded local next step:** on a Mac with Xcode, follow `docs/soundmatch-harness`. Compile `SoundMatch.swift` with a `main.swift` that runs `SoundMatch.load` and prints `mid.count`. Make silent FLAC files of 60, 120 and 240 s with ffmpeg's `anullsrc`. Run each under `/usr/bin/time -l` and expect at least 0.35 MB per audio second, growing in a straight line. Make no long file. Add a unit test with two temp files that are not audio: `SameRecording.check("t-a", urlA, "t-b", urlB)` returns false, `known(...)` is nil, and a second check goes through the loader again ("No result").
 - **Owner-observed check** (test phone, Debug build, Xcode memory gauge):
@@ -618,14 +618,14 @@ The order says what to look at first. It is not a severity.
 - **In plain words:** If an imported file reports a huge but finite length, the app converts it to a whole number for display. Swift stops the app when such a number is too big to convert. The Library and album pages could then crash at every launch.
 - **Boundary:** an imported file, against the app's stability.
 - **Source trace:**
-  1. `AppleMusicReplica/Views/Settings/BackendSettingsView.swift:104` (`MediaLibrary` 402)
-  2. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:610` (331)
-  3. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:382`
-  4. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:467` (219)
-  5. `AppleMusicReplica/Views/Library/LibraryHome.swift:79`
-  6. `AppleMusicReplica/Views/Library/LibraryHome.swift:351`
-  7. Sink: `AppleMusicReplica/Views/Shared/SongLength.swift:5`
-- **Verified evidence:** `SongLength.swift:5`; `LibraryScanner.swift:467`; `AppleMusicReplica/Backend/Models/Models.swift:83` (`AlbumDetailView` 432); `AppleMusicReplica/Views/Album/AlbumPresentation.swift:12` and `:192` (224); `AppleMusicReplica/Backend/LastFM/LastFMClient.swift:88`. `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:636` is a separate boundary. A media time value tops out near 2^63 (a value of at least 2^63 − 512 at timescale 1). The album footer, which adds lengths, overflows with two files from the same album of 2^62 or more each.
+  1. `Backroom/Views/Settings/BackendSettingsView.swift:104` (`MediaLibrary` 402)
+  2. `Backroom/Backend/Library/LibraryScanner.swift:610` (331)
+  3. `Backroom/Backend/Library/LibraryScanner.swift:382`
+  4. `Backroom/Backend/Library/LibraryScanner.swift:467` (219)
+  5. `Backroom/Views/Library/LibraryHome.swift:79`
+  6. `Backroom/Views/Library/LibraryHome.swift:351`
+  7. Sink: `Backroom/Views/Shared/SongLength.swift:5`
+- **Verified evidence:** `SongLength.swift:5`; `LibraryScanner.swift:467`; `Backroom/Backend/Models/Models.swift:83` (`AlbumDetailView` 432); `Backroom/Views/Album/AlbumPresentation.swift:12` and `:192` (224); `Backroom/Backend/LastFM/LastFMClient.swift:88`. `Backroom/Backend/Modules/ModuleEngine.swift:636` is a separate boundary. A media time value tops out near 2^63 (a value of at least 2^63 − 512 at timescale 1). The album footer, which adds lengths, overflows with two files from the same album of 2^62 or more each.
 - **Exact blocker:** whether `AVURLAsset` passes such a length through as finite; whether the crash comes back on relaunch.
 - **Bounded local next step:** make fixtures: `m4a-max` (version 1 boxes at timescale 1 with a length of `0x7FFFFFFFFFFFFE00`, plus an edit list), `m4a-half-a` and `m4a-half-b` (`0x4000000000000000`), and `caf-max` (rate 1.0, the same frame count). Check the lengths against the limits 9.223372036854775808e18 and 4.611686018427387904e18. Write tests that expect the crash.
 - **Owner-observed check:** in a throwaway library, import only the fixtures that proved finite and out of range, open the page, relaunch twice, and record whether and how the app recovers.
@@ -634,23 +634,23 @@ The order says what to look at first. It is not a severity.
 
 ### 23. The "feat." split regex backtracks on long tag text
 
-- **Record:** `AppleMusicReplica/Backend/Tracker/TrackerRules+Text.swift:splitTitleFeature:titleFeatureRegex-backtracking-on-unbounded-library-tag-strings`
+- **Record:** `Backroom/Backend/Tracker/TrackerRules+Text.swift:splitTitleFeature:titleFeatureRegex-backtracking-on-unbounded-library-tag-strings`
 - **In plain words:** The pattern that splits "feat." credits off a name can take a very long time on certain long inputs (a backtracking regex). One imported song's album-artist tag could stall every Library load.
-- **The pattern** (`AppleMusicReplica/Backend/Tracker/TrackerRules+Text.swift:11-13`): `\s*(?:[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]|\s(?:feat\.?|ft\.?|featuring)\s+(.+))\s*$`. The estimated cost is about n²/2 steps for "A", then n spaces, then "B", and about n³/6 for "A ft", then n spaces, then "x", a line break and "y" (about 4.5e9 at n = 3,000). Not measured.
+- **The pattern** (`Backroom/Backend/Tracker/TrackerRules+Text.swift:11-13`): `\s*(?:[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]|\s(?:feat\.?|ft\.?|featuring)\s+(.+))\s*$`. The estimated cost is about n²/2 steps for "A", then n spaces, then "B", and about n³/6 for "A ft", then n spaces, then "x", a line break and "y" (about 4.5e9 at n = 3,000). Not measured.
 - **Boundary:** text from an imported file, a module or a tracker, against Library load time.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:310` (319, 331)
-  2. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:446` (409-418)
-  3. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:466` (`DatabaseStore` 490)
-  4. `AppleMusicReplica/Backend/Library/MediaLibrary.swift:235` (159 / 157, 220, 129)
-  5. `AppleMusicReplica/Backend/Library/MediaLibrary.swift:388` (568, 596, 365)
-  6. `AppleMusicReplica/Backend/Library/MediaLibrary.swift:442` (425)
-  7. `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:190` (177-181, 187-189)
-  8. Sink: `AppleMusicReplica/Backend/Tracker/TrackerRules+Text.swift:63`
+  1. `Backroom/Backend/Library/LibraryScanner.swift:310` (319, 331)
+  2. `Backroom/Backend/Library/LibraryScanner.swift:446` (409-418)
+  3. `Backroom/Backend/Library/LibraryScanner.swift:466` (`DatabaseStore` 490)
+  4. `Backroom/Backend/Library/MediaLibrary.swift:235` (159 / 157, 220, 129)
+  5. `Backroom/Backend/Library/MediaLibrary.swift:388` (568, 596, 365)
+  6. `Backroom/Backend/Library/MediaLibrary.swift:442` (425)
+  7. `Backroom/Backend/Artwork/ArtworkStore.swift:190` (177-181, 187-189)
+  8. Sink: `Backroom/Backend/Tracker/TrackerRules+Text.swift:63`
 - **Verified evidence:**
-  - `TrackerRules+Text.swift:11`; `ArtworkStore.swift:187`; `LibraryScanner.swift:409`; `AppleMusicReplica/Backend/AudioFiles/FLACTags.swift:95` (tag blocks up to 16 MB; 29, 99); `AppleMusicReplica/Backend/Models/MusicModels.swift:120`; `MediaLibrary.swift:159` and `:129`.
+  - `TrackerRules+Text.swift:11`; `ArtworkStore.swift:187`; `LibraryScanner.swift:409`; `Backroom/Backend/AudioFiles/FLACTags.swift:95` (tag blocks up to 16 MB; 29, 99); `Backroom/Backend/Models/MusicModels.swift:120`; `MediaLibrary.swift:159` and `:129`.
   - Many features wait for the Library to be ready: `OfflineDownloadManager` 242, `LyricsService` 116 / `SearchView` 164, `setAsideOldAppCopies` 273 / `BackroomApp` 217, `AutoLibraryDownloader` 94, `PlaybackCoordinator` 312, `scheduleRepublish` 280, and `refresh` 310 / `LibraryView` 310.
-  - `AppleMusicReplica/Backend/Support/Work.swift:57`; `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:632`; `AppleMusicReplica/Views/Album/AlbumPresentation.swift:54`; `AppleMusicReplica/Backend/Library/OfflineDownloadManager.swift:262` (261); `AppleMusicReplica/Backend/Search/CatalogIdentity.swift:38`.
+  - `Backroom/Backend/Support/Work.swift:57`; `Backroom/Backend/Modules/ModuleEngine.swift:632`; `Backroom/Views/Album/AlbumPresentation.swift:54`; `Backroom/Backend/Library/OfflineDownloadManager.swift:262` (261); `Backroom/Backend/Search/CatalogIdentity.swift:38`.
   - Some of this runs on the main thread, through `RadioView` 56 / `ContentView` 154 and `LibraryView` 260 / `ContentView` 159.
 - **Exact blocker:** the real cost in Apple's regex engine (ICU) was not measured; whether AVFoundation opens such a FLAC (line 382); how long the phone stalls and whether the system watchdog ends the app.
 - **Bounded local next step:** a timed XCTest that fails after 10 s. Case (a): n = 10,000, 20,000 and 40,000. Case (b): n = 250, 500 and 1,000. Run `FLACTags.parse` on an in-memory buffer. Count how often the pattern runs per load (at least 3).
@@ -660,18 +660,18 @@ The order says what to look at first. It is not a severity.
 
 ### 24. A comma-heavy artist tag makes Library builds quadratic
 
-- **Record:** `AppleMusicReplica/Backend/Library/MediaLibrary.swift:ArtistCredits.primary:quadratic-prefix-join-over-unbounded-artist-credit`
+- **Record:** `Backroom/Backend/Library/MediaLibrary.swift:ArtistCredits.primary:quadratic-prefix-join-over-unbounded-artist-credit`
 - **In plain words:** To find the main artist, the app splits the artist tag at commas and joins growing prefixes of the parts. With thousands of comma parts, the work grows with the square of the count (quadratic). Every Library build and the Artists shelf do this work, part of it on the main thread, so the app can stall.
 - **Boundary:** an imported file, against Library load time and the user interface.
 - **Source trace:**
-  1. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:397` (417, 444, 446)
-  2. `AppleMusicReplica/Backend/Library/LibraryScanner.swift:464` (466)
-  3. `AppleMusicReplica/Backend/Library/MediaLibrary.swift:580` (on the main thread at 159; detached at 220)
-  4. `AppleMusicReplica/Views/Library/LibraryHome.swift:248`
-  5. `AppleMusicReplica/Views/Library/LibraryListsView.swift:42`
-  6. `AppleMusicReplica/Backend/Library/MediaLibrary.swift:84`
-  7. Sink: `AppleMusicReplica/Backend/Library/MediaLibrary.swift:60`
-- **Verified evidence:** `MediaLibrary.swift:56`, `:39`, `:61` (`TagFold.swift` 4-7), `:66` and `:159`; `AppleMusicReplica/Backend/Store/LibraryFirstScreen.swift:32`; `AppleMusicReplica/Backend/Artwork/ArtworkStore.swift:194` (called from `MediaLibrary.swift` 568, 596 and 388); `AppleMusicReplica/Views/Library/LibraryAlbumOrdering.swift:16`; `AppleMusicReplica/Views/Library/LibraryListsView.swift:265`; `AppleMusicReplica/Views/Library/LibraryHome.swift:83`; `AlbumDetailView` 822 and 776. A credit with 15,000 parts costs about 1e9 character operations per `primary` call; a 6 KB album-artist credit with 2,000 parts costs about 1.6e10 per `names` call.
+  1. `Backroom/Backend/Library/LibraryScanner.swift:397` (417, 444, 446)
+  2. `Backroom/Backend/Library/LibraryScanner.swift:464` (466)
+  3. `Backroom/Backend/Library/MediaLibrary.swift:580` (on the main thread at 159; detached at 220)
+  4. `Backroom/Views/Library/LibraryHome.swift:248`
+  5. `Backroom/Views/Library/LibraryListsView.swift:42`
+  6. `Backroom/Backend/Library/MediaLibrary.swift:84`
+  7. Sink: `Backroom/Backend/Library/MediaLibrary.swift:60`
+- **Verified evidence:** `MediaLibrary.swift:56`, `:39`, `:61` (`TagFold.swift` 4-7), `:66` and `:159`; `Backroom/Backend/Store/LibraryFirstScreen.swift:32`; `Backroom/Backend/Artwork/ArtworkStore.swift:194` (called from `MediaLibrary.swift` 568, 596 and 388); `Backroom/Views/Library/LibraryAlbumOrdering.swift:16`; `Backroom/Views/Library/LibraryListsView.swift:265`; `Backroom/Views/Library/LibraryHome.swift:83`; `AlbumDetailView` 822 and 776. A credit with 15,000 parts costs about 1e9 character operations per `primary` call; a 6 KB album-artist credit with 2,000 parts costs about 1.6e10 per `names` call.
 - **Exact blocker:** the real time was not measured; whether `AVMetadataItem` shortens long values (and how FLAC tags are handled); whether the system watchdog ends the app.
 - **Bounded local next step:** a throwaway XCTest. Time `primary` with 1,000, 2,000 and 4,000 parts (expect about 4x per doubling) and `names` with 250, 500 and 1,000 parts (expect about 8x). Time `group` and `fingerprint`. In the simulator, use three dummy files with 15,000 parts and read back their tag lengths.
 - **Owner-observed check:** on a test install, import a dummy FLAC or MP3 whose artist is `q, ` repeated 15,000 times. Read the TouchLog `library launch load ... off-main` line and use Instruments' Hangs tool. Import a second file with ARTIST `q` and ALBUMARTIST `q, ` repeated 2,000 times, then open See All. Look for a watchdog crash (code `0x8badf00d`). Delete the files afterwards.
@@ -762,4 +762,4 @@ These are not leads and not findings. They are smaller improvements the audit no
 - The run reviewed 53 units over 11 waves. Twelve coverage critics checked for gaps; the last two found none. Both skill validators passed. No unit was deferred.
 - Out of scope: live Supabase, Cloudflare and Stripe settings and state; the Apple Now Playing port in `Views/MCUI` and the Chroma port (except where a unit reached them); third-party module scripts (none are in the repository). Most blockers above sit in that live state.
 - Twenty notes left over from early waves became units or records. Those behind the leads here: pre-registration (lead 3), `social_private` (lead 11), `profile_song` (lead 12), `artist_text` (lead 13), the version-marker regex (lead 23), SoundMatch (lead 21), general artwork (lead 19) and log privacy (lead 15). The `deno.lock` note stayed a hardening note; the LyricsService regex note has no commit.
-- Four records were rejected and are not findings. Their fingerprints are listed only so it is clear those areas were covered: `supabase/functions/stripe-webhook/index.ts:anonymous-invocation-uncapped-body-read-and-hmac-before-sender-gate`; `AppleMusicReplica/Backend/Create/CreateService.swift:refresh:revoked-session-signout-keeps-create-copies`; `AppleMusicReplica/Views/Social/SocialProfile.swift:SocialListening.share:private-create-upload-titles-published-to-friends`; `supabase/functions/sign-play/index.ts:anonymous-invocations-no-gate-drain-project-function-quota`.
+- Four records were rejected and are not findings. Their fingerprints are listed only so it is clear those areas were covered: `supabase/functions/stripe-webhook/index.ts:anonymous-invocation-uncapped-body-read-and-hmac-before-sender-gate`; `Backroom/Backend/Create/CreateService.swift:refresh:revoked-session-signout-keeps-create-copies`; `Backroom/Views/Social/SocialProfile.swift:SocialListening.share:private-create-upload-titles-published-to-friends`; `supabase/functions/sign-play/index.ts:anonymous-invocations-no-gate-drain-project-function-quota`.

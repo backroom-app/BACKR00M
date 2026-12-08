@@ -50,20 +50,20 @@ Not yet given as a build check list (no build). Sent to ab-07 for the combined b
 ## Repo state
 Uncommitted:
      M .tdd/red/c1cbfc45a72ac412dcf1dd4df7eeb643c5515496de7b6ce96b9ed12f5ad12f7b.txt
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
-     M AppleMusicReplica/Backend/Lyrics/LyricsService.swift
-     M AppleMusicReplica/Backend/Modules/ModuleSearchFanout.swift
-     M AppleMusicReplica/Backend/Search/AlbumFactsStore.swift
-     M AppleMusicReplica/Backend/Search/AppleStoreLookup.swift
-     M AppleMusicReplica/Backend/Search/CatalogProviders.swift
-     M AppleMusicReplica/Backend/Search/SearchRepeat.swift
-     M AppleMusicReplica/Backend/Search/SearchService.swift
-     M AppleMusicReplica/Views/LocalAlbumView.swift
-     M AppleMusicReplica/Views/LyricsPane.swift
-     M AppleMusicReplica/Views/OnlineAlbumView.swift
-     M AppleMusicReplica/Views/SearchView.swift
-     M AppleMusicReplicaTests/SearchLogicTests.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom/Backend/Lyrics/LyricsService.swift
+     M Backroom/Backend/Modules/ModuleSearchFanout.swift
+     M Backroom/Backend/Search/AlbumFactsStore.swift
+     M Backroom/Backend/Search/AppleStoreLookup.swift
+     M Backroom/Backend/Search/CatalogProviders.swift
+     M Backroom/Backend/Search/SearchRepeat.swift
+     M Backroom/Backend/Search/SearchService.swift
+     M Backroom/Views/LocalAlbumView.swift
+     M Backroom/Views/LyricsPane.swift
+     M Backroom/Views/OnlineAlbumView.swift
+     M Backroom/Views/SearchView.swift
+     M BackroomTests/SearchLogicTests.swift
      M docs/HANDOFF-2026-11-30-album-bugs.md
      M gate.sh
      M scripts/hooks/after-install.py

@@ -2,7 +2,7 @@
 cd "${0:A:h}/.."
 mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 baseline=${ONE_KEYCHAIN_BASELINE:-scripts/one-keychain.baseline}
 current=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' ! -path '*/Views/Settings/Chroma/*' -exec awk '
   { s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s) }

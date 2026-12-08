@@ -2,7 +2,7 @@
 
 A short map of the main subsystems, written from the code on Nov 10 2026.
 `PROJECT.md` has the per-file inventory; `docs/DEBUG-HOOKS.md` has the launch
-hooks used to measure all of this. Paths are under `AppleMusicReplica/`.
+hooks used to measure all of this. Paths are under `Backroom/`.
 
 ## Shape of the app
 
@@ -49,7 +49,7 @@ One screen (or one shared piece) per file. `Views/`:
 | `Settings/DebugEraStaging.swift` | TEMP DEBUG era staging (an extension of the Settings view). Delete the file, its Section and its two `@State` flags together. |
 
 Rules that used to live on views and are now plain types under `Backend/`
-(the first three have tests in `AppleMusicReplicaTests/`):
+(the first three have tests in `BackroomTests/`):
 
 - `Backend/Tracker/TrackerRules.swift`: how a tracker row is read (recording
   and quality filters, title/artist/year/cover). Shared by the artist page and
@@ -174,7 +174,7 @@ One search:
 
 `AppleSearchSuggestions` supplies suggestions and album facts
 (`AlbumFactsStore` caches them). `LocalSearchIndex` covers the user's library.
-`AppleMusicReplicaTests/SearchLogicTests.swift` pins the merge key, variant
+`BackroomTests/SearchLogicTests.swift` pins the merge key, variant
 demotion and Library row order.
 
 ## Modules (JS engine)

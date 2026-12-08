@@ -5,7 +5,7 @@ dir=scripts/tests/no-public-personal-log
 lint() { swiftlint lint --quiet --no-cache --config .swiftlint.yml --only-rule no_public_personal_log "$@" 2>&1 | grep -c '(no_public_personal_log)' }
 fail=0
 backend=$tmpdir/app/Backend
-debug=$tmpdir/AppleMusicReplica/Debug
+debug=$tmpdir/Backroom/Debug
 mkdir -p $backend $debug
 cp $dir/bad/*.swift $dir/good/*.swift $backend/
 cp $dir/bad/PublicTitle.swift $debug/

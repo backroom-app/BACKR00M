@@ -68,7 +68,7 @@ What this repo does: An Apple Music–style iPhone app. It keeps a local library
     - **Fix:** Set the timestamp only when `responseContext.visitorData` was actually received; on failure leave it `0` so the next call retries.
     - **If we skip it:** One failed request degrades playback for 20 minutes.
 
-11. **No tests for the module host** (`AppleMusicReplicaTests/` has none for `Backend/Modules`)
+11. **No tests for the module host** (`BackroomTests/` has none for `Backend/Modules`)
     - **What this is:** `unwrapModuleScript`, the fetch/storage bridges, promise bridging and the timer bridge have no test.
     - **Problem:** A small change to the wrapper or the promise path breaks every installed module at launch, with no failing test to say so.
     - **Fix:** One test that installs a tiny script (`return { id: "t", searchTracks: () => Promise.resolve({ tracks: [] }) }`), calls `searchTracks`, and asserts it returns; a second asserts `setTimeout(fn, 50)` is not called immediately and `clearTimeout` stops it.

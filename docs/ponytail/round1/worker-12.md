@@ -2,7 +2,7 @@
 
 **Files read in full:** `SearchService.swift`, `SearchProvider.swift`, `PlaybackResolver.swift`, `SpotifyClient.swift`, `SpotifySettings.swift`.
 
-What this repo does: an iOS Apple Music replica. It searches Apple, Deezer, Audius and a bundled YouTube-backed module at once, merges their results into one catalog, and plays full-length audio by resolving catalog rows through the module. Search runs on every keystroke, one person per device, with several network providers on a short budget (the code cites roughly 20 iTunes requests per minute). There is no server and no account.
+What this repo does: Backroom, an iOS music player. It searches Apple, Deezer, Audius and a bundled YouTube-backed module at once, merges their results into one catalog, and plays full-length audio by resolving catalog rows through the module. Search runs on every keystroke, one person per device, with several network providers on a short budget (the code cites roughly 20 iTunes requests per minute). There is no server and no account.
 
 ## Must fix
 
@@ -32,7 +32,7 @@ What this repo does: an iOS Apple Music replica. It searches Apple, Deezer, Audi
    - **Fix:** Use `URLSession.bytes(for:)`, read the response headers, and drop the stream (cancels the transfer), or treat a 200 as audio with an unknown bitrate without reading the body.
    - **If we skip it:** A multi-second stall and a data charge on tap against such a server.
 
-5. **Search has no tests** (`AppleMusicReplicaTests/`)
+5. **Search has no tests** (`BackroomTests/`)
    - **What this is:** Other subsystems have tests (lyrics, Last.fm, scanning, Vitrine); merge, ranking and matching have none.
    - **Problem:** Finding 2 is a pure function returning the wrong answer, and one test would catch it. The same applies to rank order and album/track de-duplication.
    - **Fix:** Add a small test file covering: title-only candidate rejected, title+artist candidate accepted, and `SearchService.rank` putting a ranked row before an unranked one.

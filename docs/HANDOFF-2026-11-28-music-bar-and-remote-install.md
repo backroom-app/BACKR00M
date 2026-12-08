@@ -6,7 +6,7 @@ This chat is the main chat (owner, Nov 28 evening).
 1. Music bar no longer shrinks on scroll in Stats, Library and Settings (other tabs fine).
    Cause: those tabs keep neighbour pages built in a ZStack, so the tab has several scroll views and iOS tracks none.
    Fix written (committed with this handoff, NOT yet compiled or tried on the phone):
-   `tabBarFollowsShownPage(page)` in AppleMusicReplica/Views/SwipePager.swift picks the scroll view that covers the most screen and calls `setContentScrollView(_:for: .bottom)` on the owning controller and its navigation controller. Used by SwipePager and RadioView (Stats).
+   `tabBarFollowsShownPage(page)` in Backroom/Views/SwipePager.swift picks the scroll view that covers the most screen and calls `setContentScrollView(_:for: .bottom)` on the owning controller and its navigation controller. Used by SwipePager and RadioView (Stats).
    Typecheck passed (Nov 28, 8 pm). Next: build, owner checks the bar shrinks on Stats, Library, Settings. If it doesn't, check timing (tracker picks before pages move) or that the owner controller is the right one.
 2. Installing on the phone remotely (owner is away from the Mac, phone only on Tailscale; no cable, no same Wi-Fi):
    - The OTA link (ota/serve.py + tailscale serve, https://macbook-pro.tail03cfa5.ts.net/install.html) does NOT work: the app is signed with the owner's free personal team (profile TimeToLive 7, LocalProvision). iOS downloaded it but never installed it.

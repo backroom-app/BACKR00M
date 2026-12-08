@@ -5,7 +5,7 @@ Moves made Nov 30. Goal and rules: `docs/briefs/organize-folders.md`.
 ## Summary
 
 - 139 of the app's 317 Swift files move; 178 stay, plus one shader file moves with Now Playing. No file is renamed and no code changes.
-- All paths below are inside `AppleMusicReplica/` unless they start with `scripts/` or `docs/`.
+- All paths below are inside `Backroom/` unless they start with `scripts/` or `docs/`.
 - Counted at commit 870cc2d2 plus the files other chats had not committed yet. Files added later are placed when the move is made.
 
 ## What exists now
@@ -26,12 +26,12 @@ Moves made Nov 30. Goal and rules: `docs/briefs/organize-folders.md`.
 | Backend/Artwork, Create, LastFM, Lyrics, Models, Modules, Playback, Search, State, Store, Support, Tracker | 83 | one area each |
 | Resources, Assets.xcassets, Backroom.icon | 0 | shader data, pictures, app icon |
 
-Outside the app folder: AppleMusicReplicaTests (flat), MenuLabUITests, Packages, Stubs, scripts, docs, supabase, website.
+Outside the app folder: BackroomTests (flat), MenuLabUITests, Packages, Stubs, scripts, docs, supabase, website.
 
 ## New layout
 
 ```
-AppleMusicReplica/
+Backroom/
   App/  Debug/
   Views/    Library  Album  Artist  Trackers  NowPlaying  Lyrics  Search  Stats
             QueueTab  Create  Onboarding  Social  Settings  Shared

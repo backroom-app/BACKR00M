@@ -1,5 +1,5 @@
 #!/bin/zsh
-root=${${1:-${0:A:h}/../AppleMusicReplica}:A}
+root=${${1:-${0:A:h}/../Backroom}:A}
 [[ -d $root ]] || { print -r -- "artist-header-one-path: no folder $root"; exit 1 }
 bad=""
 for name in ArtistCatalogView.swift LocalArtistCatalogView.swift; do

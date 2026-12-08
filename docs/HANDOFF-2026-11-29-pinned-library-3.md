@@ -22,7 +22,7 @@ Pinned Library chat (brief docs/briefs/pinned-library.md; earlier handoffs docs/
 - Freeze on swiping Library pages: ab-17 says Social's pager hookup caused it, not the grid.
 
 ## Next
-1. NEW bug from 37: the app froze at 1:57am (build 1:39am, before Pinned Library) after turning the phone to landscape on Library and back. The main thread was stuck re-solving a list/collection layout (compositional layout loop, watchdog kill). Last log lines: Library album tiles appearing and disappearing. Hang report: .claude/skills/verify/evidence/night-0300/AppleMusicReplica-2026-11-29-015707.ips; log: night-0300/touch.log (session 06:39:24Z). Check whether the current Library page still does it. Likely suspects: FittedMarquee (measures its own width) in rows, SongPages' width from UIScreen.main.bounds (it changes on rotation), TileGrid.side from UIScreen.main.bounds. Read the .ips stack first. Red test if it's testable, then fix, and tell ab-17.
+1. NEW bug from 37: the app froze at 1:57am (build 1:39am, before Pinned Library) after turning the phone to landscape on Library and back. The main thread was stuck re-solving a list/collection layout (compositional layout loop, watchdog kill). Last log lines: Library album tiles appearing and disappearing. Hang report: .claude/skills/verify/evidence/night-0300/Backroom-2026-11-29-015707.ips; log: night-0300/touch.log (session 06:39:24Z). Check whether the current Library page still does it. Likely suspects: FittedMarquee (measures its own width) in rows, SongPages' width from UIScreen.main.bounds (it changes on rotation), TileGrid.side from UIScreen.main.bounds. Read the .ips stack first. Red test if it's testable, then fix, and tell ab-17.
 2. Wait for the Artist Photos chat (applemusicreplica-d8): it is moving SongLength into Views/SongLength.swift and switching AppleSeeAll / LibraryListsView / NowPlayingView, plus scripts/one-song-length.sh. Keep CLAUDE.md, gate.sh, LibraryHome, LibraryListsView, AppleSeeAll, NowPlayingView and its pbxproj lines out of your commits until d8 says it's done. d8 then swaps 4 artist circles to ArtistPhotoView (keep the marquee titles and the GridTile badge slot).
 3. After the install, the owner's phone answers come through ab-17. Fix what they report.
 4. tdd-check still flags 86d00330 (home-page-by-name, applemusicreplica-30's). Not ours.
@@ -39,21 +39,21 @@ Sent to ab-17 for the next build (not installed yet when this chat ended): 1) Li
 ## Repo state
 Uncommitted:
      M .claude/skills/verify/launch.sh
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/LaunchHooks.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     D AppleMusicReplica/Views/Social/SocialActivity.swift
-     D AppleMusicReplica/Views/Social/SocialCommunities.swift
-     D AppleMusicReplica/Views/Social/SocialInbox.swift
-     D AppleMusicReplica/Views/Social/SocialListeningNow.swift
-     M AppleMusicReplica/Views/Social/SocialSample.swift
-     M AppleMusicReplica/Views/Social/SocialView.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/LaunchHooks.swift
+     M Backroom/Views/LibraryView.swift
+     D Backroom/Views/Social/SocialActivity.swift
+     D Backroom/Views/Social/SocialCommunities.swift
+     D Backroom/Views/Social/SocialInbox.swift
+     D Backroom/Views/Social/SocialListeningNow.swift
+     M Backroom/Views/Social/SocialSample.swift
+     M Backroom/Views/Social/SocialView.swift
      M docs/DEBUG-HOOKS.md
      M scripts/tests/page-dots.test.sh
     ?? .claude/skills/verify/evidence/
     ?? .claude/worktrees/
     ?? .gate-passed
-    ?? AppleMusicReplica/Views/Social/SocialItemPage.swift
+    ?? Backroom/Views/Social/SocialItemPage.swift
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.swiftinterface
     ?? Stubs/_AppIntents_SwiftUI.framework/Modules/_AppIntents_SwiftUI.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface

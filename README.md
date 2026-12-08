@@ -1,8 +1,8 @@
-# BACKD00R, a dark music player for iPhone
+# Backroom, a dark music player for iPhone
 
-BACKD00R is a music player for iPhone that plays your own music files and plays songs from online sources through modules you add. Its screens follow the layout of Apple Music, and the app is always in dark mode. It is for people who collect music and want one dark place to play, find, download and track it.
+Backroom is a music player for iPhone that plays your own music files and plays songs from online sources through modules you add. Its screens follow the layout of Apple Music, and the app is always in dark mode. It is for people who collect music and want one dark place to play, find, download and track it.
 
-BACKD00R is a personal build that is not on the App Store yet. It needs iOS 26 or later. Some features need an account, a module or your own Last.fm or Spotify credentials, and each section below says which.
+Backroom is a personal build that is not on the App Store yet. It needs iOS 26 or later. Some features need an account, a module or your own Last.fm or Spotify credentials, and each section below says which.
 
 ## The five tabs and the player
 
@@ -140,7 +140,7 @@ Each result has a menu with Add to Playlist, Open in Apple Music and Share.
 
 ## Create tab: your own uploads
 
-Create is a private place for audio you upload. You need an account signed in with your email, and the account lives on BACKD00R's sign-in and upload service.
+Create is a private place for audio you upload. You need an account signed in with your email, and the account lives on Backroom's sign-in and upload service.
 
 ### Signing in
 
@@ -313,7 +313,7 @@ The privacy policy in the app says that your library, play history, playlists, s
 - The artist tracker archive, through a Trackers module.
 - Last.fm and Spotify, with the credentials you enter.
 - Genius meanings and lyrics, through a Lyrics module.
-- The BACKD00R sign-in and upload service, when you use Create.
+- The Backroom sign-in and upload service, when you use Create.
 - Any module address you add.
 
 ## Planned features
@@ -322,7 +322,7 @@ These features are planned and not in the app yet.
 
 - Sharing a private link to an upload, with a view for the people you share it with.
 - Report and block tools for listeners on Create.
-- Lyric meanings for every song through the BACKD00R server.
+- Lyric meanings for every song through the Backroom server.
 - Smarter downloads that skip short snippets and prefer the best take of a song.
 - Merging albums from the Library, so the merge tool moves out of the album menu.
 - Per-disc artwork in the album editor.
