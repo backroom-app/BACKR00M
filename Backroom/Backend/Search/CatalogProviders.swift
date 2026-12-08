@@ -135,6 +135,15 @@ struct ITunesProvider: SearchProvider {
         }
     }
 
+    static func song(id: String) async -> MediaItem? {
+        do {
+            return try await results(.lookup, ["id": id], what: "song link")
+                .compactMap { item(from: $0) }.first
+        } catch {
+            return nil
+        }
+    }
+
     func artistVideos(_ artistID: String) async throws -> [OnlineVideo] {
         try await Self.results(.lookup, ["id": artistID, "entity": "musicVideo", "limit": "10"], what: "artist videos")
             .compactMap { entry in

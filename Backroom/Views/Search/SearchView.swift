@@ -1139,7 +1139,8 @@ struct SearchView: View {
                     onAddToPlaylist: {},
                     addToLibrary: { DatabaseStore.addToLibrary([song]) },
                     downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
-                    shareItems: { ShareKit.items(for: song) }
+                    shareItems: { ShareKit.items(for: song) },
+                    shareSong: song
                 )
                 .frame(width: 32, height: 44)
             }
@@ -1331,7 +1332,7 @@ struct SearchView: View {
         .contentShape(Rectangle())
         .contextMenu {
             addToPlaylistButton([song])
-            Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
+            Button { ShareKit.song(song) } label: {
                 Label("Share…", icon: "square.and.arrow.up")
             }
         }
@@ -1379,7 +1380,7 @@ struct SearchView: View {
                     .contentShape(Rectangle())
                     .contextMenu {
                         addToPlaylistButton([song])
-                        Button { ShareKit.present([ShareText.card(song.title, song.artistName)]) } label: {
+                        Button { ShareKit.song(song) } label: {
                             Label("Share…", icon: "square.and.arrow.up")
                         }
                     }

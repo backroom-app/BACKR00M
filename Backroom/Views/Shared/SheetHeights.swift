@@ -25,6 +25,35 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
 }
 
 @MainActor
+enum FittedSheet {
+    static func present<Content: View>(_ make: (@escaping () -> Void) -> Content) {
+        guard let top = TopController.shown else { return }
+        let host = FittedSheetHost(rootView: AnyView(EmptyView()))
+        host.rootView = AnyView(make { [weak host] in host?.dismiss(animated: true) })
+        host.sizingOptions = .preferredContentSize
+        host.modalPresentationStyle = .pageSheet
+        if let sheet = host.sheetPresentationController {
+            sheet.prefersGrabberVisible = false
+            sheet.detents = [.custom(identifier: FittedSheetHost.fitted) { [weak host] context in
+                min(context.maximumDetentValue, max(1, host?.preferredContentSize.height ?? 0))
+            }]
+        }
+        top.present(host, animated: true)
+    }
+}
+
+final class FittedSheetHost: UIHostingController<AnyView> {
+    static let fitted = UISheetPresentationController.Detent.Identifier("fitted")
+
+    override var preferredContentSize: CGSize {
+        didSet {
+            guard oldValue.height != preferredContentSize.height, let sheet = sheetPresentationController else { return }
+            sheet.animateChanges { sheet.invalidateDetents() }
+        }
+    }
+}
+
+@MainActor
 enum Haptics {
     static func success() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
