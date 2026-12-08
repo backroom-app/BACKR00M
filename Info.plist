@@ -15,6 +15,8 @@
 			<array><string>backroom</string></array>
 		</dict>
 	</array>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Backroom listens to a song on your iPhone to find explicit words when you make a clean version. Nothing leaves your phone.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>BACKD00R needs access to your music library so you can search, play, and manage your music.</string>
 	<key>UIBackgroundModes</key>

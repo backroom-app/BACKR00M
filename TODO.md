@@ -65,11 +65,12 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Album page buttons fly from the wheel into the pill and "+" docks too (built Dec 8, written on Linux, flight unseen; owner to check, including a reversal mid-flight). Not built yet: the Settings card's storage line and profile picture (no quota read or profile pictures exist yet); Stats graph shows above the page's lists, not in place of them, and its hold card has no covers.
 
 ## Clean songs (Dec 8, branch claude/backroom-everyone-rated-songs-1txh49; docs/CLEAN-SONGS-SPEC.md)
-- [ ] Step 1 built (Dec 8, Debug builds only), written on Linux: the model and its test compile (`scripts/tests/clean-run.test.sh`), the SwiftUI parses but was not type-checked. Run `./gate.sh` on the Mac, fix compile errors, then `scripts/sign-install.sh`.
-- [ ] (?) Owner to check on phone: tap the [E] next to the title in Now Playing (an explicit song); a half sheet asks "Clean this song?"; Clean Song runs 5 steps, each with a ring, then a checkmark, joined by lines, ending "Found 7 explicit words" and "Saved [C]" with a success buzz; swiping down closes it. The steps are fake and the audio does not change (the sheet says so). Swipes that start on the title still skip songs; a tap on the [E] does not.
-- [ ] Next steps (spec build order): listening and finding words, vocal split and fade, saving with the [C] badge and switching back, shared clean maps.
-- [x] A copy that sounds the same but starts later: shift the fades by the measured offset (spot check still applies). Streaming-only songs download first, then clean (Claude's call, Dec 8; owner left both open).
-- [ ] Clean maps need a new Supabase table: tested locally first, applied to the live backend only with the owner's OK.
+- [ ] Compile on the Mac first: steps 1-5 were written on Linux. Only the Foundation parts were compiled and tested (`clean-run`, `clean-words`, `clean-print`); the Core ML, Accelerate, Speech and SwiftUI code was only parse-checked. Run `./gate.sh`, fix compile errors, then `scripts/sign-install.sh`.
+- [ ] (?) Owner to check on phone (Debug builds): tap the [E] in Now Playing (or ••• › Make Clean) on an explicit song; the steps run for real (download first for a streaming song); the song keeps playing from the same spot as the clean copy and the badge reads [C] in Now Playing, album rows and Library songs; explicit words are gone from the vocals while the beat keeps going; tapping [C] offers Play Explicit and Report Missed Word; "couldn't hear clearly" times jump to that spot; the Queue tab shows Clean versions with Delete Clean Versions. Also: does iOS ask for speech permission, and how long does a 3-minute song take (aim: under 15 s)?
+- [ ] Tune `CleanPrintCompare` limits on real songs: the same file must match, a remaster or radio edit must not.
+- [ ] (?) Migration 20261208120000 (clean_maps) was tested on a local database only. Apply to the live backend only with the owner's OK; until then shared maps quietly do nothing.
+- [ ] (?) The vocal split model (18 MB) is checked into git; move it to Git LFS or a download?
+- [ ] Not built yet: cleaning one copy doesn't clean its duplicates on the phone (`SameRecording`); cleaning in pieces ahead of playback if it is slow; [C] in Search and artist rows.
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
