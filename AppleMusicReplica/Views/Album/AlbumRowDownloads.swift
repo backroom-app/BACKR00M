@@ -73,6 +73,31 @@ struct AlbumDownloadHost: View {
     }
 }
 
+struct DockedDownloadButton: View {
+    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    let songs: [Song]
+    let phase: AlbumDownloadPhase?
+    let onSettled: () -> Void
+    let action: (AlbumDownloadPhase) -> Void
+
+    var body: some View {
+        let statuses = AlbumRowDownload.statuses(songs)
+        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
+        TopBarButton(systemName: Self.symbol(shown), label: "Download") { action(shown) }
+            .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
+                if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
+            }
+    }
+
+    private static func symbol(_ phase: AlbumDownloadPhase) -> String {
+        switch phase {
+        case .idle: DownloadMenuSymbol.name
+        case .estimating, .downloading: "stop.circle"
+        case .downloaded: "checkmark"
+        }
+    }
+}
+
 struct LazyMenuItems<Content: View>: View {
     let build: () -> Content
 
