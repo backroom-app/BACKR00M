@@ -59,3 +59,7 @@ Owner, Dec 8 (round 3 notes):
 - No room kept empty above the waveform: when no comment shows it reads as empty space (3A dropped).
 - The waveform is taller, and the comment pops up under it as an iMessage-style bubble (from 3B). The cover stays full size.
 - Which comments pop up (round 3 question 2) had no notes: the default stays 30+ likes when the song has any, otherwise every comment.
+
+Owner, Dec 8 (round 4 notes): the design is set.
+- The comment bubble is B: two lines (name and time, then the comment), "looks great". Padding gets tuned in the app.
+- Nothing goes into the app until the owner OKs building it.
