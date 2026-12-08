@@ -240,7 +240,7 @@ struct AppleBackdropView: UIViewRepresentable {
             }
         }
 
-        /// Pinch on the backdrop area drives the decoded pinch pass. (Apple's
+        /// Pinch on the backdrop area drives the decoded pinch pass. (The reference app's
         /// gesture lives app-side on the artwork; ours starts on the backdrop
         /// view itself — documented deviation, visual is verbatim.)
         func installPinchGesture(on view: MTKView) {

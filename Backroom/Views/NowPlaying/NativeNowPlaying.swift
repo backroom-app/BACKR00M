@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Apple's `NowPlayingViewModel.PlayerStyle`: the one Now Playing view draws the mini
+/// The reference app's `NowPlayingViewModel.PlayerStyle`: the one Now Playing view draws the mini
 /// layout or the full layout; flipping it inside the sheet spring is the open/close morph.
 enum NativePlayerStyle { case mini, fullScreen }
 
-/// Apple's `NowPlayingViewModel.Lifecycle.TransitionPhase` (raw values match MediaCoreUI).
+/// The reference app's `NowPlayingViewModel.Lifecycle.TransitionPhase` (raw values match MediaCoreUI).
 enum NativeTransitionPhase: Int {
     case expanding, expandingAfterCancelledDismissal, expanded, dismissingInteractively,
          collapsing, collapsed
@@ -15,7 +15,7 @@ enum NativeTransitionPhase: Int {
     var phase: NativeTransitionPhase = .collapsed
     /// Height of the accessory slot (the mini layout's height inside the one hosting view).
     var miniHeight: CGFloat = 48
-    /// Apple's BackdropConditionObserver: the backdrop runs only when expanded + full screen.
+    /// The reference app's BackdropConditionObserver: the backdrop runs only when expanded + full screen.
     var backdropRuns: Bool { style == .fullScreen && phase == .expanded }
 }
 
@@ -30,9 +30,9 @@ extension EnvironmentValues {
     @Entry var nativeMorph: NativeMorph? = nil
 }
 
-/// Step 1: the mini player as the tab bar's real bottom accessory (Apple: MediaCoreUI
+/// Step 1: the mini player as the tab bar's real bottom accessory (the reference app's MediaCoreUI
 /// `CollapsedTabAccessoryViewController` via `setBottomAccessory:animated:`). Layout follows
-/// Apple's `MiniPlayerContentView`: HStack { artwork, titles, trailing buttons }.
+/// the reference app's `MiniPlayerContentView`: HStack { artwork, titles, trailing buttons }.
 struct NativeMiniPlayer: View {
     @ObservedObject var player: PlaybackCoordinator
     var onExpand: () -> Void = {}
@@ -43,7 +43,7 @@ struct NativeMiniPlayer: View {
     // art 30pt r6 continuous, 8pt to the titles, title 13 semibold / subtitle 12 regular
     // secondary, one line each, buttons 44x44 with 0 spacing and 2pt trailing.
     static let artSide: CGFloat = 30
-    /// Apple's mini player transport symbols (MediaCoreUI 0x1ce03665c / 0x1ce036768):
+    /// The reference app's mini player transport symbols (MediaCoreUI 0x1ce03665c / 0x1ce036768):
     /// .system(size: 19, weight: .bold) below a 56pt-tall mini player (26 / 14 above).
     static let buttonFont = Font.system(size: 19, weight: .bold)
 
@@ -91,7 +91,7 @@ struct NativeMiniPlayer: View {
         .padding(.leading, 16)
         .contentShape(Rectangle())
         .onTapGesture { onExpand() }
-        // Apple's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.
+        // The reference app's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.
         .simultaneousGesture(DragGesture(minimumDistance: 50).onEnded { v in
             if v.translation.height < 0 { onExpand() }
         })
@@ -125,7 +125,7 @@ struct NowPlayingScreen: View {
     let isOpen: Bool
     let skipGate: LNPopupSkipGate
     let onDismiss: () -> Void
-    /// Native sheet only: Apple's one-view structure (mini layout + full layout + one art).
+    /// Native sheet only: the reference app's one-view structure (mini layout + full layout + one art).
     var morphState: NativeMorphState? = nil
     var onExpand: () -> Void = {}
     @Namespace private var namespace
@@ -149,7 +149,7 @@ struct NowPlayingScreen: View {
                         .opacity(morphState.style == .mini ? 1 : 0)
                         .allowsHitTesting(morphState.phase == .collapsed)
                 }
-                // Apple (MediaCoreUI 0x1cdedd86c): Color.clear.overlay(alignment: .top){...}
+                // The reference app (MediaCoreUI 0x1cdedd86c): Color.clear.overlay(alignment: .top){...}
                 // .ignoresSafeArea(.all) - the mini layout sits at the sheet's TOP edge, not 47pt
                 // below it under the full-screen safe area.
                 .ignoresSafeArea()
@@ -234,7 +234,7 @@ struct NowPlayingScreen: View {
     }
 }
 
-/// Apple's `NowPlayingViewController.AnimationController` is a `_UISheetAnimationController`
+/// The reference app's `NowPlayingViewController.AnimationController` is a `_UISheetAnimationController`
 /// subclass that sets `sourceFrame` (mini player frame, window space) and `isReversed`.
 /// UIKit then animates the sheet's frame sourceFrame <-> full on its sheet spring.
 /// Step 3 adds the override (interruptibleAnimator + addNoninteractiveAnimations).
@@ -242,10 +242,10 @@ final class NowPlayingAnimationController: _UISheetAnimationController {
     var morph: NativeMorphState?
     private var addedMorph = false
 
-    /// Apple (MediaCoreUI 0x1ce1bbc4c): super, then a non-interactive block that flips
+    /// The reference app (MediaCoreUI 0x1ce1bbc4c): super, then a non-interactive block that flips
     /// playerStyle inside withTransaction(sheet spring) (0x1ce1bc3c4 -> 0x1ce1b9f0c).
     override func interruptibleAnimator(using ctx: UIViewControllerContextTransitioning) -> UIViewImplicitlyAnimating {
-        // Apple's order (MediaCoreUI 0x1ce1bbc78 then 0x1ce1bbc84): add the non-interactive block
+        // The reference app's order (MediaCoreUI 0x1ce1bbc78 then 0x1ce1bbc84): add the non-interactive block
         // FIRST, then call super - super schedules the non-interactive animations it already has.
         if !addedMorph, let morph {
             addedMorph = true
@@ -286,7 +286,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
                                        UISheetPresentationControllerDelegate {
     static let shared = NativeNowPlayingPresenter()
 
-    /// The accessory slot (Apple: CollapsedTabAccessoryViewController) and the ONE hosting
+    /// The accessory slot (the reference app's CollapsedTabAccessoryViewController) and the ONE hosting
     /// controller that moves between it and the sheet.
     private weak var slot: UIViewController?
     private var host: UIHostingController<NowPlayingScreen>?
@@ -353,7 +353,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
 
         morph.style = .mini
         morph.phase = .expanding
-        // Apple's ExpandedViewController: a container whose view holds the companion glass at
+        // The reference app's ExpandedViewController: a container whose view holds the companion glass at
         // index 0; the hosting controller is moved in ABOVE it by the sheet animator.
         let container = UIViewController()
         container.view.backgroundColor = .clear
@@ -364,11 +364,11 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
             sheet._setWantsFullScreen(true)
             sheet._setAllowsInteractiveDismiss(whenFullScreen: false)   // on after landing
             sheet._setShouldDismiss(whenTappedOutside: true)
-            // Apple: 0.5 * WindowProperties.miniPlayerContainerSize.height (a capsule).
+            // The reference app: 0.5 * WindowProperties.miniPlayerContainerSize.height (a capsule).
             let h = miniPlayerFrame.isNull ? 0 : miniPlayerFrame.height
             sheet._setCornerRadius(forPresentationAndDismissal: h * 0.5)
         }
-        // Apple's sheet surface for the open (MediaCoreUI 0x1ce1b6a6c, mode 0): sheet
+        // The reference app's sheet surface for the open (MediaCoreUI 0x1ce1b6a6c, mode 0): sheet
         // backgrounds clear, and a companion view at index 0 with flexible glass that
         // resizes with the presented view, so the glass itself grows from the mini player.
         container.sheetPresentationController?._setLargeBackground(UIColor.clear)
@@ -498,7 +498,7 @@ final class NativeNowPlayingPresenter: NSObject, UIViewControllerTransitioningDe
 }
 
 /// The tab accessory's content: the slot the ONE Now Playing hosting controller lives in while
-/// collapsed (Apple: CollapsedTabAccessoryViewController). Its window frame is the sourceFrame.
+/// collapsed (the reference app's CollapsedTabAccessoryViewController). Its window frame is the sourceFrame.
 struct MiniPlayerSlot: UIViewControllerRepresentable {
     let player: PlaybackCoordinator
     let skipGate: LNPopupSkipGate

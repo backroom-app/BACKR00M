@@ -4,10 +4,10 @@ import SwiftUI
 ///
 /// The same page an album gets: `AlbumDetailView` through
 /// `AlbumPresentation.makePlaylistAlbum`, with the playlist's **curator** where
-/// an album's artist goes — which is exactly Apple's own playlist screen (art
+/// an album's artist goes — which is exactly the reference app's own playlist screen (art
 /// header, track list, play, shuffle). Two things are deliberately *not* album
 /// semantics, and `makePlaylistAlbum` is where they are enforced: rows are
-/// numbered by their position, and the order stays Apple's own. A playlist is a
+/// numbered by their position, and the order stays the store page's own. A playlist is a
 /// sequence — sorting it by disc/track number would reorder it into whatever
 /// pressings the lookup happens to report, which is not the list anyone made.
 ///
@@ -38,7 +38,7 @@ struct OnlinePlaylistView: View {
                     // The curator line. The row's own subtitle already
                     // carries it for search rows ("Playlist · Apple Music
                     // Hits"), but the page's `subtitleLinks` is the same
-                    // string without Apple's kind prefix.
+                    // string without the catalog's kind prefix.
                     curator: page?.curator ?? playlist.curator ?? "Apple Music",
                     artworkURL: page?.artworkURL ?? playlist.artworkURL
                         ?? tracks.first?.artworkURL,
@@ -87,7 +87,7 @@ struct OnlinePlaylistView: View {
             }
         }
         // No title in the toolbar: the album name is already the header, and
-        // a second copy in the bar is not what Apple Music shows. The
+        // a second copy in the bar is not what the reference app shows. The
         // inline mode stays, so the back chevron keeps its bar.
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -112,7 +112,7 @@ struct OnlinePlaylistView: View {
             isLoading = false
             return
         }
-        // Apple's order, exactly as scraped: `rows(for:)` keeps the ids in the
+        // The store page's order, exactly as scraped: `rows(for:)` keeps the ids in the
         // order given, and the ids are the track list.
         tracks = await ApplePlaylistStore.shared.tracks(for: fetched)
         if tracks.isEmpty {
@@ -130,7 +130,7 @@ struct OnlinePlaylistView: View {
         Task { try? await MusicBackend.shared.player.play(tracks[index], queue: tracks) }
     }
 
-    /// The playlist's own Apple URL when we have it, else the Apple URL for its
+    /// The playlist's own store-page URL when we have it, else the store-page URL for its
     /// store id — both beat a text card for a vendor list we did not make.
     /// `any Sendable` for the same reason `OnlineAlbumView` uses it: the share
     /// sheet is handed either shape.

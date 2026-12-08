@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - Favorites (favorited SONGS — the star is per-track, like Apple Music)
+// MARK: - Favorites (favorited SONGS — the star is per-track, like the reference app)
 
 /// The Favorites screen IS the full album-detail view, built from the
 /// favorited songs: album-style header (Favorites/Mixed, first cover), play +

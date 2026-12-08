@@ -1,7 +1,7 @@
 #include <metal_stdlib>
 using namespace metal;
 
-// Apple Music's animated backdrop engine — TWO metallibs decoded from the real
+// The reference app's animated backdrop engine — TWO metallibs decoded from the real
 // iOS 26.1 23B85 (iPhone14,5) rootfs at reverse/Music.app:
 //   ShaderFallbackKit  (63KB) — rotation_vertex/fragment 3-layer fallback. We shipped this as
 //                              "the engine"; it IS the engine only when GPU falls back. AIR in re/metallib-disasm.txt.
@@ -37,7 +37,7 @@ using namespace metal;
 //   pan_fragment    — vertical drift. OLD COPY ONLY: absent from MediaCoreUI entirely.
 //   blended_fragment— linear crossfade old->new backdrop on track change.
 //
-// Apple rotates model geometry (3 quads + view matrix); here each layer is a
+// The reference engine rotates model geometry (3 quads + view matrix); here each layer is a
 // fullscreen quad and the rotation happens in UV space around center, which is
 // sampling-equivalent for an abstract blur field. Zoom factors guarantee the
 // rotated sample window never leaves the texture (>= sqrt(2) coverage).
@@ -123,7 +123,7 @@ static inline float3 backdropScrims(float3 c, float2 uv, constant BackdropUnifor
 // difference between the live backdrop's single adaptive colour and plain
 // "blurred album art", and it cannot be reached from the pass-1 maths alone.
 //
-// NOT DECODED, and must not be cited as Apple's: the numeric luminance-curve
+// NOT DECODED, and must not be cited as the reference app's: the numeric luminance-curve
 // table (what CIColorCurves would carry as `curvesData`). `treatmentCurve`
 // therefore selects only the curve's *shape*, and the shape below is a plain
 // smoothstep -- not an extracted or fitted curve.
@@ -162,7 +162,7 @@ static inline float3 backdropTreatment(float3 c, constant BackdropUniforms &u) {
     float amount = saturate(u.treatmentIntensity);
     if (amount <= 0.001) { return c; }
     // The IR fptrunc's the parameter to half before building the matrix, so the whole
-    // stage runs at half precision, exactly as Apple's does.
+    // stage runs at half precision, exactly as the original does.
     half u0 = half(saturate(u.treatmentVibrancy));
     half3 ch = half3(c);
     half3 grey = half3(half(dot(float3(ch), float3(0.2126, 0.7152, 0.0722))));
@@ -177,7 +177,7 @@ static inline float3 backdropTreatment(float3 c, constant BackdropUniforms &u) {
     // scalar. The fixed pair shipped as (0.25, 1.0) and it is a grey-maker, not a
     // flattener: a per-channel clamp lifts every channel independently, so any pixel
     // with all three channels below 0.25 becomes exactly (0.25, 0.25, 0.25) — neutral
-    // grey. On dark artwork (Apple's own field has black in it) that is the whole
+    // grey. On dark artwork (the reference app's own field has black in it) that is the whole
     // backdrop, which is the grey that kept coming back.
     //
     // Scaling the whole colour instead keeps the hue: mean*(1-r) .. mean*(1+r) is the
@@ -186,7 +186,7 @@ static inline float3 backdropTreatment(float3 c, constant BackdropUniforms &u) {
     // returns chroma 0.00 where this returns 0.36.
     //
     // The endpoints of the OLD pair are ROUND 30 retractions (they came from a bezier's
-    // control points), so nothing of Apple's is being discarded here. `treatmentMapRange`
+    // control points), so no reference value is being discarded here. `treatmentMapRange`
     // is the only knob, and the artwork mean is measured, not assumed.
     half3 mean = half3(saturate(u.artworkMean.rgb));
     half3 r    = half3(half(saturate(u.treatmentMapRange)));
@@ -205,7 +205,7 @@ static inline float3 backdropTreatment(float3 c, constant BackdropUniforms &u) {
 //     bool useLUT
 // and uses air.sample_texture_3d -> air.convert.f.v3f32.f.v3f16 -> air.mix.v3f16.
 // The cube is the 32x1024 "BackdropLUT" asset from MediaCoreUI.framework/Assets.car.
-// Apple's loader FUN_1c5ada50c asserts CGImageGetWidth==0x20 / GetHeight==0x400 and
+// MediaCoreUI's loader FUN_1c5ada50c asserts CGImageGetWidth==0x20 / GetHeight==0x400 and
 // uploads it as 32 chunks of 4096 bytes at bytesPerRow 0x80 (= 32 px * 4), i.e. a
 // 32x32x32 rgba8 cube; FUN_1c5addb3c builds the texture.
 // Flattening: image column = red, image row = blue*32 + green, so the texture3d
@@ -378,7 +378,7 @@ vertex VertOut backdropVert(uint vid [[vertex_id]]) {
 //   i.e. it whitens during a pinch — it has no part in the steady-state wash.
 static inline float3 backdropWash(float3 cIn, float layerIndex, float satIn,
                                   float bass, float black) {
-    // Apple's fragment runs in half: sample v4f16, mix/contrast in half, and
+    // The original fragment runs in half: sample v4f16, mix/contrast in half, and
     // each scalar is fptrunc'd to half before use (scrim, gain, saturation).
     half3 c = half3(cIn);
     c = mix(c, half3(0.0h), half3(half(saturate(black + layerIndex * 0.0075))));
@@ -393,7 +393,7 @@ static inline float3 backdropWash(float3 cIn, float layerIndex, float satIn,
 
 // MARK: - Pass 1: the rotation stage AS REAL GEOMETRY (ROUND 26)
 //
-// This replaces UV-space sampling with the program shape Apple actually runs: ONE
+// This replaces UV-space sampling with the program shape the reference app actually runs: ONE
 // unit quad, drawn THREE TIMES (instanced), each instance transformed by its own
 // model matrix, OPAQUE and DEPTH ORDERED. It is the single largest structural gap we
 // had -- the old path kept one full-screen quad and rotated the *sample coordinate*,
@@ -468,7 +468,7 @@ struct LayerOut {
 //
 // The aspect pre-scale / post-divide that used to be here is also gone. Rotating
 // (a*x, y) and then dividing x by a is not a rotation: it is a shear, so the artwork
-// was being squashed as it turned. Apple's rotations sit OUTSIDE the projection (they
+// was being squashed as it turned. The original rotations sit OUTSIDE the projection (they
 // rotate rows 0-1 of a matrix that already produces clip coords), i.e. a plain rotation
 // in clip space — which is what this now is.
 //
@@ -544,7 +544,7 @@ fragment float4 backdropFragment(VertOut in [[stage_in]],
 // The lobed mask is time-animated but pinch-independent (all shape constants are
 // compile-time); pinchMix drives the Swift-side renderer blending, not the mask.
 
-/// Exact transcription of Apple's private mask() — polynomial smooth-min union of
+/// Exact transcription of the original shader's private mask() — polynomial smooth-min union of
 /// the base circle with 6 wavy lobes, then smoothstep(0.001, 0.6).
 static float backdropPinchMask(float2 p, float time, float aspect) {
     const float N      = 6.0;    // iterations
@@ -565,7 +565,7 @@ static float backdropPinchMask(float2 p, float time, float aspect) {
     const float edge0  = 0.001;
     const float edge1  = 0.6;
 
-    // Apple passes (width, height) and does p * (w,h) — componentwise scale
+    // The original shader passes (width, height) and does p * (w,h) — componentwise scale
     // by the pixel dims, then / 0.5. Equivalent here with uv (0..1): scale by
     // (aspect, 1) exactly matches p*(w,h)/w² normalization.
     float2 pn = float2(p.x * aspect, p.y) / scale;
@@ -608,7 +608,7 @@ static float backdropPinchMask(float2 p, float time, float aspect) {
 // copy means mask 0 yields the base blur (never a sharp backdrop) and mask 1
 // yields the extra radius, which is what a variable-radius effect on an
 // already-blurred backdrop looks like.
-// The mask is Apple's own 196x241 asset (BackdropBlurMask.swift); alpha is the
+// The mask is MediaCoreUI's own 196x241 asset (BackdropBlurMask.swift); alpha is the
 // blur amount, 0 at the top of the image rising to 255 by y ~= 165/241.
 struct MaskedBlurParams { float invert; float mixScale; };
 

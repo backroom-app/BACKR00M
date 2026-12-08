@@ -55,7 +55,7 @@ struct ChoreographedBackdrop: View {
             // and then held 0 — it read as "the blur never fades, it just
             // leaves".
             // TEST 1f: blur opacity = open progress. The framework portal also fades the
-            // content in with progress, so the visible fill is ~u^2 — fitted to Apple's
+            // content in with progress, so the visible fill is ~u^2 — fitted to the reference
             // recording (fill/final 0.13 @u.34, 0.22 @u.46, 0.40 @u.67; NP-OPEN-HANDOFF §8).
             // TEST 1j: the fade moved into LNPopup's animator (content portal alpha = u^2 keyframes);
             // driving it from SwiftUI lagged the fast open and showed extra black.

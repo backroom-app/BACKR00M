@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// Sections with no data source stay out via gates (Artist Playlists, Appears
 /// On, More to Hear, footer/About) rather than rendering dead UI. Essential
-/// Albums is editorial on Apple — approximated here as the two oldest
+/// Albums is editorial on the store page — approximated here as the two oldest
 /// full-lengths, clearly marked. EPs whose iTunes type is Album stay in
 /// Albums; only explicit Singles split out.
 struct OnlineArtistView: View {
@@ -82,7 +82,7 @@ struct OnlineArtistView: View {
     private var fullLengths: [OnlineAlbum] { albums.filter { !isSingle($0) } }
     private var singlesEPs: [OnlineAlbum] { albums.filter(isSingle) }
 
-    /// Essential is Apple's own shelf now — never the old oldest-two
+    /// Essential is the store page's own shelf now — never the old oldest-two
     /// heuristic, which put the wrong records on Uzi. Hidden when the page
     /// fetch misses rather than showing invented picks.
     private var essentialCards: [ApplePageCard] { pageCards("Essential Albums") }
@@ -166,8 +166,8 @@ struct OnlineArtistView: View {
 
     /// The header picture, from the **site's own** artist background when the
     /// scrape landed: the payload's `colorBackdropArtwork` — literally the asset
-    /// Apple paints an artist page's header with (2400×2400 measured on Playboi
-    /// Carti, filled to 1200 here) — else Apple's og:image crop, else the
+    /// the store paints an artist page's header with (2400×2400 measured on Playboi
+    /// Carti, filled to 1200 here) — else the store page's og:image crop, else the
     /// catalog thumb.
     private var headerArtworkURL: URL? {
         page?.backdropURL ?? bannerURL ?? artist.artworkURL
@@ -203,7 +203,7 @@ struct OnlineArtistView: View {
                 // not a feature you can switch off, so the only condition
                 // left is whether we HAVE a logo file.
                 if let logoImage {
-                    // The artist's own lettering (same asset Apple Music
+                    // The artist's own lettering (same asset the reference app
                     // shows). Cap the visual width at the trace text slot so
                     // a wide wordmark never collides with the play FAB; the
                     // lettering itself keeps its true aspect. Crossfades in —
@@ -384,7 +384,7 @@ struct OnlineArtistView: View {
 
     // MARK: Essential Albums
 
-    /// Apple's own Essential shelf, giant 322 cards, title with inline E.
+    /// The store page's own Essential shelf, giant 322 cards, title with inline E.
     /// Settles on one album per release — never parked between two.
     private var essentialSection: some View {
         Group {
@@ -465,7 +465,7 @@ struct OnlineArtistView: View {
     }
 
     /// Generic page-shelf rail (Artist Playlists styled like Albums, Appears
-    /// On, More To Hear): album-ID cards open in-app, the rest open Apple.
+    /// On, More To Hear): album-ID cards open in-app, the rest open the store page.
     private func pageRailSection(title: String, cards: [ApplePageCard]) -> some View {
         Group {
             if !cards.isEmpty {
@@ -486,7 +486,7 @@ struct OnlineArtistView: View {
     }
 
     /// One album/playlist/appears card: in-app album when the URL carries an
-    /// album store ID, plain Apple link otherwise.
+    /// album store ID, plain store-page link otherwise.
     @ViewBuilder
     private func pageAlbumCell(_ card: ApplePageCard, art: CGFloat, titleSize: CGFloat) -> some View {
         let artView = VStack(alignment: .leading, spacing: titleSize > 13 ? 6 : 4) {
@@ -558,7 +558,7 @@ struct OnlineArtistView: View {
     // MARK: Music Videos
 
     /// Page video shelf first (true titles/art, `?/music-video/` links that
-    /// open Apple — video playback is out of scope), iTunes lookup behind.
+    /// open the store page — video playback is out of scope), iTunes lookup behind.
     /// One of only two chevron'd sections. Settles on the closest card.
     private var videosSection: some View {
         Group {
@@ -629,9 +629,9 @@ struct OnlineArtistView: View {
             }
         }
         .contentShape(Rectangle())
-        // Playable now: Apple's lookup hands out the whole video (see
+        // Playable now: the iTunes lookup hands out the whole video (see
         // `MusicVideoPlayer`), so the thumb plays it in the app's own player
-        // instead of leaving for Apple Music. A card without an id still can't
+        // instead of leaving for the store page. A card without an id still can't
         // be resolved, so it keeps the link.
         if let id = card.storeID {
             Button { Task { await MusicVideoPlayer.play(id: id) } } label: { art }

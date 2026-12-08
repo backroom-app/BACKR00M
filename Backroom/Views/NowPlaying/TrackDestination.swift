@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Where the artist menu goes: the library page when the library has it, else Apple's page,
+/// Where the artist menu goes: the library page when the library has it, else the store page,
 /// found exactly through the song's store id (search plays).
 enum TrackDestination: Identifiable, Hashable {
     case localAlbum(LocalAlbum)

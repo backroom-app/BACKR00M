@@ -17,13 +17,13 @@ enum AlbumPresentation {
             discNumber: (track.discNumber ?? 0) > 0 ? track.discNumber : nil,
             // Unnumbered = the FILE carries no track-number tag. Only local
             // files have real tags, so catalog rows keep their positional
-            // fallback number (catalog albums are numbered, per Apple).
+            // fallback number (catalog albums are numbered, per the catalog API).
             unnumbered: track.source.isLocalFile && track.trackNumber == nil,
             // The row's own cover (nil for catalog rows). Only used for
             // per-disc section thumbnails — rows never draw it.
             artworkURL: track.artworkURL,
             isExplicit: track.isExplicit,
-            // Apple's feature rule: the subtitle names the track's artists
+            // The reference app's feature rule: the subtitle names the track's artists
             // only when they differ from the album's (a bare album-artist
             // track shows no subtitle at all). Nil albumArtists (playlists)
             // always shows the track artist.
@@ -146,8 +146,8 @@ enum AlbumPresentation {
     /// album. The album-detail UI is otherwise identical.
     ///
     /// `curator` is the line the album screen puts an artist in. A playlist the
-    /// owner made is "By You"; one scraped from Apple names its curator ("Apple
-    /// Music Hits"), which is the same thing Apple's own playlist header shows.
+    /// owner made is "By You"; one scraped from the store page names its curator ("Apple
+    /// Music Hits"), which is the same thing the reference app's own playlist header shows.
     static func makePlaylistAlbum(name: String,
                                   curator: String = "By You",
                                   artworkURL: URL?,
@@ -183,8 +183,8 @@ enum AlbumPresentation {
         )
     }
 
-    /// "Genre · Year" for the header subtitle slot (Apple's album subtitle):
-    /// the files' tags, else `fallback` (Apple's catalog). Nil when there is
+    /// "Genre · Year" for the header subtitle slot (the reference app's album subtitle):
+    /// the files' tags, else `fallback` (the iTunes catalog). Nil when there is
     /// nothing to show. Audio quality is scanned separately (AlbumQuality).
     private static func genreLine(tracks: [MediaItem], fallback: String?) -> String? {
         let genre = tracks.compactMap(\.genre).first { !$0.isEmpty }
@@ -199,7 +199,7 @@ enum AlbumPresentation {
         return "\(songCount) \(label), \(minutes) minutes"
     }
 
-    /// Apple Music's album subtitle is "Genre · Year" — a U+00B7 MIDDLE DOT,
+    /// The reference app's album subtitle is "Genre · Year" — a U+00B7 MIDDLE DOT,
     /// not a bullet. The album screen is traced against exactly that string
     /// (its ink is 322px at 11pt semibold, 311px at medium) so the separator
     /// and the trailing year are load-bearing, not cosmetic.
@@ -207,7 +207,7 @@ enum AlbumPresentation {
     /// Both halves come from the files' own tags. A library whose files carry
     /// neither falls back to the song-count/minutes line rather than showing a
     /// dangling separator, and a lone genre or year renders on its own —
-    /// Apple's own treatment when only one is tagged.
+    /// the reference app's own treatment when only one is tagged.
     private static func albumMetadata(tracks: [MediaItem],
                                       placeholderCount: Int? = nil) -> String {
         let genre = tracks.compactMap(\.genre).first { !$0.isEmpty }

@@ -2,7 +2,7 @@ import Foundation
 import Metal
 import simd
 
-// MARK: - Panache DIRECT (ROUND 40): run Apple's own compiled shaders.
+// MARK: - Panache DIRECT (ROUND 40): run the original compiled shaders.
 //
 // Instead of transcribing Panache's math into our shaders (two transcription
 // bugs already shipped: the inverted topFade, the corner-hue split), we load
@@ -10,9 +10,9 @@ import simd
 // from reverse/Music.app (sha dd065034…) — with `makeLibrary(data:)` and bind
 // `gs4_vertex` / `gs4_fragment` unmodified. `gs4_fragment` is a pure
 // pass-through into the fully-inlined `gridSphere4` composite (waveGradient →
-// heroSphere → background → orbs), so EVERYTHING the shader does is Apple's
+// heroSphere → background → orbs), so EVERYTHING the shader does is the Music binary's
 // own GPU code. The only thing we own is the 688-byte `FullSphereUniforms`
-// buffer, whose field names and byte offsets come from Apple's own reflection
+// buffer, whose field names and byte offsets come from the original metallib's own reflection
 // metadata (!24 in re/panache-air.txt), reproduced verbatim below.
 //
 // ROUND 45: the DEFAULT VALUES are decoded — the seed config FUN_10087dac8
@@ -143,7 +143,7 @@ enum PanacheDirect {
         "gs4_fragment_Z11gridSphere410QuadVertex12MainUniforms11AppUniforms18HeroSphereUniforms"
         + "12WaveUniforms18BackgroundUniforms11OrbUniforms18RefinementUniforms13BlendUniforms"
 
-    /// Loads Apple's metallib from the app bundle and returns the gs4 pipeline
+    /// Loads the original metallib from the app bundle and returns the gs4 pipeline
     /// functions, or nil (with a log) if anything refuses to load.
     static func functions(device: MTLDevice) -> (vertex: MTLFunction, fragment: MTLFunction)? {
         guard let url = Bundle.main.url(forResource: "Panache", withExtension: "metallib"),

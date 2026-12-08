@@ -296,7 +296,7 @@ struct LocalAlbumView: View {
             onPlayAfter: { player.playAfter(SongVideoChoice.shared.queue(tracks).items) },
             onSelectSong: { index in playAt(tracks, index) },
             menuActions: [
-                // MENU OVERHAUL: Apple's album 3-dot menu shape — Play Next
+                // MENU OVERHAUL: the reference app's album 3-dot menu shape — Play Next
                 // queue insertion (after the playing track, falling back to
                 // starting the album when nothing plays), then the playlist/
                 // share strip. Play and Shuffle stay on the header buttons
@@ -360,7 +360,7 @@ struct LocalAlbumView: View {
             onDeleteAlbumFromLibrary: { deleteFromLibrary(resolvedDeletable()) },
             activeSourceID: player.currentTrack?.id,
             activeIsPlaying: player.isPlaying,
-            // Library albums show the download circle (Apple's third
+            // Library albums show the download circle (the reference app's third
             // button). Fully-local files no-op inside download() while
             // stream tracks in the album actually fetch.
             onDownloadAlbum: {
@@ -668,7 +668,7 @@ func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
 
 /// Album download state icon for LIBRARY album cells (the Recently Added
 /// grid + the Albums grid): a trailing ring while downloading, an orange mark
-/// only when the last attempt failed. Apple's own grid shows NOTHING for an
+/// only when the last attempt failed. The reference app's own grid shows NOTHING for an
 /// album that is already offline — the tile is the same tile whether its
 /// songs stream or play from disk — so the red "downloaded" mark is gone.
 /// Downloading itself lives in the cell's long-press menu. The success haptic

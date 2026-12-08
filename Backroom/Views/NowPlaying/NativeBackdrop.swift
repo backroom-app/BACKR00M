@@ -5,7 +5,7 @@ import ObjectiveC
 import MachO
 import MediaCoreUI // interface-only stub in Stubs/, weak-linked (project.yml)
 
-/// Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), hosted as-is.
+/// The system's own Now Playing backdrop (private MediaCoreUI.BackdropView), hosted as-is.
 /// Used when the running OS still exports it; otherwise `AnimatedArtworkBackground`
 /// keeps the Metal replica. The symbol list is exactly what the stub links against.
 enum NativeBackdrop {
@@ -32,7 +32,7 @@ enum NativeBackdrop {
         return ok
     }()
 
-    /// Apple's Now Playing runs the renderer at intensity 0.2: only exactly 1.0 (the SwiftUI wrapper's
+    /// The reference Now Playing runs the renderer at intensity 0.2: only exactly 1.0 (the SwiftUI wrapper's
     /// default) ramps pinchMix up and turns on the warped mesh. `-AMR-bdnointensity YES` to A/B.
     private static let intensity: Float = 0.2
 
@@ -49,7 +49,7 @@ enum NativeBackdrop {
     }
 }
 
-/// Apple's Now Playing gradient, from iOS 27.0.1 MediaCoreUI (UIKit `BackdropView.gradientView`): black, stops
+/// The reference Now Playing gradient, from iOS 27.0.1 MediaCoreUI (UIKit `BackdropView.gradientView`): black, stops
 /// 0.5 -> 1.0, alpha 0 -> 0.4, or 0.1 -> 0.5 while its legibility overlay is on (`-AMR-bdlegib YES` to compare).
 private struct NowPlayingGradient: UIViewRepresentable {
     final class V: UIView { override class var layerClass: AnyClass { CAGradientLayer.self } }
@@ -72,7 +72,7 @@ struct NativeBackdropView: View {
 
     var body: some View {
         GeometryReader { g in
-            // Apple sizes the renderer and gradient to the screen. Our slot starts 40pt above and beside it
+            // The reference app sizes the renderer and gradient to the screen. Our slot starts 40pt above and beside it
             // (ChoreographedBackdrop's overscan, kept for the replica) and runs past the bottom, so place them
             // back on the screen. The slot's black still covers anything a transition reveals.
             // `-AMR-bdoverscan YES` restores the old slot-sized host to A/B.
@@ -88,7 +88,7 @@ struct NativeBackdropView: View {
         .clipped()
             .background(Color.black) // nothing (GlassPane, popup fill) may show through the view
             .overlay {
-                // EXPERIMENT `-AMR-bdfx YES`: Apple's own NowPlayingArtworkBackgroundEffect.EffectLayer
+                // EXPERIMENT `-AMR-bdfx YES`: the system's own NowPlayingArtworkBackgroundEffect.EffectLayer
                 // (variable blur + gradient colour adjustments) over the field. padding cancels the +80pt host frame.
                 if LaunchHooks.flag("AMR-bdfx") { AppleEffectOverlay().padding(40).allowsHitTesting(false) }
             }
@@ -245,7 +245,7 @@ struct NativeBackdropView: View {
         free(names)
     }
 
-    /// Builds Apple's own NowPlayingArtworkBackgroundEffect.EffectLayer and prints its real layer tree.
+    /// Builds the system's own NowPlayingArtworkBackgroundEffect.EffectLayer and prints its real layer tree.
     private static func probeEffectLayer() {
         let names = ["_TtCV11MediaCoreUI33NowPlayingArtworkBackgroundEffect11EffectLayer",
                      "_TtCV11MediaCoreUI33NowPlayingArtworkBackgroundEffectP33_0BADDE1E8FA0478530CC88B691A6D29121ColorAdjustmentsLayer"]
@@ -307,7 +307,7 @@ struct NativeBackdropView: View {
         }
     }
 
-    /// Writes Float ivars on Apple's CompositeRenderer (found via the hosted MTKView's delegate). Experiment only.
+    /// Writes Float ivars on MediaCoreUI's CompositeRenderer (found via the hosted MTKView's delegate). Experiment only.
     static func poke() {
         func walk(_ v: UIView) {
             if let m = v as? MTKView, let d = m.delegate as? NSObject {
@@ -375,7 +375,7 @@ struct NativeBackdropView: View {
 #endif
 
 
-/// Hosts Apple's own EffectLayer (private class instantiated by name; its ivars 48/49 are isBlurEnabled / isColorAdjustmentEnabled).
+/// Hosts the system's own EffectLayer (private class instantiated by name; its ivars 48/49 are isBlurEnabled / isColorAdjustmentEnabled).
 struct AppleEffectOverlay: UIViewRepresentable {
     final class V: UIView {
         var fx: CALayer?

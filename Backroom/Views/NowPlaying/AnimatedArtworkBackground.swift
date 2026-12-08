@@ -2,14 +2,14 @@ import SwiftUI
 
 // internal so QueueListView (the Frame 3 sheet) can reuse the same backdrop
 //
-// Apple Music's REAL animated backdrop, reverse-engineered from the actual
+// The reference app's REAL animated backdrop, reverse-engineered from the actual
 // ShaderFallbackKit engine in the iOS 26.1 Music binary (metallib + driver
 // constants decoded — see re/SHADER_DECODED.md): three rotating layers of the
-// pre-blurred artwork (periods 152/180/288s), Apple's wash recipe (black scrim
+// pre-blurred artwork (periods 152/180/288s), the reference wash recipe (black scrim
 // -> contrast -> BT.709 saturation), vertical TexturePan drift, linear
 // crossfade on track change, audio-reactive scale hook. Rendered in Metal
 // (BackdropShaders.metal + BackdropEngine.swift); the pre-blur happens once
-// per cover exactly like Apple's downsample-4x pipeline, so per-frame cost is
+// per cover exactly like the reference downsample-4x pipeline, so per-frame cost is
 // a single tiny fullscreen pass.
 struct AnimatedArtworkBackground: View {
     /// Real cover art; nil falls back to `fallbackName` (bundled asset).

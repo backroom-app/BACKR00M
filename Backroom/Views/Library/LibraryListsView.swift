@@ -72,7 +72,7 @@ final class LibraryListsMemo {
 }
 
 // The three Library nav lists (Artists / Albums / Songs) — pushed from
-// LibraryView's nav rows, which were dead buttons. Apple Music's Library tab
+// LibraryView's nav rows, which were dead buttons. The reference app's Library tab
 // owns these lists; every one here is the real library view of its section,
 // not a placeholder. Rows reuse the established row menus (Add to Playlist…,
 // Share…) so a library row behaves exactly like its Search twin.
@@ -81,7 +81,7 @@ final class LibraryListsMemo {
 
 /// Every local track, sortable by title / artist / album / recently-added.
 /// The choice persists (`AMRLibrarySongsSort`) so the list opens the way the
-/// user left it — Apple's own behavior for this screen.
+/// user left it — the reference app's own behavior for this screen.
 struct LibrarySongsView: View {
     private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
@@ -390,7 +390,7 @@ struct LibraryAlbumsView: View {
 }
 
 /// The one Library album tile (Library tab grid + Albums list), traced from
-/// Apple's: title 13pt medium white, artist 13pt `Palette.gridSubtitle`.
+/// the reference app's: title 13pt medium white, artist 13pt `Palette.gridSubtitle`.
 struct LibraryAlbumCell: View {
     let album: LocalAlbum
     /// Tile width (the grid column's exact width) + whether names show.
@@ -403,7 +403,7 @@ struct LibraryAlbumCell: View {
         // Labels shrink with the tile but not without limit: a 3-column tile
         // keeps ~9.8pt names instead of the raw ratio's 8.4pt.
         let labelScale = max(0.75, width / 169.0)
-        // Apple's traced corner is +1pt rounder than the proportional ratio
+        // The reference app's traced corner is +1pt rounder than the proportional ratio
         // at 169pt (measured 19px vs our 16px on the top-left arc).
         let corner = width * 0.04 + 1
         VStack(alignment: .leading, spacing: tight ? 4 : 0) {

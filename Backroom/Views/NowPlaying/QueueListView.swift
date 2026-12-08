@@ -28,7 +28,7 @@ import UniformTypeIdentifiers
 // slide, same 0.22s delay) — one animated slot, content by data. History is
 // the same slot: its own subhead ("History" + Clear) and rows, switched from
 // the Continue Playing subhead's control — you can't see both at once, it
-// jumps between them (Apple's behavior).
+// jumps between them (the reference app's behavior).
 /// Which pane fills the slot below the mode pills. Lyrics live here rather
 /// than in a sheet so the screen keeps one set of chrome — the header, the mode
 /// pills and the scrolling slot are shared, exactly as Queue and History share
@@ -73,7 +73,7 @@ struct QueueHeaderOverlay: View {
     @ObservedObject private var player = MusicBackend.shared.player
 
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
-    // Timings measured frame-by-frame (60fps) off an official-Apple screen
+    // Timings measured frame-by-frame (60fps) off a reference-app screen
     // recording, tap at t=0 (clip 5.34s->5.83s):
     //   t=0.00 art starts flying to the header; old song row slides up+fades out
     //   t=0.12 pills first visible (still under the fading old row)
@@ -145,7 +145,7 @@ struct QueueHeaderOverlay: View {
                     .buttonStyle(.plain)
                     .disabled(currentTrack == nil)
                     // MENU OVERHAUL (relocated): the track menu lives HERE —
-                    // the 3-dot next to the favorite star, Apple's Now Playing
+                    // the 3-dot next to the favorite star, the reference app's Now Playing
                     // pattern — not on the shuffle pill. Tap opens it; items
                     // act on the PLAYING track.
                     PlayerDotMenuButton(
@@ -206,7 +206,7 @@ struct QueueHeaderOverlay: View {
                     }
                     // MENU OVERHAUL (relocated): the shuffle pill is a plain
                     // toggle again — the track menu moved to the header 3-dot
-                    // (next to the favorite star), Apple's Now Playing spot.
+                    // (next to the favorite star), the reference app's Now Playing spot.
                     modePill(icon: "repeat", size: 18, height: 15,
                              active: player.repeatMode == .all,
                              label: "Repeat all") {

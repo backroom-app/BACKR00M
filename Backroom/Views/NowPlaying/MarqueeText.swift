@@ -1,14 +1,14 @@
 import SwiftUI
 
-// Apple-Music-style carousel marquee: text scrolls left continuously until
+// Reference-app-style carousel marquee: text scrolls left continuously until
 // the end has passed and the beginning wraps back into place (two copies
 // separated by a gap, offset travels exactly textWidth + gap, then snaps
 // invisibly back to 0). Rests `delay` seconds at the start, repeats.
 // Runs regardless of playback state; static when the text fits.
 // The clip window spans from the SCREEN left edge to the layout right edge;
 // the rest position is inset by `restInset`. While scrolling the text may
-// travel left past its rest position out toward the screen edge (Apple lets
-// the text escape the inset). Keeps the baseline-anchored line box.
+// travel left past its rest position out toward the screen edge (the reference
+// app lets the text escape the inset). Keeps the baseline-anchored line box.
 struct MarqueeText: View {
     let text: String
     let size: CGFloat
@@ -18,8 +18,8 @@ struct MarqueeText: View {
     var visibleWidth: CGFloat    // width available at rest (to the right edge)
     var delay: TimeInterval = 4
     var repeatDelay: TimeInterval?
-    /// Apple's `-[MarqueeView _applyMarqueeFade]`: a linear edge fade, only when the text doesn't
-    /// fit. The binary gets the width from its caller; 18pt is measured from Apple's screenshot.
+    /// The Music binary's `-[MarqueeView _applyMarqueeFade]`: a linear edge fade, only when the text doesn't
+    /// fit. The binary gets the width from its caller; 18pt is measured from the reference screenshot.
     var edgeFade: CGFloat = 18
     var resetTrigger: Bool = false // bump to restart the rest delay (popup open)
 
@@ -61,7 +61,7 @@ struct MarqueeText: View {
         // clip window extends LEFT past the layout slot to the screen edge:
         // mask is wider than the frame, right-aligned so it reaches -restInset
         .mask(alignment: .trailing) {
-            // +1: a title that only just fits still fades on Apple's (measured).
+            // +1: a title that only just fits still fades on the reference app's (measured).
             TrailingFade(width: textWidth + 1 > visibleWidth ? edgeFade : 0)
                 .frame(width: visibleWidth + restInset)
         }

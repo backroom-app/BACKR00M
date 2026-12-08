@@ -34,7 +34,7 @@ struct ProgressBarView: View {
         let w: CGFloat = expanded ? expandedWidth : width
         let h: CGFloat = expanded ? expandedHeight : 7
         return Capsule()
-            // Additive like the icons: Apple's tracks add a constant 0.184 white over backgrounds
+            // Additive like the icons: the reference app's tracks add a constant 0.184 white over backgrounds
             // from 18 to 157 (IMG_0396, IMG_0404); a plain opacity drifted 0.20-0.32 across them.
             .fill(.white.opacity(0.184))
             .blendMode(.plusLighter)
@@ -45,8 +45,8 @@ struct ProgressBarView: View {
             // whole track left (up to ~20pt at 100%). An overlay never changes
             // the track's size.
             .overlay(alignment: .leading) {
-            // The fill's moving edge is a straight vertical cut (Apple
-            // Music's collapsed scrubber), NOT a rounded cap: the capsule mask
+            // The fill's moving edge is a straight vertical cut (the reference
+            // app's collapsed scrubber), NOT a rounded cap: the capsule mask
             // below rounds only the ends that touch the track's own caps.
             // Idle opacity is exactly 0.65; it goes full white while pressed.
             // The fill overhangs the track by barFillOverhang (taller both

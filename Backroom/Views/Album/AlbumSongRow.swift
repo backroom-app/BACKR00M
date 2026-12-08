@@ -56,7 +56,7 @@ struct SongRow: View {
             // digit's ink back where .center had it on a single-line row.
             HStack(alignment: .top, spacing: 13) {
                 // Number column: a 14pt box at the trace's x24pt with the digit
-                // CENTRED in it. Apple Music centres the track number, so each
+                // CENTRED in it. The reference app centres the track number, so each
                 // digit sits on its own side bearing — the trace's "1" ink
                 // starts at 85px and "2" at 83px, 2px to its left. (A leading
                 // frame puts every digit on one origin, which is why "1"
@@ -94,13 +94,13 @@ struct SongRow: View {
                             .seeThrough(Palette.trackNumber)
                     }
                 }
-                // 0.1, not 0.6: the digits measured +1.00 against Apple's
+                // 0.1, not 0.6: the digits measured +1.00 against the reference's
                 // 668.00/731.00 on rows 2 and 3 (x was exact), i.e. 0.33 low
                 // inside the row on top of the block's own +0.5.
                 .padding(.top, isActive ? 1.55 : 0.1)   // .center parity
                 .frame(minWidth: 14, alignment: .center)
                 // 1.67, not 2: CRUSH's feature line inked 688.67-700.33
-                // against Apple's 688.00-699.67 — 0.67 low while the title in
+                // against the reference's 688.00-699.67 — 0.67 low while the title in
                 // the same row is only +0.33, so the gap between them was 0.33
                 // too wide. The row's frame is pinned, so this moves the
                 // subtitle only and leaves the 60.67 pitch alone.
@@ -114,11 +114,11 @@ struct SongRow: View {
                         // Regular weight, not semibold: the reference's
                         // track titles ink 12.00pt tall at a 0.32-0.35
                         // fill ratio, ours 11.67pt at 0.38-0.41 — the same
-                        // height at a clearly heavier stroke. Apple's
+                        // height at a clearly heavier stroke. The reference
                         // tracklist has never been bold (owner).
                         // UILabel, not Text: SwiftUI's line breaking pushes a word
                         // down to avoid a one-word last line ("Bring Me" /
-                        // "The Horizon)"); Apple's tracklist doesn't, and only
+                        // "The Horizon)"); the reference tracklist doesn't, and only
                         // UIKit exposes that switch (lineBreakStrategy).
                         if light {
                             Text(song.pending ? "" : song.title)
@@ -170,7 +170,7 @@ struct SongRow: View {
                                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 0.33 }
                         }
                     }
-                    // Apple's feature rule: no subtitle for bare
+                    // The reference app's feature rule: no subtitle for bare
                     // album-artist tracks; the track's own artists when it
                     // carries a feature.
                     if let artists = subtitle, !song.pending {
@@ -216,7 +216,7 @@ struct SongRow: View {
             // 5.67 and 5.34 high — while the dots, which hang off the row's
             // centre, stayed exact). +5.50 on the one-line top pad and +0.67
             // on the two-line one (row 2 measured 667.33 against 668.00)
-            // lands the ink on Apple's lines and keeps every row height
+            // lands the ink on the reference's lines and keeps every row height
             // pinned, so K POP cannot go short again.
             .padding(.top, subtitle == nil ? 16.36 : 14.20)
             .padding(.bottom, subtitle == nil ? 4.11 : 1.94)
@@ -289,8 +289,8 @@ struct EqualizerBars: View {
             // 5 bars of 2 with 1pt gaps = 14.00, the number column's own
             // width. At 3/2 the bars measured 23 wide, so the column grew
             // and the ACTIVE row's title started at 61.33 instead of the
-            // reference's 52.33 (owner: row 1 title not where Apple's is).
-            // Apple keeps the title column fixed and swaps only the glyph.
+            // reference's 52.33 (owner: row 1 title not where the reference's is).
+            // The reference keeps the title column fixed and swaps only the glyph.
             HStack(alignment: .center, spacing: 1) {
                 ForEach(0..<5, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 1)
@@ -326,7 +326,7 @@ struct SongFooter: View {
 }
 
 /// Track title as a plain UILabel: SF 16 white, up to 2 lines, with UIKit's
-/// orphan "push-out" turned off so it wraps exactly like Apple Music's list.
+/// orphan "push-out" turned off so it wraps exactly like the reference app's list.
 private struct TrackTitleLabel: UIViewRepresentable {
     let text: String
 

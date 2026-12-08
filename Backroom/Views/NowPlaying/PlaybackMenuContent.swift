@@ -42,13 +42,13 @@ struct SpeedPitchMenuContent: View {
 }
 
 /// Real draggable sliders inside a context menu via the private
-/// `UICustomViewMenuElement` (the class Apple uses in Messages/Mail —
+/// `UICustomViewMenuElement` (the class the system uses in Messages/Mail —
 /// SwiftUI can only render −/+ steppers in menus, custom views draw blank).
 /// NOTE: private API — fine for a personal build, never ship to the store.
 ///
 /// "Disable colorful context menus" (default ON) also governs these
 /// UIKit menus: plain = white tint so rows render monochrome like
-/// Apple Music; off = inherit the tab tint (red/blue) again.
+/// the reference app; off = inherit the tab tint (red/blue) again.
 func amrPlainMenusOn() -> Bool {
     if FileDefaults.shared.object(forKey: "AMRModPlainContextMenus") == nil { return true }
     return FileDefaults.shared.bool(forKey: "AMRModPlainContextMenus")
@@ -71,7 +71,7 @@ struct DotMenuButton: UIViewRepresentable {
     var onToggleFavorite: () -> Void
     var onAddToPlaylist: () -> Void
     var onTrackInfo: () -> Void
-    /// Now Playing's bare dots (no circle), sized to Apple's ink. The queue header keeps the circle.
+    /// Now Playing's bare dots (no circle), sized to the reference app's ink. The queue header keeps the circle.
     var plain = false
     /// The track, for the Add / Share strip.
     var track: MediaItem? = nil
@@ -139,7 +139,7 @@ struct DotMenuButton: UIViewRepresentable {
             let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
             rows.append(UIMenu(options: .displayInline, children: [info]))
 
-            // Apple's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
+            // The reference app's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
             // Suggest Less have nothing behind them here yet.
             var strip: [UIMenuElement] = []
             if let track {
@@ -310,7 +310,7 @@ final class MenuSlidersView: UIView {
             label.textColor = .secondaryLabel
         }
         // The sliders' blue track was the visible "red/blue" in this menu:
-        // plain (default ON) paints them monochrome white like Apple Music.
+        // plain (default ON) paints them monochrome white like the reference app.
         if amrPlainMenusOn() {
             speedSlider.minimumTrackTintColor = .white
             sleepSlider.minimumTrackTintColor = .white

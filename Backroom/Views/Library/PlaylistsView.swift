@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Playlist scaffolding. The Playlists screen (Library → Playlists) is a
-// simple tile grid for now — Apple's traced layout comes later. The playlist
+// simple tile grid for now — the reference app's traced layout comes later. The playlist
 // DETAIL screen is deliberately the existing AlbumDetailView fed through
 // AlbumPresentation ("duplicate the album view") with playlist semantics:
 // swipe-to-delete removes from the playlist (persisted), the … menu renames /
@@ -214,7 +214,7 @@ struct PendingPlaylistAdd: Identifiable {
     let items: [MediaItem]
 }
 
-/// Apple-style playlist cover: a mosaic of the playlist's first up-to-four
+/// Reference-app-style playlist cover: a mosaic of the playlist's first up-to-four
 /// DISTINCT album covers. Layout follows the artwork count — 2 = two halves,
 /// 3 = one large + a stacked pair, 4 = a 2×2 grid — and everything falls back
 /// to the plain single-art placeholder tile otherwise.

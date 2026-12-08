@@ -17,7 +17,7 @@ struct OnlineAlbumView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var tracks: [MediaItem] = []
     /// Every track is in the library (as a row or a download). Drives
-    /// Apple's flow: + until added, then the download circle.
+    /// the reference app's flow: + until added, then the download circle.
     @State private var inLibrary = false
     @State private var libraryAlbum: LocalAlbum?
     /// Nil while the tracklist has not been asked for yet; a non-nil value
@@ -45,7 +45,7 @@ struct OnlineAlbumView: View {
         case failed(String)
     }
 
-    /// Apple's own header line + editorial notes, when the amp-api answers.
+    /// The iTunes catalog's own header line + editorial notes, when the amp-api answers.
     @State private var facts: AppleSearchSuggestions.AlbumFacts?
     private var cachedFacts: AppleSearchSuggestions.AlbumFacts? {
         facts ?? AlbumFactsStore.facts(title: album.title, artist: album.artistName)
@@ -172,7 +172,7 @@ struct OnlineAlbumView: View {
             }
         }
         // No title in the toolbar: the album name is already the header, and
-        // a second copy in the bar is not what Apple Music shows. The
+        // a second copy in the bar is not what the reference app shows. The
         // inline mode stays, so the back chevron keeps its bar.
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -184,7 +184,7 @@ struct OnlineAlbumView: View {
         }
         .onChange(of: LibraryState.shared.contentVersion) { refreshInLibrary() }
         .task {
-            // amp-api ids are Apple's collection ids, i.e. the iTunes provider's.
+            // amp-api ids are the catalog's collection ids, i.e. the iTunes provider's.
             guard album.provider == .itunes, AlbumFactsStore.needsFetch(title: album.title, artist: album.artistName) else { return }
             guard let fetched = await AppleSearchSuggestions.shared.albumFacts(albumID: album.albumID),
                   !Task.isCancelled else { return }
