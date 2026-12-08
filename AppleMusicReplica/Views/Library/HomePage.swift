@@ -18,4 +18,9 @@ enum HomePage: Equatable {
     static func floatingPill(on page: HomePage) -> Double {
         page == .settings ? 1 : 0
     }
+
+    static func toolbarPage(on page: Int, _ neighbor: Int?, fraction: Double) -> Int {
+        guard let neighbor, fraction >= 0.5 else { return page }
+        return neighbor
+    }
 }
