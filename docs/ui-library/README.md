@@ -72,6 +72,9 @@ Dec 8: owner OK'd round 5 ("we good") and asked for the two buttons red (univers
 Also on the page: the whole library so far (the 20 decisions above), each with a note box.
 Notes are in the artifact database under page `round5`.
 
+## Built in the app (Dec 8)
+Owner (Dec 8): "we good", make the empty Library's two buttons red, then build the changes. Sonnet helpers wrote every decision into the app on this branch (Linux, not compiled; TODO.md "UI library" lists what to check on the phone). Side Projects was dropped from the artist tabs (owner: a label I made up). The Settings storage line waits on migration 20261208100000 (my_storage), not live yet.
+
 ## Found in the code (Dec 7)
 173 hand-set font sizes (~25 values) and ~15 corner radii outside the shared pieces. After the picks: a small set of type and radius tokens, and a gate rule against raw sizes.
 
