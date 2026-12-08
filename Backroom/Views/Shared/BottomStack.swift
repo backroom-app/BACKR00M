@@ -54,15 +54,32 @@ enum BottomStack {
         return Rest(minX: bar.minX, maxX: bar.maxX, gap: gap, screenWidth: screen.width)
     }
 
-    static func lane(bar: CGRect, tabBar: CGRect, screen: CGRect, remembered: Rest?) -> Lane? {
+    static let unmeasuredGap: CGFloat = 8
+
+    static func glass(parts: [CGRect], tabBar: CGRect) -> CGRect {
+        guard shown(tabBar) else { return .null }
+        let bounds = tabBar.insetBy(dx: -0.5, dy: -0.5)
+        return parts
+            .filter { shown($0) && $0.width < tabBar.width - 1 && bounds.contains($0) }
+            .reduce(CGRect.null) { $0.union($1) }
+    }
+
+    static func lane(bar: CGRect, tabBar: CGRect, screen: CGRect, remembered: Rest?, tabGlass: CGRect = .null) -> Lane? {
         let bar = spans(bar, screen) ? bar : .null
         guard let top = [bar, tabBar].filter(shown).map(\.minY).min() else { return nil }
         let kept = remembered?.screenWidth == screen.width ? remembered : nil
         let moving = measuredGap(bar: bar, tabBar: tabBar).map {
             Rest(minX: bar.minX, maxX: bar.maxX, gap: $0, screenWidth: screen.width)
         }
-        guard let edges = rest(bar: bar, tabBar: tabBar, screen: screen) ?? kept ?? moving else { return nil }
+        guard let edges = rest(bar: bar, tabBar: tabBar, screen: screen) ?? kept ?? moving
+                ?? glassRest(tabGlass, screen: screen) else { return nil }
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
+    }
+
+    private static func glassRest(_ glass: CGRect, screen: CGRect) -> Rest? {
+        guard spans(glass, screen), glass.width < screen.width - 1,
+              abs((glass.minX - screen.minX) - (screen.maxX - glass.maxX)) <= 2 else { return nil }
+        return Rest(minX: glass.minX, maxX: glass.maxX, gap: unmeasuredGap, screenWidth: screen.width)
     }
 
     struct ScrollRoom {

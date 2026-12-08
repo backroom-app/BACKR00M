@@ -111,5 +111,9 @@ for count in Set([2, 3, HomePage.shown.count]).sorted() {
 
 check(HomePage.shown.map { HomePage.floatingPill(on: $0) } == HomePage.shown.map { $0 == .settings ? 1 : 0 }, "only Settings turns the Favorites circle into the Import audio pill")
 check(HomePage.shown.firstIndex(of: .settings) == HomePage.shown.count - 1, "Settings is the last home page")
+check(HomePage.toolbarPage(on: 0, 1, fraction: 0.3) == 0, "under halfway through a swipe the top-right buttons are still the page being left")
+check(HomePage.toolbarPage(on: 0, 1, fraction: 0.5) == 1, "past halfway through a swipe the top-right buttons are already the page being swiped to")
+check(HomePage.toolbarPage(on: 1, 0, fraction: 0.8) == 0, "the swap works swiping back the other way too")
+check(HomePage.toolbarPage(on: 1, nil, fraction: 0.9) == 1, "with no page to swipe to (an edge) the buttons stay")
 
 exit(failed ? 1 : 0)
