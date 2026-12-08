@@ -140,33 +140,38 @@ struct ContentView: View {
         }
     }
 
+    private func appTab<C: View>(_ title: String, icon: String, value: AppTab,
+                                 @ViewBuilder content: () -> C) -> Tab<AppTab, C, DefaultTabLabel> {
+        Tab(title, icon: icon, value: value, content: content)
+    }
+
     var body: some View {
         let _ = LaunchProbe.mark("first content body")
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         TabView(selection: $router.tab) {
-            Tab("Trackers", icon: "location.fill", value: AppTab.home) {
+            appTab("Trackers", icon: "location.fill", value: .home) {
                 HomeExploreView()
                     .tint(.white)
             }
 
-            Tab("Stats", icon: "chart.bar.xaxis", value: AppTab.radio) {
+            appTab("Stats", icon: "chart.bar.xaxis", value: .radio) {
                 RadioView()
                     .tint(.white)
             }
 
-            Tab("Library", icon: libraryIcon, value: AppTab.library) {
+            appTab("Library", icon: libraryIcon, value: .library) {
                 LibraryView()
                     .tint(.white)
             }
             .badge(FloatingCircle.countText(unread.count).map { Text($0) })
 
-            Tab("Create", icon: "square.and.arrow.up.on.square", value: AppTab.create) {
+            appTab("Create", icon: "square.and.arrow.up.on.square", value: .create) {
                 CreateView()
                     .tint(.white)
             }
 
-            Tab("Queue", icon: "list.bullet.rectangle", value: AppTab.queue) {
+            appTab("Queue", icon: "list.bullet.rectangle", value: .queue) {
                 QueueTabView()
                     .tint(.white)
             }
