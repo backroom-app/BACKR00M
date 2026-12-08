@@ -57,6 +57,7 @@ struct Song: Identifiable, Hashable {
     /// index). Draws Apple's offline disc left of the row's dots and counts
     /// the album as downloaded in the header.
     var isOffline: Bool = false
+    var coverInRow: Bool = false
 }
 
 struct Album: Identifiable {
