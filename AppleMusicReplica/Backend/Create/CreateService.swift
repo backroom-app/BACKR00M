@@ -633,7 +633,7 @@ final class CreateService: ObservableObject {
 
     private func call(_ path: String, method: String = "POST", body: Any?,
                       auth: Bool = true, extraHeaders: [String: String] = [:],
-                      retried: Bool = false) async throws -> Data {
+                      photo: Data? = nil, retried: Bool = false) async throws -> Data {
         if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
         let bearer: String
         if auth {
@@ -650,12 +650,16 @@ final class CreateService: ObservableObject {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
+        if let photo {
+            req.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+            req.httpBody = photo
+        }
         let (data, response) = try await send(req)
         let status = Self.status(of: response)
         if status == 401, auth, !retried {
             try await refresh()
             return try await call(path, method: method, body: body, auth: auth,
-                                  extraHeaders: extraHeaders, retried: true)
+                                  extraHeaders: extraHeaders, photo: photo, retried: true)
         }
         guard Self.isSuccess(response) else {
             throw APIError.httpFailure(status: status, body: data)
@@ -773,6 +777,31 @@ extension CreateService {
     func endFriendship(_ id: String) async throws {
         guard let me = socialUserID else { throw APIError.signInFirst }
         _ = try await call(try Self.checked(SocialFriends.pairPath(me: me, other: id)), method: "DELETE", body: nil)
+    }
+
+    func avatarURL(_ path: String) -> URL? {
+        guard SocialFriends.isAvatarPath(path) else { return nil }
+        return URL(string: "storage/v1/object/public/avatars/\(path)", relativeTo: base)?.absoluteURL
+    }
+
+    func uploadAvatar(_ jpeg: Data) async throws -> String {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        let path = "\(me)/\(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()).jpg"
+        _ = try await call("storage/v1/object/avatars/\(path)", body: nil, photo: jpeg)
+        _ = try await call(try Self.checked(SocialFriends.ownRowPath("profiles", column: "id", me: me)), method: "PATCH",
+                           body: ["avatar_path": path])
+        return path
+    }
+
+    func deleteAvatar(_ path: String) async throws {
+        guard socialUserID != nil, SocialFriends.isAvatarPath(path) else { throw APIError.signInFirst }
+        _ = try await call("storage/v1/object/avatars/\(path)", method: "DELETE", body: nil)
+    }
+
+    func clearAvatarPath() async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        _ = try await call(try Self.checked(SocialFriends.ownRowPath("profiles", column: "id", me: me)), method: "PATCH",
+                           body: ["avatar_path": NSNull()])
     }
 
     private static func checked(_ path: String?) throws -> String {

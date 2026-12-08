@@ -12,9 +12,11 @@ enum SocialFriends {
         let displayName: String?
         var profileSong: Song? = nil
         var favorites: [Song]? = nil
+        var avatarPath: String? = nil
 
         enum CodingKeys: String, CodingKey {
             case id, handle, favorites
+            case avatarPath = "avatar_path"
             case displayName = "display_name"
             case profileSong = "profile_song"
         }
@@ -121,7 +123,7 @@ enum SocialFriends {
     }
 
     static let searchLimit = 25
-    static let fields = "id,handle,display_name,profile_song,favorites"
+    static let fields = "id,handle,display_name,profile_song,favorites,avatar_path"
 
     static func cleaned(_ text: String) -> String {
         let kept = text.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " || $0 == "." || $0 == "-" || $0 == "'" }
@@ -141,6 +143,11 @@ enum SocialFriends {
             URLQueryItem(name: "id", value: "neq.\(me)"),
             URLQueryItem(name: "limit", value: String(searchLimit)),
         ])
+    }
+
+    static func isAvatarPath(_ text: String) -> Bool {
+        text.range(of: #"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[A-Za-z0-9_-]{8,64}\.jpg$"#,
+                   options: .regularExpression) != nil
     }
 
     static func checkedID(_ text: String) -> String? {
@@ -239,6 +246,7 @@ extension SocialFriends.Person {
         handle = try? row.decodeIfPresent(String.self, forKey: .handle)
         displayName = try? row.decodeIfPresent(String.self, forKey: .displayName)
         profileSong = try? row.decodeIfPresent(SocialFriends.Song.self, forKey: .profileSong)
+        avatarPath = (try? row.decodeIfPresent(String.self, forKey: .avatarPath)).flatMap { $0 }.flatMap { SocialFriends.isAvatarPath($0) ? $0 : nil }
         favorites = (try? row.decodeIfPresent([SocialFriends.Lossy<SocialFriends.Song>].self, forKey: .favorites))?
             .compactMap(\.value)
     }

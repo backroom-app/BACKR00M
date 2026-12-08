@@ -384,6 +384,7 @@ extension BackendSettingsView {
 
 private struct SettingsAccountCard: View {
     @ObservedObject private var service = CreateService.shared
+    @ObservedObject private var photo = OwnAvatar.shared
     @State private var person: SocialFriends.Person?
     @State private var storage: AccountStorage?
     @State private var shown = false
@@ -428,6 +429,7 @@ private struct SettingsAccountCard: View {
             async let used = try? await service.myStorage()
             person = await profile
             storage = await used
+            await photo.refresh()
         }
     }
 
@@ -438,6 +440,10 @@ private struct SettingsAccountCard: View {
     }
 
     private var avatar: some View {
+        AvatarImage(path: service.isSignedIn ? photo.path : nil, side: 60) { initialCircle }
+    }
+
+    private var initialCircle: some View {
         Circle()
             .fill(.quaternary)
             .frame(width: 60, height: 60)

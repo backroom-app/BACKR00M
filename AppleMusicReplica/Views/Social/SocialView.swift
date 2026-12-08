@@ -125,7 +125,7 @@ struct SocialFeed: View {
         live = listens.compactMap { listen in
             guard let person = people.first(where: { $0.id == listen.userID }) else { return nil }
             let started = SocialFriends.date(listen.startedAt) ?? now
-            return SocialNote(person: SocialPerson(name: person.name, color: SocialSample.me.color, live: person),
+            return SocialNote(person: SocialPerson(name: person.name, color: SocialSample.me.color, live: person, avatarPath: person.avatarPath),
                               song: SocialSong(SocialFriends.Song(title: listen.title, artist: listen.artist)),
                               time: SocialFriends.ago(started, now: now))
         }

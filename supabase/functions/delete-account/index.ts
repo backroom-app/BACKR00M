@@ -1,6 +1,7 @@
 // POST {}  -> { deleted: true }   (409 while an upload started in the last 15 minutes may still land in R2)
 // In-app account deletion (App Review 5.1.1(v)): removes every R2 object under
 // the caller's prefix, then the auth user; the database rows cascade from it.
+import { removeAvatars } from "../_shared/avatars.ts";
 import { adminClient, cors, deleteObjects, json, listKeys, userClient } from "../_shared/r2.ts";
 
 Deno.serve(async (req) => {
@@ -25,6 +26,13 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error(e);
     return json({ error: "could not delete audio" }, 500);
+  }
+
+  try {
+    await removeAvatars(admin, user.id);
+  } catch (e) {
+    console.error(e);
+    return json({ error: "could not delete profile photo" }, 500);
   }
 
   const { error: delErr } = await admin.auth.admin.deleteUser(user.id);
