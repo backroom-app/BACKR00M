@@ -474,7 +474,7 @@ h2.sec{margin-top:34px}
 .el5 .el4{padding:0 16px}
 .el5 .el4 p{max-width:250px}
 .el5-row{display:flex;gap:12px;justify-content:center}
-.el5-p{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:138px;height:42px;border-radius:21px;border:0;padding:0;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 .5px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.el5-p{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:138px;height:42px;border-radius:21px;border:0;padding:0;background:var(--ac);box-shadow:inset 0 .5px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
 .el5-p svg{width:15px;height:15px;fill:#fff;flex:none}
 .el5 .k-tip{top:auto;bottom:186px;opacity:0}
 .al5-dim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -1452,7 +1452,7 @@ const DEC = [
   { id: 'd5-empty', t: 'Empty Library: no New Playlist square', s: 'You meant Just the message, not the tile. The message now gets your two pill buttons (built above).' }
 ];
 const BUILT = [
-  { id: 'b5-empty', t: 'Empty Library: two pill buttons', ask: 'Your note: the Shuffle and Play pill look, with a button to import audio and one to make a playlist. They\'re the clear glass Shuffle and Play pills of an album page with no download button (the Queue tab\'s Files pages use the same pair), not the red buttons, and nothing else is on the page. Both labels are in title case, the way Apple writes buttons (the pill on Settings says Import audio today). Tap New Playlist: it asks for a name, like the Playlists page does today.',
+  { id: 'b5-empty', t: 'Empty Library: two pill buttons', ask: 'Your note: the Shuffle and Play pill look, with a button to import audio and one to make a playlist. Red: the app\'s universal button (solid accent capsule with the glass sheen), in the Shuffle and Play pill size, and nothing else is on the page. Both labels are in title case, the way Apple writes buttons (the pill on Settings says Import audio today). Tap New Playlist: it asks for a name, like the Playlists page does today.',
     o: [{ k: 'built', n: 'Tap both buttons', d: '', draw: el => emptyLibraryPhone5(el) }] }
 ];
 const Q = [];
@@ -1460,7 +1460,7 @@ const LIB = [
   { g: 'Library', items: [
     { id: 'lib-home', t: 'Library home: shelves', s: 'Pinned (4 across, 2 rows, no heading), then Playlists, Recently Added, Artists and Songs, each with See All. Names fade out only when they\'re cut.' },
     { id: 'lib-pins', t: 'Pins', s: 'The first tap plays (the album view\'s playing bars before the name), the second opens. Hold one for its menu: Unpin, Edit Pins, Pin History. Up to 8. No pencil on the page.' },
-    { id: 'lib-empty', t: 'Empty Library', s: 'No music yet, one line of help, and two pills: Import Audio and New Playlist (built above).' },
+    { id: 'lib-empty', t: 'Empty Library', s: 'No music yet, one line of help, and two red pills: Import Audio and New Playlist (built above).' },
     { id: 'lib-head', t: 'Section headers', s: 'Title on the left, gray See All › on the right. The title itself opens nothing.' },
     { id: 'lib-float', t: 'Floating buttons', s: 'The star circle and the Import audio pill stay solid accent.' }] },
   { g: 'Albums and playlists', items: [
@@ -1480,7 +1480,7 @@ const LIB = [
     { id: 'lib-shome', t: 'Settings home', s: 'Today\'s rows, with an account card on top: picture, name, @username, then 0.4 GB of 1 GB used. No quick switches.' },
     { id: 'lib-srows', t: 'Setting rows', s: 'On/off is a switch on the row. A page only for a setting with several parts.' }] },
   { g: 'Everywhere', items: [
-    { id: 'lib-btn', t: 'Action buttons', s: 'The solid accent capsule with the glass sheen (today\'s universal button). The empty Library\'s two pills are the one exception, as you asked.' },
+    { id: 'lib-btn', t: 'Action buttons', s: 'The solid accent capsule with the glass sheen (today\'s universal button). The empty Library\'s two pills use it too.' },
     { id: 'lib-menus', t: 'Menus', s: 'Today\'s grouped menus. No row of 4 icons.' },
     { id: 'lib-swipe', t: 'Swiping between pages', s: 'Library, Social, Settings and Stats keep the sliding title and dots. Search keeps its scope switcher.' },
     { id: 'lib-sheets', t: 'Sheets', s: 'Today\'s stay. Import audio opens the Files picker straight away.' }] }
