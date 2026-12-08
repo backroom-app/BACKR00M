@@ -66,8 +66,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Clean songs (Dec 8, branch claude/backroom-everyone-rated-songs-1txh49; docs/CLEAN-SONGS-SPEC.md)
 - [ ] Spec written, nothing built. Build order is in the spec: sheet and step list first, then listening, vocal split, [C] badge, shared clean maps.
-- [ ] (?) A copy that sounds the same but starts later: reject the map, or shift its fades?
-- [ ] (?) Streaming-only songs: clean only once downloaded?
+- [x] A copy that sounds the same but starts later: shift the fades by the measured offset (spot check still applies). Streaming-only songs download first, then clean (Claude's call, Dec 8; owner left both open).
 - [ ] Clean maps need a new Supabase table: tested locally first, applied to the live backend only with the owner's OK.
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
