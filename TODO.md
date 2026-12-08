@@ -64,6 +64,18 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Stats graph now replaces only the totals (Overview keeps Recently Played; ranked pages keep the layout/period row and their list) and the hold card has covers (round artist photos) and measures its own height; written on Linux, not compiled; owner to check on phone.
 - [ ] Album page buttons fly from the wheel into the pill and "+" docks too (built Dec 8, written on Linux, flight unseen; owner to check, including a reversal mid-flight). Not built yet: the Settings card's storage line and profile picture (no quota read or profile pictures exist yet); Stats graph shows above the page's lists, not in place of them, and its hold card has no covers.
 
+## Backroom rename (Dec 8, branch claude/backroom-rename-access-22gzul)
+Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages, website, onboarding title, the `Backroom*` Now Playing types), and the AppleMusicReplica project is now Backroom (`Backroom/` folder, `Backroom.xcodeproj`, `Backroom` / `BackroomTests` targets and scheme). Code comments no longer say Apple. Written on Linux, so nothing was built.
+- [ ] Other chats' branches started before the rename. After merging one, run `python3 scripts/rename-to-backroom.py` and commit the result. It moves files that landed in the old `AppleMusicReplica/` folder and fixes old paths. A trial merge of claude/backroom-everyone-rated-songs-1txh49 had no conflicts; the script then moved its 13 new files.
+- [ ] Compile on the Mac first: `xcodegen generate` (now writes `Backroom.xcodeproj`), `./gate.sh`, then `scripts/sign-install.sh`. Delete any old `AppleMusicReplica.xcodeproj` left in the Mac folder so Xcode doesn't open it. Test scripts that need Xcode tools were not run here. The Debug app is now `Backroom.app` and the bundle id is unchanged, so the phone keeps its library.
+- [ ] Rename the Mac folder `/Users/ab/Projects/AppleMusicReplica` to `/Users/ab/Projects/Backroom` once no chat is running in it, then update the paths that name it (`.claude/skills/verify/doctor.sh`, `backend-probe.sh`, `REMOTE-DEV-LOOP.md`). Not done here: no access to the Mac, and other chats work in that folder.
+- [ ] The weekly-recap Worker is still deployed as `backd00r-weekly-recap` (`supabase/workers/weekly-recap/wrangler.toml`). Renaming it only in the file makes the next deploy add a second Worker while the old one keeps sending recaps. Deploy under the new name, then delete the old Worker in Cloudflare. Needs the Cloudflare account.
+- [ ] OTA link: `ota/manifest.plist` still points at `AppleMusicReplica-search.ipa`, the file on the Mac's server; only its title says Backroom. Name the next IPA `Backroom-NN.ipa` and point the manifest at it.
+- [ ] (?) The GitHub repo is `backroom-app/BACKR00M` (zeros). Rename it in GitHub settings if it should read Backroom. This chat can push to it but not rename it.
+- [ ] (?) Debug and test bundle ids still say musicreplica (`com.thirdparty.musicreplica`, `.tests`, `.menulabtests`). Changing them needs new App IDs on the owner's team, and the phone gets a new, empty app. Release is already `backroom.backroom.backroom`.
+- [ ] App Store Connect: check the name Backroom is free and reserve it when the app record is made (with the App Store items below).
+- Kept on purpose: the dated handoffs, the Dec 7 security audit and the social stills archive still say BACKD00R, as records of that time; `AMR` settings keys, env vars and log names keep their prefix, because renaming the keys would reset saved settings.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).
@@ -186,7 +198,8 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 ## Onboarding (owner, Nov 26)
 - [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a Backroom interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to Backroom". Nothing in the app yet.
 - [ ] Owner chose the cover study ladder (not 1:1; told about the copying risk). Owner refines after seeing a video.
-- [ ] App rename to Backroom: owner's idea, separate from the onboarding video.
+- [x] App name: back to Backroom (Dec 8; the owner likes it more than BACKD00R). What's left is under "Backroom rename" above.
+- [ ] (?) The video's door shot ("the back door opens") was a play on BACKD00R. Keep the door, or change the shot to fit Backroom?
 
 ## Website (owner, Nov 25)
 - [ ] (?) Where Download points before release.

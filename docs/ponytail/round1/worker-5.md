@@ -5,7 +5,7 @@ Read in full: `Views/HomeExploreView.swift`, `Views/OnlineAlbumView.swift`,
 `Views/AppleSeeAllViews.swift`, `Views/LibraryListsView.swift`,
 `Views/PlaylistsView.swift`. Read-only; nothing was built or run.
 
-**What this repo does:** A native SwiftUI Apple Music replica for iPhone. It
+**What this repo does:** Backroom, a native SwiftUI music player for iPhone. It
 plays a local music folder and also searches and streams Apple/Deezer catalog
 tracks, with an ArtistGrid tracker browser (community leak spreadsheets) and a
 parallel online artist/album/playlist UI. This slice is the browsing half: the

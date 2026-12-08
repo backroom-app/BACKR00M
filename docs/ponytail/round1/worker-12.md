@@ -2,7 +2,7 @@
 
 **Files read in full:** `SearchService.swift`, `SearchProvider.swift`, `PlaybackResolver.swift`, `SpotifyClient.swift`, `SpotifySettings.swift`.
 
-What this repo does: an iOS Apple Music replica. It searches Apple, Deezer, Audius and a bundled YouTube-backed module at once, merges their results into one catalog, and plays full-length audio by resolving catalog rows through the module. Search runs on every keystroke, one person per device, with several network providers on a short budget (the code cites roughly 20 iTunes requests per minute). There is no server and no account.
+What this repo does: Backroom, an iOS music player. It searches Apple, Deezer, Audius and a bundled YouTube-backed module at once, merges their results into one catalog, and plays full-length audio by resolving catalog rows through the module. Search runs on every keystroke, one person per device, with several network providers on a short budget (the code cites roughly 20 iTunes requests per minute). There is no server and no account.
 
 ## Must fix
 
