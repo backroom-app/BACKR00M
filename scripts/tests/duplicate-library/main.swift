@@ -94,6 +94,19 @@ func expect(_ ok: Bool, _ what: String) {
     reopened.keepBest()
     expect(LibraryScanner.archivedIDs.isEmpty, "Keep Best never removes a kept song after reopening")
 
+    let twins = ["a", "b"].map { name -> MediaItem in
+        let url = folder.appendingPathComponent("twin.\(name).mp3")
+        try! Data(repeating: 0, count: 1000).write(to: url)
+        return MediaItem(id: "twin.\(name)", title: "Twin", artistName: "Artist", albumTitle: name, albumArtistName: nil,
+                         duration: 1, artworkURL: nil, source: .localFile(fileURL: url))
+    }
+    media.albums = [LocalAlbum(tracks: twins)]
+    LibraryScanner.archivedIDs = []
+    let fresh = DuplicateLibrary()
+    fresh.refresh(offering: true)
+    await settle()
+    expect(LibraryScanner.archivedIDs.count == 1, "a copy identical in format and quality is archived without asking")
+    expect(fresh.found.isEmpty && !fresh.offerShown, "no question is asked about an identical copy")
     exit(failures == 0 ? 0 : 1)
 }
 
