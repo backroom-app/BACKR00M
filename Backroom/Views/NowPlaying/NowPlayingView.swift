@@ -118,6 +118,14 @@ struct NowPlayingView: View {
     @State private var volumeDrag: CGFloat?
     @State private var volumePushedAt = Date.distantPast
     @ObservedObject private var modSettings = ModSettings.shared
+    private var songComments: SongComments { SongComments.shared }
+    private var commentsKey: String { "\(incomingKey)|\(duration.isFinite ? Int(duration) : 0)" }
+    private var commentsOpen: Bool { showQueue && queueTab == .comments }
+    private static let commentsArtLift: CGFloat = SongComments.enabled ? 9 : 0
+    private static let commentsTitleLift: CGFloat = SongComments.enabled ? 13 : 0
+    private static let commentsBubbleRoom: CGFloat = SongComments.enabled ? 10 : 0
+    private static let commentsOpenDrop: CGFloat = 125
+    private static let queueCut: CGFloat = 523
     private var fullBleedActive: Bool {
         tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
     }
@@ -233,6 +241,26 @@ struct NowPlayingView: View {
         }
     }
 
+    private func openComment(_ id: String) {
+        songComments.show(id)
+        queueTab = .comments
+        showQueue = true
+    }
+
+    @ViewBuilder
+    private var queueOverlayCut: some View {
+        if SongComments.enabled && queueTab != .comments {
+            LinearGradient(stops: [
+                .init(color: .black, location: 0),
+                .init(color: .black, location: (Self.queueCut - 24) / Self.queueCut),
+                .init(color: .clear, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.queueCut)
+        } else {
+            Color.black
+        }
+    }
+
     /// Whether the current track has lyrics, as far as the warmed cache knows:
     /// `true` / `false` once resolved, `nil` while still looking. The button
     /// reads this instead of polling, so it never dims a track that has lyrics
@@ -270,7 +298,7 @@ struct NowPlayingView: View {
     private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
     /// The title column's fixed width (trace: x=32.67…273pt) — the clip
     /// window the swipe cards slide through.
-    private static let textWindowWidth: CGFloat = 240.33
+    private static let textWindowWidth: CGFloat = SongComments.enabled ? 240.33 - SongCommentCountButton.width - 12 : 240.33
     /// Constant edge-to-edge gap between the current text and the incoming
     /// text while dragging (measured from real string widths, so short and
     /// long titles never overlap).
@@ -606,6 +634,11 @@ struct NowPlayingView: View {
     /// Star/3-dot trailing actions, split out of `titleRow` (solver timeout).
     private var titleActions: some View {
                 HStack(spacing: 16) {
+                    if SongComments.enabled {
+                        SongCommentCountButton(isOn: commentsOpen) { showPane(.comments) }
+                            .padding(.trailing, -4)
+                            .disabled(currentTrack == nil)
+                    }
                     // Favorite star for the CURRENT song (per-track, persisted).
                     Button {
                         if let currentTrack { favorites.toggle(currentTrack) }
@@ -723,21 +756,21 @@ struct NowPlayingView: View {
                     // rendered its plusL filter, so the artist alone stayed
                     // plain; the button is now only the tap target.
                     MarqueeText(text: shownArtists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
-                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                restInset: 32.67, visibleWidth: Self.textWindowWidth, resetTrigger: isOpen)
                         .frame(height: 22.377, alignment: .top)
                         .blendMode(.plusLighter)
                         // Tip anchored to the NAME's width (the marquee's frame is the whole
                         // 240pt window, so the arrow missed the middle of short names).
                         .overlay(alignment: .topLeading) {
                             Color.clear
-                                .frame(width: min(artistWidth, 240.33), height: 22.377)
+                                .frame(width: min(artistWidth, Self.textWindowWidth), height: 22.377)
                                 .allowsHitTesting(false)
                                 .popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
                         }
                         // Tap the artist: the reference app's Go to Album / Go to Artist menu. Covers the text only.
                         .overlay(alignment: .topLeading) {
                             TapMenuButton(children: artistMenuRows)
-                                .frame(width: min(artistWidth, 240.33))
+                                .frame(width: min(artistWidth, Self.textWindowWidth))
                                 .simultaneousGesture(TapGesture().onEnded {
                                     ArtistMenuTip().invalidate(reason: .actionPerformed)
                                 })
@@ -767,7 +800,7 @@ struct NowPlayingView: View {
                                     }
                                             .frame(height: 23.555, alignment: .top)
                                     MarqueeText(text: next.artists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
-                                                restInset: 32.67, visibleWidth: 240.33, resetTrigger: isOpen)
+                                                restInset: 32.67, visibleWidth: Self.textWindowWidth, resetTrigger: isOpen)
                                             .frame(height: 22.377, alignment: .top)
                                             .blendMode(.plusLighter)
                                 }
@@ -817,7 +850,7 @@ struct NowPlayingView: View {
             }
             .padding(.leading, 32)
             .padding(.trailing, 32)
-            .padding(.top, compact ? 0 : 90.33)
+            .padding(.top, compact ? 0 : 90.33 - Self.commentsTitleLift)
             // Queue open: the song/artist/2-dot row fades OUT with a short
             // 45pt upward drift — NOT a long linear slide. The reference app's
             // actual behavior (measured frame-by-frame from a 60fps recording): the
@@ -1063,7 +1096,7 @@ struct NowPlayingView: View {
             dragBar
             artFlight
                 .overlay { nativeArtSource }
-                .padding(.top, 68.33)
+                .padding(.top, 68.33 - Self.commentsArtLift)
 
             titleRow()
 
@@ -1079,18 +1112,28 @@ struct NowPlayingView: View {
             PlaybackBarRow(clock: clock, duration: duration,
                            isPlaying: isPlaying, onScrub: onScrub,
                            audioFileURL: backdropAudioURL,
-                           songKey: incomingKey)
+                           songKey: incomingKey,
+                           showsComments: SongComments.enabled,
+                           hidesCommentBubble: showQueue,
+                           onOpenComment: openComment)
+            .padding(.top, commentsOpen ? Self.commentsOpenDrop : 0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: commentsOpen)
 
             // gap times line-box bottom(585.86) -> play box top(630) = 44.14
             // transport boxes: backward 205,1908 119x68 | play 543,1890 95x107 | forward 846,1908 119x68
             // box gaps: 73 / 69.33; backward+forward centers sit 0.5pt above play center
             transportRow()
+                .padding(.top, commentsOpen ? 0 : Self.commentsBubbleRoom)
+                .animation(.spring(response: 0.3, dampingFraction: 0.85), value: commentsOpen)
 
             // gap transport.bottom(665.67) -> volume row top(723.83) = 58.17
             // speaker1 box 105,2180 25x37 | bar frame 278.67x17.33 (collapsed capsule 265.3x7
             // centered -> visual top 729 = trace 2187/3) | speaker2 box 1009,2178 55x41
             // frame gaps: speaker1->bar 8, bar->speaker2 6.33 (capsule margins included)
             volumeRow()
+                .opacity(commentsOpen ? 0 : 1)
+                .allowsHitTesting(!commentsOpen)
+                .animation(.easeOut(duration: 0.2), value: commentsOpen)
 
             // gap volume row bottom(741.17) -> bottom row glyph top(766.33) = 25.17
             // Lyrics 209,2299 67x63 | share 555,2301 61x60 | list 896,2308 62x45
@@ -1099,6 +1142,9 @@ struct NowPlayingView: View {
             // centres 80.7/195/308.7 -> explicit gaps 81.1 + 70.0, row shifted
             // right 5.3 via leading 10.6 so left ink lands at 69.7.
             bottomRow()
+                .opacity(commentsOpen ? 0 : 1)
+                .allowsHitTesting(!commentsOpen)
+                .animation(.easeOut(duration: 0.2), value: commentsOpen)
 
             Spacer(minLength: 0)
         }
@@ -1350,9 +1396,12 @@ struct NowPlayingView: View {
                 currentTrack: currentTrack,
                 clock: clock,
                 onSeek: onScrub,
-                menuNavRows: { artistMenuRows(albumSymbol: "music.note.square") }
+                menuNavRows: { artistMenuRows(albumSymbol: "music.note.square") },
+                showsComments: SongComments.enabled,
+                onComments: { showPane(.comments) }
             )
             .frame(maxHeight: 844 - 104, alignment: .top)
+            .mask(alignment: .top) { queueOverlayCut }
             // Hidden queue state must never intercept: in landscape this
             // frame covers the whole screen and would eat every tap.
             .allowsHitTesting(showQueue)
@@ -1372,6 +1421,9 @@ struct NowPlayingView: View {
             // horizontal swipes must not skip — the list owns its scrolling.
             skipGate.isEnabled = !shown
             if !shown { queueCollapsed = false }
+        }
+        .onChange(of: commentsKey, initial: true) { _, _ in
+            songComments.load(songKey: incomingKey, duration: duration)
         }
         .onChange(of: incomingKey, initial: true) { _, _ in
             // The player moved on: warm lyrics for the new track and its
