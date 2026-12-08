@@ -69,7 +69,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Owner to check on phone (Debug builds): tap the [E] in Now Playing (or ••• › Make Clean) on an explicit song; the steps run for real (download first for a streaming song); the song keeps playing from the same spot as the clean copy and the badge reads [C] in Now Playing, album rows and Library songs; explicit words are gone from the vocals while the beat keeps going; tapping [C] offers Play Explicit and Report Missed Word; "couldn't hear clearly" times jump to that spot; the Queue tab shows Clean versions with Delete Clean Versions. Also: does iOS ask for speech permission, and how long does a 3-minute song take (aim: under 15 s)?
 - [ ] Tune `CleanPrintCompare` limits on real songs: the same file must match, a remaster or radio edit must not.
 - [ ] (?) Migration 20261208120000 (clean_maps) was tested on a local database only. Apply to the live backend only with the owner's OK; until then shared maps quietly do nothing.
-- [ ] (?) The vocal split model (18 MB) is checked into git; move it to Git LFS or a download?
+- [ ] (?) Vocal split is now Demucs (owner, Dec 8): 53 MB with 8-bit weights, checked into git. Owner to check on phone how long a 3-minute song takes (it was about 16 times slower than the old model on a computer) and whether the phone gets hot; if too slow, clean in pieces ahead of playback.
 - [ ] Not built yet: cleaning one copy doesn't clean its duplicates on the phone (`SameRecording`); cleaning in pieces ahead of playback if it is slow; [C] in Search and artist rows.
 
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)

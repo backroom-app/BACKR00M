@@ -158,12 +158,6 @@ final class RealFFT: @unchecked Sendable {
 }
 
 enum VocalSplitter {
-    static let fftSize = 4096
-    static let hop = 1024
-    static let bins = 2049
-    static let modelFrames = 256
-    static let context = 32
-
     static var modelURL: URL? {
         Bundle.main.url(forResource: "VocalSplit", withExtension: "mlmodelc")
     }
@@ -181,105 +175,102 @@ enum VocalSplitter {
     }
 
     private static func split(_ audio: StereoAudio, model: MLModel, progress: @Sendable (Double) -> Void) async throws -> StereoAudio {
+        typealias L = DemucsLayout
         let count = audio.count
         let fft = RealFFT(log2n: 12)
-        let window = vDSP.window(ofType: Float.self, usingSequence: .hanningDenormalized, count: fftSize, isHalfWindow: false)
-        let squared = vDSP.multiply(window, window)
-        let half = fftSize / 2
-        let totalFrames = count / hop + 1
-        let keep = modelFrames - 2 * context
-        let chunks = max(1, (totalFrames + keep - 1) / keep)
-        let channels = [audio.left, audio.right]
-        var output = [[Float]](repeating: [Float](repeating: 0, count: count + fftSize), count: 2)
-        var norm = [Float](repeating: 0, count: count + fftSize)
-        let input = try MLMultiArray(shape: [1, 2, NSNumber(value: bins), NSNumber(value: modelFrames)], dataType: .float32)
-        let strides = input.strides.map(\.intValue)
-        var real = [[Float]](repeating: [Float](repeating: 0, count: half), count: 2 * modelFrames)
-        var imag = real
-        var frame = [Float](repeating: 0, count: fftSize)
-        var spectrumReal = [Float](repeating: 0, count: half)
-        var spectrumImag = [Float](repeating: 0, count: half)
+        let window = L.window()
+        let starts = L.starts(count: count)
+        var output = [[Float]](repeating: [Float](repeating: 0, count: count), count: 2)
+        var total = [Float](repeating: 0, count: count)
+        let mixInput = try MLMultiArray(shape: [1, 2, NSNumber(value: L.segment)], dataType: .float32)
+        let specInput = try MLMultiArray(shape: [1, 4, NSNumber(value: L.bins), NSNumber(value: L.frames)], dataType: .float32)
+        let mixStrides = mixInput.strides.map(\.intValue)
+        let specStrides = specInput.strides.map(\.intValue)
+        let mixPointer = mixInput.dataPointer.assumingMemoryBound(to: Float.self)
+        let specPointer = specInput.dataPointer.assumingMemoryBound(to: Float.self)
+        let half = L.fftSize / 2
+        var frame = [Float](repeating: 0, count: L.fftSize)
+        var real = [Float](repeating: 0, count: half)
+        var imag = [Float](repeating: 0, count: half)
+        var piece = [[Float]](repeating: [Float](repeating: 0, count: L.segment), count: 2)
+        var rebuilt = [Float](repeating: 0, count: L.paddedLength)
 
-        for chunk in 0..<chunks {
+        for (number, start) in starts.enumerated() {
             try Task.checkCancellation()
-            let first = chunk * keep - context
-            let pointer = input.dataPointer.assumingMemoryBound(to: Float.self)
-            for slot in 0..<modelFrames {
-                let index = first + slot
-                for channel in 0..<2 {
-                    let store = channel * modelFrames + slot
-                    let start = index * hop - half
-                    for n in 0..<fftSize {
-                        let sample = start + n
-                        frame[n] = (index >= 0 && index < totalFrames && sample >= 0 && sample < count) ? channels[channel][sample] * window[n] : 0
+            let used = min(L.segment, count - start)
+            for channel in 0..<2 {
+                let source = channel == 0 ? audio.left : audio.right
+                for n in 0..<L.segment {
+                    let sample = n < used ? source[start + n] : 0
+                    piece[channel][n] = sample
+                    mixPointer[channel * mixStrides[1] + n * mixStrides[2]] = sample
+                }
+                for g in 0..<L.frames {
+                    for n in 0..<L.fftSize {
+                        frame[n] = piece[channel][L.reflected(g * L.hop + n, length: L.segment)] * window[n]
                     }
-                    fft.forward(frame, real: &spectrumReal, imag: &spectrumImag)
-                    real[store] = spectrumReal
-                    imag[store] = spectrumImag
-                    for bin in 0..<bins {
-                        let magnitude: Float
-                        if bin == 0 {
-                            magnitude = abs(spectrumReal[0]) / 2
-                        } else if bin == half {
-                            magnitude = abs(spectrumImag[0]) / 2
-                        } else {
-                            magnitude = (spectrumReal[bin] * spectrumReal[bin] + spectrumImag[bin] * spectrumImag[bin]).squareRoot() / 2
-                        }
-                        pointer[channel * strides[1] + bin * strides[2] + slot * strides[3]] = magnitude
+                    fft.forward(frame, real: &real, imag: &imag)
+                    let realBase = (2 * channel) * specStrides[1] + g * specStrides[3]
+                    let imagBase = (2 * channel + 1) * specStrides[1] + g * specStrides[3]
+                    for bin in 0..<L.bins {
+                        specPointer[realBase + bin * specStrides[2]] = real[bin] / L.spectrumScale
+                        specPointer[imagBase + bin * specStrides[2]] = bin == 0 ? 0 : imag[bin] / L.spectrumScale
                     }
                 }
             }
-            let result = try await model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["mix": MLFeatureValue(multiArray: input)]))
-            guard let mask = result.featureValue(for: "mask")?.multiArrayValue else { throw CleanAudioError.modelFailed }
-            let maskStrides = mask.strides.map(\.intValue)
-            let read = maskReader(mask)
-            for slot in context..<(context + keep) {
-                let index = first + slot
-                guard index >= 0, index < totalFrames else { continue }
-                for channel in 0..<2 {
-                    let store = channel * modelFrames + slot
-                    var re = real[store]
-                    var im = imag[store]
-                    func gain(_ bin: Int) -> Float {
-                        min(max(read(channel * maskStrides[1] + bin * maskStrides[2] + slot * maskStrides[3]), 0), 1)
+            let result = try await model.prediction(from: MLDictionaryFeatureProvider(dictionary: [
+                "mix": MLFeatureValue(multiArray: mixInput),
+                "spec": MLFeatureValue(multiArray: specInput),
+            ]))
+            guard let spec = result.featureValue(for: "vocalsSpec")?.multiArrayValue,
+                  let wave = result.featureValue(for: "vocalsWave")?.multiArrayValue else { throw CleanAudioError.modelFailed }
+            let readSpec = reader(spec)
+            let readWave = reader(wave)
+            let outSpec = spec.strides.map(\.intValue)
+            let outWave = wave.strides.map(\.intValue)
+            for channel in 0..<2 {
+                for i in 0..<rebuilt.count { rebuilt[i] = 0 }
+                for g in 0..<L.frames {
+                    let realBase = (2 * channel) * outSpec[1] + g * outSpec[3]
+                    let imagBase = (2 * channel + 1) * outSpec[1] + g * outSpec[3]
+                    for bin in 0..<L.bins {
+                        real[bin] = readSpec(realBase + bin * outSpec[2]) * L.spectrumScale
+                        imag[bin] = bin == 0 ? 0 : readSpec(imagBase + bin * outSpec[2]) * L.spectrumScale
                     }
-                    re[0] *= gain(0)
-                    im[0] *= gain(half)
-                    for bin in 1..<half {
-                        let g = gain(bin)
-                        re[bin] *= g
-                        im[bin] *= g
-                    }
-                    fft.inverse(real: &re, imag: &im, into: &frame)
-                    let start = index * hop - half
-                    for n in 0..<fftSize {
-                        let sample = start + n
-                        guard sample >= 0, sample < count else { continue }
-                        output[channel][sample] += frame[n] * window[n]
-                        if channel == 0 { norm[sample] += squared[n] }
+                    fft.inverse(real: &real, imag: &imag, into: &frame)
+                    let offset = g * L.hop
+                    for n in 0..<L.fftSize {
+                        rebuilt[offset + n] += frame[n] * window[n]
                     }
                 }
+                let gain = Float(1 / L.overlapGain)
+                for n in 0..<used {
+                    let voice = rebuilt[L.pad + n] * gain + readWave(channel * outWave[1] + n * outWave[2])
+                    let weight = L.weight(n)
+                    output[channel][start + n] += voice * weight
+                    if channel == 0 { total[start + n] += weight }
+                }
             }
-            progress(Double(chunk + 1) / Double(chunks))
+            progress(Double(number + 1) / Double(starts.count))
         }
         for channel in 0..<2 {
-            for sample in 0..<count where norm[sample] > 1e-6 {
-                output[channel][sample] /= norm[sample]
+            for n in 0..<count where total[n] > 0 {
+                output[channel][n] /= total[n]
             }
         }
-        return StereoAudio(left: Array(output[0].prefix(count)), right: Array(output[1].prefix(count)))
+        return StereoAudio(left: output[0], right: output[1])
     }
 
-    private static func maskReader(_ mask: MLMultiArray) -> (Int) -> Float {
-        switch mask.dataType {
+    private static func reader(_ array: MLMultiArray) -> (Int) -> Float {
+        switch array.dataType {
         case .float16:
-            let pointer = mask.dataPointer.assumingMemoryBound(to: Float16.self)
+            let pointer = array.dataPointer.assumingMemoryBound(to: Float16.self)
             return { Float(pointer[$0]) }
         case .double:
-            let pointer = mask.dataPointer.assumingMemoryBound(to: Double.self)
+            let pointer = array.dataPointer.assumingMemoryBound(to: Double.self)
             return { Float(pointer[$0]) }
         default:
-            let pointer = mask.dataPointer.assumingMemoryBound(to: Float.self)
+            let pointer = array.dataPointer.assumingMemoryBound(to: Float.self)
             return { pointer[$0] }
         }
     }
