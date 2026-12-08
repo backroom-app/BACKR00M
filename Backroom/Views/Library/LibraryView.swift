@@ -112,68 +112,37 @@ final class LibraryAlbumsFeed: ObservableObject {
     }
 }
 
-/// The top-right buttons for the current page. The first slot is shared
-/// (checkmark while editing pins on Library, search on Social) so its glass stays and its icon
-/// crossfades; Social's picture splits off into its own glass. The slot
-/// observes the chrome itself, so its glass hides with the button on scroll
-/// without re-running LibraryView.body.
 private struct LibraryTrailingToolbar: ToolbarContent {
     let page: HomePage
     @ObservedObject var chrome: LibraryChromeState
-    @ObservedObject var shown: FloatingMorph
     @Binding var editing: Bool
-    let fadeSeconds: Double
 
-    private var firstGlass: Visibility {
-        switch page {
-        case .library: !editing || chrome.searchCovering || shown.pill < 0.5 ? .hidden : .visible
-        case .social: chrome.searchCovering ? .hidden : .visible
-        case .settings: .hidden
-        }
-    }
+    private var editingHere: Bool { page == .library && editing }
+    private var hidden: Bool { chrome.searchCovering || (chrome.hidden && !editingHere) }
+    private var hasButtons: Bool { editingHere || page == .social }
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            ZStack {
-                #if DEBUG
-                if page == .social {
-                    SocialFindButton().transition(.opacity)
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if editingHere {
+                TopBarButton(systemName: "checkmark", label: "Finish Editing") {
+                    withAnimation(.smooth(duration: 0.3)) { editing = false }
+                    TouchLog.log("library pins edit ended")
                 }
-                #endif
-                if page != .social {
-                    LibraryEditItem(chrome: chrome, shown: shown, editing: $editing, fadeSeconds: fadeSeconds)
-                        .transition(.opacity)
-                }
+                .opacity(hidden ? 0 : 1)
+                .transition(.opacity)
             }
-        }
-        .sharedBackgroundVisibility(firstGlass)
-        #if DEBUG
-        if page == .social {
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            ToolbarItem(placement: .topBarTrailing) { SocialMeButton() }
-                .sharedBackgroundVisibility(.hidden)
-        }
-        #endif
-    }
-}
-
-private struct LibraryEditItem: View {
-    @ObservedObject var chrome: LibraryChromeState
-    @ObservedObject var shown: FloatingMorph
-    @Binding var editing: Bool
-    let fadeSeconds: Double
-
-    var body: some View {
-        if editing {
-            TopBarButton(systemName: "checkmark", label: "Finish Editing") {
-                withAnimation(.smooth(duration: 0.3)) { editing = false }
-                TouchLog.log("library pins edit ended")
+            #if DEBUG
+            if page == .social {
+                SocialFindButton()
+                    .opacity(hidden ? 0 : 1)
+                    .transition(.opacity)
+                SocialMeButton()
+                    .opacity(hidden ? 0 : 1)
+                    .transition(.opacity)
             }
-            .opacity(chrome.searchCovering ? 0 : 1)
-            .opacity(shown.pill)
-            .disabled(shown.pill < 0.5)
-            .animation(.easeOut(duration: fadeSeconds), value: chrome.hidden)
+            #endif
         }
+        .sharedBackgroundVisibility(hidden || !hasButtons ? .hidden : .visible)
     }
 }
 
@@ -276,7 +245,7 @@ struct LibraryView: View {
             SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onProgress: { progress in
                 morph.set(Self.pill(libraryPage, progress))
                 circle.follow(libraryPage, progress)
-                pencil.set(Self.pencilShown(libraryPage, progress))
+                showToolbar(of: HomePage.toolbarPage(on: libraryPage, progress.neighbor, fraction: Double(progress.fraction)))
             }, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
             }) { index in
@@ -296,6 +265,7 @@ struct LibraryView: View {
                                  title: "Import Audio", onCircle: tapCircle, onPill: { importing = true }) {
                 HomeCircleIcon(swipe: circle)
             }
+            .modifier(AudioImportPicker(isPresented: $importing))
             .background(Color.black)
             .onChange(of: libraryPage, initial: true) {
                 #if DEBUG
@@ -303,10 +273,9 @@ struct LibraryView: View {
                 SocialInboxState.shared.close()
                 #endif
                 chrome.setHidden(false, duration: fadeSeconds)
-                withAnimation(.smooth(duration: 0.35)) { toolbarPage = HomePage.shown[libraryPage] }
+                showToolbar(of: libraryPage)
                 morph.set(Self.pill(libraryPage, PagerProgress()))
                 circle.follow(libraryPage, PagerProgress())
-                pencil.set(Self.pencilShown(libraryPage, PagerProgress()))
             }
             .modifier(LibraryJumpDestination())
             .onChange(of: scenePhase) { _, phase in
@@ -332,7 +301,7 @@ struct LibraryView: View {
                     LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, shown: pencil, editing: $pinEdit.editing, fadeSeconds: fadeSeconds)
+                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, editing: $pinEdit.editing)
             }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
@@ -385,6 +354,7 @@ struct LibraryView: View {
             }
             .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
         }
+        .scrollBounceBehavior(.always, axes: .vertical)
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
         .modifier(fadesTitle)
@@ -394,22 +364,20 @@ struct LibraryView: View {
         LibraryTitleScrollFade(chrome: chrome, trigger: fadeTriggerPts, seconds: fadeSeconds)
     }
 
-    /// The page the top-right buttons show; set inside an animation so the
-    /// icons crossfade and the glass splits or merges on a page change.
     @State private var toolbarPage: HomePage = .library
     @State private var showFavorites = false
     @State private var importing = false
     @StateObject private var morph = FloatingMorph()
     @StateObject private var circle = HomeCircleSwipe()
 
-    @StateObject private var pencil = FloatingMorph(1)
-
     private static func pill(_ page: Int, _ progress: PagerProgress) -> CGFloat {
         progress.blend(on: page) { CGFloat(HomePage.floatingPill(on: HomePage.shown[$0])) }
     }
 
-    private static func pencilShown(_ page: Int, _ progress: PagerProgress) -> CGFloat {
-        1 - progress.blend(on: page) { HomePage.shown[$0] == .library ? 0 : 1 }
+    private func showToolbar(of index: Int) {
+        let next = HomePage.shown[index]
+        guard next != toolbarPage else { return }
+        withAnimation(.smooth(duration: 0.35)) { toolbarPage = next }
     }
 
     private func openSearch() {
@@ -439,7 +407,7 @@ struct LibraryView: View {
             Text("No music yet")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.white)
-            Text("Import songs, or put them in Files → On My iPhone → Music.")
+            Text("Import songs, or put them in Files → On My iPhone → Music. Swipe down to open Search.")
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
