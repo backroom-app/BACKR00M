@@ -68,7 +68,18 @@ struct SongRow: View {
                 // number is replaced by the red/blue wavetable, a music-video
                 // row draws the tv badge, and unnumbered rows stay blank.
                 Group {
-                    if song.isMusicVideo || videoChoice.wantsVideo(song) {
+                    if song.coverInRow {
+                        ArtworkView(url: song.artworkURL, size: 40, showsAnyCachedSizeFirst: true)
+                            .overlay {
+                                if isActive {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 1.6)
+                                            .fill(.black.opacity(0.45))
+                                        EqualizerBars(playing: isPlaying)
+                                    }
+                                }
+                            }
+                    } else if song.isMusicVideo || videoChoice.wantsVideo(song) {
                         Image(systemName: "tv.music.note")
                             .font(.system(size: 15))
                             .seeThrough(Palette.trackNumber)

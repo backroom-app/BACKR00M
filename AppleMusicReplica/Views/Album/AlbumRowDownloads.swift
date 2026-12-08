@@ -91,14 +91,21 @@ struct RowDownloadAccessory: View {
 
     var body: some View {
         if !song.pending {
-            if song.isOffline {
-                DownloadedTrackDisc()
-            } else if tracked {
-                RowDownloadLive(song: song)
+            HStack(spacing: 6) {
+                if song.coverInRow, let length = SongLength.text(TimeInterval(song.durationSeconds)) {
+                    Text(length)
+                        .font(.system(size: 13))
+                        .monospacedDigit()
+                        .seeThrough(Palette.trackNumber)
+                }
+                if song.isOffline {
+                    DownloadedTrackDisc()
+                } else if tracked {
+                    RowDownloadLive(song: song)
+                }
             }
         }
     }
-}
 
 private struct RowDownloadLive: View {
     @ObservedObject private var downloads = OfflineDownloadManager.shared
