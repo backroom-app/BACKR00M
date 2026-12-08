@@ -33,8 +33,8 @@ struct SocialProfileCodeCard: View {
     let person: SocialPerson
     let face: UIImage?
     let caption: String
-    static let codeSide: CGFloat = 232
-    static let faceSide: CGFloat = 50
+    static let codeSide: CGFloat = 280
+    static let faceSide: CGFloat = 58
 
     var body: some View {
         VStack(spacing: 2) {
@@ -47,7 +47,7 @@ struct SocialProfileCodeCard: View {
                         .accessibilityLabel("QR code for \(person.name)")
                 }
                 middle
-                    .padding(5)
+                    .padding(6)
                     .background(Circle().fill(.white))
             }
             Text(person.name)
@@ -60,11 +60,11 @@ struct SocialProfileCodeCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.black.opacity(0.55))
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 22)
-        .padding(.bottom, 18)
-        .frame(width: Self.codeSide + 60)
-        .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(.white))
+        .padding(.horizontal, 26)
+        .padding(.top, 26)
+        .padding(.bottom, 22)
+        .frame(width: Self.codeSide + 52)
+        .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(.white))
     }
 
     @ViewBuilder private var middle: some View {
@@ -95,6 +95,7 @@ struct SocialProfileCodeSheet: View {
     @State private var copied = false
     @State private var saved = false
     @State private var saveProblem = false
+    @State private var height: CGFloat = 640
 
     init(id: String, person: SocialPerson) {
         self.id = id
@@ -108,20 +109,23 @@ struct SocialProfileCodeSheet: View {
     var body: some View {
         Group {
             if let link = BackroomLink.profile(id) {
-                VStack(spacing: 12) {
+                VStack(spacing: 14) {
                     SocialProfileCodeCard(link: link, person: person, face: face, caption: caption)
-                    Text(BackroomLink.shortText(link))
-                        .font(.footnote)
-                        .foregroundStyle(Palette.secondaryText)
-                    HStack(alignment: .top, spacing: 30) {
+                    SocialLinkBar(link: link) { copy(link) }
+                        .frame(width: SocialProfileCodeCard.codeSide + 52)
+                    HStack(spacing: 10) {
                         action(copied ? "Copied" : "Copy Link", icon: copied ? "checkmark" : "link") { copy(link) }
-                        action(saved ? "Saved" : "Save Image", icon: saved ? "checkmark" : "square.and.arrow.down") { save(link) }
-                        action("More", icon: "ellipsis") { ShareKit.present([link]) }
+                        action(saved ? "Saved" : "Save to Photos", icon: saved ? "checkmark" : "photo") { save(link) }
+                        action("Other Apps", icon: "square.and.arrow.up") { ShareKit.present([link]) }
                     }
-                    .padding(.top, 14)
+                    .frame(width: SocialProfileCodeCard.codeSide + 52)
+                    .padding(.top, 4)
                 }
-                .padding(.top, 36)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.top, 24)
+                .padding(.bottom, 12)
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             } else {
                 ContentUnavailableView("No link for this profile", icon: "qrcode",
                                        description: Text("Sign in on the Create tab first."))
@@ -134,25 +138,26 @@ struct SocialProfileCodeSheet: View {
         }
         .task(id: id) { await refresh() }
         .tint(nil)
-        .sheetHeights([.large])
+        .sheetHeights([.height(height)])
         .preferredColorScheme(.dark)
     }
 
     private func action(_ title: String, icon: String, run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            VStack(spacing: 8) {
+            VStack(spacing: 7) {
                 Image(icon: icon)
                     .font(.title3)
-                    .foregroundStyle(.white)
-                    .frame(width: 56, height: 56)
-                    .glassEffect(.regular.interactive(), in: .circle)
                 Text(title)
-                    .font(.footnote)
-                    .foregroundStyle(.white)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .contentShape(Rectangle())
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 76)
+            .contentShape(.rect(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22, style: .continuous))
     }
 
     private func refresh() async {
@@ -186,6 +191,38 @@ struct SocialProfileCodeSheet: View {
                 saveProblem = true
             }
         }
+    }
+}
+
+struct SocialLinkBar: View {
+    let link: URL
+    let copy: () -> Void
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button(action: copy) {
+            HStack(spacing: 7) {
+                Image(icon: "link")
+                    .font(.footnote)
+                Text((link.host() ?? "") + link.path())
+                    .font(.footnote)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .contextMenu {
+            Button("Open Link", icon: "safari") { openURL(link) }
+            Button("Copy Link", icon: "doc.on.doc", action: copy)
+            ShareLink(item: link) { Label("Share…", icon: "square.and.arrow.up") }
+        }
+        .accessibilityLabel("Profile link")
+        .accessibilityHint("Copies the link. Touch and hold for more.")
     }
 }
 
