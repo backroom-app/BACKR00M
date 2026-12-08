@@ -1584,6 +1584,7 @@ struct AlbumDetailView: View {
         if song.isOffline || tracksDownload(song) { w += 26 }
         if song.isDuplicate { w += 38 }
         if song.videoBackendIndex != nil { w += 40 }
+        if song.coverInRow, SongLength.text(TimeInterval(song.durationSeconds)) != nil { w += 38 }
         return w
     }
 
