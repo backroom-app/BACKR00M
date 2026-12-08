@@ -24,10 +24,13 @@ BACKD00R and nothing else.
 
 ## Workstreams
 
-1. **Font: IBM Plex Mono** (owner, Dec 8). SIL Open Font License, free to bundle
-   in the app. A small set of type sizes in place of the hand-set ones, with a
-   gate rule against raw sizes.
-2. **Icons.** Our own icon set on one grid and one stroke, in place of SF Symbols on
+1. **Font: Apple's system font, with IBM Plex Mono accents** (owner, Dec 8:
+   Plex Mono everywhere looked bad). Plex Mono (SIL Open Font License) only for
+   accents. Draft options: A, numbers only (lengths, track numbers, counts,
+   stats, storage); B, numbers and the big titles. Review page:
+   https://claude.ai/artifact/3CynE2ZpUzxXwnXf9Bj6uX
+2. **Icons: IBM Carbon** (Apache 2.0), redrawn where a match is missing (Play
+   Later), in place of SF Symbols on
    the app's own screens: tab bar, top bar, menus, rows, floating buttons. One
    `Icon` piece, with a gate rule that `systemName:` appears only inside it.
    Start with the twenty or so icons seen most.
