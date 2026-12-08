@@ -6,7 +6,7 @@ import os
 import secrets
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../AppleMusicReplica/Backroom.icon/Assets")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Backroom/Backroom.icon/Assets")
 LAB = "http://127.0.0.1:8765"
 TOKEN = secrets.token_urlsafe(24)
 

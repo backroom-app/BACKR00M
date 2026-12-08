@@ -40,17 +40,17 @@ Build 1:07am: close and reopen the app, check the sample half sheet, Queue › D
 Uncommitted:
      M .swiftlint.yml
      M .tdd/red/691ef2cb9a6d1835161986bda0eb531bf046f08262d40ab3f472ddc383645b7d.txt
-     M AppleMusicReplica/Backend/Local/DuplicateLibrary.swift
-     M AppleMusicReplica/Backend/Local/MediaLibrary.swift
-     M AppleMusicReplica/ContentView.swift
-     M AppleMusicReplica/Views/DuplicatesView.swift
-     M AppleMusicReplica/Views/LyricsPane.swift
-     M AppleMusicReplica/Views/PageSwipeLanding.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/SearchView.swift
-     M AppleMusicReplica/Views/SheetHeights.swift
-     M AppleMusicReplica/Views/SongVideoSwitch.swift
-     M AppleMusicReplica/Views/SwipeDeckCard.swift
+     M Backroom/Backend/Local/DuplicateLibrary.swift
+     M Backroom/Backend/Local/MediaLibrary.swift
+     M Backroom/ContentView.swift
+     M Backroom/Views/DuplicatesView.swift
+     M Backroom/Views/LyricsPane.swift
+     M Backroom/Views/PageSwipeLanding.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/SearchView.swift
+     M Backroom/Views/SheetHeights.swift
+     M Backroom/Views/SongVideoSwitch.swift
+     M Backroom/Views/SwipeDeckCard.swift
      M CLAUDE.md
      M gate.sh
      M scripts/tests/page-swipe/main.swift

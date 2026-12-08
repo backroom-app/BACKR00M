@@ -13,7 +13,7 @@
 
 ## Commands
 
-Run from the AppleMusicReplica project root. Requires the existing Pillow installation, Xcode CLI tools, and the installed iOS 26.3 runtime; nothing is installed or downloaded automatically.
+Run from the Backroom project root. Requires the existing Pillow installation, Xcode CLI tools, and the installed iOS 26.3 runtime; nothing is installed or downloaded automatically.
 
 ```bash
 # One capture + comparison, no tuning:

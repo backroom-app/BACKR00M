@@ -2,7 +2,7 @@
 
 ## Goal
 This chat is THE installer. Owner talks through ab-17 (go-between). Owner rule: install as soon as committed work is ready, don't wait for the phone to be free. Owner went to bed ~3am: "try to fix some bugs, I left some". ab-17 asked: sweep the touch log + hang reports, route bugs to owning chats (Library -> 07, now probably applemusicreplica-d2; Social -> 30; artist photos -> d8; Bully downloads -> 19), fix own area, keep installing overnight as commits land, send ab-17 a short morning summary (bugs found, fixed, open, what's on the phone).
-How to install without other chats' half-done edits: build from the clean worktree .claude/worktrees/install-clean: `git checkout -q -- . && git checkout -q --detach create-backend`, then sed scripts/sign-install.sh there: PROJ=<worktree>/AppleMusicReplica.xcodeproj and DD amr-build-clean, run it in the background. (The one-install hook blocks the first try per owner message; run again.)
+How to install without other chats' half-done edits: build from the clean worktree .claude/worktrees/install-clean: `git checkout -q -- . && git checkout -q --detach create-backend`, then sed scripts/sign-install.sh there: PROJ=<worktree>/Backroom.xcodeproj and DD amr-build-clean, run it in the background. (The one-install hook blocks the first try per owner message; run again.)
 
 ## Owner's last 10 messages (word for word)
 > Read docs/HANDOFF-2026-11-29-bottom-stack.md first, then continue the work it describes.
@@ -43,9 +43,9 @@ Latest build on the phone: ~3:03am (2bf8df5a, everything committed by then). Lis
 Uncommitted:
      M .claude/skills/verify/launch.sh
      M .tdd/red/9a833da6e5395ef77f25119b61717cd54a86ae299842f2d00076e41259afcb2a.txt
-     M AppleMusicReplica/LaunchHooks.swift
-     M AppleMusicReplica/Views/BottomStack.swift
-     M AppleMusicReplica/Views/LibraryView.swift
+     M Backroom/LaunchHooks.swift
+     M Backroom/Views/BottomStack.swift
+     M Backroom/Views/LibraryView.swift
      M docs/DEBUG-HOOKS.md
      M scripts/tests/bottom-stack/main.swift
      M scripts/tests/page-dots.test.sh

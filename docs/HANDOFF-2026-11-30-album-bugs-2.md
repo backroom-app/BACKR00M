@@ -46,11 +46,11 @@ No build yet with these. Sent to ab-07: 1) download an album, close and reopen t
 ## Repo state
 Uncommitted:
      M .tdd/red/c1cbfc45a72ac412dcf1dd4df7eeb643c5515496de7b6ce96b9ed12f5ad12f7b.txt
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
-     M AppleMusicReplica/Backend/Local/DatabaseStore.swift
-     M AppleMusicReplica/Backend/Modules/ModuleEngine.swift
-     M AppleMusicReplica/Backend/Modules/ModuleRegistry.swift
-     M AppleMusicReplica/Backend/Search/CatalogIdentity.swift
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom/Backend/Local/DatabaseStore.swift
+     M Backroom/Backend/Modules/ModuleEngine.swift
+     M Backroom/Backend/Modules/ModuleRegistry.swift
+     M Backroom/Backend/Search/CatalogIdentity.swift
      M gate.sh
      M scripts/tests/page-dots.test.sh
     ?? .claude/skills/verify/evidence/

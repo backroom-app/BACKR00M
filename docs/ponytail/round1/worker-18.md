@@ -6,7 +6,7 @@ Load assumed: one person on an iPhone browsing artist pages one at a time, with 
 
 ## Must fix
 
-1. **The test suite goes to the network for up to three minutes** (`AppleMusicReplicaTests/VitrineEngineTests.swift:L63-L84`)
+1. **The test suite goes to the network for up to three minutes** (`BackroomTests/VitrineEngineTests.swift:L63-L84`)
    - **What this is:** `testLiveAnimatedCoverResolves` asks Apple Music for a real animated cover and waits up to 180 seconds for it.
    - **Problem:** Unlike the package's live tests, which are skipped unless `ARTISTGRID_LIVE=1`, this one runs every time `xcodebuild test` runs. Offline, behind a captive portal, or after Apple changes the catalog, the whole suite fails after a three-minute wait. Even online it makes every test run at least that slow.
    - **Fix:** Gate it the same way: `try XCTSkipUnless(ProcessInfo.processInfo.environment["VITRINE_LIVE"] == "1", ...)` at the top, and document the flag next to the package's `ARTISTGRID_LIVE`.
@@ -50,7 +50,7 @@ Load assumed: one person on an iPhone browsing artist pages one at a time, with 
    - **Fix:** Make the advertised identity unique: give `TrackHit` an era plus position and return `"\(eraName)|\(position)|\(stableID)"`, or remove `Identifiable` so callers cannot use the non-unique value by accident. Update the README example.
    - **If we skip it:** Anyone following the package docs gets missing songs in the tracker list.
 
-8. **The album-grouping tests lock in a rule that merges different artists' albums** (`AppleMusicReplicaTests/AlbumGroupingTests.swift:L25-L30`, `:L50-L56`)
+8. **The album-grouping tests lock in a rule that merges different artists' albums** (`BackroomTests/AlbumGroupingTests.swift:L25-L30`, `:L50-L56`)
    - **What this is:** `testTitleOnlyIgnoresArtist` and `testDifferentArtistsSameTitleCollapse` assert that albums group by title only, even when two different artists both have an album called "Greatest Hits".
    - **Problem:** The rule fixes the "billion duplicate albums" symptom for feature credits, but it also merges genuinely different albums. The tests make that the required behaviour, so the matching code cannot be fixed without editing them. Worker 9 reports the same issue from `MediaLibrary.group` / `ArtworkStore.albumKey`.
    - **Fix:** Group by `albumArtistName` when it exists, and fall back to title only when it does not (which still collapses feature-credit variants). Replace the "different artists collapse" test with one that keeps the two "Greatest Hits" apart.

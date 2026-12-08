@@ -19,10 +19,10 @@ Read docs/social-decisions.md first. You are the Social chat only. Report to the
 - Round 5 checked in browser, fixed, sent (c02e29f6).
 - Round 6 (two pages: Social = listening now + chats, Inbox = reactions + recaps; order Library, Social, Inbox, Settings; no school card) on the single link, checked in browser, sent (3dc76d2b).
 - Round 7 published as version 4 of the link and checked in browser: status checklist on top (ab-17's wording), Social with Instagram-Notes row (small round pictures + song bubble) and chats with no unread dots, Inbox as a vertical list (recap card on top, rows: picture, 'X reacted to your listen', song, small cover with the stamp), podium A used + B as variant. NOT yet sent to ab-17.
-- Build source: /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/build7.py (reads social-rounds/index-v6.html + social-round5.html + r7.js, writes social-rounds/index.html). round*.html in /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/social-rounds/.
+- Build source: /private/tmp/claude-503/-Users-ab-Projects-Backroom/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/build7.py (reads social-rounds/index-v6.html + social-round5.html + r7.js, writes social-rounds/index.html). round*.html in /private/tmp/claude-503/-Users-ab-Projects-Backroom/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/social-rounds/.
 
 ## Next
-1. A local tweak is built but NOT published: wider note bubbles (song names were cut to 'Birds of a...') and a 5th note so the row reads as swipeable. Publish /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/social-rounds/index.html with Artifact url https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z (read it first: new chat), check the Social phone in Chrome (zoom on the notes row), fix if still cramped.
+1. A local tweak is built but NOT published: wider note bubbles (song names were cut to 'Birds of a...') and a 5th note so the row reads as swipeable. Publish /private/tmp/claude-503/-Users-ab-Projects-Backroom/84db84c5-26fc-47c4-8db6-25ea605b8143/scratchpad/social-rounds/index.html with Artifact url https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z (read it first: new chat), check the Social phone in Chrome (zoom on the notes row), fix if still cramped.
 2. Send ab-17 the same link: round 7 is up (Social notes + chats without dots, Inbox list, podium A used / B variant, checklist on top).
 3. Wait for approval of Social + Inbox and the recap reveal pick (A cover spins in with confetti / B record out of sleeve). Then build.
 4. If the scratchpad is gone: Artifact read the link (path index.html, round6.html, round5.html, round4.html) to recover sources.
@@ -37,7 +37,7 @@ None on the phone; the owner is judging stills only. The round 7 checklist on th
 ## Repo state
 Uncommitted:
      M .tdd/red/ebe228f0ded80fcd61db772b5a2971a7a3e6f79dc87694f8b6b3cbf9ceb7cdb0.txt
-     M AppleMusicReplica/Views/PageDotsPlacement.swift
+     M Backroom/Views/PageDotsPlacement.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/page-dots/main.swift
     ?? .claude/skills/verify/evidence/

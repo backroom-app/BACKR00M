@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
-hits=$(find AppleMusicReplica -name '*.swift' -exec awk '
+hits=$(find Backroom -name '*.swift' -exec awk '
   FNR == 1 { open = 0; depth = 0 }
   /confirmationDialog\(|\.alert\(/ && !open { open = 1; depth = 0 }
   open {

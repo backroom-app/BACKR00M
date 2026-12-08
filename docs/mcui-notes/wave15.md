@@ -311,7 +311,7 @@ Not right yet (for the lead)
 
 ## B2
 
-Wave 15, B2: port of 0x1ce1b4340 (window lifecycle part). Source edits only. File: AppleMusicReplica/Views/MCUI/MCUIControllerLifecycle.swift (body of unread_1ce1b4340 plus new stubs in that file).
+Wave 15, B2: port of 0x1ce1b4340 (window lifecycle part). Source edits only. File: Backroom/Views/MCUI/MCUIControllerLifecycle.swift (body of unread_1ce1b4340 plus new stubs in that file).
 
 Ported (read in full):
 - 0x1ce1b4340-0x1ce1b4374: lifecycle = nowPlayingController.viewModel.lifecycle (same chain as other files). Assumes the receiver is the controller (K5 notes); not re-proven here.
@@ -335,7 +335,7 @@ Not ported as closures:
 
 Checks:
 - scripts/mcui-typecheck.sh (no flags): exit 0.
-- With MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL: exit 1, one error at AppleMusicReplica/Views/MCUI/MCUINowPlayingViewModel.swift:341 (not my file or lines). No errors in MCUIControllerLifecycle.swift.
+- With MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL: exit 1, one error at Backroom/Views/MCUI/MCUINowPlayingViewModel.swift:341 (not my file or lines). No errors in MCUIControllerLifecycle.swift.
 
 Not verified: the window/self receiver for the trait handler (the handler's first argument is written as UIWindow, unconfirmed). Observations element type is inferred as Bool from the Bool store in 0x1ce1c0054.
 
@@ -372,9 +372,9 @@ B4 notes (wave 15)
 
 1. 0x1ce1ba75c (style == 4 branch of isMiniPlayerInstalled)
 - The function is one instruction: brk #1 (Apple trap). The following bytes in the dump belong to other functions.
-- Port: the existing guard in isMiniPlayerInstalled (layout nil) now calls preconditionFailure("brk #1 at 0x1ce1ba75c"). File: AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift (one line changed).
+- Port: the existing guard in isMiniPlayerInstalled (layout nil) now calls preconditionFailure("brk #1 at 0x1ce1ba75c"). File: Backroom/Views/MCUI/MCUINowPlayingViewController.swift (one line changed).
 
-2. 0x1ce1b4f9c (sink closure body) -> new file AppleMusicReplica/Views/MCUI/MCUIControllerInitSink.swift, gated MCUI_NEEDS_NPVM
+2. 0x1ce1b4f9c (sink closure body) -> new file Backroom/Views/MCUI/MCUIControllerInitSink.swift, gated MCUI_NEEDS_NPVM
 - Signature: func fn_1ce1b4f9c(_ value: UInt8) in extension MCUI.NowPlayingViewController (self is the controller).
 - Body as read: playerStyle = nowPlayingController.viewModel.presentation.playerStyle (read first, asm order).
   if value > 0xFD return (0xFE/0xFF = no-op).
@@ -397,7 +397,7 @@ Not checked: whether the sink wrapper and B7a/B7b call sites compile (they do no
 
 B5a notes: handler 0x1ce1b51a8 (window scene activation handler).
 
-Ported as: func fn_1ce1b51a8(_ notification: Notification) in extension MCUI.NowPlayingViewController, inside #if MCUI_NEEDS_NPVM, in NEW file AppleMusicReplica/Views/MCUI/MCUIControllerWindowNotifications.swift (import UIKit).
+Ported as: func fn_1ce1b51a8(_ notification: Notification) in extension MCUI.NowPlayingViewController, inside #if MCUI_NEEDS_NPVM, in NEW file Backroom/Views/MCUI/MCUIControllerWindowNotifications.swift (import UIKit).
 
 What it does (from asm):
 - Reads notification.object, cast to UIWindowScene (asm 0x1ce1b51fc..0x1ce1b5264). The cast target class is INFERRED: the GOT slot (0x1e0169000+0x428) was not resolved with the tools available, so the type is not confirmed from metadata. The pointer compare with windowScene is the only reason for UIWindowScene.
@@ -458,7 +458,7 @@ Not done: no commit, no build.
 
 ## B6
 
-B6 notes (wave 15). New file: /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/MCUI/MCUIControllerTraitHandlers.swift (gated #if MCUI_NEEDS_NPVM). Nothing committed.
+B6 notes (wave 15). New file: /Users/ab/Projects/AppleMusicReplica/Backroom/Views/MCUI/MCUIControllerTraitHandlers.swift (gated #if MCUI_NEEDS_NPVM). Nothing committed.
 
 SIGNATURES
 - extension MCUI.NowPlayingViewController:
@@ -528,7 +528,7 @@ Old pseudo-code in the file near lines 1282-1292 and 1409 still describes these 
 
 ## B7b
 
-B7b notes: init(nowPlayingController:) tail, 0x1cded5330 .. 0x1cded58d0 (file AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift)
+B7b notes: init(nowPlayingController:) tail, 0x1cded5330 .. 0x1cded58d0 (file Backroom/Views/MCUI/MCUINowPlayingViewController.swift)
 
 Ported from asm:
 - 0x1cded5330: second NotificationCenter observer. NotificationCenter.default.publisher(for: <name global 0x1e0160000+0xdd8>, object nil) -> receive(on: DispatchQueue.main) -> sink -> store(in: &subscriptions). Sink closure thunk 0x1ce1c2bc8 -> body fn_1ce1b5404 (per wave14 K1).
@@ -550,7 +550,7 @@ Risk: the stubs trap, so init will trap at the unread_1cded5644 call until those
 ## B8
 
 Wave 15, helper B8: NowPlayingViewController.viewDidLoad, Swift body at 0x1cdeec8b4 (thunk 0x1cdeed1f4).
-File edited: /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift, override func viewDidLoad() only.
+File edited: /Users/ab/Projects/AppleMusicReplica/Backroom/Views/MCUI/MCUINowPlayingViewController.swift, override func viewDidLoad() only.
 
 WHAT THE FUNCTION DOES (in asm order)
 1. super.viewDidLoad (0x1cdeecb38). Ported.
@@ -605,7 +605,7 @@ NOT CHECKED
 
 Wave 15 / B9 notes: NowPlayingRouteObserver init 0x1cded5a74
 
-File edited: /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/MCUI/MCUINowPlayingController.swift (class NowPlayingRouteObserver only, inside #if MCUI_APPLE_INTERNAL).
+File edited: /Users/ab/Projects/AppleMusicReplica/Backroom/Views/MCUI/MCUINowPlayingController.swift (class NowPlayingRouteObserver only, inside #if MCUI_APPLE_INTERNAL).
 
 What the init does, in order:
 1. _route = Published(initialValue: nil)            (0x1cded5c94; field offset 0xd38)

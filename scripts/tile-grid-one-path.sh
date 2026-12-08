@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 for f in Views/Library/LibraryHome.swift Views/Stats/RadioView.swift Views/Shared/StatsLook.swift Views/Album; do
   [[ -e $root/$f ]] || { print -r -- "tile-grid-one-path: $root/$f is gone; point this guard at the file that holds that code now."; exit 1 }
 done

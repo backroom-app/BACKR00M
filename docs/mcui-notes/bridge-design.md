@@ -248,7 +248,7 @@ struct MCUIEnvironmentScaffold<Content: View>: View {
 | Views/MCUI/* | as today plus Debug flags | Apple port only. Missing Apple types (ViewProvider, ContentLookup, footer/metadata layouts, VM.isPlaying/isLive) are **ported from Music.zip** here, never invented |
 | project.yml (edit) | — | Debug: `SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG MCUI_LIVE MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL` |
 | scripts/mcui-host-fence.sh (new, run by gate.sh) | — | checks below |
-| AppleMusicReplicaTests/MCUIFrameTests.swift (new) | Debug tests | projection + apply idempotence |
+| BackroomTests/MCUIFrameTests.swift (new) | Debug tests | projection + apply idempotence |
 
 Call chain from a play tap: Apple's `MiniPlayerCenterButton` → `togglePlayback()` (Apple) → `BackroomController.play()` → `PlaybackCoordinator.setPlaying`. From the player to the screen: `PlaybackCoordinator` → `MCUIFeed` (`project`, then `apply`) → Apple's view model. Both chains cross three files or fewer outside MCUI.
 

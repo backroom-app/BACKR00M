@@ -26,7 +26,7 @@ You are the Speed chat (docs/briefs/cache.md, docs/briefs/resume-nov30.md). Rela
 
 ## Next
 1. Commit the dead-match fix. Run /verify first (no install from this chat). Check `git diff gate.sh` and the project file hold only these changes, then commit exactly:
-   AppleMusicReplica/Backend/Search/SavedMatches.swift, AppleMusicReplica/Backend/Search/PlaybackResolver.swift, AppleMusicReplica/Backend/MusicBackend.swift, AppleMusicReplica/Backend/Playback/PlaybackCoordinator.swift, AppleMusicReplica.xcodeproj/project.pbxproj, gate.sh, scripts/tests/saved-match.test.sh, scripts/tests/saved-match/main.swift, .tdd/red/fb501cc0ce00656555a9f248cf022cbdf45119c180377fe2ce0a51c750cbd64e.txt
+   Backroom/Backend/Search/SavedMatches.swift, Backroom/Backend/Search/PlaybackResolver.swift, Backroom/Backend/MusicBackend.swift, Backroom/Backend/Playback/PlaybackCoordinator.swift, Backroom.xcodeproj/project.pbxproj, gate.sh, scripts/tests/saved-match.test.sh, scripts/tests/saved-match/main.swift, .tdd/red/fb501cc0ce00656555a9f248cf022cbdf45119c180377fe2ce0a51c750cbd64e.txt
    Message: "A saved full-song match that stops working is searched again, and the new one replaces it once it plays"
 2. Report to ab-3b with the TODO line: "(?) Broken saved song match (Nov 30): a catalog song whose saved match stops working is searched again and replaced; owner to check on phone."
 3. Check the gate result after the commit and fix anything of yours. Earlier failures from other chats (Social swipe, top-bar test proofs) have newer commits; not rechecked.
@@ -53,12 +53,12 @@ Not given as one list yet; no build with these. After the next install:
 ## Repo state
 Uncommitted at handoff. Mine: the files in Next 1. Everything else belongs to other chats (do not touch or commit):
      M .tdd/red/691ef2cb9a6d1835161986bda0eb531bf046f08262d40ab3f472ddc383645b7d.txt
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
-     M AppleMusicReplica/Views/PageSwipeLanding.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/Social/SocialChatPage.swift
-     M AppleMusicReplica/Views/Social/SocialProfile.swift
-     M AppleMusicReplica/Views/Social/SocialView.swift
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom/Views/PageSwipeLanding.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/Social/SocialChatPage.swift
+     M Backroom/Views/Social/SocialProfile.swift
+     M Backroom/Views/Social/SocialView.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/page-swipe/main.swift
     ?? .claude/skills/verify/evidence/, .gate-passed, .tdd/red/d0a34308...txt, Stubs/ interface files, older docs and ota backups

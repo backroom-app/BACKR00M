@@ -3,7 +3,7 @@
 ## Goal
 This chat is THE installer (owner talks through the go-between ab-17). Install as soon as committed work is ready, don't wait for the phone to be free. Report to ab-17, not the owner. Right now: URGENT from ab-17: "in the build that just went on the phone, the owner says nothing is clickable ... Find the cause and tell 58. If there's no proven fix within about 10 minutes [from 23:10], install the previous build without Social piece 1 so the app works. Reply in 3 lines at most." Then: "If the log shows the main thread stuck rather than taps landing on a covering layer, install aa02497d right away. Tell me which one it was."
 
-How to install without other chats' half-done edits: use the clean worktree .claude/worktrees/install-clean: `git checkout -q -- . && git checkout -q --detach create-backend`, then sed scripts/sign-install.sh there (PROJ=<worktree>/AppleMusicReplica.xcodeproj, DD amr-build-clean), run it in the background.
+How to install without other chats' half-done edits: use the clean worktree .claude/worktrees/install-clean: `git checkout -q -- . && git checkout -q --detach create-backend`, then sed scripts/sign-install.sh there (PROJ=<worktree>/Backroom.xcodeproj, DD amr-build-clean), run it in the background.
 
 ## Owner's last 10 messages (word for word)
 > Read docs/HANDOFF-2026-11-29-installer-night.md first, then continue the work it describes.
@@ -25,7 +25,7 @@ How to install without other chats' half-done edits: use the clean worktree .cla
 - Earlier freeze evidence for the pinned-library chat: evidence/freeze-0319/touch.log.
 
 ## Next
-1. Check the 11:12pm install: log at /private/tmp/claude-503/-Users-ab-Projects-AppleMusicReplica/dba16c03-ee2d-4a56-b8a6-1ad1ef1dc72c/scratchpad/install-6.log must say "App installed" (and "Launched application"). Closing the old chat may have killed it: if not there, run the install again.
+1. Check the 11:12pm install: log at /private/tmp/claude-503/-Users-ab-Projects-Backroom/dba16c03-ee2d-4a56-b8a6-1ad1ef1dc72c/scratchpad/install-6.log must say "App installed" (and "Launched application"). Closing the old chat may have killed it: if not there, run the install again.
 2. Send ab-17 (NOT yet sent, blocked at handoff), 3 lines: "Stuck app, not a covering layer: taps hit normal views until 31.7s (last: a tab bar tap), then nothing; no stack captured. Installing aa02497d (dots freeze fix + Social 1-2). Not proven it's the same loop. If it sticks again I put back the 3:19am build (c967d8be)."
 3. Send applemusicreplica-ae (NOT yet sent): log path above, whole app was dead incl. tab bar, and the time aa02497d is on the phone. Also tell applemusicreplica-97 (it asked to be installed once committed) and applemusicreplica-58 (ab-17 asked to tell it the cause: not shown to be its Social layer).
 4. If the owner reports it stuck again: pull the touch log, then install c967d8be (the 3:19am build; it still has the Social to Settings swipe freeze).
@@ -44,10 +44,10 @@ Still to give for the 11:12pm build: swipe Library, Social, Inbox, Settings with
 
 ## Repo state
 Uncommitted (other chats', probably applemusicreplica-97; don't touch):
-     M AppleMusicReplica/Views/LibraryHome.swift
-     M AppleMusicReplica/Views/LibraryListsView.swift
-     M AppleMusicReplica/Views/LibraryPins.swift
-     M AppleMusicReplica/Views/StatsLook.swift
+     M Backroom/Views/LibraryHome.swift
+     M Backroom/Views/LibraryListsView.swift
+     M Backroom/Views/LibraryPins.swift
+     M Backroom/Views/StatsLook.swift
      M CLAUDE.md
      M TODO.md
      M gate.sh

@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
-file=${1:-AppleMusicReplica/Views/Library/LibraryView.swift}
+file=${1:-Backroom/Views/Library/LibraryView.swift}
 [[ -f $file ]] || { print -r -- "home-page-by-name: no file $file (moved? update this guard)"; exit 1 }
 hits=$(/usr/bin/grep -nE '(libraryPage|neighbor|page|index) *(==|!=) *[0-9]|SwipePager\(count: *[0-9]' "$file")
 if [[ -n "$hits" ]]; then

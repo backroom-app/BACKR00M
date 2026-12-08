@@ -5,7 +5,7 @@ if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
 baseline=${ONE_STATE_BASELINE:-$here/one-state.baseline}
 [[ "$baseline" == /* ]] || baseline=$PWD/$baseline
 cd "${AMR_GUARD_ROOT:-$here/..}"
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 signals='\.(AMRDatabaseDidChange|AMRLibraryDidRefresh|AMRDownloadBatchCompleted)\b|albumIndexDidChange|Notification\.Name\("[^"]*(Library|Database|Album|Playlist|Favorite|Download|Tag)'
 writes='DatabaseStore\.(setTagOverrides?|writeTagOverridesFile|applyOverridesToEntriesAndPersist|mergeAlbums|unmergeAlbums)\(|PlaylistStore\.shared\.(create|rename|delete|add|remove|reorder|replaceArtwork)\(|FavoritesStore\.shared\.(toggle|remember)\(|MediaLibrary\.shared\.albums *=|\.apply\(\.(favorites|playlists|downloads|queue)\('
 current=$(find "$root" -name '*.swift' ! -path '*/Backend/State/*' -exec grep -HE "$signals|$writes" {} + \

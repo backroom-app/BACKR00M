@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-app=AppleMusicReplica
+app=Backroom
 home=$app/Views/Library/LibraryHome.swift
 tiles=$app/Views/Shared/StatsLook.swift
 grep -q 'EqualizerBars(playing: nowPlaying)' $tiles || { echo "FAIL tiles do not draw EqualizerBars before the name"; fail=1 }

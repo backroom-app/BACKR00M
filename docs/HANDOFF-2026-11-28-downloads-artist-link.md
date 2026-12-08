@@ -24,7 +24,7 @@ Owner talks through ab-17 (send every install notice and question there). This c
 - Yellow warning icons on Bully songs + song moved to Archive: applemusicreplica-91 says it's its "also in another album" badge (menu = Move to Archive); fixing in its next commit. The archived song can be restored from Archive; tell the owner.
 
 ## Next
-1. UNCOMMITTED in the working tree (mine): "Open Artist Page" in the local artist view's 3-dot menu. Files: AppleMusicReplica/Views/LibraryListsView.swift (LocalArtistCatalogView: linkedArtist/openArtistPage state, menu, navigationDestination, .task warming), AppleMusicReplica/Backend/Search/SearchService.swift (new ArtistPageLink enum at file end: Store "ArtistPageIDs" name->iTunes artist id via musicArtist search, warm() preloads SearchService.artistContent which is already a disk Store "ArtistPages"), AppleMusicReplica/Backend/Search/CatalogIdentity.swift (CatalogMerge.artistID(named:among:)) + 4 checks in scripts/tests/catalog-identity/main.swift (pass). Typecheck FAILS: SearchService.swift ~line 728 uses `.int`/`.string` dictionary helpers that are fileprivate in CatalogProviders.swift — move the lookup into CatalogProviders.swift as `ITunesProvider.artistID(named:)` (or make the helpers internal), re-run scripts/app-typecheck.sh, commit.
+1. UNCOMMITTED in the working tree (mine): "Open Artist Page" in the local artist view's 3-dot menu. Files: Backroom/Views/LibraryListsView.swift (LocalArtistCatalogView: linkedArtist/openArtistPage state, menu, navigationDestination, .task warming), Backroom/Backend/Search/SearchService.swift (new ArtistPageLink enum at file end: Store "ArtistPageIDs" name->iTunes artist id via musicArtist search, warm() preloads SearchService.artistContent which is already a disk Store "ArtistPages"), Backroom/Backend/Search/CatalogIdentity.swift (CatalogMerge.artistID(named:among:)) + 4 checks in scripts/tests/catalog-identity/main.swift (pass). Typecheck FAILS: SearchService.swift ~line 728 uses `.int`/`.string` dictionary helpers that are fileprivate in CatalogProviders.swift — move the lookup into CatalogProviders.swift as `ITunesProvider.artistID(named:)` (or make the helpers internal), re-run scripts/app-typecheck.sh, commit.
 2. Download regression (high): pull Documents/amr-touch.log (command in docs/HANDOFF-2026-11-28-search-close-3.md) — the 11:49 build logs "album download ..." lines. Compare with behavior before c852f1d6. Suspects: AlbumVersionsPage / SwipePager building several LocalAlbumView pages (each with its own download state / onDownloadAlbum), OnlineAlbumVersionsPage, pending-batch resume (OfflineDownloadManager.savePendingBatch / resuming) restarting cancelled batches, AlbumDownloadHost ignoring AlbumDownloadSummary.tap (tap while downloading restarts instead of cancel). Coordinate with applemusicreplica-91. Tests first (scripts/tdd-red.sh).
    applemusicreplica-91 (23:59): the album page now builds BOTH version pages at once (two LocalAlbumViews scanning), and the deluxe page ran the sound check (decoding both files per song) while songs were downloading; failed reads were cached as "different" forever (fix coming). Library's one tile covers only the regular's download circle. It never touched OfflineDownloadManager. If the log points at two pages being built at once, tell it and it will build the neighbor page only during a swipe.
 3. Earlier bug, still open: album download circle stays on the arrow while songs download (TODO.md). The owner skipped this check; the 2d27699d log lines should answer it.
@@ -40,14 +40,14 @@ Build 11:52pm on the phone. 11:49pm list sent: 1 Donda 2 header (passed), 2 Bull
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica/Backend/Local/AlbumVersions.swift
-     M AppleMusicReplica/Backend/Local/MediaLibrary.swift
-     M AppleMusicReplica/Backend/Search/SearchService.swift
-     M AppleMusicReplica/Views/AlbumDetailView.swift
-     M AppleMusicReplica/Views/LibraryListsView.swift
-     M AppleMusicReplica/Views/LocalAlbumView.swift
-     M AppleMusicReplica/Views/OnlineAlbumView.swift
-     M AppleMusicReplica/Views/SwipePager.swift
+     M Backroom/Backend/Local/AlbumVersions.swift
+     M Backroom/Backend/Local/MediaLibrary.swift
+     M Backroom/Backend/Search/SearchService.swift
+     M Backroom/Views/AlbumDetailView.swift
+     M Backroom/Views/LibraryListsView.swift
+     M Backroom/Views/LocalAlbumView.swift
+     M Backroom/Views/OnlineAlbumView.swift
+     M Backroom/Views/SwipePager.swift
     ?? .claude/skills/verify/evidence/
     ?? .gate-passed
     ?? .tdd/red/07de9df4fc99c73a4ca8d5ac96921f05fc07b03412b3d9b724feec31ecab251f.txt

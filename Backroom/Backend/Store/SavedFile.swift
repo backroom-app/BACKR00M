@@ -40,7 +40,7 @@ enum SavedMoveLog {
 #endif
 
 enum SavedFiles {
-    static let log = Logger(subsystem: "AppleMusicReplica", category: "SavedFile")
+    static let log = Logger(subsystem: "Backroom", category: "SavedFile")
 
     static func report(_ short: String, _ detail: String) {
         log.error("\(detail, privacy: .private)")

@@ -64,7 +64,7 @@ Features found: 14 (12 user-facing, 2 debug-only).
 
 ## Now Playing: hidden and non-obvious features
 
-Paths are under /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/. "NP" = Views/NowPlayingView.swift, "PMC" = Views/PlaybackMenuContent.swift.
+Paths are under /Users/ab/Projects/AppleMusicReplica/Backroom/. "NP" = Views/NowPlayingView.swift, "PMC" = Views/PlaybackMenuContent.swift.
 
 | Feature | How to trigger | Where (file:line) | Debug-only? | Suggested tip |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Visible but confusing:
 
 ## Queue and Lyrics: hidden feature inventory
 
-Paths are under `/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/`. `QueueListView.swift` is `Views/QueueListView.swift`.
+Paths are under `/Users/ab/Projects/AppleMusicReplica/Backroom/`. `QueueListView.swift` is `Views/QueueListView.swift`.
 
 | Feature | How to trigger | Where (file:line) | Debug-only? | Suggested tip |
 |---|---|---|---|---|
@@ -151,23 +151,23 @@ Scope: `HomeExploreView` (grid, search, toolbar) plus `ArtistCatalogView`, which
 
 | Feature | How to trigger | Where (file:line) | Debug-only? | Suggested tip |
 |---|---|---|---|---|
-| Song row context menu: Play, Download Offline (version-stack rows) | Long-press an older take under a song | AppleMusicReplica/Views/HomeExploreView.swift:828-841 | no | Long-press any song to play or download it offline. |
-| Song row context menu: Play, Download Offline (track rows) | Long-press a song row | AppleMusicReplica/Views/HomeExploreView.swift:1055-1068 | no | Long-press any song to play or download it offline. |
-| Artist page ellipsis menu: Refresh links | Tap the icon-only ellipsis on an artist page | AppleMusicReplica/Views/HomeExploreView.swift:346-352 | no | Use the artist ellipsis to re-check song links. |
-| Artist page ellipsis menu: Download era / Download all eras | Tap the artist ellipsis, then a "Download era:" or "Download all eras" item | AppleMusicReplica/Views/HomeExploreView.swift:354-363 | no | Use the artist ellipsis to stage whole eras at once. |
-| Dead-link rows silently removed; footer "N unavailable tracks hidden" | Automatic during the link check; footer shows per era | AppleMusicReplica/Views/HomeExploreView.swift:595, 720-727 | no | Songs with dead links are hidden automatically. |
-| Recording and quality filter: drops tracks under 20 s, low-bitrate and "Inaudible/Lost/N/A" rows | Automatic when the tracker loads | AppleMusicReplica/Views/HomeExploreView.swift:439-444, 1092-1144 (minimum at 1113) | no | Very short clips and low-quality rips are filtered out. |
-| Older [v#] takes stacked under the newest version | Automatic; older takes render gray under the latest | AppleMusicReplica/Views/HomeExploreView.swift:655-672, 708-713 | no | Older versions of a song are stacked under the newest. |
-| Persisted link cache: reopening an artist skips finished link checks | Automatic on reopen (saved on pass completion and on refresh) | AppleMusicReplica/Views/HomeExploreView.swift:550-554, 570, 577-585 | no | Artist link checks are saved, so reopening is faster. |
-| Leaving mid-check pauses it; returning resumes it; playback never starts off-screen | Leave the artist page during "Checking links" and come back | AppleMusicReplica/Views/HomeExploreView.swift:399-418 | no | Leaving during a link check pauses it; returning resumes. |
-| Tap a song to queue its whole era from the tapped song | Tap any playable row | AppleMusicReplica/Views/HomeExploreView.swift:1165-1183 (queue scope at 1168-1169) | no | Tapping a song queues the rest of its era. |
-| Download Era, Select-mode Download, and Download all eras stage songs to Library with no files | Tap "Download Era", or Select songs then "Download (n)", or use the ellipsis menu | AppleMusicReplica/Views/HomeExploreView.swift:914-917, 954-960, 967-974 | no | Download Era adds songs to Library; files download separately. |
-| Download Era confirm sheet: uncheck songs before staging | Tap "Download Era", then tap rows to uncheck, then Download (n) | AppleMusicReplica/Views/HomeExploreView.swift:1329-1415 (rows at 1417-1446) | no | Uncheck songs in the Download Era sheet before confirming. |
-| "Go to Album" jump to an era (entered from a playing song, not from Home) | Use Go to Album on a song from an ArtistGrid stream; the Queue passes it too | AppleMusicReplica/Views/HomeExploreView.swift:220-223, 629-637; AppleMusicReplica/Views/QueueListView.swift:417 | no | Go to Album on a playing song jumps to its era. |
-| Setting "Skip downloads for older track [v#] versions" (on by default); gates staging filter | Settings > Mod settings toggle | AppleMusicReplica/Backend/Local/DatabaseStore.swift:1060-1063; toggle at AppleMusicReplica/Views/MusicViews.swift:1137 | no | Older [v#] versions are skipped by default; change in Settings. |
-| Setting "Disable colorful context menus" (tints row context menus white) | Settings > Mod settings toggle | AppleMusicReplica/Views/ToolbarChrome.swift:86-96; applied at AppleMusicReplica/Views/HomeExploreView.swift:842, 1069; toggle at AppleMusicReplica/Views/MusicViews.swift:1141 | no | Context menu colors can be changed in Settings. |
-| Home top-right ellipsis opens Settings (Mod settings toggles live there) | Tap the icon-only ellipsis on Home | AppleMusicReplica/Views/HomeExploreView.swift:123-127, 137-139; AppleMusicReplica/Views/MusicViews.swift:910, 1094-1155 | no | Tap the ellipsis on Home to open Settings. |
-| "DEBUG: Stage problem eras (offline)" button, reached from the Home Settings sheet | Home ellipsis > Settings > DEBUG section | AppleMusicReplica/Views/MusicViews.swift:926-955 (button at 943-944) | yes (marked "TEMP DEBUG, delete me") | Owner debug only; no user tip. |
+| Song row context menu: Play, Download Offline (version-stack rows) | Long-press an older take under a song | Backroom/Views/HomeExploreView.swift:828-841 | no | Long-press any song to play or download it offline. |
+| Song row context menu: Play, Download Offline (track rows) | Long-press a song row | Backroom/Views/HomeExploreView.swift:1055-1068 | no | Long-press any song to play or download it offline. |
+| Artist page ellipsis menu: Refresh links | Tap the icon-only ellipsis on an artist page | Backroom/Views/HomeExploreView.swift:346-352 | no | Use the artist ellipsis to re-check song links. |
+| Artist page ellipsis menu: Download era / Download all eras | Tap the artist ellipsis, then a "Download era:" or "Download all eras" item | Backroom/Views/HomeExploreView.swift:354-363 | no | Use the artist ellipsis to stage whole eras at once. |
+| Dead-link rows silently removed; footer "N unavailable tracks hidden" | Automatic during the link check; footer shows per era | Backroom/Views/HomeExploreView.swift:595, 720-727 | no | Songs with dead links are hidden automatically. |
+| Recording and quality filter: drops tracks under 20 s, low-bitrate and "Inaudible/Lost/N/A" rows | Automatic when the tracker loads | Backroom/Views/HomeExploreView.swift:439-444, 1092-1144 (minimum at 1113) | no | Very short clips and low-quality rips are filtered out. |
+| Older [v#] takes stacked under the newest version | Automatic; older takes render gray under the latest | Backroom/Views/HomeExploreView.swift:655-672, 708-713 | no | Older versions of a song are stacked under the newest. |
+| Persisted link cache: reopening an artist skips finished link checks | Automatic on reopen (saved on pass completion and on refresh) | Backroom/Views/HomeExploreView.swift:550-554, 570, 577-585 | no | Artist link checks are saved, so reopening is faster. |
+| Leaving mid-check pauses it; returning resumes it; playback never starts off-screen | Leave the artist page during "Checking links" and come back | Backroom/Views/HomeExploreView.swift:399-418 | no | Leaving during a link check pauses it; returning resumes. |
+| Tap a song to queue its whole era from the tapped song | Tap any playable row | Backroom/Views/HomeExploreView.swift:1165-1183 (queue scope at 1168-1169) | no | Tapping a song queues the rest of its era. |
+| Download Era, Select-mode Download, and Download all eras stage songs to Library with no files | Tap "Download Era", or Select songs then "Download (n)", or use the ellipsis menu | Backroom/Views/HomeExploreView.swift:914-917, 954-960, 967-974 | no | Download Era adds songs to Library; files download separately. |
+| Download Era confirm sheet: uncheck songs before staging | Tap "Download Era", then tap rows to uncheck, then Download (n) | Backroom/Views/HomeExploreView.swift:1329-1415 (rows at 1417-1446) | no | Uncheck songs in the Download Era sheet before confirming. |
+| "Go to Album" jump to an era (entered from a playing song, not from Home) | Use Go to Album on a song from an ArtistGrid stream; the Queue passes it too | Backroom/Views/HomeExploreView.swift:220-223, 629-637; Backroom/Views/QueueListView.swift:417 | no | Go to Album on a playing song jumps to its era. |
+| Setting "Skip downloads for older track [v#] versions" (on by default); gates staging filter | Settings > Mod settings toggle | Backroom/Backend/Local/DatabaseStore.swift:1060-1063; toggle at Backroom/Views/MusicViews.swift:1137 | no | Older [v#] versions are skipped by default; change in Settings. |
+| Setting "Disable colorful context menus" (tints row context menus white) | Settings > Mod settings toggle | Backroom/Views/ToolbarChrome.swift:86-96; applied at Backroom/Views/HomeExploreView.swift:842, 1069; toggle at Backroom/Views/MusicViews.swift:1141 | no | Context menu colors can be changed in Settings. |
+| Home top-right ellipsis opens Settings (Mod settings toggles live there) | Tap the icon-only ellipsis on Home | Backroom/Views/HomeExploreView.swift:123-127, 137-139; Backroom/Views/MusicViews.swift:910, 1094-1155 | no | Tap the ellipsis on Home to open Settings. |
+| "DEBUG: Stage problem eras (offline)" button, reached from the Home Settings sheet | Home ellipsis > Settings > DEBUG section | Backroom/Views/MusicViews.swift:926-955 (button at 943-944) | yes (marked "TEMP DEBUG, delete me") | Owner debug only; no user tip. |
 
 No `AMR_` env hooks, `#if DEBUG` blocks, pull-to-refresh (`refreshable`), `swipeActions`, `DragGesture`, `simultaneousGesture`, or `onLongPressGesture` exist in HomeExploreView.swift. The only long-press menus are the two `.contextMenu` blocks above.
 
@@ -236,7 +236,7 @@ Source: /Users/ab/Projects/AppleMusicReplica (read-only). Files: `Views/Placehol
 
 ## Album page: hidden and non-obvious features
 
-Source: `/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/` (AlbumDetailView.swift, AlbumActionMenu.swift, AlbumPresentation.swift). Read-only inventory. Line numbers are from the current files.
+Source: `/Users/ab/Projects/AppleMusicReplica/Backroom/Views/` (AlbumDetailView.swift, AlbumActionMenu.swift, AlbumPresentation.swift). Read-only inventory. Line numbers are from the current files.
 
 | Feature | How to trigger | Where (file:line) | Debug-only? | Suggested tip |
 |---|---|---|---|---|
@@ -275,50 +275,50 @@ Feature count: 21 rows (2 are debug-only).
 
 ## Search tab: hidden and non-obvious features
 
-Paths are relative to `/Users/ab/Projects/AppleMusicReplica/`. Main view: `AppleMusicReplica/Views/PlaceholderViews.swift` (`struct SearchView`, line 1441). Tab host: `AppleMusicReplica/ContentView.swift`.
+Paths are relative to `/Users/ab/Projects/AppleMusicReplica/`. Main view: `Backroom/Views/PlaceholderViews.swift` (`struct SearchView`, line 1441). Tab host: `Backroom/ContentView.swift`.
 
 No drag, swipe, double-tap, or long-press gesture exists on the Apple Music catalog rows. Long press opens a context menu only on Library and module-source rows.
 
 | Feature | How to trigger | Where (file:line) | Debug-only? | Suggested tip |
 |---|---|---|---|---|
-| Re-tap selected Search tab to focus the search field | Tap the Search tab while it is already selected | AppleMusicReplica/ContentView.swift:235 | no | Tap the Search tab again to jump into the field. |
-| Scope switch: Apple Music vs Library | Segmented control floating above results | AppleMusicReplica/Views/PlaceholderViews.swift:1522 (enum 1441) | no | Use the top control to switch between Apple Music and your Library. |
-| Interactive keyboard dismiss | Drag the results list | AppleMusicReplica/Views/PlaceholderViews.swift:1603 | no | Scroll results to dismiss the keyboard gradually, not all at once. |
-| Tap a search suggestion to run the search | Tap a suggestion row above results | AppleMusicReplica/Views/PlaceholderViews.swift:1978 | no | Tap a suggestion to search it immediately. |
-| Song row body plays and queues all songs in the list | Tap the artwork or title of a song row | AppleMusicReplica/Views/PlaceholderViews.swift:2022 (playableSongs), 2070-2080 | no | Tap a song to play it and queue the other results. |
-| Song row menu: Add to Library (metadata only, plus.square icon) | Tap the ellipsis beside a song row, then Add to Library. Saves the row to your library database; no audio is stored | AppleMusicReplica/Views/PlaceholderViews.swift:1384 (NativeDotsMenu), 2085-2105 | no | Add to Library saves it; Download keeps the audio offline. |
-| Song row menu: Download Offline (stores audio) | Tap the ellipsis beside a song row, then Download Offline (arrow.down.circle icon) | AppleMusicReplica/Views/PlaceholderViews.swift:1391 | no | Download Offline stores the audio so it plays without a connection. |
-| Song row menu: Share | Tap the ellipsis beside a song row, then Share | AppleMusicReplica/Views/PlaceholderViews.swift:1398 | no | Share any song from its ellipsis menu. |
-| Song row menu: Go to Album (conditional) | Tap the ellipsis on a song whose album is also in the results | AppleMusicReplica/Views/PlaceholderViews.swift:1407, 2250 (albumForSong) | no | Open a song's album from its ellipsis menu when it appears. |
-| Album row menu: Add to Library, Download Offline, Share | Tap the ellipsis beside an album row. Both Add to Library and Download fetch the album's tracks first | AppleMusicReplica/Views/PlaceholderViews.swift:2033 (albumDotsMenu) | no | Album ellipsis menus save or download every track at once. |
-| Library album long press: Add to Playlist, Share | Long press a Library album row | AppleMusicReplica/Views/PlaceholderViews.swift:2283 | no | Long press a Library album for playlist and share options. |
-| Library song long press: Add to Playlist, Share | Long press a Library song row | AppleMusicReplica/Views/PlaceholderViews.swift:2313 | no | Long press a Library song for playlist and share options. |
-| Module-source song long press: Add to Playlist, Share | Long press a song in a module source section | AppleMusicReplica/Views/PlaceholderViews.swift:2365 | no | Long press a module result for playlist and share options. |
-| Module-source tap queues that source's full result page | Tap a song in a module source section | AppleMusicReplica/Views/PlaceholderViews.swift:1874 (playModule) | no | Tap a source result to queue its whole result page. |
-| Music video row menu: Open in Apple Music | Tap the ellipsis on a music video row (no in-app playback) | AppleMusicReplica/Views/PlaceholderViews.swift:2203 (rowMenu 2259) | no | Tap the ellipsis to open music videos in Apple Music. |
-| Merged-tab setting: toggles search tab style and field placement, relaunches app | Settings: "Hide iOS 27 merged tab bar" toggle; the app relaunches on change | AppleMusicReplica/Views/MusicViews.swift:1116; AppleMusicReplica/Backend/ModSettings.swift:78-84; AppleMusicReplica/Views/PlaceholderViews.swift:1476 | no | Changing the merged tab bar setting restarts the app. |
-| DEBUG: `-snapshotTab search` opens Search at launch | Launch arg (DEBUG build only) | AppleMusicReplica/ContentView.swift:21, 63-68 | yes | None; debug-only, do not tip. |
-| DEBUG: `snapshotQuery` types a query | UserDefaults `snapshotQuery` (DEBUG) | AppleMusicReplica/Views/PlaceholderViews.swift:1659-1663 | yes | None; debug-only, do not tip. |
-| DEBUG: `snapshotSuggestions` poses suggestion rows | UserDefaults `snapshotSuggestions` (DEBUG) | AppleMusicReplica/Views/PlaceholderViews.swift:1665-1669 | yes | None; debug-only, do not tip. |
-| DEBUG: `snapshotHideKinds` removes ranked kinds | UserDefaults `snapshotHideKinds` (DEBUG) | AppleMusicReplica/Views/PlaceholderViews.swift:1671-1677 | yes | None; debug-only, do not tip. |
-| DEBUG: `snapshotRows` poses result rows | UserDefaults `snapshotRows` (DEBUG) | AppleMusicReplica/Views/PlaceholderViews.swift:1947, 1959 | yes | None; debug-only, do not tip. |
-| DEBUG: `dumpRows` prints row kinds to stderr | UserDefaults `dumpRows` (DEBUG) | AppleMusicReplica/Views/PlaceholderViews.swift:1927 | yes | None; debug-only, do not tip. |
+| Re-tap selected Search tab to focus the search field | Tap the Search tab while it is already selected | Backroom/ContentView.swift:235 | no | Tap the Search tab again to jump into the field. |
+| Scope switch: Apple Music vs Library | Segmented control floating above results | Backroom/Views/PlaceholderViews.swift:1522 (enum 1441) | no | Use the top control to switch between Apple Music and your Library. |
+| Interactive keyboard dismiss | Drag the results list | Backroom/Views/PlaceholderViews.swift:1603 | no | Scroll results to dismiss the keyboard gradually, not all at once. |
+| Tap a search suggestion to run the search | Tap a suggestion row above results | Backroom/Views/PlaceholderViews.swift:1978 | no | Tap a suggestion to search it immediately. |
+| Song row body plays and queues all songs in the list | Tap the artwork or title of a song row | Backroom/Views/PlaceholderViews.swift:2022 (playableSongs), 2070-2080 | no | Tap a song to play it and queue the other results. |
+| Song row menu: Add to Library (metadata only, plus.square icon) | Tap the ellipsis beside a song row, then Add to Library. Saves the row to your library database; no audio is stored | Backroom/Views/PlaceholderViews.swift:1384 (NativeDotsMenu), 2085-2105 | no | Add to Library saves it; Download keeps the audio offline. |
+| Song row menu: Download Offline (stores audio) | Tap the ellipsis beside a song row, then Download Offline (arrow.down.circle icon) | Backroom/Views/PlaceholderViews.swift:1391 | no | Download Offline stores the audio so it plays without a connection. |
+| Song row menu: Share | Tap the ellipsis beside a song row, then Share | Backroom/Views/PlaceholderViews.swift:1398 | no | Share any song from its ellipsis menu. |
+| Song row menu: Go to Album (conditional) | Tap the ellipsis on a song whose album is also in the results | Backroom/Views/PlaceholderViews.swift:1407, 2250 (albumForSong) | no | Open a song's album from its ellipsis menu when it appears. |
+| Album row menu: Add to Library, Download Offline, Share | Tap the ellipsis beside an album row. Both Add to Library and Download fetch the album's tracks first | Backroom/Views/PlaceholderViews.swift:2033 (albumDotsMenu) | no | Album ellipsis menus save or download every track at once. |
+| Library album long press: Add to Playlist, Share | Long press a Library album row | Backroom/Views/PlaceholderViews.swift:2283 | no | Long press a Library album for playlist and share options. |
+| Library song long press: Add to Playlist, Share | Long press a Library song row | Backroom/Views/PlaceholderViews.swift:2313 | no | Long press a Library song for playlist and share options. |
+| Module-source song long press: Add to Playlist, Share | Long press a song in a module source section | Backroom/Views/PlaceholderViews.swift:2365 | no | Long press a module result for playlist and share options. |
+| Module-source tap queues that source's full result page | Tap a song in a module source section | Backroom/Views/PlaceholderViews.swift:1874 (playModule) | no | Tap a source result to queue its whole result page. |
+| Music video row menu: Open in Apple Music | Tap the ellipsis on a music video row (no in-app playback) | Backroom/Views/PlaceholderViews.swift:2203 (rowMenu 2259) | no | Tap the ellipsis to open music videos in Apple Music. |
+| Merged-tab setting: toggles search tab style and field placement, relaunches app | Settings: "Hide iOS 27 merged tab bar" toggle; the app relaunches on change | Backroom/Views/MusicViews.swift:1116; Backroom/Backend/ModSettings.swift:78-84; Backroom/Views/PlaceholderViews.swift:1476 | no | Changing the merged tab bar setting restarts the app. |
+| DEBUG: `-snapshotTab search` opens Search at launch | Launch arg (DEBUG build only) | Backroom/ContentView.swift:21, 63-68 | yes | None; debug-only, do not tip. |
+| DEBUG: `snapshotQuery` types a query | UserDefaults `snapshotQuery` (DEBUG) | Backroom/Views/PlaceholderViews.swift:1659-1663 | yes | None; debug-only, do not tip. |
+| DEBUG: `snapshotSuggestions` poses suggestion rows | UserDefaults `snapshotSuggestions` (DEBUG) | Backroom/Views/PlaceholderViews.swift:1665-1669 | yes | None; debug-only, do not tip. |
+| DEBUG: `snapshotHideKinds` removes ranked kinds | UserDefaults `snapshotHideKinds` (DEBUG) | Backroom/Views/PlaceholderViews.swift:1671-1677 | yes | None; debug-only, do not tip. |
+| DEBUG: `snapshotRows` poses result rows | UserDefaults `snapshotRows` (DEBUG) | Backroom/Views/PlaceholderViews.swift:1947, 1959 | yes | None; debug-only, do not tip. |
+| DEBUG: `dumpRows` prints row kinds to stderr | UserDefaults `dumpRows` (DEBUG) | Backroom/Views/PlaceholderViews.swift:1927 | yes | None; debug-only, do not tip. |
 
 Features found: 22 total (16 user-facing, 6 debug-only).
 
 ## Visible but confusing
 
-- Genre landing (empty query): 12 colored tiles with no labels and no tap action (AppleMusicReplica/Views/PlaceholderViews.swift:1819, 1841). They look tappable and do nothing.
-- Song row spinner: the "resolving" indicator is `Color.clear` (AppleMusicReplica/Views/PlaceholderViews.swift:2079), so nothing visible appears while a catalog song matches a source. Tapping can look frozen.
-- Ellipsis in the Search toolbar (AppleMusicReplica/Views/PlaceholderViews.swift:1647) is icon-only and opens the Sources sheet directly, with no label.
+- Genre landing (empty query): 12 colored tiles with no labels and no tap action (Backroom/Views/PlaceholderViews.swift:1819, 1841). They look tappable and do nothing.
+- Song row spinner: the "resolving" indicator is `Color.clear` (Backroom/Views/PlaceholderViews.swift:2079), so nothing visible appears while a catalog song matches a source. Tapping can look frozen.
+- Ellipsis in the Search toolbar (Backroom/Views/PlaceholderViews.swift:1647) is icon-only and opens the Sources sheet directly, with no label.
 
-Gap (no tip should promise it): "Add to Playlist…" is wired on catalog song rows (AppleMusicReplica/Views/PlaceholderViews.swift:2090, 2101) but never shown, because `NativeDotsMenu.makeMenu` (AppleMusicReplica/Views/PlaceholderViews.swift:1374-1412) omits it for catalog rows.
+Gap (no tip should promise it): "Add to Playlist…" is wired on catalog song rows (Backroom/Views/PlaceholderViews.swift:2090, 2101) but never shown, because `NativeDotsMenu.makeMenu` (Backroom/Views/PlaceholderViews.swift:1374-1412) omits it for catalog rows.
 
 ---
 
 ## Online artist / album / playlist / see-all: hidden features
 
-Paths are under `/Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/`.
+Paths are under `/Users/ab/Projects/AppleMusicReplica/Backroom/Views/`.
 `AlbumDetailView.swift` is shared by online albums and online playlists; its rows apply to both unless noted.
 
 | Feature | How to trigger | Where (file:line) | Debug-only? | Suggested tip |
@@ -360,7 +360,7 @@ Features found: 25
 
 ## STATS tab: hidden and non-obvious features
 
-Screen: `RadioView` (ContentView.swift:242 `Tab("Stats", ... value: AppTab.radio)`), defined in `AppleMusicReplica/Views/PlaceholderViews.swift`. Toolbar: `StatsToolbar` / `StatsTitleItem` in the same file (lines 453-556). `ToolbarChrome.swift` supplies the background-hiding and plain-menu-tint helpers.
+Screen: `RadioView` (ContentView.swift:242 `Tab("Stats", ... value: AppTab.radio)`), defined in `Backroom/Views/PlaceholderViews.swift`. Toolbar: `StatsToolbar` / `StatsTitleItem` in the same file (lines 453-556). `ToolbarChrome.swift` supplies the background-hiding and plain-menu-tint helpers.
 
 | Feature | How to trigger | Where (file:line) | Debug-only? | Suggested tip |
 |---|---|---|---|---|

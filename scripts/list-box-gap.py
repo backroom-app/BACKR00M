@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import os, pathlib, re, sys
-root = pathlib.Path(os.environ.get("AMR_GUARD_ROOT") or pathlib.Path(__file__).resolve().parent.parent) / "AppleMusicReplica"
+root = pathlib.Path(os.environ.get("AMR_GUARD_ROOT") or pathlib.Path(__file__).resolve().parent.parent) / "Backroom"
 exempt = {"AlbumActionRow.swift", "AlbumDetailView.swift"}
 bad = []
 for path in root.rglob("*.swift"):

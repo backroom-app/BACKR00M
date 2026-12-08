@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}"
-root=${1:-../AppleMusicReplica}
+root=${1:-../Backroom}
 bad=""
 for f in $(grep -rl 'AlbumActionRow(' "$root" --include='*.swift' | grep -v -e AlbumDetailView.swift -e AlbumActionRow.swift); do
   grep -q 'List {\|List(' "$f" || continue
