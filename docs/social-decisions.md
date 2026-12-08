@@ -79,3 +79,6 @@ Every Social chat reads this first and adds each new owner decision here the mom
 
 ## Owner, Nov 30 (via ab-07)
 - "Settings looks fine": Settings › Social approved as in the still (rankings switch with its note, School, Friend requests, Messages from, Profile song, Favorite four).
+
+## Owner, Dec 8 (song comments, round 1 notes)
+- Song comments in Now Playing show like counts. Social itself keeps no like counts.
