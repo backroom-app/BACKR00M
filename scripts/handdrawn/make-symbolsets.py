@@ -10,8 +10,8 @@ import pymupdf
 from skimage import measure
 
 STYLES = {
-    "HandDrawnA": dict(seed=7, layers=[(0.55, 70.0), (0.3, 18.0), (0.16, 3.2)], grow=-0.1, grow_amp=0.18),
-    "HandDrawnB": dict(seed=11, layers=[(0.9, 70.0), (0.45, 22.0), (0.08, 6.0)], grow=0.9, grow_amp=0.5),
+    "HandDrawnA": dict(seed=7, layers=[(1.1, 60.0), (0.65, 15.0), (0.38, 3.0)], grow=-0.05, grow_amp=0.45),
+    "HandDrawnB": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0, grow_amp=0.85),
 }
 SCALE = 8
 STEP = 1.2
@@ -111,8 +111,8 @@ def hand(pts, side, style, fields):
     return out
 
 
-def svg(contours, width, style):
-    rng = random.Random(style["seed"])
+def svg(contours, width, style, name):
+    rng = random.Random(f"{style['seed']}:{name}")
     fields = [(waves(rng, w), waves(rng, w)) for _, w in style["layers"]] + [waves(rng, 40.0)]
     d = []
     for pts, side in contours:
@@ -156,7 +156,7 @@ def main():
                 continue
             box = root / f"{name}.symbolset"
             box.mkdir(exist_ok=True)
-            (box / f"{name}.svg").write_text(svg(contours, width, style))
+            (box / f"{name}.svg").write_text(svg(contours, width, style, name))
             write_json(box / "Contents.json", {"info": {"author": "xcode", "version": 1},
                                                "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]})
         print(folder, len(list(root.glob("*.symbolset"))))
