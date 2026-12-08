@@ -27,6 +27,20 @@ extension Image {
     }
 }
 
+extension Image {
+    init(barIcon name: String) {
+        let config = UIImage.SymbolConfiguration(textStyle: .body, scale: .large)
+        if let asset = HandIcons.asset(name),
+           let symbol = UIImage(named: asset, in: nil, with: config)?.withTintColor(.white),
+           symbol.size.width > 0 {
+            let drawn = UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
+            self.init(uiImage: drawn.withRenderingMode(.alwaysOriginal))
+        } else {
+            self.init(systemName: name)
+        }
+    }
+}
+
 extension UIImage {
     static func icon(systemName name: String) -> UIImage? {
         if let asset = HandIcons.asset(name) { return UIImage(named: asset) }

@@ -62,7 +62,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Social: once 20261207130200 is live, switch the notes row to rpc/friends_listening (one call instead of two) and Find Friends to rpc/find_people. find_people needs 3 letters (owner OK, Dec 7): someone whose display name is 1-2 letters is found only by their handle.
 
 ## Personality (Dec 8, branch claude/backroom-personality-ich3us; docs/BACKROOM-PERSONALITY-PLAN.md)
-- [ ] (?) Owner to check on phone (IPA from the IPA GitHub Actions job, sideloaded): hand-drawn SF Symbols everywhere but Now Playing and Chroma; Settings > General > Icons switches Apple / pencil / marker (reopen the app). Say which places look bad and they go back to Apple's symbols. Owner (Dec 8): the Stats top-bar buttons showed no icons with the hand-drawn set, so every top-bar button (TopBarButton / TopBarMenu) is back on Apple's symbols.
+- [ ] (?) Owner to check on phone (IPA from the IPA GitHub Actions job, sideloaded): hand-drawn SF Symbols everywhere but Now Playing and Chroma; Settings > General > Icons switches Apple / pencil / marker (reopen the app). Say which places look bad and they go back to Apple's symbols. Owner (Dec 8): the Stats top-bar buttons showed no icons with the hand-drawn set; top-bar buttons (TopBarButton / TopBarMenu) now get the hand-drawn symbol already drawn white (e790e254). Owner to check Stats, Library, Social and Settings top bars on phone.
 - [ ] Titles in IBM Plex Mono and a dot in every zero: not in the app yet.
 
 ## UI library (Dec 7-8, branch claude/ui-library-design-variants-lhs27u; docs/ui-library/README.md)
