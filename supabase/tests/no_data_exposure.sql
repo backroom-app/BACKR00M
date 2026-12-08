@@ -19,7 +19,7 @@ declare
   anon_functions text[] := '{}';
   definer_for_users text[] := array['public.school_chart(date)', 'social_private.are_friends(uuid,uuid)', 'social_private.is_blocked(uuid,uuid)',
                                     'social_private.is_ghost(uuid)', 'social_private.my_school()', 'social_private.takes_messages(uuid)',
-                                    'social_private.takes_requests(uuid)', 'public.my_school()', 'public.set_school(text)', 'social_private.my_school_since()'];
+                                    'social_private.takes_requests(uuid)', 'public.my_school()', 'public.set_school(text)', 'social_private.my_school_since()', 'public.my_storage()'];
   server_only text[] := array['public.entitlements', 'public.payments', 'public.expenses', 'public.account_closing', 'public.recaps',
                               'public.school_weeks', 'public.school_tracks', 'public.school_listeners', 'social_private.friend_request_log',
                               'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices'];
