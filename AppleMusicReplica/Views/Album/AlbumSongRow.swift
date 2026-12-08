@@ -261,13 +261,14 @@ struct ExplicitBadge: View {
     var fontSize: CGFloat = 8.4
     var fill = Palette.trackNumber
     var blend: BlendMode = .plusLighter
+    var letter = "E"
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius)
             .fill(fill)
             .frame(width: width, height: height)
             .overlay {
-                Text("E")
+                Text(letter)
                     .font(.system(size: fontSize, weight: .heavy))
                     .foregroundStyle(.black)
                     .blendMode(.destinationOut)

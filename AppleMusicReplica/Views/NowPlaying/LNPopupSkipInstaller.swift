@@ -23,6 +23,7 @@ final class LNPopupSkipGate: ObservableObject {
     @Published var isEnabled = true
     /// The artist text in window coordinates: taps there open its menu, not a swipe.
     var artistTapRect: CGRect = .null
+    var badgeTapRect: CGRect = .null
     /// Bottom of the swipe band (drag bar + artwork + both title lines).
     static let swipeBandBottom: CGFloat = 544
     /// Art band: full-width swipes over the drag bar + artwork (art bottom).
@@ -61,7 +62,8 @@ final class SkipAnchorView: UIView {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard let gate = coordinator?.gate, gate.isEnabled else { return nil }
         guard point.y >= 0, point.y <= LNPopupSkipGate.swipeBandBottom else { return nil }
-        if gate.artistTapRect.contains(convert(point, to: nil)) { return nil }
+        let windowPoint = convert(point, to: nil)
+        if gate.artistTapRect.contains(windowPoint) || gate.badgeTapRect.contains(windowPoint) { return nil }
         if point.y > LNPopupSkipGate.artBandBottom, point.x > LNPopupSkipGate.titleBandRight {
             return nil // over the circles column — let SwiftUI buttons take it
         }
