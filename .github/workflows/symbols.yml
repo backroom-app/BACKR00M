@@ -6,7 +6,7 @@ on:
     paths: ['scripts/handdrawn/render-symbols.swift', 'scripts/handdrawn/symbol-names.txt', '.github/workflows/symbols.yml']
 jobs:
   render:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
