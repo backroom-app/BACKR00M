@@ -37,8 +37,16 @@ on Dec 8; open questions are at the bottom.
 
    If 0 words are found, step 3 reads "No explicit words found", and the song
    still turns [C] (a false [E] tag is common).
+
+   **When the AI struggles, say so.** If some stretches could not be heard
+   clearly (low speech confidence, or the synced lyrics and what was heard
+   disagree), step 3 adds a second line, e.g. "Found 7 explicit words · couldn't
+   hear 2 parts clearly", listing the times (1:42, 2:15). Tapping a time plays
+   from there, so the user can check by ear and use **Report Missed Word**.
 4. **Result.** The badge becomes **[C]** everywhere the [E] showed (song rows,
-   Now Playing, swipe previews). The song plays the clean file from then on.
+   Now Playing, swipe previews, lock screen, Control Center, car). The song
+   plays the clean file from then on. **Only the audio changes**: lyrics and the
+   song title still show every word as written.
 5. **Tap [C].** The same sheet opens: "Switch back to the explicit version?",
    with a **Play Explicit** button. The clean file stays saved, so switching
    either way is instant after the first clean.
@@ -55,12 +63,20 @@ Free and works offline. Nothing is sent anywhere except the clean map
    the app; pick the smallest model that keeps vocals clean).
 2. **Listen.** iOS 26 `SpeechAnalyzer` transcribes the **vocals stem** (not the
    full mix; far more accurate) with a start and end time for each word.
+   Speech recognition is built for talking, not fast rap, so when the song has
+   lyrics (`LyricsService`), they are a second source: the lyrics say *which*
+   words are in each line, the audio says *when*. A listed word in the lyrics
+   that the audio pass did not place is searched for again within that line's
+   time; if still not placed, the part counts as "couldn't hear clearly"
+   (shown in step 3).
 3. **Find words.** Match each word against the **work-safe list**: profanity,
    slurs, sexual terms, drug references, violent or threatening words.
    Matching covers plurals, -ing/-ed forms, and spelled-out sounds ("f-in").
    It is stricter than a radio edit on purpose. If unsure, fade it.
 4. **Fade.** For each word, the vocals stem fades down over ~30 ms before the
-   word starts and back up ~30 ms after it ends. The instrumental stem is untouched.
+   word starts and back up ~30 ms after it ends. The instrumental stem is
+   untouched: no dip on the full mix (owner, Dec 8), even if a faint trace of
+   the vocal bleeds through the split.
 5. **Mix + save.** Instrumental + faded vocals → one file, saved on the device
    next to the original (`SavedFolder`; never in Caches, never uploaded).
    Playback swaps to it through the normal player path (`SystemVolume`,
@@ -68,6 +84,18 @@ Free and works offline. Nothing is sent anywhere except the clean map
 
 All heavy work goes through `Work.background`. Cancelling the sheet cancels the
 work.
+
+**Speed.** The free sites take seconds because they run on server graphics
+cards. On the phone, the vocal split runs on the Neural Engine and
+`SpeechAnalyzer` is much faster than real time, so the aim is **under ~15 s for
+a 3-minute song** on a recent iPhone. Measure on the phone in build step 3. If
+it is slower: clean in pieces ahead of where the song is playing, so the clean
+version starts playing after the first piece and the steps finish while it
+plays. A shared map also skips the listening step.
+
+**Storage.** Each clean copy is about the size of the original. Clean copies
+show as their own line in the Queue tab's storage view, with a way to delete
+them all.
 
 ## Clean maps (shared between users)
 
@@ -117,6 +145,16 @@ A map is offered to others only after **2 phones** produced matching fades
 (`confirmations >= 2`). Until then, a phone that finds it still does the full
 clean, and a match counts as a confirmation.
 
+**When phones disagree, keep every fade.** If one phone finds 7 words and
+another 8, the shared map fades all 8 (the union of fades that overlap
+merges into one). Missing a word is worse than an extra fade for the work-safe
+goal. A **Report Missed Word** run adds its new fades to the shared map the same
+way.
+
+**No user on a map.** Maps are stored with no user id, so the server never
+learns who listens to which explicit song. (Upload limits, if needed, count per
+account without storing the account on the map row.)
+
 ### Duplicates on one phone
 
 If `SameRecording` already says two library songs are the same recording, and
@@ -131,7 +169,8 @@ the offset is 0, cleaning one cleans both (same fades, no new listen).
 - `Backend/Clean/CleanLibrary.swift`: which songs have a clean file; [E]/[C] state through `LibraryState.apply`
 - `Views/NowPlaying/CleanSongSheet.swift`: sheet + step list
 - `supabase/migrations/…_clean_maps.sql`: table + row rules (insert by signed-in users, read by all signed-in users)
-- Model: `Song.isClean` / `MediaItem.isClean`; badge shows [C] when clean
+- Model: `Song.isClean` / `MediaItem.isClean`; badge shows [C] when clean, in the
+  same spot as [E] (right after the title, per the song-row badge gate)
 
 ## Build order
 
