@@ -15,7 +15,7 @@ enum ArtworkDownload {
         await answer(for: request, limit: limit, onlyTooBigRefused: onlyTooBigRefused).outcome
     }
 
-    static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool = false) async -> Answer {
+    static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool) async -> Answer {
         var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)
         guard ArtworkLimits.isWebAddress(request.url) else {
             return Answer(outcome: .refused, status: nil, contentRange: nil)

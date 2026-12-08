@@ -1,0 +1,13 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T10:16:50Z
+head: 89c74b708f420fe53bc7b06c7aa4f03714978bdf
+exit: 1
+failure:
+lantern: ok
+lantern replay: ok
+lantern clock: ok
+FAIL the no-pass answer starts a quiet time kept in the Keychain
+FAIL the quiet time holds across a relaunch: the server is not asked again
+FAIL an hour into the quiet time the server is not asked
+FAIL the too-many-devices answer starts the quiet time too
+FAIL the quiet time holds across a relaunch: the server is not asked again

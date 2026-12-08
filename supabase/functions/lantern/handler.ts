@@ -1,5 +1,5 @@
 import { cors, json } from "../_shared/r2.ts";
-import { type PassDeps, parseObject, passAnswer, readCapped, validDevice } from "../_shared/lantern.ts";
+import { type PassDeps, parseObject, passAnswer, readCapped, validDevice, validNonce } from "../_shared/lantern.ts";
 
 export const MAX_BODY = 4 * 1024;
 
@@ -15,5 +15,6 @@ export async function handle(req: Request, deps: LanternDeps): Promise<Response>
   const body = parseObject(raw);
   if (!body) return json({ error: "bad JSON" }, 400);
   if (!validDevice(body.dev)) return json({ error: "dev must be 64 lowercase hex characters" }, 400);
-  return passAnswer(deps, user, body.dev);
+  if (body.n !== undefined && !validNonce(body.n)) return json({ error: "bad n" }, 400);
+  return passAnswer(deps, user, body.dev, { n: body.n });
 }

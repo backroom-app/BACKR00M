@@ -1,0 +1,16 @@
+test: scripts/tests/lantern-key.test.sh
+time: 2026-12-07T11:17:10Z
+head: 34f9130dcf00873db504e8ccd3be800b482cef02
+exit: 1
+failure:
+FAIL not caught as key material: hex-bytes-upper (planted.swift)
+FAIL not caught as key material: seed-env (planted.env)
+FAIL not caught as key material: seed-env-url (planted.txt)
+FAIL not caught as the private half of lantern-pub.ts: name-above (planted.yml)
+FAIL not caught as the private half of lantern-pub.ts: name-far (planted.env)
+FAIL not caught as the private half of lantern-pub.ts: neutral (planted.ts)
+FAIL not caught as the private half of lantern-pub.ts: neutral-url (planted.txt)
+FAIL not caught as the private half of lantern-pub.ts: neutral-hex (planted.ts)
+FAIL not caught as the private half of lantern-pub.ts: swift-bytes (Planted.swift)
+FAIL not caught as the private half of lantern-pub.ts: decimal-bytes (planted.py)
+FAIL not caught as the private half of lantern-pub.ts: der-bytes-decimal (planted.c)

@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T11:20:44Z
+head: 1e910c90e7befb18f586a71bb6666a8c77ea8be6
+exit: 1
+failure:
+lantern restart-launch: ok
+lantern restart-paid: ok
+lantern restart-minutes: ok
+lantern restart-minutes: ok
+lantern restart-minutes: ok
+lantern restart-minutes: ok
+lantern restart-minutes: ok
+lantern restart-paid: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-honest: ok
+lantern restart-paid: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern steady-honest: ok
+lantern restart-paid: ok
+lantern restart-offline: ok
+FAIL a free user who once had the clock a year ahead and fixed it gets the extras after buying
+FAIL and the next day too
+lantern quiet-free: ok
+lantern quiet-again: ok
+lantern quiet-rules: ok
+lantern quiet-busy: ok
+lantern quiet-again: ok
+lantern claim-retry: ok
+lantern claim-signed-out: ok
+lantern claim-down: ok
+lantern claim-launch: ok
+lantern refused-first: ok
+lantern refused-again: ok
+lantern refused-later: ok
+lantern refused-other: ok
+lantern refused-owner: ok
+lantern refused-taken: ok
+lantern unchecked-first: ok
+lantern unchecked-again: ok
