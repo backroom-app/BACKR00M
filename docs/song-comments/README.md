@@ -73,3 +73,6 @@ Built in the default Now Playing (`NowPlayingView`, LNPopup), files `Views/NowPl
 - Comments open in the queue slot (cover goes to the header). Volume and the bottom buttons fade out; the waveform and play controls drop to the bottom.
 - Pane: All / V1 / V2 / V3 chips (bars on the playing version, V1), sort menu (Top, Newest, Friends, Timeline), rows with likes, Reply, View replies, a time chip that seeks (playing version only), long-press Copy / Delete (your own). Composer: Add a comment, the clock button attaches the current time, posts stay on the phone until the app closes.
 - Every song gets the same sample set, with moments placed by the song's length.
+
+## Working rule for this chat (owner, via the manager, Dec 8)
+At the end of every turn, also turns the owner starts here, send the manager session (session_017c3W6tBcPbPrnZug41sr8X) a 2-4 line update with send_message, ending in two lines: "NEXT (me): ..." and "NEED (user): ... (with the recommended answer) or nothing". Do it even when nothing changed. Don't merge to main; the manager sets the merge order.
