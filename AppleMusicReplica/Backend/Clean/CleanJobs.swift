@@ -23,7 +23,7 @@ final class CleanJobs {
     var isBusy: Bool { !tasks.isEmpty }
 
     func start(_ track: MediaItem, quiet: Bool = false) {
-        guard tasks[track.id] == nil else { return }
+        guard CleanAccess.allowed, tasks[track.id] == nil else { return }
         let id = track.id
         runs[id] = CleanRun()
         progress[id] = [:]
@@ -55,7 +55,7 @@ final class CleanJobs {
     }
 
     private static func wantsAhead(_ track: MediaItem) -> Bool {
-        guard ModSettings.shared.cleanAhead, track.isExplicit, VocalSplitter.isAvailable,
+        guard CleanAccess.allowed, ModSettings.shared.cleanAhead, track.isExplicit, VocalSplitter.isAvailable,
               CleanLibrary.shared.record(for: track.id) == nil else { return false }
         if let local = track.localFileURL { return FileManager.default.fileExists(atPath: local.path) }
         return OfflineDownloadManager.localURL(forRemoteID: track.id) != nil
