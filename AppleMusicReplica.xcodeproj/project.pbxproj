@@ -24,6 +24,7 @@
 		07A0A981508DF04F1DB4461D /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0247F502A1A933343075326B /* KeychainStoreTests.swift */; };
 		07C18EF8C86BE154FE6322B6 /* ArtistSectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B5FDAA6BC2FD529FA4D00 /* ArtistSectionHeader.swift */; };
 		07C92B12FE724A47FB9C306F /* SocialFriends.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */; };
+		B7B7B7B7B7B7B7B7B7B7B812 /* OwnAvatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B7B7B7B7B7B7B7B7B7B811 /* OwnAvatar.swift */; };
 		08316595DE3A4217F47CD1FD /* SocialRecapReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5751BA870CACB6D4977D08 /* SocialRecapReveal.swift */; };
 		08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D6D2693AEB3398966117F1D /* PreloadStore.swift */; };
 		0984BB60F19A692B06B77DD3 /* MCUIMarqueeParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504CBCB753272BAAA284EC25 /* MCUIMarqueeParts.swift */; };
@@ -40,6 +41,7 @@
 		97D12C4259CC67499E1803F9 /* FlightVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6257B3507DC765BB46DA070 /* FlightVideo.swift */; };
 		0EB506FC09AF77C5B4AEB3FF /* LNPopupUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = E178B7B725B569139D95A983 /* LNPopupUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		0F009C7CBD51A88134193495 /* TrailingFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705490F76E7987B5DAA36424 /* TrailingFade.swift */; };
+		B7B7B7B7B7B7B7B7B7B7B822 /* AvatarImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B7B7B7B7B7B7B7B7B7B821 /* AvatarImage.swift */; };
 		0F2D260CD708FB20C1A512DE /* MCUIWindowPropertiesGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78BC1CB78F400CB9E8328A34 /* MCUIWindowPropertiesGeometry.swift */; };
 		129D40EA3C2C4DA8BC88A771 /* AudioEnvelopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191B6360B8F56DEC07762B76 /* AudioEnvelopeTests.swift */; };
 		1335BA0730035B63AF5AE002 /* SavedFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3515F97E023B7726D1D4B45 /* SavedFile.swift */; };
@@ -726,6 +728,7 @@
 		5DA0701026DB03ABCE6C184B /* MCUIControllerLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerLifecycle.swift; sourceTree = "<group>"; };
 		5DD76955911DDECA14FED54B /* WorkActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkActivityTests.swift; sourceTree = "<group>"; };
 		5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialFriends.swift; sourceTree = "<group>"; };
+		B7B7B7B7B7B7B7B7B7B7B811 /* OwnAvatar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnAvatar.swift; sourceTree = "<group>"; };
 		5E9CFD3222EE6333ADEABD18 /* SocialChatPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialChatPage.swift; sourceTree = "<group>"; };
 		5EEF363FFAB64A5DC1B5EEE2 /* QueueFileRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueFileRows.swift; sourceTree = "<group>"; };
 		5FCFB16064D0AFEF3B199EB0 /* AppleStorefront.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStorefront.swift; sourceTree = "<group>"; };
@@ -761,6 +764,7 @@
 		703878CBD643546E26A1D440 /* LyricVideoRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricVideoRenderer.swift; sourceTree = "<group>"; };
 		A2DC3FC548BD1EFAD01F926A /* LyricVideoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricVideoStore.swift; sourceTree = "<group>"; };
 		705490F76E7987B5DAA36424 /* TrailingFade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailingFade.swift; sourceTree = "<group>"; };
+		B7B7B7B7B7B7B7B7B7B7B821 /* AvatarImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarImage.swift; sourceTree = "<group>"; };
 		730985D2D2E894138752E449 /* AppleStoreLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStoreLookupTests.swift; sourceTree = "<group>"; };
 		745A2F4347523D5D09F128E0 /* LockScreenSlotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenSlotTests.swift; sourceTree = "<group>"; };
 		750F3BC0759B56035F26D19D /* WarningToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarningToast.swift; sourceTree = "<group>"; };
@@ -1347,6 +1351,7 @@
 				D77A308931755F24B535D6FA /* CreateService.swift */,
 				3766E4C348F612908A6E4412 /* EmailCode.swift */,
 				5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */,
+				B7B7B7B7B7B7B7B7B7B7B811 /* OwnAvatar.swift */,
 			);
 			path = Create;
 			sourceTree = "<group>";
@@ -1802,6 +1807,7 @@
 				0BCF29553DF6BD2832AE5E9F /* Theme.swift */,
 				62A0890522300EB56B68B9AE /* ToolbarChrome.swift */,
 				705490F76E7987B5DAA36424 /* TrailingFade.swift */,
+				B7B7B7B7B7B7B7B7B7B7B821 /* AvatarImage.swift */,
 				2B6A46FB99E3CB78E137C4EF /* UniversalButton.swift */,
 			);
 			path = Shared;
@@ -2414,6 +2420,7 @@
 				1EDF67557BB1435E1CC79E36 /* SilenceTrimmer.swift in Sources */,
 				28D0BD30A4338A1F63A4E4F8 /* SocialChatPage.swift in Sources */,
 				07C92B12FE724A47FB9C306F /* SocialFriends.swift in Sources */,
+				B7B7B7B7B7B7B7B7B7B7B812 /* OwnAvatar.swift in Sources */,
 				5D035B47E3BDE1D1502FE133 /* SocialInbox.swift in Sources */,
 				D6B597F0DC9A1F34E0689287 /* SocialProfile.swift in Sources */,
 				08316595DE3A4217F47CD1FD /* SocialRecapReveal.swift in Sources */,
@@ -2453,6 +2460,7 @@
 				43AB64F20FC53BE42D5E6A14 /* TrackerRules+Text.swift in Sources */,
 				9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */,
 				0F009C7CBD51A88134193495 /* TrailingFade.swift in Sources */,
+				B7B7B7B7B7B7B7B7B7B7B822 /* AvatarImage.swift in Sources */,
 				90E5C259384D8225D3AAF1E9 /* TrimManagerView.swift in Sources */,
 				9E57DD7EC38CE4D993D3414E /* UniversalButton.swift in Sources */,
 				4A82541C259D9B8E7FA517B5 /* VersionedMemo.swift in Sources */,

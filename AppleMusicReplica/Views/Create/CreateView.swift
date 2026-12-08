@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -400,6 +401,9 @@ private struct CreateDropsView: View {
     @State private var naming = false
     @State private var newTitle = ""
     @State private var confirmDelete = false
+    @ObservedObject private var avatar = OwnAvatar.shared
+    @State private var pickingPhoto = false
+    @State private var pickedPhoto: PhotosPickerItem?
 
     private let columns: [GridItem] = [
         GridItem(.fixed(169), spacing: 12, alignment: .leading),
@@ -434,6 +438,10 @@ private struct CreateDropsView: View {
             ToolbarItem(placement: .topBarLeading) {
                 Menu("Account", systemImage: "person.crop.circle") {
                     if let email = service.session?.email { Text(email) }
+                    Button("Choose Photo", systemImage: "photo") { pickingPhoto = true }
+                    if avatar.path != nil {
+                        Button("Remove Photo", systemImage: "person.crop.circle.badge.minus") { removePhoto() }
+                    }
                     Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { service.signOut() }
                     Button("Delete Account…", systemImage: "trash", role: .destructive) { confirmDelete = true }
                 }
@@ -449,8 +457,27 @@ private struct CreateDropsView: View {
         } message: {
             Text("Every track you uploaded is deleted, and this can't be undone.")
         }
-        .task { await load() }
+        .photosPicker(isPresented: $pickingPhoto, selection: $pickedPhoto, matching: .images)
+        .onChange(of: pickedPhoto) { _, item in
+            guard let item else { return }
+            pickedPhoto = nil
+            Task {
+                await avatar.choose(try? await item.loadTransferable(type: Data.self))
+                if avatar.failed { error = "Couldn't update your photo." }
+            }
+        }
+        .task {
+            await avatar.refresh()
+            await load()
+        }
         .refreshable { await load() }
+    }
+
+    private func removePhoto() {
+        Task {
+            await avatar.remove()
+            if avatar.failed { error = "Couldn't remove your photo." }
+        }
     }
 
     private var newDropTile: some View {
