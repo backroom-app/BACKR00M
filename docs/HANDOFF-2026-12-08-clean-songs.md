@@ -41,6 +41,8 @@ Branch `claude/backroom-everyone-rated-songs-1txh49`. Spec: `docs/CLEAN-SONGS-SP
 
 ## Next
 
+0. The app and project are named Backroom again (branch `claude/backroom-rename-access-22gzul`: folder Backroom/, Backroom.xcodeproj, targets Backroom and BackroomTests). When this branch meets it: merge, run `python3 scripts/rename-to-backroom.py`, commit. A trial merge had no conflicts. Add no new BACKD00R or AppleMusicReplica names.
+
 1. **Mac build.** Nothing on this branch has been compiled for iOS. The owner runs `./gate.sh`, or connects the Mac through Remote Control. Fix every error, then `scripts/sign-install.sh`.
 2. **Apply `20261208120000_clean_maps.sql` live** once the Supabase connector is signed in (owner OK given). It stands alone. Afterwards, check that `find_clean_maps` answers.
 3. **Phone checks.** Listed in `TODO.md`:
