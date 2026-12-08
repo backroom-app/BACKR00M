@@ -92,7 +92,7 @@ struct TopBarButton: View {
 
     var body: some View {
         if look == .system {
-            Button(action: action) { Image(icon: systemName).foregroundStyle(.white) }
+            Button(action: action) { Image(barIcon: systemName).foregroundStyle(.white) }
                 .accessibilityLabel(label)
         } else {
             Button(action: action) {
@@ -110,7 +110,7 @@ struct TopBarMenu<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        Menu(content: content) { Image(icon: systemName).foregroundStyle(.white) }
+        Menu(content: content) { Image(barIcon: systemName).foregroundStyle(.white) }
             .accessibilityLabel(label)
     }
 }
