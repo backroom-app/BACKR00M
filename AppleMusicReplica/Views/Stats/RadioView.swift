@@ -150,16 +150,36 @@ struct RadioView: View {
                     .padding(.horizontal, 20)
             }
             if graphOn {
-                StatsGraphView(days: days, kind: graphKind(of: page), window: window)
-                    .padding(.top, 8)
-            }
-            switch page {
-            case .overview: overviewPage(summary)
-            case .artists: artistsPage(summary)
-            case .albums: albumsPage(summary)
-            case .songs: songsPage(summary)
+                graphPage(summary, page)
+            } else {
+                switch page {
+                case .overview: overviewPage(summary)
+                case .artists: artistsPage(summary)
+                case .albums: albumsPage(summary)
+                case .songs: songsPage(summary)
+                }
             }
         }
+    }
+
+    private func graphPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            switch page {
+            case .overview: EmptyView()
+            case .artists:
+                rankedHeader(scrobbles: summary.totalStreams, unitCount: summary.uniqueArtists,
+                             unitName: "Artists", layout: $artistsLayout)
+            case .albums:
+                rankedHeader(scrobbles: summary.totalStreams, unitCount: summary.uniqueAlbums,
+                             unitName: "Albums", layout: $albumsLayout)
+            case .songs:
+                rankedHeader(scrobbles: summary.totalStreams, unitCount: summary.uniqueSongs,
+                             unitName: "Tracks", layout: $songsLayout)
+            }
+            StatsGraphView(days: days, kind: graphKind(of: page), window: window)
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 60)
     }
 
     private func graphKind(of page: Page) -> StatsGraphKind {
