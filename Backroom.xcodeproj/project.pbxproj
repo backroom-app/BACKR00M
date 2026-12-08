@@ -24,6 +24,7 @@
 		07A0A981508DF04F1DB4461D /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0247F502A1A933343075326B /* KeychainStoreTests.swift */; };
 		07C18EF8C86BE154FE6322B6 /* ArtistSectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 754B5FDAA6BC2FD529FA4D00 /* ArtistSectionHeader.swift */; };
 		07C92B12FE724A47FB9C306F /* SocialFriends.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */; };
+		2585734D98AE6DA9FDC180D8 /* BackroomLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1792F030337A82C2D7371AC3 /* BackroomLink.swift */; };
 		B7B7B7B7B7B7B7B7B7B7B812 /* OwnAvatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B7B7B7B7B7B7B7B7B7B811 /* OwnAvatar.swift */; };
 		08316595DE3A4217F47CD1FD /* SocialRecapReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5751BA870CACB6D4977D08 /* SocialRecapReveal.swift */; };
 		08C536C810AE61B0F5CAB1DE /* PreloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D6D2693AEB3398966117F1D /* PreloadStore.swift */; };
@@ -728,6 +729,7 @@
 		5DA0701026DB03ABCE6C184B /* MCUIControllerLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerLifecycle.swift; sourceTree = "<group>"; };
 		5DD76955911DDECA14FED54B /* WorkActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkActivityTests.swift; sourceTree = "<group>"; };
 		5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialFriends.swift; sourceTree = "<group>"; };
+		1792F030337A82C2D7371AC3 /* BackroomLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackroomLink.swift; sourceTree = "<group>"; };
 		B7B7B7B7B7B7B7B7B7B7B811 /* OwnAvatar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnAvatar.swift; sourceTree = "<group>"; };
 		5E9CFD3222EE6333ADEABD18 /* SocialChatPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialChatPage.swift; sourceTree = "<group>"; };
 		5EEF363FFAB64A5DC1B5EEE2 /* QueueFileRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueFileRows.swift; sourceTree = "<group>"; };
@@ -1351,6 +1353,7 @@
 				D77A308931755F24B535D6FA /* CreateService.swift */,
 				3766E4C348F612908A6E4412 /* EmailCode.swift */,
 				5E336D421B0C5BEDD17B32C0 /* SocialFriends.swift */,
+				1792F030337A82C2D7371AC3 /* BackroomLink.swift */,
 				B7B7B7B7B7B7B7B7B7B7B811 /* OwnAvatar.swift */,
 			);
 			path = Create;
@@ -2420,6 +2423,7 @@
 				1EDF67557BB1435E1CC79E36 /* SilenceTrimmer.swift in Sources */,
 				28D0BD30A4338A1F63A4E4F8 /* SocialChatPage.swift in Sources */,
 				07C92B12FE724A47FB9C306F /* SocialFriends.swift in Sources */,
+				2585734D98AE6DA9FDC180D8 /* BackroomLink.swift in Sources */,
 				B7B7B7B7B7B7B7B7B7B7B812 /* OwnAvatar.swift in Sources */,
 				5D035B47E3BDE1D1502FE133 /* SocialInbox.swift in Sources */,
 				D6B597F0DC9A1F34E0689287 /* SocialProfile.swift in Sources */,

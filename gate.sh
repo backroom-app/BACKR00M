@@ -83,6 +83,7 @@ scripts/tests/saved-match.test.sh || exit 1
 scripts/tests/catalog-identity.test.sh || exit 1
 scripts/tests/album-versions-index.test.sh || exit 1
 scripts/tests/social-friends.test.sh || exit 1
+scripts/tests/backroom-link.test.sh || exit 1
 node --test supabase/workers/weekly-recap/index.test.mjs >/dev/null || exit 1
 scripts/tests/supabase-rules.test.sh || exit 1
 scripts/tests/haiku-relay.test.sh || exit 1
