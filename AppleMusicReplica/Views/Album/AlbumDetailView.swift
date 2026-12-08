@@ -125,6 +125,9 @@ struct AlbumDetailView: View {
     @Environment(\.editMode) private var editMode
     @Environment(\.pagerShowsPage) private var shownInPager
     @Environment(\.pagerDrawsBackground) private var pagerDrawsBackground
+    @Environment(\.pagerGate) private var pagerGate
+    @State private var wheelDocked = false
+    @State private var topBarBottom: CGFloat = 0
     // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
     // the owner to (playlists). Resynced whenever the owner passes a new
     // `album` (see onChange below) so store-driven changes always land.
@@ -256,8 +259,11 @@ struct AlbumDetailView: View {
         // Apple's album header pairs share with the ... in ONE pill
         // (traces 0231/0232). Both buttons ride one capsule of glass;
         // each keeps its own 44pt tap zone.
-        if onShareAlbum != nil || !menuActions.isEmpty {
+        if onShareAlbum != nil || !menuActions.isEmpty || wheelDocked {
             ToolbarItemGroup(placement: .topBarTrailing) {
+                if wheelDocked {
+                    dockedWheelButtons
+                }
                 if let share = onShareAlbum {
                     TopBarButton(systemName: "square.and.arrow.up", label: "Share", action: share)
                 }
@@ -268,6 +274,39 @@ struct AlbumDetailView: View {
                     .plainMenuTint()
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var dockedWheelButtons: some View {
+        TopBarButton(systemName: "shuffle", label: "Shuffle") { onShuffle?() }
+            .transition(.scale.combined(with: .opacity))
+        if let editCart, !editCart.reordering {
+            TopBarButton(systemName: "pencil", label: "Edit", action: editCart.onEdit)
+                .transition(.scale.combined(with: .opacity))
+        }
+        if onDownloadAlbum != nil {
+            DockedDownloadButton(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { phase in
+                switch AlbumDownloadSummary.tap(phase) {
+                case .confirmRemove: confirmRemoveDownload = true
+                case .start: beginAlbumDownload()
+                case .cancel: cancelAlbumDownload()
+                }
+            }
+            .transition(.scale.combined(with: .opacity))
+            .removeDownloadsDialog(isPresented: Binding(get: { confirmRemoveDownload && wheelDocked },
+                                                        set: { confirmRemoveDownload = $0 }),
+                                   onlyRemoveDownload: removeAlbumDownloads,
+                                   deleteFromLibrary: onDeleteAlbumFromLibrary)
+        }
+    }
+
+    private func updateWheelDock(midY: CGFloat) {
+        guard shownInPager, landed, topBarBottom > 0, editCart?.reordering != true else { return }
+        if !wheelDocked, midY < topBarBottom {
+            withAnimation(.spring(duration: 0.5, bounce: 0.2)) { wheelDocked = true }
+        } else if wheelDocked, midY > topBarBottom + 12 {
+            withAnimation(.spring(duration: 0.5, bounce: 0.2)) { wheelDocked = false }
         }
     }
 
@@ -296,6 +335,14 @@ struct AlbumDetailView: View {
         .coordinateSpace(.named(AlbumLightLayout.space))
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
             lightMatch.pageGlobalY = $0
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: {
+            topBarBottom = $0
+        }
+        .onScrollGeometryChange(for: CGFloat.self) {
+            $0.contentOffset.y + $0.contentInsets.top
+        } action: { _, offset in
+            if shownInPager { pagerGate?.open = offset <= 40 }
         }
         .albumDrawGeometryMark(generation: drawGeneration)
         .frame(maxWidth: .infinity)
@@ -1003,6 +1050,9 @@ struct AlbumDetailView: View {
         .padding(.top, 18.33)
         .padding(.horizontal, 20)
         .allowsHitTesting(arrived)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY + 9.17 } action: {
+            updateWheelDock(midY: $0)
+        }
     }
 
     @ViewBuilder
@@ -1030,7 +1080,8 @@ struct AlbumDetailView: View {
                 // Apple's own wording, options in its order: remove just the offline
                 // copies, or take the album out of the Library (destructive), with
                 // the system Cancel at the bottom of the sheet.
-                .removeDownloadsDialog(isPresented: $confirmRemoveDownload,
+                .removeDownloadsDialog(isPresented: Binding(get: { confirmRemoveDownload && !wheelDocked },
+                                                            set: { confirmRemoveDownload = $0 }),
                                        onlyRemoveDownload: removeAlbumDownloads,
                                        deleteFromLibrary: onDeleteAlbumFromLibrary)
             } else if onAddAlbumToLibrary != nil {
