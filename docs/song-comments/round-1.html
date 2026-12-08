@@ -231,7 +231,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 <div class="box"><h3>Earlier decisions this touches</h3><ul>
 <li>Social: "no like counts anywhere". That's question 4.</li>
 <li>Social: "replies are private 1:1, never public threads". Song comments are public by design, so they'd live in Now Playing, apart from Social's private replies to listens.</li>
-<li>Now Playing is Apple's literal port. The comments button and the dots on the progress bar would be the first BACKD00R pieces inside it.</li>
+<li>Now Playing is Apple's literal port. The comments button and the dots on the progress bar would be the first Backroom pieces inside it.</li>
 </ul></div>
 </div>
 <div id="qs"></div>
@@ -775,7 +775,7 @@ ${o.open === 'sheet' ? `<div class="sheet"><div class="grab"><i></i></div><div c
 
 const Q = [
   { id: 'btn', t: 'The comments button', ask: 'Your spec puts Comments next to Lyrics and Queue. Tap it on A and B.',
-    today: 'Now Playing’s bottom row is Lyrics · AirPlay · Queue (BackroomController.swift:46). Lyrics and Queue open as panels in place of the cover (Backd00rHostedView, BackroomAccessories.swift:244).', o: [
+    today: 'Now Playing’s bottom row is Lyrics · AirPlay · Queue (BackroomController.swift:46). Lyrics and Queue open as panels in place of the cover (BackroomHostedView, BackroomAccessories.swift:244).', o: [
     { k: 'today', tag: 'Today', n: 'Three buttons', d: 'As it is now. No way into comments.', cfg: { footer: 'today', open: 'none' } },
     { k: 'a', tag: 'A', n: 'Four buttons', d: 'Comments sits right of Lyrics: both are about the song. AirPlay moves a little off center.', cfg: {} },
     { k: 'b', tag: 'B', n: 'Four buttons, with the count', d: 'Same row, with the song’s comment count beside the icon, so you can see a discussion exists before opening it. A song with none shows only the icon.', cfg: { footer: 'count' } }] },
@@ -796,7 +796,7 @@ const Q = [
     { k: 'today', tag: 'Today', n: 'Plain bar', d: 'As it is now.', cfg: { footer: 'today', open: 'none', playing: true, time: 78 } },
     { k: 'a', tag: 'A', n: 'Dots and a preview', d: 'A dot per moment (close ones merge: 0:36 holds two). When the song reaches one, its top comment shows over the bottom of the cover for 4 seconds; tap it to open that comment.', cfg: { markers: 'bubble', playing: true, time: 78 } },
     { k: 'b', tag: 'B', n: 'Dots only', d: 'The dots, and nothing pops up. Tap a dot to see its comment.', cfg: { markers: 'dots', playing: true, time: 78 } }] },
-  { id: 'match', t: 'When BACKD00R isn’t sure which song it is', ask: 'Shown only when you open comments on that song, never while importing.',
+  { id: 'match', t: 'When Backroom isn’t sure which song it is', ask: 'Shown only when you open comments on that song, never while importing.',
     today: 'Search already decides when two results are the same recording (CatalogIdentity.swift), but nothing links a local file to a discussion.', o: [
     { k: 'a', tag: 'State 1', n: 'Unclear recording', d: 'Your file “glass hallway (alt take).mp3” could be any of the three versions. General comments show at once; times stay off until you pick. None of These keeps you on the song without a version.', cfg: { state: 'ambiguous', startOpen: true } },
     { k: 'b', tag: 'State 2', n: 'No match', d: 'A file nothing matched. Pick a suggested song, or start a new discussion: Title and Artist come from the file’s tags, and nothing is created until your first comment posts.', cfg: { state: 'unknown', startOpen: true } }] }
