@@ -22,7 +22,7 @@ Branch `claude/backroom-everyone-rated-songs-1txh49`. Spec: `docs/CLEAN-SONGS-SP
 - **Clean ahead.** Settings › Clean Explicit Songs Ahead (Debug, on by default) cleans the next explicit queued song that is saved on the phone. It is triggered from the player's preload scheduling.
 - **Background.** Each clean holds background time. Core ML runs on the CPU and Neural Engine only.
 - **Storage.** The Queue tab has a "Clean versions" line with Delete Clean Versions.
-- **Tests (gate).** `clean-run`, `clean-words`, `clean-print`, `demucs-layout`, `one-explicit-badge`, `duplicate-finder`. The `duplicate-library` test also gained the identical-copy case, but it needs the Mac (it imports Combine).
+- **Tests (gate).** `clean-run`, `clean-words`, `clean-print`, `demucs-layout`, `one-explicit-badge`, `duplicate-finder`. The `duplicate-library` test also gained the identical-copy case, but it imports Combine, so it needs a macOS test job on GitHub Actions (the owner's Mac was wiped Dec 8).
 
 ## Confirmed by owner
 
@@ -43,7 +43,7 @@ Branch `claude/backroom-everyone-rated-songs-1txh49`. Spec: `docs/CLEAN-SONGS-SP
 
 0. The app and project are named Backroom again (branch `claude/backroom-rename-access-22gzul`: folder Backroom/, Backroom.xcodeproj, targets Backroom and BackroomTests). When this branch meets it: merge, run `python3 scripts/rename-to-backroom.py`, commit. A trial merge had no conflicts. Add no new BACKD00R or AppleMusicReplica names.
 
-1. **Mac build.** Nothing on this branch has been compiled for iOS. The owner runs `./gate.sh`, or connects the Mac through Remote Control. Fix every error, then `scripts/sign-install.sh`.
+1. **iOS build on GitHub Actions.** The owner's Mac was wiped (Dec 8): builds run in the IPA job (`.github/workflows/ipa.yml`, every push to this branch). Read its error list, fix every error, push until it passes; the phone install takes its IPA.
 2. **Apply `20261208120000_clean_maps.sql` live** once the Supabase connector is signed in (owner OK given). It stands alone. Afterwards, check that `find_clean_maps` answers.
 3. **Phone checks.** Listed in `TODO.md`:
    - Speed of a 3-minute song with Demucs (about 16 times slower than Open-Unmix on a computer's CPU).
