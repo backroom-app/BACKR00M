@@ -2,6 +2,9 @@
 
 Branch `claude/backroom-rename-access-22gzul`, pushed, built on `38ca7544` (the commit today's chat branches share), not on `main`.
 
+## Updates to the manager (owner's rule, Dec 8)
+At the end of every turn, also turns the owner starts in this chat, send the manager session `session_017c3W6tBcPbPrnZug41sr8X` a 2-4 line update with send_message, even when nothing changed. End it with two lines: `NEXT (me): ...` (or idle) and `NEED (user): ...` (the one thing the owner must do or decide, with the recommended answer, or nothing). The owner reads updates there. Builds go through GitHub Actions only; the Mac was wiped.
+
 ## Done
 - BACKD00R is Backroom again (`e62a72ed`). The home-screen name is BACKROOM, as before Nov 28. README, legal pages, website, onboarding title, permission prompt, brand notes and the `Backroom*` Now Playing types (`BackroomController`, `BackroomItem`, ...) all say Backroom. Help links in the lint fixtures point at joinbackroom.app.
 - The Backroom project is now Backroom (`d2ca45d8`): `Backroom/` folder, `Backroom.xcodeproj`, `Backroom` / `BackroomTests` targets and scheme, `Backroom.entitlements`, the Debug product name, the SavedFile log subsystem (`backroom`), lint config and baselines, scripts, tests and notes. Bundle ids are unchanged.
@@ -25,5 +28,6 @@ Branch `claude/backroom-rename-access-22gzul`, pushed, built on `38ca7544` (the 
 
 ## Next
 1. On the Mac: `xcodegen generate`, `./gate.sh`, then `scripts/sign-install.sh`. Delete any old `Backroom.xcodeproj` left in the folder.
+1. Builds go through GitHub Actions only (the Mac was wiped): the IPA job in `.github/workflows/ipa.yml` builds on each push to this branch. Fix any compile error it lists.
 2. Merge order is the manager chat's call. Each branch merged after the rename runs `python3 scripts/rename-to-backroom.py` and commits.
-3. The rest of TODO.md "Backroom rename": the Mac folder rename once no chat runs in it, the `backd00r-weekly-recap` Worker (Cloudflare), the OTA IPA name, the GitHub repo name, bundle ids, the App Store Connect name, and the onboarding door shot (owner's call).
+3. The rest of TODO.md "Backroom rename": the `backd00r-weekly-recap` Worker (Cloudflare), the OTA IPA name, the GitHub repo name, bundle ids, the App Store Connect name, and the onboarding door shot (owner's call).
