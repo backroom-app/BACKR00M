@@ -53,3 +53,9 @@ Branch `claude/backroom-everyone-rated-songs-1txh49`. Spec: `docs/CLEAN-SONGS-SP
 4. **Tune the print limits.** Tune `CleanPrintCompare` on real songs.
 5. **Before cleaning leaves Debug,** Pro's server side must be live.
 6. **If the phone is slow,** clean in pieces ahead of where the song is playing.
+
+## Standing rule (owner, Dec 8)
+
+At the end of every turn, including turns the owner starts in this chat, send a 2-4 line update to the manager session (session_017c3W6tBcPbPrnZug41sr8X) with send_message. End it with `NEXT (me): ...` and `NEED (user): ...` (the one exact thing, with a recommended answer, or "nothing"). No exceptions, even when nothing changed.
+
+The iOS build passes on GitHub Actions (IPA job, run 48101712613 at ea4c2c26).
