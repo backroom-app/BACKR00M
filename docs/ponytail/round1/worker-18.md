@@ -1,6 +1,6 @@
 # Ponytail audit — worker 18
 
-What this repo does: Apple Music Replica is an iOS app that plays a local music library and streams catalog tracks from Apple Music / Spotify / modules. This slice covers `ArtistGridKit`, the app's own Swift package that fetches the ArtistGrid artist catalog and per-artist tracker sheets, searches them, resolves file-host links and downloads tracks, plus the app's unit tests and the MenuLab UI test.
+What this repo does: Backroom is an iOS app that plays a local music library and streams catalog tracks from Apple Music / Spotify / modules. This slice covers `ArtistGridKit`, the app's own Swift package that fetches the ArtistGrid artist catalog and per-artist tracker sheets, searches them, resolves file-host links and downloads tracks, plus the app's unit tests and the MenuLab UI test.
 
 Load assumed: one person on an iPhone browsing artist pages one at a time, with a local library of thousands of tracks and a flaky set of public file hosts. Tests are assumed to run on a developer machine or CI, sometimes offline. Nothing here runs on a server or for multiple users at once.
 

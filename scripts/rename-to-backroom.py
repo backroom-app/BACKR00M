@@ -10,6 +10,7 @@ Kept as they are:
   - the Mac checkout folder (/Users/ab/Projects/<old name>): other sessions
     run in it, so only its name in a path is kept; folders inside it move
   - .tdd/ red proofs (records keyed by the old test text)
+  - ota/manifest.plist: it points at an IPA already on the Mac's server
   - TODO.md, this script, and any line that names this script
 """
 import os
@@ -20,7 +21,7 @@ import sys
 OLD = "AppleMusic" + "Replica"
 NEW = "Backroom"
 SELF = "scripts/rename-to-backroom.py"
-SKIP_FILES = {SELF, "TODO.md"}
+SKIP_FILES = {SELF, "TODO.md", "ota/manifest.plist"}
 SKIP_DIRS = (".tdd/",)
 MAC_CHECKOUT = re.compile(r"((?:/Users/ab|~)/[Pp]rojects/)" + OLD + r"(?![A-Za-z0-9])")
 KEEP = "\0MAC_CHECKOUT\0"
