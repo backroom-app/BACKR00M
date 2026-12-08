@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T13:45:02Z
+head: a2b35981920a94b782bdbdcb483e8939eb83619f
+exit: 1
+failure:
+FAIL [boot id unreadable] the network back while the app stays open: the extras return without a new foreground
+FAIL [boot id unreadable] once the server has answered, checks start no more asks
+lantern free-ahead [boot id unreadable]: ok
+lantern restart-paid [boot id unreadable]: ok
+lantern heal [boot id unreadable]: ok
+lantern restart-paid [boot id unreadable]: ok
+lantern restart-same-second [boot id unreadable]: ok
+lantern race [boot id unreadable]: ok
+lantern grant-free [boot id unreadable]: ok
+lantern grant-restore [boot id unreadable]: ok
+lantern quiet-free [boot id unreadable]: ok
+lantern quiet-again [boot id unreadable]: ok
+lantern quiet-rules [boot id unreadable]: ok
+lantern quiet-busy [boot id unreadable]: ok
+lantern quiet-again [boot id unreadable]: ok
+lantern claim-retry [boot id unreadable]: ok
+lantern claim-signed-out [boot id unreadable]: ok
+lantern claim-down [boot id unreadable]: ok
+lantern claim-launch [boot id unreadable]: ok
+lantern refused-first [boot id unreadable]: ok
+lantern refused-again [boot id unreadable]: ok
+lantern refused-later [boot id unreadable]: ok
+lantern renewals-first [boot id unreadable]: ok
+lantern renewals-again [boot id unreadable]: ok
+lantern renewals-week-later [boot id unreadable]: ok
+lantern refused-other [boot id unreadable]: ok
+lantern refused-owner [boot id unreadable]: ok
+lantern refused-taken [boot id unreadable]: ok
+lantern unchecked-first [boot id unreadable]: ok
+lantern unchecked-again [boot id unreadable]: ok
+lantern: the device steps that failed:
+FAIL [boot id read] the network back while the app stays open: the extras return without a new foreground
+FAIL [boot id read] once the server has answered, checks start no more asks
+FAIL [boot id unreadable] boot id unreadable: a 2.5 s step mid-session, online: the clock-change notice asks the server at once and its fresh pass brings the extras back
+FAIL [boot id unreadable] boot id unreadable: that check starts one ask, and its fresh pass brings the extras back
+FAIL [boot id unreadable] the rest of the session stays on with no more calls (on 0/60 minutes, 0 calls)
+FAIL [boot id unreadable] boot id unreadable, offline: the clock-change notice tries the server once at once, and the extras stay off
+FAIL [boot id unreadable] back online, that ask's fresh pass brings the extras back
+FAIL [boot id unreadable] the network back while the app stays open: the extras return without a new foreground
+FAIL [boot id unreadable] once the server has answered, checks start no more asks

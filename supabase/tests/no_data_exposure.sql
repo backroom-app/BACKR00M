@@ -29,6 +29,12 @@ declare
   profile_card text[] := array['id', 'handle', 'display_name', 'avatar_key', 'profile_song', 'favorites', 'avatar_path'];
   profile_card_baseline text[] := '{}';
   cross_user_readable text[] := array['public.profiles'];
+  own_rows_only text[] := array['public.entitlements'];
+  service_only_functions text[] := array['public.set_grant(uuid,text,timestamptz,bigint)', 'public.end_grant(uuid,text)',
+                                          'public.recompute_entitlement(uuid)', 'public.lantern_state(uuid)', 'public.lantern_device(uuid,text)',
+                                          'public.storage_limit(uuid)', 'public.track_playable(uuid)',
+                                          'public.apple_claim(uuid,text,text,text,text,text,timestamptz,timestamptz,timestamptz)',
+                                          'public.apple_notice(text,text,text,text,text,text,text,text,timestamptz,timestamptz,uuid,integer,text)'];
   server_columns text[] := array[
     'public.tracks.id', 'public.tracks.owner', 'public.tracks.drop_id', 'public.tracks.r2_key', 'public.tracks.bytes', 'public.tracks.mime',
     'public.tracks.uploaded', 'public.tracks.version', 'public.tracks.removed_at', 'public.tracks.removed_reason', 'public.tracks.created_at',
@@ -124,6 +130,18 @@ begin
   passed := array_append(passed, 'every policy is for signed-in users and depends on who is asking'::text);
 
   for r in
+    select n.nspname || '.' || c.relname as rel, po.polname, pg_get_expr(po.polqual, po.polrelid) as qual
+      from pg_policy po join pg_class c on c.oid = po.polrelid join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname || '.' || c.relname = any(own_rows_only) and po.polpermissive and po.polcmd in ('r', '*')
+  loop
+    if r.qual is distinct from '(user_id = auth.uid())' then
+      problems := array_append(problems, r.rel || '.' || r.polname || ': lets a signed-in user read rows that are not their own (only user_id = auth.uid() may read it): '
+                                          || coalesce(r.qual, 'none'));
+    end if;
+  end loop;
+  passed := array_append(passed, 'plan rows are readable only by their own user, never by friends or schoolmates'::text);
+
+  for r in
     select p.oid, n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as fn,
            replace(n.nspname || '.' || p.proname || '(' || coalesce((select string_agg(format_type(t, null), ',' order by o)
              from unnest(p.proargtypes) with ordinality u(t, o)), '') || ')', ' ', '') as sig,
@@ -149,6 +167,17 @@ begin
     end if;
   end loop;
   passed := array_append(passed, 'SECURITY DEFINER functions have a fixed search_path, none is callable by anon, and the user-callable ones are listed'::text);
+
+  for r in select unnest(service_only_functions) as fn loop
+    if to_regprocedure(r.fn) is null then
+      problems := array_append(problems, r.fn || ': listed service-only function is gone (update this test)');
+    elsif has_function_privilege('authenticated', r.fn, 'EXECUTE') or has_function_privilege('anon', r.fn, 'EXECUTE') then
+      problems := array_append(problems, r.fn || ': signed-in users or anon can call a function only the server may call (grants, plans, purchases)');
+    elsif not has_function_privilege('service_role', r.fn, 'EXECUTE') then
+      problems := array_append(problems, r.fn || ': the server (service_role) cannot call it');
+    end if;
+  end loop;
+  passed := array_append(passed, 'grant, plan and purchase functions are callable by the server only'::text);
 
   for r in
     select n.nspname as nsp from pg_namespace n
@@ -281,6 +310,19 @@ begin
     end;
   end loop;
   passed := array_append(passed, 'a stranger sees no other user''s rows anywhere except public profile cards'::text);
+
+  perform set_config('request.jwt.claims', json_build_object('sub', w, 'role', 'authenticated')::text, true);
+  for r in select unnest(own_rows_only) as rel loop
+    begin
+      execute format('select count(*) from %s where user_id <> auth.uid()', r.rel) into n;
+      if n > 0 then
+        problems := array_append(problems, r.rel || ': a friend and schoolmate sees ' || n || ' row(s) of another user');
+      end if;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
+  perform set_config('request.jwt.claims', json_build_object('sub', x, 'role', 'authenticated')::text, true);
+  passed := array_append(passed, 'a friend and schoolmate sees no other user''s plan row'::text);
 
   for r in
     select n.nspname, c.relname, n.nspname || '.' || c.relname as rel,

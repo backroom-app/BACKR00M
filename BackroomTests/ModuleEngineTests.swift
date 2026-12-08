@@ -154,3 +154,10 @@ final class ModuleEngineTests: XCTestCase {
         task.cancel()
     }
 }
+
+private extension ModuleEngine {
+    @discardableResult
+    func install(script: String, sourceURL: URL) throws -> ModuleInfo {
+        activate(try prepare(script: script, sourceURL: sourceURL))
+    }
+}

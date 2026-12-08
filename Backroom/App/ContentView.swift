@@ -194,6 +194,11 @@ struct ContentView: View {
             NavigationStack { AlbumVersionsPage(album: album) }
             .tint(nil)
         }
+    }
+
+    @ViewBuilder
+    private var tabsAndLaunchWork: some View {
+        tabsWithTasks
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
         // now, not pixels, so the overlay only made the screen unusable. The
         // flag still enables the frame log.)
@@ -307,7 +312,7 @@ struct ContentView: View {
 
     var body: some View {
         let _ = LaunchProbe.mark("first content body")
-        tabsWithTasks
+        tabsAndLaunchWork
         .popup(
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.

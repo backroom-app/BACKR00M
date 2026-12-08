@@ -244,8 +244,8 @@ begin
   res := public.apple_claim(e, 'o-e', 't-e', 'backroom.lantern.keep', 'lifetime', 'Sandbox', now(), null, null);
   res := public.apple_claim(e, 'o-e', 't-e', 'backroom.lantern.keep', 'lifetime', 'Sandbox', now() + interval '100 days', null, null);
   select * into st from public.lantern_state(e);
-  if st.tier <> 'pro' or st.until <> now() + interval '7 days' or public.storage_limit(e) <> 50 * gb then
-    raise exception 'FAIL: a sandbox lifetime reads %', row_to_json(st);
+  if st.tier <> 'pro' or st.until <> now() + interval '7 days' or public.storage_limit(e) <> gb then
+    raise exception 'FAIL: a sandbox lifetime reads % with % bytes', row_to_json(st), public.storage_limit(e);
   end if;
   res := public.apple_claim(f, 'o-f', 't-f', 'backroom.lantern.keep', 'lifetime', 'Sandbox', now() - interval '8 days', null, null);
   select * into st from public.lantern_state(f);

@@ -37,6 +37,11 @@ fill=$(body lockScreenThumbnail $images)
 need "$fill" 'ArtworkLimits.canDecode(width: size?.width, height: size?.height)' "the lock-screen decode does not refuse a picture over the pixel ceiling"
 need "$fill" 'maxPixel: ArtworkLimits.lockScreenSide(width: size?.width, height: size?.height)' "the lock-screen decode does not size a wide cover by its short side"
 full=$(grep -nE 'CGImageSourceCreateImageAtIndex\(|UIImage\(contentsOfFile:|UIImage\(data:|URLSession\.shared\.data\(' $app/Backend/Artwork/Lyric*.swift)
+print -r -- "$(body previewFrame $store)" | grep -A1 -F 'guard AddressCheck.isFile(master, inside: clipFolder) else { return nil }' | grep -qF 'let asset = AVURLAsset(url: master)' || { print -r -- "FAIL the lock-screen lyric still opens a clip address with AVFoundation without checking it is a file in the lyric video folder"; fail=1 }
+need "$(cat $store)" 'private let folder: URL = LyricVideoStore.clipFolder' "the lyric video folder and the folder its stills are checked against can drift apart"
+print -r -- "$(body opened $renderer)" | grep -A1 -F 'guard AddressCheck.isFile(file, inside: AnimatedArtworkService.motionFolder) else { return nil }' | grep -qF 'return AVURLAsset(url: file)' || { print -r -- "FAIL the lyric video opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder"; fail=1 }
+need "$(cat $renderer)" 'asset = url.flatMap(Self.opened)' "the lyric video opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder"
+print -r -- "$(cat $app/Backend/Artwork/LyricClipRenderer.swift)" | grep -A1 -F 'guard AddressCheck.isFile(motion, inside: AnimatedArtworkService.motionFolder) else { return .noArt }' | grep -qF 'let probe = AVURLAsset(url: motion)' || { print -r -- "FAIL a lyric clip opens a moving cover address with AVFoundation without checking it is a file in the motion cover folder"; fail=1 }
 [[ -z $full ]] || { print -r -- "FAIL the lyric video decodes or downloads a cover outside the bounded path:"; print -r -- "$full"; fail=1 }
 decode=$(body decode $images)
 need "$decode" 'isWithinCeiling(source) else { return nil }' "ImageStore.decode does not refuse a picture over the pixel ceiling"
@@ -75,6 +80,8 @@ start=$(print -r -- "$resolved" | grep -nF 'ImageStore.shared.load(' | head -1 |
 [[ -n $skip && -n $start && $skip -lt $start ]] || { print -r -- "FAIL a file cover still decodes after the view that asked for it is gone"; fail=1 }
 need "$(body cachedFileImage $view)" 'ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))' "a file cover cached at a larger size is not shown in a smaller view"
 need "$(body reusable $images)" 'ArtworkLimits.reusableSize(' "ImageStore picks a cached copy to reuse outside the size rule in ArtworkLimits"
+need "$(body running $images)" 'ArtworkLimits.isReusable($0.key.pixels, for: pixels)' "a file cover waits on a decode in progress more than twice its size and keeps that jagged copy"
+need "$(body reusableSize $app/Backend/Artwork/ArtworkLimits.swift)" 'isReusable($0, for: pixels)' "a cached copy and a decode in progress are shared by two different size rules"
 edits=$app/Views/Album/AlbumEditPanel.swift
 need "$(body storeCover $edits)" 'guard let data = ImageStore.pickedCover(await makeData()) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
 picked=$(body pickedCover $images)
@@ -88,7 +95,13 @@ need "$pasted" 'UTType($0)?.conforms(to: .image) == true' "a pasted picture's fi
 first=$(print -r -- "$pasted" | grep -nF 'board.data(forPasteboardType:' | head -1 | cut -d: -f1)
 whole=$(print -r -- "$pasted" | grep -nF 'board.image' | head -1 | cut -d: -f1)
 [[ -n $first && -n $whole && $first -lt $whole ]] || { print -r -- "FAIL a pasted picture is decoded whole before its file data is looked for"; fail=1 }
-need "$pasted" 'return { image.jpegData(compressionQuality: 0.9) }' "a pasted picture with no file data is encoded on the main thread"
+need "$pasted" '.compactMap({ board.data(forPasteboardType: $0) }).first(where: ImageStore.canDecode)' "Paste Image takes the first image type's data even when ImageIO cannot read it (an SVG, for one) and saves nothing"
+need "$pasted" 'return { ImageStore.pastedPicture(image) }' "a pasted picture with no file data is encoded on the main thread, or encoded whole before it is scaled down"
+never "$pasted" 'jpegData(' "a pasted picture with no file data is encoded whole before it is scaled down"
+drawn=$(body pastedPicture $images)
+need "$drawn" 'guard let side = ArtworkLimits.pickedCoverSize(width: width, height: height) else { return nil }' "a pasted picture with no file data is not checked against the pixel ceiling, or not scaled like a picked photo"
+need "$drawn" 'UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.9)' "a pasted picture with no file data is encoded whole before it is scaled down"
+need "$drawn" 'format.scale = 1' "a pasted picture with no file data is drawn at the screen's scale, three times the saved size"
 for view in $app/Views/Album/LocalAlbumView.swift $app/Views/Album/TagEditorPopoverView.swift; do
   never "$(cat $view)" 'UIPasteboard.general.image' "${view:t} reads a pasted picture without the pixel ceiling"
   need "$(cat $view)" 'AlbumEdits.pastedCover()' "${view:t} reads a pasted picture without the pixel ceiling"

@@ -2,7 +2,7 @@
 set -u
 cd "${0:A:h}/.." || exit 1
 app=Backroom/Backend/Support/Lantern.swift
-pub=supabase/functions/_shared/lantern.pub
+pub=supabase/functions/_shared/lantern-pub.ts
 placeholder=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 project=${SUPABASE_PROJECT_REF:-vijczwrpucywnpjxfoex}
 
@@ -66,9 +66,9 @@ fi
 rm -f $tmpdir/secret.env
 
 perl -pi -e 's|^    static let publicKey = ".*"$|    static let publicKey = "'"$public"'"|' $app
-print -r -- "$public" > $pub
+print -r -- "export const LANTERN_PUBLIC_KEY = \"$public\";" > $pub
 written=$(sed -n 's/^    static let publicKey = "\(.*\)"$/\1/p' $app)
-if [[ $written != $public || $(tr -d ' \n' < $pub) != $public ]]; then
+if [[ $written != $public || $(sed -n 's/^export const LANTERN_PUBLIC_KEY = "\(.*\)";$/\1/p' $pub) != $public ]]; then
   print -r -- "The secret is set, but the public key could not be written. Put this in Lantern.publicKey and $pub by hand: $public"
   exit 1
 fi
@@ -77,6 +77,7 @@ print -r -- "Made a new Lantern key pair."
 print -r -- "  Private key: set as the Supabase secret LANTERN_SIGNING_KEY on project $project. It was never written into the repo."
 print -r -- "  Public key $public written to:"
 print -r -- "    $app (Lantern.publicKey)"
-print -r -- "    $pub"
-print -r -- "Next: redeploy the lantern and lantern-claim functions (supabase functions deploy <name> --project-ref $project),"
-print -r -- "commit those two files, and build the app. Passes signed before now no longer check out."
+print -r -- "    $pub (LANTERN_PUBLIC_KEY)"
+print -r -- "Next: commit those two files, redeploy the lantern and lantern-claim functions"
+print -r -- "(supabase functions deploy <name> --project-ref $project for each; the public key is part of their code),"
+print -r -- "and build the app. Passes signed before now no longer check out."

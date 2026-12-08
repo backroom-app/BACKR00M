@@ -1,0 +1,10 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T14:20:58Z
+head: 16332af2fbf39c55e6fe498997224d1ac10cf815
+exit: 1
+failure:
+FAIL a file cover waits on a decode in progress more than twice its size and keeps that jagged copy
+FAIL a cached copy and a decode in progress are shared by two different size rules
+FAIL a 48 pt row waits on the 1400 bar and palette decode in progress and keeps that copy (about seven times its size on screen, so it looks jagged): got true, expected false
+FAIL a decode in progress more than twice the size asked is shared: got true, expected false
+FAIL a decode in progress is shared by a rule other than the one for a cached copy: got false, expected true

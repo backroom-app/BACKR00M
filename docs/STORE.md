@@ -14,7 +14,7 @@ Every cache in the app goes through `Store<Key, Value>` in `Backroom/Backend/Sto
 ## Calls
 - `cached(key)` -> `.fresh(v)`, `.stale(v)` (shown while a refresh runs) or `.notReady`. Memory only, never blocks.
 - `value(key, onUpdate:, load:)` async: fresh memory -> disk (off main) -> `load`. One load per key at a time: a second caller joins the running one. A stale copy and every `load.publish(partial)` go to `onUpdate`, so a screen fills in while the load runs.
-- `put(value, for:)`, `invalidate(key)` (memory now, disk in order), `flush()` (waits for queued writes).
+- `put(value, for:)`, `invalidate(key)` (memory now, disk in order), `invalidateAll()` (every key, memory now, disk in order), `flush()` (waits for queued writes).
 
 ## A screen using it
 ```swift

@@ -1,0 +1,26 @@
+test: scripts/tests/lantern-key.test.sh
+time: 2026-12-07T14:21:14Z
+head: de405347ca89b68f5b5d132ecf99ea32d8e70d57
+exit: 1
+failure:
+FAIL not caught with the placeholder in lantern-pub.ts: v2-binary (blob.bin)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-binary (blob.bin)
+FAIL not caught with the placeholder in lantern-pub.ts: v2-b64 (planted.ts)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-b64 (planted.ts)
+FAIL not caught with the placeholder in lantern-pub.ts: v2-b64-named (planted.env)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-b64-named (planted.env)
+FAIL not caught with the placeholder in lantern-pub.ts: v2-hex (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-hex (planted.txt)
+FAIL not caught with the placeholder in lantern-pub.ts: v2-hex-upper (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-hex-upper (planted.txt)
+FAIL not caught with the placeholder in lantern-pub.ts: v2-url (planted.yml)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-url (planted.yml)
+FAIL not caught with the placeholder in lantern-pub.ts: v2-wrapped (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-wrapped (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: v2-array (planted.c)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: escaped (planted.c)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: escaped-secret (planted.sh)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: escaped-py (planted.py)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: escaped-js (planted.js)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: spaced (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: spaced-lines (planted.txt)

@@ -1,0 +1,11 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T14:24:45Z
+head: 0d77c15783b58d85bc4c23a85f249695c70fadbd
+exit: 1
+failure:
+FAIL the motion cover check opens an address with AVFoundation without checking it is a file in the folder it was saved to
+FAIL the motion cover crop opens an address with AVFoundation without checking it is a file in the scratch folder
+FAIL the lyric video cannot check that a motion cover file is in the motion cover folder
+FAIL the motion cover crop is not told which folder its scratch file is in
+FAIL older motion covers are deleted to make room for a movie that is then refused for its pixel size or length
+FAIL a motion cover video refused for its pixel size or length is remembered like a network miss

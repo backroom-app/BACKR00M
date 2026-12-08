@@ -1,0 +1,22 @@
+test: scripts/tests/lantern-key.test.sh
+time: 2026-12-07T12:26:41Z
+head: 8e6973bd6140a4c1e0ba53cbfb27d88227b78881
+exit: 1
+failure:
+FAIL not caught next to a key-like name (placeholder in lantern-pub.ts): name-0x (planted.env)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: name-0x (planted.env)
+FAIL not caught next to a key-like name (placeholder in lantern-pub.ts): name-0x-upper (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: name-0x-upper (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: neutral-0x (planted.ts)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: neutral-0x-bare (Planted.swift)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: secret-b64 (planted.ts)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: secret-b64url (planted.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: secret-hex (planted.ts)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: secret-0x-hex (planted.py)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: secret-array (planted.js)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: secret-array-hex (Planted.swift)
+FAIL not caught next to a key-like name (placeholder in lantern-pub.ts): openssl-text (key.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: openssl-text (key.txt)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: rust-u8 (planted.rs)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: rust-u8-decimal (planted.rs)
+FAIL not caught as the private half of a fresh key in lantern-pub.ts: rust-u8-secret (planted.rs)

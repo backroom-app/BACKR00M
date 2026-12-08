@@ -1,0 +1,27 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T14:31:18Z
+head: 280c2fadd2744fe4ad9088e147c4f0e26f9b4643
+exit: 1
+failure:
+FAIL the guard missed a session call whose label ends the line with its colon on the next (.data(for)
+FAIL the guard missed the colon line of a session call split after .data(for
+FAIL the guard missed a session call split after .bytes( from with spaces after it
+FAIL the guard missed the colon line of a session call split after .bytes( from
+FAIL the guard missed a session publisher (dataTaskPublisher(for:)
+FAIL the guard missed a session publisher with a space before its parenthesis
+FAIL the guard missed a session call split after .data( below a regex literal holding /* (#/.../#)
+FAIL the guard missed the for: line after a /* */ comment of a session call split below a regex literal holding /*
+FAIL the guard missed a session call split after .data( below a regex literal with two hashes holding /#
+FAIL the guard missed the from: line after two /* */ comments of a session call split after .data(
+FAIL the guard missed a session call split after .data( below a regex literal over several lines holding /*
+FAIL the guard missed the for: line after a /* */ comment of a session call split below a bare regex literal holding /*
+FAIL the guard missed AVURLAsset(url:) opening an unchecked address (AVFoundation streams a web address past the byte limits)
+FAIL the guard missed AVAsset(url:) opening an unchecked address
+FAIL the guard missed AVPlayerItem(url:) opening an unchecked address
+FAIL the guard missed AVURLAsset (url : ...) with spaces opening an unchecked address
+FAIL the guard missed AVURLAsset(url:) opening an address other than the checked one
+FAIL the guard missed AVURLAsset(url:) in a closure opening each address it is handed
+FAIL the guard missed AVPlayer(url:) opening an unchecked address
+FAIL the guard missed AVURLAsset.init(url:) opening an unchecked address
+FAIL the guard missed AVURLAsset(url:) after a negated folder check
+FAIL the guard missed AVURLAsset(url:) in an extension of ArtistLogo in another file

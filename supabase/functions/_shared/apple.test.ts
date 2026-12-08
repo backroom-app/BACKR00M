@@ -145,7 +145,20 @@ Deno.test("garbage, huge and non-string inputs are refused", async () => {
 Deno.test("a certificate with an oversized date field is refused, not thrown", async () => {
   const huge = element(0x17, new TextEncoder().encode("0".repeat(60 * 1024)));
   const chain = await appleLikeChain({ leaf: { validity: sequence(huge, huge) } });
-  await refused(await signJWS(chain, payload()), [chain.rootDer], "cert", "oversized date");
+  equal(parseCert(chain.leafDer), null, "oversized date parses");
+  await refused(await signJWS(chain, payload()), [chain.rootDer], "header", "oversized date");
+});
+
+Deno.test("a header over 16 KB is refused before any certificate is read", async () => {
+  const chain = await appleLikeChain();
+  await refused(await signJWS(chain, payload(), { header: { pad: "x".repeat(16 * 1024) } }), [chain.rootDer], "header", "padded header");
+  const fat = await issue({ subject: chain.mid, issuer: chain.root, ca: true, serial: 2, appleOid: OID_APPLE_INTERMEDIATE, validity: sequence(element(0x17, new Uint8Array(20 * 1024)), element(0x17, new Uint8Array(1))) });
+  await refused(await signJWS(chain, payload(), { x5c: [chain.leafDer, fat, chain.rootDer] }), [chain.rootDer], "header", "fat intermediate");
+  const roots = await appleRoots();
+  await refused(await signJWS(chain, payload(), { x5c: [chain.leafDer, fat, roots[0]] }), roots, "header", "fat intermediate under Apple's root");
+  const real = await signJWS(chain, payload({ pad: "x".repeat(100 * 1024) }), { header: { pad: "x".repeat(8 * 1024) } });
+  const result = await verifyAppleJWS(real, { roots: [chain.rootDer], now: NOW });
+  if (!result.ok) throw new Error(`a header of 8 KB over a real-size chain was refused: ${result.reason}`);
 });
 
 Deno.test("nothing verifies when no root is pinned", async () => {

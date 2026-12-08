@@ -189,6 +189,13 @@ expect(ArtworkLimits.reusableSize([1024], for: 512), 1024, "a cached copy of exa
 expect(ArtworkLimits.reusableSize([1024], for: 384), nil, "a cached copy more than twice the size asked is not reused; the small size is decoded")
 expect(ArtworkLimits.reusableSize([1400], for: 768), 1400, "the album header (768) reuses the 1400 copy")
 expect(zip(ArtworkLimits.decodeBuckets, ArtworkLimits.decodeBuckets.dropFirst()).allSatisfy { ArtworkLimits.reusableSize([$1], for: $0) == $1 }, true, "a cached copy at the next shared size up is always reused")
+expect(ArtworkLimits.isReusable(1400, for: 192), false, "a 48 pt row waits on the 1400 bar and palette decode in progress and keeps that copy (about seven times its size on screen, so it looks jagged)")
+expect(ArtworkLimits.isReusable(384, for: 192), true, "a decode in progress up to twice the size asked is not shared")
+expect(ArtworkLimits.isReusable(1024, for: 512), true, "a decode in progress of exactly twice the size asked is not shared")
+expect(ArtworkLimits.isReusable(1024, for: 384), false, "a decode in progress more than twice the size asked is shared")
+expect(ArtworkLimits.isReusable(384, for: 384), true, "a decode in progress of exactly the size asked is not shared")
+expect(ArtworkLimits.isReusable(192, for: 384), false, "a smaller decode in progress is shared (it would be drawn enlarged)")
+expect(stride(from: 1, through: 1500, by: 7).allSatisfy { asked in stride(from: 1, through: 3200, by: 13).allSatisfy { ArtworkLimits.isReusable($0, for: asked) == (ArtworkLimits.reusableSize([$0], for: asked) != nil) } }, true, "a decode in progress is shared by a rule other than the one for a cached copy")
 
 expect(ArtworkLimits.keepsPickedCover(width: 1400, height: 1400, bytes: 500_000), true, "a 1400x1400 picked cover is saved as it is")
 expect(ArtworkLimits.keepsPickedCover(width: 2048, height: 1536, bytes: 2 * mb), true, "a picked cover of exactly the saved size is saved as it is")
@@ -201,5 +208,19 @@ expect(ArtworkLimits.keepsPickedCover(width: 0, height: 0, bytes: 10), false, "a
 expect(ArtworkLimits.pickedCoverSide >= ArtworkLimits.lockScreenPixels, true, "a picked cover stays sharp on the lock screen")
 expect(ArtworkLimits.pickedCoverSide >= ArtworkLimits.decodeBuckets.max() ?? 0, true, "a picked cover stays sharp at every shared decode size")
 expect(ArtworkLimits.pickedCoverSide * ArtworkLimits.pickedCoverSide <= ArtworkLimits.mostPixels, true, "a scaled-down picked cover is within the pixel ceiling")
+func drawn(_ width: Int?, _ height: Int?) -> [Int]? {
+    ArtworkLimits.pickedCoverSize(width: width, height: height).map { [$0.width, $0.height] }
+}
+expect(drawn(4032, 3024), [2048, 1536], "a pasted 12-megapixel picture with no file data is encoded whole before it is scaled down")
+expect(drawn(3024, 4032), [1536, 2048], "a tall pasted picture is not scaled by its long side")
+expect(drawn(3000, 300), [2048, 205], "a long thin pasted picture is not scaled by its long side")
+expect(drawn(1400, 1400), [1400, 1400], "a pasted picture within the saved size is scaled")
+expect(drawn(2048, 2048), [2048, 2048], "a pasted picture of exactly the saved size is scaled")
+expect(drawn(12_000, 1), [2048, 1], "a one-pixel-thin pasted picture scales to no pixels")
+expect(drawn(16384, 16384), nil, "a pasted picture over the pixel ceiling is drawn")
+expect(drawn(12_001, 10), nil, "a pasted picture with a side over 12,000 pixels is drawn")
+expect(drawn(nil, 100), nil, "a pasted picture whose size can't be read is drawn")
+expect(drawn(0, 0), nil, "a pasted picture with no sides is drawn")
+expect(stride(from: 1, through: 12_000, by: 97).allSatisfy { w in stride(from: 1, through: 4000, by: 89).allSatisfy { h in drawn(w, h).map { max($0[0], $0[1]) <= ArtworkLimits.pickedCoverSide && min($0[0], $0[1]) >= 1 } ?? false } }, true, "a pasted picture is drawn larger than a picked cover is saved, or with no pixels on a side")
 
 exit(failed ? 1 : 0)

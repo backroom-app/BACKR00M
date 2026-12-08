@@ -1,0 +1,11 @@
+test: scripts/tests/lantern-key.test.sh
+time: 2026-12-07T05:41:37Z
+head: 1823025f82afba868536efd681c2949ad1d3a585
+exit: 1
+failure:
+FAIL supabase/functions/_shared/lantern-pub.ts is missing or does not hold LANTERN_PUBLIC_KEY
+FAIL the app's Lantern.publicKey (AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=) is not supabase/functions/_shared/lantern-pub.ts ()
+FAIL supabase/functions/_shared/lantern.ts does not import its public key from lantern-pub.ts (a file read at run time is not deployed)
+FAIL supabase/functions/_shared/lantern.pub is back; the functions take the public key only from lantern-pub.ts
+FAIL the key script dry run failed:
+Could not find supabase/functions/_shared/lantern.pub.
