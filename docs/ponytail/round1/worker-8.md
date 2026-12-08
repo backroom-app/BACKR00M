@@ -2,7 +2,7 @@
 
 ## What this repo does:
 
-Apple Music Replica is a SwiftUI iOS app that plays a local music library (plus
+Backroom is a SwiftUI iOS app that plays a local music library (plus
 streamed module tracks) with an Apple Music–style player. This slice is the
 playback engine: `PlaybackCoordinator` owns the queue, transport, crossfade,
 sleep timer, lock-screen info and session restore; the other six files are the
