@@ -204,7 +204,7 @@ struct SocialLinkBar: View {
             HStack(spacing: 7) {
                 Image(icon: "link")
                     .font(.footnote)
-                Text((link.host() ?? "") + link.path())
+                Text(BackroomLink.text(link))
                     .font(.footnote)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
