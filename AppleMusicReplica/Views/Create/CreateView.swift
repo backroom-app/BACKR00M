@@ -438,9 +438,11 @@ private struct CreateDropsView: View {
             ToolbarItem(placement: .topBarLeading) {
                 Menu("Account", systemImage: "person.crop.circle") {
                     if let email = service.session?.email { Text(email) }
-                    Button("Choose Photo", systemImage: "photo") { pickingPhoto = true }
-                    if avatar.path != nil {
-                        Button("Remove Photo", systemImage: "person.crop.circle.badge.minus") { removePhoto() }
+                    if service.avatarsAvailable {
+                        Button("Choose Photo", systemImage: "photo") { pickingPhoto = true }
+                        if avatar.path != nil {
+                            Button("Remove Photo", systemImage: "person.crop.circle.badge.minus") { removePhoto() }
+                        }
                     }
                     Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") { service.signOut() }
                     Button("Delete Account…", systemImage: "trash", role: .destructive) { confirmDelete = true }

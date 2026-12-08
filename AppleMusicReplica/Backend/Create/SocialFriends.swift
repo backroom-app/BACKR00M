@@ -123,7 +123,11 @@ enum SocialFriends {
     }
 
     static let searchLimit = 25
-    static let fields = "id,handle,display_name,profile_song,favorites,avatar_path"
+    static let baseFields = "id,handle,display_name,profile_song,favorites"
+
+    static func fields(avatar: Bool) -> String {
+        avatar ? baseFields + ",avatar_path" : baseFields
+    }
 
     static func cleaned(_ text: String) -> String {
         let kept = text.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " || $0 == "." || $0 == "-" || $0 == "'" }
@@ -132,13 +136,13 @@ enum SocialFriends {
             .joined(separator: " ")
     }
 
-    static func searchPath(for text: String, me: String) -> String? {
+    static func searchPath(for text: String, me: String, avatar: Bool = true) -> String? {
         let typed = cleaned(text)
         guard typed.count >= 2, let me = checkedID(me) else { return nil }
         let pattern = "\"*\(typed)*\""
         let filter = "(handle.ilike.\(pattern),display_name.ilike.\(pattern))"
         return path("profiles", [
-            URLQueryItem(name: "select", value: fields),
+            URLQueryItem(name: "select", value: fields(avatar: avatar)),
             URLQueryItem(name: "or", value: filter),
             URLQueryItem(name: "id", value: "neq.\(me)"),
             URLQueryItem(name: "limit", value: String(searchLimit)),
@@ -161,18 +165,18 @@ enum SocialFriends {
         return "rest/v1/\(table)?" + query
     }
 
-    static func profilesPath(ids: [String]) -> String? {
+    static func profilesPath(ids: [String], avatar: Bool = true) -> String? {
         let kept = ids.compactMap(checkedID)
         guard !kept.isEmpty else { return nil }
         return path("profiles", [
-            URLQueryItem(name: "select", value: fields),
+            URLQueryItem(name: "select", value: fields(avatar: avatar)),
             URLQueryItem(name: "id", value: "in.(\(kept.joined(separator: ",")))"),
         ])
     }
 
-    static func profilePath(id: String) -> String? {
+    static func profilePath(id: String, avatar: Bool = true) -> String? {
         guard let id = checkedID(id) else { return nil }
-        return path("profiles", [URLQueryItem(name: "select", value: fields), URLQueryItem(name: "id", value: "eq.\(id)")])
+        return path("profiles", [URLQueryItem(name: "select", value: fields(avatar: avatar)), URLQueryItem(name: "id", value: "eq.\(id)")])
     }
 
     static func ownRowPath(_ table: String, column: String, me: String) -> String? {
