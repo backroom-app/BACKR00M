@@ -20,8 +20,6 @@ BACKD00R and nothing else.
   ...). Big page titles already go through one piece, `PageTitleText`.
 - **Icons.** Apple's SF Symbols only: 242 uses, 97 different symbols. The app has
   three images of its own (two cover placeholders and the lossless glyph).
-- **Onboarding.** Terms, three welcome pages, a six-stop tour, then one-time tips
-  (README "First launch").
 - **Name.** BACKD00R (home screen name in project.yml, website).
 
 ## Workstreams
@@ -31,7 +29,7 @@ BACKD00R and nothing else.
    the catalog, download, lyrics, fix lyrics, stats, share, Create upload,
    Social, and so on. For each: taps and screens today, where it lives in the
    code, and the fastest path we could give it. Shown as an artifact, Today next
-   to Target. Its findings drive workstreams 4 and 5.
+   to Target. Its findings drive workstream 4.
 2. **Font.** One BACKD00R typeface for titles, numbers and labels (the zeros in
    the name are a starting point), and a small set of type sizes in place of the
    hand-set ones, with a gate rule against raw sizes. The font's licence must
@@ -40,15 +38,14 @@ BACKD00R and nothing else.
    the app's own screens: tab bar, top bar, menus, rows, floating buttons. One
    `Icon` piece, with a gate rule that `systemName:` appears only inside it.
    Start with the twenty or so icons seen most.
-4. **Onboarding.** One quick setup whose only goal is music playing as fast as
-   possible. The tour keeps only what the efficiency work still leaves hidden.
-5. **Less "app".** Fewer screens, sheets and chrome where the audit finds them.
+4. **Less "app".** Fewer screens, sheets and chrome where the audit finds them.
    Each change comes from a row of the audit.
 
 ## Not in this work
 
 - Accent color (already a setting).
-- The launch scene.
+- Onboarding and the launch scene: onboarding explains how to use the app, and
+  is separate work.
 - Copy rewrites, sounds, textures or other decoration that makes no job faster.
 - Now Playing: it is Apple's literal port, and the clean songs work changes it on
   `claude/backroom-everyone-rated-songs-1txh49`.
