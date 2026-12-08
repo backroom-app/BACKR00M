@@ -2,7 +2,7 @@
 
 The owner's plan (Dec 8) is in `docs/song-comments/SPEC.md`, kept as they wrote it. The owner's decisions go here as they make them. Date each one.
 
-Process: same as the UI library rounds (`docs/ui-library/README.md`). Each round is an artifact page with working phones, Today and at most two options. Nothing goes into the app until the owner OKs it. Notes from the page are in the artifact's database under page `comments1` (round 1) and `comments2` (round 2). The link always shows the newest round; round 1 stays at `round-1.html` on the same artifact.
+Process: same as the UI library rounds (`docs/ui-library/README.md`). Each round is an artifact page with working phones, Today and at most two options. Nothing goes into the app until the owner OKs it. Notes from the page are in the artifact's database under page `comments1`, `comments2`, `comments3` (one per round). The link always shows the newest round; older rounds stay at `round-1.html`, `round-2.html` on the same artifact.
 
 ## Round 1 (round-1.html, Dec 8)
 
@@ -29,6 +29,12 @@ Same link. Three questions, from the round 1 notes:
 2. What hides while comments are open: A volume and bottom buttons (owner's note), B everything but the waveform (one play/pause beside it).
 3. Which comments pop up above the waveform: A the most-liked comment at every moment, B only moments whose top comment has 30 or more likes.
 
+## Round 3 (round-3.html, Dec 8)
+
+Same link. Two questions, from the round 2 notes:
+1. Where the popover fits, never covering or moving anything (room kept for it on every song): A above the waveform, cover 256 instead of 304, two-line popover; B under the waveform between the two times, one line, cover full size, play controls 10 pt lower.
+2. Which comments pop up: A moments with 30+ likes if the song has any, else every moment; B the most-liked half of each song's moments. Next switches between a quiet song and Glass Hallway.
+
 ## Decisions
 
 Owner, Dec 8 (round 1 notes):
@@ -38,3 +44,9 @@ Owner, Dec 8 (round 1 notes):
 - Like counts are shown on song comments (round 1, question 4: B, heart only, deleted).
 - The progress bar is a waveform with an arrow popover above it at a comment's moment, popular comments first, no dots.
 - Dropped: four bottom buttons (1A), three version rows (3B), heart only (4B), the plain bar and dots only (5 Today, 5B).
+
+Owner, Dec 8 (round 2 notes):
+- Comments open from the count in the title row, next to the star and ··· (1A). Inside Lyrics (1B) is dropped.
+- While comments are open, the volume and bottom buttons hide; the waveform and play controls stay (2A).
+- The popover never overlaps other things and never pushes them aside to make room.
+- Popular comments only if the song has popular ones (there is no guarantee of many likes).
