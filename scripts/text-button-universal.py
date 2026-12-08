@@ -39,7 +39,7 @@ def scan(path):
         depth+=opens-closes
         while stack and depth<=stack[-1][0]: stack.pop()
     return out
-root=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','AppleMusicReplica')
+root=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','Backroom')
 allow=set()
 allow_path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'text-button-universal.allow')
 if os.path.exists(allow_path):

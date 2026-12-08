@@ -40,7 +40,7 @@ None given by this chat; nothing installed from it.
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
      M scripts/tests/page-dots.test.sh
     ?? .claude/skills/verify/evidence/
     ?? .gate-passed

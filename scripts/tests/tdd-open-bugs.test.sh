@@ -24,20 +24,20 @@ grep -q "play button doesn't work" $t/.tdd/open-bugs.json 2>/dev/null || { print
 grep -q "looks good" $t/.tdd/open-bugs.json 2>/dev/null && { print "FAIL: praise saved as a bug"; fail=1 }
 [[ -z $out ]] || { print -r -- "FAIL: reminded before any app fix landed: $out"; fail=1 }
 
-mkdir -p $t/AppleMusicReplica/Views/MCUI
-print a > $t/AppleMusicReplica/Views/MCUI/Port.swift
+mkdir -p $t/Backroom/Views/MCUI
+print a > $t/Backroom/Views/MCUI/Port.swift
 commit $((day+200)) "port change"
 out=$(hook)
 [[ -z $out ]] || { print -r -- "FAIL: reminded for an Apple port commit: $out"; fail=1 }
 
-print a > $t/AppleMusicReplica/Views/Album.swift
+print a > $t/Backroom/Views/Album.swift
 commit $((day+300)) "play button fix"
 out=$(hook)
 [[ $out == *"play button"* ]] || { print -r -- "FAIL: no reminder after an app fix without a red test: '$out'"; fail=1 }
 out=$(hook)
 [[ -z $out ]] || { print -r -- "FAIL: same reminder shown twice: $out"; fail=1 }
 [[ $(bugs) == 1 ]] || { print -r -- "FAIL: rerun changed open bugs to '$(bugs)'"; fail=1 }
-print c > $t/AppleMusicReplica/Views/Other.swift
+print c > $t/Backroom/Views/Other.swift
 commit $((day+350)) "another chat's app change"
 out=$(hook)
 [[ -z $out ]] || { print -r -- "FAIL: same bugs reminded again after another app commit: $out"; fail=1 }
@@ -53,7 +53,7 @@ out=$(hook)
 owner 2026-01-01T00:10:00Z "the lyrics are still too small" >> $t/tr.jsonl
 out=$(hook)
 [[ $(bugs) == 1 ]] || { print -r -- "FAIL: new bug not added or old bug reopened ('$(bugs)' open)"; fail=1 }
-print b > $t/AppleMusicReplica/Views/Lyrics.swift
+print b > $t/Backroom/Views/Lyrics.swift
 commit $((day+700)) "Bigger lyrics" "No-test: lyrics are still too small is a look"
 out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: No-test trailer did not close the bug"; fail=1 }
@@ -63,7 +63,7 @@ other=tdo$$$RANDOM
 trap 'rm -rf $t "$tmpdir"' EXIT
 owner 2026-01-01T00:20:00Z "the ladder doesn't look real" > $t/other.jsonl
 print -r -- "{\"session_id\":\"$other\",\"transcript_path\":\"$t/other.jsonl\"}" | CLAUDE_PROJECT_DIR=$t python3 $here/hooks/tdd-open-bugs.py >/dev/null 2>&1
-print d > $t/AppleMusicReplica/Views/Stats.swift
+print d > $t/Backroom/Views/Stats.swift
 commit $((day+1500)) "Stats swipe"
 out=$(hook)
 [[ -z $out ]] || { print -r -- "FAIL: reminded about another chat's report: $out"; fail=1 }

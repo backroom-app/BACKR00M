@@ -1,4 +1,4 @@
-name: AppleMusicReplica
+name: Backroom
 options:
   bundleIdPrefix: com.thirdparty
   deploymentTarget:
@@ -39,11 +39,11 @@ packages:
   TrackerKit:
     path: Packages/TrackerKit
 targets:
-  AppleMusicReplica:
+  Backroom:
     type: application
     platform: iOS
     sources:
-      - path: AppleMusicReplica
+      - path: Backroom
       # The legal docs ship as-is so the app and the hosted pages never drift.
       - path: docs/legal
         buildPhase: resources
@@ -79,11 +79,11 @@ targets:
         # (owner's choice; new container, empty library). Install with xcodebuild
         # -allowProvisioningUpdates + devicectl, not sign-install.sh's re-signing.
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica
-        PRODUCT_NAME: AppleMusicReplica
-        # Swift module name (shows in the binary's symbols); the Debug .app keeps its old file name.
+        PRODUCT_NAME: Backroom
+        # Swift module name (shows in the binary's symbols).
         PRODUCT_MODULE_NAME: Backroom
         INFOPLIST_KEY_CFBundleDisplayName: BACKROOM
-        SWIFT_OBJC_BRIDGING_HEADER: AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h
+        SWIFT_OBJC_BRIDGING_HEADER: Backroom/Vitrine/Vitrine-Bridging-Header.h
         # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
         # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app
         # still launches and AnimatedArtworkBackground falls back to the Metal replica.
@@ -132,17 +132,17 @@ targets:
           GCC_SYMBOLS_PRIVATE_EXTERN: YES
           STRIP_INSTALLED_PRODUCT: YES
           STRIP_STYLE: all
-  AppleMusicReplicaTests:
+  BackroomTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - AppleMusicReplicaTests
+      - BackroomTests
     dependencies:
-      - target: AppleMusicReplica
+      - target: Backroom
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica.tests
-        # `@testable import AppleMusicReplica` re-resolves the app's imports,
+        # `@testable import Backroom` re-resolves the app's imports,
         # including the stub-only MediaCoreUI module (see the app target).
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
         GENERATE_INFOPLIST_FILE: YES
@@ -151,8 +151,8 @@ targets:
         # the MusicKit capability for com.thirdparty.musicreplica at
         # developer.apple.com → Certificates, Identifiers & Profiles → App IDs.
         # Until then automatic signing fails with "Entitlement ... not found in
-        # profile". The entitlement value lives in AppleMusicReplica.entitlements.
-        # CODE_SIGN_ENTITLEMENTS: AppleMusicReplica.entitlements
+        # profile". The entitlement value lives in Backroom.entitlements.
+        # CODE_SIGN_ENTITLEMENTS: Backroom.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: Music
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -163,23 +163,23 @@ targets:
     sources:
       - MenuLabUITests
     dependencies:
-      - target: AppleMusicReplica
+      - target: Backroom
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica.menulabtests
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
 schemes:
-  AppleMusicReplica:
+  Backroom:
     build:
       targets:
-        AppleMusicReplica: all
-        AppleMusicReplicaTests: [test]
+        Backroom: all
+        BackroomTests: [test]
         MenuLabUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - AppleMusicReplicaTests
+        - BackroomTests
         - MenuLabUITests

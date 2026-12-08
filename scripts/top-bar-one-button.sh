@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 baseline=${0:A:h}/top-bar-one-button.baseline
 current=$(grep -rnE 'HeaderTrailingIcon\(|HeaderTrailingGlyph\(|\.circularEllipsisChrome\(\)' "$root" --include='*.swift' \
   | grep -v '/ToolbarChrome.swift:' | sed -E 's/^([^:]+):[0-9]+:[[:space:]]*/\1: /' | sort -u)

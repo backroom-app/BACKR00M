@@ -1,5 +1,5 @@
 #!/bin/sh
-root="${1:-$(dirname "$0")/../AppleMusicReplica}"
+root="${1:-$(dirname "$0")/../Backroom}"
 hits=$(grep -rn '\.blendMode(\.plusLighter)' "$root" --include='AlbumDetailView.swift' --include='AlbumSongRow.swift' --include='AlbumDetailPieces.swift' --include='AlbumRowDownloads.swift' --include='AlbumDrawClock.swift' --include='AlbumLight.swift' --include='AlbumBackdrop.swift' --include='AlbumEditPieces.swift')
 [ -z "$hits" ] || { echo "See-through album page text and icons use .seeThrough(color), not foregroundStyle + blendMode:"; echo "$hits"; exit 1; }
 menu=$(grep -rl --include='AlbumDetailView.swift' --include='AlbumSongRow.swift' --include='AlbumDetailPieces.swift' --include='AlbumRowDownloads.swift' --include='AlbumDrawClock.swift' --include='AlbumLight.swift' --include='AlbumBackdrop.swift' --include='AlbumEditPieces.swift' 'Menu {' "$root" | while read -r f; do

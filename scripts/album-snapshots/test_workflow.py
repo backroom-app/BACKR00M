@@ -51,7 +51,7 @@ class WorkflowTests(unittest.TestCase):
                                      {'text': (0, 0, 100, 100)})['text']['score'], 0.5)
 
     def test_source_parameters_safe(self):
-        source = (w.ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
+        source = (w.ROOT / 'Backroom/Views/Album/AlbumDetailView.swift').read_text()
         for name, (literal, default, low, high) in w.PARAMETERS.items():
             value = (default + 1) % 4 if name in w.WEIGHT_LITERALS or name == 'dots_weight' else default + 0.1
             revised = w.parameterized_source(source, {name: value})
@@ -64,7 +64,7 @@ class WorkflowTests(unittest.TestCase):
             w.parameterized_source(source + '\n' + w.PARAMETERS['disc_gap'][0], {'disc_gap': 19})
 
     def test_dynamic_build_keeps_defaults(self):
-        source = (w.ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
+        source = (w.ROOT / 'Backroom/Views/Album/AlbumDetailView.swift').read_text()
         revised = w.dynamic_source(source)
         for name in w.PARAMETERS:
             method = 'weight' if name in w.WEIGHT_LITERALS or name == 'dots_weight' else 'value'

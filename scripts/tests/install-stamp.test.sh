@@ -2,7 +2,7 @@
 cd ${0:A:h}/../.. || exit 1
 tmpdir=$(mktemp -d)
 trap 'rm -rf $tmpdir' EXIT
-app=$tmpdir/dd/Build/Products/Debug-iphoneos/AppleMusicReplica.app
+app=$tmpdir/dd/Build/Products/Debug-iphoneos/Backroom.app
 mkdir -p $app $tmpdir/bin
 cat > $tmpdir/bin/xcrun <<EOF
 #!/bin/sh

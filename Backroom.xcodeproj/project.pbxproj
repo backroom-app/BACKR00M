@@ -497,14 +497,14 @@
 			containerPortal = 2D0376658C7C7DCC65E3FE9B /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 2727EF2235FFED96276C2F1C;
-			remoteInfo = AppleMusicReplica;
+			remoteInfo = Backroom;
 		};
 		6EB2F3B9A4C810DF4060AEAA /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2D0376658C7C7DCC65E3FE9B /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 2727EF2235FFED96276C2F1C;
-			remoteInfo = AppleMusicReplica;
+			remoteInfo = Backroom;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -568,7 +568,7 @@
 		16326DB6A41028607A344C47 /* TrimManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimManagerView.swift; sourceTree = "<group>"; };
 		165A31089528CCEA1F40ECE8 /* TERMS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TERMS.md; sourceTree = "<group>"; };
 		16AAD5B7181FCD8605647EEB /* MCUIControllerInitSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIControllerInitSink.swift; sourceTree = "<group>"; };
-		17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppleMusicReplica.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		17136BB2A6030728B66CDAD1 /* Backroom.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Backroom.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		175B6180A7C0A0FAAA122CF3 /* PopupTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupTransition.swift; sourceTree = "<group>"; };
 		6143493B1D02A362C88B1863 /* TransitionFrameCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitionFrameCapture.swift; sourceTree = "<group>"; };
 		FADB5F3E0A774DE205AC4A20 /* ChoreographedBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoreographedBackdrop.swift; sourceTree = "<group>"; };
@@ -665,7 +665,7 @@
 		409C7A3F3B16E698CDA07FEA /* VitrineLyricsClip.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VitrineLyricsClip.m; sourceTree = "<group>"; };
 		427232E57859D67231D9A2B5 /* AlbumFactsRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumFactsRules.swift; sourceTree = "<group>"; };
 		42CD7BD246BC3DF3A0C336F1 /* ModuleSearchFanout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleSearchFanout.swift; sourceTree = "<group>"; };
-		42DEF2F6FD3F35A24F799170 /* AppleMusicReplicaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AppleMusicReplicaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		42DEF2F6FD3F35A24F799170 /* BackroomTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BackroomTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		44181A8102A019336E48126D /* MCUIWindowGeometryHelpersB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUIWindowGeometryHelpersB.swift; sourceTree = "<group>"; };
 		4434447C4CC4680558010CE3 /* SavedFileFlush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedFileFlush.swift; sourceTree = "<group>"; };
 		44B015006D84904C819CD941 /* PlaybackResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackResolver.swift; sourceTree = "<group>"; };
@@ -1221,8 +1221,8 @@
 		31708F85B961F9EB9F0FCC1C = {
 			isa = PBXGroup;
 			children = (
-				7CE206F6809783E4F0274DCA /* AppleMusicReplica */,
-				A75F7D547A50CBC84B36357C /* AppleMusicReplicaTests */,
+				7CE206F6809783E4F0274DCA /* Backroom */,
+				A75F7D547A50CBC84B36357C /* BackroomTests */,
 				D269906CABB2E21976FA3EB7 /* docs */,
 				7C6B0D460C31ABB25F529BF2 /* MenuLabUITests */,
 				6D996CB9FE6DE1757E373CCF /* Packages */,
@@ -1395,7 +1395,7 @@
 			path = MenuLabUITests;
 			sourceTree = "<group>";
 		};
-		7CE206F6809783E4F0274DCA /* AppleMusicReplica */ = {
+		7CE206F6809783E4F0274DCA /* Backroom */ = {
 			isa = PBXGroup;
 			children = (
 				F18537BD4A7DE9DCD68EFB8D /* Assets.xcassets */,
@@ -1408,7 +1408,7 @@
 				1C028400E9EA91D60EBB7FC6 /* Views */,
 				94385B4899A9B68571B51073 /* Vitrine */,
 			);
-			path = AppleMusicReplica;
+			path = Backroom;
 			sourceTree = "<group>";
 		};
 		7F266174A4DFC7B02D8D73D9 /* Store */ = {
@@ -1636,7 +1636,7 @@
 			path = MCUI;
 			sourceTree = "<group>";
 		};
-		A75F7D547A50CBC84B36357C /* AppleMusicReplicaTests */ = {
+		A75F7D547A50CBC84B36357C /* BackroomTests */ = {
 			isa = PBXGroup;
 			children = (
 				0DCBA67824E828C70E249845 /* AlbumFactsTests.swift */,
@@ -1725,7 +1725,7 @@
 				BC2A455A1AEDC984AEDECA9D /* WorkTests.swift */,
 				DE112C4EAC23DCCF28B3744C /* Fixtures */,
 			);
-			path = AppleMusicReplicaTests;
+			path = BackroomTests;
 			sourceTree = "<group>";
 		};
 		A8D5D4A828F74B3C0EEA5213 /* Trackers */ = {
@@ -1810,8 +1810,8 @@
 		DAC9E401F7BFEEFE76483750 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */,
-				42DEF2F6FD3F35A24F799170 /* AppleMusicReplicaTests.xctest */,
+				17136BB2A6030728B66CDAD1 /* Backroom.app */,
+				42DEF2F6FD3F35A24F799170 /* BackroomTests.xctest */,
 				1445EB6CAC506561E0615EF5 /* MenuLabUITests.xctest */,
 			);
 			name = Products;
@@ -1923,9 +1923,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		2727EF2235FFED96276C2F1C /* AppleMusicReplica */ = {
+		2727EF2235FFED96276C2F1C /* Backroom */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CDDD3BBF3BE9CEB20C963C68 /* Build configuration list for PBXNativeTarget "AppleMusicReplica" */;
+			buildConfigurationList = CDDD3BBF3BE9CEB20C963C68 /* Build configuration list for PBXNativeTarget "Backroom" */;
 			buildPhases = (
 				1B4A8B4191B2F8A57E0C2188 /* Sources */,
 				2C8D2AF38BD57F32709A85F6 /* Resources */,
@@ -1937,18 +1937,18 @@
 			);
 			dependencies = (
 			);
-			name = AppleMusicReplica;
+			name = Backroom;
 			packageProductDependencies = (
 				E178B7B725B569139D95A983 /* LNPopupUI */,
 				F493F3C2E0BED2325BDE8C8B /* TrackerKit */,
 			);
-			productName = AppleMusicReplica;
-			productReference = 17136BB2A6030728B66CDAD1 /* AppleMusicReplica.app */;
+			productName = Backroom;
+			productReference = 17136BB2A6030728B66CDAD1 /* Backroom.app */;
 			productType = "com.apple.product-type.application";
 		};
-		4CD419FBBBF50155D963F2F0 /* AppleMusicReplicaTests */ = {
+		4CD419FBBBF50155D963F2F0 /* BackroomTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D5183DE68E301CDDA8F52C41 /* Build configuration list for PBXNativeTarget "AppleMusicReplicaTests" */;
+			buildConfigurationList = D5183DE68E301CDDA8F52C41 /* Build configuration list for PBXNativeTarget "BackroomTests" */;
 			buildPhases = (
 				EC4F0F0F7E6E8FA878E9DB02 /* Sources */,
 				ED5DF5D842D05A5BFA9B9496 /* Resources */,
@@ -1958,11 +1958,11 @@
 			dependencies = (
 				CC046CA506A8FF7AA5113C68 /* PBXTargetDependency */,
 			);
-			name = AppleMusicReplicaTests;
+			name = BackroomTests;
 			packageProductDependencies = (
 			);
-			productName = AppleMusicReplicaTests;
-			productReference = 42DEF2F6FD3F35A24F799170 /* AppleMusicReplicaTests.xctest */;
+			productName = BackroomTests;
+			productReference = 42DEF2F6FD3F35A24F799170 /* BackroomTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		88D838294B7098CDAF5C63DB /* MenuLabUITests */ = {
@@ -2004,7 +2004,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 8FB565F022B681FE1E7B9EA3 /* Build configuration list for PBXProject "AppleMusicReplica" */;
+			buildConfigurationList = 8FB565F022B681FE1E7B9EA3 /* Build configuration list for PBXProject "Backroom" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -2022,8 +2022,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				2727EF2235FFED96276C2F1C /* AppleMusicReplica */,
-				4CD419FBBBF50155D963F2F0 /* AppleMusicReplicaTests */,
+				2727EF2235FFED96276C2F1C /* Backroom */,
+				4CD419FBBBF50155D963F2F0 /* BackroomTests */,
 				88D838294B7098CDAF5C63DB /* MenuLabUITests */,
 			);
 		};
@@ -2575,12 +2575,12 @@
 /* Begin PBXTargetDependency section */
 		70B976AE3E5A8154E5DD9317 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 2727EF2235FFED96276C2F1C /* AppleMusicReplica */;
+			target = 2727EF2235FFED96276C2F1C /* Backroom */;
 			targetProxy = 6EB2F3B9A4C810DF4060AEAA /* PBXContainerItemProxy */;
 		};
 		CC046CA506A8FF7AA5113C68 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 2727EF2235FFED96276C2F1C /* AppleMusicReplica */;
+			target = 2727EF2235FFED96276C2F1C /* Backroom */;
 			targetProxy = 4422ED6729CEAD33C328FD18 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -2603,7 +2603,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.thirdparty.musicreplica.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AppleMusicReplica.app/AppleMusicReplica";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Backroom.app/Backroom";
 			};
 			name = Debug;
 		};
@@ -2789,7 +2789,7 @@
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = all;
 				SWIFT_COMPILATION_MODE = incremental;
-				SWIFT_OBJC_BRIDGING_HEADER = "AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "Backroom/Vitrine/Vitrine-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -2840,11 +2840,11 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.thirdparty.musicreplica;
 				PRODUCT_MODULE_NAME = Backroom;
-				PRODUCT_NAME = AppleMusicReplica;
+				PRODUCT_NAME = Backroom;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG MCUI_LIVE MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL";
 				SWIFT_COMPILATION_MODE = incremental;
-				SWIFT_OBJC_BRIDGING_HEADER = "AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "Backroom/Vitrine/Vitrine-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -2867,7 +2867,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.thirdparty.musicreplica.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AppleMusicReplica.app/AppleMusicReplica";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Backroom.app/Backroom";
 			};
 			name = Release;
 		};
@@ -2884,7 +2884,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.thirdparty.musicreplica.menulabtests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = AppleMusicReplica;
+				TEST_TARGET_NAME = Backroom;
 			};
 			name = Debug;
 		};
@@ -2901,14 +2901,14 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.thirdparty.musicreplica.menulabtests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = AppleMusicReplica;
+				TEST_TARGET_NAME = Backroom;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		8FB565F022B681FE1E7B9EA3 /* Build configuration list for PBXProject "AppleMusicReplica" */ = {
+		8FB565F022B681FE1E7B9EA3 /* Build configuration list for PBXProject "Backroom" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				93D4F7912FA3B81F7117C4D4 /* Debug */,
@@ -2926,7 +2926,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		CDDD3BBF3BE9CEB20C963C68 /* Build configuration list for PBXNativeTarget "AppleMusicReplica" */ = {
+		CDDD3BBF3BE9CEB20C963C68 /* Build configuration list for PBXNativeTarget "Backroom" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A665D5E2E4B2810A70584ABD /* Debug */,
@@ -2935,7 +2935,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		D5183DE68E301CDDA8F52C41 /* Build configuration list for PBXNativeTarget "AppleMusicReplicaTests" */ = {
+		D5183DE68E301CDDA8F52C41 /* Build configuration list for PBXNativeTarget "BackroomTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6E17F896CC656597AA9F551E /* Debug */,

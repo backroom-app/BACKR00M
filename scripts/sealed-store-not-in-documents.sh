@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 keychain=$root/Backend/Support/KeychainStore.swift
 place=$root/Backend/Store/SealedPlace.swift
 fail=0

@@ -2,7 +2,7 @@
 cd "${0:A:h}/.."
 mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 baseline=${ONE_FILE_STORE_BASELINE:-scripts/one-file-store.baseline}
 current=$(find "$root" -name '*.swift' ! -path '*/Backend/Store/*' -exec awk '
   function flush() { if (documents) printf "%s", enc; documents = 0; enc = "" }
