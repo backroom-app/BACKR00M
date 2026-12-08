@@ -66,7 +66,7 @@ struct TopSongsSeeAllView: View {
                         .font(.system(size: 15))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    if song.isExplicit { explicitBadge() }
+                    if song.isExplicit { ExplicitBadge.list(song.id) }
                 }
                 Text(song.displayAlbum)
                     .font(.system(size: 12))
@@ -98,14 +98,6 @@ struct TopSongsSeeAllView: View {
     }
 
     /// 12×12 rounded badge, fill #8E8E8E with knocked-out E (same as the rail).
-    private func explicitBadge() -> some View {
-        Text("E")
-            .font(.system(size: 9.4, weight: .heavy))
-            .foregroundStyle(.black)
-            .frame(width: 12, height: 12)
-            .background(Color(red: 142 / 255, green: 142 / 255, blue: 142 / 255),
-                        in: RoundedRectangle(cornerRadius: 2))
-    }
 }
 
 /// Music Videos and Similar Artists, unrolled. One screen for both because they
@@ -248,7 +240,7 @@ struct AppleCardsSeeAllView: View {
                 .font(.system(size: 12))
                 .foregroundStyle(.white)
                 .lineLimit(2)
-            if card.isExplicit { explicitBadge() }
+            if card.isExplicit { ExplicitBadge.list() }
         }
         .frame(width: width, alignment: .leading)
     }
@@ -281,12 +273,4 @@ struct AppleCardsSeeAllView: View {
         return nil
     }
 
-    private func explicitBadge() -> some View {
-        Text("E")
-            .font(.system(size: 9.4, weight: .heavy))
-            .foregroundStyle(.black)
-            .frame(width: 12, height: 12)
-            .background(Color(red: 142 / 255, green: 142 / 255, blue: 142 / 255),
-                        in: RoundedRectangle(cornerRadius: 2))
-    }
 }

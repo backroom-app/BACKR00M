@@ -818,3 +818,39 @@ extension CreateService {
         return path
     }
 }
+
+struct CleanMapRow: Decodable, Equatable, Sendable {
+    let id: String
+    let lengthMs: Int
+    let print: String
+    let fades: [CleanFade]
+    let wordCount: Int
+    let confirmations: Int
+    let listVersion: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id, print, fades, confirmations
+        case lengthMs = "length_ms"
+        case wordCount = "word_count"
+        case listVersion = "list_version"
+    }
+}
+
+extension CreateService {
+    var canShareCleanMaps: Bool { session != nil }
+
+    func findCleanMaps(isrc: String?, titleKey: String, lengthMs: Int) async throws -> [CleanMapRow] {
+        try await get("rest/v1/rpc/find_clean_maps", method: "POST", body: [
+            "p_isrc": isrc ?? NSNull(), "p_title_key": titleKey, "p_length_ms": lengthMs,
+        ] as [String: Any])
+    }
+
+    func submitCleanMap(id: String?, isrc: String?, titleKey: String, lengthMs: Int, print: String,
+                        fades: [CleanFade], wordCount: Int, listVersion: Int) async throws {
+        let fadeRows = fades.map { ["start": $0.start, "end": $0.end] }
+        _ = try await call("rest/v1/rpc/submit_clean_map", body: [
+            "p_map": id ?? NSNull(), "p_isrc": isrc ?? NSNull(), "p_title_key": titleKey, "p_length_ms": lengthMs,
+            "p_print": print, "p_fades": fadeRows, "p_word_count": wordCount, "p_list_version": listVersion,
+        ] as [String: Any])
+    }
+}

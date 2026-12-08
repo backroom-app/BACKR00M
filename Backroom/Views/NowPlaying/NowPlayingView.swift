@@ -82,6 +82,7 @@ struct NowPlayingView: View {
     @State private var pendingAdd: PendingPlaylistAdd?
     /// Captured at tap time so Track Info can never open empty.
     @State private var infoTrackItem: MediaItem?
+    @State private var cleanTrack: MediaItem?
     /// Scrubbing position in seconds while the finger is down; nil = live.
     @State private var volExpanded = false
     @State private var showQueue = false
@@ -404,7 +405,17 @@ struct NowPlayingView: View {
 
     /// The 3-dot menu draws Go to Album with a note-in-square; the artist menu uses square.stack.
     private func artistMenuRows(albumSymbol: String) -> [UIMenuElement] {
-        TrackNavMenuRows.rows(for: currentTrack, albumSymbol: albumSymbol)
+        var rows = TrackNavMenuRows.rows(for: currentTrack, albumSymbol: albumSymbol)
+        #if DEBUG
+        if let track = currentTrack, track.isExplicit {
+            let clean = CleanLibrary.shared.record(for: track.id)
+            let title = clean == nil ? "Make Clean" : clean?.playClean == true ? "Play Explicit" : "Play Clean"
+            rows.append(UIAction(title: title, image: UIImage(systemName: "checkmark.shield")) { _ in
+                cleanTrack = track
+            })
+        }
+        #endif
+        return rows
     }
 
     // shortcut: copies the backdrop's eased crossfade (MediaCoreUI curve 0,0,.3,1), not yet read
@@ -734,8 +745,19 @@ struct NowPlayingView: View {
                                     edgeFade: explicit && titleWidth <= badgedWindow ? 0 : 18,
                                     resetTrigger: isOpen)
                         if explicit {
-                            ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                          fill: .white.opacity(0.85), blend: .normal)
+                            ExplicitBadge.nowPlaying(currentTrack?.id)
+                                .padding(8)
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    #if DEBUG
+                                    cleanTrack = currentTrack
+                                    #endif
+                                }
+                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                                    skipGate.badgeTapRect = $0
+                                }
+                                .onDisappear { skipGate.badgeTapRect = .null }
+                                .padding(-8)
                         }
                     }
                         .frame(height: 23.555, alignment: .top)
@@ -794,8 +816,7 @@ struct NowPlayingView: View {
                                                     edgeFade: next.isExplicit && titleWidth <= badgedWindow ? 0 : 18,
                                                     resetTrigger: isOpen)
                                         if next.isExplicit {
-                                            ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
-                                                          fill: .white.opacity(0.85), blend: .normal)
+                                            ExplicitBadge.nowPlaying(letter: next.isClean ? "C" : "E")
                                         }
                                     }
                                             .frame(height: 23.555, alignment: .top)
@@ -1559,6 +1580,9 @@ struct NowPlayingView: View {
         // inside the staying-put popover was the wrong/laggy feel.
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
+        }
+        .sheet(item: $cleanTrack) { track in
+            CleanSongSheet(track: track)
         }
         // Vitrine animated fullscreen album art (catalog motion cover,
         // fluid fallback) with time-synced lyrics over it. Clock-observed so

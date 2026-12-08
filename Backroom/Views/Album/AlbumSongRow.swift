@@ -161,7 +161,7 @@ struct SongRow: View {
                             // did, which splits the reference's own slack
                             // between a one-line row (0.34 low) and a
                             // two-line one (0.33 high) instead of 0.33/0.66.
-                            ExplicitBadge()
+                            ExplicitBadge.song(song.sourceID)
                                 // The 0.33 that used to be an offset on the
                                 // badge itself, folded into the baseline the
                                 // chip is anchored by — same ink, but the
@@ -248,35 +248,6 @@ struct SongRow: View {
         }
     }
 
-}
-
-struct ExplicitBadge: View {
-    // 11.33 x 11.00: the reference badge's own ink. A 12pt frame
-    // rasterised to 11.67 on both axes, so the chip read 0.67 tall.
-    var width: CGFloat = 11.33
-    var height: CGFloat = 11
-    var cornerRadius: CGFloat = 2
-    // 8.4, not 9.4: the reference's E inks 3.66 x 5.67, ours
-    // 4.33 x 6.33 (0.67 over on both axes → 9.4 x 5.67/6.33).
-    var fontSize: CGFloat = 8.4
-    var fill = Palette.trackNumber
-    var blend: BlendMode = .plusLighter
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius)
-            .fill(fill)
-            .frame(width: width, height: height)
-            .overlay {
-                Text("E")
-                    .font(.system(size: fontSize, weight: .heavy))
-                    .foregroundStyle(.black)
-                    .blendMode(.destinationOut)
-            }
-            // Keeps the punch inside the badge: without its own group the
-            // erase would reach the row behind it.
-            .compositingGroup()
-            .blendMode(blend)
-    }
 }
 
 /// The active song's number-column replacement: 5 theme-tint bars that
