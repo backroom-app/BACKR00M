@@ -187,6 +187,9 @@ struct SearchView: View {
             try? await Task.sleep(for: .milliseconds(500))
             if !Task.isCancelled { typingPaused = true }
         }
+        .task(id: index.songs.count) {
+            genreCards = Self.genreCounts(in: index.songs)
+        }
         #if DEBUG
         .task {
             guard ProcessInfo.processInfo.environment["AMR_SHOW"] == "recents" else { return }
@@ -325,6 +328,64 @@ struct SearchView: View {
     @FileStorage(RecentSearches.libraryStorageKey) private var recentLibraryRaw = ""
     @FileStorage(RecentSearches.lyricsStorageKey) private var recentLyricsRaw = ""
     @State private var editingRecents = false
+    @State private var genreCards: [(name: String, count: Int)] = []
+
+    private static func genreCounts(in songs: [MediaItem]) -> [(name: String, count: Int)] {
+        var counts: [String: Int] = [:]
+        for song in songs {
+            guard let genre = song.genre?.trimmingCharacters(in: .whitespacesAndNewlines), !genre.isEmpty else { continue }
+            counts[genre, default: 0] += 1
+        }
+        return counts.map { (name: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
+            .prefix(12)
+            .map { $0 }
+    }
+
+    @ViewBuilder
+    private var genreSection: some View {
+        if !genreCards.isEmpty {
+            Section {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 3), spacing: 7) {
+                    ForEach(Array(genreCards.enumerated()), id: \.element.name) { index, card in
+                        let colors = Palette.genreCards[index % Palette.genreCards.count]
+                        Button {
+                            press {
+                                query = card.name
+                                catalog.search(card.name)
+                                rememberSearch(card.name)
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(card.name)
+                                    .font(.system(size: 13, weight: .bold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                Text(card.count == 1 ? "1 song" : "\(card.count) songs")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .opacity(0.75)
+                            }
+                            .foregroundStyle(.white)
+                            .padding(8)
+                            .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
+                            .background(
+                                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 12)
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .listRowInsets(Self.rowInsets)
+            } header: {
+                Text("Your Genres")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.primary)
+                    .listRowInsets(Self.rowInsets)
+            }
+        }
+    }
     private var recentSearchesRaw: String {
         get {
             switch scope {
@@ -631,6 +692,7 @@ struct SearchView: View {
                     List {
                 Group {
                 if isLanding { recentSection }
+                if isLanding { genreSection }
                 if !isLanding, scope == .library { librarySections }
                 if !isLanding, scope == .lyrics { lyricSection }
                 if !isLanding, scope == .appleMusic {
