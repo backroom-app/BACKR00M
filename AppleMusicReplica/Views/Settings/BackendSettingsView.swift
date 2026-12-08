@@ -385,19 +385,13 @@ extension BackendSettingsView {
 private struct SettingsAccountCard: View {
     @ObservedObject private var service = CreateService.shared
     @State private var person: SocialFriends.Person?
+    @State private var storage: AccountStorage?
     @State private var shown = false
 
     var body: some View {
         Button { shown = true } label: {
             HStack(spacing: 14) {
-                Circle()
-                    .fill(.quaternary)
-                    .frame(width: 60, height: 60)
-                    .overlay {
-                        Image(systemName: "person.fill")
-                            .font(.system(size: 28))
-                            .foregroundStyle(.secondary)
-                    }
+                avatar
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.title3)
@@ -409,8 +403,15 @@ private struct SettingsAccountCard: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
+                    if let line = storage?.text {
+                        Text(line)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
                 Spacer(minLength: 0)
+                RowChevron()
             }
             .padding(.vertical, 6)
             .contentShape(Rectangle())
@@ -420,10 +421,38 @@ private struct SettingsAccountCard: View {
         .task(id: service.socialUserID) {
             guard let id = service.socialUserID else {
                 person = nil
+                storage = nil
                 return
             }
-            person = try? await service.socialProfile(id)
+            async let profile = try? await service.socialProfile(id)
+            async let used = try? await service.myStorage()
+            person = await profile
+            storage = await used
         }
+    }
+
+    private var initial: String? {
+        guard service.isSignedIn, let name = person?.displayName?.trimmingCharacters(in: .whitespaces),
+              let first = name.first else { return nil }
+        return String(first).uppercased()
+    }
+
+    private var avatar: some View {
+        Circle()
+            .fill(.quaternary)
+            .frame(width: 60, height: 60)
+            .overlay {
+                if let initial {
+                    Text(initial)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(.white)
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 28))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .circleArtworkOutline()
     }
 
     private var title: String {
