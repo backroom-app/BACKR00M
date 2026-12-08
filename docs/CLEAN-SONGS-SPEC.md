@@ -197,7 +197,11 @@ only (the [E] tap and the ••• menu's Make Clean / Play Explicit / Play Cle
   not library data.
 - Model: Open-Unmix UMX-HQ vocals (MIT), 18 MB fp16 Core ML
   (`Resources/VocalSplit.mlpackage`, rebuild notes in `scripts/vocal-split/`).
-  Demucs-class models were over budget or non-commercial (UMX-L is CC BY-NC-SA).
+  UMX-L is not usable (CC BY-NC-SA). Demucs is MIT too (code and weights).
+  Compared on the 50 MUSDB18 test clips (`scripts/vocal-split/compare.py`,
+  Dec 8): voice made 6.5 dB quieter with Open-Unmix vs 8.8 dB with htdemucs,
+  music kept 11.1 vs 13.3 dB; htdemucs was about 16 times slower on a
+  computer's CPU and is about 80 MB (about 40 MB at half precision).
 - Badges: `CleanBadge.letter` in album rows, popular rows, Library song rows,
   the Now Playing title and the swipe preview.
 - Storage: "Clean versions" line in the Queue tab with Delete Clean Versions.
