@@ -734,7 +734,7 @@ enum LibraryScanner {
         }
         // iTunes m4a packs trkn/disk as NSData (no string/number value):
         // 00 00 <track BE> <total BE> … — e.g. <0000000a 00140000> = 10/20.
-        // (Apple docs + StackOverflow 10292913: dataValue is all you get.)
+        // (SDK docs + StackOverflow 10292913: dataValue is all you get.)
         if let data = try? await item.load(.dataValue), data.count >= 4 {
             let bytes = [UInt8](data)
             let value = Int(bytes[2]) << 8 | Int(bytes[3])

@@ -18,9 +18,9 @@ struct Song: Identifiable, Hashable {
     /// DISTINCT real disc tags (see `AlbumSection.groups(of:)`).
     var discNumber: Int?
     /// True when the file carries NO track-number tag: the row's number
-    /// column renders BLANK (Apple never guesses a position for untagged
-    /// files) and the song sorts to the end of the album — its own trailing
-    /// "Unsorted" section when numbered songs exist (see
+    /// column renders BLANK (the reference app never guesses a position for
+    /// untagged files) and the song sorts to the end of the album — its own
+    /// trailing "Unsorted" section when numbered songs exist (see
     /// `AlbumSection.groups(of:)`). The fallback `number` is still computed
     /// so ordering and sorting stay well-defined.
     var unnumbered: Bool = false
@@ -44,9 +44,9 @@ struct Song: Identifiable, Hashable {
     /// it (`trackExplicitness == "explicit"`); local files default false.
     var isExplicit: Bool = false
     /// Per-track artist line, shown UNDER the title only when it differs
-    /// from the album's artist (Apple's feature rule: no subtitle when the
-    /// track is just the album artist, "Album Artist & Feature" when it
-    /// isn't). Nil = same as album = no subtitle.
+    /// from the album's artist (the reference app's feature rule: no subtitle
+    /// when the track is just the album artist, "Album Artist & Feature" when
+    /// it isn't). Nil = same as album = no subtitle.
     var artists: String? = nil
     /// True when the row is a music video, not a song: draws the tv icon in
     /// the number column instead of the track number.
@@ -54,8 +54,8 @@ struct Song: Identifiable, Hashable {
     var videoBackendIndex: Int? = nil
     /// True when this track already plays from disk — a local library file,
     /// or a streaming track that has been downloaded (the remote->local
-    /// index). Draws Apple's offline disc left of the row's dots and counts
-    /// the album as downloaded in the header.
+    /// index). Draws the reference app's offline disc left of the row's dots
+    /// and counts the album as downloaded in the header.
     var isOffline: Bool = false
     var coverInRow: Bool = false
 }
@@ -120,7 +120,7 @@ struct AlbumSection: Identifiable {
     /// The rows, in display order.
     let songs: [Song]
 
-    /// The album screen's sections, per Apple's rules:
+    /// The album screen's sections, per the reference app's rules:
     /// - Songs WITHOUT a track-number tag are unnumbered and sort to the END
     ///   of the album, title-ordered among themselves. The backend already
     ///   orders them that way; this grouping preserves whatever order it is
@@ -143,7 +143,7 @@ struct AlbumSection: Identifiable {
         })
         if discTags.count >= 2 {
             // Numbered songs without a disc tag of their own join the lowest
-            // tagged disc (Apple treats an untagged disc as the first one).
+            // tagged disc (the reference app treats an untagged disc as the first one).
             let baseDisc = discTags.min() ?? 1
             for disc in discTags.sorted() {
                 groups.append(AlbumSection(
