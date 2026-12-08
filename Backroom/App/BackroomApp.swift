@@ -175,7 +175,13 @@ struct BackroomApp: App {
         WindowGroup {
             app.modifier(TestRunScreen())
                 .background(LastTouch.Probe())
+                #if DEBUG
+                .modifier(SocialLinkSheet())
+                #endif
                 .onOpenURL { url in
+                    #if DEBUG
+                    if SocialLinkOpener.shared.open(url) { return }
+                    #endif
                     guard url.scheme == "backroom" else { return }
                     AppRouter.shared.tab = .create
                     CreateService.shared.handleCallback(url)

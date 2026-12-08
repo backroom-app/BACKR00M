@@ -332,6 +332,7 @@ enum SocialListening {
 
 struct SocialMyProfile: View {
     @ObservedObject private var photo = OwnAvatar.shared
+    @ObservedObject private var account = CreateService.shared
     @FileStorage("socialGhost") private var ghostChoice = SocialGhost.off.rawValue
     @FileStorage("socialGhostUntil") private var ghostUntil = ""
 
@@ -366,6 +367,13 @@ struct SocialMyProfile: View {
         .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black)
+        .toolbar {
+            if let me = account.socialUserID {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SocialShareProfileButton(id: me, person: .myself(photo: photo.path))
+                }
+            }
+        }
     }
 }
 
@@ -410,6 +418,13 @@ struct SocialProfilePage: View {
             .padding(.bottom, 24)
         }
         .background(Color.black)
+        .toolbar {
+            if let id = profile.liveID {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SocialShareProfileButton(id: id, person: profile.person)
+                }
+            }
+        }
     }
 
     private var header: some View {

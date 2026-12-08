@@ -20,16 +20,21 @@ struct AvatarImage<Fallback: View>: View {
             }
         }
         .task(id: path) {
-            guard let path, let url = CreateService.shared.avatarURL(path) else {
-                image = nil
-                return
-            }
-            let pixels = ArtworkCache.pixels(for: side)
-            if !ArtworkCache.shared.isCached(url, minPixels: pixels) {
-                await ArtworkCache.shared.remember(url, pixels: pixels, keepsOnDisk: true)
-            }
+            let loaded = await AvatarPicture.load(path, side: side)
             guard !Task.isCancelled else { return }
-            image = ArtworkCache.shared.image(for: url)
+            image = loaded
         }
+    }
+}
+
+@MainActor
+enum AvatarPicture {
+    static func load(_ path: String?, side: CGFloat) async -> UIImage? {
+        guard let path, let url = CreateService.shared.avatarURL(path) else { return nil }
+        let pixels = ArtworkCache.pixels(for: side)
+        if !ArtworkCache.shared.isCached(url, minPixels: pixels) {
+            await ArtworkCache.shared.remember(url, pixels: pixels, keepsOnDisk: true)
+        }
+        return ArtworkCache.shared.image(for: url)
     }
 }

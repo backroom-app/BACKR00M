@@ -1,0 +1,6 @@
+test: scripts/tests/backroom-link.test.sh
+time: 2026-12-08T15:50:54Z
+head: 8e9ca5551dfa58d8239188011bc7fc1326fef261
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'Backroom/Backend/Create/BackroomLink.swift' (No such file or directory)
