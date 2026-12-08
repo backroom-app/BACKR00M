@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/backroom-personality-ich3us]
+    paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
 concurrency:
   group: ipa-${{ github.ref }}
   cancel-in-progress: true
