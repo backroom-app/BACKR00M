@@ -64,6 +64,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 ## Personality (Dec 8, branch claude/backroom-personality-ich3us; docs/BACKROOM-PERSONALITY-PLAN.md)
 - [ ] (?) Owner to check on phone (IPA from the IPA GitHub Actions job, sideloaded): hand-drawn SF Symbols everywhere but Now Playing and Chroma; Settings > General > Icons switches Apple / pencil / marker (reopen the app). Say which places look bad and they go back to Apple's symbols. Owner (Dec 8): the Stats top-bar buttons showed no icons with the hand-drawn set; top-bar buttons (TopBarButton / TopBarMenu) now get the hand-drawn symbol already drawn white (e790e254). Owner to check Stats, Library, Social and Settings top bars on phone.
 - [ ] Titles in IBM Plex Mono and a dot in every zero: not in the app yet.
+- Rule (owner via the manager chat, Dec 8): at the end of every turn, send the manager session (session_017c3W6tBcPbPrnZug41sr8X) a 2-4 line update ending with "NEXT (me): ..." and "NEED (user): ..." (the one thing the owner must do, with a recommended answer, or "nothing"). Builds come only from the GitHub Actions IPA job (the owner's Mac was wiped).
 
 ## UI library (Dec 7-8, branch claude/ui-library-design-variants-lhs27u; docs/ui-library/README.md)
 - [ ] Compile on the Mac first: the UI library changes were written by helpers on Linux (no Swift compiler). Run `./gate.sh`, fix compile errors, then `scripts/sign-install.sh`.
