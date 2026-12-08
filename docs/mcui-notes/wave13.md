@@ -5,7 +5,7 @@
 # w13 C1: NowPlayingViewController designated init 0x1cded4854
 
 ## Done
-- Class fields and init written in AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift, from the class line to the old "designated Swift init UNREAD" comment. Other regions untouched.
+- Class fields and init written in Backroom/Views/MCUI/MCUINowPlayingViewController.swift, from the class line to the old "designated Swift init UNREAD" comment. Other regions untouched.
 - init(nowPlayingController: Controller): stores in Apple's order, then super.init(nibName: nil, bundle: nil). The caller already uses this label (MCUINowPlayingController+Installation.swift:120).
 - required init?(coder:) uses fatalError. Apple's init(coder:) is assertionFailure (0x1ce1c1b78). fatalError was chosen per lead; release behaviour differs.
 - Declared: routeObserver (NowPlayingRouteObserver, default init()), videoFullscreenObserver (AnyCancellable?).
@@ -69,7 +69,7 @@
 
 # Wave 13 - helper C2 notes
 
-Files touched: AppleMusicReplica/Views/MCUI/MCUINowPlayingViewController.swift (my regions only), AppleMusicReplica/Vitrine/AMRPrivateUIKit.h.
+Files touched: Backroom/Views/MCUI/MCUINowPlayingViewController.swift (my regions only), Backroom/Vitrine/AMRPrivateUIKit.h.
 Typecheck: scripts/mcui-typecheck.sh with no flags prints nothing (exit 0). With MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL: no errors in MCUINowPlayingViewController.swift (other files still have errors; not mine).
 
 ## What is now code
@@ -187,7 +187,7 @@ unread_1ce1b57ec, unread_1ce18f6c8, unread_1ce1b9694 (used by animationEnded com
 - The ForEach element is not the ID of the accessory item. The row function only passes the ID-producing closure data through. The identity lookup and per-ID branches (standard ID vs lookup, sizing square/idealWidth) are not in 0x1ce13b0d4 as direct comparisons. The only compare on the element is the 0x81 nil check. The per-ID switch must be in 0x1cdee2dac or 0x1cdee2d84, both UNREAD.
 
 ## What was written
-- File: /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/MCUI/MCUIMiniPlayerAccessoryItem.swift
+- File: /Users/ab/Projects/AppleMusicReplica/Backroom/Views/MCUI/MCUIMiniPlayerAccessoryItem.swift
 - `extension MCUI { struct MiniPlayerAccessoryItem: View }`, gated `#if MCUI_NEEDS_MCUI` (same gate as the row layout in MCUINowPlayingView+MiniPlayerContent.swift).
 - Init signature the row should call (A2 must call it from inside the same `#if MCUI_NEEDS_MCUI` gate):
 
@@ -209,7 +209,7 @@ unread_1ce1b57ec, unread_1ce18f6c8, unread_1ce1b9694 (used by animationEnded com
 
 # Wave 13 - A2 notes: mini bar accessory row body shell
 
-File ported: AppleMusicReplica/Views/MCUI/MCUINowPlayingView+MiniPlayerContent.swift
+File ported: Backroom/Views/MCUI/MCUINowPlayingView+MiniPlayerContent.swift
 (NowPlayingView.MiniPlayerAccessoryView, 0x1ce24863c, and NowPlayingMiniPlayerAccessoryLayout, 0x1ce24cc0c)
 
 ## What each assembly file really is
@@ -374,7 +374,7 @@ Other notes:
 ## K4 (wave 14): collapse end
 
 ## What was done
-- New file AppleMusicReplica/Views/MCUI/MCUIControllerCollapseEnd.swift (gated MCUI_NEEDS_NPVM): extension of MCUI.NowPlayingViewController with
+- New file Backroom/Views/MCUI/MCUIControllerCollapseEnd.swift (gated MCUI_NEEDS_NPVM): extension of MCUI.NowPlayingViewController with
   - unread_1ce1bc350(): literal port. Sets miniPlayerContainer.hidesBackground to isMiniPlayerInstalled.
   - unread_1ce1bc3c4(reversed:ctx:): literal port of closure 0x1ce1bc3c4 (reversed branch: delegate call, phase = collapsing, spring animation to mini style; else branch: unread_1ce1b9f0c when not interactive).
   - collapseEnd(animated:): literal port of j51 0x1ce1b9694 (the old placeholder was "UNREAD 0x1ce1b9694"). Called from AnimationController.animationEnded at 0x1ce1bc8d8 (animationEnded calls it with w0 = 1 when the phase is 4 = collapsing).

@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 view=$app/Views/Library/LibraryView.swift
 watcher=$app/Backend/Library/MusicFolderWatch.swift
 fail=0

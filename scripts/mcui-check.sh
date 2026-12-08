@@ -9,7 +9,7 @@ PY=${1:-${MCUI_PY:-python3}}
 TMP=$(mktemp -d); trap 'rm -rf $TMP' EXIT
 
 xcrun --sdk macosx swiftc -D MCUI_CHECK -module-name MCUICheck -target $(uname -m)-apple-macos14 -Onone \
-  AppleMusicReplica/Views/MCUI/MCUIArtwork.swift AppleMusicReplica/Views/MCUI/MCUIArtworkModifiers.swift \
+  Backroom/Views/MCUI/MCUIArtwork.swift Backroom/Views/MCUI/MCUIArtworkModifiers.swift \
   scripts/mcui-check/main.swift -o $TMP/check
 $TMP/check > $TMP/ours.raw
 

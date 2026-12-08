@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 fail=0
 need() {
   print -r -- "$1" | grep -qF -- "$2" || { print -r -- "FAIL $3"; fail=1 }

@@ -43,7 +43,7 @@ Mac (tailnet: macbook-pro.tail03cfa5.ts.net)
         │
         ├─ https://<host>/install.html    auto-fires the install prompt on load
         ├─ https://<host>/manifest.plist  itms-services manifest
-        ├─ https://<host>/AppleMusicReplica-NN.ipa   SIGNED app
+        ├─ https://<host>/Backroom-NN.ipa   SIGNED app
         ├─ https://<host>/build.txt       what is being served (shown on the page)
         └─ https://<host>/upload.html#KEY send files to the Mac (KEY: see below)
               │
@@ -91,16 +91,16 @@ tmux new-session -d -s amrbuild 'cd /Users/ab/projects/AppleMusicReplica && \
 # which is wiped on reboot and would force a full 2-4 min rebuild every time).
 
 # 2. take the SIGNED copy — NOT the derivedData product
-for p in $(find /var/folders -maxdepth 5 -name "AppleMusicReplica.app"); do
+for p in $(find /var/folders -maxdepth 5 -name "Backroom.app"); do
   echo "$(stat -f %m "$p") $(plutil -extract CFBundleVersion raw "$p/Info.plist") $p"
 done | sort -rn | head -1
 
 # 3. IPA + manifest (versioned filenames; zip -o to avoid the replace prompt)
 mkdir -p /tmp/amr-pkg88/Payload && cp -R "<signed app>" /tmp/amr-pkg88/Payload/
-cd /tmp/amr-pkg88 && zip -qry /Users/ab/projects/AppleMusicReplica/ota/AppleMusicReplica-88.ipa Payload
+cd /tmp/amr-pkg88 && zip -qry /Users/ab/projects/AppleMusicReplica/ota/Backroom-88.ipa Payload
 # manifest: bundle-version MUST equal the app's CFBundleVersion
-unzip -p ota/AppleMusicReplica-88.ipa \
-  Payload/AppleMusicReplica.app/Info.plist | plutil -extract CFBundleVersion raw -
+unzip -p ota/Backroom-88.ipa \
+  Payload/Backroom.app/Info.plist | plutil -extract CFBundleVersion raw -
 ```
 
 ### Drive it from the Mac
@@ -149,7 +149,7 @@ and ASK them to approve it."*
 
 Working style that respects it:
 
-- **never delete**: use versioned filenames (`AppleMusicReplica-88.ipa`) and
+- **never delete**: use versioned filenames (`Backroom-88.ipa`) and
   `zip -o` / fresh staging dirs;
 - `RM_GUARD_NO_DIALOG=1` so a denial is instant instead of a 180 s stall;
 - ask the user before any real deletion.
