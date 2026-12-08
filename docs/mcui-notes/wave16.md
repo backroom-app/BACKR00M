@@ -4,7 +4,7 @@
 
 A1 notes
 
-NEW FILE: AppleMusicReplica/Views/MCUI/MCUIVideoOutputArtworkTreatment.swift
+NEW FILE: Backroom/Views/MCUI/MCUIVideoOutputArtworkTreatment.swift
 - Declares MCUI.NPVM.NowPlayingMPCVideoOutputArtworkTreatment (0x1ce23ced8), struct, inside extension MCUI.NPVM, wrapped in #if MCUI_NEEDS_NPVM.
 - Conformances (allconf.txt lines 314-316): NowPlayingArtworkTreatment, NowPlayingLookupArtworkTreatment, Equatable.
 - Fields (port_helpers.fields): videoSource: VideoSource (0x1ce23cfb4), _primaryArtwork, _miniPlayerArtwork, _metadataArtwork: NowPlayingLookupID?, videoOffTreatment: VideoOffArtworkTreatment? (0x1ce23cf98), placements: Set<ArtworkPlacement>.
@@ -30,7 +30,7 @@ Typecheck (MCUI_NEEDS_MCUI MCUI_NEEDS_NPVM MCUI_APPLE_INTERNAL), before any edit
 
 What the descriptors say
 - VideoSource (0x1ce23cfb4), enum, multi-payload, cases:
-  - videoOutput(payload): descriptor kind 0x0c = ObjC protocol ref, then "any". The NSObject log string in the annotated asm names it MPCVideoOutput (MediaPlayer ObjC protocol, "MPCVideoOutput value does not conform to NSObject", annotated asm lines ~36990, 779184). Not declared anywhere in Swift (Views/MCUI, AppleMusicReplica, Stubs).
+  - videoOutput(payload): descriptor kind 0x0c = ObjC protocol ref, then "any". The NSObject log string in the annotated asm names it MPCVideoOutput (MediaPlayer ObjC protocol, "MPCVideoOutput value does not conform to NSObject", annotated asm lines ~36990, 779184). Not declared anywhere in Swift (Views/MCUI, Backroom, Stubs).
   - media(NowPlayingVideoMediaItem): struct 0x1ce23cf38, NOT declared in Swift. Its fields: mediaID: String; currentViewingExperience: ViewingExperience (external _SwiftMediaUI enum, not declared); isExternalPlaybackActive: Bool; updateEnabledStateHandler (closure taking NowPlayingVideoEnablementChangeReason, enum 0x1ce23cf1c, not declared in Swift); updateViewingExperienceHandler (closure taking ViewingExperience).
 - VideoOffArtworkTreatment (0x1ce23cf98), struct, one field value: any NowPlayingArtworkTreatment. Equatable == is 0x1cdfccb6c (22 asm lines). That == calls 0x1cded7514 (NowPlayingArtworkTreatment isEqual helper, 90 lines), not declared in Swift.
 - Equatable of the outer struct (0x1cdfcca20 -> 0x1cdfce694, 418 lines), read in full:
@@ -250,7 +250,7 @@ member 'wrappedValue'; then line 356 would fail the same way):
   is a shared line with the Title construction and I left it for its owner (task said edit only my lines).
 
 Alignment lines 365, 418, 450 ("cannot infer contextual base in reference to member 'trailing' / 'right'"):
-- 365: /Users/ab/Projects/AppleMusicReplica/AppleMusicReplica/Views/MCUI/MCUIMetadataParts.swift:46 already
+- 365: /Users/ab/Projects/AppleMusicReplica/Backroom/Views/MCUI/MCUIMetadataParts.swift:46 already
   declares `mcui.marqueeFeathering(_ edge: HorizontalEdge, _ width: CGFloat?)`; the error came from the type
   checker not resolving the call because MCUIMetadataCustomView.swift:6 re-declares
   `enum MarqueeAnimationDirection` and MCUIMetadataCustomView.swift:13 re-declares
@@ -407,7 +407,7 @@ Next steps for whoever continues:
 ## G3
 
 G3 notes (wave 16b): 0x1cdeb17a4 -> fn_1cdeb17a4 on MCUI.NPVM.WindowProperties
-File: AppleMusicReplica/Views/MCUI/MCUIWindowPropertiesGeometry.swift (new). Contains fn_1cdeb17a4 and fn_1cdff2574.
+File: Backroom/Views/MCUI/MCUIWindowPropertiesGeometry.swift (new). Contains fn_1cdeb17a4 and fn_1cdff2574.
 
 EXPECTED SIGNATURES OF CALLEES (what the new code calls)
 - Uses the existing func port1cdf3f7f4(selfView: UIView, windowProperties: MCUI.NPVM.WindowProperties) -> MCUI.NPVM.DeviceMetrics (MCUINowPlayingViewController.swift:470). Non-optional. Lead said call it instead of fn_1cdf3f7f4. NOTE: the asm's nil checks on the copied result (byte +0x11 == 5) suggest an optional result; the non-optional port makes those branches unreachable. Left as non-optional to match the existing port; G4 to confirm.
@@ -477,7 +477,7 @@ SIGNATURES
 - fn_1cdeb2058 (DeviceMetrics ==): NOT in my file. Helper B has it in MCUIWindowGeometryHelpersB.swift (same name, same receiver). I removed my duplicate; mine calls B's.
 - fn_1cdeb2690: func fn_1cdeb2690() -> String  (DeviceMetrics description, in extension MCUI.NPVM.DeviceMetrics)
 
-NEW FILE: AppleMusicReplica/Views/MCUI/MCUIWindowGeometryHelpersA.swift
+NEW FILE: Backroom/Views/MCUI/MCUIWindowGeometryHelpersA.swift
 - Imports SwiftUI, Combine, Observation (same as MCUINowPlayingViewModel.swift). That file has no top-level #if around WindowProperties, so none is used here.
 
 WHAT THE ASM SAYS (plain)
@@ -509,7 +509,7 @@ NOT CHECKED
 ## G5
 
 G5 notes (wave 16b): callees of 0x1cdeb17a4 (window geometry update)
-File written: AppleMusicReplica/Views/MCUI/MCUIWindowGeometryHelpersB.swift (new, no #if: WindowProperties and DeviceMetrics are declared unconditionally in MCUINowPlayingViewModel.swift; imports SwiftUI, Combine, Observation as that file)
+File written: Backroom/Views/MCUI/MCUIWindowGeometryHelpersB.swift (new, no #if: WindowProperties and DeviceMetrics are declared unconditionally in MCUINowPlayingViewModel.swift; imports SwiftUI, Combine, Observation as that file)
 
 SIGNATURES
 - 0x1cdfefc94: extension MCUI.NPVM.WindowProperties { func fn_1cdfefc94(_ insets: EdgeInsets) }

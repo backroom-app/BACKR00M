@@ -5,11 +5,11 @@ DEVICE=${AMR_DEVICE:-00008110-001604603645A01E}
 TEAM=${AMR_TEAM:-LZ47QLAB4J}
 if (( $# )); then ONLY=("$@"); else ONLY=(StoreTests SavedFileTests LibraryFirstScreenTests AlbumGroupingTests); fi
 args=()
-for t in $ONLY; do args+=(-only-testing:AppleMusicReplicaTests/$t); done
+for t in $ONLY; do args+=(-only-testing:BackroomTests/$t); done
 scripts/ensure-metal-toolchain.sh || exit 1
 xcodegen generate --quiet || exit 1
 out=$(mktemp)
-/usr/bin/lockf -k -t 3600 /tmp/amr-build.lockfile xcodebuild test -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
+/usr/bin/lockf -k -t 3600 /tmp/amr-build.lockfile xcodebuild test -project Backroom.xcodeproj -scheme Backroom \
   -destination "id=$DEVICE" -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/amr-build" \
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM" $args > "$out" 2>&1
 code=$?

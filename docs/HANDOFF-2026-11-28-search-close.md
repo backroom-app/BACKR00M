@@ -25,4 +25,4 @@ Goal: Search feels like Library album pages. It opens out of the "Library" title
 - Another chat (applemusicreplica-f5, stats swipes) shares this repo. This chat does the single install and tells it when.
 - Opus helpers this chat: 2 used (a419b73df772476cc, a860c9a7278235868).
 
-Files: AppleMusicReplica/Views/{LibraryView,SearchView,AlbumZoomPush,SearchSwipeModel,PullDownToOpen}.swift
+Files: Backroom/Views/{LibraryView,SearchView,AlbumZoomPush,SearchSwipeModel,PullDownToOpen}.swift

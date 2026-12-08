@@ -2,13 +2,13 @@
 cd "$(dirname "$0")/.." || exit 1
 DD="$HOME/Library/Developer/Xcode/DerivedData/amr-build"
 STAMP="$DD/.typecheck-stamp"
-key=$( (git rev-parse HEAD; git diff HEAD -- AppleMusicReplica project.yml Packages Stubs; git ls-files -z -o --exclude-standard -- AppleMusicReplica Stubs | xargs -0 shasum 2>/dev/null) | shasum | cut -d' ' -f1)
+key=$( (git rev-parse HEAD; git diff HEAD -- Backroom project.yml Packages Stubs; git ls-files -z -o --exclude-standard -- Backroom Stubs | xargs -0 shasum 2>/dev/null) | shasum | cut -d' ' -f1)
 [ "$(cat "$STAMP" 2>/dev/null)" = "$key" ] && { echo "ok: whole app already compiled for this exact code"; exit 0; }
 [ -n "$AMR_TYPECHECK_LOCKED" ] || AMR_TYPECHECK_LOCKED=1 exec /usr/bin/lockf -k -t 1800 /tmp/amr-build.lockfile "$PWD/scripts/app-typecheck.sh" "$@"
 scripts/ensure-metal-toolchain.sh || exit 1
 xcodegen generate --quiet || exit 1
 scripts/refresh-stub-cache.sh "$DD"
-out=$(xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica -configuration Debug \
+out=$(xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
   -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1); build_rc=$?
 if [ "$build_rc" -eq 0 ]; then echo "$key" > "$STAMP"; echo "ok: whole app compiles"; exit 0; fi

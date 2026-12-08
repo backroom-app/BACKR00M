@@ -2,7 +2,7 @@
 
 | File | Used for | Source |
 | --- | --- | --- |
-| `brand/backroom-icon.png` | Website | `AppleMusicReplica/Backroom.icon` |
+| `brand/backroom-icon.png` | Website | `Backroom/Backroom.icon` |
 | `brand/backroom-pfp.png` | Discord and GitHub profiles | `brand/sky/` |
 | `brand/backroom-icon-circle.png` | Spare round app icon | `brand/Backroom-circle.icon` |
 
@@ -13,7 +13,7 @@ The two icons are the iOS 27 dark rendition at 1024 px. You need Xcode 27 to ren
 If your Mac has Xcode 27, run the `ictool` line from the workflow on your Mac instead.
 
 1. Make a private repository.
-2. Copy `AppleMusicReplica/Backroom.icon` and `brand/Backroom-circle.icon` into its root.
+2. Copy `Backroom/Backroom.icon` and `brand/Backroom-circle.icon` into its root.
 3. Save this workflow as `.github/workflows/render.yml`:
 
 ```yaml

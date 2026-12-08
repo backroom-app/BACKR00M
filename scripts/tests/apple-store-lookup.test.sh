@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 out=$tmpdir/apple-store-lookup-test
 for file in $app/Backend/Search/AppleStoreLookup.swift $app/Backend/Store/Store.swift; do
   sed -E 's/^import (os|CryptoKit)$/#if canImport(\1)\nimport \1\n#endif/' $file > $tmpdir/${file:t}

@@ -28,7 +28,7 @@ doesn't fix any of them, so decide on these (or on a different distribution path
 
 | # | Blocker | Guideline | What it would take |
 |---|---|---|---|
-| 1 | The app is a pixel-for-pixel copy of Apple Music (UI, layout, Apple's own backdrop view), and the project is named "AppleMusicReplica". | 4.1 Copycats, 5.2.5 Apple trademarks | A distinct name, icon and visual identity. Remove the hosted Apple `BackdropView`. |
+| 1 | The app is a pixel-for-pixel copy of Apple Music (UI, layout, Apple's own backdrop view), and the project is named "Backroom". | 4.1 Copycats, 5.2.5 Apple trademarks | A distinct name, icon and visual identity. Remove the hosted Apple `BackdropView`. |
 | 2 | Playback from sources the app has no licence for: YouTube streams, Apple Music web scraping and its web token, tracker leak links (ArtistGrid). | 5.2.1 / 5.2.3 IP, audio from third-party services | Only content the user owns or uploads, or licensed APIs. |
 | 3 | Hosting user uploads of comps and Ye edits (leaks and unofficial edits). | 1.2 User-generated content, 5.2 IP | Report and block, moderation, a takedown (DMCA) contact, terms of use. Even with all of these, a catalogue of leaks is a takedown magnet. |
 | 4 | Private APIs: `_UIPortalView`, `UICustomViewMenuElement`, and LNPopup's obfuscated selectors (`LNPopupHiddenString`, around 40 private names). | 2.5.1 Public APIs only | Replace them or accept rejection. Obfuscating the strings makes it worse if found. |

@@ -1,8 +1,8 @@
-# AppleMusicReplica — what this project is, and what every file does
+# Backroom — what this project is, and what every file does
 
 A SwiftUI rebuild of the Apple Music app for **iOS 26 / 27**, traced from Apple's
 own pixels and bytes rather than redesigned. Single app target,
-`AppleMusicReplica`, plus four vendored packages under `Packages/`.
+`Backroom`, plus four vendored packages under `Packages/`.
 
 - **Deployment target** iOS 26.0, built against the iPhoneOS 26.2 SDK, Swift 6
   (`-swift-version 6`, whole-module optimisation in Release).
@@ -18,9 +18,9 @@ own pixels and bytes rather than redesigned. Single app target,
 ## 1. Repo layout
 
 ```
-AppleMusicReplica.xcodeproj   generated from project.yml by xcodegen, then hand-patched
-project.yml                   xcodegen input; `sources: - AppleMusicReplica` (whole dir)
-AppleMusicReplica/            the app target
+Backroom.xcodeproj   generated from project.yml by xcodegen, then hand-patched
+project.yml                   xcodegen input; `sources: - Backroom` (whole dir)
+Backroom/            the app target
   Backend/                    everything that is not a View
   Views/                      everything on screen
   Vitrine/                    ported animated now-playing engine
@@ -38,7 +38,7 @@ re/ reverse/                  reverse-engineering notes and decoders
 AMR_SKIP_METAL=1 ./scripts/sign-install.sh          # ~4 min, run it detached
 
 # simulator (compile check only)
-xcodebuild -project AppleMusicReplica.xcodeproj -scheme AppleMusicReplica \
+xcodebuild -project Backroom.xcodeproj -scheme Backroom \
   -destination 'generic/platform=iOS Simulator' -configuration Debug build \
   CODE_SIGNING_ALLOWED=NO
 ```
@@ -56,7 +56,7 @@ this.
 
 | File | LOC | What it is |
 |---|---|---|
-| `AppleMusicReplicaApp.swift` | 204 | `@main`. Also carries a sideload-only debug hook, `amrInstallCrashHandler()`, plus `-vitrineSelfTest=` / `-vitrinePlay=` / `-AMR-crash` launch arguments. |
+| `BackroomApp.swift` | 204 | `@main`. Also carries a sideload-only debug hook, `amrInstallCrashHandler()`, plus `-vitrineSelfTest=` / `-vitrinePlay=` / `-AMR-crash` launch arguments. |
 | `ContentView.swift` | 493 | The root `TabView`: Home, Radio, Library, Search, with `.tabBarMinimizeBehavior(.onScrollDown)`. Owns the **tab-bar setting** (`Tab(role: .search)` vs a plain tab), the LNPopupUI presentation of the mini bar + Now Playing, the mini bar pieces are in `Views/PopupBar.swift`. |
 | `LaunchHooks.swift` | 251 | Hands-off launch hooks that need the tab, the player or the popup (`AMR_*`, `-AMR-*`, `-snapshotTab`). Index: `docs/DEBUG-HOOKS.md`. |
 | `Models.swift` | 160 | The original traced value types: `Song`, `Album`, `AlbumSection` (+ `Album` helpers). Older than `MediaItem`; still used by the traced screens. |

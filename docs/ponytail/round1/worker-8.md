@@ -69,7 +69,7 @@ network resolves for module tracks. No server, no multi-process state.
    - **Fix:** Publish only when the whole second changes (`Int(rem) != lastPublishedSecond`), or move the countdown onto its own observable object.
    - **If we skip it:** With a sleep timer armed, the UI redraws at 5 Hz for the whole countdown.
 
-10. **The queue state machine has no tests** (`AppleMusicReplicaTests/`)
+10. **The queue state machine has no tests** (`BackroomTests/`)
    - **What this is:** Shuffle peeks, repeat modes, next/previous wrapping and the up-next edits live in a 1,400-line `@MainActor` class with no test file.
    - **Problem:** The bugs above (duplicate-id position, previous wrapping, handoff completion) are all in pure index logic that a test can pin in milliseconds. The test target already exists.
    - **Fix:** Add one small test file with a fake `[MediaItem]` queue: `upcomingIndex` under each repeat mode, `previewPrevious`, `playNext`/`playLast` insertion, and duplicate-id `playAtQueueIndex`. No AVPlayer needed for those methods.
@@ -94,7 +94,7 @@ network resolves for module tracks. No server, no multi-process state.
    - **If we skip it:** Scrobble stats are slightly inflated, and the skip guard only works under 20 seconds.
 
 14. **Dead queue API, about 45 lines** (`PlaybackCoordinator.swift:L845`, `L858`, `L944`, `L1015`)
-   - **What this is:** `moveUpNext(fromOffsets:toOffset:)`, `swapUpNext(from:to:)`, `playLast(_:)` and `setQueue(_:position:)` have no call sites in the app or tests (grep over `AppleMusicReplica` and `AppleMusicReplicaTests`). `QueueListView` uses the two-index `moveUpNext`.
+   - **What this is:** `moveUpNext(fromOffsets:toOffset:)`, `swapUpNext(from:to:)`, `playLast(_:)` and `setQueue(_:position:)` have no call sites in the app or tests (grep over `Backroom` and `BackroomTests`). `QueueListView` uses the two-index `moveUpNext`.
    - **Problem:** Four public methods with overlapping jobs make the queue surface look larger than it is and invite a future caller to pick the wrong one.
    - **Fix:** Delete them. Keep the index-based `moveUpNext` and `playNext` that are actually used.
    - **If we skip it:** More code to read, test and keep consistent, for no behavior.
