@@ -56,6 +56,12 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Edge Functions sign-play, delete-account, sign-upload and finish-upload changed for speed. Deploy only with the owner's OK, and deploy sign-upload only after migrations 20261207120400 and 20261207121300 are live (it now relies on their insert-time quota check). Owner to check on phone: a Create upload shows its song length, a full account still says storage is full, a Create song plays, Delete Account works.
 - [ ] Social: once 20261207130200 is live, switch the notes row to rpc/friends_listening (one call instead of two) and Find Friends to rpc/find_people. find_people needs 3 letters (owner OK, Dec 7): someone whose display name is 1-2 letters is found only by their handle.
 
+## UI library (Dec 7-8, branch claude/ui-library-design-variants-lhs27u; docs/ui-library/README.md)
+- [ ] Compile on the Mac first: the UI library changes were written by helpers on Linux (no Swift compiler). Run `./gate.sh`, fix compile errors, then `scripts/sign-install.sh`.
+- [ ] (?) Owner to check on phone: Search shows Your Genres cards (3 across, from your library's genres) before typing; the Library artist page opens on All with tabs, newest-first years and a year index on the right.
+- [ ] (?) Artist page Side Projects tab: nothing in the app marks an album as a side project yet. How should one count?
+- [ ] Still being built: empty Library (two red buttons, Import Audio and New Playlist) and pins (first tap plays, Edit Pins and Pin History in the menu), album page buttons into the top bar, Stats graph and hold card, playlist rows, Settings account card.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).
