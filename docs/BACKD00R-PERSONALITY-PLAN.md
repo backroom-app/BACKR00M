@@ -24,16 +24,17 @@ BACKD00R and nothing else.
 
 ## Workstreams
 
-1. **Font: Apple's system font, with IBM Plex Mono accents** (owner, Dec 8:
-   Plex Mono everywhere looked bad). Plex Mono (SIL Open Font License) only for
-   accents. Draft options: A, numbers only (lengths, track numbers, counts,
-   stats, storage); B, numbers and the big titles. Review page:
-   https://claude.ai/artifact/3CynE2ZpUzxXwnXf9Bj6uX
-2. **Icons: IBM Carbon** (Apache 2.0), redrawn where a match is missing (Play
-   Later), in place of SF Symbols on
-   the app's own screens: tab bar, top bar, menus, rows, floating buttons. One
-   `Icon` piece, with a gate rule that `systemName:` appears only inside it.
-   Start with the twenty or so icons seen most.
+1. **Font** (owner, Dec 8; reference: yeezy.com's upper-case mono labels). Titles
+   only: IBM Plex Mono (SIL Open Font License), upper case, regular weight,
+   slight letter spacing. Everything else: Apple's font, with a dot in every
+   zero. Apple's font has no dotted zero, so the app would use one tiny font
+   of our own holding only a dotted zero, with Apple's font for every other
+   letter. Review page: https://claude.ai/artifact/3CynE2ZpUzxXwnXf9Bj6uX
+2. **Icons: hand-drawn** (owner, Dec 8: "genuine non corporate indie vibe").
+   Traced from Lucide (ISC) with rough.js (MIT), so every icon has the same
+   wobble and is saved into the app as fixed shapes. Two options on the review
+   page: A sketch (light double line), B marker (one thick line). One `Icon`
+   piece, with a gate rule that `systemName:` appears only inside it.
 3. **Less "app".** Fewer screens, sheets and chrome, only on screens the owner
    names.
 
