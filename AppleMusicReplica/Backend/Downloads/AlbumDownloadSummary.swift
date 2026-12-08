@@ -1,0 +1,98 @@
+import Foundation
+
+enum AlbumDownloadPhase: Equatable {
+    case idle
+    case estimating
+    case downloading
+    case downloaded
+}
+
+struct DownloadJobSnapshot: Equatable {
+    var progress: Double
+    var isCompleted: Bool
+    var error: String?
+}
+
+enum TrackDownloadStatus: Equatable {
+    case offline
+    case downloading(Double)
+    case notDownloaded
+    case skipped
+
+    var isDownloading: Bool { if case .downloading = self { true } else { false } }
+
+    static func make(isOffline: Bool, job: DownloadJobSnapshot?, skipped: Bool = false) -> TrackDownloadStatus {
+        if skipped { return .skipped }
+        if isOffline { return .offline }
+        guard let job else { return .notDownloaded }
+        if job.error != nil { return .notDownloaded }
+        if job.isCompleted { return .offline }
+        return .downloading(job.progress)
+    }
+
+    static func of(id: String?, isLocal: Bool, skipped: Bool = false,
+                   job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus {
+        make(isOffline: isLocal || (id.map(saved) ?? false), job: id.flatMap(job), skipped: skipped)
+    }
+}
+
+enum AlbumDownloadTap: Equatable {
+    case start
+    case cancel
+    case confirmRemove
+}
+
+enum AlbumDownloadSummary {
+    static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap {
+        switch phase {
+        case .idle: .start
+        case .estimating, .downloading: .cancel
+        case .downloaded: .confirmRemove
+        }
+    }
+
+    private static func counted(_ statuses: [TrackDownloadStatus]) -> [TrackDownloadStatus] {
+        statuses.filter { $0 != .skipped }
+    }
+
+    static func phase(_ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        let counted = Self.counted(statuses)
+        if counted.contains(where: \.isDownloading) { return .downloading }
+        if !counted.isEmpty, counted.allSatisfy({ $0 == .offline }) { return .downloaded }
+        return .idle
+    }
+
+    static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        let real = phase(statuses)
+        guard let started else { return real }
+        if started == .downloading, real == .downloaded { return .downloaded }
+        return started
+    }
+
+    static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase? {
+        old == .downloading && new != .downloading ? nil : started
+    }
+
+    static func fraction(_ statuses: [TrackDownloadStatus]) -> Double {
+        let counted = Self.counted(statuses)
+        guard !counted.isEmpty else { return 1 }
+        var total = 0.0
+        for status in counted {
+            switch status {
+            case .offline: total += 1
+            case .downloading(let progress): total += max(0.02, progress)
+            case .notDownloaded, .skipped: break
+            }
+        }
+        return min(1, total / Double(counted.count))
+    }
+}
+
+
+enum DownloadedVideos {
+    static func localIDs(remap: [String: String], isVideo: (String) -> Bool, localID: (String) -> String) -> Set<String> {
+        Set(remap.compactMap { streamID, path in isVideo(streamID) ? localID(path) : nil })
+    }
+
+    static func countsAsDuplicate(isVideo: Bool) -> Bool { !isVideo }
+}

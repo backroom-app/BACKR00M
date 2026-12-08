@@ -1,0 +1,120 @@
+import SwiftUI
+
+// MARK: - B4: Folder Hierarchy Browser (pushed from Files & Organization)
+
+struct DirectoryListingView: View {
+    let directoryURL: URL
+    let isRoot: Bool
+
+    @State private var subdirectories: [URL] = []
+    @State private var audioFiles: [URL] = []
+
+    var body: some View {
+        List {
+            if !audioFiles.isEmpty {
+                ListActionSection {
+                    AlbumActionRow(hasThird: false,
+                                   onPlay: { playDirectory(shuffled: false) },
+                                   onShuffle: { playDirectory(shuffled: true) }) { EmptyView() }
+                }
+            }
+
+            if !subdirectories.isEmpty {
+                Section("Folders") {
+                    ForEach(subdirectories, id: \.path) { folderURL in
+                        NavigationLink {
+                            DirectoryListingView(directoryURL: folderURL, isRoot: false)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "folder.fill")
+                                    .foregroundStyle(Palette.pillIcon)
+                                Text(folderURL.lastPathComponent)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if !audioFiles.isEmpty {
+                Section("Audio Files (\(audioFiles.count))") {
+                    ForEach(Array(audioFiles.enumerated()), id: \.element.path) { index, fileURL in
+                        let item = track(for: fileURL)
+                        Button {
+                            playFile(at: index)
+                        } label: {
+                            SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent)
+                        }
+                        .listRowInsets(EdgeInsets(top: 4.33, leading: 9.5, bottom: 4.33, trailing: 20))
+                    }
+                }
+            }
+
+            if subdirectories.isEmpty && audioFiles.isEmpty {
+                Section {
+                    Text("No subfolders or audio files in this directory.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .listBoxGap()
+        .navigationTitle(isRoot ? "Music Folder" : directoryURL.lastPathComponent)
+        .navigationBarTitleDisplayMode(.inline)
+        .hidesToolbarBackground()
+        .onAppear { loadDirectory() }
+    }
+
+    private func loadDirectory() {
+        let fm = FileManager.default
+        guard let urls = try? fm.contentsOfDirectory(
+            at: directoryURL,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) else { return }
+
+        let systemSkip: Set<String> = ["artwork", "archive", "lyrics", "flight", "snapshots"]
+        var dirs: [URL] = []
+        var files: [URL] = []
+        for url in urls {
+            let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+            if isDir {
+                if isRoot && systemSkip.contains(url.lastPathComponent.lowercased()) { continue }
+                dirs.append(url)
+            } else if LibraryScanner.supportedExtensions.contains(url.pathExtension.lowercased()) {
+                files.append(url)
+            }
+        }
+        subdirectories = dirs.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        audioFiles = files.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    private func track(for fileURL: URL) -> MediaItem {
+        let entries = DatabaseStore.loadEntries()
+        if let cached = entries[fileURL.path]?.item {
+            return cached
+        }
+        return MediaItem(
+            id: DatabaseStore.localID(fileURL),
+            title: fileURL.deletingPathExtension().lastPathComponent,
+            artistName: directoryURL.lastPathComponent,
+            albumTitle: directoryURL.lastPathComponent,
+            albumArtistName: nil,
+            duration: nil,
+            artworkURL: nil,
+            source: .localFile(fileURL: fileURL)
+        )
+    }
+
+    private func playDirectory(shuffled: Bool) {
+        let queue = audioFiles.map { track(for: $0) }
+        StartPlayback.album(queue, shuffled: shuffled)
+    }
+
+    private func playFile(at index: Int) {
+        let queue = audioFiles.map { track(for: $0) }
+        guard queue.indices.contains(index) else { return }
+        Task { try? await MusicBackend.shared.player.play(queue[index], queue: queue) }
+    }
+}

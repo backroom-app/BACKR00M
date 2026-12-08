@@ -1,0 +1,25 @@
+test: scripts/tests/page-dots.test.sh
+time: 2026-11-29T05:06:08Z
+head: f2d6ebfa5114262cc664e205375beed607ca1ad2
+exit: 1
+failure:
+ok   with no floating button the dots sit just above the music bar
+ok   with no floating button the dots lie flat in the middle
+ok   on the page with the button the pill stands upright (got 90.0)
+ok   the upright pill sits one gap left of the button
+ok   the upright pill is centered on the button's line
+ok   the upright pill keeps the screen-edge inset
+ok   a button one page away leaves the dots flat at home
+ok   halfway through the swipe the pill is turned halfway (got 45.0)
+ok   halfway through the swipe the pill is halfway to its spot
+ok   turn and slide move together the whole way
+ok   swiping either way turns the pill by how far the button is from its spot
+ok   the pill is the dots plus padding (got (57.0, 23.0))
+ok   upright, the glass is the pill turned on its side, never bigger (got (23.000000000000004, 57.0))
+ok   mid-turn the glass is the pill's own outline, not a box around it
+FAIL mid-turn the glass leaves the box corners empty
+FAIL with no dots the button is full width
+FAIL a pill far from the button leaves it full width
+FAIL the button starts shrinking only when the pill reaches its gap
+FAIL past the gap the pill pushes the button's edge along
+ok   settled upright beside it, the button leaves exactly the pill and a gap

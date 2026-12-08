@@ -51,20 +51,20 @@ class WorkflowTests(unittest.TestCase):
                                      {'text': (0, 0, 100, 100)})['text']['score'], 0.5)
 
     def test_source_parameters_safe(self):
-        source = (w.ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
+        source = (w.ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
         for name, (literal, default, low, high) in w.PARAMETERS.items():
             value = (default + 1) % 4 if name in w.WEIGHT_LITERALS or name == 'dots_weight' else default + 0.1
             revised = w.parameterized_source(source, {name: value})
             self.assertNotEqual(revised, source)
             self.assertEqual(source.count(literal), 1)
-        for parameters in ({'bogus': 2}, {'artist_font': 100}, {'artist_font': float('nan')}):
+        for parameters in ({'bogus': 2}, {'disc_font': 100}, {'disc_font': float('nan')}):
             with self.assertRaises(ValueError):
                 w.parameterized_source(source, parameters)
         with self.assertRaises(ValueError):
-            w.parameterized_source(source + '\nText(album.artists)\n            .font(.system(size: 13))', {'artist_font': 14})
+            w.parameterized_source(source + '\n' + w.PARAMETERS['disc_gap'][0], {'disc_gap': 19})
 
     def test_dynamic_build_keeps_defaults(self):
-        source = (w.ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
+        source = (w.ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
         revised = w.dynamic_source(source)
         for name in w.PARAMETERS:
             method = 'weight' if name in w.WEIGHT_LITERALS or name == 'dots_weight' else 'value'

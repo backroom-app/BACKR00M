@@ -1,0 +1,36 @@
+test: scripts/tests/lyric-pick.test.sh
+time: 2026-11-30T15:52:47Z
+head: e9992ded5681b3bb9493bd8bbd2e9a94e82182af
+exit: 1
+failure:
+scripts/tests/lyric-pick/main.swift:17:30: error: value of type '[Lyrics]' has no member 'automaticSynced'
+15 | let wrong = sheet("wrong", synced: true, offered: true)
+16 | let right = sheet("right", synced: true)
+17 | expect([plain, wrong, right].automaticSynced?.lines.first?.text, "right", "a thrown-out sheet is passed over")
+   |                              `- error: value of type '[Lyrics]' has no member 'automaticSynced'
+18 | expect([plain, wrong].automaticSynced?.lines.first?.text, nil, "only thrown-out synced sheets means none")
+19 | expect([plain, right].automaticSynced?.lines.first?.text, "right", "a normal synced sheet is picked")
+
+scripts/tests/lyric-pick/main.swift:18:23: error: value of type '[Lyrics]' has no member 'automaticSynced'
+16 | let right = sheet("right", synced: true)
+17 | expect([plain, wrong, right].automaticSynced?.lines.first?.text, "right", "a thrown-out sheet is passed over")
+18 | expect([plain, wrong].automaticSynced?.lines.first?.text, nil, "only thrown-out synced sheets means none")
+   |                       `- error: value of type '[Lyrics]' has no member 'automaticSynced'
+19 | expect([plain, right].automaticSynced?.lines.first?.text, "right", "a normal synced sheet is picked")
+20 | 
+
+scripts/tests/lyric-pick/main.swift:19:23: error: value of type '[Lyrics]' has no member 'automaticSynced'
+17 | expect([plain, wrong, right].automaticSynced?.lines.first?.text, "right", "a thrown-out sheet is passed over")
+18 | expect([plain, wrong].automaticSynced?.lines.first?.text, nil, "only thrown-out synced sheets means none")
+19 | expect([plain, right].automaticSynced?.lines.first?.text, "right", "a normal synced sheet is picked")
+   |                       `- error: value of type '[Lyrics]' has no member 'automaticSynced'
+20 | 
+21 | let saved = Data(#"{"lines":[{"text":"old"}],"source":"LRCLIB","altSources":[]}"#.utf8)
+
+scripts/tests/lyric-pick/main.swift:10:12: error: value of type 'Lyrics' has no member 'offered'
+ 8 | func sheet(_ text: String, synced: Bool, offered: Bool? = nil) -> Lyrics {
+ 9 |     var lyrics = Lyrics(lines: [LyricLine(time: synced ? 1 : nil, text: text)])
+10 |     lyrics.offered = offered
+   |            `- error: value of type 'Lyrics' has no member 'offered'
+11 |     return lyrics
+12 | }

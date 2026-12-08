@@ -1,0 +1,45 @@
+test: scripts/tests/download-phase.test.sh
+time: 2026-11-29T05:11:40Z
+head: ec91faf69c83e0f9f87d7dd6396d4d0b4f703311
+exit: 1
+failure:
+
+scripts/tests/download-phase/main.swift:44:29: error: type 'AlbumDownloadSummary' has no member 'started'
+42 | 
+43 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .idle), nil, "every song failed: the arrow comes back instead of a stuck ring")
+44 | expect(AlbumDownloadSummary.started(.estimating, from: .downloading, to: .downloaded), nil, "songs copied in a blink show the check")
+   |                             `- error: type 'AlbumDownloadSummary' has no member 'started'
+45 | expect(AlbumDownloadSummary.started(.estimating, from: .idle, to: .idle), .estimating, "the spinner holds until the first song starts")
+46 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .downloading), .downloading, "the ring holds while songs download")
+
+scripts/tests/download-phase/main.swift:45:29: error: type 'AlbumDownloadSummary' has no member 'started'
+43 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .idle), nil, "every song failed: the arrow comes back instead of a stuck ring")
+44 | expect(AlbumDownloadSummary.started(.estimating, from: .downloading, to: .downloaded), nil, "songs copied in a blink show the check")
+45 | expect(AlbumDownloadSummary.started(.estimating, from: .idle, to: .idle), .estimating, "the spinner holds until the first song starts")
+   |                             `- error: type 'AlbumDownloadSummary' has no member 'started'
+46 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .downloading), .downloading, "the ring holds while songs download")
+47 | 
+
+scripts/tests/download-phase/main.swift:45:76: error: type 'Equatable' has no member 'estimating'
+43 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .idle), nil, "every song failed: the arrow comes back instead of a stuck ring")
+44 | expect(AlbumDownloadSummary.started(.estimating, from: .downloading, to: .downloaded), nil, "songs copied in a blink show the check")
+45 | expect(AlbumDownloadSummary.started(.estimating, from: .idle, to: .idle), .estimating, "the spinner holds until the first song starts")
+   |                                                                            `- error: type 'Equatable' has no member 'estimating'
+46 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .downloading), .downloading, "the ring holds while songs download")
+47 | 
+
+scripts/tests/download-phase/main.swift:46:29: error: type 'AlbumDownloadSummary' has no member 'started'
+44 | expect(AlbumDownloadSummary.started(.estimating, from: .downloading, to: .downloaded), nil, "songs copied in a blink show the check")
+45 | expect(AlbumDownloadSummary.started(.estimating, from: .idle, to: .idle), .estimating, "the spinner holds until the first song starts")
+46 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .downloading), .downloading, "the ring holds while songs download")
+   |                             `- error: type 'AlbumDownloadSummary' has no member 'started'
+47 | 
+48 | if failures > 0 { print("\(failures) failed"); exit(1) }
+
+scripts/tests/download-phase/main.swift:46:91: error: type 'Equatable' has no member 'downloading'
+44 | expect(AlbumDownloadSummary.started(.estimating, from: .downloading, to: .downloaded), nil, "songs copied in a blink show the check")
+45 | expect(AlbumDownloadSummary.started(.estimating, from: .idle, to: .idle), .estimating, "the spinner holds until the first song starts")
+46 | expect(AlbumDownloadSummary.started(.downloading, from: .downloading, to: .downloading), .downloading, "the ring holds while songs download")
+   |                                                                                           `- error: type 'Equatable' has no member 'downloading'
+47 | 
+48 | if failures > 0 { print("\(failures) failed"); exit(1) }

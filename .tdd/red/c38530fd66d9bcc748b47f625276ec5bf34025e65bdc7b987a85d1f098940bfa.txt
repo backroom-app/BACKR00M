@@ -1,0 +1,11 @@
+test: scripts/tests/tile-grid-one-path.test.sh
+time: 2026-11-30T04:09:56Z
+head: a0261695f882d84f1fa697f4e28ebe5c1b59d6fc
+exit: 1
+failure:
+Grid tile names never scroll: they run to the art's edge and truncate (TileLabel in StatsLook.swift), with no room held back for a badge that isn't showing.
+135:    var badgeWidth: CGFloat = 0
+173:        let room = side - badgeWidth
+175:        return MarqueeText(text: text, size: size, weight: weight, color: color, visibleWidth: visible, repeatDelay: 40, edgeFade: 12)AppleMusicReplica/Views/LibraryListsView.swift:425:                        FittedMarquee(text: album.title, size: 13 * labelScale, weight: .medium, color: .white)
+AppleMusicReplica/Views/LibraryListsView.swift:426:                        FittedMarquee(text: album.artistName, size: 13 * labelScale, weight: .regular, color: Palette.gridSubtitle)
+FAIL: the app's grid tiles

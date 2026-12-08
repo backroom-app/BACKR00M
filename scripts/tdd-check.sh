@@ -1,0 +1,37 @@
+#!/bin/zsh
+root=${AMR_TDD_ROOT:-${0:A:h}/..}
+cd $root || exit 1
+head=$(git rev-parse HEAD 2>/dev/null) || exit 0
+mkdir -p .tdd
+marker=$(cat .tdd/checked 2>/dev/null)
+if [[ -z $marker ]] || ! git merge-base --is-ancestor $marker $head 2>/dev/null; then
+  print -r -- $head > .tdd/checked; exit 0
+fi
+fail=0
+typeset -A seen
+for c in $(git rev-list --reverse --no-merges $marker..$head); do
+  short=$(git rev-parse --short $c)
+  body=$(git log -1 --format=%B $c)
+  why=$(print -r -- "$body" | sed -n 's/^No-test:[[:space:]]*//p' | head -1)
+  [[ -n $why ]] && print -r -- "tdd: $short fixed a bug without a test: $why"
+  tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- 'scripts/tests/*.test.sh')"})
+  [[ ${#tests} -eq 0 ]] && continue
+  edit=$(print -r -- "$body" | sed -n 's/^Test-edit:[[:space:]]*//p' | head -1)
+  for p in $tests; do
+    seen[$p]=1
+    [[ $(git rev-parse -q --verify "$c^:$p" 2>/dev/null) == $(git rev-parse "$c:$p") ]] && continue
+    h=$(git show $c:$p | shasum -a 256 | cut -d' ' -f1)
+    [[ -f .tdd/red/$h.txt ]] && continue
+    if [[ -n $edit ]]; then print -r -- "tdd: $short changed $p without a red proof (Test-edit: $edit)"; continue; fi
+    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) adds or changes $p with no red proof for that exact version. Run scripts/tdd-red.sh $p before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer if the change can't fail first."
+    fail=1
+  done
+done
+for p in ${(k)seen}; do
+  [[ -f $p ]] || continue
+  out=$(zsh $p 2>&1) && continue
+  print -r -- "tdd: $p fails at HEAD:"; print -r -- "$out" | tail -10
+  fail=1
+done
+[[ $fail -eq 0 ]] && print -r -- $head > .tdd/checked
+exit $fail

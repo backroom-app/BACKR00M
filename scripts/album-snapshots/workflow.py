@@ -45,52 +45,20 @@ REGIONS = {
 }
 # Unique, explicit source literals, tuned in build copies, never by arbitrary source rewriting.
 PARAMETERS = {
-    'artist_font': ('Text(album.artists)\n            .font(.system(size: 13))', 13.0, 11.0, 16.0),
-    'artist_gap': ('.padding(.top, 17.3)', 17.3, 14.0, 20.0),
-    'buttons_gap': ('.padding(.top, 18)\n        .padding(.horizontal, 20)', 18.0, 15.0, 22.0),
     'disc_font': ('.font(.system(size: 16, weight: .semibold))\n                .frame(height: 12.33', 16.0, 15.0, 18.0),
     'disc_gap': ('.padding(.top, 19.87333)', 19.87333, 17.0, 20.0),
-    'number_font': ('song.number)")\n                            .font(.system(size: 15))', 15.0, 13.0, 17.0),
-    'song_left': ('.padding(.leading, 24)', 24.0, 22.0, 27.0),
-    'song_column': ('.frame(minWidth: 14, alignment: .center)', 14.0, 12.0, 17.0),
-    'title_gap': ('HStack(spacing: 13) {', 13.0, 10.0, 16.0),
     'disc_left': ('.padding(.leading, 20)\n            // 23', 20.0, 19.0, 23.0),
     'metadata_font': ('Text(album.metadata)\n            .font(.system(size: 12))', 12.0, 10.0, 14.0),
-    'metadata_gap': ('.padding(.top, 12.7)', 12.7, 10.0, 15.0),
-    'button_font': ('Text(title)\n                    .font(.system(size: 20, weight: .semibold))', 20.0, 17.0, 22.0),
-    'button_icon': ('Image(systemName: icon)\n                    .font(.system(size: 20, weight: .semibold))', 20.0, 17.0, 22.0),
     'disc_bottom': ('.padding(.bottom, 20.14)', 20.14, 19.0, 23.0),
-}
-# Insets that move glyph ink inside a box whose size is already fixed. The view
-# no longer contains a single .offset() — these are the padding nudges that
-# replaced them, so every tuner axis maps 1:1 onto a real layout value.
-EXTRA_AXES = {}
-
-
-PARAMETERS.update({
-    'play_spacing': ('HStack(spacing: 8) {\n                Image(systemName: icon)', 8.0, 0.0, 20.0),
     'dots_font': ('} label: {\n                Image(systemName: "ellipsis")\n                    .font(.system(size: 16, weight: .medium))', 16.0, 15.0, 18.0),
     'dots_weight': ('} label: {\n                Image(systemName: "ellipsis")\n                    .font(.system(size: 16, weight: .medium))', 1.0, 0.0, 3.0),
-})
+}
 WEIGHT_NAMES = {0: '.regular', 1: '.medium', 2: '.semibold', 3: '.bold'}
 WEIGHT_LITERALS = {
     'disc_weight': 'weight: .semibold))\n                .frame(height: 12.33',
-    'button_weight': 'Text(title)\n                    .font(.system(size: 20, weight: .semibold))',
 }
 PARAMETERS.update({name: (literal, 2.0, 0.0, 3.0)
                    for name, literal in WEIGHT_LITERALS.items()})
-
-
-def replacement_for(name, literal, value):
-    if name in WEIGHT_LITERALS:
-        default = '.bold' if name == 'disc_weight' else '.semibold'
-        weight = (f'AlbumSnapshotTuning.shared.weight("{name}", default: {default})'
-                  if 'AlbumSnapshotTuning' in str(value) else WEIGHT_NAMES[round(float(value))])
-        return literal.replace(default, weight, 1)
-    if name in EXTRA_AXES:
-        first, *rest = literal.split('\n', 1)
-        return first + f'.offset({EXTRA_AXES[name]}: {value})' + ('\n' + rest[0] if rest else '')
-    return re.sub(r'(?<![\w.])\d+(?:\.\d+)?', str(value), literal, count=1)
 
 
 def edit_source(source, parameters, dynamic=False):
@@ -108,11 +76,6 @@ def edit_source(source, parameters, dynamic=False):
             replacement = (f'AlbumSnapshotTuning.shared.weight("{name}", default: {token})'
                            if dynamic else WEIGHT_NAMES[round(value)])
             edits.append((start + offset, start + offset + len(token), replacement))
-        elif name in EXTRA_AXES:
-            match = re.search(r'-?\d+(?:\.\d+)?(?: / \d+)?', literal)
-            replacement = (f'AlbumSnapshotTuning.shared.value("{name}", default: {fallback})'
-                           if dynamic else f'{value:.5f}')
-            edits.append((start + match.start(), start + match.end(), replacement))
         else:
             match = re.search(r'(?<![\w.])\d+(?:\.\d+)?', literal)
             replacement = (f'AlbumSnapshotTuning.shared.value("{name}", default: {fallback})'
@@ -160,8 +123,10 @@ def parameterized_source(source, parameters):
 def build(parameters, fixture):
     CACHE.mkdir(exist_ok=True)
     paths = [ROOT / 'AppleMusicReplica' / p for p in (
-        'Models.swift', 'Theme.swift', 'Backend/Local/FavoritesStore.swift', 'Views/AlbumDetailView.swift',
-        'Views/ToolbarChrome.swift')]
+        'Backend/Models/Models.swift', 'Views/Shared/Theme.swift', 'Backend/Library/FavoritesStore.swift', 'Views/Album/AlbumDetailView.swift', 'Views/Album/AlbumSongRow.swift', 'Views/Album/AlbumDetailPieces.swift',
+        'Views/Album/AlbumRowDownloads.swift', 'Views/Album/AlbumDrawClock.swift', 'Views/Album/AlbumLight.swift',
+        'Views/Album/AlbumBackdrop.swift', 'Views/Album/AlbumEditPieces.swift',
+        'Views/Shared/ToolbarChrome.swift')]
     sources = {p.name: p.read_text() for p in paths}
     # Snapshot-harness stub: the isolated album build needs themeRed /
     # isRedesignHidden / shared toggles, but the real ModSettings pulls
@@ -268,7 +233,7 @@ class CaptureSession:
         except BlockingIOError:
             self.lock.close()
             raise RuntimeError('Another album capture/tuning session is running')
-        self.source = (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
+        self.source = (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
         self.started = time.monotonic()
         print('Building album-only host…', flush=True)
         self.app, self.cached = build({}, Path(fixture or HERE / 'fixture.json'))
@@ -298,7 +263,7 @@ class CaptureSession:
 
     def capture(self, out, parameters=None):
         parameters = parameters or {}
-        source = (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_text()
+        source = (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_text()
         if source != self.source:
             raise RuntimeError('Album source changed during capture session; rebuild before continuing')
         parameterized_source(source, parameters)
@@ -418,7 +383,7 @@ def tune(reference, out, max_captures, names, regions, max_seconds=30):
     if max_captures < 1 or max_seconds <= 0:
         raise ValueError('Capture and time budgets must be positive')
     out = Path(out).resolve()
-    initial_source = (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_bytes()
+    initial_source = (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_bytes()
     best = {}
     history = []
     selected_regions = read_json(regions) if regions else {k: v for k, v in REGIONS.items() if k != 'artwork'}
@@ -443,11 +408,7 @@ def tune(reference, out, max_captures, names, regions, max_seconds=30):
     baseline = report
     score = report['score']
     # Coupled moves preserve downstream positions while changing line-box metrics.
-    pairs = [('artist_gap', 'metadata_gap', -1),
-             ('metadata_gap', 'buttons_gap', -1),
-             ('disc_gap', 'disc_bottom', -1),
-             ('song_top', 'song_bottom', -1),
-             ('song_left', 'song_column', -1)]
+    pairs = [('disc_gap', 'disc_bottom', -1)]
     moves = [((name, 1),) for name in names]
     moves += [((a, 1), (b, factor)) for a, b, factor in pairs if a in names and b in names]
     for step in (1.0, 1 / 3, 1 / 6):
@@ -479,7 +440,7 @@ def tune(reference, out, max_captures, names, regions, max_seconds=30):
                 break
         if budget_exhausted():
             break
-    if initial_source != (ROOT / 'AppleMusicReplica/Views/AlbumDetailView.swift').read_bytes():
+    if initial_source != (ROOT / 'AppleMusicReplica/Views/Album/AlbumDetailView.swift').read_bytes():
         raise RuntimeError('App source changed concurrently; results must be revalidated')
     result = {'parameters': best, 'score': score, 'baselineScore': history[0]['score'],
               'bestCapture': str(best_directory), 'captures': len(history),
@@ -489,8 +450,8 @@ def tune(reference, out, max_captures, names, regions, max_seconds=30):
     write_json(out / 'best.json', result)
     revised = parameterized_source(initial_source.decode(), best)
     patch = ''.join(difflib.unified_diff(initial_source.decode().splitlines(keepends=True),
-        revised.splitlines(keepends=True), fromfile='a/AppleMusicReplica/Views/AlbumDetailView.swift',
-        tofile='b/AppleMusicReplica/Views/AlbumDetailView.swift'))
+        revised.splitlines(keepends=True), fromfile='a/AppleMusicReplica/Views/Album/AlbumDetailView.swift',
+        tofile='b/AppleMusicReplica/Views/Album/AlbumDetailView.swift'))
     (out / 'best.patch').write_text(patch)
     print(json.dumps(result, indent=2))
 

@@ -1,0 +1,7 @@
+test: scripts/tests/artist-photo.test.sh
+time: 2026-11-29T07:30:33Z
+head: 5dde32b05c70ebc8d97492de2186fce1df09157a
+exit: 1
+failure:
+FAIL the artist photo wins over album art: got Optional(file:///covers/album.jpg), expected Optional(https://example.com/artist.jpg)
+FAIL a photo shows without any album art: got nil, expected Optional(https://example.com/artist.jpg)

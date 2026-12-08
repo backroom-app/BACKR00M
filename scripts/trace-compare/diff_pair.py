@@ -27,7 +27,10 @@ STATUS_BAR_H = 150
 def load_masks(path, size):
     ignore = []
     status = True
-    if path and os.path.exists(path):
+    if path and not os.path.exists(path):
+        print(f"MASKS NOT FOUND: {path}")
+        sys.exit(2)
+    if path:
         with open(path) as fh:
             cfg = json.load(fh)
         ignore = cfg.get("ignore", [])
@@ -54,13 +57,13 @@ def main():
         sys.exit(2)
 
     mask = Image.new("L", ref.size, 255)
-    mp = mask.load()
     from PIL import ImageDraw
     dr = ImageDraw.Draw(mask)
     for (x, y, w, h) in load_masks(masks_p, ref.size):
         dr.rectangle([x, y, x + w, y + h], fill=0)
 
-    diff = ImageChops.difference(ref, ours).convert("L")
+    r, g, b = ImageChops.difference(ref, ours).split()
+    diff = ImageChops.lighter(ImageChops.lighter(r, g), b)
     # kill sub-visible noise: only count clearly different pixels
     diff = diff.point(lambda v: 255 if v > 8 else 0)
     diff_masked = ImageChops.multiply(diff, mask)

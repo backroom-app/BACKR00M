@@ -10,8 +10,8 @@ own pixels and bytes rather than redesigned. Single app target,
   key-free providers (iTunes Search / store lookup, Deezer, Audius, YouTube
   Music), and the user's own files come from a local library scan.
 - **Traced, not guessed.** The UI is measured against reference screenshots and
-  SVGs; every shipped constant carries a provenance comment. `CHECKLIST.md` is
-  the rulebook and is worth reading before changing anything numeric.
+  SVGs; numbers come from Apple's own code or measurements, never invented
+  tuning values.
 
 ---
 
@@ -56,14 +56,13 @@ this.
 
 | File | LOC | What it is |
 |---|---|---|
-| `AppleMusicReplicaApp.swift` | 204 | `@main`. Also carries two sideload-only debug hooks: `amrInstallStallWatchdog()` (watchdog for a stalled launch) and `amrInstallCrashHandler()`, plus `-vitrineSelfTest=` / `-vitrinePlay=` / `-AMR-stall` / `-AMR-crash` launch arguments. |
-| `ContentView.swift` | 493 | The root `TabView`: Home, Radio, Library, Search, with `.tabBarMinimizeBehavior(.onScrollDown)`. Owns the **tab-bar setting** (`Tab(role: .search)` vs a plain tab), the LNPopupUI presentation of the mini bar + Now Playing, and `snapshotTab` (a launch-argument hook that opens straight onto a tab). |
+| `AppleMusicReplicaApp.swift` | 204 | `@main`. Also carries a sideload-only debug hook, `amrInstallCrashHandler()`, plus `-vitrineSelfTest=` / `-vitrinePlay=` / `-AMR-crash` launch arguments. |
+| `ContentView.swift` | 493 | The root `TabView`: Home, Radio, Library, Search, with `.tabBarMinimizeBehavior(.onScrollDown)`. Owns the **tab-bar setting** (`Tab(role: .search)` vs a plain tab), the LNPopupUI presentation of the mini bar + Now Playing, the mini bar pieces are in `Views/PopupBar.swift`. |
+| `LaunchHooks.swift` | 251 | Hands-off launch hooks that need the tab, the player or the popup (`AMR_*`, `-AMR-*`, `-snapshotTab`). Index: `docs/DEBUG-HOOKS.md`. |
 | `Models.swift` | 160 | The original traced value types: `Song`, `Album`, `AlbumSection` (+ `Album` helpers). Older than `MediaItem`; still used by the traced screens. |
 | `Theme.swift` | 53 | `Palette`, `Color(hex:)`, and small `View` conveniences. The app is dark-mode only. |
-| `PlaybackState.swift` | 10 | Tiny `ObservableObject` holding playback state for views that must not observe the whole coordinator. |
 | `BackdropBlurMask.swift` | 174 | Blur-mask geometry used by the backdrop pipeline. |
 | `BackdropLUT.swift` | 1180 | The decoded backdrop model: `BackdropBlob` and `BackdropLUT` — the colour lookup table and gaussian-blob description reproduced from Apple's own render. |
-| `ImpressionistPalette.swift` | 790 | Colour extraction from artwork (`ImpressionistPalette`, `ImpressionistColorCount`) — feeds tinted backgrounds and the animated artwork. |
 
 ---
 
@@ -84,7 +83,8 @@ this.
 | `ArtworkCache.swift` | 185 | Disk/memory artwork cache + `ArtworkDiary` (a log of what was fetched, used when debugging missing covers). |
 | `BakeSelfTest.swift` | 52 | Self-test for the artwork "bake" path — asserts the renderer produces what it should before the app relies on it. |
 | `LyricClipRenderer.swift` | 740 | Renders a lyric line as a clip for the lock screen / animated artwork. |
-| `LyricVideoRenderer.swift` | 1750 | The heavy one: renders timed lyric **video** (Metal/CoreImage), plus `LyricVideoStore` for the results. |
+| `LyricVideoRenderer.swift` | 751 | The heavy one: renders timed lyric **video** (Metal/CoreImage). |
+| `LyricVideoStore.swift` | 519 | `LyricVideoStore`: the rendered clips and covers. |
 
 ### `Backend/Audio/`
 
@@ -105,7 +105,8 @@ this.
 | File | LOC | What it is |
 |---|---|---|
 | `LibraryScanner.swift` | 444 | Walks the media directory and reads tags. |
-| `DatabaseStore.swift` | 185 | `Library Database.json` — the scan result, plus missing-track detection. |
+| `DatabaseStore.swift` | 667 | `Library Database.json` — the scan result, plus missing-track detection. |
+| `OfflineDownloadManager.swift` | 985 | Offline downloads: `OfflineDownloadManager`, `DownloadDestination`, `BatchStatusLines`. |
 | `MediaLibrary.swift` | 342 | The observable library: albums, artists, songs; `LocalAlbum`; canonical album ordering (disc → track → title) because the raw scan order was scrambled. |
 | `ArtworkStore.swift` | 601 | Find/replace/regenerate album artwork inside the user's files, including `ArtworkStore.AlbumArtworkOptions`. |
 | `FavoritesStore.swift` | 30 | Starred tracks. |
@@ -138,7 +139,8 @@ this.
 
 | File | LOC | What it is |
 |---|---|---|
-| `PlaybackCoordinator.swift` | 1138 | The player. Owns the `AVPlayer`, queue, shuffle/repeat, `play(_:queue:startAt:)`, `startEngine(for:url:startAt:)`, `togglePlayPause`, `seek`, and session persistence/restore. |
+| `PlaybackCoordinator.swift` | 1389 | The player. Owns the `AVPlayer`, queue, shuffle/repeat, `play(_:queue:startAt:)`, `startEngine(for:url:startAt:)`, `togglePlayPause`, `seek`, and session persistence/restore. |
+| `PlaybackCoordinator+MissingTracks.swift`, `+StreamURL.swift`, `+QueueNeighbours.swift` | 47, 80, 64 | Its missing-file handling, stream address lookup, and next/previous neighbours. |
 | `StreamAssetLoader.swift` | 423 | `AVAssetResourceLoaderDelegate` that resolves and serves streaming audio (and handles the providers' redirects and headers). |
 | `PlaybackResolver.swift` | 330 | Turns a catalog item into a playable URL: tries providers in order, falls back through the quality ladder. |
 | `PlaybackSessionStore.swift` | 89 | Persists the session (`SavedPlaybackSession`: track, queue, position) so a relaunch resumes exactly where it stopped. |
@@ -170,36 +172,49 @@ this.
 
 | File | LOC | What it is |
 |---|---|---|
-| `AlbumDetailView.swift` | 812 | The traced album screen (toolbar chevron + ⋯, 254 pt art, title/artists/genre·year), plus row menus (`AlbumMenuAction`). |
+| `AlbumDetailView.swift` | 1751 | The traced album screen (toolbar chevron + ⋯, 254 pt art, title/artists/genre·year). |
+| `AlbumSongRow.swift`, `AlbumDetailPieces.swift`, `AlbumRowDownloads.swift`, `AlbumBackdrop.swift`, `AlbumLight.swift`, `AlbumDrawClock.swift`, `AlbumEditPieces.swift` | 364, 189, 116, 200, 175, 168, 55 | Its pieces: song rows and footer; description, quality popover and row menus (`AlbumMenuAction`); row download accessories; the blurred and per-disc backdrop; light layout and row rules; draw timing; edit-mode helpers. |
 | `AlbumPresentation.swift` | 146 | Adapts a `LocalAlbum` or `OnlineAlbum` into one presentation type so the traced album screen can draw either. |
-| `HomeExploreView.swift` | 662 | Home tab (Apple's "Home" cards) and `ArtistCatalogView`. |
-| `LibraryListsView.swift` | 305 | Library drill-downs: songs, artists, albums, and `LibraryAlbumCell`. |
-| `PlaceholderViews.swift` | 1596 | The biggest grab-bag: `LibraryView`, `HomeView`, `RadioView`, **`SearchView`** (landing genre grid, suggestions, results, scope switcher, the search field), `ShareKit`, `NativeDotsMenu`. |
-| `NowPlayingView.swift` | 1470 | The Now Playing screen: art, transport, lyrics, queue hooks, `AnimatedArtworkBackground`. |
-| `QueueListView.swift` | 1218 | The queue sheet: `QueueTab`, `QueueHeaderOverlay`, `ListFadeMask`. |
+| `HomeExploreView.swift` | 215 | Home tab: the ArtistGrid artist grid. |
+| `ArtistCatalogView.swift` | 1054 | One artist's tracker page. Its row rules are `Backend/Tracker/TrackerRules.swift`. |
+| `LibraryListsView.swift` | 440 | Library drill-downs: songs, artists, albums, and `LibraryAlbumCell`. |
+| `LocalArtistCatalogView.swift` | 426 | A library artist's page and its custom album groups. |
+| `LibraryView.swift` | 504 | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
+| `RadioView.swift` | 771 | Stats tab (`RadioView`) and its toolbar state objects. Its page swipe is `HorizontalPageSwipe.swift`, its page dots `StatsPageDots.swift`. |
+| `SearchView.swift` | 1047 | **`SearchView`** (landing genre grid, suggestions, results, scope switcher, the search field). |
+| `FavoritesView.swift` | 96 | Favorited songs as an album-style page. |
+| `ShareKit.swift`, `NativeDotsMenu.swift` | 46, 96 | Share sheet from menu actions; the UIKit three-dot menu button. |
+| `NowPlayingView.swift` | 1540 | The Now Playing screen: art, transport, lyrics, queue hooks. |
+| `NowPlayingProgressBars.swift`, `MarqueeText.swift`, `PressStyles.swift`, `AirPlayRoutePicker.swift`, `AnimatedArtworkBackground.swift`, `TrackDestination.swift` | 424, 106, 54, 40, 44, 60 | Its pieces: playback and waveform bars, scrolling title text, button press styles, the AirPlay button, the animated background, Go to Album / Artist targets. |
+| `QueueListView.swift` | 554 | Now Playing's queue/history overlay: `QueueTab`, `QueueHeaderOverlay`. The Up Next rows are `UpNextList.swift`, the edge fade `ListFadeMask.swift`. |
+| `LyricsPane.swift` | 609 | The lyrics pane of that overlay. |
+| `LyricsPopovers.swift` | 140 | The lyric meaning sheet and popover, the Genius button and the lyric offset popover. |
+| `AttachLyricsSheet.swift` | 200 | The attach-lyrics sheet (paste or pick a lyrics file). |
 | `PlaylistsView.swift` | 378 | Playlists list/detail, `MosaicArtworkView`, `AddToPlaylistSheet`. |
 | `OnlineAlbumView.swift` | 158 | Catalog album screen (thin wrapper over the traced album view). |
 | `OnlineArtistView.swift` | 1005 | Catalog artist page, including `ArtistMotionHeader` and the always-on logo lettering. |
 | `OnlinePlaylistView.swift` | 127 | Catalog playlist screen. |
 | `AppleSeeAllViews.swift` | 300 | "See all" grids for Apple's Home cards and top songs. |
 | `ModulesView.swift` | 203 | Module browser/installer UI. |
-| `MusicViews.swift` | 871 | Backend-bound glue and the **Settings sheet**: `LocalAlbumView`, `ArtworkView`, `ArtworkLoader`, `BackendSettingsView` (Last.fm, Spotify, Mod sections, artwork, database). |
+| `LocalAlbumView.swift` | 476 | Library album page feeding the traced album view; `AlbumDownloadIcon`. |
+| `ArtworkView.swift` | 441 | `ArtworkView`, `ArtworkLoader`. |
+| `TagEditorPopoverView.swift`, `AlbumMergerView.swift`, `TrackInfoPopoverView.swift` | 242, 232, 249 | Tag/artwork editor, album merger, track info. |
+| `MenuHealth.swift` | 256 | Repairs context menus wedged by a popup transition. |
+| `Settings/BackendSettingsView.swift` | 598 | The **Settings sheet** (Last.fm, Spotify, Mod sections, library management). The screens it pushes and the TEMP DEBUG era staging are the other files in `Settings/`. |
 
 ### Chrome, transitions and the popup
 
 | File | LOC | What it is |
 |---|---|---|
 | `ToolbarChrome.swift` | 125 | `circularEllipsisChrome()` — the 44×44 circular glass behind the ⋯ buttons — and `ToolbarBackgroundSettingModifier` / `usesToolbarBackgroundSetting()`, which implement the "hide the tool-bar background" setting via the scroll-edge effect. |
-| `PopupTransition.swift` | 2995 | The mini-bar ↔ Now Playing morph: `GlassMorph` geometry, `SharedGlassController`, `ArtMorphController`, `PopupTransitionProgress`. |
-| `NativeMorphDriver.swift` | 248 | Drives the artwork morph off LNPopup's own animator instead of the per-tick follower (the "tick-free art morph" spike). |
+| `PopupTransition.swift` | 1653 | The mini-bar ↔ Now Playing morph's progress (`PopupTransitionProgress`) and its flags. |
+| `GlassMorph.swift`, `SharedGlassController.swift`, `ArtMorphController.swift` | 300, 1150, 203 | The morph's glass geometry, the one glass shared by mini bar and sheet, and the flying artwork. |
+| `TransitionVisibility.swift`, `ChoreographedBackdrop.swift`, `TransitionFrameCapture.swift` | 44, 115, 168 | Hiding views mid-transition, the backdrop that follows the morph, and the Debug frame capture (`-AMR-capture`). |
+| `NativeMorphDriver.swift` | 834 | Drives the artwork morph off LNPopup's own animator instead of the per-tick follower (the "tick-free art morph" spike). Its flying animated cover is `FlightVideo.swift`. |
 | `LNPopupSkipInstaller.swift` | 225 | Swipe-to-skip gestures on the popup bar: `SkipSwipeAnchor`, `SkipDragRecognizer`, `LNPopupSkipGate`, `SwipePreview`. |
 | `PanacheDirect.swift` | 189 | Loads **Apple's own** `Panache.metallib` and renders it unmodified through a 688-byte uniform block (`PanacheField`, `PanacheUniformBuffer`). The golden rule: run Apple's bytes, never transcribe them. |
-| `BackdropEngine.swift` | 2744 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate), `BackdropTextureStore`, `AppleBackdropView`, and `BackdropTuning` / `BackdropTimingFunction`. |
+| `BackdropEngine.swift` | 1616 | The animated backdrop: `BackdropRenderer` (MTKViewDelegate) and `BackdropTextureStore`. `AppleBackdropView`, `BackdropTuning` and `BackdropTimingFunction` have their own files; `BackdropRenderer+Analysis.swift` (260) holds the cover palette, colour helpers and the probe readouts. |
 | `BackdropShaders.metal` | 693 | The Metal shaders for that engine. |
-| `OwnSheet/SheetState.swift` | 59 | Observable state for the app's own sheet presentation. |
-| `OwnSheet/SheetContainer.swift` | 131 | The sheet chrome. |
-| `OwnSheet/GlassLayout.swift` | 74 | `GlassBox`, `GlassLayout`, `MorphNamespaceKey` — the shared glass geometry. |
-| `OwnSheet/MiniBarView.swift` | 84 | The floating mini bar. |
 
 ### `Views/Vitrine/`
 
@@ -248,7 +263,6 @@ plus `TrackSearch` and `TrackLinkResolver`.
 | `scripts/album-snapshots/` | The pixel-comparison engine (`workflow.py`) + fixtures: builds an album-only host, boots a pinned iOS simulator device, screenshots, and scores per-region ink/edge/pixel deltas against a reference. |
 | `scripts/search-snapshots/` | Search screen version of the same rig (regions from the trace's 1170×2532 space), plus `probe-suggestions.py`. |
 | `scripts/artist-snapshots/` | Artist page version. |
-| `scripts/toolbar-video/` | Captures the toolbar/transition as video frames for comparison. |
 | `scripts/overlay.py` | Overlay two images into a red/blue difference for eyeballing. |
 
 ---
@@ -258,12 +272,11 @@ plus `TrackSearch` and `TrackLinkResolver`.
 | File | What it holds |
 |---|---|
 | `README.md` | Original orientation: what the replica is, how to run it, per-screen layout notes. |
-| `CHECKLIST.md` | **Read first.** The paid-for rules: run Apple's bytes never transcribe them; every constant carries provenance (`DECODED` / `REFLECTED` / `OURS`); no invented tuning values. |
-| `GOAL.md` | The deep record of the backdrop work: how Apple's backgroundLayer was decoded, and the local (no-device) comparison loop. |
-| `REQUIREMENTS.md`, `RESEARCH-BRIEF.md`, `REMOTE-DEV-LOOP.md` | Scope, research questions, and how the device loop is run. |
+| `REMOTE-DEV-LOOP.md` | How the device loop is run when the phone is off this network. |
 | `SEARCH-LIST-SPEC.md` | The search screen spec (rows, order, metrics). |
-| `TRANSITION_GEOMETRY_MAP.md`, `PIXEL-MATCH-STATE.md`, `now-playing-animation.md`, `now-playing-issues.md` | The popup morph geometry and its current pixel-match state. |
-| `library-issues.md`, `FIXES-2026-10-13.md` | Open library issues; the log of the 2026-10-13 bug round and its device confirmations. |
+| `now-playing-animation.md` | The owner's target choreography for opening and closing Now Playing. |
+| `docs/mcui-notes/HANDOFF-2026-11-23.md` | Where the Now Playing port of Apple's code stands. |
+| `library-issues.md` | Open library issues. |
 | `re/`, `reverse/` | The reverse-engineering tree: shader decodes, metallib reflection (`re/panache-air.txt`), reference manifests and Python decoders. |
 
 ---

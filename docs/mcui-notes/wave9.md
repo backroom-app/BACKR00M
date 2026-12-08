@@ -1,0 +1,288 @@
+# Wave 9 notes (Nov 18 2026)
+
+Ported code: MCUINowPlayingViewModel.swift, `#if MCUI_UNREAD` block at the end (f68e623).
+A = view model setup part 1 (0x1cdec849c), B = part 2 (0x1cdec8770), C/D = background artwork setup (0x1cdf5ed04, skip per owner),
+E = volume control setup (0x1ce13e9d4), F = 0x1cdee451c (stored at view model +0x68, likely time control), G = 0x1cdff2790 (likely window properties).
+
+## Helper reports
+- A: sub-objects at vm 0x10 PrimaryMetadata (init 0x1cdeb147c), 0x18 Metrics (no init), 0x20 Presentation (init 0x1cdee7020), 0x28/0x30/0x38 unnamed (no init), 0x40 (init 0x1cdee05a8, Backdrop), 0x58/0x60 unnamed, 0x68 (init 0x1cdee451c), 0x80 unnamed. Branch at 0x1cdec86b0 other path to 0x1cdec8a7c not ported.
+- B: sub-objects stored at self+0x88, 0x90, 0x98, 0xa0, 0xb8, 0xc8, 0x70, 0x48, 0xa8, plus 0x78 (result of 0x1cdffd62c, hosted content). Final call 0x1cdf5ed04: x0 = sub-object 8, x1 = result of 0x1cdffd62c, x2 = sub-object 9, swiftself = object from accessor 0x1cdf5e2c0; result stored at self+0x50 (background artwork).
+- C: no argument stored into self; args captured into a closure at +0x20/+0x28/+0x30. Next to dump: closures 0x1ce1ee918, 0x1ce1ee920.
+- D: two Tasks (second on MainActor's executor), each wrapped in an AnyCancellable and passed to 0x1ce074d08. Next: 0x1cdebd834, 0x1ce074d08, closures 0x1ce1ee928/938/940/948, 0x1cdf5f538, 0x1cdf5fb44.
+- E: VolumeControl.init: +0x10 = 0, +0x18 = true, +0x20 = new object (+0x10 false, +0x18 0, +0x20 UInt16 1, +0x22 false, own registrar), then registrar. 0x1ce11a3d8 only returns an ObjC class (objc_opt_self).
+- F: class not named in the code. +0x10 false; +0x18/+0x28/+0x38 16 zero bytes; +0x48 UInt8 2; +0x50 0; +0x58 true; +0x60 object A; +0x68 metadata value; +0x70/+0x78 PassthroughSubject; +0x80 object B (own registrar, true at +0x28 and +0x40, globals at +0x10/+0x18/+0x48); +0x88 nil; +0x90 PassthroughSubject; registrar.
+- G: best fit WindowProperties (unconfirmed). +0x10/+0x11 false; +0x18 and +0x28 16 zero bytes; +0x38 0; +0x40 1.0; +0x48 0; +0x50 16 zero bytes; size class nil; Bool false; 0; 57-byte struct (0x500 at +0x10); CurrentValueSubject from a copy of that struct; registrar.
+
+## Line notes (from the helpers' first drafts)
+## A
+- ---- 1cdec849c (part A): 11 sub-objects stored at vm offsets 0x10-0x80 (none at 0x48/0x50); inits run only for 0x10, 0x20, 0x40, 0x68; stores below are by byte offset from vm
+- 0x1cdec849c-0x1cdec84b4: prologue and frame setup, skipped as plumbing
+- 0x1cdec84b8 (x20 on entry, copied to x19; all stores go to vm)
+- 0x1cdec84bc-0x1cdec84cc: metadata for PrimaryMetadata, alloc size 0x53 align 7
+- 0x1cdec84d4 (init 0x1cdeb147c)
+- 0x1cdec84dc-0x1cdec84ec: metadata for Metrics; alloc size and align read from that metadata
+- 0x1cdec84ec (no init call; fields written inline below)
+- UNREAD 0x1cdec84f8: call 0x1cdeee5d4 returns metadata of a class with no symbol here
+- 0x1cdec8504 (alloc size 0x18 align 7; no init call)
+- UNREAD 0x1cdec8518: call 0x1cdef0360 on class ref loaded at 0x1cdec8510 (label dyld_v1); result stored at 0x1cdec851c
+- UNREAD 0x1cdec8528: field offset read from data 0x1e790f000+0x938, value not read
+- 0x1cdec8538-0x1cdec8548: metadata for Presentation; alloc size and align read from that metadata
+- 0x1cdec8550 (init 0x1cdee7020)
+- UNREAD 0x1cdec855c: call 0x1cdee9f48 returns metadata of a class with no symbol here
+- 0x1cdec8568 (alloc size and align read from metadata; no init call)
+- 0x1cdec8574 (byte store)
+- UNREAD 0x1cdec857c: field offset read from data 0x1e790f000+0x778, value not read
+- UNREAD 0x1cdec8590: call 0x1cdeeebbc returns metadata of a class with no symbol here
+- 0x1cdec859c (alloc size and align read from metadata; no init call)
+- UNREAD 0x1cdec85a8: field offset read from data 0x1e790d000+0x6c8, value not read
+- UNREAD 0x1cdec85b4: raw value read from data 0x1e0169000+0x458, stored to temp sp+0x30; value not read
+- UNREAD 0x1cdec85cc: call 0x1cdeb0b54 with args 0x1e790c208 and 0x1ce215b70; result passed to Published init as x1
+- 0x1cdec85dc (init 0x1d0147580, in place via x8 at 0x1cdec85d8)
+- UNREAD 0x1cdec85e8: call 0x1cdee62dc returns metadata of a class with no symbol here
+- 0x1cdec85f4 (alloc size and align read from metadata; no init call)
+- UNREAD 0x1cdec8600: field offset read from data 0x1e7910000+0xd90, value not read
+- 0x1cdec8610 (str xzr at 0x1cdec8608; movi and stp q0,q0 at 0x1cdec860c-0x1cdec8610 zero sp+0x30..0x57)
+- UNREAD 0x1cdec8634: call 0x1cdf257ac with (&sp+0x30, &sp+8, 0x1e790c010, 0x1ce1f53e0); effect not read
+- UNREAD 0x1cdec8640: call 0x1cdeb0b54 with args 0x1e790c010 and 0x1ce1f53e0; result passed to Published init as x1
+- UNREAD 0x1cdec8648: value at sp+8 as left by 0x1cdf257ac; not read
+- 0x1cdec8650 (init 0x1d0147580, in place via x8 at 0x1cdec864c)
+- UNREAD 0x1cdec8660: call 0x1cdebd834 with (&sp+0x30, 0x1e790c010, 0x1ce1f53e0); effect not read
+- UNREAD 0x1cdec866c: call 0x1cdee6518 returns metadata of a class with no symbol here
+- 0x1cdec8680 (alloc size and align read from metadata; init 0x1cdee05a8)
+- UNREAD 0x1cdec868c: call 0x1cded00f8 returns metadata of a class with no symbol here
+- 0x1cdec8698 (alloc size 0x48 align 7; no init call)
+- 0x1cdec86a0 (byte store)
+- UNREAD 0x1cdec86a8: field offset read from data 0x1e7910000+0xa28, value not read
+- 0x1cdec86b0: branch on that value; the not-equal case leaves for 0x1cdec8a7c, outside this range; the code below is the equal case
+- UNREAD 0x1cdec86bc: two words read from data 0x1e7926888 into x9 and x22; values not read
+- 0x1cdec86cc (16-bit store)
+- 0x1cdec86d4 (byte store)
+- UNREAD 0x1cdec86dc: call 0x1cdef0260 on class ref from 0x1cdec8510; result stored at 0x1cdec86e0
+- UNREAD 0x1cdec86ec: call 0x1cdedd664 returns metadata of a class with no symbol here
+- 0x1cdec86f8 (alloc size and align read from metadata; no init call)
+- 0x1cdec8700 (byte store)
+- UNREAD 0x1cdec8708: field offset read from data 0x1e7910000+0xe58, value not read
+- 0x1cdec8710-0x1cdec8714: retain of the value in x22, skipped as plumbing; x22 is not stored in this range
+- UNREAD 0x1cdec8728: call 0x1cdeee720 returns metadata of a class with no symbol here
+- 0x1cdec873c (alloc size and align read from metadata; init 0x1cdee451c)
+- UNREAD 0x1cdec8748: call 0x1ce11a3d8 returns metadata of a class with no symbol here
+- 0x1cdec8754 (alloc size 0x11 align 7; no init call)
+- 0x1cdec8758 (byte store)
+- 0x1cdec8760-0x1cdec876c: metadata request for the next object (0x1cdee9300); its allocation at 0x1cdec8770 is part B, not ported here
+
+## B
+- ---- 1cdec8770 (part B): builds sub-objects 1-10 (inline or by init), stores each into self (x19), then calls 0x1cdf5ed04 with x0=sub-object 8, x1=result of 0x1cdffd62c, x2=sub-object 9, swiftself=object from 0x1cdf5e2c0
+- UNREAD 0x1cdec8788: metadata accessor 0x1cdee33cc(0), result in x3 // 0x1cdec8788
+- Observation.Registrar() init 0x1d0143960 // 0x1cdec87e0
+- UNREAD 0x1cdec87ec: metadata accessor 0x1ce0b9ff4(0), size at +0x30 and align at +0x34 // 0x1cdec87ec
+- UNREAD 0x1cdec8818: type T = metadata at global 0x1e0167000+0xa70 (not named) // 0x1cdec8818
+- UNREAD 0x1cdec8830: metadata accessor 0x1cded3764(0), size at +0x30 and align at +0x34 // 0x1cdec8830
+- Observation.Registrar() init 0x1d0143960 // 0x1cdec8874
+- UNREAD 0x1cdec8880: metadata accessor 0x1cdeebf50(0), size at +0x30 and align at +0x34 // 0x1cdec8880
+- AppIntents.EntityIdentifier metadata accessor 0x1d01408d0(0) -> x0, x3 = metadata // 0x1cdec88a4
+- Observation.Registrar() init 0x1d0143960 // 0x1cdec88e4
+- UNREAD 0x1cdec88fc: metadata accessor 0x1cdeb0b54(x0=0x1e790d0e0, x1=0x1ce215b80), size at +0x30 and align at +0x34 // 0x1cdec88fc
+- PassthroughSubject init 0x1d0147540 // 0x1cdec8910
+- VolumeControl metadata accessor 0x1ce13ee84(0), size at +0x30 and align at +0x34 // 0x1cdec8920
+- UNREAD 0x1cdec8934: call 0x1ce13e9d4 with x0 = VolumeControl object above; owner rule: VolumeControl init, symbol absent // 0x1cdec8934
+- UNREAD 0x1cdec894c: metadata accessor 0x1cded0234(0), size at +0x30 and align at +0x34 // 0x1cdec894c
+- Observation.Registrar() init 0x1d0143960 // 0x1cdec899c
+- UNREAD 0x1cdec89a4: metadata accessor 0x1cdee6388(0), size at +0x30 and align at +0x34 // 0x1cdec89a4
+- UNREAD 0x1cdec89b8: call 0x1cdedffa4 with x0 = object above, result to x22 // 0x1cdec89b8
+- UNREAD 0x1cdec89c4: metadata accessor 0x1cdeb0e54(0), size at +0x30 and align at +0x34 // 0x1cdec89c4
+- UNREAD 0x1cdec89d8: call 0x1cdff2790 with x0 = object above, result to x23 // 0x1cdec89d8
+- UNREAD 0x1cdec89e4: metadata accessor 0x1cdeb1300(0), size at +0x30 and align at +0x34 // 0x1cdec89e4
+- UNREAD 0x1cdec8a04: call 0x1cdffd62c with x0 = x21 (sub-object 7), x1 = x23 (sub-object 9), swiftself = object above (no init call), result to x24 // 0x1cdec8a04
+- UNREAD 0x1cdec8a14: metadata accessor 0x1cdf5e2c0(0), size at +0x30 and align at +0x34 // 0x1cdec8a14
+- UNREAD 0x1cdec8a40: call 0x1cdf5ed04 with x0 = x22 (sub-object 8), x1 = x24, x2 = x23, swiftself = x20 (object above), result to x20 // 0x1cdec8a40
+- lazy global tail: swift_once(token at 0x1e7910000+0xa28, init fn 0x1cdeb1508 pointer-signed), then b 0x1cdec86b4 // 0x1cdec8a7c
+
+## C
+- ---- 1cdf5ed04 (part C): init nils self 0x10/0x18/0x20/0x98 and zeroes 0x28-0x90; no argument is stored into self here; arg0/arg1/arg2 go into closure ctxA at +0x20/+0x28/+0x30; 0xa8 windowProperties is never written in this range; swift_task_create is not reached
+- Entry: self = x20, arg0 = x0, arg1 = x1, arg2 = x2.
+- 0x1cdf5ed34 (x22 = x0; overwritten at 0x1cdf5eed4, its only later use is the ctxA store at 0x1cdf5eea0)
+- 0x1cdf5ed30 (x25 = x1)
+- 0x1cdf5ed2c (x24 = x2)
+- 0x1cdf5ed38-0x1cdf5ed5c (auth'd isa of self, spilled, read back at 0x1cdf5eeac and stored at ctxA+0x40)
+- UNREAD 0x1cdeb0b54: called at 0x1cdf5ed70 with x0=0x1e7913000+0x7e0, x1=0x1ce1f3000+0xfb0 (lazy global accessor). Returns x0 = global object.
+- UNREAD 0x1e8d38a30: indirect fn pointer, called at 0x1cdf5ed98 and 0x1cdf5edc4, x8 = size read from global object +0x40. Builds stack buffer tmpBuf (x27) = sp - roundUp16(x8+0xf) at 0x1cdf5eda0-0x1cdf5edd0.
+- 0x1cdf5edd4 (str xzr, [x20,#0x10])
+- 0x1cdf5edd8 (str xzr, [x20,#0x20])
+- 0x1cdf5ede4 (swift_unknownObjectWeakInit, field 0x18 is a weak AnyObject)
+- 0x1cdf5ede8 (str xzr, [x20,#0x98])
+- UNREAD 0x1e0169458: global object (adrp 0x1e0169000 + 0x458; disassembler label "cls:dyld_v1 arm64e"). Stored into self.f0xa0 at 0x1cdf5edf8 (x26 = &self.f0xa0).
+- zero 16 bytes at self+0x28 // 0x1cdf5ee00 (stur q0)
+- zero 16 bytes at self+0x38 // 0x1cdf5ee04 (stur q0)
+- zero 16 bytes at self+0x48 // 0x1cdf5ee08 (stur q0)
+- zero 16 bytes at self+0x58 // 0x1cdf5ee0c (stur q0)
+- zero 16 bytes at self+0x68 // 0x1cdf5ee10 (stur q0)
+- zero 16 bytes at self+0x78 // 0x1cdf5ee14 (stur q0, covers 0x78-0x87)
+- zero 16 bytes at self+0x81 // 0x1cdf5ee18 (stur q0, covers 0x81-0x90)
+- UNREAD 0x1d0143960 ($s11Observation0A9RegistrarVACycfC): ObservationRegistrar.init() written into self + field offset read from global 0x1e635f528 (adrp 0x1e635f000 + 0x528). Called at 0x1cdf5ee28.
+- 0x1cdf5ee3c (box holding one weak ref)
+- 0x1cdf5ee48-0x1cdf5ee4c (swift_weakInit: weak ref to self)
+- 0x1cdf5ee54 ($sScMMa, presumed MainActor type metadata accessor)
+- 0x1cdf5ee74 ($sScM6sharedScMvgZ, MainActor.shared getter)
+- 0x1cdf5ee8c (closure context A, 0x48 bytes)
+- UNREAD 0x1e0169c68: global object (adrp 0x1e0169000 + 0xc68, no symbol label). Loaded at 0x1cdf5ee98.
+- 0x1cdf5eec8 (modify access on self.f0xa0; the matching endAccess is not in this range)
+- UNREAD 0x1d013dbc0 ($sScPMa, called with x0=0 at 0x1cdf5eed0): metadata accessor for a protocol type T. Its return is x22 (overwrites arg0Kept's register copy at 0x1cdf5eed4).
+- 0x1cdf5eed8-0x1cdf5eefc (word at T-8, auth'd; x24 and x25 both set to it)
+- UNREAD: indirect call wt+0x38(tmpBuf, 1, 1, t) at 0x1cdf5ef24 (slot address = wt + 0x38, auth key 0xa0d1). Return value unused.
+- 0x1cdf5ef38 (0x30 bytes, the task body closure object)
+- UNREAD 0x1ce1ee918: closure function for the task body, pointer signed with discriminator 0xf08 at 0x1cdf5ef4c-0x1cdf5ef50. Context = ctxA.
+- UNREAD: indirect call wt+0x30(tmpBuf, 1, t) at 0x1cdf5ef78 (slot = wt + 0x30, auth key 0x60f0). Result in w0 -> r20.
+- 0x1cdf5ef94-0x1cdf5efec: executor pointer (x20). Set in the branches below.
+- 0x1cdf5ef94-0x1cdf5efec: executor witness (x26). Set in the branches below.
+- 0x1cdf5ef94 / 0x1cdf5efe0 (x22). Set in the branches below.
+- 0x1cdf5ef8c-0x1cdf5ef90 (cmp w20,#1; b.ne not taken)
+- 0x1cdf5ef94 (mov w22,#0x1c00)
+- 0x1cdf5efd8 (mov x20,x27)
+- UNREAD 0x1d013dbb0 ($sScP8rawValues5UInt8Vvg): rawValue getter called at 0x1cdf5efdc with x20=tmpBuf; x0 at entry is whatever was left by the retain calls at 0x1cdf5ef84/0x1cdf5ef88 (x0 probably = mainActor). Its low byte is taken at 0x1cdf5efe4.
+- 0x1cdf5efe0-0x1cdf5efe4 (mov w22,#0x1c00; bfxil x22,x0,#0,#8)
+- 0x1cdf5ef98 (cbz x23, not taken) / 0x1cdf5efe8 (cbnz x23 -> 0x1cdf5ef9c)
+- 0x1cdf5ef9c-0x1cdf5efa4 (x26 = type of mainActor)
+- swift_unknownObjectRetain(mainActor) // 0x1cdf5efa8-0x1cdf5efac (retain, skipped)
+- x1 = globalObject_0x1e0169c68 // 0x1cdf5efb0-0x1cdf5efb8 (x20 = mainActor as swiftself)
+- UNREAD 0x1d013dae0 ($sScA15unownedExecutorScevgTj, dispatch thunk for Actor.unownedExecutor getter): called at 0x1cdf5efc0 with x0=mainActorType, x1=global 0x1e0169c68, swiftself=mainActor. Returns x0 -> executorRef (0x1cdf5efc4), x1 -> executorWitness (0x1cdf5efc8).
+- swift_unknownObjectRelease(mainActor) // 0x1cdf5efcc (release, skipped)
+- 0x1cdf5efec (mov x20,#0)
+- 0x1cdf5eff0 (mov x26,#0)
+- 0x1cdf5eff4-0x1cdf5eff8: movk x24 / movk x25 (pointer-signing discriminators only, skipped)
+- 0x1cdf5f00c (0x20 bytes, x4)
+- UNREAD 0x1ce1ee920: closure function for the second closure, pointer signed with discriminator 0x720f at 0x1cdf5f018-0x1cdf5f020. Context = taskBody.
+- 0x1cdf5f028-0x1cdf5f02c: orr x8,x26,x20; cbz x8,0x1cdf5f040. Branch at 0x1cdf5f02c is taken when executorRef and executorWitness are both zero. Target 0x1cdf5f040 is outside this range; next part must read it.
+- swift_task_create is NOT called in this range.
+
+## D
+- ---- 1cdf5f030 (part D): two Tasks start (second one on MainActor's executor), each wrapped in an AnyCancellable and passed to 0x1ce074d08; a weak-self box and a closure box are built; 0x1cdebd834 is called twice
+- legend (not Swift): ld(a) = 64-bit load at a; ldw/ldh = 32/16-bit load; st(v, a) = 64-bit store; pacda/pacia(p, d) = PAC-signed pointer; fp[k] = saved frame slot at x29+k; FP = x29
+- locals are UInt, declared at first write in this part; retain/release calls and the release-only loads that feed them are dropped (plumbing); the AnyCancellable metadata accessor is dropped, its result kept as x27
+- live-in from part C: x19 (self, returned at 0x1cdf5f33c), x20, x22, x24, x25, x26, x27, fp, FP; access buffer FP-0x70 was begun in part C and is ended at 0x1cdf5f0ec and again at 0x1cdf5f330
+- 0x1cdf5f03c: b 0x1cdf5f044 (skips the next line)
+- 0x1cdf5f040: x1 = 0 only when entered here from outside this range (alternate entry)
+- UNREAD 0x1cdebd834: first call at 0x1cdf5f084 with x0 = x27 (live-in from part C), x1 = 0x1e79137e0 (data address), x2 = 0x1ce1f3fb0 (function address); no result used
+- 0x1cdf5f090 (accessor call at 0x1cdf5f08c dropped as metadata plumbing)
+- 0x1cdf5f0c0 (symbol $s7Combine14AnyCancellableCyACyyccfc)
+- UNREAD 0x1cdf5f538: cancel closure of AnyCancellable #1 (signed fn pointer from 0x1cdf5f0a8), context = x21 (Task #1 from 0x1cdf5f068); body not read
+- UNREAD 0x1ce074d08: called at 0x1cdf5f0d4 with x0 = FP-0x98 (indirect result slot), x1 = AnyCancellable #1, x20 (swiftself) = x22 = fp[-0xc0]; the old value in the result slot is released (dropped)
+- 0x1cdf5f11c and 0x1cdf5f120: retain/release of x19 and x26, dropped
+- 0x1cdf5f128 (symbol _$sScM6sharedScMvgZ)
+- UNREAD 0x1cdf5f18c: indirect call through the value loaded at 0x1cdf5f188 (fp[-0xe8]), discriminator x24; args x0 = x28, w1 = 1, w2 = 1, x3 = x26; result not used
+- UNREAD 0x1ce1ee938: closure stored at x22+0x20 with captures (x21, x20, x23); not called in this part
+- UNREAD 0x1cdf5f1d0: indirect call through the value loaded at 0x1cdf5f1cc (fp[-0xf0]), discriminator x25; args x0 = x28, w1 = 1, x2 = x26; its x0 result is read next
+- 0x1cdf5f1e4 (cmp), branch 0x1cdf5f1e8
+- UNREAD 0x1d013dbb0: rawValue getter (symbol $sScP8rawValues5UInt8Vvg, returns UInt8 in x0); called at 0x1cdf5f234 with x0 as left by the dropped swift_unknownObjectRetain of x21 at 0x1cdf5f1dc
+- 0x1cdf5f1f0 (eq path) or 0x1cdf5f240 (ne path)
+- 0x1cdf5f204: swift_unknownObjectRetain of x21, dropped
+- 0x1cdf5f218 (symbol $sScA15unownedExecutorScevgTj)
+- 0x1cdf5f224: swift_unknownObjectRelease of x21, dropped
+- UNREAD 0x1ce1ee940: function stored at x4+0x10 with capture x22 (x4 is a 0x20-byte box); not called in this part
+- UNREAD 0x1ce1ee948: task function passed as x3 for Task #2 (call at 0x1cdf5f2b8); the context x4 from 0x1cdf5f25c is not in this call's argument list
+- UNREAD 0x1cdebd834: second call at 0x1cdf5f2d4 with x0 = x28 (set at 0x1cdf5f170), x1 = 0x1e79137e0, x2 = 0x1ce1f3fb0; no result used
+- 0x1cdf5f2ec: swift_retain of x21, dropped
+- 0x1cdf5f308 (symbol $s7Combine14AnyCancellableCyACyyccfc)
+- UNREAD 0x1cdf5fb44: cancel closure of AnyCancellable #2 (signed fn pointer from 0x1cdf5f2f0), context = x21 (Task #2 from 0x1cdf5f2b8); body not read
+- UNREAD 0x1ce074d08: second call at 0x1cdf5f318 with x0 = FP-0x98, x1 = AnyCancellable #2, x20 (swiftself) = fp[-0xc0]; old value in result slot released (dropped)
+- 0x1cdf5f334: release of fp[-0xd0] value, dropped
+- 0x1cdf5f340-0x1cdf5f35c: epilogue (frame restore), not ported
+
+## E
+- ---- 0x1ce13e9d4: NowPlayingViewModel.VolumeControl.init(); self = x20; stores fields in the order below
+- Stored properties of self (offset: initial value):
+- +0x10: pointer-size, initial 0 // 0x1ce13e9e8
+- +0x18: Bool, initial true // 0x1ce13e9f0
+- +0x20: reference to the object allocated at 0x1ce13ea04 (x19), initial that object // 0x1ce13ea2c
+- +UNREAD 0x1ce13ea30: Observation.Registrar, initial Registrar() // 0x1ce13ea3c
+- 0x1ce13e9e8: str xzr, [x20, #0x10]
+- 0x1ce13e9f0: strb w21 (w21 = 1), [x20, #0x18]
+- UNREAD 0x1ce13e9f8: bl 0x1ce13efc4 with x0 = 0; returns metadata in x0
+- 0x1ce13e9fc: w1 = metadata[+0x30] (instance size) // 0x1ce13e9fc
+- 0x1ce13ea00: w2 = metadata[+0x34] (alignment mask) // 0x1ce13ea00
+- UNREAD 0x1ce13ea04: bl swift_allocObject(metadata, w1, w2) -> x0 = new object, kept as x19 // 0x1ce13ea04
+- new object x19, its fields in order:
+- +0x10: Bool, initial false // 0x1ce13ea0c
+- +0x18: pointer-size, initial 0 // 0x1ce13ea10
+- +0x20: UInt16, initial 1 // 0x1ce13ea14
+- +0x22: Bool, initial false // 0x1ce13ea18
+- +UNREAD 0x1ce13ea20 offset: Observation.Registrar (offset loaded from 0x1e7910000+0x8d8), initial Registrar() via bl 0x1d0143960 // 0x1ce13ea28
+- UNREAD 0x1ce13ea28: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = x19 + offset) // 0x1ce13ea28
+- 0x1ce13ea2c: str x19, [x20, #0x20]
+- UNREAD 0x1ce13ea30: offset of Registrar field loaded from 0x1e7910000+0x898 (value not in .s)
+- UNREAD 0x1ce13ea3c: bl 0x1d0143960 (Observation.Registrar.init, sret x8 = self + offset) // 0x1ce13ea3c
+- 0x1ce13ea40: x0 = self (return value) // 0x1ce13ea40
+- ---- 0x1ce11a3d8: tiny helper; writes no object fields; returns an ObjC class object
+- Stored properties: none
+- UNREAD 0x1ce11a3e4: adrp+add -> class reference at 0x1e790fdf0 (name not in .s) // 0x1ce11a3e4
+- UNREAD 0x1ce11a3ec: bl objc_opt_self(classRef) -> result in x0, returned as-is // 0x1ce11a3ec
+- 0x1ce11a3f0: x1 = 0 (scratch, not returned) // 0x1ce11a3f0
+
+## F
+- ---- 1cdee451c: unidentified NowPlayingViewModel sub-object init (class not identified: no strings or type names in this disassembly); stores 2 Combine subjects, 1 Observation registrar, and an inner object with its own registrar; no @Published
+- 0x1cdee4534 (Bool)
+- 0x1cdee453c (16 zero bytes, type unread)
+- 0x1cdee4540 (16 zero bytes, type unread)
+- 0x1cdee4544 (16 zero bytes, type unread)
+- 0x1cdee454c (UInt8 enum case 2)
+- 0x1cdee4550 (8 zero bytes, type unread)
+- 0x1cdee4558 (Bool)
+- UNREAD 0x1cdee4560: bl 0x1ce132ff4 with x0=0 returns metadata for the class of the object stored at 0x60; the instance size and alignment are read from it at 0x1cdee4564-0x1cdee4568
+- UNREAD 0x1cdee4574: bl 0x1ce131c20 with x0=obj60 (init of the new object; result not used)
+- 0x1cdee4578 (class instance, class unread)
+- UNREAD 0x1cdee4588: bl 0x1ce14e320 with x0=0x1ee6b4770 returns a type metadata value stored at 0x68
+- 0x1cdee45a8 (metadata value, type unread)
+- UNREAD 0x1cdee45a4: bl 0x1cdebd834 with x0=0x1ee6b4790, x1=0x1e790de40, x2=0x1ce20eb78; result discarded
+- UNREAD 0x1cdee45bc: bl 0x1cdeb0b54 with x0=0x1e790d108, x1=0x1ce20eb80 returns the metadata for PassthroughSubject generic args
+- UNREAD 0x1cdee45ec: bl 0x1cdeb0b54 with x0=0x1e790d0a0, x1=0x1ce215bb0 returns the metadata for PassthroughSubject generic args
+- UNREAD 0x1cdee4608: bl 0x1ce1e0840 with x0=0 returns metadata for the class of the object at 0x80
+- lazy global once-check: if the token at 0x1e790dbe8 is not -1, swift_once runs first (0x1cdee4628-0x1cdee46cc)
+- 0x1cdee4634 (value at this global; type unread)
+- 0x1cdee4638 (byte at this global; type unread)
+- 0x1cdee465c (reference value; type unread)
+- 0x1cdee4668 (address of the registrar stored inside obj80)
+- UNREAD 0x1cdee4674: bl 0x1d0143960 with x8=x21 initialises Observation.Registrar in place
+- UNREAD 0x1cdee4688: bl 0x1cdeb0b54 with x0=0x1e790d098, x1=0x1ce20eb90 returns the metadata for PassthroughSubject generic args
+- 0x1cdee46b0 (address of the self registrar)
+- ---- 1cdee451c: unidentified NowPlayingViewModel sub-object init (class not identified); stores 2 Combine subjects, 1 Observation registrar, and an inner object with its own registrar; no @Published
+- UNREAD 0x1cdee4560: bl 0x1ce132ff4 with x0=0 returns metadata for the class of the object stored at 0x60; instance size and alignment read at 0x1cdee4564-0x1cdee4568
+- UNREAD 0x1cdee45bc: bl 0x1cdeb0b54 with x0=0x1e790d108, x1=0x1ce20eb80 returns metadata for PassthroughSubject generic args
+- UNREAD 0x1cdee45ec: bl 0x1cdeb0b54 with x0=0x1e790d0a0, x1=0x1ce215bb0 returns metadata for PassthroughSubject generic args
+- UNREAD 0x1cdee4608: bl 0x1ce1e0840 with x0=0 returns metadata for the class of the object stored at 0x80
+- lazy global once-check on token 0x1e790dbe8 (swift_once when not -1) runs before the global reads below
+- 0x1cdee4634 (value at this global, type unread)
+- 0x1cdee4638 (byte at this global, type unread)
+- 0x1cdee4658 (reference value, type unread)
+- UNREAD 0x1cdee4688: bl 0x1cdeb0b54 with x0=0x1e790d098, x1=0x1ce20eb90 returns metadata for PassthroughSubject generic args
+
+## G
+- ---- 1cdff2790: init of an unidentified MediaCoreUI sub-object; best fit WindowProperties (not confirmed: it stores a CurrentValueSubject, an ObservationRegistrar and a UserInterfaceSizeClass? slot)
+- 0x1cdff27ac (initial false)
+- 0x1cdff27b4 (initial 0, 0)
+- 0x1cdff27b8 (initial 0, 0)
+- 0x1cdff27c0 (initial 0)
+- 0x1cdff27c0 (initial 0x3ff0000000000000)
+- 0x1cdff27c4 (initial 0)
+- 0x1cdff27c8 (initial 0, 0)
+- 0x1cdff280c (initial set by UNREAD call below)
+- 0x1cdff2818 (initial false)
+- 0x1cdff2824 (initial 0)
+- 0x1cdff2834 (initial 0, 0)
+- 0x1cdff283c (initial 0x500)
+- 0x1cdff2844 (initial 0, 0)
+- 0x1cdff2848 (initial 0, 0)
+- 0x1cdff284c (initial 0)
+- 0x1cdff2898 (CurrentValueSubject, generic args not read)
+- 0x1cdff28a8 (initial ObservationRegistrar())
+- UNREAD 0x1cdff27d0: field offset read from global page 0x1e6362000 + 0x248, value not resolved
+- UNREAD 0x1cdff280c: value-witness slot +0x38 of the UserInterfaceSizeClass metadata, called on the field address with w1=1, w2=1; reads as writing nil to f_dyn248 (not verified)
+- UNREAD 0x1cdff2814: field offset read from global page 0x1e6362000 + 0x250, value not resolved
+- UNREAD 0x1cdff281c: field offset read from global page 0x1e6362000 + 0x258, value not resolved
+- UNREAD 0x1cdff282c: field offset read from global page 0x1e6362000 + 0x260, value not resolved
+- UNREAD 0x1cdff2854: field offset read from global page 0x1e6378000 + 0x320, value not resolved
+- UNREAD 0x1cdff287c: call with x0 = global page 0x1e790d000 + 0x88 and x1 = global page 0x1ce1f9000 + 0x9d0; returns a metadata pointer in x0
+- 0x1cdff2880: 32-bit field at +0x30 of that pointer
+- 0x1cdff2884: 16-bit field at +0x34 of that pointer
+- 0x1cdff288c: allocated object kept in x20 and never read again in this function
+- UNREAD 0x1cdff2894: CurrentValueSubject allocating init called with the temp value passed by address (x0 = sp); the generic metadata argument is not set at this site; result in x0
+- UNREAD 0x1cdff289c: field offset read from global page 0x1e7911000 + 0x7b0, value not resolved
+- 0x1cdff28ac: returns self

@@ -1,0 +1,6 @@
+test: scripts/tests/build-folder.test.sh
+time: 2026-12-07T13:03:58Z
+head: 0e4dfbad9da80d0aafcb767c34025e4c77ccc018
+exit: 1
+failure:
+FAIL an optimized build in a named folder (install-commit.sh) never shares it with plain builds: got '/x/amr-build-clean', want '/x/amr-build-clean-opt'

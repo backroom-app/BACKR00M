@@ -1,0 +1,13 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T11:03:57Z
+head: 4defaf3b5468031aa721e680d7896f2f59c15aca
+exit: 1
+failure:
+FAIL the unreferenced cover cleanup does not read the library rows and delete under the library write lock
+FAIL Reload Library does not read the library rows and delete under the library write lock
+FAIL the cover cleanup reads archived songs, playlists and album facts while holding the library write lock (or reads them before listing the folder, so a cover saved in between can be deleted)
+FAIL the cover cleanup reads archived songs, playlists and album facts while holding the library write lock (or reads them before listing the folder, so a cover saved in between can be deleted)
+FAIL the cover cleanup reads every playlist while holding the library write lock
+FAIL the cover cleanup reads every album's facts while holding the library write lock
+FAIL a song archived while the cover cleanup waited for the library write lock loses its cover
+FAIL the cover cleanup forgets the covers of archived songs

@@ -1,0 +1,9 @@
+test: scripts/tests/ranged-download-size.test.sh
+time: 2026-12-07T11:53:26Z
+head: b169870ba4c3cb5a48ed7397c2a3cdeaa45c3399
+exit: 1
+failure:
+FAIL a host that ignores the range and answers the first piece with the whole song is reported as a failure, so every such song over one piece (512 KB) fails
+FAIL a host that ignores the range is asked for the whole song twice before the plain download
+FAIL a gated song whose host ignores the range does not fall back to the plain download
+FAIL a gated song whose host ignores the range is not saved through the plain download (byte limit and free-space check)

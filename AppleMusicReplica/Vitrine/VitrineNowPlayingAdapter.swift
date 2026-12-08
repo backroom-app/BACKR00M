@@ -15,7 +15,7 @@ final class VitrineNowPlayingAdapter: ObservableObject {
     @Published var cover: UIImage?
     @Published var lines: [VitrineLyricLine] = []
     @Published var ready = false
-    private var key = ""
+    private(set) var key = ""
 
     func load(track: MediaItem) async {
         guard track.id != key else { return }
@@ -28,7 +28,7 @@ final class VitrineNowPlayingAdapter: ObservableObject {
         let (c, l) = await (img, lyr)
         guard track.id == key else { return }
         cover = c
-        lines = Self.vitrineLines(from: l, durationMs: Int((track.duration ?? 0) * 1000))
+        lines = Self.vitrineLines(from: l, durationMs: Int((SongLength.usable(track.duration) ?? 0) * 1000))
         ready = true
     }
 
@@ -54,7 +54,7 @@ final class VitrineNowPlayingAdapter: ObservableObject {
             let words: [(start: Int, end: Int, text: String)]? = entry.line.words.isEmpty ? nil :
                 entry.line.words.map {
                     (Int(($0.start * 1000).rounded()), Int(($0.end * 1000).rounded()),
-                     $0.text.trimmingCharacters(in: .whitespacesAndNewlines))
+                     $0.text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression))
                 }
             return VitrineLyricLine(startMs: start, endMs: end, text: entry.line.text, wordTimes: words)
         }
@@ -62,13 +62,7 @@ final class VitrineNowPlayingAdapter: ObservableObject {
 
     private static func loadCover(url: URL?) async -> UIImage? {
         if let hit = ArtworkCache.shared.image(for: url) { return hit }
-        guard let url else { return nil }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            return UIImage(data: data)
-        } catch {
-            return nil
-        }
+        return await ArtworkLoader.uiImage(from: url)
     }
 }
 
@@ -79,7 +73,6 @@ struct VitrineNowPlayingHost: View {
     @StateObject private var adapter = VitrineNowPlayingAdapter()
     let track: MediaItem
     @ObservedObject var clock: PlaybackClock
-    let duration: TimeInterval
     var lyricDelayMs: Int = 0
     let onSeek: (TimeInterval) -> Void
     let onClose: () -> Void
@@ -87,20 +80,22 @@ struct VitrineNowPlayingHost: View {
     /// (Vitrine's SGMotionFollower fetch-ahead).
     var prefetchNext: MediaItem? = nil
 
+    private var adapterIsCurrent: Bool { adapter.key == track.id }
+
     var body: some View {
         VitrineFullscreenPlayer(
             artist: track.artistName,
             album: track.albumTitle ?? track.title,
-            cover: adapter.cover,
-            lines: adapter.lines,
+            cover: adapterIsCurrent ? adapter.cover : nil,
+            lines: adapterIsCurrent ? adapter.lines : [],
             currentTimeMs: Int((clock.time * 1000).rounded()),
-            durationMs: Int((duration * 1000).rounded()),
             lyricDelayMs: lyricDelayMs,
+            lyricsReady: adapterIsCurrent && adapter.ready,
             onSeek: { onSeek(TimeInterval($0) / 1000) },
             onClose: onClose
         )
         .task(id: track.id) { await adapter.load(track: track) }
-        .onAppear {
+        .task(id: prefetchNext?.id) {
             if let n = prefetchNext {
                 VitrineMotionLoader().prefetch(artist: n.artistName, album: n.albumTitle ?? n.title)
             }

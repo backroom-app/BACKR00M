@@ -1,0 +1,14 @@
+test: scripts/tests/module-reload-id.test.sh
+time: 2026-12-07T02:27:39Z
+head: bdd882ea02218538be8cb3a2c6038aa639033126
+exit: 1
+failure:
+FAIL the module reload test does not build:
+scripts/tests/module-reload-id/main.swift:6:19: error: type 'ModuleMoves' has no member 'reloadProblem'
+   |                   `- error: type 'ModuleMoves' has no member 'reloadProblem'
+scripts/tests/module-reload-id/main.swift:8:19: error: type 'ModuleMoves' has no member 'reloadProblem'
+FAIL a reloaded module is registered under whatever name its script gives this time
+FAIL a reloaded module is checked against the name it was added under
+FAIL a refused module is stopped
+FAIL a module that keeps its name is started
+FAIL a saved module name that is not a plain file name never names a file

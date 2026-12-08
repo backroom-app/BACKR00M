@@ -1,6 +1,6 @@
 import XCTest
 import UIKit
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// Exercises the transplanted Vitrine Objective-C engine directly:
 /// name normalization, HLS stream picking, a live Apple Music animated-cover
@@ -11,7 +11,8 @@ final class VitrineEngineTests: XCTestCase {
 
     func testEditionSharesNameKey() {
         XCTAssertEqual(SGMotionNameKey("Midnights (3am Edition)"), SGMotionNameKey("Midnights"))
-        XCTAssertEqual(SGMotionNameKey("Renaissance"), SGMotionNameKey("Renaissance"))
+        XCTAssertEqual(SGMotionNameKey("Midnights (3am Edition)"), "midnights")
+        XCTAssertNotEqual(SGMotionNameKey("Renaissance"), SGMotionNameKey("Midnights"))
     }
 
     func testSearchNameDropsEdition() {

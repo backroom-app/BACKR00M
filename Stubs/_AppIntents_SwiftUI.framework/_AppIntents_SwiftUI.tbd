@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-ios, arm64-ios-simulator ]
+install-name:    '/System/Library/Frameworks/_AppIntents_SwiftUI.framework/_AppIntents_SwiftUI'
+current-version: 1
+compatibility-version: 1
+exports:
+  - targets:         [ arm64-ios, arm64-ios-simulator ]
+    symbols:         [ '_$s7SwiftUI4ViewP012_AppIntents_aB0E19appEntityIdentifieryQr0dE00gH0VSgF', '_$s7SwiftUI4ViewP012_AppIntents_aB0E19appEntityIdentifieryQr0dE00gH0VSgFQOMQ' ]
+...

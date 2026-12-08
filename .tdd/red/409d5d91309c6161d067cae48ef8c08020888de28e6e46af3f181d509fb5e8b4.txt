@@ -1,0 +1,6 @@
+test: scripts/tests/amr-env-debug-only.test.sh
+time: 2026-11-26T06:39:49Z
+head: 356ef48356a0b5deeebb362dc51b5b6ad581858c
+exit: 1
+failure:
+flag file read outside #if DEBUG was not caught

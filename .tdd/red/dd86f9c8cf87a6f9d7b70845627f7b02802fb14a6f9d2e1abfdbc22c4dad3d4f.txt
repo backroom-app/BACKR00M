@@ -1,0 +1,8 @@
+test: scripts/tests/queue-file-rows.test.sh
+time: 2026-12-07T12:58:39Z
+head: 81b61fc24bcda0d0d11160c7677f958a7a00e634
+exit: 1
+failure:
+FAIL the Queue file rows (missing songs, Deleted Songs, Album Artwork) are not read again after every library refresh, so scans that only change artwork or the Archive folder leave them out of date
+FAIL the Queue file rows do not read the library's refresh count
+FAIL the Queue file rows read everything twice when a scan ends (the refresh after it reads them again)

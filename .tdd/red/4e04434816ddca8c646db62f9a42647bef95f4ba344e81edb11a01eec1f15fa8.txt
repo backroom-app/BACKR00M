@@ -1,0 +1,17 @@
+test: scripts/tests/mcui-no-shell-writes.test.sh
+time: 2026-12-06T22:56:29Z
+head: 8356b57a12bdc9b3e4b52f9c077c2e68677927aa
+exit: 1
+failure:
+case 2: expected deny, got allow: {"cwd": "/r", "tool_input": {"command": "cd AppleMusicReplica/Views && sed -i '' 's/a/b/' MCUI/Foo.swift"}}
+case 3: expected deny, got allow: {"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "sed -i '' 's/a/b/' Foo.swift"}}
+case 4: expected deny, got allow: {"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "echo x > Foo.swift"}}
+case 5: expected deny, got allow: {"cwd": "/r/AppleMusicReplica/Views/MCUI", "tool_input": {"command": "echo x >> Foo.swift"}}
+case 6: expected deny, got allow: {"cwd": "/r", "tool_input": {"command": "cd AppleMusicReplica/Views/MCUI && echo x > Foo.swift"}}
+case 7: expected deny, got allow: {"cwd": "/r", "tool_input": {"command": "sed -E -i '' 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+case 8: expected deny, got allow: {"cwd": "/r", "tool_input": {"command": "sed -Ei 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+case 9: expected deny, got allow: {"cwd": "/r", "tool_input": {"command": "sed -e 's/a/b/' -i '' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+case 11: expected deny, got allow: {"cwd": "/r", "tool_input": {"command": "perl -p -i -e 's/a/b/' AppleMusicReplica/Views/MCUI/Foo.swift"}}
+case 23: expected allow, got deny: {"cwd": "/r", "tool_input": {"command": "grep -rn \"mv\" AppleMusicReplica/Views/MCUI"}}
+case 24: expected allow, got deny: {"cwd": "/r", "tool_input": {"command": "grep -rn tee AppleMusicReplica/Views/MCUI 2>/dev/null"}}
+case 32: expected allow, got deny: {"cwd": "/r", "tool_input": {"command": "echo x > AppleMusicReplica/Views/MCUIHost/A.swift"}}

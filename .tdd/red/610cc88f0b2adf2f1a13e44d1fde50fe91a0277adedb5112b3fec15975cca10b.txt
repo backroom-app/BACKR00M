@@ -1,0 +1,27 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T05:42:51Z
+head: 1a74567c3161158917519b02b1b399653efaef51
+exit: 1
+failure:
+FAIL the guard missed the .data( half of a download split over two lines
+FAIL the guard missed a session kept in a variable typed URLSession
+FAIL the guard missed a session passed in as a default parameter
+FAIL the guard missed a download split over three lines (URLSession, .shared, .data()
+FAIL the guard missed the .data( line of a download split over three lines
+FAIL the guard missed a download through a session declared in another file
+FAIL the guard missed an iTunes lookup with its own session (iTunes requests go through ITunesProvider.results)
+FAIL the guard missed the disk-cache read copied into another ImageStore function
+FAIL the guard missed an unguarded file read in ImageStore
+FAIL the guard missed a file read after a negated folder check
+FAIL the guard missed a file read whose folder check is on another variable (same line)
+FAIL the guard missed a file read whose folder check is on another variable (line before)
+FAIL the guard missed a file read before its folder check on the same line
+FAIL the guard missed a file read after a folder check compared with false
+FAIL the guard missed a file read with Data.init(contentsOf:)
+FAIL the guard missed a file read with String(contentsOf:)
+FAIL the guard missed a file read split over two lines (Data(, then contentsOf:)
+FAIL the guard missed an unguarded file read in the artist logo code
+FAIL the guard missed an artist logo download in an extension of ArtistLogo in the same file
+FAIL the guard missed an artist logo download in an extension of ArtistLogo in another file
+FAIL the motion cover's iTunes lookup by store id does not go through ITunesProvider.results with the US store it had
+FAIL the motion cover's iTunes album search does not go through ITunesProvider.results with the query it had

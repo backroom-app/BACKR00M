@@ -1,0 +1,45 @@
+test: scripts/tests/library-pins.test.sh
+time: 2026-11-29T07:28:06Z
+head: 5dde32b05c70ebc8d97492de2186fce1df09157a
+exit: 1
+failure:
+
+scripts/tests/library-pins/main.swift:34:27: error: type 'LibraryPinList' has no member 'dropping'
+32 | 
+33 | expect(ids(LibraryPinList.dropping(["playlist:p9"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "playlist:p9"], "a drop anywhere on the drop box pins it last")
+34 | expect(ids(LibraryPinList.dropping(["junk", "artist:Ye"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "artist:Ye"], "a drop pins the first item it can read")
+   |                           `- error: type 'LibraryPinList' has no member 'dropping'
+35 | expect(ids(LibraryPinList.dropping(["album:a1"], in: pins)), ids(pins), "dropping something already pinned changes nothing")
+36 | expect(ids(LibraryPinList.dropping(["album:more"], in: full)), ids(full), "a drop on a full list changes nothing")
+
+scripts/tests/library-pins/main.swift:35:27: error: type 'LibraryPinList' has no member 'dropping'
+33 | expect(ids(LibraryPinList.dropping(["playlist:p9"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "playlist:p9"], "a drop anywhere on the drop box pins it last")
+34 | expect(ids(LibraryPinList.dropping(["junk", "artist:Ye"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "artist:Ye"], "a drop pins the first item it can read")
+35 | expect(ids(LibraryPinList.dropping(["album:a1"], in: pins)), ids(pins), "dropping something already pinned changes nothing")
+   |                           `- error: type 'LibraryPinList' has no member 'dropping'
+36 | expect(ids(LibraryPinList.dropping(["album:more"], in: full)), ids(full), "a drop on a full list changes nothing")
+37 | if LibraryPinList.accepts(["song:s1"], in: pins) { print("FAIL a song drop is accepted"); failures += 1 }
+
+scripts/tests/library-pins/main.swift:36:27: error: type 'LibraryPinList' has no member 'dropping'
+34 | expect(ids(LibraryPinList.dropping(["junk", "artist:Ye"], in: pins)), ["album:a1", "playlist:p1", "artist:Lizzo: Live", "artist:Ye"], "a drop pins the first item it can read")
+35 | expect(ids(LibraryPinList.dropping(["album:a1"], in: pins)), ids(pins), "dropping something already pinned changes nothing")
+36 | expect(ids(LibraryPinList.dropping(["album:more"], in: full)), ids(full), "a drop on a full list changes nothing")
+   |                           `- error: type 'LibraryPinList' has no member 'dropping'
+37 | if LibraryPinList.accepts(["song:s1"], in: pins) { print("FAIL a song drop is accepted"); failures += 1 }
+38 | if !LibraryPinList.accepts(["album:b2"], in: pins) { print("FAIL an album drop is refused"); failures += 1 }
+
+scripts/tests/library-pins/main.swift:37:19: error: type 'LibraryPinList' has no member 'accepts'
+35 | expect(ids(LibraryPinList.dropping(["album:a1"], in: pins)), ids(pins), "dropping something already pinned changes nothing")
+36 | expect(ids(LibraryPinList.dropping(["album:more"], in: full)), ids(full), "a drop on a full list changes nothing")
+37 | if LibraryPinList.accepts(["song:s1"], in: pins) { print("FAIL a song drop is accepted"); failures += 1 }
+   |                   `- error: type 'LibraryPinList' has no member 'accepts'
+38 | if !LibraryPinList.accepts(["album:b2"], in: pins) { print("FAIL an album drop is refused"); failures += 1 }
+39 | 
+
+scripts/tests/library-pins/main.swift:38:20: error: type 'LibraryPinList' has no member 'accepts'
+36 | expect(ids(LibraryPinList.dropping(["album:more"], in: full)), ids(full), "a drop on a full list changes nothing")
+37 | if LibraryPinList.accepts(["song:s1"], in: pins) { print("FAIL a song drop is accepted"); failures += 1 }
+38 | if !LibraryPinList.accepts(["album:b2"], in: pins) { print("FAIL an album drop is refused"); failures += 1 }
+   |                    `- error: type 'LibraryPinList' has no member 'accepts'
+39 | 
+40 | if failures > 0 { exit(1) }

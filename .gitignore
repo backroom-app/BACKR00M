@@ -24,3 +24,39 @@ ota/Payload/
 # are captured third-party API responses. Local-only, never commit either.
 .mitmproxy/
 api_*__*
+*_*__*.[0-9]
+*_*__*.[0-9][0-9]
+*_*__*.[0-9][0-9][0-9]
+*.har
+*.flow
+*.mitm
+capture/
+captures/
+*.pem
+*.p12
+*.pfx
+*.p8
+*.cer
+*.key
+wireguard.conf
+
+scripts/toolbar-video/.cache/
+__pycache__/
+
+# Local Claude Code settings (per machine)
+.claude/settings.local.json
+.claude/worktrees/
+
+# TDD gate: per-machine marker and owner bug list (red proofs in .tdd/red are committed)
+.tdd/checked
+.tdd/open-bugs.json
+
+# generated outputs and per-machine leftovers, never committed
+DONE_*
+*.diff
+ota/*.log
+xcuserdata/
+scripts/toolbar-video/results/
+scripts/trace-compare/output/
+scripts/search-snapshots/results/
+.gate-passed

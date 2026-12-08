@@ -1,0 +1,191 @@
+# Hand-off 2026-12-07: security audit and fixes
+
+Branch `claude/weekly-usage-cleanup-5jsojs`. The audit read the code at 07b08288, the end of the Dec 6 bug sweep (docs/HANDOFF-2026-12-06-bug-sweep.md). `git log 07b08288..` lists every fix; each message says what changed in plain words.
+
+## Before anything else
+
+Nothing here was compiled for iOS. The session ran on Linux: changed Swift files were parsed and linted, the new Swift tests that need only Foundation were built and run, and the fix agents type-checked the app code they changed against small stand-ins for the iOS frameworks. A separate review then read every changed Swift file against the iOS calls it makes and found no compile errors; that is a reading, not a build. On the Mac:
+
+1. `./gate.sh` (it compiles the whole app through `scripts/app-typecheck.sh`). Fix any compile error first.
+2. `scripts/sign-install.sh`, then the phone checks in TODO.md under "Security audit".
+3. Nothing reached the live backend. The new migrations, Edge Functions and the Worker change wait for the owner's OK (list below).
+
+## How the audit was run
+
+Cloudflare's security-audit skill (github.com/cloudflare/security-audit-skill), deep profile, all six phases:
+
+1. A map of the app, backend and tooling and their trust boundaries.
+2. Two waves of hunters, one per area, each given a list of things to check.
+3. A fresh verifier per lead that tried to disprove it.
+4. One `findings.json` record per lead: confirmed, needs validation or rejected.
+5. A second fresh verifier per kept record.
+6. The reports.
+
+The machine could not run iOS code. The owner agreed to a compromise: the Swift and Edge Function findings rest on reading the code, and the database findings were reproduced on a throwaway local Postgres with every migration applied. No deployed endpoint or real account was contacted.
+
+The full report is in `docs/security-audit-2026-12-07/` (REPORT.md, FINDINGS-DETAIL.md, NEEDS-VALIDATION.md, findings.json, coverage-ledger.json).
+
+## What changed
+
+### Database (new migrations, local only)
+
+The 12 migrations `20261207120000` to `20261207121100`, on top of the five Dec 6 ones:
+
+- **Abuse limits.** They count only the caller's own rows. Before, inserting a row for someone else revealed their count.
+- **Plays daily cap.** It counts by when a play was saved, not by the `played_at` the app sends.
+- **Blocks.** Changing a block row ends the friendship too. Update on blocks is also revoked.
+- **"Messages from: Nobody".** It also stops free-text reactions. A reaction to a listen must be one of the seven stamps and must match the sender's real current song.
+- **Storage plan.** It is checked inside the database with a per-user lock, so parallel uploads cannot overshoot it (`sign-upload` answers 413).
+- **Account deletion and uploads.** They can no longer overlap. `begin_account_delete` refuses while an upload from the last 15 minutes may still land, and new uploads are refused once deletion starts.
+- **Unused table rights.** truncate, references and trigger are taken from signed-in users on every table, now and in the future. Share links accept only the columns the app writes.
+- **Row shape and size.** Profile song and favorites have a set shape and size (at most 4 favorites, 1,000 characters). Avatar key, track artist and duration are bounded. These checks are `NOT VALID`, so old rows are kept but every new write is checked.
+- **Friend requests.** Cancelled requests still count toward the daily 100.
+- **Ghost mode.** Turning it on deletes the shared song on the server.
+- **Reactions.** One friend can send at most 100 a day to the same person.
+- **Helper checks.** Signed-in users can no longer call the `social_private` helpers (friend, block, ghost checks) by name; the row rules still use them. The old test checked the helpers' former `public` name, so it could never fail.
+
+The rules tests now run on a throwaway local Postgres in the gate (`scripts/supabase-rules.sh`; skipped when the machine has no Postgres).
+
+Later the same day:
+
+- **Profile card** (`20261207121200`). Signed-in users can read only the public card of other profiles (id, handle, name, avatar key, profile song, favorites), not school or sign-up time, and can change only handle, name, profile song and favorites. School is set only through `set_school` (once every 30 days), and a new member of a school sees only weeks that start after joining. New server functions are callable by nobody until a migration grants them (Postgres used to let anyone call a new function), and leftover sequence rights and grants with no row rule behind them are gone.
+- **Exposure guard.** `supabase/tests/no_data_exposure.sql` fails if any table loses row level security, anon gets any right, a grant has no row rule, a rule ignores the caller, a new SECURITY DEFINER function is callable by users without review, a server-only table becomes writable, or a profile column joins the public card. It also seeds a row in every table and checks a stranger sees none of them. 16 sample bad migrations each make it fail.
+- **Pro** (`20261207121300_lantern.sql`, see "Pro" below).
+- **Free storage only for real accounts** (`20261207121400`). The free 1 GB goes only to an account whose email is confirmed and that is not anonymous; paid and granted plans keep their storage. This matters once "Confirm email" is on.
+
+### Edge Functions and Worker
+
+- **sign-upload.** Accepts only the audio types in its list (an object-key lookup no longer matches `toString` and the like). It maps the database's quota and account-deletion refusals to 413 and 409.
+- **sign-upload and finish-upload.** Refuse an unconfirmed or anonymous account with 403 "confirm your email first" before any other work. Their steps moved into `handler.ts` with Deno tests.
+- **delete-account.** Calls `begin_account_delete` first and answers 409 "try again in 15 minutes" while an upload may still land.
+- **stripe-webhook.**
+  - Rejects signatures older than 5 minutes.
+  - Records a sale only when `payment_status` is `paid`.
+  - Handles `checkout.session.async_payment_succeeded`.
+  - Its rules moved to `events.ts` and its steps to `handler.ts`, with Deno tests.
+  - Anyone can call it (Stripe sends no Supabase sign-in), so a call with no secret set, no signature header or a stale signature time is refused before the body is read, a body over 1 MB is refused with 413, and the signature is checked over the bytes as sent.
+- **sign-play.** An unreadable share-link expiry counts as expired.
+- **Weekly recap Worker.** Never follows a redirect with the service key, and fails on a reply that is not a number.
+- **Gate.** Every function is type-checked and the Deno tests run (`scripts/tests/edge-functions.test.sh`; skipped without Deno).
+
+### App
+
+- **Sign-in.**
+  - An email link signs in only the account you asked for, within an hour of asking. The app checks the server's email before saving the session.
+  - Signing out ends the session on the server (sign out everywhere on account delete) and clears your live song; it retries at the next launch until the server confirms.
+  - Create and Social answers are never served from or kept in the web cache.
+- **Social.**
+  - One bad profile no longer empties Find Friends.
+  - Filters take only real account ids.
+  - Friend requests Off and Messages from Nobody now reach the server (they were saved on the phone only).
+  - A failed ghost mode change is sent again.
+- **Keychain.**
+  - Saves report failures, and items stay on this device only.
+  - The Credentials key is created only when the Keychain has none.
+  - Credentials.json is sealed with a fresh nonce on every save.
+- **Modules.**
+  - Storage and settings are tied to the module and the full hash of the address it came from (before, settings used the id only and storage used 4 bytes of the hash). Both are removed when the module is uninstalled.
+  - A refused module stops running.
+  - Link, tracker and artwork addresses must be web addresses (no `file:`).
+  - A module from a new address drops the old one's saved stream links.
+  - A module keeps the name it was added under. One whose script now gives another name, or a name already taken, is stopped and listed as failed; remove it and add it again.
+  - What you type into a module's settings (an API key, token or cookie too) is kept in the sealed Credentials.json, not in the plain settings.json the Files app shows. Old values move over at the next launch. Like the Spotify and Last.fm keys, they stay on this phone and do not come back from a backup on a new phone.
+  - Tracker song lengths such as "inf" or "1e300" are dropped before a song is added to the Library.
+  - A module's song length is kept only when it is a real, in-range number. Before, a length that was not a number or was huge crashed the Library and Now Playing, even after relaunch and after the module was removed. Saved rows are read safely too.
+- **Import.**
+  - ZIPs get a size budget (free space, total size, entry count), and overlapping or inflated entries are refused.
+  - Folder and ZIP import never follow symbolic links.
+  - Imported folder names are cleaned.
+  - Out-of-range song lengths no longer crash the Library.
+  - Silence Trim refuses a FLAC whose last frame is cut short.
+- **Search and artwork.**
+  - Artist logos are saved under a hashed name and fetched only from Apple.
+  - Album covers taken from pages come only from Apple's artwork host.
+  - "Open in Apple Music" opens only music.apple.com.
+  - Album notes show addresses as plain text.
+  - The artwork pass reads only from the Artwork folder.
+  - Tracker cache files are named by SHA-256 and checked against their address.
+- **Image and video code.**
+  - Lyric video motion frames are read only from 32-bit BGRA buffers and claim exactly their rows of bytes; a run of empty frames is skipped at most 30 times instead of recursing; the pixel buffer is kept alive by a token list rather than a hand-balanced retain.
+  - Cover colors and the Now Playing backdrop read their drawing bitmaps only while the bitmap is guaranteed alive.
+  - Song lengths from Create track rows pass the same range check as every other source.
+  - Gated stream hosts match only googlevideo.com.
+
+### Pro (code name Lantern)
+
+Pro is decided on the server and proven to the phone with a signed pass, so editing a file, a setting or the clock cannot unlock it. The design is in the first commit messages (`git log c64a5fa8..ca8aa348`).
+
+- **Server truth.** `public.entitlements` is written only by the database itself, from Apple purchases (`apple_transactions`, one original purchase belongs to one account forever) and operator grants. Refunds and revocations take Pro away; lifetime survives a monthly plan ending; sandbox (TestFlight and App Review) purchases count for at most 7 days. Users can read only their own row and call none of the new functions.
+- **Apple.** `lantern-claim` checks the App Store's signed transaction against the pinned Apple Root CA G3 (fingerprint checked; every check fails closed on a mismatch), the bundle id, the product list and that the purchase was made for the signed-in account (appAccountToken). `apple-notifications` takes Apple's server notifications (renewals, expiry, refunds) the same way; replays change nothing.
+- **The pass.** `lantern` hands a signed-in device a pass signed with an Ed25519 key that lives only in a Supabase secret: user, device, features, valid at most 7 days. Free users get none. A device cap of 5 per account and at most one request per device every 30 seconds.
+- **The app** (`Backend/Support/Lantern*.swift`) checks the pass's signature, user, device and dates on every use, keeps it in the Keychain on this device only (never in Files, settings.json or UserDefaults), refuses a clock moved back, and asks for a new one about once a day. Purchases go through StoreKit 2 with the account id attached and are finished only after the server answers. No paywall or feature uses it yet; `Lantern.allows(.extras)` is the one check. Neutral names only: the gate refuses words like isPro or premium anywhere in the app, plan keys in settings, and StoreKit or pass code outside the Lantern files.
+- **Storage after a plan ends.** Uploads above the free 1 GB stop playing 30 days after a paid plan ends or at once after a refund (`sign-play` answers 402); nothing is deleted.
+- **Uploads.** At most 600 new tracks an hour and 2,000 in total on the free plan (50,000 paid).
+- **Release builds** strip symbols (`scripts/release-strip.sh` keeps it that way; Debug untouched).
+- **Limit.** A patched app on a jailbroken phone can skip any check on the phone. Only server features (storage, sharing) are truly locked, so keep offline Pro features few.
+
+### Privacy on the phone
+
+- **Logs.** Song titles, artists, addresses, file names and module output are private in the phone's log; errors show only their kind and number (`SafeLog.error`); no `NSLog` outside Debug. A lint rule and `scripts/release-nslog.sh` keep it so.
+- **Secrets.** The sealed secrets file moved from the Files-visible Documents folder to Application Support (not backed up). The Last.fm username and key and module storage are sealed too, not in UserDefaults. Secret module settings are typed into a hidden field. Create and Social use their own web session with no shared cache or cookies.
+- **Saved files.** A song length that is not a real number no longer stops a whole file (Library, playlists) from saving.
+- **Slow input.** Song, artist and album names are capped at 500 characters where they come in; the "feat." split and artist credit split stay fast on any input; the duplicate check skips files over 20 minutes or 1 GB and stops retrying a pair after two failures.
+
+### Tooling
+
+- **Helper relay.** Answers only local clients, never web pages.
+- **Icon lab receiver.** Needs the lab page's origin and this run's key.
+- **OTA server.**
+  - Serves only the install files.
+  - Uploads need the key it prints at start, up to 512 MB.
+  - REMOTE-DEV-LOOP.md is updated to match.
+- **Build label and installs.**
+  - The build label counts new untracked source files as a changed build.
+  - `install-commit.sh` removes untracked app files from the install tree.
+- **Cleanup.** The marquee package's old Xcode build output is no longer tracked.
+
+## Waiting on the owner
+
+These need a setting, a decision or the live backend, so the session did not do them:
+
+1. **Apply the backend changes**, after the Mac gate passes:
+   - the 20 migrations from `20261206220100` on, in order (the last three: profile card, Pro, and free storage only for confirmed accounts);
+   - deploy `sign-upload`, `finish-upload`, `delete-account`, `stripe-webhook`, `sign-play`, `lantern`, `lantern-claim` and `apple-notifications` (`apple-notifications` with JWT checking off, because Apple sends no user token);
+   - redeploy the weekly-recap Worker.
+2. **Pro setup** (once the paid Apple account exists):
+   - run `scripts/lantern-key.sh` once: it makes the pass key, sets the private half as a Supabase secret and writes the public half into the app and the server; then deploy `lantern` and `lantern-claim`;
+   - create the products `backroom.lantern.month`, `backroom.lantern.year` and `backroom.lantern.keep` for the app id `backroom.backroom.backroom` (Debug builds use another id, so buying works only in TestFlight or sandbox builds);
+   - point App Store Server Notifications (version 2) at `/functions/v1/apple-notifications`;
+   - TestFlight testers get only 7 days from a sandbox purchase; give real testers an operator grant instead;
+   - decide which offline features Pro unlocks and design the paywall; update the App Store privacy answers (purchases: yes).
+3. **Stripe dashboard.** Add `checkout.session.async_payment_succeeded` to the webhook's events.
+4. **Supabase Auth settings.**
+   - Turn on "Confirm email" (already in TODO).
+   - Email quota: sign-up, code and reset mails come out of one project-wide allowance that anyone can spend. Use your own email sender (custom SMTP) with its own limit. A CAPTCHA (Cloudflare Turnstile) would stop scripted sign-ups, but the app has to send a CAPTCHA token first (not built); turning it on before that breaks sign-in.
+   - Email code length: raise it from 6 to 8-10 digits and shorten how long a code lasts, only after the build that accepts longer codes is on phones (older builds cut codes to 6).
+   - Spend cap: keep Supabase's spend cap on, or set usage alerts. `sign-play` and `stripe-webhook` must answer callers with no sign-in, and Edge Functions have no built-in rate limit, so a flood of calls uses up the project's function allowance.
+   - Check the redirect allowlist.
+   - Plan the switch of email links to PKCE: today the tokens arrive in the `backroom://` link, and any app that claims the scheme could read them.
+5. **Exposed schemas.** `social_private` should stay out of the API's exposed schemas. Its helpers take any user id and answer yes or no, but signed-in users no longer have USAGE on the schema (migration `20261207121100`), so they cannot call them by name even if it were exposed; the row rules still use them.
+6. **Supabase MCP.** `.mcp.json` gives every agent session write and deploy rights on the live project while agents read rows any user can write (reports, messages). Add `read_only=true` to its address and switch it off only to apply migrations, or put an ask rule on its write tools.
+7. **Git history.** It still holds the mitmproxy CA private key and a Spotify login reply. The owner chose to keep history (Nov 30). Remove the proxy certificate from the phone and Mac, and change the Spotify password; both are already in TODO. Purge history before the repo is ever shared.
+8. **Reactions.** The app does not send reactions to the server yet. When it does, the "no" stamp needs a value in the server's reaction list (migration `20261207120300`); the seven emoji stamps are already there.
+9. **Share links.** `sign-play` gives a one-hour play address and never checks `allow_download`. Decide whether a no-download link should get a shorter address.
+10. **School charts.** One person's plays can put any song at the top of their school's chart. Decide on a per-person cap or a minimum number of listeners.
+11. **Takedowns.** Taken-down tracks keep their audio file in R2.
+12. **Modules.**
+    - Ask before a module with the same id from a different address replaces an installed one (today it starts with empty settings and storage instead).
+    - Limits for what a module may keep (its storage) and fetch (response size), and a time limit for loading a script. A tight limit could break real modules that cache large scripts, so the session left them for a decision.
+13. **Debug sign-in.** Debug builds use a fixed password for test accounts on the live project.
+14. **Haiku relay.** Decide whether helper requests should go to the third-party model at all.
+15. **Edge Function packages.** No `deno.lock` pins the `npm:` and `jsr:` imports.
+
+## Speed
+
+A speed sweep (Dec 7) read the app and backend for slow loading and wasted work. 73 leads were found, and 71 survived a second check. The ranked list, with what each costs and why, is in `docs/speed-2026-12-07.md`. Seven fixers then worked in parallel (library, playback, launch, backend, Search and artists, history, screens), each with a review and a fix-up, and their branches were merged. `git log --merges --grep "Merge speed fixes"` lists them.
+
+- Not compiled for iOS. TODO "Speed" lists the Mac steps and the phone checks.
+- `AMR_OPTIMIZE=1 scripts/sign-install.sh` builds Debug with `-O` in its own build folder. Measure album and artist page timings that way before chasing them further; every install so far was unoptimized.
+- Held back on purpose: Play History's smaller file layout (branch `speed-history-format`), because a build from an older branch cannot read it. The moving lock-screen cover and the cover-size decode leads went into artwork round 4 instead.
+- Backend: three new migrations (foreign-key indexes, the weekly recap in one pass, `friends_listening` and `find_people`) and faster sign-play, delete-account, sign-upload and finish-upload. Same rule as the rest: tested locally only, applied only with the owner's OK. sign-upload must go out after migrations `20261207120400` and `20261207121300`.
+- Leads not done: switching the app's Social reads to the new functions (after the migration is live), the Apple catalog API for artist pages (read the per-part timings first), and the preload choices in TODO.

@@ -1,0 +1,13 @@
+test: scripts/tests/catalog-identity.test.sh
+time: 2026-11-29T07:08:55Z
+head: 45ca63b756d16fdd70e46ba57ef9572d6cbb3a3f
+exit: 1
+failure:
+FAIL the regular gets the upload with the regular's length: picked 0, expected 1
+FAIL the regular gets the upload from the regular album: picked 0, expected 1
+FAIL two uploads on one album: the length decides: picked 0, expected 1
+FAIL a song the source holds once is used and marked as not this version's own audio
+FAIL a deluxe copy never stands in for the regular song
+FAIL a copy with another length never stands in
+FAIL a downloaded deluxe file is another edition of the regular
+7 failed

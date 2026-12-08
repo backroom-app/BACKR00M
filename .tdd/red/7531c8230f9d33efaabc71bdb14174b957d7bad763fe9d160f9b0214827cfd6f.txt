@@ -1,0 +1,7 @@
+test: scripts/tests/lyric-file-read.test.sh
+time: 2026-12-07T11:34:36Z
+head: 3996b8414df1b6615c14e800bfcaabdf7b8da58e
+exit: 1
+failure:
+FAIL the lyric file read test does not build:
+<unknown>:0: error: error opening input file '/home/user/BACKR00M/.claude/worktrees/wf_b5745def-23e-5/AppleMusicReplica/Backend/Lyrics/LyricFileRead.swift' (No such file or directory)

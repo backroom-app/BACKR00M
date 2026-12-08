@@ -1,0 +1,7 @@
+test: scripts/tests/tdd-open-bugs.test.sh
+time: 2026-11-28T18:40:38Z
+head: 51e69c6d399623042f03c4690329ede97f24e911
+exit: 1
+failure:
+FAIL: same bugs reminded again after another app commit: {"decision": "block", "reason": "App code changed after these owner bug reports, with no test proven red for them: \"the play button doesn't work on the album page\". If it can be tested in code: write the test, run scripts/tdd-red.sh <test> before the fix, then commit with a 'Closes-bug: <a few words of the report>' line. If it can't (looks, animation), add 'No-test: <a few words of the report>, <why>' to the fix commit. This reminder shows once."}
+FAIL: reminded about another chat's report: {"decision": "block", "reason": "App code changed after these owner bug reports, with no test proven red for them: \"the ladder doesn't look real\". If it can be tested in code: write the test, run scripts/tdd-red.sh <test> before the fix, then commit with a 'Closes-bug: <a few words of the report>' line. If it can't (looks, animation), add 'No-test: <a few words of the report>, <why>' to the fix commit. This reminder shows once."}

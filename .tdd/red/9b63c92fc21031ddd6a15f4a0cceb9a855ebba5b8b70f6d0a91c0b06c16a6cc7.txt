@@ -1,0 +1,7 @@
+test: scripts/tests/catalog-identity.test.sh
+time: 2026-11-29T04:56:58Z
+head: 8f83361e9a5f82c2d60d3f5cc1aa2905232f4fc8
+exit: 1
+failure:
+FAIL one store's two albums with the same title both stay: got [2]
+1 failed

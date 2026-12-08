@@ -1,0 +1,19 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-07T05:02:53Z
+head: a25a7b3ce9f8c83d90510c9404f5b1f88da10b4a
+exit: 1
+failure:
+FAIL the guard missed a download split over two lines (URLSession.shared, then .data()
+FAIL the guard missed a download session of its own
+FAIL the guard missed a cover download right after an iTunes lookup in resolveAppleAlbumID
+FAIL the guard missed a cover download in a function named resolveAppleAlbumID with no iTunes address
+FAIL the guard missed the artwork pass reading a web address (an || before the folder check)
+FAIL the guard missed a file read with no folder check in Backend/Artwork
+FAIL the guard missed an artist logo download around the capped download
+FAIL the guard passed with ArtworkDownload.swift missing
+FAIL the guard passed with ImageStore.swift missing
+FAIL the guard passed with SearchProvider.swift missing
+FAIL the guard passed with LyricVideoStore.swift missing
+FAIL the guard passed with LyricVideoRenderer.swift missing
+FAIL the guard passed with no Lyric*.swift files
+FAIL the guard passed with no ArtistLogo in SearchProvider.swift

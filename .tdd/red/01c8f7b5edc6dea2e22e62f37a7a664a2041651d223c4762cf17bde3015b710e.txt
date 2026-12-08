@@ -1,0 +1,7 @@
+test: scripts/tests/artwork-file-inside.test.sh
+time: 2026-12-07T02:05:15Z
+head: 83cea6f31b286863651103392ccd9246924b4703
+exit: 1
+failure:
+ok: only files inside the Artwork folder are read as covers
+FAIL the artwork pass copies any file a cover address names into the Artwork folder

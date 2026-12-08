@@ -1,0 +1,6 @@
+test: scripts/tests/tab-bar-follows-page.test.sh
+time: 2026-11-29T04:56:44Z
+head: 8a3faabbbbc7decc19e6c1d3e0e087b36a2d728a
+exit: 1
+failure:
+FAIL: AppleMusicReplica/Views/LibraryListsView.swift swipes between scrolling pages without tabBarFollowsShownPage, so the music bar can't shrink on scroll

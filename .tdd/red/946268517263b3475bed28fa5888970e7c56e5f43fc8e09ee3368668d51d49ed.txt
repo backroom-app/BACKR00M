@@ -1,0 +1,6 @@
+test: scripts/tests/tile-grid-one-path.test.sh
+time: 2026-11-30T15:40:04Z
+head: 0685c2c826cb55a8a4173691bc3bc1e0a5aa4cbc
+exit: 1
+failure:
+FAIL: dotted album rail name not caught

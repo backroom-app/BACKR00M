@@ -1,0 +1,8 @@
+test: scripts/tests/preload-order.test.sh
+time: 2026-12-07T15:10:09Z
+head: f84061f8c00e31c50bd6af9e4890b14a76185826
+exit: 1
+failure:
+FAIL Low Data Mode still preloads (Only preload on Wi-Fi false, metered Optional(true))
+FAIL Low Data Mode still preloads (Only preload on Wi-Fi false, metered Optional(false))
+FAIL Low Data Mode still preloads (Only preload on Wi-Fi false, metered nil)

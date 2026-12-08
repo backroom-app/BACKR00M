@@ -1,0 +1,7 @@
+test: scripts/tests/favorites-file.test.sh
+time: 2026-11-26T06:31:00Z
+head: 95e35f3a9a3ff85b8ded515ba0ee55d2af223235
+exit: 1
+failure:
+Name Favorites.json only through FavoritesFile.name:
+AppleMusicReplica/Backend/Local/AppDataRegistry.swift:16:        "Modules.json", "settings.json", "Favorites.json",

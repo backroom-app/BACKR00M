@@ -1,0 +1,7 @@
+test: scripts/tests/song-pages.test.sh
+time: 2026-11-29T07:45:27Z
+head: b93ca8005e6b31f2ed2d5c116a515a1d6eb5d04c
+exit: 1
+failure:
+scripts/tests/song-pages.test.sh:3: no such file or directory: scripts/song-pages-one-path.sh
+scripts/tests/song-pages.test.sh:4: no such file or directory: scripts/song-pages-one-path.sh

@@ -1,0 +1,204 @@
+<title>Social Designs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion inside a product: the recap is a little celebration, the rest is calm
+   IDEA a record sleeve being opened: each big moment takes the album's own colour edge to edge
+   PICTURE phone screens at true iPhone points, scaled; the recap reveal moves
+   COLOUR app black and white; each moment borrows its album's flat colour field; red only for unread and send
+   TYPE system SF, heavy display weights for reveal moments
+   LAYOUT sections of phones side by side, A and B for the recap and podium; stacks on a phone */
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#fff;--sec:#8e8e93;--ter:#48484a;--acc:#fa2d48}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:28px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:24px;letter-spacing:-.01em;margin:44px 0 4px}
+.lead{color:var(--sec);margin:0 0 12px;max-width:72ch}
+.note{color:var(--sec);margin:0 0 18px;max-width:72ch;font-size:15px}
+.flag{background:#151517;border-radius:14px;padding:12px 16px;max-width:780px;font-size:14px;color:#d1d1d6;margin:0 0 8px}
+.flag b{color:#fff}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(283px,1fr));gap:30px 26px}
+.cap h3{font-size:17px;margin:0 0 2px}
+.cap p{color:var(--sec);font-size:14px;margin:0 0 12px;min-height:3em}
+.pw{width:283px;height:613px;margin:0 auto;border-radius:40px;overflow:hidden;border:1px solid #2a2a2c;background:#000}
+.ph{width:393px;height:852px;transform:scale(.72);transform-origin:top left;position:relative;font-size:17px;line-height:1.25;overflow:hidden;background:#000}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 36px 0;font-weight:600;font-size:17px;position:relative;z-index:2}
+.nav{display:flex;align-items:center;gap:10px;padding:4px 20px 8px;min-height:52px;position:relative;z-index:2}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.navi{font-weight:600;font-size:17px;flex:1;text-align:center}
+.gb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.r{margin-left:auto}
+.sec{color:var(--sec)}
+.b{font-weight:600}
+.glass{background:rgba(118,118,128,.26);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 .5px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.35)}
+.rim{position:relative}
+.rim::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16);pointer-events:none}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;flex:none}
+.art{flex:none;position:relative;overflow:hidden}
+.art i{position:absolute;display:block}
+.pull{text-align:center;color:var(--ter);font-size:12px;padding:0 0 4px}
+.dots{position:absolute;left:0;right:0;bottom:112px;display:flex;justify-content:center;gap:8px;z-index:3}
+.dots i{width:7px;height:7px;border-radius:50%;background:#5a5a5e}
+.dots i.a{background:#fff}
+.tab{position:absolute;left:20px;right:20px;bottom:24px;height:62px;border-radius:31px;display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--sec);z-index:3}
+.tab .a{color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 13px;padding:6px 20px}
+.tile .t{font-size:15px;font-weight:600;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .s{font-size:13px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face{position:absolute;left:10px;bottom:-14px;border-radius:50%;box-shadow:0 0 0 3px #000}
+.eq{position:absolute;right:10px;top:10px;display:flex;gap:2px;align-items:flex-end;height:16px;padding:6px 7px;border-radius:12px;box-sizing:content-box}
+.eq b{width:3px;background:#fff;border-radius:1px;height:6px;animation:eq 1s ease-in-out infinite}
+.eq b:nth-child(2){animation-delay:.25s}.eq b:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}
+.thr{display:flex;gap:12px;align-items:center;padding:8px 20px}
+.thr .pv{color:var(--sec);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thr.u .pv{color:#fff;font-weight:600}
+.thr .nm{font-size:17px}
+.thr.u .nm{font-weight:600}
+.notes{display:flex;gap:16px;padding:8px 20px 14px;overflow:hidden}
+.nt{width:72px;flex:none;text-align:center}
+.nt .n{font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd{font-size:22px;font-weight:700;padding:16px 20px 10px}
+.field{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:26px;padding:14px;font-size:17px;font-weight:600}
+.reveal{animation:rv 5s cubic-bezier(.2,.9,.25,1.15) infinite}
+@keyframes rv{0%{transform:scale(.5) rotate(-10deg);filter:blur(18px);opacity:.2}30%{transform:scale(1.06) rotate(3deg);filter:blur(0);opacity:1}42%,92%{transform:scale(1) rotate(-3deg);filter:blur(0);opacity:1}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+.pop{animation:pop 5s ease-out infinite}
+@keyframes pop{0%,22%{transform:scale(0);opacity:0}38%{transform:scale(1.15);opacity:1}48%,100%{transform:scale(1);opacity:1}}
+.slide{animation:sl 5s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes sl{0%,12%{transform:translateX(0) rotate(0)}48%,100%{transform:translateX(118px) rotate(200deg)}}
+.rise{animation:rise 5s ease-out infinite}
+@keyframes rise{0%,10%{transform:translateY(30px);opacity:0}40%,100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.reveal,.pop,.slide,.rise,.eq b{animation:none}}
+.lst{margin:0 20px;border-radius:26px;background:#1c1c1e;overflow:hidden}
+.lst div{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-top:.5px solid #38383a}
+.lst div:first-child{border-top:0}
+.ftn{font-size:13px;color:var(--sec);padding:8px 36px 20px}
+.lr{display:flex;align-items:center;gap:12px;padding:6px 20px;min-height:56px}
+.lr .tx{flex:1}
+.lr .tt{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .st{font-size:13px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sech{font-size:15px;font-weight:600;color:var(--sec);padding:16px 20px 8px}
+.foot{color:var(--sec);font-size:13px;margin-top:40px}
+@media(max-width:360px){.pw{transform:scale(.95);transform-origin:top center}}
+
+.rhead{display:flex;align-items:baseline;gap:12px;margin:56px 0 6px;padding-top:28px;border-top:1px solid #2a2a2c}
+.rhead h2{margin:0;font-size:30px}
+.tag{font-size:13px;font-weight:600;border-radius:10px;padding:3px 10px;background:#1c1c1e;color:var(--sec)}
+.tag.new{background:var(--acc);color:#fff}
+.order{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;margin:6px 0 18px}
+.order span{background:#1c1c1e;border-radius:10px;padding:5px 12px}
+.order span.on{background:#fff;color:#000;font-weight:600}
+.order b{color:var(--sec);font-weight:400}
+.frame{width:100%;border:0;display:block;height:3000px;background:var(--bg)}
+.live{display:flex;gap:14px;padding:4px 20px 0;overflow:hidden}
+.lc{width:150px;flex:none}
+.lc .t{font-size:15px;font-weight:600;margin-top:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc .s{font-size:13px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab{font-size:15px;font-weight:600;color:var(--sec);padding:14px 20px 8px}
+.nrow{display:flex;gap:12px;padding:14px 16px 6px;overflow:hidden}
+.nn{width:84px;flex:none;position:relative}
+.nn .ntile{position:relative;width:84px;height:84px}
+.nn .nav2{position:absolute;right:-6px;top:-6px;border-radius:50%;box-shadow:0 0 0 3px #000}
+.nn .ns{font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nn .na{font-size:11px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow{display:flex;gap:12px;align-items:center;padding:9px 20px}
+.irow .tx{flex:1;min-width:0}
+.irow .tt{font-size:16px}
+.irow .st{font-size:13px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{list-style:none;max-width:780px;margin:6px 0 18px;background:#151517;border-radius:14px;padding:14px 18px;display:grid;gap:6px;font-size:14px;color:#d1d1d6}
+.status b{color:#fff}
+</style>
+<div class="band">
+<h1>Social designs</h1>
+<p class="lead">One page for every round: the latest is on top, older rounds stay below unchanged. Reference only; the build uses the app's own look and liquid glass.</p>
+
+<div class="rhead" style="border-top:0;margin-top:20px;padding-top:0"><h2>Round 7</h2><span class="tag new">Latest</span></div>
+<ul class="status">
+<li>✅ <b>Done:</b> reactions (stamped, no words), school page (no footer, school Top 50), profile of someone you haven't added (rough draft, polish in the app), Settings, podium (A and B both fine)</li>
+<li>🔄 <b>Redone below:</b> top of Social like Instagram Notes: each note is the song's cover with the friend's small picture on its corner, song and artist under it, no names, no giant covers</li>
+<li>🔄 <b>Redone below:</b> chats right under them, no unread dots</li>
+<li>🔄 <b>Redone below:</b> Inbox as a list of reactions, with the recap card on top</li>
+<li>⏳ <b>Still to pick:</b> recap reveal A or B (round 5, below)</li>
+<li>Building starts once Social and Inbox are approved and the reveal is picked.</li>
+</ul>
+<div class="order"><span>Library</span><b>→</b><span class="on">Social</span><b>→</b><span class="on">Inbox</span><b>→</b><span>Settings</span></div>
+<div class="row" id="r7"></div>
+<h2 style="margin-top:40px">Top artists podium</h2>
+<p class="note">Done: both are fine. The build uses A, the glass steps in the #1 artist's colour, to match the album-colour recap screens; B stays as the variant.</p>
+<div class="row" id="r7pod"></div>
+
+<div class="rhead"><h2>Round 6</h2><span class="tag">Previous</span></div>
+<iframe class="frame" src="round6.html" title="Round 6" loading="lazy"></iframe>
+
+<div class="rhead"><h2>Round 5</h2><span class="tag">Older</span></div>
+<iframe class="frame" src="round5.html" title="Round 5" loading="lazy"></iframe>
+
+<div class="rhead"><h2>Round 4</h2><span class="tag">Older</span></div>
+<iframe class="frame" src="round4.html" title="Round 4" loading="lazy"></iframe>
+</div>
+
+<script>
+{
+const P={maya:["Maya Chen","#5e7ce2"],jordan:["Jordan Reyes","#d9822b"],priya:["Priya Patel","#2e9e6b"],sam:["Sam Okafor","#8e5bd6"],leo:["Leo Martins","#c94f6d"],ava:["Ava Kim","#3a9bb5"],you:["Alex Rivera","#636366"],chappell:["Chappell Roan","#d8457a"],billie:["Billie Eilish","#2f6db5"],kendrick:["Kendrick Lamar","#a8382f"],sza:["SZA","#3a3f66"],sabrina:["Sabrina Carpenter","#b9824e"]};
+const S={
+birds:["Birds of a Feather","Billie Eilish","#1d4e89",[["#9cc3e6","50%",46,30,52,26],["#eaf3fb","50%",30,52,30,16]]],
+notlike:["Not Like Us","Kendrick Lamar","#ececec",[["#111","0",0,62,100,38],["#c0262d","50%",62,14,24,24]]],
+babe:["Good Luck, Babe!","Chappell Roan","#e86a92",[["#fff3d6","50%",28,22,56,56],["#b8325f","50%",44,38,24,24]]],
+saturn:["Saturn","SZA","#20223a",[["#d9a441","50%",30,30,40,40],["#d9a44166","50%",14,44,72,12]]],
+espresso:["Espresso","Sabrina Carpenter","#c58f5b",[["#3b2414","50%",26,34,48,48],["#f4e1c8","50%",40,26,20,10]]],
+sweet:["Too Sweet","Hozier","#4f7434",[["#e9e2c9","6px",22,22,56,56],["#4f7434","50%",36,36,28,28]]],
+hot:["HOT TO GO!","Chappell Roan","#c2272d",[["#ffd23f","50%",20,20,60,60]]],
+sos:["SOS Deluxe: Lana","SZA","#20223a",[["#d9a441","50%",24,24,52,52],["#20223a","50%",36,36,28,28],["#d9a44188","50%",6,46,88,8]]]};
+const first=k=>P[k][0].split(" ")[0];
+const av=(k,sz)=>`<div class="av rim" style="width:${sz}px;height:${sz}px;background:${P[k][1]};font-size:${Math.round(sz*.4)}px">${P[k][0][0]}</div>`;
+const art=(k,sz,r)=>{const s=S[k];return `<div class="art rim" style="width:${sz}px;height:${sz}px;background:${s[2]};border-radius:${r??(sz*.04+1).toFixed(1)}px">${s[3].map(([c,rad,x,y,w,h])=>`<i style="background:${c};border-radius:${rad};left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join("")}</div>`};
+const svg=(d,sz=22,fill)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const back=()=>`<div class="gb glass">${svg('<path d="M15 5l-7 7 7 7"/>',22)}</div>`;
+const sb=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`;
+const chrome=i=>`<div class="dots">${[0,1,2,3,4].map(k=>`<i class="${k===i?"a":""}"></i>`).join("")}</div><div class="tab glass"><span>Home</span><span>Stats</span><span class="a">Library</span><span>Search</span></div>`;
+const phone=(t,d,h)=>`<div class="cap"><h3>${t}</h3><p>${d}</p><div class="pw"><div class="ph">${h}</div></div></div>`;
+const put=(id,list)=>{document.getElementById(id).innerHTML=list.map(a=>phone(...a)).join("")};
+
+const noArt=(sz)=>`<div style="font:900 ${sz}px/1 -apple-system,system-ui;color:#fff;-webkit-text-stroke:${Math.max(2,sz/28)}px #fa2d48;letter-spacing:-.04em;transform:rotate(-8deg);text-shadow:0 4px 0 #fa2d48">NO</div>`;
+const stamp=(p,s,r,when)=>`<div class="tile"><div style="position:relative">${art(s,170)}<div style="position:absolute;inset:0;display:grid;place-items:center">${r==="NO"?noArt(78):`<span style="font-size:72px;filter:drop-shadow(0 6px 10px #0008)">${r}</span>`}</div><div class="face">${av(p,34)}</div></div><div class="t" style="margin-top:20px">${first(p)}</div><div class="s">on your ${S[s][0]} · ${when}</div></div>`;
+const thr=(p,pv,h,u)=>`<div class="thr${u?" u":""}">${av(p,52)}<div style="flex:1"><div class="nm">${P[p][0]}</div><div class="pv">${pv}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="sec" style="font-size:13px">${h}</span>${u?'<span class="dot"></span>':'<span style="height:10px"></span>'}</div></div>`;
+
+const chrome4=i=>`<div class="dots">${[0,1,2,3].map(k=>`<i class="${k===i?"a":""}"></i>`).join("")}</div><div class="tab glass"><span>Home</span><span>Stats</span><span class="a">Library</span><span>Search</span></div>`;
+const lc=(p,s,when,live)=>`<div class="lc"><div style="position:relative">${art(s,150)}${live?`<div class="eq glass"><b></b><b></b><b></b></div>`:""}<div class="face">${av(p,34)}</div></div><div class="t">${S[s][0]}</div><div class="s">${first(p)} · ${when}</div></div>`;
+const social=`${sb}<div class="nav"><span class="big">Social</span><div class="r">${av("you",40)}</div></div><div class="pull">Pull down to find friends or search chats</div>
+<div class="lab">Listening now</div><div class="live">${lc("maya","birds","now",1)}${lc("jordan","notlike","now",1)}${lc("sam","saturn","now",1)}</div>
+<div class="lab" style="padding-top:22px">Messages</div>
+${thr("priya","told you","now",1)}${thr("maya","the bridge on this one","2m",1)}${thr("leo","You: that chorus though","1h")}${thr("ava","see you Friday","3h")}${thr("sam","You: Saturn on repeat","Sun")}${chrome4(1)}`;
+const inbox=`${sb}<div class="nav"><span class="big">Inbox</span></div>
+<div style="margin:4px 20px 6px;border-radius:26px;background:#20223a;padding:16px;display:flex;gap:14px;align-items:center;position:relative;overflow:hidden"><div style="filter:blur(10px);opacity:.9">${art("sos",84,8)}</div><div><div style="font-size:13px;color:#d9a441;font-weight:600">Sunday</div><div style="font-size:22px;font-weight:800;letter-spacing:-.01em">Your week is ready</div><div style="font-size:13px;color:#c9cbe0">Tap to see your album of the week</div></div><span class="dot" style="position:absolute;right:14px;top:14px"></span></div>
+<div class="grid2" style="padding-top:18px">${stamp("jordan","notlike","NO","now")}${stamp("maya","birds","🧠⚡","1h")}${stamp("sam","saturn","🔥","3h")}${stamp("priya","babe","😭","Sun")}</div>${chrome4(2)}`;
+const artists=[["sza","SZA",38],["chappell","Chappell Roan",52],["kendrick","Kendrick Lamar",27]];
+const podA=`<div style="position:absolute;inset:0;background:#d8457a"></div>${sb}<div class="nav">${back()}<span class="r gb glass">${svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',20)}</span></div>
+<div style="position:relative;padding:8px 20px 0"><div style="font-size:15px;font-weight:700;color:#ffe3ee">Your week</div><div style="font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1">Top artists</div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:150px;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end">
+${artists.map(([k,n,c],i)=>{const top=i===1;const sz=top?118:84;return `<div class="rise" style="text-align:center;animation-delay:${[.2,0,.35][i]}s"><div style="width:${sz}px;margin:0 auto 10px">${av(k,sz)}</div><div class="b" style="font-size:${top?17:15}px;line-height:1.15">${n}</div><div style="font-size:13px;color:#ffe3ee;margin-bottom:10px">${c} tracks</div><div class="glass" style="height:${top?190:120}px;border-radius:18px 18px 6px 6px;display:grid;place-items:start center;padding-top:12px;font-size:${top?54:40}px;font-weight:900">${[2,1,3][i]}</div></div>`}).join("")}</div>
+<div style="position:absolute;left:20px;right:20px;bottom:40px"><div class="field glass">Share</div></div>`;
+const ring=["#c9ccd1","#e7b93b","#c27b43"];
+const podB=`<div style="position:absolute;inset:0;background:#120f16"></div>${sb}<div class="nav">${back()}<span class="r gb glass">${svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/>',20)}</span></div>
+<div style="position:relative;text-align:center;padding-top:10px"><div style="font-size:15px;font-weight:700;color:#e7b93b">Your week</div><div style="font-size:40px;font-weight:800;letter-spacing:-.03em">Top artists</div></div>
+<div style="position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;align-items:flex-start;gap:6px">
+${artists.map(([k,n,c],i)=>{const top=i===1;const sz=top?136:80;return `<div class="rise" style="text-align:center;width:${top?146:96}px;margin-top:${top?0:64}px;animation-delay:${[.2,0,.35][i]}s"><div style="position:relative;width:${sz}px;margin:0 auto"><div style="border-radius:50%;box-shadow:0 0 0 4px ${ring[i]},0 0 40px ${ring[i]}55">${av(k,sz)}</div><div class="pop" style="position:absolute;left:50%;bottom:-14px;margin-left:-17px;width:34px;height:34px;border-radius:50%;background:${ring[i]};color:#120f16;display:grid;place-items:center;font-weight:900;font-size:18px">${[2,1,3][i]}</div></div><div class="b" style="margin-top:24px;font-size:${top?19:15}px;line-height:1.15">${n}</div><div class="sec" style="font-size:13px;margin-top:2px">${c} tracks</div></div>`}).join("")}</div>
+<div style="position:absolute;left:20px;right:20px;top:600px;border-radius:22px" class="glass"><div style="padding:14px 16px;display:flex;gap:14px;align-items:center"><span style="font-size:40px">🦉</span><div><div class="b" style="font-size:19px">You're a Night Owl</div><div class="sec" style="font-size:13px">62% of your listening was after 11 PM</div></div></div></div>
+<div style="position:absolute;left:20px;right:20px;bottom:40px"><div class="field glass">Share</div></div>`;
+const note=(p,s)=>`<div class="nn"><div class="ntile">${art(s,84,12)}<div class="nav2">${av(p,32)}</div></div><div class="ns">${S[s][0]}</div><div class="na">${S[s][1]}</div></div>`;
+const chat=(p,pv,h)=>`<div class="thr">${av(p,52)}<div style="flex:1;min-width:0"><div class="nm">${P[p][0]}</div><div class="pv">${pv}</div></div><span class="sec" style="font-size:13px;align-self:flex-start;margin-top:6px">${h}</span></div>`;
+const social7=`${sb}<div class="nav"><span class="big">Social</span><div class="r">${av("you",40)}</div></div><div class="pull">Pull down to find friends or search chats</div>
+<div class="nrow">${note("maya","birds")}${note("jordan","notlike")}${note("sam","saturn")}${note("ava","sweet")}${note("priya","babe")}</div>
+<div style="height:8px"></div>${chat("priya","told you","now")}${chat("maya","the bridge on this one","2m")}${chat("leo","You: that chorus though","1h")}${chat("ava","see you Friday","3h")}${chat("sam","You: Saturn on repeat","Sun")}${chat("jordan","no skips on this album","Sat")}${chrome4(1)}`;
+const stampSm=(s,r)=>`<div style="position:relative;flex:none">${art(s,58,8)}<div style="position:absolute;inset:0;display:grid;place-items:center">${r==="NO"?noArt(26):`<span style="font-size:28px;filter:drop-shadow(0 2px 4px #0008)">${r}</span>`}</div></div>`;
+const irow=(p,s,r,h)=>`<div class="irow">${av(p,44)}<div class="tx"><div class="tt"><b>${first(p)}</b> reacted to your listen</div><div class="st">${S[s][0]} · ${h}</div></div>${stampSm(s,r)}</div>`;
+const inbox7=`${sb}<div class="nav"><span class="big">Inbox</span></div>
+<div style="margin:6px 20px 4px;border-radius:24px;background:#20223a;padding:14px;display:flex;gap:14px;align-items:center"><div style="filter:blur(8px);opacity:.9">${art("sos",64,8)}</div><div style="flex:1"><div style="font-size:13px;color:#d9a441;font-weight:600">Sunday · Nov 23–29</div><div style="font-size:19px;font-weight:800;letter-spacing:-.01em">Your week is ready</div><div style="font-size:13px;color:#c9cbe0">See your album of the week</div></div><span style="color:#c9cbe0">›</span></div>
+<div class="sech">Today</div>${irow("jordan","notlike","NO","now")}${irow("maya","birds","🧠⚡","1h")}${irow("sam","saturn","🔥","3h")}
+<div class="sech">This week</div>${irow("priya","babe","😭","Sun")}${irow("leo","espresso","💀","Sat")}${chrome4(2)}`;
+document.getElementById("r7").innerHTML=[["Social","Friends playing right now: each note is the song's cover with the friend's small picture on its corner, song and artist under it (swipe sideways for more). Tap one to react or reply. Your chats sit right under them.",social7],["Inbox","A list, newest first. The weekly recap is the one special card on top and opens the reveal. Each reaction is a row: who, the song, and the reaction stamped on its cover.",inbox7]].map(a=>phone(...a)).join("");
+document.getElementById("r7pod").innerHTML=[["A. Steps (using this)","Glass steps in the #1 artist's colour, #1 tallest in the middle.",podA],["B. Medals (variant)","Dark stage with gold, silver and bronze rings, and your sign underneath.",podB]].map(a=>phone(...a)).join("");
+document.querySelectorAll("iframe.frame").forEach(f=>f.addEventListener("load",()=>{try{const d=f.contentDocument;f.style.height=d.documentElement.scrollHeight+"px";new ResizeObserver(()=>{f.style.height=d.documentElement.scrollHeight+"px"}).observe(d.body)}catch(e){}}));
+}
+</script>

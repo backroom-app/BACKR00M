@@ -1,0 +1,9 @@
+test: scripts/tests/social-friends.test.sh
+time: 2026-12-07T04:30:27Z
+head: 172e42c127bd60c2d493d81c861dcf3a71b3c575
+exit: 1
+failure:
+FAIL: ghost until turned off is sent at sign-in
+FAIL: a timed ghost is sent with the end picked on the phone, not a new one
+2 failed
+FAIL: ghost mode picked while signed out is never sent after sign-in

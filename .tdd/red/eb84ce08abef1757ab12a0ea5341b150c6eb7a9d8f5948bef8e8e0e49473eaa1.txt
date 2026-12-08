@@ -1,0 +1,9 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T04:56:53Z
+head: 7ad4466ba1b29ed8f4601dbc1ec599f99290041b
+exit: 1
+failure:
+FAIL DatabaseStore.cacheLibraryArtwork starts every cover download at once
+FAIL DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes
+FAIL DatabaseStore.cacheLibraryArtwork starts every cover download at once
+FAIL a few Library covers download at a time, never all at once: got false, expected true

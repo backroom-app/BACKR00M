@@ -1,0 +1,12 @@
+test: scripts/tests/page-swipe.test.sh
+time: 2026-11-30T19:16:36Z
+head: 04e7dbceab7a51679a8e3eea77a768e923413cdd
+exit: 1
+failure:
+scripts/tests/page-swipe/main.swift:50:20: error: type 'PageSwipeStart' has no member 'innerScrollerTakes'
+48 | expect(takes(100, 900, row: false), 0, "an up-down swipe scrolls instead")
+49 | func scrollerTakes(_ vx: CGFloat, offset: CGFloat, content: CGFloat = 900, visible: CGFloat = 390) -> Int {
+50 |     PageSwipeStart.innerScrollerTakes(vx: vx, offset: offset, content: content, visible: visible) ? 1 : 0
+   |                    `- error: type 'PageSwipeStart' has no member 'innerScrollerTakes'
+51 | }
+52 | expect(scrollerTakes(-900, offset: 0), 1, "swiping left on the Social notes row scrolls the notes, not the page")

@@ -2,8 +2,23 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- HTTPS only: exempt from export-compliance paperwork. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- backroom://auth-callback: Supabase sign-in links land back in the app. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>backroom.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>backroom</string></array>
+		</dict>
+	</array>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Backroom listens to a song on your iPhone to find explicit words when you make a clean version. Nothing leaves your phone.</string>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>Music needs access to your Apple Music library so you can search, play, and manage your music.</string>
+	<string>BACKD00R needs access to your music library so you can search, play, and manage your music.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

@@ -1,0 +1,9 @@
+test: scripts/tests/see-through-one-path.test.sh
+time: 2026-11-30T15:29:14Z
+head: 37581ff3936f15b825351d6a6626fce50cf19b27
+exit: 1
+failure:
+good fixture flagged:
+scripts/tests/see-through-one-path.test.sh:4: no such file or directory: ./see-through-one-path.sh
+bad fixture passed: a hand-made see-through color got through
+scripts/tests/see-through-one-path.test.sh:7: no such file or directory: ./see-through-one-path.sh

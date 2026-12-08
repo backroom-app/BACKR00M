@@ -1,0 +1,16 @@
+test: scripts/tests/motion-cover.test.sh
+time: 2026-12-07T12:01:17Z
+head: 5bb7b2085e821dad6eeb17c1681c1eb95d78d546
+exit: 1
+failure:
+FAIL a motion cover is saved without making room for it in the motion cover budget first
+FAIL older motion covers are deleted to make room for a movie that is then refused for its pixel size or length
+FAIL the motion cover folder is trimmed to a limit other than ArtworkLimits.motionCacheBytes, or the trim deletes the cover on the lock screen
+FAIL making room for a new motion cover deletes the cover on the lock screen
+FAIL the motion cover trim does not know which covers the lock screen shows
+FAIL the motion cover trim is not told when the lock-screen or pinned cover changes
+FAIL the motion cover trim is not told when the lock-screen or pinned cover changes
+FAIL the pinned lock-screen motion cover is kept after its file is gone
+FAIL the motion cover on the lock screen is deleted to make room for a new one: got Optional(["old"]), expected Optional(["mid"])
+FAIL the motion cover on the lock screen is deleted before newer ones to make room: got Optional(["old", "mid"]), expected Optional(["mid", "new"])
+FAIL a movie that fits only by deleting the cover on the lock screen is saved: got Optional(["old", "mid", "new"]), expected nil

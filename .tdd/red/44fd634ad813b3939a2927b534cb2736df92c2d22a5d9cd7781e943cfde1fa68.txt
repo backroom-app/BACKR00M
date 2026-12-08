@@ -1,0 +1,6 @@
+test: scripts/tests/top-bar-one-button.test.sh
+time: 2026-11-30T19:13:44Z
+head: 1bce52451c171fada2ed81c7fec1ec6399f57f8d
+exit: 1
+failure:
+top bar buttons: a bare top-bar icon got through

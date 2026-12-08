@@ -1,0 +1,13 @@
+test: scripts/tests/supabase-rules.test.sh
+time: 2026-12-07T02:26:13Z
+head: bdd882ea02218538be8cb3a2c6038aa639033126
+exit: 1
+failure:
+pass create_tab.sql
+pass limits.sql
+pass payments.sql
+FAIL social_friends_listening.sql:
+psql:/home/user/BACKR00M/supabase/tests/social_friends_listening.sql:239: ERROR:  FAIL: the friend check can be called by name from the app
+CONTEXT:  PL/pgSQL function inline_code_block line 190 at RAISE
+pass social_messages.sql
+pass social_weekly_recap.sql

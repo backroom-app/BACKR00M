@@ -1,0 +1,6 @@
+test: scripts/tests/lead-credit.test.sh
+time: 2026-11-29T05:24:37Z
+head: 2ec8458194b872537bd8509b78afdabcc85e652e
+exit: 1
+failure:
+FAIL a guest joined with & keeps the album credit to the lead artist once: got nil, expected Kanye West

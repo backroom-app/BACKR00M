@@ -1,36 +1,13 @@
 import Foundation
 
-/// Reads TTML lyric files — the word-level format Apple Music uses and the
-/// community TTML toolchain produces (Unison serves them verbatim).
-///
-/// The shape that matters is small and regular:
-///
-/// ```xml
-/// <p begin="0:02.705" end="0:03.322">
-///   <span begin="0:02.705" end="0:02.865">What</span>
-///   <span begin="0:02.865" end="0:03.027">up,</span>
-/// </p>
-/// ```
-///
-/// A paragraph per line, a span per token (sometimes a syllable, not a whole
-/// word), times as `HH:MM:SS.mmm` or plain seconds. Everything else in the
-/// document — metadata, styling, speaker agents — is ignored.
-///
-/// Whitespace *between* spans is folded onto the preceding token so that
-/// concatenating a line's words reproduces the line, spacing and all.
 enum TTMLParser {
     static func parse(_ text: String) -> Lyrics? {
-        guard let data = text.data(using: .utf8) else { return nil }
         let delegate = Delegate()
-        let parser = XMLParser(data: data)
+        let parser = XMLParser(data: Data(text.utf8))
         parser.delegate = delegate
-        parser.shouldProcessNamespaces = false
         guard parser.parse() else { return nil }
 
         let lines = delegate.lines.compactMap { builder -> LyricLine? in
-            // Characters captured while a span was open never reached the
-            // line-level buffer, so when there are tokens they are the source
-            // of truth.
             let content = (builder.words.isEmpty
                            ? builder.text
                            : builder.words.map(\.text).joined())
@@ -48,16 +25,12 @@ enum TTMLParser {
         return Lyrics(lines: lines)
     }
 
-    // MARK: - Accumulators
-
     private struct WordBuilder {
         let start: TimeInterval
         let end: TimeInterval
         var text: String
     }
 
-    /// Mutable while parsing, converted to the immutable model once the
-    /// paragraph closes — which lets `LyricLine` keep its `let`s.
     private struct LineBuilder {
         var begin: TimeInterval?
         var text = ""
@@ -68,6 +41,7 @@ enum TTMLParser {
         var lines: [LineBuilder] = []
         private var line: LineBuilder?
         private var word: WordBuilder?
+        private var skipping: [Bool] = []
 
         func parser(_ parser: XMLParser,
                     didStartElement elementName: String,
@@ -77,34 +51,35 @@ enum TTMLParser {
             switch elementName {
             case "p":
                 line = LineBuilder(begin: time(attributeDict["begin"]))
-            case "span" where line != nil && word == nil:
-                // A span without its own timing is decoration, not a token; its
-                // characters still land in the line text below. The `word == nil`
-                // guard keeps a nested span — background-vocal markup wraps its
-                // own span in a role-only span — from clobbering the token it
-                // sits inside.
-                if let begin = time(attributeDict["begin"]) {
+                skipping = []
+            case "span" where line != nil:
+                let role = attributeDict["ttm:role"]
+                skipping.append(role == "x-translation" || role == "x-roman")
+                if word == nil, !skipping.contains(true), let begin = time(attributeDict["begin"]) {
                     word = WordBuilder(start: begin,
                                        end: time(attributeDict["end"]) ?? begin,
                                        text: "")
                 }
-            case "br":
-                line?.text += "\n"
+            case "br" where !skipping.contains(true):
+                if word != nil {
+                    word?.text += "\n"
+                } else if let last = line?.words.indices.last {
+                    line?.words[last].text += "\n"
+                } else {
+                    line?.text += "\n"
+                }
             default:
                 break
             }
         }
 
         func parser(_ parser: XMLParser, foundCharacters string: String) {
+            guard !skipping.contains(true) else { return }
             if word != nil {
                 word?.text += string
             } else if line != nil {
-                // Whitespace sitting between two spans belongs to the token
-                // before it, so joining the words rebuilds the line with its
-                // original spacing intact.
-                if var last = line?.words.popLast() {
-                    last.text += string
-                    line?.words.append(last)
+                if let last = line?.words.indices.last {
+                    line?.words[last].text += string
                 } else {
                     line?.text += string
                 }
@@ -117,7 +92,8 @@ enum TTMLParser {
                     qualifiedName qName: String?) {
             switch elementName {
             case "span":
-                guard let finished = word else { break }
+                let skipped = skipping.popLast() ?? false
+                guard !skipped, let finished = word else { break }
                 word = nil
                 line?.words.append(finished)
             case "p":
@@ -129,8 +105,14 @@ enum TTMLParser {
             }
         }
 
-        /// `HH:MM:SS.mmm`, `MM:SS.mmm`, plain seconds, or a `ms`/`s` suffix.
+        private static let longestSong: TimeInterval = 24 * 60 * 60
+
         private func time(_ raw: String?) -> TimeInterval? {
+            guard let value = clockSeconds(raw), (0..<Self.longestSong).contains(value) else { return nil }
+            return value
+        }
+
+        private func clockSeconds(_ raw: String?) -> TimeInterval? {
             guard let raw else { return nil }
             let trimmed = raw.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty else { return nil }
@@ -143,22 +125,9 @@ enum TTMLParser {
             }
 
             let parts = trimmed.split(separator: ":")
-            switch parts.count {
-            case 1:
-                return Double(parts[0])
-            case 2:
-                guard let minutes = Double(parts[0]), let seconds = Double(parts[1]) else {
-                    return nil
-                }
-                return minutes * 60 + seconds
-            case 3:
-                guard let hours = Double(parts[0]),
-                      let minutes = Double(parts[1]),
-                      let seconds = Double(parts[2]) else { return nil }
-                return hours * 3600 + minutes * 60 + seconds
-            default:
-                return nil
-            }
+            let values = parts.compactMap { Double($0) }
+            guard (1...3).contains(parts.count), values.count == parts.count else { return nil }
+            return values.reduce(0) { $0 * 60 + $1 }
         }
     }
 }

@@ -1,0 +1,9 @@
+test: scripts/tests/no-public-personal-log.test.sh
+time: 2026-12-07T03:12:18Z
+head: 6270d69320db237573195a6e2406fbe2a1def9be
+exit: 1
+failure:
+the lint rule missed DescribedError.swift
+the lint rule missed PublicAddress.swift
+the lint rule missed PublicFormat.swift
+the lint rule missed PublicTitle.swift

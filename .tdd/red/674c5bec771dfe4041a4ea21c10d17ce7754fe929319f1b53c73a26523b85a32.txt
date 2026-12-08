@@ -1,0 +1,11 @@
+test: scripts/tests/sound-match-limits.test.sh
+time: 2026-12-07T11:35:38Z
+head: 639a2bdf8da1fb03f07e5610b1116932d5118d30
+exit: 1
+failure:
+FAIL SameRecording decodes two songs whose lengths are too far apart to ever match
+FAIL sound verdicts expire after 30 days, so the whole duplicate set is decoded again every month
+FAIL the sound match limits test does not build:
+scripts/tests/sound-match-limits/main.swift:35:25: error: type 'SoundMatchLimits' has no member 'lengthsTooFarApart'
+   |                         `- error: type 'SoundMatchLimits' has no member 'lengthsTooFarApart'
+scripts/tests/sound-match-limits/main.swift:36:25: error: type 'SoundMatchLimits' has no member 'lengthsTooFarApart'

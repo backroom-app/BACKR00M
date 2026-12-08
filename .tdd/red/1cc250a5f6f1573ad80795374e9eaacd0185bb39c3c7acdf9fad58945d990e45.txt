@@ -1,0 +1,20 @@
+test: scripts/tests/duplicate-library.test.sh
+time: 2026-11-29T07:08:10Z
+head: 45ca63b756d16fdd70e46ba57ef9572d6cbb3a3f
+exit: 1
+failure:
+ok: a check started at launch finds duplicates once the library has loaded
+ok: an older check finishing keeps the page looking while the newer one runs
+ok: the page stops looking when the newest check finishes
+ok: the sample switch shows sample songs
+ok: opening the Duplicates page does not pop the launch sheet over it
+ok: archiving one copy in Review keeps the launch sheet open
+ok: Keep Best closes the launch sheet
+ok: the launch check pops the sheet
+ok: Keep Best leaves a copy swiped to keep, also after the page checks again
+ok: after the sample switch is off, Keep Best archives real copies
+ok: the extra copy is listed before it is swiped to keep
+FAIL: a song with every extra copy kept is no longer listed
+FAIL: a song swiped to keep stays kept after the app is installed and opened again
+FAIL: the launch sheet stays away when every extra copy was kept
+FAIL: Keep Best never removes a kept song after reopening

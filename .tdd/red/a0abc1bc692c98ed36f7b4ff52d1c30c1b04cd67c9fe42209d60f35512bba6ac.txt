@@ -1,0 +1,45 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T04:22:24Z
+head: 172e42c127bd60c2d493d81c861dcf3a71b3c575
+exit: 1
+failure:
+FAIL ImageStore.decode does not refuse a picture over the pixel ceiling
+FAIL ImageStore.decode falls back to a full-size decode before checking the picture's size
+FAIL ImageStore.decodeFile does not refuse a picture over the pixel ceiling
+FAIL ImageStore does not check a picture's size against ArtworkLimits
+FAIL ArtworkDownload fetches addresses that are not http or https
+FAIL ArtworkDownload does not stream the answer
+FAIL ArtworkDownload reads error pages
+FAIL ArtworkDownload reads past the byte limit
+FAIL ArtworkDownload keeps downloading an answer it dropped
+FAIL a 3000x3000 cover of about 16 MB still downloads: got false, expected true
+FAIL a 16384x16384 picture (1 GB once decoded) is refused: got true, expected false
+FAIL a 64-megapixel picture is refused: got true, expected false
+FAIL a picture wider than 12000 is refused: got true, expected false
+FAIL a picture taller than 12000 is refused: got true, expected false
+FAIL a picture with no width is refused: got true, expected false
+FAIL a picture with a negative height is refused: got true, expected false
+FAIL a picture whose width can't be read is refused: got true, expected false
+FAIL a picture whose height can't be read is refused: got true, expected false
+FAIL a picture with absurd sides is refused: got true, expected false
+FAIL the lock-screen cover fills the 1170x1560 lyric frame: got false, expected true
+FAIL a cached cover wider than the lock screen is made again: got true, expected false
+FAIL a full-size cached cover from an older build is made again: got true, expected false
+FAIL an empty cached cover is made again: got true, expected false
+FAIL a cached cover that is not a picture is made again: got true, expected false
+FAIL a 199 answer is refused: got true, expected false
+FAIL a 304 answer is refused: got true, expected false
+FAIL a 404 page is refused: got true, expected false
+FAIL a 500 page is refused: got true, expected false
+FAIL an answer that is not HTTP is refused: got true, expected false
+FAIL an answer longer than the limit is refused before reading: got true, expected false
+FAIL a file address is not fetched: got true, expected false
+FAIL a data address is not fetched: got true, expected false
+FAIL an ftp address is not fetched: got true, expected false
+FAIL an address with no host is not fetched: got true, expected false
+FAIL no address is not fetched: got true, expected false
+FAIL an answer one byte over the limit is dropped: got false, expected true
+FAIL an answer far over the limit is dropped: got false, expected true
+FAIL an answer far over the limit stops being read just past the limit: got false, expected true
+FAIL an answer announcing more than the limit is dropped: got false, expected true
+FAIL an answer announcing more than the limit is not read at all: got 1000000, expected 0

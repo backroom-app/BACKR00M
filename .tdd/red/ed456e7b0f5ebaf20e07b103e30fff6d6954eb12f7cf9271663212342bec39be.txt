@@ -1,0 +1,11 @@
+test: scripts/tests/apple-music-link.test.sh
+time: 2026-12-07T02:01:50Z
+head: f75b84aef77f2a43efe15f07a5de36833456bc18
+exit: 1
+failure:
+ok: only https music.apple.com pages open as Apple Music links
+FAIL page cards keep links that only start with music.apple.com
+FAIL a link opens an address that isn't checked to be music.apple.com: AppleMusicReplica/Views/Search/SearchView.swift:1144
+FAIL a link opens an address that isn't checked to be music.apple.com: AppleMusicReplica/Views/Artist/OnlineArtistView.swift:311
+AppleMusicReplica/Views/Artist/OnlineArtistView.swift:540
+FAIL a link opens an address that isn't checked to be music.apple.com: AppleMusicReplica/Views/Artist/AppleSeeAllViews.swift:205

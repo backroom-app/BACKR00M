@@ -1,0 +1,15 @@
+test: scripts/tests/create-own-session.test.sh
+time: 2026-12-07T03:09:42Z
+head: 25d2188dfd993ff3c7d261b42a3592f1826ef560
+exit: 1
+failure:
+FAIL Create requests use a shared, cached session:
+Create and Social requests go through CreateService's own session (no URL cache, no cookies), never the shared one:
+AppleMusicReplica/Backend/Create/CreateService.swift:529:        let (_, response) = try await URLSession.shared.upload(for: put, fromFile: url)
+AppleMusicReplica/Backend/Create/CreateService.swift:574:        defer { URLCache.shared.removeCachedResponse(for: req) }
+AppleMusicReplica/Backend/Create/CreateService.swift:575:        return try await URLSession.shared.data(for: req)
+CreateService's own session must set URLSessionConfiguration.ephemeral
+CreateService's own session must set urlCache = nil
+CreateService's own session must set httpCookieStorage = nil
+CreateService's own session must set httpShouldSetCookies = false
+CreateService's own session must set requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData

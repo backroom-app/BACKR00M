@@ -1,0 +1,14 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T04:54:00Z
+head: b54466159473a6128b5ae37f28ffa51bf5e04c31
+exit: 1
+failure:
+FAIL ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork, or can't tell why a download failed
+FAIL ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)
+FAIL ArtworkDownload.data and ArtworkDownload.outcome download in two different ways
+FAIL a 503 answer is a failure worth another try: got refused, expected failed
+FAIL a 500 answer is tried again: got false, expected true
+FAIL a 599 answer is tried again: got false, expected true
+FAIL a 503 answer stays worth another try after the cancel: got false, expected true
+FAIL an answer cut off by a network error is a failure worth another try: got refused, expected failed
+FAIL a network error before any answer is a failure worth another try: got refused, expected failed

@@ -1,0 +1,12 @@
+test: scripts/tests/track-downloader-size.test.sh
+time: 2026-12-07T02:10:06Z
+head: 0fb1cc40050857837a84cc2cf2419997e5d44ea3
+exit: 1
+failure:
+scripts/tests/track-downloader-size/main.swift:17:80: error: extra argument 'maxBytes' in call
+15 |         do {
+16 |             _ = try await TrackDownloader.download(from: URL(string: "\(server)/\(name)")!, to: destination,
+17 |                                                    session: session, maxBytes: 1000)
+   |                                                                                `- error: extra argument 'maxBytes' in call
+18 |         } catch {
+19 |             thrown = error

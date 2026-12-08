@@ -1,0 +1,13 @@
+test: scripts/tests/apple-store-lookup.test.sh
+time: 2026-11-30T13:11:36Z
+head: 421f3121549a24aec9210791129b9aa0bfe324b2
+exit: 1
+failure:
+AppleMusicReplica/Backend/Support/Work.swift:9:17: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+  7 |     final class Lane: Sendable {
+  8 |         let queue: DispatchQueue
+  9 |         private nonisolated(unsafe) let key = DispatchSpecificKey<Void>()
+    |                 `- warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type 'DispatchSpecificKey<Void>', consider removing it
+ 10 | 
+ 11 |         init(_ label: String) {
+FAIL a song whose shared lookup failed is asked again, not saved as missing

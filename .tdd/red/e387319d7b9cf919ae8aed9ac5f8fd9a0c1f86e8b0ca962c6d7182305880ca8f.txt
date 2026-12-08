@@ -1,0 +1,8 @@
+test: scripts/tests/create-song-length.test.sh
+time: 2026-12-07T02:52:20Z
+head: 113270a9308e14a4a08dfaa5d2b1c0726fab8870
+exit: 1
+failure:
+FAIL a Create track's saved length reaches the app without SongLength.usable
+FAIL a Create track's saved length is read without SongLength.usable:
+AppleMusicReplica/Backend/Create/CreateService.swift:559:                  duration: track.duration_s, artworkURL: nil,

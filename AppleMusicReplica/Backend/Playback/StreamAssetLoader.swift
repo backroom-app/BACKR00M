@@ -3,12 +3,6 @@ import Foundation
 import os
 import UniformTypeIdentifiers
 
-/// Deals with what YouTube's CDN will actually serve — and serves AVFoundation
-/// the bytes when it will not serve them to *it*.
-///
-/// Three measured facts drive this file. They were measured against live URLs,
-/// not inferred:
-///
 /// 1. `googlevideo` answers **403 to any request without a `Range` header**.
 ///    AVFoundation's media loader issues its own probe requests before it will
 ///    play a resource, so an item built straight from such a URL never becomes
@@ -24,52 +18,23 @@ import UniformTypeIdentifiers
 ///    answers `206`, every range past it `403`, on a fresh URL and however the
 ///    requests are ordered. `servesWholeFile(_:)` detects that, so the caller
 ///    can swap in a URL that is not capped instead of playing half a song.
-///
-/// `URLSession` is served normally when it asks for a closed byte range, so the
-/// fix for (1) is to keep AVFoundation out of the fetch: it is handed a
-/// private-scheme URL, and every byte it asks for is fetched here and handed
-/// back as it arrives. Playback stays streaming — the first chunks play while
-/// the rest downloads — and seeking keeps working, because each AVFoundation
-/// byte request becomes a sequence of ranged upstream requests.
-///
-/// Only range-gated hosts are wrapped. Local files, Audius' whole-song streams
-/// and the artist-grid links (R2/pillows) answer plain requests and play
-/// natively, so they are passed through untouched.
-final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
+final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable {
     static let shared = StreamAssetLoader()
 
-    /// The queue AVFoundation runs the delegate on. The streaming tasks take
-    /// `lock` before touching shared state.
-    static let queue = DispatchQueue(label: "app.amr.stream-asset-loader")
+    private static let lane = Work.Lane("app.amr.stream-asset-loader")
+    static var queue: DispatchQueue { lane.queue }
 
-    /// Scheme of the URLs this loader answers for.
     private static let scheme = "amrstream"
 
-    /// Hosts whose media URLs are gated (see the type comment). Matched on the
-    /// host's suffix so the CDN's rotating `rr1---sn-…` shards are all covered.
     private static let gatedHostSuffixes = ["googlevideo.com"]
 
-    /// Bytes fetched per upstream request. Closed ranges only (fact 2), and
-    /// comfortably under the cap in fact 3 so a request never trips it.
-    private static let chunkSize: Int64 = 512 * 1024
+    private static let cdnPrefixCap: Int64 = 1024 * 1024
 
-    /// What fact 3 caps a URL at. A resource no longer than this cannot need
-    /// anything past the cap, so it is trusted without a second request.
-    private static let cappedLength: Int64 = 1024 * 1024
-
-    /// Used when the CDN does not name a type. Every observed module stream is
-    /// AAC in an MP4 container (`itag=140`).
     private static let fallbackContentType = "public.mpeg-4-audio"
 
-    /// How many totals to remember (fact 3's probe asks twice; knowing the
-    /// length up front turns the second ask into the only one). Bounded, FIFO.
     private static let lengthCacheLimit = 64
 
-    // MARK: - URL mapping
 
-    /// The URL to hand AVPlayer for `remote`, or `nil` when `remote` plays
-    /// natively and should be passed through unchanged.
-    ///
     /// The URL travels as an opaque base64 token rather than being rebuilt
     /// through `URLComponents`: the CDN's signature covers the raw query
     /// string, and re-encoding it (`%2C` → `,` and back) invalidates that
@@ -77,13 +42,11 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     /// here. The original string is therefore carried verbatim and decoded
     /// byte for byte on the way back.
     static func localURL(for remote: URL) -> URL? {
-        guard isGated(remote),
-              let token = token(from: Data(remote.absoluteString.utf8)) else { return nil }
+        guard isGated(remote) else { return nil }
+        let token = base64URLToken(Data(remote.absoluteString.utf8))
         return URL(string: "\(scheme)://stream/\(token)")
     }
 
-    /// The upstream URL behind a private-scheme URL, or `nil` if `local` is not
-    /// one of ours.
     static func remoteURL(for local: URL) -> URL? {
         guard local.scheme == scheme,
               let data = Data(base64URL: local.lastPathComponent),
@@ -92,70 +55,59 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     }
 
     private static func isGated(_ url: URL) -> Bool {
-        guard let host = url.host?.lowercased() else { return false }
-        return gatedHostSuffixes.contains { host.hasSuffix($0) }
+        gatedHostSuffixes.contains { AddressCheck.isWithin(url.host, $0) }
     }
 
-    private static func token(from data: Data) -> String? {
+    private static func base64URLToken(_ data: Data) -> String {
         data.base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
     }
 
-    // MARK: - Will the CDN serve the whole thing?
 
-    /// Whether `url` hands out its **entire** length to ranged requests.
-    ///
-    /// Only the last byte answers that question: a URL capped to its first MiB
-    /// serves every range inside that MiB and 403s everything past it, so
-    /// asking for the final byte is the one request a capped URL cannot
-    /// satisfy. Resources at or under the cap are returned as playable without
-    /// the second request.
     static func servesWholeFile(_ url: URL) async -> Bool {
         guard let total = await length(of: url) else { return false }
-        guard total > cappedLength else { return true }
-        var request = URLRequest(url: url)
-        request.setValue("bytes=\(total - 1)-\(total - 1)", forHTTPHeaderField: "Range")
+        guard total > cdnPrefixCap else { return true }
+        var request = URLRequest(url: url, bytes: (total - 1)...(total - 1))
         request.timeoutInterval = 20
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse else { return false }
         let playable = http.statusCode == 206
         if !playable {
-            os_log(.info, "[Stream] CDN capped %{public}@ at its first MiB (last byte → %d)",
+            os_log(.info, "[Stream] CDN capped %{private}@ at its first MiB (last byte → %d)",
                    url.host ?? "-", http.statusCode)
         }
         return playable
     }
 
-    /// Total size of a remote resource, from a one-byte probe.
     private static func length(of url: URL) async -> Int64? {
         if let cached = shared.cachedLength(url) { return cached }
-        var request = URLRequest(url: url)
-        request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+        var request = URLRequest(url: url, bytes: 0...0)
         request.timeoutInterval = 20
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse,
               let total = totalLength(of: http), total > 0 else { return nil }
-        shared.remember(total, for: url)
+        let type = http.statusCode == 206 ? contentType(fromHeader: http.value(forHTTPHeaderField: "Content-Type")) : nil
+        shared.remember(total, type: type, for: url)
         return total
     }
 
-    // MARK: - State
 
-    private let lock = NSLock()
-    /// In-flight byte requests, by the loading request AVFoundation handed us.
-    private var feeds: [ObjectIdentifier: Feed] = [:]
-    /// Loading requests AVFoundation cancelled while their content info was
-    /// still being probed, so the probe drops the request instead of finishing
-    /// it late.
-    private var cancelled: Set<ObjectIdentifier> = []
-    /// Resource lengths learned so far, oldest first.
-    private var lengths: [String: Int64] = [:]
-    private var lengthOrder: [String] = []
+    private struct Head {
+        let total: Int64
+        let contentType: String?
+    }
 
-    /// Fetches the byte ranges.
-    private lazy var session: URLSession = {
+    private struct State {
+        var feeds: [ObjectIdentifier: Feed] = [:]
+        var pendingInfo: Set<ObjectIdentifier> = []
+        var lengths: [String: Head] = [:]
+        var lengthOrder: [String] = []
+    }
+    private let state = Locked(State())
+
+    private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 3600
@@ -165,38 +117,33 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
 
     private override init() { super.init() }
 
+    private func cachedHead(_ url: URL) -> Head? {
+        state.withLock { $0.lengths[url.absoluteString] }
+    }
+
     private func cachedLength(_ url: URL) -> Int64? {
-        lock.lock()
-        defer { lock.unlock() }
-        return lengths[url.absoluteString]
+        cachedHead(url)?.total
     }
 
-    private func remember(_ total: Int64, for url: URL) {
-        lock.lock()
+    private func remember(_ total: Int64, type: String? = nil, for url: URL) {
         let key = url.absoluteString
-        if lengths.index(forKey: key) == nil { lengthOrder.append(key) }
-        lengths[key] = total
-        while lengthOrder.count > Self.lengthCacheLimit {
-            lengths.removeValue(forKey: lengthOrder.removeFirst())
+        state.withLock { state in
+            if state.lengths.index(forKey: key) == nil { state.lengthOrder.append(key) }
+            state.lengths[key] = Head(total: total, contentType: type ?? state.lengths[key]?.contentType)
+            while state.lengthOrder.count > Self.lengthCacheLimit {
+                state.lengths.removeValue(forKey: state.lengthOrder.removeFirst())
+            }
         }
-        lock.unlock()
     }
 
-    // MARK: - One AVFoundation byte request
 
-    /// A single `AVAssetResourceLoadingDataRequest` in flight: where the stream
-    /// has reached, and how much AVFoundation still wants.
     private final class Feed {
         let loadingRequest: AVAssetResourceLoadingRequest
         let dataRequest: AVAssetResourceLoadingDataRequest
-        /// Upstream byte offset this request starts at.
         let offset: Int64
-        /// Bytes to deliver before finishing (`Int.max` for to-end requests).
         let limit: Int
-        /// Resource length, once known — it bounds the walk.
         var total: Int64?
         var delivered = 0
-        /// Set by `didCancel` under the loader's lock.
         var cancelled = false
 
         init(loadingRequest: AVAssetResourceLoadingRequest,
@@ -225,7 +172,6 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
         }
     }
 
-    // MARK: - AVAssetResourceLoaderDelegate
 
     func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
                         shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
@@ -235,6 +181,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
 
         if let info = loadingRequest.contentInformationRequest {
             let box = ContentInfoRequest(request: loadingRequest, info: info)
+            state.withLock { _ = $0.pendingInfo.insert(key) }
             Task { await fill(box, from: remote, key: key) }
             return true
         }
@@ -246,9 +193,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
 
         let feed = Feed(loadingRequest: loadingRequest, dataRequest: dataRequest)
         feed.total = cachedLength(remote)
-        lock.lock()
-        feeds[key] = feed
-        lock.unlock()
+        state.withLock { $0.feeds[key] = feed }
         Task { await stream(feed, from: remote) }
         return true
     }
@@ -256,52 +201,54 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
                         didCancel loadingRequest: AVAssetResourceLoadingRequest) {
         let key = ObjectIdentifier(loadingRequest)
-        lock.lock()
-        cancelled.insert(key)
-        let feed = feeds.removeValue(forKey: key)
-        feed?.cancelled = true
-        lock.unlock()
+        state.withLock { state in
+            state.pendingInfo.remove(key)
+            let feed = state.feeds.removeValue(forKey: key)
+            feed?.cancelled = true
+        }
     }
 
-    // MARK: - Content information
 
-    /// Answer AVFoundation's "what is this, and how big" question.
     private func fill(_ box: ContentInfoRequest,
                       from remote: URL,
                       key: ObjectIdentifier) async {
         let info = box.info
         let request = box.request
+        if let known = cachedHead(remote), let type = known.contentType {
+            info.contentType = type
+            info.contentLength = known.total
+            info.isByteRangeAccessSupported = true
+            finish(request, key: key)
+            return
+        }
         do {
-            var head = URLRequest(url: remote)
-            head.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+            var head = URLRequest(url: remote, bytes: 0...0)
             head.timeoutInterval = 20
             let (_, response) = try await session.data(for: head)
             guard let http = response as? HTTPURLResponse,
                   (200..<300).contains(http.statusCode) else {
                 throw URLError(.badServerResponse)
             }
-            info.contentType = Self.contentType(fromHeader: http.value(forHTTPHeaderField: "Content-Type"))
+            let type = Self.contentType(fromHeader: http.value(forHTTPHeaderField: "Content-Type"))
+            info.contentType = type
             if let total = Self.totalLength(of: http), total > 0 {
                 info.contentLength = total
-                remember(total, for: remote)
+                remember(total, type: http.statusCode == 206 ? type : nil, for: remote)
             }
             info.isByteRangeAccessSupported = http.statusCode == 206
             finish(request, key: key)
         } catch {
-            os_log(.error, "[Stream] content info failed: %{public}@",
-                   error.localizedDescription)
+            os_log(.error, "[Stream] content info failed: %{public}@ %{private}@",
+                   SafeLog.error(error), error.localizedDescription)
             finish(request, key: key, error: error)
         }
     }
 
-    /// Finish a content-info request unless AVFoundation already cancelled it.
     private func finish(_ request: AVAssetResourceLoadingRequest,
                         key: ObjectIdentifier,
                         error: Error? = nil) {
-        lock.lock()
-        let wasCancelled = cancelled.remove(key) != nil
-        lock.unlock()
-        guard !wasCancelled else { return }
+        let stillPending = state.withLock { $0.pendingInfo.remove(key) != nil }
+        guard stillPending else { return }
         if let error {
             request.finishLoading(with: error)
         } else {
@@ -313,8 +260,6 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
         guard let header, let mime = header.split(separator: ";").first else {
             return fallbackContentType
         }
-        // `UTType` knows the common ones (audio/mp4 → public.mpeg-4-audio,
-        // video/mp4 → public.mpeg-4, audio/mpeg → public.mp3).
         let bare = mime.trimmingCharacters(in: .whitespaces).lowercased()
         return UTType(mimeType: bare)?.identifier ?? fallbackContentType
     }
@@ -331,23 +276,14 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
         return expected > 0 ? expected : nil
     }
 
-    // MARK: - Byte delivery
 
-    /// Walk the byte range AVFoundation asked for, in closed chunks, handing
-    /// each one over as it lands.
-    ///
-    /// Two rules from the top of this file are enforced here: every upstream
-    /// request carries a **closed** range (an open-ended one is 403'd — fact
-    /// 2), and the walk is chunked rather than sent as one huge range (which
-    /// would trip the cap in fact 3 on capped URLs and waste a full-file
-    /// download on the rest).
     private func stream(_ feed: Feed, from remote: URL) async {
         var cursor = feed.offset
         while feed.delivered < feed.limit, !isCancelled(feed) {
-            var end = cursor + Self.chunkSize - 1
+            if let total = feed.total, cursor >= total { break }
+            var end = cursor + URLRequest.rangePiece - 1
             if let total = feed.total, total > cursor { end = min(end, total - 1) }
-            var request = URLRequest(url: remote)
-            request.setValue("bytes=\(cursor)-\(end)", forHTTPHeaderField: "Range")
+            var request = URLRequest(url: remote, bytes: cursor...end)
             request.timeoutInterval = 30
 
             do {
@@ -386,33 +322,30 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, @uncheck
     /// constantly while seeking, and a late `finishLoading` on a cancelled
     /// request is not free).
     private func finish(_ feed: Feed) {
-        lock.lock()
-        feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
-        let wasCancelled = feed.cancelled
-        lock.unlock()
+        let wasCancelled = state.withLock { state in
+            state.feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
+            return feed.cancelled
+        }
         guard !wasCancelled else { return }
         feed.loadingRequest.finishLoading()
     }
 
     private func fail(_ feed: Feed, error: Error) {
-        os_log(.error, "[Stream] byte fetch failed: %{public}@", error.localizedDescription)
-        lock.lock()
-        feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
-        let wasCancelled = feed.cancelled
-        lock.unlock()
+        os_log(.error, "[Stream] byte fetch failed: %{public}@ %{private}@", SafeLog.error(error), error.localizedDescription)
+        let wasCancelled = state.withLock { state in
+            state.feeds.removeValue(forKey: ObjectIdentifier(feed.loadingRequest))
+            return feed.cancelled
+        }
         guard !wasCancelled else { return }
         feed.loadingRequest.finishLoading(with: error)
     }
 
     private func isCancelled(_ feed: Feed) -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return feed.cancelled
+        state.withLock { _ in feed.cancelled }
     }
 }
 
 private extension Data {
-    /// Decode a base64url token (no padding, `-`/`_` alphabet).
     init?(base64URL token: String) {
         var padded = token
             .replacingOccurrences(of: "-", with: "+")

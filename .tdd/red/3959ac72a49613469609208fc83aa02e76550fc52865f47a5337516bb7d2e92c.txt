@@ -1,0 +1,6 @@
+test: scripts/tests/one-work.test.sh
+time: 2026-11-26T06:23:28Z
+head: d01cbc9cde17fa84dbc854229241d49cd7964072
+exit: 1
+failure:
+one-work guard missed: let probeLock = OSAllocatedUnfairLock()

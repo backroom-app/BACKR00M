@@ -1,0 +1,9 @@
+test: scripts/tests/mcui-port-guards.test.sh
+time: 2026-12-06T22:41:00Z
+head: 8f776407debc060ed540513b89acdb042a3028d4
+exit: 1
+failure:
+mcui-no-raw-memory.sh missed: let p = UnsafeRawPointer(x)
+mcui-address-comments.sh missed: foo() // a note
+mcui-address-comments.sh missed: // a note
+mcui-unread-stops.sh missed: func unread_0x10() -> Int { 0 }

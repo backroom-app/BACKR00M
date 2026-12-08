@@ -1,0 +1,262 @@
+import CryptoKit
+import Foundation
+
+protocol StoreKey: Hashable, Sendable {
+    var fileName: String { get }
+}
+
+extension String: StoreKey {
+    var fileName: String { SHA256.hash(data: Data(utf8)).hex }
+}
+
+struct StorePolicy<Value>: Sendable {
+    var name: String
+    var version: Int
+    var memoryLimit: Int
+    var isFresh: @Sendable (Value, TimeInterval) -> Bool
+    var shouldSave: @Sendable (Value) -> Bool = { _ in true }
+    var discardAfter: TimeInterval = 30 * 24 * 60 * 60
+    var persistence: StorePersistence = .disk
+}
+
+enum StoreOrigin: Sendable, Equatable {
+    case memory
+    case disk
+    case loaded
+}
+
+enum StorePersistence: Sendable {
+    case disk
+    case memory
+}
+
+enum StoreLookup<Value> {
+    case fresh(Value)
+    case stale(Value)
+    case notReady
+
+    var value: Value? {
+        switch self {
+        case .fresh(let value), .stale(let value): value
+        case .notReady: nil
+        }
+    }
+}
+
+enum StoreRestore<Value: Sendable>: Sendable {
+    case found(Value)
+    case notSaved
+    case dropped
+
+    var value: Value? {
+        if case .found(let value) = self { return value }
+        return nil
+    }
+}
+
+@MainActor
+final class StoreLoad<Value: Sendable> {
+    private(set) var current: Value?
+    fileprivate var listeners: [UUID: @MainActor (Value) -> Void] = [:]
+    fileprivate var fromDisk = false
+    fileprivate var failed = false
+
+    func publish(_ value: Value) {
+        current = value
+        for listener in listeners.values { listener(value) }
+    }
+}
+
+@MainActor
+final class Store<Key: StoreKey, Value: Codable & Sendable> {
+    private struct Entry {
+        let value: Value
+        let stamped: Date
+    }
+
+    private struct Running {
+        let load: StoreLoad<Value>
+        let task: Task<Value, Error>
+    }
+
+    private let policy: StorePolicy<Value>
+    private var memory: LRUCache<Key, Entry>
+    private var loads: [Key: Running] = [:]
+    private let disk: StoreDisk<Key, Value>
+    private var hits = 0
+    private var misses = 0
+    private var clears = 0
+
+    init(_ policy: StorePolicy<Value>, directory: URL? = nil) {
+        self.policy = policy
+        memory = LRUCache(limit: policy.memoryLimit)
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        disk = StoreDisk(directory: directory ?? base.appendingPathComponent(policy.name, isDirectory: true),
+                         version: policy.version,
+                         discardAfter: policy.discardAfter)
+        if policy.persistence == .disk, policy.discardAfter.isFinite {
+            let disk = disk
+            Work.io.write { disk.prune() }
+        }
+        CacheBook.add(self) { [unowned self] in
+            CacheRow(name: self.policy.name, entries: self.memory.count, hits: self.hits, misses: self.misses)
+        }
+    }
+
+    func cached(_ key: Key) -> StoreLookup<Value> {
+        let found = lookup(key)
+        if found.value != nil { hits += 1 }
+        return found
+    }
+
+    func peek(_ key: Key) -> StoreLookup<Value> {
+        lookup(key)
+    }
+
+    private func lookup(_ key: Key) -> StoreLookup<Value> {
+        if let current = loads[key]?.load.current { return .stale(current) }
+        guard let entry = memory.value(for: key) else { return .notReady }
+        return isFresh(entry) ? .fresh(entry.value) : .stale(entry.value)
+    }
+
+    func isLoading(_ key: Key) -> Bool {
+        loads[key] != nil
+    }
+
+    func value(_ key: Key,
+               subject: String? = nil,
+               onUpdate: (@MainActor (Value) -> Void)? = nil,
+               load: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
+        try await answer(key, subject: subject, onUpdate: onUpdate, load: load).value
+    }
+
+    func answer(_ key: Key,
+                subject: String? = nil,
+                onUpdate: (@MainActor (Value) -> Void)? = nil,
+                load: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> (value: Value, origin: StoreOrigin) {
+        if loads[key] == nil, case .fresh(let hit) = lookup(key) {
+            hits += 1
+            return (hit, .memory)
+        }
+        let running = loads[key] ?? start(key, subject, load)
+        let token = UUID()
+        if let onUpdate {
+            running.load.listeners[token] = onUpdate
+            if let current = running.load.current { onUpdate(current) }
+        }
+        defer { running.load.listeners[token] = nil }
+        let value = try await running.task.value
+        return (value, running.load.fromDisk ? .disk : .loaded)
+    }
+
+    @discardableResult
+    func restore(_ key: Key) async -> Value? {
+        await restoring(key).value
+    }
+
+    func restoring(_ key: Key) async -> StoreRestore<Value> {
+        var read = false
+        if policy.persistence == .disk, memory.peek(key) == nil {
+            let disk = disk
+            let before = clears
+            let saved = await Work.io.read({ disk.read(key) })
+            read = saved != nil
+            if let saved, before == clears, memory.peek(key) == nil {
+                memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
+            }
+        }
+        if let value = memory.peek(key)?.value { return .found(value) }
+        return read ? .dropped : .notSaved
+    }
+
+    func put(_ value: Value, for key: Key) {
+        loads[key] = nil
+        keep(value, for: key)
+    }
+
+    private func keep(_ value: Value, for key: Key) {
+        let now = Date()
+        memory.set(Entry(value: value, stamped: now), for: key)
+        guard policy.persistence == .disk, policy.shouldSave(value) else { return }
+        let disk = disk
+        Work.io.write { disk.write(value, key: key, savedAt: now) }
+    }
+
+    func invalidate(_ key: Key) {
+        clears += 1
+        loads[key] = nil
+        memory.removeValue(forKey: key)
+        guard policy.persistence == .disk else { return }
+        let disk = disk
+        Work.io.write { disk.remove(key) }
+    }
+
+    func invalidateAll() {
+        clears += 1
+        loads = [:]
+        memory = LRUCache(limit: policy.memoryLimit)
+        guard policy.persistence == .disk else { return }
+        let disk = disk
+        Work.io.write { disk.removeAll() }
+    }
+
+    private func isFresh(_ entry: Entry) -> Bool {
+        policy.isFresh(entry.value, Date().timeIntervalSince(entry.stamped))
+    }
+
+    private func start(_ key: Key,
+                       _ subject: String?,
+                       _ loader: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) -> Running {
+        let run = StoreLoad<Value>()
+        let shown = subject ?? (key as? String) ?? String(describing: key)
+        let token = Activity.begin(.cache, policy.name, .text(shown))
+        let task = Task {
+            defer {
+                Activity.end(token, detail: run.failed ? "No result" : run.fromDisk ? "From disk" : nil)
+                if loads[key]?.load === run { loads[key] = nil }
+            }
+            do {
+                return try await fill(key, run, loader)
+            } catch {
+                run.failed = true
+                throw error
+            }
+        }
+        let running = Running(load: run, task: task)
+        loads[key] = running
+        return running
+    }
+
+    private func fill(_ key: Key,
+                      _ run: StoreLoad<Value>,
+                      _ loader: @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
+        let disk = disk
+        if policy.persistence == .disk, memory.peek(key) == nil, let saved = await Work.io.read({ disk.read(key) }),
+           loads[key]?.load === run, memory.peek(key) == nil {
+            memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
+        }
+        if let entry = memory.value(for: key) {
+            if isFresh(entry) {
+                run.fromDisk = true
+                hits += 1
+                return entry.value
+            }
+            run.publish(entry.value)
+        }
+        misses += 1
+        let hadOlder = run.current != nil
+        let value: Value
+        do {
+            value = try await loader(run)
+        } catch {
+            guard hadOlder, !(error is StoreGone), loads[key]?.load === run, let shown = run.current else { throw error }
+            run.failed = true
+            return shown
+        }
+        guard loads[key]?.load === run else { return memory.peek(key)?.value ?? value }
+        keep(value, for: key)
+        return value
+    }
+}
+
+struct StoreGone: Error {}

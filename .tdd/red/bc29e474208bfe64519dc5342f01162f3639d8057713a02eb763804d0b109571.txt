@@ -1,0 +1,7 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T04:58:04Z
+head: 46d2585da1291acaa794352722591ce653899a28
+exit: 1
+failure:
+FAIL the lock-screen Now Playing cover reads a stored cover file whole before decoding it
+FAIL the lock-screen Now Playing cover reads a stored cover file whole before decoding it

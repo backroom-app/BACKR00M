@@ -1,0 +1,92 @@
+// ---- 1cdf5ed04 (part C): init nils self 0x10/0x18/0x20/0x98 and zeroes 0x28-0x90; no argument is stored into self here; arg0/arg1/arg2 go into closure ctxA at +0x20/+0x28/+0x30; 0xa8 windowProperties is never written in this range; swift_task_create is not reached
+// Entry: self = x20, arg0 = x0, arg1 = x1, arg2 = x2.
+
+var arg0Kept = arg0 // 0x1cdf5ed34 (x22 = x0; overwritten at 0x1cdf5eed4, its only later use is the ctxA store at 0x1cdf5eea0)
+let arg1Kept = arg1 // 0x1cdf5ed30 (x25 = x1)
+let arg2Kept = arg2 // 0x1cdf5ed2c (x24 = x2)
+let selfIsa = self.isa // 0x1cdf5ed38-0x1cdf5ed5c (auth'd isa of self, spilled, read back at 0x1cdf5eeac and stored at ctxA+0x40)
+
+// UNREAD 0x1cdeb0b54: called at 0x1cdf5ed70 with x0=0x1e7913000+0x7e0, x1=0x1ce1f3000+0xfb0 (lazy global accessor). Returns x0 = global object.
+// UNREAD 0x1e8d38a30: indirect fn pointer, called at 0x1cdf5ed98 and 0x1cdf5edc4, x8 = size read from global object +0x40. Builds stack buffer tmpBuf (x27) = sp - roundUp16(x8+0xf) at 0x1cdf5eda0-0x1cdf5edd0.
+
+self.f0x10 = nil // 0x1cdf5edd4 (str xzr, [x20,#0x10])
+self.f0x20 = nil // 0x1cdf5edd8 (str xzr, [x20,#0x20])
+weakInitUnknownObject(&self.f0x18, nil) // 0x1cdf5ede4 (swift_unknownObjectWeakInit, field 0x18 is a weak AnyObject)
+self.f0x98 = nil // 0x1cdf5ede8 (str xzr, [x20,#0x98])
+// UNREAD 0x1e0169458: global object (adrp 0x1e0169000 + 0x458; disassembler label "cls:dyld_v1 arm64e"). Stored into self.f0xa0 at 0x1cdf5edf8 (x26 = &self.f0xa0).
+self.f0xa0 = globalObject_0x1e0169458 // 0x1cdf5edf8
+// zero 16 bytes at self+0x28 // 0x1cdf5ee00 (stur q0)
+// zero 16 bytes at self+0x38 // 0x1cdf5ee04 (stur q0)
+// zero 16 bytes at self+0x48 // 0x1cdf5ee08 (stur q0)
+// zero 16 bytes at self+0x58 // 0x1cdf5ee0c (stur q0)
+// zero 16 bytes at self+0x68 // 0x1cdf5ee10 (stur q0)
+// zero 16 bytes at self+0x78 // 0x1cdf5ee14 (stur q0, covers 0x78-0x87)
+// zero 16 bytes at self+0x81 // 0x1cdf5ee18 (stur q0, covers 0x81-0x90)
+// UNREAD 0x1d0143960 ($s11Observation0A9RegistrarVACycfC): ObservationRegistrar.init() written into self + field offset read from global 0x1e635f528 (adrp 0x1e635f000 + 0x528). Called at 0x1cdf5ee28.
+
+let weakSelfBox = swift_allocObject(metadata: 0x1ee69f470, size: 0x18, align: 7) // 0x1cdf5ee3c (box holding one weak ref)
+weakInit(&weakSelfBox.f0x10, self) // 0x1cdf5ee48-0x1cdf5ee4c (swift_weakInit: weak ref to self)
+
+let mainActorMeta = metadataAccessor_ScMMa(0) // 0x1cdf5ee54 ($sScMMa, presumed MainActor type metadata accessor)
+let mainActor = MainActor.shared // 0x1cdf5ee74 ($sScM6sharedScMvgZ, MainActor.shared getter)
+
+let ctxA = swift_allocObject(metadata: 0x1ee69f4e8, size: 0x48, align: 7) // 0x1cdf5ee8c (closure context A, 0x48 bytes)
+ctxA.f0x10 = mainActor // 0x1cdf5ee9c
+// UNREAD 0x1e0169c68: global object (adrp 0x1e0169000 + 0xc68, no symbol label). Loaded at 0x1cdf5ee98.
+ctxA.f0x18 = globalObject_0x1e0169c68 // 0x1cdf5ee9c
+ctxA.f0x20 = arg0Kept // 0x1cdf5eea0
+ctxA.f0x28 = arg1Kept // 0x1cdf5eea0
+ctxA.f0x30 = arg2Kept // 0x1cdf5eea4
+ctxA.f0x38 = weakSelfBox // 0x1cdf5eea4
+ctxA.f0x40 = selfIsa // 0x1cdf5eeb0
+
+swift_beginAccess(&self.f0xa0, accessBuf, 0x21, nil) // 0x1cdf5eec8 (modify access on self.f0xa0; the matching endAccess is not in this range)
+
+// UNREAD 0x1d013dbc0 ($sScPMa, called with x0=0 at 0x1cdf5eed0): metadata accessor for a protocol type T. Its return is x22 (overwrites arg0Kept's register copy at 0x1cdf5eed4).
+let t = resultOf_0x1d013dbc0 // 0x1cdf5eed4
+let wt = witnessTableOf(t) // 0x1cdf5eed8-0x1cdf5eefc (word at T-8, auth'd; x24 and x25 both set to it)
+
+// UNREAD: indirect call wt+0x38(tmpBuf, 1, 1, t) at 0x1cdf5ef24 (slot address = wt + 0x38, auth key 0xa0d1). Return value unused.
+
+let taskBody = swift_allocObject(metadata: 0x1ee69f510, size: 0x30, align: 7) // 0x1cdf5ef38 (0x30 bytes, the task body closure object)
+taskBody.f0x10 = mainActor // 0x1cdf5ef40
+taskBody.f0x18 = globalObject_0x1e0169c68 // 0x1cdf5ef40
+// UNREAD 0x1ce1ee918: closure function for the task body, pointer signed with discriminator 0xf08 at 0x1cdf5ef4c-0x1cdf5ef50. Context = ctxA.
+taskBody.f0x20 = closureFn_0x1ce1ee918 // 0x1cdf5ef54
+taskBody.f0x28 = ctxA // 0x1cdf5ef54
+
+// UNREAD: indirect call wt+0x30(tmpBuf, 1, t) at 0x1cdf5ef78 (slot = wt + 0x30, auth key 0x60f0). Result in w0 -> r20.
+let r20 = resultOf_wt_0x30 // 0x1cdf5ef7c
+
+var executorRef = nil // 0x1cdf5ef94-0x1cdf5efec: executor pointer (x20). Set in the branches below.
+var executorWitness = nil // 0x1cdf5ef94-0x1cdf5efec: executor witness (x26). Set in the branches below.
+var taskFlags = 0 // 0x1cdf5ef94 / 0x1cdf5efe0 (x22). Set in the branches below.
+
+if r20 == 1 { // 0x1cdf5ef8c-0x1cdf5ef90 (cmp w20,#1; b.ne not taken)
+    taskFlags = 0x1c00 // 0x1cdf5ef94 (mov w22,#0x1c00)
+} else {
+    executorRef = tmpBuf // 0x1cdf5efd8 (mov x20,x27)
+    // UNREAD 0x1d013dbb0 ($sScP8rawValues5UInt8Vvg): rawValue getter called at 0x1cdf5efdc with x20=tmpBuf; x0 at entry is whatever was left by the retain calls at 0x1cdf5ef84/0x1cdf5ef88 (x0 probably = mainActor). Its low byte is taken at 0x1cdf5efe4.
+    taskFlags = 0x1c00 | (rawValueOf(x0) & 0xff) // 0x1cdf5efe0-0x1cdf5efe4 (mov w22,#0x1c00; bfxil x22,x0,#0,#8)
+}
+
+if mainActor != nil { // 0x1cdf5ef98 (cbz x23, not taken) / 0x1cdf5efe8 (cbnz x23 -> 0x1cdf5ef9c)
+    let mainActorType = swift_getObjectType(mainActor) // 0x1cdf5ef9c-0x1cdf5efa4 (x26 = type of mainActor)
+    // swift_unknownObjectRetain(mainActor) // 0x1cdf5efa8-0x1cdf5efac (retain, skipped)
+    // x1 = globalObject_0x1e0169c68 // 0x1cdf5efb0-0x1cdf5efb8 (x20 = mainActor as swiftself)
+    // UNREAD 0x1d013dae0 ($sScA15unownedExecutorScevgTj, dispatch thunk for Actor.unownedExecutor getter): called at 0x1cdf5efc0 with x0=mainActorType, x1=global 0x1e0169c68, swiftself=mainActor. Returns x0 -> executorRef (0x1cdf5efc4), x1 -> executorWitness (0x1cdf5efc8).
+    // swift_unknownObjectRelease(mainActor) // 0x1cdf5efcc (release, skipped)
+} else {
+    executorRef = nil // 0x1cdf5efec (mov x20,#0)
+    executorWitness = nil // 0x1cdf5eff0 (mov x26,#0)
+}
+
+// 0x1cdf5eff4-0x1cdf5eff8: movk x24 / movk x25 (pointer-signing discriminators only, skipped)
+
+let op = swift_allocObject(metadata: 0x1ee69f538, size: 0x20, align: 7) // 0x1cdf5f00c (0x20 bytes, x4)
+// UNREAD 0x1ce1ee920: closure function for the second closure, pointer signed with discriminator 0x720f at 0x1cdf5f018-0x1cdf5f020. Context = taskBody.
+op.f0x10 = closureFn_0x1ce1ee920 // 0x1cdf5f024
+op.f0x18 = taskBody // 0x1cdf5f024
+
+// 0x1cdf5f028-0x1cdf5f02c: orr x8,x26,x20; cbz x8,0x1cdf5f040. Branch at 0x1cdf5f02c is taken when executorRef and executorWitness are both zero. Target 0x1cdf5f040 is outside this range; next part must read it.
+// swift_task_create is NOT called in this range.

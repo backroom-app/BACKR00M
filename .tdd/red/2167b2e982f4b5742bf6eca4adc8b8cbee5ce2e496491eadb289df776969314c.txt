@@ -1,0 +1,18 @@
+test: scripts/tests/flac-cut-short.test.sh
+time: 2026-12-07T02:02:48Z
+head: ba0d7845eb3ac1f04b43b84207dabf1f1e76c66b
+exit: 132
+failure:
+Swift/Range.swift:761: Fatal error: Range requires lowerBound <= upperBound
+Current stack trace:
+0    libswiftCore.so                    0x00007f7d5795f0f0 swift_reportError + 33
+1    libswiftCore.so                    0x00007f7d57d13530 _swift_stdlib_reportFatalErrorInFile + 109
+2    libswiftCore.so                    0x00007f7d5796da7b <unavailable> + 1497723
+3    libswiftCore.so                    0x00007f7d57af8f20 _assertionFailure(_:_:file:line:flags:) + 328
+4    flac-cut-short-test                0x000055aefca3e4de <unavailable> + 50398
+5    flac-cut-short-test                0x000055aefca485a3 <unavailable> + 91555
+6    flac-cut-short-test                0x000055aefca4a486 <unavailable> + 99462
+7    flac-cut-short-test                0x000055aefca4bdc9 <unavailable> + 105929
+8    libc.so.6                          0x00007f7d5642a1ca <unavailable> + 172490
+9    libc.so.6                          0x00007f7d5642a200 __libc_start_main + 139
+10   flac-cut-short-test                0x000055aefca376d5 <unavailable> + 22229

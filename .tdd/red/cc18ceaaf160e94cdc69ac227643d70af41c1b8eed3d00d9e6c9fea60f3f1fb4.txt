@@ -1,0 +1,9 @@
+test: scripts/tests/email-code.test.sh
+time: 2026-12-07T05:18:28Z
+head: 0abcda61adc6e0c621731524bc7b30d8b90cd524
+exit: 1
+failure:
+FAIL a 6-digit code filled in twice is kept once: got 1234561234, expected 123456
+FAIL an 8-digit code filled in twice is kept once: got 1234567812, expected 12345678
+FAIL a 6-digit code filled in twice is sent: got false, expected true
+FAIL a 10-digit code filled in twice is sent: got false, expected true

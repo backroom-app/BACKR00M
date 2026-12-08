@@ -1,0 +1,38 @@
+test: scripts/tests/version-duplicates.test.sh
+time: 2026-11-29T05:37:35Z
+head: c14affab1e37c1af93bf0685c07dd5f50f2a530c
+exit: 1
+failure:
+scripts/tests/version-duplicates/main.swift:34:36: error: type 'VersionDuplicates' has no member 'recordings'
+32 | check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
+33 |       "names and tags alone never make a duplicate")
+34 | let recordings = VersionDuplicates.recordings(entries, release: release, same: { _, _ in true }).map(Set.init)
+   |                                    `- error: type 'VersionDuplicates' has no member 'recordings'
+35 | check(recordings.contains(["a1", "b1", "c1"]), "copies on other albums join one recording, carrying the deluxe copy along")
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+
+scripts/tests/version-duplicates/main.swift:34:102: error: generic parameter 'Element' could not be inferred
+32 | check(VersionDuplicates.copies(entries, release: release, titleBefore: { $0 < $1 }, same: { _, _ in false }).isEmpty,
+33 |       "names and tags alone never make a duplicate")
+34 | let recordings = VersionDuplicates.recordings(entries, release: release, same: { _, _ in true }).map(Set.init)
+   |                                                                                                      |- error: generic parameter 'Element' could not be inferred
+   |                                                                                                      `- note: explicitly specify the generic arguments to fix this issue
+35 | check(recordings.contains(["a1", "b1", "c1"]), "copies on other albums join one recording, carrying the deluxe copy along")
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+
+scripts/tests/version-duplicates/main.swift:38:41: error: type 'VersionDuplicates' has no member 'recordings'
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+37 | check(!recordings.contains { $0.contains("a2") }, "a song only on the regular and deluxe is no duplicate")
+38 | let heardRecordings = VersionDuplicates.recordings(entries, release: release, same: { heard.contains("\($0)|\($1)") }).map(Set.init)
+   |                                         `- error: type 'VersionDuplicates' has no member 'recordings'
+39 | check(heardRecordings == [["a1", "c1"]], "only copies the sound check confirms form a recording")
+40 | exit(failed ? 1 : 0)
+
+scripts/tests/version-duplicates/main.swift:38:124: error: generic parameter 'Element' could not be inferred
+36 | check(recordings.contains(["m1", "m2"]), "a song twice in one album is one recording")
+37 | check(!recordings.contains { $0.contains("a2") }, "a song only on the regular and deluxe is no duplicate")
+38 | let heardRecordings = VersionDuplicates.recordings(entries, release: release, same: { heard.contains("\($0)|\($1)") }).map(Set.init)
+   |                                                                                                                            |- error: generic parameter 'Element' could not be inferred
+   |                                                                                                                            `- note: explicitly specify the generic arguments to fix this issue
+39 | check(heardRecordings == [["a1", "c1"]], "only copies the sound check confirms form a recording")
+40 | exit(failed ? 1 : 0)

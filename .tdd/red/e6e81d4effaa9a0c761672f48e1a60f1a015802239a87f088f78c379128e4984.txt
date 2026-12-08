@@ -1,0 +1,12 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T04:58:38Z
+head: 35d83cabdf0d930b98a669500375ace1b47f74e9
+exit: 1
+failure:
+FAIL an artist logo downloads with no size limit
+FAIL an artist logo is saved without checking its pixel size
+FAIL an artist logo downloads around the capped download
+FAIL an artist logo is checked with a full-size decode
+FAIL ImageStore.canDecode accepts a picture over the pixel ceiling
+FAIL the saved artist logo decodes at full size
+FAIL the saved artist logo decodes at full size

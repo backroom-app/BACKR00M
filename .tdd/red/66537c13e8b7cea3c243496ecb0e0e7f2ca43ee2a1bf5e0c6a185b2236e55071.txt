@@ -1,0 +1,10 @@
+test: scripts/tests/artwork-limits.test.sh
+time: 2026-12-07T11:05:20Z
+head: e2ee4fa7d1e7bab50c2e13422c5a60d76352b6fe
+exit: 1
+failure:
+FAIL ArtworkDownload fetches addresses that are not http or https
+FAIL ArtworkDownload does not keep the caller's request (timeouts, headers, cache policy)
+FAIL ArtworkDownload does not read the answer in pieces through its own delegate
+FAIL ArtworkDownload keeps downloading after the caller is cancelled
+FAIL ArtworkDownload keeps downloading after the caller is cancelled

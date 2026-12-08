@@ -1,0 +1,6 @@
+test: scripts/tests/top-bar-one-button.test.sh
+time: 2026-11-30T15:25:01Z
+head: 14baf0bc3f41cc48a9463bb59c6034f605982388
+exit: 1
+failure:
+top bar buttons: a hand-spaced row of top-bar buttons got through

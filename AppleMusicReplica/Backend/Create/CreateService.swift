@@ -1,0 +1,818 @@
+import AVFoundation
+import CryptoKit
+import Foundation
+import os
+
+@MainActor
+final class CreateService: ObservableObject {
+    static let shared = CreateService()
+
+    private let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
+    private let apiKey = "sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb"
+
+    struct Session: Codable {
+        var accessToken: String
+        var refreshToken: String
+        var expiresAt: Date
+        var email: String?
+    }
+
+    struct Drop: Codable, Identifiable, Hashable {
+        let id: String
+        var title: String
+        var tracks: [Count]?
+        struct Count: Codable, Hashable { let count: Int }
+        var trackCount: Int { tracks?.first?.count ?? 0 }
+    }
+
+    struct Track: Codable, Identifiable, Hashable {
+        let id: String
+        let drop_id: String
+        let title: String
+        let artist_text: String?
+        let duration_s: Double?
+
+        var itemID: String { "create.\(id)" }
+    }
+
+    struct APIError: LocalizedError {
+        let message: String
+        var status: Int?
+        var serverText: String?
+        var code: String?
+        var errorDescription: String? { message }
+
+        static let signInFirst = APIError(message: "Sign in first.")
+
+        static let somethingWentWrong = "Something went wrong. Try again."
+
+        static func httpFailure(status: Int, body: Data) -> APIError {
+            struct Body: Decodable {
+                let error: String?
+                let error_code: String?
+            }
+            let parsed = try? JSONDecoder().decode(Body.self, from: body)
+            var failure = httpFailure(status: status, serverText: parsed?.error)
+            failure.code = parsed?.error_code
+            return failure
+        }
+
+        static func httpFailure(status: Int, serverText: String?) -> APIError {
+            let shown: String
+            if status == 413 {
+                shown = serverText?.hasPrefix("storage quota") == true
+                    ? "Your Create storage is full. Delete some uploads to make room."
+                    : "This file is too big to upload."
+            } else {
+                shown = somethingWentWrong
+            }
+            return APIError(message: shown, status: status, serverText: serverText)
+        }
+    }
+
+    enum AuthAction { case signIn, signUp, reset }
+
+    static func friendlyMessage(for error: Error, action: AuthAction) -> String {
+        if let api = error as? APIError, api.status == nil { return api.message }
+        let status = (error as? APIError)?.status
+        switch (error as? APIError)?.code {
+        case "invalid_credentials": return "Wrong email or password."
+        case "otp_expired": return "That code has expired or is wrong. Send a new one."
+        case "weak_password": return "That password is too short. Use at least 6 characters."
+        default: break
+        }
+        if status == 429 { return "Too many attempts. Try again in a few minutes." }
+        if action == .signIn, status == 400 { return "Wrong email or password." }
+        switch action {
+        case .signIn: return "Couldn't sign in. Try again."
+        case .signUp: return "Couldn't create the account. Try again."
+        case .reset: return "Couldn't send the email. Try again."
+        }
+    }
+
+    @Published private(set) var session: Session? {
+        didSet {
+            sessionChanges += 1
+            persistSession()
+            if isMainAccount, oldValue == nil, session != nil { Task { await Lantern.refresh() } }
+        }
+    }
+
+    private var sessionChanges = 0
+
+    private func persistSession() {
+        guard let session else {
+            KeychainStore.rawDelete(account: key.session)
+            return
+        }
+        callbackError = nil
+        if let json = try? JSONEncoder().encode(session) {
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.session)
+        }
+    }
+
+    private struct Keys {
+        let session: String
+        let email: String
+        let password: String
+        let linkRequest: String
+        let usedLinks: String
+        let goodbye: String
+
+        init(prefix: String) {
+            session = prefix + "session"
+            email = prefix + "email"
+            password = prefix + "password"
+            linkRequest = prefix + "linkRequest"
+            usedLinks = prefix + "usedLinks"
+            goodbye = prefix + "goodbye"
+        }
+    }
+
+    private let key: Keys
+    private let http: URLSession
+    private let isMainAccount: Bool
+
+    init(keychainPrefix: String = "create.", protocolClasses: [AnyClass] = []) {
+        http = Self.ownSession(protocolClasses: protocolClasses)
+        key = Keys(prefix: keychainPrefix)
+        isMainAccount = keychainPrefix == "create."
+        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye]
+                                      + Lantern.leftoverAccounts,
+                                      unless: KeychainStore.installMarker)
+        KeychainStore.moveFileValueToKeychain(account: key.session)
+        KeychainStore.moveFileValueToKeychain(account: key.email)
+        if let raw = KeychainStore.rawRead(account: key.session),
+           let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
+            session = saved
+        }
+        if KeychainStore.rawRead(account: key.goodbye) != nil {
+            Task { await self.endServerSessions() }
+        }
+    }
+
+    private nonisolated static func ownSession(protocolClasses: [AnyClass]) -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        configuration.protocolClasses = protocolClasses + (configuration.protocolClasses ?? [])
+        return URLSession(configuration: configuration)
+    }
+
+    var isSignedIn: Bool { session != nil }
+
+    func sendCode(to email: String, create: Bool = true) async throws {
+        _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
+                           body: ["email": email, "create_user": create], auth: false)
+        noteLinkRequested(for: email)
+    }
+
+    static let callback = "backroom://auth-callback"
+    @Published var callbackError: String?
+
+    private static let brokenLink = "That sign-in link didn't work. Send a new one."
+    private static let linkRequestLife: TimeInterval = 3600
+
+    func noteLinkRequested(for email: String, at time: Date = Date()) {
+        KeychainStore.rawSave("\(time.timeIntervalSince1970)\n\(email)", account: key.linkRequest)
+    }
+
+    private func takeLinkRequest() -> String? {
+        defer { KeychainStore.rawDelete(account: key.linkRequest) }
+        guard let raw = KeychainStore.rawRead(account: key.linkRequest) else { return nil }
+        let parts = raw.split(separator: "\n", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let asked = TimeInterval(parts[0]),
+              (0..<Self.linkRequestLife).contains(Date().timeIntervalSince1970 - asked) else { return nil }
+        return parts[1]
+    }
+
+    @discardableResult
+    func handleCallback(_ url: URL) -> Task<Void, Never>? {
+        guard url.host == URL(string: Self.callback)?.host, session == nil,
+              let requested = takeLinkRequest() else { return nil }
+        var f = URLComponents()
+        f.query = url.fragment
+        let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
+            ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
+        guard let access = v("access_token"), let refresh = v("refresh_token") else {
+            callbackError = Self.brokenLink
+            return nil
+        }
+        guard markLinkUsed(refresh) else { return nil }
+        let changes = sessionChanges
+        return Task {
+            let email = try? await self.serverEmail(accessToken: access)
+            guard self.session == nil, self.sessionChanges == changes else { return }
+            guard let email, Self.sameAddress(email, requested) else {
+                self.callbackError = Self.brokenLink
+                return
+            }
+            self.session = Session(accessToken: access, refreshToken: refresh,
+                                   expiresAt: SocialFriends.expiry(fromAccessToken: access) ?? Date(),
+                                   email: email)
+        }
+    }
+
+    private func serverEmail(accessToken: String) async throws -> String? {
+        struct User: Decodable { let email: String? }
+        guard let req = request("auth/v1/user", method: "GET", bearer: accessToken) else { return nil }
+        let (data, response) = try await send(req)
+        guard Self.isSuccess(response) else { return nil }
+        return try JSONDecoder().decode(User.self, from: data).email
+    }
+
+    private nonisolated static func sameAddress(_ one: String, _ other: String) -> Bool {
+        let plain = { (text: String) in text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        return !plain(one).isEmpty && plain(one) == plain(other)
+    }
+
+    private func markLinkUsed(_ refreshToken: String) -> Bool {
+        let mark = SHA256.hash(data: Data(refreshToken.utf8)).map { String(format: "%02x", $0) }.joined()
+        var used = (KeychainStore.rawRead(account: key.usedLinks) ?? "").split(separator: "\n").map(String.init)
+        guard !used.contains(mark) else { return false }
+        used = Array((used + [mark]).suffix(Self.usedLinksKept))
+        KeychainStore.rawSave(used.joined(separator: "\n"), account: key.usedLinks)
+        return true
+    }
+
+    private static let usedLinksKept = 50
+
+    func verify(email: String, code: String) async throws {
+        let token = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        let data = try await call("auth/v1/verify", body: ["type": "email", "email": email, "token": token], auth: false)
+        try store(tokenResponse: data, email: email)
+        remember(email: email)
+    }
+
+    func signIn(email: String, password: String) async throws {
+        let data = try await call("auth/v1/token?grant_type=password",
+                                  body: ["email": email, "password": password], auth: false)
+        try store(tokenResponse: data, email: email)
+        remember(email: email, password: password)
+    }
+
+    var savedEmail: String { KeychainStore.rawRead(account: key.email) ?? "" }
+    var savedPassword: String {
+        #if DEBUG
+        KeychainStore.read(account: key.password) ?? ""
+        #else
+        ""
+        #endif
+    }
+
+    func remember(email: String, password: String? = nil) {
+        KeychainStore.rawSave(email, account: key.email)
+        #if DEBUG
+        if let password { KeychainStore.save(password, account: key.password) }
+        #endif
+    }
+
+    func signUp(email: String, password: String) async throws {
+        let data = try await call("auth/v1/signup", body: ["email": email, "password": password], auth: false)
+        struct Reply: Decodable { let access_token: String? }
+        guard try JSONDecoder().decode(Reply.self, from: data).access_token != nil else {
+            throw APIError(message: "Check your email to confirm the account, then sign in.")
+        }
+        try store(tokenResponse: data, email: email)
+        remember(email: email, password: password)
+    }
+
+    func sendPasswordReset(to email: String) async throws {
+        _ = try await call("auth/v1/recover", body: ["email": email], auth: false)
+    }
+
+    func signOut(purge: Bool = true, everywhere: Bool = false) {
+        KeychainStore.rawDelete(account: key.linkRequest)
+        if let ended = session {
+            goodbyes = Array((goodbyes + [Goodbye(session: ended, everywhere: everywhere)]).suffix(Self.goodbyesKept))
+        }
+        session = nil
+        if isMainAccount { Lantern.forget() }
+        Task { await self.endServerSessions() }
+        if purge { purgeLocalCreateData() }
+    }
+
+    private struct Goodbye: Codable {
+        var session: Session
+        var everywhere: Bool
+    }
+
+    private enum Renewal {
+        case renewed(Session)
+        case ended
+        case unreachable
+    }
+
+    private static let goodbyesKept = 10
+    private var endingServerSessions = false
+
+    private var goodbyes: [Goodbye] {
+        get {
+            KeychainStore.rawRead(account: key.goodbye)
+                .flatMap { try? JSONDecoder().decode([Goodbye].self, from: Data($0.utf8)) } ?? []
+        }
+        set {
+            guard !newValue.isEmpty, let json = try? JSONEncoder().encode(newValue) else {
+                KeychainStore.rawDelete(account: key.goodbye)
+                return
+            }
+            KeychainStore.rawSave(String(decoding: json, as: UTF8.self), account: key.goodbye)
+        }
+    }
+
+    private func replaceGoodbye(_ old: Goodbye, with new: Goodbye?) {
+        var list = goodbyes
+        guard let index = list.firstIndex(where: { $0.session.refreshToken == old.session.refreshToken }) else { return }
+        if let new { list[index] = new } else { list.remove(at: index) }
+        goodbyes = list
+    }
+
+    func endServerSessions() async {
+        guard !endingServerSessions else { return }
+        endingServerSessions = true
+        defer { endingServerSessions = false }
+        var tried = Set<String>()
+        while let next = goodbyes.first(where: { !tried.contains($0.session.refreshToken) }) {
+            tried.insert(next.session.refreshToken)
+            guard await endServerSession(next) else { return }
+        }
+    }
+
+    private func endServerSession(_ goodbye: Goodbye) async -> Bool {
+        var current = goodbye
+        if current.session.expiresAt < Date().addingTimeInterval(60) {
+            switch await renew(current.session) {
+            case .unreachable: return false
+            case .ended:
+                replaceGoodbye(goodbye, with: nil)
+                return true
+            case .renewed(let fresh):
+                current.session = fresh
+                replaceGoodbye(goodbye, with: current)
+            }
+        }
+        let token = current.session.accessToken
+        if let me = SocialFriends.userID(fromAccessToken: token),
+           let path = SocialFriends.ownRowPath("listening_now", column: "user_id", me: me),
+           let req = request(path, method: "DELETE", bearer: token) {
+            guard (try? await send(req)) != nil else { return false }
+        }
+        guard let req = request("auth/v1/logout?scope=\(current.everywhere ? "global" : "local")", method: "POST", bearer: token),
+              let reply = try? await send(req), Self.sessionIsGone(after: reply.1) else { return false }
+        replaceGoodbye(current, with: nil)
+        return true
+    }
+
+    private nonisolated static func sessionIsGone(after response: URLResponse) -> Bool {
+        let status = status(of: response)
+        return isSuccess(response) || ((400..<500).contains(status) && status != 429)
+    }
+
+    private func renew(_ old: Session) async -> Renewal {
+        guard var req = request("auth/v1/token?grant_type=refresh_token", method: "POST", bearer: apiKey),
+              let body = try? JSONSerialization.data(withJSONObject: ["refresh_token": old.refreshToken]) else { return .unreachable }
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = body
+        guard let reply = try? await send(req) else { return .unreachable }
+        let status = Self.status(of: reply.1)
+        if status == 400 || status == 401 { return .ended }
+        guard Self.isSuccess(reply.1),
+              let fresh = try? Self.newSession(fromTokenResponse: reply.0, email: old.email) else { return .unreachable }
+        return .renewed(fresh)
+    }
+
+    func purgeLocalCreateData() {
+        let player = MusicBackend.shared.player
+        let isCreate: (MediaItem) -> Bool = { $0.source.isCreateTrack }
+
+        let known: [MediaItem] = player.queue + PlayHistoryStore.shared.entries.map(\.item)
+        let playlistItems: [MediaItem] = PlaylistStore.shared.playlists.flatMap(\.items)
+        let favorites = FavoritesStore.shared.storedItems.filter(isCreate)
+        for id in Set((known + playlistItems + favorites).filter(isCreate).map(\.id)) {
+            if let file = PreloadStore.fileURL(for: id) { PreloadStore.remove(file) }
+        }
+
+        if let current = player.currentTrack, isCreate(current) { player.reset() }
+        if player.queue.contains(where: isCreate) {
+            let position = player.queue.prefix(player.queuePosition).filter { !isCreate($0) }.count
+            player.setQueue(player.queue.filter { !isCreate($0) }, position: position)
+            player.persistSession()
+        }
+        if let saved = PlaybackSessionStore.shared.load(),
+           saved.track.source.isCreateTrack || saved.queue.contains(where: isCreate) {
+            PlaybackSessionStore.shared.clear()
+        }
+
+        PlayHistoryStore.shared.removeEntries { isCreate($0.item) }
+        for playlist in PlaylistStore.shared.playlists {
+            for item in playlist.items where isCreate(item) {
+                LibraryState.shared.apply(.playlistItemRemoved(itemID: item.id, playlistID: playlist.id))
+            }
+        }
+        for item in favorites {
+            removeDownloadedCopy(of: item)
+            LibraryState.shared.apply(.favorite(item, false))
+        }
+    }
+
+    nonisolated private static let log = Logger(subsystem: "backroom", category: "Create")
+
+    private func removeDownloadedCopy(of item: MediaItem) {
+        defer { OfflineDownloadManager.forgetDownload(remoteID: item.id) }
+        guard let copy = OfflineDownloadManager.localURL(forRemoteID: item.id),
+              OfflineDownloadManager.isDownloadedCopy(localPath: copy.path) else { return }
+        do {
+            try FileManager.default.removeItem(at: copy)
+            OfflineDownloadManager.forgetDownload(localPath: copy.path)
+        } catch {
+            Self.log.error("Sign-out could not delete \(copy.lastPathComponent, privacy: .private): \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
+        }
+    }
+
+    func deleteAccount() async throws {
+        _ = try await call("functions/v1/delete-account", body: [String: String]())
+        signOut(everywhere: true)
+        forgetSavedLogin()
+    }
+
+    private func forgetSavedLogin() {
+        KeychainStore.rawDelete(account: key.email)
+        KeychainStore.delete(account: key.password)
+    }
+
+    func store(tokenResponse data: Data, email: String?) throws {
+        let s = try Self.newSession(fromTokenResponse: data, email: email ?? session?.email)
+        KeychainStore.rawDelete(account: key.linkRequest)
+        session = s
+    }
+
+    private static func newSession(fromTokenResponse data: Data, email: String?) throws -> Session {
+        struct Token: Decodable {
+            let access_token: String
+            let refresh_token: String
+            let expires_in: Double
+            let user: User?
+            struct User: Decodable { let email: String? }
+        }
+        let t = try JSONDecoder().decode(Token.self, from: data)
+        return Session(accessToken: t.access_token, refreshToken: t.refresh_token,
+                       expiresAt: Date().addingTimeInterval(t.expires_in),
+                       email: t.user?.email ?? email)
+    }
+
+    private var refreshing: (token: String, task: Task<Void, Error>)?
+
+    private func refresh() async throws {
+        guard let token = session?.refreshToken else { throw APIError.signInFirst }
+        if let refreshing, refreshing.token == token { return try await refreshing.task.value }
+        let task = Task { @MainActor in
+            defer { if self.refreshing?.token == token { self.refreshing = nil } }
+            do {
+                let data = try await self.call("auth/v1/token?grant_type=refresh_token",
+                                                body: ["refresh_token": token], auth: false)
+                guard self.session?.refreshToken == token else { return }
+                try self.store(tokenResponse: data, email: nil)
+            } catch let e as APIError where e.status == 400 || e.status == 401 {
+                if self.session?.refreshToken == token { self.signOut(purge: false) }
+                throw e
+            }
+        }
+        refreshing = (token, task)
+        try await task.value
+    }
+
+    func drops() async throws -> [Drop] {
+        try await get("rest/v1/drops?select=id,title,tracks(count)&tracks.uploaded=eq.true"
+                      + "&tracks.removed_at=is.null&order=created_at.desc")
+    }
+
+    func renameDrop(_ id: String, to title: String) async throws {
+        _ = try await call("rest/v1/drops?id=eq.\(id)", method: "PATCH", body: ["title": title])
+    }
+
+    func report(trackID: String, reason: String) async throws {
+        _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": Self.reportReason(reason)])
+    }
+
+    nonisolated static let reportLimit = 1000
+
+    nonisolated static func reportReason(_ text: String) -> String {
+        var kept = ""
+        var used = 0
+        for character in text {
+            used += character.unicodeScalars.count
+            guard used <= reportLimit else { break }
+            kept.append(character)
+        }
+        return kept
+    }
+
+    func createDrop(title: String) async throws -> Drop {
+        let data = try await call("rest/v1/drops", body: ["title": title],
+                                  extraHeaders: ["Prefer": "return=representation"])
+        guard let drop = try JSONDecoder().decode([Drop].self, from: data).first else {
+            throw APIError(message: "The drop was not created.")
+        }
+        return drop
+    }
+
+    func tracks(in dropID: String) async throws -> [Track] {
+        try await get("rest/v1/tracks?select=id,drop_id,title,artist_text,duration_s"
+                      + "&drop_id=eq.\(dropID)&uploaded=eq.true&removed_at=is.null&order=created_at")
+    }
+
+    static let mimeByExtension = ["mp3": "audio/mpeg", "m4a": "audio/mp4", "aac": "audio/aac",
+                                  "wav": "audio/wav", "flac": "audio/flac",
+                                  "aiff": "audio/aiff", "aif": "audio/aiff"]
+
+    func upload(fileAt url: URL, to dropID: String) async throws {
+        let ext = url.pathExtension.lowercased()
+        guard let mime = Self.mimeByExtension[ext] else {
+            throw APIError(message: "Only MP3, M4A, AAC, WAV, FLAC and AIFF files can be uploaded.")
+        }
+        let bytes = (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        let title = url.deletingPathExtension().lastPathComponent
+        let duration = (try? await AVURLAsset(url: url).load(.duration).seconds).flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+
+        struct Signed: Decodable { let track_id: String; let upload_url: URL; let length_saved: Bool? }
+        var signBody: [String: Any] = [
+            "drop_id": dropID, "title": title, "filename": url.lastPathComponent,
+            "mime": mime, "bytes": bytes,
+        ]
+        if let duration { signBody["duration_s"] = duration }
+        let signedData = try await call("functions/v1/sign-upload", body: signBody)
+        let signed = try JSONDecoder().decode(Signed.self, from: signedData)
+
+        var put = URLRequest(url: signed.upload_url)
+        put.httpMethod = "PUT"
+        put.setValue(mime, forHTTPHeaderField: "Content-Type")
+        let (_, response) = try await http.upload(for: put, fromFile: url)
+        guard Self.isSuccess(response) else {
+            throw APIError(message: "The upload failed. Try again.", status: (response as? HTTPURLResponse)?.statusCode)
+        }
+
+        try await finishUpload(trackID: signed.track_id)
+        if let duration, signed.length_saved != true {
+            _ = try? await call("rest/v1/tracks?id=eq.\(signed.track_id)", method: "PATCH",
+                                body: ["duration_s": duration])
+        }
+    }
+
+    private func finishUpload(trackID: String) async throws {
+        do {
+            _ = try await call("functions/v1/finish-upload", body: ["track_id": trackID])
+        } catch let error as APIError where error.status == 409 {
+            throw APIError(message: "The upload didn't match the file size. Please try again.", status: 409)
+        }
+    }
+
+    func lanternPass(device: String) async throws -> String? {
+        let data = try await call("functions/v1/lantern", body: ["dev": device])
+        return try Self.lanternReply(data)
+    }
+
+    func lanternClaim(jws: String, device: String) async throws -> String? {
+        let data = try await call("functions/v1/lantern-claim", body: ["jws": jws, "dev": device])
+        return try Self.lanternReply(data)
+    }
+
+    private nonisolated static func lanternReply(_ data: Data) throws -> String? {
+        struct Reply: Decodable {
+            let pass: String?
+
+            enum Keys: String, CodingKey { case pass }
+
+            init(from decoder: Decoder) throws {
+                pass = try decoder.container(keyedBy: Keys.self).decode(String?.self, forKey: .pass)
+            }
+        }
+        return try JSONDecoder().decode(Reply.self, from: data).pass
+    }
+
+    func playURL(trackID: String) async throws -> URL {
+        struct Play: Decodable { let play_url: URL }
+        let data = try await call("functions/v1/sign-play", body: ["track_id": trackID])
+        return try JSONDecoder().decode(Play.self, from: data).play_url
+    }
+
+    func mediaItem(_ track: Track, dropTitle: String) -> MediaItem {
+        MediaItem(id: track.itemID, title: track.title,
+                  artistName: track.artist_text ?? "Me",
+                  albumTitle: dropTitle, albumArtistName: nil,
+                  duration: SongLength.usable(track.duration_s), artworkURL: nil,
+                  source: .createTrack(trackID: track.id)).withCappedTags()
+    }
+
+    private func request(_ path: String, method: String, bearer: String) -> URLRequest? {
+        guard let url = URL(string: path, relativeTo: base) else { return nil }
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        req.setValue(apiKey, forHTTPHeaderField: "apikey")
+        req.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+        return req
+    }
+
+    private func send(_ req: URLRequest) async throws -> (Data, URLResponse) {
+        try await http.data(for: req)
+    }
+
+    private nonisolated static func status(of response: URLResponse) -> Int {
+        (response as? HTTPURLResponse)?.statusCode ?? 0
+    }
+
+    private nonisolated static func isSuccess(_ response: URLResponse) -> Bool {
+        (200..<300).contains(status(of: response))
+    }
+
+    private func get<T: Decodable>(_ path: String, method: String = "GET", body: Any? = nil) async throws -> T {
+        try JSONDecoder().decode(T.self, from: try await call(path, method: method, body: body))
+    }
+
+    private func call(_ path: String, method: String = "POST", body: Any?,
+                      auth: Bool = true, extraHeaders: [String: String] = [:],
+                      retried: Bool = false) async throws -> Data {
+        if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
+        let bearer: String
+        if auth {
+            guard let session else { throw APIError.signInFirst }
+            bearer = session.accessToken
+        } else {
+            bearer = apiKey
+        }
+        guard var req = request(path, method: method, bearer: bearer) else {
+            throw APIError(message: APIError.somethingWentWrong)
+        }
+        for (k, v) in extraHeaders { req.setValue(v, forHTTPHeaderField: k) }
+        if let body {
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+        let (data, response) = try await send(req)
+        let status = Self.status(of: response)
+        if status == 401, auth, !retried {
+            try await refresh()
+            return try await call(path, method: method, body: body, auth: auth,
+                                  extraHeaders: extraHeaders, retried: true)
+        }
+        guard Self.isSuccess(response) else {
+            throw APIError.httpFailure(status: status, body: data)
+        }
+        return data
+    }
+}
+
+struct AccountStorage: Decodable, Equatable {
+    let usedBytes: Int64
+    let limitBytes: Int64
+
+    enum CodingKeys: String, CodingKey {
+        case usedBytes = "used_bytes"
+        case limitBytes = "limit_bytes"
+    }
+
+    var text: String? {
+        guard limitBytes > 0 else { return nil }
+        return "\(Self.gigabytes(usedBytes)) GB of \(Self.gigabytes(limitBytes, trimmed: true)) GB used"
+    }
+
+    private static func gigabytes(_ bytes: Int64, trimmed: Bool = false) -> String {
+        let value = (Double(bytes) / 1_073_741_824 * 10).rounded() / 10
+        return trimmed && value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)
+    }
+}
+
+extension CreateService {
+    func myStorage() async throws -> AccountStorage? {
+        let rows: [AccountStorage] = try await get("rest/v1/rpc/my_storage", method: "POST", body: [String: Any]())
+        return rows.first
+    }
+
+    var socialUserID: String? {
+        session.flatMap { SocialFriends.userID(fromAccessToken: $0.accessToken) }
+    }
+
+    func findPeople(_ text: String) async throws -> [SocialFriends.Person] {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        guard let path = SocialFriends.searchPath(for: text, me: me) else { return [] }
+        let found: SocialFriends.People = try await get(path)
+        return found.list
+    }
+
+    func people(ids: [String]) async throws -> [SocialFriends.Person] {
+        guard let path = SocialFriends.profilesPath(ids: ids) else { return [] }
+        let found: SocialFriends.People = try await get(path)
+        return found.list
+    }
+
+    func socialProfile(_ id: String) async throws -> SocialFriends.Person? {
+        guard let path = SocialFriends.profilePath(id: id) else { return nil }
+        let found: SocialFriends.People = try await get(path)
+        return found.list.first
+    }
+
+    func saveSocialProfile(song: SocialFriends.Song?, favorites: [SocialFriends.Song]) async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        _ = try await call(try Self.checked(SocialFriends.ownRowPath("profiles", column: "id", me: me)), method: "PATCH",
+                           body: SocialFriends.profileChange(song: song, favorites: favorites))
+    }
+
+    func shareListening(title: String, artist: String) async throws {
+        _ = try await call("rest/v1/listening_now?on_conflict=user_id",
+                           body: ["title": String(title.prefix(300)), "artist": String(artist.prefix(300)),
+                                  "started_at": SocialFriends.stamp(Date())],
+                           extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
+    func clearListening() async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        _ = try await call(try Self.checked(SocialFriends.ownRowPath("listening_now", column: "user_id", me: me)),
+                           method: "DELETE", body: nil)
+    }
+
+    func saveGhost(until: String?) async throws {
+        _ = try await call("rest/v1/social_settings?on_conflict=user_id",
+                           body: ["ghost_until": until.map { $0 as Any } ?? NSNull()],
+                           extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
+    func socialSettings() async throws -> SocialFriends.Settings? {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        let rows: [SocialFriends.Settings] = try await get(try Self.checked(SocialFriends.settingsPath(me: me)))
+        return rows.first
+    }
+
+    func saveSocialSettings(_ settings: SocialFriends.Settings) async throws {
+        _ = try await call("rest/v1/social_settings?on_conflict=user_id", body: settings.row,
+                           extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
+    func friendsListening() async throws -> [SocialFriends.Listen] {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        let all: [SocialFriends.Listen] = try await get(SocialFriends.friendsListeningPath)
+        return all.filter { $0.userID != me }
+    }
+
+    func friendships() async throws -> [SocialFriends.Friendship] {
+        try await get("rest/v1/friendships?select=requester,addressee,status")
+    }
+
+    func requestFriend(_ id: String) async throws {
+        _ = try await call("rest/v1/friendships", body: ["addressee": id])
+    }
+
+    func acceptFriend(_ id: String) async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        let now = ISO8601DateFormatter().string(from: Date())
+        _ = try await call(try Self.checked(SocialFriends.acceptPath(from: id, me: me)), method: "PATCH",
+                           body: ["status": "accepted", "accepted_at": now])
+    }
+
+    func endFriendship(_ id: String) async throws {
+        guard let me = socialUserID else { throw APIError.signInFirst }
+        _ = try await call(try Self.checked(SocialFriends.pairPath(me: me, other: id)), method: "DELETE", body: nil)
+    }
+
+    private static func checked(_ path: String?) throws -> String {
+        guard let path else { throw APIError(message: APIError.somethingWentWrong) }
+        return path
+    }
+}
+
+struct CleanMapRow: Decodable, Equatable, Sendable {
+    let id: String
+    let lengthMs: Int
+    let print: String
+    let fades: [CleanFade]
+    let wordCount: Int
+    let confirmations: Int
+    let listVersion: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id, print, fades, confirmations
+        case lengthMs = "length_ms"
+        case wordCount = "word_count"
+        case listVersion = "list_version"
+    }
+}
+
+extension CreateService {
+    var canShareCleanMaps: Bool { session != nil }
+
+    func findCleanMaps(isrc: String?, titleKey: String, lengthMs: Int) async throws -> [CleanMapRow] {
+        try await get("rest/v1/rpc/find_clean_maps", method: "POST", body: [
+            "p_isrc": isrc ?? NSNull(), "p_title_key": titleKey, "p_length_ms": lengthMs,
+        ] as [String: Any])
+    }
+
+    func submitCleanMap(id: String?, isrc: String?, titleKey: String, lengthMs: Int, print: String,
+                        fades: [CleanFade], wordCount: Int, listVersion: Int) async throws {
+        let fadeRows = fades.map { ["start": $0.start, "end": $0.end] }
+        _ = try await call("rest/v1/rpc/submit_clean_map", body: [
+            "p_map": id ?? NSNull(), "p_isrc": isrc ?? NSNull(), "p_title_key": titleKey, "p_length_ms": lengthMs,
+            "p_print": print, "p_fades": fadeRows, "p_word_count": wordCount, "p_list_version": listVersion,
+        ] as [String: Any])
+    }
+}

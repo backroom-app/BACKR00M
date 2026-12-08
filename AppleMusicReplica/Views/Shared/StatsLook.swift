@@ -1,0 +1,223 @@
+import SwiftUI
+
+struct StatNumber: View {
+    let value: String
+    let label: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.title2.weight(.bold))
+                .fontDesign(.rounded)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+    }
+}
+
+struct StatsSectionTitle: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.title3.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, StatsLook.gutter)
+    }
+}
+
+struct StatsRow<Trailing: View>: View {
+    var icon: String?
+    let title: String
+    var detail: String?
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let icon {
+                Image(systemName: icon)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                if let detail {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            trailing
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, StatsLook.rowPadding)
+        .padding(.horizontal, StatsLook.gutter)
+        .contentShape(Rectangle())
+    }
+}
+
+extension StatsRow where Trailing == EmptyView {
+    init(icon: String? = nil, title: String, detail: String? = nil) {
+        self.init(icon: icon, title: title, detail: detail) { EmptyView() }
+    }
+}
+
+struct StatsShareBar: View {
+    let share: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.12))
+                Capsule()
+                    .fill(.white.opacity(0.85))
+                    .frame(width: max(share > 0 ? 4 : 0, geo.size.width * min(1, max(0, share))))
+            }
+        }
+        .frame(height: 4)
+        .accessibilityHidden(true)
+    }
+}
+
+enum StatsLook {
+    static let gutter: CGFloat = 20
+    static let rowPadding: CGFloat = 10
+    static let sectionSpacing: CGFloat = 22
+}
+
+enum TileGrid {
+    static let inset: CGFloat = 20
+    static let columnGap: CGFloat = 12
+    static let rowGap: CGFloat = 16
+
+    static func side(columns: Int = 3) -> CGFloat {
+        (UIScreen.main.bounds.width - inset * 2 - columnGap * CGFloat(columns - 1)) / CGFloat(columns)
+    }
+
+    static func columns(_ count: Int = 3) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: columnGap, alignment: .topLeading), count: count)
+    }
+
+    static func corner(_ side: CGFloat) -> CGFloat { side * 0.04 + 1 }
+}
+
+struct TileGridView<Content: View>: View {
+    var columns = 3
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        LazyVGrid(columns: TileGrid.columns(columns), spacing: TileGrid.rowGap, content: content)
+            .padding(.horizontal, TileGrid.inset)
+    }
+}
+
+struct GridTile<Art: View, Badge: View>: View {
+    let title: String
+    let subtitle: String?
+    let side: CGFloat
+    var round = false
+    var nowPlaying: Bool?
+    @ViewBuilder let art: () -> Art
+    @ViewBuilder var badge: () -> Badge
+
+    var body: some View {
+        if round {
+            VStack(spacing: 6) {
+                art()
+                HStack(spacing: 4) {
+                    if let nowPlaying { EqualizerBars(playing: nowPlaying) }
+                    TileLabel(text: title, font: .caption.weight(.semibold), color: .white, alignment: .center)
+                }
+                if let subtitle {
+                    TileLabel(text: subtitle, font: .caption2, color: .secondary, alignment: .center)
+                }
+            }
+            .frame(width: side)
+            .contentShape(Rectangle())
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                art()
+                HStack(alignment: .top, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 4) {
+                            if let nowPlaying { EqualizerBars(playing: nowPlaying) }
+                            TileLabel(text: title, font: .caption.weight(.medium), color: .white)
+                        }
+                        if let subtitle {
+                            TileLabel(text: subtitle, font: .caption2, color: .secondary)
+                        }
+                    }
+                    badge()
+                }
+                .frame(width: side, alignment: .leading)
+                .padding(.top, 6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+    }
+}
+
+struct TileLabel: View {
+    let text: String
+    let font: Font
+    let color: Color
+    var alignment: Alignment = .leading
+    @State private var room: CGFloat = 0
+    @State private var natural: CGFloat = 0
+
+    private var overflows: Bool { natural > room + 0.5 }
+
+    var body: some View {
+        Text(text)
+            .font(font)
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { natural = $0 }
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: overflows ? .leading : alignment)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
+            .mask { TrailingFade(width: overflows ? 16 : 0) }
+    }
+}
+
+extension GridTile where Badge == EmptyView {
+    init(title: String, subtitle: String?, side: CGFloat, round: Bool = false, nowPlaying: Bool? = nil, @ViewBuilder art: @escaping () -> Art) {
+        self.init(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying, art: art) { EmptyView() }
+    }
+}
+
+struct ArtworkGridTile: View {
+    let url: URL?
+    let title: String
+    let subtitle: String?
+    let side: CGFloat
+    var round = false
+    var nowPlaying: Bool?
+
+    var body: some View {
+        GridTile(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying) {
+            if round {
+                ArtistPhotoView(name: title, size: side, fallback: url)
+            } else {
+                ArtworkView(url: url, size: side, cornerRadius: TileGrid.corner(side))
+            }
+        }
+    }
+}

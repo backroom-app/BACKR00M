@@ -1,0 +1,14 @@
+test: scripts/tests/album-cover-address.test.sh
+time: 2026-12-07T02:04:16Z
+head: 190ff647d07cb20bbaa32c3d1f510d98ea36d3a2
+exit: 1
+failure:
+FAIL a page's cover at https://evil.example/mzstatic.com/1200x630wp-60.jpg is kept as https://evil.example/mzstatic.com/1400x1400bb.jpg
+FAIL a page's cover at https://evilmzstatic.com/a/1200x630wp-60.jpg is kept as https://evilmzstatic.com/a/1400x1400bb.jpg
+FAIL a page's cover at https://is1-ssl.mzstatic.com.evil.example/a/1200x630wp-60.jpg is kept as https://is1-ssl.mzstatic.com.evil.example/a/1400x1400bb.jpg
+FAIL a page's cover at http://is1-ssl.mzstatic.com/a/1200x630wp-60.jpg is kept as http://is1-ssl.mzstatic.com/a/1400x1400bb.jpg
+FAIL a page's cover at file:///var/mobile/Containers/mzstatic.com/1200x630wp-60.jpg is kept as file:///var/mobile/Containers/mzstatic.com/1400x1400bb.jpg
+FAIL a saved album cover address is fetched without checking it is Apple's artwork host
+FAIL an album cover of any size is saved
+FAIL album cover bytes are saved without checking they are a picture
+FAIL remote artwork fetch reads file addresses

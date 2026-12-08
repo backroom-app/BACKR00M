@@ -1,0 +1,16 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-07T04:59:22Z
+head: badd500063a4f6f0af77ab81f509c945ecfaef46
+exit: 1
+failure:
+FAIL a motion cover video of any pixel size is kept
+FAIL the motion cover's variant limit is not the one ArtworkLimits checks videos against
+FAIL AnimatedArtworkService keeps its own variant limit next to ArtworkLimits
+FAIL a motion cover wider than twice the variant limit is refused: got true, expected false
+FAIL a motion cover taller than twice the variant limit is refused: got true, expected false
+FAIL a 4K motion cover is refused: got true, expected false
+FAIL a 16384x16384 motion cover is refused: got true, expected false
+FAIL a motion cover with no width is refused: got true, expected false
+FAIL a motion cover with a negative height is refused: got true, expected false
+FAIL a motion cover whose width is not a number is refused: got true, expected false
+FAIL a motion cover of endless width is refused: got true, expected false

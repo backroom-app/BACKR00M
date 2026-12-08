@@ -1,0 +1,9 @@
+test: scripts/tests/download-one-write.test.sh
+time: 2026-12-07T10:27:17Z
+head: 5e30486792aacb2c680bf44734babbbe65a06120
+exit: 1
+failure:
+FAIL one downloaded song re-applies every saved tag edit to every library row on the main thread
+FAIL one downloaded song rewrites the library database once to drop its stream row and again to add its file row
+FAIL one downloaded song plants its file row in a database write of its own
+FAIL one downloaded song does not drop its stream row and add its file row in one database write

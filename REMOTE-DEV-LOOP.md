@@ -38,19 +38,23 @@ tap.** MDM could remove that; nothing else can. Do not burn time trying.
 
 ```
 Mac (tailnet: macbook-pro.tail03cfa5.ts.net)
-  python3 serve.py on 127.0.0.1:8099      static files + POST /upload + request log
+  python3 serve.py on 127.0.0.1:8099      install files + POST /upload (key needed) + request log
   tailscale serve --bg 8099               terminates TLS with a real LE cert
         │
         ├─ https://<host>/install.html    auto-fires the install prompt on load
         ├─ https://<host>/manifest.plist  itms-services manifest
         ├─ https://<host>/AppleMusicReplica-NN.ipa   SIGNED app
         ├─ https://<host>/build.txt       what is being served (shown on the page)
-        ├─ https://<host>/cmd.txt         orders the phone around (polled every 3s)
-        └─ https://<host>/upload?name=X   phone POSTs traces/stacks/beacons here
+        └─ https://<host>/upload.html#KEY send files to the Mac (KEY: see below)
               │
         phone: Safari → install prompt → tap Install
-               app polls /cmd.txt, runs the transition probe, pushes traces
 ```
+
+`serve.py` serves only `install.html`, `manifest.plist`, `build.txt`,
+`upload.html` and the files the manifest names; anything else in `ota/`
+(logs, uploads, old builds) answers 404. A POST to `/upload` needs the
+`X-Upload-Token` key that `serve.py` prints when it starts (a new one each
+run, as the `upload.html#KEY` link) and is capped at 512 MB.
 
 `tailscale serve` needs HTTPS enabled once for the tailnet (admin console;
 `tailscale serve` prints the exact URL if not). It can serve a directory
@@ -101,14 +105,9 @@ unzip -p ota/AppleMusicReplica-88.ipa \
 
 ### Drive it from the Mac
 
-```bash
-cd /Users/ab/projects/AppleMusicReplica
-printf 'cycle-1\n' > ota/cmd.txt   # app polls this every 3s; each NEW
-                                   # value triggers one probe run
-printf 'cycle-2\n' > ota/cmd.txt   # second run
-ls ota/uploads/                    # traces + boot.txt + cycledone.txt
-cat ota/requests.log               # every request the phone makes
-```
+The app no longer polls the Mac (see §4), so there is nothing to drive. Files
+sent from the phone's `upload.html` page land in `ota/uploads/`, and
+`ota/requests.log` lists every request.
 
 ---
 
@@ -158,12 +157,15 @@ Working style that respects it:
 ### 3.4 `ensure-metal-toolchain.sh` can hang forever
 Its first act is `xcrun -sdk iphoneos metal -c probe.metal`. It hung with 0 %
 CPU and no output (twice) even though the toolchain image was verifiably
-mounted, stalling the build before `xcodebuild` even started. Bypass with
-`AMR_SKIP_METAL=1` (added to `sign-install.sh`); the probe is a reliability
-check, not a requirement.
+mounted, stalling the build before `xcodebuild` even started. Both guards now
+live in `scripts/ensure-metal-toolchain.sh` itself: it skips on
+`AMR_SKIP_METAL=1`, and it kills a hung probe after `AMR_METAL_PROBE_SECONDS`
+(default 120) and exits 0 so the build carries on, without re-attaching or
+starting the ~2.4 GB download. The probe is a reliability check, not a
+requirement.
 
 ### 3.5 Launch arguments do not survive an OTA install
-Safari installs the app; it never passes `-AMR-capture` / `-AMR-stall` / `-AMR-cycle`.
+Safari installs the app; it never passes `-AMR-capture` / `-AMR-cycle`.
 Anything gated on them is **dead** in every build the user actually runs. So in
 Debug the app is now always armed: capture, the stall watchdog, and the trace
 push.
@@ -190,26 +192,14 @@ phone is on a different network — Bonjour will not resolve it. A direct route
 
 ---
 
-## 4. What was added to the app (all DEBUG-only)
+## 4. What the app had (all DEBUG-only, now removed)
 
-| Piece | Where | Purpose |
-|---|---|---|
-| `amrPublish(_:name:)` | `AppleMusicReplicaApp.swift` | best-effort POST of text to the Mac |
-| `amrDevBase` | same | the Mac's Tailscale base URL |
-| `amrFetchRemoteFlags()` | same, called in `App.init` | boot beacon (`/upload?name=boot.txt`, proves which build runs) + pulls `/cycle.txt` |
-| `AMRDevUpdater` | same | 3-finger triple tap → alert → opens the `itms-services` URL (no Safari) |
-| `AMRCommandCenter` | same | polls `/cmd.txt` every 3 s, bumps `cycleRequest`, acks; `isIdleTimerDisabled = true` so the app stays foreground |
-| watchdog always-on | same | Debug no longer requires `-AMR-stall`; pushes the stack via `amrPublish` |
-| capture always-on + push | `Views/PopupTransition.swift` | Debug no longer requires `-AMR-capture`; every flight's trace POSTed |
-| remote cycle | `ContentView.swift` | `.task(id: cycleRequest)` re-runs the open/dismiss probe on command |
-
-Server-side files live in **`ota/`** in this repo: `serve.py`, `install.html`
-(auto-fires the install prompt), `manifest.plist`, `build.txt`, `cmd.txt`,
-`uploads/`, `requests.log`.
+The app used to push traces and poll `cmd.txt` (`amrPublish`, `amrDevBase`,
+`amrFetchRemoteFlags`, `AMRDevUpdater`, `AMRCommandCenter`, the remote cycle in
+`ContentView`). None of it is in the app any more, and `serve.py` no longer
+serves `cmd.txt` or `cycle.txt`. To push from the app again, add the upload key
+as the `X-Upload-Token` header.
 
 ### Teardown when remote work is done
-Remove/disable: the `#if DEBUG` always-on capture + watchdog arming, the
-`amrPublish` calls, `AMRDevUpdater`, `AMRCommandCenter`, `amrFetchRemoteFlags`,
-and the `.task(id:)` probe in `ContentView`; revert `"$@"` and `AMR_SKIP_METAL`
-in `sign-install.sh` if unwanted. Stop serving with `tailscale serve reset` and
+Stop serving with `tailscale serve reset` and
 kill the python server. (Prefer keeping `AMR_SKIP_METAL` — §3.4 can recur.)

@@ -36,7 +36,6 @@ final class MenuLabTests: XCTestCase {
         // Let the menu + its rows settle.
         sleep(2)
         dump("menu-open", app)
-        XCTAttachment(screenshot: XCUIScreen.main.screenshot()).lifetime = .keepAlways
         attachment(lifetime: .keepAlways, name: "menu-open")
     }
 
@@ -50,13 +49,10 @@ final class MenuLabTests: XCTestCase {
         target.press(forDuration: 1.2)
         sleep(2)
         dump("context-open", app)
-        XCTAttachment(screenshot: XCUIScreen.main.screenshot()).lifetime = .keepAlways
         attachment(lifetime: .keepAlways, name: "context-open")
     }
 
     private func attachment(lifetime: XCTAttachment.Lifetime, name: String) {
-        // Named hook so both tests attach deterministically even if the
-        // one-liner above ever stops attaching.
         let shot = XCUIScreen.main.screenshot()
         let attach = XCTAttachment(screenshot: shot)
         attach.lifetime = lifetime

@@ -22,6 +22,7 @@ static const void* _LNPopupOpenCloseTransitionViewKey = &_LNPopupOpenCloseTransi
 // Documents/amr-tx.log (pull with devicectl). Debug instrumentation only.
 static void AMRTxWrite(NSString* line)
 {
+#if DEBUG
 	NSString* dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
 	NSString* path = [dir stringByAppendingPathComponent:@"amr-tx.log"];
 	NSData* data = [[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding];
@@ -30,6 +31,7 @@ static void AMRTxWrite(NSString* line)
 	[h seekToEndOfFile];
 	[h writeData:data];
 	[h closeFile];
+#endif
 }
 
 static NSString* AMRTxRect(CGRect r)
@@ -113,13 +115,47 @@ static CGFloat AMRTxRadius(CALayer* l)
 // (MediaCoreUI 0x2e0d68); the SwiftUI wrapper we host turns it ON. On, the layer can go straight to the
 // display and is drawn darker than its own mirror: measured, the blur was ~10 levels brighter in flight
 // than at rest, so every see-through control over it "changed transparency" on landing.
-static void AMRDisableDisplayCompositing(CALayer* layer)
+// AMR (Nov 10 2026): the per-flight walk below can't reach a backdrop that doesn't exist yet. On the
+// first open after launch it is built DURING the flight (log: metal=0 on that open), with compositing
+// on, so the see-through time labels blinked at landing. Every CAMetalLayer now starts with it off
+// and can't be turned back on; off only means normal compositing for the app's other Metal views.
+static void (*AMROrigSetADC)(id, SEL, BOOL);
+static id (*AMROrigMetalInit)(id, SEL);
+static void AMRSetADC(id self, SEL _cmd, BOOL on) { AMROrigSetADC(self, _cmd, NO); }
+static id AMRMetalInit(id self, SEL _cmd)
 {
+	id layer = AMROrigMetalInit(self, _cmd);
+	if(layer && AMROrigSetADC) { AMROrigSetADC(layer, @selector(setAllowsDisplayCompositing:), NO); }
+	return layer;
+}
+__attribute__((constructor)) static void AMRInstallMetalCompositingOff(void)
+{
+	Class cls = NSClassFromString(@"CAMetalLayer");
+	SEL setSel = @selector(setAllowsDisplayCompositing:);
+	Method set = cls ? class_getInstanceMethod(cls, setSel) : NULL;
+	Method init = cls ? class_getInstanceMethod(cls, @selector(init)) : NULL;
+	if(set == NULL || init == NULL) { return; }   // property gone on this OS: the flight walk still runs
+	AMROrigSetADC = (void (*)(id, SEL, BOOL))method_getImplementation(set);
+	AMROrigMetalInit = (id (*)(id, SEL))method_getImplementation(init);
+	// replace, not exchange: CAMetalLayer may inherit -init from CALayer, which must stay untouched.
+	class_replaceMethod(cls, setSel, (IMP)AMRSetADC, method_getTypeEncoding(set));
+	class_replaceMethod(cls, @selector(init), (IMP)AMRMetalInit, method_getTypeEncoding(init));
+}
+
+/// Returns how many Metal layers it found; `*switched` counts the ones that were still ON.
+static NSUInteger AMRDisableDisplayCompositing(CALayer* layer, NSUInteger* switched)
+{
+	NSUInteger found = 0;
 	if([layer isKindOfClass:NSClassFromString(@"CAMetalLayer")])
 	{
-		@try { [layer setValue:@NO forKey:@"allowsDisplayCompositing"]; } @catch(NSException* e) {}
+		found = 1;
+		@try {
+			if([[layer valueForKey:@"allowsDisplayCompositing"] boolValue]) { (*switched)++; }
+			[layer setValue:@NO forKey:@"allowsDisplayCompositing"];
+		} @catch(NSException* e) {}
 	}
-	for(CALayer* sub in layer.sublayers) { AMRDisableDisplayCompositing(sub); }
+	for(CALayer* sub in layer.sublayers) { found += AMRDisableDisplayCompositing(sub, switched); }
+	return found;
 }
 
 @implementation _LNPopupTransitionAnimator
@@ -262,7 +298,22 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		}
 		id<AMRFlightCoverHook> amrFB = _AMRFlightCover();
 		_amrFullBleed = _wantsContentTransition && _transitionView != nil && [amrFB respondsToSelector:@selector(isFullBleedNow)] && [amrFB isFullBleedNow];
-		if(_amrFullBleed) { AMRDisableDisplayCompositing(_transitionView.sourceLayer); }
+		// Every flight, not only full-bleed: the square-cover open flies the same blur under the
+		// same see-through controls, so it showed the same change at landing. The whole content tree
+		// holds the backdrop in both layouts; the property sticks, so later walks are no-ops.
+		// Tall-cover open: the box shows beside the narrow art for the first frames; Apple's shows
+		// the cover's tinted blur there, ours showed black (owner: "a bunch of black on the right").
+		if(_amrFullBleed && self.targetState == LNPopupPresentationStateOpen && [amrFB respondsToSelector:@selector(flightBoxColor)])
+		{
+			UIColor* boxColor = [amrFB flightBoxColor];
+			if(boxColor != nil) { _contentTransitionEffectView.backgroundColor = boxColor; }
+		}
+		if(_wantsContentTransition)
+		{
+			NSUInteger switched = 0;
+			NSUInteger found = AMRDisableDisplayCompositing(self.popupContentView.layer, &switched);
+			AMRTxWrite([NSString stringWithFormat:@"TX compositing metal=%lu switchedOff=%lu open=%d", (unsigned long)found, (unsigned long)switched, self.targetState == LNPopupPresentationStateOpen]);
+		}
 		
 		if(_wantsContentTransition)
 		{
@@ -312,7 +363,10 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 			_crossfadeView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 			_crossfadeView.frame = _transitionView.bounds;
 			[_transitionView addSubview:_crossfadeView];
-			[_transitionView amrSetOpaqueBacking];
+			// Square art only. On a tall close the picture and its frame travel slightly different
+			// paths, and this black backing showed beside and below it near the end (owner's
+			// recording 22:19, frames 128-137: a hard-edged black slab right of the art).
+			if(!_amrFullBleed) { [_transitionView amrSetOpaqueBacking]; }
 
 			// AMR: the animated cover, as a plain layer whose contents are swapped every frame (a frozen
 			// frame first), sized by the same autoresizing as the static art above. Its contents are
@@ -414,10 +468,10 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 				_crossfadeView.autoresizingMask = UIViewAutoresizingNone;
 				_crossfadeView.frame = AMRTopSquare(artInWrapper.size);
 				_transitionView.frame = artInWrapper;
+				// Close: beside the box under the sheet, in its superview's coordinates, flying Apple's
+				// traced shape on the same animator as the box (see the close block).
 				if(amrCloseSprings)
 				{
-					// Close: it rides LNPopup's one spring (the UI's), not the box's two, so it sits
-					// beside the box under the sheet, in its superview's coordinates.
 					UIView* sup = self.popupContentView.superview;
 					[sup insertSubview:_transitionView aboveSubview:_contentTransitionWrapperView];
 					_transitionView.frame = [sup convertRect:self.sourceFrame fromView:window];
@@ -452,7 +506,10 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 				// the same progress within 0.01 on all 5 traced frames, and art y - glass top is a straight
 				// line in it. The bottom runs offscreen and returns because the height lags the top.
 				// Both settle within 0.2pt by the main animator's 0.5s, when the wrapper is removed.
-				// Async: a spring nested in this block could inherit the main animator's timing.
+				// Started directly (Override options keep LNPopup's timing off them), not dispatch_async'd:
+				// async queued them behind the main thread's flight-start work, and the owner's recordings
+				// showed the box frozen ~6 frames after release while Apple's moves at once. They must start
+				// in THIS block: before it, targetContentFrame is the bar still riding the dragged sheet.
 				CGRect target = self.targetContentFrame;
 				UIView* wrapper = _contentTransitionWrapperView;
 				_LNPopupTransitionView* art = _transitionView;
@@ -460,12 +517,65 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 				CGRect artTarget = CGRectOffset(self.targetFrame, -targetInWindow.origin.x, -targetInWindow.origin.y);
 				CGFloat v = animator.timingParameters.springTimingParameters.initialVelocity.dy;
 				BOOL fullBleed = _amrFullBleed;
-				dispatch_async(dispatch_get_main_queue(), ^{
+				UIView* xf = _crossfadeView;
+				UIViewAnimationOptions amrOwnTiming = UIViewAnimationOptionOverrideInheritedDuration | UIViewAnimationOptionOverrideInheritedCurve | UIViewAnimationOptionOverrideInheritedOptions;
+				if(fullBleed)
+				{
+					// Tall close, Apple's way (Nov 10 2026, owner: "we are implementing this like Apple"):
+					// box and art share ONE animator with Apple's measured close timing (0.178s cubic
+					// (0.42,0.39,0.52,0.80), fitted to the box top per frame in the owner's Apple recording
+					// 22-05-47, rmse 0.006: nearly linear, easing only at the end), and the art flies the traced
+					// shape from np-trace-hd (4).json f97-121: bottom on the screen's bottom edge while it
+					// shrinks, w/h widening toward the thumb, centre drifting to it.
+					UIView* sup = self.popupContentView.superview;
+					UIWindow* window = self.popupContentView.window;
+					CGRect S = art.frame;
+					CGRect T = [sup convertRect:self.targetFrame fromView:window];
+					CGFloat H = CGRectGetMaxY([sup convertRect:window.bounds fromView:window]);
+					CGFloat W = S.size.width, screenR = self.sourceContentCornerRadius.leftTop.width, thumbR = self.popupBar.imageView.cornerRadius;
+					CGSize content = S.size;
+					CGRect (^rectAt)(CGFloat, CGFloat, CGFloat) = ^CGRect(CGFloat p, CGFloat ratio, CGFloat cfrac) {
+						CGFloat h = H - p * (H - T.size.height);
+						CGFloat w = h * ratio;
+						CGFloat cx = W / 2 + (CGRectGetMidX(T) - W / 2) * cfrac;
+						CGFloat bottom = p <= 0.8 ? H : H + (CGRectGetMaxY(T) - H) * (p - 0.8) / 0.2;
+						return CGRectMake(cx - w / 2, bottom - h, w, h);
+					};
+					CGFloat (^radiusFor)(CGFloat) = ^CGFloat(CGFloat w) { return MIN(screenR, thumbR + 0.2 * (w - T.size.width)); };
+					// (p, w/h, centre fraction) read off the trace: f108, f112, f116.
+					NSArray<NSArray<NSNumber*>*>* pts = @[@[@0.41, @0.595, @0.24], @[@0.76, @0.716, @0.65], @[@0.94, @0.90, @0.88]];
+					UICubicTimingParameters* curve = [[UICubicTimingParameters alloc] initWithControlPoint1:CGPointMake(0.42, 0.39) controlPoint2:CGPointMake(0.52, 0.80)];
+					UIViewPropertyAnimator* tallClose = [[UIViewPropertyAnimator alloc] initWithDuration:0.178 timingParameters:curve];
+					[tallClose addAnimations:^{
+						wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
+						wrapper.bounds = (CGRect){CGPointZero, target.size};
+						[wrapper layoutIfNeeded];
+						[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
+							CGFloat prev = 0;
+							for(int k = 0; k < 4; k++)
+							{
+								CGFloat p = k < 3 ? pts[k][0].doubleValue : 1.0;
+								CGRect r = k < 3 ? rectAt(p, pts[k][1].doubleValue, pts[k][2].doubleValue) : T;
+								CGFloat rad = k < 3 ? radiusFor(r.size.width) : thumbR;
+								[UIView addKeyframeWithRelativeStartTime:prev relativeDuration:p - prev animations:^{
+									art.frame = r;
+									art.sourceViewTransform = AMRTopFill(content, r.size);
+									art.cornerRadius = rad;
+									xf.frame = AMRTopSquare(r.size);
+								}];
+								prev = p;
+							}
+						} completion:nil];
+					}];
+					[tallClose startAnimation];
+				}
+				else
+				{
 					// Two springs on center: UIKit runs them additively, one per axis.
-					[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:0 animations:^{
+					[UIView animateWithSpringDuration:0.34 bounce:0.2 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
 						wrapper.center = CGPointMake(wrapper.center.x, CGRectGetMinY(target));
 					} completion:nil];
-					[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:0 animations:^{
+					[UIView animateWithSpringDuration:0.40 bounce:0.06 initialSpringVelocity:v delay:0 options:amrOwnTiming animations:^{
 						wrapper.center = CGPointMake(CGRectGetMidX(target), CGRectGetMinY(target));
 						wrapper.bounds = (CGRect){CGPointZero, target.size};
 						[wrapper layoutIfNeeded];
@@ -475,7 +585,7 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 							art.cornerRadius = self.popupBar.imageView.cornerRadius;
 						}
 					} completion:nil];
-				});
+				}
 			}
 			else
 			{
@@ -487,44 +597,10 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		_transitionView.alpha = self.targetImageAlpha;
 		if(_amrFullBleed && amrCloseSprings)
 		{
-			// Owner's trace of Apple's tall-art close (np-trace-hd (4).json f97-121): one motion; the
-			// bottom stays on the screen's bottom edge while it shrinks, width/height and corner radius
-			// follow the traced frames, centre drifts to the thumb. p = fraction of the size change.
-			UIView* sup = self.popupContentView.superview;
-			UIWindow* window = self.popupContentView.window;
-			CGRect S = _transitionView.frame;
-			CGRect T = [sup convertRect:self.targetFrame fromView:window];
-			CGFloat H = CGRectGetMaxY([sup convertRect:window.bounds fromView:window]);
-			CGFloat W = S.size.width, screenR = self.sourceContentCornerRadius.leftTop.width, thumbR = self.popupBar.imageView.cornerRadius;
-			_LNPopupTransitionView* art = _transitionView;
-			UIView* xf = _crossfadeView;
-			CGSize content = S.size;
-			CGRect (^rectAt)(CGFloat, CGFloat, CGFloat) = ^CGRect(CGFloat p, CGFloat ratio, CGFloat cfrac) {
-				CGFloat h = H - p * (H - T.size.height);
-				CGFloat w = h * ratio;
-				CGFloat cx = W / 2 + (CGRectGetMidX(T) - W / 2) * cfrac;
-				CGFloat bottom = p <= 0.8 ? H : H + (CGRectGetMaxY(T) - H) * (p - 0.8) / 0.2;
-				return CGRectMake(cx - w / 2, bottom - h, w, h);
-			};
-			CGFloat (^radiusFor)(CGFloat) = ^CGFloat(CGFloat w) { return MIN(screenR, thumbR + 0.2 * (w - T.size.width)); };
-			// (p, w/h, centre fraction) read off the trace: f108, f112, f116.
-			NSArray<NSArray<NSNumber*>*>* pts = @[@[@0.41, @0.595, @0.24], @[@0.76, @0.716, @0.65], @[@0.94, @0.90, @0.88]];
-			[UIView animateKeyframesWithDuration:0.0 delay:0.0 options:UIViewKeyframeAnimationOptionCalculationModeLinear animations:^{
-				CGFloat prev = 0;
-				for(int k = 0; k < 4; k++)
-				{
-					CGFloat p = k < 3 ? pts[k][0].doubleValue : 1.0;
-					CGRect r = k < 3 ? rectAt(p, pts[k][1].doubleValue, pts[k][2].doubleValue) : T;
-					CGFloat rad = k < 3 ? radiusFor(r.size.width) : thumbR;
-					[UIView addKeyframeWithRelativeStartTime:prev relativeDuration:p - prev animations:^{
-						art.frame = r;
-						art.sourceViewTransform = AMRTopFill(content, r.size);
-						art.cornerRadius = rad;
-						xf.frame = AMRTopSquare(r.size);
-					}];
-					prev = p;
-				}
-			} completion:nil];
+			// Nov 10 2026 (owner: "close speed in static is perfect, just match it"): the tall art no
+			// longer follows the traced keyframes (np-trace-hd (4).json f97-121) on the main animator's
+			// slower 0.5s clock, where it hung near the top. It moves inside the box with the square
+			// art's springs; see the close block above.
 		}
 		else
 		{
@@ -625,6 +701,9 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 			});
 		});
 	}
+	// Per-frame flight log: Debug only (review PR #8: it did synchronous file I/O on
+	// the main thread every frame of every flight in Release, and never truncated).
+#if DEBUG
 	_amrTxLog = [_AMRTxLog new];
 	_amrTxLog.owner = self;
 	_amrTxLog.t0 = CACurrentMediaTime();
@@ -636,6 +715,7 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 	if(@available(iOS 15.0, *)) { _amrTxLog.link.preferredFrameRateRange = CAFrameRateRangeMake(60, 120, 120); }
 	[_amrTxLog.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 	[_amrTxLog tick:_amrTxLog.link];
+#endif
 }
 
 - (CGRect)sourceFrame
@@ -740,6 +820,7 @@ static void AMRDisableDisplayCompositing(CALayer* layer)
 		if(_amrFullBleed)
 		{
 			self.popupContentView.contentView.alpha = 1.0;
+			self.popupContentView.alpha = 1.0;   // the close fades the whole sheet
 			self.popupContentView.layer.zPosition = 0;
 		}
 		if(_wantsContentTransition)

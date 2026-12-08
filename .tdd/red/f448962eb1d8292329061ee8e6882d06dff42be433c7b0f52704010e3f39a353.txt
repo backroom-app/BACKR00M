@@ -1,0 +1,7 @@
+test: scripts/tests/album-order.test.sh
+time: 2026-12-07T11:26:21Z
+head: ff8068688621c1f6b8d5a16446f3f97177b6dc89
+exit: 1
+failure:
+FAIL recently added never builds sort keys: got ["6"], expected ["0"]
+1 failed

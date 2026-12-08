@@ -1,0 +1,7 @@
+test: scripts/tests/preload-order.test.sh
+time: 2026-12-07T12:16:19Z
+head: 0f1f230f66f1fd2945a35d8b95d099e34e503601
+exit: 1
+failure:
+FAIL the buffer watch runs its check before moving to the main thread (the item's updates can come from any thread)
+preload order: ok

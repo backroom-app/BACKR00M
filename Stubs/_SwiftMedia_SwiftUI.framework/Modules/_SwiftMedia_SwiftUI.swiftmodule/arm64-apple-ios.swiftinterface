@@ -1,0 +1,93 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.2.4 effective-5.10 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)
+// swift-module-flags: -target arm64-apple-ios26.0 -enable-objc-interop -enable-library-evolution -module-name _SwiftMedia_SwiftUI
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.4
+import Swift
+import SwiftUI
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+public enum ViewingExperience : Swift.Equatable, Swift.CustomStringConvertible {
+  case embedded
+  case expanded
+  case pip
+  case fullscreen
+  case detached
+  public static func == (lhs: _SwiftMedia_SwiftUI.ViewingExperience, rhs: _SwiftMedia_SwiftUI.ViewingExperience) -> Swift.Bool
+  public var description: Swift.String {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension _SwiftMedia_SwiftUI.ViewingExperience {
+  public var isFullscreen: Swift.Bool {
+    get
+  }
+}
+public struct ViewingExperiences : Swift.OptionSet {
+  public let rawValue: Swift.Int
+  public init(rawValue: Swift.Int)
+  public static var embedded: _SwiftMedia_SwiftUI.ViewingExperiences {
+    get
+  }
+  public static var expanded: _SwiftMedia_SwiftUI.ViewingExperiences {
+    get
+  }
+  public static var pip: _SwiftMedia_SwiftUI.ViewingExperiences {
+    get
+  }
+  public typealias ArrayLiteralElement = _SwiftMedia_SwiftUI.ViewingExperiences
+  public typealias Element = _SwiftMedia_SwiftUI.ViewingExperiences
+  public typealias RawValue = Swift.Int
+}
+@_Concurrency.MainActor @preconcurrency public struct MediaView : SwiftUICore.View {
+  @_Concurrency.MainActor @preconcurrency public init(id: Swift.String)
+  @_Concurrency.MainActor @preconcurrency public var body: some SwiftUICore.View {
+    get
+  }
+  public typealias Body = @_opaqueReturnTypeOf("$s012_SwiftMedia_A2UI0B4ViewV4bodyQrvp", 0) __
+}
+public struct ViewingExperienceTransitionContext : Swift.CustomStringConvertible {
+  public struct Status : Swift.Equatable {
+    public static var preparing: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Status {
+      get
+    }
+    #if compiler(>=5.3) && $NonescapableTypes
+    public var result: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult? {
+      get
+    }
+    #endif
+    public static func == (lhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Status, rhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Status) -> Swift.Bool
+  }
+  public struct TransitionResult : Swift.Equatable {
+    public static var completed: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult {
+      get
+    }
+    public static func == (lhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult, rhs: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.TransitionResult) -> Swift.Bool
+  }
+  public var status: _SwiftMedia_SwiftUI.ViewingExperienceTransitionContext.Status {
+    get
+  }
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var fromExperience: _SwiftMedia_SwiftUI.ViewingExperience? {
+    get
+  }
+  #endif
+  public var toExperience: _SwiftMedia_SwiftUI.ViewingExperience {
+    get
+  }
+  public var description: Swift.String {
+    get
+  }
+}
+extension SwiftUICore.View {
+  @_Concurrency.MainActor @preconcurrency public func mediaAllowedViewingExperiences(_ experiences: _SwiftMedia_SwiftUI.ViewingExperiences) -> some SwiftUICore.View
+  
+  @_Concurrency.MainActor @preconcurrency public func onViewingExperienceTransition(_ action: @escaping (_SwiftMedia_SwiftUI.ViewingExperienceTransitionContext) async -> Swift.Void) -> some SwiftUICore.View
+  
+}
+extension _SwiftMedia_SwiftUI.ViewingExperience : Swift.Hashable {}
+extension _SwiftMedia_SwiftUI.MediaView : Swift.Sendable {}

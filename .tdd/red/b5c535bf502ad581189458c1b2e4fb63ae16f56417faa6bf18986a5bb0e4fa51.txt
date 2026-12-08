@@ -1,0 +1,45 @@
+test: scripts/tests/icon-lab-receive.test.sh
+time: 2026-12-07T01:57:44Z
+head: db164759920e8b1fdcad69c0c3bef26ed7c9dafa
+exit: 1
+failure:
+======================================================================
+FAIL: test_preflight_lets_the_lab_send_its_token (__main__.ReceiverTests.test_preflight_lets_the_lab_send_its_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/icon-lab-receive/test_receive.py", line 110, in test_preflight_lets_the_lab_send_its_token
+    self.assertIn("x-lab-token", headers.get("access-control-allow-headers", "").lower())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'x-lab-token' not found in 'content-type'
+
+======================================================================
+FAIL: test_request_without_origin_is_refused (__main__.ReceiverTests.test_request_without_origin_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/icon-lab-receive/test_receive.py", line 97, in test_request_without_origin_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+======================================================================
+FAIL: test_svg_from_another_site_is_refused (__main__.ReceiverTests.test_svg_from_another_site_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/icon-lab-receive/test_receive.py", line 102, in test_svg_from_another_site_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+======================================================================
+FAIL: test_wrong_token_is_refused (__main__.ReceiverTests.test_wrong_token_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/.claude/worktrees/wf_a2531c57-8bb-2/scripts/tests/icon-lab-receive/test_receive.py", line 92, in test_wrong_token_is_refused
+    self.assertEqual(status, 403)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 200 != 403
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.448s
+
+FAILED (failures=7)

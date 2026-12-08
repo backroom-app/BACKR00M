@@ -1,0 +1,93 @@
+import CoreGraphics
+import Foundation
+
+enum BottomStack {
+    struct Lane: Equatable {
+        var minX: CGFloat
+        var maxX: CGFloat
+        var maxY: CGFloat
+    }
+
+    struct Insets: Equatable {
+        var leading: CGFloat
+        var trailing: CGFloat
+        var bottom: CGFloat
+    }
+
+    struct Rest: Equatable, Codable {
+        var minX: CGFloat
+        var maxX: CGFloat
+        var gap: CGFloat
+        var screenWidth: CGFloat
+    }
+
+    struct Memory {
+        private var rests: [Rest]
+        private let save: (Data) -> Void
+
+        init(saved: Data?, save: @escaping (Data) -> Void) {
+            rests = saved.flatMap { try? JSONDecoder().decode([Rest].self, from: $0) } ?? []
+            self.save = save
+        }
+
+        func rest(width: CGFloat) -> Rest? {
+            rests.first { $0.screenWidth == width }
+        }
+
+        mutating func see(_ seen: Rest?) {
+            guard let seen, rest(width: seen.screenWidth) != seen else { return }
+            rests.removeAll { $0.screenWidth == seen.screenWidth }
+            rests.append(seen)
+            if let data = try? JSONEncoder().encode(rests) { save(data) }
+        }
+    }
+
+    static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {
+        guard shown(bar), shown(tabBar) else { return nil }
+        let gap = tabBar.minY - bar.maxY
+        return gap > 0 ? gap : nil
+    }
+
+    static func rest(bar: CGRect, tabBar: CGRect, screen: CGRect) -> Rest? {
+        guard let gap = measuredGap(bar: bar, tabBar: tabBar), spans(bar, screen),
+              abs((bar.minX - screen.minX) - (screen.maxX - bar.maxX)) <= 2 else { return nil }
+        return Rest(minX: bar.minX, maxX: bar.maxX, gap: gap, screenWidth: screen.width)
+    }
+
+    static func lane(bar: CGRect, tabBar: CGRect, screen: CGRect, remembered: Rest?) -> Lane? {
+        let bar = spans(bar, screen) ? bar : .null
+        guard let top = [bar, tabBar].filter(shown).map(\.minY).min() else { return nil }
+        let kept = remembered?.screenWidth == screen.width ? remembered : nil
+        let moving = measuredGap(bar: bar, tabBar: tabBar).map {
+            Rest(minX: bar.minX, maxX: bar.maxX, gap: $0, screenWidth: screen.width)
+        }
+        guard let edges = rest(bar: bar, tabBar: tabBar, screen: screen) ?? kept ?? moving else { return nil }
+        return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
+    }
+
+    struct ScrollRoom {
+        private var held: CGFloat?
+        private var pageHeight: CGFloat = 0
+
+        mutating func room(wanted: CGFloat, pageHeight: CGFloat) -> CGFloat {
+            if pageHeight != self.pageHeight { held = nil }
+            self.pageHeight = pageHeight
+            let kept = max(held ?? wanted, wanted)
+            held = kept
+            return kept
+        }
+    }
+
+    static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets? {
+        guard lane.maxX <= page.width + 0.5, lane.maxY <= page.maxY + 0.5, lane.maxY > page.minY else { return nil }
+        return Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
+    }
+
+    private static func shown(_ frame: CGRect) -> Bool {
+        !frame.isNull && frame.width > 0 && frame.height > 0
+    }
+
+    private static func spans(_ frame: CGRect, _ screen: CGRect) -> Bool {
+        shown(frame) && frame.minX >= screen.minX && frame.maxX <= screen.maxX
+    }
+}

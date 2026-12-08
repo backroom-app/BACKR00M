@@ -1,0 +1,160 @@
+import Foundation
+import Combine
+import SwiftUI
+
+@MainActor
+final class ModSettings: ObservableObject {
+    static let shared = ModSettings()
+
+    enum Key {
+        static let lockScreenLyrics = "AMRModLockScreenLyrics"
+        static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
+        static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
+        static let accentColor = "AMRAccentColor"
+        static let waveformScrubber = "AMRModWaveformScrubber"
+        static let downloadLatestVersion = "AMRModDownloadLatestVersion"
+        static let libraryGridColumns = "AMRModLibraryGridColumns"
+        static let plainContextMenus = "AMRModPlainContextMenus"
+        static let autoDownloadLibrary = "AMRModAutoDownloadLibrary"
+        static let preloadWindow = "AMRModPreloadWindow"
+        static let preloadWifiOnly = "AMRModPreloadWifiOnly"
+        static let animatedCovers = "AMRModAnimatedCovers"
+        static let fetchOfflineLyrics = "AMRModFetchOfflineLyrics"
+        static let cleanAhead = "AMRModCleanAhead"
+    }
+
+    @Published var animatedCovers: Bool {
+        didSet { defaults.set(animatedCovers, forKey: Key.animatedCovers) }
+    }
+    @Published var fetchOfflineLyrics: Bool {
+        didSet { defaults.set(fetchOfflineLyrics, forKey: Key.fetchOfflineLyrics) }
+    }
+    @Published var cleanAhead: Bool {
+        didSet { defaults.set(cleanAhead, forKey: Key.cleanAhead) }
+    }
+    @Published var lockScreenLyrics: Bool {
+        didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }
+    }
+    /// Keep ONE animated lock-screen artwork once resolved: other tracks
+    /// never swap it out (and it survives relaunches via the motion cache).
+    /// Off by default — no pinned cover until the owner picks one.
+    @Published var pinAnimatedArtwork: Bool {
+        didSet { defaults.set(pinAnimatedArtwork, forKey: Key.pinAnimatedArtwork) }
+    }
+    /// The owner-chosen track whose animated cover shows on the lock screen
+    /// while pinning is on. Persisted as the track's JSON (MediaItem is
+    /// Codable) so the artwork pipeline can resolve it like any track.
+    /// Nil = nothing chosen = pinning behaves as off (per-track art).
+    @Published var pinnedArtworkTrack: MediaItem? {
+        didSet {
+            if let track = pinnedArtworkTrack,
+               let data = try? JSONEncoder().encode(track) {
+                defaults.set(data, forKey: Key.pinnedArtworkTrack)
+            } else {
+                defaults.removeObject(forKey: Key.pinnedArtworkTrack)
+            }
+        }
+    }
+    @Published var accentColor: Color {
+        didSet {
+            defaults.set(Self.hex(accentColor), forKey: Key.accentColor)
+            Self.applyWindowTint()
+        }
+    }
+
+    private static func applyWindowTint() {
+        let tint = UIColor(accent)
+        UIWindow.appearance().tintColor = tint
+        for scene in UIApplication.shared.connectedScenes {
+            for window in (scene as? UIWindowScene)?.windows ?? [] { window.tintColor = tint }
+        }
+    }
+    @Published var waveformScrubber: Bool {
+        didSet { defaults.set(waveformScrubber, forKey: Key.waveformScrubber) }
+    }
+    @Published var downloadLatestVersion: Bool {
+        didSet { defaults.set(downloadLatestVersion, forKey: Key.downloadLatestVersion) }
+    }
+    @Published var autoDownloadLibrary: Bool {
+        didSet { defaults.set(autoDownloadLibrary, forKey: Key.autoDownloadLibrary) }
+    }
+    @Published var preloadWindow: Int {
+        didSet {
+            let clamped = Self.preloadChoices.contains(preloadWindow) ? preloadWindow : 5
+            if clamped != preloadWindow { preloadWindow = clamped; return }
+            defaults.set(clamped, forKey: Key.preloadWindow)
+        }
+    }
+    static let preloadChoices = [0, 1, 3, 5, 10]
+    @Published var preloadWifiOnly: Bool {
+        didSet { defaults.set(preloadWifiOnly, forKey: Key.preloadWifiOnly) }
+    }
+    @Published var plainContextMenus: Bool {
+        didSet { defaults.set(plainContextMenus, forKey: Key.plainContextMenus) }
+    }
+    @Published var libraryGridColumns: Int {
+        didSet {
+            let clamped = [2, 3, 4].contains(libraryGridColumns) ? libraryGridColumns : 2
+            if clamped != libraryGridColumns {
+                libraryGridColumns = clamped
+                return
+            }
+            defaults.set(clamped, forKey: Key.libraryGridColumns)
+        }
+    }
+
+    private static let downloadLatestVersionSeeded = "AMRModDownloadLatestVersionSeeded"
+    private static let plainContextMenusSeeded = "AMRModPlainContextMenusSeeded"
+
+    /// "Title — Artist" for the Settings row.
+    var pinnedArtworkLabel: String? {
+        guard let track = pinnedArtworkTrack else { return nil }
+        return "\(track.title) — \(track.artistName)"
+    }
+
+    nonisolated static var accent: Color {
+        guard let hex = FileDefaults.shared.string(forKey: Key.accentColor),
+              let value = UInt(hex, radix: 16) else { return Color(hex: 0xFA2D48) }
+        return Color(hex: value)
+    }
+
+    nonisolated private static func hex(_ color: Color) -> String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        func byte(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+        return String(format: "%02X%02X%02X", byte(r), byte(g), byte(b))
+    }
+    static var themePink: Color { accent }
+
+    private let defaults = FileDefaults.shared
+
+    private init() {
+        animatedCovers = defaults.object(forKey: Key.animatedCovers) as? Bool ?? true
+        lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
+        fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
+        cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
+        // Default OFF: no pinned cover until the owner picks a track.
+        pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
+        accentColor = Self.accent
+        Self.applyWindowTint()
+        waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
+        autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)
+        let savedWindow = defaults.object(forKey: Key.preloadWindow) as? Int ?? 5
+        preloadWindow = Self.preloadChoices.contains(savedWindow) ? savedWindow : 5
+        preloadWifiOnly = defaults.bool(forKey: Key.preloadWifiOnly)
+        if !defaults.bool(forKey: Self.downloadLatestVersionSeeded) {
+            defaults.set(true, forKey: Key.downloadLatestVersion)
+            defaults.set(true, forKey: Self.downloadLatestVersionSeeded)
+        }
+        downloadLatestVersion = defaults.bool(forKey: Key.downloadLatestVersion)
+        if !defaults.bool(forKey: Self.plainContextMenusSeeded) {
+            defaults.set(true, forKey: Key.plainContextMenus)
+            defaults.set(true, forKey: Self.plainContextMenusSeeded)
+        }
+        plainContextMenus = defaults.bool(forKey: Key.plainContextMenus)
+        let savedColumns = defaults.integer(forKey: Key.libraryGridColumns)
+        libraryGridColumns = [2, 3, 4].contains(savedColumns) ? savedColumns : 2
+        pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
+            .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
+    }
+}

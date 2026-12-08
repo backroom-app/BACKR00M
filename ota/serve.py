@@ -12,8 +12,11 @@ picky about, or (b) accept POSTs.
 ROOT is the script's own directory, so this keeps working wherever the folder is
 moved to.
 """
+import hmac
 import http.server
 import os
+import plistlib
+import secrets
 import socketserver
 import sys
 import time
@@ -29,6 +32,22 @@ TYPES = {
     ".mov": "video/quicktime",
     ".mp4": "video/mp4",
 }
+PAGES = ("install.html", "manifest.plist", "build.txt", "upload.html")
+MAX_UPLOAD = 512 << 20
+TOKEN = secrets.token_urlsafe(24)
+
+
+def served_files():
+    names = set(PAGES)
+    try:
+        with open(os.path.join(ROOT, "manifest.plist"), "rb") as fh:
+            for item in plistlib.load(fh)["items"]:
+                for asset in item["assets"]:
+                    names.add(os.path.basename(urllib.parse.urlsplit(asset["url"]).path))
+    except Exception:
+        pass
+    names.discard("")
+    return names
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -39,10 +58,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         ext = os.path.splitext(path)[1].lower()
         return TYPES.get(ext) or super().guess_type(path)
 
+    def send_head(self):
+        name = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if not name.startswith("/") or name[1:] not in served_files():
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def do_POST(self):
-        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        url = urllib.parse.urlparse(self.path)
+        if url.path != "/upload":
+            return self.send_error(404)
+        key = (self.headers.get("X-Upload-Token") or "").encode()
+        if not hmac.compare_digest(key, TOKEN.encode()):
+            return self.send_error(403, "Open upload.html with the link serve.py printed")
+        try:
+            n = int(self.headers.get("Content-Length") or "")
+        except ValueError:
+            return self.send_error(411)
+        if n < 0 or n > MAX_UPLOAD:
+            return self.send_error(413)
+        q = urllib.parse.parse_qs(url.query)
         name = os.path.basename((q.get("name") or ["upload"])[0].replace("/", "_")) or "upload"
-        n = int(self.headers.get("Content-Length") or 0)
         dst = os.path.join(UP, time.strftime("%H%M%S") + "-" + name)
         left = n
         with open(dst, "wb") as fh:
@@ -70,6 +107,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             pass
 
 
-socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(("127.0.0.1", 8099), Handler) as httpd:
-    httpd.serve_forever()
+def main():
+    socketserver.TCPServer.allow_reuse_address = True
+    with socketserver.TCPServer(("127.0.0.1", 8099), Handler) as httpd:
+        sys.stderr.write("upload page: https://<tailnet host>/upload.html#%s\n" % TOKEN)
+        sys.stderr.flush()
+        httpd.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

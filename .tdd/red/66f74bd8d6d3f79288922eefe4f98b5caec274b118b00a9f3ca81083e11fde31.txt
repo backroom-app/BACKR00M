@@ -1,0 +1,12 @@
+test: scripts/tests/page-swipe.test.sh
+time: 2026-11-29T05:46:31Z
+head: cf63dbd91da0035d5c6d6690d7b4f037a147dba2
+exit: 1
+failure:
+scripts/tests/page-swipe/main.swift:56:20: error: type 'PageSwipeStart' has no member 'onRowWithTrailingActions'
+54 | }
+55 | func onActionRow(_ start: Node, _ top: Node) -> Int {
+56 |     PageSwipeStart.onRowWithTrailingActions(start, top: top, parent: { $0.parent },
+   |                    `- error: type 'PageSwipeStart' has no member 'onRowWithTrailingActions'
+57 |                                             isRow: { $0.isRow }, hasActions: { $0.hasActions }) ? 1 : 0
+58 | }

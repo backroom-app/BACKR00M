@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppleMusicReplica
+@testable import Backroom
 
 /// The two Last.fm regressions the code review found: transport garbage was
 /// classified as a permanent rejection (wiping the offline scrobble cache),
@@ -52,6 +52,13 @@ final class LastFMTests: XCTestCase {
         }
     }
 
+    func testRateLimitIsRetryable() {
+        let body = #"<?xml version="1.0"?><lfm status="failed"><error code="29">Rate limit exceeded</error></lfm>"#
+        guard case .retryable = error(in: body) else {
+            return XCTFail("Error 29 (rate limit) must be retryable so queued plays are kept")
+        }
+    }
+
     func testTemporaryErrorIsRetryable() {
         let body = #"<?xml version="1.0"?><lfm status="failed"><error code="16">Temporary error</error></lfm>"#
         guard case .retryable = error(in: body) else {
@@ -91,5 +98,76 @@ final class LastFMTests: XCTestCase {
         XCTAssertEqual(decoded["track"], "Love%20%3D%20Love%20%2B%20More")
         XCTAssertEqual(decoded["artist[0]"], "AC%2FDC")
         XCTAssertEqual(decoded.count, 3, "Delimiters inside values must not split parameters")
+    }
+}
+
+@MainActor
+final class CreateSessionStorageTests: XCTestCase {
+    private let service = CreateService(keychainPrefix: "test.create.")
+
+    override func tearDown() {
+        KeychainStore.rawDelete(account: "test.create.session")
+        KeychainStore.rawDelete(account: "test.create.email")
+        KeychainStore.delete(account: "test.create.password")
+        KeychainStore.delete(account: "test.create.migrate")
+        super.tearDown()
+    }
+
+    func testSignInSessionIsKeptInKeychain() throws {
+        let json = Data(#"{"access_token":"a","refresh_token":"r","expires_in":3600,"user":{"email":"t@example.com"}}"#.utf8)
+        try service.store(tokenResponse: json, email: nil)
+        XCTAssertNotNil(KeychainStore.rawRead(account: "test.create.session"))
+    }
+
+    func testEmailIsKeptInKeychain() {
+        service.remember(email: "t@example.com", password: "p")
+        XCTAssertEqual(KeychainStore.rawRead(account: "test.create.email"), "t@example.com")
+    }
+
+    func testFileValueMovesIntoKeychainOnce() {
+        KeychainStore.save("kept", account: "test.create.migrate")
+        KeychainStore.moveFileValueToKeychain(account: "test.create.migrate")
+        XCTAssertEqual(KeychainStore.rawRead(account: "test.create.migrate"), "kept")
+    }
+}
+
+@MainActor
+final class CreateFriendlyMessageTests: XCTestCase {
+    func testWrongPasswordGetsPlainMessage() {
+        let error = CreateService.APIError(message: "Invalid login credentials", status: 400)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Wrong email or password.")
+    }
+
+    func testServerFailureNeverShowsServerText() {
+        let error = CreateService.APIError(message: "relation \"tracks\" does not exist", status: 500)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Couldn't sign in. Try again.")
+    }
+
+    func testRateLimitGetsWaitMessage() {
+        let error = CreateService.APIError(message: "rate limit", status: 429)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "Too many attempts. Try again in a few minutes.")
+    }
+
+    func testNetworkFailureGetsGenericMessage() {
+        XCTAssertEqual(CreateService.friendlyMessage(for: URLError(.notConnectedToInternet), action: .signIn), "Couldn't sign in. Try again.")
+    }
+
+    func testResetFailureSaysEmailNotSent() {
+        let error = CreateService.APIError(message: "bad email", status: 400)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .reset), "Couldn't send the email. Try again.")
+    }
+
+    func testAppWrittenMessageWithoutStatusPassesThrough() {
+        let error = CreateService.APIError(message: "Check your email to confirm the account, then sign in.")
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "Check your email to confirm the account, then sign in.")
+    }
+}
+
+@MainActor
+final class CreateAudioTypeTests: XCTestCase {
+    func testAIFFAndAACUploadsAreAccepted() {
+        XCTAssertEqual(CreateService.mimeByExtension["aiff"], "audio/aiff")
+        XCTAssertEqual(CreateService.mimeByExtension["aif"], "audio/aiff")
+        XCTAssertEqual(CreateService.mimeByExtension["aac"], "audio/aac")
     }
 }

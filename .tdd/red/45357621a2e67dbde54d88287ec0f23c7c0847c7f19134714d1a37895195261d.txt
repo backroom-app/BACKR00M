@@ -1,0 +1,13 @@
+test: scripts/tests/social-friends.test.sh
+time: 2026-12-07T01:57:15Z
+head: b68af5e8b51c7e3848078a7bcc02bb9677ec9292
+exit: 1
+failure:
+FAIL: an upper-case id reads the same
+FAIL: a token id that is not an id is refused
+FAIL: only real ids go into the people list: rest/v1/profiles?select=id,handle,display_name,profile_song,favorites&id=in.(7c9e6679-7425-40de-944b-e07fc1f90ae7,x),id.neq.(y,3b241101-e2bb-4255-8caf-4136c566a962)
+FAIL: a bad id never reaches the filter
+FAIL: no real ids means no request
+FAIL: a profile id that is not an id is refused
+FAIL: a friend id that is not an id is refused
+7 failed

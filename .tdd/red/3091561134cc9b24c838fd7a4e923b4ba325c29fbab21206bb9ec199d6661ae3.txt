@@ -1,0 +1,7 @@
+test: scripts/tests/play-history.test.sh
+time: 2026-12-07T13:01:50Z
+head: f11da6b2ab81ab9548529a8464a345f6ae30722c
+exit: 1
+failure:
+FAIL Now Playing keeps an empty history when it is drawn before the saved history lands
+play history: ok

@@ -1,0 +1,291 @@
+import SwiftUI
+
+nonisolated struct StatsRanked: Sendable, Equatable {
+    let name: String
+    let plays: Int
+    let artworkURL: URL?
+}
+
+nonisolated struct StatsDay: Identifiable, Sendable, Equatable {
+    let id: Int
+    let start: Date
+    let end: Date
+    let seconds: Double
+    let artists: [StatsRanked]
+    let albums: [StatsRanked]
+    let songs: [StatsRanked]
+}
+
+nonisolated enum StatsDaily {
+    static let maxBars = 90
+
+    private typealias Counts = [String: (name: String, plays: Int, artwork: URL?)]
+
+    private static func bump(_ counts: inout Counts, _ name: String, _ artwork: URL?) {
+        let key = name.lowercased()
+        counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1, counts[key]?.artwork ?? artwork)
+    }
+
+    private static func top(_ counts: Counts) -> [StatsRanked] {
+        let ranked = counts.values
+            .map { StatsRanked(name: $0.name, plays: $0.plays, artworkURL: $0.artwork) }
+            .sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }
+        return Array(ranked.prefix(3))
+    }
+
+    static func days(entries: [PlayHistoryEntry],
+                     window: PlayHistoryStore.StatsWindow,
+                     now: Date = Date()) -> [StatsDay] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: now)
+        let first: Date
+        if let cutoff = window.cutoff(from: now) {
+            first = cal.startOfDay(for: cutoff)
+        } else if let oldest = entries.map(\.playedAt).min() {
+            first = cal.startOfDay(for: oldest)
+        } else {
+            return []
+        }
+        let span = max(1, (cal.dateComponents([.day], from: first, to: today).day ?? 0) + 1)
+        let step = (span + maxBars - 1) / maxBars
+        let count = (span + step - 1) / step
+
+        var seconds = [Double](repeating: 0, count: count)
+        var artists = [Counts](repeating: [:], count: count)
+        var albums = [Counts](repeating: [:], count: count)
+        var songs = [Counts](repeating: [:], count: count)
+
+        for entry in entries where entry.playedAt >= first {
+            let offset = cal.dateComponents([.day], from: first, to: entry.playedAt).day ?? 0
+            let index = offset / step
+            guard offset >= 0, index < count else { continue }
+            seconds[index] += entry.heardSeconds
+            let artist = entry.item.libraryArtist
+            if !artist.isEmpty { bump(&artists[index], artist, entry.item.artworkURL) }
+            if let album = entry.item.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !album.isEmpty {
+                bump(&albums[index], album, entry.item.artworkURL)
+            }
+            bump(&songs[index], entry.item.title, entry.item.artworkURL)
+        }
+
+        return (0..<count).map { index in
+            let start = cal.date(byAdding: .day, value: index * step, to: first) ?? first
+            let last = cal.date(byAdding: .day, value: step - 1, to: start) ?? start
+            return StatsDay(id: index, start: start, end: min(last, today), seconds: seconds[index],
+                            artists: top(artists[index]), albums: top(albums[index]), songs: top(songs[index]))
+        }
+    }
+}
+
+enum StatsGraphKind {
+    case overview, artists, albums, songs
+}
+
+struct StatsGraphView: View {
+    let days: [StatsDay]
+    let kind: StatsGraphKind
+    let window: PlayHistoryStore.StatsWindow
+
+    @State private var held: Int?
+    @State private var barsFrame: CGRect = .zero
+    @State private var cardHeight: CGFloat = 100
+
+    private static let barsHeight: CGFloat = 110
+    private static let barGap: CGFloat = 2
+    private static let cardWidth: CGFloat = 186
+    private static let cardCoverSize: CGFloat = 22
+    private static let cardGap: CGFloat = 10
+    private static let arrowSide: CGFloat = 12
+
+    private var maxSeconds: Double { max(days.map(\.seconds).max() ?? 0, 1) }
+    private var totalSeconds: Double { days.reduce(0) { $0 + $1.seconds } }
+    private var daysPerBar: Int {
+        guard let day = days.first else { return 1 }
+        return (Calendar.current.dateComponents([.day], from: day.start, to: day.end).day ?? 0) + 1
+    }
+
+    private var caption: String {
+        daysPerBar > 1 ? "Listening per \(daysPerBar) days, \(window.rawValue.lowercased())"
+            : "Listening per day, \(window.rawValue.lowercased())"
+    }
+
+    private static func duration(_ seconds: Double) -> String {
+        let minutes = Int((seconds / 60).rounded())
+        return minutes >= 60 ? "\(minutes / 60) hr \(minutes % 60) min" : "\(minutes) min"
+    }
+
+    private static func dateText(_ day: StatsDay) -> String {
+        let style = Date.FormatStyle().weekday(.abbreviated).month(.abbreviated).day()
+        let short = Date.FormatStyle().month(.abbreviated).day()
+        guard day.end > day.start else { return day.start.formatted(style) }
+        return "\(day.start.formatted(short)) - \(day.end.formatted(short))"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(caption)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if kind == .overview {
+                Text(Self.duration(totalSeconds))
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            bars
+            if let first = days.first, let last = days.last {
+                HStack {
+                    Text(first.start.formatted(Date.FormatStyle().month(.abbreviated).day()))
+                    Spacer()
+                    Text(last.end.formatted(Date.FormatStyle().month(.abbreviated).day()))
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, StatsLook.gutter)
+        .onDisappear { release() }
+    }
+
+    private var bars: some View {
+        GeometryReader { geo in
+            HStack(alignment: .bottom, spacing: Self.barGap) {
+                ForEach(days) { day in
+                    UnevenRoundedRectangle(topLeadingRadius: 2, topTrailingRadius: 2)
+                        .fill(held == day.id ? Color.white : Color(uiColor: .systemGray4))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: max(3, geo.size.height * CGFloat(day.seconds / maxSeconds)))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .overlay { hold(width: geo.size.width) }
+        }
+        .frame(height: Self.barsHeight)
+        .background(LastTouch.Probe())
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { barsFrame = $0 }
+    }
+
+    private func hold(width: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+                .contentShape(Rectangle())
+                .gesture(
+                    LongPressGesture(minimumDuration: 0.15)
+                        .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+                        .onChanged { value in
+                            guard case .second(true, let drag) = value else { return }
+                            ReorderLock.held = true
+                            let x = drag?.location.x ?? (LastTouch.global.x - barsFrame.minX)
+                            held = barIndex(x: x, width: width)
+                        }
+                        .onEnded { _ in release() }
+                )
+            if let held, days.indices.contains(held) {
+                card(for: days[held], width: width)
+            }
+        }
+    }
+
+    private func barIndex(x: CGFloat, width: CGFloat) -> Int? {
+        guard !days.isEmpty, width > 0 else { return nil }
+        let slot = width / CGFloat(days.count)
+        return min(days.count - 1, max(0, Int(x / slot)))
+    }
+
+    private func release() {
+        held = nil
+        ReorderLock.held = false
+    }
+
+    private struct CardRow: Identifiable {
+        let id: Int
+        let name: String
+        let note: String
+        let artworkURL: URL?
+        let round: Bool
+    }
+
+    private func rows(for day: StatsDay) -> [CardRow] {
+        let lists: [(list: [StatsRanked], kind: String)]
+        switch kind {
+        case .overview:
+            let picks = [(day.artists, "artist"), (day.albums, "album"), (day.songs, "song")]
+            return picks.enumerated().compactMap { index, pick in
+                pick.0.first.map {
+                    CardRow(id: index, name: $0.name, note: pick.1, artworkURL: $0.artworkURL, round: index == 0)
+                }
+            }
+        case .artists: lists = [(day.artists, "")]
+        case .albums: lists = [(day.albums, "")]
+        case .songs: lists = [(day.songs, "")]
+        }
+        return (lists.first?.list ?? []).enumerated().map { index, item in
+            CardRow(id: index, name: item.name, note: item.plays == 1 ? "1 play" : "\(item.plays) plays",
+                    artworkURL: item.artworkURL, round: kind == .artists)
+        }
+    }
+
+    private func card(for day: StatsDay, width: CGFloat) -> some View {
+        let slot = width / CGFloat(max(days.count, 1))
+        let barX = (CGFloat(day.id) + 0.5) * slot
+        let left = min(max(barX - Self.cardWidth / 2, -StatsLook.gutter / 2), width - Self.cardWidth + StatsLook.gutter / 2)
+        let topLimit = (UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0) + TopBarSize.glass
+        let above = barsFrame.minY - topLimit >= cardHeight + Self.cardGap
+        let cardY = above ? -(cardHeight + Self.cardGap) : Self.barsHeight + Self.cardGap
+        let arrowX = min(max(barX, left + 18), left + Self.cardWidth - 18)
+        let arrowY = above ? -Self.cardGap : Self.barsHeight + Self.cardGap
+        let fill = Color(uiColor: .systemGray5)
+        return ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(fill)
+                .frame(width: Self.arrowSide, height: Self.arrowSide)
+                .rotationEffect(.degrees(45))
+                .position(x: arrowX, y: arrowY)
+            cardBody(for: day)
+                .frame(width: Self.cardWidth, alignment: .topLeading)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+                .background(fill, in: RoundedRectangle(cornerRadius: 12))
+                .position(x: left + Self.cardWidth / 2, y: cardY + cardHeight / 2)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func cardBody(for day: StatsDay) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 4) {
+                Text(Self.duration(day.seconds))
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                Text(Self.dateText(day))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .padding(.bottom, 2)
+            ForEach(rows(for: day)) { row in
+                HStack(spacing: 7) {
+                    cover(row)
+                    Text(row.name)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(row.note)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private func cover(_ row: CardRow) -> some View {
+        if row.round {
+            ArtistPhotoView(name: row.name, size: Self.cardCoverSize, fallback: row.artworkURL)
+        } else {
+            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize, cornerRadius: 4)
+        }
+    }
+}

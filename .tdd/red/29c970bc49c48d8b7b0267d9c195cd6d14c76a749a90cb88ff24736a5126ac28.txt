@@ -1,0 +1,44 @@
+test: scripts/tests/search-repeat.test.sh
+time: 2026-12-07T11:13:37Z
+head: 705e0a722a336974162d316807a632250646f220
+exit: 1
+failure:
+scripts/tests/search-repeat/main.swift:23:20: error: type 'SearchRepeat' has no member 'reuses'
+21 | offline.finish("drake", answered: false)
+22 | check(offline.begin("drake"), "a search no source answered runs again on reopen or the Search key")
+23 | check(SearchRepeat.reuses(finished: true, age: 60), "a finished round is reused when the query comes back within minutes")
+   |                    `- error: type 'SearchRepeat' has no member 'reuses'
+24 | check(!SearchRepeat.reuses(finished: false, age: 1), "a round cut short (no albums yet, or padded from an older copy) is searched again")
+25 | check(!SearchRepeat.reuses(finished: true, age: SearchRepeat.reuseFor), "a finished round is searched again after five minutes")
+
+scripts/tests/search-repeat/main.swift:24:21: error: type 'SearchRepeat' has no member 'reuses'
+22 | check(offline.begin("drake"), "a search no source answered runs again on reopen or the Search key")
+23 | check(SearchRepeat.reuses(finished: true, age: 60), "a finished round is reused when the query comes back within minutes")
+24 | check(!SearchRepeat.reuses(finished: false, age: 1), "a round cut short (no albums yet, or padded from an older copy) is searched again")
+   |                     `- error: type 'SearchRepeat' has no member 'reuses'
+25 | check(!SearchRepeat.reuses(finished: true, age: SearchRepeat.reuseFor), "a finished round is searched again after five minutes")
+26 | check(SearchRepeat.reuseFor == 5 * 60, "finished rounds are reused for five minutes")
+
+scripts/tests/search-repeat/main.swift:25:21: error: type 'SearchRepeat' has no member 'reuses'
+23 | check(SearchRepeat.reuses(finished: true, age: 60), "a finished round is reused when the query comes back within minutes")
+24 | check(!SearchRepeat.reuses(finished: false, age: 1), "a round cut short (no albums yet, or padded from an older copy) is searched again")
+25 | check(!SearchRepeat.reuses(finished: true, age: SearchRepeat.reuseFor), "a finished round is searched again after five minutes")
+   |                     `- error: type 'SearchRepeat' has no member 'reuses'
+26 | check(SearchRepeat.reuseFor == 5 * 60, "finished rounds are reused for five minutes")
+27 | if failures > 0 { exit(1) }
+
+scripts/tests/search-repeat/main.swift:25:62: error: type 'SearchRepeat' has no member 'reuseFor'
+23 | check(SearchRepeat.reuses(finished: true, age: 60), "a finished round is reused when the query comes back within minutes")
+24 | check(!SearchRepeat.reuses(finished: false, age: 1), "a round cut short (no albums yet, or padded from an older copy) is searched again")
+25 | check(!SearchRepeat.reuses(finished: true, age: SearchRepeat.reuseFor), "a finished round is searched again after five minutes")
+   |                                                              `- error: type 'SearchRepeat' has no member 'reuseFor'
+26 | check(SearchRepeat.reuseFor == 5 * 60, "finished rounds are reused for five minutes")
+27 | if failures > 0 { exit(1) }
+
+scripts/tests/search-repeat/main.swift:26:20: error: type 'SearchRepeat' has no member 'reuseFor'
+24 | check(!SearchRepeat.reuses(finished: false, age: 1), "a round cut short (no albums yet, or padded from an older copy) is searched again")
+25 | check(!SearchRepeat.reuses(finished: true, age: SearchRepeat.reuseFor), "a finished round is searched again after five minutes")
+26 | check(SearchRepeat.reuseFor == 5 * 60, "finished rounds are reused for five minutes")
+   |                    `- error: type 'SearchRepeat' has no member 'reuseFor'
+27 | if failures > 0 { exit(1) }
+28 | print("search-repeat ok")

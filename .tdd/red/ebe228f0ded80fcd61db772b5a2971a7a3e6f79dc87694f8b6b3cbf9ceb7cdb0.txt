@@ -1,0 +1,41 @@
+test: scripts/tests/page-dots.test.sh
+time: 2026-11-30T04:06:50Z
+head: a0261695f882d84f1fa697f4e28ebe5c1b59d6fc
+exit: 1
+failure:
+ok   with no floating button the dots sit just above the music bar
+ok   with no floating button the dots lie flat in the middle
+ok   on the page with the button the pill stands upright (got 90.0)
+ok   the upright pill sits one gap left of the button
+ok   the upright pill is centered on the button's line
+ok   the upright pill keeps the screen-edge inset
+ok   a button one page away leaves the dots flat at home
+ok   halfway through the swipe the pill is turned halfway (got 45.0)
+ok   halfway through the swipe the pill is halfway to its spot
+ok   turn and slide move together the whole way
+ok   swiping either way turns the pill by how far the button is from its spot
+ok   the pill is the dots plus padding (got (57.0, 23.0))
+ok   upright, the glass is the pill turned on its side, never bigger (got (23.000000000000004, 57.0))
+ok   mid-turn the glass is the pill's own outline, not a box around it
+ok   mid-turn the glass leaves the box corners empty
+ok   with no dots the button is full width
+ok   a pill far from the button leaves it full width
+ok   the button starts shrinking only when the pill reaches its gap
+ok   past the gap the pill pushes the button's edge along
+ok   settled upright beside it, the button leaves exactly the pill and a gap
+ok   the round Favorites button on Library leaves the dots flat in the middle (got 0.0)
+ok   halfway from circle to pill the dots are turned halfway (got 45.0)
+FAIL 2 dots: at every point of the swipe the dots and the button settle in one pass (9988 of 10001 points keep chasing each other, e.g. [6, 7, 8])
+ok   2 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   2 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   2 dots: landing back leaves the dots flat and the button a circle
+FAIL 3 dots: at every point of the swipe the dots and the button settle in one pass (9988 of 10001 points keep chasing each other, e.g. [6, 7, 8])
+ok   3 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   3 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   3 dots: landing back leaves the dots flat and the button a circle
+FAIL 4 dots: at every point of the swipe the dots and the button settle in one pass (9988 of 10001 points keep chasing each other, e.g. [6, 7, 8])
+ok   4 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   4 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   4 dots: landing back leaves the dots flat and the button a circle
+ok   only Settings turns the Favorites circle into the Import audio pill
+ok   Settings is the last home page
