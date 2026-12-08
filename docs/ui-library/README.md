@@ -24,7 +24,7 @@ Round 5's page lists these same 20, each with a note box, so the owner can flag 
 |---|---|---|
 | Library home | Shelves: Pinned (4 across, 2 rows, no heading), then Playlists, Recently Added, Artists, Songs, each with See All. Names fade only when cut (rule 6) | Rounds 1, 3, 4 |
 | Pins | First tap plays (the album view's EqualizerBars before the name), second tap opens. Long press: today's item menu plus Unpin, Edit Pins, Pin History. Max 8. No pencil on the page | Rounds 1, 3, 4 |
-| Empty Library | Icon, "No music yet", one line of help, and two clear glass pills, Import Audio and New Playlist (the album page's Shuffle/Play pair, `AlbumActionRow` with no third button). No New Playlist tile; New Playlist asks for a name and adds no square | Rounds 1, 4, 5 |
+| Empty Library | Icon, "No music yet", one line of help, and two red universal-button pills side by side, Import Audio and New Playlist (owner, Dec 8: "make the 2 buttons red"). No New Playlist tile; New Playlist asks for a name and adds no square | Rounds 1, 4, 5 |
 | Section headers | Today: title on the left, gray "See All ›" on the right (LibraryHome.swift:3); the title opens nothing | Round 1 |
 | Floating buttons | Stay solid accent: the star circle and the Import audio pill (UniversalButton.swift:7) | Round 1 |
 | Album page button wheel | Today's carousel: Shuffle, Play, Download on the front; Artwork, Edit, Merge on the back | Round 1 |
@@ -38,7 +38,7 @@ Round 5's page lists these same 20, each with a note box, so the owner can flag 
 | Search before typing | Genre cards 3 across. Scrolling hides the keyboard; a pull at the top or a tap on the field brings it back | Rounds 1, 3 |
 | Settings home | Today's rows (no search field) plus an account card on top: picture, name, @username, then "0.4 GB of 1 GB used". No quick switches | Rounds 1, 3 |
 | Setting rows | On/off is a switch on the row; a page only for a setting with several parts | Round 1 |
-| Action buttons | Solid accent capsule with the glass sheen (`.universal`). The empty Library's two glass pills are the one exception (owner, round 4) | Rounds 1, 5 |
+| Action buttons | Solid accent capsule with the glass sheen (`.universal`). The empty Library's two pills use it too (owner, Dec 8) | Rounds 1, 5 |
 | Menus | Today's grouped menus; no row of 4 icons | Rounds 1, 3 |
 | Page switching | Library, Social, Settings and Stats keep the sliding title and dots; Search keeps its scope switcher | Rounds 1, 3 |
 | Sheets | Today's. Import audio opens the Files picker straight away (no sheet; LibraryView.swift:291) | Round 1 |
@@ -68,7 +68,7 @@ Notes are in the artifact database under page `round4`.
 From the owner's round 4 notes, still artifacts only.
 Settled: album page buttons fly into the right pill (B, their own pill, deleted). Empty Library: the owner meant A, just the message, not the New Playlist tile (Dec 7: "I don't want a new playlist square I selected the wrong one for the library no songs state").
 Built: the message with two pills in the Shuffle/Play look (owner's note), Import Audio and New Playlist. In the app these are `ActionPill(transparent: true)` side by side, as `AlbumActionRow` draws them for an album with no download button and the Queue tab's Files pages (DirectoryListingView.swift:16). ActionPill's label is an HStack, so it already passes the text-button gate. New Playlist asks for a name (PlaylistsView's alert: Name, Cancel, Create) and adds no square.
-Open: the labels are in title case (Import Audio); the floating pill says "Import audio" today (LibraryView.swift:291), so the two should match once the owner picks.
+Dec 8: owner OK'd round 5 ("we good") and asked for the two buttons red (universal style) and the changes implemented in the app. Open: the labels are in title case (Import Audio); the floating pill says "Import audio" today (LibraryView.swift:291), so the two should match once the owner picks.
 Also on the page: the whole library so far (the 20 decisions above), each with a note box.
 Notes are in the artifact database under page `round5`.
 
