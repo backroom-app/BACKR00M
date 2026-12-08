@@ -47,7 +47,7 @@ enum GlassMorph {
 
     /// ROUND 30 — THE DISMISSAL BOX.
     ///
-    /// Owner, watching Apple Music: "the glass does grow big, but is cut off
+    /// Owner, watching the reference app: "the glass does grow big, but is cut off
     /// but is only allowed to be visible in a box that hangs from the top of
     /// the background blur", "the glass from the music bar isnt supposed to be
     /// big … it just moves from 1 spot to another", and "i think the box is
@@ -58,7 +58,7 @@ enum GlassMorph {
     /// above it. Its height is therefore expressed in MUSIC BAR HEIGHTS, and
     /// this is the one number to tune. The point of the box is that the glass
     /// may be as big as the morph wants while only a band of it is ever
-    /// visible — which is also why Apple's glass reads as "cut off", with
+    /// visible — which is also why the reference app's glass reads as "cut off", with
     /// square bottom corners and no glass outline along the bottom: the CUT
     /// defines that edge, not a corner radius.
     static let dismissBoxBarHeights: CGFloat = 2.0
@@ -126,7 +126,7 @@ enum GlassMorph {
     /// is above the bar's top, then narrows to the bar's measured width as the
     /// top descends to 7/8 of the screen height (0.875 × 844 = 738.5 — which is
     /// BELOW the bar's top, so it is only reachable on the throw, exactly where
-    /// the owner says Apple's width completes). The result is LATCHED in
+    /// the owner says the reference app's width completes). The result is LATCHED in
     /// `apply()`, because the top comes back UP into the bar afterwards and the
     /// width must not re-expand on the return.
     ///
@@ -159,7 +159,7 @@ enum GlassMorph {
     static let dismissSettleEnd: CGFloat = 0.012
 
     /// 1 at the window's start, 0 by the time the flight ends.
-    /// Apple-like easing (smoothstep): zero slope at both ends, so the throw
+    /// Easing like the reference app's (smoothstep): zero slope at both ends, so the throw
     /// leaves and lands without the linear version's corner.
     static func settleX(_ p: CGFloat) -> CGFloat {
         let lo = dismissSettleEnd, hi = dismissOvershootTail

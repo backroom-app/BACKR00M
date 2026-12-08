@@ -54,9 +54,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private let queue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
     private let sampler: MTLSamplerState
-    /// Apple's shader samples 0.3 gray when no texture exists — same fallback.
+    /// The original shader samples 0.3 gray when no texture exists — same fallback.
     private let grayTexture: MTLTexture
-    /// Apple's 196x241 variable-blur mask (nil if the blob is unusable).
+    /// The system's 196x241 variable-blur mask (nil if the blob is unusable).
     private let maskTexture: MTLTexture?
     private var maskedBlurPipeline: MTLRenderPipelineState?
     /// Pass 1 as REAL GEOMETRY: one unit quad instanced 3x, opaque, depth ordered.
@@ -97,7 +97,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     private var panacheProbeFrames = 0
     /// ROUND 46: live-path probe state. Reads back what the VISIBLE pass actually
     /// produced, so our backdrop can be compared numerically against the three
-    /// real Apple recordings without a screenshot in the measurement.
+    /// real reference recordings without a screenshot in the measurement.
     private var liveProbeFrames = 0
     private var liveProbeLines = 0
     private var liveProbeTex: MTLTexture?
@@ -205,7 +205,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         do { pipeline = try device.makeRenderPipelineState(descriptor: pipe) }
         catch { return nil }
 
-        // ROUND 40: direct path — load Apple's metallib bytes and bind gs4
+        // ROUND 40: direct path — load the original metallib bytes and bind gs4
         // unmodified. The transcribed panacheBackgroundFragment path is retired:
         // it shipped two transcription bugs (inverted topFade, corner-hue split).
         if let fns = PanacheDirect.functions(device: device) {
@@ -267,7 +267,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         smp.tAddressMode = .clampToEdge
         sampler = device.makeSamplerState(descriptor: smp)!
 
-        // Apple's shader fallback is a flat 0.3 gray; 1x1 texture, 4 bytes.
+        // The original shader's fallback is a flat 0.3 gray; 1x1 texture, 4 bytes.
         let gdesc = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
         gdesc.usage = [.shaderRead]
@@ -293,7 +293,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         super.init()
     }
 
-    /// 196x241 r8Unorm mask from Apple's `variable-blur-mask` asset.
+    /// 196x241 r8Unorm mask from the system's MediaCoreUI `variable-blur-mask` asset.
     private static func makeMaskTexture(device: MTLDevice) -> MTLTexture? {
         let w = BackdropBlurMask.width, h = BackdropBlurMask.height
         guard let bytes = BackdropBlurMask.bytes, bytes.count == w * h else {
@@ -350,7 +350,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     }
 
     /// Swap to `key`'s backdrop. Reuses a cached texture when possible,
-    /// otherwise downsamples + blurs off-main (Apple: downsample 4x, blur
+    /// otherwise downsamples + blurs off-main (reference app: downsample 4x, blur
     /// pre-baked — transform-only per frame afterwards).
     func prepareArtwork(key: String, image: UIImage?) {
         print("[BD] prepareArtwork key=\(key.prefix(40)) image=\(image != nil ? "ok" : "NIL")")
@@ -455,7 +455,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         }
     }
 
-    /// Downsample + pre-blur once — Apple's exact pipeline: artwork rastered
+    /// Downsample + pre-blur once — the reference app's exact pipeline: artwork rastered
     /// at drawable/4 (Uniforms.downsample == 4.0, decoded), then ONE real
     /// Gaussian via MPSImageGaussianBlur (decoded class). ROUND 37: the AIR
     /// fragment has a single texture argument, so one blurred texture feeds all
@@ -504,7 +504,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // "Artwork Luminance Analysis": pass 2 is derived from the artwork's
         // average luminance, so it adapts per track. Measured on the raster we
         // just produced (cheap: one pass over w*h pixels, off the main thread).
-        // Apple's "Artwork Luminance Analysis". This is NOT the linear BT.709 luma
+        // The reference app's "Artwork Luminance Analysis". This is NOT the linear BT.709 luma
         // the wash uses. Decoded from MediaCoreUI at 0x1c5adf8f4, per pixel:
         //
         //     ldur b0, [x20, #0x20]      ; r
@@ -521,7 +521,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // i.e. a weighted ROOT-MEAN-SQUARE with BT.601 weights, accumulated over
         // the pixels (the name `impossibleAverageLuminance` confirms it averages).
         // The two disagree sharply on saturated artwork, which is exactly what
-        // drives the treatment hardest: pure red is 0.5468 under Apple's formula
+        // drives the treatment hardest: pure red is 0.5468 under the reference formula
         // but 0.299 under a linear BT.601 luma (and 0.2126 under BT.709).
         var lumaSum: Double = 0, rSum: Double = 0, gSum: Double = 0, bSum: Double = 0
         var chromaSum: Double = 0   // mean per-pixel saturation of the ARTWORK
@@ -612,7 +612,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                          - min(anchor3.x, min(anchor3.y, anchor3.z))
         }
         // ROUND 46: `u.artworkMean` is the artwork's PLAIN mean, not the chroma-boosted
-        // `anchor3` above. Apple's own backdrop tracks the plain mean almost exactly:
+        // `anchor3` above. The reference app's own backdrop tracks the plain mean almost exactly:
         // least squares over the three real recordings gives
         //     out = 0.5986 * luma(mean) + 0.4199 * (mean - luma(mean))
         // with no swatch blending and no chroma boost in the input (RMS 5.7/255 over
@@ -679,7 +679,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         var outs: [MTLTexture] = []
         // ONE sigma for all three layers, from the decoded law (see BackdropTuning).
         // The old path used three slightly different radii (24/25/26.5pt) whose source
-        // was the spring cluster and has been retracted; Apple applies a single blur at
+        // was the spring cluster and has been retracted; the reference app applies a single blur at
         // the renderer level, so a single value is also the faithful shape.
         // In raster pixels for the iPhone 13 portrait default (293x633):
         //     sigma = (85/786) * 293 = 31.7px   (was 24 * 3 / 4 = 18px, i.e. 1.76x weaker)
@@ -701,7 +701,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             mps.encode(commandBuffer: cmd, sourceTexture: src, destinationTexture: dst)
 
             var didComposeMasked = false
-            // Variable blur: Apple names a base `blurredTexture` PLUS mask-driven
+            // Variable blur: the reference engine names a base `blurredTexture` PLUS mask-driven
             // blur layers, so add a second blur and cross-fade through the mask.
             // Mask 0 => base blur (never a sharp backdrop), mask 1 => more radius.
             if BackdropTuning.blurMaskEnabled, BackdropTuning.variableBlurExtraScale != 1, let maskedBlurPipeline, let maskTexture,
@@ -755,7 +755,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             lock.withLock { _ in
                 viewAspect = Float(size.width / size.height)
                 // MEASURED raster: SQUARE (whole cover — no side-crop keeps the
-                // field warm like Apple's 448pt quad), /8 (~148px) + edge-clamp.
+                // field warm like the reference 448pt quad), /8 (~148px) + edge-clamp.
                 // Decoded raster: (w+3)>>2, (h+3)>>2 — full-screen aspect at /4
                 // (no square squeeze) so the blurred cover keeps its own colour
                 // layout (top band stays top band) instead of being re-shaped.
@@ -777,12 +777,12 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     }
 
     private func drawLocked(in view: MTKView, visible: Bool) -> DrawFrame? {
-        // Apple advances the engine clock by exactly 1/60 per frame.
+        // The reference app advances the engine clock by exactly 1/60 per frame.
         engineTime += BackdropTuning.fixedDt
         if transition < 1 {
             // DECODED rate: `mix = min(mix + 2*dt/crossfadeDuration, 1)`
             // (MusicApplication 0x8c11a8-0x8c11d8: `fadd s0,s8,s8` doubles dt before
-            // the divide). Our previous ramp ran at half Apple's speed.
+            // the divide). Our previous ramp ran at half the reference speed.
             transition = min(1, transition +
                 Float(2 * BackdropTuning.fixedDt / BackdropTuning.crossfadeDuration))
         }
@@ -854,7 +854,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         pinchMix += (pinchTarget - pinchMix) * 0.25
         u.pinchMix = pinchMix
         u.aspect = viewAspect
-        // ---- ROUND 40: 688-byte FullSphereUniforms at Apple's REFLECTED offsets
+        // ---- ROUND 40: 688-byte FullSphereUniforms at the original shader's REFLECTED offsets
         // (PanacheDirect.PanacheField). All values labelled: decoded = from the
         // AIR/binary; OURS = judgement pending the runtime payload decode.
         var pbuf = PanacheUniformBuffer()
@@ -909,7 +909,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             }
         }
         #endif
-        // time: raw monotonic seconds — Apple feeds a timeline-driven value
+        // time: raw monotonic seconds — the reference app feeds a timeline-driven value
         // (TimelinesDriver); raw time is the closest no-guess input.
         pbuf.set(Float(engineTime), PanacheField.time)
         // resolution: drawable size in PIXELS (shader does pos*0.5+0.5 itself).
@@ -945,7 +945,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // ROUND 45A — CRITICAL ROLE DECODE (gs4frag.ir): the LAST instruction of
         // gs4_fragment is `ret %249 * %5` where %5 = color: the ENTIRE output,
         // alpha included, is multiplied by `color`. The decoded default (0,0,0,0)
-        // is the invisible SEED — Apple's runtime payload fills it per track.
+        // is the invisible SEED — the reference app's runtime payload fills it per track.
         // Writing the seed verbatim rendered a black screen (probe meanA=0.000,
         // 2026-09-24). So `color` gets the identity substitution (OURS, runtime
         // role): (1,1,1,1) = no tint, full alpha. The colour slots behind it keep
@@ -957,11 +957,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         pbuf.set(SIMD4<Float>(0.9294, 0.2667, 0.2431, 1), PanacheField.color3)
         pbuf.set(SIMD4<Float>(0.502, 0.5529, 0.8549, 1), PanacheField.color4)
         // bgcolor0-3: THE VISIBLE BACKGROUND HUE — runtime-role substitution
-        // (OURS), replacing Apple's fixed default teal family. VERIFIED LIVE
+        // (OURS), replacing the reference app's fixed default teal family. VERIFIED LIVE
         // (ROUND 42H, GPU probe + screen): these four offsets are what colour
         // the backdrop. Feeding the artwork's dominant hue here turns the field
-        // from Apple's hardcoded teal into the track's own colour — the role the
-        // runtime per-track config plays. Apple's default block ships this teal
+        // from the reference app's hardcoded teal into the track's own colour — the role the
+        // runtime per-track config plays. The reference default block ships this teal
         // unconditionally (reverse/decoded-default-uniforms.bin 0x150-0x18f), and
         // that config is not decodable (amp-api is certificate-pinned; see the
         // ROUND 42 capture notes), so the mapping stays labelled OURS.
@@ -989,9 +989,9 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         //            treated and produced the wrong fits earlier;
         //   step 1 = desaturate 45% toward the cover's own display luma;
         //   step 2 = scale by (0.64 - 0.16 * coverSaturation): the louder the
-        //            cover, the darker Apple's wash;
+        //            cover, the darker the reference wash;
         //   step 3 = convert to linear light for the shader.
-        // Provenance: FITTED from measurement, not decoded — Apple's runtime
+        // Provenance: FITTED from measurement, not decoded — the reference app's runtime
         // treatment constants live in the pinned payload.
         let yd: Float = 0.2126 * dom.x + 0.7152 * dom.y + 0.0722 * dom.z
         let maxC = max(dom.x, max(dom.y, dom.z)), minC = min(dom.x, min(dom.y, dom.z))
@@ -1004,7 +1004,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // RMS over both albums' clean bands: 2.7/255 (red) and 1.9/255 (amber), where
         // the previous hand fit sat at 5-8/255. The chroma term is what makes the red
         // reference read red instead of grey-blue: a plain luma mix loses its red.
-        // Provenance: FITTED to measurement (Apple's own runtime treatment constants are
+        // Provenance: FITTED to measurement (the reference app's own runtime treatment constants are
         // in the pinned payload), never claimed as decoded.
         // ROUND 42T — refitted on FIVE references (reverse/fit_shared.py). The two-album
         // fit that shipped in 42Q turned out to be a ridge: with more albums the
@@ -1026,7 +1026,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         var chromaKeep: Float = 1.497 - max(0, coverSat - 0.5) * 2.5
         // ROUND 45D RETRACTION of 42X: the dense video fit (reverse/fit45d.py,
         // 34 full frames x left/right strips + 8 clean centre runs) fitted the
-        // breathing amplitude to A_b = 0.0 — Apple's field is STATIC to within
+        // breathing amplitude to A_b = 0.0 — the reference field is STATIC to within
         // 1-3/255 over 200 s (H264 noise floor). The 42X 40.3 s oscillation was
         // an artifact of fitting our old broken structure. Removed.
         let toneExp: Float = 0.642
@@ -1063,7 +1063,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // strip (full vertical profile over the 40.3 s breathing period). Shared
         // RMS 3.8-6.7/255 per album; strip rows/cols tracked (bright top -> dark
         // bottom, flat left flank). bghighlight fitted at -0.178: with the decoded
-        // +0.5 the bottom edge has a display floor of ~(89,71,89) but Apple's strip
+        // +0.5 the bottom edge has a display floor of ~(89,71,89) but the reference strip
         // measures (41,31,22) — below the floor — so the payload runs it negative.
         // ROUND 45D per-slot per-channel multipliers (reverse/fit45d.py, 19-param
         // dense fit: 34 full video frames x left/right strips + 8 clean centre runs
@@ -1090,8 +1090,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         //   a80=(1,1,1,0.5)              → offset/softness/rimLight/rimLightSigma
         //   a90=(0.78,0,1,0.47)          → rimLightPower/widthStart/widthEnd/spreadStart
         //   aa0 first float 0.36         → rimLightSpreadEnd
-        // softness=1 + these rim params ARE Apple's field softness (blur) constants;
-        // the old zeros here were the fit-era placeholders, not Apple's.
+        // softness=1 + these rim params ARE the reference field softness (blur) constants;
+        // the old zeros here were the fit-era placeholders, not the reference app's.
         // ROUND 45D fitted grading (was: grain 0.9725 = the visible-grain bug;
         // saturation identity; contrast identity). The dither the grain uniform
         // gates is a time-animated hash (fract(sin(dot(uv*res,(12.9898,78.233)))
@@ -1162,7 +1162,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             pbuf.set(0, PanacheField.power)
         }
         // Wave params — ROUND 45 DECODED (struct 0x134-0x14b ← pools b00/b10),
-        // live at Apple's defaults; inert only via blendWave = 0 below.
+        // live at the reference defaults; inert only via blendWave = 0 below.
         pbuf.set(1.88, PanacheField.amplitude)
         pbuf.set(0.6, PanacheField.frequency)
         pbuf.set(0.738, PanacheField.waveOffset)
@@ -1178,10 +1178,10 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         pbuf.set(1, PanacheField.bgspeed)
         // bghighlight — ROUND 45D FITTED (-0.416; was -0.178 in 45C, +0.5 decode).
         // Negative = bottom DARKENING through the cbrt-space extrapolation; the
-        // strip floor argument still holds (Apple's bottom edge (41,31,22) is
+        // strip floor argument still holds (the reference bottom edge (41,31,22) is
         // unreachable with any positive highlight).
         pbuf.set(-0.333, PanacheField.bghighlight)
-        // ROUND 45M: bghighlightPower is a LIVE uniform in Apple's gs4 shader
+        // ROUND 45M: bghighlightPower is a LIVE uniform in the original gs4 shader
         // (we bind Panache.metallib unmodified — ROUND 40) and the video fits it
         // at 1.019, NOT the 1.5 default block. With h negative the top weight
         // 2^(-2^p) rises from 0.141 (p=1.5) to 0.245 (p=1.02): a wider, gentler
@@ -1213,17 +1213,17 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         pbuf.set(1, PanacheField.endSigma)
         pbuf.set(0.549383, PanacheField.endPower)
         pbuf.set(0.318252, PanacheField.fadePower)
-        // backgroundStart/End/Bottom: Apple's decoded defaults are NON-zero
+        // backgroundStart/End/Bottom: the reference app's decoded defaults are NON-zero
         // (struct 0x240-0x26f ← pools c00/c10/c20 — the 42-era "zero" claim came
         // from the same +1-shifted tail). We keep substituting the per-track
-        // palette (runtime-role substitution, OURS) — Apple's Track system fills
+        // palette (runtime-role substitution, OURS) — the reference app's Track system fills
         // them per artwork from the payload; the defaults are its no-data seed.
-        // Blend weights: background only — Apple's default block also ships all
+        // Blend weights: background only — the reference default block also ships all
         // blend* = 0 (decoded); the runtime per-track config raises them. Wave/
         // orb/hero params above are now DECODED, so enabling a layer is a
         // one-line blend-weight flip with real numbers behind it.
         // Hero sphere — ROUND 45 DECODED (struct 0x270-0x287 ← pools c30/c40);
-        // inert at blendHero = 0 below, present for parity with Apple's defaults.
+        // inert at blendHero = 0 below, present for parity with the reference defaults.
         pbuf.set(1, PanacheField.heroSphere)
         pbuf.set(1, PanacheField.heroScale)
         pbuf.set(1, PanacheField.heroOffset)
@@ -1250,7 +1250,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // stops is build 42a's proven-black state).
         // Reads the MERGED overrides (launch args + live file). The earlier
         // version read UserDefaults directly, so file-driven flags were silently
-        // ignored — which is how a "r41" run rendered Apple's decoded teal block.
+        // ignored — which is how a "r41" run rendered the reference app's decoded teal block.
         let bisect = { (name: String) -> Bool in
             guard let v = ovr["AMR-" + name] as? String else { return false }
             return v == "1" || v.uppercased() == "YES" || v.uppercased() == "TRUE"
@@ -1407,7 +1407,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         guard let commandBuffer = queue.makeCommandBuffer() else { return }
         var uniforms = u
 
-        // ---- PANACHE DIRECT PATH (ROUND 40): Apple's own gs4 shaders, verbatim
+        // ---- PANACHE DIRECT PATH (ROUND 40): the original gs4 shaders, verbatim
         // metallib, 688-byte uniform block at reflected offsets. One fullscreen
         // draw straight to the drawable; no artwork texture anywhere in the path.
         if BackdropTuning.panacheEnabled, !(instrumenting && LaunchHooks.flag("AMR-nopanache")), let direct = panacheDirectPipeline {
@@ -1444,7 +1444,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                 // ---- ROUND 42F PROBE: measure this pass instead of trusting eyes.
                 // Renders the SAME pipeline + SAME uniform block into a 64x64
                 // offscreen target once, then reads it back on the CPU. meanRGB
-                // ~0 with nonBlackFrac 0 => Apple's shader really outputs black
+                // ~0 with nonBlackFrac 0 => the original shader really outputs black
                 // for this block (a value problem); a non-zero probe while the
                 // screen looks black => the black is NOT this pass (compositing
                 // / a second view), and the search moves there.
@@ -1543,7 +1543,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         // ROUND 46. The visible backdrop is THIS pass (the one below, the same
         // `backdropFragment` + the same two pass-1 targets + the same uniform
         // block). Reading it back is the only way to compare our render against
-        // the three real Apple recordings numerically, because:
+        // the three real reference recordings numerically, because:
         //   - this Xcode's `devicectl` has no `screenshot` subcommand, and
         //   - a screenshot would drag the status bar, the red screen-recording
         //     pill and the Now Playing UI into the measurement. That is not
@@ -1551,7 +1551,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
         //     +0.046 R-G warm cast on a provably neutral album.
         // So probe the GPU directly. Target is 64x138, the device's 1170:2532
         // aspect, so the uv-dependent axial scrim sees the same geometry the
-        // screen does. Row 0 is the top, matching Metal and matching the Apple
+        // screen does. Row 0 is the top, matching Metal and matching the reference
         // measurement's band order.
         // Bands are the SAME five fractions as reverse/measure_apple_backdrop.py
         // BANDS — keep the two in step or the comparison is meaningless.

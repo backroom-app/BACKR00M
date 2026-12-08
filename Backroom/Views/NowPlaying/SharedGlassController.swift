@@ -16,7 +16,7 @@ final class SharedGlassController {
 
     /// The glass CONTAINER — `UIVisualEffectView(effect: UIGlassContainerEffect())`.
     /// Liquid Glass is meant to live inside one: the container owns the shared
-    /// sampling region and blends the glass shapes inside it (Apple, WWDC25
+    /// sampling region and blends the glass shapes inside it (per WWDC25
     /// "Build a UIKit app with the new design": configure a UIVisualEffectView
     /// with a UIGlassContainerEffect and add your glass views as subviews).
     private var container: UIView?
@@ -58,8 +58,8 @@ final class SharedGlassController {
 
     /// ROUND 30: the MUSIC BAR's own height, captured at `begin()`.
     ///
-    /// The dismissal box is 2 x the music bar — measured off the owner's Apple
-    /// Music frame: box y 1797 -> 2079 = 282px = 94.0pt = 1.96 x a 48pt bar. It
+    /// The dismissal box is 2 x the music bar — measured off the owner's reference-app
+    /// frame: box y 1797 -> 2079 = 282px = 94.0pt = 1.96 x a 48pt bar. It
     /// must NOT be 2 x `capsuleFrame.height`: that is the measured CAPSULE GLASS
     /// frame, which `currentCapsuleFrame()` accepts up to 16pt SHORTER than the
     /// bar (`abs(measured.height - barFrame.height) <= 16`), and whose fallback
@@ -617,7 +617,7 @@ final class SharedGlassController {
         // being pinned to the window and lagging the other.
         let glassBox = localRect(rect, in: strip)
         // ROUND 30 — THE BOX (owner theory, and it accounts for every oddity
-        // they listed in Apple's animation):
+        // they listed in the reference app's animation):
         //
         // "the glass does grow big, but is cut off but is only allowed to be
         // visible in a box that hangs from the top of the background blur" /
@@ -625,7 +625,7 @@ final class SharedGlassController {
         // cut off, giving it square corners and no glass outline on the
         // bottom".
         //
-        // In Apple's implementation the glass lives INSIDE the popup content
+        // In the reference app's implementation the glass lives INSIDE the popup content
         // view, so that container clips it: big glass, small visible box, a
         // square cut along the bottom. OURS IS A WINDOW-LEVEL SIBLING of the
         // strip — `begin()` deliberately inserts the container at window level
@@ -979,7 +979,7 @@ final class SharedGlassController {
     /// DEBUG-HARNESS (round 30, temporary): the numbers that decide the BOX, so
     /// its height can be read off a real flight instead of guessed. If the box
     /// really is the popup content view, then the cut line the owner sees in
-    /// Apple's animation is `sheetBottom`, and it must coincide with the
+    /// the reference app's animation is `sheetBottom`, and it must coincide with the
     /// backdrop blur's bottom edge (`blurBottom`) — the blur is what makes the
     /// box visible at all when it fades out past halfway down.
     func debugBoxMeasure(p: CGFloat, sheet: CGRect) -> String {

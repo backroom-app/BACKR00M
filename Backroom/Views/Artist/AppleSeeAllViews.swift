@@ -109,7 +109,7 @@ struct TopSongsSeeAllView: View {
 }
 
 /// Music Videos and Similar Artists, unrolled. One screen for both because they
-/// differ only in cell shape: Apple's pages present the same cards in a rail or
+/// differ only in cell shape: the store pages present the same cards in a rail or
 /// a grid depending on how many shelves they drew.
 struct AppleCardsSeeAllView: View {
     enum Style {
@@ -158,12 +158,12 @@ struct AppleCardsSeeAllView: View {
     /// Where a card goes — the same decision the rail makes, in the same order:
     /// playlist → the in-app playlist screen, album → the in-app album screen,
     /// artist → the artist screen, and only what we cannot act on leaves for
-    /// Apple Music.
+    /// the store page.
     @ViewBuilder
     private func destination(_ card: ApplePageCard) -> some View {
         if style == .video, let id = card.storeID {
             // A music video plays here, in the app's own player — the art slot
-            // draws the frames letterboxed on black. (Apple's lookup returns the
+            // draws the frames letterboxed on black. (The iTunes lookup returns the
             // whole video; see `MusicVideoPlayer`.)
             Button {
                 Task { await MusicVideoPlayer.play(id: id) }

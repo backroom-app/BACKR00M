@@ -28,7 +28,7 @@ struct AlbumDetailView: View {
     /// song's `backendIndex` (its position in the source track list).
     var onPlay: (() -> Void)? = nil
     var onShuffle: (() -> Void)? = nil
-    /// "Play After": append this album to the END of the queue (Apple's own
+    /// "Play After": append this album to the END of the queue (the reference app's own
     /// Play After, as opposed to Play Next's insert-after-current).
     var onPlayAfter: (() -> Void)? = nil
     var onSelectSong: ((Int) -> Void)? = nil
@@ -107,7 +107,7 @@ struct AlbumDetailView: View {
     /// Add-to-library circle (catalog pages show + instead). Nil = hidden.
     /// Download takes precedence when both are set.
     var onAddAlbumToLibrary: (() -> Void)? = nil
-    /// Toolbar share button (Apple's album header pairs share with the
+    /// Toolbar share button (the reference album header pairs share with the
     /// ... in one pill). Nil = no share button (playlists).
     var onShareAlbum: (() -> Void)? = nil
     var editCart: AlbumEditCart? = nil
@@ -151,7 +151,7 @@ struct AlbumDetailView: View {
     /// owner taps Download the sequence drives it to `.downloaded`.
     @State private var downloadPhase: AlbumDownloadPhase? = nil
     @State private var downloadTask: Task<Void, Never>? = nil
-    /// The checkmark's confirmation (Apple asks which of the two the owner
+    /// The checkmark's confirmation (the reference app asks which of the two the owner
     /// means: drop the download, or the album too).
     @State private var confirmRemoveDownload = false
     #if DEBUG
@@ -262,7 +262,7 @@ struct AlbumDetailView: View {
     /// the delete alert below).
     @ToolbarContentBuilder
     private var headerTrailingMenu: some ToolbarContent {
-        // Apple's album header pairs share with the ... in ONE pill
+        // The reference album header pairs share with the ... in ONE pill
         // (traces 0231/0232). Both buttons ride one capsule of glass;
         // each keeps its own 44pt tap zone.
         if onShareAlbum != nil || !menuActions.isEmpty || wheelDocked {
@@ -509,7 +509,7 @@ struct AlbumDetailView: View {
                 // section gap was pushing the first song row ~6.3pt below
                 // the reference's divider-to-title-ink distance.
                 // -1.67: the song block still measured 1.33-2.00 low against
-                // a fresh Apple capture (titles 619.33/669.67/732.33 against
+                // a fresh reference capture (titles 619.33/669.67/732.33 against
                 // 618.00/668.00/730.67), and the section's own spacing and the
                 // header's negative pad both clamp before they reach it. This
                 // is the header section's spacing, a different knob.
@@ -526,7 +526,7 @@ struct AlbumDetailView: View {
                 .albumListRow()
             }
 
-            // Song sections per Apple's rules (see AlbumSection.groups(of:)):
+            // Song sections per the reference app's rules (see AlbumSection.groups(of:)):
             // one headerless list when the files carry at most "Disc 1",
             // "Disc N" headers only for 2+ distinct real disc tags, and an
             // "Unsorted" section always LAST when unnumbered songs exist
@@ -600,11 +600,11 @@ struct AlbumDetailView: View {
 
     // MARK: - album 3-dot menu
 
-    /// Apple's album menu. The trick for the top row inside a REGULAR
+    /// The reference app's album menu. The trick for the top row inside a REGULAR
     /// (system) context menu is `ControlGroup`: it lays its buttons out in a
     /// horizontal strip of icon-over-label buttons, which is exactly the
     /// Download / Favorite / Share row. Everything under the divider is a
-    /// plain vertical list, and each `Divider()` is one of Apple's four
+    /// plain vertical list, and each `Divider()` is one of the reference's four
     /// rules (above Pin Album, above Play Next, above Suggest Less, above
     /// Delete from Library).
     @ViewBuilder
@@ -621,7 +621,7 @@ struct AlbumDetailView: View {
             if !favoriteItems.isEmpty {
                 let allFavorite = favoriteItems.allSatisfy { favorites.isFavorite(songID: $0.id) }
                 Button {
-                    // One tap marks (or clears) the whole album — Apple's
+                    // One tap marks (or clears) the whole album — the reference
                     // album favorite is the album, not a single row.
                     let target = !allFavorite
                     for item in favoriteItems where favorites.isFavorite(songID: item.id) != target {
@@ -680,7 +680,7 @@ struct AlbumDetailView: View {
 
         Divider()
 
-        // Apple's feedback entry: there is no recommendation backend to feed,
+        // The reference app's feedback entry: there is no recommendation backend to feed,
         // so it only closes the menu.
         Button {} label: {
             Label("Suggest Less", systemImage: "hand.thumbsdown")
@@ -904,10 +904,10 @@ struct AlbumDetailView: View {
 
     // Word-wraps onto new lines (never "..." truncation) — the block
     // grows and the metadata/pills below flow down with it.
-    /// The artist line under the title. 19pt, not 13: against today's Apple
+    /// The artist line under the title. 19pt, not 13: against today's
     /// reference the SAME string ("Playboi Carti") inks 107.67pt wide there
     /// and 74pt here — 13 x 107.67/74 = 18.9 — and the crop makes it obvious
-    /// (our red line sits visibly smaller and 4.3pt lower than Apple's blue).
+    /// (our red line sits visibly smaller and 4.3pt lower than the reference's blue).
     /// The frame height is the ink height so the gaps below stay box-exact.
     @ViewBuilder
     private func artistsText(light: Bool) -> some View {
@@ -955,7 +955,7 @@ struct AlbumDetailView: View {
             // Reference: title cap bottom 411.67 -> artist ink top 425.33 =
             // 13.67pt of air. Ours measured 8.67 (owner: "no gap … its
             // missing the 13.33 gap"). +6.34 hands back the title's own
-            // upward move, -1.34 lifts the artist ink onto Apple's 425.33.
+            // upward move, -1.34 lifts the artist ink onto the reference's 425.33.
             .padding(.top, 15.2)
     }
 
@@ -987,9 +987,9 @@ struct AlbumDetailView: View {
             .padding(.top, 10.9)
     }
 
-    /// Album subtitle slot: Apple's "Genre · Year" when the files carry
+    /// Album subtitle slot: the reference app's "Genre · Year" when the files carry
     /// tags, a visible shell until then (never the counts line — counts
-    /// live in the footer). Playlists keep the counts line: Apple's
+    /// live in the footer). Playlists keep the counts line: the reference
     /// playlist header shows "39 Songs, 2 Hours" in this slot.
     private func subtitleLine(light: Bool) -> some View {
         Group {
@@ -1001,13 +1001,13 @@ struct AlbumDetailView: View {
         }
     }
 
-    /// "Genre · Year · Lossless" with Apple's hand-drawn Lossless squiggle
+    /// "Genre · Year · Lossless" with the reference app's hand-drawn Lossless squiggle
     /// before the word.
     ///
     /// Reference ink (IMG_0175, 1170x2532 @3x): the whole line runs
     /// 105.33 -> 286.00 (180.67), the glyph alone 222.33-236.67 (14.33) and
     /// "Lossless" 242.00-286.00 (44.00). Ours had no glyph at all and ran
-    /// 169.00 wide from 111.00 — 5.67pt right of Apple's and 11.67 short,
+    /// 169.00 wide from 111.00 — 5.67pt right of the reference's and 11.67 short,
     /// which is most of why the line read as a placeholder rather than the
     /// real metadata row.
     /// Pixel knobs for the metadata line. Everything here is measured off
@@ -1023,7 +1023,7 @@ struct AlbumDetailView: View {
         ///
         /// 11.6 / -0.235: the line's HEIGHT was the giveaway — our ink ran
         /// 451.67-460.33 (8.66) against the reference's 452.00-460.00 (8.00),
-        /// i.e. 12pt glyphs drawn bigger than Apple's, and because the ink is
+        /// i.e. 12pt glyphs drawn bigger than the reference's, and because the ink is
         /// narrower at that size the whole line was tracking tight enough to
         /// pull "2025" 2.00 LEFT (182.33 vs 184.33). 11.6 restores the height
         /// and -0.235 holds the reference's 75.33 "Hip-Hop/Rap".
@@ -1033,9 +1033,9 @@ struct AlbumDetailView: View {
         /// ~21 glyphs returns the reference's own token positions.
         /// -0.32: at -0.35 the word "Hip-Hop/Rap" inked 75.00 where the
         /// reference has 75.67, which left the dot, "2025" and the second dot
-        /// 1.00 left of Apple's.
+        /// 1.00 left of the reference's.
         /// -0.25, not -0.32: against the fresh capture the line was 1.33 narrow
-        /// (ours 105.00-285.67 vs Apple 104.00-286.00) with each of the three
+        /// (ours 105.00-285.67 vs the reference 104.00-286.00) with each of the three
         /// pieces ~0.33 short — head 107.00 (ref 107.33), glyph 14.33 (14.67),
         /// "Lossless" 45.34 (45.66). The ink CENTRE was exact, so this is
         /// tracking, not position: +0.07 a glyph over ~21 glyphs ≈ +1.4.
@@ -1158,7 +1158,7 @@ struct AlbumDetailView: View {
                 CircleActionButton(icon: "checkmark") {}
                     .transition(.blurReplace)
             } else if onDownloadAlbum != nil {
-                // Apple's third circle is stateful: arrow -> spinning ring ->
+                // The reference app's third circle is stateful: arrow -> spinning ring ->
                 // ring + square (live progress) -> checkmark. Same 48pt
                 // circle in every state, so the row never shifts.
                 AlbumDownloadHost(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { phase in
@@ -1173,7 +1173,7 @@ struct AlbumDetailView: View {
                 // the plain default action; only the destructive roles stay red.
                 .tint(.white)
                 .transition(.blurReplace)
-                // Apple's own wording, options in its order: remove just the offline
+                // The reference app's own wording, options in its order: remove just the offline
                 // copies, or take the album out of the Library (destructive), with
                 // the system Cancel at the bottom of the sheet.
                 .removeDownloadsDialog(isPresented: Binding(get: { confirmRemoveDownload && !wheelDocked },
@@ -1278,7 +1278,7 @@ struct AlbumDetailView: View {
                 : nil)
         }
         // -8.67, not 0: with 0 the plain list still left a 5.67 band between
-        // the header's rule (which inks on Apple's 597.50) and the first song
+        // the header's rule (which inks on the reference's 597.50) and the first song
         // row, and the rows' separators want 3.00 more than the old content
         // offset could give them (an offset does not move the cell a list
         // separator is drawn in — see `row(for:)`). Zero does not mean zero
@@ -1375,7 +1375,7 @@ struct AlbumDetailView: View {
                 }
             }
             HStack(spacing: 0) {
-                // Apple's offline disc: filled circle, arrow knocked out of
+                // The reference app's offline disc: filled circle, arrow knocked out of
                 // it, 12.5pt, left of the dots on the title's line.
                 SongVideoSwitchButton(song: song)
                 RowDownloadAccessory(song: song, tracked: tracksDownload(song))
@@ -1387,7 +1387,7 @@ struct AlbumDetailView: View {
                 // helper — popular rows use the same menu). The badge
                 // (when present) sits leading of it and moves nothing.
                 // 0.67 more than the traced 0 / 6.33: the dots measured
-                // +1.00/+1.34/+1.33 against Apple's 622.33/672.33/735.00 while
+                // +1.00/+1.34/+1.33 against the reference's 622.33/672.33/735.00 while
                 // the titles in the same rows were only +0.33/+0.67/+0.66 —
                 // i.e. the dots sat 0.67 low inside their row, not the block.
                 dotsMenu(for: song)
@@ -1403,11 +1403,11 @@ struct AlbumDetailView: View {
         // `songSection`), where it moves cell and content together.
         .listRowInsets(EdgeInsets())
         // The rule is the LIST's separator, tinted to the trace's #575656 and
-        // inset to the title column: Apple's rule runs screen x=51.00-369.67.
+        // inset to the title column: the reference rule runs screen x=51.00-369.67.
         // BOTH guides resolve to a POSITION from the row's LEADING EDGE (which
         // here is the screen edge — the 15pt insets are inside it), not an
         // inset: returning 36 measured 36.00 on device, and `width - 5.33`
-        // measured 384.67, i.e. 15pt wide of Apple's rule on both sides.
+        // measured 384.67, i.e. 15pt wide of the reference rule on both sides.
         // So: 51.00 and 369.67 for the indented rule, 0 and 390 for the last
         // row's full bleed.
         .listRowSeparator(.visible)
