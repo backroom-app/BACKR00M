@@ -40,5 +40,12 @@ expect(ids(LibraryPinList.reordering(["artist:Lizzo: Live", "album:a1"], in: pin
 expect(ids(LibraryPinList.makingRoom(in: pins, shown: [album])), ids(pins), "gone pins are kept while there is room")
 expect(ids(LibraryPinList.pinning(LibraryPin(kind: .album, key: "z"), in: LibraryPinList.makingRoom(in: full, shown: Array(full.prefix(7))))), (1...7).map { "album:x\($0)" } + ["album:z"], "a full list makes room by letting go of gone pins")
 
+let older = LibraryPinList.remembering(album, in: [])
+expect(ids(LibraryPinList.remembering(playlist, in: older)), ["playlist:p1", "album:a1"], "an unpinned item goes first in the history")
+expect(ids(LibraryPinList.remembering(album, in: LibraryPinList.remembering(playlist, in: older))), ["album:a1", "playlist:p1"], "unpinning one again moves it to the top, once")
+expect(ids(LibraryPinList.earlier([album, playlist, artist], pins: [playlist])), ["album:a1", "artist:Lizzo: Live"], "earlier lists only what is not pinned now")
+expect([String(LibraryPinList.decodeHistory((1...80).map { "album:h\($0)" }).count)], [String(LibraryPinList.historyLimit)], "the history keeps its newest 50")
+expect(ids(LibraryPinList.decodeHistory(["album:a1", "junk", "album:a1"])), ["album:a1"], "history reads back without junk or repeats")
+
 if failures > 0 { exit(1) }
 print("library pins: ok")
