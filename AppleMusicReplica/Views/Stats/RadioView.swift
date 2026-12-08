@@ -149,37 +149,20 @@ struct RadioView: View {
                     .font(.footnote).foregroundStyle(.orange)
                     .padding(.horizontal, 20)
             }
-            if graphOn {
-                graphPage(summary, page)
-            } else {
-                switch page {
-                case .overview: overviewPage(summary)
-                case .artists: artistsPage(summary)
-                case .albums: albumsPage(summary)
-                case .songs: songsPage(summary)
-                }
+            switch page {
+            case .overview: overviewPage(summary)
+            case .artists: artistsPage(summary)
+            case .albums: albumsPage(summary)
+            case .songs: songsPage(summary)
             }
         }
     }
 
-    private func graphPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            switch page {
-            case .overview: EmptyView()
-            case .artists:
-                rankedHeader(scrobbles: summary.totalStreams, unitCount: summary.uniqueArtists,
-                             unitName: "Artists", layout: $artistsLayout)
-            case .albums:
-                rankedHeader(scrobbles: summary.totalStreams, unitCount: summary.uniqueAlbums,
-                             unitName: "Albums", layout: $albumsLayout)
-            case .songs:
-                rankedHeader(scrobbles: summary.totalStreams, unitCount: summary.uniqueSongs,
-                             unitName: "Tracks", layout: $songsLayout)
-            }
+    @ViewBuilder
+    private func graphBlock(_ page: Page) -> some View {
+        if graphOn {
             StatsGraphView(days: days, kind: graphKind(of: page), window: window)
         }
-        .padding(.top, 8)
-        .padding(.bottom, 60)
     }
 
     private func graphKind(of page: Page) -> StatsGraphKind {
@@ -351,9 +334,11 @@ struct RadioView: View {
                               unitName: String,
                               layout: Binding<PageLayout>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 28) {
-                headerStat(value: "\(scrobbles)", label: "Scrobbles")
-                headerStat(value: "\(unitCount)", label: unitName)
+            if !graphOn {
+                HStack(spacing: 28) {
+                    headerStat(value: "\(scrobbles)", label: "Scrobbles")
+                    headerStat(value: "\(unitCount)", label: unitName)
+                }
             }
             HStack(spacing: 10) {
                 Picker("Layout", selection: layout) {
@@ -453,7 +438,7 @@ struct RadioView: View {
     /// newest-first in the search-row format.
     private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: 22) {
-                overviewHeader(summary)
+                if graphOn { graphBlock(.overview) } else { overviewHeader(summary) }
                 recentPlays
                 // The only footer in the tab: on the main page, only
                 // until a stats.fm account is linked.
@@ -497,6 +482,7 @@ struct RadioView: View {
                              unitCount: summary.uniqueArtists,
                              unitName: "Artists",
                              layout: $artistsLayout)
+                graphBlock(.artists)
                 if summary.topArtists.isEmpty {
                     emptyHint("Listen to songs to see your top artists.")
                 } else if artistsLayout == .grid {
@@ -557,6 +543,7 @@ struct RadioView: View {
                              unitCount: summary.uniqueAlbums,
                              unitName: "Albums",
                              layout: $albumsLayout)
+                graphBlock(.albums)
                 if summary.topAlbums.isEmpty {
                     emptyHint("Your most-played albums will rank here.")
                 } else if albumsLayout == .grid {
@@ -644,6 +631,7 @@ struct RadioView: View {
                              unitCount: summary.uniqueSongs,
                              unitName: "Tracks",
                              layout: $songsLayout)
+                graphBlock(.songs)
                 if summary.topSongs.isEmpty {
                     emptyHint("Your most-played tracks will rank here.")
                 } else if songsLayout == .grid {
