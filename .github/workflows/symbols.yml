@@ -6,11 +6,11 @@ on:
     paths: ['scripts/handdrawn/render-symbols.swift', 'scripts/handdrawn/symbol-names.txt', '.github/workflows/symbols.yml']
 jobs:
   render:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1)" && sw_vers
       - run: swift scripts/handdrawn/render-symbols.swift scripts/handdrawn/symbol-names.txt out
       - uses: actions/upload-artifact@v4
         with:
