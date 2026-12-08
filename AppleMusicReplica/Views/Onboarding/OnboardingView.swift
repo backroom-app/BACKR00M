@@ -135,7 +135,7 @@ private struct HeroPage: View {
                 .scaleEffect(shown ? 1 : 0.86)
                 .opacity(shown ? 1 : 0)
             VStack(spacing: 10) {
-                Text("BACKD00R")
+                Text("Backroom")
                     .font(.system(size: 52, weight: .bold, design: .default))
                     .tracking(-1)
                 Text("Your music, every version.")

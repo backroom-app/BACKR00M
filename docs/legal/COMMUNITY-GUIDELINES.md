@@ -1,4 +1,4 @@
-# BACKD00R Community Guidelines
+# Backroom Community Guidelines
 
 Effective {{EFFECTIVE_DATE}}
 
