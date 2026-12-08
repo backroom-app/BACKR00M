@@ -210,6 +210,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Social phone alerts (reactions, friend requests, recap) through Apple push; the bell count is in-app only until then (owner, Nov 30).
 
 ## Tooling
+- [ ] Session rule (owner, Dec 8, via the manager chat): at the end of every turn, also turns the owner starts in a session's own chat, send the manager session (session_017c3W6tBcPbPrnZug41sr8X) a 2-4 line update with send_message, ending in "NEXT (me): ..." and "NEED (user): ... (with the recommended answer)" or "nothing". Send it even when nothing changed.
 - [ ] Cold-read test of each handoff by a fresh Haiku.
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
