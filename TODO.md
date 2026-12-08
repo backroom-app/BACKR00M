@@ -64,6 +64,12 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] (?) Stats graph now replaces only the totals (Overview keeps Recently Played; ranked pages keep the layout/period row and their list) and the hold card has covers (round artist photos) and measures its own height; written on Linux, not compiled; owner to check on phone.
 - [ ] Album page buttons fly from the wheel into the pill and "+" docks too (built Dec 8, written on Linux, flight unseen; owner to check, including a reversal mid-flight). Not built yet: the Settings card's storage line and profile picture (no quota read or profile pictures exist yet); Stats graph shows above the page's lists, not in place of them, and its hold card has no covers.
 
+## Clean songs (Dec 8, branch claude/backroom-everyone-rated-songs-1txh49; docs/CLEAN-SONGS-SPEC.md)
+- [ ] Spec written, nothing built. Build order is in the spec: sheet and step list first, then listening, vocal split, [C] badge, shared clean maps.
+- [ ] (?) A copy that sounds the same but starts later: reject the map, or shift its fades?
+- [ ] (?) Streaming-only songs: clean only once downloaded?
+- [ ] Clean maps need a new Supabase table: tested locally first, applied to the live backend only with the owner's OK.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).
