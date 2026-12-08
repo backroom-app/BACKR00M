@@ -2,7 +2,7 @@ name: IPA
 on:
   workflow_dispatch:
   push:
-    branches: [claude/backroom-personality-ich3us]
+    branches: [claude/backroom-personality-ich3us, claude/song-comments-now-playing-wbhvbr]
     paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
 concurrency:
   group: ipa-${{ github.ref }}
