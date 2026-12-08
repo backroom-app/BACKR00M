@@ -2,7 +2,7 @@
 
 The owner's plan (Dec 8) is in `docs/song-comments/SPEC.md`, kept as they wrote it. The owner's decisions go here as they make them. Date each one.
 
-Process: same as the UI library rounds (`docs/ui-library/README.md`). Each round is an artifact page with working phones, Today and at most two options. Nothing goes into the app until the owner OKs it. Notes from the page are in the artifact's database under page `comments1`, `comments2`, `comments3` (one per round). The link always shows the newest round; older rounds stay at `round-1.html`, `round-2.html` on the same artifact.
+Process: same as the UI library rounds (`docs/ui-library/README.md`). Each round is an artifact page with working phones, Today and at most two options. Nothing goes into the app until the owner OKs it. Notes from the page are in the artifact's database under page `comments1` to `comments4` (one per round). The link always shows the newest round; older rounds stay at `round-1.html` to `round-3.html` on the same artifact.
 
 ## Round 1 (round-1.html, Dec 8)
 
@@ -35,6 +35,10 @@ Same link. Two questions, from the round 2 notes:
 1. Where the popover fits, never covering or moving anything (room kept for it on every song): A above the waveform, cover 256 instead of 304, two-line popover; B under the waveform between the two times, one line, cover full size, play controls 10 pt lower.
 2. Which comments pop up: A moments with 30+ likes if the song has any, else every moment; B the most-liked half of each song's moments. Next switches between a quiet song and Glass Hallway.
 
+## Round 4 (round-4.html, Dec 8)
+
+Same link. One question, from the round 3 notes: the comment bubble under a taller waveform (44 pt instead of 30), iMessage styled (gray bubble, tail up at its moment, between the two times), cover full size. A one line (the comment and its likes); B two lines (name and time, then the comment), with the play controls a little lower.
+
 ## Decisions
 
 Owner, Dec 8 (round 1 notes):
@@ -50,3 +54,8 @@ Owner, Dec 8 (round 2 notes):
 - While comments are open, the volume and bottom buttons hide; the waveform and play controls stay (2A).
 - The popover never overlaps other things and never pushes them aside to make room.
 - Popular comments only if the song has popular ones (there is no guarantee of many likes).
+
+Owner, Dec 8 (round 3 notes):
+- No room kept empty above the waveform: when no comment shows it reads as empty space (3A dropped).
+- The waveform is taller, and the comment pops up under it as an iMessage-style bubble (from 3B). The cover stays full size.
+- Which comments pop up (round 3 question 2) had no notes: the default stays 30+ likes when the song has any, otherwise every comment.
