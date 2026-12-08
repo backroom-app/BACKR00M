@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AlbumActionRow<Third: View>: View {
     let hasThird: Bool
+    var hidesSide = false
     let onPlay: () -> Void
     let onShuffle: () -> Void
     @ViewBuilder let third: () -> Third
@@ -9,10 +10,10 @@ struct AlbumActionRow<Third: View>: View {
     var body: some View {
         HStack(spacing: 14.33) {
             if hasThird {
-                CircleActionButton(icon: "shuffle", action: onShuffle)
+                CircleActionButton(icon: "shuffle", action: onShuffle).hiddenWhile(hidesSide)
                 ActionPill(icon: "play.fill", title: "Play", action: onPlay)
             } else {
-                ActionPill(icon: "shuffle", title: "Shuffle", transparent: true, action: onShuffle)
+                ActionPill(icon: "shuffle", title: "Shuffle", transparent: true, action: onShuffle).hiddenWhile(hidesSide)
                 ActionPill(icon: "play.fill", title: "Play", transparent: true, action: onPlay)
             }
             third()
