@@ -132,13 +132,16 @@ Every check must pass; otherwise the map is ignored and the phone does a full
 clean (and uploads its own map for that version).
 
 1. **Same song.** ISRC equal, or `title_key` equal.
-2. **Same length.** Within **0.1 s**. Not 0: the same master as MP3 vs AAC differs
-   by a few ms of encoder padding. 0.1 s still rules out radio edits,
-   remasters, extended intros.
+2. **Same length.** Within **0.1 s**, after allowing for the offset from check 3:
+   the length difference must equal that offset (extra silence at the start)
+   within 0.1 s. Not 0: the same master as MP3 vs AAC differs by a few ms of
+   encoder padding. This still rules out radio edits, remasters, extended intros.
 3. **Same sound.** Print the user's copy with `SoundMatch` and compare it to
    `sound_print` on the **strictest** setting (the `titleIsNew` 0.1% threshold),
-   with the offset `SoundMatch` finds at **0 ± 10 ms**. A shift means every fade misses its
-   word, so it fails.
+   `SoundMatch` measures the offset to the sample. If the copies differ only by
+   that offset (extra silence at the start), every fade is **shifted by it**
+   (owner left it to Claude, Dec 8: the shift is measured, not guessed, and the
+   spot check below still has to pass for every shifted fade).
 4. **Spot check.** Run `SpeechAnalyzer` on the vocals stem for just ~2 s around
    each fade and confirm a listed word is there. A few seconds total. Not a
    repeat of check 3: check 3 proves the copy is the same recording, this proves
@@ -161,8 +164,9 @@ account without storing the account on the map row.)
 
 ### Duplicates on one phone
 
-If `SameRecording` already says two library songs are the same recording, and
-the offset is 0, cleaning one cleans both (same fades, no new listen).
+If `SameRecording` already says two library songs are the same recording,
+cleaning one cleans both (same fades, shifted by the measured offset, no new
+listen).
 
 ## Files (planned)
 
@@ -184,8 +188,8 @@ the offset is 0, cleaning one cleans both (same fades, no new listen).
 4. Save, [C] badge, switch back.
 5. Clean maps: print, match checks, upload, confirmations.
 
-## Open questions
+## Streaming songs
 
-- A copy that sounds identical but starts later (extra silence): reject (current
-  rule, "100% the same") or shift the fades by the offset and rely on the spot check?
-- Streaming-only tracks: clean only once downloaded?
+Cleaning needs the whole file. A streaming-only song is downloaded first through
+the normal download path (`AlbumDownloads`, `DownloadRing`), shown as an extra
+first step, **Downloading song**, then cleaned (owner left it to Claude, Dec 8).
