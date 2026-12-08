@@ -86,6 +86,29 @@ for d in devices {
     check(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: nil) == nil,
           "\(d.name): a docked music bar never seen at rest does not stretch the row either")
 
+    let tabGlass = CGRect(x: d.barInset, y: tab.minY, width: d.size.width - 2 * d.barInset, height: d.tabHeight)
+    let tabIcon = CGRect(x: tabGlass.minX + 12, y: tabGlass.minY + 6, width: 60, height: 50)
+    let glass = BottomStack.glass(parts: [tab, tabGlass, tabIcon], tabBar: tab)
+    check(near(glass.minX, bar.minX) && near(glass.maxX, bar.maxX),
+          "\(d.name): the tab bar's glass is found inside its full-width frame (got \(glass))")
+    let searchCircle = CGRect(x: tabGlass.maxX - d.tabHeight, y: tabGlass.minY, width: d.tabHeight, height: d.tabHeight)
+    let tabsPill = CGRect(x: tabGlass.minX, y: tabGlass.minY, width: tabGlass.width - d.tabHeight - 12, height: d.tabHeight)
+    let split = BottomStack.glass(parts: [tab, tabsPill, searchCircle], tabBar: tab)
+    check(near(split.minX, bar.minX) && near(split.maxX, bar.maxX),
+          "\(d.name): a tab bar split into tabs and a search circle spans both (got \(split))")
+    let nothingPlayedYet = BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil, tabGlass: glass)
+    check(nothingPlayedYet.map { near($0.minX, bar.minX) && near($0.maxX, bar.maxX) && near($0.maxY, tab.minY - BottomStack.unmeasuredGap) } == true,
+          "\(d.name): with no music bar ever shown, the row lines up with the tab bar's glass and sits one stack gap above the tab bar (got \(String(describing: nothingPlayedYet)))")
+    check(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: seen, tabGlass: glass)
+            .map { near($0.maxY, tab.minY - d.stackGap) } == true,
+          "\(d.name): once a music bar was seen, its measured gap wins over the first-run gap")
+    check(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil,
+                           tabGlass: BottomStack.glass(parts: [tab], tabBar: tab)) == nil,
+          "\(d.name): a tab bar with no glass inside it does not stretch the row to the screen edges")
+    let offCenter = CGRect(x: d.barInset, y: tab.minY, width: d.size.width / 2, height: d.tabHeight)
+    check(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil, tabGlass: offCenter) == nil,
+          "\(d.name): glass that is not centered (tab bar mid-change) is not used")
+
     let turned = CGRect(x: 0, y: 0, width: d.size.height, height: d.size.width)
     let turnedTab = CGRect(x: 0, y: turned.maxY - 64, width: turned.width, height: 64)
     check(BottomStack.lane(bar: .null, tabBar: turnedTab, screen: turned, remembered: seen) == nil,
