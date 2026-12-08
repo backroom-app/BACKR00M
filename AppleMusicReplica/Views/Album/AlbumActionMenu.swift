@@ -32,7 +32,7 @@ struct AlbumDownloadControl: View {
             ZStack {
                 switch phase {
                 case .idle:
-                    Image(systemName: DownloadMenuSymbol.name)
+                    Image(icon: DownloadMenuSymbol.name)
                         // Same 19pt semibold glyph the circle carried before
                         // (traced against the reference's own arrow).
                         .font(.system(size: 19, weight: .semibold))
@@ -51,7 +51,7 @@ struct AlbumDownloadControl: View {
                     // symbol's `.drawOn` effect left the glyph undrawn here
                     // (a completed download showed an empty circle), so the
                     // draw-on is a widening reveal of the same system glyph.
-                    Image(systemName: "checkmark")
+                    Image(icon: "checkmark")
                         .font(.system(size: 19, weight: .semibold))
                         .foregroundStyle(.white)
                         .mask(alignment: .leading) {
@@ -171,7 +171,7 @@ struct DownloadedTrackDisc: View {
             .fill(Palette.trackNumber)
             .frame(width: 12.5, height: 12.5)
             .overlay {
-                Image(systemName: DownloadMenuSymbol.name)
+                Image(icon: DownloadMenuSymbol.name)
                     .font(.system(size: 7.4, weight: .bold))
                     .foregroundStyle(.black)
                     .blendMode(.destinationOut)
@@ -336,7 +336,7 @@ struct DeleteFromLibraryLabel: View {
         } icon: {
             // Resolved for dark: the app is dark-only, and the light systemRed
             // (255,59,48) is a different red from the text's (255,69,58).
-            Image(uiImage: UIImage(systemName: "trash")!
+            Image(uiImage: UIImage.icon(systemName: "trash")!
                 .withTintColor(UIColor.systemRed.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)),
                                renderingMode: .alwaysOriginal))
         }
@@ -360,15 +360,15 @@ struct LocalAlbumMenu: View {
 
     var body: some View {
         Group {
-            Button { start(shuffled: false) } label: { Label("Play", systemImage: "play.fill") }
+            Button { start(shuffled: false) } label: { Label("Play", icon: "play.fill") }
             Button { player.playNext(SongVideoChoice.shared.queue(album.tracks).items) } label: {
-                Label("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward")
+                Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")
             }
-            Button { start(shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
+            Button { start(shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
             Divider()
             PinMenuItem(pin: LibraryPin(kind: .album, key: album.id), spot: .pin)
             Button { onAddToPlaylist(album.tracks) } label: {
-                Label("Add to Playlist…", systemImage: "text.badge.plus")
+                Label("Add to Playlist…", icon: "text.badge.plus")
             }
             // An album that came from a URL already has its files: the same
             // entry deletes those copies and puts the album back to
@@ -379,14 +379,14 @@ struct LocalAlbumMenu: View {
                     Button {
                         Task { await AlbumOfflineCopies.remove(downloadIDs) }
                     } label: {
-                        Label("Delete download", systemImage: DownloadMenuSymbol.name)
+                        Label("Delete download", icon: DownloadMenuSymbol.name)
                     }
                 } else {
                     Button {
                         let tracks = album.tracks, title = album.title
                         Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) }
                     } label: {
-                        Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+                        Label("Download Offline", icon: DownloadMenuSymbol.name)
                     }
                 }
             }
@@ -396,7 +396,7 @@ struct LocalAlbumMenu: View {
                 ShareKit.present([ShareText.album(album.title, album.artistName,
                                                   trackTitles: AlbumPresentation.canonicalOrder(album.tracks).map(\.title))])
             } label: {
-                Label("Share Album", systemImage: "square.and.arrow.up")
+                Label("Share Album", icon: "square.and.arrow.up")
             }
             Divider()
             Button(role: .destructive) { onDelete(album) } label: { DeleteFromLibraryLabel() }

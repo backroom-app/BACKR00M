@@ -9,7 +9,7 @@ enum AppTab: Hashable {
     /// instead of rendering a blank tab.
     static var libraryTabIcon: String {
         let wanted = "music.note.square.stack.fill"
-        if UIImage(systemName: wanted) != nil { return wanted }
+        if UIImage.icon(systemName: wanted) != nil { return wanted }
         return "square.stack"
     }
     case home
@@ -140,33 +140,37 @@ struct ContentView: View {
         }
     }
 
-    var body: some View {
-        let _ = LaunchProbe.mark("first content body")
+    private func appTab<C: View>(_ title: String, icon: String, value: AppTab,
+                                 @ViewBuilder content: () -> C) -> Tab<AppTab, C, DefaultTabLabel> {
+        Tab(title, icon: icon, value: value, content: content)
+    }
+
+    @ViewBuilder private var tabs: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
         TabView(selection: $router.tab) {
-            Tab("Trackers", systemImage: "location.fill", value: AppTab.home) {
+            appTab("Trackers", icon: "location.fill", value: .home) {
                 HomeExploreView()
                     .tint(.white)
             }
 
-            Tab("Stats", systemImage: "chart.bar.xaxis", value: AppTab.radio) {
+            appTab("Stats", icon: "chart.bar.xaxis", value: .radio) {
                 RadioView()
                     .tint(.white)
             }
 
-            Tab("Library", systemImage: libraryIcon, value: AppTab.library) {
+            appTab("Library", icon: libraryIcon, value: .library) {
                 LibraryView()
                     .tint(.white)
             }
             .badge(FloatingCircle.countText(unread.count).map { Text($0) })
 
-            Tab("Create", systemImage: "square.and.arrow.up.on.square", value: AppTab.create) {
+            appTab("Create", icon: "square.and.arrow.up.on.square", value: .create) {
                 CreateView()
                     .tint(.white)
             }
 
-            Tab("Queue", systemImage: "list.bullet.rectangle", value: AppTab.queue) {
+            appTab("Queue", icon: "list.bullet.rectangle", value: .queue) {
                 QueueTabView()
                     .tint(.white)
             }
@@ -180,6 +184,10 @@ struct ContentView: View {
                                             player: player, skipGate: skipGate))
         .modifier(NowPlayingHostMount(host: NowPlayingHost.current, player: player, skipGate: skipGate))
         .tint(ModSettings.accent)
+    }
+
+    @ViewBuilder private var tabsWithTasks: some View {
+        tabs
         // Album page the `-AMR-autoalbum` probe opens (nil in every normal run).
         .fullScreenCover(item: $autoAlbum) { album in
             NavigationStack { AlbumVersionsPage(album: album) }
@@ -294,6 +302,11 @@ struct ContentView: View {
         .overlay { MiniBarTipAnchor(enabled: player.currentTrack != nil && !router.isPopupOpen) }
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)   // tips are glass only, no dark fill (owner)
+    }
+
+    var body: some View {
+        let _ = LaunchProbe.mark("first content body")
+        tabsWithTasks
         .popup(
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.

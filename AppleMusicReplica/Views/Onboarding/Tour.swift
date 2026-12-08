@@ -236,7 +236,7 @@ struct TourOverlay: View {
         // Card goes on the side of the screen away from the spotlight.
         let below = rect.map { $0.midY < size.height * 0.5 } ?? false
         return VStack(spacing: 14) {
-            Image(systemName: step.symbol)
+            Image(icon: step.symbol)
                 .font(.system(size: 26, weight: .semibold))
                 .frame(width: 56, height: 56)
                 .glassEffect(.regular, in: .circle)
@@ -253,7 +253,7 @@ struct TourOverlay: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Text("·").foregroundStyle(.tertiary)
-                Label("Swipe right", systemImage: "hand.draw")
+                Label("Swipe right", icon: "hand.draw")
                     .font(.caption.weight(.semibold))
             }
         }
@@ -273,7 +273,7 @@ struct TourOverlay: View {
         VStack {
             HStack {
                 Spacer()
-                Button("End Tour", systemImage: "xmark") { tour.finish() }
+                Button("End Tour", icon: "xmark") { tour.finish() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .accessibilityLabel("End tour")

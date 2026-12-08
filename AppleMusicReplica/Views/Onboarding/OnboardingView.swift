@@ -191,7 +191,7 @@ private struct GlassRecord: View {
                     )
                     .frame(width: 92, height: 92)
                     .overlay {
-                        Image(systemName: "waveform")
+                        Image(icon: "waveform")
                             .font(.system(size: 34, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.92))
                     }
@@ -247,7 +247,7 @@ private struct FeatureRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            Image(systemName: symbol)
+            Image(icon: symbol)
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(OnboardingPalette.amber)
                 .frame(width: 48, height: 48)
@@ -319,7 +319,7 @@ private struct DropCard: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Late Night").font(.title3.weight(.semibold))
-                    Label("Private", systemImage: "lock.fill")
+                    Label("Private", icon: "lock.fill")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -348,7 +348,7 @@ private struct DropCard: View {
             }
             .frame(height: 44)
             HStack {
-                Label("Share Link", systemImage: "link")
+                Label("Share Link", icon: "link")
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)

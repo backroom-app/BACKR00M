@@ -80,7 +80,7 @@ struct SongRow: View {
                                 }
                             }
                     } else if song.isMusicVideo || videoChoice.wantsVideo(song) {
-                        Image(systemName: "tv.music.note")
+                        Image(icon: "tv.music.note")
                             .font(.system(size: 15))
                             .seeThrough(Palette.trackNumber)
                     } else if isActive {

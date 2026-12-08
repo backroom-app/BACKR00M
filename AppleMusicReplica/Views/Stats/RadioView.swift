@@ -312,7 +312,7 @@ struct RadioView: View {
                 Text(window.shortLabel)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
-                Image(systemName: "chevron.up.chevron.down")
+                Image(icon: "chevron.up.chevron.down")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white)
             }
@@ -360,7 +360,7 @@ struct RadioView: View {
     /// Search's row chevron, local copy — `chevron()` itself is private to
     /// SearchView.
     private func statsChevron() -> some View {
-        Image(systemName: "chevron.right")
+        Image(icon: "chevron.right")
             .font(.system(size: 14, weight: .medium))
             .foregroundStyle(Color(white: 0.50))
     }

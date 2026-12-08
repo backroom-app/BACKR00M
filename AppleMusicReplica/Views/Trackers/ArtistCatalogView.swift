@@ -140,7 +140,7 @@ struct ArtistCatalogView: View {
                     Button {
                         refreshLinks()
                     } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
+                        Label("Refresh", icon: "arrow.clockwise")
                     }
                     .disabled(response == nil || !checkingComplete)
                     Divider()
@@ -620,7 +620,7 @@ struct ArtistCatalogView: View {
             Button {
                 play(row)
             } label: {
-                Label("Play", systemImage: "play.fill")
+                Label("Play", icon: "play.fill")
             }
             .disabled(pending)
             Button {
@@ -628,7 +628,7 @@ struct ArtistCatalogView: View {
                 let item = makeItem(row, url: url)
                 Task { await downloader.download(item, resolvedStreamURL: url) }
             } label: {
-                Label("Download Offline", systemImage: DownloadMenuSymbol.name)
+                Label("Download Offline", icon: DownloadMenuSymbol.name)
             }
             .disabled(pending)
         }
@@ -825,7 +825,7 @@ struct SelectionMark: View {
     let isOn: Bool
 
     var body: some View {
-        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+        Image(icon: isOn ? "checkmark.circle.fill" : "circle")
             .font(.title3)
             .foregroundStyle(isOn ? Palette.pillIcon : .secondary)
             .accessibilityHidden(true)

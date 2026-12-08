@@ -62,7 +62,7 @@ struct PlaylistsView: View {
                     .fill(Palette.controlBackground)
                     .frame(width: 169, height: 169)
                     .overlay(
-                        Image(systemName: "plus")
+                        Image(icon: "plus")
                             .font(.system(size: 34, weight: .semibold))
                             .foregroundStyle(Palette.pillIcon)
                     )
@@ -309,7 +309,7 @@ struct AddToPlaylistSheet: View {
                                 playlistRow(id)
                             }
                             .contextMenu {
-                                Button("Add to Playlist", systemImage: "text.badge.plus") { add(to: id) }
+                                Button("Add to Playlist", icon: "text.badge.plus") { add(to: id) }
                             }
                         }
                     }
@@ -319,7 +319,7 @@ struct AddToPlaylistSheet: View {
             .scrollContentBackground(.hidden)
             .overlay {
                 if state.playlistIDs.isEmpty {
-                    ContentUnavailableView("No Playlists", systemImage: "music.note.list", description: Text(items.count == 1 ? "Create one to add this song." : "Create one to add \(items.count) songs."))
+                    ContentUnavailableView("No Playlists", icon: "music.note.list", description: Text(items.count == 1 ? "Create one to add this song." : "Create one to add \(items.count) songs."))
                 } else if filtered.isEmpty {
                     ContentUnavailableView.search(text: query)
                 }
@@ -334,9 +334,9 @@ struct AddToPlaylistSheet: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button("New Playlist", systemImage: "text.badge.plus") { creating = true }
+                        Button("New Playlist", icon: "text.badge.plus") { creating = true }
                     } label: {
-                        Label("New", systemImage: "plus")
+                        Label("New", icon: "plus")
                     }
                 }
             }
