@@ -1,4 +1,4 @@
-// metrics_mac.swift — glyph & text metrics solver for the Apple Music replica.
+// metrics_mac.swift — glyph & text metrics solver for Backroom.
 //
 // Measures the REAL rendered tight bounding box of SF Symbols and text strings
 // (alpha-scan, same methodology as the SVG traces: box reaches the outermost

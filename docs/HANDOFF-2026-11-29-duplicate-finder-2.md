@@ -36,16 +36,16 @@ Build 12:55am (04c113fc): 1. Queue › Duplicates lists sound-checked songs save
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Views/PageDotsPlacement.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/TabBarStripBlocker.swift
-     M AppleMusicReplica/Views/Tips.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Views/PageDotsPlacement.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/TabBarStripBlocker.swift
+     M Backroom/Views/Tips.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/page-dots/main.swift
     ?? .claude/skills/verify/evidence/
     ?? .gate-passed
-    ?? AppleMusicReplica/Views/BottomStack.swift
+    ?? Backroom/Views/BottomStack.swift
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.swiftinterface
     ?? Stubs/_AppIntents_SwiftUI.framework/Modules/_AppIntents_SwiftUI.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface

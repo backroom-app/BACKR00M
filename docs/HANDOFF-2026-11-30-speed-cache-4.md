@@ -53,10 +53,10 @@ On the combined build (not confirmed installed): 1) a song that said "File" show
 ## Repo state
 Uncommitted:
      M .tdd/red/c1cbfc45a72ac412dcf1dd4df7eeb643c5515496de7b6ce96b9ed12f5ad12f7b.txt
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
-     M AppleMusicReplica/Views/AlbumDetailView.swift
-     M AppleMusicReplica/Views/FloatingCircle.swift
-     M AppleMusicReplica/Views/LibraryView.swift
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom/Views/AlbumDetailView.swift
+     M Backroom/Views/FloatingCircle.swift
+     M Backroom/Views/LibraryView.swift
      M scripts/tests/floating-circle/main.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/tile-grid-one-path.test.sh

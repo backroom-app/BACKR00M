@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}"
-root=${1:-../AppleMusicReplica}
+root=${1:-../Backroom}
 hits=$(grep -rn 'shuffled ? Int.random' "$root" --include='*.swift' | grep -v 'StartPlayback.swift')
 if [[ -n "$hits" ]]; then
   print -r -- "Play and Shuffle start through StartPlayback.album so every album, artist and folder starts the same way:"

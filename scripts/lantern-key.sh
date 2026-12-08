@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -u
 cd "${0:A:h}/.." || exit 1
-app=AppleMusicReplica/Backend/Support/Lantern.swift
+app=Backroom/Backend/Support/Lantern.swift
 pub=supabase/functions/_shared/lantern.pub
 placeholder=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 project=${SUPABASE_PROJECT_REF:-vijczwrpucywnpjxfoex}

@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from workflow_transcript import entries, is_owner_message, warn_once
 
 BUG = re.compile(r"\b(doesn't|does not|don't work|isn't|is not|aren't|not working|broken|still|wrong|missing|too (small|big|far|close|slow|fast)|can't|cannot|won't|no longer|crash\w*|bug)\b")
-PORTS = ("AppleMusicReplica/Views/MCUI/", "AppleMusicReplica/Views/MusicNP/")
+PORTS = ("Backroom/Views/MCUI/", "Backroom/Views/MusicNP/")
 data = json.load(sys.stdin)
 if data.get("stop_hook_active"):
     sys.exit(0)
@@ -94,7 +94,7 @@ if bugs:
 
 app_time = 0
 for h, ct in commits:
-    files = git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", h, "--", "AppleMusicReplica/").split()
+    files = git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", h, "--", "Backroom/").split()
     if any(not f.startswith(PORTS) for f in files):
         app_time = ct
         break

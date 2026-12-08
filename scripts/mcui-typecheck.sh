@@ -18,12 +18,12 @@ if [[ -z "${MCUI_TC_SLOT:-}" ]]; then
 fi
 snap="$locks/snap$MCUI_TC_SLOT"
 mkdir -p "$snap"
-sources=(AppleMusicReplica/Views/MCUI/*.swift AppleMusicReplica/Backend/Support/PrivateSymbol.swift)
+sources=(Backroom/Views/MCUI/*.swift Backroom/Backend/Support/PrivateSymbol.swift)
 cp "${sources[@]}" "$snap/"
 copies=(); for f in "${sources[@]}"; do copies+=("$snap/${f:t}"); done
 D=(); for f in "$@"; do D+=(-D "$f"); done
 out=$(taskpolicy -b xcrun swiftc -typecheck -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -target arm64-apple-ios26.0 \
-  -F Stubs -module-name Backroom -parse-as-library -import-objc-header AppleMusicReplica/Vitrine/Vitrine-Bridging-Header.h \
-  "${D[@]}" "${copies[@]}" 2>&1 | grep -E "error:" | sed "s|$snap/|AppleMusicReplica/Views/MCUI/|g")
+  -F Stubs -module-name Backroom -parse-as-library -import-objc-header Backroom/Vitrine/Vitrine-Bridging-Header.h \
+  "${D[@]}" "${copies[@]}" 2>&1 | grep -E "error:" | sed "s|$snap/|Backroom/Views/MCUI/|g")
 [[ -z "$out" ]] && exit 0
 print -r -- "$out"; exit 1

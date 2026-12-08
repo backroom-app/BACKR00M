@@ -7,7 +7,7 @@ func expect(_ actual: String, _ expected: String, _ name: String) {
 
 expect(ModuleMoves.current("https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js"),
        "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js",
-       "YouTube Music Direct installed from the personal account moves to the BACKD00R account")
+       "YouTube Music Direct installed from the personal account moves to the Backroom account")
 expect(ModuleMoves.current("https://example.com/other.js"), "https://example.com/other.js", "other modules keep their address")
 
 func check(_ ok: Bool, _ name: String) { if !ok { print("FAIL \(name)"); failures += 1 } }
@@ -20,10 +20,10 @@ check(ModuleMoves.hiddenFromSearch.contains("internet-archive-audio"), "the reti
 
 expect(ModuleMoves.current("https://raw.githubusercontent.com/gliddd4/web-catalog/main/modules/web.js"),
        "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js",
-       "Web Catalog installed from the personal account moves to the BACKD00R account")
+       "Web Catalog installed from the personal account moves to the Backroom account")
 expect(ModuleMoves.current("https://raw.githubusercontent.com/gliddd4/trackers/main/modules/trackers.js"),
        "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js",
-       "Trackers installed from the personal account moves to the BACKD00R account")
+       "Trackers installed from the personal account moves to the Backroom account")
 
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("ok: module moves")

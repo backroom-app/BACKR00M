@@ -16,7 +16,7 @@
 		</dict>
 	</array>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>BACKD00R needs access to your music library so you can search, play, and manage your music.</string>
+	<string>Backroom needs access to your music library so you can search, play, and manage your music.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
