@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 files=(${(f)"$(find "$root" -name '*.swift' ! -name 'ArtistPhotoView.swift')"})
 hits=$(grep -nE 'circular: *true|libraryArtist ==.*artworkURL' $files /dev/null)
 clipped=$(awk 'FNR == 1 { left = 0 }

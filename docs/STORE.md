@@ -1,6 +1,6 @@
 # One Store for caches
 
-Every cache in the app goes through `Store<Key, Value>` in `AppleMusicReplica/Backend/Store/`. Gate: `scripts/one-store.sh`.
+Every cache in the app goes through `Store<Key, Value>` in `Backroom/Backend/Store/`. Gate: `scripts/one-store.sh`.
 
 ## Shape
 - `Store` is a main-actor class. Screens are main-actor too, so they can ask it synchronously while drawing their first frame. An actor front would make every question `await`, which a view's `init` cannot do.

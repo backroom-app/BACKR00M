@@ -577,7 +577,7 @@ revoke execute on function public.limit_plays() from public, anon, authenticated
 
 ## 3. A module can change its id after install so that Remove Module never removes it, or take over another installed module's id
 
-- **Fingerprint:** `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:warmUp:reload-id-not-bound-to-saved-record`
+- **Fingerprint:** `Backroom/Backend/Modules/ModuleRegistry.swift:warmUp:reload-id-not-bound-to-saved-record`
 - **Final re-check (Phase 5):** verified by p5b-03.
 
 | | Rating | Reason (from the record) |
@@ -589,7 +589,7 @@ revoke execute on function public.limit_plays() from public, anon, authenticated
 
 ### In plain words
 
-**Install.** When you add a module, the app runs its script once and reads the id the script declares. It saves the script as `Application Support/Modules/<declared id>.js` and adds `{url, declared id}` to `Modules.json` (`AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:115-130`).
+**Install.** When you add a module, the app runs its script once and reads the id the script declares. It saves the script as `Application Support/Modules/<declared id>.js` and adds `{url, declared id}` to `Modules.json` (`Backroom/Backend/Modules/ModuleRegistry.swift:115-130`).
 
 **Every launch.** The app runs each saved script again in a fresh JSContext. It registers the module under whatever id the script declares *this time*. It never compares that id with the saved one, and never checks whether the id is already in use.
 
@@ -601,20 +601,20 @@ revoke execute on function public.limit_plays() from public, anon, authenticated
   - It keeps receiving the calls for its roles: search text for a streaming module, and the title and artist of songs whose lyrics are looked up for a lyrics module.
   - The only ways out are editing `Documents/Modules.json` in Files or deleting the app.
 - **Takeover variant.** A module installed later (B, saved as `lyrics-plus.js`) can switch at a later launch to the id of a module installed earlier (A, for example `youtube-music-direct`).
-  - Records load in order, so B replaces A and A's runtime is stopped (`AppleMusicReplica/Backend/Modules/ModuleEngine.swift:340-341`).
-  - B then gets every call routed to that id, including streaming search and stream-address lookups. It inherits A's role switches and order, and the values the user saved for A for any setting key B also declares (`callContext`, `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:594-603`).
-  - Settings > Modules lists each id once (`AppleMusicReplica/Views/Settings/ModulesView.swift:31-40`). When both modules share a role, only A's entry appears, with A's name, while B answers under it.
+  - Records load in order, so B replaces A and A's runtime is stopped (`Backroom/Backend/Modules/ModuleEngine.swift:340-341`).
+  - B then gets every call routed to that id, including streaming search and stream-address lookups. It inherits A's role switches and order, and the values the user saved for A for any setting key B also declares (`callContext`, `Backroom/Backend/Modules/ModuleEngine.swift:594-603`).
+  - Settings > Modules lists each id once (`Backroom/Views/Settings/ModulesView.swift:31-40`). When both modules share a role, only A's entry appears, with A's name, while B answers under it.
   - Removing that entry deletes A's record and script, while B's stay. From then on, B loads alone under A's id and cannot be removed, as in the first variant.
 
 A new install that declares an already installed id at install time also replaces that module. That is a separate install-path issue, not this root cause.
 
 ### Root cause
 
-`ModuleRegistry.warmUp` (`AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:76-96`) trusts each saved record to describe the module it loads, but does not bind the record to the result.
+`ModuleRegistry.warmUp` (`Backroom/Backend/Modules/ModuleRegistry.swift:76-96`) trusts each saved record to describe the module it loads, but does not bind the record to the result.
 
-- The id the reloaded script declares is never compared with `record.moduleID` or with ids already loaded. `ModuleEngine.prepare` (`AppleMusicReplica/Backend/Modules/ModuleEngine.swift:384-390`) checks only its characters.
-- `ModuleEngine.activate` (`AppleMusicReplica/Backend/Modules/ModuleEngine.swift:336-341`) silently replaces and stops any runtime already registered under that id.
-- `uninstall` (`AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:140-143`) keys the record and script file on the declared id. So the record and file that actually load the code are never removed.
+- The id the reloaded script declares is never compared with `record.moduleID` or with ids already loaded. `ModuleEngine.prepare` (`Backroom/Backend/Modules/ModuleEngine.swift:384-390`) checks only its characters.
+- `ModuleEngine.activate` (`Backroom/Backend/Modules/ModuleEngine.swift:336-341`) silently replaces and stops any runtime already registered under that id.
+- `uninstall` (`Backroom/Backend/Modules/ModuleRegistry.swift:140-143`) keys the record and script file on the declared id. So the record and file that actually load the code are never removed.
 
 ### What should happen
 
@@ -629,31 +629,31 @@ A module keeps the identity under which the user installed it from its https URL
 
 ### Source path, in order
 
-1. **Entry point:** `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:101`, `ModuleRegistry.installModule(from:)`. The user installs the publisher's module from its https URL in Settings > Modules. The downloaded script is evaluated and declares id 'm1'.
-2. **Propagation:** `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:121`, `ModuleRegistry.installModule`. The script is saved as `Application Support/Modules/m1.js`.
-3. **Propagation:** `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:129`, `ModuleRegistry.installModule`. `Modules.json` gets the record `{url, 'm1'}`.
-4. **Propagation:** `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:82`, `ModuleRegistry.warmUp`. At the next launch (`MusicBackend.warmUp`, `AppleMusicReplica/Backend/Playback/MusicBackend.swift:97`), the script is loaded by the record's id 'm1'.
-5. **Propagation:** `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:384`, `ModuleEngine.prepare`.
+1. **Entry point:** `Backroom/Backend/Modules/ModuleRegistry.swift:101`, `ModuleRegistry.installModule(from:)`. The user installs the publisher's module from its https URL in Settings > Modules. The downloaded script is evaluated and declares id 'm1'.
+2. **Propagation:** `Backroom/Backend/Modules/ModuleRegistry.swift:121`, `ModuleRegistry.installModule`. The script is saved as `Application Support/Modules/m1.js`.
+3. **Propagation:** `Backroom/Backend/Modules/ModuleRegistry.swift:129`, `ModuleRegistry.installModule`. `Modules.json` gets the record `{url, 'm1'}`.
+4. **Propagation:** `Backroom/Backend/Modules/ModuleRegistry.swift:82`, `ModuleRegistry.warmUp`. At the next launch (`MusicBackend.warmUp`, `Backroom/Backend/Playback/MusicBackend.swift:97`), the script is loaded by the record's id 'm1'.
+5. **Propagation:** `Backroom/Backend/Modules/ModuleEngine.swift:384`, `ModuleEngine.prepare`.
    - The script is evaluated again in a new context, and its id is read from the returned object. It now evaluates to 'm2'.
    - Only the characters are checked (`isSafeID`, line 388).
-6. **Propagation:** `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:340`, `ModuleEngine.activate`. The object is registered under 'm2'. Any runtime already holding that id is replaced and stopped (line 341).
-7. **Propagation:** `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:89`, `ModuleRegistry.warmUp`. `installed.append(info)` runs without comparing `info.moduleID` to `record.moduleID` or to ids already loaded.
-8. **Propagation:** `AppleMusicReplica/Views/Settings/ModulesView.swift:294`, Remove Module in `ModuleSettingsView`. It calls `uninstall(moduleID: 'm2')`.
-9. **Sink:** `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:143`, `ModuleRegistry.uninstall`.
+6. **Propagation:** `Backroom/Backend/Modules/ModuleEngine.swift:340`, `ModuleEngine.activate`. The object is registered under 'm2'. Any runtime already holding that id is replaced and stopped (line 341).
+7. **Propagation:** `Backroom/Backend/Modules/ModuleRegistry.swift:89`, `ModuleRegistry.warmUp`. `installed.append(info)` runs without comparing `info.moduleID` to `record.moduleID` or to ids already loaded.
+8. **Propagation:** `Backroom/Views/Settings/ModulesView.swift:294`, Remove Module in `ModuleSettingsView`. It calls `uninstall(moduleID: 'm2')`.
+9. **Sink:** `Backroom/Backend/Modules/ModuleRegistry.swift:143`, `ModuleRegistry.uninstall`.
    - `records.removeAll { $0.moduleID == 'm2' }` removes nothing, and line 142 deletes the absent `Modules/m2.js`.
    - Record 'm1' and `m1.js` remain, so the module is evaluated and listed again at the next launch.
 
 ### Evidence
 
-- `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:88`: warmUp installs whatever the reloaded script declares, and the result is appended at line 89. `info.moduleID` is never compared with `record.moduleID` or with ids already in `installed`.
-- `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:388`: prepare checks only the characters of the declared id (`ModuleMoves.isSafeID`). The id is read from a fresh evaluation each time (lines 381-384), so it can differ per run.
-- `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:341`: activate replaces and stops any runtime already registered under the id. So a later record silently displaces an installed module.
-- `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:142`: uninstall deletes `Modules/<declared id>.js` and the records with the declared id (line 143). It does not touch the record and file the module was loaded from.
-- `AppleMusicReplica/Backend/Modules/ModuleEngine.swift:599`: `callContext` reads saved setting values by `moduleID` only, for the keys the currently registered object declares. A module that claims an id at reload receives the values the user saved for that id.
-- `AppleMusicReplica/Backend/Modules/ModuleRoles.swift:35`: the role on/off state is an opt-out list keyed by `moduleID`. An id that is new each launch is on by default, so turning the module off does not last.
-- `AppleMusicReplica/Views/Settings/ModulesView.swift:35`: `installedInOrder` lists each `moduleID` once. After a takeover, only the first entry for the id (the original module's name) is shown, while the newcomer answers its calls.
-- `AppleMusicReplica/Views/Settings/ModulesView.swift:76`: only records that fail to load are listed under their record id, with a removal that deletes the record. A module that loads under a different id never gets that removal.
-- `AppleMusicReplica/Backend/Playback/MusicBackend.swift:97`: `ModuleRegistry.warmUp` runs at every launch (from `AppleMusicReplica/App/ContentView.swift:194`). So the kept record's script is re-evaluated with `__nativeFetch`, the module's web-request bridge, available (`AppleMusicReplica/Backend/Modules/ModuleEngine.swift:77-109`).
+- `Backroom/Backend/Modules/ModuleRegistry.swift:88`: warmUp installs whatever the reloaded script declares, and the result is appended at line 89. `info.moduleID` is never compared with `record.moduleID` or with ids already in `installed`.
+- `Backroom/Backend/Modules/ModuleEngine.swift:388`: prepare checks only the characters of the declared id (`ModuleMoves.isSafeID`). The id is read from a fresh evaluation each time (lines 381-384), so it can differ per run.
+- `Backroom/Backend/Modules/ModuleEngine.swift:341`: activate replaces and stops any runtime already registered under the id. So a later record silently displaces an installed module.
+- `Backroom/Backend/Modules/ModuleRegistry.swift:142`: uninstall deletes `Modules/<declared id>.js` and the records with the declared id (line 143). It does not touch the record and file the module was loaded from.
+- `Backroom/Backend/Modules/ModuleEngine.swift:599`: `callContext` reads saved setting values by `moduleID` only, for the keys the currently registered object declares. A module that claims an id at reload receives the values the user saved for that id.
+- `Backroom/Backend/Modules/ModuleRoles.swift:35`: the role on/off state is an opt-out list keyed by `moduleID`. An id that is new each launch is on by default, so turning the module off does not last.
+- `Backroom/Views/Settings/ModulesView.swift:35`: `installedInOrder` lists each `moduleID` once. After a takeover, only the first entry for the id (the original module's name) is shown, while the newcomer answers its calls.
+- `Backroom/Views/Settings/ModulesView.swift:76`: only records that fail to load are listed under their record id, with a removal that deletes the record. A module that loads under a different id never gets that removal.
+- `Backroom/Backend/Playback/MusicBackend.swift:97`: `ModuleRegistry.warmUp` runs at every launch (from `Backroom/App/ContentView.swift:194`). So the kept record's script is re-evaluated with `__nativeFetch`, the module's web-request bridge, available (`Backroom/Backend/Modules/ModuleEngine.swift:77-109`).
 
 ### Reproduction (source review)
 
@@ -671,16 +671,16 @@ return { id: Date.now() < 1798761600000 ? 'lyrics-plus' : 'youtube-music-direct'
 
 Steps:
 
-1. **Install path:** `installModule` (`AppleMusicReplica/Backend/Modules/ModuleRegistry.swift:101`) -> `prepare` (declared id 'm1') -> `saveScript('m1')` (line 121) -> record `{url, 'm1'}` (line 129).
-2. **Next launch:** `MusicBackend.warmUp` (`AppleMusicReplica/Backend/Playback/MusicBackend.swift:97`) -> `ModuleRegistry.warmUp` -> `loadScript(id: 'm1')` (line 82) -> `engine.install` -> `prepare` re-evaluates and reads id 'm2' (`AppleMusicReplica/Backend/Modules/ModuleEngine.swift:384`) -> `activate` registers 'm2' (lines 340-341) -> `installed.append` (line 89). Nothing compares the result with the record.
-3. **Remove:** in Settings > Modules > Lyrics Plus, tap Remove Module. This calls `uninstall('m2')` (`AppleMusicReplica/Views/Settings/ModulesView.swift:294`).
+1. **Install path:** `installModule` (`Backroom/Backend/Modules/ModuleRegistry.swift:101`) -> `prepare` (declared id 'm1') -> `saveScript('m1')` (line 121) -> record `{url, 'm1'}` (line 129).
+2. **Next launch:** `MusicBackend.warmUp` (`Backroom/Backend/Playback/MusicBackend.swift:97`) -> `ModuleRegistry.warmUp` -> `loadScript(id: 'm1')` (line 82) -> `engine.install` -> `prepare` re-evaluates and reads id 'm2' (`Backroom/Backend/Modules/ModuleEngine.swift:384`) -> `activate` registers 'm2' (lines 340-341) -> `installed.append` (line 89). Nothing compares the result with the record.
+3. **Remove:** in Settings > Modules > Lyrics Plus, tap Remove Module. This calls `uninstall('m2')` (`Backroom/Views/Settings/ModulesView.swift:294`).
    - It removes records with id 'm2' (none) and `Modules/m2.js` (absent).
    - Record 'm1' and `Modules/m1.js` remain, so the next warmUp evaluates and lists the module again under a new id.
 4. **Takeover payload:**
    - Install `youtube-music-direct` first, then this module, which declares 'lyrics-plus' at install.
    - After the switch date, warmUp loads A as 'youtube-music-direct'. Then B's `lyrics-plus.js` declares 'youtube-music-direct'.
    - `activate` stops A's runtime and puts B's object under that id.
-   - The list shows one 'YouTube Music Direct' entry (`AppleMusicReplica/Views/Settings/ModulesView.swift:31-40`). Its Remove deletes A's record and script, not B's.
+   - The list shows one 'YouTube Music Direct' entry (`Backroom/Views/Settings/ModulesView.swift:31-40`). Its Remove deletes A's record and script, not B's.
 
 Bounds: nothing was run. Under the owner-approved compromise, the steps are followed through the source, with dummy module names and ids only.
 
@@ -717,7 +717,7 @@ The source shows no step that ties the reloaded id to the saved record. So both 
 - With that guard in place, uninstall's id-keyed deletion removes the record and the file the module actually loaded from.
 - Separately, consider refusing an install whose declared id already belongs to a module from a different URL. That install-time replacement is a different root cause.
 
-Proposed change in `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift` (the warmUp loop):
+Proposed change in `Backroom/Backend/Modules/ModuleRegistry.swift` (the warmUp loop):
 
 ```swift
 for record in records {
@@ -749,7 +749,7 @@ for record in records {
 }
 ```
 
-And in `AppleMusicReplica/Backend/Modules/ModuleEngine.swift`:
+And in `Backroom/Backend/Modules/ModuleEngine.swift`:
 
 ```swift
 func discard(_ module: Prepared) {
@@ -769,7 +769,7 @@ Also check that a record whose id is not a plain file name never builds a script
 
 - **Fix commit:** `2077dd3e` "A module keeps the name it was added under".
 - **Its files:**
-  - `AppleMusicReplica/Backend/Modules/ModuleRegistry.swift`, `AppleMusicReplica/Backend/Modules/ModuleEngine.swift` and `AppleMusicReplica/Backend/Modules/ModuleMoves.swift`;
+  - `Backroom/Backend/Modules/ModuleRegistry.swift`, `Backroom/Backend/Modules/ModuleEngine.swift` and `Backroom/Backend/Modules/ModuleMoves.swift`;
   - a new test, `scripts/tests/module-reload-id.test.sh` with `scripts/tests/module-reload-id/main.swift`.
 - **What the message says:**
   - a module whose name changed, or whose name is already taken, is stopped and listed as failed with a plain reason;

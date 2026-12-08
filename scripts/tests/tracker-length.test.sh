@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-app=$PWD/AppleMusicReplica
+app=$PWD/Backroom
 out=$tmpdir/tracker-length-test
 if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Tracker/TrackerRules+Text.swift" "$app/Views/Shared/SongLength.swift" "$app/Backend/Support/TagText.swift" "$app/Backend/Models/MusicModels.swift" scripts/tests/tracker-length/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the tracker length test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1

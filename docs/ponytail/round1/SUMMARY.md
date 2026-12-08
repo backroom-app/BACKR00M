@@ -1,4 +1,4 @@
-# Ponytail audit — AppleMusicReplica, round 1 (read-only)
+# Ponytail audit — Backroom, round 1 (read-only)
 
 2026-10-25. Eighteen auditors, each reading its slice in full. Nothing was built,
 run, or changed.

@@ -2,12 +2,12 @@
 
 **Skill:** `docs/ponytail/PONYTAIL-AUDIT.md`
 (sha256 `2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28`)
-**Files read in full:** `AppleMusicReplica/Views/BackdropEngine.swift` (2,744 lines),
-`AppleMusicReplica/Views/BackdropShaders.metal` (693 lines).
+**Files read in full:** `Backroom/Views/BackdropEngine.swift` (2,744 lines),
+`Backroom/Views/BackdropShaders.metal` (693 lines).
 Read-only: no source changed, nothing built or run.
 
-**What this repo does:** This slice is the animated album-art backdrop of an Apple
-Music replica for iPhone: a Metal view that blurs the playing cover and animates a
+**What this repo does:** This slice is the animated album-art backdrop of Backroom, a
+music player for iPhone: a Metal view that blurs the playing cover and animates a
 rotating, washed colour field behind the player. It now carries two engines — a
 legacy fallback transcribed from Apple's fallback shaders, and a direct path that
 runs Apple's own decoded gs4 shader — plus palette extraction and debug probes.
@@ -17,7 +17,7 @@ every few minutes. No server, no untrusted input, no multi-user concerns.
 
 ## Must fix
 
-1. **The live backdrop probe never runs** (`AppleMusicReplica/Views/BackdropEngine.swift:L2443-2444`)
+1. **The live backdrop probe never runs** (`Backroom/Views/BackdropEngine.swift:L2443-2444`)
    - **What this is:** Once a second-ish, the renderer is supposed to draw the visible
      backdrop into a 64×138 texture and log five band means, so our field can be
      compared with Apple's recordings.
