@@ -153,19 +153,24 @@ enum AlbumPresentation {
                                   artworkURL: URL?,
                                   tracks: [MediaItem]) -> Album {
         let songs = tracks.enumerated().map { index, track in
-            Song(
+            let row = rowTitleAndArtists(track: track, albumArtists: nil)
+            let albumName = track.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let artistLine = [row.artists ?? "", albumName].filter { !$0.isEmpty }.joined(separator: " · ")
+            return Song(
                 number: index + 1,
-                title: rowTitleAndArtists(track: track, albumArtists: nil).title,
+                title: row.title,
                 durationSeconds: SongLength.whole(track.duration),
                 backendIndex: index,
                 sourceID: track.id,
                 discNumber: nil, // playlists are always a flat single list
                 unnumbered: false, // position-numbered 1…n, never "Unsorted"
+                artworkURL: track.artworkURL,
                 isExplicit: track.isExplicit,
                 // Playlists always name the artist (no album artist to
                 // compare against).
-                artists: rowTitleAndArtists(track: track, albumArtists: nil).artists,
-                isMusicVideo: track.listsAsMusicVideo
+                artists: artistLine.isEmpty ? nil : artistLine,
+                isMusicVideo: track.listsAsMusicVideo,
+                coverInRow: true
             )
         }
         return Album(
