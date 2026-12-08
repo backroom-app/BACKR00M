@@ -5,19 +5,23 @@ import pathlib
 import random
 import sys
 
+import numpy
 import pymupdf
+from skimage import measure
 
 STYLES = {
-    "HandDrawnA": dict(seed=7, amp=0.75, wave=22.0, jitter=0.22, jitter_wave=3.6, grow=0.0, grow_amp=0.0),
-    "HandDrawnB": dict(seed=11, amp=1.5, wave=30.0, jitter=0.12, jitter_wave=6.0, grow=0.85, grow_amp=0.45),
+    "HandDrawnA": dict(seed=7, layers=[(0.55, 70.0), (0.3, 18.0), (0.16, 3.2)], grow=-0.1, grow_amp=0.18),
+    "HandDrawnB": dict(seed=11, layers=[(0.9, 70.0), (0.45, 22.0), (0.08, 6.0)], grow=0.9, grow_amp=0.5),
 }
-STEP = 1.4
+SCALE = 8
+STEP = 1.2
 LEFT = 1400.0
+NOT_ICONS = {"2h", "a", "left"}
 
 
-def waves(rng, count, wave):
+def waves(rng, wave):
     out = []
-    for _ in range(count):
+    for _ in range(3):
         a = rng.uniform(0, math.tau)
         out.append((math.cos(a), math.sin(a), wave * rng.uniform(0.7, 1.3), rng.uniform(0, math.tau)))
     return out
@@ -27,94 +31,7 @@ def noise(ws, x, y):
     return sum(math.sin(math.tau * (x * c + y * s) / w + p) for c, s, w, p in ws) / math.sqrt(len(ws))
 
 
-def cubic(p0, p1, p2, p3):
-    length = math.dist(p0, p1) + math.dist(p1, p2) + math.dist(p2, p3)
-    n = max(2, int(length / STEP))
-    pts = []
-    for i in range(1, n + 1):
-        t = i / n
-        u = 1 - t
-        pts.append((
-            u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
-            u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1],
-        ))
-    return pts
-
-
-def line(p0, p1):
-    n = max(1, int(math.dist(p0, p1) / STEP))
-    return [(p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n) for i in range(1, n + 1)]
-
-
-def contours(drawing):
-    out, cur, last = [], [], None
-    for item in drawing["items"]:
-        kind = item[0]
-        if kind == "re":
-            r = item[1]
-            corners = [(r.x0, r.y0), (r.x1, r.y0), (r.x1, r.y1), (r.x0, r.y1), (r.x0, r.y0)]
-            if cur:
-                out.append(cur)
-            pts = [corners[0]]
-            for a, b in zip(corners, corners[1:]):
-                pts += line(a, b)
-            out.append(pts)
-            cur, last = [], None
-            continue
-        if kind == "qu":
-            q = item[1]
-            corners = [tuple(q.ul), tuple(q.ur), tuple(q.lr), tuple(q.ll), tuple(q.ul)]
-            if cur:
-                out.append(cur)
-            pts = [corners[0]]
-            for a, b in zip(corners, corners[1:]):
-                pts += line(a, b)
-            out.append(pts)
-            cur, last = [], None
-            continue
-        start = tuple(item[1])
-        if last is None or math.dist(start, last) > 0.01:
-            if cur:
-                out.append(cur)
-            cur = [start]
-        if kind == "l":
-            end = tuple(item[2])
-            cur += line(start, end)
-        elif kind == "c":
-            end = tuple(item[4])
-            cur += cubic(start, tuple(item[2]), tuple(item[3]), end)
-        last = end
-    if cur:
-        out.append(cur)
-    return [c for c in out if len(c) > 2]
-
-
-def area(pts):
-    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) / 2
-
-
-def hand(pts, style, fields):
-    lowx, lowy, jitx, jity, growf = fields
-    n = len(pts)
-    closed = math.dist(pts[0], pts[-1]) < 0.05
-    if closed:
-        pts = pts[:-1]
-        n -= 1
-    out = []
-    for i, (x, y) in enumerate(pts):
-        px, py = pts[i - 1]
-        nx_, ny_ = pts[(i + 1) % n]
-        tx, ty = nx_ - px, ny_ - py
-        tl = math.hypot(tx, ty) or 1
-        nx, ny = ty / tl, -tx / tl
-        g = style["grow"] + style["grow_amp"] * noise(growf, x, y)
-        dx = style["amp"] * noise(lowx, x, y) + style["jitter"] * noise(jitx, x, y) + nx * g
-        dy = style["amp"] * noise(lowy, x, y) + style["jitter"] * noise(jity, x, y) + ny * g
-        out.append((x + dx, y + dy))
-    return out
-
-
-def symbol(pdf):
+def trace(pdf):
     page = pymupdf.open(pdf)[0]
     baseline, left = None, None
     for block in page.get_text("rawdict")["blocks"]:
@@ -123,45 +40,101 @@ def symbol(pdf):
                 for ch in span["chars"]:
                     if ch["c"] == "H":
                         baseline, left = ch["origin"][1], ch["bbox"][2]
-    drawings = [d for d in page.get_drawings() if d.get("fill") is not None]
-    if baseline is None:
-        h = min(drawings, key=lambda d: d["rect"].x0)
-        drawings.remove(h)
-        baseline, left = h["rect"].y1, h["rect"].x1 + (h["rect"].x0 - page.rect.x0)
-    shapes = []
-    for d in drawings:
-        if d["rect"].x1 <= left + 0.01:
+    clip = pymupdf.Rect(left, 0, page.rect.width, page.rect.height)
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), clip=clip, colorspace=pymupdf.csGRAY)
+    ink = 1 - numpy.frombuffer(pix.samples, dtype=numpy.uint8).reshape(pix.height, pix.width) / 255.0
+    ink = numpy.pad(ink, 2)
+    contours = []
+    for c in measure.find_contours(ink, 0.5):
+        pts = [((col - 2) / SCALE, (row - 2) / SCALE + 0) for row, col in c]
+        if abs(area(pts)) < 0.4:
             continue
-        shapes.append((contours(d), d.get("even_odd", False)))
-    return shapes, baseline, left, page.rect.width
+        contours.append((resample(pts), toward_white(ink, c)))
+    top = clip.y0
+    return [([(x, y + top - baseline) for x, y in pts], side) for pts, side in contours], page.rect.width - left
 
 
-def svg(shapes, baseline, left, width, style):
+def resample(pts):
+    out, carry = [pts[0]], 0.0
+    for a, b in zip(pts, pts[1:]):
+        seg = math.dist(a, b)
+        t = STEP - carry
+        while t <= seg:
+            out.append((a[0] + (b[0] - a[0]) * t / seg, a[1] + (b[1] - a[1]) * t / seg))
+            t += STEP
+        carry = seg - (t - STEP)
+    if len(out) > 3 and math.dist(out[-1], out[0]) < STEP * 0.5:
+        out.pop()
+    return out
+
+
+def toward_white(ink, c):
+    votes = 0
+    n = len(c)
+    for i in range(0, n, max(1, n // 12)):
+        r0, c0 = c[i - 1]
+        r1, c1 = c[(i + 1) % n]
+        tr, tc = r1 - r0, c1 - c0
+        tl = math.hypot(tr, tc) or 1
+        nr, nc = tc / tl * 2.5, -tr / tl * 2.5
+        r, cc = c[i]
+        a = sample(ink, r + nr, cc + nc)
+        b = sample(ink, r - nr, cc - nc)
+        votes += 1 if a < b else -1
+    return 1 if votes >= 0 else -1
+
+
+def sample(ink, r, c):
+    r = min(max(int(round(r)), 0), ink.shape[0] - 1)
+    c = min(max(int(round(c)), 0), ink.shape[1] - 1)
+    return ink[r, c]
+
+
+def area(pts):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) / 2
+
+
+def hand(pts, side, style, fields):
+    *layers, growf = fields
+    n = len(pts)
+    out = []
+    for i, (x, y) in enumerate(pts):
+        px, py = pts[i - 1]
+        qx, qy = pts[(i + 1) % n]
+        tx, ty = qx - px, qy - py
+        tl = math.hypot(tx, ty) or 1
+        nx, ny = -ty / tl, tx / tl
+        g = side * (style["grow"] + style["grow_amp"] * noise(growf, x, y))
+        dx = sum(amp * noise(wx, x, y) for (amp, _), (wx, _) in zip(style["layers"], layers)) + nx * g
+        dy = sum(amp * noise(wy, x, y) for (amp, _), (_, wy) in zip(style["layers"], layers)) + ny * g
+        out.append((x + dx, y + dy))
+    return out
+
+
+def svg(contours, width, style):
     rng = random.Random(style["seed"])
-    fields = (waves(rng, 3, style["wave"]), waves(rng, 3, style["wave"]),
-              waves(rng, 3, style["jitter_wave"]), waves(rng, 3, style["jitter_wave"]),
-              waves(rng, 3, style["wave"] * 0.8))
-    paths = []
-    for cs, even_odd in shapes:
-        d = []
-        for c in cs:
-            pts = hand([(x - left, y - baseline) for x, y in c], style, fields)
-            d.append("M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in pts) + "Z")
-        rule = ' fill-rule="evenodd"' if even_odd else ""
-        paths.append(f'<path{rule} d="{"".join(d)}"/>')
-    right = LEFT + (width - left)
+    fields = [(waves(rng, w), waves(rng, w)) for _, w in style["layers"]] + [waves(rng, 40.0)]
+    d = []
+    for pts, side in contours:
+        moved = hand(pts, side, style, fields)
+        d.append("M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in moved) + "Z")
     guides = "".join(
         f'<line id="{name}" style="fill:none;stroke:#27AAE1;stroke-width:0.5" x1="263" x2="3036" y1="{y}" y2="{y}"/>'
         for name, y in (("Baseline-S", 696), ("Capline-S", 625.541), ("Baseline-M", 1126),
                         ("Capline-M", 1055.54), ("Baseline-L", 1556), ("Capline-L", 1485.54)))
     margins = "".join(
         f'<line id="{name}" style="fill:none;stroke:#00AEEF;stroke-width:0.5" x1="{x:.2f}" x2="{x:.2f}" y1="1030" y2="1150"/>'
-        for name, x in (("left-margin-Regular-M", LEFT), ("right-margin-Regular-M", right)))
+        for name, x in (("left-margin-Regular-M", LEFT), ("right-margin-Regular-M", LEFT + width)))
+    notes = ('<g id="Notes"><rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>'
+             '<text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" '
+             'transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text></g>\n')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n'
             '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">\n'
+            '<!--glyph: "", point size: 100.0, font version: "", template writer version: "16"-->\n'
+            + notes +
             f'<g id="Guides">{guides}{margins}</g>\n'
-            f'<g id="Symbols"><g id="Regular-M" transform="matrix(1 0 0 1 {LEFT} 1126)">{"".join(paths)}</g></g>\n'
+            f'<g id="Symbols"><g id="Regular-M" transform="matrix(1 0 0 1 {LEFT} 1126)"><path class="monochrome-0 hierarchical-0:primary" fill-rule="evenodd" d="{"".join(d)}"/></g></g>\n'
             '</svg>\n')
 
 
@@ -170,21 +143,20 @@ def write_json(path, value):
 
 
 def main():
-    pdfs = sorted(pathlib.Path(sys.argv[1]).glob("*.pdf"))
+    pdfs = sorted(p for p in pathlib.Path(sys.argv[1]).glob("*.pdf") if p.stem not in NOT_ICONS)
     assets = pathlib.Path(sys.argv[2])
+    traced = {pdf.stem: trace(pdf) for pdf in pdfs}
     for folder, style in STYLES.items():
         root = assets / folder
         root.mkdir(parents=True, exist_ok=True)
         write_json(root / "Contents.json", {"info": {"author": "xcode", "version": 1}, "properties": {"provides-namespace": True}})
-        for pdf in pdfs:
-            shapes, baseline, left, width = symbol(pdf)
-            if not shapes:
-                print("no outline:", pdf.stem)
+        for name, (contours, width) in traced.items():
+            if not contours:
+                print("no outline:", name)
                 continue
-            name = pdf.stem
             box = root / f"{name}.symbolset"
             box.mkdir(exist_ok=True)
-            (box / f"{name}.svg").write_text(svg(shapes, baseline, left, width, style))
+            (box / f"{name}.svg").write_text(svg(contours, width, style))
             write_json(box / "Contents.json", {"info": {"author": "xcode", "version": 1},
                                                "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]})
         print(folder, len(list(root.glob("*.symbolset"))))
