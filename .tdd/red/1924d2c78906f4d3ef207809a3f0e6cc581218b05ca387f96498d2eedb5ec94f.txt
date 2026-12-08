@@ -1,6 +1,45 @@
 test: scripts/tests/backroom-link.test.sh
-time: 2026-12-08T15:50:54Z
-head: 8e9ca5551dfa58d8239188011bc7fc1326fef261
+time: 2026-12-08T20:31:49Z
+head: da500d6eabdd6ab7cac18c9217dd274cada2beac
 exit: 1
 failure:
-<unknown>:0: error: error opening input file 'Backroom/Backend/Create/BackroomLink.swift' (No such file or directory)
+70 | check(BackroomLink.text(URL(string: "https://joinbackroom.app/s/1752214923")!) == "joinbackroom.app/s/1752214923", "whole song link text")
+71 | 
+
+scripts/tests/backroom-link/main.swift:69:115: error: type 'BackroomLink' has no member 'text'
+67 | check(id("https://joinbackroom.app/s/1752214923") == nil, "a song link is not a profile")
+68 | 
+69 | check(BackroomLink.text(long) == "joinbackroom.app/u/\(code)", "the link bar shows the whole link: \(BackroomLink.text(long))")
+   |                                                                                                                   `- error: type 'BackroomLink' has no member 'text'
+70 | check(BackroomLink.text(URL(string: "https://joinbackroom.app/s/1752214923")!) == "joinbackroom.app/s/1752214923", "whole song link text")
+71 | 
+
+scripts/tests/backroom-link/main.swift:70:20: error: type 'BackroomLink' has no member 'text'
+68 | 
+69 | check(BackroomLink.text(long) == "joinbackroom.app/u/\(code)", "the link bar shows the whole link: \(BackroomLink.text(long))")
+70 | check(BackroomLink.text(URL(string: "https://joinbackroom.app/s/1752214923")!) == "joinbackroom.app/s/1752214923", "whole song link text")
+   |                    `- error: type 'BackroomLink' has no member 'text'
+71 | 
+72 | if failed > 0 { exit(1) }
+
+scripts/tests/backroom-link/main.swift:56:79: error: type 'BackroomLink' has no member 'songID(from:)'
+54 | check(BackroomLink.appSong(id: "abc") == nil, "no Open button link for a broken number")
+55 | 
+56 | func song(_ text: String) -> String? { URL(string: text).flatMap(BackroomLink.songID(from:)) }
+   |                                                                               `- error: type 'BackroomLink' has no member 'songID(from:)'
+57 | check(song("https://joinbackroom.app/s/1752214923") == songID, "web link opens the song")
+58 | check(song("https://www.joinbackroom.app/s/1752214923/") == songID, "www and trailing slash")
+
+scripts/tests/backroom-link/main.swift:56:58: error: generic parameter 'E' could not be inferred
+54 | check(BackroomLink.appSong(id: "abc") == nil, "no Open button link for a broken number")
+55 | 
+56 | func song(_ text: String) -> String? { URL(string: text).flatMap(BackroomLink.songID(from:)) }
+   |                                                          `- error: generic parameter 'E' could not be inferred
+57 | check(song("https://joinbackroom.app/s/1752214923") == songID, "web link opens the song")
+58 | check(song("https://www.joinbackroom.app/s/1752214923/") == songID, "www and trailing slash")
+
+Swift.Optional.flatMap:2:13: note: in call to function 'flatMap'
+1 | generic enum Optional {
+2 | public func flatMap<E, U>(_ transform: (Wrapped) throws(E) -> U?) throws(E) -> U? where E : Error, U : ~Copyable}
+  |             `- note: in call to function 'flatMap'
+3 | 
