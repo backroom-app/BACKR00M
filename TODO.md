@@ -205,6 +205,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Social phone alerts (reactions, friend requests, recap) through Apple push; the bell count is in-app only until then (owner, Nov 30).
 
 ## Tooling
+- [ ] Standing rule (owner via the manager chat, Dec 8): at the end of every turn, every chat sends a 2-4 line update to the manager session (session_017c3W6tBcPbPrnZug41sr8X) ending in "NEXT (me): ..." and "NEED (user): ..."; builds run on GitHub Actions (the Mac was wiped).
 - [ ] Cold-read test of each handoff by a fresh Haiku.
 - [ ] Spot stuck helpers (no progress for several minutes).
 - [ ] Review last week's chats for where helpers, hand-offs and commits went wrong (Haiku helpers).
