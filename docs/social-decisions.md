@@ -85,3 +85,5 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - Sharing shows Backroom's own share card first; the system share sheet stays one tap away (More).
 - Draft of sending songs to friends and link previews: https://claude.ai/artifact/9B5Ut2syN8afGjsThGpFqP. Waiting on the owner's picks (sending A or B, preview A or B) and on where song audio comes from, so song links are not built yet.
 - A song link's web page never plays a store preview or points to another music service (owner: "that's dumb"). The owner's own Create uploads can play in full there.
+## Owner, Dec 8 (song comments, round 1 notes)
+- Song comments in Now Playing show like counts. Social itself keeps no like counts.
