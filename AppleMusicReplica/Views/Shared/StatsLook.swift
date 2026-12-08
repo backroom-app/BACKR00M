@@ -132,6 +132,7 @@ struct GridTile<Art: View, Badge: View>: View {
     let subtitle: String?
     let side: CGFloat
     var round = false
+    var nowPlaying: Bool?
     @ViewBuilder let art: () -> Art
     @ViewBuilder var badge: () -> Badge
 
@@ -139,7 +140,10 @@ struct GridTile<Art: View, Badge: View>: View {
         if round {
             VStack(spacing: 6) {
                 art()
-                TileLabel(text: title, font: .caption.weight(.semibold), color: .white, alignment: .center)
+                HStack(spacing: 4) {
+                    if let nowPlaying { EqualizerBars(playing: nowPlaying) }
+                    TileLabel(text: title, font: .caption.weight(.semibold), color: .white, alignment: .center)
+                }
                 if let subtitle {
                     TileLabel(text: subtitle, font: .caption2, color: .secondary, alignment: .center)
                 }
@@ -151,7 +155,10 @@ struct GridTile<Art: View, Badge: View>: View {
                 art()
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        TileLabel(text: title, font: .caption.weight(.medium), color: .white)
+                        HStack(spacing: 4) {
+                            if let nowPlaying { EqualizerBars(playing: nowPlaying) }
+                            TileLabel(text: title, font: .caption.weight(.medium), color: .white)
+                        }
                         if let subtitle {
                             TileLabel(text: subtitle, font: .caption2, color: .secondary)
                         }
@@ -191,8 +198,8 @@ struct TileLabel: View {
 }
 
 extension GridTile where Badge == EmptyView {
-    init(title: String, subtitle: String?, side: CGFloat, round: Bool = false, @ViewBuilder art: @escaping () -> Art) {
-        self.init(title: title, subtitle: subtitle, side: side, round: round, art: art) { EmptyView() }
+    init(title: String, subtitle: String?, side: CGFloat, round: Bool = false, nowPlaying: Bool? = nil, @ViewBuilder art: @escaping () -> Art) {
+        self.init(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying, art: art) { EmptyView() }
     }
 }
 
@@ -202,9 +209,10 @@ struct ArtworkGridTile: View {
     let subtitle: String?
     let side: CGFloat
     var round = false
+    var nowPlaying: Bool?
 
     var body: some View {
-        GridTile(title: title, subtitle: subtitle, side: side, round: round) {
+        GridTile(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying) {
             if round {
                 ArtistPhotoView(name: title, size: side, fallback: url)
             } else {
