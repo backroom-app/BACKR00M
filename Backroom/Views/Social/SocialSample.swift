@@ -98,6 +98,10 @@ enum SocialPlay {
             try? await MusicBackend.shared.player.play(item, queue: [item])
         }
     }
+
+    static func play(_ item: MediaItem) {
+        Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
+    }
 }
 
 struct SocialProfile {

@@ -15,6 +15,7 @@ struct NativeDotsMenu: UIViewRepresentable {
     var addToLibrary: (() -> Void)? = nil
     var downloadOffline: (() -> Void)? = nil
     var shareItems: (() -> [any Sendable])? = nil
+    var shareSong: MediaItem? = nil
     @ObservedObject private var mod = ModSettings.shared
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -60,7 +61,7 @@ struct NativeDotsMenu: UIViewRepresentable {
             }
             inlineChildren.append(
                 UIAction(title: "Share", image: UIImage.icon(systemName: "square.and.arrow.up")) { _ in
-                    ShareKit.present(shareItems())
+                    if let shareSong { ShareKit.song(shareSong) } else { ShareKit.present(shareItems()) }
                 }
             )
             var children: [UIMenuElement] = [
