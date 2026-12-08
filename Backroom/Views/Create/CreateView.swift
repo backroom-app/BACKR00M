@@ -60,7 +60,7 @@ private struct CreateSignInView: View {
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 7)
-                // Apple's own button (HIG). Sign-in itself waits for the paid
+                // The system's own SIWA button (HIG). Sign-in itself waits for the paid
                 // developer account, so the result is ignored for now.
                 if AppleSignInFlag.enabled {
                     Button {} label: {

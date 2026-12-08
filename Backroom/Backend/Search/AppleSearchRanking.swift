@@ -86,11 +86,11 @@ final class AppleSearchRanking {
         let artworkURL: URL?
         let url: URL?
         let key: String
-        /// Apple's own verdict on the E badge: the SSR item carries
+        /// The store page's own verdict on the E badge: the SSR item carries
         /// `showExplicitBadge`, side by side with the title and subtitle, so the
         /// badge follows the payload rather than anything we infer. (There is no
         /// `contentRating` in this payload at all; `showExplicitBadge` is what
-        /// Apple's own page uses to decide the badge it draws.)
+        /// the store page itself uses to decide the badge it draws.)
         let isExplicit: Bool
     }
 

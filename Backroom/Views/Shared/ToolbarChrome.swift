@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Disable colorful context menus" (default ON): menus render monochrome
-/// white like Apple Music instead of inheriting the tab tint (red with
+/// white like the reference app instead of inheriting the tab tint (red with
 /// the redesign, basic blue without). Off = menus take the tab tint again.
 /// Role colors win over tint, so destructive stays system red either way.
 ///

@@ -189,7 +189,7 @@ struct ContentView: View {
         // now, not pixels, so the overlay only made the screen unusable. The
         // flag still enables the frame log.)
         .task {
-            // One Apple Music auth prompt at launch + flush any Last.fm
+            // One system music library auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
             // Finish any album download the app was killed in the middle of.
@@ -312,7 +312,7 @@ struct ContentView: View {
         // Environment for the popup machinery is read from context.environment
         // of the wrapper INSIDE .popup() — SwiftUI environment only flows
         // downward, so these must be applied AFTER .popup(), never before.
-        // Apple-like dismiss: the whole player follows the finger down 1:1 and
+        // Reference-app dismiss: the whole player follows the finger down 1:1 and
         // closes on release (a real pull or a downward fling); horizontal
         // art-swipes never trigger it — they're owned by the player's full-
         // width top-region swipe layer (see swipeToSkipLayer in NowPlayingView)

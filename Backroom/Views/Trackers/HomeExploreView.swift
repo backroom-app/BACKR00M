@@ -6,7 +6,7 @@ import SwiftUI
 /// Tracker is a community archive of artist trackers — spreadsheets of
 /// eras, unreleased songs, comps and yedits per artist — and TrackerKit
 /// (a sibling project, built against their live endpoints) is its client.
-/// Home renders that catalog the Apple Music way: a plain grid of artist
+/// Home renders that catalog the reference app's way: a plain grid of artist
 /// cards plus local fuzzy search over the whole archive (the site has no
 /// search endpoint; the kit fetches the artist list once and caches it by
 /// ETag, so browsing costs ~1 request per 30 minutes), then an artist screen
@@ -99,7 +99,7 @@ struct HomeExploreView: View {
         // Pinned top search (navigation-bar drawer, always visible): the
         // iOS 26 bottom placement crowds the tab bar + mini-player stack
         // and overlaps it — no shipped app puts a bottom field in the same
-        // view as a tab bar. Top drawer is the Apple Music pattern.
+        // view as a tab bar. Top drawer is the reference app's pattern.
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
     }
 

@@ -1,5 +1,5 @@
 // Private UIKit used by the native Now Playing presentation, declared so Swift sees it as
-// typed API. Every name here was read from Apple's iOS 27.0.1 code (MediaCoreUI presents
+// typed API. Every name here was read from the iOS 27.0.1 system code (MediaCoreUI presents
 // Now Playing this way; see docs/NOW-PLAYING-FLIGHT-SPEC.md). UIKit exports these symbols
 // (checked against the SDK stub and the 24A446 shared cache). If an iOS update renames one,
 // this is the only file to fix.

@@ -3,7 +3,7 @@ import os
 
 /// Turns an *index* hit into something that plays a whole song.
 ///
-/// The split matters: Apple's and Deezer's public APIs are excellent for
+/// The split matters: the iTunes and Deezer public APIs are excellent for
 /// **identifying** a recording (canonical title, album, artwork, year) but only
 /// license a 30-second preview. A preview is a demo, not playback. So a
 /// catalog row is resolved here, on demand, against a source that actually
@@ -111,7 +111,7 @@ final class PlaybackResolver {
             guard !RecordingPick.otherVersion(Self.song(display), other) else { throw ResolveError.noMatch }
             return Self.rebadge(candidate, as: display)
         case .catalogTrack:
-            // Apple and Deezer rows hold only a 30-second preview; find the
+            // iTunes and Deezer rows hold only a 30-second preview; find the
             // full-length stream for the *display* row's title and artist.
             return try await resolveViaModule(display, module: module)
         }

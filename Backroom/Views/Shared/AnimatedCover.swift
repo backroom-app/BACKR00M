@@ -11,7 +11,7 @@ private enum AnimatedCoverPool {
 }
 
 extension View {
-    /// Lay Apple's animated cover over this (static) cover once it is ready.
+    /// Lay the catalog's animated cover over this (static) cover once it is ready.
     /// `album`/`artist` nil = no single album (playlists, mixes): no overlay.
     /// `fetch` false = only a cover already saved on disk (no network), and it
     /// counts against the player cap; true downloads it on first sight.
@@ -36,7 +36,7 @@ private struct AnimatedCoverModifier: ViewModifier {
     /// Freeze on the current frame (Now Playing while it is being dragged).
     let paused: Bool
     let nowPlaying: Bool
-    /// The song's Apple store id (search plays): finds the exact album when title search can't.
+    /// The song's iTunes store id (search plays): finds the exact album when title search can't.
     let storeID: String?
     @State private var url: URL?
     @State private var shown = false

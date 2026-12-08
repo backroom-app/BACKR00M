@@ -1,6 +1,6 @@
 import Foundation
 
-/// Apple's long-lived public search API. No key, no account, ~20 req/min.
+/// The iTunes catalog's long-lived public search API. No key, no account, ~20 req/min.
 /// Rows carry a public 30-second preview (`previewUrl`), so every result is
 /// playable even with zero modules installed.
 struct ITunesProvider: SearchProvider {
@@ -255,12 +255,12 @@ enum AppleArtistPageFetch {
 
     /// The artist page's own backdrop, read out of the SSR payload
     /// (`serialized-server-data`) rather than off the markup: the header item's
-    /// `wideArtwork` (the panoramic hero Apple shoots for big artists —
+    /// `wideArtwork` (the panoramic hero the store shoots for big artists —
     /// 4320×2160 measured on Drake, Lil Uzi Vert and The Weeknd) or
     /// `colorBackdropArtwork` (the square artist image when there is no wide
     /// one).
     ///
-    /// Templates are Apple's `{w}x{h}{c}.{f}` slots; `bb` fits the source's own
+    /// Templates are the catalog's `{w}x{h}{c}.{f}` slots; `bb` fits the source's own
     /// aspect, so a 2:1 hero filled to 1600x800 is cropped, never squashed. Nil
     /// pieces stay nil — an artist without a wide shot keeps the square banner.
     static func headerBackdrop(_ html: String) -> URL? {

@@ -8,7 +8,7 @@ typedef NS_ENUM(NSInteger, SGMotionShape) {
     SGMotionTall,     // 3:4
 };
 
-// Apple Music's animated cover for an album, as a local file, or nil. `done` runs on the main queue.
+// The catalog's animated cover for an album, as a local file, or nil. `done` runs on the main queue.
 // `pixels` is the width it is shown at; the closest stream at or above it is downloaded.
 void SGMotionAlbumCover(NSString *artist, NSString *album, SGMotionShape shape, CGFloat pixels,
                         void (^done)(NSURL *file));

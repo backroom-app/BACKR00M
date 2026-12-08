@@ -3,7 +3,7 @@ import UIKit
 @testable import Backroom
 
 /// Exercises the transplanted Vitrine Objective-C engine directly:
-/// name normalization, HLS stream picking, a live Apple Music animated-cover
+/// name normalization, HLS stream picking, a live catalog animated-cover
 /// lookup, and the fluid-fallback renderer. No taps, no device — the sim runs it.
 final class VitrineEngineTests: XCTestCase {
 
@@ -59,7 +59,7 @@ final class VitrineEngineTests: XCTestCase {
         XCTAssertLessThanOrEqual(times.last?.end ?? 0, 5000)
     }
 
-    // MARK: - Live Apple Music catalog (network)
+    // MARK: - Live catalog (network)
 
     func testLiveAnimatedCoverResolves() throws {
         // Live catalog check: skipped unless VITRINE_LIVE=1 (same pattern

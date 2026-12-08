@@ -252,7 +252,7 @@ static AVAssetTrack *motionTrack(AVURLAsset *asset, Motion *motion) {
         dispatch_semaphore_signal(loaded);
     }];
     dispatch_semaphore_wait(loaded, DISPATCH_TIME_FOREVER);
-    // shortcut: a turned video (none seen among Canvases or Apple Music's covers) falls back to the blurred
+    // shortcut: a turned video (none seen among Canvases or the catalog's covers) falls back to the blurred
     // cover; drawing the words turned with it is the step up if one turns up.
     if (!track || !CGAffineTransformIsIdentity(track.preferredTransform)) return nil;
     // Whole pixels: the decoded frames are, and drawOver checks each against this.

@@ -42,7 +42,7 @@ struct NativeDotsMenu: UIViewRepresentable {
     private func makeMenu(_ coordinator: Coordinator) -> UIMenu {
         // Catalog spec (search rows): [Add to Library | Share] side by side —
         // a .displayInline section is how UIKit renders the horizontal strip
-        // Apple's own menus use — then Go to Album.
+        // the system's own menus use — then Go to Album.
         if let addToLibrary, let shareItems {
             var inlineChildren: [UIMenuElement] = [
                 UIAction(title: "Add to Library",

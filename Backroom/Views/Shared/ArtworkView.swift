@@ -6,7 +6,7 @@ struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
     /// Corner-radius override. Defaults to the proportional `size * 0.04`
-    /// (Apple's continuous-corner ratio); library grid tiles pass an explicit
+    /// (the reference app's continuous-corner ratio); library grid tiles pass an explicit
     /// value because the trace measures ~1pt rounder than the ratio at 169pt.
     var cornerRadius: CGFloat? = nil
     /// Circle crop (artist rows) instead of the rounded rect.

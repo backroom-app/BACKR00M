@@ -32,7 +32,7 @@ import UIKit
 
     private func installSwipe(on tabBarController: UITabBarController, player: PlaybackCoordinator) {
         guard let view = tabBarController.bottomAccessory?.contentView else { return }
-        // The bar on screen is Apple's accessory; the Stats dots sit above it.
+        // The bar on screen is UIKit's accessory; the Stats dots sit above it.
         MiniBarFrame.shared.bar = view
         let swipe = self.swipe ?? MCUIMiniSwipe(canSkip: { [weak self] in self?.canSkip($0) ?? false }, skip: { [weak self] in self?.skip($0) }, slides: true, allowedAreas: nil)
         self.swipe = swipe

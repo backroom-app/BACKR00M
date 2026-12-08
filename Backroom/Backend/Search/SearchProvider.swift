@@ -293,9 +293,9 @@ extension MediaItem {
         )
     }
 
-    /// The Apple store id, for rows indexed from Apple's catalog.
+    /// The iTunes store id, for rows indexed from the iTunes catalog.
     ///
-    /// Apple's two search surfaces agree on this number — the public API we
+    /// The catalog's two search surfaces agree on this number — the public API we
     /// index with (`trackId`) and the web page we rank with (`storeAdamID`) —
     /// so it identifies a row exactly, with none of the guessing that matching
     /// on title and artist needs.

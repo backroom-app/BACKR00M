@@ -45,7 +45,7 @@ struct SearchView: View {
     @State private var query = SearchSession.query
     @AlbumPageDismiss private var close
     /// Pinned top search (drawer, always visible): bottom placement crowds
-    /// the tab bar + mini-player stack, so Search uses the Apple Music top
+    /// the tab bar + mini-player stack, so Search uses the reference app's top
     /// pattern instead.
     @FocusState private var searchFocused: Bool
     @ObservedObject private var index = LocalSearchIndex.shared
@@ -214,7 +214,7 @@ struct SearchView: View {
             }
             // `-snapshotHideKinds "playlist"`: leave ranked kinds out so the
             // capture lines up with the trace, which starts at the album
-            // rather than at Apple's own #1 for the query.
+            // rather than at the reference app's own #1 for the query.
             if let hidden = UserDefaults.standard.string(forKey: "snapshotHideKinds") {
                 catalog.setHiddenKindsForSnapshot(Set(
                     hidden.split(separator: ",").map {
@@ -701,11 +701,11 @@ struct SearchView: View {
                     // starting at x=137 (45.7 pt), one row per 156 px (52 pt)
                     // with a divider on the row boundary.
                     if !catalog.suggestions.isEmpty { suggestionSection }
-                    // One list, every kind, in Apple's own order — songs,
+                    // One list, every kind, in the store's own order — songs,
                     // albums, singles, playlists, artists and music videos
                     // interleaved, the way the Music app draws a search. This
                     // was two blocks (an "Albums" section above a separate
-                    // results section) until the ranked page showed that Apple
+                    // results section) until the ranked page showed that the store
                     // orders all of those kinds in one list, and that order is
                     // the screen.
                     resultsSection
@@ -744,13 +744,13 @@ struct SearchView: View {
                 .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
                 .scrollContentBackground(.hidden)
                 // A drag moves the keyboard with the list instead of
-                // dismissing it outright (Apple Music's behaviour), so the
+                // dismissing it outright (the reference app's behaviour), so the
                 // field cannot silently lose focus on a small scroll.
                 .scrollDismissesKeyboard(.immediately)
                 .ignoresSafeArea(.keyboard)
                 // The scope switcher floats over the results in Liquid Glass:
                 // a safe-area inset keeps it pinned while rows scroll
-                // underneath it, blurring behind the glass like Apple Music.
+                // underneath it, blurring behind the glass like the reference app.
                 // The 10 pt bottom padding preserves the measured gap between
                 // the switcher and the first row below it.
                 .contentMargins(.top, 0, for: .scrollContent)
@@ -1034,7 +1034,7 @@ struct SearchView: View {
             // updates its value, so nothing re-runs and the user is left
             // pressing Return to make anything happen. Copy AND commit.
             //
-            // The keyboard is deliberately NOT dismissed: Apple Music keeps
+            // The keyboard is deliberately NOT dismissed: the reference app keeps
             // the field focused when a suggestion is tapped, and dropping it
             // here slammed the keyboard shut on every tap.
             press {
@@ -1171,7 +1171,7 @@ struct SearchView: View {
 
         case .ranked(let item) where item.kind == "album":
             // Albums lead somewhere, so they get the chevron whichever surface
-            // found them — Apple's ranked list or the album search.
+            // found them — the store's ranked list or the album search.
             // Same sibling dots menu as plain album rows.
             HStack(spacing: 12) {
                 Button { press { openOnline(catalog.album(for: item), zoomID: "ranked:\(item.id)") } } label: {
@@ -1211,9 +1211,9 @@ struct SearchView: View {
             .buttonStyle(.plain)
 
         case .ranked(let item):
-            // Leftover kinds (music videos): Apple ranked them and we can
+            // Leftover kinds (music videos): the store ranked them and we can
             // describe them, but we cannot play them. White 3-dot, fixed at
-            // the trailing edge, offering Apple Music rather than a dead end.
+            // the trailing edge, offering the store page rather than a dead end.
             featureRow(artworkURL: item.artworkURL,
                        title: item.title,
                        subtitle: item.subtitle) {
@@ -1240,14 +1240,14 @@ struct SearchView: View {
             .contentShape(Rectangle())
     }
 
-    /// Apple-style kind subtitle: "Song · Kanye West", "Album · Playboi Carti".
+    /// Reference-app kind subtitle: "Song · Kanye West", "Album · Playboi Carti".
     /// The row says what the hit *is*, not just who made it.
     private func kindSubtitle(_ kind: String, artist: String) -> String {
         artist.isEmpty ? kind : "\(kind) · \(artist)"
     }
 
     /// Query highlight: the letters typed so far render full white, the rest
-    /// at 50% — Apple's search-result treatment. Every match lights up, not
+    /// at 50% — the reference app's search-result treatment. Every match lights up, not
     /// just the first; with no query (or no match) the text keeps `base`.
     private func highlighted(_ text: String, base: Color = .white) -> Text {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1282,7 +1282,7 @@ struct SearchView: View {
     }
 
     /// The Library half of search, extracted from `body` for the same reason as
-    /// the Apple Music half below.
+    /// the catalog half below.
     @ViewBuilder
     private var librarySections: some View {
         Section {
@@ -1336,7 +1336,7 @@ struct SearchView: View {
         .plainMenuTint()
     }
 
-    /// The Apple Music half of the list, in pieces. These were inline in
+    /// The catalog half of the list, in pieces. These were inline in
     /// `SearchView.body` until that body outgrew what the type checker will
     /// build in reasonable time — it failed outright once the suggestion rows
     /// and the explicit badge were added, with no line to point at beyond
@@ -1410,7 +1410,7 @@ struct SearchView: View {
             .offset(x: -4.0 / 3, y: -2.5 / 3)
     }
 
-    /// The subtitle a search-list album row carries: **Apple's own wording for
+    /// The subtitle a search-list album row carries: **the store's own wording for
     /// this list**, `Album · Artist`. That is what its ranked payload sends for
     /// an album — and what the trace draws, "Album · Playboi Carti".
     ///
@@ -1484,7 +1484,7 @@ struct SearchView: View {
     /// music videos all share one row: 168 px artwork on a 76 pt pitch.
     /// Albums keep exactly this (correct, untouched); songs were on a smaller
     /// row before and now match the artist size. `isArtist` gives
-    /// artist rows Apple's circle crop.
+    /// artist rows the reference app's circle crop.
     private func featureRow<Trailing: View>(artworkURL: URL?,
                                             title: String,
                                             subtitle: String,
