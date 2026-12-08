@@ -86,7 +86,7 @@ struct TrimManagerView: View {
     var body: some View {
         Group {
             if songs.isEmpty {
-                ContentUnavailableView("No songs to trim", systemImage: "scissors",
+                ContentUnavailableView("No songs to trim", icon: "scissors",
                     description: Text("Import audio first — trimming works on files in your library."))
             } else {
                 List {
@@ -101,14 +101,14 @@ struct TrimManagerView: View {
                                         trimMinCut = 1.0
                                         confirmTrimAll = true
                                     } label: {
-                                        Label("Over 1s (\(bigGapSongs.count))", systemImage: "scissors")
+                                        Label("Over 1s (\(bigGapSongs.count))", icon: "scissors")
                                     }
                                     .buttonStyle(.glassPill)
                                     Button {
                                         trimMinCut = 0
                                         confirmTrimAll = true
                                     } label: {
-                                        Label("All (\(silenceSongs.count))", systemImage: "scissors")
+                                        Label("All (\(silenceSongs.count))", icon: "scissors")
                                     }
                                     .buttonStyle(.glassPill)
                                 }
@@ -118,7 +118,7 @@ struct TrimManagerView: View {
                                     trimMinCut = 0
                                     confirmTrimAll = true
                                 } label: {
-                                    Label("Trim all (\(silenceSongs.count))", systemImage: "scissors")
+                                    Label("Trim all (\(silenceSongs.count))", icon: "scissors")
                                 }
                                 .buttonStyle(.glassPill)
                                 .disabled(trimmingAll)
@@ -306,7 +306,7 @@ struct TrimManagerView: View {
             Color.clear.frame(width: 34, height: 9)
         case .ready(let r):
             if r.isAllSilent {
-                Image(systemName: "exclamationmark.circle")
+                Image(icon: "exclamationmark.circle")
                     .foregroundStyle(.secondary)
             } else if r.cutsAnything {
                 Button("Trim") { cut(song, result: r) }
@@ -323,7 +323,7 @@ struct TrimManagerView: View {
     }
 
     private var cleanCheck: some View {
-        Image(systemName: "checkmark")
+        Image(icon: "checkmark")
             .font(.body.weight(.semibold))
             .foregroundStyle(.secondary)
     }

@@ -699,7 +699,7 @@ struct AlbumDownloadIcon: View {
                 Button {
                     showDownloadError = true
                 } label: {
-                    Image(systemName: "arrow.down.circle")
+                    Image(icon: "arrow.down.circle")
                         .font(.system(size: 18))
                         .foregroundStyle(.orange)
                         .frame(width: 32, height: 32)

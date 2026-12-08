@@ -44,7 +44,7 @@ struct StatsRow<Trailing: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             if let icon {
-                Image(systemName: icon)
+                Image(icon: icon)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .frame(width: 28)
