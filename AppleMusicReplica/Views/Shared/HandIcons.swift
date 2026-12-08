@@ -51,12 +51,12 @@ extension Label where Title == Text, Icon == Image {
 }
 
 extension Button where Label == SwiftUI.Label<Text, Image> {
-    init(_ titleKey: LocalizedStringKey, icon name: String, role: ButtonRole? = nil, action: @escaping @MainActor () -> Void) {
+    init(_ titleKey: LocalizedStringKey, icon name: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
         self.init(role: role, action: action) { SwiftUI.Label(titleKey, icon: name) }
     }
 
     @_disfavoredOverload
-    init<S: StringProtocol>(_ title: S, icon name: String, role: ButtonRole? = nil, action: @escaping @MainActor () -> Void) {
+    init<S: StringProtocol>(_ title: S, icon name: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
         self.init(role: role, action: action) { SwiftUI.Label(title, icon: name) }
     }
 }
@@ -95,8 +95,8 @@ extension ContentUnavailableView where Label == SwiftUI.Label<Text, Image>, Desc
     }
 }
 
-extension Tab where Label == DefaultTabLabel {
-    init<S: StringProtocol>(_ title: S, icon name: String, value: Value, @ViewBuilder content: () -> Content) {
+extension Tab where Value: Hashable, Content: View, Label == DefaultTabLabel {
+    init(_ title: String, icon name: String, value: Value, @ViewBuilder content: () -> Content) {
         if let asset = HandIcons.asset(name) {
             self.init(title, image: asset, value: value, content: content)
         } else {
