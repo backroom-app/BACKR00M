@@ -116,3 +116,8 @@ Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
 Buttons/favorites/swipe work: `docs/HANDOFF-2026-11-24-night.md`
 
 @TODO.md
+
+## Owner notes
+
+- Project Proton email: backr00m@proton.me
+- Naming note from the owner (Dec 8, not a password): "x5" is written lowercase on GitHub and uppercase (X5) on Proton.
