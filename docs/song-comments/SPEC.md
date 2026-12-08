@@ -1,6 +1,6 @@
-# BACKD00R: Song comments system (owner's spec, Dec 8 2026)
+# Backroom: Song comments system (owner's spec, Dec 8 2026)
 
-Kept as the owner wrote it. The interactive concepts in the original were drawn as prototypes; their text is kept below as plain lists. Decisions made later live in `docs/song-comments/README.md`.
+Kept as the owner wrote it, except the app name: it was written as BACKD00R, and the app is Backroom again (Dec 8). The interactive concepts in the original were drawn as prototypes; their text is kept below as plain lists. Decisions made later live in `docs/song-comments/README.md`.
 
 Since profiles and Friends are done, and Send to Friend is being implemented, you already have most of the user-facing social foundation.
 
@@ -17,7 +17,7 @@ Concept drawing:
 - **Version 3**: Extended · 4:26. Timestamp references.
 - Under the versions: Local MP3, Tracker-linked file, Provider recording.
 
-Each song gets a permanent BACKD00R ID. Each recording gets its own ID underneath that song. Multiple files and provider references can resolve to the same recording.
+Each song gets a permanent Backroom ID. Each recording gets its own ID underneath that song. Multiple files and provider references can resolve to the same recording.
 
 This means:
 
