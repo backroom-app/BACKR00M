@@ -20,6 +20,7 @@ final class ModSettings: ObservableObject {
         static let preloadWifiOnly = "AMRModPreloadWifiOnly"
         static let animatedCovers = "AMRModAnimatedCovers"
         static let fetchOfflineLyrics = "AMRModFetchOfflineLyrics"
+        static let cleanAhead = "AMRModCleanAhead"
     }
 
     @Published var animatedCovers: Bool {
@@ -27,6 +28,9 @@ final class ModSettings: ObservableObject {
     }
     @Published var fetchOfflineLyrics: Bool {
         didSet { defaults.set(fetchOfflineLyrics, forKey: Key.fetchOfflineLyrics) }
+    }
+    @Published var cleanAhead: Bool {
+        didSet { defaults.set(cleanAhead, forKey: Key.cleanAhead) }
     }
     @Published var lockScreenLyrics: Bool {
         didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }
@@ -128,6 +132,7 @@ final class ModSettings: ObservableObject {
         animatedCovers = defaults.object(forKey: Key.animatedCovers) as? Bool ?? true
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
+        cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         accentColor = Self.accent

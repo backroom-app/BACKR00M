@@ -57,6 +57,7 @@ scripts/tests/button-outside-box.test.sh || exit 1
 scripts/no-done-button.sh || exit 1
 scripts/tests/no-done-button.test.sh || exit 1
 scripts/tests/download-ring-only.test.sh || exit 1
+scripts/tests/one-explicit-badge.test.sh || exit 1
 scripts/download-status-one-path.sh || exit 1
 scripts/tests/download-status-one-path.test.sh || exit 1
 scripts/tests/see-through-one-path.test.sh || exit 1
@@ -237,6 +238,10 @@ scripts/np-no-touch-trackers.sh || exit 1
 scripts/tests/np-close-window-watchers.test.sh || exit 1
 scripts/tests/np-no-touch-trackers.test.sh || exit 1
 scripts/tests/meaning-pages.test.sh || exit 1
+scripts/tests/clean-run.test.sh || exit 1
+scripts/tests/clean-words.test.sh || exit 1
+scripts/tests/clean-print.test.sh || exit 1
+scripts/tests/demucs-layout.test.sh || exit 1
 scripts/one-enclosing-scroll.sh || exit 1
 scripts/one-sliding-title.sh || exit 1
 scripts/tests/one-sliding-title.test.sh || exit 1

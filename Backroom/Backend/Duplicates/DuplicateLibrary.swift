@@ -10,6 +10,7 @@ final class DuplicateLibrary: ObservableObject {
         let bytes: Int64
         let isLossless: Bool
         let bitrate: Int
+        var codec = ""
     }
 
     @Published private(set) var groups: [DuplicateFinder.Group] = []
@@ -77,7 +78,7 @@ final class DuplicateLibrary: ObservableObject {
             }
             checked = DuplicateFinder.songProgress(ids, done: index + 1).checked
         }
-        let recordings = library.duplicateRecordings()
+        let recordings = SongCopies.recordings()
         let wanted = Set(recordings.joined())
         let byID = Dictionary(library.albums.flatMap(\.tracks).filter { wanted.contains($0.id) }.map { ($0.id, $0) },
                               uniquingKeysWith: { first, _ in first })
@@ -85,11 +86,18 @@ final class DuplicateLibrary: ObservableObject {
         let read = await Work.background(.utility) { await Self.readInfo(files) }
         guard !Task.isCancelled else { return }
         let quality = Dictionary(uniqueKeysWithValues: read.map { id, info in
-            (id, DuplicateFinder.Copy(trackID: id, isLossless: info.isLossless, bitrate: info.bitrate, bytes: info.bytes))
+            (id, DuplicateFinder.Copy(trackID: id, isLossless: info.isLossless, bitrate: info.bitrate, bytes: info.bytes,
+                                      codec: info.codec))
         })
         tracks = byID
         info = read
         groups = grouped(recordings, quality: quality)
+        let byHand = Set(groups.flatMap(\.ids).filter { savedKey($0).map(savedKeeps.contains) ?? false })
+        let automatic = DuplicateFinder.automatic(groups, quality: quality, keptByHand: byHand)
+        if !automatic.isEmpty {
+            TouchLog.log("duplicates: \(automatic.count) identical copies archived without asking")
+            archive(automatic)
+        }
         TouchLog.log("duplicates: \(groups.count) songs saved more than once, \(archiveCount) copies to archive")
         if offering {
             offerShown = !found.isEmpty && FileDefaults.shared.string(forKey: Self.dismissedKey) != offerKey
@@ -200,7 +208,7 @@ final class DuplicateLibrary: ObservableObject {
             } else {
                 label = kbps > 0 ? "\(format.codec) \(kbps)" : format.codec
             }
-            result[id] = Info(quality: label, bytes: Int64(size), isLossless: format.isLossless, bitrate: kbps)
+            result[id] = Info(quality: label, bytes: Int64(size), isLossless: format.isLossless, bitrate: kbps, codec: format.codec)
         }
         return result
     }

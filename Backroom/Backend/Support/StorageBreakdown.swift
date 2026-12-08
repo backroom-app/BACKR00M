@@ -6,6 +6,7 @@ enum StorageCategory: String, CaseIterable, Codable, Sendable {
     case lyrics = "Lyrics"
     case caches = "Caches"
     case saved = "Saved data"
+    case clean = "Clean versions"
     case other = "Other"
 
     var icon: String {
@@ -15,6 +16,7 @@ enum StorageCategory: String, CaseIterable, Codable, Sendable {
         case .lyrics: "quote.bubble"
         case .caches: "tray.full"
         case .saved: "doc.text"
+        case .clean: "checkmark.shield"
         case .other: "ellipsis.circle"
         }
     }
@@ -72,6 +74,7 @@ struct StorageBreakdown: Codable, Sendable, Equatable {
         case "Library":
             if second == "Caches" { return .caches }
             if parts.count > 2, parts[1] == "Application Support", parts[2] == "AppData" { return .saved }
+            if parts.count > 3, parts[1] == "Application Support", parts[2] == "Clean" { return .clean }
             if parts.contains("backup") { return .saved }
             return .other
         default:
@@ -101,7 +104,7 @@ enum AppStorageSizes {
 
     private static let store = Store<String, StorageBreakdown>(StorePolicy(
         name: "AppStorage",
-        version: 1,
+        version: 2,
         memoryLimit: 1,
         isFresh: { _, age in age < 30 },
         persistence: .memory
