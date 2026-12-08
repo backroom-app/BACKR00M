@@ -10,6 +10,7 @@ struct SocialPerson: Identifiable, Hashable {
     let name: String
     let color: Color
     var live: SocialFriends.Person? = nil
+    var avatarPath: String? = nil
     var id: String { live?.id ?? name }
     var firstName: String { name.components(separatedBy: " ").first ?? name }
 }
@@ -123,7 +124,7 @@ extension SocialSong {
 
 extension SocialProfile {
     init(live person: SocialFriends.Person) {
-        self.init(person: SocialPerson(name: person.name, color: SocialSample.me.color),
+        self.init(person: SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath),
                   knownFor: person.displayName != nil ? person.handle.map { "@\($0)" } ?? "" : "",
                   shared: [], sharedMore: 0,
                   song: person.profileSong.map(SocialSong.init),
@@ -267,6 +268,10 @@ struct SocialAvatar: View {
     let side: CGFloat
 
     var body: some View {
+        AvatarImage(path: person.avatarPath, side: side) { initialCircle }
+    }
+
+    private var initialCircle: some View {
         Circle()
             .fill(person.color.gradient)
             .frame(width: side, height: side)
