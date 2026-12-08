@@ -168,8 +168,12 @@ struct PlaybackBarRow: View {
     let onScrub: (TimeInterval) -> Void
     var audioFileURL: URL? = nil
     var songKey: String = ""
+    var showsComments = false
+    var hidesCommentBubble = false
+    var onOpenComment: (String) -> Void = { _ in }
 
     @ObservedObject private var modSettings = ModSettings.shared
+    @ObservedObject private var songComments = SongComments.shared
     @State private var scrub: TimeInterval?
     @State private var playExpanded = false
     @State private var isScrubbing = false
@@ -188,13 +192,22 @@ struct PlaybackBarRow: View {
         scrub ?? clock.time
     }
 
+    private var usesWaveform: Bool { showsComments || modSettings.waveformScrubber }
+
+    static let commentWaveHeight: CGFloat = 40
+    static let commentWaveExpandedHeight: CGFloat = 48
+    private static let barTop: CGFloat = 28.18
+    private static let barSlotWidth: CGFloat = 342
+    private static let barWidth: CGFloat = 326
+    private static let timeColumn: CGFloat = 40
+
     var body: some View {
         VStack(spacing: 0) {
             // During a scrub the bar follows the finger smoothly (no grid
             // snapping of the knob); on release it animates to the snapped
             // whole-second position and the player seeks there.
             Group {
-                if modSettings.waveformScrubber {
+                if usesWaveform {
                     WaveformScrubBarView(
                         progress: Binding(
                             get: { playFraction },
@@ -206,7 +219,8 @@ struct PlaybackBarRow: View {
                             : waveformBars,
                         width: 326,
                         expandedWidth: 342,
-                        expandedHeight: 17,
+                        collapsedHeight: showsComments ? Self.commentWaveHeight : 9.5,
+                        expandedHeight: showsComments ? Self.commentWaveExpandedHeight : 17,
                         commit: { fraction in commitScrub(fraction: fraction) },
                         scrubActive: Binding(
                             get: { isScrubbing },
@@ -230,9 +244,9 @@ struct PlaybackBarRow: View {
                     )
                 }
             }
-            .padding(.top, 28.18)
-            .task(id: modSettings.waveformScrubber ? songKey : nil) {
-                guard modSettings.waveformScrubber else {
+            .padding(.top, Self.barTop)
+            .task(id: usesWaveform ? songKey : nil) {
+                guard usesWaveform else {
                     waveformBars = []
                     return
                 }
@@ -296,6 +310,35 @@ struct PlaybackBarRow: View {
             .offset(y: playExpanded ? 4.27 : 0)
             .animation(spring, value: playExpanded)
         }
+        .overlay(alignment: .topLeading) {
+            if showsComments {
+                commentBubble
+            }
+        }
+    }
+
+    private var commentBubble: some View {
+        let moment = hidesCommentBubble || isScrubbing || playExpanded || duration <= 0 ? nil : songComments.moment(at: clock.time)
+        let barLeft = (Self.barSlotWidth - Self.barWidth) / 2
+        let fraction = CGFloat(min(max((moment?.time ?? 0) / max(duration, 1), 0), 1))
+        return SongCommentBubbleLane(anchorX: barLeft + Self.barWidth * fraction,
+                                     top: Self.barTop + Self.commentWaveExpandedHeight + 3,
+                                     low: barLeft + Self.timeColumn,
+                                     high: barLeft + Self.barWidth - Self.timeColumn) {
+            if let moment {
+                SongCommentTail()
+                    .fill(Palette.commentBubble)
+                    .transition(.opacity)
+                SongCommentBubble(comment: moment.comment, time: moment.comment.time ?? moment.time,
+                                  likes: songComments.likes(of: moment.comment)) {
+                    onOpenComment(moment.comment.id)
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .top)))
+            }
+        }
+        .compositingGroup()
+        .shadow(color: .black.opacity(0.3), radius: 9, y: 5)
+        .animation(.spring(response: 0.32, dampingFraction: 0.86), value: moment?.comment.id)
     }
 
     /// Release a scrub: seek immediately, then let go. The snapped value jumps
@@ -328,6 +371,7 @@ private struct WaveformScrubBarView: View {
     let bars: [Float]
     let width: CGFloat
     let expandedWidth: CGFloat
+    var collapsedHeight: CGFloat = 9.5
     var expandedHeight: CGFloat = 17
     var commit: ((CGFloat) -> Void)? = nil
     var scrubActive: Binding<Bool>? = nil
@@ -338,7 +382,7 @@ private struct WaveformScrubBarView: View {
 
     var body: some View {
         let w: CGFloat = expanded ? expandedWidth : width
-        let h: CGFloat = expanded ? expandedHeight : 9.5
+        let h: CGFloat = expanded ? expandedHeight : collapsedHeight
         return ZStack(alignment: .leading) {
             WaveformShape(bars: bars)
                 .fill(.white.opacity(0.25))
