@@ -116,11 +116,11 @@ struct PinHistoryView: View {
 
     private func subtitle(_ pin: LibraryPin) -> String {
         switch pin.kind {
-        case .album: "Album · " + (album(pin)?.artistName ?? "")
+        case .album: return "Album · " + (album(pin)?.artistName ?? "")
         case .playlist:
             let count = state.playlistSongs(pin.key).count
             return "Playlist · \(count) \(count == 1 ? "song" : "songs")"
-        case .artist: "Artist"
+        case .artist: return "Artist"
         }
     }
 }
