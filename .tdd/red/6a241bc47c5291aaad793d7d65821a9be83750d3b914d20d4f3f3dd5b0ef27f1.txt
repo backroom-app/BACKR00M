@@ -1,0 +1,9 @@
+test: scripts/tests/pin-playing-bars.test.sh
+time: 2026-12-08T01:08:15Z
+head: 7b4e62fb9c6fbc273b8cd9574906b8049a6aa85b
+exit: 1
+failure:
+FAIL tiles do not draw EqualizerBars before the name
+FAIL pinned tiles are not given the playing state
+FAIL a first tap on a pin does not play it
+FAIL a tap on the playing pin does not open it
