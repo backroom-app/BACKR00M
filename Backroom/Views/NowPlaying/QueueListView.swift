@@ -37,6 +37,7 @@ enum QueueTab: Hashable {
     case queue
     case history
     case lyrics
+    case comments
 }
 
 struct QueueHeaderOverlay: View {
@@ -69,6 +70,8 @@ struct QueueHeaderOverlay: View {
     var onSeek: (TimeInterval) -> Void = { _ in }
     /// Now Playing's Go to Album / Go to Artist rows, so this ⋯ menu matches its own.
     var menuNavRows: (() -> [UIMenuElement])? = nil
+    var showsComments = false
+    var onComments: () -> Void = {}
     /// Live playback state for the mode pills (shuffle / repeat / crossfade).
     @ObservedObject private var player = MusicBackend.shared.player
 
@@ -127,6 +130,10 @@ struct QueueHeaderOverlay: View {
 
                 HStack(spacing: 16) {
                     let isFav = currentTrack.map { favorites.isFavorite(songID: $0.id) } ?? false
+                    if showsComments {
+                        SongCommentCountButton(isOn: tab == .comments, action: onComments)
+                            .padding(.leading, 12)
+                    }
                     Button {
                         if let track = currentTrack {
                             favorites.toggle(track)
@@ -197,7 +204,7 @@ struct QueueHeaderOverlay: View {
             // Active pills read full-white on deeper fill; inactive dim.
             // They're queue controls, so they belong to the queue panes — the
             // lyrics pane is just the header and the words.
-            if tab != .lyrics {
+            if tab != .lyrics && tab != .comments {
                 HStack(spacing: 13) {
                     modePill(icon: "shuffle", size: 19, height: 15.3,
                              active: player.isShuffled,
@@ -250,6 +257,9 @@ struct QueueHeaderOverlay: View {
                 switch tab {
                 case .history:
                     historyList
+                        .transition(.opacity)
+                case .comments:
+                    SongCommentsPane(clock: clock, onSeek: onSeek)
                         .transition(.opacity)
                 case .lyrics:
                     LyricsPane(track: currentTrack,
@@ -317,7 +327,7 @@ struct QueueHeaderOverlay: View {
             // open when the pane is entered — the queue list may have been
             // scrolled down (header collapsed) before the lyrics button was
             // tapped, and the artwork row must be on screen for lyrics.
-            if newTab == .lyrics { collapsed = false }
+            if newTab == .lyrics || newTab == .comments { collapsed = false }
         }
         // MENU OVERHAUL: the shuffle pill's menu presents the same flows as
         // the rest of the app — AddToPlaylistSheet for "Add to a Playlist"

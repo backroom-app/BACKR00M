@@ -63,3 +63,13 @@ Owner, Dec 8 (round 3 notes):
 Owner, Dec 8 (round 4 notes): the design is set.
 - The comment bubble is B: two lines (name and time, then the comment), "looks great". Padding gets tuned in the app.
 - Nothing goes into the app until the owner OKs building it.
+- Owner OK'd building it (Dec 8): Debug builds only, sample comments, no backend.
+
+## In the app (Dec 8, Debug builds only)
+Built in the default Now Playing (`NowPlayingView`, LNPopup), files `Views/NowPlaying/SongComments.swift` (comments, sample data, which moments pop) and `SongCommentsViews.swift` (count button, bubble, pane). Release builds show none of it (`SongComments.enabled`).
+- Count button left of the star in the title row; the title and artist window shrinks to make room. The same button sits in the queue / lyrics header.
+- Waveform always on and taller (40 pt, 48 while scrubbing). The cover moves up 9 pt, the title 22 pt; the play controls sit 19 pt lower to leave room for the bubble.
+- Bubble under the waveform, two lines, tail on the moment, kept between the two times; shows for 5 s from the moment; hidden while scrubbing and while a pane is open. Tap opens comments at that comment (it scrolls there and glows).
+- Comments open in the queue slot (cover goes to the header). Volume and the bottom buttons fade out; the waveform and play controls drop to the bottom.
+- Pane: All / V1 / V2 / V3 chips (bars on the playing version, V1), sort menu (Top, Newest, Friends, Timeline), rows with likes, Reply, View replies, a time chip that seeks (playing version only), long-press Copy / Delete (your own). Composer: Add a comment, the clock button attaches the current time, posts stay on the phone until the app closes.
+- Every song gets the same sample set, with moments placed by the song's length.
