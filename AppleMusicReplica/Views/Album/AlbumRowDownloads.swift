@@ -89,12 +89,59 @@ struct DockedDownloadButton: View {
             }
     }
 
-    private static func symbol(_ phase: AlbumDownloadPhase) -> String {
+    static func symbol(_ phase: AlbumDownloadPhase) -> String {
         switch phase {
         case .idle: DownloadMenuSymbol.name
         case .estimating, .downloading: "stop.circle"
         case .downloaded: "checkmark"
         }
+    }
+}
+
+struct DockedDownloadGlyph: View {
+    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    let songs: [Song]
+    let phase: AlbumDownloadPhase?
+
+    var body: some View {
+        let shown = AlbumDownloadSummary.shown(started: phase, AlbumRowDownload.statuses(songs))
+        Image(systemName: DockedDownloadButton.symbol(shown))
+    }
+}
+
+final class DockHomeRow {
+    var rect: CGRect = .zero
+}
+
+extension View {
+    @ViewBuilder
+    func hiddenWhile(_ condition: Bool) -> some View {
+        if condition { hidden() } else { self }
+    }
+
+    func hiddenUntil(_ shown: Bool) -> some View {
+        hiddenWhile(!shown)
+    }
+}
+
+struct AlbumDockFlyer<Glyph: View>: View {
+    let from: CGPoint
+    let to: CGPoint
+    let progress: CGFloat
+    let emerges: Bool
+    @ViewBuilder let glyph: () -> Glyph
+
+    var body: some View {
+        let grow = emerges ? 0.4 + 0.6 * progress : 1
+        glyph()
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: 48, height: 48)
+            .background(Circle().fill(Palette.controlBackground).opacity(emerges ? 0 : 1 - progress))
+            .scaleEffect((1 - 0.375 * progress) * grow)
+            .opacity(emerges ? progress : 1)
+            .position(x: from.x + (to.x - from.x) * progress,
+                      y: from.y + (to.y - from.y) * progress)
     }
 }
 
