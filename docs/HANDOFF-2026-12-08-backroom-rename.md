@@ -24,6 +24,6 @@ Branch `claude/backroom-rename-access-22gzul`, pushed, built on `38ca7544` (the 
 - Nothing was compiled for iOS, and nothing was seen on a phone.
 
 ## Next
-1. On the Mac: `xcodegen generate`, `./gate.sh`, then `scripts/sign-install.sh`. Delete any old `AppleMusicReplica.xcodeproj` left in the folder.
+1. Builds go through GitHub Actions only (the Mac was wiped): the IPA job in `.github/workflows/ipa.yml` builds on each push to this branch. Fix any compile error it lists.
 2. Merge order is the manager chat's call. Each branch merged after the rename runs `python3 scripts/rename-to-backroom.py` and commits.
-3. The rest of TODO.md "Backroom rename": the Mac folder rename once no chat runs in it, the `backd00r-weekly-recap` Worker (Cloudflare), the OTA IPA name, the GitHub repo name, bundle ids, the App Store Connect name, and the onboarding door shot (owner's call).
+3. The rest of TODO.md "Backroom rename": the `backd00r-weekly-recap` Worker (Cloudflare), the OTA IPA name, the GitHub repo name, bundle ids, the App Store Connect name, and the onboarding door shot (owner's call).
