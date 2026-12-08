@@ -41,6 +41,7 @@ struct BackendSettingsView: View {
 
     private var settingsForm: some View {
             Form {
+                Section { SettingsAccountCard() }
                 Section {
                     settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
                     settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
@@ -378,6 +379,62 @@ extension BackendSettingsView {
                 message = error.localizedDescription
             }
         }
+    }
+}
+
+private struct SettingsAccountCard: View {
+    @ObservedObject private var service = CreateService.shared
+    @State private var person: SocialFriends.Person?
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            HStack(spacing: 14) {
+                Circle()
+                    .fill(.quaternary)
+                    .frame(width: 60, height: 60)
+                    .overlay {
+                        Image(systemName: "person.fill")
+                            .font(.system(size: 28))
+                            .foregroundStyle(.secondary)
+                    }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark) }
+        .task(id: service.socialUserID) {
+            guard let id = service.socialUserID else {
+                person = nil
+                return
+            }
+            person = try? await service.socialProfile(id)
+        }
+    }
+
+    private var title: String {
+        guard service.isSignedIn else { return "Sign In" }
+        return person?.displayName ?? person?.handle.map { "@\($0)" } ?? "Your Account"
+    }
+
+    private var subtitle: String? {
+        guard service.isSignedIn else { return "Sign in to your Backroom account" }
+        guard person?.displayName != nil, let handle = person?.handle else { return nil }
+        return "@\(handle)"
     }
 }
 
