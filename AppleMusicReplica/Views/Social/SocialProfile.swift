@@ -31,12 +31,23 @@ struct SocialFindButton: View {
     }
 }
 
+extension SocialPerson {
+    @MainActor static func myself(photo: String?) -> SocialPerson {
+        var me = SocialSample.me
+        me.avatarPath = CreateService.shared.isSignedIn ? photo : nil
+        return me
+    }
+}
+
 struct SocialMeButton: View {
     @State private var shown = false
+    @ObservedObject private var account = CreateService.shared
+    @ObservedObject private var photo = OwnAvatar.shared
 
     var body: some View {
-        Button { shown = true } label: { SocialAvatar(person: SocialSample.me, side: TopBarSize.glass).topBarPictureGlass() }
+        Button { shown = true } label: { SocialAvatar(person: .myself(photo: photo.path), side: TopBarSize.glass).topBarPictureGlass() }
             .buttonStyle(.plain)
+            .task(id: account.socialUserID) { await photo.refresh() }
             .accessibilityLabel("Your profile")
             .sheet(isPresented: $shown) { SocialProfileSheet(person: SocialSample.me) }
     }
@@ -115,7 +126,7 @@ struct SocialFindFriends: View {
     }
 
     private func row(_ person: SocialFriends.Person) -> some View {
-        let shown = SocialPerson(name: person.name, color: SocialSample.me.color)
+        let shown = SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath)
         return HStack(spacing: 12) {
             NavigationLink { SocialLiveProfile(person: person) } label: {
                 HStack(spacing: 12) {
@@ -320,6 +331,7 @@ enum SocialListening {
 }
 
 struct SocialMyProfile: View {
+    @ObservedObject private var photo = OwnAvatar.shared
     @FileStorage("socialGhost") private var ghostChoice = SocialGhost.off.rawValue
     @FileStorage("socialGhostUntil") private var ghostUntil = ""
 
@@ -335,7 +347,7 @@ struct SocialMyProfile: View {
         List {
             Section {
                 VStack(spacing: 6) {
-                    SocialAvatar(person: SocialSample.me, side: 96)
+                    SocialAvatar(person: .myself(photo: photo.path), side: 96)
                     Text(SocialSample.me.name).font(.title2.weight(.bold)).foregroundStyle(.white)
                     Text("\(SocialSample.myFriends) friends").font(.body).foregroundStyle(Palette.secondaryText)
                 }

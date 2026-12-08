@@ -25,7 +25,7 @@ declare
                               'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices'];
   never_read text[] := array['public.payments', 'public.expenses', 'public.account_closing', 'social_private.friend_request_log',
                              'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices'];
-  profile_card text[] := array['id', 'handle', 'display_name', 'avatar_key', 'profile_song', 'favorites'];
+  profile_card text[] := array['id', 'handle', 'display_name', 'avatar_key', 'profile_song', 'favorites', 'avatar_path'];
   profile_card_baseline text[] := '{}';
   cross_user_readable text[] := array['public.profiles'];
   server_columns text[] := array[
