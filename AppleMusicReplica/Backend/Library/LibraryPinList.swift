@@ -77,6 +77,21 @@ enum LibraryPinList {
         return next
     }
 
+    static let historyLimit = 50
+
+    static func decodeHistory(_ ids: [String]) -> [LibraryPin] {
+        var seen = Set<String>()
+        return ids.compactMap(LibraryPin.init(id:)).filter { seen.insert($0.id).inserted }.prefix(historyLimit).map { $0 }
+    }
+
+    static func remembering(_ pin: LibraryPin, in history: [LibraryPin]) -> [LibraryPin] {
+        Array(([pin] + history.filter { $0 != pin }).prefix(historyLimit))
+    }
+
+    static func earlier(_ history: [LibraryPin], pins: [LibraryPin]) -> [LibraryPin] {
+        history.filter { !pins.contains($0) }
+    }
+
     static func keeping(_ pins: [LibraryPin], exists: (LibraryPin) -> Bool) -> [LibraryPin] {
         pins.filter(exists)
     }
