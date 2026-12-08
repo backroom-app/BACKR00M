@@ -746,8 +746,7 @@ function artistPhone(root, mode) {
     ['Albums', [['Velvet Hours', 2024, 'Album', 350, ['Glass Season', 'Back Rooms', 'Satellite Drive', 'Honey Static']], ['Glass Rooms', 2021, 'Album', 200, ['Cinder Lines', 'Night Garden', 'Slow Summer']], ['Night Garden', 2019, 'Album', 20, ['Moth Club', 'Echo Tapes', 'Gold Coast']], ['First Light', 2016, 'Album', 130, ['Paper Hearts', 'Low Weather', 'Blue Hour']]]],
     ['Singles and EPs', [['Low Weather', 2025, 'Single', 280, ['Low Weather']], ['Back Rooms EP', 2023, 'EP', 205, ['Back Rooms', 'Glasshouse', 'Static Bloom', 'Back Rooms (Live)']], ['Honey Static', 2022, 'Single', 45, ['Honey Static']]]],
     ['Compilations', [['Covers, Vol. 1', 2020, 'Compilation', 95, ['Dreams', 'Heroes', 'Harvest Moon']]]],
-    ['Featured On', [['Midnight Choir', 2023, 'Featured On', 100, ['Midnight Choir (feat. Juno Vale)']]]],
-    ['Side Projects', [['Juno & Kai', 2018, 'Side Projects', 305, ['Two Rooms', 'Paper Boats']]]]
+    ['Featured On', [['Midnight Choir', 2023, 'Featured On', 100, ['Midnight Choir (feat. Juno Vale)']]]]
   ];
   const len = (t, i) => `${2 + (t.length + i) % 3}:${String((t.length * 7 + i * 13) % 60).padStart(2, '0')}`;
   const era = (e, lab) => `<div class="ar-era" data-y="${e[1]}"><div class="ar-cov" style="background:${g(e[3])}"></div>${lab ? `<div class="ar-lab">${e[2]}</div>` : ''}<div class="ar-t f">${e[0]}</div><div class="ar-act"><span class="c">${I.shuf}</span><span class="p">${I.play}Play</span><span class="c">${I.dl}</span></div><div class="ar-m">Alternative · ${e[1]} · ${e[4].length} song${e[4].length > 1 ? 's' : ''}</div>${e[4].map((s, i) => `<div class="ar-r"><span class="n">${i + 1}</span><span class="f">${s}</span><span class="l">${len(s, i)}</span>${I.dots}</div>`).join('')}</div>`;
@@ -1017,8 +1016,7 @@ function artistPhone3(root, mode) {
     ['Albums', 'Album', [['Velvet Hours', 2024, 350, ['Glass Season', 'Back Rooms', 'Satellite Drive', 'Honey Static']], ['Glass Rooms', 2021, 200, ['Cinder Lines', 'Night Garden', 'Slow Summer']], ['Night Garden', 2019, 20, ['Moth Club', 'Echo Tapes', 'Gold Coast']], ['First Light', 2016, 130, ['Paper Hearts', 'Low Weather', 'Blue Hour']]]],
     ['Singles & EPs', 'Single', [['Low Weather', 2025, 280, ['Low Weather'], 'Single'], ['Back Rooms', 2023, 205, ['Back Rooms', 'Glasshouse', 'Static Bloom', 'Back Rooms (Live)'], 'EP'], ['Honey Static', 2022, 45, ['Honey Static'], 'Single']]],
     ['Compilations', 'Compilation', [['Covers, Vol. 1', 2020, 95, ['Dreams', 'Heroes', 'Harvest Moon']]]],
-    ['Features', 'Feature', [['Midnight Choir', 2023, 100, ['Midnight Choir (feat. Juno Vale)']]]],
-    ['Side Projects', 'Side Projects', [['Juno & Kai', 2018, 305, ['Two Rooms', 'Paper Boats']]]]
+    ['Features', 'Feature', [['Midnight Choir', 2023, 100, ['Midnight Choir (feat. Juno Vale)']]]]
   ];
   const len = (t, i) => `${2 + (t.length + i) % 3}:${String((t.length * 7 + i * 13) % 60).padStart(2, '0')}`;
   const era = (e, lab) => `<div class="ar-era" data-y="${e[1]}"><div class="ar-cov" style="background:${g(e[2])}"></div>${lab ? `<div class="ar-lab">${lab}</div>` : ''}<div class="ar-t f">${e[0]}</div><div class="ar-act"><span class="c">${I.shuf}</span><span class="p">${I.play}Play</span><span class="c">${I.dl}</span></div><div class="ar-m">Alternative · ${e[1]} · ${e[3].length} song${e[3].length > 1 ? 's' : ''}</div>${e[3].map((s, i) => `<div class="ar-r"><span class="n">${i + 1}</span><span class="f">${s}</span><span class="l">${len(s, i)}</span>${I.dots}</div>`).join('')}</div>`;
@@ -1470,7 +1468,7 @@ const LIB = [
     { id: 'lib-rows', t: 'Song rows', s: 'They depend on the place. Playlists: cover, title, artist · album, then the length next to the download ring. Covers only in playlists.' },
     { id: 'lib-dl', t: 'Download state', s: 'Today\'s arrow, ring and check stay.' }] },
   { g: 'Artists', items: [
-    { id: 'lib-artist', t: 'Artist page', s: 'Opens on All (every release by year), then Albums, Singles & EPs, Compilations, Features and Side Projects. A year index on the right. + (new group) stays in the top bar.' }] },
+    { id: 'lib-artist', t: 'Artist page', s: 'Opens on All (every release by year), then Albums, Singles & EPs, Compilations and Features. A year index on the right. + (new group) stays in the top bar.' }] },
   { g: 'Stats', items: [
     { id: 'lib-graph', t: 'Stats: graph', s: 'The chart button in the top bar turns every page into its graph. Hold the bars: a card points at that day with its top artist, album and song, or the page\'s top 3.' },
     { id: 'lib-spages', t: 'Stats: pages', s: 'Swipe between pages, no switcher. The sliding title and dots stay.' }] },

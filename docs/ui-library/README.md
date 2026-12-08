@@ -32,7 +32,7 @@ Round 5's page lists these same 20, each with a note box, so the owner can flag 
 | Album and playlist tiles | No play button on tiles | Round 1 |
 | Song rows | Depend on the place. Playlists: cover, title, artist · album, then the length next to the download ring. Covers only in playlists | Rounds 1, 3 |
 | Download state | Today's arrow, ring and check | Round 1 |
-| Artist page | Opens on All (every release by year), then Albums, Singles & EPs, Compilations, Features, Side Projects. Year index on the right edge. + (new group) in the top bar | Rounds 1, 3, 4 |
+| Artist page | Opens on All (every release by year), then Albums, Singles & EPs, Compilations, Features. Year index on the right edge. + (new group) in the top bar | Rounds 1, 3, 4 |
 | Stats graph | A chart button in the top bar turns every page into its graph. Holding the bars shows a card pointing at that day (Overview: top artist, album, song; other pages: their top 3) | Rounds 1, 3 |
 | Stats pages | Swipe only, no switcher; the sliding title and dots stay | Round 3 |
 | Search before typing | Genre cards 3 across. Scrolling hides the keyboard; a pull at the top or a tap on the field brings it back | Rounds 1, 3 |
@@ -53,7 +53,7 @@ Notes are in the artifact database under page `round2`.
 Built from the owner's round 2 notes, still artifacts only.
 Settled: Stats pages swipe only (no switcher); menus keep today's rows (no row of 4 icons); album page has no side header (the music bar already shows the song).
 Built: pinned first tap only plays, the pin and the album row show the album view's EqualizerBars (AlbumSongRow.swift:274); Stats chart button turns every page into its graph, and holding the bars shows a card pointing at that day (Overview: top artist, album, song; other pages: top 3 of that page); Search genre cards 3 across, scrolling hides the keyboard, a pull at the top or a tap on the field brings it back; playlist rows put the length next to the download ring; Settings account card with Apple's proportions ("@username", then "0.4 GB of 1 GB used", no parentheses); empty Library with no pencil (Edit Pins moves to the album long-press menu) and New Playlist in place of See All.
-Open: album page scrolled down (wheel buttons Shuffle, Edit, Download in the right pill, or their own pill after Back); pins See All (link alone or a Pinned heading); artist page + for a new group (after the tabs or in the top bar). The artist page opens on All (every release by year), then Albums, Singles & EPs, Compilations, Features, Side Projects.
+Open: album page scrolled down (wheel buttons Shuffle, Edit, Download in the right pill, or their own pill after Back); pins See All (link alone or a Pinned heading); artist page + for a new group (after the tabs or in the top bar). The artist page opens on All (every release by year), then Albums, Singles & EPs, Compilations, Features, Side Projects (Side Projects dropped Dec 8: "it's a weird label u invented").
 For the app change later: a gate test that pins show EqualizerBars (owner: "make a test too").
 Notes are in the artifact database under page `round3`.
 
