@@ -69,6 +69,9 @@ Free and works offline. Nothing is sent anywhere except the clean map
    that the audio pass did not place is searched for again within that line's
    time; if still not placed, the part counts as "couldn't hear clearly"
    (shown in step 3).
+   Lyrics come only from the sources `LyricsService` already uses to show
+   them, are read on the phone, and never go into a clean map or anywhere else
+   (owner, Dec 8: lyrics only from sources we may use).
 3. **Find words.** Match each word against the **work-safe list**: profanity,
    slurs, sexual terms, drug references, violent or threatening words.
    Matching covers plurals, -ing/-ed forms, and spelled-out sounds ("f-in").
@@ -149,7 +152,8 @@ clean, and a match counts as a confirmation.
 another 8, the shared map fades all 8 (the union of fades that overlap
 merges into one). Missing a word is worse than an extra fade for the work-safe
 goal. A **Report Missed Word** run adds its new fades to the shared map the same
-way.
+way. Junk is still kept out: every fade must pass the spot check (each
+one lands on a listed word) before it joins the union.
 
 **No user on a map.** Maps are stored with no user id, so the server never
 learns who listens to which explicit song. (Upload limits, if needed, count per
