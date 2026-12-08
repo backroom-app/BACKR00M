@@ -48,7 +48,7 @@ final class CleanLibrary {
     }
 
     func isClean(_ id: String?) -> Bool {
-        record(for: id)?.playClean == true
+        CleanAccess.allowed && record(for: id)?.playClean == true
     }
 
     func hasCleanCopy(_ id: String?) -> Bool {
@@ -60,7 +60,7 @@ final class CleanLibrary {
     }
 
     func cleanURL(for id: String) -> URL? {
-        guard let record = record(for: id), record.playClean else { return nil }
+        guard CleanAccess.allowed, let record = record(for: id), record.playClean else { return nil }
         return Self.folder.appendingPathComponent(record.file)
     }
 
@@ -90,5 +90,16 @@ enum CleanBadge {
     @MainActor
     static func letter(for id: String?) -> String {
         CleanLibrary.shared.badgeLetter(for: id)
+    }
+}
+
+enum CleanAccess {
+    @MainActor
+    static var allowed: Bool {
+        #if DEBUG
+        true
+        #else
+        Lantern.allows(.extras)
+        #endif
     }
 }
