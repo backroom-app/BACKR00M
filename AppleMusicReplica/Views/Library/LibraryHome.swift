@@ -415,7 +415,7 @@ struct LibrarySongRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)
-                    if song.isExplicit { ExplicitBadge(letter: CleanBadge.letter(for: song.id)) }
+                    if song.isExplicit { ExplicitBadge.song(song.id) }
                 }
                 FittedMarquee(text: song.displayArtist, size: Self.artistSize, weight: .regular, color: Palette.secondaryText)
             }
