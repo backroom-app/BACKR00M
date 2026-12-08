@@ -12,7 +12,7 @@ Items still marked **UNSURE** need a check outside the code. They are listed in 
 - Support email: support@joinbackroom.app
 
 Sources read: `docs/APP-STORE-PLAN.md`, `docs/legal/*.md`, `project.yml`, `Info.plist`,
-`AppleMusicReplica.entitlements`, `AppleMusicReplica/PrivacyInfo.xcprivacy`, `Backend/Create/CreateService.swift`,
+`Backroom.entitlements`, `Backroom/PrivacyInfo.xcprivacy`, `Backend/Create/CreateService.swift`,
 `Views/CreateView.swift`, `ContentView.swift`, `Views/ReportSheet.swift`, `Views/SearchView.swift`, `Views/ModulesView.swift`,
 `Backend/LastFM/*`, `Backend/Search/Spotify*`, `Backend/Modules/ModuleRegistry.swift`, `LaunchHooks.swift`,
 `supabase/migrations/*`, `supabase/functions/*`.

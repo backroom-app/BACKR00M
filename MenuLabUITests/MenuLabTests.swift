@@ -3,7 +3,7 @@ import XCTest
 /// Diagnostic suite for the blank-menu-slider investigation: opens the exact
 /// production menu content in a plain Menu and in a contextMenu, screenshots
 /// both, and reports which element types iOS actually hosts. Run with:
-///   xcodebuild test -scheme AppleMusicReplica \
+///   xcodebuild test -scheme Backroom \
 ///     -destination 'platform=iOS Simulator,name=AMRMenuLab' \
 ///     -only-testing:MenuLabUITests/MenuLabTests
 final class MenuLabTests: XCTestCase {

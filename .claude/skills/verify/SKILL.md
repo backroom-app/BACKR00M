@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drive and prove Backroom (AppleMusicReplica), the iPhone music app plus its Supabase backend. Use to check the phone is ready, capture the live screen, launch the installed app with a debug hook, or prove upload, sharing and account-deletion rules against the live backend.
+description: Drive and prove Backroom, the iPhone music app plus its Supabase backend. Use to check the phone is ready, capture the live screen, launch the installed app with a debug hook, or prove upload, sharing and account-deletion rules against the live backend.
 ---
 
 # Verify Backroom

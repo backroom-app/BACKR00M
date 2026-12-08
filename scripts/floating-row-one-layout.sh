@@ -1,5 +1,5 @@
 #!/bin/sh
-root="${1:-$(dirname "$0")/../AppleMusicReplica}"
+root="${1:-$(dirname "$0")/../Backroom}"
 hits=$(grep -rnE '\b(floatingButtonInset|buttonInset)\b' "$root" --include='*.swift' | grep -v '/MCUI/')
 rows=$(grep -rlE 'struct (FloatingBottomRow|FloatingRowPlacement)\b' "$root" --include='*.swift')
 for f in $rows; do

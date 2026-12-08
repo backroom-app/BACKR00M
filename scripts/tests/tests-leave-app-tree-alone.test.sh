@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 d=$(mktemp -d "$tmpdir/amr-leave.XXXXXX") || exit 1
-a=AppleMusic; a+=Replica/
+a=Back; a+=room/
 bad=(
   "f=${a}Views/ZZProbe.swift"
   "print x > ${a}Views/ZZProbe.swift"

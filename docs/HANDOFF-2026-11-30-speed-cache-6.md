@@ -42,9 +42,9 @@ Not given as one list yet. After the next install:
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/Social/SocialProfile.swift
+     M Backroom.xcodeproj/project.xcworkspace/xcuserdata/ab.xcuserdatad/UserInterfaceState.xcuserstate
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/Social/SocialProfile.swift
      M scripts/tests/page-dots.test.sh
      M scripts/tests/top-bar-one-button.test.sh
      M scripts/top-bar-one-button.sh

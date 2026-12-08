@@ -23,7 +23,7 @@ Task from ab-17 (owner), word for word:
 
 ## Next
 1. URGENT, the Pinned Library chat (applemusicreplica-c6) is waiting: commit the Social shell, then message c6 AND ab-17 that it is in. c6 said: "Go ahead: make your ~5-line Social page change (page count 2->3 plus the title), commit it now, and message me when it's in. I'll start my LibraryView edits on top of your commit." Reply to c6 with your new session name.
-   Files (written, uncommitted): AppleMusicReplica/Views/Social/SocialView.swift (HomePage enum + Debug-only SocialView shell) and my only hunks in Views/LibraryView.swift (check `git diff` holds only the SwipePager switch + pageTitle).
+   Files (written, uncommitted): Backroom/Views/Social/SocialView.swift (HomePage enum + Debug-only SocialView shell) and my only hunks in Views/LibraryView.swift (check `git diff` holds only the SwipePager switch + pageTitle).
    Compile: scripts/app-typecheck.sh (the old chat's background run had passed lint + page-swipe/title/segmented/tint guards; compile result unseen, run again; run /verify before committing; no phone steps, no install).
    pbxproj: commit only the SocialView lines. Main-tree pbxproj also holds other chats' files. Way that worked: scratch worktree at HEAD, copy my 2 files, `xcodegen generate --quiet`, diff showed only SocialView + a Social group. Stage that blob through a temp GIT_INDEX_FILE (read-tree HEAD, add 2 files, update-index --cacheinfo for pbxproj), commit, then `git reset -q HEAD -- <those 3 paths>`. HEAD moved since (1cfcc985), so regenerate. Remove the old worktree: .../468f1ac7-*/scratchpad/social-wt (`git worktree remove --force`).
 2. Fill Listening Now and Inbox in new files under Views/Social/ (don't touch LibraryView again; c6 owns it after step 1). Follow the draft: friend cards (avatar, playing/ago, cover, title, artist - album, source line, Play/Up Next or Preview/Album, comment thread with 100-char limit on first card); Inbox (New row with quote, 4 emoji reactions, Message -> 1:1 chat, comments, Earlier rows). Placeholder data only, everything under #if DEBUG. Segmented picker already there (system .segmented). Buttons .universalCompact; cards not in a List Section; covers/avatars with system colors (no raw colors, no accent text, no new comments). Commit each piece.
@@ -38,19 +38,19 @@ None given from this chat. Search keyboard tweak (5db1d933) check is owned by ab
 
 ## Repo state
 Uncommitted:
-     M AppleMusicReplica.xcodeproj/project.pbxproj
-     M AppleMusicReplica/Views/AlbumActionMenu.swift
-     M AppleMusicReplica/Views/LibraryListsView.swift
-     M AppleMusicReplica/Views/LibraryView.swift
-     M AppleMusicReplica/Views/OnlineArtistView.swift
-     M AppleMusicReplica/Views/PlaylistsView.swift
+     M Backroom.xcodeproj/project.pbxproj
+     M Backroom/Views/AlbumActionMenu.swift
+     M Backroom/Views/LibraryListsView.swift
+     M Backroom/Views/LibraryView.swift
+     M Backroom/Views/OnlineArtistView.swift
+     M Backroom/Views/PlaylistsView.swift
     ?? .claude/skills/verify/evidence/
     ?? .claude/worktrees/
     ?? .gate-passed
-    ?? AppleMusicReplica/Backend/Local/LibraryPinList.swift
-    ?? AppleMusicReplica/Views/LibraryPins.swift
-    ?? AppleMusicReplica/Views/Social/
-    ?? AppleMusicReplica/Views/SongPages.swift
+    ?? Backroom/Backend/Local/LibraryPinList.swift
+    ?? Backroom/Views/LibraryPins.swift
+    ?? Backroom/Views/Social/
+    ?? Backroom/Views/SongPages.swift
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface
     ?? Stubs/ObservationPrivate.framework/Modules/ObservationPrivate.swiftmodule/arm64-apple-ios-simulator.swiftinterface
     ?? Stubs/_AppIntents_SwiftUI.framework/Modules/_AppIntents_SwiftUI.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface
