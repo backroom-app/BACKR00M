@@ -44,16 +44,16 @@ On the phone in build 1:39am:
 ## Repo state
 Uncommitted:
      M .swiftlint.yml
-     M AppleMusicReplica/Backend/Local/DuplicateLibrary.swift
-     M AppleMusicReplica/Backend/Local/MediaLibrary.swift
-     M AppleMusicReplica/ContentView.swift
-     M AppleMusicReplica/Views/DuplicatesView.swift
-     M AppleMusicReplica/Views/LyricsPane.swift
-     M AppleMusicReplica/Views/PageSwipeLanding.swift
-     M AppleMusicReplica/Views/RadioView.swift
-     M AppleMusicReplica/Views/SheetHeights.swift
-     M AppleMusicReplica/Views/SwipeDeckCard.swift
-     M AppleMusicReplica/Views/UniversalButton.swift
+     M Backroom/Backend/Local/DuplicateLibrary.swift
+     M Backroom/Backend/Local/MediaLibrary.swift
+     M Backroom/ContentView.swift
+     M Backroom/Views/DuplicatesView.swift
+     M Backroom/Views/LyricsPane.swift
+     M Backroom/Views/PageSwipeLanding.swift
+     M Backroom/Views/RadioView.swift
+     M Backroom/Views/SheetHeights.swift
+     M Backroom/Views/SwipeDeckCard.swift
+     M Backroom/Views/UniversalButton.swift
      M CLAUDE.md
      M TODO.md
      M gate.sh

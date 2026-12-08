@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 hits=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' ! -path '*/Views/Settings/Chroma/*' -exec awk '
   function secret(text) { return tolower(text) ~ /token|secret|password|apikey|api_key|session|cookie|bearer|refresh|credential/ }
   FNR == 1 { prev = "" }

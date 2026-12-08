@@ -1,6 +1,6 @@
 import os, re, sys
 UNI = re.compile(r'buttonStyle\(\.universal|SolidGlassButtonStyle|UniversalButtonPair\(')
-root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'AppleMusicReplica')
+root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Backroom')
 
 def block_end(lines, i, col):
     depth, started = 0, False

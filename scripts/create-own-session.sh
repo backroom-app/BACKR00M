@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/.."
-root=${1:-AppleMusicReplica}
+root=${1:-Backroom}
 dir=$root/Backend/Create
 service=$dir/CreateService.swift
 fail=0

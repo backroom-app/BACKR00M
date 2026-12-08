@@ -18,7 +18,7 @@ We pass through the same path with the same 0.8 setting, so nothing here needs c
 
 ## Where ours can still differ
 
-- **Stale artwork (real bug).** On quick skips, slow-loading online artwork can land after a newer song's image and overwrite it, so the background shows the wrong album. The old replica guarded against this, but the `.task` in `NativeBackdropView` (`AppleMusicReplica/Views/NativeBackdrop.swift`) has no cancelled check. The fix is one line after `loadImage`: `guard !Task.isCancelled else { return }`.
+- **Stale artwork (real bug).** On quick skips, slow-loading online artwork can land after a newer song's image and overwrite it, so the background shows the wrong album. The old replica guarded against this, but the `.task` in `NativeBackdropView` (`Backroom/Views/NativeBackdrop.swift`) has no cancelled check. The fix is one line after `loadImage`: `guard !Task.isCancelled else { return }`.
 - **When the fade starts.** Ours starts once our artwork has loaded, and Apple's starts when Music supplies its image. Local files should load almost immediately. Apple's timing can't be read from this code, so it has to be measured.
 - **Skips within an album.** Ours shouldn't fade as long as the songs share one cover file. Apple's behaviour here is unconfirmed.
 

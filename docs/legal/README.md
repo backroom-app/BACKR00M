@@ -15,7 +15,7 @@ before launch.
 
 Search for `{{` and replace every one:
 
-- Filled: operator "BACKD00R", contact/DMCA email support@joinbackroom.app. Address, phone and state were dropped (no registered DMCA agent, owner's call: no safe harbor).
+- Filled: operator "Backroom", contact/DMCA email support@joinbackroom.app. Address, phone and state were dropped (no registered DMCA agent, owner's call: no safe harbor).
 - `{{EFFECTIVE_DATE}}`.
 
 ## Stance (owner, Nov 13 2026)
