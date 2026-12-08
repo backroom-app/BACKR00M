@@ -20,6 +20,12 @@ enum Palette {
     // actual rendered pixel.
     static let separator = Color(hex: 0x2A2A2B)
     static let albumArtworkMultiplier = Color(hex: 0x616161)
+    static let genreCards: [[Color]] = [
+        [Color(hex: 0x3D6B9E), Color(hex: 0x5BA3E0)], [Color(hex: 0x9E3D8B), Color(hex: 0xE05BC2)],
+        [Color(hex: 0x3D9E8B), Color(hex: 0x5BE0B8)], [Color(hex: 0x9E5A3D), Color(hex: 0xE0955B)],
+        [Color(hex: 0x6B3D9E), Color(hex: 0x955BE0)], [Color(hex: 0x3D9E4E), Color(hex: 0x6AE05B)],
+        [Color(hex: 0x9E3D4E), Color(hex: 0xE05B6A)], [Color(hex: 0x9E8B3D), Color(hex: 0xE0C25B)]
+    ]
 }
 
 extension Color {
