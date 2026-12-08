@@ -234,9 +234,13 @@ final class MiniBarFrame: ObservableObject {
     private func refreshStack() {
         let window = bar?.window ?? tabBar?.window
         var tab = CGRect.null
+        var glass = CGRect.null
         if let tabBar, let window, tabBar.window != nil, !tabBar.isHidden, tabBar.alpha > 0.01 {
             let shown = tabBar.convert(tabBar.bounds, to: nil).integral
-            if shown.minY < window.bounds.maxY { tab = shown }
+            if shown.minY < window.bounds.maxY {
+                tab = shown
+                glass = BottomStack.glass(parts: Self.glassParts(of: tabBar), tabBar: shown)
+            }
         }
         if tab != tabFrame {
             tabFrame = tab
@@ -246,12 +250,19 @@ final class MiniBarFrame: ObservableObject {
         }
         memory.see(window.flatMap { BottomStack.rest(bar: frame, tabBar: tab, screen: $0.bounds) })
         let rest = window.flatMap { memory.rest(width: $0.bounds.width) }
-        let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: rest) }
+        let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: rest, tabGlass: glass) }
         if next != lane {
             lane = next
             #if DEBUG
             TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(rest.map { "\($0.gap)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
             #endif
+        }
+    }
+
+    private static func glassParts(of view: UIView, depth: Int = 0) -> [CGRect] {
+        guard depth < 4 else { return [] }
+        return view.subviews.filter { !$0.isHidden && $0.alpha > 0.01 }.flatMap { part in
+            [part.convert(part.bounds, to: nil).integral] + glassParts(of: part, depth: depth + 1)
         }
     }
 
