@@ -627,8 +627,8 @@ final class CreateService: ObservableObject {
         (200..<300).contains(status(of: response))
     }
 
-    private func get<T: Decodable>(_ path: String) async throws -> T {
-        try JSONDecoder().decode(T.self, from: try await call(path, method: "GET", body: nil))
+    private func get<T: Decodable>(_ path: String, method: String = "GET", body: Any? = nil) async throws -> T {
+        try JSONDecoder().decode(T.self, from: try await call(path, method: method, body: body))
     }
 
     private func call(_ path: String, method: String = "POST", body: Any?,
@@ -664,7 +664,32 @@ final class CreateService: ObservableObject {
     }
 }
 
+struct AccountStorage: Decodable, Equatable {
+    let usedBytes: Int64
+    let limitBytes: Int64
+
+    enum CodingKeys: String, CodingKey {
+        case usedBytes = "used_bytes"
+        case limitBytes = "limit_bytes"
+    }
+
+    var text: String? {
+        guard limitBytes > 0 else { return nil }
+        return "\(Self.gigabytes(usedBytes)) GB of \(Self.gigabytes(limitBytes, trimmed: true)) GB used"
+    }
+
+    private static func gigabytes(_ bytes: Int64, trimmed: Bool = false) -> String {
+        let value = (Double(bytes) / 1_073_741_824 * 10).rounded() / 10
+        return trimmed && value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)
+    }
+}
+
 extension CreateService {
+    func myStorage() async throws -> AccountStorage? {
+        let rows: [AccountStorage] = try await get("rest/v1/rpc/my_storage", method: "POST", body: [String: Any]())
+        return rows.first
+    }
+
     var socialUserID: String? {
         session.flatMap { SocialFriends.userID(fromAccessToken: $0.accessToken) }
     }
