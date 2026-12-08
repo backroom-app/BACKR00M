@@ -441,7 +441,7 @@ struct LibraryView: View {
             Text("No music yet")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.white)
-            Text("Import songs, or put them in Files → On My iPhone → Music.")
+            Text("Import songs, or put them in Files → On My iPhone → Music. Swipe down to open Search.")
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
