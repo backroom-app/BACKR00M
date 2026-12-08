@@ -30,7 +30,7 @@ enum RangedDownload {
     }
 
     private static func fetch(_ url: URL, _ start: Int64, _ end: Int64) async throws -> (Data, Int64) {
-        let answer = await ArtworkDownload.answer(for: URLRequest(url: url, bytes: start...end), limit: Int(end - start + 1))
+        let answer = await ArtworkDownload.answer(for: URLRequest(url: url, bytes: start...end), limit: Int(end - start + 1), onlyTooBigRefused: false)
         try Task.checkCancellation()
         guard let status = answer.status else { throw Failure(description: "no HTTP response") }
         guard let data = answer.outcome.data else {

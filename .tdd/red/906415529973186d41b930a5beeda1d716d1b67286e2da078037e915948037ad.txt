@@ -1,0 +1,23 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-07T05:54:02Z
+head: 1823025f82afba868536efd681c2949ad1d3a585
+exit: 1
+failure:
+lantern: ok
+FAIL a replayed older pass leaves the last time seen where it was
+FAIL a replayed older pass does not replace the newer one
+FAIL a replayed older pass does not allow the extras with the clock set back
+FAIL a replay of the newest pass leaves the last time seen where it was
+FAIL a replay of the newest pass does not allow the extras with the clock set back
+FAIL a newer pass never lowers the last time seen
+FAIL a newer pass does not undo a clock set back
+FAIL an old pass handed back by the network leaves the last time seen where it was
+FAIL an old pass handed back by the network does not allow the extras
+FAIL a reinstall keeps the last time seen
+FAIL after a reinstall, a replayed old pass is not kept
+FAIL after a reinstall, a replayed old pass does not allow the extras
+FAIL after a reinstall, a replay of the newest pass is not kept
+FAIL a pass the app never saw, fetched while paying, cannot lower the last time seen
+FAIL a pass the app never saw does not undo a clock set back
+FAIL a pass for another device is not kept
+FAIL a pass for another account is not kept

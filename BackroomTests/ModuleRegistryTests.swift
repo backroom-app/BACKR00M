@@ -46,7 +46,7 @@ final class ModuleRegistryTests: XCTestCase {
         var links = ModuleStreamLinks()
         links.keep(failed, moduleID: "m", trackID: "a")
         links.keep(URL(string: "https://example.com/b.m4a")!, moduleID: "m", trackID: "b")
-        links.forget(failed)
+        _ = links.retire(failed)
         XCTAssertNil(links.link(moduleID: "m", trackID: "a", at: now))
         XCTAssertNotNil(links.link(moduleID: "m", trackID: "b", at: now))
     }
