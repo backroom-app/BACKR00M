@@ -301,7 +301,7 @@ struct TrimManagerView: View {
     private func trimControl(_ song: MediaItem, state: TrimRowState) -> some View {
         switch state {
         case .analyzing, .trimming:
-            // Apple has no spinner here: the control simply has no verdict
+            // The reference app has no spinner here: the control simply has no verdict
             // yet, and appears when there is one.
             Color.clear.frame(width: 34, height: 9)
         case .ready(let r):

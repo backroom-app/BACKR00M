@@ -39,11 +39,11 @@ struct BackroomApp: App {
         // Picker or on the label Text, both are ignored. The control's title
         // font is therefore set once, here, and the size is measured rather
         // than guessed: the large control scales whatever it is given (a 20 pt
-        // request drew a 18.7 pt cap height and an 111.7 pt wide "Apple
-        // Music"), so 15 pt is what lands on the trace's 14.0 pt cap and 83 pt
+        // request drew a 18.7 pt cap height and an 111.7 pt wide catalog
+        // label), so 15 pt is what lands on the trace's 14.0 pt cap and 83 pt
         // label.
         // 14.5, not 15: the control draws the label a little wider than the
-        // trace (86.3 pt against 83.0 for "Apple Music") while the cap height
+        // trace (86.3 pt against 83.0 for the catalog label) while the cap height
         // was already 0.3 pt over, so the centre of the label is dead on and the
         // left/right edges drift outward. Scaling the type to the trace's ink
         // width fixes both ends at once; the centring looks after the position.
@@ -100,7 +100,7 @@ struct BackroomApp: App {
         #endif
         #if DEBUG
         // Vitrine engine self-test: -vitrineSelfTest="Artist /// Album"
-        // resolves the Apple Music animated cover headlessly at launch and
+        // resolves the catalog's animated cover headlessly at launch and
         // reports to stderr (visible in `devicectl --console`). No playback,
         // no taps, no UI touched. Release-safe: inert without the argument.
         if LaunchHooks.enabled, let spec = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("-vitrineSelfTest=") }) {
@@ -155,7 +155,7 @@ struct BackroomApp: App {
         #endif
 
         #if DEBUG
-        // `-probeSuggestions "music"`: read Apple's suggestions once at launch
+        // `-probeSuggestions "music"`: read the catalog API's suggestions once at launch
         // and report where the bearer token came from and what came back. The
         // token route is a scrape (page → 3.3 MB bundle → JWT), so being able to
         // see whether *this* device can walk it matters more than the terms.

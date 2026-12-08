@@ -1,8 +1,8 @@
 // VitrineFullscreenPlayer.swift
-// Animated fullscreen album art from Apple Music + time-synced lyrics.
+// Animated fullscreen album art from the catalog API + time-synced lyrics.
 // Objective-C engine ported verbatim from My-Name-Is-Jeff/vitrine (GPL-3.0):
 //   VitrineMotionCatalog.m = Shared/AnimatedArtwork/SGMotionCatalog.m
-//     (Apple Music amp-api token scrape, edition-tolerant search, HLS stream
+//     (catalog amp-api token scrape, edition-tolerant search, HLS stream
 //      pick at/above SGMotionPixels, 1-week album cache, 10-min 403/429 pause)
 //   VitrineMotionStore.m  = Shared/AnimatedArtwork/SGMotionStore.m
 //     (Caches/Vitrine/Motion, SHA-1 names, join-in-flight, 1 retry, newest 40)
@@ -50,7 +50,7 @@ final class VitrineMotionLoader: ObservableObject {
     private var fallbackKey = ""
     private var cover: UIImage?
 
-    /// Resolve Apple Music animated cover for artist/album, else render the
+    /// Resolve the catalog's animated cover for artist/album, else render the
     /// fluid fallback over `cover` once and cache it. Main-actor; heavy work
     /// hops off-thread inside the ObjC calls' own queues.
     func load(artist: String, album: String) {

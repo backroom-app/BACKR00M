@@ -58,7 +58,7 @@ final class AppleSearchSuggestions {
             "fields[artists]=url,name,artwork",
         ]
         pairs += suggestionTypes.map { "types=\($0)" }
-        // `URLComponents` re-escapes the brackets, which Apple accepts; the
+        // `URLComponents` re-escapes the brackets, which the catalog API accepts; the
         // values are already safe, so this only has to reproduce the query.
         return pairs.map { pair in
             let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
@@ -161,7 +161,7 @@ final class AppleSearchSuggestions {
         guard let entry = (try? await ITunesProvider.results(.lookup, ["id": trackID], what: "track"))?.first,
               let collection = entry["collectionId"] as? Int else { return nil }
         var facts = Self.withTrackFallback(await albumFacts(albumID: String(collection)), entry: entry)
-        // Apple writes the notes on one edition only (Pink Tape: the explicit
+        // The catalog writes the notes on one edition only (Pink Tape: the explicit
         // page has them, the clean one the library saved does not).
         if facts?.notes == nil,
            let name = entry["collectionName"] as? String,

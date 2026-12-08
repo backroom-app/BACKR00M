@@ -67,7 +67,7 @@ extension PlaybackCoordinator {
             if track.isMusicVideo { return streamURL }
             // Same for Tracker: the tracker row was resolved to a
             // full-length direct audio URL (pillows/R2/…) at tap time.
-            // The mainstream catalog providers (Apple/Deezer) only license a
+            // The mainstream catalog providers (iTunes/Deezer) only license a
             // 30-second preview, and a preview is not playback — those rows go
             // through the resolver to be matched to a full-length source.
             if MediaItem.isTrackerProvider(provider) { return streamURL }

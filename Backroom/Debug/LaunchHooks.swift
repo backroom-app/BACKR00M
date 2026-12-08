@@ -111,7 +111,7 @@ enum LaunchHooks {
                 }
             }
         }
-        // SHEET SPIKE: AMR_SHEETSPIKE=source|stock presents a plain test screen the way Apple's
+        // SHEET SPIKE: AMR_SHEETSPIKE=source|stock presents a plain test screen the way the system's
         // MediaCoreUI presents Now Playing (iOS 27 disassembly, reverse/dsc-tools): formSheet +
         // private sheet flags + UIKit's own _UISheetAnimationController growing from the bar's
         // frame ("source") or UIKit's default sheet animator ("stock"). Tap it or swipe down.
@@ -196,7 +196,7 @@ enum LaunchHooks {
         if LaunchHooks.argument("-AMR-openplayer") {
             // ROUND 46: `-AMR-album "<substring>"` picks WHICH album, matched
             // case-insensitively against the album title. The backdrop is now
-            // verified per-album against three real Apple recordings
+            // verified per-album against three real reference recordings
             // (reverse/measurements/apple_backdrop.json), and that comparison
             // only means something if all three can be captured unattended —
             // tapping through them by hand on every build was the bottleneck.
@@ -383,7 +383,7 @@ enum LaunchHooks {
 }
 
 #if DEBUG
-/// AMR_SHEETSPIKE (see runPlayerProbes): Apple's Now Playing presentation recipe on a plain
+/// AMR_SHEETSPIKE (see runPlayerProbes): the reference app's Now Playing presentation recipe on a plain
 /// screen, to see what UIKit's sheet flight does by itself before porting Now Playing onto it.
 /// Logs `[AMR][sheet]` lines: the runtime sheet spring, then the sheet frame every frame.
 @MainActor
@@ -404,7 +404,7 @@ final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
         while let p = top.presentedViewController { top = p }
         let spike = SheetSpike(useSourceFrame: useSourceFrame)
         current = spike
-        // Source = the mini player's frame in window space (Apple: AnimationController.sourceFrame).
+        // Source = the mini player's frame in window space (MediaCoreUI: AnimationController.sourceFrame).
         spike.sourceFrame = barFrame(in: window) ?? CGRect(x: 16, y: window.bounds.maxY - 120, width: window.bounds.width - 32, height: 56)
         spike.logSpring()
 
@@ -418,14 +418,14 @@ final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
         vc.view.addGestureRecognizer(UITapGestureRecognizer(target: spike, action: #selector(tapped)))
         spike.sheetVC = vc
 
-        // Apple's order (MediaCoreUI 0x1ce1b61e8): style, delegate, then the sheet's private flags.
+        // The system's order (MediaCoreUI 0x1ce1b61e8): style, delegate, then the sheet's private flags.
         vc.modalPresentationStyle = .formSheet
         vc.transitioningDelegate = spike
         if let sheet = vc.sheetPresentationController {
             sheet.setValue(true, forKey: "wantsFullScreen")                       // _setWantsFullScreen:
             sheet.setValue(false, forKey: "allowsInteractiveDismissWhenFullScreen") // flipped on after landing
             sheet.setValue(true, forKey: "shouldDismissWhenTappedOutside")
-            // Apple: 0.5 * a stored height (probably the mini player's); bar height / 2 here.
+            // MediaCoreUI: 0.5 * a stored height (probably the mini player's); bar height / 2 here.
             sheet.setValue(spike.sourceFrame.height * 0.5, forKey: "cornerRadiusForPresentationAndDismissal")
         }
         spike.startLog()
@@ -434,7 +434,7 @@ final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
         }
     }
 
-    /// The LNPopup bar is the stand-in for Apple's tab accessory mini player.
+    /// The LNPopup bar is the stand-in for the reference app's tab accessory mini player.
     static func barFrame(in window: UIWindow) -> CGRect? {
         func find(_ v: UIView) -> UIView? {
             if NSStringFromClass(type(of: v)) == "LNPopupBar" { return v }
