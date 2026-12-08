@@ -1120,7 +1120,8 @@ struct SearchView: View {
                     HStack(spacing: 12) {
                         ArtworkView(url: song.artworkURL, size: 56)
                         featureTexts(title: song.title,
-                                     subtitle: kindSubtitle("Song", artist: song.artistName))
+                                     subtitle: kindSubtitle("Song", artist: song.artistName),
+                                     isExplicit: song.isExplicit, songID: song.id)
                     }
                 }
                 .buttonStyle(.plain)
@@ -1323,7 +1324,8 @@ struct SearchView: View {
         Button { press { playLocal(song) } } label: {
             featureRow(artworkURL: song.artworkURL,
                        title: song.title,
-                       subtitle: kindSubtitle("Song", artist: song.artistName)) {}
+                       subtitle: kindSubtitle("Song", artist: song.artistName),
+                       isExplicit: song.isExplicit, songID: song.id) {}
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
@@ -1370,7 +1372,8 @@ struct SearchView: View {
                     Button { press { playModule(song, in: section) } } label: {
                         featureRow(artworkURL: song.artworkURL,
                                    title: song.title,
-                                   subtitle: kindSubtitle("Song", artist: song.artistName)) {}
+                                   subtitle: kindSubtitle("Song", artist: song.artistName),
+                                   isExplicit: song.isExplicit, songID: song.id) {}
                     }
                     .buttonStyle(.plain)
                     .contentShape(Rectangle())
@@ -1400,15 +1403,6 @@ struct SearchView: View {
     ///
     /// Thirds of a point throughout: the trace is a 3× capture, so at 3× these land
     /// on whole pixels.
-    private func explicitBadge() -> some View {
-        Text("E")
-            .font(.system(size: 9.4, weight: .heavy))
-            .foregroundStyle(.black)
-            .frame(width: 12, height: 12)
-            .background(Color(red: 142 / 255, green: 142 / 255, blue: 142 / 255),
-                        in: RoundedRectangle(cornerRadius: 2))
-            .offset(x: -4.0 / 3, y: -2.5 / 3)
-    }
 
     /// The subtitle a search-list album row carries: **the store's own wording for
     /// this list**, `Album · Artist`. That is what its ranked payload sends for
@@ -1470,11 +1464,11 @@ struct SearchView: View {
     /// Shared by featureRow and the song row so the two can never drift.
     /// (15.5 → 15.2 → 15.0: trace "MUSIC" 135 px wide, 32 px cap; 13 → 12.6:
     /// 13 × 362/373 = 12.62 against the trace's "Album · Playboi Carti".)
-    private func featureTexts(title: String, subtitle: String, isExplicit: Bool = false) -> some View {
+    private func featureTexts(title: String, subtitle: String, isExplicit: Bool = false, songID: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 7) {
                 Text(title).font(.system(size: 15.0)).foregroundStyle(.white).lineLimit(1)
-                if isExplicit { explicitBadge() }
+                if isExplicit { ExplicitBadge.list(songID) }
             }
             Text(subtitle).font(.system(size: 12.6)).foregroundStyle(.secondary).lineLimit(1)
         }
@@ -1489,6 +1483,7 @@ struct SearchView: View {
                                             title: String,
                                             subtitle: String,
                                             isExplicit: Bool = false,
+                                            songID: String? = nil,
                                             isArtist: Bool = false,
                                             zoomID: String? = nil,
                                             @ViewBuilder trailing: () -> Trailing) -> some View {
@@ -1499,7 +1494,7 @@ struct SearchView: View {
                 ArtworkView(url: artworkURL, size: 56)
                     .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
             }
-            featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit)
+            featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit, songID: songID)
             Spacer(minLength: 8)
             trailing()
         }

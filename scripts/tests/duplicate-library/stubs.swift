@@ -87,3 +87,8 @@ final class EmptiedFolderPrompt {
     static let shared = EmptiedFolderPrompt()
     func offer(_ folders: [URL]) {}
 }
+
+@MainActor
+enum SongCopies {
+    static func recordings() -> [[String]] { MediaLibrary.shared.duplicateRecordings() }
+}

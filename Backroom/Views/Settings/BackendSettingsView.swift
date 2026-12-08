@@ -191,6 +191,12 @@ struct BackendSettingsView: View {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
                 settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload. Nothing preloads in Low Data Mode.")
             }
+            #if DEBUG
+            SettingRow {
+                Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
+                settingDescription("When the next song in your queue is explicit and saved on this iPhone, a clean version is made while the current song plays, so it is ready. Songs you switched back to explicit stay explicit.")
+            }
+            #endif
         } header: {
             Text("Mod settings")
         } footer: {

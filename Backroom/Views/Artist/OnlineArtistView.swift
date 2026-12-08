@@ -347,7 +347,7 @@ struct OnlineArtistView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 7) {
                     Text(song.title).foregroundStyle(.white).lineLimit(1)
-                    if song.isExplicit { explicitBadge() }
+                    if song.isExplicit { ExplicitBadge.list(song.id) }
                 }
                 Text(song.displayAlbum)
                     .font(.system(size: 12))
@@ -368,14 +368,6 @@ struct OnlineArtistView: View {
     }
 
     /// 12×12 rounded badge, fill #8E8E8E with knocked-out E.
-    private func explicitBadge() -> some View {
-        Text("E")
-            .font(.system(size: 9.4, weight: .heavy))
-            .foregroundStyle(.black)
-            .frame(width: 12, height: 12)
-            .background(Color(red: 142 / 255, green: 142 / 255, blue: 142 / 255),
-                        in: RoundedRectangle(cornerRadius: 2))
-    }
 
     /// The album in the loaded releases this song belongs to, if any.
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
@@ -496,7 +488,7 @@ struct OnlineArtistView: View {
                     .font(.system(size: titleSize))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                if card.isExplicit { explicitBadge() }
+                if card.isExplicit { ExplicitBadge.list() }
             }
             .frame(width: art, alignment: .leading)
             if let sub = card.subtitle {
@@ -543,7 +535,7 @@ struct OnlineArtistView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                if album.isExplicit { explicitBadge() }
+                if album.isExplicit { ExplicitBadge.list() }
             }
             .frame(width: 155, alignment: .leading)
             if let year = album.year {

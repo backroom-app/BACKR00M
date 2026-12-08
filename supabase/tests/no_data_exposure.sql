@@ -19,12 +19,13 @@ declare
   anon_functions text[] := '{}';
   definer_for_users text[] := array['public.school_chart(date)', 'social_private.are_friends(uuid,uuid)', 'social_private.is_blocked(uuid,uuid)',
                                     'social_private.is_ghost(uuid)', 'social_private.my_school()', 'social_private.takes_messages(uuid)',
-                                    'social_private.takes_requests(uuid)', 'public.my_school()', 'public.set_school(text)', 'social_private.my_school_since()', 'public.my_storage()'];
+                                    'social_private.takes_requests(uuid)', 'public.my_school()', 'public.set_school(text)', 'social_private.my_school_since()', 'public.my_storage()',
+                                    'public.find_clean_maps(text,text,integer)', 'public.submit_clean_map(uuid,text,text,integer,text,jsonb,integer,integer)'];
   server_only text[] := array['public.entitlements', 'public.payments', 'public.expenses', 'public.account_closing', 'public.recaps',
                               'public.school_weeks', 'public.school_tracks', 'public.school_listeners', 'social_private.friend_request_log',
-                              'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices'];
+                              'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes'];
   never_read text[] := array['public.payments', 'public.expenses', 'public.account_closing', 'social_private.friend_request_log',
-                             'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices'];
+                             'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes'];
   profile_card text[] := array['id', 'handle', 'display_name', 'avatar_key', 'profile_song', 'favorites', 'avatar_path'];
   profile_card_baseline text[] := '{}';
   cross_user_readable text[] := array['public.profiles'];
@@ -241,6 +242,8 @@ begin
     values ('guard_' || v, v, 'backroom.lantern.month', 'pro', 'Production', 'guard_' || v, now() + interval '30 days');
   insert into public.apple_notices (notification_uuid, kind) values ('guard_' || v, 'DID_RENEW');
   insert into public.lantern_devices (user_id, device) values (v, repeat('a', 64));
+  insert into public.clean_maps (title_key, length_ms, print, fades, word_count, list_version) values ('guard', 200000, 'p', '[]', 0, 1);
+  insert into public.clean_map_votes (map_id, voter) select id, md5(id::text || v::text) from public.clean_maps where title_key = 'guard';
   insert into public.payments (source, external_id, kind, gross_cents) values ('stripe', 'guard_' || v, 'monthly', 499);
   insert into public.expenses (category, amount_cents) values ('other', 1);
   insert into public.account_closing (user_id) values (w);
