@@ -30,25 +30,107 @@ final class SavedFolder<Value: Codable & Sendable>: Sendable {
         directory.appendingPathComponent(name)
     }
 
+    enum Read: Sendable {
+        case missing
+        case found(Value)
+        case unreadable
+        case unreachable
+    }
+
     func value(_ name: String) -> Value? {
+        if case .found(let value) = read(name) { return value }
+        return nil
+    }
+
+    func read(_ name: String) -> Read {
         let (staged, clearing) = state.withLock { ($0.pending[name]?.change, $0.clearing) }
         switch staged {
-        case .save(let value): return value
-        case .remove: return nil
+        case .save(let value): return .found(value)
+        case .remove: return .missing
         case nil: break
         }
-        if clearing > 0 { return nil }
-        guard let data = try? Data(contentsOf: url(name)) else { return nil }
+        if clearing > 0 { return .missing }
+        let target = url(name)
+        let data: Data
         do {
-            return try format.decode(data)
+            data = try Data(contentsOf: target)
+        } catch {
+            guard FileManager.default.fileExists(atPath: target.path) else { return .missing }
+            SavedFiles.report("saved cannot open \(name)", "\(name) could not be opened: \(error.localizedDescription)")
+            return .unreachable
+        }
+        do {
+            return .found(try format.decode(data))
         } catch {
             SavedFiles.report("saved unreadable \(name)", "\(name) is unreadable: \(error.localizedDescription)")
-            return nil
+            return .unreadable
         }
     }
 
     func load(_ name: String) async -> Value? {
         await Work.background(.userInitiated) { self.value(name) }
+    }
+
+    func loadRead(_ name: String) async -> Read {
+        await Work.background(.userInitiated) { self.read(name) }
+    }
+
+    func revise(_ name: String, _ change: @escaping @Sendable (Value?) -> Value?) {
+        onDiskLane {
+            let current: Value?
+            switch self.read(name) {
+            case .found(let value): current = value
+            case .missing: current = nil
+            case .unreadable:
+                guard self.setAside(name) else { return }
+                current = nil
+            case .unreachable:
+                SavedFiles.report("saved skipped \(name)", "\(name) was not saved: it could not be opened, so saving would replace it")
+                return
+            }
+            self.stage(change(current).map(Change.save) ?? .remove, for: name)
+        }
+    }
+
+    func setAsideIfUnreadable(_ name: String) {
+        onDiskLane {
+            if case .unreadable = self.read(name) { _ = self.setAside(name) }
+        }
+    }
+
+    private func onDiskLane(_ body: @escaping @Sendable () -> Void) {
+        if Work.io.isCurrent { body() } else { Work.io.write(body) }
+    }
+
+    private func setAside(_ name: String) -> Bool {
+        let fm = FileManager.default
+        let aside = fm.unusedURL(for: directory.appendingPathComponent("\(name).unreadable"))
+        do {
+            try fm.moveItem(at: url(name), to: aside)
+            SavedFiles.report("saved set aside \(name)", "\(name) is unreadable and was kept as \(aside.lastPathComponent)")
+            return true
+        } catch {
+            SavedFiles.report("saved not set aside \(name)",
+                              "\(name) is unreadable and could not be kept aside, so it was not saved: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    func names() -> [String] {
+        let (staged, clearing) = state.withLock { state in
+            (state.pending.mapValues { staged -> Bool in
+                if case .save = staged.change { return true }
+                return false
+            }, state.clearing)
+        }
+        var found: Set<String> = []
+        if clearing == 0 {
+            found = Set((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
+        }
+        for (name, saved) in staged {
+            if saved { found.insert(name) } else { found.remove(name) }
+        }
+        return found.sorted()
     }
 
     func exists(_ name: String) -> Bool {
