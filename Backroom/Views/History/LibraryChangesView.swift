@@ -115,12 +115,15 @@ struct LibraryChangesView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if undone {
-                    Text("Undone")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
+                    HStack(spacing: 3) {
+                        Image(icon: "arrow.uturn.backward")
+                        Text(OperationText.undoneNote(change.kind))
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
                 } else if OperationText.counts(change.summary) != nil {
                     HStack(spacing: 4) {
                         if change.summary.added > 0 {
