@@ -162,6 +162,7 @@ struct LibraryChangeDetailView: View {
     @State private var outcome: HistoryStore.Outcome?
     @State private var working = false
     @State private var unreadable = false
+    @State private var historyOf: UUID?
 
     private static let preview = 10
 
@@ -213,6 +214,19 @@ struct LibraryChangeDetailView: View {
         .navigationTitle("Change")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
+        .toolbar {
+            let open = sides.filter(\.exists)
+            if !open.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    TopBarMenu(systemName: "ellipsis", label: "More") {
+                        ForEach(open) { side in
+                            Button("“\(side.name)” History", icon: "clock.arrow.circlepath") { historyOf = side.playlistID }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationDestination(item: $historyOf) { PlaylistHistoryView(playlistID: $0) }
         .overlay {
             if operation == nil, history.isLoaded {
                 ContentUnavailableView("Change Unavailable", icon: "exclamationmark.triangle",
@@ -233,38 +247,36 @@ struct LibraryChangeDetailView: View {
     }
 
     @ViewBuilder private func sideSections(_ side: Side) -> some View {
-        let title = side.oldName.map { "\($0) → \(side.name)" } ?? side.name
-        Section {
-            if side.exists {
-                NavigationLink("Playlist History") {
-                    PlaylistHistoryView(playlistID: side.playlistID)
-                }
-            }
-            songList("Added", side.added, key: "\(side.id)-added")
-            songList("Removed", side.removed, key: "\(side.id)-removed")
-            if side.moved > 0 {
+        songSection("Added to \(side.name)", side.added, key: "\(side.id)-added")
+        songSection("Removed from \(side.name)", side.removed, key: "\(side.id)-removed")
+        if side.moved > 0, side.added.isEmpty, side.removed.isEmpty {
+            Section(side.name) {
                 Text("\(OperationText.songs(side.moved)) moved within the playlist")
                     .foregroundStyle(.secondary)
             }
-        } header: {
-            Text(title)
         }
     }
 
-    @ViewBuilder private func songList(_ label: String, _ ids: [String], key: String) -> some View {
+    @ViewBuilder private func songSection(_ title: String, _ ids: [String], key: String) -> some View {
         if !ids.isEmpty {
             let open = expanded.contains(key)
-            Text("\(label): \(OperationText.songs(ids.count))")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            ForEach(Array((open ? ids : Array(ids.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
-                HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: items[id] != nil)
-            }
-            if ids.count > Self.preview {
-                ShowAllButton(count: ids.count, expanded: Binding(
-                    get: { open },
-                    set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } }))
-                .frame(maxWidth: .infinity)
+            Section {
+                ForEach(Array((open ? ids : Array(ids.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
+                    HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: items[id] != nil)
+                }
+            } header: {
+                HStack {
+                    Text(title)
+                    Spacer(minLength: 8)
+                    Text(OperationText.songs(ids.count))
+                }
+            } footer: {
+                if ids.count > Self.preview {
+                    ShowAllButton(count: ids.count, expanded: Binding(
+                        get: { open },
+                        set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } }))
+                    .frame(maxWidth: .infinity)
+                }
             }
         }
     }
