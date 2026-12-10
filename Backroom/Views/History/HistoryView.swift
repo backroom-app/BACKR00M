@@ -123,6 +123,14 @@ struct HistorySessionsView: View {
         case graph = "Graph"
 
         var id: String { rawValue }
+
+        var icon: String {
+            switch self {
+            case .list: "list.bullet"
+            case .calendar: "calendar"
+            case .graph: "chart.bar"
+            }
+        }
     }
 
     enum Order: String, CaseIterable, Identifiable {
@@ -175,10 +183,6 @@ struct HistorySessionsView: View {
     var body: some View {
         List {
             Section {
-                Picker("View", selection: $mode) {
-                    ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
                 filters
             }
             .listRowBackground(Color.clear)
@@ -225,6 +229,19 @@ struct HistorySessionsView: View {
 
     @ViewBuilder private var filters: some View {
         HStack(spacing: 10) {
+            Menu {
+                Picker("View", selection: $mode) {
+                    ForEach(Mode.allCases) { Label($0.rawValue, icon: $0.icon).tag($0) }
+                }
+            } label: {
+                Image(icon: mode.icon)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(Color(uiColor: .tertiarySystemFill)))
+                    .contentShape(Circle())
+            }
+            .accessibilityLabel("View: \(mode.rawValue)")
             Menu {
                 Picker("Artist", selection: $artist) {
                     Text("All Artists").tag(String?.none)
