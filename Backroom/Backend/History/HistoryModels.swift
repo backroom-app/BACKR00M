@@ -69,6 +69,7 @@ struct RevisionHeader: Codable, Identifiable, Equatable, Sendable {
     let depth: Int
     let contentHash: String
     let sequenceHash: String
+    var parentChunk: String?
 
     var isDeleted: Bool { name == nil }
 }
@@ -113,6 +114,25 @@ struct LibraryIndex: Codable, Equatable, Sendable {
     var operations: [LibraryOperation] = []
     var revisions: [RevisionHeader] = []
     var snapshots: [NamedSnapshot] = []
+}
+
+struct UndoLink: Codable, Equatable, Sendable {
+    let operation: UUID
+    let undo: UUID
+    let at: Date
+}
+
+struct LibraryHeads: Codable, Equatable, Sendable {
+    var schema = HistorySchema.version
+    var heads: [RevisionHeader] = []
+    var lastLive: [RevisionHeader] = []
+    var snapshots: [NamedSnapshot] = []
+    var undone: [UndoLink] = []
+}
+
+struct LibraryMonth: Equatable, Sendable {
+    var operations: [String: LibraryOperation] = [:]
+    var versions: [String: RevisionHeader] = [:]
 }
 
 struct PlaylistChangeInput: Sendable {
