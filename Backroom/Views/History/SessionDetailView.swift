@@ -42,6 +42,7 @@ struct SessionDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(header.map { SessionCalendar.title($0) } ?? "Session")
