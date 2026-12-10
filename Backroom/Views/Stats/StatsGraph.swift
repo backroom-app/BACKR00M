@@ -285,7 +285,7 @@ struct StatsGraphView: View {
         if row.round {
             ArtistPhotoView(name: row.name, size: Self.cardCoverSize, fallback: row.artworkURL)
         } else {
-            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize, cornerRadius: Design.Stats.graphCoverCorner)
+            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize)
         }
     }
 }

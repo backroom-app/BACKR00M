@@ -97,10 +97,10 @@ struct PinHistoryView: View {
     private func art(_ pin: LibraryPin) -> some View {
         switch pin.kind {
         case .album:
-            ArtworkView(url: album(pin)?.artworkURL, size: 44, cornerRadius: Design.Corner.small)
+            ArtworkView(url: album(pin)?.artworkURL, size: 44)
         case .playlist:
             MosaicArtworkView(items: state.playlistSongs(pin.key), size: 44)
-                .clipShape(RoundedRectangle(cornerRadius: Design.Corner.small))
+                .clipShape(RoundedRectangle(cornerRadius: ArtworkView.corner(44)))
         case .artist:
             ArtistPhotoView(name: pin.key, size: 44)
         }
