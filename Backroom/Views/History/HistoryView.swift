@@ -63,59 +63,6 @@ struct HistoryView: View {
     }
 }
 
-enum SessionArtists {
-    static let lateRecord: TimeInterval = 300
-
-    static func window(_ header: SessionHeader) -> ClosedRange<Date> {
-        header.startedAt...header.endedAt.addingTimeInterval(lateRecord)
-    }
-
-    static func seconds(of artist: String, in headers: [SessionHeader], entries: [PlayHistoryEntry]) -> [UUID: TimeInterval] {
-        let wanted = artist.lowercased()
-        let sorted = entries.filter { $0.item.libraryArtist.lowercased() == wanted }.sorted { $0.playedAt < $1.playedAt }
-        var result: [UUID: TimeInterval] = [:]
-        for header in headers {
-            let range = window(header)
-            var low = 0
-            var high = sorted.count
-            while low < high {
-                let mid = (low + high) / 2
-                if sorted[mid].playedAt < range.lowerBound { low = mid + 1 } else { high = mid }
-            }
-            var total: TimeInterval = 0
-            while low < sorted.count, sorted[low].playedAt <= range.upperBound {
-                total += sorted[low].heardSeconds
-                low += 1
-            }
-            if total > 0 { result[header.id] = total }
-        }
-        return result
-    }
-
-    static func artists(in header: SessionHeader, entries: [PlayHistoryEntry]) -> [(name: String, seconds: TimeInterval)] {
-        let range = window(header)
-        var totals: [String: (name: String, seconds: TimeInterval)] = [:]
-        for entry in entries where range.contains(entry.playedAt) {
-            let name = entry.item.libraryArtist
-            guard !name.isEmpty else { continue }
-            let key = name.lowercased()
-            totals[key] = (totals[key]?.name ?? name, (totals[key]?.seconds ?? 0) + entry.heardSeconds)
-        }
-        return totals.values.sorted { $0.seconds > $1.seconds }
-    }
-
-    static func names(_ entries: [PlayHistoryEntry]) -> [String] {
-        var counts: [String: (name: String, plays: Int)] = [:]
-        for entry in entries {
-            let name = entry.item.libraryArtist
-            guard !name.isEmpty else { continue }
-            let key = name.lowercased()
-            counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1)
-        }
-        return counts.values.sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }.map(\.name)
-    }
-}
-
 struct HistorySessionsView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case list = "List"
@@ -133,25 +80,18 @@ struct HistorySessionsView: View {
         }
     }
 
-    enum Order: String, CaseIterable, Identifiable {
-        case newest = "Most Recent"
-        case oldest = "Oldest"
-        case listening = "Most Listening"
-
-        var id: String { rawValue }
-    }
-
     private let history = HistoryStore.shared
     @ObservedObject private var plays = PlayHistoryStore.shared
     @State private var mode = Mode.list
-    @State private var order = Order.newest
+    @State private var order = SessionListing.Order.newest
     @State private var artist: String?
     @State private var artistNames: [String] = []
     @State private var artistSeconds: [UUID: TimeInterval] = [:]
     @State private var artworks: [String: MediaItem] = [:]
     @State private var month = Calendar.current.startOfDay(for: Date())
     @State private var day: Date?
-    @State private var visibleDays: Set<Date> = []
+    @State private var topDay: Date?
+    @State private var rows = SeenRows()
     @State private var jumpTo: Date?
     @State private var graphWindow = PlayHistoryStore.StatsWindow.months1
     @State private var graphDays: [StatsDay] = []
@@ -176,39 +116,45 @@ struct HistorySessionsView: View {
                            seconds: artistSeconds)
     }
 
+    private static let seenShare = 0.5
+
     var body: some View {
-        ScrollViewReader { proxy in
-            List {
-                if mode == .list {
-                    Section {
-                        filters
+        VStack(spacing: 0) {
+            if mode != .list { pinnedHeader }
+            ScrollViewReader { proxy in
+                List {
+                    if mode == .list {
+                        Section {
+                            SessionFilters(artist: $artist, order: $order, mode: $mode, artistNames: artistNames)
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    switch mode {
+                    case .list: listMode
+                    case .calendar, .graph: dayList
+                    }
                 }
-                switch mode {
-                case .list: listMode
-                case .calendar, .graph: dayList
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .onChange(of: jumpTo) { _, target in
+                    guard let target else { return }
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    jumpTo = nil
+                }
+                .onChange(of: topDay) { _, top in
+                    guard mode != .list, let top else { return }
+                    day = top
+                    month = top
+                    graphPick = graphDays.first { $0.start <= top && top <= $0.end } ?? graphPick
+                }
+                .onChange(of: mode) {
+                    rows = SeenRows()
+                    topDay = nil
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if mode != .list { pinnedHeader }
-            }
-            .onChange(of: jumpTo) { _, target in
-                guard let target else { return }
-                withAnimation { proxy.scrollTo(target, anchor: .top) }
-                jumpTo = nil
-            }
-            .onChange(of: visibleDays) { _, days in
-                guard mode != .list, let top = days.max() else { return }
-                day = top
-                month = top
-                graphPick = graphDays.first { $0.start <= top && top <= $0.end } ?? graphPick
-            }
+            .overlay { emptyState }
         }
-        .overlay { emptyState }
         .task(id: history.revision) { await loadArtwork() }
         .task(id: listingKey) {
             let key = listingKey
@@ -216,6 +162,8 @@ struct HistorySessionsView: View {
             let built = await Work.background(.userInitiated) { SessionListing(headers, key: key) }
             guard !Task.isCancelled else { return }
             listing = built
+            rows.keep(Set(built.sessions.map(\.id)))
+            updateTopDay()
         }
         .task(id: plays.statsRevision) {
             await plays.loaded()
@@ -247,37 +195,6 @@ struct HistorySessionsView: View {
         let plays: Int
     }
 
-    @ViewBuilder private var filters: some View {
-        HStack(spacing: 8) {
-            Menu {
-                Picker("Artist", selection: $artist) {
-                    Text("All Artists").tag(String?.none)
-                    ForEach(artistNames.prefix(60), id: \.self) { Text($0).tag(String?.some($0)) }
-                }
-            } label: {
-                FilterPill(text: artist ?? "All Artists", fills: true)
-            }
-            Menu {
-                Picker("Order", selection: $order) {
-                    ForEach(Order.allCases) { Text(orderTitle($0)).tag($0) }
-                }
-            } label: {
-                FilterPill(text: orderTitle(order), fills: true)
-            }
-            Menu {
-                Picker("View", selection: $mode) {
-                    ForEach(Mode.allCases) { Label($0.rawValue, icon: $0.icon).tag($0) }
-                }
-            } label: {
-                FilterPill(text: mode.rawValue, fills: true)
-            }
-        }
-    }
-
-    private func orderTitle(_ order: Order) -> String {
-        order == .listening && artist != nil ? "Most \(artist ?? "") Listening" : order.rawValue
-    }
-
     @ViewBuilder private var listMode: some View {
         if order == .newest {
             ForEach(days, id: \.day) { group in
@@ -293,32 +210,36 @@ struct HistorySessionsView: View {
     }
 
     private var pinnedHeader: some View {
-        VStack(spacing: 8) {
-            filters
-            if mode == .calendar {
-                HistoryMonthView(month: $month, active: listing?.activeDays ?? [],
-                                 selected: Binding(get: { day }, set: { pick($0) }))
-            } else {
-                HistoryActivityGraph(days: graphDays, window: $graphWindow,
-                                     picked: Binding(get: { graphPick }, set: { pickBar($0) }))
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-        .background(Color.black)
+        SessionsPinnedHeader(
+            shown: SessionsHeaderShown(mode: mode, artist: artist, order: order, artistNames: artistNames,
+                                       month: month, activeDays: listing?.activeDays ?? [], day: day,
+                                       graphDays: graphDays, window: graphWindow, picked: graphPick),
+            actions: SessionsPinnedHeader.Actions(artist: { artist = $0 }, order: { order = $0 }, mode: { mode = $0 },
+                                                  month: { month = $0 }, day: { pick($0) },
+                                                  window: { graphWindow = $0 }, bar: { pickBar($0) }))
+        .equatable()
     }
 
     @ViewBuilder private var dayList: some View {
         ForEach(days, id: \.day) { group in
             Section {
-                ForEach(group.sessions) { row($0) }
+                ForEach(group.sessions) { header in
+                    row(header)
+                        .onScrollVisibilityChange(threshold: Self.seenShare) { visible in
+                            rows.mark(header.id, day: group.day, visible: visible)
+                            updateTopDay()
+                        }
+                }
             } header: {
                 Text(HistoryText.day(group.day))
-                    .onAppear { visibleDays.insert(group.day) }
-                    .onDisappear { visibleDays.remove(group.day) }
             }
             .id(group.day)
         }
+    }
+
+    private func updateTopDay() {
+        let top = rows.top(in: days.map(\.day))
+        if top != topDay { topDay = top }
     }
 
     private func pick(_ picked: Date?) {
@@ -394,225 +315,20 @@ struct HistorySessionsView: View {
     }
 }
 
-private struct FilterPill: View {
-    let text: String
-    var icon: String?
-    var fills = false
+@MainActor
+private final class SeenRows {
+    private var days: [UUID: Date] = [:]
 
-    var body: some View {
-        HStack(spacing: 4) {
-            if let icon {
-                Image(icon: icon)
-                    .font(.caption2.weight(.semibold))
-            }
-            Text(text)
-                .font(.footnote.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-            Image(icon: "chevron.down")
-                .font(.caption2.weight(.semibold))
-        }
-        .foregroundStyle(.white)
-        .padding(.horizontal, fills ? 10 : 12)
-        .frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
-        .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
-    }
-}
-
-struct HistoryMonthView: View {
-    @Binding var month: Date
-    let active: Set<Date>
-    @Binding var selected: Date?
-    private let calendar = Calendar.current
-
-    private var monthStart: Date {
-        calendar.date(from: calendar.dateComponents([.year, .month], from: month)) ?? month
+    func mark(_ id: UUID, day: Date, visible: Bool) {
+        days[id] = visible ? day : nil
     }
 
-    private var cells: [Date?] {
-        guard let range = calendar.range(of: .day, in: .month, for: monthStart) else { return [] }
-        let weekday = calendar.component(.weekday, from: monthStart)
-        let lead = (weekday - calendar.firstWeekday + 7) % 7
-        let days = range.compactMap { calendar.date(byAdding: .day, value: $0 - 1, to: monthStart) }
-        return Array(repeating: nil, count: lead) + days.map { Optional($0) }
+    func keep(_ ids: Set<UUID>) {
+        days = days.filter { ids.contains($0.key) }
     }
 
-    var body: some View {
-        VStack(spacing: 10) {
-            HStack {
-                Text(monthStart.formatted(.dateTime.month(.wide).year()))
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                Spacer()
-                stepButton("chevron.left", label: "Previous Month", by: -1)
-                stepButton("chevron.right", label: "Next Month", by: 1)
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
-                ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, date in
-                    if let date {
-                        dayCell(date)
-                    } else {
-                        Color.clear.frame(height: 36)
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 6)
-    }
-
-    private var weekdaySymbols: [String] {
-        let symbols = calendar.veryShortStandaloneWeekdaySymbols
-        let first = calendar.firstWeekday - 1
-        return Array(symbols[first...] + symbols[..<first])
-    }
-
-    private func stepButton(_ icon: String, label: String, by step: Int) -> some View {
-        Button {
-            month = calendar.date(byAdding: .month, value: step, to: monthStart) ?? month
-        } label: {
-            Image(icon: icon)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .glassEffect(.regular.interactive(), in: .circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-
-    private func dayCell(_ date: Date) -> some View {
-        let day = calendar.startOfDay(for: date)
-        let listened = active.contains(day)
-        let isSelected = selected == day
-        return Button {
-            selected = day
-        } label: {
-            VStack(spacing: 2) {
-                Text("\(calendar.component(.day, from: date))")
-                    .font(.callout.weight(listened ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? Color.black : listened ? Color.white : Color.secondary)
-                    .frame(width: 32, height: 28)
-                    .background { if isSelected { Circle().fill(.white) } }
-                Circle()
-                    .fill(listened ? Color.white : Color.clear)
-                    .frame(width: 4, height: 4)
-            }
-            .frame(height: 36)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + (listened ? ", listened" : ""))
-    }
-}
-
-struct HistoryActivityGraph: View {
-    let days: [StatsDay]
-    @Binding var window: PlayHistoryStore.StatsWindow
-    @Binding var picked: StatsDay?
-
-    private var maxSeconds: Double { max(days.map(\.seconds).max() ?? 0, 1) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(picked.map { HistoryText.duration($0.seconds) + " listened" } ?? "Tap a bar to jump to it")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Menu {
-                    Picker("Period", selection: $window) {
-                        ForEach(PlayHistoryStore.StatsWindow.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                } label: {
-                    FilterPill(text: window.shortLabel, icon: "calendar")
-                }
-            }
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(days) { day in
-                    Button {
-                        picked = day
-                    } label: {
-                        VStack(spacing: 0) {
-                            Spacer(minLength: 0)
-                            UnevenRoundedRectangle(topLeadingRadius: 2, topTrailingRadius: 2)
-                                .fill(picked?.id == day.id ? Color.white : Color(uiColor: .systemGray4))
-                                .frame(height: max(3, 110 * CGFloat(day.seconds / maxSeconds)))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(HistoryText.day(day.start)), \(HistoryText.duration(day.seconds))")
-                }
-            }
-            .frame(height: 110)
-            if let first = days.first, let last = days.last {
-                HStack {
-                    Text(first.start.formatted(Date.FormatStyle().month(.abbreviated).day()))
-                    Spacer()
-                    Text(last.end.formatted(Date.FormatStyle().month(.abbreviated).day()))
-                }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 6)
-    }
-}
-
-struct SessionListing: Sendable {
-    struct Key: Equatable, Sendable {
-        let revision: Int
-        let current: SessionHeader?
-        let order: HistorySessionsView.Order
-        let artist: String?
-        let seconds: [UUID: TimeInterval]
-    }
-
-    struct Day: Sendable {
-        let day: Date
-        let sessions: [SessionHeader]
-    }
-
-    let key: Key
-    let sessions: [SessionHeader]
-    let days: [Day]
-    let activeDays: Set<Date>
-    let continued: [UUID: String]
-    let currentID: UUID?
-
-    init(_ headers: [SessionHeader], key: Key) {
-        self.key = key
-        currentID = key.current?.id
-        var list = headers
-        if key.artist != nil { list = list.filter { key.seconds[$0.id] != nil } }
-        switch key.order {
-        case .newest:
-            list.sort { $0.startedAt > $1.startedAt }
-        case .oldest:
-            list.sort { $0.startedAt < $1.startedAt }
-        case .listening:
-            list.sort {
-                let a = key.artist == nil ? $0.heard : key.seconds[$0.id] ?? 0
-                let b = key.artist == nil ? $1.heard : key.seconds[$1.id] ?? 0
-                return a != b ? a > b : $0.startedAt > $1.startedAt
-            }
-        }
-        sessions = list
-        days = SessionCalendar.byDay(list).map { Day(day: $0.day, sessions: $0.sessions) }
-        activeDays = SessionCalendar.activeDays(key.artist == nil ? headers : list)
-        let byID = Dictionary(headers.map { ($0.id, $0) }) { first, _ in first }
-        var continued: [UUID: String] = [:]
-        for header in list {
-            if let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }) {
-                continued[header.id] = line
-            }
-        }
-        self.continued = continued
+    func top(in order: [Date]) -> Date? {
+        let shown = Set(days.values)
+        return order.first(where: shown.contains)
     }
 }

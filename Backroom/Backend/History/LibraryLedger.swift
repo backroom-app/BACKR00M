@@ -15,80 +15,155 @@ struct LibraryLedger: Sendable {
         case unreadable
     }
 
-    private(set) var index: LibraryIndex
-    private var headerAt: [UUID: Int] = [:]
-    private var heads: [UUID: UUID] = [:]
-    private var playlistRevisions: [UUID: [Int]] = [:]
-    private var operationAt: [UUID: Int] = [:]
-    private var undoneBy: [UUID: UUID] = [:]
-
-    init(index: LibraryIndex = LibraryIndex()) {
-        self.index = index
-        reindex()
+    enum Walk: Equatable, Sendable {
+        case complete([RevisionHeader])
+        case needs(String)
+        case broken
     }
 
-    private mutating func reindex() {
-        headerAt = [:]
-        heads = [:]
-        playlistRevisions = [:]
-        operationAt = [:]
-        undoneBy = [:]
-        for (at, header) in index.revisions.enumerated() {
-            headerAt[header.id] = at
-            heads[header.playlistID] = header.id
-            playlistRevisions[header.playlistID, default: []].append(at)
+    struct Forgotten: Sendable {
+        var revisions: [RevisionHeader] = []
+        var operations: [String: [UUID]] = [:]
+    }
+
+    private struct Entry: Sendable {
+        let operation: LibraryOperation
+        let month: String
+    }
+
+    private var headers: [UUID: RevisionHeader] = [:]
+    private var entries: [UUID: Entry] = [:]
+    private var timeline: [UUID] = []
+    private var heads: [UUID: RevisionHeader] = [:]
+    private var lastLiveHeads: [UUID: RevisionHeader] = [:]
+    private var undone: [UUID: UndoLink] = [:]
+    private var snapshots: [NamedSnapshot] = []
+    private(set) var months: Set<String> = []
+
+    init(heads saved: LibraryHeads = LibraryHeads()) {
+        for header in saved.heads + saved.lastLive { headers[header.id] = header }
+        for header in saved.heads { heads[header.playlistID] = header }
+        for header in saved.lastLive where heads[header.playlistID]?.isDeleted == true {
+            lastLiveHeads[header.playlistID] = header
         }
-        for (at, operation) in index.operations.enumerated() {
-            operationAt[operation.id] = at
-            if let target = operation.undoes { undoneBy[target] = operation.id }
-        }
+        for link in saved.undone { undone[link.operation] = link }
+        snapshots = saved.snapshots
+    }
+
+    var saved: LibraryHeads {
+        LibraryHeads(heads: heads.values.sorted(by: Self.byPlaylist),
+                     lastLive: lastLiveHeads.values.sorted(by: Self.byPlaylist),
+                     snapshots: snapshots,
+                     undone: undone.values.sorted { $0.operation.uuidString < $1.operation.uuidString })
+    }
+
+    private static func byPlaylist(_ first: RevisionHeader, _ second: RevisionHeader) -> Bool {
+        first.playlistID.uuidString < second.playlistID.uuidString
+    }
+
+    private static func later(_ first: RevisionHeader, than second: RevisionHeader) -> Bool {
+        (first.at, first.id.uuidString) > (second.at, second.id.uuidString)
     }
 
     func header(_ id: UUID) -> RevisionHeader? {
-        headerAt[id].map { index.revisions[$0] }
+        headers[id]
     }
 
     func operation(_ id: UUID) -> LibraryOperation? {
-        operationAt[id].map { index.operations[$0] }
+        entries[id]?.operation
+    }
+
+    func month(of operationID: UUID) -> String? {
+        entries[operationID]?.month
     }
 
     func head(of playlistID: UUID) -> RevisionHeader? {
-        heads[playlistID].flatMap(header)
+        heads[playlistID]
+    }
+
+    func lastLive(of playlistID: UUID) -> RevisionHeader? {
+        lastLiveHeads[playlistID]
+    }
+
+    func hasLoaded(_ month: String) -> Bool {
+        months.contains(month)
     }
 
     func revisions(of playlistID: UUID) -> [RevisionHeader] {
-        (playlistRevisions[playlistID] ?? []).reversed().map { index.revisions[$0] }
+        var list: [RevisionHeader] = []
+        var seen: Set<UUID> = []
+        var current = heads[playlistID]
+        while let step = current, seen.insert(step.id).inserted {
+            list.append(step)
+            current = step.parent.flatMap { headers[$0] }
+        }
+        return list
     }
 
     func snapshots(of playlistID: UUID) -> [NamedSnapshot] {
-        index.snapshots.filter { $0.playlistID == playlistID }.sorted { $0.at > $1.at }
+        snapshots.filter { $0.playlistID == playlistID }.sorted { $0.at > $1.at }
     }
 
     var changes: [LibraryOperation] {
-        index.operations.filter { $0.kind != .baseline }.reversed()
+        changes(since: nil)
+    }
+
+    func changes(since month: String?) -> [LibraryOperation] {
+        timeline.reversed().compactMap { id in
+            guard let entry = entries[id], entry.operation.kind != .baseline else { return nil }
+            if let month, entry.month < month { return nil }
+            return entry.operation
+        }
     }
 
     var deletedPlaylists: [RevisionHeader] {
-        heads.values.compactMap(header).filter(\.isDeleted).sorted { $0.at > $1.at }
+        heads.values.filter(\.isDeleted).sorted { Self.later($0, than: $1) }
+    }
+
+    func undoLink(_ operationID: UUID) -> UndoLink? {
+        undone[operationID]
     }
 
     func undoneBy(_ operationID: UUID) -> UUID? {
-        undoneBy[operationID]
+        undone[operationID]?.undo
     }
 
     func contains(_ operationID: UUID) -> Bool {
-        operationAt[operationID] != nil
+        entries[operationID] != nil
     }
 
     func chain(of id: UUID) -> [RevisionHeader]? {
-        var chain: [RevisionHeader] = []
-        var current = header(id)
-        while let step = current {
-            chain.append(step)
-            if step.depth == 0 { return chain }
-            current = step.parent.flatMap(header)
-        }
+        if case .complete(let chain) = walkToBase(id) { return chain }
         return nil
+    }
+
+    func walkToBase(_ id: UUID) -> Walk {
+        walk(from: headers[id]) { $0.depth == 0 }
+    }
+
+    func walkToFirst(of playlistID: UUID) -> Walk {
+        guard let head = heads[playlistID] else { return .complete([]) }
+        return walk(from: head) { $0.parent == nil }
+    }
+
+    private func walk(from start: RevisionHeader?, until done: (RevisionHeader) -> Bool) -> Walk {
+        var chain: [RevisionHeader] = []
+        var seen: Set<UUID> = []
+        var current = start
+        while let step = current {
+            guard seen.insert(step.id).inserted else { return .broken }
+            chain.append(step)
+            if done(step) { return .complete(chain) }
+            guard let parent = step.parent else { return .broken }
+            if let next = headers[parent] {
+                current = next
+            } else if let month = step.parentChunk, !months.contains(month) {
+                return .needs(month)
+            } else {
+                return .broken
+            }
+        }
+        return .broken
     }
 
     func rebuild(_ id: UUID, items: (UUID) -> RevisionItems?) -> Rebuilt {
@@ -119,36 +194,92 @@ struct LibraryLedger: Sendable {
                          restoredFrom: UUID? = nil,
                          label: String? = nil) -> Recorded? {
         guard !contains(id) else { return nil }
-        var headers: [RevisionHeader] = []
+        var recorded: [RevisionHeader] = []
         var items: [UUID: RevisionItems] = [:]
         var kept: [PlaylistChangeInput] = []
         for change in changes {
-            let parent = head(of: change.playlistID)
+            let parent = heads[change.playlistID]
             let sequence = HistoryHash.sequence(change.after?.items ?? [])
             if Self.matches(parent, change.after, sequence: sequence) { continue }
             if parent == nil, change.after == nil { continue }
             let (header, payload) = Self.revision(for: change, parent: parent, operation: id, at: date, chunk: chunk,
                                                   sequence: sequence)
-            headers.append(header)
+            recorded.append(header)
             items[header.id] = payload
             kept.append(change)
-            heads[change.playlistID] = header.id
-            headerAt[header.id] = index.revisions.count
-            playlistRevisions[change.playlistID, default: []].append(index.revisions.count)
-            index.revisions.append(header)
+            advance(header)
         }
-        guard !headers.isEmpty else { return nil }
-        let undone = undoes.flatMap(operation)
+        guard !recorded.isEmpty else { return nil }
+        let undone = undoes.flatMap { entries[$0]?.operation }
         let operation = LibraryOperation(id: id, kind: kind, at: date,
-                                         revisions: headers.map(\.id),
+                                         revisions: recorded.map(\.id),
                                          playlists: kept.map(\.playlistID),
                                          summary: Self.summary(kind, kept, label: label),
                                          undoes: undoes, undoneKind: undone?.kind,
                                          restoredFrom: restoredFrom)
-        operationAt[id] = index.operations.count
-        index.operations.append(operation)
-        if let undoes { undoneBy[undoes] = id }
-        return Recorded(operation: operation, headers: headers, items: items)
+        insert([operation], month: chunk)
+        return Recorded(operation: operation, headers: recorded, items: items)
+    }
+
+    @discardableResult
+    mutating func absorb(_ month: String, operations: [LibraryOperation], versions: [RevisionHeader]) -> Bool {
+        guard months.insert(month).inserted else { return false }
+        for header in versions where headers[header.id] == nil {
+            headers[header.id] = header
+        }
+        insert(operations, month: month)
+        return catchUp(versions)
+    }
+
+    private mutating func advance(_ header: RevisionHeader) {
+        headers[header.id] = header
+        let previous = heads[header.playlistID]
+        heads[header.playlistID] = header
+        if !header.isDeleted {
+            lastLiveHeads[header.playlistID] = nil
+        } else if let previous, !previous.isDeleted {
+            lastLiveHeads[header.playlistID] = previous
+        }
+    }
+
+    private mutating func insert(_ operations: [LibraryOperation], month: String) {
+        let start = timeline.count
+        for operation in operations where entries[operation.id] == nil {
+            entries[operation.id] = Entry(operation: operation, month: month)
+            timeline.append(operation.id)
+            if let target = operation.undoes, undone[target] == nil {
+                undone[target] = UndoLink(operation: target, undo: operation.id, at: operation.at)
+            }
+        }
+        let added = timeline.count - start
+        guard added > 0, timeline.count > 1 else { return }
+        let entries = entries
+        func earlier(_ first: UUID, _ second: UUID) -> Bool {
+            guard let one = entries[first]?.operation, let two = entries[second]?.operation else { return false }
+            return (one.at, one.id.uuidString) < (two.at, two.id.uuidString)
+        }
+        if added == 1, start > 0, !earlier(timeline[start], timeline[start - 1]) { return }
+        timeline.sort(by: earlier)
+    }
+
+    private mutating func catchUp(_ versions: [RevisionHeader]) -> Bool {
+        var children: [UUID: RevisionHeader] = [:]
+        for header in versions {
+            guard let parent = header.parent else { continue }
+            if let other = children[parent], Self.later(other, than: header) { continue }
+            children[parent] = header
+        }
+        guard !children.isEmpty else { return false }
+        var moved = false
+        for playlistID in Array(heads.keys) {
+            var seen: Set<UUID> = []
+            while let head = heads[playlistID], seen.insert(head.id).inserted,
+                  let next = children[head.id], next.playlistID == playlistID {
+                advance(next)
+                moved = true
+            }
+        }
+        return moved
     }
 
     private static func revision(for change: PlaylistChangeInput, parent: RevisionHeader?,
@@ -169,7 +300,7 @@ struct LibraryLedger: Sendable {
                                     operation: operation, at: date, chunk: chunk, count: list.count,
                                     name: change.after?.name, depth: depth,
                                     contentHash: HistoryHash.content(list),
-                                    sequenceHash: sequence)
+                                    sequenceHash: sequence, parentChunk: parent?.chunk)
         return (header, payload)
     }
 
@@ -180,43 +311,96 @@ struct LibraryLedger: Sendable {
             summary.otherPlaylist = name(changes[0])
         }
         for change in changes {
-            let before = change.before?.items ?? []
-            let after = change.after?.items ?? []
-            let beforeSet = Set(before)
-            let afterSet = Set(after)
+            let diff = PlaylistDiff(kind, before: change.before, after: change.after)
             if kind != .move || change.playlistID == changes.last?.playlistID {
-                summary.added += after.filter { !beforeSet.contains($0) }.count
+                summary.added += diff.added.count
             }
             if kind != .move {
-                summary.removed += before.filter { !afterSet.contains($0) }.count
+                summary.removed += diff.removed.count
             }
-            summary.moved += PlaylistMerge.movedCount(from: before, to: after)
+            summary.moved += diff.moved
             if let old = change.before?.name, let new = change.after?.name, old != new { summary.oldName = old }
         }
         return summary
     }
 
     mutating func addSnapshot(_ snapshot: NamedSnapshot) {
-        guard header(snapshot.revision) != nil else { return }
-        index.snapshots.removeAll { $0.id == snapshot.id }
-        index.snapshots.append(snapshot)
+        guard headers[snapshot.revision] != nil else { return }
+        snapshots.removeAll { $0.id == snapshot.id }
+        snapshots.append(snapshot)
     }
 
     mutating func renameSnapshot(_ id: UUID, to name: String) {
-        guard let at = index.snapshots.firstIndex(where: { $0.id == id }) else { return }
-        index.snapshots[at].name = name
+        guard let at = snapshots.firstIndex(where: { $0.id == id }) else { return }
+        snapshots[at].name = name
     }
 
     mutating func removeSnapshot(_ id: UUID) {
-        index.snapshots.removeAll { $0.id == id }
+        snapshots.removeAll { $0.id == id }
     }
 
-    mutating func forget(playlist playlistID: UUID) -> [RevisionHeader] {
-        let gone = index.revisions.filter { $0.playlistID == playlistID }
-        index.revisions.removeAll { $0.playlistID == playlistID }
-        index.snapshots.removeAll { $0.playlistID == playlistID }
-        index.operations.removeAll { $0.playlists.contains(playlistID) }
-        reindex()
+    mutating func forget(playlist playlistID: UUID) -> Forgotten {
+        var gone = Forgotten()
+        gone.revisions = headers.values.filter { $0.playlistID == playlistID }
+        for header in gone.revisions { headers[header.id] = nil }
+        heads[playlistID] = nil
+        lastLiveHeads[playlistID] = nil
+        snapshots.removeAll { $0.playlistID == playlistID }
+        var removed: Set<UUID> = []
+        for (id, entry) in entries where entry.operation.playlists.contains(playlistID) {
+            removed.insert(id)
+            gone.operations[entry.month, default: []].append(id)
+        }
+        for id in removed { entries[id] = nil }
+        timeline.removeAll { removed.contains($0) }
+        for (target, link) in undone where removed.contains(link.undo) {
+            undone[target] = nil
+        }
         return gone
+    }
+
+    static func split(_ old: LibraryIndex,
+                      month: (Date) -> String = { SessionCalendar.chunk(for: $0) }) -> (heads: LibraryHeads, months: [String: LibraryMonth]) {
+        var ledger = LibraryLedger()
+        var months: [String: LibraryMonth] = [:]
+        let chunks = Dictionary(old.revisions.map { ($0.id, $0.chunk) }, uniquingKeysWith: { _, last in last })
+        for var header in old.revisions {
+            header.parentChunk = header.parent.flatMap { chunks[$0] }
+            ledger.advance(header)
+            months[header.chunk, default: LibraryMonth()].versions[header.id.uuidString] = header
+        }
+        for operation in old.operations {
+            let home = operation.revisions.lazy.compactMap { chunks[$0] }.first ?? month(operation.at)
+            months[home, default: LibraryMonth()].operations[operation.id.uuidString] = operation
+        }
+        for (home, contents) in months {
+            ledger.insert(Array(contents.operations.values), month: home)
+        }
+        for snapshot in old.snapshots { ledger.addSnapshot(snapshot) }
+        return (ledger.saved, months)
+    }
+
+    static func recovered(_ months: [String: LibraryMonth]) -> LibraryLedger {
+        var ledger = LibraryLedger()
+        for (key, contents) in months {
+            ledger.absorb(key, operations: Array(contents.operations.values), versions: Array(contents.versions.values))
+        }
+        let parents = Set(ledger.headers.values.compactMap(\.parent))
+        var tips: [UUID: RevisionHeader] = [:]
+        for header in ledger.headers.values where !parents.contains(header.id) {
+            if let other = tips[header.playlistID], later(other, than: header) { continue }
+            tips[header.playlistID] = header
+        }
+        for tip in tips.values {
+            var chain: [RevisionHeader] = []
+            var seen: Set<UUID> = []
+            var current: RevisionHeader? = tip
+            while let step = current, seen.insert(step.id).inserted {
+                chain.append(step)
+                current = step.parent.flatMap { ledger.headers[$0] }
+            }
+            for step in chain.reversed() { ledger.advance(step) }
+        }
+        return ledger
     }
 }
