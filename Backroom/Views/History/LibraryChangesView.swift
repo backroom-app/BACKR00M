@@ -108,11 +108,17 @@ struct LibraryChangesView: View {
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
-                } else if let counts = OperationText.counts(change.summary) {
-                    Text(counts)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .monospacedDigit()
+                } else if OperationText.counts(change.summary) != nil {
+                    HStack(spacing: 4) {
+                        if change.summary.added > 0 {
+                            Text("+\(change.summary.added)").foregroundStyle(Palette.success)
+                        }
+                        if change.summary.removed > 0 {
+                            Text("−\(change.summary.removed)").foregroundStyle(Palette.removed)
+                        }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
                 }
             }
         }
