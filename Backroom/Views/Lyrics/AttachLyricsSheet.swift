@@ -66,7 +66,7 @@ struct AttachLyricsSheet: View {
                             Button {
                                 attach(candidate)
                             } label: {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: Design.Space.xs) {
                                     HStack {
                                         Text(candidate.source.isEmpty ? "Match" : candidate.source)
                                             .font(.footnote.weight(.semibold))
@@ -94,14 +94,14 @@ struct AttachLyricsSheet: View {
 
                 Section {
                     TextEditor(text: $pastedText)
-                        .frame(minHeight: 130)
-                        .font(.system(size: 13, design: .monospaced))
+                        .frame(minHeight: Design.Lyrics.attachLyricsEditorMinHeight)
+                        .font(.system(size: Design.TextSize.footnote, design: .monospaced))
                 } header: {
                     Text("Paste LRC / TTML / Plain Text")
                 }
 
                 ListActionSection {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Design.Space.m) {
                         Button("Paste from Clipboard") {
                             if let clip = UIPasteboard.general.string {
                                 pastedText = clip

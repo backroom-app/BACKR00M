@@ -64,20 +64,20 @@ struct FavoritesView: View {
     }
 
     private var emptyList: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Design.Space.ml) {
             Image(icon: "star")
-                .font(.system(size: 34))
+                .font(.system(size: Design.Library.favoritesEmptyIcon))
                 .foregroundStyle(.white.opacity(0.4))
             Text("No favorites yet")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: Design.TextSize.subheadline, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.55))
             Text("Star a song from its album or the Now Playing screen and it lands here.")
-                .font(.system(size: 13))
+                .font(.system(size: Design.TextSize.footnote))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.horizontal, 40)
+        .padding(.horizontal, Design.Library.favoritesEmptyInset)
     }
 
     private func start(_ items: [MediaItem], shuffled: Bool) {

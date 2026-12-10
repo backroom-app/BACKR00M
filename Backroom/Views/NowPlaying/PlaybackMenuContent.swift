@@ -35,7 +35,7 @@ struct SpeedPitchMenuContent: View {
                 Text("2x")
             }
             Text(String(format: "%.2fx", player.playbackRate))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -62,7 +62,7 @@ func amrPlainMenusOn() -> Bool {
 /// builds only.
 enum AccessoryCircle {
     static let fill = UIColor.white.withAlphaComponent(0.1)
-    static let diameter: CGFloat = 32
+    static let diameter: CGFloat = Design.Control.small
 }
 
 struct DotMenuButton: UIViewRepresentable {
@@ -243,7 +243,7 @@ struct PlayerDotMenuButton: View {
             track: track,
             navRows: navRows
         )
-        .frame(width: 32, height: 32)
+        .frame(width: Design.Control.small, height: Design.Control.small)
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
         // at the view's ideal size, never openable empty.
         .popover(item: $infoTrackItem) { track in
@@ -306,7 +306,7 @@ final class MenuSlidersView: UIView {
         sleepSlider.addTarget(self, action: #selector(sleepChanged(_:)), for: .valueChanged)
 
         for label in [speedValue, sleepValue] {
-            label.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
+            label.font = .monospacedDigitSystemFont(ofSize: Design.TextSize.footnote, weight: .semibold)
             label.textColor = .secondaryLabel
         }
         // The sliders' blue track was the visible "red/blue" in this menu:
@@ -341,7 +341,7 @@ final class MenuSlidersView: UIView {
     private static func row(title: String, value: UILabel, slider: UISlider) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        titleLabel.font = .systemFont(ofSize: Design.TextSize.footnote, weight: .semibold)
         let header = UIStackView(arrangedSubviews: [titleLabel, UIView(), value])
         let column = UIStackView(arrangedSubviews: [header, slider])
         column.axis = .vertical

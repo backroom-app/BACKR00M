@@ -5,7 +5,7 @@ struct StatNumber: View {
     let label: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Design.Space.xxs) {
             Text(value)
                 .font(.title2.weight(.bold))
                 .fontDesign(.rounded)
@@ -42,14 +42,14 @@ struct StatsRow<Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             if let icon {
                 Image(icon: icon)
                     .font(.body)
                     .foregroundStyle(.secondary)
-                    .frame(width: 28)
+                    .frame(width: Design.Shared.statsIconWidth)
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(title)
                     .font(.subheadline)
                     .foregroundStyle(.white)
@@ -90,21 +90,21 @@ struct StatsShareBar: View {
                     .frame(width: max(share > 0 ? 4 : 0, geo.size.width * min(1, max(0, share))))
             }
         }
-        .frame(height: 4)
+        .frame(height: Design.Shared.statsShareBarMinWidth)
         .accessibilityHidden(true)
     }
 }
 
 enum StatsLook {
-    static let gutter: CGFloat = 20
-    static let rowPadding: CGFloat = 10
-    static let sectionSpacing: CGFloat = 22
+    static let gutter: CGFloat = Design.Page.side
+    static let rowPadding: CGFloat = Design.Space.ml
+    static let sectionSpacing: CGFloat = Design.Shared.statsSectionSpacing
 }
 
 enum TileGrid {
-    static let inset: CGFloat = 20
-    static let columnGap: CGFloat = 12
-    static let rowGap: CGFloat = 16
+    static let inset: CGFloat = Design.Page.side
+    static let columnGap: CGFloat = Design.Space.l
+    static let rowGap: CGFloat = Design.Space.xl
 
     static func side(columns: Int = 3) -> CGFloat {
         (UIScreen.main.bounds.width - inset * 2 - columnGap * CGFloat(columns - 1)) / CGFloat(columns)
@@ -138,9 +138,9 @@ struct GridTile<Art: View, Badge: View>: View {
 
     var body: some View {
         if round {
-            VStack(spacing: 6) {
+            VStack(spacing: Design.Space.s) {
                 art()
-                HStack(spacing: 4) {
+                HStack(spacing: Design.Space.xs) {
                     if let nowPlaying { EqualizerBars(playing: nowPlaying) }
                     TileLabel(text: title, font: .caption.weight(.semibold), color: .white, alignment: .center)
                 }
@@ -155,7 +155,7 @@ struct GridTile<Art: View, Badge: View>: View {
                 art()
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Design.Space.xs) {
                             if let nowPlaying { EqualizerBars(playing: nowPlaying) }
                             TileLabel(text: title, font: .caption.weight(.medium), color: .white)
                         }
@@ -166,7 +166,7 @@ struct GridTile<Art: View, Badge: View>: View {
                     badge()
                 }
                 .frame(width: side, alignment: .leading)
-                .padding(.top, 6)
+                .padding(.top, Design.Space.s)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())

@@ -151,7 +151,7 @@ struct RadioView: View {
             if let playError {
                 Text(playError)
                     .font(.footnote).foregroundStyle(.orange)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Design.Page.side)
             }
             switch page {
             case .overview: overviewPage(summary)
@@ -316,17 +316,17 @@ struct RadioView: View {
                 }
             }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Design.Space.xs) {
                 Text(window.shortLabel)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                     .foregroundStyle(.white)
                 Image(icon: "chevron.up.chevron.down")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: Design.Stats.periodChevronSize, weight: .semibold))
                     .foregroundStyle(.white)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Design.Stats.periodPillPadX)
             // Same height and fill as the List/Grid switcher beside it (measured: 32pt, 28,28,31).
-            .frame(height: 32)
+            .frame(height: Design.Stats.periodPillHeight)
             .background(
                 Capsule()   // a pill (owner), not a rounded rectangle
                     .fill(Color(uiColor: .tertiarySystemFill))
@@ -341,14 +341,14 @@ struct RadioView: View {
                               unitCount: Int,
                               unitName: String,
                               layout: Binding<PageLayout>) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Design.Space.l) {
             if !graphOn {
-                HStack(spacing: 28) {
+                HStack(spacing: Design.Stats.headerStatGap) {
                     headerStat(value: "\(scrobbles)", label: "Scrobbles")
                     headerStat(value: "\(unitCount)", label: unitName)
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: Design.Space.ml) {
                 Picker("Layout", selection: layout) {
                     ForEach(PageLayout.allCases) { option in
                         Text(option.rawValue).tag(option)
@@ -358,7 +358,7 @@ struct RadioView: View {
                 periodMenu
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Design.Page.side)
     }
 
     private func headerStat(value: String, label: String) -> some View {
@@ -369,7 +369,7 @@ struct RadioView: View {
     /// SearchView.
     private func statsChevron() -> some View {
         Image(icon: "chevron.right")
-            .font(.system(size: 14, weight: .medium))
+            .font(.system(size: Design.Stats.chevronSize, weight: .medium))
             .foregroundStyle(Color(white: 0.50))
     }
 
@@ -425,7 +425,7 @@ struct RadioView: View {
         // Same fixed cell as search rows (32×44): the representable has
         // no intrinsic size, so without this the dots collapse and the
         // played time/count sits at the edge with no trailing menu.
-        .frame(width: 32, height: 44)
+        .frame(width: Design.Stats.dotsCellWidth, height: Design.Control.tap)
     }
 
     /// Same deferred presentation SearchView uses — presenting a sheet from
@@ -445,28 +445,28 @@ struct RadioView: View {
     /// Page 1: the four totals, then every recently played song
     /// newest-first in the search-row format.
     private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: Design.Stats.overviewStackGap) {
                 if graphOn { graphBlock(.overview) } else { overviewHeader(summary) }
                 recentPlays
                 // The only footer in the tab: on the main page, only
                 // until a stats.fm account is linked.
                 if !isStatsAccountLinked {
                     Text("Please connect a stats.fm account to start collecting your stats")
-                        .font(.system(size: 13))
+                        .font(.system(size: Design.TextSize.footnote))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 40)
+                        .padding(.horizontal, Design.Stats.connectHintSide)
                 }
             }
-            .padding(.top, 8)
-            .padding(.bottom, 60)
+            .padding(.top, Design.Space.m)
+            .padding(.bottom, Design.Page.barRoom)
     }
 
     /// Page 1 totals in the ranked pages' compact header language — all
     /// four in one row.
     private func overviewHeader(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             headerStat(value: "\(summary.totalStreams)", label: "Scrobbles")
                 .frame(maxWidth: .infinity, alignment: .leading)
             headerStat(value: "\(summary.uniqueArtists)", label: "Artists")
@@ -476,7 +476,7 @@ struct RadioView: View {
             headerStat(value: "\(summary.uniqueSongs)", label: "Tracks")
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Design.Page.side)
     }
 
 
@@ -485,7 +485,7 @@ struct RadioView: View {
     /// default, list on the switcher.
     @ViewBuilder
     private func artistsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueArtists,
                              unitName: "Artists",
@@ -499,8 +499,8 @@ struct RadioView: View {
                     artistsList(top: summary.topArtists)
                 }
             }
-            .padding(.top, 8)
-            .padding(.bottom, 60)
+            .padding(.top, Design.Space.m)
+            .padding(.bottom, Design.Page.barRoom)
     }
 
     private func artistsGrid(top: [PlayHistoryStore.ArtistStats]) -> some View {
@@ -520,33 +520,33 @@ struct RadioView: View {
         VStack(spacing: 0) {
             ForEach(Array(top.prefix(60))) { artist in
                 NavigationLink(value: artist.artistName) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Design.Space.l) {
                         ArtistPhotoView(name: artist.artistName, size: 56, fallback: artist.artworkURL)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Design.Space.xxs) {
                             Text(artist.artistName)
-                                .font(.system(size: 15.0))
+                                .font(.system(size: Design.TextSize.subheadline))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                             Text("\(artist.playCount) scrobbles · \(artist.minutes) min")
-                                .font(.system(size: 12.6))
+                                .font(.system(size: Design.Stats.keyRowSubtitle))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 8)
                         statsChevron()
                     }
-                    .padding(.vertical, 10)
+                    .padding(.vertical, Design.Space.ml)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
             }
         }
     }
     /// Page 3: identical treatment for albums (grid by default).
     @ViewBuilder
     private func albumsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueAlbums,
                              unitName: "Albums",
@@ -560,8 +560,8 @@ struct RadioView: View {
                     albumsList(top: summary.topAlbums)
                 }
             }
-            .padding(.top, 8)
-            .padding(.bottom, 60)
+            .padding(.top, Design.Space.m)
+            .padding(.bottom, Design.Page.barRoom)
     }
 
     private func albumsGrid(top: [PlayHistoryStore.AlbumStats]) -> some View {
@@ -603,38 +603,38 @@ struct RadioView: View {
                         albumListRow(stat: stat, linked: false)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
             }
         }
     }
 
     private func albumListRow(stat: PlayHistoryStore.AlbumStats, linked: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             ArtworkView(url: stat.artworkURL, size: 56)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(stat.albumTitle)
-                    .font(.system(size: 15.0))
+                    .font(.system(size: Design.TextSize.subheadline))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(stat.artistName.isEmpty ? "Album" : "Album · \(stat.artistName)")
-                    .font(.system(size: 12.6))
+                    .font(.system(size: Design.Stats.keyRowSubtitle))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
             Text("\(stat.playCount) scrobbles")
-                .font(.system(size: 11))
+                .font(.system(size: Design.TextSize.caption2))
                 .foregroundStyle(.secondary)
             if linked { statsChevron() }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, Design.Space.ml)
         .contentShape(Rectangle())
     }
 
     /// Page 4: identical treatment for songs — but the list first.
     @ViewBuilder
     private func songsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(scrobbles: summary.totalStreams,
                              unitCount: summary.uniqueSongs,
                              unitName: "Tracks",
@@ -648,37 +648,37 @@ struct RadioView: View {
                     songsList(top: summary.topSongs)
                 }
             }
-            .padding(.top, 8)
-            .padding(.bottom, 60)
+            .padding(.top, Design.Space.m)
+            .padding(.bottom, Design.Page.barRoom)
     }
 
     private func songsList(top: [PlayHistoryStore.SongStats]) -> some View {
         let queue = Array(top.prefix(50)).map(\.track)
         return VStack(spacing: 0) {
             ForEach(Array(top.prefix(50))) { row in
-                HStack(spacing: 12) {
+                HStack(spacing: Design.Space.l) {
                     Button {
                         playStatsSong(row.track, queue: queue)
                     } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: Design.Space.l) {
                             ArtworkView(url: row.track.artworkURL, size: 56)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                 Text(row.track.displayTitle)
-                                    .font(.system(size: 15.0))
+                                    .font(.system(size: Design.TextSize.subheadline))
                                     .foregroundStyle(.white)
                                     .lineLimit(1)
                                 Text(songSubtitle(row.track))
-                                    .font(.system(size: 12.6))
+                                    .font(.system(size: Design.Stats.keyRowSubtitle))
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 8)
-                            VStack(alignment: .trailing, spacing: 2) {
+                            VStack(alignment: .trailing, spacing: Design.Space.xxs) {
                                 Text("\(row.playCount)x")
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(.system(size: Design.TextSize.footnote, weight: .bold))
                                     .foregroundStyle(.white)
                                 Text("\(row.minutes) min")
-                                    .font(.system(size: 11))
+                                    .font(.system(size: Design.TextSize.caption2))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -687,8 +687,8 @@ struct RadioView: View {
                     .buttonStyle(.plain)
                     trackDotsMenu(row.track)
                 }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 20)
+                .padding(.vertical, Design.Space.ml)
+                .padding(.horizontal, Design.Page.side)
             }
         }
     }
@@ -714,7 +714,7 @@ struct RadioView: View {
     /// trailing ahead of the dots.
     private var recentPlays: some View {
         let recent = Array(history.entries.prefix(50))
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: Design.Space.ml) {
             StatsSectionTitle("Recently Played")
 
             if recent.isEmpty {
@@ -730,26 +730,26 @@ struct RadioView: View {
     }
 
     private func recentRow(_ entry: PlayHistoryEntry) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             Button {
                 playStatsSong(entry.item, queue: [entry.item])
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: Design.Space.l) {
                     ArtworkView(url: entry.item.artworkURL, size: 56)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(entry.item.displayTitle)
-                            .font(.system(size: 15.0))
+                            .font(.system(size: Design.TextSize.subheadline))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                         Text(songSubtitle(entry.item))
-                            .font(.system(size: 12.6))
+                            .font(.system(size: Design.Stats.keyRowSubtitle))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 8)
                     TimelineView(.everyMinute) { context in
                         Text(relativePlayedString(entry.playedAt, now: context.date))
-                            .font(.system(size: 11))
+                            .font(.system(size: Design.TextSize.caption2))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -758,16 +758,16 @@ struct RadioView: View {
             .buttonStyle(.plain)
             trackDotsMenu(entry.item)
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 20)
+        .padding(.vertical, Design.Space.ml)
+        .padding(.horizontal, Design.Page.side)
     }
 
 
     private func emptyHint(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 13))
+            .font(.system(size: Design.TextSize.footnote))
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Design.Page.side)
     }
 
     private func exportStatsCard(_ summary: PlayHistoryStore.StatsSummary) {

@@ -84,7 +84,7 @@ private struct AlbumBackdropContent: View {
         ZStack {
             Color(hex: 0x323232)
             Color.clear
-                .frame(width: 420, height: 420)
+                .frame(width: Design.Album.backdropCanvasSide, height: Design.Album.backdropCanvasSide)
                 .overlay {
                     if let blurred {
                         Image(uiImage: blurred)

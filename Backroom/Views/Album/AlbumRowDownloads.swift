@@ -136,7 +136,7 @@ struct AlbumDockFlyer<Glyph: View>: View {
         glyph()
             .font(.body.weight(.semibold))
             .foregroundStyle(.white)
-            .frame(width: 48, height: 48)
+            .frame(width: Design.Album.dockFlyerSide, height: Design.Album.dockFlyerSide)
             .background(Circle().fill(Palette.controlBackground).opacity(emerges ? 0 : 1 - progress))
             .scaleEffect((1 - 0.375 * progress) * grow)
             .opacity(emerges ? progress : 1)
@@ -163,10 +163,10 @@ struct RowDownloadAccessory: View {
 
     var body: some View {
         if !song.pending {
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 if song.coverInRow, let length = SongLength.text(TimeInterval(song.durationSeconds)) {
                     Text(length)
-                        .font(.system(size: 13))
+                        .font(.system(size: Design.TextSize.footnote))
                         .monospacedDigit()
                         .seeThrough(Palette.trackNumber)
                 }

@@ -40,23 +40,23 @@ struct OnboardingView: View {
                             .transition(.opacity)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
                 Spacer()
                 controls
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, Design.Space.m)
         }
         .preferredColorScheme(.dark)
         .animation(.smooth, value: page)
     }
 
     private var controls: some View {
-        VStack(spacing: 22) {
-            HStack(spacing: 8) {
+        VStack(spacing: Design.Onboarding.controlsSpacing) {
+            HStack(spacing: Design.Space.m) {
                 ForEach(0...lastPage, id: \.self) { index in
                     Capsule()
                         .fill(.white.opacity(index == page ? 0.95 : 0.3))
-                        .frame(width: index == page ? 22 : 8, height: 8)
+                        .frame(width: index == page ? 22 : 8, height: Design.Onboarding.pageDotSize)
                 }
             }
             .accessibilityElement()
@@ -69,11 +69,11 @@ struct OnboardingView: View {
                     .font(.headline)
                     .contentTransition(.interpolate)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, Design.Space.s)
             }
             .buttonStyle(.glassProminent)
             .tint(OnboardingPalette.amber)
-            .padding(.horizontal, 32)
+            .padding(.horizontal, Design.Onboarding.buttonSide)
         }
     }
 
@@ -128,15 +128,15 @@ private struct HeroPage: View {
     @State private var shown = false
 
     var body: some View {
-        VStack(spacing: 36) {
+        VStack(spacing: Design.Onboarding.heroSpacing) {
             Spacer()
             GlassRecord(spinning: animated)
-                .frame(width: 250, height: 250)
+                .frame(width: Design.Onboarding.recordSide, height: Design.Onboarding.recordSide)
                 .scaleEffect(shown ? 1 : 0.86)
                 .opacity(shown ? 1 : 0)
-            VStack(spacing: 10) {
+            VStack(spacing: Design.Space.ml) {
                 Text("Backroom")
-                    .font(.system(size: 52, weight: .bold, design: .default))
+                    .font(.system(size: Design.Onboarding.heroTitleSize, weight: .bold, design: .default))
                     .tracking(-1)
                 Text("Your music, every version.")
                     .font(.title3)
@@ -148,7 +148,7 @@ private struct HeroPage: View {
             Spacer()
             Spacer()
         }
-        .padding(.horizontal, 32)
+        .padding(.horizontal, Design.Page.messageSide)
         .onAppear { reveal() }
         .onChange(of: visible) { _, now in if now { reveal() } }
     }
@@ -181,7 +181,7 @@ private struct GlassRecord: View {
                                        startPoint: .leading, endPoint: .trailing),
                         style: StrokeStyle(lineWidth: 46, lineCap: .round)
                     )
-                    .padding(48)
+                    .padding(Design.Onboarding.recordArcInset)
                     .blur(radius: 6)
                     .rotationEffect(.degrees(angle))
                 Circle()
@@ -189,10 +189,10 @@ private struct GlassRecord: View {
                         RadialGradient(colors: [OnboardingPalette.amber, OnboardingPalette.ember],
                                        center: .center, startRadius: 4, endRadius: 52)
                     )
-                    .frame(width: 92, height: 92)
+                    .frame(width: Design.Onboarding.recordCenterSide, height: Design.Onboarding.recordCenterSide)
                     .overlay {
                         Image(icon: "waveform")
-                            .font(.system(size: 34, weight: .semibold))
+                            .font(.system(size: Design.Onboarding.recordIconSize, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.92))
                     }
                     .shadow(color: OnboardingPalette.amber.opacity(0.55), radius: 24)
@@ -217,13 +217,13 @@ private struct ListeningPage: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 30) {
+        VStack(alignment: .leading, spacing: Design.Onboarding.pageStack) {
             Spacer()
             Text("Made for\nlistening.")
-                .font(.system(size: 40, weight: .bold))
+                .font(.system(size: Design.Onboarding.pageTitleSize, weight: .bold))
                 .tracking(-0.6)
-            GlassEffectContainer(spacing: 18) {
-                VStack(alignment: .leading, spacing: 24) {
+            GlassEffectContainer(spacing: Design.Onboarding.glassGroupSpacing) {
+                VStack(alignment: .leading, spacing: Design.Onboarding.featureListSpacing) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                         FeatureRow(symbol: row.0, title: row.1, detail: row.2,
                                    visible: visible, delay: Double(index) * 0.08)
@@ -233,7 +233,7 @@ private struct ListeningPage: View {
             Spacer()
             Spacer()
         }
-        .padding(.horizontal, 32)
+        .padding(.horizontal, Design.Page.messageSide)
     }
 }
 
@@ -246,13 +246,13 @@ private struct FeatureRow: View {
     @State private var shown = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: Design.Space.xl) {
             Image(icon: symbol)
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: Design.Onboarding.featureIconSize, weight: .semibold))
                 .foregroundStyle(OnboardingPalette.amber)
-                .frame(width: 48, height: 48)
+                .frame(width: Design.Onboarding.featureIconTile, height: Design.Onboarding.featureIconTile)
                 .glassEffect(.regular, in: .circle)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Design.Onboarding.textLineGap) {
                 Text(title).font(.headline)
                 Text(detail)
                     .font(.subheadline)
@@ -277,15 +277,15 @@ private struct CreatePage: View {
     @State private var shown = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 30) {
+        VStack(alignment: .leading, spacing: Design.Onboarding.pageStack) {
             Spacer()
             DropCard()
                 .rotation3DEffect(.degrees(shown ? 0 : 14), axis: (x: 1, y: 0, z: 0))
                 .scaleEffect(shown ? 1 : 0.92)
                 .opacity(shown ? 1 : 0)
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Design.Space.l) {
                 Text("Share it on\nyour terms.")
-                    .font(.system(size: 40, weight: .bold))
+                    .font(.system(size: Design.Onboarding.pageTitleSize, weight: .bold))
                     .tracking(-0.6)
                 Text("Upload your own tracks to Create, keep every version, and send a private link to just the people you choose.")
                     .font(.body)
@@ -297,7 +297,7 @@ private struct CreatePage: View {
             Spacer()
             Spacer()
         }
-        .padding(.horizontal, 32)
+        .padding(.horizontal, Design.Page.messageSide)
         .onAppear { if visible { reveal() } }
         .onChange(of: visible) { _, now in if now { reveal() } }
     }
@@ -315,22 +315,22 @@ private struct DropCard: View {
                                    0.85, 0.6, 0.4, 0.3, 0.5, 0.65, 0.45, 0.35]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Design.Onboarding.dropCardStack) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Design.Space.xs) {
                     Text("Late Night").font(.title3.weight(.semibold))
                     Label("Private", icon: "lock.fill")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                GlassEffectContainer(spacing: 6) {
-                    HStack(spacing: 6) {
+                GlassEffectContainer(spacing: Design.Space.s) {
+                    HStack(spacing: Design.Space.s) {
                         ForEach(["v1", "v2", "v3"], id: \.self) { version in
                             Text(version)
                                 .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
+                                .padding(.horizontal, Design.Space.ml)
+                                .padding(.vertical, Design.Onboarding.versionChipPadY)
                                 .glassEffect(version == "v3"
                                              ? .regular.tint(OnboardingPalette.amber.opacity(0.6))
                                              : .regular,
@@ -339,19 +339,19 @@ private struct DropCard: View {
                     }
                 }
             }
-            HStack(alignment: .center, spacing: 3) {
+            HStack(alignment: .center, spacing: Design.Onboarding.barGap) {
                 ForEach(Array(bars.enumerated()), id: \.offset) { index, height in
                     Capsule()
                         .fill(index < 11 ? OnboardingPalette.amber : .white.opacity(0.35))
                         .frame(height: 44 * height)
                 }
             }
-            .frame(height: 44)
+            .frame(height: Design.Onboarding.dropBarsHeight)
             HStack {
                 Label("Share Link", icon: "link")
                     .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, Design.Onboarding.shareChipPadX)
+                    .padding(.vertical, Design.Space.m)
                     .glassEffect(.regular.interactive(), in: .capsule)
                 Spacer()
                 Text("1:12 / 3:04")
@@ -359,7 +359,7 @@ private struct DropCard: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(22)
+        .padding(Design.Onboarding.dropCardPad)
         .glassCard()
         .accessibilityHidden(true)
     }
@@ -402,19 +402,19 @@ private struct TermsGate: View {
         ZStack {
             OnboardingBackdrop(animated: false)
                 .ignoresSafeArea()
-            VStack(spacing: 22) {
+            VStack(spacing: Design.Onboarding.controlsSpacing) {
                 Spacer()
                 LegalAgreementText()
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .tint(OnboardingPalette.amber)
-                    .padding(.horizontal, 32)
+                    .padding(.horizontal, Design.Page.messageSide)
                 Spacer()
                 Button("Agree", action: onAgree)
                     .buttonStyle(.universal)
-                    .padding(.horizontal, 32)
+                    .padding(.horizontal, Design.Onboarding.buttonSide)
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, Design.Space.m)
         }
         .preferredColorScheme(.dark)
     }

@@ -287,7 +287,7 @@ enum GlassMorph {
     /// two crops of the same surface let the glass and the blur disagree about
     /// size and radius mid-flight. The glass silhouette is now the single crop
     /// (see SharedGlassController.applyShapeClip).
-    static let containerRim: CGFloat = 8
+    static let containerRim: CGFloat = Design.NowPlaying.glassContainerRim
 
     /// The moving box must ALWAYS be big enough for the album art to fit
     /// inside it (owner spec). The art is the subject of the morph, and it was
@@ -296,5 +296,5 @@ enum GlassMorph {
     /// and it also poked past the box's left edge (art x -5.4 vs box x 3.8).
     /// The box is unioned with the art's live frame plus this margin, clamped
     /// to the screen, so the art is always contained.
-    static let artContainMargin: CGFloat = 12
+    static let artContainMargin: CGFloat = Design.NowPlaying.glassArtMargin
 }

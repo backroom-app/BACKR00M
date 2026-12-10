@@ -76,7 +76,7 @@ extension View {
 }
 
 enum TopBarSize {
-    static let glass: CGFloat = 44
+    static let glass: CGFloat = Design.Control.tap
 }
 
 enum TopBarLook {
@@ -130,12 +130,12 @@ private struct TopBarGlyph: View {
             .foregroundStyle(tint)
         switch look {
         case .system, .plain:
-            icon.frame(width: 22, height: 21, alignment: .trailing)
+            icon.frame(width: Design.Shared.topBarGlyphWidth, height: Design.Shared.topBarGlyphHeight, alignment: .trailing)
         case .clearGlass:
-            icon.frame(width: 30, height: 30).contentShape(Circle())
+            icon.frame(width: Design.Shared.topBarGlassSize, height: Design.Shared.topBarGlassSize).contentShape(Circle())
                 .glassEffect(.clear.interactive(), in: Circle())
         case .blueGlass:
-            icon.frame(width: 30, height: 30).contentShape(Circle())
+            icon.frame(width: Design.Shared.topBarGlassSize, height: Design.Shared.topBarGlassSize).contentShape(Circle())
                 .glassEffect(.regular.tint(.blue).interactive(), in: Circle())
         }
     }
@@ -157,11 +157,11 @@ extension View {
 }
 
 enum GlassField {
-    static let height: CGFloat = 44
-    static let inset: CGFloat = 8
+    static let height: CGFloat = Design.Shared.glassFieldHeight
+    static let inset: CGFloat = Design.Space.m
     static var barHeight: CGFloat { height + inset * 2 }
     static var textInset: CGFloat { inset + 16 }
-    static let listFirstBoxTop: CGFloat = 3
+    static let listFirstBoxTop: CGFloat = Design.Shared.listFirstBoxTop
 }
 
 struct GlassFieldBox<Field: View>: View {
@@ -170,7 +170,7 @@ struct GlassFieldBox<Field: View>: View {
 
     var body: some View {
         field()
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Design.Space.xl)
             .frame(height: GlassField.height)
             .background(.fill.tertiary.opacity(filled ? 1 : 0), in: Capsule())
     }
@@ -190,7 +190,7 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
                 ForEach(options) { option in
                     Color.clear
                         .frame(maxWidth: .infinity)
-                        .frame(height: 36)
+                        .frame(height: Design.Shared.glassSwitcherOptionHeight)
                         .background {
                             if option == selection {
                                 Color.clear
@@ -202,7 +202,7 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
                         .onTapGesture { onSelect(option) }
                 }
             }
-            .padding(4)
+            .padding(Design.Space.xs)
         }
         .overlay {
             HStack(spacing: 0) {
@@ -211,13 +211,13 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .frame(maxWidth: .infinity, minHeight: Design.Shared.glassSwitcherOptionHeight)
                 }
             }
-            .padding(4)
+            .padding(Design.Space.xs)
             .allowsHitTesting(false)
         }
-        .glassCardSurface(cornerRadius: 22)
+        .glassCardSurface(cornerRadius: Design.Shared.glassSwitcherCorner)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: selection)
     }
 }

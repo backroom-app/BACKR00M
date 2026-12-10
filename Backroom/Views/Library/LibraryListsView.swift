@@ -2,7 +2,7 @@ import SwiftUI
 import TipKit
 
 enum MediaGrid {
-    static let gap: CGFloat = 12
+    static let gap: CGFloat = Design.Space.l
 }
 
 @MainActor
@@ -237,12 +237,12 @@ struct LibraryArtistsView: View {
                         NavigationLink {
                             LocalArtistCatalogView(artistName: row.name)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Design.Space.l) {
                                 ArtistPhotoView(name: row.name, size: 44)
                                 Text(row.name).foregroundStyle(.white).lineLimit(1)
                                 Spacer(minLength: 8)
                                 Text("\(row.count)")
-                                    .font(.system(size: 13))
+                                    .font(.system(size: Design.TextSize.footnote))
                                     .foregroundStyle(.secondary)
                             }
                             .contentShape(Rectangle())
@@ -333,8 +333,8 @@ struct LibraryAlbumsView: View {
                                 onMerge: { dragged, into in pendingMerge = PendingAlbumMerge(dragged: dragged, into: into) }) { album in
                         LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.top, Design.Space.l)
                 }
             } else {
                 let firstAlbumID = sortedAlbums.first?.id
@@ -364,8 +364,8 @@ struct LibraryAlbumsView: View {
                     }
                     .albumZoomProbe(zoomGrid)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.top, Design.Space.l)
                 }
             }
         }
@@ -414,7 +414,7 @@ struct LibraryAlbumCell: View {
                 // Library is where download lives (not the album screen);
                 // the icon's three states live in AlbumDownloadIcon.
                 LibraryAlbumLabels(album: album, labelScale: labelScale)
-                    .padding(.top, tight ? 0 : 7)
+                    .padding(.top, tight ? 0 : Design.Library.albumCellLabelTop)
             }
         }
         .frame(width: width, alignment: .leading)
@@ -435,7 +435,7 @@ struct LibraryAlbumLabels: View {
                     VStack(alignment: .leading, spacing: 0) {
                         TileLabel(text: album.title, font: .footnote.weight(.medium).scaled(by: labelScale), color: .white)
                         TileLabel(text: album.artistName, font: .footnote.scaled(by: labelScale), color: Palette.gridSubtitle)
-                            .padding(.top, 2)
+                            .padding(.top, Design.Space.xxs)
                     }
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
                 }

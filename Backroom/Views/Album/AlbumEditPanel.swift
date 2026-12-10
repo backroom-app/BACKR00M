@@ -241,8 +241,8 @@ struct AlbumEditPanel: View {
                     Text("Merge").tag(Tab.merge)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Design.Space.xl)
+                .padding(.vertical, Design.Space.m)
             }
             .navigationTitle(album?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
@@ -339,7 +339,7 @@ struct AlbumEditDot: View {
             Image(icon: "pencil")
                 .font(.title.weight(.semibold))
                 .foregroundStyle(.white)
-                .frame(width: 66, height: 66)
+                .frame(width: Design.Album.editDotSide, height: Design.Album.editDotSide)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -410,8 +410,8 @@ struct AlbumEditDotLayer: View {
                     .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
             }
         }
-        .padding(.trailing, 20)
-        .padding(.bottom, chrome.gap + 14)
+        .padding(.trailing, Design.Page.side)
+        .padding(.bottom, chrome.gap + Design.Album.editDotLift)
         .animation(.spring(response: 0.42, dampingFraction: 0.86), value: chrome.gap)
         .animation(.spring(response: 0.45, dampingFraction: 0.8), value: shown)
         .ignoresSafeArea()
