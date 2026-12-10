@@ -12,6 +12,7 @@ Branch `claude/back-room-history-versioning-2phpu7`. How it works: `docs/HISTORY
   - Playlist version rows have no bare number on the right: the line ends with the song count in words ("Dec 7 · 2:02 PM · 31 songs").
   - An undone change says what happened ("Songs put back", "Moved back"), and the undo row itself reads "Put back 2 songs".
   - Playlist version rows: the icon tile sits 8 points from the box edge on top, left and bottom, with corners rounded to match the box (18 on a 26 box, a guess at the iOS 26 list corner; check on phone).
+  - Change detail: the song lists have no box behind them (rows sit on the black page like an Apple Music track list), so the album art keeps its own small corners.
   - Calendar month arrows: Liquid Glass circles.
   - Library Changes: playlist cover with a small action badge, playlist name, short action line, time, green + / red − counts; Recently Deleted cards show the playlist's own cover, no badge.
   - Change page: songs under "Added to …" / "Removed from …" headers with the count; Playlist History moved to the ••• menu.
