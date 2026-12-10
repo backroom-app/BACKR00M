@@ -331,6 +331,8 @@ do {
     check(OperationText.action(op(.move, OperationSummary(playlist: "Road Trip", otherPlaylist: "Gym", added: 3))) == "3 songs moved from “Gym”", "short move line")
     check(OperationText.action(op(.add, OperationSummary(playlist: "Mix", added: 1))) == "Added 1 song", "short add line")
     check(OperationText.action(op(.undo, OperationSummary(playlist: "Gym"), undone: .remove)) == "Undid a removal", "short undo line")
+    check(OperationText.action(op(.undo, OperationSummary(playlist: "Gym", added: 2), undone: .remove)) == "Put back 2 songs", "undo of a removal says what came back")
+    check(OperationText.undoneNote(.remove) == "Songs put back", "undone removal note")
     check(OperationText.counts(OperationSummary(playlist: "Mix", added: 30, removed: 2)) == "+30 −2", "counts")
     check(OperationText.counts(OperationSummary(playlist: "Mix")) == nil, "no counts for a rename")
 }

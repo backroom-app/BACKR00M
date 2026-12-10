@@ -10,6 +10,7 @@ Branch `claude/back-room-history-versioning-2phpu7`. How it works: `docs/HISTORY
   - Session rows: no play button (Resume is on the session page and in the row's hold menu).
   - A resumed session shows a "Resumed from Dec 7" tag (the old session's name too when it differs); the session page says "Resumed from …" / "Resumed Later".
   - Playlist version rows have no bare number on the right: the line ends with the song count in words ("Dec 7 · 2:02 PM · 31 songs").
+  - An undone change says what happened ("Songs put back", "Moved back"), and the undo row itself reads "Put back 2 songs".
   - Calendar month arrows: Liquid Glass circles.
   - Library Changes: playlist cover with a small action badge, playlist name, short action line, time, green + / red − counts; Recently Deleted cards show the playlist's own cover, no badge.
   - Change page: songs under "Added to …" / "Removed from …" headers with the count; Playlist History moved to the ••• menu.
