@@ -220,6 +220,7 @@ struct RevisionDetailView: View {
                     ForEach(Array(shown.enumerated()), id: \.offset) { _, id in
                         song(id)
                     }
+                    .listRowInsets(VersionRow.insets)
                     if state.items.count > Self.preview {
                         ShowAllButton(count: state.items.count, expanded: $showAll)
                             .frame(maxWidth: .infinity)
