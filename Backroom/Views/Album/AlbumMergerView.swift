@@ -133,7 +133,6 @@ struct AlbumMergerView: View {
                             if dismissAfterMerge { dismiss() }
                         }
                     }
-                    .fontWeight(.semibold)
                     .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty || library.isScanning)
                 }
             }
