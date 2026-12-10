@@ -142,7 +142,7 @@ struct SessionDetailView: View {
                     NavigationLink {
                         SessionDetailView(sessionID: parent.id)
                     } label: {
-                        relatedRow("Continued from \(SessionCalendar.title(parent))", parent)
+                        relatedRow("Resumed from \(SessionCalendar.title(parent)), \(HistoryText.shortDay(parent.startedAt))", parent)
                     }
                     if let original = ancestry.last, ancestry.count > 1 {
                         NavigationLink {
@@ -152,14 +152,14 @@ struct SessionDetailView: View {
                         }
                     }
                 } else if header.parent != nil {
-                    Text("Continued from a session that was erased.")
+                    Text("Resumed from a session that was erased.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(continuations) { child in
                     NavigationLink {
                         SessionDetailView(sessionID: child.id)
                     } label: {
-                        relatedRow(continuations.count > 1 ? "Continued \(continuations.count) times" : "Continued Later", child)
+                        relatedRow(continuations.count > 1 ? "Resumed \(continuations.count) more times" : "Resumed Later", child)
                     }
                 }
             }

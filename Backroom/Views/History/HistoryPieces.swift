@@ -38,8 +38,10 @@ enum HistoryText {
 
     static func continued(_ header: SessionHeader, in all: [SessionHeader]) -> String? {
         guard let parentID = header.parent else { return nil }
-        guard let parent = all.first(where: { $0.id == parentID }) else { return "Continued from an earlier session" }
-        return "Continued from \(SessionCalendar.title(parent)), \(shortDay(parent.startedAt))"
+        guard let parent = all.first(where: { $0.id == parentID }) else { return "Resumed from an earlier session" }
+        let when = shortDay(parent.startedAt)
+        let title = SessionCalendar.title(parent)
+        return title == SessionCalendar.title(header) ? "Resumed from \(when)" : "Resumed from \(title), \(when)"
     }
 }
 
@@ -103,10 +105,14 @@ struct SessionRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 if let continuedFrom {
-                    Label { Text(continuedFrom) } icon: { Image(icon: "arrow.turn.down.right") }
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Label { Text(continuedFrom) } icon: { Image(icon: "arrow.clockwise") }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
                         .lineLimit(1)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
+                        .padding(.top, 2)
                 }
             }
             Spacer(minLength: 0)
