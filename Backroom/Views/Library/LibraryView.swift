@@ -353,6 +353,7 @@ struct LibraryView: View {
                 }
             }
             .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
+            .albumZoomProbe(zoomGrid)
         }
         .scrollBounceBehavior(.always, axes: .vertical)
         .background(Color.black)

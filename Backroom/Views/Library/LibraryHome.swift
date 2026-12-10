@@ -102,7 +102,6 @@ struct LibraryHome: View {
             artistsSection
             songsSection
         }
-        .albumZoomProbe(zoomGrid)
     }
 
     private func pinnedSection(_ pinned: [LibraryPinnedEntry]) -> some View {
