@@ -90,7 +90,7 @@ enum Design {
         static let dividerNumberGap: CGFloat = 13
         static let dividerNumberTop: CGFloat = 0.1
         static let dividerNumberWidth: CGFloat = 14
-        static let dividerPlayingCorner: CGFloat = 1.6
+        static let dividerPlayingCorner: CGFloat = 2
         static let dividerSubtitleGap: CGFloat = 1.67
         static let dividerTopPadNoSubtitle: CGFloat = 16.36
         static let dividerTopPadSubtitle: CGFloat = 14.2
@@ -207,7 +207,7 @@ enum Design {
         static let artistTrackTrailing: CGFloat = 26.67
         static let artistTrackTrailingPad: CGFloat = 28
         static let emptyAlbumsIcon: CGFloat = 44
-        static let emptyButtonHeight: CGFloat = 20
+        static let emptyButtonHeight: CGFloat = 21
         static let emptyButtonsTop: CGFloat = 18
         static let emptyButtonWidth: CGFloat = 132
         static let emptyStateTop: CGFloat = 120
@@ -215,14 +215,14 @@ enum Design {
         static let favoritesEmptyIcon: CGFloat = 34
         static let favoritesEmptyInset: CGFloat = 40
         static let homeCircleIconGap: CGFloat = 1
-        static let importButtonGap: CGFloat = 14.33
+        static let importButtonGap: CGFloat = 14
         static let newPlaylistIcon: CGFloat = 34
         static let pageDotsPillHeight: CGFloat = 23
         static let playlistsSide: CGFloat = 21.33
         static let playlistsTop: CGFloat = 18.33
         static let playlistTileBottom: CGFloat = 18
         static let playlistTileSide: CGFloat = 169
-        static let yearIndexFont: CGFloat = 10
+        static let yearIndexFont: CGFloat = 11
         static let yearIndexRowHeight: CGFloat = 16
     }
 
@@ -266,8 +266,8 @@ enum Design {
         static let commentBubbleCorner: CGFloat = 18
         static let commentBubbleLead: CGFloat = 14
         static let commentBubbleTrail: CGFloat = 13
-        static let commentChipGap: CGFloat = 5
-        static let commentChipsTop: CGFloat = 15
+        static let commentChipGap: CGFloat = 6
+        static let commentChipsTop: CGFloat = 14
         static let commentComposerCorner: CGFloat = 22
         static let commentComposerSlot: CGFloat = 60
         static let commentCountWidth: CGFloat = 64
@@ -278,7 +278,7 @@ enum Design {
         static let commentLikeGap: CGFloat = 1
         static let commentLikeHeight: CGFloat = 40
         static let commentLikeWidth: CGFloat = 34
-        static let commentReplyIndent: CGFloat = 42
+        static let commentReplyIndent: CGFloat = 40
         static let commentReplyVertical: CGFloat = 7
         static let commentReplyX: CGFloat = 26
         static let commentRowGap: CGFloat = 3
@@ -446,7 +446,7 @@ enum Design {
         static let featureSubtitleSize: CGFloat = 12.6
         static let featureTitleGap: CGFloat = 7
         static let genreCardHeight: CGFloat = 62
-        static let genreCountSize: CGFloat = 10
+        static let genreCountSize: CGFloat = 11
         static let genreGridGap: CGFloat = 7
         static let rowIconGap: CGFloat = 9
         static let searchBarSide: CGFloat = 12
@@ -548,7 +548,7 @@ enum Design {
 
     enum Stats {
         static let cardLineGap: CGFloat = 3
-        static let cardNoteFont: CGFloat = 10.5
+        static let cardNoteFont: CGFloat = 11
         static let cardRowGap: CGFloat = 7
         static let chevronSize: CGFloat = 14
         static let connectHintSide: CGFloat = 40
@@ -560,7 +560,6 @@ enum Design {
         static let graphCardCoverSize: CGFloat = 22
         static let graphCardGap: CGFloat = 10
         static let graphCardWidth: CGFloat = 186
-        static let graphCoverCorner: CGFloat = 4
         static let headerStatGap: CGFloat = 28
         static let keyRowSubtitle: CGFloat = 12.6
         static let overviewStackGap: CGFloat = 22
