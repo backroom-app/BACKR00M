@@ -87,16 +87,17 @@ struct SocialRecap {
 enum SocialPlay {
     static func play(_ song: SocialSong) {
         Task {
-            let key = CatalogMerge.matchKey(title: song.title, artist: song.artist)
-            let item: MediaItem?
-            if let local = LocalSearchIndex.shared.songs.first(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }) {
-                item = local
-            } else {
-                item = try? await ITunesProvider().search("\(song.artist) \(song.title)", limit: 1).first
-            }
-            guard let item else { return }
+            guard let item = await item(for: song) else { return }
             try? await MusicBackend.shared.player.play(item, queue: [item])
         }
+    }
+
+    static func item(for song: SocialSong) async -> MediaItem? {
+        let key = CatalogMerge.matchKey(title: song.title, artist: song.artist)
+        if let local = LocalSearchIndex.shared.songs.first(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }) {
+            return local
+        }
+        return try? await ITunesProvider().search("\(song.artist) \(song.title)", limit: 1).first
     }
 
     static func play(_ item: MediaItem) {

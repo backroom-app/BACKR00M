@@ -117,7 +117,6 @@ struct PlaylistDetailView: View {
     @State private var draftName = ""
     @State private var confirmDelete = false
     @State private var showHistory = false
-    @State private var moving: PendingPlaylistAdd?
 
     private var playlistName: String? {
         state.playlistNames[playlistID.uuidString]
@@ -156,7 +155,7 @@ struct PlaylistDetailView: View {
                         ],
                         onMoveSongToPlaylist: { song in
                             guard let sourceID = song.sourceID, let item = state.song(sourceID) else { return }
-                            DispatchQueue.main.async { moving = PendingPlaylistAdd(items: [item]) }
+                            AddToPlaylist.present([item], moveFrom: playlistID)
                         },
                         onDeleteSong: { song in
                             if let sourceID = song.sourceID {
@@ -180,9 +179,6 @@ struct PlaylistDetailView: View {
         .floatingNoticeRow { UndoBar() }
         .navigationDestination(isPresented: $showHistory) {
             PlaylistHistoryView(playlistID: playlistID)
-        }
-        .sheet(item: $moving) { move in
-            AddToPlaylistSheet(items: move.items, moveFrom: playlistID)
         }
         .alert("Rename Playlist", isPresented: $renaming) {
             TextField("Name", text: $draftName)
@@ -214,21 +210,11 @@ struct PlaylistDetailView: View {
     }
 }
 
-/// Identifiable wrapper so `.sheet(item:)` can present an "add these tracks to
-/// a playlist" flow with a non-Identifiable payload (used by album row menus,
-/// search result rows, and playlist screens).
-///
-/// Every screen that offers "Add to Playlist…" keeps its own
-/// `@State pendingAdd: PendingPlaylistAdd?` and its own
-/// `.sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }`.
-/// `id` is a fresh UUID per value, so each request is its own sheet item.
-///
-/// When the trigger is a menu action, set it one main-queue turn later (see
-/// `presentAddToPlaylist` in LibraryView / SearchView / RadioView):
-/// presenting on the same tick is cancelled by the menu's own dismissal.
-struct PendingPlaylistAdd: Identifiable {
-    let id = UUID()
-    let items: [MediaItem]
+@MainActor
+enum AddToPlaylist {
+    static func present(_ items: [MediaItem], moveFrom: UUID? = nil) {
+        HostedSheet.present(AddToPlaylistSheet(items: items, moveFrom: moveFrom))
+    }
 }
 
 /// Reference-app-style playlist cover: a mosaic of the playlist's first up-to-four
