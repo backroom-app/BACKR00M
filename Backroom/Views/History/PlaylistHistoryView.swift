@@ -115,8 +115,8 @@ struct PlaylistHistoryView: View {
         let before = revision.parent.flatMap { history.ledger.header($0) }.map(\.count)
         return VersionRow(icon: change.map { LibraryChangesView.icon($0.kind) } ?? "music.note.list",
                           title: isCurrent ? "Current Version" : action,
-                          line: isCurrent ? "\(action) · \(when)" : when,
-                          count: revision.count, delta: before.map { revision.count - $0 } ?? revision.count,
+                          line: [isCurrent ? action : when, OperationText.songs(revision.count)].joined(separator: " · "),
+                          delta: before.map { revision.count - $0 } ?? revision.count,
                           current: isCurrent)
     }
 }
@@ -126,7 +126,6 @@ struct VersionRow: View {
     let icon: String
     let title: String
     let line: String
-    var count: Int?
     var delta: Int?
     var current = false
     var dimmed = false
@@ -153,22 +152,7 @@ struct VersionRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
-                if let count {
-                    Text("\(count)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .accessibilityLabel(OperationText.songs(count))
-                }
-                if let delta, delta != 0, let tone {
-                    Text(delta > 0 ? "+\(delta)" : "−\(-delta)")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(tone)
-                        .monospacedDigit()
-                }
-            }
+            Spacer(minLength: 0)
         }
     }
 }
