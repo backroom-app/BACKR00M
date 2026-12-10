@@ -24,6 +24,7 @@ final class PagerGate {
 struct SwipePager<Page: View>: View {
     let count: Int
     @Binding var page: Int
+    var axis: Axis = .horizontal
     var enabled = true
     var dots = false
     var cards = false
@@ -78,6 +79,10 @@ struct SwipePager<Page: View>: View {
         setHeight(0)
     }
 
+    private func hasPage(toward speed: CGFloat) -> Bool {
+        PageSwipeStart.hasPage(toward: speed, index: page, count: count)
+    }
+
     private func swipeEnded(_ velocity: CGFloat) {
         guard swipe.dragging else { return }
         let index = page
@@ -109,7 +114,7 @@ struct SwipePager<Page: View>: View {
                 } else {
                     content(index)
                         .allowsHitTesting(index == page)
-                        .pageSwipeShift(swipe, side: CGFloat(index - page))
+                        .pageSwipeShift(swipe, side: CGFloat(index - page), axis: axis)
                 }
             }
         }
@@ -126,11 +131,14 @@ struct SwipePager<Page: View>: View {
             }
         }
         .tabBarFollowsShownPage(page)
-        .pageSwipe(pageCount: count, rowsSwipe: cards, onChanged: swipeChanged, onEnded: swipeEnded)
+        .pageSwipe(pageCount: count, axis: axis, rowsSwipe: cards, catching: { swipe.sliding }, hasPage: axis == .vertical ? { hasPage(toward: $0) } : nil,
+                   onChanged: swipeChanged, onEnded: swipeEnded)
         .overlay {
             if dots && count > 1 { StatsPageDots(count: count, index: swipe.pending ?? page) }
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: {
+        .onGeometryChange(for: CGSize.self) { [axis = axis] proxy in
+            CGSize(width: PageSwipeShift.length(along: axis, size: proxy.size, insets: proxy.safeAreaInsets), height: proxy.size.height)
+        } action: {
             swipe.drag.pageWidth = $0.width
             pageHeight = $0.height
             holdMidSwipeForCapture()
@@ -186,6 +194,8 @@ final class PageSwipeState {
     @ObservationIgnored private let driver = PageSlideDriver()
 
     var dragging: Bool { drag.dragging }
+
+    var sliding: Bool { drag.sliding(at: Date()) }
 
     func finishSlide() { driver.finish() }
 
@@ -244,15 +254,21 @@ final class PageSwipeState {
 struct PageSwipeShift: ViewModifier {
     let state: PageSwipeState
     var side: CGFloat = 0
+    var axis: Axis = .horizontal
+
+    nonisolated static func length(along axis: Axis, size: CGSize, insets: EdgeInsets) -> CGFloat {
+        axis == .horizontal ? size.width : size.height + insets.top + insets.bottom
+    }
 
     func body(content: Content) -> some View {
-        content.offset(x: state.drag.dragX + side * state.drag.pageWidth)
+        let shift = state.drag.dragX + side * state.drag.pageWidth
+        content.offset(x: axis == .horizontal ? shift : 0, y: axis == .vertical ? shift : 0)
     }
 }
 
 extension View {
-    func pageSwipeShift(_ state: PageSwipeState, side: CGFloat = 0) -> some View {
-        modifier(PageSwipeShift(state: state, side: side))
+    func pageSwipeShift(_ state: PageSwipeState, side: CGFloat = 0, axis: Axis = .horizontal) -> some View {
+        modifier(PageSwipeShift(state: state, side: side, axis: axis))
     }
 }
 

@@ -222,6 +222,7 @@ scripts/tests/one-memo.test.sh || exit 1
 scripts/tests/versioned-memo.test.sh || exit 1
 scripts/tests/page-swipe.test.sh || exit 1
 scripts/tests/page-swipe-guard.test.sh || exit 1
+scripts/tests/social-inbox-swipe.test.sh || exit 1
 scripts/tests/library-jump.test.sh || exit 1
 scripts/tests/mcui-add-to-playlist-sheet.test.sh || exit 1
 scripts/tests-leave-app-tree-alone.sh || exit 1
