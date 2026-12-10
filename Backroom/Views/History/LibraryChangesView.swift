@@ -21,15 +21,23 @@ struct LibraryChangesView: View {
         List {
             let deleted = history.ledger.deletedPlaylists
             if !deleted.isEmpty {
-                Section("Deleted Playlists") {
-                    ForEach(deleted) { tombstone in
-                        NavigationLink {
-                            PlaylistHistoryView(playlistID: tombstone.playlistID)
-                        } label: {
-                            deletedRow(tombstone)
+                Section("Recently Deleted") {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(deleted) { tombstone in
+                                NavigationLink {
+                                    PlaylistHistoryView(playlistID: tombstone.playlistID)
+                                } label: {
+                                    deletedCard(tombstone)
+                                }
+                                .buttonStyle(.plain)
+                            }
                         }
-                        .listRowBackground(Color.black)
+                        .padding(.horizontal, 16)
                     }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.black)
+                    .listRowSeparator(.hidden)
                 }
             }
             ForEach(groups, id: \.day) { group in
@@ -57,32 +65,64 @@ struct LibraryChangesView: View {
         }
     }
 
-    private func deletedRow(_ tombstone: RevisionHeader) -> some View {
+    private func deletedCard(_ tombstone: RevisionHeader) -> some View {
         let name = history.ledger.revisions(of: tombstone.playlistID).first { !$0.isDeleted }?.name ?? "Playlist"
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: 4) {
+            ChangeCover(items: [], icon: "trash", size: 104)
             Text(name)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
             Text("Deleted \(HistoryText.shortDay(tombstone.at))")
-                .font(.subheadline)
+                .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
+        .frame(width: 104, alignment: .leading)
+        .padding(.vertical, 6)
     }
 
     private func changeRow(_ change: LibraryOperation) -> some View {
         let undone = history.ledger.undoneBy(change.id) != nil
         return HStack(spacing: 12) {
-            Image(icon: Self.icon(change.kind))
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .frame(width: 28)
+            ChangeCover(items: coverItems(change), icon: Self.icon(change.kind), size: 52)
             VStack(alignment: .leading, spacing: 2) {
-                Text(OperationText.describe(change))
+                Text(change.summary.playlist)
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(undone ? Color.secondary : Color.primary)
-                    .lineLimit(2)
-                Text(undone ? "\(HistoryText.time(change.at)) · Undone" : HistoryText.time(change.at))
+                    .lineLimit(1)
+                Text(OperationText.action(change))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(HistoryText.time(change.at))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if undone {
+                    Text("Undone")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
+                } else if let counts = OperationText.counts(change.summary) {
+                    Text(counts)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .monospacedDigit()
+                }
             }
         }
+        .padding(.vertical, 2)
+    }
+
+    private func coverItems(_ change: LibraryOperation) -> [MediaItem] {
+        let playlists = change.playlists.compactMap { PlaylistStore.shared.playlist($0) }
+        let main = playlists.first { $0.name == change.summary.playlist } ?? playlists.first
+        return main?.items ?? []
     }
 
     static func icon(_ kind: LibraryOperation.Kind) -> String {
@@ -274,5 +314,40 @@ struct LibraryChangeDetailView: View {
             outcome = await history.undo(operationID)
             working = false
         }
+    }
+}
+
+struct ChangeCover: View {
+    static let badgeOverhang: CGFloat = 5
+    let items: [MediaItem]
+    let icon: String
+    let size: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Group {
+                if items.contains(where: { $0.artworkURL != nil }) {
+                    MosaicArtworkView(items: items, size: size)
+                } else {
+                    RoundedRectangle(cornerRadius: size * 0.12)
+                        .fill(Color(uiColor: .secondarySystemFill))
+                        .overlay {
+                            Image(icon: "music.note.list")
+                                .font(size > 80 ? .largeTitle : .title3)
+                                .foregroundStyle(.secondary)
+                        }
+                }
+            }
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.12))
+            .frame(width: size + Self.badgeOverhang, height: size + Self.badgeOverhang, alignment: .topLeading)
+            Image(icon: icon)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Color(uiColor: .systemGray3)))
+                .overlay(Circle().stroke(Color.black, lineWidth: 2))
+        }
+        .accessibilityHidden(true)
     }
 }
