@@ -126,7 +126,6 @@ struct PlaylistHistoryView: View {
 struct VersionRow: View {
     static let side: CGFloat = 44
     static let inset: CGFloat = 8
-    static let corner: CGFloat = 18
     static let insets = EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: 16)
     let icon: String
     let title: String
@@ -146,7 +145,7 @@ struct VersionRow: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(tone ?? Color.white)
                 .frame(width: Self.side, height: Self.side)
-                .background(RoundedRectangle(cornerRadius: Self.corner, style: .continuous).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
+                .background(RoundedRectangle(cornerRadius: 6).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body.weight(current ? .semibold : .regular))
