@@ -185,7 +185,7 @@ struct HistorySessionsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                if mode != .calendar {
+                if mode == .list {
                     Section {
                         filters
                     }
@@ -194,14 +194,13 @@ struct HistorySessionsView: View {
                 }
                 switch mode {
                 case .list: listMode
-                case .calendar: calendarMode
-                case .graph: graphMode
+                case .calendar, .graph: dayList
                 }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .safeAreaInset(edge: .top, spacing: 0) {
-                if mode == .calendar { calendarHeader }
+                if mode != .list { pinnedHeader }
             }
             .onChange(of: jumpTo) { _, target in
                 guard let target else { return }
@@ -209,9 +208,10 @@ struct HistorySessionsView: View {
                 jumpTo = nil
             }
             .onChange(of: visibleDays) { _, days in
-                guard mode == .calendar, let top = days.max() else { return }
+                guard mode != .list, let top = days.max() else { return }
                 day = top
                 month = top
+                graphPick = graphDays.first { $0.start <= top && top <= $0.end } ?? graphPick
             }
         }
         .overlay { emptyState }
@@ -291,18 +291,23 @@ struct HistorySessionsView: View {
         }
     }
 
-    private var calendarHeader: some View {
+    private var pinnedHeader: some View {
         VStack(spacing: 8) {
             filters
-            HistoryMonthView(month: $month, active: SessionCalendar.activeDays(artist == nil ? everything : shown),
-                             selected: Binding(get: { day }, set: { pick($0) }))
+            if mode == .calendar {
+                HistoryMonthView(month: $month, active: SessionCalendar.activeDays(artist == nil ? everything : shown),
+                                 selected: Binding(get: { day }, set: { pick($0) }))
+            } else {
+                HistoryActivityGraph(days: graphDays, window: $graphWindow,
+                                     picked: Binding(get: { graphPick }, set: { pickBar($0) }))
+            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
         .background(Color.black)
     }
 
-    @ViewBuilder private var calendarMode: some View {
+    @ViewBuilder private var dayList: some View {
         ForEach(SessionCalendar.byDay(shown), id: \.day) { group in
             Section {
                 ForEach(group.sessions) { row($0) }
@@ -322,29 +327,11 @@ struct HistorySessionsView: View {
         jumpTo = days.first { $0 <= picked } ?? days.last
     }
 
-    @ViewBuilder private var graphMode: some View {
-        Section {
-            HistoryActivityGraph(days: graphDays, window: $graphWindow, picked: $graphPick)
-        }
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-        if let graphPick {
-            let end = Calendar.current.date(byAdding: .day, value: 1, to: graphPick.end) ?? graphPick.end
-            let picked = SessionCalendar.within(shown, from: graphPick.start, to: end)
-            Section(rangeTitle(graphPick)) {
-                if picked.isEmpty {
-                    Text("No saved sessions in this period.").foregroundStyle(.secondary)
-                } else {
-                    ForEach(picked) { row($0) }
-                }
-            }
-        }
-    }
-
-    private func rangeTitle(_ day: StatsDay) -> String {
-        guard day.end > day.start else { return HistoryText.day(day.start) }
-        let short = Date.FormatStyle().month(.abbreviated).day()
-        return "\(day.start.formatted(short)) – \(day.end.formatted(short))"
+    private func pickBar(_ bar: StatsDay?) {
+        graphPick = bar
+        guard let bar else { return }
+        let days = SessionCalendar.byDay(shown).map(\.day)
+        jumpTo = days.first { $0 <= bar.end } ?? days.last
     }
 
     private func row(_ header: SessionHeader) -> some View {
@@ -532,7 +519,7 @@ struct HistoryActivityGraph: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(picked.map { HistoryText.duration($0.seconds) + " listened" } ?? "Tap a bar to see its sessions")
+                Text(picked.map { HistoryText.duration($0.seconds) + " listened" } ?? "Tap a bar to jump to it")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -547,7 +534,7 @@ struct HistoryActivityGraph: View {
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(days) { day in
                     Button {
-                        picked = picked?.id == day.id ? nil : day
+                        picked = day
                     } label: {
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
