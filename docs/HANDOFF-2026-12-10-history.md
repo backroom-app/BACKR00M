@@ -12,6 +12,7 @@ Branch `claude/back-room-history-versioning-2phpu7`. How it works: `docs/HISTORY
   - Playlist version rows have no bare number on the right: the line ends with the song count in words ("Dec 7 · 2:02 PM · 31 songs").
   - Playlist version rows and Change detail song rows: the icon or art sits 8 points from the box edge on top, left and bottom (owner: it was the padding, not the corners; corners stay 6).
   - An undone change says what happened ("Songs put back", "Moved back"), and the undo row itself reads "Put back 2 songs".
+  - Library Changes rows have no +N/−N at the right (the action line already says the number); the badge on the cover is green when songs were only added, red when only removed.
   - Calendar month arrows: Liquid Glass circles.
   - Library Changes: playlist cover with a small action badge, playlist name, short action line, time, green + / red − counts; Recently Deleted cards show the playlist's own cover, no badge.
   - Change page: songs under "Added to …" / "Removed from …" headers with the count; Playlist History moved to the ••• menu.
