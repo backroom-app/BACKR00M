@@ -3,6 +3,7 @@ import SwiftUI
 enum Palette {
     static let accent = Color(hex: 0xFF0040)
     static let success = Color.green
+    static let removed = Color.red
     /// The user's accent (Settings > Accent Color; red by default).
     static var pillIcon: Color { ModSettings.accent }
     static let controlBackground = Color(hex: 0x1C1C1E)
