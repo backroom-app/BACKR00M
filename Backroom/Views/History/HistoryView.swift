@@ -151,7 +151,8 @@ struct HistorySessionsView: View {
     @State private var artworks: [String: MediaItem] = [:]
     @State private var month = Calendar.current.startOfDay(for: Date())
     @State private var day: Date?
-    @State private var visibleDays: Set<Date> = []
+    @State private var topDay: Date?
+    @State private var rows = SeenRows()
     @State private var jumpTo: Date?
     @State private var graphWindow = PlayHistoryStore.StatsWindow.months1
     @State private var graphDays: [StatsDay] = []
@@ -176,39 +177,45 @@ struct HistorySessionsView: View {
                            seconds: artistSeconds)
     }
 
+    private static let seenShare = 0.5
+
     var body: some View {
-        ScrollViewReader { proxy in
-            List {
-                if mode == .list {
-                    Section {
-                        filters
+        VStack(spacing: 0) {
+            if mode != .list { pinnedHeader }
+            ScrollViewReader { proxy in
+                List {
+                    if mode == .list {
+                        Section {
+                            SessionFilters(artist: $artist, order: $order, mode: $mode, artistNames: artistNames)
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    switch mode {
+                    case .list: listMode
+                    case .calendar, .graph: dayList
+                    }
                 }
-                switch mode {
-                case .list: listMode
-                case .calendar, .graph: dayList
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .onChange(of: jumpTo) { _, target in
+                    guard let target else { return }
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    jumpTo = nil
+                }
+                .onChange(of: topDay) { _, top in
+                    guard mode != .list, let top else { return }
+                    day = top
+                    month = top
+                    graphPick = graphDays.first { $0.start <= top && top <= $0.end } ?? graphPick
+                }
+                .onChange(of: mode) {
+                    rows = SeenRows()
+                    topDay = nil
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if mode != .list { pinnedHeader }
-            }
-            .onChange(of: jumpTo) { _, target in
-                guard let target else { return }
-                withAnimation { proxy.scrollTo(target, anchor: .top) }
-                jumpTo = nil
-            }
-            .onChange(of: visibleDays) { _, days in
-                guard mode != .list, let top = days.max() else { return }
-                day = top
-                month = top
-                graphPick = graphDays.first { $0.start <= top && top <= $0.end } ?? graphPick
-            }
+            .overlay { emptyState }
         }
-        .overlay { emptyState }
         .task(id: history.revision) { await loadArtwork() }
         .task(id: listingKey) {
             let key = listingKey
@@ -216,6 +223,8 @@ struct HistorySessionsView: View {
             let built = await Work.background(.userInitiated) { SessionListing(headers, key: key) }
             guard !Task.isCancelled else { return }
             listing = built
+            rows.keep(Set(built.sessions.map(\.id)))
+            updateTopDay()
         }
         .task(id: plays.statsRevision) {
             await plays.loaded()
@@ -247,37 +256,6 @@ struct HistorySessionsView: View {
         let plays: Int
     }
 
-    @ViewBuilder private var filters: some View {
-        HStack(spacing: 8) {
-            Menu {
-                Picker("Artist", selection: $artist) {
-                    Text("All Artists").tag(String?.none)
-                    ForEach(artistNames.prefix(60), id: \.self) { Text($0).tag(String?.some($0)) }
-                }
-            } label: {
-                FilterPill(text: artist ?? "All Artists", fills: true)
-            }
-            Menu {
-                Picker("Order", selection: $order) {
-                    ForEach(Order.allCases) { Text(orderTitle($0)).tag($0) }
-                }
-            } label: {
-                FilterPill(text: orderTitle(order), fills: true)
-            }
-            Menu {
-                Picker("View", selection: $mode) {
-                    ForEach(Mode.allCases) { Label($0.rawValue, icon: $0.icon).tag($0) }
-                }
-            } label: {
-                FilterPill(text: mode.rawValue, fills: true)
-            }
-        }
-    }
-
-    private func orderTitle(_ order: Order) -> String {
-        order == .listening && artist != nil ? "Most \(artist ?? "") Listening" : order.rawValue
-    }
-
     @ViewBuilder private var listMode: some View {
         if order == .newest {
             ForEach(days, id: \.day) { group in
@@ -293,32 +271,36 @@ struct HistorySessionsView: View {
     }
 
     private var pinnedHeader: some View {
-        VStack(spacing: 8) {
-            filters
-            if mode == .calendar {
-                HistoryMonthView(month: $month, active: listing?.activeDays ?? [],
-                                 selected: Binding(get: { day }, set: { pick($0) }))
-            } else {
-                HistoryActivityGraph(days: graphDays, window: $graphWindow,
-                                     picked: Binding(get: { graphPick }, set: { pickBar($0) }))
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-        .background(Color.black)
+        SessionsPinnedHeader(
+            shown: SessionsHeaderShown(mode: mode, artist: artist, order: order, artistNames: artistNames,
+                                       month: month, activeDays: listing?.activeDays ?? [], day: day,
+                                       graphDays: graphDays, window: graphWindow, picked: graphPick),
+            actions: SessionsPinnedHeader.Actions(artist: { artist = $0 }, order: { order = $0 }, mode: { mode = $0 },
+                                                  month: { month = $0 }, day: { pick($0) },
+                                                  window: { graphWindow = $0 }, bar: { pickBar($0) }))
+        .equatable()
     }
 
     @ViewBuilder private var dayList: some View {
         ForEach(days, id: \.day) { group in
             Section {
-                ForEach(group.sessions) { row($0) }
+                ForEach(group.sessions) { header in
+                    row(header)
+                        .onScrollVisibilityChange(threshold: Self.seenShare) { visible in
+                            rows.mark(header.id, day: group.day, visible: visible)
+                            updateTopDay()
+                        }
+                }
             } header: {
                 Text(HistoryText.day(group.day))
-                    .onAppear { visibleDays.insert(group.day) }
-                    .onDisappear { visibleDays.remove(group.day) }
             }
             .id(group.day)
         }
+    }
+
+    private func updateTopDay() {
+        let top = rows.top(in: days.map(\.day))
+        if top != topDay { topDay = top }
     }
 
     private func pick(_ picked: Date?) {
@@ -394,28 +376,21 @@ struct HistorySessionsView: View {
     }
 }
 
-private struct FilterPill: View {
-    let text: String
-    var icon: String?
-    var fills = false
+@MainActor
+private final class SeenRows {
+    private var days: [UUID: Date] = [:]
 
-    var body: some View {
-        HStack(spacing: 4) {
-            if let icon {
-                Image(icon: icon)
-                    .font(.caption2.weight(.semibold))
-            }
-            Text(text)
-                .font(.footnote.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-            Image(icon: "chevron.down")
-                .font(.caption2.weight(.semibold))
-        }
-        .foregroundStyle(.white)
-        .padding(.horizontal, fills ? 10 : 12)
-        .frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
-        .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
+    func mark(_ id: UUID, day: Date, visible: Bool) {
+        days[id] = visible ? day : nil
+    }
+
+    func keep(_ ids: Set<UUID>) {
+        days = days.filter { ids.contains($0.key) }
+    }
+
+    func top(in order: [Date]) -> Date? {
+        let shown = Set(days.values)
+        return order.first(where: shown.contains)
     }
 }
 
