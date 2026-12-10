@@ -327,19 +327,14 @@ struct LibraryChangeDetailView: View {
             if case .unreadable = before { failed = true }
             let afterState = Self.state(after)
             let beforeState = Self.state(before)
-            let afterItems = afterState?.items ?? []
-            let beforeItems = beforeState?.items ?? []
-            let beforeSet = Set(beforeItems)
-            let afterSet = Set(afterItems)
-            let added = operation.kind == .baseline ? [] : afterItems.filter { !beforeSet.contains($0) }
-            let removed = beforeItems.filter { !afterSet.contains($0) }
-            wanted += added + removed
+            let kind = operation.kind
+            let diff = await Work.background(.userInitiated) { PlaylistDiff(kind, before: beforeState, after: afterState) }
+            wanted += diff.added + diff.removed
             var renamed: String?
             if let old = beforeState, let new = afterState, old.name != new.name { renamed = old.name }
             built.append(Side(id: revisionID, playlistID: header.playlistID,
                               name: afterState?.name ?? beforeState?.name ?? operation.summary.playlist,
-                              oldName: renamed, added: added, removed: removed,
-                              moved: PlaylistMerge.movedCount(from: beforeItems, to: afterItems),
+                              oldName: renamed, added: diff.added, removed: diff.removed, moved: diff.moved,
                               exists: history.ledger.head(of: header.playlistID)?.isDeleted == false))
         }
         sides = built

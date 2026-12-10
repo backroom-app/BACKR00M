@@ -180,17 +180,14 @@ struct LibraryLedger: Sendable {
             summary.otherPlaylist = name(changes[0])
         }
         for change in changes {
-            let before = change.before?.items ?? []
-            let after = change.after?.items ?? []
-            let beforeSet = Set(before)
-            let afterSet = Set(after)
+            let diff = PlaylistDiff(kind, before: change.before, after: change.after)
             if kind != .move || change.playlistID == changes.last?.playlistID {
-                summary.added += after.filter { !beforeSet.contains($0) }.count
+                summary.added += diff.added.count
             }
             if kind != .move {
-                summary.removed += before.filter { !afterSet.contains($0) }.count
+                summary.removed += diff.removed.count
             }
-            summary.moved += PlaylistMerge.movedCount(from: before, to: after)
+            summary.moved += diff.moved
             if let old = change.before?.name, let new = change.after?.name, old != new { summary.oldName = old }
         }
         return summary

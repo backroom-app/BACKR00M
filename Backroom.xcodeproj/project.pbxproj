@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B46AB68195E2A1317D47BAEC /* VersionComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */; };
+		B46AB68195E2A1317D47BAEC /* PlaylistDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 080C1EE1CBCD1BAC8DCE2215 /* PlaylistDiff.swift */; };
 		F5BB67F8F8A182403AB90FB4 /* HistoryChunks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */; };
 		1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */; };
 		84FC1292580B47F6FF4AE0E5 /* LibraryChangesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA644C0EABA9D92EC6C61204 /* LibraryChangesView.swift */; };
@@ -545,7 +545,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionComparison.swift; sourceTree = "<group>"; };
+		080C1EE1CBCD1BAC8DCE2215 /* PlaylistDiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistDiff.swift; sourceTree = "<group>"; };
 		F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryChunks.swift; sourceTree = "<group>"; };
 		B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistHistoryView.swift; sourceTree = "<group>"; };
 		EA644C0EABA9D92EC6C61204 /* LibraryChangesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryChangesView.swift; sourceTree = "<group>"; };
@@ -1089,7 +1089,7 @@
 		A43E6A4BFF580CC0BC34B9B9 /* History */ = {
 			isa = PBXGroup;
 			children = (
-				080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */,
+				080C1EE1CBCD1BAC8DCE2215 /* PlaylistDiff.swift */,
 				F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */,
 				B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */,
 				D3B0E918D6EE964A3593A054 /* HistoryStore.swift */,
@@ -2169,7 +2169,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B46AB68195E2A1317D47BAEC /* VersionComparison.swift in Sources */,
+				B46AB68195E2A1317D47BAEC /* PlaylistDiff.swift in Sources */,
 				F5BB67F8F8A182403AB90FB4 /* HistoryChunks.swift in Sources */,
 				1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */,
 				84FC1292580B47F6FF4AE0E5 /* LibraryChangesView.swift in Sources */,
