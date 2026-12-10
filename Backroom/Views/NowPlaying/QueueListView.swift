@@ -90,12 +90,7 @@ struct QueueHeaderOverlay: View {
     // top/bottom — the last row's artist no longer sits in a permanent fade.
     @State private var listAtTop = true
     @State private var listAtBottom = false
-    // MENU OVERHAUL: the header 3-dot (next to the favorite star) carries
-    // the Now Playing track menu, so the overlay needs the same
-    // add-to-playlist / album-view sheets the rest of the app uses, plus
-    // live favorite state.
     @ObservedObject private var favorites = FavoritesStore.shared
-    @State private var pendingAdd: PendingPlaylistAdd?
 
     private var hasUpNext: Bool { LibraryState.shared.hasUpNext }
 
@@ -165,7 +160,7 @@ struct QueueHeaderOverlay: View {
                             }
                         },
                         onAddToPlaylist: { track in
-                            pendingAdd = PendingPlaylistAdd(items: [track])
+                            AddToPlaylist.present([track])
                         },
                         navRows: menuNavRows
                     )
@@ -329,13 +324,6 @@ struct QueueHeaderOverlay: View {
             // scrolled down (header collapsed) before the lyrics button was
             // tapped, and the artwork row must be on screen for lyrics.
             if newTab == .lyrics || newTab == .comments { collapsed = false }
-        }
-        // MENU OVERHAUL: the shuffle pill's menu presents the same flows as
-        // the rest of the app — AddToPlaylistSheet for "Add to a Playlist"
-        // and the full LocalAlbumView (traced album detail with working
-        // play/shuffle/archive wiring) for "Go to Album".
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
         }
     }
 

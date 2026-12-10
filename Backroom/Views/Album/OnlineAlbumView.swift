@@ -23,7 +23,6 @@ struct OnlineAlbumView: View {
     /// Nil while the tracklist has not been asked for yet; a non-nil value
     /// means "the list is settled" (success or failure).
     @State private var status: LoadStatus = .pending
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var foundArtistID: String?
 
     private var artistID: String? { album.artistID ?? foundArtistID }
@@ -106,7 +105,7 @@ struct OnlineAlbumView: View {
             Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
         })
         actions.append(AlbumMenuAction(title: "Add to Playlist…", systemImage: "text.badge.plus") {
-            pendingAdd = PendingPlaylistAdd(items: tracks)
+            AddToPlaylist.present(tracks)
         })
         return actions
     }
@@ -138,7 +137,7 @@ struct OnlineAlbumView: View {
                     menuActions: menuActions,
                     onAddSongToPlaylist: { song in
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                        pendingAdd = PendingPlaylistAdd(items: [track])
+                        AddToPlaylist.present([track])
                     },
                     onDownloadSong: { song in
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
@@ -190,9 +189,6 @@ struct OnlineAlbumView: View {
                   !Task.isCancelled else { return }
             facts = fetched
             AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
-        }
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
         }
     }
 
