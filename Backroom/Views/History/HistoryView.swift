@@ -157,6 +157,7 @@ struct HistorySessionsView: View {
     @State private var graphDays: [StatsDay] = []
     @State private var graphPick: StatsDay?
     @State private var notice: String?
+    @State private var listing: SessionListing?
 
     private var current: SessionHeader? {
         guard let active = history.activeSession, SessionTracker.keeps(active) else { return nil }
@@ -167,19 +168,12 @@ struct HistorySessionsView: View {
         history.sessions + (current.map { [$0] } ?? [])
     }
 
-    private var shown: [SessionHeader] {
-        var list = everything
-        if artist != nil { list = list.filter { artistSeconds[$0.id] != nil } }
-        switch order {
-        case .newest: return list.sorted { $0.startedAt > $1.startedAt }
-        case .oldest: return list.sorted { $0.startedAt < $1.startedAt }
-        case .listening:
-            return list.sorted {
-                let a = artist == nil ? $0.heard : artistSeconds[$0.id] ?? 0
-                let b = artist == nil ? $1.heard : artistSeconds[$1.id] ?? 0
-                return a != b ? a > b : $0.startedAt > $1.startedAt
-            }
-        }
+    private var shown: [SessionHeader] { listing?.sessions ?? [] }
+    private var days: [SessionListing.Day] { listing?.days ?? [] }
+
+    private var listingKey: SessionListing.Key {
+        SessionListing.Key(revision: history.revision, current: current, order: order, artist: artist,
+                           seconds: artistSeconds)
     }
 
     var body: some View {
@@ -216,6 +210,13 @@ struct HistorySessionsView: View {
         }
         .overlay { emptyState }
         .task(id: history.revision) { await loadArtwork() }
+        .task(id: listingKey) {
+            let key = listingKey
+            let headers = everything
+            let built = await Work.background(.userInitiated) { SessionListing(headers, key: key) }
+            guard !Task.isCancelled else { return }
+            listing = built
+        }
         .task(id: plays.statsRevision) {
             await plays.loaded()
             let entries = plays.statsEntries
@@ -279,7 +280,7 @@ struct HistorySessionsView: View {
 
     @ViewBuilder private var listMode: some View {
         if order == .newest {
-            ForEach(SessionCalendar.byDay(shown), id: \.day) { group in
+            ForEach(days, id: \.day) { group in
                 Section(HistoryText.day(group.day)) {
                     ForEach(group.sessions) { row($0) }
                 }
@@ -295,7 +296,7 @@ struct HistorySessionsView: View {
         VStack(spacing: 8) {
             filters
             if mode == .calendar {
-                HistoryMonthView(month: $month, active: SessionCalendar.activeDays(artist == nil ? everything : shown),
+                HistoryMonthView(month: $month, active: listing?.activeDays ?? [],
                                  selected: Binding(get: { day }, set: { pick($0) }))
             } else {
                 HistoryActivityGraph(days: graphDays, window: $graphWindow,
@@ -308,7 +309,7 @@ struct HistorySessionsView: View {
     }
 
     @ViewBuilder private var dayList: some View {
-        ForEach(SessionCalendar.byDay(shown), id: \.day) { group in
+        ForEach(days, id: \.day) { group in
             Section {
                 ForEach(group.sessions) { row($0) }
             } header: {
@@ -323,24 +324,24 @@ struct HistorySessionsView: View {
     private func pick(_ picked: Date?) {
         day = picked
         guard let picked else { return }
-        let days = SessionCalendar.byDay(shown).map(\.day)
-        jumpTo = days.first { $0 <= picked } ?? days.last
+        let starts = days.map(\.day)
+        jumpTo = starts.first { $0 <= picked } ?? starts.last
     }
 
     private func pickBar(_ bar: StatsDay?) {
         graphPick = bar
         guard let bar else { return }
-        let days = SessionCalendar.byDay(shown).map(\.day)
-        jumpTo = days.first { $0 <= bar.end } ?? days.last
+        let starts = days.map(\.day)
+        jumpTo = starts.first { $0 <= bar.end } ?? starts.last
     }
 
     private func row(_ header: SessionHeader) -> some View {
-        let isNow = header.id == current?.id
+        let isNow = header.id == listing?.currentID
         return NavigationLink {
             SessionDetailView(sessionID: header.id)
         } label: {
             SessionRow(header: header, artwork: header.artworkID.flatMap { artworks[$0] },
-                       continuedFrom: HistoryText.continued(header, in: everything), isNow: isNow)
+                       continuedFrom: listing?.continued[header.id], isNow: isNow)
         }
         .contextMenu {
             if !isNow {
@@ -368,7 +369,7 @@ struct HistorySessionsView: View {
         } else if everything.isEmpty {
             ContentUnavailableView("No Sessions Yet", icon: "clock.arrow.circlepath",
                                    description: Text("Listen for a little while and your sessions show up here, ready to pick back up."))
-        } else if artist != nil, shown.isEmpty, mode != .graph {
+        } else if artist != nil, listing?.key.artist == artist, shown.isEmpty, mode != .graph {
             ContentUnavailableView("No Sessions with \(artist ?? "")", icon: "music.mic",
                                    description: Text("Saved sessions where you listened to this artist show up here."))
         }
@@ -561,5 +562,57 @@ struct HistoryActivityGraph: View {
             }
         }
         .padding(.vertical, 6)
+    }
+}
+
+struct SessionListing: Sendable {
+    struct Key: Equatable, Sendable {
+        let revision: Int
+        let current: SessionHeader?
+        let order: HistorySessionsView.Order
+        let artist: String?
+        let seconds: [UUID: TimeInterval]
+    }
+
+    struct Day: Sendable {
+        let day: Date
+        let sessions: [SessionHeader]
+    }
+
+    let key: Key
+    let sessions: [SessionHeader]
+    let days: [Day]
+    let activeDays: Set<Date>
+    let continued: [UUID: String]
+    let currentID: UUID?
+
+    init(_ headers: [SessionHeader], key: Key) {
+        self.key = key
+        currentID = key.current?.id
+        var list = headers
+        if key.artist != nil { list = list.filter { key.seconds[$0.id] != nil } }
+        switch key.order {
+        case .newest:
+            list.sort { $0.startedAt > $1.startedAt }
+        case .oldest:
+            list.sort { $0.startedAt < $1.startedAt }
+        case .listening:
+            list.sort {
+                let a = key.artist == nil ? $0.heard : key.seconds[$0.id] ?? 0
+                let b = key.artist == nil ? $1.heard : key.seconds[$1.id] ?? 0
+                return a != b ? a > b : $0.startedAt > $1.startedAt
+            }
+        }
+        sessions = list
+        days = SessionCalendar.byDay(list).map { Day(day: $0.day, sessions: $0.sessions) }
+        activeDays = SessionCalendar.activeDays(key.artist == nil ? headers : list)
+        let byID = Dictionary(headers.map { ($0.id, $0) }) { first, _ in first }
+        var continued: [UUID: String] = [:]
+        for header in list {
+            if let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }) {
+                continued[header.id] = line
+            }
+        }
+        self.continued = continued
     }
 }
