@@ -26,6 +26,7 @@ final class PlaybackCoordinator: ObservableObject {
     @Published private(set) var repeatMode: RepeatMode = .off
     @Published private(set) var isShuffled = false
     private var listOrder: [MediaItem] = []
+    var unshuffledOrder: [MediaItem] { isShuffled ? listOrder : queue }
     var shuffleOrder: PlaybackRules.ShuffleOrder = PlaybackRules.randomOrder
     private static let crossfadeKey = "AMRCrossfadeEnabled"
     @Published private(set) var isCrossfadeEnabled: Bool =
@@ -242,6 +243,7 @@ final class PlaybackCoordinator: ObservableObject {
 
 
     func persistSession() {
+        SessionRecorder.shared.checkpoint(self)
         lastSessionFingerprint = sessionFingerprint
         lastSessionSaveAt = Date()
         guard let track = currentTrack else {
@@ -316,6 +318,7 @@ final class PlaybackCoordinator: ObservableObject {
         defer { finishResolving(myGen) }
         if let shuffle { isShuffled = shuffle }
         if let newQueue {
+            SessionRecorder.shared.queueReplaced()
             listOrder = newQueue
             queue = PlaybackRules.queueOrder(newQueue, startingWith: track, shuffled: isShuffled)
             queuePosition = queue.firstIndex(where: { $0.id == track.id }) ?? 0
@@ -883,6 +886,7 @@ final class PlaybackCoordinator: ObservableObject {
             isPlaying = true
             updateNowPlayingInfo(rate: playbackRate)
         }
+        SessionRecorder.shared.checkpoint(self)
     }
 
     func pause() {
@@ -1099,6 +1103,18 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         avPlayer?.volume = SystemVolume.playerVolume(for: volume) * Float(1 - progress)
+    }
+
+    func resume(queue items: [MediaItem], position: Int, listOrder order: [MediaItem], shuffled: Bool,
+                repeatMode mode: RepeatMode, startAt: TimeInterval) async throws {
+        guard items.indices.contains(position) else { return }
+        cancelOverlap()
+        queue = items
+        queuePosition = position
+        isShuffled = shuffled
+        listOrder = shuffled && !order.isEmpty ? order : items
+        repeatMode = mode
+        try await play(items[position], startAt: startAt)
     }
 
     func setQueue(_ tracks: [MediaItem], position: Int) {

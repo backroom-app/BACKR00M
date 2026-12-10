@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A477A8B526DE88F4D8A5E8E0 /* SessionRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */; };
+		A6E94095C96C57497083D819 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B0E918D6EE964A3593A054 /* HistoryStore.swift */; };
 		F855B87E41D56F434E933BF0 /* ListeningSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A801961CADC96C465C830F3 /* ListeningSession.swift */; };
 		C08AB20F30AA856D4FA0C76C /* OperationText.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDAE4C51522C749D145E9118 /* OperationText.swift */; };
 		7537C46AE175519399F80DA5 /* LibraryLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA690C448A2404DAB1D998F /* LibraryLedger.swift */; };
@@ -536,6 +538,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRecorder.swift; sourceTree = "<group>"; };
+		D3B0E918D6EE964A3593A054 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
 		5A801961CADC96C465C830F3 /* ListeningSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningSession.swift; sourceTree = "<group>"; };
 		DDAE4C51522C749D145E9118 /* OperationText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationText.swift; sourceTree = "<group>"; };
 		EBA690C448A2404DAB1D998F /* LibraryLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryLedger.swift; sourceTree = "<group>"; };
@@ -1059,6 +1063,8 @@
 		A43E6A4BFF580CC0BC34B9B9 /* History */ = {
 			isa = PBXGroup;
 			children = (
+				B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */,
+				D3B0E918D6EE964A3593A054 /* HistoryStore.swift */,
 				5A801961CADC96C465C830F3 /* ListeningSession.swift */,
 				DDAE4C51522C749D145E9118 /* OperationText.swift */,
 				EBA690C448A2404DAB1D998F /* LibraryLedger.swift */,
@@ -2134,6 +2140,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A477A8B526DE88F4D8A5E8E0 /* SessionRecorder.swift in Sources */,
+				A6E94095C96C57497083D819 /* HistoryStore.swift in Sources */,
 				F855B87E41D56F434E933BF0 /* ListeningSession.swift in Sources */,
 				C08AB20F30AA856D4FA0C76C /* OperationText.swift in Sources */,
 				7537C46AE175519399F80DA5 /* LibraryLedger.swift in Sources */,
