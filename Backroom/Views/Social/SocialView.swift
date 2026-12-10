@@ -11,9 +11,13 @@ final class SocialInboxState: ObservableObject {
         set(!open)
     }
 
-    func set(_ shown: Bool) {
+    func set(_ shown: Bool, animated: Bool = true) {
         guard open != shown else { return }
-        withAnimation(.smooth(duration: 0.45)) { open = shown }
+        if animated {
+            withAnimation(.spring(PageSwipeLanding.slideSpring)) { open = shown }
+        } else {
+            open = shown
+        }
         if shown { unread = 0 }
     }
 
@@ -26,41 +30,18 @@ struct SocialView: View {
     @ObservedObject private var inbox = SocialInboxState.shared
 
     var body: some View {
-        GeometryReader { geo in
-            let away = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
-            ZStack(alignment: .top) {
-                SocialFeed()
-                    .modifier(SocialEdgePull(fromTop: true) { inbox.set(true) })
-                    .offset(y: inbox.open ? away : 0)
-                    .allowsHitTesting(!inbox.open)
+        SwipePager(count: 2, page: shownPage, axis: .vertical) { index in
+            if index == 0 {
                 SocialInbox()
-                    .modifier(SocialEdgePull(fromTop: false) { inbox.set(false) })
-                    .offset(y: inbox.open ? 0 : -away)
-                    .allowsHitTesting(inbox.open)
+            } else {
+                SocialFeed()
             }
         }
         .background(Color.black)
     }
-}
 
-struct SocialEdgePull: ViewModifier {
-    let fromTop: Bool
-    let action: () -> Void
-    @State private var pulled: CGFloat = 0
-    static let distance: CGFloat = 70
-
-    func body(content: Content) -> some View {
-        content
-            .onScrollGeometryChange(for: CGFloat.self) { geo in
-                if fromTop { return -(geo.contentOffset.y + geo.contentInsets.top) }
-                let end = max(-geo.contentInsets.top, geo.contentSize.height + geo.contentInsets.bottom - geo.bounds.height)
-                return geo.contentOffset.y - end
-            } action: { _, value in
-                pulled = value
-            }
-            .onScrollPhaseChange { old, new in
-                if old == .interacting, new != .interacting, pulled > Self.distance { action() }
-            }
+    private var shownPage: Binding<Int> {
+        Binding(get: { inbox.open ? 0 : 1 }, set: { inbox.set($0 == 0, animated: false) })
     }
 }
 
