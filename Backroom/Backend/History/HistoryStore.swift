@@ -37,12 +37,9 @@ final class HistoryStore {
     @ObservationIgnored private let libraryFile: SavedFile<LibraryIndex>
     @ObservationIgnored private let sessionFile: SavedFile<SessionIndex>
     @ObservationIgnored private let activeFile: SavedFile<ListeningSession>
-    @ObservationIgnored private let revisionFolder: SavedFolder<[String: RevisionItems]>
-    @ObservationIgnored private let sessionFolder: SavedFolder<[String: ListeningSession]>
-    @ObservationIgnored private let itemFolder: SavedFolder<[String: MediaItem]>
-    @ObservationIgnored private var revisionChunks: [String: [String: RevisionItems]] = [:]
-    @ObservationIgnored private var sessionChunks: [String: [String: ListeningSession]] = [:]
-    @ObservationIgnored private var itemTable: [Int: [String: MediaItem]] = [:]
+    @ObservationIgnored private let revisionChunks: HistoryChunks<RevisionItems>
+    @ObservationIgnored private let sessionChunks: HistoryChunks<ListeningSession>
+    @ObservationIgnored private let itemChunks: HistoryChunks<MediaItem>
     @ObservationIgnored private var held: [@MainActor () -> Void] = []
     @ObservationIgnored private var loading: Task<Void, Never>?
     private var landedActive: ListeningSession?
@@ -61,9 +58,9 @@ final class HistoryStore {
         libraryFile = file("Library.json")
         sessionFile = file("Sessions.json")
         activeFile = file("Current Session.json")
-        revisionFolder = SavedFolder(directory: folder)
-        sessionFolder = SavedFolder(directory: folder)
-        itemFolder = SavedFolder(directory: folder)
+        revisionChunks = HistoryChunks(directory: folder)
+        sessionChunks = HistoryChunks(directory: folder)
+        itemChunks = HistoryChunks(directory: folder)
         let library = libraryFile
         let sessions = sessionFile
         let active = activeFile
@@ -144,7 +141,13 @@ final class HistoryStore {
                        _ changes: [(id: UUID, before: UserPlaylist?, after: UserPlaylist?)],
                        at date: Date, id: UUID = UUID(), undoes: UUID? = nil, restoredFrom: UUID? = nil,
                        label: String? = nil, offerUndo: Bool, forceBaseline: Bool = false) {
-        register(changes.flatMap { ($0.before?.items ?? []) + ($0.after?.items ?? []) })
+        register(changes.flatMap { change in
+            let before = change.before?.items ?? []
+            let after = change.after?.items ?? []
+            let beforeIDs = Set(before.map(\.id))
+            let afterIDs = Set(after.map(\.id))
+            return before.filter { !afterIDs.contains($0.id) } + after.filter { !beforeIDs.contains($0.id) }
+        })
         let inputs = changes.map { change in
             PlaylistChangeInput(playlistID: change.id,
                                 before: forceBaseline ? nil : state(of: change.before),
@@ -153,71 +156,45 @@ final class HistoryStore {
         let chunk = Self.chunk(date)
         guard let recorded = ledger.record(kind, changes: inputs, at: date, chunk: chunk, id: id,
                                            undoes: undoes, restoredFrom: restoredFrom, label: label) else { return }
-        var payload = revisionChunk(chunk)
-        for (revisionID, items) in recorded.items { payload[revisionID.uuidString] = items }
-        revisionChunks[chunk] = payload
-        revisionFolder.save(payload, as: Self.revisionFile(chunk))
+        revisionChunks.update(Self.revisionFile(chunk),
+                              Dictionary(recorded.items.map { ($0.key.uuidString, Optional($0.value)) }) { $1 })
         libraryFile.save(ledger.index)
         if offerUndo { undoOffer = UndoOffer(id: recorded.operation.id, text: OperationText.describe(recorded.operation), at: date) }
         revision += 1
     }
 
-    private func revisionChunk(_ chunk: String) -> [String: RevisionItems] {
-        if let cached = revisionChunks[chunk] { return cached }
-        let loaded = revisionFolder.value(Self.revisionFile(chunk)) ?? [:]
-        revisionChunks[chunk] = loaded
-        return loaded
-    }
-
     private func loadRevisionChunks(_ chunks: Set<String>) async {
-        for chunk in chunks where revisionChunks[chunk] == nil {
-            let loaded = await revisionFolder.load(Self.revisionFile(chunk)) ?? [:]
-            if revisionChunks[chunk] == nil { revisionChunks[chunk] = loaded }
-        }
+        await revisionChunks.load(Set(chunks.map(Self.revisionFile)))
     }
 
     func rebuild(_ revisionID: UUID) async -> LibraryLedger.Rebuilt {
         await loaded()
         guard let chain = ledger.chain(of: revisionID) else { return .unreadable }
         await loadRevisionChunks(Set(chain.map(\.chunk)))
-        return ledger.rebuild(revisionID) { [revisionChunks] id in
-            chain.first { $0.id == id }.flatMap { revisionChunks[$0.chunk]?[id.uuidString] }
+        var payloads: [UUID: RevisionItems] = [:]
+        for header in chain {
+            payloads[header.id] = revisionChunks.peek(Self.revisionFile(header.chunk))?[header.id.uuidString]
         }
+        return ledger.rebuild(revisionID) { payloads[$0] }
     }
 
     func register(_ items: [MediaItem]) {
-        var touched: Set<Int> = []
+        var buckets: [Int: [String: MediaItem?]] = [:]
         for item in items {
-            let bucket = HistoryHash.bucket(item.id, of: Self.itemBuckets)
-            var table = itemBucket(bucket)
-            guard table[item.id] != item else { continue }
-            table[item.id] = item
-            itemTable[bucket] = table
-            touched.insert(bucket)
+            buckets[HistoryHash.bucket(item.id, of: Self.itemBuckets), default: [:]][item.id] = item
         }
-        for bucket in touched {
-            itemFolder.save(itemTable[bucket] ?? [:], as: Self.itemFile(bucket))
+        for (bucket, changes) in buckets {
+            itemChunks.update(Self.itemFile(bucket), changes)
         }
-    }
-
-    private func itemBucket(_ bucket: Int) -> [String: MediaItem] {
-        if let cached = itemTable[bucket] { return cached }
-        let loaded = itemFolder.value(Self.itemFile(bucket)) ?? [:]
-        itemTable[bucket] = loaded
-        return loaded
     }
 
     func items(_ ids: [String]) async -> [String: MediaItem] {
-        let buckets = Set(ids.map { HistoryHash.bucket($0, of: Self.itemBuckets) })
-        for bucket in buckets where itemTable[bucket] == nil {
-            let loaded = await itemFolder.load(Self.itemFile(bucket)) ?? [:]
-            if itemTable[bucket] == nil { itemTable[bucket] = loaded }
-        }
+        await itemChunks.load(Set(ids.map { Self.itemFile(HistoryHash.bucket($0, of: Self.itemBuckets)) }))
         var found: [String: MediaItem] = [:]
         for id in ids {
             if let live = LibraryState.shared.song(id) {
                 found[id] = live
-            } else if let kept = itemTable[HistoryHash.bucket(id, of: Self.itemBuckets)]?[id] {
+            } else if let kept = itemChunks.peek(Self.itemFile(HistoryHash.bucket(id, of: Self.itemBuckets)))?[id] {
                 found[id] = kept
             }
         }
@@ -295,9 +272,9 @@ final class HistoryStore {
         }
     }
 
-    func addSnapshot(named name: String, playlist: UUID, revision: UUID? = nil) {
+    func addSnapshot(named name: String, playlist: UUID, revision revisionID: UUID? = nil) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let target = revision.flatMap(ledger.header) ?? ledger.head(of: playlist),
+        guard !trimmed.isEmpty, let target = revisionID.flatMap(ledger.header) ?? ledger.head(of: playlist),
               target.playlistID == playlist, !target.isDeleted else { return }
         ledger.addSnapshot(NamedSnapshot(id: UUID(), playlistID: playlist, revision: target.id, name: trimmed, at: Date()))
         libraryFile.save(ledger.index)
@@ -321,10 +298,8 @@ final class HistoryStore {
     func erasePlaylistHistory(_ playlistID: UUID) {
         let gone = ledger.forget(playlist: playlistID)
         for chunk in Set(gone.map(\.chunk)) {
-            var payload = revisionChunk(chunk)
-            for header in gone { payload[header.id.uuidString] = nil }
-            revisionChunks[chunk] = payload
-            revisionFolder.save(payload, as: Self.revisionFile(chunk))
+            let removed = gone.filter { $0.chunk == chunk }.map { ($0.id.uuidString, RevisionItems?.none) }
+            revisionChunks.update(Self.revisionFile(chunk), Dictionary(removed) { $1 })
         }
         libraryFile.save(ledger.index)
         if let current = PlaylistStore.shared.playlist(playlistID) { baseline([current]) }
@@ -335,9 +310,8 @@ final class HistoryStore {
 
     func eraseLibraryHistory() {
         for chunk in Set(ledger.index.revisions.map(\.chunk)) {
-            revisionFolder.remove(Self.revisionFile(chunk))
+            revisionChunks.remove(Self.revisionFile(chunk))
         }
-        revisionChunks = [:]
         ledger = LibraryLedger()
         libraryFile.save(ledger.index)
         undoOffer = nil
@@ -348,30 +322,28 @@ final class HistoryStore {
 
     func pruneItems() async {
         await loaded()
-        var keep = Set(PlaylistStore.shared.playlists.flatMap { $0.items.map(\.id) })
-        for header in sessions {
-            if let session = await session(header.id) { keep.formUnion(session.queue + session.listOrder + session.playedIDs) }
-        }
-        if let active = landedActive { keep.formUnion(active.queue + active.listOrder) }
-        let chunks = Set(ledger.index.revisions.map(\.chunk))
-        await loadRevisionChunks(chunks)
-        for chunk in chunks {
-            for payload in (revisionChunks[chunk] ?? [:]).values {
+        let revisionFiles = Set(ledger.index.revisions.map { Self.revisionFile($0.chunk) })
+        let sessionFiles = Set(sessions.map { Self.sessionFile($0.chunk) })
+        let itemFiles = Set((0..<Self.itemBuckets).map(Self.itemFile))
+        await revisionChunks.load(revisionFiles)
+        await sessionChunks.load(sessionFiles)
+        await itemChunks.load(itemFiles)
+        let playlistIDs = PlaylistStore.shared.playlists.flatMap { $0.items.map(\.id) }
+        let revisions = revisionFiles.flatMap { (revisionChunks.peek($0) ?? [:]).values }
+        let kept = sessions.compactMap { sessionChunks.peek(Self.sessionFile($0.chunk))?[$0.id.uuidString] } + [landedActive].compactMap { $0 }
+        let keep = await Work.background(.utility) {
+            var keep = Set(playlistIDs)
+            for session in kept { keep.formUnion(session.queue + session.listOrder + session.playedIDs) }
+            for payload in revisions {
                 keep.formUnion(payload.full ?? [])
                 keep.formUnion(payload.delta?.inserted.map(\.id) ?? [])
             }
+            return keep
         }
-        for bucket in 0..<Self.itemBuckets {
-            if itemTable[bucket] == nil { itemTable[bucket] = await itemFolder.load(Self.itemFile(bucket)) ?? [:] }
-            let table = itemTable[bucket] ?? [:]
-            let kept = table.filter { keep.contains($0.key) }
-            guard kept.count != table.count else { continue }
-            itemTable[bucket] = kept
-            if kept.isEmpty {
-                itemFolder.remove(Self.itemFile(bucket))
-            } else {
-                itemFolder.save(kept, as: Self.itemFile(bucket))
-            }
+        for file in itemFiles {
+            let table = itemChunks.peek(file) ?? [:]
+            let trimmed = table.filter { keep.contains($0.key) }
+            if trimmed.count != table.count { itemChunks.replace(file, with: trimmed) }
         }
     }
 
@@ -379,10 +351,7 @@ final class HistoryStore {
         whenLoaded { [self] in
             guard SessionTracker.keeps(session) else { return }
             let chunk = Self.chunk(session.startedAt)
-            var payload = sessionChunk(chunk)
-            payload[session.id.uuidString] = session
-            sessionChunks[chunk] = payload
-            sessionFolder.save(payload, as: Self.sessionFile(chunk))
+            sessionChunks.update(Self.sessionFile(chunk), [session.id.uuidString: session])
             sessions.removeAll { $0.id == session.id }
             sessions.append(SessionHeader(session, chunk: chunk))
             sessionFile.save(SessionIndex(sessions: sessions))
@@ -395,34 +364,16 @@ final class HistoryStore {
         if let session { activeFile.save(session) } else { activeFile.remove() }
     }
 
-    private func sessionChunk(_ chunk: String) -> [String: ListeningSession] {
-        if let cached = sessionChunks[chunk] { return cached }
-        let loaded = sessionFolder.value(Self.sessionFile(chunk)) ?? [:]
-        sessionChunks[chunk] = loaded
-        return loaded
-    }
-
     func session(_ id: UUID) async -> ListeningSession? {
         await loaded()
         if landedActive?.id == id { return landedActive }
         guard let header = sessions.first(where: { $0.id == id }) else { return nil }
-        if sessionChunks[header.chunk] == nil {
-            let loaded = await sessionFolder.load(Self.sessionFile(header.chunk)) ?? [:]
-            if sessionChunks[header.chunk] == nil { sessionChunks[header.chunk] = loaded }
-        }
-        return sessionChunks[header.chunk]?[id.uuidString]
+        return await sessionChunks.load(Self.sessionFile(header.chunk))[id.uuidString]
     }
 
     func deleteSession(_ id: UUID) {
         guard let header = sessions.first(where: { $0.id == id }) else { return }
-        var payload = sessionChunk(header.chunk)
-        payload[id.uuidString] = nil
-        sessionChunks[header.chunk] = payload
-        if payload.isEmpty {
-            sessionFolder.remove(Self.sessionFile(header.chunk))
-        } else {
-            sessionFolder.save(payload, as: Self.sessionFile(header.chunk))
-        }
+        sessionChunks.update(Self.sessionFile(header.chunk), [id.uuidString: ListeningSession?.none])
         sessions.removeAll { $0.id == id }
         for index in sessions.indices where sessions[index].parent == id {
             sessions[index].parent = nil
@@ -432,8 +383,7 @@ final class HistoryStore {
     }
 
     func eraseSessions() {
-        for chunk in Set(sessions.map(\.chunk)) { sessionFolder.remove(Self.sessionFile(chunk)) }
-        sessionChunks = [:]
+        for chunk in Set(sessions.map(\.chunk)) { sessionChunks.remove(Self.sessionFile(chunk)) }
         sessions = []
         sessionFile.save(SessionIndex())
         revision += 1
