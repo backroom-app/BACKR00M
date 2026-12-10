@@ -118,7 +118,6 @@ struct TagEditorPopoverView: View {
                     Button("Save") {
                         saveOverrides()
                     }
-                    .fontWeight(.semibold)
                 }
             }
             .onAppear {
