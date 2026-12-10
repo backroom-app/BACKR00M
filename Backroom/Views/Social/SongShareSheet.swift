@@ -66,7 +66,7 @@ struct SongShareSheet: View {
 
     private var header: some View {
         HStack(spacing: Design.Space.l) {
-            ArtworkView(url: item.artworkURL, size: 52, cornerRadius: Design.Corner.small)
+            ArtworkView(url: item.artworkURL, size: 52)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(item.title)
                     .font(.headline)
@@ -231,7 +231,7 @@ struct SongCodeCard: View {
                 }
             }
             .frame(width: Self.coverSide, height: Self.coverSide)
-            .clipShape(RoundedRectangle(cornerRadius: Design.Corner.medium, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Design.Corner.card - Design.Space.s, style: .continuous))
             .padding(Design.Space.s)
             .background(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous).fill(.white))
         }
@@ -272,7 +272,7 @@ struct SocialSentSongCard: View {
 
     var body: some View {
         HStack(spacing: Design.Space.ml) {
-            ArtworkView(url: item.artworkURL, size: 44, cornerRadius: Design.Corner.small)
+            ArtworkView(url: item.artworkURL, size: 44)
             VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
                 Text(item.title)
                     .font(.subheadline.weight(.semibold))

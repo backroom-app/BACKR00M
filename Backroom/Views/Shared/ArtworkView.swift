@@ -14,7 +14,8 @@ struct ArtworkView: View {
     var showsAnyCachedSizeFirst: Bool = false
     var keepsOnDisk: Bool = false
 
-    private var radius: CGFloat { cornerRadius ?? size * 0.04 }
+    static func corner(_ size: CGFloat) -> CGFloat { size * 0.04 }
+    private var radius: CGFloat { cornerRadius ?? Self.corner(size) }
 
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
