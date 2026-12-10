@@ -3,7 +3,7 @@ import SwiftUI
 struct SessionsHeaderShown: Equatable {
     let mode: HistorySessionsView.Mode
     let artist: String?
-    let order: HistorySessionsView.Order
+    let order: SessionListing.Order
     let artistNames: [String]
     let month: Date
     let activeDays: Set<Date>
@@ -16,7 +16,7 @@ struct SessionsHeaderShown: Equatable {
 struct SessionsPinnedHeader: View, Equatable {
     struct Actions {
         let artist: (String?) -> Void
-        let order: (HistorySessionsView.Order) -> Void
+        let order: (SessionListing.Order) -> Void
         let mode: (HistorySessionsView.Mode) -> Void
         let month: (Date) -> Void
         let day: (Date?) -> Void
@@ -53,7 +53,7 @@ struct SessionsPinnedHeader: View, Equatable {
 
 struct SessionFilters: View {
     @Binding var artist: String?
-    @Binding var order: HistorySessionsView.Order
+    @Binding var order: SessionListing.Order
     @Binding var mode: HistorySessionsView.Mode
     let artistNames: [String]
 
@@ -69,7 +69,7 @@ struct SessionFilters: View {
             }
             Menu {
                 Picker("Order", selection: $order) {
-                    ForEach(HistorySessionsView.Order.allCases) { Text(orderTitle($0)).tag($0) }
+                    ForEach(SessionListing.Order.allCases) { Text(orderTitle($0)).tag($0) }
                 }
             } label: {
                 FilterPill(text: orderTitle(order), fills: true)
@@ -84,7 +84,7 @@ struct SessionFilters: View {
         }
     }
 
-    private func orderTitle(_ order: HistorySessionsView.Order) -> String {
+    private func orderTitle(_ order: SessionListing.Order) -> String {
         order == .listening && artist != nil ? "Most \(artist ?? "") Listening" : order.rawValue
     }
 }

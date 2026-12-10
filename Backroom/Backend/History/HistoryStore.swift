@@ -587,3 +587,7 @@ final class HistoryStore {
         Task { await pruneItems() }
     }
 }
+
+extension PlayHistoryEntry: ListenedPlay {
+    var listenedArtist: String { item.libraryArtist }
+}

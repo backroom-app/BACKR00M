@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */; };
+		20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63FF1A62353581378A55CC0F /* HistoryMonthView.swift */; };
+		AD419AD047760FAB2CAC688C /* SessionArtists.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBDEEDFD4CA8FFFB9E67A8A7 /* SessionArtists.swift */; };
+		EA9C6795CBE438AD8C930A3D /* SessionListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D463D9BBCC0310DBC7B4400B /* SessionListing.swift */; };
+		6FB68FF89351CBEF6D78DC02 /* HistoryText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4988E101C241288EE6A62DE /* HistoryText.swift */; };
 		192C732D312970C75D30C8F1 /* SessionsHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1416F3D844EFF6EC5683589 /* SessionsHeader.swift */; };
 		46925FD3C17D3D98711DC835 /* HistorySongSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7467FE9E3A90D9F258E2A6 /* HistorySongSection.swift */; };
 		B46AB68195E2A1317D47BAEC /* PlaylistDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 080C1EE1CBCD1BAC8DCE2215 /* PlaylistDiff.swift */; };
@@ -547,6 +552,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryActivityGraph.swift; sourceTree = "<group>"; };
+		63FF1A62353581378A55CC0F /* HistoryMonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryMonthView.swift; sourceTree = "<group>"; };
+		EBDEEDFD4CA8FFFB9E67A8A7 /* SessionArtists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionArtists.swift; sourceTree = "<group>"; };
+		D463D9BBCC0310DBC7B4400B /* SessionListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListing.swift; sourceTree = "<group>"; };
+		E4988E101C241288EE6A62DE /* HistoryText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryText.swift; sourceTree = "<group>"; };
 		D1416F3D844EFF6EC5683589 /* SessionsHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsHeader.swift; sourceTree = "<group>"; };
 		FD7467FE9E3A90D9F258E2A6 /* HistorySongSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorySongSection.swift; sourceTree = "<group>"; };
 		080C1EE1CBCD1BAC8DCE2215 /* PlaylistDiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistDiff.swift; sourceTree = "<group>"; };
@@ -1081,6 +1091,8 @@
 		F4EDE150B989694758AA5416 /* History */ = {
 			isa = PBXGroup;
 			children = (
+				042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */,
+				63FF1A62353581378A55CC0F /* HistoryMonthView.swift */,
 				D1416F3D844EFF6EC5683589 /* SessionsHeader.swift */,
 				FD7467FE9E3A90D9F258E2A6 /* HistorySongSection.swift */,
 				B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */,
@@ -1095,6 +1107,9 @@
 		A43E6A4BFF580CC0BC34B9B9 /* History */ = {
 			isa = PBXGroup;
 			children = (
+				EBDEEDFD4CA8FFFB9E67A8A7 /* SessionArtists.swift */,
+				D463D9BBCC0310DBC7B4400B /* SessionListing.swift */,
+				E4988E101C241288EE6A62DE /* HistoryText.swift */,
 				080C1EE1CBCD1BAC8DCE2215 /* PlaylistDiff.swift */,
 				F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */,
 				B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */,
@@ -2175,6 +2190,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */,
+				20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */,
+				AD419AD047760FAB2CAC688C /* SessionArtists.swift in Sources */,
+				EA9C6795CBE438AD8C930A3D /* SessionListing.swift in Sources */,
+				6FB68FF89351CBEF6D78DC02 /* HistoryText.swift in Sources */,
 				192C732D312970C75D30C8F1 /* SessionsHeader.swift in Sources */,
 				46925FD3C17D3D98711DC835 /* HistorySongSection.swift in Sources */,
 				B46AB68195E2A1317D47BAEC /* PlaylistDiff.swift in Sources */,
