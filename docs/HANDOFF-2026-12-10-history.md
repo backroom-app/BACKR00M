@@ -1,0 +1,25 @@
+# Handoff: History, versioning and listening sessions (Dec 10)
+
+Branch `claude/back-room-history-versioning-2phpu7`. How it works: `docs/HISTORY.md`. Mockup canvas (owner comments there): https://claude.ai/artifact/YRuf7fSRq4wzSjbJiW7bxo
+
+## Done
+- Backend (`Backend/History/`): playlist revisions (deltas plus a full copy every 32), undo and restore as new changes, three-way undo merge, listening sessions with exact resume, all saved in `Documents/History/`. `scripts/tests/history-core.test.sh` passes 86/86 on Linux with a CryptoKit stand-in.
+- Screens (`Views/History/`): Stats › History (Sessions: list, calendar, graph; Library Changes), session page, change page, Playlist History, Move to Playlist, undo bar, queue › History › Sessions.
+- Owner's mockup comments, all applied to the app and the mockup (commits c28658bc to 2b7d743f):
+  - Filters: All Artists, Most Recent and the List / Calendar / Graph switch are three equal-width buttons, switch last.
+  - Session rows: no play button (Resume is on the session page and in the row's hold menu).
+  - Calendar month arrows: Liquid Glass circles.
+  - Library Changes: playlist cover with a small action badge, playlist name, short action line, time, green + / red − counts; Recently Deleted cards show the playlist's own cover, no badge.
+  - Change page: songs under "Added to …" / "Removed from …" headers with the count; Playlist History moved to the ••• menu.
+  - Playlist History: square album-art-sized tiles, green when songs were added, red when removed, the change under the song count.
+  - Undo bar: Liquid Glass capsule one gap above the music bar, placed by the shared floating-row code (`floatingNoticeRow`).
+- 6146a0fd is on main; later commits are on the branch only.
+
+## Confirmed by owner
+- Nothing checked on a phone yet. Nothing on this branch has been compiled for iOS (Linux session, no Xcode): SwiftUI views were only parse-checked and linted.
+- The owner does not want the manager session choosing for them ("Tell manager to fuck off", Dec 10). This chat stopped acting on the manager's picks and stopped sending it updates.
+
+## Next
+- Compile with the IPA job on GitHub Actions (blocked by billing) and fix what it reports.
+- Owner's idea, not built: a Tree view of sessions (branches for continued sessions, zoom, finger along branches, blurred noisy glowing background). Sketch is on the canvas ("Sessions · Tree (idea)").
+- Owner's question, not decided: naming sessions by activity ("Evening Drive"). Options were given in the canvas thread; the owner has not picked. A partial Motion & Fitness version is in `git stash` on this chat's machine only, so it is lost with the machine; rebuild from the canvas thread if wanted.
