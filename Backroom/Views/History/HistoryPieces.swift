@@ -89,7 +89,6 @@ struct SessionRow: View {
     let artwork: MediaItem?
     let continuedFrom: String?
     var isNow = false
-    let onResume: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -110,18 +109,7 @@ struct SessionRow: View {
                         .lineLimit(1)
                 }
             }
-            Spacer(minLength: 8)
-            if !isNow {
-                Button(action: onResume) {
-                    Image(icon: "play.circle")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Resume this session")
-            }
+            Spacer(minLength: 0)
         }
         .contentShape(Rectangle())
     }
