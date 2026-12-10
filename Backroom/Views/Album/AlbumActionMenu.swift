@@ -35,14 +35,14 @@ struct AlbumDownloadControl: View {
                     Image(icon: DownloadMenuSymbol.name)
                         // Same 19pt semibold glyph the circle carried before
                         // (traced against the reference's own arrow).
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: Design.Album.actionCircleGlyph, weight: .semibold))
                         .foregroundStyle(.white)
                 case .estimating, .downloading:
                     ring
                     // 9.3pt square, the reference's own centre mark.
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    RoundedRectangle(cornerRadius: Design.Album.downloadControlMarkCorner, style: .continuous)
                         .fill(.white)
-                        .frame(width: 9.3, height: 9.3)
+                        .frame(width: Design.Album.downloadControlMark, height: Design.Album.downloadControlMark)
                         .opacity(phase == .estimating ? 0 : 1)
                         .scaleEffect(phase == .estimating ? 0.4 : 1)
                         .animation(.easeOut(duration: 0.18).delay(0.12), value: phase)
@@ -52,7 +52,7 @@ struct AlbumDownloadControl: View {
                     // (a completed download showed an empty circle), so the
                     // draw-on is a widening reveal of the same system glyph.
                     Image(icon: "checkmark")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: Design.Album.actionCircleGlyph, weight: .semibold))
                         .foregroundStyle(.white)
                         .mask(alignment: .leading) {
                             GeometryReader { geo in
@@ -62,7 +62,7 @@ struct AlbumDownloadControl: View {
                         }
                 }
             }
-            .frame(width: 48, height: 48)
+            .frame(width: Design.Album.actionCircle, height: Design.Album.actionCircle)
             .actionGlass(in: Circle())
         }
         .buttonStyle(.plain)
@@ -102,7 +102,7 @@ struct AlbumDownloadControl: View {
         // 2.00 of ink (x 897-980, y 1464-1547 px at @3x), so the PATH is
         // 26.00 and the 2pt stroke straddles it. The track reads 125 grey over
         // the #454545 fill: white at 0.30 (69 + 0.30 x 186).
-        .frame(width: 26, height: 26)
+        .frame(width: Design.Album.downloadControlRing, height: Design.Album.downloadControlRing)
     }
 
     /// Quarter circle at 12 o'clock, growing clockwise with real progress.
@@ -138,7 +138,7 @@ struct RowDownloadRing: View {
         DownloadRing(progress: progress, diameter: 12.67)
         // Same slot as the downloaded disc (12.5 wide): the old 32pt cell centred the
         // ring ~10pt left of where the disc lands (owner).
-        .frame(width: 12.5, height: 32)
+        .frame(width: Design.Album.downloadedDisc, height: Design.Control.small)
         .accessibilityLabel("Downloading for offline")
     }
 }
@@ -169,10 +169,10 @@ struct DownloadedTrackDisc: View {
     var body: some View {
         Circle()
             .fill(Palette.trackNumber)
-            .frame(width: 12.5, height: 12.5)
+            .frame(width: Design.Album.downloadedDisc, height: Design.Album.downloadedDisc)
             .overlay {
                 Image(icon: DownloadMenuSymbol.name)
-                    .font(.system(size: 7.4, weight: .bold))
+                    .font(.system(size: Design.Album.downloadedDiscGlyph, weight: .bold))
                     .foregroundStyle(.black)
                     .blendMode(.destinationOut)
                     // The glyph's ink sat 1px left and 0.5px low of the disc's centre (measured @3x).

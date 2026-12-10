@@ -39,10 +39,10 @@ struct TopSongsSeeAllView: View {
                         }
                     }
                     .plainMenuTint()
-                    Divider().overlay(Color.white.opacity(0.08)).padding(.leading, 80)
+                    Divider().overlay(Color.white.opacity(0.08)).padding(.leading, Design.Artist.topSongsDividerInset)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, Design.Space.m)
         }
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(artistName)
@@ -58,18 +58,18 @@ struct TopSongsSeeAllView: View {
     /// title with inline E, 12 pt album subtitle, duration at the trailing edge
     /// — the rail has no room for the duration, a list has.
     private func row(_ song: MediaItem) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 7) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                HStack(spacing: Design.Artist.songBadgeGap) {
                     Text(song.title)
-                        .font(.system(size: 15))
+                        .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     if song.isExplicit { ExplicitBadge.list(song.id) }
                 }
                 Text(song.displayAlbum)
-                    .font(.system(size: 12))
+                    .font(.system(size: Design.TextSize.caption))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -82,10 +82,10 @@ struct TopSongsSeeAllView: View {
                 onGoToAlbum: { if let album = albumForSong(song) { openAlbum = album } },
                 onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) }
             )
-            .frame(width: 32, height: 44)
+            .frame(width: Design.Control.small, height: Design.Control.tap)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.vertical, Design.Space.m)
         .contentShape(Rectangle())
     }
 
@@ -120,13 +120,13 @@ struct AppleCardsSeeAllView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Design.Space.xxl) {
                 ForEach(cards, id: \.self) { card in
                     destination(card)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Design.Page.side)
+            .padding(.vertical, Design.Space.l)
         }
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(title)
@@ -139,11 +139,11 @@ struct AppleCardsSeeAllView: View {
         case .circle:
             // Circles are 99 pt like the rail's; the column is flexible because
             // the cell's own frame is what fixes the size.
-            return Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3)
+            return Array(repeating: GridItem(.flexible(), spacing: Design.Space.l, alignment: .top), count: 3)
         case .video:
             // Fixed 155 — the rail's card width, so a see-all card and a rail
             // card are the same size and the same picture.
-            return Array(repeating: GridItem(.fixed(155), spacing: 12, alignment: .top), count: 2)
+            return Array(repeating: GridItem(.fixed(155), spacing: Design.Space.l, alignment: .top), count: 2)
         }
     }
 
@@ -205,28 +205,28 @@ struct AppleCardsSeeAllView: View {
     private func cell(_ card: ApplePageCard) -> some View {
         switch style {
         case .circle:
-            VStack(spacing: 8) {
+            VStack(spacing: Design.Space.m) {
                 ArtistPhotoView(name: card.title, size: 99, known: card.artworkURL)
                 Text(card.title)
-                    .font(.system(size: 15))
+                    .font(.system(size: Design.TextSize.subheadline))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    .frame(width: 99)
+                    .frame(width: Design.Artist.circleCardWidth)
             }
             .contentShape(Rectangle())
         case .video:
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Design.Space.xs) {
                 ArtworkView(url: card.artworkURL, size: 155)
-                    .frame(width: 155, height: 87)
+                    .frame(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
                     .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                    .clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
                 titled(card, width: 155)
                 if let sub = card.subtitle {
                     Text(sub)
-                        .font(.system(size: 11))
+                        .font(.system(size: Design.TextSize.caption2))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
-                        .frame(width: 155, alignment: .leading)
+                        .frame(width: Design.Artist.cardWidth, alignment: .leading)
                 }
             }
             .contentShape(Rectangle())
@@ -235,9 +235,9 @@ struct AppleCardsSeeAllView: View {
 
     /// Title + inline E, the rail's own line.
     private func titled(_ card: ApplePageCard, width: CGFloat) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Design.Space.s) {
             Text(card.title)
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.white)
                 .lineLimit(2)
             if card.isExplicit { ExplicitBadge.list() }

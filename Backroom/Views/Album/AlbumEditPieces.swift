@@ -28,11 +28,11 @@ struct CoverEditButtons: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 9)
+            RoundedRectangle(cornerRadius: Design.Album.coverEditPillCorner)
                 .fill(.ultraThinMaterial)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onClose)
-            VStack(spacing: 10) {
+            VStack(spacing: Design.Space.ml) {
                 pill("Choose Photo", "photo.on.rectangle", onChoosePhoto)
                 pill("Paste Image", "doc.on.clipboard", onPaste)
             }
@@ -45,8 +45,8 @@ struct CoverEditButtons: View {
                 .labelStyle(.titleAndIcon)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.white)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 11)
+                .padding(.horizontal, Design.Album.coverEditPillPadX)
+                .padding(.vertical, Design.Album.coverEditPillPadY)
                 .fixedSize()
                 .glassEffect(.clear.interactive(), in: .capsule)
         }

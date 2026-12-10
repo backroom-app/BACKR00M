@@ -139,6 +139,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Owner to check on phone: Stats > History shows sessions (list, calendar, graph, artist filter) and Library Changes; Resume picks up the same queue, order and spot without reshuffling; deleting a playlist shows Undo and it comes back; a song moved to another playlist undoes in one tap; playlist menu > History shows versions, Restore and Name This Version.
 - [ ] Not built: undo for tag edits, album merges and cover changes; moving more than one song at once.
 
+## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
+- [ ] Compile for iOS with the IPA job on GitHub Actions: 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
+- [ ] (?) Owner: connect the dots on the design map page (values that should be the same); each link then becomes one value.
+- [ ] Views/History's 60 numbers move into Design.swift once the History fixes land (they are in the baseline until then).
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).

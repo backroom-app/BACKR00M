@@ -269,7 +269,7 @@ struct PageCard: ViewModifier {
     var towardPage = true
 
     static let scale: CGFloat = 0.71
-    static let gap: CGFloat = 28
+    static let gap: CGFloat = Design.Shared.pageCardGap
     static let shrinkAt: CGFloat = 0.08
 
     static func shrink(progress: CGFloat) -> CGFloat {
@@ -404,7 +404,7 @@ struct SlidingPageTitle: View {
     let title: String
     var tip: (any Tip)?
     @State private var originX: CGFloat = 16
-    private static let edgeFade: CGFloat = 28
+    private static let edgeFade: CGFloat = Design.Shared.slidingTitleEdgeFade
 
     var body: some View {
         let travel = swipe.pageWidth

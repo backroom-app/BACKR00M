@@ -17,7 +17,7 @@ struct ArtistSectionHeader<Action: View>: View {
     @ViewBuilder let action: () -> Action
 
     var body: some View {
-        VStack(alignment: .center, spacing: 10) {
+        VStack(alignment: .center, spacing: Design.Space.ml) {
             ArtistEraTitle(text: title)
             action()
             if let subtitle, !subtitle.isEmpty {
@@ -28,8 +28,8 @@ struct ArtistSectionHeader<Action: View>: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 20)
-        .padding(.top, 26)
-        .padding(.bottom, 10)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Page.sectionTop)
+        .padding(.bottom, Design.Space.ml)
     }
 }

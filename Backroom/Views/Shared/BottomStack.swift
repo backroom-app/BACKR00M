@@ -54,7 +54,7 @@ enum BottomStack {
         return Rest(minX: bar.minX, maxX: bar.maxX, gap: gap, screenWidth: screen.width)
     }
 
-    static let unmeasuredGap: CGFloat = 8
+    static let unmeasuredGap: CGFloat = Design.Space.m
 
     static func glass(parts: [CGRect], tabBar: CGRect) -> CGRect {
         guard shown(tabBar) else { return .null }

@@ -60,7 +60,7 @@ extension View {
         overlay(
             RoundedRectangle(cornerRadius: max(0, cornerRadius - 1.0 / 6.0))
                 .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
+                .padding(1.0 / Design.Shared.viewPadding)
         )
     }
 
@@ -69,7 +69,7 @@ extension View {
         overlay(
             Circle()
                 .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
+                .padding(1.0 / Design.Shared.viewPadding)
         )
     }
 }

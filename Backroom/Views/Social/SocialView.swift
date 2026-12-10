@@ -107,7 +107,7 @@ struct SocialFeed: View {
                             .buttonStyle(.plain)
                     }
                 }
-                .padding(.top, 8)
+                .padding(.top, Design.Space.m)
             }
         }
         .background(Color.black)
@@ -137,9 +137,9 @@ struct SocialNotesRow: View {
     let notes: [SocialNote]
     let onTap: (SocialNote) -> Void
     let onSoon: (SocialSoon) -> Void
-    static let side: CGFloat = 84
-    static let avatar: CGFloat = 32
-    static let hang: CGFloat = 10
+    static let side: CGFloat = Design.Social.noteSide
+    static let avatar: CGFloat = Design.Social.noteAvatar
+    static let hang: CGFloat = Design.Social.noteHang
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -150,10 +150,10 @@ struct SocialNotesRow: View {
                         SocialCover(song: note.song, side: Self.side)
                             .overlay(alignment: .bottomLeading) {
                                 SocialAvatar(person: note.person, side: Self.avatar)
-                                    .padding(2)
+                                    .padding(Design.Space.xxs)
                                     .background(Circle().fill(.black))
                                     .opensProfile(note.person)
-                                    .padding(.leading, 4)
+                                    .padding(.leading, Design.Space.xs)
                                     .alignmentGuide(.bottom) { $0[.bottom] - Self.hang }
                             }
                             .padding(.bottom, Self.hang)
@@ -173,7 +173,7 @@ struct SocialNotesRow: View {
                 }
             }
             .padding(.horizontal, TileGrid.inset)
-            .padding(.vertical, 8)
+            .padding(.vertical, Design.Space.m)
         }
     }
 }
@@ -182,10 +182,10 @@ struct SocialChatRow: View {
     let chat: SocialChatSummary
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             SocialAvatar(person: chat.person, side: 52)
                 .opensProfile(chat.person)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(chat.person.name)
                     .font(.body)
                     .foregroundStyle(.white)
@@ -203,7 +203,7 @@ struct SocialChatRow: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, TileGrid.inset)
-        .padding(.vertical, 8)
+        .padding(.vertical, Design.Space.m)
         .contentShape(Rectangle())
     }
 }
@@ -215,7 +215,7 @@ struct SocialSoon: Identifiable {
 extension View {
     func socialSoonSheet(_ soon: Binding<SocialSoon?>) -> some View {
         sheet(item: soon) { item in
-            VStack(spacing: 8) {
+            VStack(spacing: Design.Space.m) {
                 Text(item.title).font(.title2.weight(.bold)).foregroundStyle(.white)
                 Text("Coming in a later build").font(.subheadline).foregroundStyle(Palette.secondaryText)
             }
@@ -231,7 +231,7 @@ struct SocialReplySheet: View {
     let song: SocialSong
     @State private var draft = ""
     @Environment(\.dismiss) private var dismiss
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 16), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Design.Space.xl), count: 3)
 
     let listened: String?
 
@@ -250,16 +250,16 @@ struct SocialReplySheet: View {
     var body: some View {
         SheetBottomStack {
             ScrollView {
-                VStack(spacing: 18) {
-                    VStack(spacing: 6) {
+                VStack(spacing: Design.Social.sectionGap) {
+                    VStack(spacing: Design.Space.s) {
                         SocialAvatar(person: person, side: 52)
                         Text(person.name).font(.headline).foregroundStyle(.white)
                     }
                     .opensProfile(person)
                     Button { SocialPlay.play(song) } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Design.Space.l) {
                         SocialCover(song: song, side: 72)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Design.Space.xxs) {
                             Text(song.title).font(.headline).foregroundStyle(.white)
                             Text(song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
                             if let listened {
@@ -276,7 +276,7 @@ struct SocialReplySheet: View {
                     .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    LazyVGrid(columns: columns, spacing: 16) {
+                    LazyVGrid(columns: columns, spacing: Design.Space.xl) {
                         ForEach(SocialStamp.picks, id: \.self) { stamp in
                             Button { react(stamp) } label: {
                                 SocialStampView(stamp: stamp, font: .system(.largeTitle).width(.expanded))
@@ -291,11 +291,11 @@ struct SocialReplySheet: View {
                     }
                 }
                 .padding(.horizontal, TileGrid.inset)
-                .padding(.top, 24)
+                .padding(.top, Design.Space.xxxl)
             }
         } footer: {
             SocialComposer(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
-                .padding(10)
+                .padding(Design.Space.ml)
         }
         .sheetHeights([.medium, .large])
         .preferredColorScheme(.dark)

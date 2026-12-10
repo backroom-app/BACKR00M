@@ -44,20 +44,20 @@ private struct PopupBarButtons: View {
             Button { player.togglePlayPause() } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                     .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
             }
             // Mini-bar skip: enabled exactly when an up-next song exists.
             Button { player.skipToNext() } label: {
                 Image(systemName: "forward.fill")
                     .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
             }
             .disabled(!player.canSkipNext() || minimized)
             .opacity(minimized ? 0 : (player.canSkipNext() ? 1 : 0.35))
             .frame(width: minimized ? 0 : 44)
             .clipped()
         }
-        .padding(.trailing, 2)
+        .padding(.trailing, Design.Space.xxs)
     }
 }
 

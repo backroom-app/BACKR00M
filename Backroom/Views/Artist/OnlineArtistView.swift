@@ -211,35 +211,35 @@ struct OnlineArtistView: View {
                     Image(uiImage: logoImage)
                         .resizable()
                         .scaledToFit()
-                        .frame(height: 44)
-                        .frame(maxWidth: 210, alignment: .leading)
-                        .frame(height: 48, alignment: .leading)
+                        .frame(height: Design.Artist.logoHeight)
+                        .frame(maxWidth: Design.Artist.logoMaxWidth, alignment: .leading)
+                        .frame(height: Design.Artist.logoBoxHeight, alignment: .leading)
                         .accessibilityLabel(artist.name)
-                        .padding(.leading, 22)
-                        .padding(.bottom, 14)
+                        .padding(.leading, Design.Artist.heroTitleInset)
+                        .padding(.bottom, Design.Artist.heroTitleBottom)
                         .transition(.opacity)
                 } else {
                     Text(artist.name)
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.system(size: Design.Artist.heroNameSize, weight: .bold))
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 22)
-                        .padding(.bottom, 14)
+                        .padding(.horizontal, Design.Artist.heroTitleInset)
+                        .padding(.bottom, Design.Artist.heroTitleBottom)
                 }
             }
             .overlay(alignment: .bottomTrailing) {
                 if !songs.isEmpty {
                     ArtistPlayButton { playFirst() }
-                    .padding(.trailing, 20)
-                    .padding(.bottom, 22)
+                    .padding(.trailing, Design.Page.side)
+                    .padding(.bottom, Design.Artist.playButtonBottom)
                 }
             }
         }
         // Logo arrival crossfade (downloads land after the page paints).
         .animation(.easeInOut(duration: 0.3), value: logoImage)
-        .frame(height: 390)
+        .frame(height: Design.Artist.heroHeight)
         .clipped()
         .ignoresSafeArea(edges: .top)
-        .padding(.top, -60)
+        .padding(.top, -Design.Artist.heroTopBleed)
     }
 
     /// Section header, plain. A chevron'd header is a real destination now —
@@ -247,10 +247,10 @@ struct OnlineArtistView: View {
     /// a See All and did nothing.
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 22, weight: .bold))
+            .font(.system(size: Design.TextSize.title2, weight: .bold))
             .foregroundStyle(.white)
-            .padding(.horizontal, 20)
-            .padding(.top, 26)
+            .padding(.horizontal, Design.Page.side)
+            .padding(.top, Design.Page.sectionTop)
     }
 
     /// Section header with the trace's chevron, and somewhere to go: the same
@@ -261,18 +261,18 @@ struct OnlineArtistView: View {
         NavigationLink {
             destination()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.m) {
                 Text(text)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: Design.TextSize.title2, weight: .bold))
                     .foregroundStyle(.white)
                 Image(icon: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: Design.Artist.seeAllChevronSize, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 20)
-        .padding(.top, 26)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Page.sectionTop)
     }
 
     // MARK: Latest Release
@@ -281,21 +281,21 @@ struct OnlineArtistView: View {
     @ViewBuilder
     private var latestReleaseBlock: some View {
         if let card = pageCards("Latest Release").first {
-            let row = HStack(spacing: 12) {
+            let row = HStack(spacing: Design.Space.l) {
                 ArtworkView(url: card.artworkURL, size: 56)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Design.Space.xxs) {
                     Text("Latest Release")
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.secondary)
                     Text(card.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: Design.TextSize.subheadline, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 8)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 18)
+            .padding(.horizontal, Design.Page.side)
+            .padding(.top, Design.Artist.latestReleaseTop)
             .contentShape(Rectangle())
             // Closure links, NOT `NavigationLink(value:)`. A value link needs a
             // `navigationDestination(for: OnlineAlbum.self)` registered
@@ -342,15 +342,15 @@ struct OnlineArtistView: View {
     }
 
     private func topSongRow(_ song: MediaItem) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 7) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                HStack(spacing: Design.Artist.songBadgeGap) {
                     Text(song.title).foregroundStyle(.white).lineLimit(1)
                     if song.isExplicit { ExplicitBadge.list(song.id) }
                 }
                 Text(song.displayAlbum)
-                    .font(.system(size: 12))
+                    .font(.system(size: Design.TextSize.caption))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -361,9 +361,9 @@ struct OnlineArtistView: View {
                 onGoToAlbum: { if let album = albumForSong(song) { openAlbum = album } },
                 onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) }
             )
-            .frame(width: 32, height: 44)
+            .frame(width: Design.Control.small, height: Design.Control.tap)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Design.Space.xs)
         .contentShape(Rectangle())
     }
 
@@ -383,13 +383,13 @@ struct OnlineArtistView: View {
             if !essentialCards.isEmpty {
                 sectionHeader("Essential Albums")
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(essentialCards, id: \.self) { card in
                             pageAlbumCell(card, art: 322, titleSize: 15)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
@@ -406,13 +406,13 @@ struct OnlineArtistView: View {
             if !albumCards.isEmpty {
                 sectionHeader("Albums")
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(albumCards, id: \.self) { card in
                             pageAlbumCell(card, art: 155, titleSize: 12)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
@@ -429,7 +429,7 @@ struct OnlineArtistView: View {
             if !albums.isEmpty {
                 sectionHeader(title)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(albums) { album in
                             NavigationLink { OnlineAlbumVersionsPage(album: album) } label: {
                                 railCard(album)
@@ -437,8 +437,8 @@ struct OnlineArtistView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
@@ -463,13 +463,13 @@ struct OnlineArtistView: View {
             if !cards.isEmpty {
                 sectionHeader(title)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(cards, id: \.self) { card in
                             pageAlbumCell(card, art: 155, titleSize: 12)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
@@ -483,7 +483,7 @@ struct OnlineArtistView: View {
     private func pageAlbumCell(_ card: ApplePageCard, art: CGFloat, titleSize: CGFloat) -> some View {
         let artView = VStack(alignment: .leading, spacing: titleSize > 13 ? 6 : 4) {
             ArtworkView(url: card.artworkURL, size: art)
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 Text(card.title)
                     .font(.system(size: titleSize))
                     .foregroundStyle(.white)
@@ -527,20 +527,20 @@ struct OnlineArtistView: View {
     }
 
     private func railCard(_ album: OnlineAlbum) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Design.Space.xs) {
             ArtworkView(url: album.artworkURL, size: 155)
                 .animatedCover(album: album.title, artist: album.artistName, cornerRadius: 155 * 0.04)
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 Text(album.title)
-                    .font(.system(size: 12))
+                    .font(.system(size: Design.TextSize.caption))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 if album.isExplicit { ExplicitBadge.list() }
             }
-            .frame(width: 155, alignment: .leading)
+            .frame(width: Design.Artist.cardWidth, alignment: .leading)
             if let year = album.year {
                 Text(String(year))
-                    .font(.system(size: 11))
+                    .font(.system(size: Design.TextSize.caption2))
                     .foregroundStyle(.secondary)
             }
         }
@@ -562,13 +562,13 @@ struct OnlineArtistView: View {
                                          style: .video)
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(pageCards("Music Videos"), id: \.self) { card in
                             pageVideoCell(card)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
@@ -586,13 +586,13 @@ struct OnlineArtistView: View {
                                          style: .video)
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(videos) { video in
                             videoCard(video)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
@@ -602,22 +602,22 @@ struct OnlineArtistView: View {
 
     @ViewBuilder
     private func pageVideoCell(_ card: ApplePageCard) -> some View {
-        let art = VStack(alignment: .leading, spacing: 4) {
+        let art = VStack(alignment: .leading, spacing: Design.Space.xs) {
             ArtworkView(url: card.artworkURL, size: 155)
-                .frame(width: 155, height: 87)
+                .frame(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
                 .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
             Text(card.title)
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 155, alignment: .leading)
+                .frame(width: Design.Artist.cardWidth, alignment: .leading)
             if let sub = card.subtitle {
                 Text(sub)
-                    .font(.system(size: 11))
+                    .font(.system(size: Design.TextSize.caption2))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .frame(width: 155, alignment: .leading)
+                    .frame(width: Design.Artist.cardWidth, alignment: .leading)
             }
         }
         .contentShape(Rectangle())
@@ -635,19 +635,19 @@ struct OnlineArtistView: View {
 
     @ViewBuilder
     private func videoCard(_ video: OnlineVideo) -> some View {
-        let card = VStack(alignment: .leading, spacing: 4) {
+        let card = VStack(alignment: .leading, spacing: Design.Space.xs) {
             ArtworkView(url: video.artworkURL, size: 155)
-                .frame(width: 155, height: 87)
+                .frame(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
                 .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
             Text(video.title)
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .frame(width: 155, alignment: .leading)
+                .frame(width: Design.Artist.cardWidth, alignment: .leading)
             if let year = video.year {
                 Text(String(year))
-                    .font(.system(size: 11))
+                    .font(.system(size: Design.TextSize.caption2))
                     .foregroundStyle(.secondary)
             }
         }
@@ -674,7 +674,7 @@ struct OnlineArtistView: View {
                                          style: .circle)
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(similarCards, id: \.self) { card in
                             NavigationLink {
                                 if let id = card.storeID {
@@ -686,13 +686,13 @@ struct OnlineArtistView: View {
                                         subtitle: "Artist"))
                                 }
                             } label: {
-                                VStack(alignment: .center, spacing: 8) {
+                                VStack(alignment: .center, spacing: Design.Space.m) {
                                     ArtistPhotoView(name: card.title, size: 99, known: card.artworkURL)
                                     Text(card.title)
-                                        .font(.system(size: 15))
+                                        .font(.system(size: Design.TextSize.subheadline))
                                         .foregroundStyle(.white)
                                         .lineLimit(1)
-                                        .frame(width: 99)
+                                        .frame(width: Design.Artist.circleCardWidth)
                                 }
                                 .contentShape(Rectangle())
                             }
@@ -700,8 +700,8 @@ struct OnlineArtistView: View {
                             .disabled(card.storeID == nil)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
@@ -717,31 +717,31 @@ struct OnlineArtistView: View {
     private var aboutFooter: some View {
         Group {
             if hasFooterContent {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Design.Space.m) {
                     if let bio = page?.bio, !bio.isEmpty {
                         HStack {
                             Text("About \(artist.name)")
-                                .font(.system(size: 20, weight: .bold))
+                                .font(.system(size: Design.TextSize.title3, weight: .bold))
                                 .foregroundStyle(.white)
                             Spacer()
                             Button { showFullBio.toggle() } label: {
                                 Text(showFullBio ? "LESS" : "MORE")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                                     .foregroundStyle(ModSettings.themePink)
                             }
                             .buttonStyle(.plain)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 26)
+                        .padding(.horizontal, Design.Page.side)
+                        .padding(.top, Design.Page.sectionTop)
                         Text(bio)
-                            .font(.system(size: 13))
+                            .font(.system(size: Design.TextSize.footnote))
                             .foregroundStyle(.secondary)
                             .lineLimit(showFullBio ? nil : 3)
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, Design.Page.side)
                     } else {
                         // No bio: the fact rows open the footer, so they carry
                         // the top padding the About title normally provides.
-                        Spacer().frame(height: 26)
+                        Spacer().frame(height: Design.Page.sectionTop)
                     }
                     if let from = page?.bornFacts.from {
                         factRow(label: "From", value: from)
@@ -775,16 +775,16 @@ struct OnlineArtistView: View {
     }
 
     private func factRow(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Design.Space.xxs) {
             Text(label)
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.tertiary)
             Text(value)
-                .font(.system(size: 16))
+                .font(.system(size: Design.TextSize.callout))
                 .foregroundStyle(.white)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Space.l)
     }
 
     // MARK: - Loading & playback

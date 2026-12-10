@@ -17,7 +17,7 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
         VStack(spacing: 0) {
             content
             footer
-                .padding([.horizontal, .bottom], 10)
+                .padding([.horizontal, .bottom], Design.Space.ml)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onFooterHeight($0) }
         }
         .ignoresSafeArea(.container, edges: .bottom)

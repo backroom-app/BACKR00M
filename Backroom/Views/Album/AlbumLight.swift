@@ -4,9 +4,9 @@ import UIKit
 @MainActor
 enum AlbumLightLayout {
     static let space = "albumPage"
-    static let ruleLeading: CGFloat = 51
-    static let ruleTrailing: CGFloat = 20.33
-    static let rowPitch: CGFloat = 52
+    static let ruleLeading: CGFloat = Design.Album.ruleLeading
+    static let ruleTrailing: CGFloat = Design.Album.ruleTrailing
+    static let rowPitch: CGFloat = Design.Album.rowPitch
 
     private static let topKey = "albumLightTop"
     private static let gapKey = "albumLightGap"

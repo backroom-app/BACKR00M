@@ -73,7 +73,7 @@ struct ArtworkView: View {
             ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil)
     }
 
-    static let albumHeaderSide: CGFloat = 254
+    static let albumHeaderSide: CGFloat = Design.Shared.albumHeaderArtSide
 
     static func warmFile(_ url: URL, size: CGFloat) {
         guard url.isFileURL else { return }
@@ -188,11 +188,11 @@ struct ArtworkView: View {
         if circular {
             Circle()
                 .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
+                .padding(1.0 / Design.Shared.artworkViewPadding)
         } else {
             RoundedRectangle(cornerRadius: max(0, radius - 1.0 / 6.0))
                 .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
+                .padding(1.0 / Design.Shared.artworkViewPadding)
         }
     }
 
@@ -250,7 +250,7 @@ enum ArtworkLoader {
     static func bakedBar(src: UIImage, key: String) -> UIImage {
         let stored = ImageKey(source: .id(key), pixels: 90, variant: .bar)
         if let cached = ImageStore.shared.image(stored) { return cached }
-        let px: CGFloat = 90
+        let px: CGFloat = Design.Shared.artworkBarPixels
         let radius = 16.0 / 88.0 * px
         let line = 1.0 / 88.0 * px
         var format = UIGraphicsImageRendererFormat()
@@ -284,7 +284,7 @@ enum ArtworkLoader {
     static var barPlaceholder: UIImage {
         let stored = ImageKey(source: .id(".barPlaceholder90"), pixels: 90, variant: .bar)
         if let cached = ImageStore.shared.image(stored) { return cached }
-        let px: CGFloat = 90
+        let px: CGFloat = Design.Shared.artworkBarPixels
         let radius = 16.0 / 88.0 * px
         let line = 1.0 / 88.0 * px
         var format = UIGraphicsImageRendererFormat()

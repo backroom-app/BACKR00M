@@ -96,7 +96,7 @@ struct TrimManagerView: View {
                     if !silenceSongs.isEmpty {
                         ListActionSection(footer: trimmingAll ? "Trimming — originals move to Archive as each one finishes." : nil) {
                             if !bigGapSongs.isEmpty && bigGapSongs.count < silenceSongs.count {
-                                HStack(spacing: 8) {
+                                HStack(spacing: Design.Space.m) {
                                     Button {
                                         trimMinCut = 1.0
                                         confirmTrimAll = true
@@ -303,7 +303,7 @@ struct TrimManagerView: View {
         case .analyzing, .trimming:
             // The reference app has no spinner here: the control simply has no verdict
             // yet, and appears when there is one.
-            Color.clear.frame(width: 34, height: 9)
+            Color.clear.frame(width: Design.Settings.trimVerdictWidth, height: Design.Settings.trimVerdictHeight)
         case .ready(let r):
             if r.isAllSilent {
                 Image(icon: "exclamationmark.circle")

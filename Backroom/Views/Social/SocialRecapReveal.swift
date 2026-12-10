@@ -48,7 +48,7 @@ struct SocialRecapReveal: View {
     }
 
     @ViewBuilder private var footer: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Design.Space.l) {
             if step != .hidden {
                 ShareLink(item: ShareText.card(recap.song.title, recap.song.artist)) {
                     Text("Share").frame(maxWidth: .infinity)
@@ -60,7 +60,7 @@ struct SocialRecapReveal: View {
             }
         }
         .padding(.horizontal, TileGrid.inset)
-        .padding(.bottom, 12)
+        .padding(.bottom, Design.Space.l)
     }
 
     private var hint: String? {
@@ -82,7 +82,7 @@ struct SocialRecapAlbum: View {
             let side = min(geo.size.width - TileGrid.inset * 4, 300)
             ZStack {
                 if landed { SocialConfetti(colors: recap.song.colors + [.white]) }
-                VStack(spacing: 24) {
+                VStack(spacing: Design.Space.xxxl) {
                     Text("Your album of the week")
                         .font(.headline)
                         .foregroundStyle(recap.song.colors.last ?? .white)
@@ -91,7 +91,7 @@ struct SocialRecapAlbum: View {
                         .scaleEffect(landed ? 1 : 0.6)
                         .rotationEffect(.degrees(landed ? -3 : -10))
                         .shadow(color: .black.opacity(0.6), radius: 30, y: 20)
-                    VStack(spacing: 6) {
+                    VStack(spacing: Design.Space.s) {
                         Text(landed ? recap.song.title : "?")
                             .font(.largeTitle.weight(.heavy))
                             .foregroundStyle(.white)
@@ -143,14 +143,14 @@ struct SocialRecapTracks: View {
     let recap: SocialRecap
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
             Text("Your week").font(.headline).foregroundStyle(recap.song.colors.last ?? .white)
             Text("Top tracks").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
             ForEach(Array(recap.tracks.enumerated()), id: \.element.song.id) { index, track in
-                HStack(spacing: 14) {
-                    Text("\(index + 1)").font(.title.weight(.heavy)).foregroundStyle(.white).frame(width: 30)
+                HStack(spacing: Design.Social.coverTextGap) {
+                    Text("\(index + 1)").font(.title.weight(.heavy)).foregroundStyle(.white).frame(width: Design.Social.rankWidth)
                     SocialCover(song: track.song, side: 72)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(track.song.title).font(.headline).foregroundStyle(.white).lineLimit(1)
                         Text("\(track.song.artist) · \(track.plays) plays").font(.subheadline).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
                     }
@@ -166,20 +166,20 @@ struct SocialRecapPodium: View {
     let recap: SocialRecap
 
     var body: some View {
-        VStack(spacing: 28) {
-            VStack(spacing: 2) {
+        VStack(spacing: Design.Social.podiumGap) {
+            VStack(spacing: Design.Space.xxs) {
                 Text("Your week").font(.headline).foregroundStyle(SocialMedal.colors[0])
                 Text("Top artists").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
             }
-            HStack(alignment: .top, spacing: 6) {
+            HStack(alignment: .top, spacing: Design.Space.s) {
                 ForEach([1, 0, 2], id: \.self) { rank in
                     if rank < recap.artists.count { place(rank) }
                 }
             }
             if recap.artists.count > 3 {
-                HStack(spacing: 24) {
+                HStack(spacing: Design.Space.xxxl) {
                     ForEach(Array(recap.artists.enumerated()).dropFirst(3), id: \.element.name) { index, artist in
-                        HStack(spacing: 8) {
+                        HStack(spacing: Design.Space.m) {
                             Text("\(index + 1)").font(.subheadline.weight(.bold)).foregroundStyle(Palette.secondaryText)
                             ArtistPhotoView(name: artist.name, size: 32)
                             Text(artist.name).font(.subheadline).foregroundStyle(.white).lineLimit(1)
@@ -187,16 +187,16 @@ struct SocialRecapPodium: View {
                     }
                 }
             }
-            HStack(spacing: 14) {
+            HStack(spacing: Design.Social.podiumSignGap) {
                 Text(recap.sign.emoji).font(.largeTitle)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Design.Space.xxs) {
                     Text("You're a \(recap.sign.title)").font(.headline).foregroundStyle(.white)
                     Text(recap.sign.detail).font(.footnote).foregroundStyle(Palette.secondaryText)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(14)
-            .glassEffect(.regular, in: .rect(cornerRadius: 22))
+            .padding(Design.Social.podiumSignInset)
+            .glassEffect(.regular, in: .rect(cornerRadius: Design.Social.podiumSignCorner))
             .padding(.horizontal, TileGrid.inset)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -207,20 +207,20 @@ struct SocialRecapPodium: View {
         let first = rank == 0
         let side: CGFloat = first ? 136 : 80
         let medal = SocialMedal.colors[rank]
-        return VStack(spacing: 4) {
+        return VStack(spacing: Design.Space.xs) {
             ArtistPhotoView(name: artist.name, size: side)
-                .padding(4)
+                .padding(Design.Space.xs)
                 .background(Circle().fill(medal))
                 .shadow(color: medal.opacity(0.35), radius: 20)
                 .overlay(alignment: .bottom) {
                     Text("\(rank + 1)")
                         .font(.headline.weight(.black))
                         .foregroundStyle(SocialMedal.stage)
-                        .frame(width: 34, height: 34)
+                        .frame(width: Design.Social.podiumBadge, height: Design.Social.podiumBadge)
                         .background(Circle().fill(medal))
                         .alignmentGuide(.bottom) { $0[.bottom] - 14 }
                 }
-                .padding(.bottom, 18)
+                .padding(.bottom, Design.Social.podiumMedalBottom)
             Text(artist.name)
                 .font(first ? .headline : .subheadline.weight(.semibold))
                 .foregroundStyle(.white)
@@ -229,7 +229,7 @@ struct SocialRecapPodium: View {
             Text("\(artist.tracks) tracks").font(.footnote).foregroundStyle(Palette.secondaryText)
         }
         .frame(width: first ? 146 : 104)
-        .padding(.top, first ? 0 : 64)
+        .padding(.top, first ? 0 : Design.Social.podiumDrop)
     }
 }
 #endif

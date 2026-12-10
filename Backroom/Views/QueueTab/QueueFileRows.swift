@@ -81,7 +81,7 @@ struct QueueFileRows: View {
 
     private func linkRow(_ title: String, icon: String, detail: String) -> some View {
         StatsRow(icon: icon, title: title) {
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.m) {
                 if !detail.isEmpty { Text(detail).monospacedDigit() }
                 RowChevron()
             }
@@ -130,7 +130,7 @@ struct QueueFileRows: View {
                 Image(icon: "trash")
                     .font(.body)
                     .foregroundStyle(.red)
-                    .frame(width: 40, height: 40)
+                    .frame(width: Design.QueueTab.queueFileTrashSide, height: Design.QueueTab.queueFileTrashSide)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

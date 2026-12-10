@@ -54,7 +54,7 @@ struct SongRow: View {
             // against that block dropped it to 677.00 where the reference
             // keeps it on the title's line at 668.00. 0.6 puts a 15pt
             // digit's ink back where .center had it on a single-line row.
-            HStack(alignment: .top, spacing: 13) {
+            HStack(alignment: .top, spacing: Design.Album.dividerNumberGap) {
                 // Number column: a 14pt box at the trace's x24pt with the digit
                 // CENTRED in it. The reference app centres the track number, so each
                 // digit sits on its own side bearing — the trace's "1" ink
@@ -73,7 +73,7 @@ struct SongRow: View {
                             .overlay {
                                 if isActive {
                                     ZStack {
-                                        RoundedRectangle(cornerRadius: 1.6)
+                                        RoundedRectangle(cornerRadius: Design.Album.dividerPlayingCorner)
                                             .fill(.black.opacity(0.45))
                                         EqualizerBars(playing: isPlaying)
                                     }
@@ -81,7 +81,7 @@ struct SongRow: View {
                             }
                     } else if song.isMusicVideo || videoChoice.wantsVideo(song) {
                         Image(icon: "tv.music.note")
-                            .font(.system(size: 15))
+                            .font(.system(size: Design.Album.dividerVideoIconSize))
                             .seeThrough(Palette.trackNumber)
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
@@ -90,24 +90,24 @@ struct SongRow: View {
                         // reference's 7.00 x 11.33 — a third narrow on both
                         // axes, i.e. the same glyph at a slightly larger size.
                         Text(song.unnumbered ? "" : "\(song.number)")
-                            .font(.system(size: 15.33))
+                            .font(.system(size: Design.Album.dividerNumberFontSize))
                             .seeThrough(Palette.trackNumber)
                     }
                 }
                 // 0.1, not 0.6: the digits measured +1.00 against the reference's
                 // 668.00/731.00 on rows 2 and 3 (x was exact), i.e. 0.33 low
                 // inside the row on top of the block's own +0.5.
-                .padding(.top, isActive ? 1.55 : 0.1)   // .center parity
-                .frame(minWidth: 14, alignment: .center)
+                .padding(.top, isActive ? Design.Album.dividerActiveNumberTop : Design.Album.dividerNumberTop)   // .center parity
+                .frame(minWidth: Design.Album.dividerNumberWidth, alignment: .center)
                 // 1.67, not 2: CRUSH's feature line inked 688.67-700.33
                 // against the reference's 688.00-699.67 — 0.67 low while the title in
                 // the same row is only +0.33, so the gap between them was 0.33
                 // too wide. The row's frame is pinned, so this moves the
                 // subtitle only and leaves the 60.67 pitch alone.
-                VStack(alignment: .leading, spacing: 1.67) {
+                VStack(alignment: .leading, spacing: Design.Album.dividerSubtitleGap) {
                     // 5.66, not 6.0: at 5.33 the badge's left edge inked on
                     // 125.67 against the reference's 126.00.
-                    HStack(spacing: 5.66) {
+                    HStack(spacing: Design.Album.dividerBadgeGap) {
                         // Title at its natural line height so both glyphs centre on
                         // one line (the traced row note); a fixed-height top-aligned
                         // frame pushed the title visibly off the number's centre.
@@ -139,7 +139,7 @@ struct SongRow: View {
                             .overlay(alignment: .topLeading) {
                                 if showSwipeTip, !song.pending {
                                     Text(song.title)
-                                        .font(.system(size: 16))
+                                        .font(.system(size: Design.Album.trackTitleFontSize))
                                         .lineLimit(1)
                                         .fixedSize()
                                         .opacity(0)
@@ -175,7 +175,7 @@ struct SongRow: View {
                     // carries a feature.
                     if let artists = subtitle, !song.pending {
                         Text(artists)
-                            .font(.system(size: 13))
+                            .font(.system(size: Design.TextSize.footnote))
                             .seeThrough(Palette.rowDots)
                             .lineLimit(1)
                     }
@@ -218,10 +218,10 @@ struct SongRow: View {
             // on the two-line one (row 2 measured 667.33 against 668.00)
             // lands the ink on the reference's lines and keeps every row height
             // pinned, so K POP cannot go short again.
-            .padding(.top, subtitle == nil ? 16.36 : 14.20)
-            .padding(.bottom, subtitle == nil ? 4.11 : 1.94)
-            .padding(.leading, 24)
-            .padding(.trailing, 20)
+            .padding(.top, subtitle == nil ? Design.Album.dividerTopPadNoSubtitle : Design.Album.dividerTopPadSubtitle)
+            .padding(.bottom, subtitle == nil ? Design.Album.dividerBottomPadNoSubtitle : Design.Album.dividerBottomPadSubtitle)
+            .padding(.leading, Design.Album.dividerLeadingInset)
+            .padding(.trailing, Design.Page.side)
             // Pinned content height, bottom-aligned: row 3 (K POP) came out
             // 46.00 tall with its title 15.66 under the divider where every
             // other one-line row measures 51.67/21.00 — one row behaving
@@ -244,7 +244,7 @@ struct SongRow: View {
             // under it. The 1pt that the old Rectangle occupied (and that
             // keeps the 52.00 / 60.67 pitch intact) is this bottom pad, so
             // every measured landmark stays where build 42 put it.
-            .padding(.bottom, 1)
+            .padding(.bottom, Design.Line.hairline)
         }
     }
 
@@ -262,14 +262,14 @@ struct EqualizerBars: View {
             // and the ACTIVE row's title started at 61.33 instead of the
             // reference's 52.33 (owner: row 1 title not where the reference's is).
             // The reference keeps the title column fixed and swaps only the glyph.
-            HStack(alignment: .center, spacing: 1) {
+            HStack(alignment: .center, spacing: Design.Album.equalizerBarGap) {
                 ForEach(0..<5, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 1)
+                    RoundedRectangle(cornerRadius: Design.Album.equalizerBarCorner)
                         .fill(ModSettings.accent)
-                        .frame(width: 2, height: barHeight(i, at: context.date))
+                        .frame(width: Design.Album.equalizerBarWidth, height: barHeight(i, at: context.date))
                 }
             }
-            .frame(width: 14, height: 16, alignment: .center)
+            .frame(width: Design.Album.equalizerWidth, height: Design.Album.equalizerHeight, alignment: .center)
         }
     }
     private func barHeight(_ i: Int, at date: Date) -> CGFloat {
@@ -285,14 +285,14 @@ struct SongFooter: View {
     var body: some View {
         Text(text)
             // 15.67 not 16: the overlay showed our footer glyphs 1px taller
-            .font(.system(size: 15.67)) // footer box 356x34 px = 118.67x11.33
+            .font(.system(size: Design.Album.songFooterFontSize)) // footer box 356x34 px = 118.67x11.33
             .seeThrough(Palette.trackNumber)
-            .frame(height: 11.33, alignment: .top)
+            .frame(height: Design.Album.songFooterHeight, alignment: .top)
             .frame(maxWidth: .infinity, alignment: .leading)
             // gap divider -> footer box = 20, minus 0.33 (1px high in overlay)
-            .padding(.top, 19.67)
-            .padding(.bottom, 8)
-            .padding(.leading, 21)
+            .padding(.top, Design.Album.songFooterTopPad)
+            .padding(.bottom, Design.Space.m)
+            .padding(.leading, Design.Album.songFooterLeadingInset)
     }
 }
 
@@ -301,7 +301,7 @@ struct SongFooter: View {
 private struct TrackTitleLabel: UIViewRepresentable {
     let text: String
 
-    static let titleFont = UIFont.systemFont(ofSize: 16)
+    static let titleFont = UIFont.systemFont(ofSize: Design.Album.trackTitleFontSize)
 
     /// One line's height, measured the same way the label sizes itself.
     static let oneLineHeight: CGFloat = {

@@ -15,7 +15,7 @@ struct LibrarySeeAllHeader<Destination: View>: View {
                 NavigationLink {
                     destination()
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Design.Space.xs) {
                         Text("See All")
                         Image(icon: "chevron.right")
                             .font(.footnote.weight(.semibold))
@@ -27,9 +27,9 @@ struct LibrarySeeAllHeader<Destination: View>: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 26)
-        .padding(.bottom, 10)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Page.sectionTop)
+        .padding(.bottom, Design.Space.ml)
     }
 }
 
@@ -166,7 +166,7 @@ struct LibraryHome: View {
     private func pinDrag<V: View>(_ view: V, _ pin: LibraryPin) -> some View {
         view.draggable(pin.id) {
             Text(pin.key)
-                .padding(8)
+                .padding(Design.Space.m)
                 .onAppear { TouchLog.log("library pins drag began \(pin.id)") }
         }
     }
@@ -410,10 +410,10 @@ struct LibrarySongRow: View {
     private static var artistSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption1).pointSize }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                HStack(spacing: Design.Space.s) {
                     FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)
                     if song.isExplicit { ExplicitBadge.song(song.id) }
                 }
@@ -424,7 +424,7 @@ struct LibrarySongRow: View {
                 Text(length).font(.caption).foregroundStyle(Palette.secondaryText)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Design.Space.xs)
         .contentShape(Rectangle())
     }
 }
