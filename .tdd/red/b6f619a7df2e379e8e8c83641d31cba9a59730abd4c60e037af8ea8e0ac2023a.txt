@@ -1,0 +1,45 @@
+test: scripts/tests/bottom-stack.test.sh
+time: 2026-12-10T23:11:43Z
+head: 6146a0fdb518de9335d55753f24aad746f14ef68
+exit: 1
+failure:
+ok   Pro Max: on other pages the flat dots sit one stack gap above the music bar
+ok   Pro Max: the resting music bar is remembered
+ok   Pro Max: with the music bar docked in the tab bar the row keeps the music bar's edges, one stack gap above the tab bar
+ok   Pro Max: with nothing playing the row keeps the music bar's edges, one stack gap above the tab bar
+ok   Pro Max: while the music bar slides into the tab bar the row follows it down without changing width
+ok   Pro Max: a music bar still moving is not remembered (it left a 1 point gap)
+ok   Pro Max: before any music bar was seen the row is not stretched to the full-width tab bar
+ok   Pro Max: a docked music bar never seen at rest does not stretch the row either
+ok   Pro Max: the tab bar's glass is found inside its full-width frame (got CGRect(origin: Foundation.CGPoint(x: 26.0, y: 868.0), size: Foundation.CGSize(width: 388.0, height: 62.0)))
+ok   Pro Max: a tab bar split into tabs and a search circle spans both (got CGRect(origin: Foundation.CGPoint(x: 26.0, y: 868.0), size: Foundation.CGSize(width: 388.0, height: 62.0)))
+ok   Pro Max: with no music bar ever shown, the row lines up with the tab bar's glass and sits one stack gap above the tab bar (got Optional(main.BottomStack.Lane(minX: 26.0, maxX: 414.0, maxY: 860.0)))
+ok   Pro Max: once a music bar was seen, its measured gap wins over the first-run gap
+ok   Pro Max: a tab bar with no glass inside it does not stretch the row to the screen edges
+ok   Pro Max: glass that is not centered (tab bar mid-change) is not used
+ok   Pro Max: edges remembered upright are not used sideways
+ok   an upright lane places the row on an upright screen
+ok   a sideways lane places the row on a sideways screen
+ok   right after turning back upright, the sideways bar position is not used (it left no room for the list)
+ok   right after turning sideways, the upright bar position is not used
+ok   a half-turned bar position above the top of the screen is not used
+ok   a bar position logged while the phone was turning (CGRect(origin: Foundation.CGPoint(x: 21.0, y: 270.0), size: Foundation.CGSize(width: 802.0, height: 49.0))) is not remembered
+ok   a bar position logged while the phone was turning (CGRect(origin: Foundation.CGPoint(x: 21.0, y: 681.0), size: Foundation.CGSize(width: 373.0, height: 49.0))) is not remembered
+ok   a bar position left over from before the turn does not pull the row up the screen (got Optional(main.BottomStack.Lane(minX: 21.0, maxX: 369.0, maxY: 753.0)))
+ok   the resting music bar is saved once, not on every frame (got 1)
+ok   right after a relaunch with nothing playing, the row keeps the music bar's edges and gap
+ok   sideways edges are remembered next to the upright ones
+ok   a screen width never seen has no remembered edges
+ok   unreadable saved edges are ignored
+ok   a music bar whose views are all shown counts as shown
+ok   a hidden music bar counts as gone
+FAIL a music bar whose holder is hidden is invisible, so it counts as gone
+FAIL a music bar whose holder is faded out is invisible, so it counts as gone
+FAIL faded holders add up: a bar drawn at 0.5% is invisible
+ok   no view, no music bar
+FAIL with the music bar invisible, the favorites circle sits one stack gap above the tab bar, not above the invisible bar (got Optional(main.BottomStack.Lane(minX: 21.0, maxX: 369.0, maxY: 697.0)))
+FAIL with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom 697.0)
+ok   the floating row itself moves with the music bar
+ok   a list's bottom space stays put while the music bar shrinks and grows, so the list never moves and flips the bar back (got 195.0, 195.0, 195.0)
+ok   a new page height (phone turned) starts over (got 60.0)
+FAIL the row never sees LNPopup's music bar in builds that compile the Apple port: hand it to MiniBarFrame by the running Now Playing host, not by a compile flag

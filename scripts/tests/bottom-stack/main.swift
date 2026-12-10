@@ -167,6 +167,29 @@ check(nextRun.rest(width: 402) == nil, "a screen width never seen has no remembe
 disk = Data("junk".utf8)
 check(launch().rest(width: 390) == nil, "unreadable saved edges are ignored")
 
+let shownLayer = BottomStack.Layer(hidden: false, alpha: 1)
+check(BottomStack.shows([shownLayer, shownLayer, shownLayer]), "a music bar whose views are all shown counts as shown")
+check(!BottomStack.shows([BottomStack.Layer(hidden: true, alpha: 1), shownLayer]), "a hidden music bar counts as gone")
+check(!BottomStack.shows([shownLayer, BottomStack.Layer(hidden: true, alpha: 1), shownLayer]),
+      "a music bar whose holder is hidden is invisible, so it counts as gone")
+check(!BottomStack.shows([shownLayer, shownLayer, BottomStack.Layer(hidden: false, alpha: 0)]),
+      "a music bar whose holder is faded out is invisible, so it counts as gone")
+check(!BottomStack.shows([BottomStack.Layer(hidden: false, alpha: 0.1), BottomStack.Layer(hidden: false, alpha: 0.05)]),
+      "faded holders add up: a bar drawn at 0.5% is invisible")
+check(!BottomStack.shows([]), "no view, no music bar")
+
+let homeTab = CGRect(x: 0, y: 761, width: 390, height: 83)
+let restingBar = CGRect(x: 21, y: 705, width: 348, height: 48)
+let invisible = [shownLayer, BottomStack.Layer(hidden: false, alpha: 0)]
+let seenBar = BottomStack.shows(invisible) ? restingBar : .null
+let homeRest = BottomStack.rest(bar: restingBar, tabBar: homeTab, screen: upright)
+let invisibleLane = BottomStack.lane(bar: seenBar, tabBar: homeTab, screen: upright, remembered: homeRest)
+check(invisibleLane == BottomStack.Lane(minX: 21, maxX: 369, maxY: 753),
+      "with the music bar invisible, the favorites circle sits one stack gap above the tab bar, not above the invisible bar (got \(String(describing: invisibleLane)))")
+let invisibleSpot = PageDotsPlacement.spot(container: upright, lane: invisibleLane, button: .null)
+check(abs(invisibleSpot.center.y + PageDotsPlacement.pillHeight / 2 - (homeTab.minY - 8)) < 0.01,
+      "with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom \(invisibleSpot.center.y + PageDotsPlacement.pillHeight / 2))")
+
 let shownTab = CGRect(x: 0, y: 761, width: 390, height: 83)
 let grownBar = CGRect(x: 21, y: 705, width: 348, height: 48)
 let shrunkBar = CGRect(x: 80, y: 770, width: 230, height: 40)
