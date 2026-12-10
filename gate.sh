@@ -193,6 +193,8 @@ scripts/one-design-file.sh || exit 1
 scripts/tests/one-design-file.test.sh || exit 1
 scripts/design-map.sh || exit 1
 scripts/tests/design-map.test.sh || exit 1
+scripts/toolbar-button-plain.sh || exit 1
+scripts/tests/toolbar-button-plain.test.sh || exit 1
 scripts/one-file-store.sh || exit 1
 scripts/tests/one-file-store.test.sh || exit 1
 scripts/tests/favorite-symbol.test.sh || exit 1

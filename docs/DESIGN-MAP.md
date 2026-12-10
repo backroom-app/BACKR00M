@@ -273,13 +273,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumEditDot** (`Album/AlbumEditPanel.swift`)
 
-- size 66: `Design.Album.editDotSide` (line 342)
-- size 66: `Design.Album.editDotSide` (line 342)
+- size 66: `Design.Album.editDotSide` (line 341)
+- size 66: `Design.Album.editDotSide` (line 341)
 
 **AlbumEditDotLayer** (`Album/AlbumEditPanel.swift`)
 
-- padding 20: `Design.Page.side` (line 413)
-- padding 14: `Design.Album.editDotLift` (line 414)
+- padding 20: `Design.Page.side` (line 412)
+- padding 14: `Design.Album.editDotLift` (line 413)
 
 **AlbumEditPanel** (`Album/AlbumEditPanel.swift`)
 
@@ -303,10 +303,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - spacing 12: `Design.Space.l` (line 32)
 - spacing 2: `Design.Space.xxs` (line 34)
-- spacing 12: `Design.Space.l` (line 192)
-- spacing 2: `Design.Space.xxs` (line 193)
-- spacing 12: `Design.Space.l` (line 216)
-- spacing 2: `Design.Space.xxs` (line 217)
+- spacing 12: `Design.Space.l` (line 191)
+- spacing 2: `Design.Space.xxs` (line 192)
+- spacing 12: `Design.Space.l` (line 215)
+- spacing 2: `Design.Space.xxs` (line 216)
 
 **AlbumDockFlyer** (`Album/AlbumRowDownloads.swift`)
 
@@ -381,8 +381,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **TagEditorPopoverView** (`Album/TagEditorPopoverView.swift`)
 
 - spacing 8: `Design.Space.m` (line 46)
-- size 380: `Design.Album.tagEditorWidth` (line 139)
-- size 560: `Design.Album.tagEditorHeight` (line 139)
+- size 380: `Design.Album.tagEditorWidth` (line 138)
+- size 560: `Design.Album.tagEditorHeight` (line 138)
 
 ### Artist
 
@@ -1139,12 +1139,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **TrackInfoBody** (`NowPlaying/TrackInfoPopoverView.swift`)
 
-- font 11: `Design.TextSize.caption2` (line 251)
+- font 11: `Design.TextSize.caption2` (line 250)
 
 **TrackInfoPopoverView** (`NowPlaying/TrackInfoPopoverView.swift`)
 
-- size 350: `Design.NowPlaying.audioSpecsWidth` (line 77)
-- size 480: `Design.NowPlaying.audioSpecsHeight` (line 77)
+- size 350: `Design.NowPlaying.audioSpecsWidth` (line 76)
+- size 480: `Design.NowPlaying.audioSpecsHeight` (line 76)
 
 **UpNextInteractiveRow** (`NowPlaying/UpNextList.swift`)
 

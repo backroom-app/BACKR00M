@@ -260,7 +260,6 @@ struct AlbumEditPanel: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { draft.save() }
-                        .fontWeight(.semibold)
                         .disabled(!draft.hasChanges)
                 }
             }

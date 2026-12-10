@@ -64,7 +64,6 @@ struct TrackInfoPopoverView: View {
                             saveEdits()
                             isEditing = false
                         }
-                        .fontWeight(.semibold)
                         .foregroundStyle(.white)
                     } else {
                         Button("Edit") { beginEditing() }
