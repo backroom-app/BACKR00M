@@ -14,7 +14,7 @@ Branch `claude/back-room-history-versioning-2phpu7`. How it works: `docs/HISTORY
   - An undone change says what happened ("Songs put back", "Moved back"), and the undo row itself reads "Put back 2 songs".
   - Library Changes rows have no +N/−N at the right (the action line already says the number); the badge on the cover is green when songs were only added, red when only removed.
   - Change detail: the gaps between boxes (and around the Undo button) use the shared 10-point list gap (`listBoxGap`).
-  - Calendar view: the filters and the month stay at the top; under them every day with sessions scrolls (newest first). Tapping a day jumps the list there (an empty day goes to the closest earlier one); scrolling moves the calendar to the top day shown.
+  - Calendar and Graph views: the filters and the month (or the graph) stay at the top; under them every day with sessions scrolls (newest first). Tapping a day or a bar jumps the list there (an empty day goes to the closest earlier one); scrolling moves the calendar day, the month and the graph bar to the top day shown.
   - Calendar month arrows: Liquid Glass circles.
   - Library Changes: playlist cover with a small action badge, playlist name, short action line, time, green + / red − counts; Recently Deleted cards show the playlist's own cover, no badge.
   - Change page: songs under "Added to …" / "Removed from …" headers with the count; Playlist History moved to the ••• menu.
