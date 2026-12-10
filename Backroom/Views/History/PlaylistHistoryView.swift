@@ -22,12 +22,7 @@ struct PlaylistHistoryView: View {
                         NavigationLink {
                             RevisionDetailView(revisionID: snapshot.revision, label: snapshot.name)
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(snapshot.name)
-                                Text(snapshotLine(snapshot))
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
+                            VersionRow(icon: "tag", title: snapshot.name, line: snapshotLine(snapshot))
                         }
                         .contextMenu {
                             Button("Rename", icon: "pencil") {
@@ -42,10 +37,8 @@ struct PlaylistHistoryView: View {
             Section(isDeleted ? "Versions Before It Was Deleted" : "Versions") {
                 ForEach(Array(revisions.enumerated()), id: \.element.id) { offset, revision in
                     if revision.isDeleted {
-                        Label { Text("Deleted \(HistoryText.shortDay(revision.at)) at \(HistoryText.time(revision.at))") } icon: {
-                            Image(icon: "trash")
-                        }
-                        .foregroundStyle(.secondary)
+                        VersionRow(icon: "trash", title: "Deleted",
+                                   line: "\(HistoryText.shortDay(revision.at).capitalized) at \(HistoryText.time(revision.at))", dimmed: true)
                     } else {
                         NavigationLink {
                             RevisionDetailView(revisionID: revision.id, label: nil)
@@ -112,23 +105,53 @@ struct PlaylistHistoryView: View {
 
     private func snapshotLine(_ snapshot: NamedSnapshot) -> String {
         let count = history.ledger.header(snapshot.revision).map { OperationText.songs($0.count) } ?? ""
-        return [snapshot.at.formatted(date: .abbreviated, time: .shortened), count].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [HistoryText.stamp(snapshot.at), count].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func revisionRow(_ revision: RevisionHeader, isCurrent: Bool) -> some View {
-        let change = history.ledger.operation(revision.operation).map(OperationText.describe)
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                Text(isCurrent ? "Current Version" : revision.at.formatted(date: .abbreviated, time: .shortened))
-                if isCurrent {
-                    Text(revision.at.formatted(date: .abbreviated, time: .shortened))
-                        .foregroundStyle(.secondary)
-                }
+        let change = history.ledger.operation(revision.operation)
+        let action = change.map(OperationText.action) ?? "Saved"
+        let when = HistoryText.stamp(revision.at)
+        return VersionRow(icon: change.map { LibraryChangesView.icon($0.kind) } ?? "music.note.list",
+                          title: isCurrent ? "Current Version" : action,
+                          line: isCurrent ? "\(action) · \(when)" : when,
+                          count: revision.count, current: isCurrent)
+    }
+}
+
+struct VersionRow: View {
+    let icon: String
+    let title: String
+    let line: String
+    var count: Int?
+    var current = false
+    var dimmed = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(icon: icon)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(current ? Color.black : Color.white)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(current ? Color.white : Color(uiColor: .systemGray4)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body.weight(current ? .semibold : .regular))
+                    .foregroundStyle(dimmed ? Color.secondary : Color.primary)
+                    .lineLimit(1)
+                Text(line)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            Text([change, OperationText.songs(revision.count)].compactMap { $0 }.joined(separator: " · "))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
+            Spacer(minLength: 8)
+            if let count {
+                Text("\(count)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .accessibilityLabel(OperationText.songs(count))
+            }
         }
     }
 }
