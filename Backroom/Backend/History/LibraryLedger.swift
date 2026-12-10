@@ -100,11 +100,11 @@ struct LibraryLedger: Sendable {
         return .state(PlaylistState(name: name, items: list))
     }
 
-    static func matches(_ header: RevisionHeader?, _ state: PlaylistState?) -> Bool {
+    static func matches(_ header: RevisionHeader?, _ state: PlaylistState?, sequence: String? = nil) -> Bool {
         guard let header else { return false }
         guard let state else { return header.isDeleted }
         return header.name == state.name && header.count == state.items.count
-            && header.sequenceHash == HistoryHash.sequence(state.items)
+            && header.sequenceHash == (sequence ?? HistoryHash.sequence(state.items))
     }
 
     mutating func record(_ kind: LibraryOperation.Kind,
@@ -121,9 +121,11 @@ struct LibraryLedger: Sendable {
         var kept: [PlaylistChangeInput] = []
         for change in changes {
             let parent = head(of: change.playlistID)
-            if Self.matches(parent, change.after) { continue }
+            let sequence = HistoryHash.sequence(change.after?.items ?? [])
+            if Self.matches(parent, change.after, sequence: sequence) { continue }
             if parent == nil, change.after == nil { continue }
-            let (header, payload) = Self.revision(for: change, parent: parent, operation: id, at: date, chunk: chunk)
+            let (header, payload) = Self.revision(for: change, parent: parent, operation: id, at: date, chunk: chunk,
+                                                  sequence: sequence)
             headers.append(header)
             items[header.id] = payload
             kept.append(change)
@@ -146,7 +148,8 @@ struct LibraryLedger: Sendable {
     }
 
     private static func revision(for change: PlaylistChangeInput, parent: RevisionHeader?,
-                                 operation: UUID, at date: Date, chunk: String) -> (RevisionHeader, RevisionItems) {
+                                 operation: UUID, at date: Date, chunk: String,
+                                 sequence: String) -> (RevisionHeader, RevisionItems) {
         let list = change.after?.items ?? []
         var depth = 0
         var payload = RevisionItems(full: list)
@@ -162,7 +165,7 @@ struct LibraryLedger: Sendable {
                                     operation: operation, at: date, chunk: chunk, count: list.count,
                                     name: change.after?.name, depth: depth,
                                     contentHash: HistoryHash.content(list),
-                                    sequenceHash: HistoryHash.sequence(list))
+                                    sequenceHash: sequence)
         return (header, payload)
     }
 
