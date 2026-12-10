@@ -228,36 +228,29 @@ struct HistorySessionsView: View {
     }
 
     @ViewBuilder private var filters: some View {
-        HStack(spacing: 10) {
-            Menu {
-                Picker("View", selection: $mode) {
-                    ForEach(Mode.allCases) { Label($0.rawValue, icon: $0.icon).tag($0) }
-                }
-            } label: {
-                Image(icon: mode.icon)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
-                    .background(Circle().fill(Color(uiColor: .tertiarySystemFill)))
-                    .contentShape(Circle())
-            }
-            .accessibilityLabel("View: \(mode.rawValue)")
+        HStack(spacing: 8) {
             Menu {
                 Picker("Artist", selection: $artist) {
                     Text("All Artists").tag(String?.none)
                     ForEach(artistNames.prefix(60), id: \.self) { Text($0).tag(String?.some($0)) }
                 }
             } label: {
-                FilterPill(text: artist ?? "All Artists", icon: "music.mic")
+                FilterPill(text: artist ?? "All Artists", fills: true)
             }
             Menu {
                 Picker("Order", selection: $order) {
                     ForEach(Order.allCases) { Text(orderTitle($0)).tag($0) }
                 }
             } label: {
-                FilterPill(text: orderTitle(order), icon: "arrow.up.arrow.down")
+                FilterPill(text: orderTitle(order), fills: true)
             }
-            Spacer(minLength: 0)
+            Menu {
+                Picker("View", selection: $mode) {
+                    ForEach(Mode.allCases) { Label($0.rawValue, icon: $0.icon).tag($0) }
+                }
+            } label: {
+                FilterPill(text: mode.rawValue, fills: true)
+            }
         }
     }
 
@@ -382,21 +375,25 @@ struct HistorySessionsView: View {
 
 private struct FilterPill: View {
     let text: String
-    let icon: String
+    var icon: String?
+    var fills = false
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(icon: icon)
-                .font(.caption2.weight(.semibold))
+            if let icon {
+                Image(icon: icon)
+                    .font(.caption2.weight(.semibold))
+            }
             Text(text)
                 .font(.footnote.weight(.semibold))
                 .lineLimit(1)
-            Image(icon: "chevron.up.chevron.down")
+                .minimumScaleFactor(0.85)
+            Image(icon: "chevron.down")
                 .font(.caption2.weight(.semibold))
         }
         .foregroundStyle(.white)
-        .padding(.horizontal, 12)
-        .frame(minHeight: 32)
+        .padding(.horizontal, fills ? 10 : 12)
+        .frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
         .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
     }
 }
