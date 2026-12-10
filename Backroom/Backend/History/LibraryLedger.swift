@@ -18,6 +18,7 @@ struct LibraryLedger: Sendable {
     private(set) var index: LibraryIndex
     private var headerAt: [UUID: Int] = [:]
     private var heads: [UUID: UUID] = [:]
+    private var playlistRevisions: [UUID: [Int]] = [:]
     private var operationAt: [UUID: Int] = [:]
     private var undoneBy: [UUID: UUID] = [:]
 
@@ -29,11 +30,13 @@ struct LibraryLedger: Sendable {
     private mutating func reindex() {
         headerAt = [:]
         heads = [:]
+        playlistRevisions = [:]
         operationAt = [:]
         undoneBy = [:]
         for (at, header) in index.revisions.enumerated() {
             headerAt[header.id] = at
             heads[header.playlistID] = header.id
+            playlistRevisions[header.playlistID, default: []].append(at)
         }
         for (at, operation) in index.operations.enumerated() {
             operationAt[operation.id] = at
@@ -54,7 +57,7 @@ struct LibraryLedger: Sendable {
     }
 
     func revisions(of playlistID: UUID) -> [RevisionHeader] {
-        index.revisions.filter { $0.playlistID == playlistID }.reversed()
+        (playlistRevisions[playlistID] ?? []).reversed().map { index.revisions[$0] }
     }
 
     func snapshots(of playlistID: UUID) -> [NamedSnapshot] {
@@ -131,6 +134,7 @@ struct LibraryLedger: Sendable {
             kept.append(change)
             heads[change.playlistID] = header.id
             headerAt[header.id] = index.revisions.count
+            playlistRevisions[change.playlistID, default: []].append(index.revisions.count)
             index.revisions.append(header)
         }
         guard !headers.isEmpty else { return nil }

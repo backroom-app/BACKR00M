@@ -20,6 +20,9 @@ Branch `claude/back-room-history-versioning-2phpu7`. How it works: `docs/HISTORY
   - Change page: songs under "Added to …" / "Removed from …" headers with the count; Playlist History moved to the ••• menu.
   - Playlist History: square album-art-sized tiles, green when songs were added, red when removed, the change under the song count.
   - Undo bar: Liquid Glass capsule one gap above the music bar, placed by the shared floating-row code (`floatingNoticeRow`).
+  - Version page: opens on what Restore would change compared with the playlist now (Comes Back with green +, Goes Away with red −, order and name), Restore under it with a line saying what it does; Play This Version is in the ••• menu (owner: "Really? The selling feature is this button?").
+  - Mockup screens are phone-sized and scroll inside their frame (owner: "Mockup is tall instead of contained").
+- Speed pass (owner, Dec 10: "good thread, cache and background handling"): no history file is read on the main thread (`HistoryChunks`); session lists, library change groups, version comparisons and resume's file checks are worked out in the background and cached per screen; per-playlist revision lookups are indexed; a change hashes the new playlist once and saves song details only for songs it adds or removes. Also fixed `addSnapshot`, which did not compile (its `revision` parameter hid the store's counter). The history-core test's "recorded in ... ms" line is dominated by the Linux CryptoKit stand-in (a naive SHA-256, about 80 ms per 5,000 songs); the diff itself takes about 0.25 ms.
 - 6146a0fd is on main; later commits are on the branch only.
 
 ## Confirmed by owner

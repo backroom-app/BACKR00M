@@ -36,9 +36,9 @@ enum HistoryText {
         [time(header.startedAt), OperationText.songs(header.songs), duration(header.heard)].joined(separator: " · ")
     }
 
-    static func continued(_ header: SessionHeader, in all: [SessionHeader]) -> String? {
-        guard let parentID = header.parent else { return nil }
-        guard let parent = all.first(where: { $0.id == parentID }) else { return "Resumed from an earlier session" }
+    static func continued(_ header: SessionHeader, parent: SessionHeader?) -> String? {
+        guard header.parent != nil else { return nil }
+        guard let parent else { return "Resumed from an earlier session" }
         let when = shortDay(parent.startedAt)
         let title = SessionCalendar.title(parent)
         return title == SessionCalendar.title(header) ? "Resumed from \(when)" : "Resumed from \(title), \(when)"

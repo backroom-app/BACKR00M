@@ -123,13 +123,14 @@ final class SessionRecorder {
         let wanted = session.queue.indices.contains(session.position) ? session.queue[session.position] : nil
         var position = wanted.flatMap { id in queue.firstIndex { $0.id == id } } ?? 0
         var elapsed = max(0, session.elapsed)
-        if !HistoryStore.isAvailable(queue[position]) {
-            position = queue[position...].firstIndex(where: HistoryStore.isAvailable)
-                ?? queue.firstIndex(where: HistoryStore.isAvailable) ?? position
+        let candidates = queue
+        let present = await Work.background(.userInitiated) { candidates.map(HistoryStore.isAvailable) }
+        if !present[position] {
+            position = present[position...].firstIndex(of: true) ?? present.firstIndex(of: true) ?? position
             elapsed = 0
         }
         if let length = SongLength.usable(queue[position].duration), elapsed >= length - 1 { elapsed = 0 }
-        guard HistoryStore.isAvailable(queue[position]) else {
+        guard present[position] else {
             return Restored(message: "The songs in this session are no longer on this device.", started: false)
         }
         if var tracker {
@@ -145,7 +146,7 @@ final class SessionRecorder {
             player.reportPlayFailure(error, for: queue[position])
             return Restored(message: nil, started: false)
         }
-        let unavailable = queue.filter { !HistoryStore.isAvailable($0) }.count + missing
+        let unavailable = present.filter { !$0 }.count + missing
         return Restored(message: unavailable > 0 ? "\(OperationText.songs(unavailable)) from this session are unavailable." : nil,
                         started: true)
     }
