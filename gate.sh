@@ -83,6 +83,8 @@ scripts/tests/dead-link.test.sh || exit 1
 scripts/tests/saved-match.test.sh || exit 1
 scripts/tests/catalog-identity.test.sh || exit 1
 scripts/tests/history-core.test.sh || exit 1
+scripts/one-playlist-diff.sh || exit 1
+scripts/tests/one-playlist-diff.test.sh || exit 1
 scripts/tests/album-versions-index.test.sh || exit 1
 scripts/tests/social-friends.test.sh || exit 1
 scripts/tests/backroom-link.test.sh || exit 1

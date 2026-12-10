@@ -33,3 +33,18 @@ Branch `claude/back-room-history-versioning-2phpu7`. How it works: `docs/HISTORY
 - Compile with the IPA job on GitHub Actions (blocked by billing) and fix what it reports.
 - Owner's idea, not built: a Tree view of sessions (branches for continued sessions, zoom, finger along branches, blurred noisy glowing background). Sketch is on the canvas ("Sessions · Tree (idea)").
 - Owner's question, not decided: naming sessions by activity ("Evening Drive"). Options were given in the canvas thread; the owner has not picked. A partial Motion & Fitness version is in `git stash` on this chat's machine only, so it is lost with the machine; rebuild from the canvas thread if wanted.
+
+## Structure pass (Dec 10, later)
+Seven fixes, one commit each (a72567e6 to 23bd529f), plus two gate fixes (40274579 list gaps, b577f81b). history-core passes 167/167 on Linux; nothing compiled for iOS.
+- A damaged history month is set aside as `.unreadable`, never written over; a file from a newer app is left alone.
+- `PlaylistDiff` is the one playlist comparison (a song listed twice counts once); gate `scripts/one-playlist-diff.sh`.
+- `HistorySongSection` is the one song list on the version, change and session pages (Show All is now in the section's footer).
+- Library history is split by month (`Library Heads.json` at launch, older months read when needed). The first launch moves `Library.json` into months and deletes it.
+- Playlist heads move through one path; history-core checks that a ledger read back, rebuilt or migrated answers like the live one (random runs).
+- Sessions: the calendar and graph follow the top day shown (`onScrollVisibilityChange`); the pinned header is `SessionsPinnedHeader`, redrawn only when what it shows changes. It now sits above the list instead of over it.
+- `HistoryView.swift` split: `SessionListing`, `SessionArtists`, `HistoryText` in Backend/History (tested by history-core), `HistoryMonthView` and `HistoryActivityGraph` in their own files.
+
+Watch for:
+- SwiftUI never compiled: `onScrollVisibilityChange` on List rows, `.equatable()` with a `nonisolated static ==`, `.task(id:)` on an array.
+- A build from before 59d216b9 installed after this one finds no `Library.json` and starts Library Changes empty; what it records is not merged back later.
+- If a month cannot be read, Library Changes keeps its loading row at the bottom and erasing a playlist's history does nothing.

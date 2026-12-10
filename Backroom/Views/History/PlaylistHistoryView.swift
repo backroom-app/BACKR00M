@@ -7,11 +7,14 @@ struct PlaylistHistoryView: View {
     @State private var draftName = ""
     @State private var renaming: NamedSnapshot?
     @State private var confirmErase = false
+    @State private var versionsLoaded = false
     @Environment(\.dismiss) private var dismiss
 
     private var revisions: [RevisionHeader] { history.ledger.revisions(of: playlistID) }
     private var snapshots: [NamedSnapshot] { history.ledger.snapshots(of: playlistID) }
-    private var name: String { revisions.first { !$0.isDeleted }?.name ?? "Playlist" }
+    private var name: String {
+        revisions.first { !$0.isDeleted }?.name ?? history.ledger.lastLive(of: playlistID)?.name ?? "Playlist"
+    }
     private var isDeleted: Bool { revisions.first?.isDeleted == true }
 
     var body: some View {
@@ -49,9 +52,14 @@ struct PlaylistHistoryView: View {
                     }
                 }
                 .listRowInsets(VersionRow.insets)
+                if !versionsLoaded, !revisions.isEmpty {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
         .listStyle(.insetGrouped)
+        .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(name)
@@ -102,6 +110,10 @@ struct PlaylistHistoryView: View {
         } message: {
             Text(isDeleted ? "Every saved version of this deleted playlist is erased and it can't be brought back."
                  : "Earlier versions of this playlist are erased. The playlist stays as it is now.")
+        }
+        .task(id: history.revision) {
+            await history.loadVersions(of: playlistID)
+            versionsLoaded = true
         }
     }
 
@@ -169,6 +181,7 @@ struct RevisionDetailView: View {
     private let store = PlaylistStore.shared
     @State private var state: PlaylistState?
     @State private var previous: PlaylistState?
+    @State private var change: PlaylistDiff?
     @State private var failed = false
     @State private var items: [String: MediaItem] = [:]
     @State private var available: Set<String> = []
@@ -207,24 +220,16 @@ struct RevisionDetailView: View {
                     LabeledContent("Saved", value: header.at.formatted(date: .abbreviated, time: .shortened))
                     LabeledContent("Songs", value: "\(state.items.count)")
                     if let label { LabeledContent("Name", value: label) }
-                    let unavailable = state.items.filter { !available.contains($0) }.count
+                    let unavailable = state.items.count(where: { !available.contains($0) })
                     if unavailable > 0 { LabeledContent("Unavailable", value: OperationText.songs(unavailable)) }
                     changeLines
                 }
-                Section(state.items.isEmpty ? "No Songs" : "Songs in This Version") {
-                    let shown = showAll ? state.items : Array(state.items.prefix(Self.preview))
-                    ForEach(Array(shown.enumerated()), id: \.offset) { _, id in
-                        song(id, comesBack: comingBack.contains(id))
-                    }
-                    .listRowInsets(VersionRow.insets)
-                    if state.items.count > Self.preview {
-                        ShowAllButton(count: state.items.count, expanded: $showAll)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
+                songSection("Songs in This Version", lines: state.items.map(versionLine), preview: Self.preview,
+                            expanded: $showAll, note: state.items.isEmpty ? "This version has no songs." : nil)
             }
         }
         .listStyle(.insetGrouped)
+        .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(label ?? state?.name ?? "Version")
@@ -290,10 +295,10 @@ struct RevisionDetailView: View {
                         .foregroundStyle(.secondary)
                 }
             } else {
-                compareList("Comes Back", comparison.comesBack, mark: "plus", tone: Palette.success,
-                            expanded: $showAllBack, comesBack: true)
-                compareList("Goes Away", comparison.leaves, mark: "minus", tone: Palette.removed,
-                            expanded: $showAllLeaving, comesBack: false)
+                songSection("Comes Back", lines: comparison.comesBack.map { HistorySongLine(id: $0) },
+                            preview: Self.comparePreview, expanded: $showAllBack, mark: .added("Comes Back"))
+                songSection("Goes Away", lines: comparison.leaves.map { HistorySongLine(id: $0) },
+                            preview: Self.comparePreview, expanded: $showAllLeaving, mark: .removed("Goes Away"))
                 if comparison.reordered || comparison.renamed {
                     Section("Also Changes") {
                         if comparison.reordered {
@@ -314,21 +319,14 @@ struct RevisionDetailView: View {
         }
     }
 
-    @ViewBuilder private func compareList(_ title: String, _ ids: [String], mark: String, tone: Color,
-                                          expanded: Binding<Bool>, comesBack: Bool) -> some View {
-        if !ids.isEmpty {
-            Section("\(title) · \(ids.count)") {
-                let shown = expanded.wrappedValue ? ids : Array(ids.prefix(Self.comparePreview))
-                ForEach(shown, id: \.self) { id in
-                    song(id, comesBack: comesBack, mark: CompareMark(icon: mark, tone: tone, hint: title))
-                }
-                .listRowInsets(VersionRow.insets)
-                if ids.count > Self.comparePreview {
-                    ShowAllButton(count: ids.count, expanded: expanded)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-        }
+    private func songSection(_ title: String, lines: [HistorySongLine], preview: Int, expanded: Binding<Bool>,
+                             mark: HistorySongMark? = nil, note: String? = nil) -> some View {
+        HistorySongSection(title: title, lines: lines, preview: preview, expanded: expanded, mark: mark, note: note,
+                           item: { items[$0] }, isAvailable: { available.contains($0) }, action: addBack)
+    }
+
+    private func versionLine(_ id: String) -> HistorySongLine {
+        HistorySongLine(id: id, detail: comingBack.contains(id) && !isCurrent ? "Not in playlist now" : nil)
     }
 
     private func restoreSection(effect: String) -> some View {
@@ -345,59 +343,33 @@ struct RevisionDetailView: View {
     }
 
     @ViewBuilder private var changeLines: some View {
-        if let state, let previous {
-            let before = Set(previous.items)
-            let after = Set(state.items)
-            let added = state.items.filter { !before.contains($0) }.count
-            let removed = previous.items.filter { !after.contains($0) }.count
-            if added > 0 { LabeledContent("Added Here", value: OperationText.songs(added)) }
-            if removed > 0 { LabeledContent("Removed Here", value: OperationText.songs(removed)) }
+        if let state, let previous, let change {
+            if !change.added.isEmpty { LabeledContent("Added Here", value: OperationText.songs(change.added.count)) }
+            if !change.removed.isEmpty { LabeledContent("Removed Here", value: OperationText.songs(change.removed.count)) }
             if previous.name != state.name { LabeledContent("Renamed From", value: previous.name) }
         }
     }
 
-    private struct CompareMark {
-        let icon: String
-        let tone: Color
-        let hint: String
-    }
-
-    @ViewBuilder private func song(_ id: String, comesBack: Bool, mark: CompareMark? = nil) -> some View {
-        let row = HStack(spacing: 10) {
-            if let mark {
-                Image(icon: mark.icon)
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(mark.tone)
-                    .frame(width: 16)
-            }
-            HistorySongRow(item: items[id], fallbackTitle: "Unknown Song",
-                           detail: comesBack && mark == nil && !isCurrent ? "Not in playlist now" : nil,
-                           available: available.contains(id))
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(mark?.hint ?? "")
-        if comesBack, !isCurrent, let item = items[id], let playlistID = header?.playlistID, playlistExists {
-            row.contextMenu {
-                Button("Add Back to Playlist", icon: "text.badge.plus") {
-                    store.add([item], to: playlistID)
-                }
-            }
-            .iconSwipeAction("Add Back", icon: "text.badge.plus", edge: .leading, tint: Palette.success) {
-                store.add([item], to: playlistID)
-            }
-        } else {
-            row
-        }
+    private func addBack(_ id: String) -> HistorySongAction? {
+        guard comingBack.contains(id), !isCurrent, let item = items[id], let playlistID = header?.playlistID,
+              playlistExists else { return nil }
+        let store = store
+        return HistorySongAction(title: "Add Back to Playlist", short: "Add Back", icon: "text.badge.plus",
+                                 tone: Palette.success) { store.add([item], to: playlistID) }
     }
 
     private func load() async {
-        let rebuilt = await history.rebuild(revisionID)
-        guard case .state(let loaded) = rebuilt else {
+        guard let found = await history.findHeader(revisionID),
+              case .state(let loaded) = await history.rebuild(revisionID) else {
             failed = true
             return
         }
         state = loaded
-        if let parent = header?.parent, case .state(let older) = await history.rebuild(parent) { previous = older }
+        if let parent = found.parent, case .state(let older) = await history.rebuild(parent, near: found.parentChunk) {
+            previous = older
+            let kind = await history.findOperation(found.operation, near: found.chunk)?.kind ?? .edit
+            change = await Work.background(.userInitiated) { PlaylistDiff(kind, before: older, after: loaded) }
+        }
         await fill(loaded.items)
     }
 
