@@ -87,7 +87,6 @@ struct RadioView: View {
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
     @State private var songsLayout: PageLayout = .list
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var playError: String?
     private static let playLog = Logger(subsystem: "backroom", category: "stats-play")
     @State private var goToAlbum: LocalAlbum?
@@ -244,9 +243,6 @@ struct RadioView: View {
             }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
-            .sheet(item: $pendingAdd) { add in
-                AddToPlaylistSheet(items: add.items)
-            }
             .navigationDestination(isPresented: $showHistory) {
                 HistoryView()
             }
@@ -420,21 +416,12 @@ struct RadioView: View {
                     showGoToAlbum = true
                 }
             },
-            onAddToPlaylist: { presentAddToPlaylist([track]) }
+            onAddToPlaylist: { AddToPlaylist.present([track]) }
         )
         // Same fixed cell as search rows (32×44): the representable has
         // no intrinsic size, so without this the dots collapse and the
         // played time/count sits at the edge with no trailing menu.
         .frame(width: Design.Stats.dotsCellWidth, height: Design.Control.tap)
-    }
-
-    /// Same deferred presentation SearchView uses — presenting a sheet from
-    /// inside a menu action on the same tick gets cancelled by the menu's
-    /// own dismissal.
-    private func presentAddToPlaylist(_ items: [MediaItem]) {
-        DispatchQueue.main.async {
-            pendingAdd = PendingPlaylistAdd(items: items)
-        }
     }
 
     /// stats.fm linkage = a stored Last.fm session.

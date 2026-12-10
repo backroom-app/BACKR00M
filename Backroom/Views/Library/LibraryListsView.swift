@@ -85,7 +85,6 @@ final class LibraryListsMemo {
 struct LibrarySongsView: View {
     private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
-    @State private var pendingAdd: PendingPlaylistAdd?
 
     private enum Sort: String, CaseIterable, Identifiable {
         case recent, title, artist, album
@@ -169,7 +168,7 @@ struct LibrarySongsView: View {
                         }
                         .buttonStyle(.plain)
                         .contextMenu {
-                            Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
+                            Button { AddToPlaylist.present([song]) } label: {
                                 Label("Add to Playlist…", icon: "text.badge.plus")
                             }
                             Button { ShareKit.song(song) } label: {
@@ -204,7 +203,6 @@ struct LibrarySongsView: View {
         .navigationTitle("Songs")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .preferredColorScheme(.dark)
     }
 
@@ -294,7 +292,6 @@ struct LibraryAlbumsView: View {
     /// overflowed its flexible column (the overlapping albums).
     @State private var gridWidth: CGFloat = 0
     @State private var removeSaved: LocalAlbum?
-    @State private var pendingAdd: PendingPlaylistAdd?
 
     /// Landscape (compact height) doubles the portrait column setting
     /// (cap 6) — the wide screen fits twice the tiles at the same size.
@@ -350,10 +347,7 @@ struct LibraryAlbumsView: View {
                         .popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
                         .contextMenu {
                             LocalAlbumMenu(album: album,
-                                           onAddToPlaylist: { items in
-                                               // Defer: the menu's own dismissal cancels a same-tick sheet.
-                                               DispatchQueue.main.async { pendingAdd = PendingPlaylistAdd(items: items) }
-                                           },
+                                           onAddToPlaylist: { AddToPlaylist.present($0) },
                                            onDelete: { removeSaved = $0 })
                             // The tip retires when the menu opens. (A simultaneous long-press
                             // on the tile did it before and swallowed taps, owner.)
@@ -372,7 +366,6 @@ struct LibraryAlbumsView: View {
         .background(Color.black)
         .albumDeleteAlerts($removeSaved)
         .albumMergeAlert($pendingMerge)
-        .sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 LibraryAlbumsTools(choice: albumSort, editing: $editing, onBeginEditing: {

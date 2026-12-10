@@ -9,7 +9,6 @@ import SwiftUI
 /// keeps the old illustration.
 struct FavoritesView: View {
     private let state = LibraryState.shared
-    @State private var pendingAdd: PendingPlaylistAdd?
 
     /// The favorites list rendered as an ordered playlist-style album: rows
     /// numbered 1…n, flat (no disc headers), swipe-to-remove.
@@ -46,7 +45,7 @@ struct FavoritesView: View {
                         onSelectSong: { index in playAt(items, index) },
                         onAddSongToPlaylist: { song in
                             guard let track = items.first(where: { $0.id == song.sourceID }) else { return }
-                            pendingAdd = PendingPlaylistAdd(items: [track])
+                            AddToPlaylist.present([track])
                         },
                         onDeleteSong: { song in
                             // Swipe-to-remove = unfavorite the song.
@@ -55,9 +54,6 @@ struct FavoritesView: View {
                         activeSourceID: activeSourceID,
                         activeIsPlaying: activeIsPlaying
                     )
-                }
-                .sheet(item: $pendingAdd) { add in
-                    AddToPlaylistSheet(items: add.items)
                 }
             }
         }
