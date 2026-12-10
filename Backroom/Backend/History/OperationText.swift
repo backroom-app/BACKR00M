@@ -55,8 +55,25 @@ enum OperationText {
         case .edit: return "Edited"
         case .restore: return summary.label.map { "Restored to \($0)" } ?? "Restored an earlier version"
         case .undo:
-            let verb = undoneVerb(operation.undoneKind)
-            return "Undid \(verb)"
+            switch operation.undoneKind {
+            case .remove where summary.added > 0: return "Put back \(songs(summary.added))"
+            case .add where summary.removed > 0: return "Took out \(songs(summary.removed))"
+            case .move: return "Moved \(songs(max(summary.added, summary.removed))) back"
+            default: return "Undid \(undoneVerb(operation.undoneKind))"
+            }
+        }
+    }
+
+    static func undoneNote(_ kind: LibraryOperation.Kind) -> String {
+        switch kind {
+        case .remove: "Songs put back"
+        case .add: "Songs taken out"
+        case .move: "Moved back"
+        case .rename: "Name changed back"
+        case .delete: "Playlist brought back"
+        case .create: "Playlist removed"
+        case .reorder: "Order put back"
+        case .restore, .edit, .undo, .baseline: "Changed back"
         }
     }
 
