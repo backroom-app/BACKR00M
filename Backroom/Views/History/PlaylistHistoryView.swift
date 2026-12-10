@@ -52,6 +52,7 @@ struct PlaylistHistoryView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(name)
@@ -217,6 +218,7 @@ struct RevisionDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(label ?? state?.name ?? "Version")
