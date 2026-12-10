@@ -243,7 +243,6 @@ struct LocalAlbumView: View {
     let album: LocalAlbum
     var onlyTracks: Set<String>?
     @ObservedObject private var player = MusicBackend.shared.player
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var editDraft: AlbumEditDraft?
     @State private var panelCollapsed = false
     @State private var returnsToEditSide = false
@@ -307,7 +306,7 @@ struct LocalAlbumView: View {
                 },
                 AlbumMenuAction(title: "Add to Playlist…",
                                 systemImage: "text.badge.plus") {
-                    pendingAdd = PendingPlaylistAdd(items: tracks)
+                    AddToPlaylist.present(tracks)
                 },
                 AlbumMenuAction(title: "Edit",
                                 systemImage: "pencil") {
@@ -323,7 +322,7 @@ struct LocalAlbumView: View {
             ],
             onAddSongToPlaylist: { song in
                 guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                pendingAdd = PendingPlaylistAdd(items: [track])
+                AddToPlaylist.present([track])
             },
             onEditSongTags: { song in
                 guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
@@ -498,9 +497,6 @@ struct LocalAlbumView: View {
     @ViewBuilder
     private func withPresentations<V: View>(_ v: V, currentAlbum: LocalAlbum) -> some View {
         v
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
-        }
         .sheet(isPresented: editPanelShown) {
             if let editDraft {
                 AlbumEditPanel(draft: editDraft, onReset: { endEditing() })
