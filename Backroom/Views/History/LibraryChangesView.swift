@@ -286,7 +286,7 @@ struct LibraryChangeDetailView: View {
                 ForEach(Array((open ? ids : Array(ids.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
                     HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: items[id] != nil)
                 }
-                .listRowBackground(Color.clear)
+                .listRowInsets(VersionRow.insets)
             } header: {
                 HStack {
                     Text(title)
