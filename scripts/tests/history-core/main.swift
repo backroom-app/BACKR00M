@@ -41,6 +41,12 @@ struct Disk {
         for (month, operations) in gone.operations {
             for id in operations { months[month]?.operations[id.uuidString] = nil }
         }
+        let revisions = Set(gone.revisions.map(\.id))
+        let playlists = Set(gone.revisions.map(\.playlistID))
+        let operations = Set(gone.operations.values.joined())
+        old.revisions.removeAll { revisions.contains($0.id) }
+        old.operations.removeAll { operations.contains($0.id) }
+        old.snapshots.removeAll { playlists.contains($0.playlistID) }
     }
 
     func load(_ month: String, into ledger: inout LibraryLedger) {
@@ -594,6 +600,185 @@ do {
     after.loadAll(into: &reread)
     check(reread.revisions(of: gym).isEmpty && reread.snapshots(of: gym).isEmpty && reread.head(of: road) == ledger.head(of: road),
           "an erased playlist stays erased after a relaunch")
+}
+
+struct Mixer: RandomNumberGenerator {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
+    }
+}
+
+do {
+    var failedSeeds: [UInt64] = []
+    var counted = 0
+    for seed in UInt64(1)...24 {
+        var random = Mixer(state: seed)
+        var ledger = LibraryLedger()
+        var disk = Disk()
+        var live: [UUID: PlaylistState] = [:]
+        var everyPlaylist: [UUID] = []
+        var undoable: [LibraryOperation] = []
+        let months = ["2027-01", "2027-02", "2027-03", "2027-04", "2027-05"]
+        var song = 0
+        var monthIndex = 0
+        func fresh(_ count: Int) -> [String] {
+            defer { song += count }
+            return (song..<(song + count)).map { "s\($0)" }
+        }
+        for step in 0..<150 {
+            if monthIndex < months.count - 1, Int.random(in: 0..<20, using: &random) == 0 { monthIndex += 1 }
+            let month = months[monthIndex]
+            let when = at(Double(step))
+            let open = live.keys.sorted { $0.uuidString < $1.uuidString }
+            let pick = open.isEmpty ? nil : open[Int.random(in: 0..<open.count, using: &random)]
+            var recorded: LibraryLedger.Recorded?
+            switch Int.random(in: 0..<12, using: &random) {
+            case 0 where live.count < 5, _ where pick == nil:
+                let id = UUID()
+                let made = PlaylistState(name: "P\(step)", items: fresh(Int.random(in: 0...6, using: &random)))
+                recorded = ledger.record(.create, changes: [PlaylistChangeInput(playlistID: id, before: nil, after: made)], at: when, chunk: month)
+                live[id] = made
+                everyPlaylist.append(id)
+            case 1, 2:
+                guard let pick, let before = live[pick] else { break }
+                var after = before
+                after.items += fresh(Int.random(in: 1...4, using: &random))
+                recorded = ledger.record(.add, changes: [PlaylistChangeInput(playlistID: pick, before: before, after: after)], at: when, chunk: month)
+                live[pick] = after
+            case 3:
+                guard let pick, let before = live[pick], !before.items.isEmpty else { break }
+                var after = before
+                after.items.remove(at: Int.random(in: 0..<before.items.count, using: &random))
+                recorded = ledger.record(.remove, changes: [PlaylistChangeInput(playlistID: pick, before: before, after: after)], at: when, chunk: month)
+                live[pick] = after
+            case 4:
+                guard let pick, let before = live[pick] else { break }
+                var after = before
+                after.items.shuffle(using: &random)
+                recorded = ledger.record(.reorder, changes: [PlaylistChangeInput(playlistID: pick, before: before, after: after)], at: when, chunk: month)
+                live[pick] = after
+            case 5:
+                guard let pick, let before = live[pick] else { break }
+                let after = PlaylistState(name: "\(before.name)'", items: before.items)
+                recorded = ledger.record(.rename, changes: [PlaylistChangeInput(playlistID: pick, before: before, after: after)], at: when, chunk: month)
+                live[pick] = after
+            case 6:
+                guard let pick, let before = live[pick] else { break }
+                recorded = ledger.record(.delete, changes: [PlaylistChangeInput(playlistID: pick, before: before, after: nil)], at: when, chunk: month)
+                live[pick] = nil
+            case 7:
+                guard open.count >= 2, let from = pick, let source = live[from], !source.items.isEmpty else { break }
+                guard let to = open.first(where: { $0 != from }), let target = live[to] else { break }
+                let moving = Array(source.items.prefix(2))
+                let left = PlaylistState(name: source.name, items: Array(source.items.dropFirst(moving.count)))
+                let got = PlaylistState(name: target.name, items: target.items + moving)
+                recorded = ledger.record(.move, changes: [PlaylistChangeInput(playlistID: from, before: source, after: left),
+                                                          PlaylistChangeInput(playlistID: to, before: target, after: got)],
+                                         at: when, chunk: month)
+                live[from] = left
+                live[to] = got
+            case 8, 9:
+                guard let target = undoable.popLast(), ledger.undoneBy(target.id) == nil else { break }
+                var changes: [PlaylistChangeInput] = []
+                for revisionID in target.revisions {
+                    guard let header = ledger.header(revisionID) else { continue }
+                    let after = state(ledger, disk, revisionID)
+                    let before = header.parent.flatMap { state(ledger, disk, $0) }
+                    let current = live[header.playlistID]
+                    if case .apply(let next) = PlaylistMerge.reverting(before: before, after: after, current: current) {
+                        changes.append(PlaylistChangeInput(playlistID: header.playlistID, before: current, after: next))
+                    }
+                }
+                recorded = ledger.record(.undo, changes: changes, at: when, chunk: month, undoes: target.id)
+                if recorded != nil {
+                    for change in changes {
+                        live[change.playlistID] = change.after
+                        if change.after != nil, !everyPlaylist.contains(change.playlistID) { everyPlaylist.append(change.playlistID) }
+                    }
+                }
+            case 10:
+                guard let pick, let head = ledger.revisions(of: pick).randomElement(using: &random), !head.isDeleted else { break }
+                let named = NamedSnapshot(id: UUID(), playlistID: pick, revision: head.id, name: "N\(step)", at: when)
+                ledger.addSnapshot(named)
+                disk.old.snapshots.append(named)
+            default:
+                guard step % 5 == 0, let pick = everyPlaylist.randomElement(using: &random) else { break }
+                let gone = ledger.forget(playlist: pick)
+                disk.forget(gone)
+                undoable.removeAll { $0.playlists.contains(pick) }
+                if let current = live[pick] {
+                    recorded = ledger.record(.baseline, changes: [PlaylistChangeInput(playlistID: pick, before: nil, after: current)],
+                                             at: when, chunk: month)
+                }
+            }
+            disk.keep(recorded)
+            if let operation = recorded?.operation, operation.kind != .baseline { undoable.append(operation) }
+        }
+        counted += disk.old.operations.count
+        var reread = LibraryLedger(heads: ledger.saved)
+        var lazy = reread
+        disk.loadAll(into: &reread)
+        var problems = differences(ledger, reread, disk)
+        for id in disk.old.revisions.map(\.id) where state(ledger, disk, id) != state(reread, disk, id) {
+            problems.append("state \(id)")
+        }
+        for id in everyPlaylist {
+            _ = disk.reachFirst(of: id, in: &lazy)
+            if lazy.revisions(of: id) != ledger.revisions(of: id) { problems.append("lazy versions \(id)") }
+            if live[id] != nil, headState(lazy, disk, id) != live[id] { problems.append("lazy head \(id)") }
+        }
+        problems += differences(ledger, LibraryLedger.recovered(disk.months), disk, snapshots: false).map { "recovered \($0)" }
+        let split = LibraryLedger.split(disk.old)
+        var migrated = LibraryLedger(heads: split.heads)
+        for (month, contents) in split.months {
+            migrated.absorb(month, operations: Array(contents.operations.values), versions: Array(contents.versions.values))
+        }
+        problems += differences(ledger, migrated, disk).map { "migrated \($0)" }
+        if !problems.isEmpty {
+            failedSeeds.append(seed)
+            print("seed \(seed): \(problems.prefix(5))")
+        }
+    }
+    check(failedSeeds.isEmpty, "random histories read back from their files answer like the live ledger (\(counted) changes)")
+}
+
+do {
+    var ledger = LibraryLedger()
+    var disk = Disk()
+    let gym = UUID()
+    let road = UUID()
+    let gymState = PlaylistState(name: "Gym", items: ["a", "b", "c"])
+    let roadState = PlaylistState(name: "Road", items: ["r"])
+    disk.keep(ledger.record(.create, changes: [PlaylistChangeInput(playlistID: gym, before: nil, after: gymState)], at: at(0), chunk: "2027-01"))
+    disk.keep(ledger.record(.create, changes: [PlaylistChangeInput(playlistID: road, before: nil, after: roadState)], at: at(1), chunk: "2027-01"))
+    let gymAfter = PlaylistState(name: "Gym", items: ["c"])
+    let roadAfter = PlaylistState(name: "Road", items: ["r", "a", "b"])
+    let move = ledger.record(.move, changes: [PlaylistChangeInput(playlistID: gym, before: gymState, after: gymAfter),
+                                              PlaylistChangeInput(playlistID: road, before: roadState, after: roadAfter)],
+                             at: at(2), chunk: "2027-02")
+    disk.keep(move)
+    disk.keep(ledger.record(.delete, changes: [PlaylistChangeInput(playlistID: gym, before: gymAfter, after: nil)], at: at(3), chunk: "2027-02"))
+    let undo = ledger.record(.undo, changes: [PlaylistChangeInput(playlistID: road, before: roadAfter, after: roadState)],
+                             at: at(4), chunk: "2027-03", undoes: move?.operation.id)
+    disk.keep(undo)
+    check(undo?.operation.playlists == [road], "an undo can touch only one side of a move")
+    disk.forget(ledger.forget(playlist: gym))
+    check(ledger.undoneBy(move!.operation.id) == undo?.operation.id, "erasing one side of a move keeps the other side's undo mark")
+    var reread = LibraryLedger(heads: ledger.saved)
+    disk.loadAll(into: &reread)
+    check(differences(ledger, reread, disk).isEmpty, "a half-erased move reads back like the live ledger")
+    check(differences(ledger, LibraryLedger.recovered(disk.months), disk, snapshots: false).isEmpty,
+          "a half-erased move is rebuilt from the month files like the live ledger")
+
+    var single = LibraryLedger(heads: ledger.saved)
+    for month in ["2027-03", "2027-02", "2027-01"] { disk.load(month, into: &single) }
+    check(single.changes.map(\.id) == ledger.changes.map(\.id), "months read newest first, one change each, keep the changes in order")
 }
 
 print("history core: \(checks - failures)/\(checks) checks passed")
