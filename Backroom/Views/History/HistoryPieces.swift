@@ -105,14 +105,14 @@ struct SessionRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 if let continuedFrom {
-                    Label { Text(continuedFrom) } icon: { Image(icon: "arrow.clockwise") }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
-                        .padding(.top, 2)
+                    HStack(spacing: 4) {
+                        Image(icon: "arrow.clockwise")
+                            .font(.footnote.weight(.semibold))
+                        Text(continuedFrom)
+                            .font(.subheadline)
+                    }
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
