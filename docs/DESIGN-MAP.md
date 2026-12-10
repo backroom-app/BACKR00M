@@ -605,7 +605,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryHome** (`Library/LibraryHome.swift`)
 
-- padding 8: `Design.Space.m` (line 169)
+- padding 8: `Design.Space.m` (line 168)
 
 **LibrarySeeAllHeader** (`Library/LibraryHome.swift`)
 
@@ -616,10 +616,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibrarySongRow** (`Library/LibraryHome.swift`)
 
-- spacing 12: `Design.Space.l` (line 413)
-- spacing 2: `Design.Space.xxs` (line 415)
-- spacing 6: `Design.Space.s` (line 416)
-- padding 4: `Design.Space.xs` (line 427)
+- spacing 12: `Design.Space.l` (line 412)
+- spacing 2: `Design.Space.xxs` (line 414)
+- spacing 6: `Design.Space.s` (line 415)
+- padding 4: `Design.Space.xs` (line 426)
 
 **LibraryAlbumCell** (`Library/LibraryListsView.swift`)
 
@@ -651,17 +651,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryView** (`Library/LibraryView.swift`)
 
-- spacing 6: `Design.Space.s` (line 402)
-- font 44: `Design.Library.emptyAlbumsIcon` (line 404)
-- padding 8: `Design.Space.m` (line 406)
-- spacing 14: `Design.Library.importButtonGap` (line 414)
-- size 132: `Design.Library.emptyButtonWidth` (line 417)
-- size 21: `Design.Library.emptyButtonHeight` (line 417)
-- size 132: `Design.Library.emptyButtonWidth` (line 422)
-- size 21: `Design.Library.emptyButtonHeight` (line 422)
-- padding 18: `Design.Library.emptyButtonsTop` (line 427)
-- padding 120: `Design.Library.emptyStateTop` (line 431)
-- padding 32: `Design.Page.messageSide` (line 432)
+- spacing 6: `Design.Space.s` (line 403)
+- font 44: `Design.Library.emptyAlbumsIcon` (line 405)
+- padding 8: `Design.Space.m` (line 407)
+- spacing 14: `Design.Library.importButtonGap` (line 415)
+- size 132: `Design.Library.emptyButtonWidth` (line 418)
+- size 21: `Design.Library.emptyButtonHeight` (line 418)
+- size 132: `Design.Library.emptyButtonWidth` (line 423)
+- size 21: `Design.Library.emptyButtonHeight` (line 423)
+- padding 18: `Design.Library.emptyButtonsTop` (line 428)
+- padding 120: `Design.Library.emptyStateTop` (line 432)
+- padding 32: `Design.Page.messageSide` (line 433)
 
 **ArtistTabBar** (`Library/LocalArtistCatalogView.swift`)
 
@@ -1573,11 +1573,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PageCard** (`Shared/SwipePager.swift`)
 
-- constant 28: `Design.Shared.pageCardGap` (line 272)
+- constant 28: `Design.Shared.pageCardGap` (line 288)
 
 **SlidingPageTitle** (`Shared/SwipePager.swift`)
 
-- constant 28: `Design.Shared.slidingTitleEdgeFade` (line 407)
+- constant 28: `Design.Shared.slidingTitleEdgeFade` (line 423)
 
 **View** (`Shared/Theme.swift`)
 
@@ -1845,37 +1845,37 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialChatRow** (`Social/SocialView.swift`)
 
-- spacing 12: `Design.Space.l` (line 185)
-- spacing 2: `Design.Space.xxs` (line 188)
-- padding 8: `Design.Space.m` (line 206)
+- spacing 12: `Design.Space.l` (line 166)
+- spacing 2: `Design.Space.xxs` (line 169)
+- padding 8: `Design.Space.m` (line 187)
 
 **SocialFeed** (`Social/SocialView.swift`)
 
-- padding 8: `Design.Space.m` (line 110)
+- padding 8: `Design.Space.m` (line 91)
 
 **SocialNotesRow** (`Social/SocialView.swift`)
 
-- constant 84: `Design.Social.noteSide` (line 140)
-- constant 32: `Design.Social.noteAvatar` (line 141)
-- constant 10: `Design.Social.noteHang` (line 142)
-- padding 2: `Design.Space.xxs` (line 153)
-- padding 4: `Design.Space.xs` (line 156)
-- padding 8: `Design.Space.m` (line 176)
+- constant 84: `Design.Social.noteSide` (line 121)
+- constant 32: `Design.Social.noteAvatar` (line 122)
+- constant 10: `Design.Social.noteHang` (line 123)
+- padding 2: `Design.Space.xxs` (line 134)
+- padding 4: `Design.Space.xs` (line 137)
+- padding 8: `Design.Space.m` (line 157)
 
 **SocialReplySheet** (`Social/SocialView.swift`)
 
-- spacing 16: `Design.Space.xl` (line 234)
-- spacing 18: `Design.Social.sectionGap` (line 253)
-- spacing 6: `Design.Space.s` (line 254)
-- spacing 12: `Design.Space.l` (line 260)
-- spacing 2: `Design.Space.xxs` (line 262)
-- spacing 16: `Design.Space.xl` (line 279)
-- padding 24: `Design.Space.xxxl` (line 294)
-- padding 10: `Design.Space.ml` (line 298)
+- spacing 16: `Design.Space.xl` (line 215)
+- spacing 18: `Design.Social.sectionGap` (line 234)
+- spacing 6: `Design.Space.s` (line 235)
+- spacing 12: `Design.Space.l` (line 241)
+- spacing 2: `Design.Space.xxs` (line 243)
+- spacing 16: `Design.Space.xl` (line 260)
+- padding 24: `Design.Space.xxxl` (line 275)
+- padding 10: `Design.Space.ml` (line 279)
 
 **View** (`Social/SocialView.swift`)
 
-- spacing 8: `Design.Space.m` (line 218)
+- spacing 8: `Design.Space.m` (line 199)
 
 **BackroomShareTile** (`Social/SongShareSheet.swift`)
 
