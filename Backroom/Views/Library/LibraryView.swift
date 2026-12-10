@@ -117,32 +117,29 @@ private struct LibraryTrailingToolbar: ToolbarContent {
     @ObservedObject var chrome: LibraryChromeState
     @Binding var editing: Bool
 
-    private var editingHere: Bool { page == .library && editing }
-    private var hidden: Bool { chrome.searchCovering || (chrome.hidden && !editingHere) }
-    private var hasButtons: Bool { editingHere || page == .social }
+    private var buttons: [HomePage.TopButton] {
+        HomePage.topBarButtons(on: page, editingPins: editing, scrolledAway: chrome.hidden, covered: chrome.searchCovering)
+    }
 
     var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            if editingHere {
-                TopBarButton(systemName: "checkmark", label: "Finish Editing") {
-                    withAnimation(.smooth(duration: 0.3)) { editing = false }
-                    TouchLog.log("library pins edit ended")
+        if !buttons.isEmpty {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if buttons.contains(.finishEditing) {
+                    TopBarButton(systemName: "checkmark", label: "Finish Editing") {
+                        withAnimation(.smooth(duration: 0.3)) { editing = false }
+                        TouchLog.log("library pins edit ended")
+                    }
                 }
-                .opacity(hidden ? 0 : 1)
-                .transition(.opacity)
+                #if DEBUG
+                if buttons.contains(.findFriends) {
+                    SocialFindButton()
+                }
+                if buttons.contains(.profile) {
+                    SocialMeButton()
+                }
+                #endif
             }
-            #if DEBUG
-            if page == .social {
-                SocialFindButton()
-                    .opacity(hidden ? 0 : 1)
-                    .transition(.opacity)
-                SocialMeButton()
-                    .opacity(hidden ? 0 : 1)
-                    .transition(.opacity)
-            }
-            #endif
         }
-        .sharedBackgroundVisibility(hidden || !hasButtons ? .hidden : .visible)
     }
 }
 
