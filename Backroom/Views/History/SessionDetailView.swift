@@ -184,6 +184,7 @@ struct SessionDetailView: View {
                                    detail: play.heard < 30 ? "Skipped" : nil,
                                    available: available.contains(play.id))
                 }
+                .listRowInsets(VersionRow.insets)
                 if played.count > Self.preview {
                     ShowAllButton(count: played.count, expanded: $showAllPlayed)
                         .frame(maxWidth: .infinity)
@@ -199,6 +200,7 @@ struct SessionDetailView: View {
                 HistorySongRow(item: items[current], fallbackTitle: "Unknown Song",
                                detail: session.elapsed > 1 ? "Stopped at \(SongLength.clock(session.elapsed))" : "Next to play",
                                available: available.contains(current))
+                .listRowInsets(VersionRow.insets)
             }
             if rest.isEmpty {
                 Text("Nothing was left in the queue.")
@@ -207,6 +209,7 @@ struct SessionDetailView: View {
             ForEach(Array((showAllUpNext ? rest : Array(rest.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
                 HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: available.contains(id))
             }
+            .listRowInsets(VersionRow.insets)
             if rest.count > Self.preview {
                 ShowAllButton(count: rest.count, expanded: $showAllUpNext)
                     .frame(maxWidth: .infinity)
