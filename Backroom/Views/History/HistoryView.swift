@@ -323,8 +323,11 @@ struct HistorySessionsView: View {
             SessionDetailView(sessionID: header.id)
         } label: {
             SessionRow(header: header, artwork: header.artworkID.flatMap { artworks[$0] },
-                       continuedFrom: HistoryText.continued(header, in: everything), isNow: isNow) {
-                resume(header.id)
+                       continuedFrom: HistoryText.continued(header, in: everything), isNow: isNow)
+        }
+        .contextMenu {
+            if !isNow {
+                Button("Resume Session", icon: "play.fill") { resume(header.id) }
             }
         }
         .listRowBackground(Color.black)
@@ -458,7 +461,7 @@ struct HistoryMonthView: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
-                .contentShape(Rectangle())
+                .glassEffect(.regular.interactive(), in: .circle)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
