@@ -39,6 +39,7 @@ struct PlaylistsView: View {
             .padding(.top, 18.33)
         }
         .background(Color.black)
+        .safeAreaInset(edge: .bottom) { UndoBar() }
         .navigationTitle("Playlists")
         .navigationBarTitleDisplayMode(.large)
         .hidesToolbarBackground()
@@ -115,6 +116,8 @@ struct PlaylistDetailView: View {
     @State private var renaming = false
     @State private var draftName = ""
     @State private var confirmDelete = false
+    @State private var showHistory = false
+    @State private var moving: PendingPlaylistAdd?
 
     private var playlistName: String? {
         state.playlistNames[playlistID.uuidString]
@@ -142,12 +145,19 @@ struct PlaylistDetailView: View {
                                 draftName = playlistName
                                 renaming = true
                             },
+                            AlbumMenuAction(title: "History", systemImage: "clock.arrow.circlepath") {
+                                showHistory = true
+                            },
                             AlbumMenuAction(title: "Delete Playlist",
                                             systemImage: "trash",
                                             role: .destructive) {
                                 confirmDelete = true
                             }
                         ],
+                        onMoveSongToPlaylist: { song in
+                            guard let sourceID = song.sourceID, let item = state.song(sourceID) else { return }
+                            DispatchQueue.main.async { moving = PendingPlaylistAdd(items: [item]) }
+                        },
                         onDeleteSong: { song in
                             if let sourceID = song.sourceID {
                                 store.remove(itemID: sourceID, from: playlistID)
@@ -167,6 +177,13 @@ struct PlaylistDetailView: View {
                 }
             }
         }
+        .safeAreaInset(edge: .bottom) { UndoBar() }
+        .navigationDestination(isPresented: $showHistory) {
+            PlaylistHistoryView(playlistID: playlistID)
+        }
+        .sheet(item: $moving) { move in
+            AddToPlaylistSheet(items: move.items, moveFrom: playlistID)
+        }
         .alert("Rename Playlist", isPresented: $renaming) {
             TextField("Name", text: $draftName)
             Button("Rename") {
@@ -183,7 +200,7 @@ struct PlaylistDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(playlistName.map { "\"\($0)\" and its \(state.playlistSongs(playlistID.uuidString).count) songs will be removed. Your music files stay untouched." } ?? "")
+            Text(playlistName.map { "\"\($0)\" and its \(state.playlistSongs(playlistID.uuidString).count) songs will be removed. Your music files stay untouched, and you can bring the playlist back from History." } ?? "")
         }
     }
 
@@ -284,6 +301,7 @@ struct MosaicArtworkView: View {
 /// dismisses. \"New Playlist…\" creates one and adds to it in one step.
 struct AddToPlaylistSheet: View {
     let items: [MediaItem]
+    var moveFrom: UUID? = nil
     @Environment(\.dismiss) private var dismiss
     private let state = LibraryState.shared
     private let store = PlaylistStore.shared
@@ -292,7 +310,7 @@ struct AddToPlaylistSheet: View {
     @State private var query = ""
 
     private var filtered: [UUID] {
-        let ids = state.playlistIDs.compactMap(UUID.init(uuidString:))
+        let ids = state.playlistIDs.compactMap(UUID.init(uuidString:)).filter { $0 != moveFrom }
         guard !query.isEmpty else { return ids }
         return ids.filter { (state.playlistNames[$0.uuidString] ?? "").localizedCaseInsensitiveContains(query) }
     }
@@ -309,7 +327,11 @@ struct AddToPlaylistSheet: View {
                                 playlistRow(id)
                             }
                             .contextMenu {
-                                Button("Add to Playlist", icon: "text.badge.plus") { add(to: id) }
+                                if moveFrom == nil {
+                                    Button("Add to Playlist", icon: "text.badge.plus") { add(to: id) }
+                                } else {
+                                    Button("Move to Playlist", icon: "arrow.right.circle") { add(to: id) }
+                                }
                             }
                         }
                     }
@@ -345,7 +367,11 @@ struct AddToPlaylistSheet: View {
                 Button("Create") {
                     let playlist = store.create(name: draftName)
                     draftName = ""
-                    store.add(items, to: playlist.id)
+                    if let moveFrom {
+                        store.move(itemIDs: items.map(\.id), from: moveFrom, to: playlist.id)
+                    } else {
+                        store.add(items, to: playlist.id)
+                    }
                     dismiss()
                 }
                 Button("Cancel", role: .cancel) { draftName = "" }
@@ -358,11 +384,16 @@ struct AddToPlaylistSheet: View {
     }
 
     private var addTitle: String {
-        items.count == 1 ? "Add to Playlist" : "Add \(items.count) Songs to Playlist"
+        if moveFrom != nil { return items.count == 1 ? "Move to Playlist" : "Move \(items.count) Songs to Playlist" }
+        return items.count == 1 ? "Add to Playlist" : "Add \(items.count) Songs to Playlist"
     }
 
     private func add(to id: UUID) {
-        store.add(items, to: id)
+        if let moveFrom {
+            store.move(itemIDs: items.map(\.id), from: moveFrom, to: id)
+        } else {
+            store.add(items, to: id)
+        }
         dismiss()
     }
 

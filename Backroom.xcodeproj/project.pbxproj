@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */; };
+		84FC1292580B47F6FF4AE0E5 /* LibraryChangesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA644C0EABA9D92EC6C61204 /* LibraryChangesView.swift */; };
+		C90467E9A4E5359873F77245 /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E30D7FAA5E981560F9262E1 /* SessionDetailView.swift */; };
+		6E949239B88C884E055EE94A /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A4B10DDFE9A17EFCF83B55 /* HistoryView.swift */; };
+		D7F2811B910D55DBE9F31D85 /* HistoryPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32339BB32354AF6CAD742ECB /* HistoryPieces.swift */; };
 		A477A8B526DE88F4D8A5E8E0 /* SessionRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */; };
 		A6E94095C96C57497083D819 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B0E918D6EE964A3593A054 /* HistoryStore.swift */; };
 		F855B87E41D56F434E933BF0 /* ListeningSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A801961CADC96C465C830F3 /* ListeningSession.swift */; };
@@ -538,6 +543,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistHistoryView.swift; sourceTree = "<group>"; };
+		EA644C0EABA9D92EC6C61204 /* LibraryChangesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryChangesView.swift; sourceTree = "<group>"; };
+		0E30D7FAA5E981560F9262E1 /* SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailView.swift; sourceTree = "<group>"; };
+		40A4B10DDFE9A17EFCF83B55 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		32339BB32354AF6CAD742ECB /* HistoryPieces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryPieces.swift; sourceTree = "<group>"; };
 		B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRecorder.swift; sourceTree = "<group>"; };
 		D3B0E918D6EE964A3593A054 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
 		5A801961CADC96C465C830F3 /* ListeningSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningSession.swift; sourceTree = "<group>"; };
@@ -1060,6 +1070,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		F4EDE150B989694758AA5416 /* History */ = {
+			isa = PBXGroup;
+			children = (
+				B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */,
+				EA644C0EABA9D92EC6C61204 /* LibraryChangesView.swift */,
+				0E30D7FAA5E981560F9262E1 /* SessionDetailView.swift */,
+				40A4B10DDFE9A17EFCF83B55 /* HistoryView.swift */,
+				32339BB32354AF6CAD742ECB /* HistoryPieces.swift */,
+			);
+			path = History;
+			sourceTree = "<group>";
+		};
 		A43E6A4BFF580CC0BC34B9B9 /* History */ = {
 			isa = PBXGroup;
 			children = (
@@ -1172,6 +1194,7 @@
 		1C028400E9EA91D60EBB7FC6 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				F4EDE150B989694758AA5416 /* History */,
 				92ECCBE75B1362BA37B8F7D1 /* Album */,
 				4F35E379FB6F3BDD48887960 /* Artist */,
 				4C533A35D129EDC715EF39D5 /* Create */,
@@ -2140,6 +2163,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */,
+				84FC1292580B47F6FF4AE0E5 /* LibraryChangesView.swift in Sources */,
+				C90467E9A4E5359873F77245 /* SessionDetailView.swift in Sources */,
+				6E949239B88C884E055EE94A /* HistoryView.swift in Sources */,
+				D7F2811B910D55DBE9F31D85 /* HistoryPieces.swift in Sources */,
 				A477A8B526DE88F4D8A5E8E0 /* SessionRecorder.swift in Sources */,
 				A6E94095C96C57497083D819 /* HistoryStore.swift in Sources */,
 				F855B87E41D56F434E933BF0 /* ListeningSession.swift in Sources */,

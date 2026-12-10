@@ -134,6 +134,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Owner to check on phone (Dec 8, second round, written on Linux): one clean covers every copy of the same recording (`SongCopies`); the [C] badge shows in Search (song rows now show E too) and on artist pages (one shared `ExplicitBadge`); with Settings › Clean Explicit Songs Ahead on (Debug, on by default), the next explicit song in the queue that is saved on the phone is cleaned while the current one plays, quietly, and stays explicit if you switched it back; a clean keeps going for a while after leaving the app (always while music plays); Duplicate Finder archives copies identical in format and quality without asking (same recording, same codec, bitrate within 3%), and still asks about copies of different quality.
 - [ ] Not built yet: cleaning in pieces ahead of where the song is playing, if a whole song turns out slow on the phone.
 
+## History and versioning (Dec 10, branch claude/back-room-history-versioning-2phpu7; docs/HISTORY.md)
+- [ ] Compile for iOS with the IPA job on GitHub Actions: the History screens (Views/History, Stats History button, playlist History, Move to Playlist, undo bar, queue Sessions button) were written on Linux and never compiled. The backend (Backend/History, PlaylistStore, PlaybackCoordinator changes) type-checked on Linux against stand-ins; `scripts/tests/history-core.test.sh` passed 81 of 81 with a CryptoKit stand-in.
+- [ ] (?) Owner to check on phone: Stats > History shows sessions (list, calendar, graph, artist filter) and Library Changes; Resume picks up the same queue, order and spot without reshuffling; deleting a playlist shows Undo and it comes back; a song moved to another playlist undoes in one tap; playlist menu > History shows versions, Restore and Name This Version.
+- [ ] Not built: undo for tag edits, album merges and cover changes; moving more than one song at once.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).
