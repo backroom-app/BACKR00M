@@ -42,6 +42,8 @@ final class HistoryStore {
     @ObservationIgnored private let itemChunks: HistoryChunks<MediaItem>
     @ObservationIgnored private var held: [@MainActor () -> Void] = []
     @ObservationIgnored private var loading: Task<Void, Never>?
+    @ObservationIgnored private var libraryIsNewer = false
+    @ObservationIgnored private var sessionsAreNewer = false
     private var landedActive: ListeningSession?
 
     private struct Saved: Sendable {
@@ -79,11 +81,13 @@ final class HistoryStore {
     var activeSession: ListeningSession? { landedActive }
 
     private func land(_ saved: Saved) {
-        if let library = saved.library, library.schema <= HistorySchema.version {
-            ledger = LibraryLedger(index: library)
+        if let library = saved.library {
+            libraryIsNewer = library.schema > HistorySchema.version
+            if !libraryIsNewer { ledger = LibraryLedger(index: library) }
         }
-        if let index = saved.sessions, index.schema <= HistorySchema.version {
-            sessions = index.sessions
+        if let index = saved.sessions {
+            sessionsAreNewer = index.schema > HistorySchema.version
+            if !sessionsAreNewer { sessions = index.sessions }
         }
         landedActive = saved.active
         isLoaded = true
@@ -141,6 +145,7 @@ final class HistoryStore {
                        _ changes: [(id: UUID, before: UserPlaylist?, after: UserPlaylist?)],
                        at date: Date, id: UUID = UUID(), undoes: UUID? = nil, restoredFrom: UUID? = nil,
                        label: String? = nil, offerUndo: Bool, forceBaseline: Bool = false) {
+        guard !libraryIsNewer else { return }
         register(changes.flatMap { change in
             let before = change.before?.items ?? []
             let after = change.after?.items ?? []
@@ -274,7 +279,7 @@ final class HistoryStore {
 
     func addSnapshot(named name: String, playlist: UUID, revision revisionID: UUID? = nil) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let target = revisionID.flatMap(ledger.header) ?? ledger.head(of: playlist),
+        guard !libraryIsNewer, !trimmed.isEmpty, let target = revisionID.flatMap(ledger.header) ?? ledger.head(of: playlist),
               target.playlistID == playlist, !target.isDeleted else { return }
         ledger.addSnapshot(NamedSnapshot(id: UUID(), playlistID: playlist, revision: target.id, name: trimmed, at: Date()))
         libraryFile.save(ledger.index)
@@ -283,19 +288,21 @@ final class HistoryStore {
 
     func renameSnapshot(_ id: UUID, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !libraryIsNewer, !trimmed.isEmpty else { return }
         ledger.renameSnapshot(id, to: trimmed)
         libraryFile.save(ledger.index)
         revision += 1
     }
 
     func removeSnapshot(_ id: UUID) {
+        guard !libraryIsNewer else { return }
         ledger.removeSnapshot(id)
         libraryFile.save(ledger.index)
         revision += 1
     }
 
     func erasePlaylistHistory(_ playlistID: UUID) {
+        guard !libraryIsNewer else { return }
         let gone = ledger.forget(playlist: playlistID)
         for chunk in Set(gone.map(\.chunk)) {
             let removed = gone.filter { $0.chunk == chunk }.map { ($0.id.uuidString, RevisionItems?.none) }
@@ -309,6 +316,7 @@ final class HistoryStore {
     }
 
     func eraseLibraryHistory() {
+        guard !libraryIsNewer else { return }
         for chunk in Set(ledger.index.revisions.map(\.chunk)) {
             revisionChunks.remove(Self.revisionFile(chunk))
         }
@@ -328,6 +336,9 @@ final class HistoryStore {
         await revisionChunks.load(revisionFiles)
         await sessionChunks.load(sessionFiles)
         await itemChunks.load(itemFiles)
+        guard !libraryIsNewer, !sessionsAreNewer,
+              revisionFiles.allSatisfy({ revisionChunks.peek($0) != nil }),
+              sessionFiles.allSatisfy({ sessionChunks.peek($0) != nil }) else { return }
         let playlistIDs = PlaylistStore.shared.playlists.flatMap { $0.items.map(\.id) }
         let revisions = revisionFiles.flatMap { (revisionChunks.peek($0) ?? [:]).values }
         let kept = sessions.compactMap { sessionChunks.peek(Self.sessionFile($0.chunk))?[$0.id.uuidString] } + [landedActive].compactMap { $0 }
@@ -349,7 +360,7 @@ final class HistoryStore {
 
     func commit(_ session: ListeningSession) {
         whenLoaded { [self] in
-            guard SessionTracker.keeps(session) else { return }
+            guard !sessionsAreNewer, SessionTracker.keeps(session) else { return }
             let chunk = Self.chunk(session.startedAt)
             sessionChunks.update(Self.sessionFile(chunk), [session.id.uuidString: session])
             sessions.removeAll { $0.id == session.id }
@@ -372,7 +383,7 @@ final class HistoryStore {
     }
 
     func deleteSession(_ id: UUID) {
-        guard let header = sessions.first(where: { $0.id == id }) else { return }
+        guard !sessionsAreNewer, let header = sessions.first(where: { $0.id == id }) else { return }
         sessionChunks.update(Self.sessionFile(header.chunk), [id.uuidString: ListeningSession?.none])
         sessions.removeAll { $0.id == id }
         for index in sessions.indices where sessions[index].parent == id {
@@ -383,6 +394,7 @@ final class HistoryStore {
     }
 
     func eraseSessions() {
+        guard !sessionsAreNewer else { return }
         for chunk in Set(sessions.map(\.chunk)) { sessionChunks.remove(Self.sessionFile(chunk)) }
         sessions = []
         sessionFile.save(SessionIndex())
