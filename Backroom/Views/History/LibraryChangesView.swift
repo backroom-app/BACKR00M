@@ -98,7 +98,7 @@ struct LibraryChangesView: View {
     private func changeRow(_ change: LibraryOperation) -> some View {
         let undone = history.ledger.undoneBy(change.id) != nil
         return HStack(spacing: 12) {
-            ChangeCover(items: coverItems(change), icon: Self.icon(change.kind), size: 52)
+            ChangeCover(items: coverItems(change), icon: Self.icon(change.kind), size: 52, tone: undone ? nil : Self.tone(change.summary))
             VStack(alignment: .leading, spacing: 2) {
                 Text(change.summary.playlist)
                     .font(.body.weight(.semibold))
@@ -124,17 +124,6 @@ struct LibraryChangesView: View {
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
-                } else if OperationText.counts(change.summary) != nil {
-                    HStack(spacing: 4) {
-                        if change.summary.added > 0 {
-                            Text("+\(change.summary.added)").foregroundStyle(Palette.success)
-                        }
-                        if change.summary.removed > 0 {
-                            Text("−\(change.summary.removed)").foregroundStyle(Palette.removed)
-                        }
-                    }
-                    .font(.caption.weight(.semibold))
-                    .monospacedDigit()
                 }
             }
         }
@@ -145,6 +134,14 @@ struct LibraryChangesView: View {
         let playlists = change.playlists.compactMap { PlaylistStore.shared.playlist($0) }
         let main = playlists.first { $0.name == change.summary.playlist } ?? playlists.first
         return main?.items ?? []
+    }
+
+    static func tone(_ summary: OperationSummary) -> Color? {
+        switch (summary.added > 0, summary.removed > 0) {
+        case (true, false): Palette.success
+        case (false, true): Palette.removed
+        default: nil
+        }
     }
 
     static func icon(_ kind: LibraryOperation.Kind) -> String {
@@ -357,6 +354,7 @@ struct ChangeCover: View {
     let items: [MediaItem]
     let icon: String?
     let size: CGFloat
+    var tone: Color?
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -382,7 +380,7 @@ struct ChangeCover: View {
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(.white)
                     .frame(width: 22, height: 22)
-                    .background(Circle().fill(Color(uiColor: .systemGray3)))
+                    .background(Circle().fill(tone ?? Color(uiColor: .systemGray3)))
                     .overlay(Circle().stroke(Color.black, lineWidth: 2))
             }
         }
