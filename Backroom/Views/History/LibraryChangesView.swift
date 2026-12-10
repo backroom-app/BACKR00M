@@ -3,19 +3,24 @@ import SwiftUI
 struct LibraryChangesView: View {
     private let history = HistoryStore.shared
     @State private var deletedCovers: [UUID: [MediaItem]] = [:]
+    @State private var groups: [ChangeDay]?
 
-    private var groups: [(day: Date, changes: [LibraryOperation])] {
-        let calendar = Calendar.current
-        var result: [(day: Date, changes: [LibraryOperation])] = []
-        for change in history.ledger.changes {
-            let day = calendar.startOfDay(for: change.at)
-            if let last = result.last, last.day == day {
-                result[result.count - 1].changes.append(change)
-            } else {
-                result.append((day, [change]))
+    struct ChangeDay: Sendable {
+        let day: Date
+        var changes: [LibraryOperation]
+
+        static func grouped(_ operations: [LibraryOperation], calendar: Calendar = .current) -> [ChangeDay] {
+            var result: [ChangeDay] = []
+            for change in operations where change.kind != .baseline {
+                let day = calendar.startOfDay(for: change.at)
+                if let last = result.last, last.day == day {
+                    result[result.count - 1].changes.append(change)
+                } else {
+                    result.append(ChangeDay(day: day, changes: [change]))
+                }
             }
+            return result
         }
-        return result
     }
 
     var body: some View {
@@ -41,7 +46,7 @@ struct LibraryChangesView: View {
                     .listRowSeparator(.hidden)
                 }
             }
-            ForEach(groups, id: \.day) { group in
+            ForEach(groups ?? [], id: \.day) { group in
                 Section(HistoryText.day(group.day)) {
                     ForEach(group.changes) { change in
                         NavigationLink {
@@ -57,14 +62,20 @@ struct LibraryChangesView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .overlay {
-            if !history.isLoaded {
+            if !history.isLoaded || groups == nil {
                 ProgressView()
-            } else if history.ledger.changes.isEmpty {
+            } else if groups?.isEmpty == true {
                 ContentUnavailableView("No Library Changes", icon: "music.note.list",
                                        description: Text("Changes to your playlists show up here so you can undo them later."))
             }
         }
-        .task(id: history.revision) { await loadDeletedCovers() }
+        .task(id: history.revision) {
+            let operations = history.ledger.index.operations
+            let built = await Work.background(.userInitiated) { ChangeDay.grouped(operations.reversed()) }
+            guard !Task.isCancelled else { return }
+            groups = built
+            await loadDeletedCovers()
+        }
     }
 
     private func loadDeletedCovers() async {
