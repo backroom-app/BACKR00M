@@ -32,6 +32,7 @@ struct PlaylistHistoryView: View {
                             Button("Remove Name", icon: "tag.slash", role: .destructive) { history.removeSnapshot(snapshot.id) }
                         }
                     }
+                    .listRowInsets(VersionRow.insets)
                 }
             }
             Section(isDeleted ? "Versions Before It Was Deleted" : "Versions") {
@@ -47,6 +48,7 @@ struct PlaylistHistoryView: View {
                         }
                     }
                 }
+                .listRowInsets(VersionRow.insets)
             }
         }
         .listStyle(.insetGrouped)
@@ -123,6 +125,9 @@ struct PlaylistHistoryView: View {
 
 struct VersionRow: View {
     static let side: CGFloat = 44
+    static let inset: CGFloat = 8
+    static let corner: CGFloat = 18
+    static let insets = EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: 16)
     let icon: String
     let title: String
     let line: String
@@ -141,7 +146,7 @@ struct VersionRow: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(tone ?? Color.white)
                 .frame(width: Self.side, height: Self.side)
-                .background(RoundedRectangle(cornerRadius: 6).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
+                .background(RoundedRectangle(cornerRadius: Self.corner, style: .continuous).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body.weight(current ? .semibold : .regular))
