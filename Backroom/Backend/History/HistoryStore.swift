@@ -32,11 +32,15 @@ final class HistoryStore {
     private(set) var sessions: [SessionHeader] = []
     private(set) var isLoaded = false
     private(set) var revision = 0
+    private(set) var changesFrom: String?
     var undoOffer: UndoOffer?
 
-    @ObservationIgnored private let libraryFile: SavedFile<LibraryIndex>
+    @ObservationIgnored private let headsFile: SavedFile<LibraryHeads>
+    @ObservationIgnored private let oldLibraryFile: SavedFile<LibraryIndex>
     @ObservationIgnored private let sessionFile: SavedFile<SessionIndex>
     @ObservationIgnored private let activeFile: SavedFile<ListeningSession>
+    @ObservationIgnored private let changeChunks: HistoryChunks<LibraryOperation>
+    @ObservationIgnored private let versionChunks: HistoryChunks<RevisionHeader>
     @ObservationIgnored private let revisionChunks: HistoryChunks<RevisionItems>
     @ObservationIgnored private let sessionChunks: HistoryChunks<ListeningSession>
     @ObservationIgnored private let itemChunks: HistoryChunks<MediaItem>
@@ -44,12 +48,29 @@ final class HistoryStore {
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var libraryIsNewer = false
     @ObservationIgnored private var sessionsAreNewer = false
+    @ObservationIgnored private var knownMonths: Set<String> = []
+    @ObservationIgnored private var monthLoads: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var generation = 0
     private var landedActive: ListeningSession?
 
+    private struct Opened: Sendable {
+        var ledger: LibraryLedger?
+        var months: Set<String> = []
+        var moved = false
+    }
+
     private struct Saved: Sendable {
-        let library: LibraryIndex?
+        let library: Opened
         let sessions: SessionIndex?
         let active: ListeningSession?
+    }
+
+    private struct LibraryFiles: Sendable {
+        let heads: SavedFile<LibraryHeads>
+        let old: SavedFile<LibraryIndex>
+        let oldBackup: URL
+        let changes: SavedFolder<[String: LibraryOperation]>
+        let versions: SavedFolder<[String: RevisionHeader]>
     }
 
     init(folder: URL, backups: URL) {
@@ -57,21 +78,81 @@ final class HistoryStore {
             SavedFile(url: folder.appendingPathComponent(name),
                       backupURL: backups.appendingPathComponent("History \(name)"), format: .json)
         }
-        libraryFile = file("Library.json")
+        headsFile = file("Library Heads.json")
+        oldLibraryFile = file("Library.json")
         sessionFile = file("Sessions.json")
         activeFile = file("Current Session.json")
+        changeChunks = HistoryChunks(directory: folder)
+        versionChunks = HistoryChunks(directory: folder)
         revisionChunks = HistoryChunks(directory: folder)
         sessionChunks = HistoryChunks(directory: folder)
         itemChunks = HistoryChunks(directory: folder)
-        let library = libraryFile
+        let library = LibraryFiles(heads: headsFile, old: oldLibraryFile,
+                                   oldBackup: backups.appendingPathComponent("History Library.json"),
+                                   changes: changeChunks.folder, versions: versionChunks.folder)
         let sessions = sessionFile
         let active = activeFile
         loading = Task { [weak self] in
             let saved = await Work.background(.utility) {
-                Saved(library: library.value, sessions: sessions.value, active: active.value)
+                Saved(library: await Self.openLibrary(library), sessions: sessions.value, active: active.value)
             }
             self?.land(saved)
         }
+    }
+
+    nonisolated private static func openLibrary(_ files: LibraryFiles) async -> Opened {
+        var months = Set(files.changes.names().compactMap { month(of: $0, kinds: ["Changes", "Versions", "Revisions"]) })
+        if let saved = files.heads.value {
+            guard saved.schema <= HistorySchema.version else { return Opened(months: months) }
+            var ledger = LibraryLedger(heads: saved)
+            var moved = false
+            if let newest = months.max(), let contents = read(newest, files) {
+                moved = ledger.absorb(newest, operations: Array(contents.operations.values), versions: Array(contents.versions.values))
+            }
+            return Opened(ledger: ledger, months: months, moved: moved)
+        }
+        if let old = files.old.value {
+            guard old.schema <= HistorySchema.version else { return Opened(months: months) }
+            let split = LibraryLedger.split(old)
+            for (month, contents) in split.months {
+                files.changes.revise(changesFile(month)) { saved in (saved ?? [:]).merging(contents.operations) { kept, _ in kept } }
+                files.versions.revise(versionsFile(month)) { saved in (saved ?? [:]).merging(contents.versions) { kept, _ in kept } }
+                months.insert(month)
+            }
+            let heads = files.heads
+            Work.io.write { heads.save(split.heads) }
+            await Work.io.flush()
+            files.old.remove()
+            try? FileManager.default.removeItem(at: files.oldBackup)
+            return Opened(ledger: LibraryLedger(heads: split.heads), months: months)
+        }
+        let found = Set(files.changes.names().compactMap { month(of: $0, kinds: ["Changes", "Versions"]) })
+        guard !found.isEmpty else { return Opened(ledger: LibraryLedger(), months: months) }
+        var contents: [String: LibraryMonth] = [:]
+        for month in found {
+            contents[month] = read(month, files)
+        }
+        return Opened(ledger: LibraryLedger.recovered(contents), months: months, moved: true)
+    }
+
+    nonisolated private static func read(_ month: String, _ files: LibraryFiles) -> LibraryMonth? {
+        func value<Entry>(_ read: SavedFolder<[String: Entry]>.Read) -> [String: Entry]? {
+            switch read {
+            case .found(let saved): saved
+            case .missing: [:]
+            case .unreadable, .unreachable: nil
+            }
+        }
+        guard let operations = value(files.changes.read(changesFile(month))),
+              let versions = value(files.versions.read(versionsFile(month))) else { return nil }
+        return LibraryMonth(operations: operations, versions: versions)
+    }
+
+    nonisolated private static func month(of name: String, kinds: [String]) -> String? {
+        for kind in kinds where name.hasPrefix("\(kind) ") && name.hasSuffix(".json") {
+            return String(name.dropFirst(kind.count + 1).dropLast(".json".count))
+        }
+        return nil
     }
 
     func loaded() async {
@@ -81,9 +162,12 @@ final class HistoryStore {
     var activeSession: ListeningSession? { landedActive }
 
     private func land(_ saved: Saved) {
-        if let library = saved.library {
-            libraryIsNewer = library.schema > HistorySchema.version
-            if !libraryIsNewer { ledger = LibraryLedger(index: library) }
+        knownMonths = saved.library.months
+        if let opened = saved.library.ledger {
+            ledger = opened
+            if saved.library.moved { saveHeads() }
+        } else {
+            libraryIsNewer = true
         }
         if let index = saved.sessions {
             sessionsAreNewer = index.schema > HistorySchema.version
@@ -105,7 +189,9 @@ final class HistoryStore {
         SessionCalendar.chunk(for: date)
     }
 
-    private static func revisionFile(_ chunk: String) -> String { "Revisions \(chunk).json" }
+    nonisolated private static func revisionFile(_ chunk: String) -> String { "Revisions \(chunk).json" }
+    nonisolated private static func changesFile(_ chunk: String) -> String { "Changes \(chunk).json" }
+    nonisolated private static func versionsFile(_ chunk: String) -> String { "Versions \(chunk).json" }
     private static func sessionFile(_ chunk: String) -> String { "Sessions \(chunk).json" }
     private static func itemFile(_ bucket: Int) -> String { "Songs \(bucket).json" }
 
@@ -163,18 +249,106 @@ final class HistoryStore {
                                            undoes: undoes, restoredFrom: restoredFrom, label: label) else { return }
         revisionChunks.update(Self.revisionFile(chunk),
                               Dictionary(recorded.items.map { ($0.key.uuidString, Optional($0.value)) }) { $1 })
-        libraryFile.save(ledger.index)
+        versionChunks.update(Self.versionsFile(chunk),
+                             Dictionary(recorded.headers.map { ($0.id.uuidString, Optional($0)) }) { $1 })
+        changeChunks.update(Self.changesFile(chunk), [recorded.operation.id.uuidString: recorded.operation])
+        knownMonths.insert(chunk)
+        saveHeads()
         if offerUndo { undoOffer = UndoOffer(id: recorded.operation.id, text: OperationText.describe(recorded.operation), at: date) }
         revision += 1
+    }
+
+    private func saveHeads() {
+        let heads = ledger.saved
+        let file = headsFile
+        Work.io.write { file.save(heads) }
+    }
+
+    private func loadMonth(_ month: String) async {
+        guard !libraryIsNewer, !ledger.hasLoaded(month) else { return }
+        if let running = monthLoads[month] {
+            await running.value
+            return
+        }
+        let started = generation
+        let task = Task { [self] in
+            let operations = Task { await changeChunks.load(Self.changesFile(month)) }
+            let versions = await versionChunks.load(Self.versionsFile(month))
+            let loaded = await operations.value
+            guard started == generation, changeChunks.peek(Self.changesFile(month)) != nil,
+                  versionChunks.peek(Self.versionsFile(month)) != nil else { return }
+            if ledger.absorb(month, operations: Array(loaded.values), versions: Array(versions.values)) { saveHeads() }
+        }
+        monthLoads[month] = task
+        await task.value
+        if monthLoads[month] == task { monthLoads[month] = nil }
+    }
+
+    private func loadAllMonths() async -> Bool {
+        for month in knownMonths.sorted(by: >) { await loadMonth(month) }
+        return knownMonths.allSatisfy(ledger.hasLoaded)
+    }
+
+    var hasOlderChanges: Bool {
+        guard let changesFrom else { return true }
+        return knownMonths.contains { $0 < changesFrom }
+    }
+
+    func loadChanges(atLeast count: Int) async {
+        await loaded()
+        while true {
+            if let changesFrom, ledger.changes(since: changesFrom).count >= count { break }
+            let older = knownMonths.filter { month in changesFrom.map { month < $0 } ?? true }
+            guard let next = older.max() else { break }
+            await loadMonth(next)
+            guard ledger.hasLoaded(next) else { break }
+            changesFrom = next
+        }
+        if changesFrom == nil { changesFrom = Self.chunk(Date()) }
+    }
+
+    func loadVersions(of playlistID: UUID) async {
+        await loaded()
+        if let head = ledger.head(of: playlistID) { await loadMonth(head.chunk) }
+        while case .needs(let month) = ledger.walkToFirst(of: playlistID) {
+            await loadMonth(month)
+            guard ledger.hasLoaded(month) else { return }
+        }
+    }
+
+    func findOperation(_ id: UUID, near month: String? = nil) async -> LibraryOperation? {
+        await loaded()
+        if let found = ledger.operation(id) { return found }
+        for candidate in [month].compactMap({ $0 }) + knownMonths.sorted(by: >) where !ledger.hasLoaded(candidate) {
+            await loadMonth(candidate)
+            if let found = ledger.operation(id) { return found }
+        }
+        return nil
+    }
+
+    func findHeader(_ id: UUID, near month: String? = nil) async -> RevisionHeader? {
+        await loaded()
+        if let found = ledger.header(id) { return found }
+        for candidate in [month].compactMap({ $0 }) + knownMonths.sorted(by: >) where !ledger.hasLoaded(candidate) {
+            await loadMonth(candidate)
+            if let found = ledger.header(id) { return found }
+        }
+        return nil
     }
 
     private func loadRevisionChunks(_ chunks: Set<String>) async {
         await revisionChunks.load(Set(chunks.map(Self.revisionFile)))
     }
 
-    func rebuild(_ revisionID: UUID) async -> LibraryLedger.Rebuilt {
-        await loaded()
-        guard let chain = ledger.chain(of: revisionID) else { return .unreadable }
+    func rebuild(_ revisionID: UUID, near month: String? = nil) async -> LibraryLedger.Rebuilt {
+        guard await findHeader(revisionID, near: month) != nil else { return .unreadable }
+        var walk = ledger.walkToBase(revisionID)
+        while case .needs(let needed) = walk {
+            await loadMonth(needed)
+            guard ledger.hasLoaded(needed) else { return .unreadable }
+            walk = ledger.walkToBase(revisionID)
+        }
+        guard case .complete(let chain) = walk else { return .unreadable }
         await loadRevisionChunks(Set(chain.map(\.chunk)))
         var payloads: [UUID: RevisionItems] = [:]
         for header in chain {
@@ -213,8 +387,7 @@ final class HistoryStore {
     }
 
     func undo(_ operationID: UUID) async -> Outcome {
-        await loaded()
-        guard let operation = ledger.operation(operationID) else { return .failed("This change is no longer in your history.") }
+        guard let operation = await findOperation(operationID) else { return .failed("This change is no longer in your history.") }
         guard ledger.undoneBy(operationID) == nil else { return .nothing("This change was already undone.") }
         var targets: [(UUID, PlaylistState?)] = []
         var conflicts: [String] = []
@@ -222,7 +395,7 @@ final class HistoryStore {
             guard let header = ledger.header(revisionID) else { continue }
             let after = await stateOrNil(revisionID)
             var before = Loaded.value(nil)
-            if let parent = header.parent { before = await stateOrNil(parent) }
+            if let parent = header.parent { before = await stateOrNil(parent, near: header.parentChunk) }
             if case .failed = after { return .failed("Part of this change could not be read.") }
             if case .failed = before { return .failed("Part of this change could not be read.") }
             let current = state(of: PlaylistStore.shared.playlist(header.playlistID))
@@ -242,7 +415,7 @@ final class HistoryStore {
     }
 
     func restore(_ revisionID: UUID, label: String?) async -> Outcome {
-        guard let header = ledger.header(revisionID) else { return .failed("This version is no longer in your history.") }
+        guard let header = await findHeader(revisionID) else { return .failed("This version is no longer in your history.") }
         switch await rebuild(revisionID) {
         case .unreadable:
             return .failed("This version could not be read.")
@@ -269,8 +442,8 @@ final class HistoryStore {
         }
     }
 
-    private func stateOrNil(_ revisionID: UUID) async -> Loaded {
-        switch await rebuild(revisionID) {
+    private func stateOrNil(_ revisionID: UUID, near month: String? = nil) async -> Loaded {
+        switch await rebuild(revisionID, near: month) {
         case .state(let state): .value(state)
         case .deleted: .value(nil)
         case .unreadable: .failed
@@ -282,7 +455,7 @@ final class HistoryStore {
         guard !libraryIsNewer, !trimmed.isEmpty, let target = revisionID.flatMap(ledger.header) ?? ledger.head(of: playlist),
               target.playlistID == playlist, !target.isDeleted else { return }
         ledger.addSnapshot(NamedSnapshot(id: UUID(), playlistID: playlist, revision: target.id, name: trimmed, at: Date()))
-        libraryFile.save(ledger.index)
+        saveHeads()
         revision += 1
     }
 
@@ -290,38 +463,50 @@ final class HistoryStore {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !libraryIsNewer, !trimmed.isEmpty else { return }
         ledger.renameSnapshot(id, to: trimmed)
-        libraryFile.save(ledger.index)
+        saveHeads()
         revision += 1
     }
 
     func removeSnapshot(_ id: UUID) {
         guard !libraryIsNewer else { return }
         ledger.removeSnapshot(id)
-        libraryFile.save(ledger.index)
+        saveHeads()
         revision += 1
     }
 
     func erasePlaylistHistory(_ playlistID: UUID) {
         guard !libraryIsNewer else { return }
-        let gone = ledger.forget(playlist: playlistID)
-        for chunk in Set(gone.map(\.chunk)) {
-            let removed = gone.filter { $0.chunk == chunk }.map { ($0.id.uuidString, RevisionItems?.none) }
-            revisionChunks.update(Self.revisionFile(chunk), Dictionary(removed) { $1 })
-        }
-        libraryFile.save(ledger.index)
-        if let current = PlaylistStore.shared.playlist(playlistID) { baseline([current]) }
         undoOffer = nil
-        revision += 1
-        Task { await pruneItems() }
+        Task {
+            guard await loadAllMonths() else { return }
+            let gone = ledger.forget(playlist: playlistID)
+            for (chunk, revisions) in Dictionary(grouping: gone.revisions, by: \.chunk) {
+                revisionChunks.update(Self.revisionFile(chunk), Dictionary(revisions.map { ($0.id.uuidString, RevisionItems?.none) }) { $1 })
+                versionChunks.update(Self.versionsFile(chunk), Dictionary(revisions.map { ($0.id.uuidString, RevisionHeader?.none) }) { $1 })
+            }
+            for (chunk, operations) in gone.operations {
+                changeChunks.update(Self.changesFile(chunk), Dictionary(operations.map { ($0.uuidString, LibraryOperation?.none) }) { $1 })
+            }
+            saveHeads()
+            if let current = PlaylistStore.shared.playlist(playlistID) { baseline([current]) }
+            revision += 1
+            await pruneItems()
+        }
     }
 
     func eraseLibraryHistory() {
         guard !libraryIsNewer else { return }
-        for chunk in Set(ledger.index.revisions.map(\.chunk)) {
-            revisionChunks.remove(Self.revisionFile(chunk))
+        generation += 1
+        monthLoads = [:]
+        for month in knownMonths {
+            revisionChunks.remove(Self.revisionFile(month))
+            versionChunks.remove(Self.versionsFile(month))
+            changeChunks.remove(Self.changesFile(month))
         }
+        knownMonths = []
+        changesFrom = nil
         ledger = LibraryLedger()
-        libraryFile.save(ledger.index)
+        saveHeads()
         undoOffer = nil
         revision += 1
         baseline(PlaylistStore.shared.playlists)
@@ -330,14 +515,14 @@ final class HistoryStore {
 
     func pruneItems() async {
         await loaded()
-        let revisionFiles = Set(ledger.index.revisions.map { Self.revisionFile($0.chunk) })
+        guard !libraryIsNewer, !sessionsAreNewer else { return }
+        let revisionFiles = Set(knownMonths.map(Self.revisionFile))
         let sessionFiles = Set(sessions.map { Self.sessionFile($0.chunk) })
         let itemFiles = Set((0..<Self.itemBuckets).map(Self.itemFile))
         await revisionChunks.load(revisionFiles)
         await sessionChunks.load(sessionFiles)
         await itemChunks.load(itemFiles)
-        guard !libraryIsNewer, !sessionsAreNewer,
-              revisionFiles.allSatisfy({ revisionChunks.peek($0) != nil }),
+        guard revisionFiles.allSatisfy({ revisionChunks.peek($0) != nil }),
               sessionFiles.allSatisfy({ sessionChunks.peek($0) != nil }) else { return }
         let playlistIDs = PlaylistStore.shared.playlists.flatMap { $0.items.map(\.id) }
         let revisions = revisionFiles.flatMap { (revisionChunks.peek($0) ?? [:]).values }

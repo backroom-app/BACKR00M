@@ -17,9 +17,91 @@ func ids(_ prefix: String, _ count: Int) -> [String] {
 
 struct Disk {
     var items: [UUID: RevisionItems] = [:]
+    var months: [String: LibraryMonth] = [:]
+    var old = LibraryIndex()
+
     mutating func keep(_ recorded: LibraryLedger.Recorded?) {
-        for (id, payload) in recorded?.items ?? [:] { items[id] = payload }
+        guard let recorded, let month = recorded.headers.first?.chunk else { return }
+        for (id, payload) in recorded.items { items[id] = payload }
+        months[month, default: LibraryMonth()].operations[recorded.operation.id.uuidString] = recorded.operation
+        for header in recorded.headers {
+            months[month, default: LibraryMonth()].versions[header.id.uuidString] = header
+            var plain = header
+            plain.parentChunk = nil
+            old.revisions.append(plain)
+        }
+        old.operations.append(recorded.operation)
     }
+
+    mutating func forget(_ gone: LibraryLedger.Forgotten) {
+        for header in gone.revisions {
+            items[header.id] = nil
+            months[header.chunk]?.versions[header.id.uuidString] = nil
+        }
+        for (month, operations) in gone.operations {
+            for id in operations { months[month]?.operations[id.uuidString] = nil }
+        }
+    }
+
+    func load(_ month: String, into ledger: inout LibraryLedger) {
+        let contents = months[month] ?? LibraryMonth()
+        ledger.absorb(month, operations: Array(contents.operations.values), versions: Array(contents.versions.values))
+    }
+
+    func loadAll(into ledger: inout LibraryLedger) {
+        for month in months.keys.sorted(by: >) { load(month, into: &ledger) }
+    }
+
+    func reach(_ id: UUID, in ledger: inout LibraryLedger) -> [String] {
+        var loaded: [String] = []
+        while case .needs(let month) = ledger.walkToBase(id) {
+            load(month, into: &ledger)
+            loaded.append(month)
+        }
+        return loaded
+    }
+
+    func reachFirst(of playlist: UUID, in ledger: inout LibraryLedger) -> [String] {
+        var loaded: [String] = []
+        while case .needs(let month) = ledger.walkToFirst(of: playlist) {
+            load(month, into: &ledger)
+            loaded.append(month)
+        }
+        return loaded
+    }
+}
+
+func differences(_ live: LibraryLedger, _ other: LibraryLedger, _ disk: Disk, snapshots: Bool = true) -> [String] {
+    var found: [String] = []
+    let operations = disk.old.operations.map(\.id)
+    let revisions = disk.old.revisions.map(\.id)
+    let playlists = Set(disk.old.revisions.map(\.playlistID))
+    for id in operations {
+        if live.operation(id) != other.operation(id) { found.append("operation \(id)") }
+        if live.month(of: id) != other.month(of: id) { found.append("month of \(id)") }
+        if live.undoLink(id) != other.undoLink(id) || live.undoneBy(id) != other.undoneBy(id) { found.append("undo of \(id)") }
+    }
+    for id in revisions {
+        if live.header(id) != other.header(id) { found.append("header \(id)") }
+        if live.chain(of: id) != other.chain(of: id) { found.append("chain \(id)") }
+    }
+    for id in playlists {
+        if live.head(of: id) != other.head(of: id) { found.append("head \(id)") }
+        if live.lastLive(of: id) != other.lastLive(of: id) { found.append("last live \(id)") }
+        if live.revisions(of: id) != other.revisions(of: id) { found.append("revisions \(id)") }
+        if live.walkToFirst(of: id) != other.walkToFirst(of: id) { found.append("walk \(id)") }
+        if snapshots, live.snapshots(of: id) != other.snapshots(of: id) { found.append("snapshots \(id)") }
+    }
+    if live.changes.map(\.id) != other.changes.map(\.id) { found.append("changes") }
+    if live.deletedPlaylists != other.deletedPlaylists { found.append("deleted playlists") }
+    var liveSaved = live.saved
+    var otherSaved = other.saved
+    if !snapshots {
+        liveSaved.snapshots = []
+        otherSaved.snapshots = []
+    }
+    if liveSaved != otherSaved { found.append("saved heads") }
+    return found
 }
 
 let start = Date(timeIntervalSince1970: 1_800_000_000)
@@ -183,11 +265,13 @@ do {
     ledger.addSnapshot(NamedSnapshot(id: UUID(), playlistID: mix, revision: UUID(), name: "Ghost", at: at(12)))
     check(ledger.snapshots(of: mix).count == 1, "a snapshot of a missing revision is refused")
 
-    let encoded = try! JSONEncoder().encode(ledger.index)
-    let reopened = LibraryLedger(index: try! JSONDecoder().decode(LibraryIndex.self, from: encoded))
-    check(reopened.index == ledger.index, "the index survives a relaunch")
+    let encoded = try! JSONEncoder().encode(ledger.saved)
+    var reopened = LibraryLedger(heads: try! JSONDecoder().decode(LibraryHeads.self, from: encoded))
+    check(reopened.saved == ledger.saved, "the launch file survives a relaunch")
+    check(reopened.undoneBy(move.operation.id) != nil, "undo marks survive a relaunch without reading a month")
+    disk.loadAll(into: &reopened)
     check(headState(reopened, disk, mix) == renamed && headState(reopened, disk, road) == roadBase, "state survives a relaunch")
-    check(reopened.undoneBy(move.operation.id) != nil, "undo marks survive a relaunch")
+    check(differences(ledger, reopened, disk).isEmpty, "a relaunched ledger answers like the live one")
 
     var damaged = disk
     damaged.items[ledger.head(of: road)!.id] = RevisionItems(delta: ItemDelta(removed: [99], inserted: []))
@@ -200,7 +284,12 @@ do {
     }
 
     let forgotten = ledger.forget(playlist: road)
-    check(!forgotten.isEmpty && ledger.head(of: road) == nil && ledger.revisions(of: road).isEmpty, "erasing a playlist's history leaves nothing")
+    check(!forgotten.revisions.isEmpty && ledger.head(of: road) == nil && ledger.revisions(of: road).isEmpty,
+          "erasing a playlist's history leaves nothing")
+    check(forgotten.operations.values.joined().contains(move.operation.id) && ledger.operation(move.operation.id) == nil,
+          "erasing a playlist's history takes out the changes that touched it")
+    check(ledger.undoneBy(move.operation.id) == nil, "erasing a playlist's history takes out its undo marks")
+    check(ledger.head(of: mix) != nil && headState(ledger, disk, mix) == renamed, "the other playlist keeps its history")
 }
 
 do {
@@ -230,8 +319,12 @@ do {
     check(ledger.chain(of: middle.id)!.count <= LibraryLedger.snapshotEvery, "rebuilding walks at most one snapshot interval")
     let fulls = disk.items.values.filter { $0.full != nil }.count
     let payload = try! JSONEncoder().encode(disk.items.map { $0.value })
-    let index = try! JSONEncoder().encode(ledger.index)
-    print("storage: 2001 revisions of a 5000-song playlist -> payload \(payload.count / 1024) KB (\(fulls) full snapshots), index \(index.count / 1024) KB, recorded in \(Int(elapsed * 1000)) ms")
+    let launch = try! JSONEncoder().encode(ledger.saved)
+    let monthBytes = disk.months.values.reduce(0) { total, month in
+        total + (try! JSONEncoder().encode(month.operations)).count + (try! JSONEncoder().encode(month.versions)).count
+    }
+    print("storage: 2001 revisions of a 5000-song playlist -> payload \(payload.count / 1024) KB (\(fulls) full snapshots), launch file \(launch.count) bytes, month files \(monthBytes / 1024) KB, recorded in \(Int(elapsed * 1000)) ms")
+    check(launch.count < 2048, "the launch file stays small however long the history")
     let naive = 2001 * (try! JSONEncoder().encode(current.items)).count
     print("storage: full copy per revision would be \(naive / 1024) KB")
     check(payload.count < naive / 10, "deltas keep storage under a tenth of full copies")
@@ -391,6 +484,116 @@ do {
     let compared = VersionComparison(version: version, now: after)
     check(compared.restoring == PlaylistDiff(from: after.items, to: version.items), "restore is the change from now to the version")
     check(compared.comesBack == ["e"] && compared.leaves == ["c", "d"], "restore lists each song once")
+}
+
+do {
+    var ledger = LibraryLedger()
+    var disk = Disk()
+    let gym = UUID()
+    let road = UUID()
+    let old = UUID()
+    let months = ["2027-01", "2027-02", "2027-03", "2027-04"]
+    var gymState = PlaylistState(name: "Gym", items: ids("g", 4))
+    var roadState = PlaylistState(name: "Road", items: ids("r", 3))
+    let oldState = PlaylistState(name: "Old", items: ["o1", "o2"])
+    disk.keep(ledger.record(.create, changes: [PlaylistChangeInput(playlistID: gym, before: nil, after: gymState)], at: at(0), chunk: months[0]))
+    disk.keep(ledger.record(.create, changes: [PlaylistChangeInput(playlistID: road, before: nil, after: roadState)], at: at(1), chunk: months[0]))
+    disk.keep(ledger.record(.create, changes: [PlaylistChangeInput(playlistID: old, before: nil, after: oldState)], at: at(2), chunk: months[0]))
+    let firstGym = ledger.head(of: gym)!
+    var removal: LibraryOperation?
+    for step in 0..<40 {
+        let month = months[1 + step / 15]
+        var next = gymState
+        next.items.append("n\(step)")
+        disk.keep(ledger.record(.add, changes: [PlaylistChangeInput(playlistID: gym, before: gymState, after: next)],
+                                at: at(10 + Double(step)), chunk: month))
+        gymState = next
+        if step == 5 {
+            let fewer = PlaylistState(name: "Road", items: Array(roadState.items.dropFirst()))
+            let recorded = ledger.record(.remove, changes: [PlaylistChangeInput(playlistID: road, before: roadState, after: fewer)],
+                                         at: at(10.5 + Double(step)), chunk: month)
+            disk.keep(recorded)
+            removal = recorded?.operation
+            roadState = fewer
+        }
+        if step == 20 {
+            disk.keep(ledger.record(.delete, changes: [PlaylistChangeInput(playlistID: old, before: oldState, after: nil)],
+                                    at: at(10.5 + Double(step)), chunk: month))
+        }
+    }
+    let putBack = PlaylistState(name: "Road", items: ids("r", 3))
+    let undo = ledger.record(.undo, changes: [PlaylistChangeInput(playlistID: road, before: roadState, after: putBack)],
+                             at: at(60), chunk: months[3], undoes: removal?.id)
+    disk.keep(undo)
+    roadState = putBack
+    let named = NamedSnapshot(id: UUID(), playlistID: gym, revision: firstGym.id, name: "Start", at: at(61))
+    ledger.addSnapshot(named)
+    disk.old.snapshots.append(named)
+
+    let launch = try! JSONEncoder().encode(ledger.saved)
+    let monthBytes = disk.months.values.reduce(0) { $0 + (try! JSONEncoder().encode($1.operations)).count + (try! JSONEncoder().encode($1.versions)).count }
+    check(launch.count * 5 < monthBytes, "the launch file is a small part of the history")
+    check(Set(disk.months.keys) == Set(months), "changes are kept in the month they were made")
+
+    var lazy = LibraryLedger(heads: try! JSONDecoder().decode(LibraryHeads.self, from: launch))
+    check(lazy.months.isEmpty, "launch reads no month")
+    check(lazy.head(of: gym) == ledger.head(of: gym) && lazy.head(of: road) == ledger.head(of: road), "launch knows every playlist's latest version")
+    check(lazy.deletedPlaylists == ledger.deletedPlaylists && lazy.lastLive(of: old)?.name == "Old", "launch knows deleted playlists and their last name")
+    check(lazy.undoneBy(removal!.id) == undo?.operation.id && lazy.undoLink(removal!.id)?.at == at(60), "launch knows what was undone and when")
+    check(lazy.snapshots(of: gym).map(\.name) == ["Start"], "launch knows named versions")
+    check(lazy.changes.isEmpty && lazy.revisions(of: gym).count == 1, "launch holds no older changes or versions")
+
+    let reached = disk.reach(lazy.head(of: gym)!.id, in: &lazy)
+    check(reached == [months[3]], "rebuilding the latest version reads only the month of its nearest full copy")
+    check(headState(lazy, disk, gym) == gymState, "the latest version rebuilds after loading one month")
+    check(lazy.changes(since: months[3]).allSatisfy { lazy.month(of: $0.id) == months[3] }, "changes since a month leave older months out")
+    check(lazy.changes(since: months[3]).first?.id == undo?.operation.id, "the newest change comes first")
+
+    let walked = disk.reachFirst(of: gym, in: &lazy)
+    check(walked == [months[2], months[1], months[0]], "a playlist's full version list reads its older months newest first")
+    check(lazy.revisions(of: gym) == ledger.revisions(of: gym) && lazy.revisions(of: gym).count == 41, "the full version list matches")
+    check(state(lazy, disk, firstGym.id) == PlaylistState(name: "Gym", items: ids("g", 4)), "the first version rebuilds")
+
+    disk.loadAll(into: &lazy)
+    check(differences(ledger, lazy, disk).isEmpty, "a ledger read back from its files answers every lookup like the live one")
+    check(headState(lazy, disk, road) == roadState, "undo survives the split")
+
+    let split = LibraryLedger.split(disk.old)
+    check(split.heads == ledger.saved, "an old single index splits into the same launch file")
+    check(split.months == disk.months, "an old single index splits into the same month files")
+    var migrated = LibraryLedger(heads: split.heads)
+    for (month, contents) in split.months {
+        migrated.absorb(month, operations: Array(contents.operations.values), versions: Array(contents.versions.values))
+    }
+    check(differences(ledger, migrated, disk).isEmpty, "a migrated history answers like the live one")
+
+    let recovered = LibraryLedger.recovered(disk.months)
+    check(differences(ledger, recovered, disk, snapshots: false).isEmpty, "a lost launch file is rebuilt from the month files")
+
+    var trail = ledger
+    var next = gymState
+    next.items.append("late")
+    let late = trail.record(.add, changes: [PlaylistChangeInput(playlistID: gym, before: gymState, after: next)], at: at(70), chunk: months[3])
+    var behind = disk
+    behind.keep(late)
+    var lagging = LibraryLedger(heads: ledger.saved)
+    var moved = false
+    for month in months.reversed() {
+        let contents = behind.months[month] ?? LibraryMonth()
+        moved = lagging.absorb(month, operations: Array(contents.operations.values), versions: Array(contents.versions.values)) || moved
+    }
+    check(moved && lagging.head(of: gym)?.id == late?.headers.first?.id, "a change saved in its month but not yet in the launch file is picked up")
+    check(lagging.head(of: road) == ledger.head(of: road), "picking up a late change leaves other playlists alone")
+
+    var erased = lazy
+    let gone = erased.forget(playlist: gym)
+    check(gone.revisions.count == 41 && Set(gone.operations.keys) == Set(months), "erasing a playlist's history finds it in every month")
+    var after = disk
+    after.forget(gone)
+    var reread = LibraryLedger(heads: erased.saved)
+    after.loadAll(into: &reread)
+    check(reread.revisions(of: gym).isEmpty && reread.snapshots(of: gym).isEmpty && reread.head(of: road) == ledger.head(of: road),
+          "an erased playlist stays erased after a relaunch")
 }
 
 print("history core: \(checks - failures)/\(checks) checks passed")

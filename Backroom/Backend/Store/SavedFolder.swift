@@ -116,6 +116,23 @@ final class SavedFolder<Value: Codable & Sendable>: Sendable {
         }
     }
 
+    func names() -> [String] {
+        let (staged, clearing) = state.withLock { state in
+            (state.pending.mapValues { staged -> Bool in
+                if case .save = staged.change { return true }
+                return false
+            }, state.clearing)
+        }
+        var found: Set<String> = []
+        if clearing == 0 {
+            found = Set((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
+        }
+        for (name, saved) in staged {
+            if saved { found.insert(name) } else { found.remove(name) }
+        }
+        return found.sorted()
+    }
+
     func exists(_ name: String) -> Bool {
         let (staged, clearing) = state.withLock { ($0.pending[name]?.change, $0.clearing) }
         switch staged {

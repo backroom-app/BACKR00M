@@ -2,7 +2,7 @@ import Foundation
 
 @MainActor
 final class HistoryChunks<Entry: Codable & Sendable & Equatable> {
-    private let folder: SavedFolder<[String: Entry]>
+    nonisolated let folder: SavedFolder<[String: Entry]>
     private var cached: [String: [String: Entry]] = [:]
     private var pending: [String: [String: Entry?]] = [:]
     private var landing: [String: Task<Void, Never>] = [:]

@@ -7,11 +7,14 @@ struct PlaylistHistoryView: View {
     @State private var draftName = ""
     @State private var renaming: NamedSnapshot?
     @State private var confirmErase = false
+    @State private var versionsLoaded = false
     @Environment(\.dismiss) private var dismiss
 
     private var revisions: [RevisionHeader] { history.ledger.revisions(of: playlistID) }
     private var snapshots: [NamedSnapshot] { history.ledger.snapshots(of: playlistID) }
-    private var name: String { revisions.first { !$0.isDeleted }?.name ?? "Playlist" }
+    private var name: String {
+        revisions.first { !$0.isDeleted }?.name ?? history.ledger.lastLive(of: playlistID)?.name ?? "Playlist"
+    }
     private var isDeleted: Bool { revisions.first?.isDeleted == true }
 
     var body: some View {
@@ -49,6 +52,10 @@ struct PlaylistHistoryView: View {
                     }
                 }
                 .listRowInsets(VersionRow.insets)
+                if !versionsLoaded, !revisions.isEmpty {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -103,6 +110,10 @@ struct PlaylistHistoryView: View {
         } message: {
             Text(isDeleted ? "Every saved version of this deleted playlist is erased and it can't be brought back."
                  : "Earlier versions of this playlist are erased. The playlist stays as it is now.")
+        }
+        .task(id: history.revision) {
+            await history.loadVersions(of: playlistID)
+            versionsLoaded = true
         }
     }
 
@@ -348,15 +359,15 @@ struct RevisionDetailView: View {
     }
 
     private func load() async {
-        let rebuilt = await history.rebuild(revisionID)
-        guard case .state(let loaded) = rebuilt else {
+        guard let found = await history.findHeader(revisionID),
+              case .state(let loaded) = await history.rebuild(revisionID) else {
             failed = true
             return
         }
         state = loaded
-        if let header, let parent = header.parent, case .state(let older) = await history.rebuild(parent) {
+        if let parent = found.parent, case .state(let older) = await history.rebuild(parent, near: found.parentChunk) {
             previous = older
-            let kind = history.ledger.operation(header.operation)?.kind ?? .edit
+            let kind = await history.findOperation(found.operation, near: found.chunk)?.kind ?? .edit
             change = await Work.background(.userInitiated) { PlaylistDiff(kind, before: older, after: loaded) }
         }
         await fill(loaded.items)
