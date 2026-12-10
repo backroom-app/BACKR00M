@@ -72,6 +72,7 @@ struct QueueHeaderOverlay: View {
     var menuNavRows: (() -> [UIMenuElement])? = nil
     var showsComments = false
     var onComments: () -> Void = {}
+    var onOpenFullHistory: (() -> Void)? = nil
     /// Live playback state for the mode pills (shuffle / repeat / crossfade).
     @ObservedObject private var player = MusicBackend.shared.player
 
@@ -471,6 +472,11 @@ extension QueueHeaderOverlay {
             // the collapse like Continue Playing's subheads.
             Group {
                 subheadRow(title: "History") {
+                    if let onOpenFullHistory {
+                        subheadButton(icon: "calendar.badge.clock", title: "Sessions",
+                                      color: .white.opacity(0.85), action: onOpenFullHistory)
+                            .accessibilityLabel("Open listening sessions")
+                    }
                     clearHistoryButton()
                     historyToggle()
                 }

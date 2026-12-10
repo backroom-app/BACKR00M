@@ -13,6 +13,7 @@ final class HistoryStore {
     struct UndoOffer: Identifiable, Equatable {
         let id: UUID
         let text: String
+        let at: Date
     }
 
     enum Outcome: Equatable {
@@ -44,7 +45,7 @@ final class HistoryStore {
     @ObservationIgnored private var itemTable: [Int: [String: MediaItem]] = [:]
     @ObservationIgnored private var held: [@MainActor () -> Void] = []
     @ObservationIgnored private var loading: Task<Void, Never>?
-    @ObservationIgnored private var landedActive: ListeningSession?
+    private var landedActive: ListeningSession?
 
     private struct Saved: Sendable {
         let library: LibraryIndex?
@@ -157,7 +158,7 @@ final class HistoryStore {
         revisionChunks[chunk] = payload
         revisionFolder.save(payload, as: Self.revisionFile(chunk))
         libraryFile.save(ledger.index)
-        if offerUndo { undoOffer = UndoOffer(id: recorded.operation.id, text: OperationText.describe(recorded.operation)) }
+        if offerUndo { undoOffer = UndoOffer(id: recorded.operation.id, text: OperationText.describe(recorded.operation), at: date) }
         revision += 1
     }
 
@@ -294,10 +295,11 @@ final class HistoryStore {
         }
     }
 
-    func addSnapshot(named name: String, playlist: UUID) {
+    func addSnapshot(named name: String, playlist: UUID, revision: UUID? = nil) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let head = ledger.head(of: playlist), !head.isDeleted else { return }
-        ledger.addSnapshot(NamedSnapshot(id: UUID(), playlistID: playlist, revision: head.id, name: trimmed, at: Date()))
+        guard !trimmed.isEmpty, let target = revision.flatMap(ledger.header) ?? ledger.head(of: playlist),
+              target.playlistID == playlist, !target.isDeleted else { return }
+        ledger.addSnapshot(NamedSnapshot(id: UUID(), playlistID: playlist, revision: target.id, name: trimmed, at: Date()))
         libraryFile.save(ledger.index)
         revision += 1
     }

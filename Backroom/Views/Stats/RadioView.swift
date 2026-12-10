@@ -34,6 +34,7 @@ private struct StatsToolbar: ToolbarContent {
     let hidden: Bool
     let graph: Bool
     let toggleGraph: () -> Void
+    let openHistory: () -> Void
     let share: () -> Void
     let openSettings: () -> Void
 
@@ -46,6 +47,8 @@ private struct StatsToolbar: ToolbarContent {
             TopBarButton(systemName: graph ? "chart.bar.fill" : "chart.bar",
                          label: graph ? "Hide Graph" : "Show Graph", action: toggleGraph)
                 .opacity(hidden ? 0 : 1)
+            TopBarButton(systemName: "clock.arrow.circlepath", label: "History", action: openHistory)
+                .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share Stats", action: share)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "ellipsis", label: "Settings", action: openSettings)
@@ -57,6 +60,7 @@ private struct StatsToolbar: ToolbarContent {
 
 struct RadioView: View {
     @State private var showSettings = false
+    @State private var showHistory = false
     @ObservedObject private var history = PlayHistoryStore.shared
     @ObservedObject private var library = MediaLibrary.shared
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
@@ -234,6 +238,7 @@ struct RadioView: View {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
                              graph: graphOn,
                              toggleGraph: { graphRaw = graphOn ? "" : "on" },
+                             openHistory: { showHistory = true },
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
             }
@@ -241,6 +246,9 @@ struct RadioView: View {
             .hidesToolbarBackground()
             .sheet(item: $pendingAdd) { add in
                 AddToPlaylistSheet(items: add.items)
+            }
+            .navigationDestination(isPresented: $showHistory) {
+                HistoryView()
             }
             .navigationDestination(isPresented: $showGoToAlbum) {
                 if let album = goToAlbum {

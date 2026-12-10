@@ -40,6 +40,7 @@ struct AlbumDetailView: View {
     /// When set, row 3-dot / long-press menus gain "Add to Playlist…"
     /// (albums bound to the live library).
     var onAddSongToPlaylist: ((Song) -> Void)? = nil
+    var onMoveSongToPlaylist: ((Song) -> Void)? = nil
     /// When set, row 3-dot menus gain "Download Offline" (online albums/playlists).
     var onDownloadSong: ((Song) -> Void)? = nil
     /// When set, row 3-dot menus gain "Edit Tags…" (local albums).
@@ -185,6 +186,7 @@ struct AlbumDetailView: View {
          onSelectSong: ((Int) -> Void)? = nil,
          menuActions: [AlbumMenuAction] = [],
          onAddSongToPlaylist: ((Song) -> Void)? = nil,
+         onMoveSongToPlaylist: ((Song) -> Void)? = nil,
          onDownloadSong: ((Song) -> Void)? = nil,
          onEditSongTags: ((Song) -> Void)? = nil,
          onShowSongInfo: ((Song) -> Void)? = nil,
@@ -221,6 +223,7 @@ struct AlbumDetailView: View {
         self.onSelectSong = onSelectSong
         self.menuActions = menuActions
         self.onAddSongToPlaylist = onAddSongToPlaylist
+        self.onMoveSongToPlaylist = onMoveSongToPlaylist
         self.onDownloadSong = onDownloadSong
         self.onEditSongTags = onEditSongTags
         self.onShowSongInfo = onShowSongInfo
@@ -1462,6 +1465,13 @@ struct AlbumDetailView: View {
                     onAddSongToPlaylist?(song)
                 } label: {
                     Label("Add to Playlist…", icon: "text.badge.plus")
+                }
+            }
+            if onMoveSongToPlaylist != nil {
+                Button {
+                    onMoveSongToPlaylist?(song)
+                } label: {
+                    Label("Move to Playlist…", icon: "arrow.right.circle")
                 }
             }
             if onDownloadSong != nil {
