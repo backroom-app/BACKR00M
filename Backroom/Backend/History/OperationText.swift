@@ -39,6 +39,34 @@ enum OperationText {
         }
     }
 
+    static func action(_ operation: LibraryOperation) -> String {
+        let summary = operation.summary
+        switch operation.kind {
+        case .baseline: return "History started"
+        case .create: return summary.added > 0 ? "Created with \(songs(summary.added))" : "Created"
+        case .delete: return "Deleted"
+        case .rename: return "Renamed from \(quoted(summary.oldName ?? ""))"
+        case .add: return "Added \(songs(summary.added))"
+        case .remove: return "Removed \(songs(summary.removed))"
+        case .reorder: return summary.moved == 1 ? "Moved a song" : "Reordered \(songs(summary.moved))"
+        case .move:
+            guard let other = summary.otherPlaylist else { return "\(songs(summary.added)) moved here" }
+            return "\(songs(summary.added)) moved from \(quoted(other))"
+        case .edit: return "Edited"
+        case .restore: return summary.label.map { "Restored to \($0)" } ?? "Restored an earlier version"
+        case .undo:
+            let verb = undoneVerb(operation.undoneKind)
+            return "Undid \(verb)"
+        }
+    }
+
+    static func counts(_ summary: OperationSummary) -> String? {
+        var parts: [String] = []
+        if summary.added > 0 { parts.append("+\(summary.added)") }
+        if summary.removed > 0 { parts.append("−\(summary.removed)") }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
     static func detail(_ summary: OperationSummary) -> [String] {
         var lines: [String] = []
         if let old = summary.oldName, old != summary.playlist { lines.append("Name: \(old) → \(summary.playlist)") }

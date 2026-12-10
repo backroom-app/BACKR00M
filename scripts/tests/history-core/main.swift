@@ -324,5 +324,16 @@ do {
     check(SessionCalendar.ancestry(of: loop, in: [loop]).isEmpty, "a self-referencing record does not loop")
 }
 
+do {
+    func op(_ kind: LibraryOperation.Kind, _ summary: OperationSummary, undone: LibraryOperation.Kind? = nil) -> LibraryOperation {
+        LibraryOperation(id: UUID(), kind: kind, at: Date(), revisions: [], playlists: [], summary: summary, undoneKind: undone)
+    }
+    check(OperationText.action(op(.move, OperationSummary(playlist: "Road Trip", otherPlaylist: "Gym", added: 3))) == "3 songs moved from “Gym”", "short move line")
+    check(OperationText.action(op(.add, OperationSummary(playlist: "Mix", added: 1))) == "Added 1 song", "short add line")
+    check(OperationText.action(op(.undo, OperationSummary(playlist: "Gym"), undone: .remove)) == "Undid a removal", "short undo line")
+    check(OperationText.counts(OperationSummary(playlist: "Mix", added: 30, removed: 2)) == "+30 −2", "counts")
+    check(OperationText.counts(OperationSummary(playlist: "Mix")) == nil, "no counts for a rename")
+}
+
 print("history core: \(checks - failures)/\(checks) checks passed")
 exit(failures == 0 ? 0 : 1)
