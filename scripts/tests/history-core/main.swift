@@ -337,5 +337,22 @@ do {
     check(OperationText.counts(OperationSummary(playlist: "Mix")) == nil, "no counts for a rename")
 }
 
+do {
+    let then = PlaylistState(name: "Gym", items: ["a", "b", "c", "d"])
+    let now = PlaylistState(name: "Gym", items: ["a", "c", "e", "f"])
+    let compared = VersionComparison(version: then, now: now)
+    check(compared.comesBack == ["b", "d"], "restore brings back songs only the version has")
+    check(compared.leaves == ["e", "f"], "restore takes out songs only the playlist now has")
+    check(!compared.reordered, "shared songs in the same order are not a reorder")
+    check(compared.effect == "Restoring brings back 2 songs and takes out 2 songs.", "restore effect line")
+    let moved = VersionComparison(version: PlaylistState(name: "Mix", items: ["a", "b"]), now: PlaylistState(name: "Mix 2", items: ["b", "a"]))
+    check(moved.reordered && moved.renamed && moved.comesBack.isEmpty, "order and name changes are seen")
+    check(moved.effect == "Restoring puts the songs back in this order and names it “Mix” again.", "order and name effect line")
+    let same = VersionComparison(version: then, now: then)
+    check(same.isSame, "a version equal to now changes nothing")
+    let twice = VersionComparison(version: PlaylistState(name: "Mix", items: ["a", "a"]), now: PlaylistState(name: "Mix", items: []))
+    check(twice.comesBack == ["a"], "a song kept twice is listed once")
+}
+
 print("history core: \(checks - failures)/\(checks) checks passed")
 exit(failures == 0 ? 0 : 1)
