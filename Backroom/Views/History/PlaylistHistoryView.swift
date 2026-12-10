@@ -112,28 +112,37 @@ struct PlaylistHistoryView: View {
         let change = history.ledger.operation(revision.operation)
         let action = change.map(OperationText.action) ?? "Saved"
         let when = HistoryText.stamp(revision.at)
+        let before = revision.parent.flatMap { history.ledger.header($0) }.map(\.count)
         return VersionRow(icon: change.map { LibraryChangesView.icon($0.kind) } ?? "music.note.list",
                           title: isCurrent ? "Current Version" : action,
                           line: isCurrent ? "\(action) · \(when)" : when,
-                          count: revision.count, current: isCurrent)
+                          count: revision.count, delta: before.map { revision.count - $0 } ?? revision.count,
+                          current: isCurrent)
     }
 }
 
 struct VersionRow: View {
+    static let side: CGFloat = 44
     let icon: String
     let title: String
     let line: String
     var count: Int?
+    var delta: Int?
     var current = false
     var dimmed = false
+
+    private var tone: Color? {
+        guard let delta, delta != 0 else { return nil }
+        return delta > 0 ? Palette.success : Palette.removed
+    }
 
     var body: some View {
         HStack(spacing: 12) {
             Image(icon: icon)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(current ? Color.black : Color.white)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(current ? Color.white : Color(uiColor: .systemGray4)))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(tone ?? Color.white)
+                .frame(width: Self.side, height: Self.side)
+                .background(RoundedRectangle(cornerRadius: 6).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body.weight(current ? .semibold : .regular))
@@ -145,12 +154,20 @@ struct VersionRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            if let count {
-                Text("\(count)")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .accessibilityLabel(OperationText.songs(count))
+            VStack(alignment: .trailing, spacing: 2) {
+                if let count {
+                    Text("\(count)")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .accessibilityLabel(OperationText.songs(count))
+                }
+                if let delta, delta != 0, let tone {
+                    Text(delta > 0 ? "+\(delta)" : "−\(-delta)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(tone)
+                        .monospacedDigit()
+                }
             }
         }
     }
