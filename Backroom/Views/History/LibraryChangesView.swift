@@ -288,29 +288,11 @@ struct LibraryChangeDetailView: View {
         }
     }
 
-    @ViewBuilder private func songSection(_ title: String, _ ids: [String], key: String) -> some View {
-        if !ids.isEmpty {
-            let open = expanded.contains(key)
-            Section {
-                ForEach(Array((open ? ids : Array(ids.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
-                    HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: items[id] != nil)
-                }
-                .listRowInsets(VersionRow.insets)
-            } header: {
-                HStack {
-                    Text(title)
-                    Spacer(minLength: 8)
-                    Text(OperationText.songs(ids.count))
-                }
-            } footer: {
-                if ids.count > Self.preview {
-                    ShowAllButton(count: ids.count, expanded: Binding(
-                        get: { open },
-                        set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } }))
-                    .frame(maxWidth: .infinity)
-                }
-            }
-        }
+    private func songSection(_ title: String, _ ids: [String], key: String) -> some View {
+        HistorySongSection(title: title, lines: ids.map { HistorySongLine(id: $0) }, preview: Self.preview,
+                           expanded: Binding(get: { expanded.contains(key) },
+                                             set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } }),
+                           item: { items[$0] }, isAvailable: { items[$0] != nil })
     }
 
     private func load() async {

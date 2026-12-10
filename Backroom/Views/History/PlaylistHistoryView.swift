@@ -212,17 +212,8 @@ struct RevisionDetailView: View {
                     if unavailable > 0 { LabeledContent("Unavailable", value: OperationText.songs(unavailable)) }
                     changeLines
                 }
-                Section(state.items.isEmpty ? "No Songs" : "Songs in This Version") {
-                    let shown = showAll ? state.items : Array(state.items.prefix(Self.preview))
-                    ForEach(Array(shown.enumerated()), id: \.offset) { _, id in
-                        song(id, comesBack: comingBack.contains(id))
-                    }
-                    .listRowInsets(VersionRow.insets)
-                    if state.items.count > Self.preview {
-                        ShowAllButton(count: state.items.count, expanded: $showAll)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
+                songSection("Songs in This Version", lines: state.items.map(versionLine), preview: Self.preview,
+                            expanded: $showAll, note: state.items.isEmpty ? "This version has no songs." : nil)
             }
         }
         .listStyle(.insetGrouped)
@@ -291,10 +282,10 @@ struct RevisionDetailView: View {
                         .foregroundStyle(.secondary)
                 }
             } else {
-                compareList("Comes Back", comparison.comesBack, mark: "plus", tone: Palette.success,
-                            expanded: $showAllBack, comesBack: true)
-                compareList("Goes Away", comparison.leaves, mark: "minus", tone: Palette.removed,
-                            expanded: $showAllLeaving, comesBack: false)
+                songSection("Comes Back", lines: comparison.comesBack.map { HistorySongLine(id: $0) },
+                            preview: Self.comparePreview, expanded: $showAllBack, mark: .added("Comes Back"))
+                songSection("Goes Away", lines: comparison.leaves.map { HistorySongLine(id: $0) },
+                            preview: Self.comparePreview, expanded: $showAllLeaving, mark: .removed("Goes Away"))
                 if comparison.reordered || comparison.renamed {
                     Section("Also Changes") {
                         if comparison.reordered {
@@ -315,21 +306,14 @@ struct RevisionDetailView: View {
         }
     }
 
-    @ViewBuilder private func compareList(_ title: String, _ ids: [String], mark: String, tone: Color,
-                                          expanded: Binding<Bool>, comesBack: Bool) -> some View {
-        if !ids.isEmpty {
-            Section("\(title) · \(ids.count)") {
-                let shown = expanded.wrappedValue ? ids : Array(ids.prefix(Self.comparePreview))
-                ForEach(shown, id: \.self) { id in
-                    song(id, comesBack: comesBack, mark: CompareMark(icon: mark, tone: tone, hint: title))
-                }
-                .listRowInsets(VersionRow.insets)
-                if ids.count > Self.comparePreview {
-                    ShowAllButton(count: ids.count, expanded: expanded)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-        }
+    private func songSection(_ title: String, lines: [HistorySongLine], preview: Int, expanded: Binding<Bool>,
+                             mark: HistorySongMark? = nil, note: String? = nil) -> some View {
+        HistorySongSection(title: title, lines: lines, preview: preview, expanded: expanded, mark: mark, note: note,
+                           item: { items[$0] }, isAvailable: { available.contains($0) }, action: addBack)
+    }
+
+    private func versionLine(_ id: String) -> HistorySongLine {
+        HistorySongLine(id: id, detail: comingBack.contains(id) && !isCurrent ? "Not in playlist now" : nil)
     }
 
     private func restoreSection(effect: String) -> some View {
@@ -353,38 +337,12 @@ struct RevisionDetailView: View {
         }
     }
 
-    private struct CompareMark {
-        let icon: String
-        let tone: Color
-        let hint: String
-    }
-
-    @ViewBuilder private func song(_ id: String, comesBack: Bool, mark: CompareMark? = nil) -> some View {
-        let row = HStack(spacing: 10) {
-            if let mark {
-                Image(icon: mark.icon)
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(mark.tone)
-                    .frame(width: 16)
-            }
-            HistorySongRow(item: items[id], fallbackTitle: "Unknown Song",
-                           detail: comesBack && mark == nil && !isCurrent ? "Not in playlist now" : nil,
-                           available: available.contains(id))
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(mark?.hint ?? "")
-        if comesBack, !isCurrent, let item = items[id], let playlistID = header?.playlistID, playlistExists {
-            row.contextMenu {
-                Button("Add Back to Playlist", icon: "text.badge.plus") {
-                    store.add([item], to: playlistID)
-                }
-            }
-            .iconSwipeAction("Add Back", icon: "text.badge.plus", edge: .leading, tint: Palette.success) {
-                store.add([item], to: playlistID)
-            }
-        } else {
-            row
-        }
+    private func addBack(_ id: String) -> HistorySongAction? {
+        guard comingBack.contains(id), !isCurrent, let item = items[id], let playlistID = header?.playlistID,
+              playlistExists else { return nil }
+        let store = store
+        return HistorySongAction(title: "Add Back to Playlist", short: "Add Back", icon: "text.badge.plus",
+                                 tone: Palette.success) { store.add([item], to: playlistID) }
     }
 
     private func load() async {

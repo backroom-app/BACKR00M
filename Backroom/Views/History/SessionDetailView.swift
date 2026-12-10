@@ -175,46 +175,24 @@ struct SessionDetailView: View {
         }
     }
 
-    @ViewBuilder private func playedSection(_ session: ListeningSession) -> some View {
-        let played = session.plays
-        if !played.isEmpty {
-            Section("Played") {
-                ForEach(Array((showAllPlayed ? played : Array(played.prefix(Self.preview))).enumerated()), id: \.offset) { _, play in
-                    HistorySongRow(item: items[play.id], fallbackTitle: "Unknown Song",
-                                   detail: play.heard < 30 ? "Skipped" : nil,
-                                   available: available.contains(play.id))
-                }
-                .listRowInsets(VersionRow.insets)
-                if played.count > Self.preview {
-                    ShowAllButton(count: played.count, expanded: $showAllPlayed)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-        }
+    private func playedSection(_ session: ListeningSession) -> some View {
+        songSection("Played", lines: session.plays.map { HistorySongLine(id: $0.id, detail: $0.heard < 30 ? "Skipped" : nil) },
+                    expanded: $showAllPlayed)
     }
 
-    @ViewBuilder private func upNextSection(_ session: ListeningSession) -> some View {
+    private func upNextSection(_ session: ListeningSession) -> some View {
         let rest = session.upNext
-        Section(rest.isEmpty ? "Queue" : "Up Next When Saved") {
-            if let current = session.current {
-                HistorySongRow(item: items[current], fallbackTitle: "Unknown Song",
-                               detail: session.elapsed > 1 ? "Stopped at \(SongLength.clock(session.elapsed))" : "Next to play",
-                               available: available.contains(current))
-                .listRowInsets(VersionRow.insets)
-            }
-            if rest.isEmpty {
-                Text("Nothing was left in the queue.")
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(Array((showAllUpNext ? rest : Array(rest.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
-                HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: available.contains(id))
-            }
-            .listRowInsets(VersionRow.insets)
-            if rest.count > Self.preview {
-                ShowAllButton(count: rest.count, expanded: $showAllUpNext)
-                    .frame(maxWidth: .infinity)
-            }
+        let now = session.current.map {
+            HistorySongLine(id: $0, detail: session.elapsed > 1 ? "Stopped at \(SongLength.clock(session.elapsed))" : "Next to play")
         }
+        return songSection(rest.isEmpty ? "Queue" : "Up Next When Saved",
+                           lines: (now.map { [$0] } ?? []) + rest.map { HistorySongLine(id: $0) },
+                           expanded: $showAllUpNext, note: rest.isEmpty ? "Nothing was left in the queue." : nil)
+    }
+
+    private func songSection(_ title: String, lines: [HistorySongLine], expanded: Binding<Bool>, note: String? = nil) -> some View {
+        HistorySongSection(title: title, lines: lines, preview: Self.preview, expanded: expanded, note: note,
+                           item: { items[$0] }, isAvailable: { available.contains($0) })
     }
 
     @ViewBuilder private var artistSection: some View {
