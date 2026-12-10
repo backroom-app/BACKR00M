@@ -4,6 +4,9 @@ struct LibraryChangesView: View {
     private let history = HistoryStore.shared
     @State private var deletedCovers: [UUID: [MediaItem]] = [:]
     @State private var groups: [ChangeDay]?
+    @State private var wanted = Self.page
+
+    private static let page = 50
 
     struct ChangeDay: Sendable {
         let day: Date
@@ -58,6 +61,13 @@ struct LibraryChangesView: View {
                     }
                 }
             }
+            if groups != nil, history.hasOlderChanges {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.black)
+                    .listRowSeparator(.hidden)
+                    .onAppear { wanted += Self.page }
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -69,9 +79,10 @@ struct LibraryChangesView: View {
                                        description: Text("Changes to your playlists show up here so you can undo them later."))
             }
         }
-        .task(id: history.revision) {
-            let operations = history.ledger.index.operations
-            let built = await Work.background(.userInitiated) { ChangeDay.grouped(operations.reversed()) }
+        .task(id: [history.revision, wanted]) {
+            await history.loadChanges(atLeast: wanted)
+            let operations = history.ledger.changes(since: history.changesFrom)
+            let built = await Work.background(.userInitiated) { ChangeDay.grouped(operations) }
             guard !Task.isCancelled else { return }
             groups = built
             await loadDeletedCovers()
@@ -80,7 +91,7 @@ struct LibraryChangesView: View {
 
     private func loadDeletedCovers() async {
         for tombstone in history.ledger.deletedPlaylists where deletedCovers[tombstone.playlistID] == nil {
-            guard let last = history.ledger.revisions(of: tombstone.playlistID).first(where: { !$0.isDeleted }),
+            guard let last = history.ledger.lastLive(of: tombstone.playlistID),
                   case .state(let state) = await history.rebuild(last.id) else { continue }
             let found = await history.items(Array(state.items.prefix(Self.coverSongs)))
             deletedCovers[tombstone.playlistID] = state.items.prefix(Self.coverSongs).compactMap { found[$0] }
@@ -90,7 +101,7 @@ struct LibraryChangesView: View {
     private static let coverSongs = 12
 
     private func deletedCard(_ tombstone: RevisionHeader) -> some View {
-        let name = history.ledger.revisions(of: tombstone.playlistID).first { !$0.isDeleted }?.name ?? "Playlist"
+        let name = history.ledger.lastLive(of: tombstone.playlistID)?.name ?? "Playlist"
         return VStack(alignment: .leading, spacing: 4) {
             ChangeCover(items: deletedCovers[tombstone.playlistID] ?? [], icon: nil, size: 104)
             Text(name)
@@ -192,6 +203,7 @@ struct LibraryChangeDetailView: View {
     @State private var outcome: HistoryStore.Outcome?
     @State private var working = false
     @State private var unreadable = false
+    @State private var searched = false
     @State private var historyOf: UUID?
 
     private static let preview = 10
@@ -212,8 +224,8 @@ struct LibraryChangeDetailView: View {
                     ForEach(OperationText.detail(operation.summary), id: \.self) { line in
                         Text(line).foregroundStyle(.secondary)
                     }
-                    if let undoneBy = history.ledger.undoneBy(operationID), let undo = history.ledger.operation(undoneBy) {
-                        Text("Undone \(HistoryText.shortDay(undo.at)) at \(HistoryText.time(undo.at))")
+                    if let undone = history.ledger.undoLink(operationID) {
+                        Text("Undone \(HistoryText.shortDay(undone.at)) at \(HistoryText.time(undone.at))")
                             .foregroundStyle(.secondary)
                     }
                     if let target = operation.undoes, let original = history.ledger.operation(target) {
@@ -259,9 +271,11 @@ struct LibraryChangeDetailView: View {
         }
         .navigationDestination(item: $historyOf) { PlaylistHistoryView(playlistID: $0) }
         .overlay {
-            if operation == nil, history.isLoaded {
+            if operation == nil, searched {
                 ContentUnavailableView("Change Unavailable", icon: "exclamationmark.triangle",
                                        description: Text("This change is no longer in your history."))
+            } else if operation == nil {
+                ProgressView()
             }
         }
         .alert(outcome.map(HistoryOutcomeAlert.title) ?? "",
@@ -288,33 +302,18 @@ struct LibraryChangeDetailView: View {
         }
     }
 
-    @ViewBuilder private func songSection(_ title: String, _ ids: [String], key: String) -> some View {
-        if !ids.isEmpty {
-            let open = expanded.contains(key)
-            Section {
-                ForEach(Array((open ? ids : Array(ids.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
-                    HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: items[id] != nil)
-                }
-                .listRowInsets(VersionRow.insets)
-            } header: {
-                HStack {
-                    Text(title)
-                    Spacer(minLength: 8)
-                    Text(OperationText.songs(ids.count))
-                }
-            } footer: {
-                if ids.count > Self.preview {
-                    ShowAllButton(count: ids.count, expanded: Binding(
-                        get: { open },
-                        set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } }))
-                    .frame(maxWidth: .infinity)
-                }
-            }
-        }
+    private func songSection(_ title: String, _ ids: [String], key: String) -> some View {
+        HistorySongSection(title: title, lines: ids.map { HistorySongLine(id: $0) }, preview: Self.preview,
+                           expanded: Binding(get: { expanded.contains(key) },
+                                             set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } }),
+                           item: { items[$0] }, isAvailable: { items[$0] != nil })
     }
 
     private func load() async {
-        guard let operation else { return }
+        let found = await history.findOperation(operationID)
+        searched = true
+        guard let operation = found else { return }
+        if let target = operation.undoes { _ = await history.findOperation(target) }
         var built: [Side] = []
         var wanted: [String] = []
         var failed = false
@@ -322,24 +321,19 @@ struct LibraryChangeDetailView: View {
             guard let header = history.ledger.header(revisionID) else { continue }
             let after = await history.rebuild(revisionID)
             var before: LibraryLedger.Rebuilt = .deleted
-            if let parent = header.parent { before = await history.rebuild(parent) }
+            if let parent = header.parent { before = await history.rebuild(parent, near: header.parentChunk) }
             if case .unreadable = after { failed = true }
             if case .unreadable = before { failed = true }
             let afterState = Self.state(after)
             let beforeState = Self.state(before)
-            let afterItems = afterState?.items ?? []
-            let beforeItems = beforeState?.items ?? []
-            let beforeSet = Set(beforeItems)
-            let afterSet = Set(afterItems)
-            let added = operation.kind == .baseline ? [] : afterItems.filter { !beforeSet.contains($0) }
-            let removed = beforeItems.filter { !afterSet.contains($0) }
-            wanted += added + removed
+            let kind = operation.kind
+            let diff = await Work.background(.userInitiated) { PlaylistDiff(kind, before: beforeState, after: afterState) }
+            wanted += diff.added + diff.removed
             var renamed: String?
             if let old = beforeState, let new = afterState, old.name != new.name { renamed = old.name }
             built.append(Side(id: revisionID, playlistID: header.playlistID,
                               name: afterState?.name ?? beforeState?.name ?? operation.summary.playlist,
-                              oldName: renamed, added: added, removed: removed,
-                              moved: PlaylistMerge.movedCount(from: beforeItems, to: afterItems),
+                              oldName: renamed, added: diff.added, removed: diff.removed, moved: diff.moved,
                               exists: history.ledger.head(of: header.playlistID)?.isDeleted == false))
         }
         sides = built
