@@ -353,7 +353,9 @@ struct LibraryLedger: Sendable {
         }
         for id in removed { entries[id] = nil }
         timeline.removeAll { removed.contains($0) }
-        undone = undone.filter { !removed.contains($0.value.undo) }
+        for (target, link) in undone where removed.contains(link.undo) {
+            undone[target] = nil
+        }
         return gone
     }
 
