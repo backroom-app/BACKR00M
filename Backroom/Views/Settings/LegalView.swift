@@ -57,13 +57,13 @@ struct LegalDocView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Design.Space.l) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, block in
                     // Headings bold; everything else as inline markdown (bold, links, lists stay readable).
                     if block.hasPrefix("#") {
                         Text(block.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces))
                             .font(block.hasPrefix("# ") ? .title2.bold() : .headline)
-                            .padding(.top, 6)
+                            .padding(.top, Design.Space.s)
                     } else {
                         Text(LocalizedStringKey(block))
                     }

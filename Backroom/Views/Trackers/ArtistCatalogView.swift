@@ -88,18 +88,18 @@ struct ArtistCatalogView: View {
         let groups = model.output.playable
         return Group {
             if loading {
-                VStack(spacing: 10) {
+                VStack(spacing: Design.Space.ml) {
                     Text("Loading \(artist.name)…")
-                        .font(.system(size: 14))
+                        .font(.system(size: Design.Trackers.loadingFont))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let failure {
                 Text(failure)
-                    .font(.system(size: 15))
+                    .font(.system(size: Design.TextSize.subheadline))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(30)
+                    .padding(Design.Trackers.failurePad)
             } else if response != nil {
                 ScrollViewReader { proxy in
                     catalog()
@@ -108,15 +108,15 @@ struct ArtistCatalogView: View {
                             // Slim progress HUD while eras resolve in the
                             // background — the list is live underneath.
                             if checkingTotal > 0, !checkingComplete {
-                                HStack(spacing: 8) {
+                                HStack(spacing: Design.Space.m) {
                                     Text("Checking links \(checkedCount)/\(checkingTotal)…")
-                                        .font(.system(size: 12))
+                                        .font(.system(size: Design.TextSize.caption))
                                         .foregroundStyle(.secondary)
                                 }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, Design.Space.l)
+                                .padding(.vertical, Design.Space.s)
                                 .background(Capsule().fill(.white.opacity(0.08)))
-                                .padding(.top, 8)
+                                .padding(.top, Design.Space.m)
                             }
                         }
                 }
@@ -368,12 +368,12 @@ struct ArtistCatalogView: View {
                 }
                 if model.output.ready, model.output.eras.isEmpty {
                     Text(emptyMessage)
-                        .font(.system(size: 15))
+                        .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.secondary)
-                        .padding(20)
+                        .padding(Design.Page.side)
                 }
             }
-            .padding(.bottom, 60)
+            .padding(.bottom, Design.Page.barRoom)
         }
     }
 
@@ -426,12 +426,12 @@ struct ArtistCatalogView: View {
                 // corner radius as AlbumDetailView's 254pt art, hairline
                 // outline, same shadow) — the 320pt banner sits centered.
                 ArtworkView(url: cover, size: 320)
-                    .frame(width: 320, height: 320)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .artworkOutline(size: 320, cornerRadius: 10)
+                    .frame(width: Design.Trackers.versionBannerArt, height: Design.Trackers.versionBannerArt)
+                    .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
+                    .artworkOutline(size: 320, cornerRadius: Design.Corner.large)
                     .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 26)
+                    .padding(.top, Design.Trackers.versionBannerTop)
             }
             sectionHeader(name, rows: rows)
             ForEach(versions) { group in
@@ -448,10 +448,10 @@ struct ArtistCatalogView: View {
             } else {
                 if dead > 0 {
                     Text("\(dead) unavailable \(dead == 1 ? "track" : "tracks") hidden")
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, Design.Space.m)
                 }
             }
         }
@@ -469,13 +469,13 @@ struct ArtistCatalogView: View {
     @ViewBuilder
     private func eraPendingRow(rows: [CatalogRow]) -> some View {
         let done = rows.filter { resolvedURLs[$0.track.stableID] != nil }.count
-        HStack(spacing: 10) {
+        HStack(spacing: Design.Space.ml) {
             Text("Checking \(done)/\(rows.count)…")
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.vertical, 10)
+        .padding(.vertical, Design.Space.ml)
     }
 
     /// Ghost row for an unresolved link: same geometry as the live rows
@@ -485,18 +485,18 @@ struct ArtistCatalogView: View {
     /// call site by `pending`.
     @ViewBuilder
     private func pendingRowBody(_ row: CatalogRow) -> some View {
-        HStack(spacing: 13) {
+        HStack(spacing: Design.Trackers.trackRowGap) {
             Text("\(row.indexInEra + 1)")
-                .font(.system(size: 16))
+                .font(.system(size: Design.TextSize.callout))
                 .foregroundStyle(Palette.trackNumber)
-                .frame(minWidth: 14, alignment: .center)
+                .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
             Text(row.track.name.title)
-                .font(.system(size: 17))
+                .font(.system(size: Design.TextSize.body))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
@@ -574,25 +574,25 @@ struct ArtistCatalogView: View {
     /// the 52pt pitch matches the traced album rows exactly.
     private func trackRow(_ row: CatalogRow, pending: Bool = false) -> some View {
         return VStack(spacing: 0) {
-            HStack(spacing: 13) {
+            HStack(spacing: Design.Trackers.trackRowGap) {
                 if pending {
                     pendingRowBody(row)
                 } else {
                 Button {
                     if selectMode { toggleSelected(row) } else { play(row) }
                 } label: {
-                    HStack(spacing: 13) {
+                    HStack(spacing: Design.Trackers.trackRowGap) {
                         Text("\(row.indexInEra + 1)")
-                            .font(.system(size: 16))
+                            .font(.system(size: Design.TextSize.callout))
                             .foregroundStyle(Palette.trackNumber) // #808080
-                            .frame(minWidth: 14, alignment: .center)
+                            .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
                         Text(row.track.name.title)
-                            .font(.system(size: 17))
+                            .font(.system(size: Design.TextSize.body))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
-                            .font(.system(size: 12))
+                            .font(.system(size: Design.TextSize.caption))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         if selectMode {
@@ -605,16 +605,16 @@ struct ArtistCatalogView: View {
                 .accessibilityAddTraits(selectMode && selectedIDs.contains(row.id) ? .isSelected : [])
                 }
             }
-            .padding(.top, 15.21)
-            .padding(.bottom, 15.43667)
-            .padding(.leading, 24)
-            .padding(.trailing, 20)
+            .padding(.top, Design.Trackers.trackRowInsetTop)
+            .padding(.bottom, Design.Trackers.trackRowInsetBottom)
+            .padding(.leading, Design.Trackers.trackRowInsetLeading)
+            .padding(.trailing, Design.Page.side)
 
             Rectangle()
                 .fill(Palette.separator)
-                .frame(height: 1)
-                .padding(.leading, 51)
-                .padding(.trailing, 20)
+                .frame(height: Design.Line.hairline)
+                .padding(.leading, Design.Trackers.trackSeparatorLeading)
+                .padding(.trailing, Design.Page.side)
         }
         .contextMenu {
             Button {
@@ -718,31 +718,31 @@ private struct EraDownloadConfirmView: View {
                 VStack(spacing: 0) {
                     if let coverURL {
                         ArtworkView(url: coverURL, size: 254)
-                            .artworkOutline(size: 254, cornerRadius: 10)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .artworkOutline(size: 254, cornerRadius: Design.Corner.large)
+                            .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
                             .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
-                            .padding(.top, 15)
+                            .padding(.top, Design.Trackers.eraCoverTop)
                     }
                     ArtistEraTitle(text: eraName)
-                        .padding(.top, 22)
-                        .padding(.horizontal, 20)
+                        .padding(.top, Design.Trackers.eraTitleTop)
+                        .padding(.horizontal, Design.Page.side)
                     Text(artistName)
-                        .font(.system(size: 20))
+                        .font(.system(size: Design.TextSize.title3))
                         .foregroundStyle(Palette.secondaryText)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
-                        .padding(.top, 14)
-                        .padding(.horizontal, 20)
+                        .padding(.top, Design.Trackers.eraArtistTop)
+                        .padding(.horizontal, Design.Page.side)
                     Text("\(rows.count) songs · \(selection.count) selected")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: Design.TextSize.caption2, weight: .semibold))
                         .foregroundStyle(Palette.secondaryText)
-                        .padding(.top, 13.7)
+                        .padding(.top, Design.Trackers.eraCountTop)
                     Rectangle()
                         .fill(Palette.separator)
-                        .frame(height: 1)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 23)
-                        .padding(.bottom, 8)
+                        .frame(height: Design.Line.hairline)
+                        .padding(.horizontal, Design.Page.side)
+                        .padding(.top, Design.Trackers.eraRuleTop)
+                        .padding(.bottom, Design.Space.m)
                     ForEach(ArtistCatalogView.versionGroups(rows)) { group in
                         confirmRow(group.latest, indented: false)
                         ForEach(group.older) { old in
@@ -750,7 +750,7 @@ private struct EraDownloadConfirmView: View {
                         }
                     }
                 }
-                .padding(.bottom, 40)
+                .padding(.bottom, Design.Trackers.scrollBottom)
             }
             .background(Color.black)
             .navigationBarTitleDisplayMode(.inline)
@@ -788,18 +788,18 @@ private struct EraDownloadConfirmView: View {
                     selection.insert(row.id)
                 }
             } label: {
-                HStack(spacing: 13) {
+                HStack(spacing: Design.Trackers.trackRowGap) {
                     Text("\(row.indexInEra + 1)")
-                        .font(.system(size: 16))
+                        .font(.system(size: Design.TextSize.callout))
                         .foregroundStyle(Palette.trackNumber)
-                        .frame(minWidth: 14, alignment: .center)
+                        .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
                     Text(row.track.name.title)
-                        .font(.system(size: 17))
+                        .font(.system(size: Design.TextSize.body))
                         .foregroundStyle(indented ? Palette.trackNumber : .white)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     SelectionMark(isOn: selection.contains(row.id))
@@ -808,15 +808,15 @@ private struct EraDownloadConfirmView: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(selection.contains(row.id) ? .isSelected : [])
-            .padding(.top, 15.21)
-            .padding(.bottom, 15.43667)
-            .padding(.leading, 24)
-            .padding(.trailing, 20)
+            .padding(.top, Design.Trackers.trackRowInsetTop)
+            .padding(.bottom, Design.Trackers.trackRowInsetBottom)
+            .padding(.leading, Design.Trackers.trackRowInsetLeading)
+            .padding(.trailing, Design.Page.side)
             Rectangle()
                 .fill(Palette.separator)
-                .frame(height: 1)
-                .padding(.leading, 51)
-                .padding(.trailing, 20)
+                .frame(height: Design.Line.hairline)
+                .padding(.leading, Design.Trackers.trackSeparatorLeading)
+                .padding(.trailing, Design.Page.side)
         }
     }
 }

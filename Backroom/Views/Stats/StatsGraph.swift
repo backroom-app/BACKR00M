@@ -90,12 +90,12 @@ struct StatsGraphView: View {
     @State private var barsFrame: CGRect = .zero
     @State private var cardHeight: CGFloat = 100
 
-    private static let barsHeight: CGFloat = 110
-    private static let barGap: CGFloat = 2
-    private static let cardWidth: CGFloat = 186
-    private static let cardCoverSize: CGFloat = 22
-    private static let cardGap: CGFloat = 10
-    private static let arrowSide: CGFloat = 12
+    private static let barsHeight: CGFloat = Design.Stats.graphBarsHeight
+    private static let barGap: CGFloat = Design.Stats.graphBarGap
+    private static let cardWidth: CGFloat = Design.Stats.graphCardWidth
+    private static let cardCoverSize: CGFloat = Design.Stats.graphCardCoverSize
+    private static let cardGap: CGFloat = Design.Stats.graphCardGap
+    private static let arrowSide: CGFloat = Design.Stats.graphArrowSide
 
     private var maxSeconds: Double { max(days.map(\.seconds).max() ?? 0, 1) }
     private var totalSeconds: Double { days.reduce(0) { $0 + $1.seconds } }
@@ -122,13 +122,13 @@ struct StatsGraphView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Design.Space.s) {
             Text(caption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if kind == .overview {
                 Text(Self.duration(totalSeconds))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.system(size: Design.TextSize.title, weight: .bold))
                     .foregroundStyle(.white)
             }
             bars
@@ -235,7 +235,7 @@ struct StatsGraphView: View {
         let arrowY = above ? -Self.cardGap : Self.barsHeight + Self.cardGap
         let fill = Color(uiColor: .systemGray5)
         return ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 2)
+            RoundedRectangle(cornerRadius: Design.Stats.graphArrowCorner)
                 .fill(fill)
                 .frame(width: Self.arrowSide, height: Self.arrowSide)
                 .rotationEffect(.degrees(45))
@@ -244,40 +244,40 @@ struct StatsGraphView: View {
                 .frame(width: Self.cardWidth, alignment: .topLeading)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
-                .background(fill, in: RoundedRectangle(cornerRadius: 12))
+                .background(fill, in: RoundedRectangle(cornerRadius: Design.Corner.card))
                 .position(x: left + Self.cardWidth / 2, y: cardY + cardHeight / 2)
         }
         .allowsHitTesting(false)
     }
 
     private func cardBody(for day: StatsDay) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: Design.Stats.cardLineGap) {
+            HStack(spacing: Design.Space.xs) {
                 Text(Self.duration(day.seconds))
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .bold))
                     .foregroundStyle(.white)
                 Text(Self.dateText(day))
-                    .font(.system(size: 11))
+                    .font(.system(size: Design.TextSize.caption2))
                     .foregroundStyle(.secondary)
             }
             .lineLimit(1)
-            .padding(.bottom, 2)
+            .padding(.bottom, Design.Space.xxs)
             ForEach(rows(for: day)) { row in
-                HStack(spacing: 7) {
+                HStack(spacing: Design.Stats.cardRowGap) {
                     cover(row)
                     Text(row.name)
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(row.note)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: Design.Stats.cardNoteFont))
                         .foregroundStyle(.secondary)
                 }
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Design.Space.ml)
+        .padding(.vertical, Design.Space.m)
     }
 
     @ViewBuilder
@@ -285,7 +285,7 @@ struct StatsGraphView: View {
         if row.round {
             ArtistPhotoView(name: row.name, size: Self.cardCoverSize, fallback: row.artworkURL)
         } else {
-            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize, cornerRadius: 4)
+            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize, cornerRadius: Design.Stats.graphCoverCorner)
         }
     }
 }

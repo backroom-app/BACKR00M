@@ -23,7 +23,7 @@ struct ProgressBarView: View {
     /// the LEFT than the background capsule so hairline anti-aliasing seams
     /// can never show the grey track behind it while the bar springs between
     /// expanded and collapsed on release.
-    private let barFillOverhang: CGFloat = 1.5
+    private let barFillOverhang: CGFloat = Design.NowPlaying.progressFillOverhang
     /// Where a bar drag began: progress + touch x captured on the FIRST change.
     /// The finger then only nudges the EXISTING position by its delta, so a
     /// tap or a stray landing never teleports the knob to the touch point.
@@ -68,7 +68,7 @@ struct ProgressBarView: View {
                 .frame(
                     // The overhang fades to 0 with the fill: at 0:00 / 0% a full
                     // 1.5pt of it stuck out past the track start as a sliver.
-                    width: 40 + min(max(w * progress, 0), w) + min(barFillOverhang, max(w * progress, 0)),
+                    width: Design.NowPlaying.progressBarViewWidth + min(max(w * progress, 0), w) + min(barFillOverhang, max(w * progress, 0)),
                     height: h + barFillOverhang * 2
                 )
                 .offset(x: -40)
@@ -108,7 +108,7 @@ struct ProgressBarView: View {
         // Deltas normalize by the catcher's own constant width.
         .overlay(alignment: .center) {
             Color.clear
-                .frame(width: expandedWidth + 16, height: 44)
+                .frame(width: expandedWidth + 16, height: Design.Control.tap)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
@@ -194,12 +194,12 @@ struct PlaybackBarRow: View {
 
     private var usesWaveform: Bool { showsComments || modSettings.waveformScrubber }
 
-    static let commentWaveHeight: CGFloat = 40
-    static let commentWaveExpandedHeight: CGFloat = 48
-    private static let barTop: CGFloat = 28.18
-    private static let barSlotWidth: CGFloat = 342
-    private static let barWidth: CGFloat = 326
-    private static let timeColumn: CGFloat = 40
+    static let commentWaveHeight: CGFloat = Design.NowPlaying.commentWaveHeight
+    static let commentWaveExpandedHeight: CGFloat = Design.NowPlaying.commentWaveExpandedHeight
+    private static let barTop: CGFloat = Design.NowPlaying.progressBarTop
+    private static let barSlotWidth: CGFloat = Design.NowPlaying.progressBarSlotWidth
+    private static let barWidth: CGFloat = Design.NowPlaying.progressBarWidth
+    private static let timeColumn: CGFloat = Design.NowPlaying.progressTimeColumn
 
     var body: some View {
         VStack(spacing: 0) {
@@ -273,7 +273,7 @@ struct PlaybackBarRow: View {
                 // collide mid-row. Tops are pinned so the bar-to-text gap stays
                 // exactly 5.73 in both states — nothing ever grows up into it.
                 Text(SongLength.clock(displayTime))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: Design.TextSize.caption, weight: .semibold))
                     .monospacedDigit()
                     .lineLimit(1)
                     // Digits NEVER animate on content change: identity content
@@ -288,17 +288,17 @@ struct PlaybackBarRow: View {
                     // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
                     // 13.5pt visual from the 12pt base => scale 1.125.
                     .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
-                    .frame(height: 14.133, alignment: .top)
+                    .frame(height: Design.NowPlaying.progressTimeHeight, alignment: .top)
                 Spacer()
                 Text("\u{2212}\(SongLength.clock(max(0, duration - displayTime)))")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: Design.TextSize.caption, weight: .semibold))
                     .monospacedDigit()
                     .lineLimit(1)
                     .contentTransition(.identity)
                     .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
                     .blendMode(.plusLighter)
                     .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
-                    .frame(height: 14.133, alignment: .top)
+                    .frame(height: Design.NowPlaying.progressTimeHeight, alignment: .top)
             }
             .frame(width: playExpanded ? 342 : 326)
             // Trace verticals: bar slot bottom 1696px = 565.33pt, times ink
@@ -306,7 +306,7 @@ struct PlaybackBarRow: View {
             // line top must be 575.35 — 4.27 below the collapsed 571.06. That
             // 4.27 rides as OFFSET (visual only), never padding. Same
             // spring/value as the width, so offset and width can't desync.
-            .padding(.top, 5.73)
+            .padding(.top, Design.NowPlaying.progressLabelTop)
             .offset(y: playExpanded ? 4.27 : 0)
             .animation(spring, value: playExpanded)
         }
@@ -411,7 +411,7 @@ private struct WaveformScrubBarView: View {
         .animation(spring, value: expanded)
         .overlay(alignment: .center) {
             Color.clear
-                .frame(width: expandedWidth + 16, height: 44)
+                .frame(width: expandedWidth + 16, height: Design.Control.tap)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
@@ -457,7 +457,7 @@ private struct WaveformShape: Shape {
         Path { path in
             guard !bars.isEmpty else { return }
             let count = bars.count
-            let gap: CGFloat = 2.0
+            let gap: CGFloat = Design.NowPlaying.waveBarGap
             let barW = max(1.6, (rect.width - CGFloat(count - 1) * gap) / CGFloat(count))
             let step = barW + gap
             for i in 0..<count {

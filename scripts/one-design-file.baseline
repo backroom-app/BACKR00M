@@ -1,0 +1,65 @@
+Backroom/Views/Album/AlbumDetailView.swift	static let tracking: CGFloat = -0.30
+Backroom/Views/History/HistoryPieces.swift	.padding(.leading, 18)
+Backroom/Views/History/HistoryPieces.swift	.padding(.trailing, 8)
+Backroom/Views/History/HistoryPieces.swift	.padding(.vertical, 8)
+Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
+Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
+Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
+Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 4) {
+Backroom/Views/History/HistoryPieces.swift	VStack(alignment: .leading, spacing: 2) {
+Backroom/Views/History/HistoryPieces.swift	VStack(alignment: .leading, spacing: 2) {
+Backroom/Views/History/HistoryView.swift	.frame(height: 110)
+Backroom/Views/History/HistoryView.swift	.frame(height: 36)
+Backroom/Views/History/HistoryView.swift	.frame(maxWidth: fills ? .infinity : nil, minHeight: 32)
+Backroom/Views/History/HistoryView.swift	.frame(width: 32, height: 28)
+Backroom/Views/History/HistoryView.swift	.frame(width: 32, height: 28)
+Backroom/Views/History/HistoryView.swift	.frame(width: 36, height: 36)
+Backroom/Views/History/HistoryView.swift	.frame(width: 36, height: 36)
+Backroom/Views/History/HistoryView.swift	.frame(width: 4, height: 4)
+Backroom/Views/History/HistoryView.swift	.frame(width: 4, height: 4)
+Backroom/Views/History/HistoryView.swift	.padding(.bottom, 8)
+Backroom/Views/History/HistoryView.swift	.padding(.horizontal, 16)
+Backroom/Views/History/HistoryView.swift	.padding(.horizontal, fills ? 10 : 12)
+Backroom/Views/History/HistoryView.swift	.padding(.horizontal, fills ? 10 : 12)
+Backroom/Views/History/HistoryView.swift	.padding(.vertical, 6)
+Backroom/Views/History/HistoryView.swift	.padding(.vertical, 6)
+Backroom/Views/History/HistoryView.swift	.padding(.vertical, 8)
+Backroom/Views/History/HistoryView.swift	Color.clear.frame(height: 36)
+Backroom/Views/History/HistoryView.swift	HStack(alignment: .bottom, spacing: 2) {
+Backroom/Views/History/HistoryView.swift	HStack(spacing: 4) {
+Backroom/Views/History/HistoryView.swift	HStack(spacing: 8) {
+Backroom/Views/History/HistoryView.swift	LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
+Backroom/Views/History/HistoryView.swift	LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
+Backroom/Views/History/HistoryView.swift	VStack(alignment: .leading, spacing: 8) {
+Backroom/Views/History/HistoryView.swift	VStack(spacing: 10) {
+Backroom/Views/History/HistoryView.swift	VStack(spacing: 2) {
+Backroom/Views/History/HistoryView.swift	VStack(spacing: 8) {
+Backroom/Views/History/LibraryChangesView.swift	.frame(width: 104, alignment: .leading)
+Backroom/Views/History/LibraryChangesView.swift	.frame(width: 22, height: 22)
+Backroom/Views/History/LibraryChangesView.swift	.frame(width: 22, height: 22)
+Backroom/Views/History/LibraryChangesView.swift	.padding(.horizontal, 16)
+Backroom/Views/History/LibraryChangesView.swift	.padding(.horizontal, 7)
+Backroom/Views/History/LibraryChangesView.swift	.padding(.vertical, 2)
+Backroom/Views/History/LibraryChangesView.swift	.padding(.vertical, 2)
+Backroom/Views/History/LibraryChangesView.swift	.padding(.vertical, 6)
+Backroom/Views/History/LibraryChangesView.swift	HStack(spacing: 12) {
+Backroom/Views/History/LibraryChangesView.swift	HStack(spacing: 3) {
+Backroom/Views/History/LibraryChangesView.swift	VStack(alignment: .leading, spacing: 2) {
+Backroom/Views/History/LibraryChangesView.swift	VStack(alignment: .leading, spacing: 4) {
+Backroom/Views/History/LibraryChangesView.swift	VStack(alignment: .trailing, spacing: 4) {
+Backroom/Views/History/LibraryChangesView.swift	return HStack(spacing: 12) {
+Backroom/Views/History/LibraryChangesView.swift	return VStack(alignment: .leading, spacing: 4) {
+Backroom/Views/History/LibraryChangesView.swift	static let badgeOverhang: CGFloat = 5
+Backroom/Views/History/PlaylistHistoryView.swift	.background(RoundedRectangle(cornerRadius: 6).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
+Backroom/Views/History/PlaylistHistoryView.swift	.frame(width: 16)
+Backroom/Views/History/PlaylistHistoryView.swift	HStack(spacing: 12) {
+Backroom/Views/History/PlaylistHistoryView.swift	VStack(alignment: .leading, spacing: 2) {
+Backroom/Views/History/PlaylistHistoryView.swift	let row = HStack(spacing: 10) {
+Backroom/Views/History/PlaylistHistoryView.swift	static let inset: CGFloat = 8
+Backroom/Views/History/PlaylistHistoryView.swift	static let insets = EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: 16)
+Backroom/Views/History/PlaylistHistoryView.swift	static let side: CGFloat = 44
+Backroom/Views/History/SessionDetailView.swift	VStack(alignment: .leading, spacing: 2) {
+Backroom/Views/NowPlaying/GlassMorph.swift	static let dismissBoxBarHeights: CGFloat = 2.0
+Backroom/Views/NowPlaying/GlassMorph.swift	static let widthCollapseDoneScreenH: CGFloat = 0.875
+Backroom/Views/Onboarding/OnboardingView.swift	.padding(CGFloat(18 + ring * 11))
+Backroom/Views/Shared/SwipePager.swift	static let shrinkAt: CGFloat = 0.08

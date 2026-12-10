@@ -90,7 +90,7 @@ struct NativeBackdropView: View {
             .overlay {
                 // EXPERIMENT `-AMR-bdfx YES`: the system's own NowPlayingArtworkBackgroundEffect.EffectLayer
                 // (variable blur + gradient colour adjustments) over the field. padding cancels the +80pt host frame.
-                if LaunchHooks.flag("AMR-bdfx") { AppleEffectOverlay().padding(40).allowsHitTesting(false) }
+                if LaunchHooks.flag("AMR-bdfx") { AppleEffectOverlay().padding(Design.NowPlaying.backdropEffectInset).allowsHitTesting(false) }
             }
             .task(id: artworkURL?.absoluteString ?? fallbackName) {
                 let full = await AppleBackdropView.Coordinator.loadImage(

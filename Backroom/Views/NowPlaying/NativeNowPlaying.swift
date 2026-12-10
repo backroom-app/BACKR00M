@@ -42,25 +42,25 @@ struct NativeMiniPlayer: View {
     // Metrics ported from the LNPopup bar (LNPopupBar.mm floating compact + PopupBar.swift):
     // art 30pt r6 continuous, 8pt to the titles, title 13 semibold / subtitle 12 regular
     // secondary, one line each, buttons 44x44 with 0 spacing and 2pt trailing.
-    static let artSide: CGFloat = 30
+    static let artSide: CGFloat = Design.NowPlaying.miniArtSide
     /// The reference app's mini player transport symbols (MediaCoreUI 0x1ce03665c / 0x1ce036768):
     /// .system(size: 19, weight: .bold) below a 56pt-tall mini player (26 / 14 above).
-    static let buttonFont = Font.system(size: 19, weight: .bold)
+    static let buttonFont = Font.system(size: Design.NowPlaying.miniTransportFont, weight: .bold)
 
     var body: some View {
         let minimized = placement == .inline
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.m) {
             Color.clear.frame(width: Self.artSide, height: Self.artSide)
                 .matchedGeometryEffect(id: NativeMorph.artID, in: morph.namespace,
                                        isSource: morph.state.style == .mini)
             VStack(alignment: .leading, spacing: 0) {
                 Text(player.currentTrack?.title ?? "Not Playing")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 if let artist = player.currentTrack.map(ContentView.subtitle(for:)), !artist.isEmpty {
                     Text(artist)
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -71,24 +71,24 @@ struct NativeMiniPlayer: View {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                         .font(Self.buttonFont)
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
+                        .frame(width: Design.Control.tap, height: Design.Control.tap)
                 }
                 // Skip: enabled exactly when an up-next song exists; hidden when inline.
                 Button { player.skipToNext() } label: {
                     Image(systemName: "forward.fill")
                         .font(Self.buttonFont)
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
+                        .frame(width: Design.Control.tap, height: Design.Control.tap)
                 }
                 .disabled(!player.canSkipNext() || minimized)
                 .opacity(minimized ? 0 : (player.canSkipNext() ? 1 : 0.35))
                 .frame(width: minimized ? 0 : 44)
                 .clipped()
             }
-            .padding(.trailing, 2)
+            .padding(.trailing, Design.NowPlaying.miniTrailingInset)
         }
         .buttonStyle(.plain)
-        .padding(.leading, 16)
+        .padding(.leading, Design.Space.xl)
         .contentShape(Rectangle())
         .onTapGesture { onExpand() }
         // The reference app's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.

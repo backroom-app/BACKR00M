@@ -220,7 +220,7 @@ struct TourOverlay: View {
                 ZStack {
                     Rectangle()
                     if let rect = tour.spotlight {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        RoundedRectangle(cornerRadius: Design.Onboarding.spotlightCorner, style: .continuous)
                             .frame(width: rect.width + 16, height: rect.height + 16)
                             .position(x: rect.midX, y: rect.midY)
                             .blendMode(.destinationOut)
@@ -235,12 +235,12 @@ struct TourOverlay: View {
         let rect = tour.spotlight
         // Card goes on the side of the screen away from the spotlight.
         let below = rect.map { $0.midY < size.height * 0.5 } ?? false
-        return VStack(spacing: 14) {
+        return VStack(spacing: Design.Onboarding.tourCardStack) {
             Image(icon: step.symbol)
-                .font(.system(size: 26, weight: .semibold))
-                .frame(width: 56, height: 56)
+                .font(.system(size: Design.Onboarding.tourIconSize, weight: .semibold))
+                .frame(width: Design.Onboarding.tourIconTile, height: Design.Onboarding.tourIconTile)
                 .glassEffect(.regular, in: .circle)
-            VStack(spacing: 6) {
+            VStack(spacing: Design.Space.s) {
                 Text(step.title).font(.title3.weight(.semibold))
                 Text(step.message)
                     .font(.subheadline)
@@ -248,7 +248,7 @@ struct TourOverlay: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 Text("\(tour.index + 1) of \(tour.steps.count)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -257,16 +257,16 @@ struct TourOverlay: View {
                     .font(.caption.weight(.semibold))
             }
         }
-        .padding(24)
-        .frame(maxWidth: 340)
+        .padding(Design.Space.xxxl)
+        .frame(maxWidth: Design.Onboarding.tourCardMaxWidth)
         .glassCard()
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Next") { tour.next() }
         .accessibilityAction(named: "Back") { tour.back() }
         .frame(maxWidth: .infinity, maxHeight: .infinity,
                alignment: rect == nil ? .center : (below ? .bottom : .top))
-        .padding(.vertical, rect == nil ? 0 : 120)
-        .padding(.horizontal, 20)
+        .padding(.vertical, rect == nil ? 0 : Design.Onboarding.tourEdgeRoom)
+        .padding(.horizontal, Design.Page.side)
     }
 
     private var closeButton: some View {
@@ -280,8 +280,8 @@ struct TourOverlay: View {
             }
             Spacer()
         }
-        .padding(.top, 62)
-        .padding(.horizontal, 20)
+        .padding(.top, Design.Onboarding.tourTopRoom)
+        .padding(.horizontal, Design.Page.side)
     }
 }
 
@@ -292,9 +292,9 @@ private struct PressRipple: View {
     var body: some View {
         Circle()
             .fill(.white.opacity(expanded ? 0.0 : 0.45))
-            .frame(width: 44, height: 44)
+            .frame(width: Design.Onboarding.pressRippleSize, height: Design.Onboarding.pressRippleSize)
             .scaleEffect(expanded ? 1.8 : 0.7)
-            .overlay(Circle().fill(.white.opacity(0.7)).frame(width: 18, height: 18))
+            .overlay(Circle().fill(.white.opacity(0.7)).frame(width: Design.Onboarding.pressDotSize, height: Design.Onboarding.pressDotSize))
             .onAppear { withAnimation(.easeOut(duration: 0.4)) { expanded = true } }
             .allowsHitTesting(false)
     }

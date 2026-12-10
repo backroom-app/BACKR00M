@@ -19,7 +19,7 @@ extension View {
     }
 
     func glassCard() -> some View {
-        glassEffect(.regular, in: .rect(cornerRadius: 32, style: .continuous))
+        glassEffect(.regular, in: .rect(cornerRadius: Design.Shared.popoverGlassCorner, style: .continuous))
     }
 }
 
@@ -30,7 +30,7 @@ struct PopoverStepButtonStyle: ButtonStyle {
             .foregroundStyle(.white)
             .lineLimit(1)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 7)
+            .padding(.vertical, Design.Shared.popoverStepPadY)
             .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.22 : 0.14)))
     }
 }

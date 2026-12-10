@@ -16,8 +16,8 @@ struct PlaylistsView: View {
     @State private var draftName = ""
 
     private let columns: [GridItem] = [
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+        GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
+        GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
     ]
 
     var body: some View {
@@ -35,8 +35,8 @@ struct PlaylistsView: View {
                     .plainMenuTint()
                 }
             }
-            .padding(.horizontal, 21.33)
-            .padding(.top, 18.33)
+            .padding(.horizontal, Design.Library.playlistsSide)
+            .padding(.top, Design.Library.playlistsTop)
         }
         .background(Color.black)
         .floatingNoticeRow { UndoBar() }
@@ -59,25 +59,25 @@ struct PlaylistsView: View {
             creating = true
         } label: {
             VStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: Design.Corner.card)
                     .fill(Palette.controlBackground)
-                    .frame(width: 169, height: 169)
+                    .frame(width: Design.Library.playlistTileSide, height: Design.Library.playlistTileSide)
                     .overlay(
                         Image(icon: "plus")
-                            .font(.system(size: 34, weight: .semibold))
+                            .font(.system(size: Design.Library.newPlaylistIcon, weight: .semibold))
                             .foregroundStyle(Palette.pillIcon)
                     )
                 Text("New Playlist")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    .padding(.top, 8)
+                    .padding(.top, Design.Space.m)
                 Text(" ")
-                    .font(.system(size: 13))
-                    .padding(.top, 2)
+                    .font(.system(size: Design.TextSize.footnote))
+                    .padding(.top, Design.Space.xxs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 18)
+            .padding(.bottom, Design.Library.playlistTileBottom)
         }
         .buttonStyle(.plain)
     }
@@ -87,18 +87,18 @@ struct PlaylistsView: View {
         return VStack(alignment: .leading, spacing: 0) {
             MosaicArtworkView(items: items, size: 169)
             Text(state.playlistNames[id.uuidString] ?? "")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .padding(.top, 8)
+                .padding(.top, Design.Space.m)
             Text(playlistSubtitle(items.count))
-                .font(.system(size: 13))
+                .font(.system(size: Design.TextSize.footnote))
                 .foregroundStyle(Palette.gridSubtitle)
                 .lineLimit(1)
-                .padding(.top, 2)
+                .padding(.top, Design.Space.xxs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 18)
+        .padding(.bottom, Design.Library.playlistTileBottom)
     }
 
     private func playlistSubtitle(_ count: Int) -> String {
@@ -399,10 +399,10 @@ struct AddToPlaylistSheet: View {
 
     private func playlistRow(_ id: UUID) -> some View {
         let songs = state.playlistSongs(id.uuidString)
-        return HStack(spacing: 13) {
+        return HStack(spacing: Design.Library.addPlaylistRowGap) {
             MosaicArtworkView(items: songs, size: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
+                .clipShape(RoundedRectangle(cornerRadius: Design.Library.addPlaylistArtCorner, style: .continuous))
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(state.playlistNames[id.uuidString] ?? "")
                     .font(.body)
                     .foregroundStyle(.primary)

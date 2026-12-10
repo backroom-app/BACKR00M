@@ -25,7 +25,7 @@ struct DirectoryListingView: View {
                         NavigationLink {
                             DirectoryListingView(directoryURL: folderURL, isRoot: false)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Design.Space.l) {
                                 Image(icon: "folder.fill")
                                     .foregroundStyle(Palette.pillIcon)
                                 Text(folderURL.lastPathComponent)
@@ -46,7 +46,7 @@ struct DirectoryListingView: View {
                         } label: {
                             SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent)
                         }
-                        .listRowInsets(EdgeInsets(top: 4.33, leading: 9.5, bottom: 4.33, trailing: 20))
+                        .listRowInsets(EdgeInsets(top: Design.Settings.directoryRowInsetV, leading: Design.Settings.directoryRowLeading, bottom: Design.Settings.directoryRowInsetV, trailing: Design.Page.side))
                     }
                 }
             }

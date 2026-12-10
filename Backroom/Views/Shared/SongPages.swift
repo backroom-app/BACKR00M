@@ -17,10 +17,10 @@ struct SongPages<Item: Identifiable, Row: View>: View {
                         ForEach(page) { row($0) }
                     }
                     .frame(width: UIScreen.main.bounds.width - 40)
-                    .padding(.trailing, 20)
+                    .padding(.trailing, Design.Page.side)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Design.Page.side)
             .scrollTargetLayout()
         }
         .scrollTargetBehavior(.paging)

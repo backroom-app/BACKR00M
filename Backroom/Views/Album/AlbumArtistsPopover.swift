@@ -6,12 +6,12 @@ struct AlbumArtistsPopover: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Design.Album.artistsPopoverRowGap) {
                 ForEach(names, id: \.self) { name in
                     Button { onPick(name) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: Design.Space.l) {
                             ArtistPhotoView(name: name, size: 44)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                 Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
                                 Text("Artist").font(.footnote).foregroundStyle(.secondary)
                             }
@@ -22,11 +22,11 @@ struct AlbumArtistsPopover: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(16)
+            .padding(Design.Space.xl)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(width: 300)
-        .frame(maxHeight: 360)
+        .frame(width: Design.Album.popoverWidth)
+        .frame(maxHeight: Design.Album.popoverMaxHeight)
         .foregroundStyle(.white)
         .tracking(0)
         .arrowPopoverStyle(padding: 0)

@@ -54,13 +54,13 @@ private struct CreateSignInView: View {
             ArtMarquee().ignoresSafeArea()
             ScreenVignette()
             // 7 between the two pills; 14 (twice that) above them.
-            VStack(spacing: 7) {
+            VStack(spacing: Design.Create.signInGap) {
                 Text("Create").font(.largeTitle.bold())
                 Text("Upload your own tracks and play them anywhere.")
                     .font(.body)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                    .padding(.bottom, 7)
+                    .padding(.bottom, Design.Create.signInTextBottom)
                 // The system's own SIWA button (HIG). Sign-in itself waits for the paid
                 // developer account, so the result is ignored for now.
                 if AppleSignInFlag.enabled {
@@ -90,13 +90,13 @@ private struct CreateSignInView: View {
                         .font(.footnote)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 6)
+                .padding(.top, Design.Space.s)
             }
             // 21pt = the music bar's side margin (measured on device), used
             // outside the card and between the card and its content.
-            .padding(21)
+            .padding(Design.Create.cardPadding)
             .glassCard()
-            .padding(.horizontal, 21)
+            .padding(.horizontal, Design.Create.cardPadding)
         }
         .sheet(isPresented: $showCode) {
             CodeSheet(email: email, busy: busy, error: error,
@@ -115,7 +115,7 @@ private struct CreateSignInView: View {
     /// The gray email pill turns into the email field in place.
     @ViewBuilder private var emailButton: some View {
         if typingEmail {
-            VStack(spacing: 10) {
+            VStack(spacing: Design.Space.ml) {
                 pill {
                     TextField("Email", text: $email)
                         .textContentType(.emailAddress)
@@ -127,7 +127,7 @@ private struct CreateSignInView: View {
                         .onSubmit(emailSubmit)
                     if !usePassword {
                         Button(action: send) {
-                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
+                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: Design.Create.sendArrowSize, height: Design.Create.sendArrowSize) // + 10 padding = 36pt circle
                         }
                         .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
                         .disabled(busy || !email.contains("@"))
@@ -142,7 +142,7 @@ private struct CreateSignInView: View {
                             .focused($passwordFocused)
                             .onSubmit(submitPassword)
                         Button(action: submitPassword) {
-                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16)
+                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: Design.Create.sendArrowSize, height: Design.Create.sendArrowSize)
                         }
                         .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
                         .disabled(busy || password.isEmpty || !email.contains("@"))
@@ -181,9 +181,9 @@ private struct CreateSignInView: View {
 
     private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         HStack { content() }
-            .padding(.leading, 20)
-            .padding(.trailing, 7)
-            .frame(height: 50)
+            .padding(.leading, Design.Create.pillLeading)
+            .padding(.trailing, Design.Create.pillTrailing)
+            .frame(height: Design.Create.pillHeight)
             .background(Color(.systemGray4))
             .clipShape(.capsule)
             .glassEffect(.regular, in: .capsule)
@@ -258,7 +258,7 @@ private struct CodeSheet: View {
 
     var body: some View {
         let shown = EmailCode.digits(in: code)
-        VStack(spacing: 16) {
+        VStack(spacing: Design.Space.xl) {
             Text("Enter Code").font(.largeTitle.bold())
             Text("Sent to \(email)").font(.subheadline).foregroundStyle(.secondary)
             ZStack {
@@ -272,14 +272,14 @@ private struct CodeSheet: View {
                         if digits != new { code = digits }
                         if EmailCode.submits(from: old, to: new) { send(digits) }
                     }
-                HStack(spacing: 8) {
+                HStack(spacing: Design.Space.m) {
                     ForEach(0..<EmailCode.boxes(for: shown), id: \.self) { i in
                         let chars = Array(shown)
                         Text(i < chars.count ? String(chars[i]) : "")
                             .font(.title2.monospacedDigit().weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12)
+                            .frame(maxWidth: .infinity, minHeight: Design.Create.codeBoxHeight)
+                            .glassEffect(.regular, in: .rect(cornerRadius: Design.Corner.card))
+                            .overlay(RoundedRectangle(cornerRadius: Design.Corner.card)
                                 .stroke(i == chars.count && focused ? ModSettings.accent : .clear, lineWidth: 2))
                     }
                 }
@@ -303,7 +303,7 @@ private struct CodeSheet: View {
             .buttonStyle(.glassPill)
             .disabled(busy)
         }
-        .padding(24)
+        .padding(Design.Space.xxxl)
         .onAppear { focused = true }
     }
 
@@ -316,7 +316,7 @@ private struct CodeSheet: View {
 private struct ScreenVignette: View {
     private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
     // Inset == blur: ~100% black exactly at the edge, clear ~24pt in, no solid band.
-    private let inset: CGFloat = 12
+    private let inset: CGFloat = Design.Create.vignetteInset
     private let blur: CGFloat = 12
 
     var body: some View {
@@ -340,8 +340,8 @@ private struct ScreenVignette: View {
 /// Rows of placeholder album squares drifting left and right (sign-in backdrop).
 private struct ArtMarquee: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let size: CGFloat = 96
-    private let gap: CGFloat = 10
+    private let size: CGFloat = Design.Create.artMarqueeSide
+    private let gap: CGFloat = Design.Space.ml
 
     var body: some View {
         TimelineView(.animation(paused: reduceMotion)) { timeline in
@@ -386,7 +386,7 @@ private struct PlaceholderArt: View {
 
     var body: some View {
         let n = Self.palette.count
-        RoundedRectangle(cornerRadius: 12)
+        RoundedRectangle(cornerRadius: Design.Corner.card)
             .fill(Self.palette[((seed * 7) % n + n) % n])
             .overlay(Image(icon: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
     }
@@ -406,14 +406,14 @@ private struct CreateDropsView: View {
     @State private var pickedPhoto: PhotosPickerItem?
 
     private let columns: [GridItem] = [
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+        GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
+        GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
     ]
 
     var body: some View {
         ScrollView {
             if let error {
-                Text(error).font(.footnote).foregroundStyle(.red).padding(.horizontal, 21.33)
+                Text(error).font(.footnote).foregroundStyle(.red).padding(.horizontal, Design.Create.dropsSide)
             }
             LazyVGrid(columns: columns, spacing: 0) {
                 newDropTile
@@ -422,8 +422,8 @@ private struct CreateDropsView: View {
                         .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 21.33)
-            .padding(.top, 18.33)
+            .padding(.horizontal, Design.Create.dropsSide)
+            .padding(.top, Design.Create.dropsTop)
         }
         .background(Color.black)
         .navigationTitle("Create")
@@ -485,21 +485,21 @@ private struct CreateDropsView: View {
     private var newDropTile: some View {
         Button { newTitle = ""; naming = true } label: {
             VStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: Design.Corner.card)
                     .fill(Palette.controlBackground)
-                    .frame(width: 169, height: 169)
+                    .frame(width: Design.Create.dropTileSize, height: Design.Create.dropTileSize)
                     .overlay(Image(icon: "plus")
-                        .font(.system(size: 34, weight: .semibold))
+                        .font(.system(size: Design.Create.newDropIconSize, weight: .semibold))
                         .foregroundStyle(Palette.pillIcon))
                 Text("New Drop")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    .padding(.top, 8)
-                Text(" ").font(.system(size: 13)).padding(.top, 2)
+                    .padding(.top, Design.Space.m)
+                Text(" ").font(.system(size: Design.TextSize.footnote)).padding(.top, Design.Space.xxs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 18)
+            .padding(.bottom, Design.Create.dropTileBottom)
         }
         .buttonStyle(.plain)
     }
@@ -508,18 +508,18 @@ private struct CreateDropsView: View {
         VStack(alignment: .leading, spacing: 0) {
             ArtworkView(url: nil, size: 169)
             Text(drop.title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .padding(.top, 8)
+                .padding(.top, Design.Space.m)
             Text(drop.trackCount == 0 ? "No songs" : "\(drop.trackCount) \(drop.trackCount == 1 ? "song" : "songs")")
-                .font(.system(size: 13))
+                .font(.system(size: Design.TextSize.footnote))
                 .foregroundStyle(Palette.gridSubtitle)
                 .lineLimit(1)
-                .padding(.top, 2)
+                .padding(.top, Design.Space.xxs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 18)
+        .padding(.bottom, Design.Create.dropTileBottom)
     }
 
     private func load() async {
@@ -584,12 +584,12 @@ private struct CreateDropView: View {
         )
         .safeAreaInset(edge: .top) {
             if uploading > 0 || error != nil {
-                HStack(spacing: 8) {
+                HStack(spacing: Design.Space.m) {
                     if uploading > 0 { ProgressView(); Text("Uploading \(uploading)…") }
                     if let error { Text(error).foregroundStyle(.red) }
                 }
                 .font(.footnote)
-                .padding(.vertical, 6)
+                .padding(.vertical, Design.Space.s)
                 .frame(maxWidth: .infinity)
                 .background(.bar)
             }

@@ -22,7 +22,7 @@ struct ListFadeMask: View {
                     ], startPoint: .top, endPoint: .bottom)
                 }
             }
-            .frame(height: 24)
+            .frame(height: Design.NowPlaying.listFadeTopHeight)
             Color.black
             Group {
                 if atBottom {
@@ -34,7 +34,7 @@ struct ListFadeMask: View {
                     ], startPoint: .top, endPoint: .bottom)
                 }
             }
-            .frame(height: 40)
+            .frame(height: Design.NowPlaying.listFadeBottomHeight)
         }
     }
 }
