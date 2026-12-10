@@ -80,6 +80,7 @@ struct NowPlayingView: View {
     @ObservedObject private var lyricsAvailability = LyricsService.availability
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var pendingAdd: PendingPlaylistAdd?
+    @State private var showFullHistory = false
     /// Captured at tap time so Track Info can never open empty.
     @State private var infoTrackItem: MediaItem?
     @State private var cleanTrack: MediaItem?
@@ -1419,7 +1420,8 @@ struct NowPlayingView: View {
                 onSeek: onScrub,
                 menuNavRows: { artistMenuRows(albumSymbol: "music.note.square") },
                 showsComments: SongComments.enabled,
-                onComments: { showPane(.comments) }
+                onComments: { showPane(.comments) },
+                onOpenFullHistory: { showFullHistory = true }
             )
             .frame(maxHeight: 844 - 104, alignment: .top)
             .mask(alignment: .top) { queueOverlayCut }
@@ -1578,6 +1580,11 @@ struct NowPlayingView: View {
         // back), so the WHOLE popover — content, chrome, everything — moves
         // together 1:1. No internal offset: moving only the SwiftUI content
         // inside the staying-put popover was the wrong/laggy feel.
+        .sheet(isPresented: $showFullHistory) {
+            NavigationStack { HistoryView() }
+                .tint(nil)
+                .preferredColorScheme(.dark)
+        }
         .sheet(item: $pendingAdd) { add in
             AddToPlaylistSheet(items: add.items)
         }
