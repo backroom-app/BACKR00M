@@ -87,11 +87,14 @@ Rules that used to live on views and are now plain types under `Backend/`
   launch hook.
 - Settings is the same `BackendSettingsView` sheet, presented separately by
   Home, Stats and Library from their toolbar ellipsis.
-- "Add to Playlist" is the same pattern on every screen:
-  `@State pendingAdd: PendingPlaylistAdd?` plus
-  `.sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }`. When a
-  menu action triggers it, set it one main-queue turn later (see the note on
-  `PendingPlaylistAdd` in `Views/PlaylistsView.swift`).
+- "Add to Playlist" opens only through `AddToPlaylist.present(items)`
+  (`Views/Library/PlaylistsView.swift`). It shows the half-height
+  `AddToPlaylistSheet` through `HostedSheet` (`Views/Shared/SheetHeights.swift`)
+  from the controller on top of everything, so it opens from menus, Search,
+  Now Playing and over another sheet. No screen keeps its own sheet for it: a
+  screen's own `.sheet` set from a menu action was cancelled by the menu
+  closing, and a screen already showing a sheet could not show a second one
+  (`scripts/tests/add-to-playlist-one-path.test.sh`).
 - Shared alert pairs are view modifiers (`albumDeleteAlerts` in
   `Views/AlbumActionMenu.swift`).
 - Tabs are `AppTab` in `ContentView.swift`. Apart from a tap, the tab is

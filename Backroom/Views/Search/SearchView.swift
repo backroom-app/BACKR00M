@@ -58,7 +58,6 @@ struct SearchView: View {
     @State private var playbackError: String?
     @State private var searchTask: Task<Void, Never>?
     @State private var zoomGrid = AlbumZoomGrid()
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var glassBottom: Double = 0
     @State private var resultsAtTop = true
     @State private var fieldShown = true
@@ -237,7 +236,6 @@ struct SearchView: View {
         // the type checker.
         .onChange(of: catalog.rows) { _, _ in reposeSnapshotRowsIfPosed() }
         #endif
-        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .tint(nil)
         .ignoresSafeArea(.keyboard)
         .onDisappear { TouchLog.log("search view disappear") }
@@ -255,20 +253,9 @@ struct SearchView: View {
 
     private func addToPlaylistButton(_ items: [MediaItem]) -> some View {
         Button {
-            presentAddToPlaylist(items)
+            AddToPlaylist.present(items)
         } label: {
             Label("Add to Playlist…", icon: "text.badge.plus")
-        }
-    }
-
-    /// Presenting a sheet from inside a `.contextMenu`/`Menu` action is
-    /// unreliable on iOS — the menu's own dismissal cancels the presentation
-    /// (the sheet never appears, or flashes and disappears). Deferring to the
-    /// next runloop lets the menu finish dismissing first, so the sheet
-    /// presents normally.
-    private func presentAddToPlaylist(_ items: [MediaItem]) {
-        DispatchQueue.main.async {
-            pendingAdd = PendingPlaylistAdd(items: items)
         }
     }
 
