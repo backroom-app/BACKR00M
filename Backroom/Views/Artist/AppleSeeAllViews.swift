@@ -19,7 +19,6 @@ struct TopSongsSeeAllView: View {
     let songs: [MediaItem]
     let albumIndex: ArtistAlbumIndex
 
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var openAlbum: OnlineAlbum?
 
     var body: some View {
@@ -31,7 +30,7 @@ struct TopSongsSeeAllView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
+                        Button { AddToPlaylist.present([song]) } label: {
                             Label("Add to Playlist…", icon: "text.badge.plus")
                         }
                         Button { ShareKit.song(song) } label: {
@@ -48,9 +47,6 @@ struct TopSongsSeeAllView: View {
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
-        }
         .navigationDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
     }
 
@@ -80,7 +76,7 @@ struct TopSongsSeeAllView: View {
                 hasAlbum: albumForSong(song) != nil,
                 onPlay: { play(song) },
                 onGoToAlbum: { if let album = albumForSong(song) { openAlbum = album } },
-                onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) }
+                onAddToPlaylist: { AddToPlaylist.present([song]) }
             )
             .frame(width: Design.Control.small, height: Design.Control.tap)
         }

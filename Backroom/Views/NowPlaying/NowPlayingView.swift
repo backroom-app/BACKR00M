@@ -79,7 +79,6 @@ struct NowPlayingView: View {
     /// Re-renders the bottom row when a lyrics lookup lands (see `prefetchLyrics`).
     @ObservedObject private var lyricsAvailability = LyricsService.availability
     @ObservedObject private var player = MusicBackend.shared.player
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var showFullHistory = false
     /// Captured at tap time so Track Info can never open empty.
     @State private var infoTrackItem: MediaItem?
@@ -679,7 +678,7 @@ struct NowPlayingView: View {
                             if let currentTrack { favorites.toggle(currentTrack) }
                         },
                         onAddToPlaylist: {
-                            if let track = currentTrack { pendingAdd = PendingPlaylistAdd(items: [track]) }
+                            if let track = currentTrack { AddToPlaylist.present([track]) }
                         },
                         onTrackInfo: {
                             if let track = currentTrack { infoTrackItem = track }
@@ -1584,9 +1583,6 @@ struct NowPlayingView: View {
             NavigationStack { HistoryView() }
                 .tint(nil)
                 .preferredColorScheme(.dark)
-        }
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
         }
         .sheet(item: $cleanTrack) { track in
             CleanSongSheet(track: track)

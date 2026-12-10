@@ -21,7 +21,6 @@ struct OnlinePlaylistView: View {
     @State private var page: ApplePlaylist?
     @State private var isLoading = true
     @State private var failure: String?
-    @State private var pendingAdd: PendingPlaylistAdd?
 
     var body: some View {
         Group {
@@ -69,12 +68,12 @@ struct OnlinePlaylistView: View {
                             },
                             AlbumMenuAction(title: "Add to Playlist…",
                                             systemImage: "text.badge.plus") {
-                                pendingAdd = PendingPlaylistAdd(items: tracks)
+                                AddToPlaylist.present(tracks)
                             }
                         ],
                         onAddSongToPlaylist: { song in
                             guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                            pendingAdd = PendingPlaylistAdd(items: [track])
+                            AddToPlaylist.present([track])
                         },
                         onDownloadSong: { song in
                             guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
@@ -94,9 +93,6 @@ struct OnlinePlaylistView: View {
         .hidesToolbarBackground()
         .task { await load() }
         .onChange(of: tracks) { LibraryState.shared.apply(.remember(tracks)) }
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
-        }
     }
 
     private func load() async {
