@@ -114,7 +114,7 @@ final class ModSettings: ObservableObject {
 
     nonisolated static var accent: Color {
         guard let hex = FileDefaults.shared.string(forKey: Key.accentColor),
-              let value = UInt(hex, radix: 16) else { return Color(hex: 0x0A84FF) }
+              let value = UInt(hex, radix: 16) else { return Color(hex: 0x285FF4) }
         return Color(hex: value)
     }
 
