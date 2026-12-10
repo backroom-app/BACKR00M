@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LibraryChangesView: View {
     private let history = HistoryStore.shared
+    @State private var deletedCovers: [UUID: [MediaItem]] = [:]
 
     private var groups: [(day: Date, changes: [LibraryOperation])] {
         let calendar = Calendar.current
@@ -63,12 +64,24 @@ struct LibraryChangesView: View {
                                        description: Text("Changes to your playlists show up here so you can undo them later."))
             }
         }
+        .task(id: history.revision) { await loadDeletedCovers() }
     }
+
+    private func loadDeletedCovers() async {
+        for tombstone in history.ledger.deletedPlaylists where deletedCovers[tombstone.playlistID] == nil {
+            guard let last = history.ledger.revisions(of: tombstone.playlistID).first(where: { !$0.isDeleted }),
+                  case .state(let state) = await history.rebuild(last.id) else { continue }
+            let found = await history.items(Array(state.items.prefix(Self.coverSongs)))
+            deletedCovers[tombstone.playlistID] = state.items.prefix(Self.coverSongs).compactMap { found[$0] }
+        }
+    }
+
+    private static let coverSongs = 12
 
     private func deletedCard(_ tombstone: RevisionHeader) -> some View {
         let name = history.ledger.revisions(of: tombstone.playlistID).first { !$0.isDeleted }?.name ?? "Playlist"
         return VStack(alignment: .leading, spacing: 4) {
-            ChangeCover(items: [], icon: "trash", size: 104)
+            ChangeCover(items: deletedCovers[tombstone.playlistID] ?? [], icon: nil, size: 104)
             Text(name)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
@@ -338,7 +351,7 @@ struct LibraryChangeDetailView: View {
 struct ChangeCover: View {
     static let badgeOverhang: CGFloat = 5
     let items: [MediaItem]
-    let icon: String
+    let icon: String?
     let size: CGFloat
 
     var body: some View {
@@ -358,13 +371,16 @@ struct ChangeCover: View {
             }
             .frame(width: size, height: size)
             .clipShape(RoundedRectangle(cornerRadius: size * 0.12))
-            .frame(width: size + Self.badgeOverhang, height: size + Self.badgeOverhang, alignment: .topLeading)
-            Image(icon: icon)
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 22, height: 22)
-                .background(Circle().fill(Color(uiColor: .systemGray3)))
-                .overlay(Circle().stroke(Color.black, lineWidth: 2))
+            .frame(width: size + (icon == nil ? 0 : Self.badgeOverhang),
+                   height: size + (icon == nil ? 0 : Self.badgeOverhang), alignment: .topLeading)
+            if let icon {
+                Image(icon: icon)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(Color(uiColor: .systemGray3)))
+                    .overlay(Circle().stroke(Color.black, lineWidth: 2))
+            }
         }
         .accessibilityHidden(true)
     }
