@@ -42,6 +42,15 @@ enum BottomStack {
         }
     }
 
+    struct Layer: Equatable {
+        var hidden: Bool
+        var alpha: CGFloat
+    }
+
+    static func shows(_ layers: [Layer]) -> Bool {
+        !layers.isEmpty && !layers.contains(where: \.hidden) && layers.reduce(1) { $0 * $1.alpha } > 0.01
+    }
+
     static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {
         guard shown(bar), shown(tabBar) else { return nil }
         let gap = tabBar.minY - bar.maxY
