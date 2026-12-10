@@ -216,7 +216,7 @@ struct LibraryChangeDetailView: View {
                         Button {
                             undo()
                         } label: {
-                            Label(operation.kind == .undo ? "Redo" : "Undo", icon: "arrow.uturn.backward")
+                            Text(operation.kind == .undo ? "Redo" : "Undo")
                         }
                         .buttonStyle(.universal)
                         .disabled(working || unreadable)
