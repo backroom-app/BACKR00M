@@ -5,7 +5,7 @@ import Foundation
 enum DatabaseStore {
     static let folder: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
-    static let appFolderNames = ["Archive", "Favorites", "Artwork", "Lyrics"]
+    static let appFolderNames = ["Archive", "Favorites", "Artwork", "Lyrics", "History"]
 
     static var favoritesFolder: URL {
         folder.appendingPathComponent("Favorites", isDirectory: true)
