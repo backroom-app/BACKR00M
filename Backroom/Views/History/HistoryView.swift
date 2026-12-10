@@ -151,6 +151,8 @@ struct HistorySessionsView: View {
     @State private var artworks: [String: MediaItem] = [:]
     @State private var month = Calendar.current.startOfDay(for: Date())
     @State private var day: Date?
+    @State private var visibleDays: Set<Date> = []
+    @State private var jumpTo: Date?
     @State private var graphWindow = PlayHistoryStore.StatsWindow.months1
     @State private var graphDays: [StatsDay] = []
     @State private var graphPick: StatsDay?
@@ -181,20 +183,37 @@ struct HistorySessionsView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                filters
+        ScrollViewReader { proxy in
+            List {
+                if mode != .calendar {
+                    Section {
+                        filters
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+                switch mode {
+                case .list: listMode
+                case .calendar: calendarMode
+                case .graph: graphMode
+                }
             }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            switch mode {
-            case .list: listMode
-            case .calendar: calendarMode
-            case .graph: graphMode
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if mode == .calendar { calendarHeader }
+            }
+            .onChange(of: jumpTo) { _, target in
+                guard let target else { return }
+                withAnimation { proxy.scrollTo(target, anchor: .top) }
+                jumpTo = nil
+            }
+            .onChange(of: visibleDays) { _, days in
+                guard mode == .calendar, let top = days.max() else { return }
+                day = top
+                month = top
             }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
         .overlay { emptyState }
         .task(id: history.revision) { await loadArtwork() }
         .task(id: plays.statsRevision) {
@@ -272,24 +291,35 @@ struct HistorySessionsView: View {
         }
     }
 
-    @ViewBuilder private var calendarMode: some View {
-        Section {
+    private var calendarHeader: some View {
+        VStack(spacing: 8) {
+            filters
             HistoryMonthView(month: $month, active: SessionCalendar.activeDays(artist == nil ? everything : shown),
-                             selected: $day)
+                             selected: Binding(get: { day }, set: { pick($0) }))
         }
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-        if let day {
-            let next = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day
-            let picked = shown.filter { $0.startedAt >= day && $0.startedAt < next }
-            Section(HistoryText.day(day)) {
-                if picked.isEmpty {
-                    Text("No sessions on this day.").foregroundStyle(.secondary)
-                } else {
-                    ForEach(picked.sorted { $0.startedAt < $1.startedAt }) { row($0) }
-                }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .background(Color.black)
+    }
+
+    @ViewBuilder private var calendarMode: some View {
+        ForEach(SessionCalendar.byDay(shown), id: \.day) { group in
+            Section {
+                ForEach(group.sessions) { row($0) }
+            } header: {
+                Text(HistoryText.day(group.day))
+                    .onAppear { visibleDays.insert(group.day) }
+                    .onDisappear { visibleDays.remove(group.day) }
             }
+            .id(group.day)
         }
+    }
+
+    private func pick(_ picked: Date?) {
+        day = picked
+        guard let picked else { return }
+        let days = SessionCalendar.byDay(shown).map(\.day)
+        jumpTo = days.first { $0 <= picked } ?? days.last
     }
 
     @ViewBuilder private var graphMode: some View {
@@ -351,7 +381,7 @@ struct HistorySessionsView: View {
         } else if everything.isEmpty {
             ContentUnavailableView("No Sessions Yet", icon: "clock.arrow.circlepath",
                                    description: Text("Listen for a little while and your sessions show up here, ready to pick back up."))
-        } else if artist != nil, shown.isEmpty, mode == .list {
+        } else if artist != nil, shown.isEmpty, mode != .graph {
             ContentUnavailableView("No Sessions with \(artist ?? "")", icon: "music.mic",
                                    description: Text("Saved sessions where you listened to this artist show up here."))
         }
@@ -472,7 +502,7 @@ struct HistoryMonthView: View {
         let listened = active.contains(day)
         let isSelected = selected == day
         return Button {
-            selected = isSelected ? nil : day
+            selected = day
         } label: {
             VStack(spacing: 2) {
                 Text("\(calendar.component(.day, from: date))")
