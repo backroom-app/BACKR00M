@@ -230,7 +230,6 @@ struct LibraryView: View {
     private let library = MediaLibrary.shared
     @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
-    @State private var pendingAdd: PendingPlaylistAdd?
     @ObservedObject private var pinEdit = PinEditMode.shared
     private let store = PlaylistStore.shared
     @State private var creatingPlaylist = false
@@ -315,9 +314,6 @@ struct LibraryView: View {
                 Button("Cancel", role: .cancel) { draftPlaylistName = "" }
             }
             .albumDeleteAlerts($albumPendingDeletion)
-            .sheet(item: $pendingAdd) { add in
-                AddToPlaylistSheet(items: add.items)
-            }
             .task { if !library.hasScannedOnce { await library.refresh() } }
         }
         .tint(nil)
@@ -348,7 +344,7 @@ struct LibraryView: View {
                 } else {
                     LibraryImportErrorText()
                         .padding(.horizontal, TileGrid.inset)
-                    LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: presentAddToPlaylist,
+                    LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: { AddToPlaylist.present($0) },
                                 onDelete: { albumPendingDeletion = $0 })
                 }
             }
@@ -430,17 +426,5 @@ struct LibraryView: View {
         .frame(maxWidth: .infinity)
         .padding(.top, Design.Library.emptyStateTop)
         .padding(.horizontal, Design.Page.messageSide)
-    }
-
-    // MARK: - Album cell context menu (long-press)
-
-    /// Presenting a sheet from inside a `.contextMenu` action is unreliable
-    /// on iOS — the menu's own dismissal cancels same-tick presentation.
-    /// Deferring to the next runloop lets the menu finish dismissing first
-    /// (same workaround as SearchView.presentAddToPlaylist).
-    private func presentAddToPlaylist(_ items: [MediaItem]) {
-        DispatchQueue.main.async {
-            pendingAdd = PendingPlaylistAdd(items: items)
-        }
     }
 }

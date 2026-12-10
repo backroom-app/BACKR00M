@@ -42,6 +42,32 @@ enum FittedSheet {
     }
 }
 
+@MainActor
+enum HostedSheet {
+    static func present<Content: View>(_ content: Content) {
+        guard let top = TopController.shown else { return }
+        let host = UIHostingController(rootView: AnyView(EmptyView()))
+        host.rootView = AnyView(HostedSheetRoot(content: content) { [weak top, weak host] in
+            guard let top, let host, top.presentedViewController === host else { return }
+            top.dismiss(animated: false)
+        })
+        host.view.backgroundColor = .clear
+        host.modalPresentationStyle = .overFullScreen
+        top.present(host, animated: false)
+    }
+}
+
+private struct HostedSheetRoot<Content: View>: View {
+    let content: Content
+    let close: () -> Void
+    @State private var presented = true
+
+    var body: some View {
+        Color.clear
+            .sheet(isPresented: $presented, onDismiss: close) { content }
+    }
+}
+
 final class FittedSheetHost: UIHostingController<AnyView> {
     static let fitted = UISheetPresentationController.Detent.Identifier("fitted")
 

@@ -240,7 +240,6 @@ struct LocalArtistCatalogView: View {
     @ObservedObject private var favorites = FavoritesStore.shared
     @ObservedObject private var customStore = ArtistCustomGroups.shared
     @State private var filter = ""
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var selected: ArtistPage = .all
     @State private var linkedArtist: OnlineArtist?
     @State private var openArtistPage: OnlineArtist?
@@ -433,9 +432,6 @@ struct LocalArtistCatalogView: View {
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artistName)")
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
-        }
         .sheet(isPresented: $showNewGroup) {
             NewArtistGroupSheet(choices: albumChoices) { name, ids in
                 let id = customStore.add(name: name, albumIDs: ids, for: artistName)
@@ -523,7 +519,7 @@ struct LocalArtistCatalogView: View {
                     Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")
                 }
                 Button {
-                    pendingAdd = PendingPlaylistAdd(items: [track])
+                    AddToPlaylist.present([track])
                 } label: {
                     Label("Add to Playlist…", icon: "text.badge.plus")
                 }

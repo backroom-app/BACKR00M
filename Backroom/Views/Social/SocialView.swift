@@ -164,7 +164,9 @@ struct SocialNotesRow: View {
                     .contextMenu {
                         Button("Add to Favorites", icon: FavoriteSymbol.action(false)) { onSoon(SocialSoon(title: "Add to Favorites")) }
                         Button("Go to Artist", icon: "music.microphone") { onSoon(SocialSoon(title: note.song.artist)) }
-                        Button("Add to Playlist", icon: "text.badge.plus") { onSoon(SocialSoon(title: "Add to Playlist")) }
+                        Button("Add to Playlist", icon: "text.badge.plus") {
+                            Task { if let item = await SocialPlay.item(for: note.song) { AddToPlaylist.present([item]) } }
+                        }
                         ShareLink(item: ShareText.card(note.song.title, note.song.artist)) {
                             Label("Share Song", icon: "square.and.arrow.up")
                         }

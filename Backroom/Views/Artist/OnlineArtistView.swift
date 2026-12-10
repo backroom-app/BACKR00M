@@ -26,7 +26,6 @@ struct OnlineArtistView: View {
     @State private var showFullBio = false
     @State private var isLoading = true
     @State private var failure: String?
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var openAlbum: OnlineAlbum?
     /// The artist's own text logo, resolved from the page's `artistLogo`
     /// asset (big names only; nil = render the plain name — the same
@@ -160,7 +159,6 @@ struct OnlineArtistView: View {
         .navigationDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
         .task { await load() }
         .task(id: logoFile) { await loadLogoImage() }
-        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .hidesToolbarBackground()
     }
 
@@ -328,7 +326,7 @@ struct OnlineArtistView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
+                        Button { AddToPlaylist.present([song]) } label: {
                             Label("Add to Playlist…", icon: "text.badge.plus")
                         }
                         Button { ShareKit.song(song) } label: {
@@ -359,7 +357,7 @@ struct OnlineArtistView: View {
                 hasAlbum: albumForSong(song) != nil,
                 onPlay: { play(song) },
                 onGoToAlbum: { if let album = albumForSong(song) { openAlbum = album } },
-                onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) }
+                onAddToPlaylist: { AddToPlaylist.present([song]) }
             )
             .frame(width: Design.Control.small, height: Design.Control.tap)
         }
