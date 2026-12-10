@@ -22,8 +22,8 @@ struct QueueTabView: View {
                     librarySection
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
-                .padding(.bottom, 60)
+                .padding(.top, Design.Space.m)
+                .padding(.bottom, Design.Page.barRoom)
             }
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("Queue")
@@ -52,9 +52,9 @@ struct QueueTabView: View {
 
     @ViewBuilder
     private var storageSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Design.QueueTab.queueSectionGap) {
             StatsSectionTitle("Storage")
-            HStack(spacing: 28) {
+            HStack(spacing: Design.QueueTab.queueStorageStatGap) {
                 StatNumber(value: storage.map { $0.total.formatted(Self.bytes) } ?? "—", label: "App size")
                 if let free = storage?.free {
                     StatNumber(value: free.formatted(Self.bytes), label: "Free on iPhone")
@@ -70,7 +70,7 @@ struct QueueTabView: View {
                                     .monospacedDigit()
                             }
                             StatsShareBar(share: row.share)
-                                .padding(.leading, StatsLook.gutter + 40)
+                                .padding(.leading, StatsLook.gutter + Design.QueueTab.queueTabViewLeadingPadding)
                                 .padding(.trailing, StatsLook.gutter)
                                 .padding(.bottom, StatsLook.rowPadding)
                         }
@@ -139,7 +139,7 @@ struct QueueTabView: View {
             }
             ForEach(activity.running) { row in
                 StatsRow(title: row.title, detail: row.detail) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Design.Space.xs) {
                         if row.count > 1 { Text("×\(row.count)") }
                         Text(row.time, style: .timer)
                     }
@@ -155,7 +155,7 @@ struct QueueTabView: View {
             section("Recent") {
                 ForEach(activity.recent) { row in
                     StatsRow(title: row.title, detail: row.detail) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Design.Space.xs) {
                             if row.count > 1 { Text("×\(row.count)") }
                             Text(row.time, format: .dateTime.hour().minute().second())
                         }
@@ -178,9 +178,9 @@ struct QueueTabView: View {
     }
 
     private var librarySection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Design.QueueTab.queueSectionGap) {
             StatsSectionTitle("Library")
-            HStack(spacing: 12) {
+            HStack(spacing: Design.Space.l) {
                 libraryStat(state.albumIDs.count, "Albums")
                 libraryStat(state.songs.count, "Songs")
                 libraryStat(state.favorites.count, "Favorites")
@@ -212,7 +212,7 @@ struct QueueTabView: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Design.Space.xs) {
             StatsSectionTitle(title)
             VStack(spacing: 0) { content() }
         }

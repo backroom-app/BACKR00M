@@ -23,7 +23,7 @@ struct MarqueeText: View {
     var edgeFade: CGFloat = 18
     var resetTrigger: Bool = false // bump to restart the rest delay (popup open)
 
-    private static let gap: CGFloat = 40 // space between end and wrapped start
+    private static let gap: CGFloat = Design.NowPlaying.marqueeGap // space between end and wrapped start
 
     @State private var offset: CGFloat = 0
     @State private var textWidth: CGFloat = 0

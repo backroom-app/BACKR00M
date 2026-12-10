@@ -36,7 +36,7 @@ struct ArtworkManagerView: View {
                                 }
                             } label: {
                                 HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
+                                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                         Text(album.title)
                                             .foregroundStyle(.white)
                                             .lineLimit(1)
@@ -58,7 +58,7 @@ struct ArtworkManagerView: View {
                                     album: album,
                                     onChanged: { reloadArtworkOptions() }
                                 )
-                                .padding(.top, 10)
+                                .padding(.top, Design.Space.ml)
                             }
                         }
                     }
@@ -129,9 +129,9 @@ private struct AlbumArtworkEditor: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Design.Space.ml) {
             if album.discs.count > 1 {
-                ArtworkView(url: viewDiscCoverURL, size: 120, cornerRadius: 9)
+                ArtworkView(url: viewDiscCoverURL, size: 120, cornerRadius: Design.Settings.artworkDiscCorner)
                 Picker("Show in album view", selection: Binding(
                     get: { shownDisc },
                     set: { disc in
@@ -147,7 +147,7 @@ private struct AlbumArtworkEditor: View {
             }
 
             ForEach(album.discs.filter { $0.options.count > 1 }, id: \.disc) { disc in
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Design.Space.s) {
                     Text("Disc \(disc.disc)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -167,25 +167,25 @@ private struct AlbumArtworkEditor: View {
 
     @ViewBuilder
     private func coverChoices(for disc: ArtworkStore.DiscArtworkOptions) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: Design.Space.l)], spacing: Design.Space.l) {
             ForEach(disc.options) { option in
                 let selected = option.contentID == disc.currentContentID
                 Button {
                     apply(contentID: option.contentID, disc: disc.disc)
                 } label: {
-                    VStack(spacing: 6) {
+                    VStack(spacing: Design.Space.s) {
                         ZStack(alignment: .topTrailing) {
                             ArtworkView(url: option.fileURL, size: 100)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                            RoundedRectangle(cornerRadius: 8)
+                                .clipShape(RoundedRectangle(cornerRadius: Design.Corner.medium))
+                            RoundedRectangle(cornerRadius: Design.Corner.medium)
                                 .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
-                                .frame(width: 100, height: 100)
+                                .frame(width: Design.Settings.artworkTileSize, height: Design.Settings.artworkTileSize)
                             if selected {
                                 Image(icon: "checkmark.circle.fill")
-                                    .font(.system(size: 20))
+                                    .font(.system(size: Design.Settings.artworkCheckSize))
                                     .foregroundStyle(ModSettings.shared.accentColor)
                                     .background(Circle().fill(.black.opacity(0.65)))
-                                    .padding(4)
+                                    .padding(Design.Space.xs)
                             }
                         }
                         Text("\(option.rows) \(option.rows == 1 ? "song" : "songs")")

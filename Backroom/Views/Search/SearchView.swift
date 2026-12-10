@@ -76,7 +76,7 @@ struct SearchView: View {
     @State private var contentTop: Double = 0
     @State private var scopeDrag = PageSwipeDrag()
     private let fieldHeight = Double(GlassField.barHeight)
-    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * 2, bottom: 0, trailing: GlassField.inset * 2)
+    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * Design.Search.searchScopeInset, bottom: 0, trailing: GlassField.inset * Design.Search.searchScopeInset)
     @State private var keyboardTop: Double = .infinity
     @State private var lyricIndex: LyricIndex?
     @State private var lyricBuild = 0
@@ -92,7 +92,7 @@ struct SearchView: View {
     private var scopeSwitcher: some View {
         GlassSwitcher(options: SearchScope.allCases, selection: pickedScope, title: \.title, onSelect: switchScope(to:))
             .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: { swipeScope(-$0) }, onEnded: { endScopeSwipe(-$0) })
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Design.Page.side)
     }
 
     var body: some View {
@@ -109,7 +109,7 @@ struct SearchView: View {
                 }
                 .overlay(alignment: .top) {
             searchGlass
-                .padding(.horizontal, 12)
+                .padding(.horizontal, Design.Search.searchBarSide)
                 .onGeometryChange(for: Int.self) { Int($0.frame(in: .global).minY) } action: { top in
                     guard pulling != .edge, !dissolving else { return }
                     TouchLog.log("search glass top \(top) content top \(Int(contentTop)) focused \(searchFocused) keyboard top \(Int(min(keyboardTop, 9999)))")
@@ -346,7 +346,7 @@ struct SearchView: View {
     private var genreSection: some View {
         if !genreCards.isEmpty {
             Section {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 3), spacing: 7) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Design.Search.genreGridGap), count: 3), spacing: Design.Search.genreGridGap) {
                     ForEach(Array(genreCards.enumerated()), id: \.element.name) { index, card in
                         let colors = Palette.genreCards[index % Palette.genreCards.count]
                         Button {
@@ -356,23 +356,23 @@ struct SearchView: View {
                                 rememberSearch(card.name)
                             }
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                 Text(card.name)
-                                    .font(.system(size: 13, weight: .bold))
+                                    .font(.system(size: Design.TextSize.footnote, weight: .bold))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                                 Text(card.count == 1 ? "1 song" : "\(card.count) songs")
-                                    .font(.system(size: 10, weight: .semibold))
+                                    .font(.system(size: Design.Search.genreCountSize, weight: .semibold))
                                     .opacity(0.75)
                             }
                             .foregroundStyle(.white)
-                            .padding(8)
-                            .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
+                            .padding(Design.Space.m)
+                            .frame(maxWidth: .infinity, minHeight: Design.Search.genreCardHeight, alignment: .topLeading)
                             .background(
                                 LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 12)
+                                in: RoundedRectangle(cornerRadius: Design.Corner.card)
                             )
-                            .contentShape(RoundedRectangle(cornerRadius: 12))
+                            .contentShape(RoundedRectangle(cornerRadius: Design.Corner.card))
                         }
                         .buttonStyle(.plain)
                     }
@@ -423,7 +423,7 @@ struct SearchView: View {
                         rememberSearch(term)
                     }
                 } label: {
-                    HStack(spacing: 9) {
+                    HStack(spacing: Design.Search.rowIconGap) {
                         Image(icon: "clock.arrow.circlepath")
                             .font(.body)
                             .foregroundStyle(.secondary)
@@ -884,7 +884,7 @@ struct SearchView: View {
         Text(title)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.secondaryText)
-            .padding(.top, 8)
+            .padding(.top, Design.Space.m)
     }
 
     private var resultRowCount: Int {
@@ -915,9 +915,9 @@ struct SearchView: View {
         Section {
             ForEach(lyricHits) { hit in
                 Button { press { playLocal(hit.track) } } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Design.Space.l) {
                         ArtworkView(url: hit.track.artworkURL, size: 56)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Design.Space.xxs) {
                             Text(kindSubtitle(hit.track.title, artist: hit.track.artistName))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
@@ -927,7 +927,7 @@ struct SearchView: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(.vertical, 10)
+                    .padding(.vertical, Design.Space.ml)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -1043,24 +1043,24 @@ struct SearchView: View {
                 rememberSearch(term)
             }
         } label: {
-            HStack(spacing: 9) {
+            HStack(spacing: Design.Search.rowIconGap) {
                 Image(icon: "magnifyingglass")
-                    .font(.system(size: 17, weight: .regular))
+                    .font(.system(size: Design.Search.searchIconSize, weight: .regular))
                     .foregroundStyle(.secondary)
-                    .frame(width: 16.3)
+                    .frame(width: Design.Search.searchIconWidth)
                     // Net +6 px right of its original spot: 11 px left as asked,
                     // 12 px right, then 5 px right more.
                     .offset(x: 6.0 / 3)
                 highlighted(term)
                     // 17 pt: the trace's "music videos" runs 97 pt wide from
                     // x=45.7; 19 pt drew it 109 pt.
-                    .font(.system(size: 17))
+                    .font(.system(size: Design.TextSize.body))
                     .lineLimit(1)
                     // 3 px left, independent of the icon's 11.
                     .offset(x: -3.0 / 3)
                 Spacer(minLength: 0)
             }
-            .frame(height: 52)
+            .frame(height: Design.Search.suggestionRowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1102,7 +1102,7 @@ struct SearchView: View {
             },
             shareItems: { [ShareText.card(album.title, album.artistName)] }
         )
-        .frame(width: 32, height: 44)
+        .frame(width: Design.Control.small, height: Design.Control.tap)
     }
 
     /// One row of the unified list.
@@ -1115,9 +1115,9 @@ struct SearchView: View {
             // never opens reliably — the parent swallows the tap — so the
             // dots sit beside the play button. Same 56 art, 15.0/12.6 type
             // and 76 pt pitch as featureRow via the shared featureTexts.
-            HStack(spacing: 12) {
+            HStack(spacing: Design.Space.l) {
                 Button { press { playCatalog(song, queue: playableSongs) } } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Design.Space.l) {
                         ArtworkView(url: song.artworkURL, size: 56)
                         featureTexts(title: song.title,
                                      subtitle: kindSubtitle("Song", artist: song.artistName),
@@ -1142,9 +1142,9 @@ struct SearchView: View {
                     shareItems: { ShareKit.items(for: song) },
                     shareSong: song
                 )
-                .frame(width: 32, height: 44)
+                .frame(width: Design.Control.small, height: Design.Control.tap)
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, Design.Space.ml)
             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             .contentShape(Rectangle())
 
@@ -1157,7 +1157,7 @@ struct SearchView: View {
             // still lands on a whole pixel.
             // Sibling tap zones, never nested (see .song above): the dots sit
             // beside the open-album button, matching song rows.
-            HStack(spacing: 12) {
+            HStack(spacing: Design.Space.l) {
                 Button { press { openOnline(album, zoomID: "album:\(album.id)") } } label: {
                     featureRow(artworkURL: album.artworkURL,
                                title: album.title,
@@ -1175,7 +1175,7 @@ struct SearchView: View {
             // Albums lead somewhere, so they get the chevron whichever surface
             // found them — the store's ranked list or the album search.
             // Same sibling dots menu as plain album rows.
-            HStack(spacing: 12) {
+            HStack(spacing: Design.Space.l) {
                 Button { press { openOnline(catalog.album(for: item), zoomID: "ranked:\(item.id)") } } label: {
                     featureRow(artworkURL: item.artworkURL,
                                title: item.title,
@@ -1238,7 +1238,7 @@ struct SearchView: View {
     private var dotsGlyph: some View {
         Image(icon: "ellipsis")
             .foregroundStyle(.white)
-            .frame(width: 32, height: 44)
+            .frame(width: Design.Control.small, height: Design.Control.tap)
             .contentShape(Rectangle())
     }
 
@@ -1455,7 +1455,7 @@ struct SearchView: View {
 
     private func chevron() -> some View {
         Image(icon: "chevron.right")
-            .font(.system(size: 14, weight: .medium))
+            .font(.system(size: Design.Search.chevronSize, weight: .medium))
             .foregroundStyle(Color(white: 0.50))
             .scaleEffect(y: 39.0 / 37.0)
             .offset(x: 2.0 / 3, y: 0)
@@ -1466,12 +1466,12 @@ struct SearchView: View {
     /// (15.5 → 15.2 → 15.0: trace "MUSIC" 135 px wide, 32 px cap; 13 → 12.6:
     /// 13 × 362/373 = 12.62 against the trace's "Album · Playboi Carti".)
     private func featureTexts(title: String, subtitle: String, isExplicit: Bool = false, songID: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 7) {
-                Text(title).font(.system(size: 15.0)).foregroundStyle(.white).lineLimit(1)
+        VStack(alignment: .leading, spacing: Design.Space.xxs) {
+            HStack(spacing: Design.Search.featureTitleGap) {
+                Text(title).font(.system(size: Design.TextSize.subheadline)).foregroundStyle(.white).lineLimit(1)
                 if isExplicit { ExplicitBadge.list(songID) }
             }
-            Text(subtitle).font(.system(size: 12.6)).foregroundStyle(.secondary).lineLimit(1)
+            Text(subtitle).font(.system(size: Design.Search.featureSubtitleSize)).foregroundStyle(.secondary).lineLimit(1)
         }
     }
 
@@ -1488,7 +1488,7 @@ struct SearchView: View {
                                             isArtist: Bool = false,
                                             zoomID: String? = nil,
                                             @ViewBuilder trailing: () -> Trailing) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             if isArtist {
                 ArtistPhotoView(name: title, size: 56, known: artworkURL)
             } else {
@@ -1504,7 +1504,7 @@ struct SearchView: View {
         // the rows sat edge to edge on the rows' own 56 pt.
         // The trace's row dividers span the full width from the 20 pt inset,
         // not the text-inset default a plain list uses.
-        .padding(.vertical, 10)
+        .padding(.vertical, Design.Space.ml)
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .contentShape(Rectangle())
     }

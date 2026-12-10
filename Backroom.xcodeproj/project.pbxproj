@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A04AA194CDAB57E7307EA383 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F280B632F56D87A83460D37 /* Design.swift */; };
 		B46AB68195E2A1317D47BAEC /* VersionComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */; };
 		F5BB67F8F8A182403AB90FB4 /* HistoryChunks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */; };
 		1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */; };
@@ -545,6 +546,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8F280B632F56D87A83460D37 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionComparison.swift; sourceTree = "<group>"; };
 		F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryChunks.swift; sourceTree = "<group>"; };
 		B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistHistoryView.swift; sourceTree = "<group>"; };
@@ -1863,6 +1865,7 @@
 		D5D86FFBF74401E912BE4E7B /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				8F280B632F56D87A83460D37 /* Design.swift */,
 				833882C565A01A4ABC9EC43F /* AnimatedCover.swift */,
 				EFF0E03090F48E5E3BC216C6 /* ArrowPopover.swift */,
 				3101BA5DC49CB128BA623D39 /* ArtworkView.swift */,
@@ -2169,6 +2172,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A04AA194CDAB57E7307EA383 /* Design.swift in Sources */,
 				B46AB68195E2A1317D47BAEC /* VersionComparison.swift in Sources */,
 				F5BB67F8F8A182403AB90FB4 /* HistoryChunks.swift in Sources */,
 				1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */,

@@ -8,8 +8,8 @@ import SwiftUI
 struct PlayCirclePressStyle: ButtonStyle {
     /// SVG: circle 172px/3 = 57.33pt pressed; 71.5pt rest keeps the
     /// 57.33 : (25.67x28.33) ratio consistent with the unpressed glyph frame.
-    static let pressedCircle: CGFloat = 57.33
-    static let restCircle: CGFloat = 71.5
+    static let pressedCircle: CGFloat = Design.NowPlaying.playPressedCircle
+    static let restCircle: CGFloat = Design.NowPlaying.playRestCircle
     /// SVG pressed glyph 77x85px vs our 95.1x107.1px frame -> ~0.80.
     static let pressedGlyphScale: CGFloat = 0.80
     /// #D9D9D9 @ 0.1 in the trace ~= white 10%.

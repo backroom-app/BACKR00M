@@ -167,9 +167,9 @@ struct SocialFavoriteFourPage: View {
             Section {
                 ForEach(SocialSample.pickable) { song in
                     Button { toggle(song) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: Design.Space.l) {
                             SocialCover(song: song, side: 44)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                 Text(song.title).foregroundStyle(.white)
                                 Text(song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
                             }

@@ -243,12 +243,12 @@ struct BackendSettingsView: View {
     }
 
     private func settingsTile(_ title: String, icon: String, detail: String = "") -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             Image(icon: icon)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white)
-                .frame(width: 29, height: 29)
-                .background(ModSettings.accent, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .frame(width: Design.Settings.settingsIconTile, height: Design.Settings.settingsIconTile)
+                .background(ModSettings.accent, in: RoundedRectangle(cornerRadius: Design.Settings.settingsIconCorner, style: .continuous))
             Text(title).foregroundStyle(.white)
             Spacer()
             if !detail.isEmpty {
@@ -386,9 +386,9 @@ private struct SettingsAccountCard: View {
 
     var body: some View {
         Button { shown = true } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: Design.Settings.accountGap) {
                 avatar
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Design.Space.xxs) {
                     Text(title)
                         .font(.title3)
                         .foregroundStyle(.white)
@@ -409,7 +409,7 @@ private struct SettingsAccountCard: View {
                 Spacer(minLength: 0)
                 RowChevron()
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, Design.Space.s)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -441,7 +441,7 @@ private struct SettingsAccountCard: View {
     private var initialCircle: some View {
         Circle()
             .fill(.quaternary)
-            .frame(width: 60, height: 60)
+            .frame(width: Design.Settings.accountAvatarSize, height: Design.Settings.accountAvatarSize)
             .overlay {
                 if let initial {
                     Text(initial)
@@ -449,7 +449,7 @@ private struct SettingsAccountCard: View {
                         .foregroundStyle(.white)
                 } else {
                     Image(icon: "person.fill")
-                        .font(.system(size: 28))
+                        .font(.system(size: Design.Settings.accountPersonIcon))
                         .foregroundStyle(.secondary)
                 }
             }

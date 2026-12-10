@@ -516,7 +516,7 @@ struct AlbumDetailView: View {
                 // 618.00/668.00/730.67), and the section's own spacing and the
                 // header's negative pad both clamp before they reach it. This
                 // is the header section's spacing, a different knob.
-                .listSectionSpacing(-2.5)
+                .listSectionSpacing(-Design.Album.songDuplicateSpacing)
 
             // Catalog popular block (trace 0175: dots both sides, no
             // numbers): real rows when the owner passes them, and no
@@ -596,7 +596,7 @@ struct AlbumDetailView: View {
         // 121.67 against the reference's 115.00 — 6.67 (20 device px) low,
         // with the cover's left/right edges already exact at 68.00/321.67.
         // The title's top pad hands the 6.67 back so nothing below moves.
-        .contentMargins(.top, 8.33, for: .scrollContent)
+        .contentMargins(.top, Design.Album.albumScrollContentTop, for: .scrollContent)
         .scrollBounceBehavior(.always, axes: .vertical)
         .scrollEdgeEffectStyle(.soft, for: .top)
     }
@@ -823,13 +823,13 @@ struct AlbumDetailView: View {
             } label: {
                 Image(icon: "exclamationmark.triangle.fill")
                     // badge box 330,1206 30x28 -> 10x9.33pt at 12pt (symbolic)
-                    .font(.system(size: 12))
+                    .font(.system(size: Design.TextSize.caption))
                     .foregroundStyle(.yellow)
                     // Same 44pt tap zone as the row's dots, which is what the
                     // 12pt glyph alone was never giving: trailing alignment
                     // keeps the triangle's ink exactly where it was (the box
                     // grows leftwards, away from the dots).
-                    .frame(width: 44, height: 44, alignment: .trailing)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap, alignment: .trailing)
                     .contentShape(Rectangle())
                     .accessibilityLabel("\(song.title) is also in another album — choose which copy to archive")
             }
@@ -847,7 +847,7 @@ struct AlbumDetailView: View {
                 // download icon (owner: download lives here, under the art —
                 // nowhere in the library rows). Balancer keeps text centered.
                 HStack(spacing: 0) {
-                    Color.clear.frame(width: 44)
+                    Color.clear.frame(width: Design.Control.tap)
                     VStack(spacing: 0) {
                         titleText
                         artistsText(light: light)
@@ -855,7 +855,7 @@ struct AlbumDetailView: View {
                     }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    trailing.frame(width: 44)
+                    trailing.frame(width: Design.Control.tap)
                 }
             } else {
                 VStack(spacing: 0) {
@@ -874,16 +874,16 @@ struct AlbumDetailView: View {
                 // 19.3 - (1.34 + 0.91).
                 // 17.19: the block is 0.48 shorter at 15.1, so the divider
                 // keeps its 597.33.
-                .padding(.top, 17.19)
+                .padding(.top, Design.Album.headerDividerTop)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 5.66)
+        .padding(.bottom, Design.Album.headerBottomPad)
     }
 
     private var titleText: some View {
         Text(album.title)
-            .font(.system(size: 22, weight: .bold))
+            .font(.system(size: Design.TextSize.title2, weight: .bold))
             .foregroundStyle(.white)
             // Ink-box frame (not the full line box): single-line titles
             // space exactly against the measured gaps, wrapped titles
@@ -894,7 +894,7 @@ struct AlbumDetailView: View {
             // instead of a minHeight, which only sets a floor: the natural
             // 26pt box won whenever layout didn't happen to squeeze the Text,
             // and the title->artist gap doubled (measured on device).
-            .padding(.bottom, -(UIFont.systemFont(ofSize: 22, weight: .bold).lineHeight - 15.3))
+            .padding(.bottom, -(UIFont.systemFont(ofSize: Design.TextSize.title2, weight: .bold).lineHeight - Design.Album.songDuplicateBottomPadding))
             // Reference title cap top 396.33 (cap ink 15.33 tall at 22pt
             // bold — identical to ours); measured on device at 402.67, so
             // the whole text stack sat 6.34 low and squeezed the gap to
@@ -902,7 +902,7 @@ struct AlbumDetailView: View {
             // 27.59 = 21.93 + 5.66: the calibrated screen was laid out in a header row 11.33
             // taller than its content (centred, so 5.66 above and below). The title box is
             // exact now, so the same 5.66 is spelled out here and on the header's bottom.
-            .padding(.top, 27.59)   // 15.26 + the art's 6.67 + 5.66
+            .padding(.top, Design.Album.headerTitleTop)   // 15.26 + the art's 6.67 + 5.66
     }
 
     // Word-wraps onto new lines (never "..." truncation) — the block
@@ -949,17 +949,17 @@ struct AlbumDetailView: View {
             // has 60.66 and "Carti" 39.00 where it has 40.33 — the same word
             // in the same font ends 1.33 (4px) short, which reads as drift
             // inside "Carti" because its start already lands on 209.00.
-            .font(.system(size: 19.9))
+            .font(.system(size: Design.Album.headerArtistFont))
             .tracking(0.05)
             .seeThrough(Palette.rowDots)
             .lineLimit(1)
-            .frame(height: 18.0, alignment: .top)
+            .frame(height: Design.Album.headerArtistHeight, alignment: .top)
             .contentShape(Rectangle())
             // Reference: title cap bottom 411.67 -> artist ink top 425.33 =
             // 13.67pt of air. Ours measured 8.67 (owner: "no gap … its
             // missing the 13.33 gap"). +6.34 hands back the title's own
             // upward move, -1.34 lifts the artist ink onto the reference's 425.33.
-            .padding(.top, 15.2)
+            .padding(.top, Design.Album.headerArtistTop)
     }
 
     private func tapArtists() {
@@ -983,11 +983,11 @@ struct AlbumDetailView: View {
 
     private var metadataText: some View {
         Text(album.metadata)
-            .font(.system(size: 12))
+            .font(.system(size: Design.TextSize.caption))
             .seeThrough(Palette.rowDots)
             .lineLimit(1)
-            .frame(height: 8.5, alignment: .top)
-            .padding(.top, 10.9)
+            .frame(height: Design.Album.headerMetadataHeight, alignment: .top)
+            .padding(.top, Design.Album.headerMetadataTop)
     }
 
     /// Album subtitle slot: the reference app's "Genre · Year" when the files carry
@@ -1018,7 +1018,7 @@ struct AlbumDetailView: View {
     /// re-derivation: the 1:1 string widths solve the tracking, and the badge
     /// box comes from its own ink.
     private enum GenreLineMetrics {
-        static let size: CGFloat = 11.6
+        static let size: CGFloat = Design.Album.genreLineFont
         static let weight: Font.Weight = .semibold
         /// Reference word inks: "Hip-Hop/Rap" 69.00, "2025" 27.00,
         /// "Lossless" 45.33; at 12pt semibold those solve to -0.60 (we were at
@@ -1047,8 +1047,8 @@ struct AlbumDetailView: View {
         /// after the second dot and "Lossless" 3.67 after the badge. The
         /// dotted glyphs and the image carry their own advance, so the pads
         /// are the ink targets MINUS that slack (0.67 and 1.00 measured).
-        static let badgeGap: CGFloat = 3.66
-        static let losslessGap: CGFloat = 2.67
+        static let badgeGap: CGFloat = Design.Album.genreLineBadgeGap
+        static let losslessGap: CGFloat = Design.Album.genreLineLosslessGap
         /// The badge's own ink box and offset live on LosslessGlyph
         /// (`inkWidth` / `inkHeight` / `inkYOffset`) — it is a separate type,
         /// so the numbers are kept there rather than copied here.
@@ -1098,13 +1098,13 @@ struct AlbumDetailView: View {
         .tracking(GenreLineMetrics.tracking)
         .foregroundStyle(color)
         .lineLimit(1)
-        .frame(height: 10.33, alignment: .top)
+        .frame(height: Design.Album.genreLineHeight, alignment: .top)
         // Reference ink top 451.67; ours measured 453.67 on device. The 0.17
         // the ink needed to rise is taken off the top pad and handed back as a
         // bottom pad, so the line's total height (and everything under it)
         // stays where it was and no offset is involved.
-        .padding(.top, 9.97)
-        .padding(.bottom, 0.17)
+        .padding(.top, Design.Album.genreLineTop)
+        .padding(.bottom, Design.Album.genreLineBottom)
     }
 
     /// Shuffle circle, Play pill, download/+ circle — the trace's header
@@ -1124,7 +1124,7 @@ struct AlbumDetailView: View {
         // row's own 53pt side margins come out of that gap.
         Group {
             if let editCart, editCart.reordering {
-                HStack(spacing: 14.33) {
+                HStack(spacing: Design.Album.actionRowSpacing) {
                     ActionPill(icon: "xmark", title: "Cancel", transparent: true, action: editCart.onCancel)
                     ActionPill(icon: "checkmark", title: "Save", transparent: true, action: editCart.onSave)
                 }
@@ -1145,8 +1145,8 @@ struct AlbumDetailView: View {
                 }
             }
         }
-        .padding(.top, 18.33)
-        .padding(.horizontal, 20)
+        .padding(.top, Design.Album.actionsTop)
+        .padding(.horizontal, Design.Page.side)
         .allowsHitTesting(arrived)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
             homeRow.rect = $0
@@ -1196,7 +1196,7 @@ struct AlbumDetailView: View {
             } else {
                 coverImage
                     .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
-                                   cornerRadius: 9, fetch: true)
+                                   cornerRadius: Design.Album.headerArtCorner, fetch: true)
             }
         }
         .overlay {
@@ -1220,10 +1220,10 @@ struct AlbumDetailView: View {
         Group {
             if let url = album.artworkURL {
                 // real cover (local file or catalog URL)
-                ArtworkView(url: url, size: ArtworkView.albumHeaderSide, cornerRadius: 9, showsAnyCachedSizeFirst: true)
+                ArtworkView(url: url, size: ArtworkView.albumHeaderSide, cornerRadius: Design.Album.headerArtCorner, showsAnyCachedSizeFirst: true)
             } else {
                 // neutral placeholder (never the bundled debug art)
-                RoundedRectangle(cornerRadius: 9)
+                RoundedRectangle(cornerRadius: Design.Album.headerArtCorner)
                     .fill(Palette.controlBackground)
                     .frame(width: ArtworkView.albumHeaderSide, height: ArtworkView.albumHeaderSide)
                     .overlay(Image(icon: "music.note")
@@ -1231,7 +1231,7 @@ struct AlbumDetailView: View {
                         .scaledToFit()
                         .frame(height: ArtworkView.albumHeaderSide * 0.3)
                         .foregroundStyle(.white.opacity(0.4)))
-                    .artworkOutline(size: ArtworkView.albumHeaderSide, cornerRadius: 9)
+                    .artworkOutline(size: ArtworkView.albumHeaderSide, cornerRadius: Design.Album.headerArtCorner)
             }
         }
     }
@@ -1287,7 +1287,7 @@ struct AlbumDetailView: View {
         // separator is drawn in — see `row(for:)`). Zero does not mean zero
         // here; the negative value hands both bands back and moves cells and
         // content together, so the text stays where build 49 had it.
-        .listSectionSpacing(-8.67)
+        .listSectionSpacing(-Design.Album.genreLineMetricsSpacing)
         // Same transparent-row treatment as every other Section here.
         // Without it this one section painted the plain list's own opaque
         // background, so the blurred cover backdrop stopped dead at the
@@ -1305,18 +1305,18 @@ struct AlbumDetailView: View {
     }
     private func sectionHeader(_ title: String) -> some View {
         // gap divider(551) -> "Disc 1" box top(574) = 23
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.m) {
             Text(title)
-                .font(.system(size: 16, weight: .semibold))
-                .frame(height: 12.33, alignment: .top)
+                .font(.system(size: Design.TextSize.callout, weight: .semibold))
+                .frame(height: Design.Album.discHeaderHeight, alignment: .top)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 20)
+            .padding(.leading, Design.Page.side)
             // 23 to the trace's Disc ink box, minus the 4.46 line-box slack
             // (asc-cap at 17pt) so the GLYPH ink, not the line box, lands
             // at y=574. The 4/3 the ink reads inside its own box is folded
             // in here and handed back by the bottom pad below.
-            .padding(.top, 19.87333)
+            .padding(.top, Design.Album.discHeaderTop)
             // The extra gap before a disc's first song lives on the HEADER,
             // not inside the song cell: otherwise that cell is taller than
             // its siblings, so its swipe pill / row background stretches up
@@ -1324,7 +1324,7 @@ struct AlbumDetailView: View {
             // height keeps every swipe pill the same height.
             // 16.66 gap + the 4.46 ink slack the Disc glyph gave back above,
             // less the 4/3 folded into the top pad.
-            .padding(.bottom, 20.14)
+            .padding(.bottom, Design.Album.discHeaderBottom)
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden) // must be here too, or the SYSTEM
@@ -1551,8 +1551,8 @@ struct AlbumDetailView: View {
     private var descriptionBlock: some View {
         if let description = album.description, !description.isEmpty {
             AlbumDescription(text: description)
-                .padding(.top, 22.3)
-                .padding(.horizontal, 20)
+                .padding(.top, Design.Album.descriptionTop)
+                .padding(.horizontal, Design.Page.side)
         }
     }
 
@@ -1572,8 +1572,8 @@ struct AlbumDetailView: View {
 
     private var fullDivider: some View {
         ruleRectangle
-            .frame(height: 1)
-            .padding(.horizontal, 20)
+            .frame(height: Design.Line.hairline)
+            .padding(.horizontal, Design.Page.side)
     }
 
     private var landed: Bool { arrived || !opensWithZoom || builtBeforeOpen }
@@ -1663,7 +1663,7 @@ struct AlbumDetailView: View {
         }
         .overlay(alignment: .bottom) {
             AlbumRowRule()
-                .frame(height: 1)
+                .frame(height: Design.Line.hairline)
                 .padding(.leading, dividerStyle == .full ? 0 : AlbumLightLayout.ruleLeading)
                 .padding(.trailing, dividerStyle == .full ? 0 : AlbumLightLayout.ruleTrailing)
         }
@@ -1684,41 +1684,41 @@ struct AlbumDetailView: View {
     /// Horizontal album rail (art + title + artist cards) with push
     /// navigation supplied by the owner.
     private func relatedRail(title: String, albums: [RelatedAlbum]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Design.Space.ml) {
             Text(title)
-                .font(.system(size: 20, weight: .bold))
+                .font(.system(size: Design.TextSize.title3, weight: .bold))
                 .foregroundStyle(.white)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: Design.Space.l) {
                     ForEach(albums) { related in
                         AlbumPageLink {
                             relatedDestination?(related)
                         } label: {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: Design.Space.xs) {
                                 if let url = related.artworkURL {
                                     ArtworkView(url: url, size: 120)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                                        .animatedCover(album: related.title, artist: related.artists, cornerRadius: 8)
+                                        .clipShape(RoundedRectangle(cornerRadius: Design.Corner.medium))
+                                        .animatedCover(album: related.title, artist: related.artists, cornerRadius: Design.Corner.medium)
                                 } else {
-                                    RoundedRectangle(cornerRadius: 8)
+                                    RoundedRectangle(cornerRadius: Design.Corner.medium)
                                         .fill(Palette.controlBackground)
-                                        .frame(width: 120, height: 120)
+                                        .frame(width: Design.Album.relatedRailArtSide, height: Design.Album.relatedRailArtSide)
                                 }
                                 TileLabel(text: related.title, font: .caption, color: .white)
-                                    .frame(width: 120)
+                                    .frame(width: Design.Album.relatedRailArtSide)
                                 TileLabel(text: related.artists, font: .caption, color: Palette.secondaryText)
-                                    .frame(width: 120)
+                                    .frame(width: Design.Album.relatedRailArtSide)
                             }
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, Design.Space.m)
         }
-        .padding(.top, 18)
+        .padding(.top, Design.Album.relatedRailTop)
     }
 
     /// Mirrors the accessory HStack in `row(for:)`: dots ink (+28 past the
@@ -1763,16 +1763,16 @@ struct AlbumDetailView: View {
                 rowActions(for: song)
             } label: {
                 Image(icon: "ellipsis")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: Design.TextSize.callout, weight: .medium))
                     .seeThrough(Palette.rowDots)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel("More actions for \(song.title)")
             // Reference dots ink ends at 363.00. The row was narrowed by the
             // 15pt section inset, so the inset that lands them there is 12.0
             // (27 put our dots at 348.33, i.e. 14.67 short).
-            .padding(.trailing, 12)
+            .padding(.trailing, Design.Space.l)
         }
     }
 
@@ -1802,21 +1802,21 @@ struct AlbumDetailView: View {
                 } label: {
                     HStack(spacing: 0) {
                         Image(icon: "ellipsis")
-                            .font(.system(size: 16, weight: .medium))
+                            .font(.system(size: Design.TextSize.callout, weight: .medium))
                             .seeThrough(Palette.rowDots)
-                            .frame(width: 44, height: 44)
-                        HStack(spacing: 6) {
+                            .frame(width: Design.Control.tap, height: Design.Control.tap)
+                        HStack(spacing: Design.Space.s) {
                             Text(song.pending ? "" : song.title)
-                                .font(.system(size: 16))
+                                .font(.system(size: Design.TextSize.callout))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                             if song.isExplicit { ExplicitBadge.song(song.sourceID) }
                         }
                         Spacer(minLength: 8)
                     }
-                    .padding(.leading, 8)
-                    .padding(.top, 17)
-                    .padding(.bottom, 16)
+                    .padding(.leading, Design.Space.m)
+                    .padding(.top, Design.Album.relatedRowTop)
+                    .padding(.bottom, Design.Space.xl)
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
@@ -1832,7 +1832,7 @@ struct AlbumDetailView: View {
             }
             Rectangle()
                 .fill(AlbumRowRule.color)
-                .frame(height: 1)
+                .frame(height: Design.Line.hairline)
         }
     }
 
@@ -1844,32 +1844,32 @@ struct AlbumDetailView: View {
         if let albums, !albums.isEmpty, relatedDestination != nil {
             relatedRail(title: title, albums: albums)
         } else {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Design.Space.ml) {
                 Text(title)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.system(size: Design.TextSize.title3, weight: .bold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Design.Page.side)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(0..<4, id: \.self) { _ in
-                            VStack(alignment: .leading, spacing: 4) {
-                                RoundedRectangle(cornerRadius: 8)
+                            VStack(alignment: .leading, spacing: Design.Space.xs) {
+                                RoundedRectangle(cornerRadius: Design.Corner.medium)
                                     .fill(Color(hex: 0x3A3A3C))
-                                    .frame(width: 120, height: 120)
-                                RoundedRectangle(cornerRadius: 5)
+                                    .frame(width: Design.Album.relatedRailArtSide, height: Design.Album.relatedRailArtSide)
+                                RoundedRectangle(cornerRadius: Design.Album.relatedRailPlaceholderCorner)
                                     .fill(Color(hex: 0x3A3A3C))
-                                    .frame(width: 100, height: 10)
-                                RoundedRectangle(cornerRadius: 5)
+                                    .frame(width: Design.Album.relatedRailPlaceholderLong, height: Design.Album.relatedRailPlaceholderLineHeight)
+                                RoundedRectangle(cornerRadius: Design.Album.relatedRailPlaceholderCorner)
                                     .fill(Color(hex: 0x3A3A3C))
-                                    .frame(width: 70, height: 10)
+                                    .frame(width: Design.Album.relatedRailPlaceholderShort, height: Design.Album.relatedRailPlaceholderLineHeight)
                             }
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Design.Page.side)
                 }
-                .padding(.bottom, 8)
+                .padding(.bottom, Design.Space.m)
             }
-            .padding(.top, 18)
+            .padding(.top, Design.Album.relatedRailTop)
         }
     }
 

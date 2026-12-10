@@ -192,7 +192,7 @@ private struct HomeCircleIcon: View {
 
     private func face(_ page: HomePage) -> some View {
         let circle = HomePage.floatingCircle(on: page, favorites: LibraryState.shared.favorites.count, unread: unread.count)
-        return HStack(spacing: 1) {
+        return HStack(spacing: Design.Library.homeCircleIconGap) {
             Image(icon: circle.symbol)
             if let count = circle.countText {
                 Text(count)
@@ -399,11 +399,11 @@ struct LibraryView: View {
     }
 
     private var emptyAlbumsHint: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Design.Space.s) {
             Image(icon: "music.note")
-                .font(.system(size: 44))
+                .font(.system(size: Design.Library.emptyAlbumsIcon))
                 .foregroundStyle(Palette.secondaryText)
-                .padding(.bottom, 8)
+                .padding(.bottom, Design.Space.m)
             Text("No music yet")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.white)
@@ -411,25 +411,25 @@ struct LibraryView: View {
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
-            HStack(spacing: 14.33) {
+            HStack(spacing: Design.Library.importButtonGap) {
                 Button { importing = true } label: {
                     Label("Import Audio", icon: "square.and.arrow.down")
-                        .frame(width: 132, height: 20)
+                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
                 .buttonStyle(.universal)
                 Button { creatingPlaylist = true } label: {
                     Label("New Playlist", icon: "text.badge.plus")
-                        .frame(width: 132, height: 20)
+                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
                 .buttonStyle(.universal)
             }
             .fixedSize()
-            .padding(.top, 18)
+            .padding(.top, Design.Library.emptyButtonsTop)
             LibraryImportErrorText()
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 120)
-        .padding(.horizontal, 32)
+        .padding(.top, Design.Library.emptyStateTop)
+        .padding(.horizontal, Design.Page.messageSide)
     }
 
     // MARK: - Album cell context menu (long-press)

@@ -88,7 +88,7 @@ struct LyricsPane: View {
             // nothing else in the overlay advertises its data source, and the
             // word-fill effect speaks for itself.
             subheadRow(title: lyricsTitle) {
-                HStack(spacing: 12) {
+                HStack(spacing: Design.Space.l) {
                     // Offset, attach and favorite only make sense for a file
                     // on disk: a streaming track's lyrics can't be edited or pinned.
                     if isOfflineTrack {
@@ -99,7 +99,7 @@ struct LyricsPane: View {
                     if isOfflineTrack { starButton }
                 }
             }
-            .padding(.top, 20.3)
+            .padding(.top, Design.Lyrics.lyricsSubheadTop)
 
             content
         }
@@ -202,17 +202,17 @@ struct LyricsPane: View {
         Button {
             showOffsetPopover = true
         } label: {
-            HStack(spacing: 2) {
+            HStack(spacing: Design.Space.xxs) {
                 Image(icon: "timer")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 if abs(timingOffset) >= 0.05 {
                     Text(String(format: "%+.1fs", timingOffset))
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: Design.TextSize.caption2, weight: .bold))
                         .monospacedDigit()
                 }
             }
             .foregroundStyle(.white)
-            .frame(height: 21, alignment: .trailing)
+            .frame(height: Design.Lyrics.lyricsOffsetButtonHeight, alignment: .trailing)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -303,10 +303,10 @@ struct LyricsPane: View {
                                 .id(index)
                         }
                     }
-                    .padding(.top, 18.7)
-                    .padding(.bottom, 80)
-                    .padding(.leading, 33)
-                    .padding(.trailing, 33)
+                    .padding(.top, Design.Lyrics.lyricsLinesTop)
+                    .padding(.bottom, Design.Lyrics.lyricsLinesBottom)
+                    .padding(.leading, Design.Lyrics.lyricsSideInset)
+                    .padding(.trailing, Design.Lyrics.lyricsSideInset)
                 }
                 // FIX(lyrics-cutoff): the pane fills the overlay's remaining
                 // height, so its scroll ran UNDER the playback bar (bar glass
@@ -316,7 +316,7 @@ struct LyricsPane: View {
                 // with the same ListFadeMask fade the queue uses. The lyrics
                 // slot has NO pills row (pane sits straight under the header),
                 // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
-                .frame(height: 338, alignment: .top)
+                .frame(height: Design.Lyrics.lyricsSlotHeight, alignment: .top)
                 .onScrollPhaseChange { old, phase in
                     TouchLog.log("lyrics scroll phase \(old) -> \(phase)")
                     userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
@@ -334,10 +334,10 @@ struct LyricsPane: View {
                 }
                 .overlay(alignment: .topLeading) {
                     Color.clear
-                        .frame(width: 1, height: 1)
+                        .frame(width: Design.Lyrics.lyricsAnchorSide, height: Design.Lyrics.lyricsAnchorSide)
                         .allowsHitTesting(false)
                         .popover(isPresented: popoverMeaningOpen, attachmentAnchor: .rect(.bounds), arrowEdge: meaningArrowEdge) {
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: Design.Space.l) {
                                 MeaningContent(meaning: selectedMeaning?.text ?? "")
                                 if let geniusSearchURL {
                                     GeniusButton(url: geniusSearchURL)
@@ -370,17 +370,17 @@ struct LyricsPane: View {
         } else if loading {
             placeholder("Looking for lyrics…")
         } else {
-            VStack(spacing: 14) {
+            VStack(spacing: Design.Lyrics.lyricsEmptyGap) {
                 placeholder(unreachable ? "Couldn't load lyrics." : "No lyrics for this song.")
                 if track != nil {
                     Button {
                         showAttachLyrics = true
                     } label: {
                         Label("Attach Lyrics…", icon: "paperclip")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: Design.Lyrics.lyricsAttachLabelSize, weight: .semibold))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
+                            .padding(.horizontal, Design.Space.xl)
+                            .padding(.vertical, Design.Lyrics.lyricsAttachPadY)
                             .background(Capsule().fill(.white.opacity(0.16)))
                     }
                     .buttonStyle(.plain)
@@ -407,7 +407,7 @@ struct LyricsPane: View {
             // The line still participates in the normal active/inactive flow;
             // only the alignment changes.
             let isBackdrop = Self.isBackdropVocal(line.text)
-            VStack(alignment: isBackdrop ? .trailing : .leading, spacing: 2) {
+            VStack(alignment: isBackdrop ? .trailing : .leading, spacing: Design.Space.xxs) {
                 lineText(line, isActive: isActive)
                     .textRenderer(LiftRenderer())
                     // Word-landing smooth: the sung count ticks per word, so
@@ -419,19 +419,19 @@ struct LyricsPane: View {
                     // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
                     // bold, line pitch ~110px → 36.7pt. Every line the same size —
                     // contrast comes from the accent fill + opacity only.
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: Design.Lyrics.lyricsLineFontSize, weight: .bold))
                     .multilineTextAlignment(isBackdrop ? .trailing : .leading)
                 // Auto-translation (QQ `trans`, aligned 1:1): a quiet line
                 // under the lyric, never tappable on its own.
                 if let translation = line.translation, !translation.isEmpty {
                     Text(translation)
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.system(size: Design.TextSize.subheadline, weight: .medium))
                         .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
                         .multilineTextAlignment(isBackdrop ? .trailing : .leading)
                 }
             }
             .frame(maxWidth: .infinity, alignment: isBackdrop ? .trailing : .leading)
-            .padding(.vertical, 2)
+            .padding(.vertical, Design.Space.xxs)
             .contentShape(Rectangle())
         }
         .onTapGesture {
@@ -519,24 +519,24 @@ struct LyricsPane: View {
     }
 
     private func subheadRow(title: String, @ViewBuilder trailing: () -> some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.m) {
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: Design.TextSize.body, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(height: 21, alignment: .top)
+                .frame(height: Design.Lyrics.lyricsSubheadHeight, alignment: .top)
             Spacer(minLength: 8)
             trailing()
         }
-        .padding(.horizontal, 33)
-        .frame(height: 21, alignment: .top)
+        .padding(.horizontal, Design.Lyrics.lyricsSideInset)
+        .frame(height: Design.Lyrics.lyricsSubheadHeight, alignment: .top)
     }
 
     private func placeholder(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 17))
+            .font(.system(size: Design.TextSize.body))
             .foregroundStyle(.white.opacity(0.65))
             .frame(maxWidth: .infinity)
-            .padding(.top, 106) // same geometry as the other empty states
+            .padding(.top, Design.Lyrics.lyricsEmptyTop) // same geometry as the other empty states
     }
 
     private func show(_ outcome: LyricOutcome) {

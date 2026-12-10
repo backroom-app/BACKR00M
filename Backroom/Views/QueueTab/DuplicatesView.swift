@@ -28,9 +28,9 @@ struct DuplicateCopyRow: View {
 
     var body: some View {
         let item = library.tracks[id]
-        HStack(spacing: 12) {
-            ArtworkView(url: item?.artworkURL, size: 44, cornerRadius: 6)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Design.Space.l) {
+            ArtworkView(url: item?.artworkURL, size: 44, cornerRadius: Design.Corner.small)
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(item?.title ?? "")
                     .font(.body.weight(.medium))
                     .lineLimit(1)
@@ -67,7 +67,7 @@ struct DuplicateOverview: View {
                 SheetBottomStack {
                     found
                 } footer: {
-                    VStack(spacing: 12) {
+                    VStack(spacing: Design.Space.l) {
                         Text("Swipe down to do this later in Queue.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
@@ -88,7 +88,7 @@ struct DuplicateOverview: View {
     @ViewBuilder
     private var empty: some View {
         if library.isChecking || library.looking {
-            VStack(spacing: 8) {
+            VStack(spacing: Design.Space.m) {
                 Text(library.toCheck > 0 ? "Checking \(library.checked) of \(library.toCheck) songs" : "Looking for songs saved twice")
                     .monospacedDigit()
                 if library.toCheck > 0 {
@@ -99,7 +99,7 @@ struct DuplicateOverview: View {
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 40)
+            .padding(.horizontal, Design.QueueTab.duplicateEmptyInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView("No duplicates", icon: "square.on.square",
@@ -108,11 +108,11 @@ struct DuplicateOverview: View {
     }
 
     private var found: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Design.Space.l) {
             Text("\(DuplicateText.songs(library.found.count)) saved more than once. The best copy of each stays; \(DuplicateText.going(library.archiveCount)) to Deleted Songs (\(DuplicateText.size(library.archiveBytes))).")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
             List {
                 ForEach(library.groups.flatMap(\.archive), id: \.self) { id in
                     DuplicateCopyRow(id: id)
@@ -129,7 +129,7 @@ struct DuplicateOverview: View {
     }
 
     private var buttons: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Design.Space.ml) {
             Button("Review") { reviewing = true }
                 .buttonStyle(.glassPill)
             Button("Keep Best") {
@@ -178,7 +178,7 @@ struct DuplicateReviewView: View {
     @State private var started = false
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Design.Space.xl) {
             if review.cards.isEmpty || review.done {
                 ContentUnavailableView("All reviewed", icon: "checkmark.circle",
                     description: Text("Copies you swiped left are in Deleted Songs."))
@@ -197,7 +197,7 @@ struct DuplicateReviewView: View {
                             .id(current)
                     }
                 }
-                .padding(.horizontal, 32)
+                .padding(.horizontal, Design.QueueTab.duplicateReviewInset)
                 .zIndex(1)
                 HStack {
                     Label("Archive", icon: "chevron.left")
@@ -207,11 +207,11 @@ struct DuplicateReviewView: View {
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 32)
+                .padding(.horizontal, Design.QueueTab.duplicateReviewInset)
             }
             Spacer(minLength: 0)
         }
-        .padding(.top, 8)
+        .padding(.top, Design.Space.m)
         .navigationTitle("Review")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -242,7 +242,7 @@ struct DuplicateReviewView: View {
 
 private struct TrailingIconLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Design.Space.xs) {
             configuration.title
             configuration.icon
         }
@@ -255,15 +255,15 @@ struct DuplicateCard: View {
 
     var body: some View {
         let item = library.tracks[id]
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Design.Space.s) {
             GeometryReader { geo in
-                ArtworkView(url: item?.artworkURL, size: geo.size.width, cornerRadius: 18)
+                ArtworkView(url: item?.artworkURL, size: geo.size.width, cornerRadius: Design.QueueTab.duplicateCardArtCorner)
             }
             .aspectRatio(1, contentMode: .fit)
             Text(item?.title ?? "")
                 .font(.title2.weight(.semibold))
                 .lineLimit(1)
-                .padding(.top, 8)
+                .padding(.top, Design.Space.m)
             Text(item?.albumTitle ?? "")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -272,7 +272,7 @@ struct DuplicateCard: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(Design.Space.xl)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Design.QueueTab.duplicateCardCorner, style: .continuous))
     }
 }

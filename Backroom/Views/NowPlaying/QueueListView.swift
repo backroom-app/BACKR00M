@@ -104,16 +104,16 @@ struct QueueHeaderOverlay: View {
             // --- header: art | (song/artist) | (star, 3dot) ---
             HStack(alignment: .center, spacing: 0) {
                 // art slot: the big artwork animates into this spot
-                Color.clear.frame(width: 72, height: 72)
+                Color.clear.frame(width: Design.NowPlaying.queueHeaderArt, height: Design.NowPlaying.queueHeaderArt)
 
-                VStack(alignment: .leading, spacing: 9) {
+                VStack(alignment: .leading, spacing: Design.NowPlaying.queueHeaderTextGap) {
                     Text(song.title)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: Design.TextSize.body, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Text(artists)
-                        .font(.system(size: 15))
+                        .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.white.opacity(0.65))
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -124,16 +124,16 @@ struct QueueHeaderOverlay: View {
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 // text left edge aligns with the loop pill's left edge (116.67):
                 // pills row spans 32..358, shuffle pill ends 103.67, +13 gap
-                .padding(.leading, 12.67) // art right edge 104 -> text 116.67
+                .padding(.leading, Design.NowPlaying.queueHeaderTextLead) // art right edge 104 -> text 116.67
                 .offset(y: 3.33)
 
                 Spacer(minLength: 0)
 
-                HStack(spacing: 16) {
+                HStack(spacing: Design.Space.xl) {
                     let isFav = currentTrack.map { favorites.isFavorite(songID: $0.id) } ?? false
                     if showsComments {
                         SongCommentCountButton(isOn: tab == .comments, action: onComments)
-                            .padding(.leading, 12)
+                            .padding(.leading, Design.Space.l)
                     }
                     Button {
                         if let track = currentTrack {
@@ -141,13 +141,13 @@ struct QueueHeaderOverlay: View {
                         }
                     } label: {
                         Image(systemName: FavoriteSymbol.state(isFav))
-                            .font(.system(size: 17.5))
+                            .font(.system(size: Design.NowPlaying.queueFavoriteIcon))
                             .foregroundStyle(.white)
                             // Queue star = Now Playing star: 17.5pt glyph in
                             // the 32pt circle, same -0.75 nudge so it reads
                             // centered.
                             .offset(y: -0.75)
-                            .frame(width: 32, height: 32)
+                            .frame(width: Design.Control.small, height: Design.Control.small)
                             .background(Circle().fill(.white.opacity(0.15)))
                     }
                     .buttonStyle(.plain)
@@ -172,7 +172,7 @@ struct QueueHeaderOverlay: View {
                     // Track Info covers tags — the Edit Tags row is gone.
                 }
             }
-            .padding(.horizontal, 32)
+            .padding(.horizontal, Design.NowPlaying.queueHeaderSide)
             // header texts + circles: fade in only once the art has settled
             // (measured: fade starts ~0.26s after the tap, done ~0.40s);
             // on close they fade back out immediately with everything else
@@ -206,7 +206,7 @@ struct QueueHeaderOverlay: View {
             // They're queue controls, so they belong to the queue panes — the
             // lyrics pane is just the header and the words.
             if tab != .lyrics && tab != .comments {
-                HStack(spacing: 13) {
+                HStack(spacing: Design.NowPlaying.queueModePillGap) {
                     modePill(icon: "shuffle", size: 19, height: 15.3,
                              active: player.isShuffled,
                              label: player.isShuffled ? "Disable shuffle" : "Enable shuffle") {
@@ -231,12 +231,12 @@ struct QueueHeaderOverlay: View {
                         player.toggleCrossfade()
                     }
                 }
-                .padding(.horizontal, 32)
+                .padding(.horizontal, Design.NowPlaying.queueHeaderSide)
                 // FIX(queue-collapse): the 15pt gap lives with the header and
                 // folds to 0 during collapse (restored by the 12pt above).
                 // expanded: 15pt below the header art (pills top 166); collapsed:
                 // no gap — the row itself sits at the content top (79).
-                .padding(.top, collapsed ? 0 : 15)
+                .padding(.top, collapsed ? 0 : Design.NowPlaying.queuePillsTop)
                 .opacity(pillsShown ? 1 : 0)
                 .offset(y: pillsShown ? 0 : 40) // slide up while fading in
                 // CHOREOGRAPHY: pills fade in + slide up from the bottom, starting
@@ -278,15 +278,15 @@ struct QueueHeaderOverlay: View {
                     } else {
                         // empty-queue text, positioned relative to the pills
                         Text("There's no music in the queue.")
-                            .font(.system(size: 17))
+                            .font(.system(size: Design.TextSize.body))
                             .foregroundStyle(.white.opacity(0.65))
                             .frame(maxWidth: .infinity)
-                            .padding(.top, 106) // pills bottom 204 -> text top 310
+                            .padding(.top, Design.NowPlaying.queueEmptyTextTop) // pills bottom 204 -> text top 310
                             .overlay(alignment: .top) {
                                 subheadRow(title: "Continue Playing") {
                                     historyToggle()
                                 }
-                                .padding(.top, 20.3)
+                                .padding(.top, Design.NowPlaying.queueSubheadTop)
                             }
                             .transition(.opacity)
                     }
@@ -301,7 +301,7 @@ struct QueueHeaderOverlay: View {
                        : .easeOut(duration: 0.16), value: textShown)
             .animation(.easeInOut(duration: 0.18), value: tab)
         }
-        .padding(.top, 79) // header top at trace 237px / 3
+        .padding(.top, Design.NowPlaying.queueHeaderTop) // header top at trace 237px / 3
         .frame(maxWidth: .infinity, alignment: .top)
         .allowsHitTesting(visible)
         // The mode pills row (queue controls) is inserted and removed as the
@@ -350,35 +350,35 @@ extension QueueHeaderOverlay {
     /// are 16pt tall so the measured subhead→list geometry never drifts.
     private func subheadRow(title: String,
                             @ViewBuilder trailing: () -> some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.m) {
             // FIX(queue-cutoff): was height 16 for a 17pt font — descenders
             // (p/y) clipped. 21 fits the line box; row stays 21.
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: Design.TextSize.body, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(height: 21, alignment: .top)
+                .frame(height: Design.NowPlaying.queueSubheadHeight, alignment: .top)
             Spacer(minLength: 8)
             trailing()
         }
-        .padding(.leading, 33)
-        .padding(.trailing, 33)
-        .frame(height: 21, alignment: .top)
+        .padding(.leading, Design.NowPlaying.queueSubheadSide)
+        .padding(.trailing, Design.NowPlaying.queueSubheadSide)
+        .frame(height: Design.NowPlaying.queueSubheadHeight, alignment: .top)
     }
 
     /// One compact control in a subhead row (16pt tall — never grows the row).
     private func subheadButton(icon: String, title: String? = nil,
                                color: Color = .white, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 3) {
+            HStack(spacing: Design.NowPlaying.iconGap) {
                 if let title {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: Design.TextSize.caption, weight: .semibold))
                 }
                 Image(systemName: icon)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: Design.TextSize.caption2, weight: .semibold))
             }
             .foregroundStyle(color)
-            .frame(height: 16)
+            .frame(height: Design.NowPlaying.queueTextLineHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -421,18 +421,18 @@ extension QueueHeaderOverlay {
                 subheadRow(title: "Continue Playing") {
                     historyToggle()
                 }
-                    .padding(.top, 20.3)
+                    .padding(.top, Design.NowPlaying.queueSubheadTop)
 
                 if let sourceLabel {
                     // gap subhead box bottom 240.3 -> From cap-top 245.3 = 5
                     // FIX(queue-cutoff): was height 9 for a 13pt font —
                     // descenders clipped. 16 fits the line box.
                     Text(sourceLabel)
-                        .font(.system(size: 13))
+                        .font(.system(size: Design.TextSize.footnote))
                         .foregroundStyle(.white.opacity(0.6))
-                        .frame(height: 16, alignment: .top)
-                        .padding(.leading, 33)
-                        .padding(.top, 5)
+                        .frame(height: Design.NowPlaying.queueTextLineHeight, alignment: .top)
+                        .padding(.leading, Design.NowPlaying.queueSubheadSide)
+                        .padding(.top, Design.NowPlaying.queueSourceTop)
                 }
             }
             .opacity(collapsed ? 0 : 1)
@@ -480,7 +480,7 @@ extension QueueHeaderOverlay {
                     clearHistoryButton()
                     historyToggle()
                 }
-                .padding(.top, 20.3)
+                .padding(.top, Design.NowPlaying.queueSubheadTop)
             }
             .opacity(collapsed ? 0 : 1)
             .frame(height: collapsed ? 0 : nil, alignment: .top)
@@ -489,10 +489,10 @@ extension QueueHeaderOverlay {
 
             if history.isEmpty {
                 Text("Nothing played yet.")
-                    .font(.system(size: 17))
+                    .font(.system(size: Design.TextSize.body))
                     .foregroundStyle(.white.opacity(0.65))
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 106) // keep the empty state's geometry
+                    .padding(.top, Design.NowPlaying.queueEmptyTextTop) // keep the empty state's geometry
                 Spacer(minLength: 0)
             } else {
                 ScrollView(showsIndicators: false) {
@@ -507,7 +507,7 @@ extension QueueHeaderOverlay {
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.top, 18.7)
+                    .padding(.top, Design.NowPlaying.upNextListTop)
                 }
                 // FIX(queue-collapse): bottom-ANCHORED growth. Collapsing
             // frees 72 (header) + 15 (pills gap) + 62.3 (subheads) = 149.3pt,
@@ -543,8 +543,8 @@ extension QueueHeaderOverlay {
             Image(systemName: icon)
                 .font(.system(size: size, weight: active ? .semibold : .regular))
                 .foregroundStyle(active ? .white : .white.opacity(0.5))
-                .frame(width: 71.67, height: height)
-                .frame(maxWidth: .infinity, maxHeight: 38)
+                .frame(width: Design.NowPlaying.queueModePillWidth, height: height)
+                .frame(maxWidth: .infinity, maxHeight: Design.NowPlaying.queueModePillMaxHeight)
                 .background(Capsule().fill(.white.opacity(active ? 0.3 : 0.15)))
                 .contentShape(Capsule())
         }

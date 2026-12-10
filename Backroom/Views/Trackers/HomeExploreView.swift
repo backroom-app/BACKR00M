@@ -49,18 +49,18 @@ struct HomeExploreView: View {
         NavigationStack {
             Group {
                 if loading {
-                    VStack(spacing: 10) {
+                    VStack(spacing: Design.Space.ml) {
                         Text("Opening the archive…")
-                            .font(.system(size: 14))
+                            .font(.system(size: Design.Trackers.loadingFont))
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let failure {
                     Text(failure)
-                        .font(.system(size: 15))
+                        .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                        .padding(30)
+                        .padding(Design.Trackers.failurePad)
                 } else {
                     gallery
                 }
@@ -108,16 +108,16 @@ struct HomeExploreView: View {
     private var gallery: some View {
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 26) {                    if isSearching && matches.isEmpty {
+                VStack(alignment: .leading, spacing: Design.Trackers.exploreStackGap) {                    if isSearching && matches.isEmpty {
                         Text("No artists matched “\(query)”.")
-                            .font(.system(size: 15))
+                            .font(.system(size: Design.TextSize.subheadline))
                             .foregroundStyle(.secondary)
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, Design.Page.side)
                     } else {
                         sectionHeader(isSearching ? "Results" : "All Artists")
                             // Library's gap above "Recently Added": 30.33pt from the rule to
                             // the cap top; here it measured 14.67 from the search field.
-                            .padding(.top, 15.67)
+                            .padding(.top, Design.Trackers.exploreSectionTop)
                         LazyVGrid(columns: trackerColumns, spacing: MediaGrid.gap) {
                             ForEach(matches) { artist in
                                 NavigationLink(value: artist) {
@@ -126,10 +126,10 @@ struct HomeExploreView: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                        .padding(.horizontal, 21.33)
+                        .padding(.horizontal, Design.Trackers.exploreGridSide)
                     }
                 }
-                .padding(.bottom, 40)
+                .padding(.bottom, Design.Trackers.scrollBottom)
             }
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
@@ -139,9 +139,9 @@ struct HomeExploreView: View {
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 22, weight: .bold))
+            .font(.system(size: Design.TextSize.title2, weight: .bold))
             .foregroundStyle(.white)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Design.Page.side)
     }
 
     private func load() async {
@@ -189,12 +189,12 @@ private struct ArtistCard: View {
             ArtworkView(url: imageURL, size: 169, cornerRadius: 169 * 0.04 + 1)
                 .artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)
             ArtistNameRow(artist: artist)
-                .padding(.top, 7)
+                .padding(.top, Design.Trackers.artistCardNameTop)
             Text(artist.isLinkWorking ? "Links work" : "Links partial")
                 .font(.footnote)
                 .foregroundStyle(Palette.gridSubtitle)
                 .lineLimit(1)
-                .padding(.top, 2)
+                .padding(.top, Design.Space.xxs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
@@ -205,7 +205,7 @@ private struct ArtistNameRow: View {
     let artist: Artist
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Design.Trackers.artistNameRowGap) {
             Text(artist.name)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.white)

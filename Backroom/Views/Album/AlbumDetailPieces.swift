@@ -14,8 +14,8 @@ struct LosslessGlyph: View {
     /// 14.67 x 8.00, from the fresh trace: the reference glyph inks 14.67 x 7.67
     /// (222.33-237.00 / 452.00-459.67); at the old 14.33 x 7.67 box ours
     /// measured 14.33 x 7.33.
-    static let inkWidth: CGFloat = 14.67
-    static let inkHeight: CGFloat = 8.00
+    static let inkWidth: CGFloat = Design.Album.losslessGlyphInkWidth
+    static let inkHeight: CGFloat = Design.Album.losslessGlyphInkHeight
 
     var body: some View {
         Image("LosslessGlyph")
@@ -60,9 +60,9 @@ struct AlbumDescription: View {
             // 15.1, not 15.5: at 15.5 the first word drifted right of the
             // reference and line 1 wrapped before "roughly" (ref 14.00pt ink).
             // Leading 1.97 holds the reference's own 20.00 line pitch.
-            .font(.system(size: 15.1))
+            .font(.system(size: Design.Album.descriptionFont))
             .seeThrough(color)
-            .lineSpacing(1.97)
+            .lineSpacing(Design.Album.descriptionLineSpacing)
             // -0.041: removes the accumulated rightward drift along line 1.
             .tracking(-0.041)
             .lineLimit(lines)
@@ -82,9 +82,9 @@ struct AlbumDescription: View {
                 ScrollView {
                     copy(lines: nil, color: .white) // popover body is white, like the reference's
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(16)
+                        .padding(Design.Space.xl)
                 }
-                .frame(idealWidth: 340, maxHeight: 420)
+                .frame(idealWidth: Design.Album.descriptionPopoverWidth, maxHeight: Design.Album.descriptionPopoverMaxHeight)
                 .arrowPopoverStyle(padding: 0)
             }
         }
@@ -115,21 +115,21 @@ struct AlbumDescription: View {
                                     .init(color: .black, location: 0),
                                     .init(color: .clear, location: 0.9)
                                 ], startPoint: .leading, endPoint: .trailing)
-                                    .frame(width: 40)
+                                    .frame(width: Design.Album.descriptionFadeWidth)
                                 // Chip-width gap, sized by the chip's own font.
-                                Text("MORE").font(.system(size: 13, weight: .bold)).hidden()
+                                Text("MORE").font(.system(size: Design.TextSize.footnote, weight: .bold)).hidden()
                             }
-                            .frame(height: 18)
+                            .frame(height: Design.Album.descriptionMoreRowHeight)
                         }
                     }
                 }
             if truncated {
                 Text("MORE")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .bold))
                     .foregroundStyle(.white)
                     // 1.33 up puts the ink on the reference's 566.67-576.00
                     // (a bottom pad, not an offset, so re-wrapping can't drift it).
-                    .padding(.bottom, 1.33)
+                    .padding(.bottom, Design.Album.descriptionMoreBottomPad)
             }
         }
     }
@@ -167,19 +167,19 @@ struct QualityPopover: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Design.Space.ml) {
                 ForEach(Array(quality.rows.enumerated()), id: \.offset) { _, row in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(row.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                        Text(row.detail).font(.system(size: 13)).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                        Text(row.title).font(.system(size: Design.TextSize.subheadline, weight: .semibold)).lineLimit(1)
+                        Text(row.detail).font(.system(size: Design.TextSize.footnote)).foregroundStyle(.secondary)
                     }
                 }
             }
-            .padding(16)
+            .padding(Design.Space.xl)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(width: 300)
-        .frame(maxHeight: 360)
+        .frame(width: Design.Album.popoverWidth)
+        .frame(maxHeight: Design.Album.popoverMaxHeight)
         // Popover content inherits the genre line's gray and tracking (they're
         // applied after `.popover` there); this popover is white text.
         .foregroundStyle(.white)

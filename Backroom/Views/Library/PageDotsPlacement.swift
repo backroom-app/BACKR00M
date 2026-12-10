@@ -1,8 +1,8 @@
 import CoreGraphics
 
 enum PageDotsPlacement {
-    static let gap: CGFloat = 8
-    static let pillHeight: CGFloat = 23
+    static let gap: CGFloat = Design.Space.m
+    static let pillHeight: CGFloat = Design.Library.pageDotsPillHeight
     static let besideRoom: CGFloat = pillHeight + gap
 
     struct Spot: Equatable {

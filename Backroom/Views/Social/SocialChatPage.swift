@@ -31,7 +31,7 @@ struct SocialChatPage: View {
     @State private var draft = ""
     @State private var reveal: CGFloat = 0
     @State private var timesDrag = PageSwipeDrag()
-    static let timesWidth: CGFloat = 72
+    static let timesWidth: CGFloat = Design.Social.chatTimesWidth
 
     init(person: SocialPerson, fromProfile: Bool = false) {
         self.person = person
@@ -41,20 +41,20 @@ struct SocialChatPage: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 6) {
+            LazyVStack(spacing: Design.Space.s) {
                 ForEach(messages) { message in
                     if let day = message.day {
                         Text(day)
                             .font(.caption)
                             .foregroundStyle(Palette.secondaryText)
-                            .padding(.top, 12)
+                            .padding(.top, Design.Space.l)
                     }
                     SocialMessageRow(message: message, person: person, reveal: reveal,
                                      onTap: toggleTimes, onPlay: { SocialPlay.play($0) })
                 }
             }
             .padding(.horizontal, TileGrid.inset)
-            .padding(.vertical, 12)
+            .padding(.vertical, Design.Space.l)
         }
         .defaultScrollAnchor(.bottom)
         .tabBarFollowsShownPage(0)
@@ -78,7 +78,7 @@ struct SocialChatPage: View {
     }
 
     @ViewBuilder private var header: some View {
-        let title = HStack(spacing: 8) {
+        let title = HStack(spacing: Design.Space.m) {
             SocialAvatar(person: person, side: TopBarSize.glass)
             Text(person.name).font(.headline).foregroundStyle(.white)
         }
@@ -98,7 +98,7 @@ struct SocialChatPage: View {
     private var composer: some View {
         SocialComposer(placeholder: "Message", draft: $draft, send: send)
             .padding(.horizontal, TileGrid.inset)
-            .padding(.bottom, 8)
+            .padding(.bottom, Design.Space.m)
     }
 
     private func send() {
@@ -118,8 +118,8 @@ struct SocialComposer: View {
         TextField(placeholder, text: $draft)
             .submitLabel(.send)
             .onSubmit(send)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
+            .padding(.horizontal, Design.Space.xl)
+            .frame(minHeight: Design.Control.tap)
             .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
@@ -134,7 +134,7 @@ struct SocialMessageRow: View {
     var body: some View {
         HStack(spacing: 0) {
             if message.fromMe { Spacer(minLength: 60) }
-            VStack(alignment: message.fromMe ? .trailing : .leading, spacing: 6) {
+            VStack(alignment: message.fromMe ? .trailing : .leading, spacing: Design.Space.s) {
                 if let song = message.repliedTo {
                     Button { onPlay(song) } label: { SocialRepliedCard(song: song, person: person) }
                         .buttonStyle(.plain)
@@ -148,13 +148,13 @@ struct SocialMessageRow: View {
                         Text(message.text)
                             .font(.body)
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 9)
-                            .contentShape(.rect(cornerRadius: 19, style: .continuous))
+                            .padding(.horizontal, Design.Social.chatBubbleSide)
+                            .padding(.vertical, Design.Social.chatBubbleVertical)
+                            .contentShape(.rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .glassEffect((message.fromMe ? Glass.regular.tint(.white.opacity(0.18)) : .regular).interactive(),
-                                 in: .rect(cornerRadius: 19, style: .continuous))
+                                 in: .rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
                     .contextMenu {
                         Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
                         Button("Show Time", icon: "clock", action: onTap)
@@ -170,7 +170,7 @@ struct SocialMessageRow: View {
                 .foregroundStyle(Palette.secondaryText)
                 .fixedSize()
                 .opacity(reveal / SocialChatPage.timesWidth)
-                .padding(.trailing, reveal - SocialChatPage.timesWidth + 4)
+                .padding(.trailing, reveal - SocialChatPage.timesWidth + Design.Social.socialMessageRowTrailingPadding)
         }
     }
 }
@@ -180,15 +180,15 @@ struct SocialRepliedCard: View {
     let person: SocialPerson
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Design.Space.ml) {
             SocialCover(song: song, side: 40)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: Design.Social.repliedCardGap) {
                 Text(song.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                 Text("Replied to \(person.firstName)’s listen").font(.caption).foregroundStyle(.white.opacity(0.75))
             }
         }
-        .padding(8)
-        .glassEffect(.regular.tint(.white.opacity(0.18)), in: .rect(cornerRadius: 19, style: .continuous))
+        .padding(Design.Space.m)
+        .glassEffect(.regular.tint(.white.opacity(0.18)), in: .rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
     }
 }
 #endif

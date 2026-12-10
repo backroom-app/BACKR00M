@@ -38,7 +38,7 @@ extension ExplicitBadge {
 
     @MainActor
     static func list(_ id: String? = nil) -> ExplicitBadge {
-        ExplicitBadge(width: 12, height: 12, cornerRadius: 2, fontSize: 9.4,
+        ExplicitBadge(width: 12, height: 12, cornerRadius: Design.Shared.explicitBadgeListCorner, fontSize: 9.4,
                       fill: Palette.explicitBadge, blend: .normal, letter: CleanBadge.letter(for: id))
     }
 
@@ -48,7 +48,7 @@ extension ExplicitBadge {
     }
 
     static func nowPlaying(letter: String) -> ExplicitBadge {
-        ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
+        ExplicitBadge(width: 15, height: 14.67, cornerRadius: Design.Shared.explicitBadgeNowPlayingCorner, fontSize: 11.1,
                       fill: .white.opacity(0.85), blend: .normal, letter: letter)
     }
 }

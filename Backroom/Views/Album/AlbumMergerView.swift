@@ -29,9 +29,9 @@ struct AlbumMergerView: View {
     }
 
     private func albumRow(_ album: LocalAlbum) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             ArtworkView(url: album.artworkURL, size: 42)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(album.title)
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -189,8 +189,8 @@ struct AlbumMergerView: View {
     /// stays type-checkable.
     private func suggestedRow(for group: [LocalAlbum]) -> some View {
         let songTotal = group.reduce(0) { $0 + $1.tracks.count }
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        return HStack(spacing: Design.Space.l) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(group.map(\.title).joined(separator: " + "))
                     .foregroundStyle(.white)
                     // Long split-album names wrap to 5 lines, … on the 5th.
@@ -213,8 +213,8 @@ struct AlbumMergerView: View {
     /// one-tap Unmerge on the right. Split out to keep the Form body cheap.
     private func mergedRow(for record: DatabaseStore.MergeRecord) -> some View {
         let origins = Set(record.members.map { $0.previousAlbumTitle ?? "Unknown album" })
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        return HStack(spacing: Design.Space.l) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(record.targetTitle)
                     .foregroundStyle(.white)
                     .lineLimit(5)

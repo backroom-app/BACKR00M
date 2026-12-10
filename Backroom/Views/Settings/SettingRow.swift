@@ -6,13 +6,13 @@ struct SettingRow<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Design.Space.m) {
             if let title {
                 Text(title)
             }
             content
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Design.Space.xs)
         .tint(mod.accentColor)
     }
 }
@@ -33,9 +33,9 @@ struct SettingsSongRow<Trailing: View>: View {
     var body: some View {
         SettingsArtRow(title: title, subtitle: subtitle) {
             if let artwork {
-                ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide, cornerRadius: 6)
+                ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide, cornerRadius: Design.Corner.small)
             } else {
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle(cornerRadius: Design.Corner.small)
                     .fill(.quaternary)
                     .overlay(Image(icon: "music.note").foregroundStyle(.secondary))
             }
@@ -53,10 +53,10 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             art()
                 .frame(width: Self.artSide, height: Self.artSide)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(title)
                     .font(.body)
                     .foregroundStyle(.white)
@@ -70,7 +70,7 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
             trailing()
         }
         .frame(minHeight: Self.artSide)
-        .padding(.vertical, 4)
+        .padding(.vertical, Design.Space.xs)
     }
 }
 

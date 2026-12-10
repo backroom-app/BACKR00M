@@ -37,7 +37,7 @@ struct BackroomCodeCard<Middle: View>: View {
     static var width: CGFloat { codeSide + 52 }
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Design.Space.xxs) {
             ZStack {
                 if let code = ProfileQR.image(link.absoluteString, pixels: Self.codeSide * 3) {
                     Image(uiImage: code)
@@ -53,17 +53,17 @@ struct BackroomCodeCard<Middle: View>: View {
                 .foregroundStyle(.black)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.top, 12)
+                .padding(.top, Design.Space.l)
             Text(caption)
                 .font(.subheadline)
                 .foregroundStyle(.black.opacity(0.55))
                 .lineLimit(1)
         }
-        .padding(.horizontal, 26)
-        .padding(.top, 26)
-        .padding(.bottom, 22)
+        .padding(.horizontal, Design.Social.codeCardInset)
+        .padding(.top, Design.Social.codeCardInset)
+        .padding(.bottom, Design.Social.codeCardBottom)
         .frame(width: Self.width)
-        .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(.white))
+        .background(RoundedRectangle(cornerRadius: Design.Social.codeCardCorner, style: .continuous).fill(.white))
     }
 }
 
@@ -72,12 +72,12 @@ struct SocialProfileCodeCard: View {
     let person: SocialPerson
     let face: UIImage?
     let caption: String
-    static let faceSide: CGFloat = 58
+    static let faceSide: CGFloat = Design.Social.codeFaceSide
 
     var body: some View {
         BackroomCodeCard(link: link, title: person.name, caption: caption, label: "QR code for \(person.name)") {
             middle
-                .padding(6)
+                .padding(Design.Space.s)
                 .background(Circle().fill(.white))
         }
     }
@@ -109,7 +109,7 @@ struct BackroomCodeSheetBody<Card: View>: View {
     let share: () -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Design.Social.codeSheetGap) {
             card
             SocialLinkBar(link: link, label: label) {
                 UIPasteboard.general.url = link
@@ -121,7 +121,7 @@ struct BackroomCodeSheetBody<Card: View>: View {
             }
             .buttonStyle(.glassPill)
             .frame(width: BackroomCodeCard<EmptyView>.width)
-            .padding(.top, 4)
+            .padding(.top, Design.Space.xs)
         }
     }
 }
@@ -129,7 +129,7 @@ struct BackroomCodeSheetBody<Card: View>: View {
 @MainActor
 enum BackroomCodeImage {
     static func share(_ card: some View, link: URL) {
-        let renderer = ImageRenderer(content: card.padding(28).background(Color.black))
+        let renderer = ImageRenderer(content: card.padding(Design.Social.codeExportInset).background(Color.black))
         renderer.scale = 3
         if let image = renderer.uiImage {
             ShareKit.present(image: image, link: link)
@@ -164,8 +164,8 @@ struct SocialProfileCodeSheet: View {
                     BackroomCodeImage.share(SocialProfileCodeCard(link: link, person: person, face: face, caption: caption),
                                             link: link)
                 }
-                .padding(.top, 24)
-                .padding(.bottom, 12)
+                .padding(.top, Design.Space.xxxl)
+                .padding(.bottom, Design.Space.l)
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
@@ -196,7 +196,7 @@ struct SocialLinkBar: View {
 
     var body: some View {
         Button(action: copy) {
-            HStack(spacing: 7) {
+            HStack(spacing: Design.Social.linkBarGap) {
                 Image(icon: "link")
                     .font(.footnote)
                 Text(BackroomLink.text(link))
@@ -205,8 +205,8 @@ struct SocialLinkBar: View {
                     .minimumScaleFactor(0.7)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, Design.Social.linkBarInset)
+            .frame(maxWidth: .infinity, minHeight: Design.Control.tap)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)

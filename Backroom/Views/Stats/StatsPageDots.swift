@@ -16,11 +16,11 @@ struct StatsPageDots: View {
             let anchorY = spot.center.y
             let pill = PageDotsPlacement.pillSize(count: count)
             let box = PageDotsPlacement.turnedBounds(pill, degrees: spot.degrees)
-            HStack(spacing: 7) {
+            HStack(spacing: Design.Stats.pageDotGap) {
                 ForEach(0..<count, id: \.self) { i in
                     Circle()
                         .fill(.white.opacity(i == index ? 0.95 : 0.35))
-                        .frame(width: 7, height: 7)
+                        .frame(width: Design.Stats.pageDotSize, height: Design.Stats.pageDotSize)
                 }
             }
             .frame(width: pill.width, height: pill.height)

@@ -127,11 +127,11 @@ struct SocialFindFriends: View {
 
     private func row(_ person: SocialFriends.Person) -> some View {
         let shown = SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath)
-        return HStack(spacing: 12) {
+        return HStack(spacing: Design.Space.l) {
             NavigationLink { SocialLiveProfile(person: person) } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: Design.Space.l) {
                     SocialAvatar(person: shown, side: 40)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(person.name).font(.body.weight(.semibold)).foregroundStyle(.white)
                         if let handle = person.handle, person.displayName != nil {
                             Text("@\(handle)").font(.subheadline).foregroundStyle(Palette.secondaryText)
@@ -347,7 +347,7 @@ struct SocialMyProfile: View {
     var body: some View {
         List {
             Section {
-                VStack(spacing: 6) {
+                VStack(spacing: Design.Space.s) {
                     SocialAvatar(person: .myself(photo: photo.path), side: 96)
                     Text(SocialSample.me.name).font(.title2.weight(.bold)).foregroundStyle(.white)
                     Text("\(SocialSample.myFriends) friends").font(.body).foregroundStyle(Palette.secondaryText)
@@ -385,7 +385,7 @@ struct SocialProfilePage: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
                 header
                 Group {
                     if let id = profile.liveID {
@@ -415,7 +415,7 @@ struct SocialProfilePage: View {
                 }
                 }
             }
-            .padding(.bottom, 24)
+            .padding(.bottom, Design.Space.xxxl)
         }
         .background(Color.black)
         .toolbar {
@@ -428,9 +428,9 @@ struct SocialProfilePage: View {
     }
 
     private var header: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Design.Space.m) {
             SocialAvatar(person: profile.person, side: 120)
-                .padding(4)
+                .padding(Design.Space.xs)
                 .background(Circle().fill(.black))
             Text(profile.person.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
             if profile.opensSchool {
@@ -442,15 +442,15 @@ struct SocialProfilePage: View {
                 Text(profile.knownFor).font(.subheadline).foregroundStyle(.white.opacity(0.75))
             }
             if !profile.shared.isEmpty {
-                HStack(spacing: 8) {
+                HStack(spacing: Design.Space.m) {
                     SocialFaces(people: profile.shared, side: 26)
                     Text(sharedText).font(.footnote.weight(.semibold)).foregroundStyle(.white)
                 }
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 24)
-        .padding(.bottom, 20)
+        .padding(.top, Design.Space.xxxl)
+        .padding(.bottom, Design.Space.xxl)
         .background(profile.song?.colors.first ?? .black)
     }
 
@@ -460,9 +460,9 @@ struct SocialProfilePage: View {
     }
 
     private func songCard(_ song: SocialSong) -> some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Design.Social.coverTextGap) {
             SocialCover(song: song, side: 64)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(song.title).font(.headline).foregroundStyle(.white)
                 Text(song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
             }
@@ -471,18 +471,18 @@ struct SocialProfilePage: View {
                 Image(icon: "play.fill")
                     .font(.title3)
                     .foregroundStyle(.black)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
                     .background(Circle().fill(.white))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Play")
         }
-        .padding(10)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .padding(Design.Space.ml)
+        .glassEffect(.regular, in: .rect(cornerRadius: Design.Social.songCardCorner))
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Design.Space.m) {
             Text(title).font(.headline).foregroundStyle(Palette.secondaryText)
             content()
         }
@@ -573,7 +573,7 @@ struct SocialFaces: View {
         HStack(spacing: -side * 0.3) {
             ForEach(people) { person in
                 SocialAvatar(person: person, side: side)
-                    .padding(1.5)
+                    .padding(Design.Social.facesRing)
                     .background(Circle().fill(.black))
             }
         }
@@ -588,7 +588,7 @@ struct SocialSchoolPage: View {
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, Design.Space.l)
                 NavigationLink { SocialTop50Page() } label: {
                     HStack {
                         Text("Top songs").font(.headline).foregroundStyle(Palette.secondaryText)
@@ -604,12 +604,12 @@ struct SocialSchoolPage: View {
                     .font(.headline)
                     .foregroundStyle(Palette.secondaryText)
                     .padding(.horizontal, TileGrid.inset)
-                    .padding(.top, 16)
+                    .padding(.top, Design.Space.xl)
                 ForEach(Array(SocialSample.artists.enumerated()), id: \.element.id) { index, artist in
                     SocialSchoolArtistRow(rank: index + 1, artist: artist)
                 }
             }
-            .padding(.bottom, 24)
+            .padding(.bottom, Design.Space.xxxl)
         }
         .background(Color.black)
         .navigationTitle(SocialSample.school)
@@ -625,14 +625,14 @@ struct SocialChartRow: View {
 
     var body: some View {
         Button { SocialPlay.play(row.song) } label: {
-            HStack(spacing: 12) {
-                VStack(spacing: 2) {
+            HStack(spacing: Design.Space.l) {
+                VStack(spacing: Design.Space.xxs) {
                     Text("\(rank)").font(.title3.weight(.bold)).foregroundStyle(.white)
                     if showsMove { move }
                 }
-                .frame(width: 30)
+                .frame(width: Design.Social.rankWidth)
                 SocialCover(song: row.song, side: 52)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Design.Space.xxs) {
                     Text(row.song.title).font(.body).foregroundStyle(.white).lineLimit(1)
                     Text(row.song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
                 }
@@ -643,7 +643,7 @@ struct SocialChartRow: View {
                     .foregroundStyle(Palette.secondaryText)
             }
             .padding(.horizontal, TileGrid.inset)
-            .padding(.vertical, 6)
+            .padding(.vertical, Design.Space.s)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -661,7 +661,7 @@ struct SocialChartRow: View {
 
 struct SocialMoveLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 2) {
+        HStack(spacing: Design.Space.xxs) {
             configuration.icon.font(.system(.caption2).weight(.bold)).imageScale(.small)
             configuration.title.font(.caption2)
         }
@@ -675,13 +675,13 @@ struct SocialSchoolArtistRow: View {
 
     var body: some View {
         if let top = artist.listeners.first {
-            HStack(spacing: 12) {
+            HStack(spacing: Design.Space.l) {
                 NavigationLink { SocialListenersPage(artist: artist) } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Design.Space.l) {
                         ArtistPhotoView(name: artist.name, size: 52)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Design.Space.xxs) {
                             Text("\(rank). \(artist.name)").font(.body).foregroundStyle(.white).lineLimit(1)
-                            HStack(spacing: 4) {
+                            HStack(spacing: Design.Space.xs) {
                                 Text("#1")
                                 SocialAvatar(person: top.person, side: 16)
                                 Text("\(top.person.name) · \(top.plays) plays").lineLimit(1)
@@ -706,7 +706,7 @@ struct SocialSchoolArtistRow: View {
                 }
             }
             .padding(.horizontal, TileGrid.inset)
-            .padding(.vertical, 6)
+            .padding(.vertical, Design.Space.s)
         }
     }
 }
@@ -718,12 +718,12 @@ struct SocialTop50Page: View {
                 Text("Week of \(SocialSample.week) · updates Sunday")
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, Design.Space.l)
                 ForEach(Array(SocialSample.top50.enumerated()), id: \.element.id) { index, row in
                     SocialChartRow(rank: index + 1, row: row, showsMove: true)
                 }
             }
-            .padding(.bottom, 24)
+            .padding(.bottom, Design.Space.xxxl)
         }
         .background(Color.black)
         .navigationTitle("\(SocialSample.school.components(separatedBy: " ").first ?? SocialSample.school) Top 50")
@@ -736,8 +736,8 @@ struct SocialListenersPage: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
+                VStack(spacing: Design.Space.m) {
                     ArtistPhotoView(name: artist.name, size: 104)
                     Text("\(SocialSample.school) listeners this week").font(.subheadline).foregroundStyle(Palette.secondaryText)
                 }
@@ -747,7 +747,7 @@ struct SocialListenersPage: View {
                 }
             }
             .padding(.horizontal, TileGrid.inset)
-            .padding(.bottom, 24)
+            .padding(.bottom, Design.Space.xxxl)
         }
         .background(Color.black)
         .navigationTitle(artist.name)
@@ -755,17 +755,17 @@ struct SocialListenersPage: View {
     }
 
     private func row(_ index: Int, _ listener: SocialListener) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: Design.Space.l) {
             Text("#\(index + 1)")
                 .font(.footnote.weight(.heavy))
                 .foregroundStyle(index < 3 ? .black : .white)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
+                .padding(.horizontal, Design.Space.m)
+                .padding(.vertical, Design.Social.listenersRankVertical)
                 .background(Capsule().fill(index < 3 ? SocialMedal.colors[index] : Palette.controlBackground))
-                .padding(.top, 12)
+                .padding(.top, Design.Space.l)
             SocialAvatar(person: listener.person, side: 52)
                 .opensProfile(listener.person)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Design.Space.s) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(listener.person.name).font(.title3.weight(.bold)).foregroundStyle(.white)
                         .opensProfile(listener.person)
@@ -783,16 +783,16 @@ struct SocialChips: View {
     let songs: [SocialSong]
 
     var body: some View {
-        SocialFlow(spacing: 6) {
+        SocialFlow(spacing: Design.Space.s) {
             ForEach(songs) { song in
                 Button { SocialPlay.play(song) } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Design.Space.s) {
                         SocialCover(song: song, side: 22)
                         Text(song.title).font(.footnote.weight(.medium)).foregroundStyle(.white).lineLimit(1)
                     }
-                    .padding(.leading, 4)
-                    .padding(.trailing, 10)
-                    .padding(.vertical, 4)
+                    .padding(.leading, Design.Space.xs)
+                    .padding(.trailing, Design.Space.ml)
+                    .padding(.vertical, Design.Space.xs)
                     .glassEffect(.regular.interactive(), in: .capsule)
                 }
                 .buttonStyle(.plain)

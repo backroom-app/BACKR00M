@@ -37,7 +37,7 @@ struct RoadmapView: View {
     }
 
     private func entry(_ item: (String, String)) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Design.Space.xxs) {
             Text(item.0)
             Text(item.1)
                 .font(.subheadline)

@@ -675,7 +675,7 @@ func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
 /// on completion lives in ContentView, gated on the Library tab being
 /// frontmost with Now Playing closed.
 struct AlbumDownloadIcon: View {
-    static let side: CGFloat = 32
+    static let side: CGFloat = Design.Control.small
     let tracks: [MediaItem]
     let label: String
     @ObservedObject private var downloader = OfflineDownloadManager.shared
@@ -691,7 +691,7 @@ struct AlbumDownloadIcon: View {
                 // Ring matches the 18pt download glyph it replaces (the
                 // outer 32pt cell stays so the row never shifts mid-download).
                 DownloadRing(progress: progress, diameter: 20)
-                    .frame(width: 32, height: 32)
+                    .frame(width: Design.Control.small, height: Design.Control.small)
                 .accessibilityLabel("Downloading for offline")
             } else if hasDownloadError {
                 // Failed: orange mark keeps the reason one tap away (the
@@ -700,9 +700,9 @@ struct AlbumDownloadIcon: View {
                     showDownloadError = true
                 } label: {
                     Image(icon: "arrow.down.circle")
-                        .font(.system(size: 18))
+                        .font(.system(size: Design.Album.downloadGlyphSize))
                         .foregroundStyle(.orange)
-                        .frame(width: 32, height: 32)
+                        .frame(width: Design.Control.small, height: Design.Control.small)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Download failed — tap for details")

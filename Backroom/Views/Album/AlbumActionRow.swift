@@ -8,7 +8,7 @@ struct AlbumActionRow<Third: View>: View {
     @ViewBuilder let third: () -> Third
 
     var body: some View {
-        HStack(spacing: 14.33) {
+        HStack(spacing: Design.Album.actionRowSpacing) {
             if hasThird {
                 CircleActionButton(icon: "shuffle", action: onShuffle).hiddenWhile(hidesSide)
                 ActionPill(icon: "play.fill", title: "Play", action: onPlay)
@@ -108,7 +108,7 @@ struct ListActionSection<Content: View, Footer: View>: View {
 }
 
 enum ListBoxGap {
-    static let points: CGFloat = 10
+    static let points: CGFloat = Design.List.boxGap
 }
 
 extension View {
@@ -141,9 +141,9 @@ struct CircleActionButton: View {
             // 1.11x on both axes), so 17 left the glyph visibly small in
             // its 48pt circle.
             Image(icon: icon)
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: Design.Album.actionCircleGlyph, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 48, height: 48)
+                .frame(width: Design.Album.actionCircle, height: Design.Album.actionCircle)
                 .actionGlass(in: Circle())
         }
         .buttonStyle(.plain)
@@ -167,14 +167,14 @@ struct ActionPill: View {
             // the reference's 169.30-222.30 (53.00) — the glyph 13.70 vs
             // 13.40 and "Play" 33.00 vs 31.30 — so a centred 18pt block was
             // 1pt out on each side (owner: play button too far right).
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 Image(icon: icon)
-                    .font(.system(size: 17.3, weight: .semibold))
+                    .font(.system(size: Design.Album.actionPillFont, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 17.3, weight: .semibold))
+                    .font(.system(size: Design.Album.actionPillFont, weight: .semibold))
             }
             .foregroundStyle(transparent ? .white : .black)
-            .frame(width: 160, height: 48)
+            .frame(width: Design.Album.actionPillWidth, height: Design.Album.actionPillHeight)
             .background(transparent || wheelDrawsGlass ? Color.clear : Color.white, in: Capsule())
             .actionGlass(in: Capsule())
         }
@@ -243,7 +243,7 @@ struct ActionWheel: View {
                     .modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180))
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
+        .frame(maxWidth: .infinity, minHeight: Design.Album.actionWheelHeight, maxHeight: Design.Album.actionWheelHeight)
         .contentShape(Rectangle())
         .environment(\.wheelDrawsGlass, true)
         .pageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended)
@@ -357,7 +357,7 @@ private struct WheelSlot: ViewModifier, Animatable {
         let outline = TiltedCapsule(lean: lean)
         content
             .allowsHitTesting(lit > 0.9)
-            .frame(width: wide ? 160 : 48, height: 48)
+            .frame(width: wide ? 160 : 48, height: Design.Album.actionCircle)
             .scaleEffect(scale)
             .frame(width: width, height: height)
             .projectionEffect(ProjectionTransform(TiltedCapsule.transform(lean: lean, width: width, height: height)))

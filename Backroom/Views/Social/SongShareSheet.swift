@@ -25,12 +25,12 @@ struct SongShareSheet: View {
                 } share: {
                     BackroomCodeImage.share(SongCodeCard(link: link, item: item, cover: cover), link: link)
                 }
-                .padding(.top, 24)
+                .padding(.top, Design.Space.xxxl)
             } else {
                 send
             }
         }
-        .padding(.bottom, 12)
+        .padding(.bottom, Design.Space.l)
         .frame(maxWidth: .infinity)
         .fixedSize(horizontal: false, vertical: true)
         .task(id: account.socialUserID) { await loadPeople() }
@@ -42,32 +42,32 @@ struct SongShareSheet: View {
     private var send: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-                .padding(.horizontal, 20)
-                .padding(.top, 24)
+                .padding(.horizontal, Design.Page.side)
+                .padding(.top, Design.Space.xxxl)
             Text("Send to")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Palette.secondaryText)
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 10)
+                .padding(.horizontal, Design.Page.side)
+                .padding(.top, Design.Space.xxl)
+                .padding(.bottom, Design.Space.ml)
             faces
             if picked.isEmpty {
                 tiles
-                    .padding(.horizontal, 20)
-                    .padding(.top, 22)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.top, Design.Social.songShareTilesTop)
             } else {
                 SocialComposer(placeholder: "Add a message", draft: $draft, send: sendNow)
                     .focused($typing)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 18)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.top, Design.Social.songShareComposerTop)
             }
         }
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: item.artworkURL, size: 52, cornerRadius: 6)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Design.Space.l) {
+            ArtworkView(url: item.artworkURL, size: 52, cornerRadius: Design.Corner.small)
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(item.title)
                     .font(.headline)
                     .foregroundStyle(.white)
@@ -85,11 +85,11 @@ struct SongShareSheet: View {
             Text(loaded ? "Add friends in Social to send songs here." : " ")
                 .font(.subheadline)
                 .foregroundStyle(Palette.secondaryText)
-                .padding(.horizontal, 20)
-                .frame(minHeight: 82, alignment: .center)
+                .padding(.horizontal, Design.Page.side)
+                .frame(minHeight: Design.Social.songShareFacesMinHeight, alignment: .center)
         } else {
             ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: Design.Social.songShareFaceGap) {
                     ForEach(people) { person in
                         Button { toggle(person) } label: {
                             SongSendFace(person: person, picked: picked.contains(person.id))
@@ -99,14 +99,14 @@ struct SongShareSheet: View {
                         .accessibilityAddTraits(picked.contains(person.id) ? .isSelected : [])
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
             }
             .scrollIndicators(.hidden)
         }
     }
 
     private var tiles: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Design.Space.ml) {
             if let link {
                 BackroomShareTile(title: copied ? "Copied" : "Copy Link", icon: copied ? "checkmark" : "link") {
                     UIPasteboard.general.url = link
@@ -162,17 +162,17 @@ struct SongShareSheet: View {
 struct SongSendFace: View {
     let person: SocialPerson
     let picked: Bool
-    static let side: CGFloat = 56
+    static let side: CGFloat = Design.Social.songSendFaceSide
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Design.Space.s) {
             SocialAvatar(person: person, side: Self.side)
                 .overlay(alignment: .bottomTrailing) {
                     if picked {
                         Image(icon: "checkmark")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.white)
-                            .frame(width: 22, height: 22)
+                            .frame(width: Design.Social.songSendFaceBadgeSide, height: Design.Social.songSendFaceBadgeSide)
                             .background(Circle().fill(ModSettings.accent))
                             .overlay(Circle().stroke(.black, lineWidth: 2))
                             .offset(x: 2, y: 2)
@@ -195,7 +195,7 @@ struct BackroomShareTile: View {
 
     var body: some View {
         Button(action: run) {
-            VStack(spacing: 7) {
+            VStack(spacing: Design.Social.backroomShareTileGap) {
                 Image(icon: icon)
                     .font(.title3)
                 Text(title)
@@ -204,11 +204,11 @@ struct BackroomShareTile: View {
                     .minimumScaleFactor(0.8)
             }
             .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 76)
-            .contentShape(.rect(cornerRadius: 22, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: Design.Social.backroomShareTileMinHeight)
+            .contentShape(.rect(cornerRadius: Design.Social.backroomShareTileCorner, style: .continuous))
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22, style: .continuous))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: Design.Social.backroomShareTileCorner, style: .continuous))
     }
 }
 
@@ -216,7 +216,7 @@ struct SongCodeCard: View {
     let link: URL
     let item: MediaItem
     let cover: UIImage?
-    static let coverSide: CGFloat = 58
+    static let coverSide: CGFloat = Design.Social.songCodeCardCoverSide
 
     var body: some View {
         BackroomCodeCard(link: link, title: item.title, caption: item.artistName,
@@ -231,9 +231,9 @@ struct SongCodeCard: View {
                 }
             }
             .frame(width: Self.coverSide, height: Self.coverSide)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .padding(6)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white))
+            .clipShape(RoundedRectangle(cornerRadius: Design.Corner.medium, style: .continuous))
+            .padding(Design.Space.s)
+            .background(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous).fill(.white))
         }
     }
 }
@@ -271,9 +271,9 @@ struct SocialSentSongCard: View {
     let item: MediaItem
 
     var body: some View {
-        HStack(spacing: 10) {
-            ArtworkView(url: item.artworkURL, size: 44, cornerRadius: 6)
-            VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: Design.Space.ml) {
+            ArtworkView(url: item.artworkURL, size: 44, cornerRadius: Design.Corner.small)
+            VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
                 Text(item.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
@@ -287,12 +287,12 @@ struct SocialSentSongCard: View {
             Image(icon: "play.fill")
                 .font(.footnote)
                 .foregroundStyle(.black)
-                .frame(width: 30, height: 30)
+                .frame(width: Design.Social.socialSentSongPlaySide, height: Design.Social.socialSentSongPlaySide)
                 .background(Circle().fill(.white))
         }
-        .padding(8)
-        .frame(maxWidth: 260)
-        .glassEffect(.regular.tint(.white.opacity(0.18)), in: .rect(cornerRadius: 19, style: .continuous))
+        .padding(Design.Space.m)
+        .frame(maxWidth: Design.Social.socialSentSongMaxWidth)
+        .glassEffect(.regular.tint(.white.opacity(0.18)), in: .rect(cornerRadius: Design.Social.socialSentSongCorner, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.title), \(item.artistName)")
         .accessibilityHint("Plays the song.")

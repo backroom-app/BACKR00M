@@ -43,7 +43,7 @@ struct TagEditorPopoverView: View {
                 }
 
                 ListActionSection {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Design.Space.m) {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                             Label("Choose from Photos", icon: "photo.on.rectangle")
                         }
@@ -136,7 +136,7 @@ struct TagEditorPopoverView: View {
         // Explicit popover size in BOTH dimensions: width-only sizing is
         // what collapsed the popover into the clipped box. The Form scrolls
         // if content ever exceeds the height.
-        .frame(idealWidth: 380, idealHeight: 560)
+        .frame(idealWidth: Design.Album.tagEditorWidth, idealHeight: Design.Album.tagEditorHeight)
         .preferredColorScheme(.dark)
     }
 

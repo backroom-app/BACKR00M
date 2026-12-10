@@ -69,7 +69,7 @@ struct ModulesScreen: View {
                 }
                 .onMove { from, to in moveModules(from: from, to: to) }
                 ForEach(registry.failedToLoad) { failed in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(failed.moduleID)
                         descriptionText(failed.reason)
                     }
@@ -102,7 +102,7 @@ struct ModulesScreen: View {
                 }
                 .accessibilityLabel("What the icons mean")
                 .popover(isPresented: $showIcons) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Design.Space.s) {
                         Text("What the icons mean")
                             .font(.headline)
                         Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.")
@@ -117,14 +117,14 @@ struct ModulesScreen: View {
 
     private func moduleRow(_ module: ModuleInfo, rank: Int) -> some View {
         let art = module.hasCapability("animatedArtwork")
-        return HStack(spacing: 10) {
+        return HStack(spacing: Design.Space.ml) {
             Button { detail = module } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: Design.Space.ml) {
                     Text("\(rank)")
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.white)
-                        .frame(width: 18)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .frame(width: Design.Settings.moduleRankWidth)
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(module.name)
                         descriptionText(summary(module.description, roles: module.roles, art: art))
                         jobIcons(module.roles, art: art)
@@ -150,8 +150,8 @@ struct ModulesScreen: View {
     }
 
     private func libraryRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Design.Space.l) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(entry.name)
                 descriptionText(entry.description)
                 jobIcons(entry.roles, art: entry.kind == "Artwork")
@@ -191,7 +191,7 @@ struct ModulesScreen: View {
     }
 
     private func jobIcons(_ roles: [ModuleRole], art: Bool) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Design.Space.s) {
             ForEach(roles) { Image(icon: $0.icon) }
             if art { Image(icon: "photo") }
         }
@@ -270,7 +270,7 @@ private struct ModuleSettingsView: View {
             } header: {
                 Text("About")
             } footer: {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Design.Space.s) {
                     if let description = module.description, !description.isEmpty { Text(description) }
                     if let web = webPage(for: module.sourceURL) {
                         Text(.init("[View source on \(web.host ?? "the web")](\(web.absoluteString))"))

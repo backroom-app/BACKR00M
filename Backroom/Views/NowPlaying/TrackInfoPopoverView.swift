@@ -74,7 +74,7 @@ struct TrackInfoPopoverView: View {
             }
         }
         .tint(nil)
-        .frame(idealWidth: 350, idealHeight: 480)
+        .frame(idealWidth: Design.NowPlaying.audioSpecsWidth, idealHeight: Design.NowPlaying.audioSpecsHeight)
         .preferredColorScheme(.dark)
     }
 
@@ -248,7 +248,7 @@ private struct TrackInfoBody: View {
             if let path = specs.filePath {
                 Section("File Location") {
                     Text(path)
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.system(size: Design.TextSize.caption2, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }

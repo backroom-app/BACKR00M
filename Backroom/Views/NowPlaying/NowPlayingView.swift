@@ -126,8 +126,8 @@ struct NowPlayingView: View {
     private static let commentsArtLift: CGFloat = SongComments.enabled ? 9 : 0
     private static let commentsTitleLift: CGFloat = SongComments.enabled ? 13 : 0
     private static let commentsBubbleRoom: CGFloat = SongComments.enabled ? 10 : 0
-    private static let commentsOpenDrop: CGFloat = 125
-    private static let queueCut: CGFloat = 523
+    private static let commentsOpenDrop: CGFloat = Design.NowPlaying.commentsOpenDrop
+    private static let queueCut: CGFloat = Design.NowPlaying.queueCut
     private var fullBleedActive: Bool {
         tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
     }
@@ -304,7 +304,7 @@ struct NowPlayingView: View {
     /// Constant edge-to-edge gap between the current text and the incoming
     /// text while dragging (measured from real string widths, so short and
     /// long titles never overlap).
-    private static let swipeTextGap: CGFloat = 18
+    private static let swipeTextGap: CGFloat = Design.NowPlaying.swipeTextGap
 
     /// Measured width of a rendered label (SF text metrics, the same font the
     /// MarqueeText rows use), so the drag cards are spaced by the VISIBLE
@@ -341,8 +341,8 @@ struct NowPlayingView: View {
             HStack(spacing: 0) {
                 Button(action: { firePulse(\.pulsePrev); onPrevious() }) {
                     Image(systemName: "backward.fill")
-                        .font(.system(size: 29.9))
-                        .frame(width: 39.7, height: 22.7)
+                        .font(.system(size: Design.NowPlaying.transportSkipFont))
+                        .frame(width: Design.NowPlaying.transportSkipWidth, height: Design.NowPlaying.transportSkipHeight)
                         // Same tap pulse as play/pause (shrink on tap, spring
                         // back on release) — no travel, no press circle, no
                         // icon swap.
@@ -351,14 +351,14 @@ struct NowPlayingView: View {
                 }
                 .buttonStyle(.plain)
                 .offset(y: -0.5)
-                .padding(.trailing, 69.67) // gives the reference app's 73 ink gap, play and pause alike
+                .padding(.trailing, Design.NowPlaying.transportPrevGap) // gives the reference app's 73 ink gap, play and pause alike
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         // FIX(np-pause): official pause ink 39.67pt -> 49.0. Frame stays
                         // 35.7 (no clip, layout-neutral). Play is smaller: the reference
                         // app's ink is 31.67 x 35.67, and 49 drew it 36 x 40.33.
                         .font(.system(size: isPlaying ? 49.0 : 43.3))
-                        .frame(width: 31.7, height: 35.7)
+                        .frame(width: Design.NowPlaying.playGlyphWidth, height: Design.NowPlaying.playGlyphHeight)
                         // Built-in play↔pause morph (the disappear/appear):
                         // the replace symbol effect at 2x (the reference app's
                         // snappier timing), plus the tap pulse. The explicit
@@ -381,11 +381,11 @@ struct NowPlayingView: View {
                 // circle lives in .background so the traced 31.7x35.7 layout
                 // slot (and the 73/69.33 ink gaps) never move.
                 .buttonStyle(PlayCirclePressStyle())
-                .padding(.trailing, 69.66) // gives the reference app's 69.33 ink gap
+                .padding(.trailing, Design.NowPlaying.transportPlayGap) // gives the reference app's 69.33 ink gap
                 Button(action: { firePulse(\.pulseNext); onNext() }) {
                     Image(systemName: "forward.fill")
-                        .font(.system(size: 29.9))
-                        .frame(width: 39.7, height: 22.7)
+                        .font(.system(size: Design.NowPlaying.transportSkipFont))
+                        .frame(width: Design.NowPlaying.transportSkipWidth, height: Design.NowPlaying.transportSkipHeight)
                         // Same tap pulse as play/pause (shrink on tap, spring
                         // back on release) — no travel, no press circle, no
                         // icon swap.
@@ -398,7 +398,7 @@ struct NowPlayingView: View {
             .foregroundStyle(.white)
             .buttonStyle(.plain)
             .disabled(currentTrack == nil) // placeholder: nothing to play
-            .padding(.top, compact ? 0 : 42.64)
+            .padding(.top, compact ? 0 : Design.NowPlaying.transportTop)
     }
 
     /// The reference app's artist-line menu: each row names where it goes underneath.
@@ -440,7 +440,7 @@ struct NowPlayingView: View {
     private func volumeRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
                 Image(systemName: "speaker.fill")
-                    .font(.system(size: 14.2))
+                    .font(.system(size: Design.NowPlaying.speakerIconFont))
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced reference-app behavior) — playback state only
                     // dims the collapsed row.
@@ -450,7 +450,7 @@ struct NowPlayingView: View {
                     // put (anchor trailing) so expansion pushes toward the screen
                     // edge, not into the slider.
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 1, y: 0.5))
-                    .frame(width: 8.3, height: 12.3)
+                    .frame(width: Design.NowPlaying.speakerIconWidth, height: Design.NowPlaying.speakerIconHeight)
                 ProgressBarView(
                     progress: volumeDragBinding,
                     expanded: $volExpanded,
@@ -462,10 +462,10 @@ struct NowPlayingView: View {
                 // 8/6.33 in the expanded geometry (the slot never changes now,
                 // see FIX(vol-push)). The collapsed capsule centers inside it,
                 // which is what makes its own gaps read 14.7/13.0.
-                .padding(.leading, 8)
-                .padding(.trailing, 7.33)
+                .padding(.leading, Design.Space.m)
+                .padding(.trailing, Design.NowPlaying.volumeTrailing)
                 Image(systemName: "speaker.wave.3.fill")
-                    .font(.system(size: 13.9))
+                    .font(.system(size: Design.NowPlaying.speakerWaveFont))
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced reference-app behavior) — playback state only
                     // dims the collapsed row.
@@ -474,16 +474,16 @@ struct NowPlayingView: View {
                     // Grow OUTWARD, away from the bar (anchor leading here so
                     // the bar-facing edge stays put and it pushes right).
                     .scaleEffect(volExpanded ? 1.35 : 1, anchor: UnitPoint(x: 0, y: 0.5))
-                    .frame(width: 18.3, height: 13.7)
+                    .frame(width: Design.NowPlaying.speakerWaveWidth, height: Design.NowPlaying.speakerWaveHeight)
             }
-            .padding(.leading, 35)
-            .padding(.trailing, 34.37)
+            .padding(.leading, Design.NowPlaying.volumeGroupLeading)
+            .padding(.trailing, Design.NowPlaying.volumeGroupTrailing)
             // FIX(bar-push): the bar slot is now always 17.33 tall (was 13.7
             // when collapsed) — shave 1.8pt here and 1.8pt above the bottom
             // row so every row keeps its traced position.
             // FIX(np-gap1): measured transport->volume centre gap 83.5 vs 85.5
             // official -> +2.0 here (was 56.37).
-            .padding(.top, compact ? 0 : 61.37)
+            .padding(.top, compact ? 0 : Design.NowPlaying.volumeRowTop)
             .animation(spring, value: volExpanded)
             // Release: land the exact final value, then hand the bar back to the device volume.
             .onChange(of: volExpanded) { _, expanded in
@@ -517,7 +517,7 @@ struct NowPlayingView: View {
                         .background(
                             Circle()
                                 .fill(.white.opacity(0.6))
-                                .frame(width: 38, height: 38)
+                                .frame(width: Design.NowPlaying.buttonCircle, height: Design.NowPlaying.buttonCircle)
                                 .mask {
                                     // The whole bubble (outline included) is cut out of the disc;
                                     // the fill glyph's quotes are its holes, so they stay filled.
@@ -548,8 +548,8 @@ struct NowPlayingView: View {
     /// Semibold: the reference app's bubble stroke measured 1.34x ours at regular (IMG_0404).
     private func lyricsGlyph(_ name: String) -> some View {
         Image(systemName: name)
-            .font(.system(size: 20.6, weight: .semibold))
-            .frame(width: 22.3, height: 21)
+            .font(.system(size: Design.NowPlaying.lyricsGlyphFont, weight: .semibold))
+            .frame(width: Design.NowPlaying.lyricsGlyphWidth, height: Design.NowPlaying.lyricsGlyphHeight)
     }
 
     private var airplayButton: some View {
@@ -558,14 +558,14 @@ struct NowPlayingView: View {
                 // traced glyph stays pixel-exact.
                 ZStack {
                     Image(systemName: "airplay.audio")
-                        .font(.system(size: 20.3))
+                        .font(.system(size: Design.NowPlaying.airplayFont))
                         .foregroundStyle(.white.opacity(0.56))
                         .blendMode(.plusLighter)
-                        .frame(width: 44, height: 44)
+                        .frame(width: Design.Control.tap, height: Design.Control.tap)
                         .opacity(airplayPressed ? DimPressStyle.pressedOpacity : 1)
                         .animation(.easeOut(duration: 0.08), value: airplayPressed)
                     AirPlayRoutePicker(pressed: $airplayPressed)
-                        .frame(width: 44, height: 44)
+                        .frame(width: Design.Control.tap, height: Design.Control.tap)
                         .opacity(0.02)
                 }
                 .contentShape(Rectangle())
@@ -575,15 +575,15 @@ struct NowPlayingView: View {
     private var queueButton: some View {
                 Button(action: { showPane(.queue) }) {
                     Image(systemName: "list.bullet")
-                        .font(.system(size: 21.0))
+                        .font(.system(size: Design.NowPlaying.queueGlyphFont))
                         .foregroundStyle(showQueue && queueTab == .queue
                                          ? .black.opacity(0.75) : .white.opacity(0.45))
                         .blendMode(showQueue && queueTab == .queue ? .normal : .plusLighter)
-                                                .frame(width: 44, height: 44)
+                                                .frame(width: Design.Control.tap, height: Design.Control.tap)
                         .background(
                             Circle()
                                 .fill(.white.opacity(showQueue && queueTab == .queue ? 0.6 : 0))
-                                .frame(width: 38, height: 38)
+                                .frame(width: Design.NowPlaying.buttonCircle, height: Design.NowPlaying.buttonCircle)
                         )
                         .transaction { $0.animation = nil }
                         .contentShape(Circle())
@@ -599,18 +599,18 @@ struct NowPlayingView: View {
                 // actually looking at, not just "the queue is open".
                 lyricsButton
                 airplayButton
-                .padding(.leading, 81.1) // FIX(np-row): left-centre ink gap
+                .padding(.leading, Design.NowPlaying.controlRowAirplayGap) // FIX(np-row): left-centre ink gap
                 queueButton
-                .padding(.leading, 70.0) // FIX(np-row): centre-right ink gap
+                .padding(.leading, Design.NowPlaying.controlRowQueueGap) // FIX(np-row): centre-right ink gap
             }
             .foregroundStyle(.white)
             .buttonStyle(.plain)
-            .padding(.leading, 10.6) // FIX(np-row): re-centre asymmetric row
+            .padding(.leading, Design.NowPlaying.controlRowLeading) // FIX(np-row): re-centre asymmetric row
             // FIX(bar-push): matches the 1.8pt shave above the volume row.
             // FIX(np-gap2): measured volume->bottom centre gap 54.0 vs 43.85
             // official -> -10.15 here (was 23.37, already incl. 1.8 bar-push shave).
-            .padding(.top, compact ? 8 : 21.05)
-            .padding(.bottom, compact ? 0 : 56.67) // trace bottom row ends 2362px; screen 2532px
+            .padding(.top, compact ? Design.Space.m : Design.NowPlaying.controlRowTop)
+            .padding(.bottom, compact ? 0 : Design.NowPlaying.controlRowBottom) // trace bottom row ends 2362px; screen 2532px
     }
 
     /// Drag grabber, split out of `body` (solver timeout). Always visible,
@@ -625,11 +625,11 @@ struct NowPlayingView: View {
     }
 
     private var dragBar: some View {
-        RoundedRectangle(cornerRadius: 2.5)
+        RoundedRectangle(cornerRadius: Design.NowPlaying.dragBarCorner)
             .fill(.white.opacity(0.28))
-            .frame(width: 60, height: 4)
+            .frame(width: Design.NowPlaying.dragBarWidth, height: Design.NowPlaying.dragBarHeight)
             .blendMode(.plusLighter)
-            .padding(.top, 54)
+            .padding(.top, Design.NowPlaying.dragBarTop)
             // Open: hidden until halfway. Dismiss: solid while the finger is down, then
             // fades over the remaining travel after release (owner).
             .opacity(Double(dragBarOpacity))
@@ -645,10 +645,10 @@ struct NowPlayingView: View {
     /// out of `body` — the whole-screen expression timed out the solver.
     /// Star/3-dot trailing actions, split out of `titleRow` (solver timeout).
     private var titleActions: some View {
-                HStack(spacing: 16) {
+                HStack(spacing: Design.Space.xl) {
                     if SongComments.enabled {
                         SongCommentCountButton(isOn: commentsOpen) { showPane(.comments) }
-                            .padding(.trailing, -4)
+                            .padding(.trailing, -Design.NowPlaying.nowPlayingViewTrailingPadding)
                             .disabled(currentTrack == nil)
                     }
                     // Favorite star for the CURRENT song (per-track, persisted).
@@ -660,7 +660,7 @@ struct NowPlayingView: View {
                         // whitespace below its optical center (offsetY).
                         IconBox(systemName: FavoriteSymbol.state(songFavorited),
                                 size: 32,
-                                font: .system(size: 20.5, weight: .semibold),
+                                font: .system(size: Design.NowPlaying.favoriteIconFont, weight: .semibold),
                                 offsetY: -0.75)
                             .foregroundStyle(.white)
                     }
@@ -688,7 +688,7 @@ struct NowPlayingView: View {
                         track: currentTrack,
                         navRows: { artistMenuRows(albumSymbol: "music.note.square") }
                     )
-                .frame(width: 32, height: 32)
+                .frame(width: Design.Control.small, height: Design.Control.small)
                 // Original D5 presentation: a genuine SwiftUI popover with
                 // the view's own ideal size — single glass by nature.
                 // Item-based so it can never open empty.
@@ -726,7 +726,7 @@ struct NowPlayingView: View {
     /// Title/star/3-dot row, split out of `body` (solver timeout).
     /// Base title/artist column, split out of `titleRow` (solver timeout).
     private var baseTitleColumn: some View {
-                VStack(alignment: .leading, spacing: 0.9) {
+                VStack(alignment: .leading, spacing: Design.NowPlaying.titleColumnSpacing) {
                     // BASE text — ALWAYS mounted, NEVER hidden. Touch-down used
                     // to swap in overlay copies, remounting MarqueeText and
                     // snapping mid-scroll long titles back to 0 (the "reset
@@ -738,7 +738,7 @@ struct NowPlayingView: View {
                     let explicit = currentTrack?.isExplicit == true
                     let titleWidth = Self.textWidth(shownTitle, size: 20, weight: .semibold).rounded(.up)
                     let badgedWindow = Self.textWindowWidth - 21.67
-                    HStack(spacing: 6.67) {
+                    HStack(spacing: Design.NowPlaying.titleBadgeSpacing) {
                         MarqueeText(text: shownTitle, size: 20, weight: .semibold, color: .white,
                                     restInset: 32.67,
                                     visibleWidth: explicit ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
@@ -747,7 +747,7 @@ struct NowPlayingView: View {
                                     resetTrigger: isOpen)
                         if explicit {
                             ExplicitBadge.nowPlaying(currentTrack?.id)
-                                .padding(8)
+                                .padding(Design.Space.m)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
                                     #if DEBUG
@@ -758,16 +758,16 @@ struct NowPlayingView: View {
                                     skipGate.badgeTapRect = $0
                                 }
                                 .onDisappear { skipGate.badgeTapRect = .null }
-                                .padding(-8)
+                                .padding(-Design.NowPlaying.nowPlayingViewPadding)
                         }
                     }
-                        .frame(height: 23.555, alignment: .top)
+                        .frame(height: Design.NowPlaying.titleRowHeight, alignment: .top)
                         // Onboarding: on the title, which is always visible (in tall-cover mode
                         // the square art is hidden, and the tip pointed at nothing near the top);
                         // anchored to the title's own width so the arrow hits its middle.
                         .overlay(alignment: .topLeading) {
                             Color.clear
-                                .frame(width: min(titleWidth, Self.textWindowWidth), height: 23.555)
+                                .frame(width: min(titleWidth, Self.textWindowWidth), height: Design.NowPlaying.titleRowHeight)
                                 .allowsHitTesting(false)
                                 .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
                         }
@@ -780,13 +780,13 @@ struct NowPlayingView: View {
                     // plain; the button is now only the tap target.
                     MarqueeText(text: shownArtists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                 restInset: 32.67, visibleWidth: Self.textWindowWidth, resetTrigger: isOpen)
-                        .frame(height: 22.377, alignment: .top)
+                        .frame(height: Design.NowPlaying.artistRowHeight, alignment: .top)
                         .blendMode(.plusLighter)
                         // Tip anchored to the NAME's width (the marquee's frame is the whole
                         // 240pt window, so the arrow missed the middle of short names).
                         .overlay(alignment: .topLeading) {
                             Color.clear
-                                .frame(width: min(artistWidth, Self.textWindowWidth), height: 22.377)
+                                .frame(width: min(artistWidth, Self.textWindowWidth), height: Design.NowPlaying.artistRowHeight)
                                 .allowsHitTesting(false)
                                 .popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
                         }
@@ -807,10 +807,10 @@ struct NowPlayingView: View {
 
     /// Incoming drag card column, split out of `titleRow` (solver timeout).
     private func incomingTitleColumn(next: SwipePreview) -> some View {
-                                VStack(alignment: .leading, spacing: 0.9) {
+                                VStack(alignment: .leading, spacing: Design.NowPlaying.titleColumnSpacing) {
                                     let titleWidth = Self.textWidth(next.title, size: 20, weight: .semibold).rounded(.up)
                                     let badgedWindow = Self.textWindowWidth - 21.67
-                                    HStack(spacing: 6.67) {
+                                    HStack(spacing: Design.NowPlaying.titleBadgeSpacing) {
                                         MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
                                                     restInset: 32.67,
                                                     visibleWidth: next.isExplicit ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
@@ -820,10 +820,10 @@ struct NowPlayingView: View {
                                             ExplicitBadge.nowPlaying(letter: next.isClean ? "C" : "E")
                                         }
                                     }
-                                            .frame(height: 23.555, alignment: .top)
+                                            .frame(height: Design.NowPlaying.titleRowHeight, alignment: .top)
                                     MarqueeText(text: next.artists, size: 19.85, weight: .regular, color: .white.opacity(0.45),
                                                 restInset: 32.67, visibleWidth: Self.textWindowWidth, resetTrigger: isOpen)
-                                            .frame(height: 22.377, alignment: .top)
+                                            .frame(height: Design.NowPlaying.artistRowHeight, alignment: .top)
                                             .blendMode(.plusLighter)
                                 }
     }
@@ -870,9 +870,9 @@ struct NowPlayingView: View {
                 titleActions
                 .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
             }
-            .padding(.leading, 32)
-            .padding(.trailing, 32)
-            .padding(.top, compact ? 0 : 90.33 - Self.commentsTitleLift)
+            .padding(.leading, Design.NowPlaying.titleSide)
+            .padding(.trailing, Design.NowPlaying.titleSide)
+            .padding(.top, compact ? 0 : Design.NowPlaying.titleTop - Self.commentsTitleLift)
             // Queue open: the song/artist/2-dot row fades OUT with a short
             // 45pt upward drift — NOT a long linear slide. The reference app's
             // actual behavior (measured frame-by-frame from a 60fps recording): the
@@ -905,7 +905,7 @@ struct NowPlayingView: View {
                 // artist motion header uses.
                 VideoPlayer(player: videoPlayer)
                     .disabled(true)
-                    .frame(width: 249.33, height: 249.33)
+                    .frame(width: Design.NowPlaying.artSlotSide, height: Design.NowPlaying.artSlotSide)
                     .background(Color.black)
                     .clipShape(RoundedRectangle(cornerRadius: showQueue ? queueHeaderCornerRadius : 10))
             } else if let artworkURL {
@@ -993,7 +993,7 @@ struct NowPlayingView: View {
             //
             // If a bleed is ever wanted again it needs a captured reference,
             // not a guess — see GOAL.md ROUND 45T for the blocked measurement.
-            Group { if nativeMorphActive { Color.clear.frame(width: 249.33, height: 249.33) } else { artSlot } }
+            Group { if nativeMorphActive { Color.clear.frame(width: Design.NowPlaying.artSlotSide, height: Design.NowPlaying.artSlotSide) } else { artSlot } }
             // ANIMATION SPEC (now-playing-animation.md): during the open/
             // dismiss transition the art is carried by the window-level
             // ArtMorphController (curved path, never clipped, above glass and
@@ -1118,7 +1118,7 @@ struct NowPlayingView: View {
             dragBar
             artFlight
                 .overlay { nativeArtSource }
-                .padding(.top, 68.33 - Self.commentsArtLift)
+                .padding(.top, Design.NowPlaying.artTop - Self.commentsArtLift)
 
             titleRow()
 
@@ -1191,7 +1191,7 @@ struct NowPlayingView: View {
                                     canSkipPrevious: currentTrack != nil)
                         // Matches the largest landscape art visual (playing
                         // 325pt) so swipe-on-art works in both states.
-                        .frame(width: 325, height: 325)
+                        .frame(width: Design.NowPlaying.landscapeArtSide, height: Design.NowPlaying.landscapeArtSide)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Box 2 — everything else. The portrait title box's side
@@ -1215,15 +1215,15 @@ struct NowPlayingView: View {
                     // encode this same compensation implicitly. Mirror that
                     // band under the row (14.133 + 5.73 − 5.17 volume-slot
                     // margin) so bar↔transport equals transport↔volume.
-                    .padding(.bottom, 14.69)
+                    .padding(.bottom, Design.NowPlaying.landscapeBarBottom)
                 Spacer(minLength: 0)
                 volumeRow(compact: true)
             }
-            .padding(.top, 32.67)
-            .padding(.bottom, 32.67)
+            .padding(.top, Design.NowPlaying.landscapeColumnPad)
+            .padding(.bottom, Design.NowPlaying.landscapeColumnPad)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, Design.Space.xxxl)
     }
 
     /// The tall cover: behind the UI, above the backdrop. Full-screen it fades into the backdrop at
@@ -1423,7 +1423,7 @@ struct NowPlayingView: View {
                 onComments: { showPane(.comments) },
                 onOpenFullHistory: { showFullHistory = true }
             )
-            .frame(maxHeight: 844 - 104, alignment: .top)
+            .frame(maxHeight: Design.NowPlaying.nowPlayingViewMaxHeight - 104, alignment: .top)
             .mask(alignment: .top) { queueOverlayCut }
             // Hidden queue state must never intercept: in landscape this
             // frame covers the whole screen and would eat every tap.

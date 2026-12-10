@@ -172,13 +172,13 @@ struct ArtistTabBar: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: Design.Space.m) {
                     ForEach(titles.indices, id: \.self) { i in
                         Text(titles[i])
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(i == index ? Color.black : Color.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
+                            .padding(.horizontal, Design.Library.artistTabHPad)
+                            .padding(.vertical, Design.Library.artistTabVPad)
                             .background(i == index ? Color.white : Palette.controlBackground, in: Capsule())
                             .contentShape(Capsule())
                             .onTapGesture { onSelect(i) }
@@ -186,8 +186,8 @@ struct ArtistTabBar: View {
                             .id(i)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
+                .padding(.horizontal, Design.Space.xl)
+                .padding(.vertical, Design.Space.s)
             }
             .onChange(of: index) { _, new in
                 withAnimation(.snappy) { proxy.scrollTo(new, anchor: .center) }
@@ -200,19 +200,19 @@ struct ArtistYearIndex: View {
     let years: [Int]
     let onJump: (Int) -> Void
     @State private var current: Int?
-    private let rowHeight: CGFloat = 16
-    private let inset: CGFloat = 6
+    private let rowHeight: CGFloat = Design.Library.yearIndexRowHeight
+    private let inset: CGFloat = Design.Space.s
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(years, id: \.self) { y in
                 Text(String(y))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: Design.Library.yearIndexFont, weight: .semibold))
                     .foregroundStyle(current == y ? Color.white : Palette.secondaryText)
                     .frame(height: rowHeight)
             }
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, Design.Space.s)
         .padding(.vertical, inset)
         .glassEffect(.regular, in: .capsule)
         .contentShape(Rectangle())
@@ -227,7 +227,7 @@ struct ArtistYearIndex: View {
                 }
                 .onEnded { _ in current = nil }
         )
-        .padding(.trailing, 4)
+        .padding(.trailing, Design.Space.xs)
         .accessibilityLabel("Jump to year")
     }
 }
@@ -343,8 +343,8 @@ struct LocalArtistCatalogView: View {
                         Text(String(y))
                             .font(.title2.bold())
                             .foregroundStyle(.white)
-                            .padding(.leading, 20)
-                            .padding(.top, 26)
+                            .padding(.leading, Design.Page.side)
+                            .padding(.top, Design.Page.sectionTop)
                             .id("year-\(y)")
                     }
                     eraSectionView(section)
@@ -353,10 +353,10 @@ struct LocalArtistCatalogView: View {
                     Text(filter.isEmpty ? "No songs for this artist." : "No tracks matched “\(filter)”.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                        .padding(20)
+                        .padding(Design.Page.side)
                 }
             }
-            .padding(.bottom, 60)
+            .padding(.bottom, Design.Page.barRoom)
           }
           .overlay(alignment: .trailing) {
               if years.count > 1 {
@@ -449,12 +449,12 @@ struct LocalArtistCatalogView: View {
     private func eraSectionView(_ section: EraSection) -> some View {
         if let cover = section.coverURL {
             ArtworkView(url: cover, size: 320)
-                .frame(width: 320, height: 320)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .artworkOutline(size: 320, cornerRadius: 10)
+                .frame(width: Design.Library.eraCoverSide, height: Design.Library.eraCoverSide)
+                .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
+                .artworkOutline(size: 320, cornerRadius: Design.Corner.large)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 26)
+                .padding(.top, Design.Page.sectionTop)
         }
         ArtistSectionHeader(title: section.name, subtitle: section.subtitle) {
             EraActionRow(items: section.tracks,
@@ -476,34 +476,34 @@ struct LocalArtistCatalogView: View {
                 Task { try? await player.play(track, queue: sectionTracks) }
             } label: {
                 VStack(spacing: 0) {
-                    HStack(spacing: 13) {
+                    HStack(spacing: Design.Library.artistTrackGap) {
                         Text("\(track.trackNumber ?? (indexInEra + 1))")
-                            .font(.system(size: 16))
+                            .font(.system(size: Design.TextSize.callout))
                             .foregroundStyle(Palette.trackNumber)
-                            .frame(minWidth: 14, alignment: .center)
+                            .frame(minWidth: Design.Library.artistTrackNumberWidth, alignment: .center)
                         Text(track.displayTitle)
-                            .font(.system(size: 17))
+                            .font(.system(size: Design.TextSize.body))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let length = SongLength.text(track.duration) {
                             Text(length)
-                                .font(.system(size: 12))
+                                .font(.system(size: Design.TextSize.caption))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                                .padding(.trailing, 28)
+                                .padding(.trailing, Design.Library.artistTrackTrailingPad)
                         }
                     }
-                    .padding(.top, 15.21)
-                    .padding(.bottom, 15.43667)
-                    .padding(.leading, 24)
-                    .padding(.trailing, 26.67)
+                    .padding(.top, Design.Library.artistTrackTop)
+                    .padding(.bottom, Design.Library.artistTrackBottom)
+                    .padding(.leading, Design.Space.xxxl)
+                    .padding(.trailing, Design.Library.artistTrackTrailing)
 
                     Rectangle()
                         .fill(Palette.separator)
-                        .frame(height: 1)
-                        .padding(.leading, 51)
-                        .padding(.trailing, 20)
+                        .frame(height: Design.Line.hairline)
+                        .padding(.leading, Design.Library.artistTrackRuleLeading)
+                        .padding(.trailing, Design.Page.side)
                 }
                 .contentShape(Rectangle())
             }
@@ -534,13 +534,13 @@ struct LocalArtistCatalogView: View {
                 }
             } label: {
                 Image(icon: "ellipsis")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: Design.Library.artistMenuIcon, weight: .medium))
                     .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
                     .contentShape(Rectangle())
             }
             .plainMenuTint()
-            .padding(.trailing, 12.17)
+            .padding(.trailing, Design.Library.artistMenuTrailing)
         }
     }
 }

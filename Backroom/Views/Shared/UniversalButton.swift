@@ -95,7 +95,7 @@ struct ArtistPlayButton: View {
     }
 }
 
-private let universalButtonRowInset: CGFloat = 8
+private let universalButtonRowInset: CGFloat = Design.List.rowInset
 
 @MainActor
 final class FloatingButtonFrame: ObservableObject {
@@ -120,7 +120,7 @@ final class FloatingButtonFrame: ObservableObject {
 
 extension View {
     func universalButtonRow() -> some View {
-        listRowInsets(EdgeInsets(top: 6, leading: universalButtonRowInset, bottom: 6, trailing: universalButtonRowInset))
+        listRowInsets(EdgeInsets(top: Design.Space.s, leading: universalButtonRowInset, bottom: Design.Space.s, trailing: universalButtonRowInset))
     }
 
     func floatingUniversalButton(_ title: String, role: ButtonRole? = nil, inTab: Bool = false,
@@ -203,7 +203,7 @@ private struct FloatingMorphFace<Icon: View>: View {
     @State private var rowWidth: CGFloat = 0
     static var circle: CGFloat { 40 }
     static var circlePadding: CGFloat { 8 }
-    private let pillPadding: CGFloat = 14
+    private let pillPadding: CGFloat = Design.Shared.floatingPillPadding
 
     var body: some View {
         let circle = Self.circle

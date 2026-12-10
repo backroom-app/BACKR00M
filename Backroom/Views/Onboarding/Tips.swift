@@ -129,14 +129,14 @@ struct TipCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: Design.Space.l) {
             if let image {
                 image
-                    .font(.system(size: 28))
+                    .font(.system(size: Design.Onboarding.tipIconSize))
                     .foregroundStyle(ModSettings.accent)
-                    .frame(width: 34)
+                    .frame(width: Design.Onboarding.tipIconWidth)
             }
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Design.Onboarding.textLineGap) {
                 title?
                     .font(.headline)
                 message?
@@ -147,15 +147,15 @@ struct TipCard: View {
             Spacer(minLength: 0)
             Button(action: onClose) {
                 Image(icon: "xmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.Onboarding.tipCloseSize, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .padding(6)
+                    .padding(Design.Space.s)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close tip")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 18)
+        .padding(.horizontal, Design.Onboarding.tipPadX)
+        .padding(.vertical, Design.Onboarding.tipPadY)
         .fixedSize(horizontal: false, vertical: true)
         .glassPresentationBackground()
     }

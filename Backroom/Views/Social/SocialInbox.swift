@@ -15,8 +15,8 @@ struct SocialInbox: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.secondaryText)
                         .padding(.horizontal, TileGrid.inset)
-                        .padding(.top, 16)
-                        .padding(.bottom, 4)
+                        .padding(.top, Design.Space.xl)
+                        .padding(.bottom, Design.Space.xs)
                     ForEach(day.reactions) { reaction in
                         Button { opened = reaction } label: { SocialReactionRow(reaction: reaction) }
                             .buttonStyle(.plain)
@@ -39,14 +39,14 @@ struct SocialReactionCover: View {
         NavigationStack {
             GeometryReader { geo in
                 let side = geo.size.width - TileGrid.inset * 2
-                VStack(spacing: 20) {
+                VStack(spacing: Design.Space.xxl) {
                     Spacer(minLength: 0)
                     Button { SocialPlay.play(reaction.song) } label: {
                     SocialCover(song: reaction.song, side: side)
                         .overlay { SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded)).scaleEffect(3) }
                     }
                     .buttonStyle(.plain)
-                    VStack(spacing: 2) {
+                    VStack(spacing: Design.Space.xxs) {
                         Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
                         Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
                     }
@@ -55,7 +55,7 @@ struct SocialReactionCover: View {
                         .buttonStyle(.universal)
                 }
                 .padding(.horizontal, TileGrid.inset)
-                .padding(.vertical, 12)
+                .padding(.vertical, Design.Space.l)
             }
             .background(Color.black)
             .navigationBarTitleDisplayMode(.inline)
@@ -88,11 +88,11 @@ struct SocialRecapCard: View {
     let recap: SocialRecap
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-        HStack(spacing: 14) {
+        let shape = RoundedRectangle(cornerRadius: Design.Social.recapCorner, style: .continuous)
+        HStack(spacing: Design.Social.coverTextGap) {
             SocialCover(song: recap.song, side: 64)
                 .blur(radius: 8)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(recap.days)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(recap.song.colors.last ?? .white)
@@ -108,24 +108,24 @@ struct SocialRecapCard: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.75))
         }
-        .padding(14)
+        .padding(Design.Social.recapInset)
         .background(shape.fill(recap.song.colors.first ?? .black))
         .clipShape(shape)
         .padding(.horizontal, TileGrid.inset)
-        .padding(.top, 6)
+        .padding(.top, Design.Space.s)
         .contentShape(Rectangle())
     }
 }
 
 struct SocialReactionRow: View {
     let reaction: SocialReaction
-    static let cover: CGFloat = 58
+    static let cover: CGFloat = Design.Social.reactionCover
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             SocialAvatar(person: reaction.person, side: 44)
                 .opensProfile(reaction.person)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
                     .font(.body)
                     .foregroundStyle(.white)
@@ -140,7 +140,7 @@ struct SocialReactionRow: View {
                 .highPriorityGesture(TapGesture().onEnded { SocialPlay.play(reaction.song) })
         }
         .padding(.horizontal, TileGrid.inset)
-        .padding(.vertical, 8)
+        .padding(.vertical, Design.Space.m)
         .contentShape(Rectangle())
     }
 }
