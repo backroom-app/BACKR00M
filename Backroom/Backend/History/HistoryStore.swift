@@ -149,9 +149,9 @@ final class HistoryStore {
         register(changes.flatMap { change in
             let before = change.before?.items ?? []
             let after = change.after?.items ?? []
-            let beforeIDs = Set(before.map(\.id))
-            let afterIDs = Set(after.map(\.id))
-            return before.filter { !afterIDs.contains($0.id) } + after.filter { !beforeIDs.contains($0.id) }
+            let diff = PlaylistDiff(from: before.map(\.id), to: after.map(\.id))
+            let byID = Dictionary((before + after).map { ($0.id, $0) }, uniquingKeysWith: { _, newer in newer })
+            return (diff.removed + diff.added).compactMap { byID[$0] }
         })
         let inputs = changes.map { change in
             PlaylistChangeInput(playlistID: change.id,

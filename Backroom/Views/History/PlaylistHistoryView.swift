@@ -169,6 +169,7 @@ struct RevisionDetailView: View {
     private let store = PlaylistStore.shared
     @State private var state: PlaylistState?
     @State private var previous: PlaylistState?
+    @State private var change: PlaylistDiff?
     @State private var failed = false
     @State private var items: [String: MediaItem] = [:]
     @State private var available: Set<String> = []
@@ -207,7 +208,7 @@ struct RevisionDetailView: View {
                     LabeledContent("Saved", value: header.at.formatted(date: .abbreviated, time: .shortened))
                     LabeledContent("Songs", value: "\(state.items.count)")
                     if let label { LabeledContent("Name", value: label) }
-                    let unavailable = state.items.filter { !available.contains($0) }.count
+                    let unavailable = state.items.count(where: { !available.contains($0) })
                     if unavailable > 0 { LabeledContent("Unavailable", value: OperationText.songs(unavailable)) }
                     changeLines
                 }
@@ -345,13 +346,9 @@ struct RevisionDetailView: View {
     }
 
     @ViewBuilder private var changeLines: some View {
-        if let state, let previous {
-            let before = Set(previous.items)
-            let after = Set(state.items)
-            let added = state.items.filter { !before.contains($0) }.count
-            let removed = previous.items.filter { !after.contains($0) }.count
-            if added > 0 { LabeledContent("Added Here", value: OperationText.songs(added)) }
-            if removed > 0 { LabeledContent("Removed Here", value: OperationText.songs(removed)) }
+        if let state, let previous, let change {
+            if !change.added.isEmpty { LabeledContent("Added Here", value: OperationText.songs(change.added.count)) }
+            if !change.removed.isEmpty { LabeledContent("Removed Here", value: OperationText.songs(change.removed.count)) }
             if previous.name != state.name { LabeledContent("Renamed From", value: previous.name) }
         }
     }
@@ -397,7 +394,11 @@ struct RevisionDetailView: View {
             return
         }
         state = loaded
-        if let parent = header?.parent, case .state(let older) = await history.rebuild(parent) { previous = older }
+        if let header, let parent = header.parent, case .state(let older) = await history.rebuild(parent) {
+            previous = older
+            let kind = history.ledger.operation(header.operation)?.kind ?? .edit
+            change = await Work.background(.userInitiated) { PlaylistDiff(kind, before: older, after: loaded) }
+        }
         await fill(loaded.items)
     }
 

@@ -102,9 +102,9 @@ do {
     check(PlaylistMerge.reverting(before: empty, after: PlaylistState(name: "Empty", items: ["a"]),
                                   current: PlaylistState(name: "Empty", items: ["a"])) == .apply(empty), "empty playlist undo")
 
-    check(PlaylistMerge.movedCount(from: ["a", "b", "c", "d"], to: ["b", "a", "c", "d"]) == 1, "one drag is one move")
-    check(PlaylistMerge.movedCount(from: ids("s", 12), to: ids("s", 12).reversed()) == 11, "reversal counts moves")
-    check(PlaylistMerge.movedCount(from: ["a", "b"], to: ["a", "b", "c"]) == 0, "an addition is not a move")
+    check(PlaylistDiff(from: ["a", "b", "c", "d"], to: ["b", "a", "c", "d"]).moved == 1, "one drag is one move")
+    check(PlaylistDiff(from: ids("s", 12), to: ids("s", 12).reversed()).moved == 11, "reversal counts moves")
+    check(PlaylistDiff(from: ["a", "b"], to: ["a", "b", "c"]).moved == 0, "an addition is not a move")
 }
 
 do {
@@ -352,6 +352,45 @@ do {
     check(same.isSame, "a version equal to now changes nothing")
     let twice = VersionComparison(version: PlaylistState(name: "Mix", items: ["a", "a"]), now: PlaylistState(name: "Mix", items: []))
     check(twice.comesBack == ["a"], "a song kept twice is listed once")
+}
+
+do {
+    let diff = PlaylistDiff(from: ["a", "b", "c", "d"], to: ["c", "x", "a", "y"])
+    check(diff.added == ["x", "y"], "added songs follow the new order")
+    check(diff.removed == ["b", "d"], "removed songs follow the old order")
+    check(diff.reordered && diff.moved == 1, "a kept song that changed place is one move")
+    check(!PlaylistDiff(from: ["a", "b"], to: ["a", "x", "b"]).reordered, "an addition alone is not a reorder")
+    check(PlaylistDiff(from: ["a"], to: ["a"]).isEmpty, "the same list changes nothing")
+
+    let twice = PlaylistDiff(from: ["a", "a", "b"], to: ["b", "c", "c", "b"])
+    check(twice.added == ["c"], "a song listed twice is added once")
+    check(twice.removed == ["a"], "a song listed twice is removed once")
+    check(twice.moved == 0 && !twice.reordered, "a repeat of a kept song is not a move")
+    check(PlaylistDiff(from: ["a", "b", "a"], to: ["b", "a"]).moved == 1, "a song counts at its first place")
+
+    let first = PlaylistState(name: "Mix", items: ["a", "b"])
+    check(PlaylistDiff(.baseline, before: nil, after: first) == .none, "starting history adds nothing")
+    check(PlaylistDiff(.baseline, before: PlaylistState(name: "Mix", items: ["z"]), after: first) == .none,
+          "a fresh start of history adds and removes nothing")
+    check(PlaylistDiff(.create, before: nil, after: first).added == ["a", "b"], "creating a playlist adds its songs")
+    check(PlaylistDiff(.delete, before: first, after: nil).removed == ["a", "b"], "deleting a playlist removes its songs")
+
+    let mix = UUID()
+    let before = PlaylistState(name: "Mix", items: ["a", "b", "b"])
+    let after = PlaylistState(name: "Mix", items: ["a", "c", "c", "d"])
+    let change = PlaylistChangeInput(playlistID: mix, before: before, after: after)
+    let summary = LibraryLedger.summary(.edit, [change], label: nil)
+    let shared = PlaylistDiff(.edit, before: before, after: after)
+    check(summary.added == shared.added.count && summary.removed == shared.removed.count && summary.moved == shared.moved,
+          "the change list and the change page count the same songs")
+    check(summary.added == 2 && summary.removed == 1, "repeated songs count once in a change")
+    check(LibraryLedger.summary(.baseline, [PlaylistChangeInput(playlistID: mix, before: nil, after: after)], label: nil).added == 0,
+          "starting history is not counted as added songs")
+
+    let version = PlaylistState(name: "Mix", items: ["a", "a", "e"])
+    let compared = VersionComparison(version: version, now: after)
+    check(compared.restoring == PlaylistDiff(from: after.items, to: version.items), "restore is the change from now to the version")
+    check(compared.comesBack == ["e"] && compared.leaves == ["c", "d"], "restore lists each song once")
 }
 
 print("history core: \(checks - failures)/\(checks) checks passed")
