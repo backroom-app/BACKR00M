@@ -353,7 +353,7 @@ struct LibraryLedger: Sendable {
         }
         for id in removed { entries[id] = nil }
         timeline.removeAll { removed.contains($0) }
-        undone = undone.filter { !removed.contains($0.key) && !removed.contains($0.value.undo) }
+        undone = undone.filter { !removed.contains($0.value.undo) }
         return gone
     }
 
@@ -390,10 +390,14 @@ struct LibraryLedger: Sendable {
             tips[header.playlistID] = header
         }
         for tip in tips.values {
-            ledger.heads[tip.playlistID] = tip
-            if tip.isDeleted {
-                ledger.lastLiveHeads[tip.playlistID] = ledger.revisions(of: tip.playlistID).first { !$0.isDeleted }
+            var chain: [RevisionHeader] = []
+            var seen: Set<UUID> = []
+            var current: RevisionHeader? = tip
+            while let step = current, seen.insert(step.id).inserted {
+                chain.append(step)
+                current = step.parent.flatMap { ledger.headers[$0] }
             }
+            for step in chain.reversed() { ledger.advance(step) }
         }
         return ledger
     }
