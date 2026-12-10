@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Palette {
-    static let accent = Color(hex: 0x0A84FF)
+    static let accent = Color(hex: 0x285FF4)
     static let success = Color.green
     static let removed = Color.red
     /// The user's accent (Settings > Accent Color; blue by default).
