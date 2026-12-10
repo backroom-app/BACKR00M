@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B46AB68195E2A1317D47BAEC /* VersionComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */; };
+		F5BB67F8F8A182403AB90FB4 /* HistoryChunks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */; };
 		1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */; };
 		84FC1292580B47F6FF4AE0E5 /* LibraryChangesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA644C0EABA9D92EC6C61204 /* LibraryChangesView.swift */; };
 		C90467E9A4E5359873F77245 /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E30D7FAA5E981560F9262E1 /* SessionDetailView.swift */; };
@@ -543,6 +545,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionComparison.swift; sourceTree = "<group>"; };
+		F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryChunks.swift; sourceTree = "<group>"; };
 		B12CA72F1E1F1FC9FEA85904 /* PlaylistHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistHistoryView.swift; sourceTree = "<group>"; };
 		EA644C0EABA9D92EC6C61204 /* LibraryChangesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryChangesView.swift; sourceTree = "<group>"; };
 		0E30D7FAA5E981560F9262E1 /* SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailView.swift; sourceTree = "<group>"; };
@@ -1085,6 +1089,8 @@
 		A43E6A4BFF580CC0BC34B9B9 /* History */ = {
 			isa = PBXGroup;
 			children = (
+				080C1EE1CBCD1BAC8DCE2215 /* VersionComparison.swift */,
+				F2E565CFB7A4B24C2628B504 /* HistoryChunks.swift */,
 				B87E39C799ECFDDD1D335921 /* SessionRecorder.swift */,
 				D3B0E918D6EE964A3593A054 /* HistoryStore.swift */,
 				5A801961CADC96C465C830F3 /* ListeningSession.swift */,
@@ -2163,6 +2169,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B46AB68195E2A1317D47BAEC /* VersionComparison.swift in Sources */,
+				F5BB67F8F8A182403AB90FB4 /* HistoryChunks.swift in Sources */,
 				1CC4C9241F75846FF9450A2A /* PlaylistHistoryView.swift in Sources */,
 				84FC1292580B47F6FF4AE0E5 /* LibraryChangesView.swift in Sources */,
 				C90467E9A4E5359873F77245 /* SessionDetailView.swift in Sources */,
