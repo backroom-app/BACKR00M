@@ -145,6 +145,10 @@ extension View {
         })
     }
 
+    func floatingNoticeRow<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
+        modifier(FloatingBottomRow(inTab: false, contentEndsAbove: false, reportsRowFrame: false, row: row))
+    }
+
     func floatingRowBelowContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
         modifier(FloatingBottomRow(inTab: false, contentEndsAbove: true, row: row))
     }

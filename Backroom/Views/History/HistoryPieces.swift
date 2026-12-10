@@ -17,6 +17,12 @@ enum HistoryText {
         return sameYear ? date.formatted(style) : date.formatted(style.year())
     }
 
+    static func stamp(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+        let day = sameYear ? date.formatted(.dateTime.month(.abbreviated).day()) : date.formatted(.dateTime.month(.abbreviated).day().year())
+        return "\(day) · \(time(date))"
+    }
+
     static func time(_ date: Date) -> String {
         date.formatted(date: .omitted, time: .shortened)
     }
@@ -147,10 +153,13 @@ struct UndoBar: View {
 
     private func bar(_ offer: HistoryStore.UndoOffer) -> some View {
         HStack(spacing: 12) {
+            Image(icon: "arrow.uturn.backward")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
             Text(offer.text)
-                .font(.subheadline)
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(.white)
-                .lineLimit(2)
+                .lineLimit(1)
             Spacer(minLength: 8)
             Button("Undo") {
                 Task {
@@ -161,11 +170,10 @@ struct UndoBar: View {
             }
             .buttonStyle(.universalCompact)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .glassEffect(.regular.interactive(), in: .capsule)
         .transition(.move(edge: .bottom).combined(with: .opacity))
         .accessibilityElement(children: .contain)
     }
