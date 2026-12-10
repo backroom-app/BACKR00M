@@ -228,6 +228,7 @@ struct LibraryChangeDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("Change")
