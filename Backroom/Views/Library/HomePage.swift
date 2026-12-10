@@ -23,4 +23,25 @@ enum HomePage: Equatable {
         guard let neighbor, fraction >= 0.5 else { return page }
         return neighbor
     }
+
+    enum TopButton: Equatable {
+        case finishEditing, findFriends, profile
+    }
+
+    #if DEBUG
+    private static let socialTopButtons: [TopButton] = [.findFriends, .profile]
+    #else
+    private static let socialTopButtons: [TopButton] = []
+    #endif
+
+    static func topBarButtons(on page: HomePage, editingPins: Bool, scrolledAway: Bool, covered: Bool) -> [TopButton] {
+        let buttons: [TopButton]
+        switch page {
+        case .library: buttons = editingPins ? [.finishEditing] : []
+        case .social: buttons = socialTopButtons
+        case .settings: buttons = []
+        }
+        let stays = buttons.contains(.finishEditing)
+        return covered || (scrolledAway && !stays) ? [] : buttons
+    }
 }

@@ -355,9 +355,7 @@ struct ContentView: View {
         // reach the proxy).
         .popupBarCustomizer { [minimizationWatch] bar in
             minimizationWatch.watch(bar)
-            #if !MCUI_LIVE
-            MiniBarFrame.shared.bar = bar
-            #endif
+            if NowPlayingHost.current == .lnPopup { MiniBarFrame.shared.bar = bar }
         }
         // Solid popup backing: kills LNPopupContentView's internal glass so
         // there's no blur lagging behind the pull-to-dismiss drag.

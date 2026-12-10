@@ -208,7 +208,7 @@ final class MiniBarFrame: ObservableObject {
     }
 
     private func update() {
-        guard let bar, bar.window != nil, !bar.isHidden, bar.alpha > 0.01 else {
+        guard let bar, bar.window != nil, BottomStack.shows(Self.layers(of: bar)) else {
             if !frame.isNull { frame = .null }
             refreshStack()
             return
@@ -235,7 +235,7 @@ final class MiniBarFrame: ObservableObject {
         let window = bar?.window ?? tabBar?.window
         var tab = CGRect.null
         var glass = CGRect.null
-        if let tabBar, let window, tabBar.window != nil, !tabBar.isHidden, tabBar.alpha > 0.01 {
+        if let tabBar, let window, tabBar.window != nil, BottomStack.shows(Self.layers(of: tabBar)) {
             let shown = tabBar.convert(tabBar.bounds, to: nil).integral
             if shown.minY < window.bounds.maxY {
                 tab = shown
@@ -257,6 +257,16 @@ final class MiniBarFrame: ObservableObject {
             TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(rest.map { "\($0.gap)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
             #endif
         }
+    }
+
+    private static func layers(of view: UIView) -> [BottomStack.Layer] {
+        var layers: [BottomStack.Layer] = []
+        var next: UIView? = view
+        while let current = next {
+            layers.append(BottomStack.Layer(hidden: current.isHidden, alpha: current.alpha))
+            next = current.superview
+        }
+        return layers
     }
 
     private static func glassParts(of view: UIView, depth: Int = 0) -> [CGRect] {
