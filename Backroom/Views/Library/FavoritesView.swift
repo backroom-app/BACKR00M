@@ -82,6 +82,6 @@ struct FavoritesView: View {
 
     private func playAt(_ items: [MediaItem], _ index: Int) {
         guard items.indices.contains(index) else { return }
-        Task { try? await MusicBackend.shared.player.play(items[index], queue: items) }
+        StartPlayback.song(items[index], in: items)
     }
 }

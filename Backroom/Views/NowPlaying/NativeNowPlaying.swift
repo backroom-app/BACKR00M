@@ -226,7 +226,7 @@ struct NowPlayingScreen: View {
                 history: PlayHistoryStore.shared.entries,
                 onClearHistory: { PlayHistoryStore.shared.clear() },
                 onPlayHistory: { item in
-                    Task { try? await player.play(item) }
+                    StartPlayback.song(item)
                 }
             )
         } else {
