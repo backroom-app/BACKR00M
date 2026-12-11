@@ -12,6 +12,7 @@ twice=$(cat "$portable" "$mac" | sort | uniq -d)
 [ -z "$twice" ] || { echo "gate: steps listed more than once:"; echo "$twice"; exit 1; }
 lists=$portable
 [ "$(uname)" = Darwin ] && lists="$portable $mac"
+[ $# -eq 0 ] || lists=$*
 cat $lists > "$work/steps" || exit 1
 awk -v dir="$work" 'NF { n++; file = sprintf("%s/%04d.step", dir, n); print > file; close(file) }' "$work/steps"
 ls "$work"/*.step | xargs -P "$(getconf _NPROCESSORS_ONLN)" -n 1 \
