@@ -14,15 +14,15 @@ struct MeaningSheet: View {
 
     private func sheetHeight(for index: Int) -> CGFloat? {
         guard let contentHeight = pageHeights[index], contentHeight > 0 else { return nil }
-        return min(contentHeight + Self.scrollEndMargin + buttonHeight, UIScreen.main.bounds.height / 2)
+        return contentHeight + Self.scrollEndMargin + buttonHeight
     }
 
-    private var detent: PresentationDetent {
-        guard let current = sheetHeight(for: page) else { return .medium }
+    private var fittedHeight: CGFloat? {
+        guard let current = sheetHeight(for: page) else { return nil }
         guard let neighbor = progress.neighbor, let next = sheetHeight(for: neighbor) else {
-            return .height(current)
+            return current
         }
-        return .height(current + (next - current) * progress.fraction)
+        return current + (next - current) * progress.fraction
     }
 
     private func pageView(_ index: Int) -> some View {
@@ -69,7 +69,7 @@ struct MeaningSheet: View {
             atTop = true
             atBottom = false
         }
-        .sheetHeights([detent])
+        .fittedSheetHeights(content: fittedHeight)
         .preferredColorScheme(.dark)
         .glassPresentationBackground()
     }

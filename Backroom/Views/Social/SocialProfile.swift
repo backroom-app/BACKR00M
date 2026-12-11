@@ -157,7 +157,7 @@ struct SocialFindFriends: View {
             .refreshable { await reload() }
         }
         .tint(nil)
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
         .pushesSocialPagesFromSheet()
     }

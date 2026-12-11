@@ -23,6 +23,17 @@ extension SocialSample {
     }
 }
 
+struct SocialPersonTitle: View {
+    let person: SocialPerson
+
+    var body: some View {
+        HStack(spacing: Design.Space.m) {
+            SocialAvatar(person: person, side: TopBarSize.glass)
+            Text(person.name).font(.headline).foregroundStyle(.white)
+        }
+    }
+}
+
 struct SocialChatPage: View {
     let person: SocialPerson
     var fromProfile = false
@@ -77,10 +88,7 @@ struct SocialChatPage: View {
     }
 
     @ViewBuilder private var header: some View {
-        let title = HStack(spacing: Design.Space.m) {
-            SocialAvatar(person: person, side: TopBarSize.glass)
-            Text(person.name).font(.headline).foregroundStyle(.white)
-        }
+        let title = SocialPersonTitle(person: person)
         if fromProfile {
             title
                 .contentShape(Rectangle())

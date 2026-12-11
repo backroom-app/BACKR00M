@@ -1,0 +1,45 @@
+test: scripts/tests/sheet-fit.test.sh
+time: 2026-12-11T04:21:34Z
+head: 
+exit: 1
+failure:
+
+scripts/tests/sheet-fit/main.swift:39:17: error: type 'SheetFit' has no member 'Heights'
+37 | check(SheetFit.Heights.grows.showsDragBar, "a sheet that can grow shows the drag bar")
+38 | check(!SheetFit.Heights.fits(300).showsDragBar, "a sheet that fits its content shows no drag bar and cannot be dragged taller")
+39 | check(!SheetFit.Heights.measuring.showsDragBar, "no drag bar while measuring")
+   |                 `- error: type 'SheetFit' has no member 'Heights'
+40 | check(SheetFit.need(sheet: 400, overflow: 260) == 660, "a list running 260 points past the bottom needs the sheet 260 points taller")
+41 | check(SheetFit.need(sheet: 400, overflow: -150) == 250, "a list leaving 150 points empty at the bottom needs the sheet 150 points shorter")
+
+scripts/tests/sheet-fit/main.swift:40:16: error: type 'SheetFit' has no member 'need'
+38 | check(!SheetFit.Heights.fits(300).showsDragBar, "a sheet that fits its content shows no drag bar and cannot be dragged taller")
+39 | check(!SheetFit.Heights.measuring.showsDragBar, "no drag bar while measuring")
+40 | check(SheetFit.need(sheet: 400, overflow: 260) == 660, "a list running 260 points past the bottom needs the sheet 260 points taller")
+   |                `- error: type 'SheetFit' has no member 'need'
+41 | check(SheetFit.need(sheet: 400, overflow: -150) == 250, "a list leaving 150 points empty at the bottom needs the sheet 150 points shorter")
+42 | check(SheetFit.need(sheet: 400, overflow: nil) == 400, "a sheet with no scrolling list is as tall as what it shows")
+
+scripts/tests/sheet-fit/main.swift:41:16: error: type 'SheetFit' has no member 'need'
+39 | check(!SheetFit.Heights.measuring.showsDragBar, "no drag bar while measuring")
+40 | check(SheetFit.need(sheet: 400, overflow: 260) == 660, "a list running 260 points past the bottom needs the sheet 260 points taller")
+41 | check(SheetFit.need(sheet: 400, overflow: -150) == 250, "a list leaving 150 points empty at the bottom needs the sheet 150 points shorter")
+   |                `- error: type 'SheetFit' has no member 'need'
+42 | check(SheetFit.need(sheet: 400, overflow: nil) == 400, "a sheet with no scrolling list is as tall as what it shows")
+43 | exit(failed ? 1 : 0)
+
+scripts/tests/sheet-fit/main.swift:42:16: error: type 'SheetFit' has no member 'need'
+40 | check(SheetFit.need(sheet: 400, overflow: 260) == 660, "a list running 260 points past the bottom needs the sheet 260 points taller")
+41 | check(SheetFit.need(sheet: 400, overflow: -150) == 250, "a list leaving 150 points empty at the bottom needs the sheet 150 points shorter")
+42 | check(SheetFit.need(sheet: 400, overflow: nil) == 400, "a sheet with no scrolling list is as tall as what it shows")
+   |                `- error: type 'SheetFit' has no member 'need'
+43 | exit(failed ? 1 : 0)
+44 | 
+
+scripts/tests/sheet-fit/main.swift:42:43: error: 'nil' requires a contextual type
+40 | check(SheetFit.need(sheet: 400, overflow: 260) == 660, "a list running 260 points past the bottom needs the sheet 260 points taller")
+41 | check(SheetFit.need(sheet: 400, overflow: -150) == 250, "a list leaving 150 points empty at the bottom needs the sheet 150 points shorter")
+42 | check(SheetFit.need(sheet: 400, overflow: nil) == 400, "a sheet with no scrolling list is as tall as what it shows")
+   |                                           `- error: 'nil' requires a contextual type
+43 | exit(failed ? 1 : 0)
+44 | 

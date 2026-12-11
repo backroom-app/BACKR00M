@@ -147,7 +147,7 @@ struct DuplicateOfferSheet: View {
             DuplicateOverview(inSheet: true)
         }
         .tint(nil)
-        .sheetHeights([.medium])
+        .fittedSheetHeights()
     }
 }
 
