@@ -29,7 +29,7 @@ struct ScrubSnapTests {
         #expect(abs(back.follow(0.4).value - 0.4) < 1e-9, "the knob lingers at the start point after the finger moved on")
         _ = back.follow(0.5)
         #expect(snapBuzzes == 1 && back.follow(0.5).buzz == false, "staying on the start point buzzes again")
-        #expect(back.follow(0.6).buzz == false && back.follow(0.5).buzz == true, "crossing into the start point again does not buzz once more")
+        #expect((back.follow(0.6).buzz == false && back.follow(0.5).buzz), "crossing into the start point again does not buzz once more")
 
         #expect(ScrubSnap(start: 0.5, reach: reach).zone <= reach, "the snap zone is not small (over its reach)")
         var last = Double.infinity

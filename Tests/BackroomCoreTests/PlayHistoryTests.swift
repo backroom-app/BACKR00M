@@ -91,9 +91,9 @@ struct PlayHistoryTests {
             for step in steps.prefix(early) { list.apply(Self.change(step)) }
             #expect(list.isLoaded == false, "plays before the load do not count as loaded")
             let changed = list.land(stored)
-            #expect(list.isLoaded == true, "the list is loaded once the saved history lands")
+            #expect(list.isLoaded, "the list is loaded once the saved history lands")
             if list.entries != stored {
-                #expect(changed == true, "landing says the history needs a save whenever held plays changed it (round \(round))")
+                #expect(changed, "landing says the history needs a save whenever held plays changed it (round \(round))")
             }
             for step in steps.dropFirst(early) { list.apply(Self.change(step)) }
             #expect(list.entries == expected, "plays and removals held during the load give the same history as before (round \(round), \(early) of \(steps.count) early)")
@@ -138,8 +138,8 @@ struct PlayHistoryTests {
     @Test func playCountAndListenClock() {
         #expect(PlayCount.shortest == 10, "a play counts from 10 seconds")
         #expect(PlayCount.counts(9.9) == false, "a play under 10 seconds does not count")
-        #expect(PlayCount.counts(10) == true, "a play of 10 seconds counts")
-        #expect(PlayCount.counts(45) == true, "a play under half the song counts once it passes 10 seconds")
+        #expect(PlayCount.counts(10), "a play of 10 seconds counts")
+        #expect(PlayCount.counts(45), "a play under half the song counts once it passes 10 seconds")
 
         var short = ListenClock()
         short.played(to: 4)
@@ -157,7 +157,7 @@ struct PlayHistoryTests {
         let old = Self.play(1, at: -600, heard: 100)
         let short = Self.play(2, at: -300, heard: 4, counted: false)
         let counted = Self.play(3, at: -200, heard: 12, counted: true)
-        #expect(old.isCounted == true, "plays saved before the 10-second rule still count")
+        #expect(old.isCounted, "plays saved before the 10-second rule still count")
         #expect(short.isCounted == false, "a play saved as under 10 seconds does not count")
         #expect(PlayHistoryList.counted([counted, short, old]).map(\.id) == [counted.id, old.id], "totals take only counted plays, newest first")
 
@@ -167,6 +167,6 @@ struct PlayHistoryTests {
         #expect(list.entries.map(\.id) == [short.id, old.id], "a play under 10 seconds is kept in the history")
         #expect(list.apply(.record(Self.play(2, at: -299, heard: 15, counted: true))) == true, "the same play heard longer within 3 seconds updates it")
         try #require(list.entries.count == 2, "growing past 10 seconds is still one play")
-        #expect(list.entries[0].isCounted == true, "a play that grows past 10 seconds counts")
+        #expect(list.entries[0].isCounted, "a play that grows past 10 seconds counts")
     }
 }

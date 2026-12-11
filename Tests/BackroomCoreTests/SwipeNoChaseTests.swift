@@ -11,8 +11,8 @@ struct SwipeNoChaseTests {
             let moved = BottomStack.Lane(minX: lane.minX, maxX: lane.maxX, maxY: lane.maxY + CGFloat(dy))
             let before = PageDotsPlacement.center(container: screen, lane: lane)
             let after = PageDotsPlacement.center(container: screen, lane: moved)
-            #expect(!(abs((after.y - before.y) - CGFloat(dy)) > 0.001 || after.x != before.x), "the dots move exactly as far as the music bar's lane (\(dy) points)")
+            #expect(abs((after.y - before.y) - CGFloat(dy)) <= 0.001, "the dots move exactly as far up or down as the music bar's lane (\(dy) points)")
+            #expect(after.x == before.x, "the dots stay put sideways when the music bar's lane moves (\(dy) points)")
         }
-        #expect(true, "the dots are placed from the music bar's lane alone, so nothing else in the bottom row can push them back and forth")
     }
 }

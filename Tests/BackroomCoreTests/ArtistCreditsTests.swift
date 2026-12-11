@@ -4,12 +4,6 @@ import Testing
 
 @Suite(.timeLimit(.minutes(1)))
 struct ArtistCreditsTests {
-    private func timed(_ what: String, _ body: () -> Void) {
-        let started = Date()
-        body()
-        let took = Date().timeIntervalSince(started)
-        if took > 3 { Issue.record("\(what) took \(String(format: "%.2f", took)) s") }
-    }
 
     private let known: Set<String> = ["playboi carti", "lil uzi vert", "kanye west"]
 
@@ -40,16 +34,16 @@ struct ArtistCreditsTests {
 
     @Test func hugeCredits() {
         let crowd = Array(repeating: "q", count: 20_000).joined(separator: ", ")
-        timed("the lead of a 20,000-part credit with no known names") {
+        timed("the lead of a 20,000-part credit with no known names", under: 3) {
             #expect(ArtistCredits.primary(crowd, known: known) == crowd, "an unknown 20,000-part credit stays whole")
         }
-        timed("the names of a 20,000-part credit with no known names") {
+        timed("the names of a 20,000-part credit with no known names", under: 3) {
             #expect(ArtistCredits.names(crowd, known: known) == [crowd], "an unknown 20,000-part credit is one name")
         }
-        timed("the lead of a 20,000-part credit whose names are known") {
+        timed("the lead of a 20,000-part credit whose names are known", under: 3) {
             #expect(ArtistCredits.primary(crowd, known: ["q"]) == "q", "a known lead is still found in a huge credit")
         }
-        timed("the names of a 20,000-part credit whose names are known") {
+        timed("the names of a 20,000-part credit whose names are known", under: 3) {
             let names = ArtistCredits.names(crowd, known: ["q"])
             #expect(names.first == "q", "a huge credit still starts with its known lead")
             #expect(names.joined(separator: ", ") == crowd, "a huge credit's names still add up to the credit")

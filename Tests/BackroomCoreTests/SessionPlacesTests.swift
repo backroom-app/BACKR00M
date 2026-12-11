@@ -39,8 +39,8 @@ struct SessionPlacesTests {
                 guard fields.count == 3, !fields[0].isEmpty, let lat = Double(fields[1]), let lon = Double(fields[2]) else { return false }
                 return abs(lat) <= 90 && abs(lon) <= 180
             }
-            #expect(good == true, "every line of the app's place list is a name, a latitude and a longitude")
-            #expect((lines.count > 30_000) == true, "the app's place list covers the world's towns")
+            #expect(good, "every line of the app's place list is a name, a latitude and a longitude")
+            #expect(((lines.count > 30_000)), "the app's place list covers the world's towns")
         } else {
             Issue.record("the app has no place list at \(path)")
         }
@@ -90,7 +90,7 @@ struct SessionPlacesTests {
 
         let old = #"{"id":"\#(UUID().uuidString)","startedAt":0,"endedAt":60,"heard":60,"queue":[],"listOrder":[],"position":0,"elapsed":0,"shuffled":false,"repeatMode":"off","plays":[],"edits":0,"schema":1}"#
         let decoded = try? JSONDecoder().decode(ListeningSession.self, from: Data(old.utf8))
-        #expect((decoded != nil) == true, "sessions saved before places still open")
+        #expect(((decoded != nil)), "sessions saved before places still open")
         #expect(decoded?.startPlace == nil, "an old session has no place")
         let saved = try? JSONDecoder().decode(ListeningSession.self, from: JSONEncoder().encode(tracker.active!))
         #expect(saved?.endPlace?.name == "Hell's Kitchen", "a session's places are saved with it")

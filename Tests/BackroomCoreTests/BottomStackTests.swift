@@ -3,7 +3,6 @@ import Testing
 @testable import BackroomCore
 
 struct BottomStackTests {
-    private func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.01 }
 
     private struct Device {
         let name: String
@@ -33,7 +32,7 @@ struct BottomStackTests {
                              width: d.size.width, height: d.tabHeight + d.bottomMargin)
             let bar = CGRect(x: d.barInset, y: tab.minY - d.stackGap - 48, width: d.size.width - 2 * d.barInset, height: 48)
 
-            #expect(BottomStack.measuredGap(bar: bar, tabBar: tab).map { near($0, d.stackGap) } == true, "\(d.name): the gap between music bar and tab bar is measured from the bars")
+            #expect(BottomStack.measuredGap(bar: bar, tabBar: tab).map { near($0, d.stackGap, within: 0.01) } == true, "\(d.name): the gap between music bar and tab bar is measured from the bars")
             guard let lane = BottomStack.lane(bar: bar, tabBar: tab, screen: screen, remembered: nil) else {
                 Issue.record("\(d.name): a lane above the music bar"); continue
             }
@@ -43,21 +42,21 @@ struct BottomStackTests {
             }
             let button = CGRect(x: inset.leading, y: screen.maxY - inset.bottom - buttonHeight,
                                 width: screen.width - inset.leading - inset.trailing, height: buttonHeight)
-            #expect(near(bar.minY - button.maxY, tab.minY - bar.maxY), "\(d.name): a floating row sits as far above the music bar as the music bar sits above the tab bar (got \(bar.minY - button.maxY) vs \(tab.minY - bar.maxY))")
-            #expect(near(button.minX, bar.minX) && near(button.maxX, bar.maxX), "\(d.name): a floating row's edges line up with the music bar's (got \(button.minX)...\(button.maxX) vs \(bar.minX)...\(bar.maxX))")
+            #expect(near(bar.minY - button.maxY, tab.minY - bar.maxY, within: 0.01), "\(d.name): a floating row sits as far above the music bar as the music bar sits above the tab bar (got \(bar.minY - button.maxY) vs \(tab.minY - bar.maxY))")
+            #expect(near(button.minX, bar.minX, within: 0.01) && near(button.maxX, bar.maxX, within: 0.01), "\(d.name): a floating row's edges line up with the music bar's (got \(button.minX)...\(button.maxX) vs \(bar.minX)...\(bar.maxX))")
 
             let flat = PageDotsPlacement.center(container: screen, lane: lane)
-            #expect(near(bar.minY - (flat.y + pill.height / 2), tab.minY - bar.maxY), "\(d.name): the page dots sit one stack gap above the music bar")
+            #expect(near(bar.minY - (flat.y + pill.height / 2), tab.minY - bar.maxY, within: 0.01), "\(d.name): the page dots sit one stack gap above the music bar")
 
             let seen = BottomStack.rest(bar: bar, tabBar: tab, screen: screen)
             #expect(seen != nil, "\(d.name): the resting music bar is remembered")
             func keepsBarEdges(_ lane: BottomStack.Lane?, above y: CGFloat) -> Bool {
-                lane.map { near($0.minX, bar.minX) && near($0.maxX, bar.maxX) && near($0.maxY, y - d.stackGap) } == true
+                lane.map { near($0.minX, bar.minX, within: 0.01) && near($0.maxX, bar.maxX, within: 0.01) && near($0.maxY, y - d.stackGap, within: 0.01) } == true
             }
 
             let docked = CGRect(x: d.barInset + 70, y: tab.minY + 7, width: 140, height: 48)
             func followsBar(_ lane: BottomStack.Lane?, _ small: CGRect, above y: CGFloat, gap: CGFloat) -> Bool {
-                lane.map { near($0.minX, small.minX) && near($0.maxX, small.maxX) && near($0.maxY, y - gap) } == true
+                lane.map { near($0.minX, small.minX, within: 0.01) && near($0.maxX, small.maxX, within: 0.01) && near($0.maxY, y - gap, within: 0.01) } == true
             }
             #expect(followsBar(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: seen), docked, above: tab.minY, gap: d.stackGap), "\(d.name): with the music bar shrunk into the tab bar the row and dots take the small bar's edges, one stack gap above the tab bar")
 
@@ -75,21 +74,21 @@ struct BottomStackTests {
             let collapsedTab = CGRect(x: d.barInset, y: tab.minY, width: d.tabHeight, height: d.tabHeight)
             let inline = CGRect(x: collapsedTab.maxX + 10, y: tab.minY + 7, width: d.size.width - d.barInset - collapsedTab.maxX - 10, height: 48)
             let collapsedLane = BottomStack.lane(bar: inline, tabBar: tab, screen: screen, remembered: seen, tabGlass: collapsedTab)
-            #expect(collapsedLane.map { near($0.minX, collapsedTab.minX) && near($0.maxX, inline.maxX) } == true, "\(d.name): with the tab bar collapsed to its circle and the music bar beside it, the row spans from the tab circle's left edge to the music bar's right edge (got \(String(describing: collapsedLane)))")
+            #expect(collapsedLane.map { near($0.minX, collapsedTab.minX, within: 0.01) && near($0.maxX, inline.maxX, within: 0.01) } == true, "\(d.name): with the tab bar collapsed to its circle and the music bar beside it, the row spans from the tab circle's left edge to the music bar's right edge (got \(String(describing: collapsedLane)))")
             let restingGlass = CGRect(x: bar.minX, y: tab.minY, width: bar.width, height: d.tabHeight)
-            #expect(BottomStack.lane(bar: bar, tabBar: tab, screen: screen, remembered: seen, tabGlass: restingGlass).map { near($0.minX, bar.minX) && near($0.maxX, bar.maxX) } == true, "\(d.name): with both bars at rest the row keeps the music bar's edges")
+            #expect(BottomStack.lane(bar: bar, tabBar: tab, screen: screen, remembered: seen, tabGlass: restingGlass).map { near($0.minX, bar.minX, within: 0.01) && near($0.maxX, bar.maxX, within: 0.01) } == true, "\(d.name): with both bars at rest the row keeps the music bar's edges")
             let tabGlass = CGRect(x: d.barInset, y: tab.minY, width: d.size.width - 2 * d.barInset, height: d.tabHeight)
             let tabIcon = CGRect(x: tabGlass.minX + 12, y: tabGlass.minY + 6, width: 60, height: 50)
             let glass = BottomStack.glass(parts: [tab, tabGlass, tabIcon], tabBar: tab)
-            #expect(near(glass.minX, bar.minX) && near(glass.maxX, bar.maxX), "\(d.name): the tab bar's glass is found inside its full-width frame (got \(glass))")
+            #expect(near(glass.minX, bar.minX, within: 0.01) && near(glass.maxX, bar.maxX, within: 0.01), "\(d.name): the tab bar's glass is found inside its full-width frame (got \(glass))")
             let searchCircle = CGRect(x: tabGlass.maxX - d.tabHeight, y: tabGlass.minY, width: d.tabHeight, height: d.tabHeight)
             let tabsPill = CGRect(x: tabGlass.minX, y: tabGlass.minY, width: tabGlass.width - d.tabHeight - 12, height: d.tabHeight)
             let split = BottomStack.glass(parts: [tab, tabsPill, searchCircle], tabBar: tab)
-            #expect(near(split.minX, bar.minX) && near(split.maxX, bar.maxX), "\(d.name): a tab bar split into tabs and a search circle spans both (got \(split))")
+            #expect(near(split.minX, bar.minX, within: 0.01) && near(split.maxX, bar.maxX, within: 0.01), "\(d.name): a tab bar split into tabs and a search circle spans both (got \(split))")
             let nothingPlayedYet = BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil, tabGlass: glass)
-            #expect(nothingPlayedYet.map { near($0.minX, bar.minX) && near($0.maxX, bar.maxX) && near($0.maxY, tab.minY - BottomStack.unmeasuredGap) } == true, "\(d.name): with no music bar ever shown, the row lines up with the tab bar's glass and sits one stack gap above the tab bar (got \(String(describing: nothingPlayedYet)))")
+            #expect(nothingPlayedYet.map { near($0.minX, bar.minX, within: 0.01) && near($0.maxX, bar.maxX, within: 0.01) && near($0.maxY, tab.minY - BottomStack.unmeasuredGap, within: 0.01) } == true, "\(d.name): with no music bar ever shown, the row lines up with the tab bar's glass and sits one stack gap above the tab bar (got \(String(describing: nothingPlayedYet)))")
             #expect(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: seen, tabGlass: glass)
-                    .map { near($0.maxY, tab.minY - d.stackGap) } == true, "\(d.name): once a music bar was seen, its measured gap wins over the first-run gap")
+                    .map { near($0.maxY, tab.minY - d.stackGap, within: 0.01) } == true, "\(d.name): once a music bar was seen, its measured gap wins over the first-run gap")
             #expect(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil,
                                    tabGlass: BottomStack.glass(parts: [tab], tabBar: tab)) == nil, "\(d.name): a tab bar with no glass inside it does not stretch the row to the screen edges")
             let offCenter = CGRect(x: d.barInset, y: tab.minY, width: d.size.width / 2, height: d.tabHeight)
@@ -198,7 +197,7 @@ struct BottomStackTests {
         if let lnLane = BottomStack.lane(bar: lnBar, tabBar: homeTab, screen: upright, remembered: nil),
            let lnRow = BottomStack.insets(lane: lnLane, page: upright) {
             let row = CGRect(x: lnRow.leading, y: upright.maxY - lnRow.bottom - 56, width: upright.width - lnRow.leading - lnRow.trailing, height: 56)
-            #expect(near(row.minX, lnCapsule.minX) && near(row.maxX, lnCapsule.maxX), "a floating row ends at the music bar's glass edges (got \(row.minX)...\(row.maxX) vs \(lnCapsule.minX)...\(lnCapsule.maxX))")
+            #expect(near(row.minX, lnCapsule.minX, within: 0.01) && near(row.maxX, lnCapsule.maxX, within: 0.01), "a floating row ends at the music bar's glass edges (got \(row.minX)...\(row.maxX) vs \(lnCapsule.minX)...\(lnCapsule.maxX))")
         } else {
             Issue.record("the row is placed from LNPopup's measured capsule")
         }

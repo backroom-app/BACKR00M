@@ -26,23 +26,23 @@ struct ArtistPhotoTests {
         ]]
         #expect(ArtistPhotoRules.template(inPage: [shelves]) == nil, "only the header is the artist's photo")
 
-        #expect(ArtistPhotoRules.isFresh("t", age: 24 * 60 * 60) == true, "a found photo is kept for days")
+        #expect(ArtistPhotoRules.isFresh("t", age: 24 * 60 * 60), "a found photo is kept for days")
         #expect(ArtistPhotoRules.isFresh("t", age: 31 * 24 * 60 * 60) == false, "a found photo is checked again after a month")
-        #expect(ArtistPhotoRules.isFresh("", age: 60) == true, "a miss is not asked again right away")
+        #expect(ArtistPhotoRules.isFresh("", age: 60), "a miss is not asked again right away")
         #expect(ArtistPhotoRules.isFresh("", age: 60 * 60) == false, "a miss is asked again later")
 
         let day: TimeInterval = 24 * 60 * 60
         let none = ArtistPhotoRules.noPhoto
-        #expect(ArtistPhotoRules.isFresh(none, age: 2 * day) == true, "Apple confirming there is no photo is remembered for days")
+        #expect(ArtistPhotoRules.isFresh(none, age: 2 * day), "Apple confirming there is no photo is remembered for days")
         #expect(ArtistPhotoRules.isFresh(none, age: 4 * day) == false, "a confirmed miss is asked again after a few days")
-        #expect(ArtistPhotoRules.shouldSave(none) == true, "a confirmed miss is saved")
+        #expect(ArtistPhotoRules.shouldSave(none), "a confirmed miss is saved")
         #expect(ArtistPhotoRules.shouldSave("") == false, "a lookup that could not reach Apple is never saved")
-        #expect(ArtistPhotoRules.shouldSave("https://example.com/{w}x{h}bb.jpg") == true, "a found photo is saved")
+        #expect(ArtistPhotoRules.shouldSave("https://example.com/{w}x{h}bb.jpg"), "a found photo is saved")
         #expect(ArtistPhotoRules.isPhoto(none) == false, "a confirmed miss shows no photo")
         #expect(ArtistPhotoRules.isPhoto("") == false, "an unchecked artist shows no photo")
-        #expect(ArtistPhotoRules.isPhoto("https://example.com/{w}x{h}bb.jpg") == true, "a template is a photo")
-        #expect(ArtistPhotoRules.idIsFresh("123", age: 365 * day) == true, "a found artist id is kept")
-        #expect(ArtistPhotoRules.idIsFresh("", age: 2 * day) == true, "Apple having no such artist is remembered for days")
+        #expect(ArtistPhotoRules.isPhoto("https://example.com/{w}x{h}bb.jpg"), "a template is a photo")
+        #expect(ArtistPhotoRules.idIsFresh("123", age: 365 * day), "a found artist id is kept")
+        #expect(ArtistPhotoRules.idIsFresh("", age: 2 * day), "Apple having no such artist is remembered for days")
         #expect(ArtistPhotoRules.idIsFresh("", age: 4 * day) == false, "no such artist is asked again after a few days")
         #expect(ArtistPhotoRules.photo(inPage: [header]) == "https://example.com/p/{w}x{h}{c}.{f}", "a read page gives its header photo")
         let bareHeader: [String: Any] = ["sections": [["id": "x.ArtistDetailHeader", "items": [["title": "Nova"]]]]]

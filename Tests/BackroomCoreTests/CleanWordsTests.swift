@@ -7,7 +7,7 @@ struct CleanWordsTests {
         for word in ["fuck", "Fucking", "FUCKIN'", "motherfucker", "fuuuuck", "shit", "bullshit", "bitches", "f***", "n***a",
                      "nigga", "niggas", "pussy", "asshole", "damn", "goddamn", "weed", "percs", "glock", "killed", "killin",
                      "shooting", "thot", "hoes", "dickhead", "sex", "shiiit"] {
-            #expect(WorkSafeWords.isExplicit(word) == true, "\(word) is explicit")
+            #expect(WorkSafeWords.isExplicit(word), "\(word) is explicit")
         }
         for word in ["class", "pass", "assess", "hello", "shoes", "high", "head", "dead", "smoke", "love", "cumulative",
                      "shot", "skill", "glass", "peacock", "scrap", "hell", "die", "body", "***", ""] {
@@ -55,10 +55,10 @@ struct CleanWordsTests {
                 == [CleanFade(start: 1, end: 2.5), CleanFade(start: 5, end: 6), CleanFade(start: 8, end: 9)], "union keeps every fade and merges overlaps")
 
         let fades = [CleanFade(start: 1.2, end: 1.5)]
-        #expect(CleanPlanner.confirmed(fades, heard: heard) == true, "a fade on a heard explicit word is confirmed")
+        #expect(CleanPlanner.confirmed(fades, heard: heard), "a fade on a heard explicit word is confirmed")
         let clean = [HeardWord(text: "sunshine", start: 1.2, end: 1.5, confidence: 0.95)]
         #expect(CleanPlanner.confirmed(fades, heard: clean) == false, "a fade on a clearly heard clean word is junk")
         let muddy = [HeardWord(text: "sunshine", start: 1.2, end: 1.5, confidence: 0.3)]
-        #expect(CleanPlanner.confirmed(fades, heard: muddy) == true, "a fade where nothing is heard clearly is kept")
+        #expect(CleanPlanner.confirmed(fades, heard: muddy), "a fade where nothing is heard clearly is kept")
     }
 }

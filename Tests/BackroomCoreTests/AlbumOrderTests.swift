@@ -20,9 +20,6 @@ struct AlbumOrderTests {
         AlbumOrder.arrange(recent, sort: sort, flipped: true, saved: [], keys: keys).map(\.id)
     }
 
-    func near(_ actual: Double, _ expected: Double) -> Bool {
-        abs(actual - expected) <= 0.5
-    }
 
     func rect(_ column: Int, _ row: Int) -> CGRect { CGRect(x: column * 100, y: row * 100, width: 90, height: 90) }
 
@@ -69,12 +66,12 @@ struct AlbumOrderTests {
     @Test func edgeScrolling() {
         let band = AlbumOrder.edgeBand
         let top = 100.0, bottom = 800.0
-        #expect(near(AlbumOrder.edgeScrollSpeed(y: 450, top: top, bottom: bottom), 0), "a finger in the middle doesn't scroll")
-        #expect(near(AlbumOrder.edgeScrollSpeed(y: top + band + 1, top: top, bottom: bottom), 0), "just outside the top band doesn't scroll")
-        #expect(near(AlbumOrder.edgeScrollSpeed(y: top, top: top, bottom: bottom), -AlbumOrder.edgeMaxSpeed), "at the top edge it scrolls up at full speed")
-        #expect(near(AlbumOrder.edgeScrollSpeed(y: bottom, top: top, bottom: bottom), AlbumOrder.edgeMaxSpeed), "at the bottom edge it scrolls down at full speed")
-        #expect(near(AlbumOrder.edgeScrollSpeed(y: bottom - band / 2, top: top, bottom: bottom), AlbumOrder.edgeMaxSpeed / 2), "halfway into the bottom band is half speed")
-        #expect(near(AlbumOrder.edgeScrollSpeed(y: top - 50, top: top, bottom: bottom), -AlbumOrder.edgeMaxSpeed), "above the top edge stays at full speed")
+        #expect(near(AlbumOrder.edgeScrollSpeed(y: 450, top: top, bottom: bottom), 0, within: 0.5), "a finger in the middle doesn't scroll")
+        #expect(near(AlbumOrder.edgeScrollSpeed(y: top + band + 1, top: top, bottom: bottom), 0, within: 0.5), "just outside the top band doesn't scroll")
+        #expect(near(AlbumOrder.edgeScrollSpeed(y: top, top: top, bottom: bottom), -AlbumOrder.edgeMaxSpeed, within: 0.5), "at the top edge it scrolls up at full speed")
+        #expect(near(AlbumOrder.edgeScrollSpeed(y: bottom, top: top, bottom: bottom), AlbumOrder.edgeMaxSpeed, within: 0.5), "at the bottom edge it scrolls down at full speed")
+        #expect(near(AlbumOrder.edgeScrollSpeed(y: bottom - band / 2, top: top, bottom: bottom), AlbumOrder.edgeMaxSpeed / 2, within: 0.5), "halfway into the bottom band is half speed")
+        #expect(near(AlbumOrder.edgeScrollSpeed(y: top - 50, top: top, bottom: bottom), -AlbumOrder.edgeMaxSpeed, within: 0.5), "above the top edge stays at full speed")
     }
 
     @Test func dragSlots() {

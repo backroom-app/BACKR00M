@@ -9,12 +9,6 @@ struct TitleFeatureTests {
         return [result.title, result.featured]
     }
 
-    private func timed(_ what: String, _ body: () -> Void) {
-        let started = Date()
-        body()
-        let took = Date().timeIntervalSince(started)
-        if took > 3 { Issue.record("\(what) took \(String(format: "%.2f", took)) s") }
-    }
 
     @Test func featureForms() {
         #expect(split("Song (feat. X)") == ["Song", "X"], "a bracketed feature splits off")
@@ -34,19 +28,19 @@ struct TitleFeatureTests {
 
     @Test func hugeInputs() {
         let spaces = "A" + String(repeating: " ", count: 200_000) + "B"
-        timed("a 200,000-character run of spaces") {
+        timed("a 200,000-character run of spaces", under: 3) {
             #expect(split(spaces) == [spaces, nil], "a huge run of spaces is left alone")
         }
         let feature = "A ft" + String(repeating: " ", count: 200_000) + "x\ny"
-        timed("a 200,000-character ft credit with a line break") {
+        timed("a 200,000-character ft credit with a line break", under: 3) {
             #expect(split(feature) == [feature, nil], "a huge ft credit is left alone")
         }
         let underCap = "A" + String(repeating: " ", count: TagText.longest - 2) + "B"
-        timed("2,000 titles of \(TagText.longest) characters with a run of spaces") {
+        timed("2,000 titles of \(TagText.longest) characters with a run of spaces", under: 3) {
             for _ in 0..<2_000 { _ = TrackerRules.splitTitleFeature(underCap) }
         }
         let featureUnderCap = "A ft" + String(repeating: " ", count: TagText.longest - 10) + "x\ny"
-        timed("20 ft credits of \(TagText.longest) characters with a line break") {
+        timed("20 ft credits of \(TagText.longest) characters with a line break", under: 3) {
             for _ in 0..<20 { _ = TrackerRules.splitTitleFeature(featureUnderCap) }
         }
         #expect(split("Song ft. X\n") == ["Song", "X"], "a feature before a final line break splits off")

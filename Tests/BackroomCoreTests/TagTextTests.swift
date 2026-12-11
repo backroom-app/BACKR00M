@@ -32,7 +32,7 @@ struct TagTextTests {
         let huge = String(repeating: "q, ", count: 5_000_000)
         _ = TagText.capped(huge)
         _ = TagText.cappedLine(huge)
-        #expect((Date().timeIntervalSince(started) < 5) == true, "capping 15 MB of tag text is quick")
+        #expect(((Date().timeIntervalSince(started) < 5)), "capping 15 MB of tag text is quick")
 
         let normal = MediaItem(id: "1", title: "Song (feat. X)", artistName: "Tyler, The Creator", albumTitle: "Album",
                                albumArtistName: "Earth, Wind & Fire", duration: 200, artworkURL: nil,

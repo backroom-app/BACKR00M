@@ -46,11 +46,11 @@ struct MusicModelsTests {
     }
 
     @Test func trackerAndVideoRows() {
-        #expect(catalog("c", host: "video-ssl.itunes.apple.com").isMusicVideo == true, "music video host")
+        #expect(catalog("c", host: "video-ssl.itunes.apple.com").isMusicVideo, "music video host")
         #expect(catalog("c", host: "audio-ssl.itunes.apple.com").isMusicVideo == false, "song preview host")
         #expect(local.isMusicVideo == false, "a local file is not a music video")
-        #expect(MediaItem.isTrackerProvider("tracker") == true, "tracker provider")
-        #expect(MediaItem.isTrackerProvider("artistgrid") == true, "old tracker provider in debug")
+        #expect(MediaItem.isTrackerProvider("tracker"), "tracker provider")
+        #expect(MediaItem.isTrackerProvider("artistgrid"), "old tracker provider in debug")
         #expect(MediaItem.isTrackerProvider("apple") == false, "apple is not a tracker")
         #expect(catalog("tracker.SHEET.abc").trackerSheetID == "SHEET", "sheet id")
         #expect(catalog("tracker.SHEET.d2.abc", trackID: "d2.abc").trackerSheetID == "SHEET", "sheet id with a dotted track id")
@@ -80,9 +80,9 @@ struct MusicModelsTests {
 
     @Test func lyricsAndSources() {
         #expect(Lyrics(lines: [LyricLine(time: nil, text: "a")]).isSynced == false, "untimed lines")
-        #expect(Lyrics(lines: [LyricLine(time: 1, text: "a")]).isSynced == true, "timed lines")
+        #expect(Lyrics(lines: [LyricLine(time: 1, text: "a")]).isSynced, "timed lines")
         #expect(Lyrics(lines: [LyricLine(time: 1, text: "a")]).isWordSynced == false, "no words")
-        #expect(Lyrics(lines: [LyricLine(time: 1, text: "a", words: [LyricWord(start: 1, end: 2, text: "a")])]).isWordSynced == true, "a line with words")
+        #expect(Lyrics(lines: [LyricLine(time: 1, text: "a", words: [LyricWord(start: 1, end: 2, text: "a")])]).isWordSynced, "a line with words")
         let sheet = #"{"lines":[{"id":"6B8A2E64-1C2B-4D3E-9F00-000000000000","time":1,"text":"hi","words":[{"start":1,"end":2,"text":"hi"}]}],"source":"File","altSources":["QQ Music"]}"#
         let loaded = decode(Lyrics.self, sheet)
         #expect(loaded?.lines.first?.text == "hi", "a saved sheet loads its text")
@@ -90,8 +90,8 @@ struct MusicModelsTests {
         #expect(loaded?.altSources == ["QQ Music"], "a saved sheet keeps its sibling credits")
 
         #expect(TrackSource.localFile(fileURL: URL(fileURLWithPath: "/x")).isStream == false, "a local file is not a stream")
-        #expect(TrackSource.moduleTrack(moduleID: "m", trackID: "t").isStream == true, "a module track is a stream")
-        #expect(TrackSource.catalogTrack(provider: "p", trackID: "t", streamURL: URL(string: "https://e.com")!).isStream == true, "a catalog track is a stream")
+        #expect(TrackSource.moduleTrack(moduleID: "m", trackID: "t").isStream, "a module track is a stream")
+        #expect(TrackSource.catalogTrack(provider: "p", trackID: "t", streamURL: URL(string: "https://e.com")!).isStream, "a catalog track is a stream")
         #expect(TrackSource.createTrack(trackID: "t").isStream == false, "an upload is not a stream")
         #expect(local.coverArtist == "a", "cover artist falls back to the artist")
 
