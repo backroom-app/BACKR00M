@@ -95,7 +95,6 @@ enum Design {
         static let dividerSubtitleGap: CGFloat = 1.67
         static let dividerTopPadNoSubtitle: CGFloat = 16.36
         static let dividerTopPadSubtitle: CGFloat = 14.2
-        static let dividerVideoIconSize: CGFloat = 15
         static let dockFlyerSide: CGFloat = 48
         static let downloadControlMark: CGFloat = 9.3
         static let downloadControlMarkCorner: CGFloat = 3
