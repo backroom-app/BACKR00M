@@ -28,11 +28,17 @@ let old = song("Love of My Life", file: "old.m4a")
 
 check(found(old, [song("Love of My Life", file: "09 - Love of My Life.m4a")]) == ["09 - Love of My Life.m4a"],
       "a renamed file is found by title and artist")
-check(found(old, [song("love of my life", by: "QUEEN", on: "Greatest Hits", file: "moved.m4a")]) == ["moved.m4a"],
-      "a moved file on another album is found, whatever the capitals")
+check(found(old, [song("love of my life", by: "QUEEN", on: "a night at the opera", file: "moved.m4a")]) == ["moved.m4a"],
+      "a moved file is found, whatever the capitals")
+check(found(old, [song("love of my life", by: "QUEEN", on: "Greatest Hits", file: "hits.m4a")]).isEmpty,
+      "a song with no file left plays the same song from another release (Greatest Hits) instead")
 check(found(old, [song("Love of My Life", on: "Greatest Hits", file: "hits.m4a"),
-                  song("Love of My Life", file: "opera.m4a")]) == ["opera.m4a", "hits.m4a"],
-      "the copy on the same album comes first")
+                  song("Love of My Life", file: "opera.m4a")]) == ["opera.m4a"],
+      "only the copy on the same album is played, never another release")
+check(found(song("Love of My Life", on: nil, file: "old.m4a"), [song("Love of My Life", on: "Live Killers", file: "live.m4a")]).isEmpty,
+      "a song with no album plays a released version of it")
+check(found(old, [song("Love of My Life", on: "Retagged", file: "old.m4a")]) == ["old.m4a"],
+      "the same song in the same file name is found after its album tag changed")
 check(found(old, [song("Love of My Life", by: "Someone Else", file: "cover.m4a")]).isEmpty,
       "another artist's song with the same title is not played")
 check(found(old, [song("Bohemian Rhapsody", file: "other.m4a")]).isEmpty,
@@ -43,11 +49,11 @@ check(found(old, [song("Love of My Life", on: "A Night at the Opera - Deluxe", f
       "another edition of the album is not played instead")
 check(found(song("Song [V2]", file: "old.m4a"), [song("Song [V1]", file: "v1.m4a")]).isEmpty,
       "another numbered version is not played instead")
-check(found(old, [song("Bohemian Rhapsody", file: "old.m4a")]) == ["old.m4a"],
-      "the same file name is still found")
+check(found(old, [song("Bohemian Rhapsody", file: "old.m4a")]).isEmpty,
+      "another song that reuses the old file name is played as other audio")
 check(found(old, [song("Bohemian Rhapsody", file: "old.m4a"),
-                  song("Love of My Life", file: "new.m4a")]) == ["new.m4a", "old.m4a"],
-      "the same song comes before another song that reuses the old file name")
+                  song("Love of My Life", file: "new.m4a")]) == ["new.m4a"],
+      "only the same song is played, not another song that reuses the old file name")
 
 func oldSameSong(_ wanted: LibraryTwin.Song, in songs: [LibraryTwin.Song]) -> [Int] {
     func name(_ raw: String) -> String { CatalogMerge.folded(raw).trimmingCharacters(in: .whitespacesAndNewlines) }
