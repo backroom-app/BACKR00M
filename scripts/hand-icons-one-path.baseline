@@ -1,0 +1,1 @@
+Backroom/Views/Shared/ToolbarChrome.swift	} else if let color, let symbol = UIImage(systemName: name, withConfiguration: config) {

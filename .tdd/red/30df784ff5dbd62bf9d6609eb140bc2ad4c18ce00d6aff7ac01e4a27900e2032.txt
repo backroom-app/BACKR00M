@@ -1,0 +1,10 @@
+test: scripts/tests/create-backdrop.test.sh
+time: 2026-12-11T01:19:46Z
+head: 1488a7e64a6eca31dc8ac14cdd8fa7676858ce73
+exit: 1
+failure:
+Create darkens the screen edges (owner, Dec 11: no black effects around the screen borders in Create):
+Backroom/Views/Create/CreateView.swift:55:            ScreenVignette()
+Backroom/Views/Create/CreateView.swift:316:private struct ScreenVignette: View {
+Backroom/Views/Create/CreateView.swift:317:    private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
+Backroom/Views/Create/CreateView.swift:330:                        .blendMode(.destinationOut)

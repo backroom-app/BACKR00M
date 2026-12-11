@@ -51,7 +51,7 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_TOUR=1` (Debug) | Starts the guided tour 2 s after launch (when onboarding isn't showing). | Tour.swift (`TourController.forcedAtLaunch`) |
 | `AMR_TAB=home\|radio\|library\|search` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
 | `AMR_HOME_PAGE=library\|social\|settings` | Opens the Library tab on that page (Social exists only in Debug). | LaunchHooks.swift (`homePage`) |
-| `AMR_STALLS=1` | Main-thread watchdog from process start: logs `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms. | BackroomApp.swift (`LaunchProbe`) |
+| `AMR_STALLS=1` | Also prints `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms (`AMR_STALLS=25`: over 25 ms). The watchdog itself always runs in Debug and saves every freeze over a second to `Documents/amr-freezes.log` (see below). | BackroomApp.swift (`LaunchProbe`) |
 | `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
 | `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | Views/SearchView.swift |
 | `AMR_PERF="<artist name>"` | Times the artist page data 3 times in a row (first = network, rest = remembered) and the file-info lookup for the first 5 albums (lookup, scan, lookup again). Logs `[AMR-PERF]`. Run it on two launches: the second launch shows the saved copy. | LaunchHooks.swift |
@@ -101,4 +101,5 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
 | `[AMR][launch]` | Launch milestones in ms since process start (`LaunchProbe.mark`). | Debug only |
 | `[AMR][stall]` | Main thread blocked over 120 ms (`AMR_STALLS`, `AMR_PLAYTEST`). | Debug only |
 | `[AMR][preload]`, `[AMR][autodl]`, `[AMR][volume]`, `[AMR]` | Preload cache, auto-download, volume sync, misc. | All builds |
+| `Documents/amr-freezes.log` | Every main-thread freeze over a second: when, the main thread's stack (where the code was stuck), the last touch log lines (what was going on), then how long it lasted and the screen. iOS's own hang reports (MetricKit) land beside it as `Documents/amr-hang-<time>.json` (newest 10). Settings › Debug › Share Freeze Log shares them all. | Debug only |
 | `Documents/amr-tx.log` | Transition flight trace plus `COVER` lines from `amrCoverLog`. Pull it with `devicectl device copy from`. | Debug only for `COVER` lines |

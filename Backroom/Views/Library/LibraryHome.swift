@@ -187,7 +187,7 @@ struct LibraryHome: View {
     }
 
     private func artistLink(_ name: String, side: CGFloat) -> some View {
-        NavigationLink { LocalArtistCatalogView(artistName: name) } label: {
+        NavigationLink { ArtistPageView(name: name) } label: {
             LibraryArtistTile(name: name, side: side)
         }
         .buttonStyle(.plain)
@@ -346,7 +346,7 @@ struct PinnedTile: View {
         switch entry.item {
         case .album: EmptyView()
         case .playlist(let id): PlaylistDetailView(playlistID: UUID(uuidString: id) ?? UUID())
-        case .artist(let name): LocalArtistCatalogView(artistName: name)
+        case .artist(let name): ArtistPageView(name: name)
         }
     }
 }

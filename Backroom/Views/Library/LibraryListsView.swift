@@ -233,7 +233,7 @@ struct LibraryArtistsView: View {
                 List {
                     ForEach(rows) { row in
                         NavigationLink {
-                            LocalArtistCatalogView(artistName: row.name)
+                            ArtistPageView(name: row.name)
                         } label: {
                             HStack(spacing: Design.Space.l) {
                                 ArtistPhotoView(name: row.name, size: 44)
@@ -344,7 +344,7 @@ struct LibraryAlbumsView: View {
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
-                        .popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
+                        .anchoredTip(album.id == firstAlbumID ? LongPressTip() : nil)
                         .contextMenu {
                             LocalAlbumMenu(album: album,
                                            onAddToPlaylist: { AddToPlaylist.present($0) },

@@ -1,0 +1,6 @@
+test: scripts/tests/album-dock-flight.test.sh
+time: 2026-12-11T01:43:14Z
+head: 9c11d7f9beabad7b13d6b08ce017def8d39b25e7
+exit: 1
+failure:
+the way back flies to where the wheel was when the flight started, not where it is now (flightHome)
