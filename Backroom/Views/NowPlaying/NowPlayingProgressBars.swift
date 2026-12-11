@@ -174,6 +174,7 @@ struct PlaybackBarRow: View {
 
     @ObservedObject private var modSettings = ModSettings.shared
     @ObservedObject private var songComments = SongComments.shared
+    @ObservedObject private var loudness = SongLoudness.shared
     @State private var scrub: TimeInterval?
     @State private var playExpanded = false
     @State private var isScrubbing = false
@@ -214,9 +215,9 @@ struct PlaybackBarRow: View {
                             set: { scrub = Double($0) * duration }
                         ),
                         expanded: $playExpanded,
-                        bars: waveformBars.isEmpty
+                        bars: loudness.waveform(for: songKey) ?? (waveformBars.isEmpty
                             ? AudioEnvelope.syntheticBars(seed: songKey)
-                            : waveformBars,
+                            : waveformBars),
                         width: 326,
                         expandedWidth: 342,
                         collapsedHeight: showsComments ? Self.commentWaveHeight : 9.5,
@@ -250,6 +251,7 @@ struct PlaybackBarRow: View {
                     waveformBars = []
                     return
                 }
+                loudness.want()
                 var bars: [Float] = []
                 if let url = audioFileURL, let env = await AudioEnvelope.load(url: url) { bars = env.waveformBars }
                 guard !Task.isCancelled else { return }

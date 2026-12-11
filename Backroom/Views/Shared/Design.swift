@@ -108,6 +108,8 @@ enum Design {
         static let equalizerBarGap: CGFloat = 1
         static let equalizerBarWidth: CGFloat = 2
         static let equalizerHeight: CGFloat = 16
+        static let equalizerRestHeight: CGFloat = 5
+        static let equalizerStillHeight: CGFloat = 10.5
         static let equalizerWidth: CGFloat = 14
         static let genreLineBadgeGap: CGFloat = 3.66
         static let genreLineBottom: CGFloat = 0.17
