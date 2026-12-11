@@ -2,7 +2,6 @@ name: Symbols
 on:
   workflow_dispatch:
   push:
-    branches: [claude/backroom-personality-ich3us]
     paths: ['scripts/handdrawn/render-symbols.swift', 'scripts/handdrawn/symbol-names.txt', '.github/workflows/symbols.yml']
 jobs:
   render:
