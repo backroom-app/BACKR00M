@@ -101,9 +101,11 @@ def main():
     args = sys.argv[1:]
     write = "--write-baseline" in args
     args = [a for a in args if a != "--write-baseline"]
-    root = args[0] if args else "Backroom/Views"
+    roots = args if args else ["Backroom/Views", "Backroom/Core"]
     baseline = os.environ.get("ONE_DESIGN_BASELINE", "scripts/one-design-file.baseline")
-    current = scan(root)
+    current = Counter()
+    for root in roots:
+        current += scan(root)
     if write:
         with open(baseline, "w", encoding="utf-8") as out:
             for key in sorted(current.elements()):
@@ -116,7 +118,7 @@ def main():
     new = current - allowed
     if new:
         print("Padding, spacing, corner radius, font size and frame size numbers live in "
-              "Backroom/Views/Shared/Design.swift: add the value there (under its screen) and use Design.<Screen>.<name>. "
+              "Backroom/Core/Shared/Design.swift: add the value there (under its screen) and use Design.<Screen>.<name>. "
               "See docs/DESIGN-MAP.md.")
         for key in sorted(new.elements()):
             print(key)

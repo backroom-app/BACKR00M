@@ -6,7 +6,7 @@ view=$app/Views/Library/LibraryView.swift
 watcher=$app/Backend/Library/MusicFolderWatch.swift
 fail=0
 out=$tmpdir/folder-watch-rescan-test
-if swiftc -swift-version 6 -o "$out" $app/Backend/Library/MusicFolderChange.swift scripts/tests/folder-watch-rescan/main.swift >$tmpdir/build.log 2>&1; then
+if swiftc -swift-version 6 -o "$out" $app/Core/Library/MusicFolderChange.swift scripts/tests/folder-watch-rescan/main.swift >$tmpdir/build.log 2>&1; then
   "$out" || fail=1
 else
   echo "FAIL the folder watch test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1

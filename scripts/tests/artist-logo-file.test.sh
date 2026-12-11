@@ -12,5 +12,5 @@ grep -q 'appendingPathComponent("\\(artistID).png")' $logo && { echo "FAIL an ar
 grep -q 'AddressCheck.isAppleArtwork(template)' $logo || { echo "FAIL the logo template's host is not checked"; fail=1 }
 grep -q 'AddressCheck.isAppleArtwork(url)' $logo || { echo "FAIL the filled logo address is not checked again"; fail=1 }
 grep -q 'AddressCheck.isStoreID(id)' Backroom/Backend/Search/AppleSearchRanking.swift || { echo "FAIL search results keep any store id a page sends"; fail=1 }
-grep -rq 'storeID ?? card.title' Backroom/Views && { echo "FAIL a card title is used as an artist id"; fail=1 }
+grep -rq 'storeID ?? card.title' Backroom/Views Backroom/Core && { echo "FAIL a card title is used as an artist id"; fail=1 }
 exit $fail

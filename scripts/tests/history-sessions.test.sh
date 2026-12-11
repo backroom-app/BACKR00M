@@ -30,7 +30,7 @@ grep -qF 'ArtistPhotoView(name:' $filters || { print -r -- "FAIL the artist pick
 grep -qF 'Picker("Artist"' $filters && { print -r -- "FAIL All Artists is still a plain menu"; fail=1 }
 grep -qF 'spacing: Design.Stats.historyRowGap' $plays || { print -r -- "FAIL the gap under History's filter row is not Design.Stats.historyRowGap"; fail=1 }
 grep -qF 'spacing: Design.Stats.historyRowGap' $radio || { print -r -- "FAIL the gap above History's filter row is not Design.Stats.historyRowGap"; fail=1 }
-grep -qE 'static let historyRowGap: CGFloat = 11$' $app/Views/Shared/Design.swift || { print -r -- "FAIL the gap between History's rows is not half the page's 22-point gap"; fail=1 }
+grep -qE 'static let historyRowGap: CGFloat = 11$' $app/Core/Shared/Design.swift || { print -r -- "FAIL the gap between History's rows is not half the page's 22-point gap"; fail=1 }
 [[ -f $h/PlaySessions.swift ]] || { print -r -- "FAIL there is no Foundation-only session rule at Backend/History/PlaySessions.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $h/PlaySessions.swift | grep -q '^import ' && { print -r -- "FAIL PlaySessions.swift imports more than Foundation"; fail=1 }
 out=$tmpdir/history-sessions-test

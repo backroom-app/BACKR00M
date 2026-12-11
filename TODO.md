@@ -176,12 +176,13 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] The Mac list has not run yet (no Mac runner since it was written), and the 83 `BackroomTests` files do not run in CI.
 - [ ] IPA builds run again: Mac jobs get no runner since about 17:30 UTC Dec 11. GitHub's own message is "capacity constraints" on Mac runners; the repository is public, so it is not billing and there is nothing to click.
 - [ ] Debug screen pictures are merged (see Screen pictures above; the phone side has not been compiled for iOS yet). Next: pictures of any screen without the owner opening it, taken by a Mac driving the app (owner, Dec 11: "it should be able to capture any view, like with the app in the background"); waits for the new Mac.
-- [ ] Types instead of grep guards; logic in Foundation-only types tested on Linux: order of work in the hand-off, survey in `docs/maintainability-map/`. Runs in its own cloud session.
+- [ ] Types instead of grep guards; logic in Foundation-only types tested on Linux: order of work in the hand-off, survey in `docs/maintainability-map/`, progress in its ledger.tsv. Runs in its own cloud session. Done: unit 1 (dead guards), unit 2 (`Backroom/Core/`, 33 Foundation-only files, built on Linux by `scripts/core-package.sh`).
+- [ ] `Backroom/Core/Library/AlbumOrder.swift` keeps `#if canImport(CoreGraphics) import CoreGraphics`: Foundation already gives CGRect on iOS and Linux, but dropping the line waits for an iOS build to prove it.
 - [ ] (?) One branch: `main` can be moved up to this branch without force (0 ahead, 286 behind); 21 of the 29 other branches hold nothing new. Waits for the owner's OK to move `main`, make it the default and delete the old branches.
 - [ ] The owner's measure (Dec 11), checked in a month: how many times the owner had to say "we fixed this a week ago", "I thought cache/thread/state was fixed and unified" or "don't we have an existing thing for this". Target: zero.
 
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
-- [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
+- [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Core/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
 - [ ] (?) Owner: connect the dots on the design map page (values that should be the same); each link then becomes one value.
 - [ ] Views/History's 60 numbers move into Design.swift once the History fixes land (they are in the baseline until then).
 

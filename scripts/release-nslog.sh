@@ -4,7 +4,7 @@ mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
 root=${1:-Backroom}
 baseline=${RELEASE_NSLOG_BASELINE:-scripts/release-nslog.baseline}
-current=$(find "$root" -name '*.swift' \( -path '*/Backend/*' -o -path '*/App/*' -o -path '*/Views/*' \) \
+current=$(find "$root" -name '*.swift' \( -path '*/Backend/*' -o -path '*/Core/*' -o -path '*/App/*' -o -path '*/Views/*' \) \
   ! -path '*/Views/MCUI/*' ! -path '*/Views/Settings/Chroma/*' -exec awk '
   FNR == 1 { depth = 0 }
   /^[ \t]*#if[ \t]+DEBUG[ \t]*$/ { st[++depth] = "D"; next }
@@ -37,4 +37,4 @@ if [[ -n "$new" ]]; then
   print -r -- "NSLog writes public text to the phone's log in Release builds. Put it inside #if DEBUG, or use Logger with privacy: .private for names, titles, paths and addresses:"
   print -r -- "$new"; exit 1
 fi
-print -r -- "ok: no new NSLog outside #if DEBUG in Backend, App and Views"
+print -r -- "ok: no new NSLog outside #if DEBUG in Backend, Core, App and Views"

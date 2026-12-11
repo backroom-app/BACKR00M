@@ -10,7 +10,7 @@ What the owner asked:
 Ground rules:
 - Tuned numbers stay. A value measured against Apple Music (the album wheel's 14.33 spacing, the 15.33 track numbers, the 5.66 badge gap, Now Playing's per-glyph sizes) is never swapped for a round number or an Apple default.
 - A screen the owner already approved changes only when two values do the same job, differ by under about 1 point and the change can't be seen, or when the owner linked the pieces (the six links) or asked for it (bug 62).
-- Numbers live in `Backroom/Views/Shared/Design.swift`; every change there regenerates docs/DESIGN-MAP.md (`python3 scripts/design-map.py --write`). A new shared section also goes into the shared list on line 10 of scripts/design-map.py. A new Swift file also gets its four lines in Backroom.xcodeproj/project.pbxproj (as Design.swift did in 732fd24a).
+- Numbers live in `Backroom/Core/Shared/Design.swift`; every change there regenerates docs/DESIGN-MAP.md (`python3 scripts/design-map.py --write`). A new shared section also goes into the shared list on line 10 of scripts/design-map.py. A new Swift file also gets its four lines in Backroom.xcodeproj/project.pbxproj (as Design.swift did in 732fd24a).
 - Nothing here can be built on Linux. Each batch goes through the GitHub Actions IPA job, then one phone install.
 - The pass starts only after all six helpers have merged: bugs 7, 11, 21-25, 32-38, 40-49, 57-72 and 77-79 change many of the same places. Step 0 refreshes this plan first.
 

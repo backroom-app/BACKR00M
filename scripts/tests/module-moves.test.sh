@@ -2,5 +2,5 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/module-moves-test
-swiftc -o "$out" Backroom/Backend/Modules/ModuleMoves.swift scripts/tests/module-moves/main.swift 2>&1 || exit 1
+swiftc -o "$out" Backroom/Core/Modules/ModuleMoves.swift scripts/tests/module-moves/main.swift 2>&1 || exit 1
 "$out"

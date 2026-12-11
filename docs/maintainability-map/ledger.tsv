@@ -1,21 +1,21 @@
 kind	name	state	commit	note
 guard	scripts/notes-check.sh	old	47224973	
 guard	scripts/no-folder-locks.sh	old	47224973	
-guard	scripts/mcui-parse.sh	deleted	unit1	dead or compiler-enforced; see decisions.tsv
+guard	scripts/mcui-parse.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
 guard	scripts/mcui-address-comments.sh	old	47224973	
 guard	scripts/mcui-no-raw-memory.sh	old	47224973	
 guard	scripts/mcui-unread-stops.sh	old	47224973	
 guard	scripts/private-symbols.sh	old	47224973	
-guard	scripts/mcui-single-types.sh	deleted	unit1	dead or compiler-enforced; see decisions.tsv
+guard	scripts/mcui-single-types.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
 guard	scripts/np-host-fence.sh	old	47224973	
 guard	scripts/no-quality-in-dialogs.sh	old	47224973	
-guard	scripts/favorites-one-path.sh	deleted	unit1	dead or compiler-enforced; see decisions.tsv
+guard	scripts/favorites-one-path.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
 guard	scripts/download-menu-symbol.sh	old	47224973	
-guard	scripts/header-trailing-icon-one-path.sh	deleted	unit1	dead or compiler-enforced; see decisions.tsv
-guard	scripts/header-icon-glass-search-only.sh	deleted	unit1	dead or compiler-enforced; see decisions.tsv
+guard	scripts/header-trailing-icon-one-path.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
+guard	scripts/header-icon-glass-search-only.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
 guard	scripts/artist-photo-one-path.sh	old	47224973	
 guard	scripts/artist-credit-one-splitter.sh	old	47224973	
-guard	scripts/action-pill-one-path.sh	deleted	unit1	dead or compiler-enforced; see decisions.tsv
+guard	scripts/action-pill-one-path.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
 guard	scripts/delete-all-floating.sh	old	47224973	
 guard	scripts/swipe-delete-destructive.sh	old	47224973	
 guard	scripts/delete-swipe-one-way.sh	old	47224973	
@@ -42,24 +42,24 @@ guard	scripts/download-status-one-path.sh	old	47224973
 guard	scripts/sheet-heights.sh	old	47224973	
 guard	scripts/one-playlist-diff.sh	old	47224973	
 guard	node --test supabase/workers/weekly-recap/index.test.mjs	old	47224973	
-guard	scripts/artwork-download-one-path.sh	old	47224973	
-guard	scripts/release-nslog.sh	old	47224973	
+guard	scripts/artwork-download-one-path.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
+guard	scripts/release-nslog.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
-guard	scripts/create-own-session.sh	old	47224973	
+guard	scripts/create-own-session.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
 guard	scripts/one-keychain.sh	old	47224973	
 guard	scripts/lantern-one-path.sh	old	47224973	
 guard	scripts/release-strip.sh	old	47224973	
 guard	scripts/one-search-paint.sh	old	47224973	
 guard	scripts/tests-no-live-signin.sh	old	47224973	
 guard	scripts/floating-row-one-layout.sh	old	47224973	
-guard	scripts/search-glass-one-path.sh	old	47224973	
+guard	scripts/search-glass-one-path.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
 guard	scripts/search-one-row.sh	old	47224973	
 guard	scripts/list-action-row.sh	old	47224973	
 guard	python3 scripts/popover-no-universal.py	old	47224973	
 guard	scripts/one-store.sh	old	47224973	
-guard	scripts/one-design-file.sh	old	47224973	
-guard	scripts/design-map.sh	old	47224973	kept; see decisions.tsv
+guard	scripts/one-design-file.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
+guard	scripts/design-map.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
 guard	scripts/toolbar-button-plain.sh	old	47224973	
 guard	scripts/one-file-store.sh	old	47224973	
 guard	scripts/top-bar-one-button.sh	old	47224973	
@@ -78,12 +78,12 @@ guard	scripts/np-no-touch-trackers.sh	old	47224973
 guard	scripts/one-enclosing-scroll.sh	old	47224973	
 guard	scripts/one-sliding-title.sh	old	47224973	
 guard	scripts/mcui-no-placeholder-fields.sh	old	47224973	
-guard	scripts/db-flush-outside-lock.sh	old	47224973	
+guard	scripts/db-flush-outside-lock.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
 guard	scripts/tdd-check.sh	old	47224973	
 guard	swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json	old	47224973	
 guard	scripts/website-no-placeholders.sh	old	47224973	
 guard	scripts/website-asset-version.sh	old	47224973	
-guard	scripts/mcui-strict-check.sh	deleted	unit1	dead or compiler-enforced; see decisions.tsv
+guard	scripts/mcui-strict-check.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
 guard	scripts/app-typecheck.sh	old	47224973	
 guard	scripts/lnpopup-no-new-uses.sh	old	47224973	
 guard	python3 scripts/one-destructive-button.py	old	47224973	
@@ -430,3 +430,6 @@ grep-test	scripts/tests/picture-card-guard.test.sh	old	47224973
 grep-test	scripts/tests/album-cover-before-open.test.sh	old	47224973	
 grep-test	scripts/tests/selection-border-only.test.sh	old	47224973	
 grep-test	scripts/tests/reaction-sheet.test.sh	old	47224973	
+guard	scripts/core-package.sh	new	unit2	Core builds with Foundation alone
+grep-test	core-package	new	unit2	probe: UI imports fail core-package
+lint	swiftlint-path-scopes	old	unit2	scope regex reads (Backend|Core)/

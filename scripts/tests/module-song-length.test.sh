@@ -4,7 +4,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 out=$tmpdir/module-song-length-test
-if swiftc -swift-version 6 -o "$out" Backroom/Views/Shared/SongLength.swift scripts/tests/module-song-length/main.swift >$tmpdir/build.log 2>&1; then
+if swiftc -swift-version 6 -o "$out" Backroom/Core/Shared/SongLength.swift scripts/tests/module-song-length/main.swift >$tmpdir/build.log 2>&1; then
   SWIFT_BACKTRACE=enable=no "$out" 2>&1 || { echo "FAIL a module's song length out of range is kept"; fail=1 }
 else
   echo "FAIL the module song length test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1

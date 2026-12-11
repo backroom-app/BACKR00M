@@ -3,7 +3,7 @@ cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/dead-link-test
 swiftc -swift-version 6 -o "$out" \
-  Backroom/Backend/Playback/DeadLinkRecovery.swift Backroom/Backend/Modules/ModuleMoves.swift \
+  Backroom/Backend/Playback/DeadLinkRecovery.swift Backroom/Core/Modules/ModuleMoves.swift \
   scripts/tests/dead-link/main.swift 2>&1 || exit 1
 fail=0
 "$out" "$tmpdir" || fail=1

@@ -5,7 +5,7 @@ app=$PWD/Backroom
 engine=$app/Backend/Modules/ModuleEngine.swift
 fail=0
 out=$tmpdir/module-origin-test
-if swiftc -o "$out" Backroom/Backend/Modules/ModuleMoves.swift scripts/tests/module-origin/main.swift >$tmpdir/build.log 2>&1; then
+if swiftc -o "$out" Backroom/Core/Modules/ModuleMoves.swift scripts/tests/module-origin/main.swift >$tmpdir/build.log 2>&1; then
   "$out" || fail=1
 else
   echo "FAIL the module origin test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1

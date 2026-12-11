@@ -18,8 +18,11 @@ hooks used to measure all of this. Paths are under `Backroom/`.
 - `Backend/MusicBackend.swift` is the composition root: it builds the shared
   `PlaybackCoordinator` and wires its hooks (`streamResolver`, started-hook) to
   the resolver, modules, lyrics and scrobbling.
+- `Core/` holds the logic that needs only Foundation. The root `Package.swift`
+  builds it on Linux as `BackroomCore` (`scripts/core-package.sh`); the app
+  compiles the same files.
 - Everything under `Backend/` is non-UI and talks in the plain `Sendable`
-  models of `Backend/Models/MusicModels.swift` (`MediaItem`, `TrackSource`).
+  models of `Core/Models/MusicModels.swift` (`MediaItem`, `TrackSource`).
   Everything under `Views/` is on screen.
 - Most services are `@MainActor` singletons (`X.shared`). Work that must not
   block the main thread is `nonisolated static` (see the remap index below).

@@ -348,3 +348,5 @@ scripts/toast-top-bar.sh
 scripts/tests/toast-top-bar.test.sh
 scripts/tests/history-sessions.test.sh
 scripts/tests/stats-graph-hold.test.sh
+scripts/core-package.sh
+scripts/tests/core-package.test.sh

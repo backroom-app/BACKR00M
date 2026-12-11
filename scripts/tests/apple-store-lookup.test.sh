@@ -11,6 +11,6 @@ print -r -- 'import os' > $tmpdir/probe.swift
 swiftc -typecheck $tmpdir/probe.swift >/dev/null 2>&1 && locked=($app/Backend/Store/Locked.swift)
 swiftc -swift-version 6 -o "$out" \
   $tmpdir/AppleStoreLookup.swift $tmpdir/Store.swift $app/Backend/Support/Hex.swift $app/Backend/Store/StoreDisk.swift $locked $app/Backend/Store/LRUCache.swift \
-  $app/Backend/Support/Work.swift $app/Backend/Support/WorkActivity.swift $app/Backend/Support/SafeLog.swift \
+  $app/Backend/Support/Work.swift $app/Backend/Support/WorkActivity.swift $app/Core/Support/SafeLog.swift \
   scripts/tests/apple-store-lookup/shims.swift scripts/tests/apple-store-lookup/main.swift >$tmpdir/build.log 2>&1 || { grep -m5 'error:' $tmpdir/build.log; exit 1 }
 "$out" "$tmpdir/cache"

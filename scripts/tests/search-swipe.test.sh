@@ -2,5 +2,5 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/search-swipe-test
-swiftc -o "$out" Backroom/Views/Search/SearchSwipeModel.swift scripts/tests/search-swipe/main.swift 2>&1 || exit 1
+swiftc -o "$out" Backroom/Core/Search/SearchSwipeModel.swift scripts/tests/search-swipe/main.swift 2>&1 || exit 1
 "$out"

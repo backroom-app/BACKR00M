@@ -41,7 +41,7 @@ awk -v ref=scripts/tests/library-commit/before-commit.txt '
 ' $state > $tmpdir/before.swift
 { print -r -- 'import Foundation'; print -r -- 'import Observation'; cat $tmpdir/before.swift; } > $tmpdir/before-state.swift
 out=$tmpdir/library-commit-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Models/MusicModels.swift" $tmpdir/real.swift scripts/tests/library-commit/stubs.swift \
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Models/MusicModels.swift" $tmpdir/real.swift scripts/tests/library-commit/stubs.swift \
     $state $tmpdir/before-state.swift scripts/tests/library-commit/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the library commit test does not build:"; grep -m8 'error:' $tmpdir/build.log; exit 1
 fi

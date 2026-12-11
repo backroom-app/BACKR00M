@@ -9,7 +9,7 @@ rules=$tmpdir/library-search-rules.swift
   sed -n '/^struct LibrarySearch/,/^}/p' $app/Backend/Library/LocalSearchIndex.swift
 } > $rules
 out=$tmpdir/library-search-test
-if ! swiftc -swift-version 6 -O -o "$out" $app/Backend/Models/MusicModels.swift $app/Backend/Library/TagFold.swift \
+if ! swiftc -swift-version 6 -O -o "$out" $app/Core/Models/MusicModels.swift $app/Core/Library/TagFold.swift \
      $rules scripts/tests/library-search/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the library search test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi

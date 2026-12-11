@@ -10,7 +10,7 @@ if args and args[0] not in ("--json", "--check"):
     root = args.pop(0)
 mode = args[0] if args else "--write"
 looks_file = "Backroom/Views/Shared/PictureCardLooks.swift"
-design_file = "Backroom/Views/Shared/Design.swift"
+design_file = "Backroom/Core/Shared/Design.swift"
 doc_file = "docs/PICTURE-CARDS.md"
 text_sizes = {"largeTitle": 34, "title": 28, "title2": 22, "title3": 20, "headline": 17, "body": 17, "callout": 16,
               "subheadline": 15, "footnote": 13, "caption": 12, "caption2": 11}

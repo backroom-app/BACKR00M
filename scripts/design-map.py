@@ -4,8 +4,8 @@ import re
 import sys
 from collections import defaultdict
 
-DESIGN = "Backroom/Views/Shared/Design.swift"
-VIEWS = "Backroom/Views"
+DESIGN = "Backroom/Core/Shared/Design.swift"
+SCREENS = ("Backroom/Views", "Backroom/Core")
 DOC = "docs/DESIGN-MAP.md"
 SHARED = ("Page", "List", "Control", "Line", "Space", "Corner", "TextSize")
 USE = re.compile(r"\bDesign\.([A-Z]\w*)\.([a-z]\w*)\b")
@@ -96,10 +96,15 @@ def kind_of(line):
     return "constant" if re.search(r"\blet\s+\w+\s*:\s*CGFloat\s*=", line) else "other"
 
 
-def collect(root, views):
+def collect(root, folders):
     order, groups = read_design(os.path.join(root, DESIGN))
     uses = defaultdict(list)
-    base = os.path.join(root, views)
+    for folder in folders:
+        collect_folder(os.path.join(root, folder), uses)
+    return order, groups, uses
+
+
+def collect_folder(base, uses):
     for dirpath, dirs, files in os.walk(base):
         dirs.sort()
         for name in sorted(files):
@@ -123,7 +128,6 @@ def collect(root, views):
                     "kind": kind_of(line),
                     "code": line,
                 })
-    return order, groups, uses
 
 
 def num(v):
@@ -136,7 +140,7 @@ def markdown(order, groups, uses):
     screens = [g for g in order if g not in shared]
     out = ["# Design map", "",
            "Every padding, spacing, corner radius, font size and frame size in the app screens, from "
-           "`Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it "
+           "`Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it "
            "is out of date. The Now Playing port and Chroma keep their own numbers.", ""]
     total = sum(len(v) for v in uses.values())
     out += [f"{sum(len(groups[g]) for g in order)} values, {total} uses.", "", "## Shared values", ""]
@@ -180,7 +184,7 @@ def as_json(order, groups, uses):
 def main():
     args = sys.argv[1:]
     root = os.environ.get("DESIGN_MAP_ROOT", ".")
-    order, groups, uses = collect(root, VIEWS)
+    order, groups, uses = collect(root, SCREENS)
     if "--json" in args:
         print(json.dumps(as_json(order, groups, uses), indent=1))
         return 0
