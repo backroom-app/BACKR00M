@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		935F178992A7D32848CB791E /* PausingClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1467695E66A350FBB1FE8BCF /* PausingClock.swift */; };
 		A04AA194CDAB57E7307EA383 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F280B632F56D87A83460D37 /* Design.swift */; };
 		1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */; };
 		20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63FF1A62353581378A55CC0F /* HistoryMonthView.swift */; };
@@ -553,6 +554,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1467695E66A350FBB1FE8BCF /* PausingClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PausingClock.swift; sourceTree = "<group>"; };
 		8F280B632F56D87A83460D37 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryActivityGraph.swift; sourceTree = "<group>"; };
 		63FF1A62353581378A55CC0F /* HistoryMonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryMonthView.swift; sourceTree = "<group>"; };
@@ -1408,6 +1410,7 @@
 		4C533A35D129EDC715EF39D5 /* Create */ = {
 			isa = PBXGroup;
 			children = (
+				1467695E66A350FBB1FE8BCF /* PausingClock.swift */,
 				46BB34E481A094A0840B8506 /* CreateView.swift */,
 				FC5E12F9688C08FCB63792AC /* ReportSheet.swift */,
 			);
@@ -2193,6 +2196,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				935F178992A7D32848CB791E /* PausingClock.swift in Sources */,
 				A04AA194CDAB57E7307EA383 /* Design.swift in Sources */,
 				1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */,
 				20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */,
