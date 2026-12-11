@@ -19,14 +19,6 @@ struct HomeExploreView: View {
     @State private var query = ""
     @State private var showSettings = false
     @State private var loadGeneration = 0
-    /// iOS 27 toolbar background fade (liquid glass): true once the grid
-    /// scrolls down, false back at the top. Animated on change.
-    @State private var toolbarScrolledDown = false
-    private func setToolbarScrolled(_ down: Bool) {
-        if down != toolbarScrolledDown {
-            withAnimation(.easeOut(duration: 0.15)) { toolbarScrolledDown = down }
-        }
-    }
 
     /// The Library grid's fixed tile columns; artist cards share the album
     /// tile's exact sizing (169 / 12 / 12).
@@ -69,16 +61,11 @@ struct HomeExploreView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     PageTitleText(text: "Trackers")
-                        .opacity(toolbarScrolledDown ? 0 : 1)
-                        .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings = true }
-                        .opacity(toolbarScrolledDown ? 0 : 1)
-                        .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
                 }
-                .sharedBackgroundVisibility(toolbarScrolledDown ? .hidden : .visible)
             }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
@@ -125,6 +112,8 @@ struct HomeExploreView: View {
                                     ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
                                 }
                                 .buttonStyle(.plain)
+                                .contextMenu { ArtistMenu(name: artist.baseName) }
+                                .plainMenuTint()
                             }
                         }
                         .padding(.horizontal, Design.Trackers.exploreGridSide)
@@ -132,9 +121,6 @@ struct HomeExploreView: View {
                 }
                 .padding(.bottom, Design.Trackers.scrollBottom)
             }
-            .onScrollGeometryChange(for: CGFloat.self) {
-                $0.contentOffset.y + $0.contentInsets.top
-            } action: { _, offset in setToolbarScrolled(offset > 4) }
         }
     }
 

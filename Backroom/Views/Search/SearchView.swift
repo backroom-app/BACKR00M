@@ -188,7 +188,8 @@ struct SearchView: View {
             if !Task.isCancelled { typingPaused = true }
         }
         .task(id: LibraryState.shared.contentVersion) {
-            genreCards = Self.genreCounts(in: index.songs)
+            let cards = await SearchGenres.load(index.songs, version: LibraryState.shared.contentVersion)
+            if !Task.isCancelled { genreCards = cards }
         }
         #if DEBUG
         .task {
@@ -316,19 +317,7 @@ struct SearchView: View {
     @FileStorage(RecentSearches.libraryStorageKey) private var recentLibraryRaw = ""
     @FileStorage(RecentSearches.lyricsStorageKey) private var recentLyricsRaw = ""
     @State private var editingRecents = false
-    @State private var genreCards: [(name: String, count: Int)] = []
-
-    private static func genreCounts(in songs: [MediaItem]) -> [(name: String, count: Int)] {
-        var counts: [String: Int] = [:]
-        for song in songs {
-            guard let genre = song.genre?.trimmingCharacters(in: .whitespacesAndNewlines), !genre.isEmpty else { continue }
-            counts[genre, default: 0] += 1
-        }
-        return counts.map { (name: $0.key, count: $0.value) }
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
-            .prefix(12)
-            .map { $0 }
-    }
+    @State private var genreCards: [SearchGenres.Card] = SearchGenres.peek(version: LibraryState.shared.contentVersion)
 
     @ViewBuilder
     private var genreSection: some View {
@@ -1185,6 +1174,8 @@ struct SearchView: View {
                 }
             }
             .buttonStyle(.plain)
+            .contextMenu { ArtistMenu(name: item.title) }
+            .plainMenuTint()
 
         case .ranked(let item) where item.kind == "playlist":
             Button { press { openOnlinePlaylist(item) } } label: {

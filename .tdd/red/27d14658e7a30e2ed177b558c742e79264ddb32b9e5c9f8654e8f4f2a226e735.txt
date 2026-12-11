@@ -1,0 +1,8 @@
+test: scripts/tests/artist-chips.test.sh
+time: 2026-12-11T01:26:25Z
+head: 77e0a4ecd1a593922f1ca2eef4b99c46613f901b
+exit: 1
+failure:
+the artist page's section chips are not liquid glass (owner, Dec 11)
+the artist page's section chips are painted flat gray
+the selected chip's highlight jumps instead of sliding to the new chip (owner, Dec 11)
