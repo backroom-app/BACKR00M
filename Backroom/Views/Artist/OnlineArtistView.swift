@@ -393,15 +393,7 @@ struct OnlineArtistView: View {
                         topSongRow(song)
                     }
                     .buttonStyle(.plain)
-                    .contextMenu {
-                        Button { AddToPlaylist.present([song]) } label: {
-                            Label("Add to Playlist…", icon: "text.badge.plus")
-                        }
-                        Button { ShareKit.song(song) } label: {
-                            Label("Share…", icon: "square.and.arrow.up")
-                        }
-                    }
-                    .plainMenuTint()
+                    .songMenu(song)
                 }
             }
         }

@@ -1,0 +1,9 @@
+test: scripts/tests/social-look.test.sh
+time: 2026-12-11T04:22:37Z
+head: 0b1453509cfa439be34518024ee46d6ab18c48b6
+exit: 1
+failure:
+guard missed BlackUnderKeyboard.swift
+guard missed BlackBlock.swift
+70:        .background { Color.black.ignoresSafeArea() }
+FAIL Messages has no background of its own: the pushed page's own background runs under the message bar and the keyboard

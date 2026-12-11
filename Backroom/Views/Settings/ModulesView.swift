@@ -350,6 +350,7 @@ private struct ModuleSettingsView: View {
                 Picker(setting.label, selection: binding(setting.key)) {
                     ForEach(setting.options, id: \.value) { Text($0.label).tag($0.value) }
                 }
+                .tint(.white)
             }
         }
     }
