@@ -1,0 +1,22 @@
+name: Mutations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: mutations-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mutations:
+    runs-on: ubuntu-24.04
+    container: swift:6.2.4-noble
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
+      - run: scripts/ci-tools.sh
+      - run: zsh scripts/mutations.sh
