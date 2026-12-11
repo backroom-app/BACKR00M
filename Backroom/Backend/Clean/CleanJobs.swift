@@ -7,50 +7,45 @@ import UIKit
 final class CleanJobs {
     static let shared = CleanJobs()
 
-    private(set) var runs: [String: CleanRun] = [:]
-    private(set) var progress: [String: [CleanStep: Double]] = [:]
-    @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
+    private(set) var book = CleanBook()
     @ObservationIgnored private var triedAhead: Set<String> = []
 
     private init() {}
 
-    func run(for id: String) -> CleanRun? { runs[id] }
+    func run(for id: String) -> CleanRun? { book.run(for: id) }
 
-    func ring(_ step: CleanStep, of id: String) -> Double {
-        progress[id]?[step] ?? 0
-    }
+    func ring(_ step: CleanStep, of id: String) -> Double { book.ring(step, of: id) }
 
-    var isBusy: Bool { !tasks.isEmpty }
+    var isBusy: Bool { book.isBusy }
 
-    func start(_ track: MediaItem, quiet: Bool = false) {
-        guard CleanAccess.allowed, tasks[track.id] == nil else { return }
+    @discardableResult
+    func start(_ track: MediaItem, quiet: Bool = false) -> Bool {
+        guard CleanAccess.allowed else { return false }
         let id = track.id
-        runs[id] = CleanRun()
-        progress[id] = [:]
+        guard book.begin(id, quiet: quiet) else { return false }
         let background = BackgroundTime("Clean song")
-        tasks[id] = Task { [weak self] in
+        Task { [weak self] in
             do {
                 _ = try await CleanPipeline.run(track) { event in
-                    self?.apply(event, to: id)
+                    self?.book.apply(event, to: id)
                 }
                 if !quiet { Haptics.success() }
                 await Self.replay(track)
-                if quiet { self?.clear(id, finished: true) }
+                self?.book.succeeded(id)
             } catch let failure as CleanFailure {
-                self?.runs[id]?.fail(failure.message)
+                self?.book.failed(id, failure.message)
             } catch {
-                self?.runs[id]?.fail(CleanFailure.unreadable.message)
+                self?.book.failed(id, CleanFailure.stopped(error).message)
             }
-            self?.tasks[id] = nil
             background.end()
         }
+        return true
     }
 
     func cleanAhead(_ track: MediaItem?) {
         #if DEBUG
         guard let track, !triedAhead.contains(track.id), Self.wantsAhead(track) else { return }
-        triedAhead.insert(track.id)
-        start(track, quiet: true)
+        if start(track, quiet: true) { triedAhead.insert(track.id) }
         #endif
     }
 
@@ -61,30 +56,13 @@ final class CleanJobs {
         return OfflineDownloadManager.localURL(forRemoteID: track.id) != nil
     }
 
-    func clear(_ id: String, finished: Bool = false) {
-        guard finished || tasks[id] == nil else { return }
-        runs[id] = nil
-        progress[id] = nil
+    func clear(_ id: String) {
+        book.clear(id)
     }
 
     func setClean(_ on: Bool, for track: MediaItem) {
         CleanLibrary.shared.setPlayClean(on, for: track.id)
         Task { await Self.replay(track) }
-    }
-
-    private func apply(_ event: CleanEvent, to id: String) {
-        switch event {
-        case .follow(let path): runs[id]?.follow(path)
-        case .prepend(let step): runs[id]?.prepend(step)
-        case .start(let step):
-            runs[id]?.start(step)
-            progress[id]?[step] = 0
-        case .progress(let step, let value): progress[id]?[step] = value
-        case .finish(let step, let words):
-            progress[id]?[step] = 1
-            runs[id]?.finish(step, wordsFound: words)
-        case .unclear(let times): runs[id]?.markUnclear(times)
-        }
     }
 
     private static func replay(_ track: MediaItem) async {
