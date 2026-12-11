@@ -6,6 +6,9 @@ fail=0
 detail=Backroom/Views/History/SessionDetailView.swift
 grep -qF 'HistoryText.queueLeft(' $detail || { print -r -- "FAIL the session page does not take the left-in-queue wording from HistoryText.queueLeft"; fail=1 }
 grep -qE '"Up Next When Saved"|"Queue"' $detail && { print -r -- "FAIL the session page still names its unplayed queue in its own words"; fail=1 }
+grep -qF 'StatNumberRow(numbers: HistoryText.numbers(' $detail || { print -r -- "FAIL the session page does not show its numbers in the Stats four-number row (StatNumberRow with HistoryText.numbers)"; fail=1 }
+grep -qE 'LabeledContent\("(Started|Ended|Listening|Songs in Queue)"' $detail && { print -r -- "FAIL the session page still lists its numbers as plain rows"; fail=1 }
+grep -qF 'StatNumberRow(numbers:' Backroom/Views/Stats/RadioView.swift || { print -r -- "FAIL the Stats header does not use the shared StatNumberRow"; fail=1 }
 row=$(awk '/^struct HistorySongRow: View \{$/ { on = 1 } on { print } on && /^}$/ { exit }' Backroom/Views/History/HistoryPieces.swift)
 print -r -- "$row" | grep -qE 'ArtworkView\(.*cornerRadius: ArtworkView\.corner\([^)]*inBox: VersionRow\.inset\)' || { print -r -- "FAIL song art in History boxes does not follow the box's corner (ArtworkView.corner(_:inBox:) with the row's inset)"; fail=1 }
 corner=$(awk '/static func corner\(_ size: CGFloat, inBox inset: CGFloat\)/ { on = 1 } on { print } on && /^    }$/ { exit }' Backroom/Views/Shared/ArtworkView.swift)

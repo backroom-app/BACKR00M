@@ -87,42 +87,42 @@ struct SessionDetailView: View {
             missing = session == nil
             return
         }
-        session = loaded
         let ids = Array(Set(loaded.queue + loaded.playedIDs))
         let found = await history.items(ids)
-        items = found
         let values = Array(found.values)
-        available = await Work.background(.utility) {
+        let availableIDs = await Work.background(.utility) {
             Set(values.filter(HistoryStore.isAvailable).map(\.id))
         }
-        if let header {
-            await plays.loaded()
-            let entries = plays.statsEntries
-            artists = await Work.background(.utility) { SessionArtists.artists(in: header, entries: entries) }
-        }
+        let window = header ?? SessionHeader(loaded, chunk: "")
+        await plays.loaded()
+        let entries = plays.statsEntries
+        let heardArtists = await Work.background(.utility) { SessionArtists.artists(in: window, entries: entries) }
+        items = found
+        available = availableIDs
+        artists = heardArtists
+        session = loaded
     }
 
     @ViewBuilder private func summary(_ session: ListeningSession, _ header: SessionHeader) -> some View {
         Section {
-            LabeledContent("Started", value: session.startedAt.formatted(date: .abbreviated, time: .shortened))
-            LabeledContent("Ended", value: endText(session))
-            LabeledContent("Listening", value: HistoryText.duration(session.heard))
-            LabeledContent("Songs in Queue", value: "\(session.queue.count)")
-            if let origin = session.origin {
-                LabeledContent(originLabel(origin.kind), value: origin.name)
+            VStack(alignment: .leading, spacing: Design.Space.ml) {
+                Text(HistoryText.span(session.startedAt, session.endedAt))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                StatNumberRow(numbers: HistoryText.numbers(session, artists: artists.count))
             }
-            if session.shuffled { LabeledContent("Shuffle", value: "On") }
-            if session.repeatMode != .off { LabeledContent("Repeat", value: session.repeatMode == .one ? "One" : "All") }
-            if session.edits > 0 { LabeledContent("Queue Edits", value: "\(session.edits)") }
+            .listRowBackground(Color.clear)
         }
-    }
-
-    private func endText(_ session: ListeningSession) -> String {
-        let calendar = Calendar.current
-        if calendar.isDate(session.startedAt, inSameDayAs: session.endedAt) {
-            return HistoryText.time(session.endedAt)
+        if session.origin != nil || session.shuffled || session.repeatMode != .off || session.edits > 0 {
+            Section {
+                if let origin = session.origin {
+                    LabeledContent(originLabel(origin.kind), value: origin.name)
+                }
+                if session.shuffled { LabeledContent("Shuffle", value: "On") }
+                if session.repeatMode != .off { LabeledContent("Repeat", value: session.repeatMode == .one ? "One" : "All") }
+                if session.edits > 0 { LabeledContent("Queue Edits", value: "\(session.edits)") }
+            }
         }
-        return session.endedAt.formatted(date: .abbreviated, time: .shortened)
     }
 
     private func originLabel(_ kind: SessionOrigin.Kind) -> String {

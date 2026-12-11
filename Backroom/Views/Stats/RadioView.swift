@@ -453,17 +453,9 @@ struct RadioView: View {
     /// Page 1 totals in the ranked pages' compact header language — all
     /// four in one row.
     private func overviewHeader(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        HStack(spacing: Design.Space.l) {
-            headerStat(value: "\(summary.totalStreams)", label: "Scrobbles")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            headerStat(value: "\(summary.uniqueArtists)", label: "Artists")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            headerStat(value: "\(summary.uniqueAlbums)", label: "Albums")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            headerStat(value: "\(summary.uniqueSongs)", label: "Tracks")
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, Design.Page.side)
+        StatNumberRow(numbers: [("\(summary.totalStreams)", "Scrobbles"), ("\(summary.uniqueArtists)", "Artists"),
+                                ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")])
+            .padding(.horizontal, Design.Page.side)
     }
 
 
