@@ -1,0 +1,9 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-11T19:35:57Z
+head: 0938b22cc110cfefc6adfc39de4b722dd90dbcff
+exit: 1
+failure:
+FAIL: a Mac-list test is not run where only the portable list runs: expected pass, got exit 1: tdd: scripts/tests/e.test.sh fails at HEAD:
+code.txt lacks fixed-e
+FAIL: CI checks the pushed commits with no marker: expected fail, got exit 0: 
+FAIL: a new branch's push checks its newest commit: expected fail, got exit 0: 
