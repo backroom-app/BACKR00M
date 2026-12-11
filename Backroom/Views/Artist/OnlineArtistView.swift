@@ -157,7 +157,7 @@ struct OnlineArtistView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
-                    if hasLibrary {
+                    if hasLibrary || !appleReleases.groups.isEmpty {
                         Button { showsAll = true } label: { Label("See All", menuIcon: "square.stack") }
                     }
                     Button { editingSections = true } label: { Label("Edit Sections", menuIcon: "arrow.up.arrow.down") }
@@ -165,7 +165,7 @@ struct OnlineArtistView: View {
                 .plainMenuTint()
             }
         }
-        .navigationDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name) }
+        .navigationDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name, apple: appleReleases) }
         .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
         .task(id: "\(state.contentVersion)|\(artist.name)") {
             let name = artist.name
@@ -298,7 +298,7 @@ struct OnlineArtistView: View {
     @ViewBuilder
     private func shelfTitle(_ text: String, seeAll: ArtistPage?) -> some View {
         if let seeAll {
-            sectionHeaderLink(text) { LocalArtistCatalogView(artistName: artist.name, start: seeAll) }
+            sectionHeaderLink(text) { LocalArtistCatalogView(artistName: artist.name, start: seeAll, apple: appleReleases) }
         } else {
             sectionHeader(text)
         }
@@ -562,6 +562,14 @@ struct OnlineArtistView: View {
         }
     }
 
+    private var appleReleases: ArtistAppleReleases {
+        let pageAlbums = albumCards.compactMap { album(for: $0) }
+        let pageSingles = singleCards.compactMap { album(for: $0) }
+        return ArtistAppleReleases(albums: pageAlbums.isEmpty ? fullLengths : pageAlbums,
+                                   singles: pageSingles.isEmpty ? singlesEPs : pageSingles,
+                                   featured: pageCards("Appears On").compactMap { album(for: $0) })
+    }
+
     private var hasLibrary: Bool {
         !(library?.sections.isEmpty ?? true)
     }
@@ -575,7 +583,7 @@ struct OnlineArtistView: View {
     }
 
     private func seeAllPage(_ shelf: ArtistShelf) -> ArtistPage? {
-        let present = Set(libraryAlbums(Set(ArtistAlbumGroup.allCases)).map(\.group))
+        let present = Set(libraryAlbums(Set(ArtistAlbumGroup.allCases)).map(\.group)).union(appleReleases.groups)
         switch ArtistSectionOrder.libraryPage(for: shelf) {
         case .albums: return present.contains(.albums) ? .group(.albums) : nil
         case .singles: return present.contains(.singles) ? .group(.singles) : nil

@@ -18,6 +18,7 @@
 		4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */; };
 		4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */; };
 		B747C28829723BD6E619AD74 /* ArtistSectionOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2ADCD238A252929D1622AF2 /* ArtistSectionOrder.swift */; };
+		450B6F380C9FEAF0B0C147B4 /* ArtistReleaseList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF1AE139012CB6C4E6E0A78 /* ArtistReleaseList.swift */; };
 		6B1422E25ABE0AC6883C12FE /* ArtistSongSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22F136E1741497CA813C92FF /* ArtistSongSource.swift */; };
 		935F178992A7D32848CB791E /* PausingClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1467695E66A350FBB1FE8BCF /* PausingClock.swift */; };
 		A04AA194CDAB57E7307EA383 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F280B632F56D87A83460D37 /* Design.swift */; };
@@ -583,6 +584,7 @@
 		20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDockPath.swift; sourceTree = "<group>"; };
 		8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistShelves.swift; sourceTree = "<group>"; };
 		E2ADCD238A252929D1622AF2 /* ArtistSectionOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSectionOrder.swift; sourceTree = "<group>"; };
+		1CF1AE139012CB6C4E6E0A78 /* ArtistReleaseList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistReleaseList.swift; sourceTree = "<group>"; };
 		22F136E1741497CA813C92FF /* ArtistSongSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSongSource.swift; sourceTree = "<group>"; };
 		1467695E66A350FBB1FE8BCF /* PausingClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PausingClock.swift; sourceTree = "<group>"; };
 		8F280B632F56D87A83460D37 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
@@ -1461,6 +1463,7 @@
 			children = (
 				8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */,
 				E2ADCD238A252929D1622AF2 /* ArtistSectionOrder.swift */,
+				1CF1AE139012CB6C4E6E0A78 /* ArtistReleaseList.swift */,
 				22F136E1741497CA813C92FF /* ArtistSongSource.swift */,
 				AF82742F74A915B2DBDDACF0 /* AppleSeeAllViews.swift */,
 				9CFE39026A19FA864312F213 /* ArtistPhotoView.swift */,
@@ -2261,6 +2264,7 @@
 				4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */,
 				4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */,
 				B747C28829723BD6E619AD74 /* ArtistSectionOrder.swift in Sources */,
+				450B6F380C9FEAF0B0C147B4 /* ArtistReleaseList.swift in Sources */,
 				6B1422E25ABE0AC6883C12FE /* ArtistSongSource.swift in Sources */,
 				935F178992A7D32848CB791E /* PausingClock.swift in Sources */,
 				A04AA194CDAB57E7307EA383 /* Design.swift in Sources */,
