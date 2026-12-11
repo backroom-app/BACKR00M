@@ -94,6 +94,8 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Every artist opens one page, `ArtistPageView`; See All opens the library artist view on that section; section order comes from `ArtistSectionOrder` (Edit Sections) | `scripts/tests/artist-section-order.test.sh` (gate) |
 | One artist hold menu, `ArtistMenu`, in Library, Search and Trackers | `scripts/tests/artist-hold-menu.test.sh` (gate) |
 | Debug builds save every main-thread freeze over a second to Documents/amr-freezes.log (stack, touch log, screen) plus iOS hang reports; Settings › Debug shares them | `scripts/tests/freeze-log.test.sh` (gate) |
+| Social screens: names fade (`TileLabel`), never end in dots; friend states are `FriendSymbol` icons, never words; Social sheets open half height first (`.socialSheet()`); no hard-coded black page backgrounds (existing cases in `scripts/social-look.baseline`) | `scripts/social-look.sh` + `scripts/tests/social-look.test.sh` (gate) |
+| Initial-letter pictures come only from `InitialCircle` (the letter keeps one share of the circle) | `scripts/tests/initial-letter.test.sh` (gate) |
 | Website pages load styles, script and icons with the current version tag, so saved browser copies never break a new publish (`scripts/website-asset-version.sh website --stamp`) | `scripts/website-asset-version.sh` + `scripts/tests/website-asset-version.test.sh` (gate) |
 | A phone install is refused unless the built app carries its commit and build time (`AMRCommit`, `AMRBuiltAt`) | `scripts/sign-install.sh` + `scripts/tests/install-stamp.test.sh` (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
