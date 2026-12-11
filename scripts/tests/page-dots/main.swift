@@ -119,15 +119,21 @@ check(HomePage.toolbarPage(on: 1, nil, fraction: 0.9) == 1, "with no page to swi
 func topButtons(_ page: HomePage, editing: Bool = false, scrolled: Bool = false, covered: Bool = false) -> [HomePage.TopButton] {
     HomePage.topBarButtons(on: page, editingPins: editing, scrolledAway: scrolled, covered: covered)
 }
-check(topButtons(.library).isEmpty && topButtons(.settings).isEmpty,
-      "Library and Settings have no top-right buttons, so they get no glass at all (never an empty one)")
-check(topButtons(.social) == [.findFriends, .profile], "Social's search and picture share one glass")
-check(topButtons(.library, editing: true) == [.finishEditing], "editing pins puts the checkmark in Library's glass")
+check(topButtons(.library) == [.settings], "Library's top bar has the ••• that opens Settings")
+check(topButtons(.settings).isEmpty, "the Settings page has no top-right buttons, so it gets no glass at all (never an empty one)")
+check(topButtons(.social) == [.findFriends, .profile], "Social has the search button and the picture")
+check(topButtons(.social).map(\.ownGlass) == [true, false],
+      "Social's search sits in its own glass and the picture has none, so their glass is never joined")
+check(topButtons(.library).allSatisfy(\.ownGlass) && topButtons(.library, editing: true).allSatisfy(\.ownGlass),
+      "the ••• and the checkmark each sit in their own glass")
+check(topButtons(.library, editing: true) == [.finishEditing], "editing pins puts the checkmark in place of the •••")
 check(topButtons(.settings, editing: true).isEmpty && topButtons(.social, editing: true) == [.findFriends, .profile],
       "editing pins changes only Library's buttons")
-check(topButtons(.social, scrolled: true).isEmpty, "scrolled down, Social's buttons and their glass go away together")
+check(topButtons(.social, scrolled: true).isEmpty && topButtons(.library, scrolled: true).isEmpty,
+      "scrolled down, the buttons and their glass go away together")
 check(topButtons(.library, editing: true, scrolled: true) == [.finishEditing], "the checkmark stays while pins are edited, even scrolled down")
-check(topButtons(.library, editing: true, covered: true).isEmpty && topButtons(.social, covered: true).isEmpty,
+check(topButtons(.library, editing: true, covered: true).isEmpty && topButtons(.social, covered: true).isEmpty
+        && topButtons(.library, covered: true).isEmpty,
       "under Search no top-right glass shows")
 
 exit(failed ? 1 : 0)
