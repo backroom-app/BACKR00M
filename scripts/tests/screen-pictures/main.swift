@@ -1,7 +1,7 @@
 import Foundation
 
 var failures = 0
-func check(_ ok: Bool, _ what: String) {
+@MainActor func check(_ ok: Bool, _ what: String) {
     if !ok { print("FAIL: \(what)"); failures += 1 }
 }
 
