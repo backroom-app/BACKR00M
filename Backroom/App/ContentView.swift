@@ -360,6 +360,7 @@ struct ContentView: View {
             if NowPlayingHost.current == .lnPopup {
                 MiniBarFrame.shared.bar = bar
                 MiniBarMenu.install(on: bar)
+                MiniBarLoading.install(on: bar)
             }
         }
         // Solid popup backing: kills LNPopupContentView's internal glass so

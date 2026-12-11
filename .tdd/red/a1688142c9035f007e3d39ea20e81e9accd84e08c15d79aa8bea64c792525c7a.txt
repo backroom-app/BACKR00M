@@ -1,0 +1,18 @@
+test: scripts/tests/song-loading.test.sh
+time: 2026-12-11T04:26:52Z
+head: 26d915c496035bcf6553888705a408fb76688dd3
+exit: 1
+failure:
+FAIL the song loading test does not build:
+FAIL the loading ring is drawn outside the shared songLoading piece (Views/Shared/DotRing.swift):
+Views/NowPlaying/PopupBar.swift
+FAIL a tapped song that is not on the phone does not mark itself as loading
+FAIL a looked-up song (Social) shows no loading while it is found
+FAIL Social covers (notes, charts, profiles, Inbox, Messages) do not show the loading ring on the tapped song (Views/Social/SocialSample.swift)
+FAIL Library song rows do not show the loading ring on the tapped song (Views/Library/LibraryHome.swift)
+FAIL songs sent in Messages do not show the loading ring on the tapped song (Views/Social/SongShareSheet.swift)
+FAIL Search song rows do not show the loading ring on the tapped song (Views/Search/SearchView.swift)
+FAIL Top Songs See All do not show the loading ring on the tapped song (Views/Artist/AppleSeeAllViews.swift)
+FAIL artist Top Songs do not show the loading ring on the tapped song (Views/Artist/OnlineArtistView.swift)
+FAIL Stats song rows do not show the loading ring on the tapped song (Views/Stats/RadioView.swift)
+FAIL album, playlist and Favorites rows do not show the loading ring on the tapped song (Views/Album/AlbumSongRow.swift)

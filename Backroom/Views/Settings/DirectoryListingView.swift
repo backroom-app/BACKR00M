@@ -115,6 +115,6 @@ struct DirectoryListingView: View {
     private func playFile(at index: Int) {
         let queue = audioFiles.map { track(for: $0) }
         guard queue.indices.contains(index) else { return }
-        Task { try? await MusicBackend.shared.player.play(queue[index], queue: queue) }
+        StartPlayback.song(queue[index], in: queue)
     }
 }

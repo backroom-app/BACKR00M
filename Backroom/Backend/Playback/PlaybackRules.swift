@@ -91,4 +91,32 @@ enum PlaybackRules {
         if candidate < count { return candidate }
         return repeatMode == .all ? 0 : nil
     }
+
+    enum Engine: Equatable, Sendable { case none, paused, waiting, playing }
+
+    static func showsPlaying(engine: Engine, starting: Bool, pausedByUser: Bool) -> Bool {
+        switch engine {
+        case .playing: return true
+        case .waiting: return !pausedByUser
+        case .paused, .none: return starting && !pausedByUser
+        }
+    }
+
+    static func tapPlays(engine: Engine, starting: Bool, pausedByUser: Bool) -> Bool {
+        !showsPlaying(engine: engine, starting: starting, pausedByUser: pausedByUser)
+    }
+
+    static func playsList(_ list: [MediaItem], tapped id: String) -> Bool {
+        list.count > 1 && list.contains { $0.id == id }
+    }
+}
+
+struct LoadingSong: Equatable, Sendable {
+    let id: String?
+    let key: String
+
+    func shows(rowID: String?, rowKey: String?) -> Bool {
+        if let rowID { return rowID == id }
+        return rowKey == key
+    }
 }

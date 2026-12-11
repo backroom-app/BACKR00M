@@ -1,0 +1,12 @@
+test: scripts/tests/play-tap.test.sh
+time: 2026-12-11T04:18:23Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+FAIL togglePlayPause decides from the engine (timeControlStatus) instead of what the button shows, so Play can pause
+FAIL togglePlayPause does not do the opposite of what the button shows (setPlaying(!isPlaying))
+FAIL the shown play state does not come from PlaybackRules.showsPlaying
+FAIL the play tap test does not build:
+scripts/tests/play-tap/main.swift:10:34: error: 'Engine' is not a member type of enum 'main.PlaybackRules'
+   |                                  `- error: 'Engine' is not a member type of enum 'main.PlaybackRules'
+scripts/tests/play-tap/main.swift:16:39: error: type 'PlaybackRules' has no member 'showsPlaying'

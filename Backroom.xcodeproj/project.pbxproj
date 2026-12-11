@@ -13,6 +13,7 @@
 		80B2FD6601F7D9DE06C89244 /* FilePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6587F60A4FA0F136A66E2AD /* FilePicker.swift */; };
 		81D6E4FFD13B87A1DBE40E8B /* DropUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = D38C7332B44B9459F41EC418 /* DropUpload.swift */; };
 		23DA6C8E4EE3E02CB0868392 /* SongMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDEC33E0DB51ED57C94DAA20 /* SongMenu.swift */; };
+		220B5E9DD0D6FC1ED34C00FC /* ScrubSnap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 097B7A363B1C1B0A99F93C6E /* ScrubSnap.swift */; };
 		E5C8C1B4469CE3779F7B9D28 /* PlaceNames.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 8CC2C05887A267DDCC89767F /* PlaceNames.tsv */; };
 		939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */; };
 		39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */; };
@@ -579,6 +580,7 @@
 		F6587F60A4FA0F136A66E2AD /* FilePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePicker.swift; sourceTree = "<group>"; };
 		D38C7332B44B9459F41EC418 /* DropUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropUpload.swift; sourceTree = "<group>"; };
 		EDEC33E0DB51ED57C94DAA20 /* SongMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongMenu.swift; sourceTree = "<group>"; };
+		097B7A363B1C1B0A99F93C6E /* ScrubSnap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubSnap.swift; sourceTree = "<group>"; };
 		8CC2C05887A267DDCC89767F /* PlaceNames.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = PlaceNames.tsv; sourceTree = "<group>"; };
 		88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPlaceFinder.swift; sourceTree = "<group>"; };
 		A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceNames.swift; sourceTree = "<group>"; };
@@ -1320,6 +1322,7 @@
 			isa = PBXGroup;
 			children = (
 				B1731C993CEF8F25A47C35D4 /* NowPlayingPlacement.swift */,
+				097B7A363B1C1B0A99F93C6E /* ScrubSnap.swift */,
 				9AB5EDA38D3FF939BFC437B5 /* BackdropBlurMask.swift */,
 				B43075121531656EF8637ADD /* BackdropEngine.swift */,
 				5E8456FABB743E80B72E2DE7 /* BackdropRenderer+Analysis.swift */,
@@ -2260,6 +2263,7 @@
 				80B2FD6601F7D9DE06C89244 /* FilePicker.swift in Sources */,
 				81D6E4FFD13B87A1DBE40E8B /* DropUpload.swift in Sources */,
 				23DA6C8E4EE3E02CB0868392 /* SongMenu.swift in Sources */,
+				220B5E9DD0D6FC1ED34C00FC /* ScrubSnap.swift in Sources */,
 				939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */,
 				39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */,
 				3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */,

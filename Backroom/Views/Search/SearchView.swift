@@ -892,6 +892,7 @@ struct SearchView: View {
                 Button { press { playLocal(hit.track) } } label: {
                     HStack(spacing: Design.Space.l) {
                         ArtworkView(url: hit.track.artworkURL, size: 56)
+                            .songLoading(hit.track.id)
                         VStack(alignment: .leading, spacing: Design.Space.xxs) {
                             Text(kindSubtitle(hit.track.title, artist: hit.track.artistName))
                                 .font(.footnote)
@@ -929,22 +930,17 @@ struct SearchView: View {
         // Resolution happens inside the player (see PlaybackCoordinator), so
         // the queue keeps the catalog rows and every skip resolves the same
         // way this tap does.
-        Task {
-            do {
-                try await MusicBackend.shared.player.play(song, queue: queue)
-            } catch {
-                playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                    ?? error.localizedDescription
-            }
+        StartPlayback.song(song, in: queue) { error in
+            playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                ?? error.localizedDescription
         }
     }
 
     private func play(_ song: MediaItem, queue: [MediaItem],
                       errorSink: @escaping (String?) -> Void) {
         rememberSearch(query)
-        Task {
-            do { try await MusicBackend.shared.player.play(song, queue: queue) }
-            catch { errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason ?? error.localizedDescription) }
+        StartPlayback.song(song, in: queue) { error in
+            errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason ?? error.localizedDescription)
         }
     }
 
@@ -1094,6 +1090,7 @@ struct SearchView: View {
                 Button { press { playCatalog(song, queue: playableSongs) } } label: {
                     HStack(spacing: Design.Space.l) {
                         ArtworkView(url: song.artworkURL, size: 56)
+                            .songLoading(song.id)
                         featureTexts(title: song.title,
                                      subtitle: kindSubtitle("Song", artist: song.artistName),
                                      isExplicit: song.isExplicit, songID: song.id)
@@ -1459,6 +1456,7 @@ struct SearchView: View {
             } else {
                 ArtworkView(url: artworkURL, size: 56)
                     .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
+                    .songLoading(songID)
             }
             featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit, songID: songID)
             Spacer(minLength: 8)
