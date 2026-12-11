@@ -155,3 +155,13 @@ wand.and.stars
 waveform
 wifi.exclamationmark
 xmark
+arrow.up.circle.fill
+bubble.left.and.bubble.right
+calendar.badge.clock
+heart
+heart.fill
+microphone.dynamic.on.stand
+music.note.square
+person.badge.clock
+person.badge.plus
+person.fill.checkmark
