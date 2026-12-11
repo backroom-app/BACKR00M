@@ -1,0 +1,8 @@
+test: scripts/tests/play-history.test.sh
+time: 2026-12-11T04:25:48Z
+head: 0d431fc6d765da4ea75a6f74a21f19aca49b9c2d
+exit: 1
+failure:
+FAIL the not-counted mark is not drawn small (.imageScale(.small))
+FAIL the not-counted mark is not gray (Palette.secondaryText)
+play history: ok

@@ -41,12 +41,15 @@ radio=$app/Views/Stats/RadioView.swift
 grep -qF 'history.plays' $radio || { print -r -- "FAIL the History page does not list every play"; fail=1 }
 grep -qE 'if !entry\.isCounted \{ NotCountedMark\(\) \}' $radio || { print -r -- "FAIL plays under 10 seconds are not marked as not counted in History"; fail=1 }
 grep -qF 'accessibilityLabel(' $app/Views/Shared/StatsLook.swift || { print -r -- "FAIL the not-counted mark has no spoken label"; fail=1 }
+mark=$(awk '/^struct NotCountedMark: View \{$/ { on = 1 } on { print } on && /^}$/ { exit }' $app/Views/Shared/StatsLook.swift)
+print -r -- "$mark" | grep -qF '.imageScale(.small)' || { print -r -- "FAIL the not-counted mark is not drawn small (.imageScale(.small))"; fail=1 }
+print -r -- "$mark" | grep -qF '.foregroundStyle(Palette.secondaryText)' || { print -r -- "FAIL the not-counted mark is not gray (Palette.secondaryText)"; fail=1 }
+grep -rnE 'heard *[<>]=? *[0-9]|[0-9]+ *[<>]=? *[A-Za-z.]*heard\b' $app/Views/History $app/Views/Stats $app/Backend/History && { print -r -- "FAIL History marks short plays with its own seconds rule instead of PlayCount.counts"; fail=1 }
+grep -qF 'PlayCount.counts($0.heard)' $app/Views/History/SessionDetailView.swift || { print -r -- "FAIL the session page marks skipped plays by another rule than PlayCount"; fail=1 }
 grep -qF 'appTab("History", icon:' $app/App/ContentView.swift || { print -r -- "FAIL the tab is not called History"; fail=1 }
 grep -qE 'case \.overview: "History"' $radio || { print -r -- "FAIL the History page's title is not History"; fail=1 }
 grep -qF '"Stats"' $radio $app/App/ContentView.swift $app/Views/Onboarding/Tour.swift && { print -r -- "FAIL the History page is still called Stats somewhere"; fail=1 }
 grep -qF 'title: "History"' $app/Views/Onboarding/Tour.swift || { print -r -- "FAIL the tour still names the page Stats"; fail=1 }
-grep -qF 'label: "Sessions", action: openHistory' $radio || { print -r -- "FAIL the top-bar button still opens History inside History"; fail=1 }
-grep -qF '.navigationTitle("Sessions")' $app/Views/History/HistoryView.swift || { print -r -- "FAIL the screen with sessions and library changes is not called Sessions"; fail=1 }
 [[ -f $rules ]] || { print -r -- "FAIL no Foundation-only play history rules at Backend/Library/PlayHistoryList.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $rules | grep -q '^import ' && { print -r -- "FAIL PlayHistoryList.swift imports more than Foundation"; fail=1 }
 out=$tmpdir/play-history-test

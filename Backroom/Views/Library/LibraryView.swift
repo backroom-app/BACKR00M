@@ -87,6 +87,14 @@ private struct LibraryTitleItem: View {
     }
 }
 
+private struct LibraryToastBar: View {
+    @ObservedObject var chrome: LibraryChromeState
+
+    var body: some View {
+        Color.clear.toastTopBarHidden(chrome.hidden)
+    }
+}
+
 private struct LibraryTitleScrollFade: ViewModifier {
     let chrome: LibraryChromeState
     let trigger: CGFloat
@@ -244,6 +252,7 @@ struct LibraryView: View {
             .onDisappear { atRoot = false }
             .modifier(AudioImportPicker(isPresented: $importing))
             .background(LibraryImportToasts())
+            .background(LibraryToastBar(chrome: chrome))
             .background(Color.black)
             .onChange(of: libraryPage, initial: true) {
                 #if DEBUG
