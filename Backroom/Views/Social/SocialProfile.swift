@@ -146,11 +146,8 @@ struct SocialFindFriends: View {
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
             .overlay { emptyState }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                GlassSearchField(prompt: "Search names", text: $query)
-                    .padding(.horizontal, Design.Search.searchBarSide)
-            }
             .navigationTitle("Find Friends")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search names")
             .navigationBarTitleDisplayMode(.inline)
             .task(id: me) { await reload() }
             .task(id: query) { await search() }
