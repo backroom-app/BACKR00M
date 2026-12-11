@@ -4,7 +4,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 out=$tmpdir/song-loading-test
-if ! swiftc -swift-version 6 -o "$out" $app/Backend/Models/MusicModels.swift $app/Backend/Playback/PlaybackRules.swift scripts/tests/song-loading/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" $app/Core/Models/MusicModels.swift $app/Backend/Playback/PlaybackRules.swift scripts/tests/song-loading/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the song loading test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1
 else
   SWIFT_BACKTRACE=enable=no "$out" || fail=1

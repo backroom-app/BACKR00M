@@ -20,7 +20,7 @@ need "$scan" 'var list = taken.list ?? ScanProgressList(taken.cached)' "scan pro
 scanner=$(cat $app/Backend/Library/LibraryScanner.swift)
 need "$scanner" 'static func identityKey(_ item: MediaItem) -> String { ScanProgressList.identityKey(item) }' "the album grouping and the scan list key a file in two places"
 out=$tmpdir/scan-progress-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Models/MusicModels.swift" "$app/Backend/Library/ScanProgressList.swift" scripts/tests/scan-progress/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Models/MusicModels.swift" "$app/Backend/Library/ScanProgressList.swift" scripts/tests/scan-progress/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the scan progress test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

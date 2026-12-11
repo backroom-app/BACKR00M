@@ -121,7 +121,7 @@ need "$localize" 'if let cached = await checkedMotion(name) {' "a motion cover s
 never "$localize" 'if FileManager.default.fileExists(atPath: final.path) { markUsed(final); return final }' "a motion cover saved by an older build is handed out without the pixel size check"
 named=$(body motionFile $motion)
 need "$named" 'cacheFolder.appendingPathComponent((checked ? checkedPrefix : uncheckedPrefix) + name + ".mp4")' "motion cover file names are not built in one place with a checked and an unchecked prefix"
-names=$(grep -nE '"motion[0-9]*_|appendingPathComponent\("motion' $app/Backend/Artwork/*.swift $app/App/*.swift | grep -vE 'static let (checked|unchecked)Prefix = "motion2?_"$')
+names=$(grep -nE '"motion[0-9]*_|appendingPathComponent\("motion' $app/Backend/Artwork/*.swift $app/Core/Artwork/*.swift $app/App/*.swift | grep -vE 'static let (checked|unchecked)Prefix = "motion2?_"$')
 [[ -z $names ]] || { print -r -- "FAIL a motion cover file name is built outside AnimatedArtworkService.motionFile:"; print -r -- "$names"; fail=1 }
 need "$(cat $motion)" 'static let checkedPrefix = "motion2_"' "motion covers checked by this build do not get their own file name"
 need "$(cat $motion)" 'static let uncheckedPrefix = "motion_"' "motion covers saved by older builds are not told apart by name"

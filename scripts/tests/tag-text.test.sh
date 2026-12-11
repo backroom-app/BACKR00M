@@ -15,7 +15,7 @@ for place in \
   fi
 done
 out=$tmpdir/tag-text-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Support/TagText.swift" "$app/Backend/Models/MusicModels.swift" scripts/tests/tag-text/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Support/TagText.swift" "$app/Core/Models/MusicModels.swift" scripts/tests/tag-text/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the tag text test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

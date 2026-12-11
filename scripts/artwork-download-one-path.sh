@@ -14,8 +14,8 @@ if ! grep -rqE --include='*.swift' "$(echo "$named" | sed 's/(enum|extension)/en
   fail=1
 fi
 [ $fail -eq 0 ] || exit 1
-guarded=$(find "$root/Backend/Artwork" -name '*.swift'; echo "$root/Backend/Store/ImageStore.swift"
-  grep -rlE --include='*.swift' "$named" "$root" | grep -v '/Backend/Artwork/' | grep -v '/Backend/Store/ImageStore\.swift$')
+guarded=$(for dir in "$root/Backend/Artwork" "$root/Core/Artwork"; do [ -d "$dir" ] && find "$dir" -name '*.swift'; done; echo "$root/Backend/Store/ImageStore.swift"
+  grep -rlE --include='*.swift' "$named" "$root" | grep -vE '/(Backend|Core)/Artwork/' | grep -v '/Backend/Store/ImageStore\.swift$')
 found=$(echo "$guarded" | awk '
   function arg(s,   i, c, w, after) {
     sub(/^[ \t]+/, "", s)
@@ -201,7 +201,7 @@ found=$(echo "$guarded" | awk '
   }
   {
     file = $0
-    whole = (file ~ /\/Backend\/Artwork\// || file ~ /\/Backend\/Store\/ImageStore\.swift$/)
+    whole = (file ~ /\/(Backend|Core)\/Artwork\// || file ~ /\/Backend\/Store\/ImageStore\.swift$/)
     shared = (file ~ /\/Backend\/Artwork\/ArtworkDownload\.swift$/)
     store = (file ~ /\/Backend\/Store\/ImageStore\.swift$/)
     before = ""; beforeSrc = ""; earlierSrc = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0; rx = 0; rxh = 0

@@ -5,7 +5,7 @@ dir=$root/Backend/Create
 service=$dir/CreateService.swift
 fail=0
 [[ -f $service ]] || { print -r -- "create-own-session: $service not found (moved?)"; exit 1 }
-shared=$(grep -rnE 'URLSession\.shared|URLCache\.shared|HTTPCookieStorage\.shared|URLSessionConfiguration\.default|configuration: *\.default' $dir --include='*.swift')
+shared=$(grep -rnE 'URLSession\.shared|URLCache\.shared|HTTPCookieStorage\.shared|URLSessionConfiguration\.default|configuration: *\.default' $dir $root/Core/Create --include='*.swift' 2>/dev/null)
 if [[ -n $shared ]]; then
   print -r -- "Create and Social requests go through CreateService's own session (no URL cache, no cookies), never the shared one:"
   print -r -- "$shared"; fail=1

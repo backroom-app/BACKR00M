@@ -3,7 +3,7 @@ cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 out=$tmpdir/artist-credits-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Library/ArtistCredits.swift" "$app/Backend/Library/TagFold.swift" \
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Library/ArtistCredits.swift" "$app/Core/Library/TagFold.swift" \
     scripts/tests/artist-credits/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the artist credits test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi

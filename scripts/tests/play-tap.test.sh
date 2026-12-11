@@ -9,7 +9,7 @@ print -r -- "$toggle" | grep -q 'timeControlStatus' && { print -r -- "FAIL toggl
 print -r -- "$toggle" | grep -qF 'setPlaying(!isPlaying)' || { print -r -- "FAIL togglePlayPause does not do the opposite of what the button shows (setPlaying(!isPlaying))"; fail=1 }
 grep -qF 'PlaybackRules.showsPlaying(' $coordinator || { print -r -- "FAIL the shown play state does not come from PlaybackRules.showsPlaying"; fail=1 }
 out=$tmpdir/play-tap-test
-if ! swiftc -swift-version 6 -o "$out" $app/Backend/Models/MusicModels.swift $app/Backend/Playback/PlaybackRules.swift scripts/tests/play-tap/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" $app/Core/Models/MusicModels.swift $app/Backend/Playback/PlaybackRules.swift scripts/tests/play-tap/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the play tap test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1
