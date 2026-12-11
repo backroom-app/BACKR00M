@@ -82,6 +82,14 @@ for d in devices {
     check(followsBar(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: nil), docked, above: tab.minY, gap: BottomStack.unmeasuredGap),
           "\(d.name): a shrunk music bar never seen at rest still gives the row its own edges, never the full-width tab bar")
 
+    let collapsedTab = CGRect(x: d.barInset, y: tab.minY, width: d.tabHeight, height: d.tabHeight)
+    let inline = CGRect(x: collapsedTab.maxX + 10, y: tab.minY + 7, width: d.size.width - d.barInset - collapsedTab.maxX - 10, height: 48)
+    let collapsedLane = BottomStack.lane(bar: inline, tabBar: tab, screen: screen, remembered: seen, tabGlass: collapsedTab)
+    check(collapsedLane.map { near($0.minX, collapsedTab.minX) && near($0.maxX, inline.maxX) } == true,
+          "\(d.name): with the tab bar collapsed to its circle and the music bar beside it, the row spans from the tab circle's left edge to the music bar's right edge (got \(String(describing: collapsedLane)))")
+    let restingGlass = CGRect(x: bar.minX, y: tab.minY, width: bar.width, height: d.tabHeight)
+    check(BottomStack.lane(bar: bar, tabBar: tab, screen: screen, remembered: seen, tabGlass: restingGlass).map { near($0.minX, bar.minX) && near($0.maxX, bar.maxX) } == true,
+          "\(d.name): with both bars at rest the row keeps the music bar's edges")
     let tabGlass = CGRect(x: d.barInset, y: tab.minY, width: d.size.width - 2 * d.barInset, height: d.tabHeight)
     let tabIcon = CGRect(x: tabGlass.minX + 12, y: tabGlass.minY + 6, width: 60, height: 50)
     let glass = BottomStack.glass(parts: [tab, tabGlass, tabIcon], tabBar: tab)
