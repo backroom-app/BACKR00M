@@ -15,6 +15,7 @@ struct SessionListing: Sendable {
         let order: Order
         let artist: String?
         let seconds: [UUID: TimeInterval]
+        var places = false
     }
 
     struct Day: Sendable {
@@ -52,7 +53,7 @@ struct SessionListing: Sendable {
         let byID = Dictionary(headers.map { ($0.id, $0) }) { first, _ in first }
         var continued: [UUID: String] = [:]
         for header in list {
-            if let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }) {
+            if let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }, places: key.places) {
                 continued[header.id] = line
             }
         }
