@@ -264,6 +264,7 @@ struct LocalArtistCatalogView: View {
     @State private var editingSections = false
     @State private var swipe = PageSwipeState()
     @State private var appleTracks: [String: [MediaItem]] = [:]
+    @State private var pendingDelete: LocalAlbum?
     private let apple: ArtistAppleReleases
 
     @State private var model: (artist: String, sections: LocalArtistSections)?
@@ -462,6 +463,7 @@ struct LocalArtistCatalogView: View {
             }
         }
         .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
+        .albumDeleteAlerts($pendingDelete)
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artistName)")
@@ -477,13 +479,22 @@ struct LocalArtistCatalogView: View {
     @ViewBuilder
     private func eraSectionView(_ section: EraSection) -> some View {
         if let cover = section.coverURL {
-            ArtworkView(url: cover, size: 320)
+            let art = ArtworkView(url: cover, size: 320)
                 .frame(width: Design.Library.eraCoverSide, height: Design.Library.eraCoverSide)
                 .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
                 .artworkOutline(size: 320, cornerRadius: Design.Corner.large)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
-                .frame(maxWidth: .infinity)
-                .padding(.top, Design.Page.sectionTop)
+            Group {
+                if let online = section.online {
+                    art.albumHoldMenu(online)
+                } else if let id = section.albumID, let album = state.album(id) {
+                    art.albumHoldMenu(album, deleting: $pendingDelete)
+                } else {
+                    art
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, Design.Page.sectionTop)
         }
         ArtistSectionHeader(title: section.name, subtitle: section.subtitle) {
             EraActionRow(items: section.tracks,

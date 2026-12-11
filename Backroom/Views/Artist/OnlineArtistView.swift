@@ -25,6 +25,7 @@ struct OnlineArtistView: View {
     @State private var page: AppleArtistPage?
     @State private var showFullBio = false
     @State private var similarExpanded = false
+    @State private var pendingDelete: LocalAlbum?
     @State private var isLoading = true
     @State private var failure: String?
     @State private var openAlbum: OnlineAlbum?
@@ -167,6 +168,7 @@ struct OnlineArtistView: View {
         }
         .navigationDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name, apple: appleReleases) }
         .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
+        .albumDeleteAlerts($pendingDelete)
         .task(id: "\(state.contentVersion)|\(artist.name)") {
             let name = artist.name
             library = await LocalArtistSectionsCache.load(artist: name, state: state)
@@ -371,6 +373,7 @@ struct OnlineArtistView: View {
             // correctly; the album cards now do the same.
             if let a = album(for: card) {
                 NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { row }.buttonStyle(.plain)
+                    .albumHoldMenu(a)
             } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
                 Link(destination: url) { row }.buttonStyle(.plain)
             }
@@ -502,6 +505,7 @@ struct OnlineArtistView: View {
                                 railCard(album)
                             }
                             .buttonStyle(.plain)
+                            .albumHoldMenu(album)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
@@ -632,6 +636,7 @@ struct OnlineArtistView: View {
         if let id = section.albumID, let album = state.album(id) {
             NavigationLink { AlbumVersionsPage(album: album) } label: { card }
                 .buttonStyle(.plain)
+                .albumHoldMenu(album, deleting: $pendingDelete)
         } else {
             card
         }
@@ -700,6 +705,7 @@ struct OnlineArtistView: View {
             .buttonStyle(.plain)
         } else if let a = album(for: card) {
             NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { artView }.buttonStyle(.plain)
+                .albumHoldMenu(a)
         } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { artView }.buttonStyle(.plain)
         } else {
