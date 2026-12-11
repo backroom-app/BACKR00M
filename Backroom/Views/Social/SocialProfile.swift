@@ -16,6 +16,7 @@ struct SocialProfileSheet: View {
                 SocialProfilePage(profile: SocialSample.profile(person), fromChat: fromChat)
             }
         }
+        .tint(nil)
         .socialSheet()
     }
 }
@@ -34,7 +35,6 @@ struct SocialSheet: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.socialSheetCloser, SocialSheetCloser(close: { dismiss() }))
-            .tint(nil)
             .sheetHeights([.medium, .large])
             .preferredColorScheme(.dark)
     }

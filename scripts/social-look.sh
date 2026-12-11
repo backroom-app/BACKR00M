@@ -8,7 +8,7 @@ current=$(find "$root" -name '*.swift' -exec awk '
   { s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s) }
   s ~ /^\/\// { next }
   /\.lineLimit\(1\)|\.truncationMode\(/ { print FILENAME "\tname ends in dots\t" s; next }
-  /(Button|NavigationLink)\([^{]*"(Add Friend|Add|Friends|Friend|Requested|Accept|Message)"/ { print FILENAME "\tfriend state in words\t" s; next }
+  /(^|[^A-Za-z0-9_])(Button|NavigationLink)\([^{]*"(Add Friend|Add|Friends|Friend|Requested|Accept|Message)"/ { print FILENAME "\tfriend state in words\t" s; next }
   /sheetHeights\(\[\.large\]\)/ { print FILENAME "\tsheet opens full screen\t" s; next }
   /\.background[ ({].*\.black([^A-Za-z0-9_]|$)/ && !/ignoresSafeArea/ { print FILENAME "\thard-coded black\t" s; next }
 ' {} + | grep -v '^$' | sort -u)

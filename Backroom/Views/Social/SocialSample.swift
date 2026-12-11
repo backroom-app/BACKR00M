@@ -108,8 +108,7 @@ enum SocialPlay {
         Task {
             guard let item = await item(for: song) else { return }
             play(item)
-            LibraryJump.shared.open(await TrackDestination.album(for: item))
-            close?()
+            if LibraryJump.shared.open(await TrackDestination.album(for: item)) { close?() }
         }
     }
 }
