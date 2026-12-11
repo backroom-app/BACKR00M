@@ -174,14 +174,11 @@ struct RadioView: View {
 
     private func playStatsSong(_ track: MediaItem, queue: [MediaItem]) {
         playError = nil
-        Task {
-            do { try await MusicBackend.shared.player.play(track, queue: queue) }
-            catch {
-                let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                    ?? error.localizedDescription
-                Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason, privacy: .private)")
-                playError = reason
-            }
+        StartPlayback.song(track, in: queue) { error in
+            let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                ?? error.localizedDescription
+            Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason, privacy: .private)")
+            playError = reason
         }
     }
 
@@ -405,7 +402,7 @@ struct RadioView: View {
         NativeDotsMenu(
             hasAlbum: localAlbum(titled: track.albumTitle, artist: track.libraryArtist) != nil,
             onPlay: {
-                playStatsSong(track, queue: [track])
+                StartPlayback.song(track)
             },
             onGoToAlbum: {
                 if let album = localAlbum(titled: track.albumTitle, artist: track.libraryArtist) {
@@ -714,7 +711,7 @@ struct RadioView: View {
     private func recentRow(_ entry: PlayHistoryEntry) -> some View {
         HStack(spacing: Design.Space.l) {
             Button {
-                playStatsSong(entry.item, queue: [entry.item])
+                StartPlayback.song(entry.item)
             } label: {
                 HStack(spacing: Design.Space.l) {
                     ArtworkView(url: entry.item.artworkURL, size: 56)

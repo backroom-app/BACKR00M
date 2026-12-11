@@ -86,7 +86,7 @@ struct TopSongsSeeAllView: View {
     }
 
     private func play(_ song: MediaItem) {
-        Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
+        StartPlayback.song(song, in: songs)
     }
 
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {

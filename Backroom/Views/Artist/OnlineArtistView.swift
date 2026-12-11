@@ -1026,7 +1026,7 @@ struct OnlineArtistView: View {
     }
 
     private func play(_ song: MediaItem) {
-        Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
+        StartPlayback.song(song, in: songs)
     }
 
     /// Fetch every image this screen is about to draw, while its payload is
@@ -1073,7 +1073,7 @@ struct OnlineArtistView: View {
 
     private func playFirst() {
         if let first = songs.first {
-            Task { try? await MusicBackend.shared.player.play(first, queue: songs) }
+            StartPlayback.song(first, in: songs)
         } else if let tracks = library?.tracks, !tracks.isEmpty {
             StartPlayback.album(tracks, shuffled: false)
         }

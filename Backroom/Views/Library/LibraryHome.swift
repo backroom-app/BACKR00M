@@ -304,7 +304,7 @@ struct LibraryHome: View {
             SongPages(items: songs) { song in
                 Button {
                     let queue = LibraryListsMemo.shared.recentSongs(state)
-                    Task { try? await player.play(song, queue: queue) }
+                    StartPlayback.song(song, in: queue)
                 } label: {
                     LibrarySongRow(song: song)
                 }
