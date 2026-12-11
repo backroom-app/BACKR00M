@@ -765,10 +765,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AttachLyricsSheet** (`Lyrics/AttachLyricsSheet.swift`)
 
-- spacing 4: `Design.Space.xs` (line 69)
-- size 130: `Design.Lyrics.attachLyricsEditorMinHeight` (line 97)
-- font 13: `Design.TextSize.footnote` (line 98)
-- spacing 8: `Design.Space.m` (line 104)
+- size 130: `Design.Lyrics.attachLyricsEditorMinHeight` (line 43)
+- font 13: `Design.TextSize.footnote` (line 44)
+- spacing 8: `Design.Space.m` (line 48)
+- spacing 4: `Design.Space.xs` (line 95)
 
 **LyricsPane** (`Lyrics/LyricsPane.swift`)
 
