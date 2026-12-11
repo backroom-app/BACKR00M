@@ -1,0 +1,27 @@
+test: scripts/tests/history-sessions.test.sh
+time: 2026-12-11T04:30:15Z
+head: 
+exit: 1
+failure:
+FAIL History's first page does not list its plays in sessions (HistorySessionPlays)
+FAIL History's first page still lists plays one after another outside sessions
+FAIL the separate Sessions screen is still there
+FAIL the old Sessions screen files are still there
+FAIL the History top-bar button does not open Library Changes
+FAIL the History top-bar button is not called Library Changes
+FAIL the inner screen is not Library Changes
+FAIL Now Playing still opens the old Sessions screen
+grep: /tmp/claude-0/s/089597002577/scratchpad/hist22/redroot/Backroom/Views/History/HistorySessionPlays.swift: No such file or directory
+FAIL sessions do not open and close by SessionFolds
+grep: /tmp/claude-0/s/089597002577/scratchpad/hist22/redroot/Backroom/Views/History/HistorySessionPlays.swift: No such file or directory
+FAIL sessions are not grouped by PlaySessions
+grep: /tmp/claude-0/s/089597002577/scratchpad/hist22/redroot/Backroom/Views/History/HistorySessionPlays.swift: No such file or directory
+FAIL session names ignore the place switch
+FAIL All Artists does not open the shared arrow popover (PickListPopover)
+FAIL the artist picker shows no artist photos
+FAIL All Artists is still a plain menu
+grep: /tmp/claude-0/s/089597002577/scratchpad/hist22/redroot/Backroom/Views/History/HistorySessionPlays.swift: No such file or directory
+FAIL the gap under History's filter row is not Design.Stats.historyRowGap
+FAIL the gap above History's filter row is not Design.Stats.historyRowGap
+FAIL the gap between History's rows is not half the page's 22-point gap
+FAIL there is no Foundation-only session rule at Backend/History/PlaySessions.swift

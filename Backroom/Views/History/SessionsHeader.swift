@@ -1,90 +1,52 @@
 import SwiftUI
 
-struct SessionsHeaderShown: Equatable {
-    let mode: HistorySessionsView.Mode
-    let artist: String?
-    let order: SessionListing.Order
-    let artistNames: [String]
-    let month: Date
-    let activeDays: Set<Date>
-    let day: Date?
-    let graphDays: [StatsDay]
-    let window: PlayHistoryStore.StatsWindow
-    let picked: StatsDay?
-}
-
-struct SessionsPinnedHeader: View, Equatable {
-    struct Actions {
-        let artist: (String?) -> Void
-        let order: (SessionListing.Order) -> Void
-        let mode: (HistorySessionsView.Mode) -> Void
-        let month: (Date) -> Void
-        let day: (Date?) -> Void
-        let window: (PlayHistoryStore.StatsWindow) -> Void
-        let bar: (StatsDay?) -> Void
-    }
-
-    let shown: SessionsHeaderShown
-    let actions: Actions
-
-    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.shown == rhs.shown }
-
-    var body: some View {
-        VStack(spacing: 8) {
-            SessionFilters(artist: binding(shown.artist, actions.artist), order: binding(shown.order, actions.order),
-                           mode: binding(shown.mode, actions.mode), artistNames: shown.artistNames)
-            if shown.mode == .calendar {
-                HistoryMonthView(month: binding(shown.month, actions.month), active: shown.activeDays,
-                                 selected: binding(shown.day, actions.day))
-            } else {
-                HistoryActivityGraph(days: shown.graphDays, window: binding(shown.window, actions.window),
-                                     picked: binding(shown.picked, actions.bar))
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-        .background(Color.black)
-    }
-
-    private func binding<Value>(_ value: Value, _ set: @escaping (Value) -> Void) -> Binding<Value> {
-        Binding(get: { value }, set: set)
-    }
-}
-
 struct SessionFilters: View {
     @Binding var artist: String?
-    @Binding var order: SessionListing.Order
-    @Binding var mode: HistorySessionsView.Mode
+    @Binding var order: PlaySessions.Order
     let artistNames: [String]
+    @State private var pickingArtist = false
+
+    private var artistChoices: [String?] {
+        [nil] + artistNames.prefix(60).map { Optional($0) }
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Menu {
-                Picker("Artist", selection: $artist) {
-                    Text("All Artists").tag(String?.none)
-                    ForEach(artistNames.prefix(60), id: \.self) { Text($0).tag(String?.some($0)) }
-                }
-            } label: {
+        HStack(spacing: Design.Space.m) {
+            Button { pickingArtist = true } label: {
                 FilterPill(text: artist ?? "All Artists", fills: true)
+            }
+            .buttonStyle(.plain)
+            .popover(isPresented: $pickingArtist) {
+                PickListPopover(items: artistChoices, name: { $0 ?? "All Artists" }, caption: "Artist",
+                                picture: { picture($0) },
+                                onPick: { picked in
+                                    pickingArtist = false
+                                    artist = picked
+                                })
+                .presentationCompactAdaptation(.popover)
             }
             Menu {
                 Picker("Order", selection: $order) {
-                    ForEach(SessionListing.Order.allCases) { Text(orderTitle($0)).tag($0) }
+                    ForEach(PlaySessions.Order.allCases) { Text(orderTitle($0)).tag($0) }
                 }
             } label: {
                 FilterPill(text: orderTitle(order), fills: true)
             }
-            Menu {
-                Picker("View", selection: $mode) {
-                    ForEach(HistorySessionsView.Mode.allCases) { Label($0.rawValue, icon: $0.icon).tag($0) }
-                }
-            } label: {
-                FilterPill(text: mode.rawValue, fills: true)
-            }
         }
     }
 
-    private func orderTitle(_ order: SessionListing.Order) -> String {
+    @ViewBuilder private func picture(_ name: String?) -> some View {
+        if let name {
+            ArtistPhotoView(name: name, size: PickList.pictureSide)
+        } else {
+            Image(icon: "music.mic")
+                .font(.title3)
+                .foregroundStyle(Palette.secondaryText)
+                .frame(width: PickList.pictureSide, height: PickList.pictureSide)
+        }
+    }
+
+    private func orderTitle(_ order: PlaySessions.Order) -> String {
         order == .listening && artist != nil ? "Most \(artist ?? "") Listening" : order.rawValue
     }
 }
