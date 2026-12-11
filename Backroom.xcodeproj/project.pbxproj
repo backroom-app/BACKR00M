@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E5C8C1B4469CE3779F7B9D28 /* PlaceNames.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 8CC2C05887A267DDCC89767F /* PlaceNames.tsv */; };
+		939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */; };
+		39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */; };
 		3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5CBFD9D94709F9EC585231C /* Toast.swift */; };
 		A04AA194CDAB57E7307EA383 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F280B632F56D87A83460D37 /* Design.swift */; };
 		1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */; };
@@ -554,6 +557,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8CC2C05887A267DDCC89767F /* PlaceNames.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = PlaceNames.tsv; sourceTree = "<group>"; };
+		88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPlaceFinder.swift; sourceTree = "<group>"; };
+		A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceNames.swift; sourceTree = "<group>"; };
 		A5CBFD9D94709F9EC585231C /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
 		8F280B632F56D87A83460D37 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryActivityGraph.swift; sourceTree = "<group>"; };
@@ -1111,6 +1117,8 @@
 		A43E6A4BFF580CC0BC34B9B9 /* History */ = {
 			isa = PBXGroup;
 			children = (
+				88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */,
+				A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */,
 				EBDEEDFD4CA8FFFB9E67A8A7 /* SessionArtists.swift */,
 				D463D9BBCC0310DBC7B4400B /* SessionListing.swift */,
 				E4988E101C241288EE6A62DE /* HistoryText.swift */,
@@ -1667,6 +1675,7 @@
 			children = (
 				A3B98E92EB9749A46ECDE954 /* BackdropBlurMask.zlib */,
 				27865DF2D72086F1117D5B50 /* BackdropLUT.zlib */,
+				8CC2C05887A267DDCC89767F /* PlaceNames.tsv */,
 				B3132EE109A25E7FABE52E28 /* Panache.metallib */,
 			);
 			path = Resources;
@@ -2147,6 +2156,7 @@
 				E96905AA5B24DDB6CCDAF8AF /* Assets.xcassets in Resources */,
 				8161626D6ECB745010755C89 /* BackdropBlurMask.zlib in Resources */,
 				BB4C54EAFDE39F32FC0F739A /* BackdropLUT.zlib in Resources */,
+				E5C8C1B4469CE3779F7B9D28 /* PlaceNames.tsv in Resources */,
 				EB45307169EA3FEF8942412D /* Backroom.icon in Resources */,
 				0BCFEBE6198690FA5FA2E2B0 /* COMMUNITY-GUIDELINES.md in Resources */,
 				B8BB54107071DDDC5D1E99D4 /* COPYRIGHT.md in Resources */,
@@ -2196,6 +2206,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */,
+				39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */,
 				3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */,
 				A04AA194CDAB57E7307EA383 /* Design.swift in Sources */,
 				1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */,

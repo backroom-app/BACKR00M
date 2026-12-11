@@ -599,7 +599,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SessionDetailView** (`History/SessionDetailView.swift`)
 
-- spacing 10: `Design.Space.ml` (line 104)
+- spacing 10: `Design.Space.ml` (line 105)
 
 ### Library
 
@@ -1432,19 +1432,19 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 246)
-- size 29: `Design.Settings.settingsIconTile` (line 250)
-- size 29: `Design.Settings.settingsIconTile` (line 250)
-- corner 7: `Design.Settings.settingsIconCorner` (line 251)
+- spacing 12: `Design.Space.l` (line 253)
+- size 29: `Design.Settings.settingsIconTile` (line 257)
+- size 29: `Design.Settings.settingsIconTile` (line 257)
+- corner 7: `Design.Settings.settingsIconCorner` (line 258)
 
 **SettingsAccountCard** (`Settings/BackendSettingsView.swift`)
 
-- spacing 14: `Design.Settings.accountGap` (line 389)
-- spacing 2: `Design.Space.xxs` (line 391)
-- padding 6: `Design.Space.s` (line 412)
-- size 60: `Design.Settings.accountAvatarSize` (line 444)
-- size 60: `Design.Settings.accountAvatarSize` (line 444)
-- font 28: `Design.Settings.accountPersonIcon` (line 452)
+- spacing 14: `Design.Settings.accountGap` (line 396)
+- spacing 2: `Design.Space.xxs` (line 398)
+- padding 6: `Design.Space.s` (line 419)
+- size 60: `Design.Settings.accountAvatarSize` (line 451)
+- size 60: `Design.Settings.accountAvatarSize` (line 451)
+- font 28: `Design.Settings.accountPersonIcon` (line 459)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 

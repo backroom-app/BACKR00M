@@ -82,6 +82,7 @@ struct HistorySessionsView: View {
 
     private let history = HistoryStore.shared
     @ObservedObject private var plays = PlayHistoryStore.shared
+    @ObservedObject private var mod = ModSettings.shared
     @State private var mode = Mode.list
     @State private var order = SessionListing.Order.newest
     @State private var artist: String?
@@ -113,7 +114,7 @@ struct HistorySessionsView: View {
 
     private var listingKey: SessionListing.Key {
         SessionListing.Key(revision: history.revision, current: current, order: order, artist: artist,
-                           seconds: artistSeconds)
+                           seconds: artistSeconds, places: mod.sessionPlaces)
     }
 
     private static let seenShare = 0.5

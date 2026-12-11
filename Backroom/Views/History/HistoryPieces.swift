@@ -46,12 +46,13 @@ struct SessionRow: View {
     let artwork: MediaItem?
     let continuedFrom: String?
     var isNow = false
+    @ObservedObject private var mod = ModSettings.shared
 
     var body: some View {
         HStack(spacing: 12) {
             ArtworkView(url: artwork?.artworkURL, size: 56)
             VStack(alignment: .leading, spacing: 2) {
-                Text(isNow ? "Listening Now" : SessionCalendar.title(header))
+                Text(isNow ? "Listening Now" : SessionCalendar.title(header, places: mod.sessionPlaces))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
