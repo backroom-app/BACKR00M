@@ -1,36 +1,45 @@
 test: scripts/tests/bottom-stack.test.sh
-time: 2026-12-11T04:30:02Z
-head: a9d000160560543c985e6dc484f41c27d5d76c1b
+time: 2026-12-11T14:15:41Z
+head: 1ec2127bf94fc63f363b61fac3b4fd51b92a31d3
 exit: 1
 failure:
-scripts/tests/bottom-stack/main.swift:249:20: error: type 'BottomStack' has no member 'followsBar'
-247 | let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
-248 | let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
-249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
-    |                    `- error: type 'BottomStack' has no member 'followsBar'
-250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
-251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
-
-scripts/tests/bottom-stack/main.swift:249:37: error: 'nil' requires a contextual type
-247 | let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
-248 | let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
-249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
-    |                                     `- error: 'nil' requires a contextual type
-250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
-251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
-
-scripts/tests/bottom-stack/main.swift:250:19: error: type 'BottomStack' has no member 'followsBar'
-248 | let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
-249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
-250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
-    |                   `- error: type 'BottomStack' has no member 'followsBar'
-251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
-252 | 
-
-scripts/tests/bottom-stack/main.swift:251:19: error: type 'BottomStack' has no member 'followsBar'
-249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
-250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
-251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
-    |                   `- error: type 'BottomStack' has no member 'followsBar'
-252 | 
-253 | exit(failed ? 1 : 0)
+ok   a sideways lane places the row on a sideways screen
+ok   right after turning back upright, the sideways bar position is not used (it left no room for the list)
+ok   right after turning sideways, the upright bar position is not used
+ok   a half-turned bar position above the top of the screen is not used
+ok   a bar position logged while the phone was turning (CGRect(origin: Foundation.CGPoint(x: 21.0, y: 270.0), size: Foundation.CGSize(width: 802.0, height: 49.0))) is not remembered
+ok   a bar position logged while the phone was turning (CGRect(origin: Foundation.CGPoint(x: 21.0, y: 681.0), size: Foundation.CGSize(width: 373.0, height: 49.0))) is not remembered
+ok   a bar position left over from before the turn does not pull the row up the screen (got Optional(main.BottomStack.Lane(minX: 21.0, maxX: 369.0, maxY: 753.0)))
+ok   the resting music bar is saved once, not on every frame (got 1)
+ok   right after a relaunch with nothing playing, the row keeps the music bar's edges and gap
+ok   sideways edges are remembered next to the upright ones
+ok   a screen width never seen has no remembered edges
+ok   unreadable saved edges are ignored
+ok   a music bar whose views are all shown counts as shown
+ok   a hidden music bar counts as gone
+ok   a music bar whose holder is hidden is invisible, so it counts as gone
+ok   a music bar whose holder is faded out is invisible, so it counts as gone
+ok   faded holders add up: a bar drawn at 0.5% is invisible
+ok   no view, no music bar
+ok   with the music bar invisible, the bottom row sits one stack gap above the tab bar, not above the invisible bar (got Optional(main.BottomStack.Lane(minX: 21.0, maxX: 369.0, maxY: 753.0)))
+ok   with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom 753.0)
+ok   the floating row itself moves with the music bar
+ok   a list's bottom space stays put while the music bar shrinks and grows, so the list never moves and flips the bar back (got 195.0, 195.0, 195.0)
+ok   a new page height (phone turned) starts over (got 60.0)
+ok   LNPopup's music bar is measured by its glass capsule, not by its full-width view
+ok   a music bar view that is its own capsule (the Apple port's accessory) is measured as it is
+ok   a capsule that is not on screen falls back to the bar's view
+ok   a music bar as wide as the screen is never remembered as the row's edges
+ok   a full-width bar view keeps the remembered edges and only sets how high the row sits
+ok   a full-width bar view with nothing remembered does not stretch the row to the screen edges
+ok   remembered edges as wide as the screen are not used
+ok   full-width edges saved by an earlier build are dropped, so the row and dots go back to the music bar's edges
+ok   a floating row ends at the music bar's glass edges (got 21.0...369.0 vs 21.0...369.0)
+ok   in the Settings sheet Import Audio sits at the bottom, as wide as the list's boxes
+ok   before the list's boxes are measured it keeps the list's usual side margin
+ok   the first time the music bar is measured the row and dots are placed, not moved from nowhere
+ok   once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap
+ok   growing back from the small bar moves them too
+ok   the row measures the music bar on screen: LNPopup's bar is handed over whenever LNPopup is the Now Playing host, Debug builds too
+ok   the music bar is measured by its visible glass capsule, not by LNPopup's full-width bar view
+ok   the floating row keeps one view whether or not the music bar is measured

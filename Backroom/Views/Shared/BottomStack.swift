@@ -85,7 +85,8 @@ enum BottomStack {
         let kept = remembered.flatMap { $0.screenWidth == screen.width && $0.floats ? $0 : nil }
         if shown(bar), bar.width < screen.width - 1 {
             let gap = rest(bar: bar, tabBar: tabBar, screen: screen)?.gap ?? kept?.gap ?? unmeasuredGap
-            return Lane(minX: bar.minX, maxX: bar.maxX, maxY: top - gap)
+            let leading = spans(tabGlass, screen) ? min(bar.minX, tabGlass.minX) : bar.minX
+            return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap)
         }
         guard let edges = kept ?? glassRest(tabGlass, screen: screen) else { return nil }
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
