@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-555 values, 1463 uses.
+554 values, 1462 uses.
 
 ## Shared values
 
@@ -79,7 +79,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Album
 
-97 values of its own (`Design.Album`).
+96 values of its own (`Design.Album`).
 
 **AlbumDownloadControl** (`Album/AlbumActionMenu.swift`)
 
@@ -312,48 +312,47 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **EqualizerBars** (`Album/AlbumSongRow.swift`)
 
-- spacing 1: `Design.Album.equalizerBarGap` (line 270)
-- corner 1: `Design.Album.equalizerBarCorner` (line 272)
-- size 2: `Design.Album.equalizerBarWidth` (line 274)
-- size 14: `Design.Album.equalizerWidth` (line 277)
-- size 16: `Design.Album.equalizerHeight` (line 277)
-- other 5: `Design.Album.equalizerRestHeight` (line 288)
-- other 10.5: `Design.Album.equalizerStillHeight` (line 289)
+- spacing 1: `Design.Album.equalizerBarGap` (line 272)
+- corner 1: `Design.Album.equalizerBarCorner` (line 274)
+- size 2: `Design.Album.equalizerBarWidth` (line 276)
+- size 14: `Design.Album.equalizerWidth` (line 279)
+- size 16: `Design.Album.equalizerHeight` (line 279)
 - other 5: `Design.Album.equalizerRestHeight` (line 290)
-- other 16: `Design.Album.equalizerHeight` (line 291)
+- other 10.5: `Design.Album.equalizerStillHeight` (line 291)
+- other 5: `Design.Album.equalizerRestHeight` (line 292)
+- other 16: `Design.Album.equalizerHeight` (line 293)
 
 **SongFooter** (`Album/AlbumSongRow.swift`)
 
-- font 15.67: `Design.Album.songFooterFontSize` (line 301)
-- size 11.33: `Design.Album.songFooterHeight` (line 303)
-- padding 19.67: `Design.Album.songFooterTopPad` (line 306)
-- padding 8: `Design.Space.m` (line 307)
-- padding 21: `Design.Album.songFooterLeadingInset` (line 308)
+- font 15.67: `Design.Album.songFooterFontSize` (line 303)
+- size 11.33: `Design.Album.songFooterHeight` (line 305)
+- padding 19.67: `Design.Album.songFooterTopPad` (line 308)
+- padding 8: `Design.Space.m` (line 309)
+- padding 21: `Design.Album.songFooterLeadingInset` (line 310)
 
 **SongRow** (`Album/AlbumSongRow.swift`)
 
-- spacing 13: `Design.Album.dividerNumberGap` (line 57)
-- corner 2: `Design.Album.dividerPlayingCorner` (line 76)
-- font 15: `Design.Album.dividerVideoIconSize` (line 84)
-- font 15.33: `Design.Album.dividerNumberFontSize` (line 93)
-- padding 1.55: `Design.Album.dividerActiveNumberTop` (line 100)
-- padding 0.1: `Design.Album.dividerNumberTop` (line 100)
-- size 14: `Design.Album.dividerNumberWidth` (line 101)
-- spacing 1.67: `Design.Album.dividerSubtitleGap` (line 107)
-- spacing 5.66: `Design.Album.dividerBadgeGap` (line 110)
-- font 16: `Design.Album.trackTitleFontSize` (line 142)
-- font 13: `Design.TextSize.footnote` (line 178)
-- padding 16.36: `Design.Album.dividerTopPadNoSubtitle` (line 221)
-- padding 14.2: `Design.Album.dividerTopPadSubtitle` (line 221)
-- padding 4.11: `Design.Album.dividerBottomPadNoSubtitle` (line 222)
-- padding 1.94: `Design.Album.dividerBottomPadSubtitle` (line 222)
-- padding 24: `Design.Album.dividerLeadingInset` (line 223)
-- padding 20: `Design.Page.side` (line 224)
-- padding 1: `Design.Line.hairline` (line 247)
+- spacing 13: `Design.Album.dividerNumberGap` (line 58)
+- corner 2: `Design.Album.dividerPlayingCorner` (line 77)
+- font 15.33: `Design.Album.dividerNumberFontSize` (line 90)
+- padding 1.55: `Design.Album.dividerActiveNumberTop` (line 97)
+- padding 0.1: `Design.Album.dividerNumberTop` (line 97)
+- size 14: `Design.Album.dividerNumberWidth` (line 98)
+- spacing 1.67: `Design.Album.dividerSubtitleGap` (line 104)
+- spacing 5.66: `Design.Album.dividerBadgeGap` (line 107)
+- font 16: `Design.Album.trackTitleFontSize` (line 139)
+- font 13: `Design.TextSize.footnote` (line 180)
+- padding 16.36: `Design.Album.dividerTopPadNoSubtitle` (line 223)
+- padding 14.2: `Design.Album.dividerTopPadSubtitle` (line 223)
+- padding 4.11: `Design.Album.dividerBottomPadNoSubtitle` (line 224)
+- padding 1.94: `Design.Album.dividerBottomPadSubtitle` (line 224)
+- padding 24: `Design.Album.dividerLeadingInset` (line 225)
+- padding 20: `Design.Page.side` (line 226)
+- padding 1: `Design.Line.hairline` (line 249)
 
 **TrackTitleLabel** (`Album/AlbumSongRow.swift`)
 
-- font 16: `Design.Album.trackTitleFontSize` (line 317)
+- font 16: `Design.Album.trackTitleFontSize` (line 319)
 
 **AlbumDownloadIcon** (`Album/LocalAlbumView.swift`)
 
