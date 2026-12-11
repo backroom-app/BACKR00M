@@ -203,7 +203,7 @@ struct LibrarySongsView: View {
         // The queue is the SORTED list, so next/previous follow the sort the
         // user is looking at.
         let queue = items
-        Task { try? await player.play(song, queue: queue) }
+        StartPlayback.song(song, in: queue)
     }
 }
 
