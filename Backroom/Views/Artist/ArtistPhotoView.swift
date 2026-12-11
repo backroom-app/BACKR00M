@@ -25,7 +25,9 @@ struct ArtistPhotoView: View {
                     size: size, circular: true, keepsOnDisk: known == nil && photo != nil)
             .task(id: name) {
                 guard known == nil else { return }
-                found = (name, await ArtistPhotos.photo(name))
+                var url = await ArtistPhotos.photo(name)
+                if url == nil { url = await TrackerArtistPhotos.photo(name) }
+                found = (name, url)
                 for await url in ArtistPhotos.finds(of: name) { found = (name, url) }
             }
     }
