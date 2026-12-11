@@ -272,18 +272,12 @@ struct SocialSentSongCard: View {
 
     var body: some View {
         HStack(spacing: Design.Space.ml) {
-            ArtworkView(url: item.artworkURL, size: 44)
+            ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt,
+                        cornerRadius: ArtworkView.corner(Design.Social.sentSongArt, inCard: Design.Social.socialSentSongCorner, inset: Design.Space.m))
             VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
-                Text(item.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                Text(item.artistName)
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.75))
-                    .lineLimit(1)
+                TileLabel(text: item.title, font: .subheadline.weight(.semibold), color: .white)
+                TileLabel(text: item.artistName, font: .caption, color: .white.opacity(0.75))
             }
-            Spacer(minLength: 8)
             Image(icon: "play.fill")
                 .font(.footnote)
                 .foregroundStyle(.black)
@@ -292,7 +286,7 @@ struct SocialSentSongCard: View {
         }
         .padding(Design.Space.m)
         .frame(maxWidth: Design.Social.socialSentSongMaxWidth)
-        .glassEffect(.regular.tint(.white.opacity(0.18)), in: .rect(cornerRadius: Design.Social.socialSentSongCorner, style: .continuous))
+        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: Design.Social.socialSentSongCorner, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.title), \(item.artistName)")
         .accessibilityHint("Plays the song.")
