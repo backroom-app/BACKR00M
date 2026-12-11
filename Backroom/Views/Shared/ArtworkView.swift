@@ -328,7 +328,7 @@ struct ArtworkView: View {
     private var placeholder: some View {
         Palette.controlBackground
             .overlay(Image(icon: "music.note")
-                .font(.system(size: size * 0.3))
+                .font(.system(size: size * Design.Shared.placeholderNoteShare))
                 .foregroundStyle(.white.opacity(0.4)))
     }
 }

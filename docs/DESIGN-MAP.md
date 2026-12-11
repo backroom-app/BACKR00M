@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-545 values, 1437 uses.
+547 values, 1440 uses.
 
 ## Shared values
 
@@ -1492,7 +1492,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-34 values of its own (`Design.Shared`).
+35 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1523,6 +1523,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
 - constant 254: `Design.Shared.albumHeaderArtSide` (line 222)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 331)
 
 **PictureEdge** (`Shared/ArtworkView.swift`)
 
@@ -1538,13 +1539,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BottomStack** (`Shared/BottomStack.swift`)
 
-- constant 8: `Design.Space.m` (line 72)
-- constant 10: `Design.Space.ml` (line 122)
-- other 16: `Design.Space.xl` (line 123)
-- other 16: `Design.Space.xl` (line 123)
-- other 16: `Design.Space.xl` (line 123)
-- other 16: `Design.List.side` (line 127)
-- other 16: `Design.List.side` (line 127)
+- constant 8: `Design.Space.m` (line 71)
+- constant 10: `Design.Space.ml` (line 121)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.List.side` (line 126)
+- other 16: `Design.List.side` (line 126)
 
 **DotRingLoader** (`Shared/DotRing.swift`)
 
@@ -1730,7 +1731,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Social
 
-55 values of its own (`Design.Social`).
+56 values of its own (`Design.Social`).
 
 **SocialChatPage** (`Social/SocialChatPage.swift`)
 
@@ -2002,6 +2003,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 6: `Design.Space.s` (line 168)
 - size 22: `Design.Social.songSendFaceBadgeSide` (line 175)
 - size 22: `Design.Social.songSendFaceBadgeSide` (line 175)
+- other 2: `Design.Social.songSendFaceBadgeOverhang` (line 178)
+- other 2: `Design.Social.songSendFaceBadgeOverhang` (line 178)
 
 **SongShareSheet** (`Social/SongShareSheet.swift`)
 
