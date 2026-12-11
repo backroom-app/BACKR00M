@@ -539,8 +539,10 @@ enum Design {
         static let reactionCover: CGFloat = 58
         static let recapCorner: CGFloat = 24
         static let recapInset: CGFloat = 14
+        static let repliedArt: CGFloat = 40
         static let repliedCardGap: CGFloat = 1
         static let sectionGap: CGFloat = 18
+        static let sentSongArt: CGFloat = 44
         static let socialMessageRowTrailingPadding: CGFloat = 4
         static let socialSentSongCorner: CGFloat = 19
         static let socialSentSongMaxWidth: CGFloat = 260

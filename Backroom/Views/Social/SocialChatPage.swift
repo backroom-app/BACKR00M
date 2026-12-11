@@ -66,8 +66,8 @@ struct SocialChatPage: View {
             timesDrag = PageSwipeDrag()
             withAnimation(.spring(PageSwipeLanding.settleSpring)) { reveal = 0 }
         })
-        .background(Color.black)
         .safeAreaInset(edge: .bottom) { composer }
+        .background { Color.black.ignoresSafeArea() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -130,6 +130,7 @@ struct SocialMessageRow: View {
     let reveal: CGFloat
     let onTap: () -> Void
     let onPlay: (SocialSong) -> Void
+    static let bubble = RoundedRectangle(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous)
 
     var body: some View {
         HStack(spacing: 0) {
@@ -144,21 +145,20 @@ struct SocialMessageRow: View {
                         .buttonStyle(.plain)
                 }
                 if !message.text.isEmpty {
-                    Button(action: onTap) {
-                        Text(message.text)
-                            .font(.body)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, Design.Social.chatBubbleSide)
-                            .padding(.vertical, Design.Social.chatBubbleVertical)
-                            .contentShape(.rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .glassEffect((message.fromMe ? Glass.regular.tint(.white.opacity(0.18)) : .regular).interactive(),
-                                 in: .rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
-                    .contextMenu {
-                        Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
-                        Button("Show Time", icon: "clock", action: onTap)
-                    }
+                    Text(message.text)
+                        .font(.body)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, Design.Social.chatBubbleSide)
+                        .padding(.vertical, Design.Social.chatBubbleVertical)
+                        .glassEffect(message.fromMe ? Glass.regular.tint(.white.opacity(0.18)) : .regular, in: SocialMessageRow.bubble)
+                        .contentShape(.interaction, SocialMessageRow.bubble)
+                        .contentShape(.contextMenuPreview, SocialMessageRow.bubble)
+                        .onTapGesture(perform: onTap)
+                        .accessibilityAddTraits(.isButton)
+                        .contextMenu {
+                            Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
+                            Button("Show Time", icon: "clock", action: onTap)
+                        }
                 }
             }
             if !message.fromMe { Spacer(minLength: 60) }
@@ -181,14 +181,15 @@ struct SocialRepliedCard: View {
 
     var body: some View {
         HStack(spacing: Design.Space.ml) {
-            SocialCover(song: song, side: 40)
+            SocialCover(song: song, side: Design.Social.repliedArt,
+                        corner: ArtworkView.corner(Design.Social.repliedArt, inCard: Design.Social.chatBubbleCorner, inset: Design.Space.m))
             VStack(alignment: .leading, spacing: Design.Social.repliedCardGap) {
                 Text(song.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                 Text("Replied to \(person.firstName)’s listen").font(.caption).foregroundStyle(.white.opacity(0.75))
             }
         }
         .padding(Design.Space.m)
-        .glassEffect(.regular.tint(.white.opacity(0.18)), in: .rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
+        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
     }
 }
 #endif
