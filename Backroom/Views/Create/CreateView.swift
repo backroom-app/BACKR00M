@@ -439,13 +439,13 @@ private struct CreateDropsView: View {
                 TopBarMenu(systemName: "person.crop.circle", label: "Account") {
                     if let email = service.session?.email { Text(email) }
                     if service.avatarsAvailable {
-                        Button("Choose Photo", icon: "photo") { pickingPhoto = true }
+                        Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
                         if avatar.path != nil {
-                            Button("Remove Photo", icon: "person.crop.circle.badge.minus") { removePhoto() }
+                            Button("Remove Photo", menuIcon: "person.crop.circle.badge.minus") { removePhoto() }
                         }
                     }
-                    Button("Sign Out", icon: "rectangle.portrait.and.arrow.right") { service.signOut() }
-                    Button("Delete Account…", icon: "trash", role: .destructive) { confirmDelete = true }
+                    Button("Sign Out", menuIcon: "rectangle.portrait.and.arrow.right") { service.signOut() }
+                    Button("Delete Account…", menuIcon: "trash", role: .destructive) { confirmDelete = true }
                 }
             }
         }
