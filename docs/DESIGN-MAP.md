@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-531 values, 1395 uses.
+532 values, 1400 uses.
 
 ## Shared values
 
@@ -593,7 +593,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Library
 
-32 values of its own (`Design.Library`).
+33 values of its own (`Design.Library`).
 
 **FavoritesView** (`Library/FavoritesView.swift`)
 
@@ -651,17 +651,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryView** (`Library/LibraryView.swift`)
 
-- spacing 6: `Design.Space.s` (line 396)
-- font 44: `Design.Library.emptyAlbumsIcon` (line 398)
-- padding 8: `Design.Space.m` (line 400)
-- spacing 14: `Design.Library.importButtonGap` (line 408)
-- size 132: `Design.Library.emptyButtonWidth` (line 411)
-- size 21: `Design.Library.emptyButtonHeight` (line 411)
-- size 132: `Design.Library.emptyButtonWidth` (line 416)
-- size 21: `Design.Library.emptyButtonHeight` (line 416)
-- padding 18: `Design.Library.emptyButtonsTop` (line 421)
-- padding 120: `Design.Library.emptyStateTop` (line 425)
-- padding 32: `Design.Page.messageSide` (line 426)
+- spacing 6: `Design.Space.s` (line 384)
+- font 44: `Design.Library.emptyAlbumsIcon` (line 386)
+- padding 8: `Design.Space.m` (line 388)
+- spacing 14: `Design.Library.importButtonGap` (line 396)
+- size 132: `Design.Library.emptyButtonWidth` (line 399)
+- size 21: `Design.Library.emptyButtonHeight` (line 399)
+- size 132: `Design.Library.emptyButtonWidth` (line 404)
+- size 21: `Design.Library.emptyButtonHeight` (line 404)
+- padding 18: `Design.Library.emptyButtonsTop` (line 409)
+- padding 120: `Design.Library.emptyStateTop` (line 413)
+- padding 32: `Design.Page.messageSide` (line 414)
 
 **ArtistTabBar** (`Library/LocalArtistCatalogView.swift`)
 
@@ -729,30 +729,35 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AddToPlaylistSheet** (`Library/PlaylistsView.swift`)
 
-- spacing 13: `Design.Library.addPlaylistRowGap` (line 388)
-- corner 5: `Design.Library.addPlaylistArtCorner` (line 390)
-- spacing 2: `Design.Space.xxs` (line 391)
+- spacing 13: `Design.Library.addPlaylistRowGap` (line 366)
+- corner 5: `Design.Library.addPlaylistArtCorner` (line 367)
+- size 48: `Design.Library.addPlaylistArt` (line 369)
+- size 48: `Design.Library.addPlaylistArt` (line 369)
+- spacing 13: `Design.Library.addPlaylistRowGap` (line 412)
+- other 48: `Design.Library.addPlaylistArt` (line 413)
+- corner 5: `Design.Library.addPlaylistArtCorner` (line 414)
+- spacing 2: `Design.Space.xxs` (line 415)
 
 **PlaylistsView** (`Library/PlaylistsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 19)
-- spacing 12: `Design.Space.l` (line 20)
-- padding 21.33: `Design.Library.playlistsSide` (line 38)
-- padding 18.33: `Design.Library.playlistsTop` (line 39)
-- corner 12: `Design.Corner.card` (line 62)
-- size 169: `Design.Library.playlistTileSide` (line 64)
-- size 169: `Design.Library.playlistTileSide` (line 64)
-- font 34: `Design.Library.newPlaylistIcon` (line 67)
-- font 13: `Design.TextSize.footnote` (line 71)
-- padding 8: `Design.Space.m` (line 74)
-- font 13: `Design.TextSize.footnote` (line 76)
-- padding 2: `Design.Space.xxs` (line 77)
-- padding 18: `Design.Library.playlistTileBottom` (line 80)
-- font 13: `Design.TextSize.footnote` (line 90)
-- padding 8: `Design.Space.m` (line 93)
-- font 13: `Design.TextSize.footnote` (line 95)
-- padding 2: `Design.Space.xxs` (line 98)
-- padding 18: `Design.Library.playlistTileBottom` (line 101)
+- spacing 12: `Design.Space.l` (line 16)
+- spacing 12: `Design.Space.l` (line 17)
+- padding 21.33: `Design.Library.playlistsSide` (line 35)
+- padding 18.33: `Design.Library.playlistsTop` (line 36)
+- corner 12: `Design.Corner.card` (line 50)
+- size 169: `Design.Library.playlistTileSide` (line 52)
+- size 169: `Design.Library.playlistTileSide` (line 52)
+- font 34: `Design.Library.newPlaylistIcon` (line 55)
+- font 13: `Design.TextSize.footnote` (line 59)
+- padding 8: `Design.Space.m` (line 62)
+- font 13: `Design.TextSize.footnote` (line 64)
+- padding 2: `Design.Space.xxs` (line 65)
+- padding 18: `Design.Library.playlistTileBottom` (line 68)
+- font 13: `Design.TextSize.footnote` (line 78)
+- padding 8: `Design.Space.m` (line 81)
+- font 13: `Design.TextSize.footnote` (line 83)
+- padding 2: `Design.Space.xxs` (line 86)
+- padding 18: `Design.Library.playlistTileBottom` (line 89)
 
 ### Lyrics
 
