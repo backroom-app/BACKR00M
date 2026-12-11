@@ -100,10 +100,9 @@ struct TagEditorPopoverView: View {
                 }
 
                 ListActionSection {
-                    Button("Reset to Embedded File Tags", role: .destructive) {
+                    DestructiveButton("Reset to Embedded File Tags") {
                         resetOverrides()
                     }
-                    .buttonStyle(.glassPill)
                 }
             }
             .listBoxGap()

@@ -294,10 +294,7 @@ private struct AlbumInfoEditor: View {
             }
 
             ListActionSection {
-                Button(role: .destructive) { confirmReset = true } label: {
-                    Label("Reset to File Tags", icon: "arrow.counterclockwise")
-                }
-                .buttonStyle(.glassPill)
+                DestructiveButton("Reset to File Tags") { confirmReset = true }
             }
         }
         .listBoxGap()
