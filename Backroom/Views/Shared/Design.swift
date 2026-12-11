@@ -154,6 +154,8 @@ enum Design {
     }
 
     enum Artist {
+        static let avatarSide: CGFloat = 160
+        static let avatarTop: CGFloat = 12
         static let cardWidth: CGFloat = 155
         static let circleCardWidth: CGFloat = 99
         static let heroHeight: CGFloat = 390

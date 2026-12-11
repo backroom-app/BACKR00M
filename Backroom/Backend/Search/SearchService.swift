@@ -805,6 +805,11 @@ enum ArtistPageLink {
         ids.cached(key(name)).value.flatMap { $0.isEmpty ? nil : artist(id: $0, name: name) }
     }
 
+    static func knownMissing(_ name: String) -> Bool {
+        if case .fresh(let id) = ids.peek(key(name)) { return id.isEmpty }
+        return false
+    }
+
     static func id(_ name: String) async -> String? {
         let wanted = key(name)
         guard let id = try? await ids.value(wanted, load: { _ in try await ITunesProvider.artistID(named: name) }) else { return nil }
