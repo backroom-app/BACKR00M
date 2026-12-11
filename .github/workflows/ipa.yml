@@ -2,7 +2,6 @@ name: IPA
 on:
   workflow_dispatch:
   push:
-    branches: [claude/backroom-personality-ich3us]
     paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
 concurrency:
   group: ipa-${{ github.ref }}
@@ -33,6 +32,8 @@ jobs:
             exit 1
           fi
           test -f build/dd/Build/Products/Debug-iphoneos/Backroom.app/Backroom
+      - name: Mac-only gate steps
+        run: ./gate.sh scripts/gate/mac.txt
       - name: Package
         run: |
           mkdir Payload
