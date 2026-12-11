@@ -1,9 +1,10 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-h=Backroom/Backend/History
+app=$PWD/Backroom
+h=$app/Backend/History
 fail=0
-detail=Backroom/Views/History/SessionDetailView.swift
+detail=$app/Views/History/SessionDetailView.swift
 grep -qF 'HistoryText.queueLeft(' $detail || { print -r -- "FAIL the session page does not take the left-in-queue wording from HistoryText.queueLeft"; fail=1 }
 grep -qE '"Up Next When Saved"|"Queue"' $detail && { print -r -- "FAIL the session page still names its unplayed queue in its own words"; fail=1 }
 grep -qF 'StatNumberRow(numbers: HistoryText.numbers(' $detail || { print -r -- "FAIL the session page does not show its numbers in the Stats four-number row (StatNumberRow with HistoryText.numbers)"; fail=1 }
