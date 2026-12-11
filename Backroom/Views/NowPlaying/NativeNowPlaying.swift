@@ -68,14 +68,14 @@ struct NativeMiniPlayer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
                 Button { player.togglePlayPause() } label: {
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    Image(icon: player.isPlaying ? "pause.fill" : "play.fill")
                         .font(Self.buttonFont)
                         .foregroundStyle(.white)
                         .frame(width: Design.Control.tap, height: Design.Control.tap)
                 }
                 // Skip: enabled exactly when an up-next song exists; hidden when inline.
                 Button { player.skipToNext() } label: {
-                    Image(systemName: "forward.fill")
+                    Image(icon: "forward.fill")
                         .font(Self.buttonFont)
                         .foregroundStyle(.white)
                         .frame(width: Design.Control.tap, height: Design.Control.tap)
