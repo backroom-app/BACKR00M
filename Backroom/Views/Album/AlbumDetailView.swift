@@ -1132,7 +1132,8 @@ struct AlbumDetailView: View {
                 ActionWheel(carts: [
                     WheelCart(left: AnyView(CircleActionButton(icon: "shuffle") { onShuffle?() }.hiddenWhile(flightLive)),
                               center: AnyView(ActionPill(icon: "play.fill", title: "Play") { onPlay?() }),
-                              right: hasThirdButton ? AnyView(thirdButton.hiddenWhile(flightLive)) : nil),
+                              right: hasThirdButton ? AnyView(thirdButton.hiddenWhile(flightLive)) : nil,
+                              hidesSides: flightLive),
                     editSide(editCart)
                 ], startsOnSecond: editCart.startsOnEditSide)
                 .transition(.blurReplace)
