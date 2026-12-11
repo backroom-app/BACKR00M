@@ -102,25 +102,14 @@ struct QueueHeaderOverlay: View {
                 Color.clear.frame(width: Design.NowPlaying.queueHeaderArt, height: Design.NowPlaying.queueHeaderArt)
 
                 VStack(alignment: .leading, spacing: Design.NowPlaying.queueHeaderTextGap) {
-                    Text(song.title)
-                        .font(.system(size: Design.TextSize.body, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Text(artists)
-                        .font(.system(size: Design.TextSize.subheadline))
-                        .foregroundStyle(.white.opacity(0.65))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                    TileLabel(text: song.title, font: .body.weight(.semibold), color: .white)
+                    TileLabel(text: artists, font: .subheadline, color: .white.opacity(0.65))
                 }
-                // FIX(queue-cutoff): bound the text column so long titles
-                // truncate with … instead of overflowing into the circles
-                // and getting clipped mid-letter by the header .clipped().
+                .dynamicTypeSize(...DynamicTypeSize.large)
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 // text left edge aligns with the loop pill's left edge (116.67):
                 // pills row spans 32..358, shuffle pill ends 103.67, +13 gap
                 .padding(.leading, Design.NowPlaying.queueHeaderTextLead) // art right edge 104 -> text 116.67
-                .offset(y: 3.33)
 
                 Spacer(minLength: 0)
 
@@ -142,7 +131,7 @@ struct QueueHeaderOverlay: View {
                             // centered.
                             .offset(y: -0.75)
                             .frame(width: Design.Control.small, height: Design.Control.small)
-                            .playerGlass(in: Circle())
+                            .playerGlyph(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(currentTrack == nil)
@@ -439,7 +428,7 @@ extension QueueHeaderOverlay {
             // FIX(queue-collapse): bottom-ANCHORED growth — 272 -> 421 keeps
             // the viewport bottom at the same traced cutoff while the chrome
             // above folds away (see continuePlayingList).
-            .frame(height: collapsed ? 413 : 264)
+            .frame(maxHeight: collapsed ? 413 : 264)
             .animation(.easeOut(duration: 0.22), value: collapsed)
             // FIX(lyrics-collapse): only the queue pane's own scroll folds
             // the header — the outgoing pane's detector firing mid-transition
@@ -504,7 +493,7 @@ extension QueueHeaderOverlay {
             // its new position instead of the chrome folding away beneath it.
             // FIX(lyrics-collapse): same gate as the queue list — a hidden
             // header never leaks into the lyrics pane mid-transition.
-            .frame(height: collapsed ? 413 : 264)
+            .frame(maxHeight: collapsed ? 413 : 264)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
                 .scrollCollapseDetector(onCollapseChange: { if tab == .history { self.collapsed = $0 } })
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in

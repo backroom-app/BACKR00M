@@ -1,0 +1,6 @@
+test: scripts/tests/album-shelf.test.sh
+time: 2026-12-11T04:23:06Z
+head: c98fa98b815e56505a9e6fb671f5fb733f1fdf78
+exit: 1
+failure:
+albums opened from an artist-page section don't get that section's swipe order

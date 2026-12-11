@@ -1,0 +1,45 @@
+test: scripts/tests/floating-circle.test.sh
+time: 2026-12-11T04:28:15Z
+head: 3756194ce28e342776ba96be6f1a8a988427343d
+exit: 1
+failure:
+
+scripts/tests/floating-circle/main.swift:43:30: error: cannot infer contextual base in reference to member 'library'
+41 | check(HomePage.tapAgain(on: .social, atRoot: true, searchOpen: false) == .toggleInbox, "tapping the Library tab again on Social opens the Inbox")
+42 | check(HomePage.tapAgain(on: .library, atRoot: false, searchOpen: false) == .nothing, "with a page pushed, tapping the tab again only goes back (iOS)")
+43 | check(HomePage.tapAgain(on: .library, atRoot: true, searchOpen: true) == .nothing, "with Search already open, tapping the tab again opens nothing more")
+   |                              `- error: cannot infer contextual base in reference to member 'library'
+44 | 
+45 | check(HomePage.badgeText(7) == "7" && HomePage.badgeText(99) == "99", "a small notification count shows as is on the Library tab")
+
+scripts/tests/floating-circle/main.swift:45:16: error: type 'HomePage' has no member 'badgeText'
+43 | check(HomePage.tapAgain(on: .library, atRoot: true, searchOpen: true) == .nothing, "with Search already open, tapping the tab again opens nothing more")
+44 | 
+45 | check(HomePage.badgeText(7) == "7" && HomePage.badgeText(99) == "99", "a small notification count shows as is on the Library tab")
+   |                `- error: type 'HomePage' has no member 'badgeText'
+46 | check(HomePage.badgeText(1500) == "99+", "a big notification count shows 99+")
+47 | check(HomePage.badgeText(0) == nil, "no notifications, no badge")
+
+scripts/tests/floating-circle/main.swift:45:48: error: type 'HomePage' has no member 'badgeText'
+43 | check(HomePage.tapAgain(on: .library, atRoot: true, searchOpen: true) == .nothing, "with Search already open, tapping the tab again opens nothing more")
+44 | 
+45 | check(HomePage.badgeText(7) == "7" && HomePage.badgeText(99) == "99", "a small notification count shows as is on the Library tab")
+   |                                                `- error: type 'HomePage' has no member 'badgeText'
+46 | check(HomePage.badgeText(1500) == "99+", "a big notification count shows 99+")
+47 | check(HomePage.badgeText(0) == nil, "no notifications, no badge")
+
+scripts/tests/floating-circle/main.swift:46:16: error: type 'HomePage' has no member 'badgeText'
+44 | 
+45 | check(HomePage.badgeText(7) == "7" && HomePage.badgeText(99) == "99", "a small notification count shows as is on the Library tab")
+46 | check(HomePage.badgeText(1500) == "99+", "a big notification count shows 99+")
+   |                `- error: type 'HomePage' has no member 'badgeText'
+47 | check(HomePage.badgeText(0) == nil, "no notifications, no badge")
+48 | 
+
+scripts/tests/floating-circle/main.swift:47:16: error: type 'HomePage' has no member 'badgeText'
+45 | check(HomePage.badgeText(7) == "7" && HomePage.badgeText(99) == "99", "a small notification count shows as is on the Library tab")
+46 | check(HomePage.badgeText(1500) == "99+", "a big notification count shows 99+")
+47 | check(HomePage.badgeText(0) == nil, "no notifications, no badge")
+   |                `- error: type 'HomePage' has no member 'badgeText'
+48 | 
+49 | exit(failed ? 1 : 0)

@@ -27,7 +27,6 @@ private struct CreateSignInView: View {
     @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
     @State private var showCode = false
-    @State private var sheetSide: CGFloat = 260 // replaced by the measured content height
     @State private var busy = false
     @State private var error: String?
     @State private var notice: String?
@@ -103,8 +102,7 @@ private struct CreateSignInView: View {
                           emailFocused = true
                       })
                 .fixedSize(horizontal: false, vertical: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetSide = $0 }
-                .sheetHeights([.height(sheetSide)])
+                .fittedSheetHeights()
         }
     }
 
@@ -400,7 +398,6 @@ private struct CreateDropsView: View {
             .padding(.horizontal, Design.Create.dropsSide)
             .padding(.top, Design.Create.dropsTop)
         }
-        .background(Color.black)
         .toast($error)
         .navigationTitle("Create")
         .navigationBarTitleDisplayMode(.large)
@@ -413,7 +410,7 @@ private struct CreateDropsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 TopBarMenu(systemName: "person.crop.circle", label: "Account") {
-                    if let email = service.session?.email { Text(email) }
+                    if let email = service.session?.email { Label(email, menuIcon: "envelope.fill") }
                     if service.avatarsAvailable {
                         Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
                         if avatar.path != nil {
@@ -514,6 +511,10 @@ private struct CreateDropsView: View {
     }
 }
 
+extension DropUpload {
+    static let types: [UTType] = [.mp3, .mpeg4Audio, .wav, .aiff, UTType("public.aac-audio") ?? .audio, UTType("org.xiph.flac") ?? .audio]
+}
+
 /// A drop is shown the way a playlist is: the album screen fed through
 /// AlbumPresentation, with Upload and Rename in its … menu.
 private struct CreateDropView: View {
@@ -523,7 +524,6 @@ private struct CreateDropView: View {
     @State private var title: String
     @State private var tracks: [CreateService.Track] = []
     @State private var error: String?
-    @State private var importing = false
     @State private var uploading = 0
     @State private var renaming = false
     @State private var draftTitle = ""
@@ -545,10 +545,10 @@ private struct CreateDropView: View {
             onShuffle: { start(items, shuffled: true) },
             onSelectSong: { index in
                 guard items.indices.contains(index) else { return }
-                Task { try? await player.play(items[index], queue: items) }
+                StartPlayback.song(items[index], in: items)
             },
             menuActions: [
-                AlbumMenuAction(title: "Upload Tracks", icon: "square.and.arrow.up") { importing = true },
+                AlbumMenuAction(title: "Upload Tracks", icon: "square.and.arrow.up", action: pickFiles),
                 AlbumMenuAction(title: "Rename", icon: "pencil") { draftTitle = title; renaming = true },
             ],
             onReportSong: { song in
@@ -556,7 +556,8 @@ private struct CreateDropView: View {
                 reporting = tracks.first { "create.\($0.id)" == song.sourceID }
             },
             activeSourceID: player.currentTrack?.id,
-            activeIsPlaying: player.isPlaying
+            activeIsPlaying: player.isPlaying,
+            editCart: .drop(onEdit: { draftTitle = title; renaming = true }, onUpload: pickFiles)
         )
         .safeAreaInset(edge: .top) {
             if uploading > 0 {
@@ -571,11 +572,6 @@ private struct CreateDropView: View {
             }
         }
         .toast($error)
-        .fileImporter(isPresented: $importing,
-                      allowedContentTypes: [.mp3, .mpeg4Audio, .wav, .aiff, UTType("public.aac-audio") ?? .audio, UTType("org.xiph.flac") ?? .audio],
-                      allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result { Task { await upload(urls) } }
-        }
         .alert("Rename Drop", isPresented: $renaming) {
             TextField("Title", text: $draftTitle)
             Button("Cancel", role: .cancel) {}
@@ -604,26 +600,18 @@ private struct CreateDropView: View {
         } catch { self.error = error.localizedDescription }
     }
 
+    private func pickFiles() {
+        FilePicker.present(types: DropUpload.types, multiple: true) { urls in
+            Task { await upload(urls) }
+        }
+    }
+
     private func upload(_ urls: [URL]) async {
         uploading += urls.count
         error = nil
-        var failure: String?
-        for url in urls {
+        let failure = await DropUpload.send(urls) { url in
             defer { uploading -= 1 }
-            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-            let copy = folder.appendingPathComponent(url.lastPathComponent)
-            do {
-                defer { try? FileManager.default.removeItem(at: folder) }
-                try await Work.background {
-                    let ok = url.startAccessingSecurityScopedResource()
-                    defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    try FileManager.default.copyItem(at: url, to: copy)
-                }
-                try await CreateService.shared.upload(fileAt: copy, to: drop.id)
-            } catch {
-                failure = "\(url.lastPathComponent): \(error.localizedDescription)"
-            }
+            try await CreateService.shared.upload(fileAt: url, to: drop.id)
         }
         await load()
         if let failure { error = failure }

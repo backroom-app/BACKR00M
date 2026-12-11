@@ -1,8 +1,15 @@
 import Foundation
 
+enum ArtistPhotoKind: String, Codable, Sendable, Hashable {
+    case apple
+    case commons
+    case tracker
+}
+
 struct ArtistPhotoFind: Codable, Sendable, Hashable {
     var template: String
-    var credit: String?
+    var credit: String? = nil
+    var kind: ArtistPhotoKind = .apple
 }
 
 enum ArtistPhotoRules {
@@ -96,6 +103,15 @@ enum ArtistPhotoRules {
 
     static func credit(author: String?, license: String) -> String {
         [author, license, "Wikimedia Commons"].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    static func photoURL(_ find: ArtistPhotoFind, filled: (String) -> URL?) -> URL? {
+        guard isPhoto(find.template) else { return nil }
+        switch find.kind {
+        case .apple: return filled(find.template)
+        case .commons: return URL(string: find.template).flatMap { isCommonsUpload($0) ? $0 : nil }
+        case .tracker: return URL(string: find.template).flatMap { $0.scheme?.lowercased() == "https" ? $0 : nil }
+        }
     }
 
     static func isCommonsUpload(_ url: URL?) -> Bool {

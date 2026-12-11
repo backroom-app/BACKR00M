@@ -76,5 +76,10 @@ let playlistPinned = LibraryHomeShelves(pins: [LibraryPin(kind: .playlist, key: 
 expect(header(playlistPinned.playlists(["p1", "p2"], limit: 9)), ["seeAll", "p2"], "a pinned playlist is not repeated under Playlists")
 expect(header(playlistPinned.playlists(["p1"], limit: 9)), ["hidden"], "Playlists hides when its only playlists are pinned")
 
+expect(LibraryHomeShelves.home(recentlyAdded: 9).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "with fewer than 10 Recently Added, the home hides Artists and Songs")
+expect(LibraryHomeShelves.home(recentlyAdded: 1).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "one single shows no Artists or Songs shelf")
+expect(LibraryHomeShelves.home(recentlyAdded: 10).map(\.rawValue), ["pinned", "playlists", "recentlyAdded", "artists", "songs"], "from 10 Recently Added on, Artists and Songs show too")
+expect([String(LibraryHomeShelves.artistColumns), String(LibraryHomeShelves.artistItems)], ["6", "36"], "Artists shows photos 6 across, 6 rows")
+
 if failures > 0 { exit(1) }
 print("library pins: ok")

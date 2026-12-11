@@ -30,7 +30,7 @@ struct CleanSongSheet: View {
         } footer: {
             footer
         }
-        .sheetHeights([.medium])
+        .fittedSheetHeights()
         .onDisappear {
             if run?.finished == true || run?.failure != nil { jobs.clear(track.id) }
         }
