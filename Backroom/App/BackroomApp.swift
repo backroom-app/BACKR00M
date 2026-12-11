@@ -14,6 +14,7 @@ struct BackroomApp: App {
         HandIcons.drawBackArrow()
         #if DEBUG
         FreezeLog.listenForHangReports()
+        ScreenPictures.start()
         #endif
         LibraryMirrors.start()
         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
