@@ -284,7 +284,7 @@ struct SocialReplySheet: View {
         .preferredColorScheme(.dark)
     }
 
-    private func react(_ stamp: SocialStamp) {
+    private func react(_ stamp: String) {
         Haptics.success()
         dismiss()
     }

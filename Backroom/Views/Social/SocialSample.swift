@@ -36,16 +36,14 @@ struct SocialChatSummary: Identifiable, Hashable {
     var id: String { person.id }
 }
 
-struct SocialStamp: Hashable {
-    let emoji: String
-
-    static let picks: [SocialStamp] = ["🚫", "🤯", "🍔", "🔥", "😭", "🫡", "💀", "🤝"].map { SocialStamp(emoji: $0) }
+enum SocialStamp {
+    static let picks: [String] = ["🚫", "🤯", "🍔", "🔥", "😭", "🫡", "💀", "🤝"]
 }
 
 struct SocialReaction: Identifiable, Hashable {
     let person: SocialPerson
     let song: SocialSong
-    let stamp: SocialStamp
+    let stamp: String
     let time: String
     var id: String { person.id + song.id }
 }
@@ -262,13 +260,13 @@ enum SocialSample {
 
     static let reactionDays = [
         SocialReactionDay(title: "Today", reactions: [
-            SocialReaction(person: jordan, song: notLikeUs, stamp: SocialStamp(emoji: "🚫"), time: "now"),
-            SocialReaction(person: maya, song: birds, stamp: SocialStamp(emoji: "🤯"), time: "1h"),
-            SocialReaction(person: sam, song: saturn, stamp: SocialStamp(emoji: "🔥"), time: "3h"),
+            SocialReaction(person: jordan, song: notLikeUs, stamp: "🚫", time: "now"),
+            SocialReaction(person: maya, song: birds, stamp: "🤯", time: "1h"),
+            SocialReaction(person: sam, song: saturn, stamp: "🔥", time: "3h"),
         ]),
         SocialReactionDay(title: "This week", reactions: [
-            SocialReaction(person: priya, song: goodLuck, stamp: SocialStamp(emoji: "😭"), time: "Sun"),
-            SocialReaction(person: leo, song: espresso, stamp: SocialStamp(emoji: "💀"), time: "Sat"),
+            SocialReaction(person: priya, song: goodLuck, stamp: "😭", time: "Sun"),
+            SocialReaction(person: leo, song: espresso, stamp: "💀", time: "Sat"),
         ]),
     ]
 }
@@ -302,11 +300,11 @@ struct SocialCover: View {
 }
 
 struct SocialStampView: View {
-    let stamp: SocialStamp
+    let stamp: String
     let font: Font
 
     var body: some View {
-        Text(stamp.emoji)
+        Text(stamp)
             .font(font)
             .shadow(color: .black.opacity(0.5), radius: 3, y: 2)
     }
