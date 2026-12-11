@@ -263,7 +263,7 @@ struct LibraryChangeDetailView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     TopBarMenu(systemName: "ellipsis", label: "More") {
                         ForEach(open) { side in
-                            Button("“\(side.name)” History", icon: "clock.arrow.circlepath") { historyOf = side.playlistID }
+                            Button("“\(side.name)” History", menuIcon: "clock.arrow.circlepath") { historyOf = side.playlistID }
                         }
                     }
                 }

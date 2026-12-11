@@ -115,6 +115,54 @@ struct TopBarMenu<Content: View>: View {
     }
 }
 
+struct TopBarCheckmark: View {
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(role: .confirm, action: action)
+            .accessibilityLabel(label)
+    }
+}
+
+extension Image {
+    init(menuIcon name: String, color: UIColor? = nil) {
+        let config = UIImage.SymbolConfiguration(textStyle: .body, scale: .medium)
+        if let asset = HandIcons.asset(name),
+           let symbol = UIImage(named: asset, in: nil, with: config)?.withTintColor(color ?? .white),
+           symbol.size.width > 0 {
+            let drawn = UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
+            self.init(uiImage: drawn.withRenderingMode(color == nil ? .alwaysTemplate : .alwaysOriginal))
+        } else if let color, let symbol = UIImage(systemName: name, withConfiguration: config) {
+            self.init(uiImage: symbol.withTintColor(color, renderingMode: .alwaysOriginal))
+        } else {
+            self.init(systemName: name)
+        }
+    }
+}
+
+extension Label where Title == Text, Icon == Image {
+    init(_ titleKey: LocalizedStringKey, menuIcon name: String) {
+        self.init { Text(titleKey) } icon: { Image(menuIcon: name) }
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, menuIcon name: String) {
+        self.init { Text(title) } icon: { Image(menuIcon: name) }
+    }
+}
+
+extension Button where Label == SwiftUI.Label<Text, Image> {
+    init(_ titleKey: LocalizedStringKey, menuIcon name: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { SwiftUI.Label(titleKey, menuIcon: name) }
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, menuIcon name: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { SwiftUI.Label(title, menuIcon: name) }
+    }
+}
+
 private struct TopBarGlyph: View {
     let systemName: String
     let tint: Color

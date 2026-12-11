@@ -141,6 +141,7 @@ private struct NewArtistGroupSheet: View {
                 }
             }
             .listBoxGap()
+            .fittedSheetHeights()
             .environment(\.editMode, .constant(.active))
             .controlAccent()
             .navigationTitle("New Group")
@@ -150,7 +151,7 @@ private struct NewArtistGroupSheet: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
+                    TopBarCheckmark(label: "Save") {
                         onSave(name.trimmingCharacters(in: .whitespacesAndNewlines),
                                choices.map(\.id).filter(picked.contains))
                         dismiss()
@@ -407,7 +408,7 @@ struct LocalArtistCatalogView: View {
                     Button {
                         openArtistPage = linkedArtist
                     } label: {
-                        Label("Open Artist Page", icon: "music.mic")
+                        Label("Open Artist Page", menuIcon: "music.mic")
                     }
                     .disabled(linkedArtist == nil)
                     if let customID = shown?.customID {
@@ -415,7 +416,7 @@ struct LocalArtistCatalogView: View {
                             customStore.remove(id: customID, for: artistName)
                             selected = .all
                         } label: {
-                            Label("Delete Group", icon: "trash")
+                            Label("Delete Group", menuIcon: "trash")
                         }
                     }
                 }

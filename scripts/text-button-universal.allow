@@ -1,1 +1,1 @@
-Button("Also in: \(alsoIn)") {}
+Button("Also in: \(alsoIn)", icon: "square.on.square") {}
