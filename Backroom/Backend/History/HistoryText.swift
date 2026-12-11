@@ -45,8 +45,10 @@ enum HistoryText {
         return "\(stamp(start, now: now, calendar: calendar)) to \(last)"
     }
 
-    static func sessionLine(_ header: SessionHeader) -> String {
-        [time(header.startedAt), OperationText.songs(header.songs), duration(header.heard)].joined(separator: " · ")
+    static func sessionLine(start: Date, songs: Int, heard: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let when = calendar.isDateInToday(start) || calendar.isDateInYesterday(start)
+            ? "\(day(start, now: now, calendar: calendar)) · \(time(start))" : stamp(start, now: now, calendar: calendar)
+        return [when, OperationText.songs(songs), duration(heard)].joined(separator: " · ")
     }
 
     static func queueLeft(hasCurrent: Bool, upNext: Int) -> (title: String, note: String?) {

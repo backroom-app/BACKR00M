@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-555 values, 1462 uses.
+555 values, 1474 uses.
 
 ## Shared values
 
@@ -10,7 +10,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Page.side` | 20 | 76 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Page.side` | 20 | 79 | Album, Artist, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Page.messageSide` | 32 | 5 | Library, Onboarding |
 | `Design.Page.sectionTop` | 26 | 8 | Artist, Library |
 | `Design.Page.barRoom` | 60 | 7 | Library, QueueTab, Stats, Trackers |
@@ -28,7 +28,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Control.tap` | 44 | 39 | Album, Artist, Library, NowPlaying, Search, Shared, Social, Stats |
+| `Design.Control.tap` | 44 | 41 | Album, Artist, History, Library, NowPlaying, Search, Shared, Social, Stats |
 | `Design.Control.small` | 32 | 22 | Album, Artist, NowPlaying, Search |
 
 ### Line
@@ -41,12 +41,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Space.xxs` | 2 | 61 | Album, Artist, Create, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.xxs` | 2 | 62 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xs` | 4 | 49 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 61 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 80 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 82 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 43 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.l` | 12 | 96 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.l` | 12 | 98 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 26 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
 | `Design.Space.xxxl` | 24 | 19 | Create, Library, NowPlaying, Onboarding, Shared, Social |
@@ -593,6 +593,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### History
 
+**HistorySessionPlays** (`History/HistorySessionPlays.swift`)
+
+- spacing 11: `Design.Stats.historyRowGap` (line 31)
+- padding 20: `Design.Page.side` (line 33)
+- padding 20: `Design.Page.side` (line 38)
+- spacing 12: `Design.Space.l` (line 76)
+- spacing 12: `Design.Space.l` (line 80)
+- spacing 2: `Design.Space.xxs` (line 85)
+- other 8: `Design.Space.m` (line 101)
+- size 44: `Design.Control.tap` (line 112)
+- size 44: `Design.Control.tap` (line 112)
+- padding 10: `Design.Space.ml` (line 118)
+- padding 20: `Design.Page.side` (line 119)
+
 **VersionRow** (`History/PlaylistHistoryView.swift`)
 
 - constant 8: `Design.List.rowInset` (line 140)
@@ -600,6 +614,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **SessionDetailView** (`History/SessionDetailView.swift`)
 
 - spacing 10: `Design.Space.ml` (line 105)
+
+**SessionFilters** (`History/SessionsHeader.swift`)
+
+- spacing 8: `Design.Space.m` (line 14)
 
 ### Library
 
@@ -915,88 +933,88 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **NowPlayingView** (`NowPlaying/NowPlayingView.swift`)
 
-- constant 125: `Design.NowPlaying.commentsOpenDrop` (line 129)
-- constant 523: `Design.NowPlaying.queueCut` (line 130)
-- constant 18: `Design.NowPlaying.swipeTextGap` (line 307)
-- font 29.9: `Design.NowPlaying.transportSkipFont` (line 344)
-- size 39.7: `Design.NowPlaying.transportSkipWidth` (line 345)
-- size 22.7: `Design.NowPlaying.transportSkipHeight` (line 345)
-- padding 69.67: `Design.NowPlaying.transportPrevGap` (line 354)
-- size 31.7: `Design.NowPlaying.playGlyphWidth` (line 361)
-- size 35.7: `Design.NowPlaying.playGlyphHeight` (line 361)
-- padding 69.66: `Design.NowPlaying.transportPlayGap` (line 384)
-- font 29.9: `Design.NowPlaying.transportSkipFont` (line 387)
-- size 39.7: `Design.NowPlaying.transportSkipWidth` (line 388)
-- size 22.7: `Design.NowPlaying.transportSkipHeight` (line 388)
-- padding 42.64: `Design.NowPlaying.transportTop` (line 401)
-- font 14.2: `Design.NowPlaying.speakerIconFont` (line 443)
-- size 8.3: `Design.NowPlaying.speakerIconWidth` (line 453)
-- size 12.3: `Design.NowPlaying.speakerIconHeight` (line 453)
-- padding 8: `Design.Space.m` (line 465)
-- padding 7.33: `Design.NowPlaying.volumeTrailing` (line 466)
-- font 13.9: `Design.NowPlaying.speakerWaveFont` (line 468)
-- size 18.3: `Design.NowPlaying.speakerWaveWidth` (line 477)
-- size 13.7: `Design.NowPlaying.speakerWaveHeight` (line 477)
-- padding 35: `Design.NowPlaying.volumeGroupLeading` (line 479)
-- padding 34.37: `Design.NowPlaying.volumeGroupTrailing` (line 480)
-- padding 61.37: `Design.NowPlaying.volumeRowTop` (line 486)
-- size 38: `Design.NowPlaying.buttonCircle` (line 520)
-- size 38: `Design.NowPlaying.buttonCircle` (line 520)
-- font 20.6: `Design.NowPlaying.lyricsGlyphFont` (line 551)
-- size 22.3: `Design.NowPlaying.lyricsGlyphWidth` (line 552)
-- size 21: `Design.NowPlaying.lyricsGlyphHeight` (line 552)
-- font 20.3: `Design.NowPlaying.airplayFont` (line 561)
-- size 44: `Design.Control.tap` (line 564)
-- size 44: `Design.Control.tap` (line 564)
-- size 44: `Design.Control.tap` (line 568)
-- size 44: `Design.Control.tap` (line 568)
-- font 21: `Design.NowPlaying.queueGlyphFont` (line 578)
-- size 44: `Design.Control.tap` (line 582)
-- size 44: `Design.Control.tap` (line 582)
-- size 38: `Design.NowPlaying.buttonCircle` (line 586)
-- size 38: `Design.NowPlaying.buttonCircle` (line 586)
-- padding 81.1: `Design.NowPlaying.controlRowAirplayGap` (line 602)
-- padding 70: `Design.NowPlaying.controlRowQueueGap` (line 604)
-- padding 10.6: `Design.NowPlaying.controlRowLeading` (line 608)
-- padding 8: `Design.Space.m` (line 612)
-- padding 21.05: `Design.NowPlaying.controlRowTop` (line 612)
-- padding 56.67: `Design.NowPlaying.controlRowBottom` (line 613)
-- corner 2.5: `Design.NowPlaying.dragBarCorner` (line 628)
-- size 60: `Design.NowPlaying.dragBarWidth` (line 630)
-- size 4: `Design.NowPlaying.dragBarHeight` (line 630)
-- padding 54: `Design.NowPlaying.dragBarTop` (line 632)
-- spacing 16: `Design.Space.xl` (line 648)
-- padding 4: `Design.NowPlaying.nowPlayingViewTrailingPadding` (line 651)
-- font 20.5: `Design.NowPlaying.favoriteIconFont` (line 663)
-- size 32: `Design.Control.small` (line 691)
-- size 32: `Design.Control.small` (line 691)
-- spacing 0.9: `Design.NowPlaying.titleColumnSpacing` (line 730)
-- spacing 6.67: `Design.NowPlaying.titleBadgeSpacing` (line 742)
-- padding 8: `Design.Space.m` (line 751)
-- padding 8: `Design.NowPlaying.nowPlayingViewPadding` (line 762)
-- size 23.555: `Design.NowPlaying.titleRowHeight` (line 765)
-- size 23.555: `Design.NowPlaying.titleRowHeight` (line 771)
-- size 22.377: `Design.NowPlaying.artistRowHeight` (line 784)
-- size 22.377: `Design.NowPlaying.artistRowHeight` (line 790)
-- spacing 0.9: `Design.NowPlaying.titleColumnSpacing` (line 811)
-- spacing 6.67: `Design.NowPlaying.titleBadgeSpacing` (line 814)
-- size 23.555: `Design.NowPlaying.titleRowHeight` (line 824)
-- size 22.377: `Design.NowPlaying.artistRowHeight` (line 827)
+- constant 125: `Design.NowPlaying.commentsOpenDrop` (line 128)
+- constant 523: `Design.NowPlaying.queueCut` (line 129)
+- constant 18: `Design.NowPlaying.swipeTextGap` (line 306)
+- font 29.9: `Design.NowPlaying.transportSkipFont` (line 343)
+- size 39.7: `Design.NowPlaying.transportSkipWidth` (line 344)
+- size 22.7: `Design.NowPlaying.transportSkipHeight` (line 344)
+- padding 69.67: `Design.NowPlaying.transportPrevGap` (line 353)
+- size 31.7: `Design.NowPlaying.playGlyphWidth` (line 360)
+- size 35.7: `Design.NowPlaying.playGlyphHeight` (line 360)
+- padding 69.66: `Design.NowPlaying.transportPlayGap` (line 383)
+- font 29.9: `Design.NowPlaying.transportSkipFont` (line 386)
+- size 39.7: `Design.NowPlaying.transportSkipWidth` (line 387)
+- size 22.7: `Design.NowPlaying.transportSkipHeight` (line 387)
+- padding 42.64: `Design.NowPlaying.transportTop` (line 400)
+- font 14.2: `Design.NowPlaying.speakerIconFont` (line 442)
+- size 8.3: `Design.NowPlaying.speakerIconWidth` (line 452)
+- size 12.3: `Design.NowPlaying.speakerIconHeight` (line 452)
+- padding 8: `Design.Space.m` (line 464)
+- padding 7.33: `Design.NowPlaying.volumeTrailing` (line 465)
+- font 13.9: `Design.NowPlaying.speakerWaveFont` (line 467)
+- size 18.3: `Design.NowPlaying.speakerWaveWidth` (line 476)
+- size 13.7: `Design.NowPlaying.speakerWaveHeight` (line 476)
+- padding 35: `Design.NowPlaying.volumeGroupLeading` (line 478)
+- padding 34.37: `Design.NowPlaying.volumeGroupTrailing` (line 479)
+- padding 61.37: `Design.NowPlaying.volumeRowTop` (line 485)
+- size 38: `Design.NowPlaying.buttonCircle` (line 519)
+- size 38: `Design.NowPlaying.buttonCircle` (line 519)
+- font 20.6: `Design.NowPlaying.lyricsGlyphFont` (line 550)
+- size 22.3: `Design.NowPlaying.lyricsGlyphWidth` (line 551)
+- size 21: `Design.NowPlaying.lyricsGlyphHeight` (line 551)
+- font 20.3: `Design.NowPlaying.airplayFont` (line 560)
+- size 44: `Design.Control.tap` (line 563)
+- size 44: `Design.Control.tap` (line 563)
+- size 44: `Design.Control.tap` (line 567)
+- size 44: `Design.Control.tap` (line 567)
+- font 21: `Design.NowPlaying.queueGlyphFont` (line 577)
+- size 44: `Design.Control.tap` (line 581)
+- size 44: `Design.Control.tap` (line 581)
+- size 38: `Design.NowPlaying.buttonCircle` (line 585)
+- size 38: `Design.NowPlaying.buttonCircle` (line 585)
+- padding 81.1: `Design.NowPlaying.controlRowAirplayGap` (line 601)
+- padding 70: `Design.NowPlaying.controlRowQueueGap` (line 603)
+- padding 10.6: `Design.NowPlaying.controlRowLeading` (line 607)
+- padding 8: `Design.Space.m` (line 611)
+- padding 21.05: `Design.NowPlaying.controlRowTop` (line 611)
+- padding 56.67: `Design.NowPlaying.controlRowBottom` (line 612)
+- corner 2.5: `Design.NowPlaying.dragBarCorner` (line 627)
+- size 60: `Design.NowPlaying.dragBarWidth` (line 629)
+- size 4: `Design.NowPlaying.dragBarHeight` (line 629)
+- padding 54: `Design.NowPlaying.dragBarTop` (line 631)
+- spacing 16: `Design.Space.xl` (line 647)
+- padding 4: `Design.NowPlaying.nowPlayingViewTrailingPadding` (line 650)
+- font 20.5: `Design.NowPlaying.favoriteIconFont` (line 662)
+- size 32: `Design.Control.small` (line 690)
+- size 32: `Design.Control.small` (line 690)
+- spacing 0.9: `Design.NowPlaying.titleColumnSpacing` (line 729)
+- spacing 6.67: `Design.NowPlaying.titleBadgeSpacing` (line 741)
+- padding 8: `Design.Space.m` (line 750)
+- padding 8: `Design.NowPlaying.nowPlayingViewPadding` (line 761)
+- size 23.555: `Design.NowPlaying.titleRowHeight` (line 764)
+- size 23.555: `Design.NowPlaying.titleRowHeight` (line 770)
+- size 22.377: `Design.NowPlaying.artistRowHeight` (line 783)
+- size 22.377: `Design.NowPlaying.artistRowHeight` (line 789)
+- spacing 0.9: `Design.NowPlaying.titleColumnSpacing` (line 810)
+- spacing 6.67: `Design.NowPlaying.titleBadgeSpacing` (line 813)
+- size 23.555: `Design.NowPlaying.titleRowHeight` (line 823)
+- size 22.377: `Design.NowPlaying.artistRowHeight` (line 826)
+- padding 32: `Design.NowPlaying.titleSide` (line 873)
 - padding 32: `Design.NowPlaying.titleSide` (line 874)
-- padding 32: `Design.NowPlaying.titleSide` (line 875)
-- padding 90.33: `Design.NowPlaying.titleTop` (line 876)
-- size 249.33: `Design.NowPlaying.artSlotSide` (line 909)
-- size 249.33: `Design.NowPlaying.artSlotSide` (line 909)
-- size 249.33: `Design.NowPlaying.artSlotSide` (line 997)
-- size 249.33: `Design.NowPlaying.artSlotSide` (line 997)
-- padding 68.33: `Design.NowPlaying.artTop` (line 1126)
-- size 325: `Design.NowPlaying.landscapeArtSide` (line 1200)
-- size 325: `Design.NowPlaying.landscapeArtSide` (line 1200)
-- padding 14.69: `Design.NowPlaying.landscapeBarBottom` (line 1225)
+- padding 90.33: `Design.NowPlaying.titleTop` (line 875)
+- size 249.33: `Design.NowPlaying.artSlotSide` (line 908)
+- size 249.33: `Design.NowPlaying.artSlotSide` (line 908)
+- size 249.33: `Design.NowPlaying.artSlotSide` (line 996)
+- size 249.33: `Design.NowPlaying.artSlotSide` (line 996)
+- padding 68.33: `Design.NowPlaying.artTop` (line 1125)
+- size 325: `Design.NowPlaying.landscapeArtSide` (line 1199)
+- size 325: `Design.NowPlaying.landscapeArtSide` (line 1199)
+- padding 14.69: `Design.NowPlaying.landscapeBarBottom` (line 1224)
+- padding 32.67: `Design.NowPlaying.landscapeColumnPad` (line 1228)
 - padding 32.67: `Design.NowPlaying.landscapeColumnPad` (line 1229)
-- padding 32.67: `Design.NowPlaying.landscapeColumnPad` (line 1230)
-- padding 24: `Design.Space.xxxl` (line 1233)
-- size 844: `Design.NowPlaying.nowPlayingViewMaxHeight` (line 1436)
+- padding 24: `Design.Space.xxxl` (line 1232)
+- size 844: `Design.NowPlaying.nowPlayingViewMaxHeight` (line 1438)
 
 **AccessoryCircle** (`NowPlaying/PlaybackMenuContent.swift`)
 
@@ -2034,21 +2052,22 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **RadioView** (`Stats/RadioView.swift`)
 
-- spacing 4: `Design.Space.xs` (line 313)
-- font 13: `Design.TextSize.footnote` (line 315)
-- font 11: `Design.Stats.periodChevronSize` (line 318)
-- padding 12: `Design.Stats.periodPillPadX` (line 321)
-- size 32: `Design.Stats.periodPillHeight` (line 323)
-- spacing 12: `Design.Space.l` (line 338)
-- spacing 28: `Design.Stats.headerStatGap` (line 340)
-- spacing 10: `Design.Space.ml` (line 345)
-- padding 20: `Design.Page.side` (line 355)
-- font 14: `Design.Stats.chevronSize` (line 366)
-- size 44: `Design.Control.tap` (line 422)
-- size 32: `Design.Stats.dotsCellWidth` (line 422)
-- spacing 22: `Design.Stats.overviewStackGap` (line 433)
-- font 13: `Design.TextSize.footnote` (line 440)
-- padding 40: `Design.Stats.connectHintSide` (line 444)
+- spacing 4: `Design.Space.xs` (line 310)
+- font 13: `Design.TextSize.footnote` (line 312)
+- font 11: `Design.Stats.periodChevronSize` (line 315)
+- padding 12: `Design.Stats.periodPillPadX` (line 318)
+- size 32: `Design.Stats.periodPillHeight` (line 320)
+- spacing 12: `Design.Space.l` (line 335)
+- spacing 28: `Design.Stats.headerStatGap` (line 337)
+- spacing 10: `Design.Space.ml` (line 342)
+- padding 20: `Design.Page.side` (line 352)
+- font 14: `Design.Stats.chevronSize` (line 363)
+- size 44: `Design.Control.tap` (line 419)
+- size 32: `Design.Stats.dotsCellWidth` (line 419)
+- spacing 11: `Design.Stats.historyRowGap` (line 430)
+- font 13: `Design.TextSize.footnote` (line 439)
+- padding 40: `Design.Stats.connectHintSide` (line 443)
+- padding 11: `Design.Stats.historyRowGap` (line 444)
 - padding 8: `Design.Space.m` (line 447)
 - padding 60: `Design.Page.barRoom` (line 448)
 - padding 20: `Design.Page.side` (line 456)
@@ -2084,17 +2103,16 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - font 11: `Design.TextSize.caption2` (line 658)
 - padding 10: `Design.Space.ml` (line 667)
 - padding 20: `Design.Page.side` (line 668)
-- spacing 10: `Design.Space.ml` (line 694)
-- spacing 12: `Design.Space.l` (line 716)
-- spacing 12: `Design.Space.l` (line 720)
-- spacing 2: `Design.Space.xxs` (line 722)
-- font 15: `Design.TextSize.subheadline` (line 724)
-- font 12.6: `Design.Stats.keyRowSubtitle` (line 728)
-- font 11: `Design.TextSize.caption2` (line 736)
-- padding 10: `Design.Space.ml` (line 745)
-- padding 20: `Design.Page.side` (line 746)
-- font 13: `Design.TextSize.footnote` (line 752)
-- padding 20: `Design.Page.side` (line 754)
+- spacing 12: `Design.Space.l` (line 690)
+- spacing 12: `Design.Space.l` (line 694)
+- spacing 2: `Design.Space.xxs` (line 696)
+- font 15: `Design.TextSize.subheadline` (line 698)
+- font 12.6: `Design.Stats.keyRowSubtitle` (line 702)
+- font 11: `Design.TextSize.caption2` (line 710)
+- padding 10: `Design.Space.ml` (line 719)
+- padding 20: `Design.Page.side` (line 720)
+- font 13: `Design.TextSize.footnote` (line 726)
+- padding 20: `Design.Page.side` (line 728)
 
 **StatsGraphView** (`Stats/StatsGraph.swift`)
 

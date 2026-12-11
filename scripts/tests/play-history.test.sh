@@ -50,8 +50,6 @@ grep -qF 'appTab("History", icon:' $app/App/ContentView.swift || { print -r -- "
 grep -qE 'case \.overview: "History"' $radio || { print -r -- "FAIL the History page's title is not History"; fail=1 }
 grep -qF '"Stats"' $radio $app/App/ContentView.swift $app/Views/Onboarding/Tour.swift && { print -r -- "FAIL the History page is still called Stats somewhere"; fail=1 }
 grep -qF 'title: "History"' $app/Views/Onboarding/Tour.swift || { print -r -- "FAIL the tour still names the page Stats"; fail=1 }
-grep -qF 'label: "Sessions", action: openHistory' $radio || { print -r -- "FAIL the top-bar button still opens History inside History"; fail=1 }
-grep -qF '.navigationTitle("Sessions")' $app/Views/History/HistoryView.swift || { print -r -- "FAIL the screen with sessions and library changes is not called Sessions"; fail=1 }
 [[ -f $rules ]] || { print -r -- "FAIL no Foundation-only play history rules at Backend/Library/PlayHistoryList.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $rules | grep -q '^import ' && { print -r -- "FAIL PlayHistoryList.swift imports more than Foundation"; fail=1 }
 out=$tmpdir/play-history-test

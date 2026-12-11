@@ -13,28 +13,6 @@ enum SessionArtists {
         header.startedAt...header.endedAt.addingTimeInterval(lateRecord)
     }
 
-    static func seconds<Play: ListenedPlay>(of artist: String, in headers: [SessionHeader], entries: [Play]) -> [UUID: TimeInterval] {
-        let wanted = artist.lowercased()
-        let sorted = entries.filter { $0.listenedArtist.lowercased() == wanted }.sorted { $0.playedAt < $1.playedAt }
-        var result: [UUID: TimeInterval] = [:]
-        for header in headers {
-            let range = window(header)
-            var low = 0
-            var high = sorted.count
-            while low < high {
-                let mid = (low + high) / 2
-                if sorted[mid].playedAt < range.lowerBound { low = mid + 1 } else { high = mid }
-            }
-            var total: TimeInterval = 0
-            while low < sorted.count, sorted[low].playedAt <= range.upperBound {
-                total += sorted[low].heardSeconds
-                low += 1
-            }
-            if total > 0 { result[header.id] = total }
-        }
-        return result
-    }
-
     static func artists<Play: ListenedPlay>(in header: SessionHeader, entries: [Play]) -> [(name: String, seconds: TimeInterval)] {
         let range = window(header)
         var totals: [String: (name: String, seconds: TimeInterval)] = [:]
