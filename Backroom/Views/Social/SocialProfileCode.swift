@@ -136,7 +136,6 @@ struct SocialProfileCodeSheet: View {
     @State private var person: SocialPerson
     @ObservedObject private var account = CreateService.shared
     @State private var face: UIImage?
-    @State private var height: CGFloat = 640
 
     init(id: String, person: SocialPerson) {
         self.id = id
@@ -160,7 +159,6 @@ struct SocialProfileCodeSheet: View {
                 .padding(.bottom, Design.Space.l)
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             } else {
                 ContentUnavailableView("No link for this profile", icon: "qrcode",
                                        description: Text("Sign in on the Create tab first."))
@@ -168,7 +166,7 @@ struct SocialProfileCodeSheet: View {
         }
         .task(id: id) { await refresh() }
         .tint(nil)
-        .sheetHeights([.height(height)])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
     }
 
@@ -216,12 +214,6 @@ struct SocialLinkBar: View {
 @MainActor
 final class SocialLinkOpener: ObservableObject {
     static let shared = SocialLinkOpener()
-    @Published var opened: OpenedProfile?
-
-    struct OpenedProfile: Identifiable, Equatable {
-        let id: String
-    }
-
     @Published var songMissing = false
 
     func open(_ url: URL) -> Bool {
@@ -231,7 +223,8 @@ final class SocialLinkOpener: ObservableObject {
         }
         guard let id = BackroomLink.profileID(from: url) else { return false }
         NowPlayingClose.now()
-        opened = OpenedProfile(id: id)
+        AppRouter.shared.tab = .library
+        SocialRoute.shared.open(.link(id))
         return true
     }
 
@@ -244,12 +237,11 @@ final class SocialLinkOpener: ObservableObject {
     }
 }
 
-struct SocialLinkSheet: ViewModifier {
+struct SocialLinkAlert: ViewModifier {
     @ObservedObject private var opener = SocialLinkOpener.shared
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $opener.opened) { SocialLinkProfile(id: $0.id) }
             .alert("Couldn't find this song", isPresented: $opener.songMissing) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -266,12 +258,9 @@ struct SocialLinkProfile: View {
     @State private var unreachable = false
 
     var body: some View {
-        NavigationStack {
-            page
-        }
-        .tint(nil)
-        .task(id: account.socialUserID) { await look() }
-        .socialSheet()
+        page
+            .navigationBarTitleDisplayMode(.inline)
+            .task(id: account.socialUserID) { await look() }
     }
 
     @ViewBuilder private var page: some View {

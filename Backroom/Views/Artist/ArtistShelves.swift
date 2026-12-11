@@ -32,7 +32,7 @@ struct ArtistSectionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .tint(nil)
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
     }
 }

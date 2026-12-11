@@ -1,4 +1,5 @@
 import SwiftUI
+import TrackerKit
 
 @MainActor
 final class LibraryPins: ObservableObject {
@@ -155,7 +156,22 @@ struct PlaylistMenu: View {
 }
 
 struct ArtistMenu: View {
+    enum From {
+        case library
+        case search
+        case tracker(Artist)
+
+        var place: ArtistMenuPlace {
+            switch self {
+            case .library: .library
+            case .search: .search
+            case .tracker: .trackers
+            }
+        }
+    }
+
     let name: String
+    var from: From = .library
     var managesPins = false
     private let state = LibraryState.shared
 
@@ -163,8 +179,8 @@ struct ArtistMenu: View {
         let songs = LibraryListsMemo.shared.artistLookup(state).songs(named: name)
         let pin = LibraryPin(kind: .artist, key: name)
         Group {
-            Button { play(songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
-            Button { play(songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
+            Button { play(owned: songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
+            Button { play(owned: songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
             if !songs.isEmpty {
                 Divider()
                 PinMenuItem(pin: pin, spot: .pin)
@@ -174,16 +190,30 @@ struct ArtistMenu: View {
         }
     }
 
-    private func play(_ songs: [MediaItem], shuffled: Bool) {
-        guard songs.isEmpty else {
-            StartPlayback.album(songs, shuffled: shuffled)
-            return
-        }
+    private func play(owned: [MediaItem], shuffled: Bool) {
         let artist = name
+        let from = from
         Task { @MainActor in
+            let songs = await from.place.songs { source in
+                await ArtistMenu.songs(of: artist, from: source, origin: from, owned: owned)
+            }
+            guard !songs.isEmpty else { return }
+            StartPlayback.album(songs, shuffled: shuffled)
+        }
+    }
+
+    private static func songs(of artist: String, from source: ArtistSongSource,
+                              origin: From, owned: [MediaItem]) async -> [MediaItem] {
+        switch source {
+        case .library:
+            return owned
+        case .apple:
             guard let found = await ArtistPageLink.find(artist),
-                  let content = try? await SearchService.shared.artistContent(for: found) else { return }
-            StartPlayback.album(content.songs, shuffled: shuffled)
+                  let content = try? await SearchService.shared.artistContent(for: found) else { return [] }
+            return content.songs
+        case .tracker:
+            guard case .tracker(let sheet) = origin else { return [] }
+            return await TrackerSongs.playable(for: sheet)
         }
     }
 }

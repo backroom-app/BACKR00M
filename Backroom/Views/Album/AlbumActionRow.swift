@@ -202,7 +202,7 @@ private struct ActionGlass<S: Shape>: ViewModifier {
 struct WheelCart {
     let left: AnyView
     let center: AnyView
-    let right: AnyView
+    var right: AnyView?
 }
 
 struct ActionWheel: View {
@@ -228,6 +228,7 @@ struct ActionWheel: View {
     static let maxExtraTurns = 5
     static let settle: Double = 1.4
     static let ticks: Double = 1
+    static let pairShift: CGFloat = (radius * sin(tilt * .pi / 180) + Design.Album.actionCircle / 2 - Design.Album.actionPillWidth / 2) / 2
     static let fastTicks: Double = 5
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
@@ -239,8 +240,11 @@ struct ActionWheel: View {
         ZStack {
             ForEach(0..<shown, id: \.self) { i in
                 let slot = Self.slots[i]
-                content(cart: carts[cartIndex(group: slot.group)], role: slot.role)
-                    .modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180))
+                let cart = carts[cartIndex(group: slot.group)]
+                if let view = content(cart: cart, role: slot.role) {
+                    view.modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180,
+                                            shift: cart.right == nil ? Self.pairShift : 0))
+                }
             }
         }
         .frame(maxWidth: .infinity, minHeight: Design.Album.actionWheelHeight, maxHeight: Design.Album.actionWheelHeight)
@@ -271,7 +275,7 @@ struct ActionWheel: View {
         #endif
     }
 
-    private func content(cart: WheelCart, role: Int) -> AnyView {
+    private func content(cart: WheelCart, role: Int) -> AnyView? {
         switch role {
         case 0: cart.left
         case 1: cart.center
@@ -336,6 +340,7 @@ private struct WheelSlot: ViewModifier, Animatable {
     var spin: Double
     let wide: Bool
     let facing: Double
+    var shift: CGFloat = 0
 
     nonisolated var animatableData: Double {
         get { spin }
@@ -349,9 +354,9 @@ private struct WheelSlot: ViewModifier, Animatable {
         let lit = min(1, max(0, (depth + 0.35) / (front + 0.35)))
         let behind: Double = max(0, front - depth) * ActionWheel.radius
         let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
-        let x: Double = ActionWheel.radius * sin(radians) * scale
-        let y: Double = -max(0, front - depth) * ActionWheel.lift
         let lean: Double = (spin + facing) * .pi / 180
+        let x: Double = (ActionWheel.radius * sin(radians) + shift * cos(lean)) * scale
+        let y: Double = -max(0, front - depth) * ActionWheel.lift
         let width: Double = (wide ? 160 : 48) * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)

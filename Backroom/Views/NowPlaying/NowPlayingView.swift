@@ -127,7 +127,10 @@ struct NowPlayingView: View {
     private static let commentsTitleLift: CGFloat = SongComments.enabled ? 13 : 0
     private static let commentsBubbleRoom: CGFloat = SongComments.enabled ? 10 : 0
     private static let commentsOpenDrop: CGFloat = Design.NowPlaying.commentsOpenDrop
-    private static let queueCut: CGFloat = Design.NowPlaying.queueCut
+    private static let space = "NowPlaying"
+    @State private var paneBottom: CGFloat = .infinity
+    @State private var artRest: CGRect = .zero
+    private var queueArtShift: CGSize { NowPlayingPlacement.queueArtShift(artRest: artRest) }
     private var fullBleedActive: Bool {
         tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
     }
@@ -247,20 +250,6 @@ struct NowPlayingView: View {
         songComments.show(id)
         queueTab = .comments
         showQueue = true
-    }
-
-    @ViewBuilder
-    private var queueOverlayCut: some View {
-        if SongComments.enabled && queueTab != .comments {
-            LinearGradient(stops: [
-                .init(color: .black, location: 0),
-                .init(color: .black, location: (Self.queueCut - 24) / Self.queueCut),
-                .init(color: .clear, location: 1),
-            ], startPoint: .top, endPoint: .bottom)
-            .frame(height: Self.queueCut)
-        } else {
-            Color.black
-        }
     }
 
     /// Whether the current track has lyrics, as far as the warmed cache knows:
@@ -662,7 +651,7 @@ struct NowPlayingView: View {
                                 size: 32,
                                 font: .system(size: Design.NowPlaying.favoriteIconFont, weight: .semibold),
                                 offsetY: -0.75)
-                            .playerGlass(in: Circle())
+                            .playerGlyph(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
@@ -689,7 +678,7 @@ struct NowPlayingView: View {
                         navRows: { artistMenuRows(albumSymbol: "music.note.square") }
                     )
                 .frame(width: Design.Control.small, height: Design.Control.small)
-                .playerGlass(in: Circle())
+                .playerGlyph(in: Circle())
                 // Original D5 presentation: a genuine SwiftUI popover with
                 // the view's own ideal size — single glass by nature.
                 // Item-based so it can never open empty.
@@ -756,9 +745,9 @@ struct NowPlayingView: View {
                                     #endif
                                 }
                                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                                    skipGate.badgeTapRect = $0
+                                    skipGate.tapRects[.badge] = $0
                                 }
-                                .onDisappear { skipGate.badgeTapRect = .null }
+                                .onDisappear { skipGate.tapRects[.badge] = nil }
                                 .padding(-Design.NowPlaying.nowPlayingViewPadding)
                         }
                     }
@@ -800,7 +789,7 @@ struct NowPlayingView: View {
                                 })
                                 // The skip-swipe band covers this line; it lets taps here through.
                                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                                    skipGate.artistTapRect = $0
+                                    skipGate.tapRects[.artist] = $0
                                 }
                         }
                 }
@@ -870,6 +859,9 @@ struct NowPlayingView: View {
                 Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
                 titleActions
                 .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    skipGate.tapRects[.titleActions] = $0
+                }
             }
             .padding(.leading, Design.NowPlaying.titleSide)
             .padding(.trailing, Design.NowPlaying.titleSide)
@@ -1051,11 +1043,7 @@ struct NowPlayingView: View {
                              : (isPlaying ? 342.0 / 249.33 : 1)) * artScaleFactor)
                 // Owner: a basic SwiftUI bounce on pause/unpause.
                 .animation(.bouncy, value: isPlaying)
-                // Queue state: the big art shrinks to 72pt and flies up-left into
-                // the compact header slot (32..104 x, 79..151 y). Layout slot is
-                // reserved so nothing below ever moves. Centers: big (195, 251),
-                // header (68, 115) -> offset (-127, -136).
-                .offset(x: showQueue ? -127 : 0, y: showQueue ? -136 : 0)
+                .offset(x: showQueue ? queueArtShift.width : 0, y: showQueue ? queueArtShift.height : 0)
                 // Vitrine entry: a plain tap on the cover opens the animated
                 // fullscreen art + synced lyrics. Guarded to the Now Playing
                 // state (queue owns taps while open) and to real tracks.
@@ -1109,6 +1097,7 @@ struct NowPlayingView: View {
             dragBar
             artFlight
                 .overlay { nativeArtSource }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { artRest = $0 }
                 .padding(.top, Design.NowPlaying.artTop - Self.commentsArtLift)
 
             titleRow()
@@ -1130,6 +1119,9 @@ struct NowPlayingView: View {
                            showsComments: SongComments.enabled,
                            hidesCommentBubble: showQueue,
                            onOpenComment: openComment)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.space)).minY } action: {
+                paneBottom = NowPlayingPlacement.paneBottom(barRowTop: $0)
+            }
             .padding(.top, commentsOpen ? Self.commentsOpenDrop : 0)
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: commentsOpen)
 
@@ -1267,6 +1259,7 @@ struct NowPlayingView: View {
         // `transitioning` flag lags a few frames, which flashed before).
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
+        .coordinateSpace(.named(Self.space))
         .overlay { nativeArtFollower }
         // Now Playing lives in LNPopup's own hosting controller: give its tips the style too.
         .tipViewStyle(CenteredIconTipStyle())
@@ -1392,13 +1385,6 @@ struct NowPlayingView: View {
         // transport, volume row and bottom row stay in place, so they're untouched.
         // FIX(queue-hit): pin to top and hug content so the overlay never
         // covers the bottom row — the queue button stays tappable to close.
-        // FIX(lyrics-hit): the overlay is a full-width VStack whose cells hug
-        // their CONTENT — but SwiftUI still hit-tests its FRAME, and the
-        // lyrics branch stretches that frame DOWN OVER the bottom row
-        // (play/transport/queue buttons read as lyric taps). Reclaim the
-        // bottom 104pt for the player controls: the overlay stops there and
-        // hits below fall through. The bottom row starts ~740pt on the
-        // traced 390x844 layout — 844-104 clears it completely.
         .overlay(alignment: .top) {
             QueueHeaderOverlay(
                 song: song,
@@ -1419,8 +1405,8 @@ struct NowPlayingView: View {
                 onComments: { showPane(.comments) },
                 onOpenFullHistory: { showFullHistory = true }
             )
-            .frame(maxHeight: Design.NowPlaying.nowPlayingViewMaxHeight - 104, alignment: .top)
-            .mask(alignment: .top) { queueOverlayCut }
+            .frame(maxHeight: paneBottom, alignment: .top)
+            .mask(alignment: .top) { Color.black }
             // Hidden queue state must never intercept: in landscape this
             // frame covers the whole screen and would eat every tap.
             .allowsHitTesting(showQueue)
@@ -1580,6 +1566,7 @@ struct NowPlayingView: View {
             NavigationStack { HistoryView() }
                 .tint(nil)
                 .preferredColorScheme(.dark)
+                .fittedSheetHeights()
         }
         .sheet(item: $cleanTrack) { track in
             CleanSongSheet(track: track)

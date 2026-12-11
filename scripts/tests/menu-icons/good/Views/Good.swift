@@ -34,7 +34,12 @@ struct GoodScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
-                    Button("Delete", menuIcon: "trash", role: .destructive) {}
+                    Label("me@example.com", menuIcon: "envelope.fill")
+                    Section {
+                        Button("Delete", menuIcon: "trash", role: .destructive) {}
+                    } header: {
+                        Text("Danger")
+                    }
                     Button {
                     } label: {
                         Label {

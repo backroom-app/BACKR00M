@@ -51,5 +51,15 @@ expect(ArtistPhotoRules.commonsImage(inInfo: info("http://upload.wikimedia.org/K
 expect(ArtistPhotoRules.credit(author: "David Shankbone", license: "CC BY-SA 2.0"), "David Shankbone, CC BY-SA 2.0, Wikimedia Commons", "the credit names the author, license and Commons")
 expect(ArtistPhotoRules.credit(author: nil, license: "Public domain"), "Public domain, Wikimedia Commons", "a public domain credit has no author")
 
+let filled: (String) -> URL? = { URL(string: $0.replacingOccurrences(of: "SIZE", with: "600x600")) }
+expect(ArtistPhotoRules.photoURL(ArtistPhotoFind(template: "https://a.mzstatic.com/p/SIZE.jpg"), filled: filled)?.absoluteString,
+       "https://a.mzstatic.com/p/600x600.jpg", "Apple's photo is filled to size")
+expect(ArtistPhotoRules.photoURL(ArtistPhotoFind(template: thumb, kind: .commons), filled: filled)?.absoluteString, thumb, "a Commons photo is used as found")
+expect(ArtistPhotoRules.photoURL(ArtistPhotoFind(template: "https://example.com/K.jpg", kind: .commons), filled: filled), nil, "a Commons find from another host is never shown")
+expect(ArtistPhotoRules.photoURL(ArtistPhotoFind(template: "https://tracker.example/ye.jpg", kind: .tracker), filled: filled)?.absoluteString,
+       "https://tracker.example/ye.jpg", "the tracker's photo is used as found")
+expect(ArtistPhotoRules.photoURL(ArtistPhotoFind(template: "http://tracker.example/ye.jpg", kind: .tracker), filled: filled), nil, "a tracker photo comes only over https")
+expect(ArtistPhotoRules.photoURL(ArtistPhotoFind(template: ArtistPhotoRules.noPhoto, kind: .tracker), filled: filled), nil, "no photo shows nothing")
+
 if failures > 0 { exit(1) }
 print("artist-photo-sources rules: ok")

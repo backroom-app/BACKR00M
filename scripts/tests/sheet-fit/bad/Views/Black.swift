@@ -7,7 +7,7 @@ struct BlackScreen: View {
         Text("Era")
             .sheet(isPresented: $shown) {
                 Text("Download")
-                    .sheetHeights([.medium])
+                    .fittedSheetHeights()
                     .background(Color.black)
             }
     }
