@@ -1,0 +1,45 @@
+test: scripts/tests/bottom-stack.test.sh
+time: 2026-12-11T01:37:24Z
+head: 1488a7e64a6eca31dc8ac14cdd8fa7676858ce73
+exit: 1
+failure:
+ok   right after turning sideways, the upright bar position is not used
+ok   a half-turned bar position above the top of the screen is not used
+ok   a bar position logged while the phone was turning (CGRect(origin: Foundation.CGPoint(x: 21.0, y: 270.0), size: Foundation.CGSize(width: 802.0, height: 49.0))) is not remembered
+ok   a bar position logged while the phone was turning (CGRect(origin: Foundation.CGPoint(x: 21.0, y: 681.0), size: Foundation.CGSize(width: 373.0, height: 49.0))) is not remembered
+ok   a bar position left over from before the turn does not pull the row up the screen (got Optional(main.BottomStack.Lane(minX: 21.0, maxX: 369.0, maxY: 753.0)))
+ok   the resting music bar is saved once, not on every frame (got 1)
+ok   right after a relaunch with nothing playing, the row keeps the music bar's edges and gap
+ok   sideways edges are remembered next to the upright ones
+ok   a screen width never seen has no remembered edges
+ok   unreadable saved edges are ignored
+ok   a music bar whose views are all shown counts as shown
+ok   a hidden music bar counts as gone
+ok   a music bar whose holder is hidden is invisible, so it counts as gone
+ok   a music bar whose holder is faded out is invisible, so it counts as gone
+ok   faded holders add up: a bar drawn at 0.5% is invisible
+ok   no view, no music bar
+ok   with the music bar invisible, the favorites circle sits one stack gap above the tab bar, not above the invisible bar (got Optional(main.BottomStack.Lane(minX: 21.0, maxX: 369.0, maxY: 753.0)))
+ok   with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom 753.0)
+ok   the floating row itself moves with the music bar
+ok   a list's bottom space stays put while the music bar shrinks and grows, so the list never moves and flips the bar back (got 195.0, 195.0, 195.0)
+ok   a new page height (phone turned) starts over (got 60.0)
+FAIL LNPopup's music bar is measured by its glass capsule, not by its full-width view
+ok   a music bar view that is its own capsule (the Apple port's accessory) is measured as it is
+ok   a capsule that is not on screen falls back to the bar's view
+FAIL a music bar as wide as the screen is never remembered as the row's edges
+FAIL a full-width bar view keeps the remembered edges and only sets how high the row sits
+FAIL a full-width bar view with nothing remembered does not stretch the row to the screen edges
+FAIL remembered edges as wide as the screen are not used
+FAIL full-width edges saved by an earlier build are dropped, so the row and dots go back to the music bar's edges
+FAIL the star and the bell end at the music bar's right edge (got 390.0 vs 369.0)
+FAIL on Settings the page dots start at the music bar's left edge (got 0.0 vs 21.0)
+FAIL in the Settings sheet Import Audio sits at the bottom, as wide as the list's boxes
+FAIL before the list's boxes are measured it keeps the list's usual side margin
+ok   the bottom-right button is lifted once its copy is on a shown page
+FAIL a copy that leaves after its replacement came (the row rebuilt inside an animation) does not take the star, bell or Import Audio away
+ok   a page pushed over Library hides the lifted button
+FAIL with every copy gone nothing is lifted
+ok   the row measures the music bar on screen: LNPopup's bar is handed over whenever LNPopup is the Now Playing host, Debug builds too
+FAIL MiniBarFrame measures LNPopup's whole bar view, which spans the screen: measure its capsule (ln_amrCapsuleGlassFrameInWindow through BottomStack.barGlass)
+FAIL the floating row swaps its views when the music bar is measured or lost, which rebuilds the star, bell and Import Audio mid-animation: keep one view and change only its padding

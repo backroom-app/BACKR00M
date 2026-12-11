@@ -19,6 +19,8 @@ enum BottomStack {
         var maxX: CGFloat
         var gap: CGFloat
         var screenWidth: CGFloat
+
+        var floats: Bool { maxX - minX < screenWidth - 1 }
     }
 
     struct Memory {
@@ -26,7 +28,7 @@ enum BottomStack {
         private let save: (Data) -> Void
 
         init(saved: Data?, save: @escaping (Data) -> Void) {
-            rests = saved.flatMap { try? JSONDecoder().decode([Rest].self, from: $0) } ?? []
+            rests = (saved.flatMap { try? JSONDecoder().decode([Rest].self, from: $0) } ?? []).filter(\.floats)
             self.save = save
         }
 
@@ -51,6 +53,11 @@ enum BottomStack {
         !layers.isEmpty && !layers.contains(where: \.hidden) && layers.reduce(1) { $0 * $1.alpha } > 0.01
     }
 
+    static func barGlass(view: CGRect, capsule: CGRect?) -> CGRect {
+        guard let capsule, shown(capsule) else { return view }
+        return capsule
+    }
+
     static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {
         guard shown(bar), shown(tabBar) else { return nil }
         let gap = tabBar.minY - bar.maxY
@@ -58,8 +65,7 @@ enum BottomStack {
     }
 
     static func rest(bar: CGRect, tabBar: CGRect, screen: CGRect) -> Rest? {
-        guard let gap = measuredGap(bar: bar, tabBar: tabBar), spans(bar, screen),
-              abs((bar.minX - screen.minX) - (screen.maxX - bar.maxX)) <= 2 else { return nil }
+        guard let gap = measuredGap(bar: bar, tabBar: tabBar), floats(bar, in: screen) else { return nil }
         return Rest(minX: bar.minX, maxX: bar.maxX, gap: gap, screenWidth: screen.width)
     }
 
@@ -76,9 +82,10 @@ enum BottomStack {
     static func lane(bar: CGRect, tabBar: CGRect, screen: CGRect, remembered: Rest?, tabGlass: CGRect = .null) -> Lane? {
         let bar = spans(bar, screen) ? bar : .null
         guard let top = [bar, tabBar].filter(shown).map(\.minY).min() else { return nil }
-        let kept = remembered?.screenWidth == screen.width ? remembered : nil
-        let moving = measuredGap(bar: bar, tabBar: tabBar).map {
-            Rest(minX: bar.minX, maxX: bar.maxX, gap: $0, screenWidth: screen.width)
+        let kept = remembered.flatMap { $0.screenWidth == screen.width && $0.floats ? $0 : nil }
+        let edgeBar = bar.width < screen.width - 1 ? bar : .null
+        let moving = measuredGap(bar: edgeBar, tabBar: tabBar).map {
+            Rest(minX: edgeBar.minX, maxX: edgeBar.maxX, gap: $0, screenWidth: screen.width)
         }
         guard let edges = rest(bar: bar, tabBar: tabBar, screen: screen) ?? kept ?? moving
                 ?? glassRest(tabGlass, screen: screen) else { return nil }
@@ -86,8 +93,7 @@ enum BottomStack {
     }
 
     private static func glassRest(_ glass: CGRect, screen: CGRect) -> Rest? {
-        guard spans(glass, screen), glass.width < screen.width - 1,
-              abs((glass.minX - screen.minX) - (screen.maxX - glass.maxX)) <= 2 else { return nil }
+        guard floats(glass, in: screen) else { return nil }
         return Rest(minX: glass.minX, maxX: glass.maxX, gap: unmeasuredGap, screenWidth: screen.width)
     }
 
@@ -109,11 +115,66 @@ enum BottomStack {
         return Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
     }
 
+    static let sheetGap: CGFloat = Design.Space.ml
+    static let unplaced = Insets(leading: Design.Space.xl, trailing: Design.Space.xl, bottom: Design.Space.xl)
+
+    static func sheetInsets(box: CGRect, page: CGRect) -> Insets {
+        guard shown(box), shown(page), box.minX >= page.minX, box.maxX <= page.maxX else {
+            return Insets(leading: Design.List.side, trailing: Design.List.side, bottom: sheetGap)
+        }
+        return Insets(leading: box.minX - page.minX, trailing: page.maxX - box.maxX, bottom: sheetGap)
+    }
+
+    struct Margins: Equatable {
+        var top: CGFloat
+        var left: CGFloat
+        var bottom: CGFloat
+        var right: CGFloat
+    }
+
+    static func slidingListMargins(kept: Margins, safe: Margins, side: CGFloat) -> Margins {
+        Margins(top: max(.zero, kept.top - safe.top), left: side,
+                bottom: max(.zero, kept.bottom - safe.bottom), right: side)
+    }
+
+    struct LiftCopies {
+        private var order: [UUID] = []
+        private var frames: [UUID: CGRect] = [:]
+        private var shownCopies: Set<UUID> = []
+
+        var current: UUID? { order.last }
+        var frame: CGRect { current.flatMap { frames[$0] } ?? .null }
+        var pageShown: Bool { current.map(shownCopies.contains) ?? false }
+
+        mutating func arrive(_ copy: UUID) {
+            if !order.contains(copy) { order.append(copy) }
+        }
+
+        mutating func leave(_ copy: UUID) {
+            order.removeAll { $0 == copy }
+            frames[copy] = nil
+            shownCopies.remove(copy)
+        }
+
+        mutating func place(_ newFrame: CGRect, for copy: UUID) {
+            frames[copy] = newFrame
+        }
+
+        mutating func setShown(_ shown: Bool, for copy: UUID) {
+            if shown { shownCopies.insert(copy) } else { shownCopies.remove(copy) }
+        }
+    }
+
     private static func shown(_ frame: CGRect) -> Bool {
         !frame.isNull && frame.width > 0 && frame.height > 0
     }
 
     private static func spans(_ frame: CGRect, _ screen: CGRect) -> Bool {
         shown(frame) && frame.minX >= screen.minX && frame.maxX <= screen.maxX
+    }
+
+    private static func floats(_ frame: CGRect, in screen: CGRect) -> Bool {
+        spans(frame, screen) && frame.width < screen.width - 1
+            && abs((frame.minX - screen.minX) - (screen.maxX - frame.maxX)) <= 2
     }
 }

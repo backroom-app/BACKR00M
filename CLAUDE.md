@@ -96,6 +96,10 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Debug builds save every main-thread freeze over a second to Documents/amr-freezes.log (stack, touch log, screen) plus iOS hang reports; Settings › Debug shares them | `scripts/tests/freeze-log.test.sh` (gate) |
 | Social screens: names fade (`TileLabel`), never end in dots; friend states are `FriendSymbol` icons, never words; Social sheets open half height first (`.socialSheet()`); no hard-coded black page backgrounds (existing cases in `scripts/social-look.baseline`) | `scripts/social-look.sh` + `scripts/tests/social-look.test.sh` (gate) |
 | Initial-letter pictures come only from `InitialCircle` (the letter keeps one share of the circle) | `scripts/tests/initial-letter.test.sh` (gate) |
+| Library home section headers come from `LibrarySectionHeader`: the title and › open the list, + when there is nothing to see; the home shows each thing once (`LibraryHomeShelves`) | `scripts/tests/library-pins.test.sh` (gate) |
+| Artist pictures follow photos found anywhere (`ArtistPhotos.finds(of:)`) | `scripts/tests/artist-photo.test.sh` (gate) |
+| The music bar is measured by its glass capsule (`BottomStack.barGlass`); a sheet's floating button sits one sheet gap above the bottom, as wide as the list boxes (`BottomStack.sheetInsets`, `ListBoxProbe`); pager pages holding a grouped list keep their margins while sliding (`holdsListSidesWhileSliding`) | `scripts/tests/bottom-stack.test.sh` (gate) |
+| The active page dot follows the swipe (`PageDotsPlacement.activeDot`) | `scripts/tests/page-dots.test.sh` (gate) |
 | Website pages load styles, script and icons with the current version tag, so saved browser copies never break a new publish (`scripts/website-asset-version.sh website --stamp`) | `scripts/website-asset-version.sh` + `scripts/tests/website-asset-version.test.sh` (gate) |
 | A phone install is refused unless the built app carries its commit and build time (`AMRCommit`, `AMRBuiltAt`) | `scripts/sign-install.sh` + `scripts/tests/install-stamp.test.sh` (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |

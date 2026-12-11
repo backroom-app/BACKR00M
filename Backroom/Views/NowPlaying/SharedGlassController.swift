@@ -1148,3 +1148,9 @@ final class SharedGlassController {
     /// lives in a window-level container, so its frame already is one).
     var debugMaskRect: CGRect? { effectView?.frame }
 }
+
+extension UIView {
+    var musicBarCapsuleInWindow: CGRect? {
+        (self as? LNPopupBar)?.ln_amrCapsuleGlassFrameInWindow()
+    }
+}

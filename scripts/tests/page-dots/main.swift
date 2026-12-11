@@ -119,15 +119,34 @@ check(HomePage.toolbarPage(on: 1, nil, fraction: 0.9) == 1, "with no page to swi
 func topButtons(_ page: HomePage, editing: Bool = false, scrolled: Bool = false, covered: Bool = false) -> [HomePage.TopButton] {
     HomePage.topBarButtons(on: page, editingPins: editing, scrolledAway: scrolled, covered: covered)
 }
-check(topButtons(.library).isEmpty && topButtons(.settings).isEmpty,
-      "Library and Settings have no top-right buttons, so they get no glass at all (never an empty one)")
-check(topButtons(.social) == [.findFriends, .profile], "Social's search and picture share one glass")
-check(topButtons(.library, editing: true) == [.finishEditing], "editing pins puts the checkmark in Library's glass")
+check(topButtons(.library) == [.settings], "Library's top bar has the ••• that opens Settings")
+check(topButtons(.settings).isEmpty, "the Settings page has no top-right buttons, so it gets no glass at all (never an empty one)")
+check(topButtons(.social) == [.findFriends, .profile], "Social has the search button and the picture")
+check(topButtons(.social).map(\.ownGlass) == [true, false],
+      "Social's search sits in its own glass and the picture has none, so their glass is never joined")
+check(topButtons(.library).allSatisfy(\.ownGlass) && topButtons(.library, editing: true).allSatisfy(\.ownGlass),
+      "the ••• and the checkmark each sit in their own glass")
+check(topButtons(.library, editing: true) == [.finishEditing], "editing pins puts the checkmark in place of the •••")
 check(topButtons(.settings, editing: true).isEmpty && topButtons(.social, editing: true) == [.findFriends, .profile],
       "editing pins changes only Library's buttons")
-check(topButtons(.social, scrolled: true).isEmpty, "scrolled down, Social's buttons and their glass go away together")
+check(topButtons(.social, scrolled: true).isEmpty && topButtons(.library, scrolled: true).isEmpty,
+      "scrolled down, the buttons and their glass go away together")
 check(topButtons(.library, editing: true, scrolled: true) == [.finishEditing], "the checkmark stays while pins are edited, even scrolled down")
-check(topButtons(.library, editing: true, covered: true).isEmpty && topButtons(.social, covered: true).isEmpty,
+check(topButtons(.library, editing: true, covered: true).isEmpty && topButtons(.social, covered: true).isEmpty
+        && topButtons(.library, covered: true).isEmpty,
       "under Search no top-right glass shows")
+
+func dot(_ page: Int, _ dragX: CGFloat, count: Int = 3) -> CGFloat {
+    PageDotsPlacement.activeDot(page: page, dragX: dragX, pageWidth: 390, count: count)
+}
+check(dot(0, 0) == 0 && dot(2, 0) == 2, "at rest the bright dot sits on the page shown")
+check(abs(dot(0, -195) - 0.5) < 0.001, "halfway through a swipe the bright dot is halfway to the next dot (got \(dot(0, -195)))")
+check(abs(dot(0, -97.5) - 0.25) < 0.001 && abs(dot(1, 97.5) - 0.75) < 0.001,
+      "the bright dot follows the finger both ways, not jumping when the page changes")
+check(abs(dot(0, -390) - dot(1, 0)) < 0.001, "landing on the next page leaves the bright dot where the slide put it")
+check(dot(0, 40) == 0 && dot(2, -40) == 2, "pulling past the first or last page keeps the bright dot on the end dot")
+check(PageDotsPlacement.dotShade(1, active: 1) == 0, "the dim dot under the bright one is hidden, so the bright dot looks the same as before")
+check(PageDotsPlacement.dotShade(0, active: 0.5) == 1 && PageDotsPlacement.dotShade(1, active: 0.5) == 1,
+      "between two dots both dim dots show in full")
 
 exit(failed ? 1 : 0)
