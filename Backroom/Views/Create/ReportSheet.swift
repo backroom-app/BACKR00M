@@ -37,7 +37,7 @@ struct ReportSheet: View {
         }
         .tint(nil)
         .toast($error)
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
     }
 
     private func send() async {

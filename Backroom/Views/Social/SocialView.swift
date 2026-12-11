@@ -202,8 +202,9 @@ extension View {
                 Text(item.title).font(.title2.weight(.bold)).foregroundStyle(.white)
                 Text("Coming in a later build").font(.subheadline).foregroundStyle(Palette.secondaryText)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .sheetHeights([.medium])
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Design.Space.xxxl)
+            .fittedSheetHeights()
             .preferredColorScheme(.dark)
         }
     }
@@ -280,7 +281,7 @@ struct SocialReplySheet: View {
             SocialComposer(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
                 .padding(Design.Space.ml)
         }
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
     }
 
