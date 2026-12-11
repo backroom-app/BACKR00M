@@ -102,3 +102,27 @@ Stage 3 needs the owner's Mac:
 - Everything else: `scripts/ci-tools.sh` (SwiftLint 0.65.1, Deno, Node, zsh, rsync, Postgres). SwiftLint needs `LINUX_SOURCEKIT_LIB_PATH=<swift>/usr/lib`.
 - `./gate.sh` then runs the portable list in under two minutes and prints the step count.
 - `dpkg` may stop on zsh's config prompt inside `scripts/ci-tools.sh`; `dpkg --force-confold --configure -a` and a second run of the script finish it.
+
+## Who does what (Dec 11, evening)
+
+- Main chat (session_017c3W6qyRrRaqpP6wzEsRrJ): plans, reviews and talks to the owner. It writes to the branch only for notes like this section, and only after the worker's last Gate run has finished.
+- Worker (session_017c3W6rMW9RWSmnJoKsWDe6, started 20:15 UTC Dec 11): the one writer. It does the order of work above. Its permission check refused the pstack plugin, so it keeps the same discipline by hand (a decision row per choice, every unit proven by running it).
+- The main chat looks at the worker about every two hours (a scheduled task in that chat, "Check Backroom worker session").
+- If the main chat is gone, a new chat takes its place from this file and TODO.md's Maintainability section: look at the worker by its id (its state and its last messages), review what it pushed, answer its questions. If the worker has ended too, carry on with the order of work as the one writer.
+
+## Decided so far (Dec 11)
+
+By the owner:
+
+- The long work runs in a separate cloud session.
+- Old branches: clean up. A cloud session cannot delete branches (GitHub answers 403), so the deletions, moving `main` up and making it the default wait for the owner's Mac. Two branches hold features that never reached the app (`claude/focus-album`, `worktree-agent-af49894e39df2c3a9`); they stay until the owner says drop or bring in.
+- Pictures of any screen: a Mac drives the app (the new Mac has 32 GB).
+- Nothing in this work has been confirmed on the phone: no build exists since 14:12 UTC Dec 11.
+
+By the main chat:
+
+- Core stays in place under `Backroom/` (Target shape above); a real imported module is decided later, on the Mac.
+- Tests blocked by CryptoKit run on Linux through Apple's swift-crypto, on Linux only, with one file per package holding the conditional import. It edits code the iOS build compiles, so it is a Stage 2 unit, right after the first green Mac build. `scripts/tests/lantern.test.sh` already pins that library.
+- An independent review of the gate and CI commits found one check that passed on Linux without checking anything (`scripts/mcui-parse.sh`) and seven smaller issues (the test-first check's blind spots, the Mac list running before the IPA is packaged, a Linux run not saying it skipped the Mac steps, no time limit per step, a font-size lint gap). The worker fixes them as unit 0.
+- The test-first stop hook gets a way to close an owner message as not a bug.
+- The main chat's decision trail is `docs/maintainability-map/decisions-main-chat.tsv`; the worker's is `docs/maintainability-map/decisions.tsv`.
