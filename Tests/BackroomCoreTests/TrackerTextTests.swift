@@ -21,19 +21,19 @@ struct TrackerTextTests {
         #expect(TrackerRules.seconds("3:??") == nil, "unknown seconds is no length")
         #expect(TrackerRules.seconds("3:") == nil, "missing seconds is no length")
         #expect(TrackerRules.isLongEnough("0:19") == false, "a snippet is not a recording")
-        #expect(TrackerRules.isLongEnough("0:20") == true, "twenty seconds is a recording")
-        #expect(TrackerRules.isLongEnough(nil) == true, "an unknown length keeps the row")
-        #expect(TrackerRules.isLongEnough("3:??") == true, "unknown seconds keeps the row")
-        #expect(TrackerRules.isDeadMarking("Not Available") == true, "dead marking")
-        #expect(TrackerRules.isDeadMarking("N/A") == true, "dead marking short")
+        #expect(TrackerRules.isLongEnough("0:20"), "twenty seconds is a recording")
+        #expect(TrackerRules.isLongEnough(nil), "an unknown length keeps the row")
+        #expect(TrackerRules.isLongEnough("3:??"), "unknown seconds keeps the row")
+        #expect(TrackerRules.isDeadMarking("Not Available"), "dead marking")
+        #expect(TrackerRules.isDeadMarking("N/A"), "dead marking short")
         #expect(TrackerRules.isDeadMarking("High Quality") == false, "a quality label is not dead")
     }
 
     @Test func quality() {
-        #expect(TrackerRules.isLowQuality("Low Quality") == true, "low label")
-        #expect(TrackerRules.isLowQuality("128kbps") == true, "128 kbps")
-        #expect(TrackerRules.isLowQuality("128KBPS") == true, "128 KBPS upper case")
-        #expect(TrackerRules.isLowQuality("96") == true, "bare 96")
+        #expect(TrackerRules.isLowQuality("Low Quality"), "low label")
+        #expect(TrackerRules.isLowQuality("128kbps"), "128 kbps")
+        #expect(TrackerRules.isLowQuality("128KBPS"), "128 KBPS upper case")
+        #expect(TrackerRules.isLowQuality("96"), "bare 96")
         #expect(TrackerRules.isLowQuality("128/320") == false, "dual listing keeps the row")
         #expect(TrackerRules.isLowQuality("Z1116") == false, "digits inside a longer run")
         #expect(TrackerRules.isLowQuality("320") == false, "320")
@@ -43,7 +43,7 @@ struct TrackerTextTests {
         #expect(TrackerRules.isLowQuality("24-bit 96kHz") == false, "kHz is a sample rate")
         #expect(TrackerRules.isLowQuality("24-bit/96.0kHz") == false, "a decimal kHz is a sample rate")
         #expect(TrackerRules.isLowQuality("320/128") == false, "dual listing either order keeps the row")
-        #expect(TrackerRules.isLowQuality("96 kbps") == true, "96 kbps")
+        #expect(TrackerRules.isLowQuality("96 kbps"), "96 kbps")
     }
 
     @Test func titlesAndFeatures() {

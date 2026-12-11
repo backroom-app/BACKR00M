@@ -1,5 +1,6 @@
 included:
   - Backroom
+  - Tests
 excluded:
   - reverse
   - build
@@ -81,7 +82,7 @@ custom_rules:
     severity: error
   one_tracker_row_filter:
     name: "Tracker row filter paired by hand"
-    excluded: "(Backend|Core)/Tracker/"
+    excluded: "(Backend|Core)/Tracker/|^Tests/|/Tests/"
     regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
     message: "Filter tracker rows with TrackerRules.keeps(_:)."
     severity: error
@@ -361,7 +362,7 @@ custom_rules:
     severity: error
   no_comments_in_cleaned_files:
     name: "Comment in a cleaned file"
-    included: "(Backend|Core)/(Create/|Support/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)"
+    included: "(Backend|Core)/(Create/|Support/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)|Tests/BackroomCoreTests/"
     regex: "//"
     match_kinds: [comment, doccomment]
     message: "No code comments. Name or type the code instead."

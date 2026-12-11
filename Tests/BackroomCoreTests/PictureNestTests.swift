@@ -3,19 +3,18 @@ import Testing
 @testable import BackroomCore
 
 struct PictureNestTests {
-    private func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.01 }
 
     @Test func columnAndBox() {
-        #expect(near(Picture.columnPadding(329), 20.47), "column card padding \(Picture.columnPadding(329))")
-        #expect(near(Picture.boxCorner(height: 33.32), 16.66) && near(Picture.boxCorner(height: 60), 26), "a box takes Apple's 26, or a pill when it is shorter than 52")
+        #expect(near(Picture.columnPadding(329), 20.47, within: 0.01), "column card padding \(Picture.columnPadding(329))")
+        #expect(near(Picture.boxCorner(height: 33.32), 16.66, within: 0.01) && near(Picture.boxCorner(height: 60), 26, within: 0.01), "a box takes Apple's 26, or a pill when it is shorter than 52")
     }
 
     private func card(_ name: String, _ side: CGFloat, padding: CGFloat, picture: CGFloat, container: CGFloat) {
         let nest = Picture.card(side)
-        #expect(near(nest.padding, padding) && near(nest.picture, picture) && near(nest.container, container),
+        #expect(near(nest.padding, padding, within: 0.01) && near(nest.picture, picture, within: 0.01) && near(nest.container, container, within: 0.01),
                 "\(name) card: padding \(nest.padding) picture \(nest.picture) container \(nest.container), wanted \(padding) / \(picture) / \(container)")
-        #expect(near(Picture.corner(side, .card), nest.picture), "\(name) art drawn in the card does not take the card's corner")
-        #expect(near(Picture.card(side * 4).padding, nest.padding * 2), "\(name) padding does not grow at half speed")
+        #expect(near(Picture.corner(side, .card), nest.picture, within: 0.01), "\(name) art drawn in the card does not take the card's corner")
+        #expect(near(Picture.card(side * 4).padding, nest.padding * 2, within: 0.01), "\(name) padding does not grow at half speed")
     }
 
     @Test func cards() {
