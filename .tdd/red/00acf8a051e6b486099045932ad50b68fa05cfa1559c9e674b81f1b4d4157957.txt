@@ -1,0 +1,7 @@
+test: scripts/tests/no-raw-font-size.test.sh
+time: 2026-12-11T21:10:27Z
+head: 3139e39f04ba2babbe723b8706a8b93646b6e040
+exit: 1
+failure:
+no_raw_font_size missed: .font(.system(size: max(Design.T.h2, 12)))
+no_raw_font_size missed: .font(.system(size: min(x, 20), weight: .bold))
