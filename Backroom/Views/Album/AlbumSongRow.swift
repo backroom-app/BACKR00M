@@ -69,7 +69,7 @@ struct SongRow: View {
                 // row draws the tv badge, and unnumbered rows stay blank.
                 Group {
                     if song.coverInRow {
-                        ArtworkView(url: song.artworkURL, size: 40, showsAnyCachedSizeFirst: true)
+                        ArtworkView(url: song.artworkURL, size: 40)
                             .overlay {
                                 if isActive {
                                     ZStack {
