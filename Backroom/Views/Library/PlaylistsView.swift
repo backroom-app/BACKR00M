@@ -47,7 +47,7 @@ struct PlaylistsView: View {
             AddToPlaylist.presentNew()
         } label: {
             VStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: Design.Corner.card)
+                RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
                     .fill(Palette.controlBackground)
                     .frame(width: Design.Library.playlistTileSide, height: Design.Library.playlistTileSide)
                     .overlay(

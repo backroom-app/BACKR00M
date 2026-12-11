@@ -75,7 +75,7 @@ struct SongRow: View {
                             .overlay {
                                 if isActive {
                                     ZStack {
-                                        RoundedRectangle(cornerRadius: Picture.corner(40))
+                                        RoundedRectangle(cornerRadius: Picture.corner(40), style: .continuous)
                                             .fill(.black.opacity(0.45))
                                         EqualizerBars(playing: isPlaying)
                                     }
@@ -275,7 +275,7 @@ struct EqualizerBars: View {
             // The reference keeps the title column fixed and swaps only the glyph.
             HStack(alignment: .center, spacing: Design.Album.equalizerBarGap) {
                 ForEach(0..<LoudnessBars.count, id: \.self) { bar in
-                    RoundedRectangle(cornerRadius: Design.Album.equalizerBarCorner)
+                    RoundedRectangle(cornerRadius: Design.Album.equalizerBarCorner, style: .continuous)
                         .fill(ModSettings.accent)
                         .frame(width: Design.Album.equalizerBarWidth, height: barHeight(bar, levels: levels, moving: moving))
                 }
