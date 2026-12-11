@@ -113,6 +113,7 @@
 		1EE77132864724E1EBBC0946 /* ModuleHostScripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CD96AA0D1EED53736D53FAD /* ModuleHostScripts.swift */; };
 		1F275E16CF6A4C28AB066092 /* AudioEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C12C9760A4EEA4A6871933 /* AudioEnvelope.swift */; };
 		1FBF0C62447AED06870EB764 /* ArtistCatalogRegroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65C5AE3BF807CF63D95367A0 /* ArtistCatalogRegroup.swift */; };
+		1DB1C4D48959A5FD29DC6B12 /* TrackerArtistPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97760F08E95F804A32DDE28F /* TrackerArtistPhotos.swift */; };
 		7D4081F05927836E2433DBA7 /* TrackerSongs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE8D0F496D947F97EDE26208 /* TrackerSongs.swift */; };
 		2005CE98C2DE33DBD095F98F /* SourceState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E1266EE9974CA6430ABE9D /* SourceState.swift */; };
 		20DA64121629F76854197AFB /* HTTPRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0C35064372D9885E69AD9A /* HTTPRange.swift */; };
@@ -360,6 +361,7 @@
 		057189CF4F7B26DAB8577B97 /* BackdropTimingFunction.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDCD080546228465C05526E2 /* BackdropTimingFunction.swift */; };
 		63FE61D514BFB8AE483870B7 /* BackdropTuning.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F2B9318BFD03C7FB1EE630 /* BackdropTuning.swift */; };
 		9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1429E13B6B6AA5F93E8433E6 /* TrackerRules.swift */; };
+		0081753C1CDF6B61D9AEAA68 /* TrackerArtistMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D1817EEB3C9FD07B45E097 /* TrackerArtistMatch.swift */; };
 		978E7F786BDAA12C7D7945CF /* MCUIHostedViewControllerContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B659FF7D85785E7C996AE303 /* MCUIHostedViewControllerContainer.swift */; };
 		98D53637F92FC55BFFFBA5B7 /* StorageBreakdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FAC015132B4B554BD820223 /* StorageBreakdown.swift */; };
 		789ADC36BE4B70940ECC951E /* TagText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 848B6F7A9CF438D2B7B94A4F /* TagText.swift */; };
@@ -645,6 +647,7 @@
 		12F9AEA870075A501D93E86B /* MCUILayoutBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCUILayoutBuilder.swift; sourceTree = "<group>"; };
 		13094001FAC73BA8BF3286D3 /* SGRMenuRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SGRMenuRow.swift; sourceTree = "<group>"; };
 		1429E13B6B6AA5F93E8433E6 /* TrackerRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerRules.swift; sourceTree = "<group>"; };
+		34D1817EEB3C9FD07B45E097 /* TrackerArtistMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerArtistMatch.swift; sourceTree = "<group>"; };
 		1445EB6CAC506561E0615EF5 /* MenuLabUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MenuLabUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		144AD82CA8C864868DE9C966 /* OfflineFallbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineFallbackTests.swift; sourceTree = "<group>"; };
 		1501CE7E6B23EFAC1E15F963 /* LibrarySearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySearchTests.swift; sourceTree = "<group>"; };
@@ -827,6 +830,7 @@
 		658A26DCB5A848EEA790873D /* LibraryListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryListsView.swift; sourceTree = "<group>"; };
 		0EB40C67CA51F410C7E31F55 /* LocalArtistCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalArtistCatalogView.swift; sourceTree = "<group>"; };
 		65C5AE3BF807CF63D95367A0 /* ArtistCatalogRegroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistCatalogRegroup.swift; sourceTree = "<group>"; };
+		97760F08E95F804A32DDE28F /* TrackerArtistPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerArtistPhotos.swift; sourceTree = "<group>"; };
 		BE8D0F496D947F97EDE26208 /* TrackerSongs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerSongs.swift; sourceTree = "<group>"; };
 		67515018BC00A69645979862 /* SocialSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialSample.swift; sourceTree = "<group>"; };
 		6752F28551A95A5A5C8C84F2 /* FramedAudioCut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FramedAudioCut.swift; sourceTree = "<group>"; };
@@ -1202,6 +1206,7 @@
 			isa = PBXGroup;
 			children = (
 				1429E13B6B6AA5F93E8433E6 /* TrackerRules.swift */,
+				34D1817EEB3C9FD07B45E097 /* TrackerArtistMatch.swift */,
 				C05333610ECE5EA722C19B02 /* TrackerRules+Text.swift */,
 			);
 			path = Tracker;
@@ -1879,6 +1884,7 @@
 			isa = PBXGroup;
 			children = (
 				65C5AE3BF807CF63D95367A0 /* ArtistCatalogRegroup.swift */,
+				97760F08E95F804A32DDE28F /* TrackerArtistPhotos.swift */,
 				BE8D0F496D947F97EDE26208 /* TrackerSongs.swift */,
 				757EDBFF00614C3CEDB81669 /* ArtistCatalogView.swift */,
 				2CBE66F96764F8DEAC96FDB7 /* HomeExploreView.swift */,
@@ -2322,6 +2328,7 @@
 				88EF57A06E7D89408DA954F7 /* ArchiveView.swift in Sources */,
 				D73E50E82A2CC4849F9BF2EC /* ArrowPopover.swift in Sources */,
 				1FBF0C62447AED06870EB764 /* ArtistCatalogRegroup.swift in Sources */,
+				1DB1C4D48959A5FD29DC6B12 /* TrackerArtistPhotos.swift in Sources */,
 				7D4081F05927836E2433DBA7 /* TrackerSongs.swift in Sources */,
 				427452168983686B3624541F /* ArtistCatalogView.swift in Sources */,
 				AA409C9943E607D7CE95D346 /* ArtistAlbumIndex.swift in Sources */,
@@ -2654,6 +2661,7 @@
 				DEB94E8A03BEA273AE9234A2 /* TrackOrder.swift in Sources */,
 				43AB64F20FC53BE42D5E6A14 /* TrackerRules+Text.swift in Sources */,
 				9754981CBA5C2CA0A140CFEF /* TrackerRules.swift in Sources */,
+				0081753C1CDF6B61D9AEAA68 /* TrackerArtistMatch.swift in Sources */,
 				0F009C7CBD51A88134193495 /* TrailingFade.swift in Sources */,
 				B7B7B7B7B7B7B7B7B7B7B822 /* AvatarImage.swift in Sources */,
 				F24BA600207AE3C21ADA59C4 /* InitialLetter.swift in Sources */,
