@@ -548,6 +548,7 @@ enum Design {
         static let profileAvatar: CGFloat = 84
         static let rankWidth: CGFloat = 30
         static let reactionCover: CGFloat = 58
+        static let reactionSheetCover: CGFloat = 200
         static let recapCorner: CGFloat = 24
         static let recapInset: CGFloat = 14
         static let repliedArt: CGFloat = 40
