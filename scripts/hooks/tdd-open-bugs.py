@@ -81,7 +81,9 @@ for b in bugs:
         msg = messages[h]
         if not quotes(b["text"], msg):
             continue
-        if re.search(r"^No-test:", msg, re.M):
+        if re.search(r"^Not-a-bug:", msg, re.M):
+            b["closed"] = {"commit": h[:9], "how": "not a bug"}
+        elif re.search(r"^No-test:", msg, re.M):
             b["closed"] = {"commit": h[:9], "how": "no-test"}
         elif red_proved(h):
             b["closed"] = {"commit": h[:9], "how": "red test"}
@@ -105,4 +107,4 @@ key = hashlib.sha1("|".join(b["text"] for b in late).encode()).hexdigest()[:12]
 if not warn_once("tdd-%s-%s" % (session, key)):
     sys.exit(0)
 listed = "; ".join('"%s"' % b["text"][:80] for b in late)
-print(json.dumps({"decision": "block", "reason": "App code changed after these owner bug reports, with no test proven red for them: %s. If it can be tested in code: write the test, run scripts/tdd-red.sh <test> before the fix, then commit with a 'Closes-bug: <a few words of the report>' line. If it can't (looks, animation), add 'No-test: <a few words of the report>, <why>' to the fix commit. This reminder shows once." % listed}))
+print(json.dumps({"decision": "block", "reason": "App code changed after these owner bug reports, with no test proven red for them: %s. If it can be tested in code: write the test, run scripts/tdd-red.sh <test> before the fix, then commit with a 'Closes-bug: <a few words of the report>' line. If it can't (looks, animation), add 'No-test: <a few words of the report>, <why>' to the fix commit. If the message was not a bug report, close it with 'Not-a-bug: <a few words of the report>, <why>' on any commit. This reminder shows once." % listed}))
