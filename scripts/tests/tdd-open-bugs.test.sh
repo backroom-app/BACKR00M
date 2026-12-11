@@ -74,6 +74,9 @@ out=$(hook)
 owner 2026-01-01T00:14:00Z "I will come back in a month and tell you how many times I said we fixed this, I can't think up on the fly" >> $t/tr.jsonl
 out=$(hook)
 [[ $(bugs) == 1 ]] || { print -r -- "FAIL: the owner's measure was not logged as a report ('$(bugs)' open)"; fail=1 }
+commit $((day+850)) "Hand-off draft: tell you how many times I said" "Not-a-bug: unrelated words only"
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: a report quoted only outside the trailer line was closed ('$(bugs)' open)"; fail=1 }
 commit $((day+900)) "Hand-off" "Not-a-bug: tell you how many times I said, the owner's measure for the work"
 out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: Not-a-bug did not close the report ('$(bugs)' open)"; fail=1 }
