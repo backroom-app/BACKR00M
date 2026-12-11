@@ -173,9 +173,6 @@ struct AlbumDetailView: View {
     /// before a data source exists; the shell swaps to real content the
     /// moment an array arrives.
     var popularSongs: [Song]? = nil
-    var musicVideos: [RelatedAlbum]? = nil
-    var featuredOn: [RelatedAlbum]? = nil
-    var youMightAlsoLike: [RelatedAlbum]? = nil
 
     init(album: Album,
          opensArtistPage: Bool = true,
@@ -210,10 +207,7 @@ struct AlbumDetailView: View {
         moreByAlbums: [RelatedAlbum] = [],
         otherVersions: [RelatedAlbum] = [],
         relatedDestination: ((RelatedAlbum) -> AnyView)? = nil,
-        popularSongs: [Song]? = nil,
-        musicVideos: [RelatedAlbum]? = nil,
-        featuredOn: [RelatedAlbum]? = nil,
-        youMightAlsoLike: [RelatedAlbum]? = nil) {
+        popularSongs: [Song]? = nil) {
         self.album = album
         self.opensArtistPage = opensArtistPage
         self.artistTarget = artistTarget
@@ -249,9 +243,6 @@ struct AlbumDetailView: View {
         self.otherVersions = otherVersions
         self.relatedDestination = relatedDestination
         self.popularSongs = popularSongs
-        self.musicVideos = musicVideos
-        self.featuredOn = featuredOn
-        self.youMightAlsoLike = youMightAlsoLike
         _songs = State(initialValue: Song.rows(album.songs))
     }
 
@@ -558,23 +549,6 @@ struct AlbumDetailView: View {
             if landed, let title = moreByTitle, relatedDestination != nil, !moreByAlbums.isEmpty {
                 Section {
                     relatedRail(title: title, albums: moreByAlbums)
-                }
-                .albumListRow()
-            }
-
-            // Catalog rails (traces 0177-79): real cards when the owner
-            // has data, skeleton shells until then. Album mode only.
-            if !isPlaylist {
-                Section {
-                    catalogRail(title: "Music Videos", albums: musicVideos)
-                }
-                .albumListRow()
-                Section {
-                    catalogRail(title: "Featured On", albums: featuredOn)
-                }
-                .albumListRow()
-                Section {
-                    catalogRail(title: "You Might Also Like", albums: youMightAlsoLike)
                 }
                 .albumListRow()
             }
@@ -1866,43 +1840,6 @@ struct AlbumDetailView: View {
             Rectangle()
                 .fill(AlbumRowRule.color)
                 .frame(height: Design.Line.hairline)
-        }
-    }
-
-    /// Catalog rail shell: section title + gray placeholder cards.
-    /// Renders whenever the owner has no data yet; the matching real
-    /// rail replaces it the moment an array arrives with a destination.
-    @ViewBuilder
-    private func catalogRail(title: String, albums: [RelatedAlbum]?) -> some View {
-        if let albums, !albums.isEmpty, relatedDestination != nil {
-            relatedRail(title: title, albums: albums)
-        } else {
-            VStack(alignment: .leading, spacing: Design.Space.ml) {
-                Text(title)
-                    .font(.system(size: Design.TextSize.title3, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, Design.Page.side)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: Design.Space.l) {
-                        ForEach(0..<4, id: \.self) { _ in
-                            VStack(alignment: .leading, spacing: Design.Space.xs) {
-                                RoundedRectangle(cornerRadius: Design.Corner.medium)
-                                    .fill(Color(hex: 0x3A3A3C))
-                                    .frame(width: Design.Album.relatedRailArtSide, height: Design.Album.relatedRailArtSide)
-                                RoundedRectangle(cornerRadius: Design.Album.relatedRailPlaceholderCorner)
-                                    .fill(Color(hex: 0x3A3A3C))
-                                    .frame(width: Design.Album.relatedRailPlaceholderLong, height: Design.Album.relatedRailPlaceholderLineHeight)
-                                RoundedRectangle(cornerRadius: Design.Album.relatedRailPlaceholderCorner)
-                                    .fill(Color(hex: 0x3A3A3C))
-                                    .frame(width: Design.Album.relatedRailPlaceholderShort, height: Design.Album.relatedRailPlaceholderLineHeight)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, Design.Page.side)
-                }
-                .padding(.bottom, Design.Space.m)
-            }
-            .padding(.top, Design.Album.relatedRailTop)
         }
     }
 

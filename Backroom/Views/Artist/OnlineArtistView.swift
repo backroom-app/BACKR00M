@@ -24,6 +24,8 @@ struct OnlineArtistView: View {
     @State private var bannerURL: URL?
     @State private var page: AppleArtistPage?
     @State private var showFullBio = false
+    @State private var similarExpanded = false
+    @State private var pendingDelete: LocalAlbum?
     @State private var isLoading = true
     @State private var failure: String?
     @State private var openAlbum: OnlineAlbum?
@@ -172,7 +174,7 @@ struct OnlineArtistView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
-                    if hasLibrary {
+                    if hasLibrary || !appleReleases.groups.isEmpty {
                         Button { showsAll = true } label: { Label("See All", menuIcon: "square.stack") }
                     }
                     Button { editingSections = true } label: { Label("Edit Sections", menuIcon: "arrow.up.arrow.down") }
@@ -180,8 +182,9 @@ struct OnlineArtistView: View {
                 .plainMenuTint()
             }
         }
-        .navigationDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name) }
+        .navigationDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name, apple: appleReleases) }
         .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
+        .albumDeleteAlerts($pendingDelete)
         .task(id: "\(state.contentVersion)|\(artist.name)") {
             let name = artist.name
             library = await LocalArtistSectionsCache.load(artist: name, state: state)
@@ -313,7 +316,7 @@ struct OnlineArtistView: View {
     @ViewBuilder
     private func shelfTitle(_ text: String, seeAll: ArtistPage?) -> some View {
         if let seeAll {
-            sectionHeaderLink(text) { LocalArtistCatalogView(artistName: artist.name, start: seeAll) }
+            sectionHeaderLink(text) { LocalArtistCatalogView(artistName: artist.name, start: seeAll, apple: appleReleases) }
         } else {
             sectionHeader(text)
         }
@@ -327,18 +330,32 @@ struct OnlineArtistView: View {
         NavigationLink {
             destination()
         } label: {
-            HStack(spacing: Design.Space.m) {
-                Text(text)
-                    .font(.system(size: Design.TextSize.title2, weight: .bold))
-                    .foregroundStyle(.white)
-                Image(icon: "chevron.right")
-                    .font(.system(size: Design.Artist.seeAllChevronSize, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
+            sectionHeaderLabel(text, turned: false)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Design.Page.side)
         .padding(.top, Design.Page.sectionTop)
+    }
+
+    private func sectionHeaderButton(_ text: String, turned: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            sectionHeaderLabel(text, turned: turned)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Page.sectionTop)
+    }
+
+    private func sectionHeaderLabel(_ text: String, turned: Bool) -> some View {
+        HStack(spacing: Design.Space.m) {
+            Text(text)
+                .font(.system(size: Design.TextSize.title2, weight: .bold))
+                .foregroundStyle(.white)
+            Image(icon: "chevron.right")
+                .font(.system(size: Design.Artist.seeAllChevronSize, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .rotationEffect(.degrees(turned ? 90 : 0))
+        }
     }
 
     // MARK: Latest Release
@@ -372,6 +389,7 @@ struct OnlineArtistView: View {
             // correctly; the album cards now do the same.
             if let a = album(for: card) {
                 NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { row }.buttonStyle(.plain)
+                    .albumHoldMenu(a)
             } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
                 Link(destination: url) { row }.buttonStyle(.plain)
             }
@@ -500,6 +518,7 @@ struct OnlineArtistView: View {
                                 railCard(album)
                             }
                             .buttonStyle(.plain)
+                            .albumHoldMenu(album)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
@@ -560,6 +579,14 @@ struct OnlineArtistView: View {
         }
     }
 
+    private var appleReleases: ArtistAppleReleases {
+        let pageAlbums = albumCards.compactMap { album(for: $0) }
+        let pageSingles = singleCards.compactMap { album(for: $0) }
+        return ArtistAppleReleases(albums: pageAlbums.isEmpty ? OnlineAlbum.releases(fullLengths) : pageAlbums,
+                                   singles: pageSingles.isEmpty ? OnlineAlbum.releases(singlesEPs) : pageSingles,
+                                   featured: pageCards("Appears On").compactMap { album(for: $0) })
+    }
+
     private var hasLibrary: Bool {
         !(library?.sections.isEmpty ?? true)
     }
@@ -573,7 +600,7 @@ struct OnlineArtistView: View {
     }
 
     private func seeAllPage(_ shelf: ArtistShelf) -> ArtistPage? {
-        let present = Set(libraryAlbums(Set(ArtistAlbumGroup.allCases)).map(\.group))
+        let present = Set(libraryAlbums(Set(ArtistAlbumGroup.allCases)).map(\.group)).union(appleReleases.groups)
         switch ArtistSectionOrder.libraryPage(for: shelf) {
         case .albums: return present.contains(.albums) ? .group(.albums) : nil
         case .singles: return present.contains(.singles) ? .group(.singles) : nil
@@ -623,6 +650,7 @@ struct OnlineArtistView: View {
         if let id = section.albumID, let album = state.album(id) {
             NavigationLink { ShelfPager.opening(.library(album), in: shelf) } label: { card }
                 .buttonStyle(.plain)
+                .albumHoldMenu(album, deleting: $pendingDelete)
         } else {
             card
         }
@@ -675,6 +703,7 @@ struct OnlineArtistView: View {
         .contentShape(Rectangle())
         if let item = shelfItem(card) {
             NavigationLink { ShelfPager.opening(item, in: shelf) } label: { artView }.buttonStyle(.plain)
+                .albumHoldMenu(item, deleting: $pendingDelete)
         } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { artView }.buttonStyle(.plain)
         } else {
@@ -725,9 +754,7 @@ struct OnlineArtistView: View {
             if !pageCards("Music Videos").isEmpty {
                 sectionHeaderLink("Music Videos") {
                     AppleCardsSeeAllView(title: "Music Videos",
-                                         artistName: artist.name,
-                                         cards: pageCards("Music Videos"),
-                                         style: .video)
+                                         cards: pageCards("Music Videos"))
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
@@ -743,15 +770,13 @@ struct OnlineArtistView: View {
             } else if !videos.isEmpty {
                 sectionHeaderLink("Music Videos") {
                     AppleCardsSeeAllView(title: "Music Videos",
-                                         artistName: artist.name,
                                          cards: videos.map {
                                              ApplePageCard(title: $0.title,
                                                            subtitle: $0.year.map(String.init),
                                                            artworkURL: $0.artworkURL,
                                                            url: $0.url,
                                                            storeID: $0.videoID)
-                                         },
-                                         style: .video)
+                                         })
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
@@ -829,52 +854,62 @@ struct OnlineArtistView: View {
 
     private var similarCards: [ApplePageCard] { pageCards("Similar Artists") }
 
-    /// Circle-artist rail from the page's Similar Artists shelf. Taps push a
-    /// fresh artist screen through the same view — no dead ends. Lives
-    /// inside the footer after the fact rows, per the trace.
     private var similarSection: some View {
         Group {
             if !similarCards.isEmpty {
-                sectionHeaderLink("Similar Artists") {
-                    AppleCardsSeeAllView(title: "Similar Artists",
-                                         artistName: artist.name,
-                                         cards: similarCards,
-                                         style: .circle)
+                sectionHeaderButton("Similar Artists", turned: similarExpanded) {
+                    withAnimation(.snappy) { similarExpanded.toggle() }
                 }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: Design.Space.l) {
+                if similarExpanded {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Design.Space.l, alignment: .top),
+                                             count: 3),
+                              alignment: .leading, spacing: Design.Space.xxl) {
                         ForEach(similarCards, id: \.self) { card in
-                            NavigationLink {
-                                if let id = card.storeID {
-                                    OnlineArtistView(artist: OnlineArtist(
-                                        provider: .itunes,
-                                        artistID: id,
-                                        name: card.title,
-                                        artworkURL: card.artworkURL,
-                                        subtitle: "Artist"))
-                                }
-                            } label: {
-                                VStack(alignment: .center, spacing: Design.Space.m) {
-                                    ArtistPhotoView(name: card.title, size: 99, known: card.artworkURL)
-                                    Text(card.title)
-                                        .font(.system(size: Design.TextSize.subheadline))
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                        .frame(width: Design.Artist.circleCardWidth)
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(card.storeID == nil)
+                            similarCell(card)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
-                    .padding(.vertical, Design.Space.xs)
-                    .scrollTargetLayout()
+                    .padding(.vertical, Design.Space.l)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: Design.Space.l) {
+                            ForEach(similarCards, id: \.self) { card in
+                                similarCell(card)
+                            }
+                        }
+                        .padding(.horizontal, Design.Page.side)
+                        .padding(.vertical, Design.Space.xs)
+                        .scrollTargetLayout()
+                    }
+                    .scrollTargetBehavior(.viewAligned)
                 }
-                .scrollTargetBehavior(.viewAligned)
             }
         }
+    }
+
+    private func similarCell(_ card: ApplePageCard) -> some View {
+        NavigationLink {
+            if let id = card.storeID {
+                OnlineArtistView(artist: OnlineArtist(
+                    provider: .itunes,
+                    artistID: id,
+                    name: card.title,
+                    artworkURL: card.artworkURL,
+                    subtitle: "Artist"))
+            }
+        } label: {
+            VStack(alignment: .center, spacing: Design.Space.m) {
+                ArtistPhotoView(name: card.title, size: Design.Artist.circleCardWidth, known: card.artworkURL)
+                Text(card.title)
+                    .font(.subheadline)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .frame(width: Design.Artist.circleCardWidth)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(card.storeID == nil)
     }
 
     /// Footer per the trace: About title + 3-line bio + MORE expander, then
@@ -892,12 +927,9 @@ struct OnlineArtistView: View {
                                 .font(.system(size: Design.TextSize.title3, weight: .bold))
                                 .foregroundStyle(.white)
                             Spacer()
-                            Button { showFullBio.toggle() } label: {
-                                Text(showFullBio ? "LESS" : "MORE")
-                                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
-                                    .foregroundStyle(ModSettings.themePink)
-                            }
-                            .buttonStyle(.plain)
+                            Text(showFullBio ? "LESS" : "MORE")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(ModSettings.themePink)
                         }
                         .padding(.horizontal, Design.Page.side)
                         .padding(.top, Design.Page.sectionTop)
@@ -921,6 +953,9 @@ struct OnlineArtistView: View {
                         factRow(label: "Genre", value: genre)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { withAnimation(.snappy) { showFullBio.toggle() } }
             }
         }
     }

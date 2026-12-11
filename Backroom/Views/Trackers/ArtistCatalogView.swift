@@ -103,6 +103,7 @@ struct ArtistCatalogView: View {
             } else if response != nil {
                 ScrollViewReader { proxy in
                     catalog()
+                        .refreshable { refreshLinks() }
                         .onChange(of: model.output.ready, initial: true) { scrollToEra(proxy) }
                         .overlay(alignment: .top) {
                             // Slim progress HUD while eras resolve in the
@@ -131,32 +132,8 @@ struct ArtistCatalogView: View {
                     prompt: "Search \(artist.name)")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                // Era staging + manual link re-check. Entries stage only
-                // playable (resolved) rows to the Library for instant
-                // listening; the Library download button pins them
-                // permanently afterwards. Refresh forgets this artist's
-                // cached links and runs the pass over every row again.
-                TopBarMenu(systemName: "ellipsis", label: "More") {
-                    Button {
-                        refreshLinks()
-                    } label: {
-                        Label("Refresh", menuIcon: "arrow.clockwise")
-                    }
-                    .disabled(response == nil || !checkingComplete)
-                    Divider()
-                    ForEach(groups) { group in
-                        Button("Download era: \(group.name) (\(group.rows.count))", menuIcon: "arrow.down.circle") {
-                            stageRowsToLibrary(group.rows)
-                        }
-                    }
-                    if groups.count > 1 {
-                        Button("Download all eras (\(groups.reduce(0) { $0 + $1.rows.count }))", menuIcon: "arrow.down.circle") {
-                            stageRowsToLibrary(groups.flatMap(\.rows))
-                        }
-                    }
-                }
-                .disabled(response == nil)
-                .plainMenuTint()
+                TopBarButton(systemName: "arrow.down", label: "Download") { downloadArtist(groups) }
+                    .disabled(groups.isEmpty)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if selectMode, !selectedIDs.isEmpty {
@@ -325,7 +302,7 @@ struct ArtistCatalogView: View {
         checkingComplete = true
     }
 
-    /// Manual re-check from the ellipsis menu: forgets everything for this
+    /// Manual re-check by pulling the list down: forgets everything for this
     /// artist (memory + disk) and runs the full pass again. New links for
     /// previously dead songs come back this way.
     private func refreshLinks() {
@@ -553,6 +530,14 @@ struct ArtistCatalogView: View {
         stageRowsToLibrary(rows)
     }
 
+    private func downloadArtist(_ groups: [CatalogRegroup.PlayableEraGroup]) {
+        let items = groups.flatMap(\.rows).compactMap { row -> MediaItem? in
+            resolvedURLs[row.track.stableID].map { makeItem(row, url: $0) }
+        }
+        let label = artist.name
+        Task { await OfflineDownloadManager.shared.downloadBatch(items, label: label) }
+    }
+
     /// Stage rows in the Library (no files yet): builds the same MediaItems
     /// playback uses — full tracker metadata, embedded stream URLs — and
     /// persists them, so the set is instantly playable in the Library.
@@ -662,22 +647,8 @@ struct ArtistCatalogView: View {
         StartPlayback.song(item, in: queueItems)
     }
 
-    /// The tracker row as a player item. Artwork = the row's era cover
-    /// (REQ 8), threaded through CatalogRow at row construction.
     private func makeItem(_ row: CatalogRow, url: URL) -> MediaItem {
-        MediaItem(
-            id: "tracker.\(artist.sheetId).\(row.track.stableID)",
-            title: TrackerRules.cleanTrackTitle(row.track.name.title),
-            artistName: TrackerRules.trackArtistName(row.track, trackerArtist: artist.name),
-            albumTitle: row.eraName,
-            albumArtistName: artist.name,
-            duration: TrackerRules.seconds(row.track.trackLength),
-            artworkURL: row.coverURL,
-            source: .catalogTrack(provider: "tracker",
-                                  trackID: row.track.stableID,
-                                  streamURL: url),
-            trackNumber: row.indexInEra + 1,
-            year: TrackerRules.trackYear(row.track)).withCappedTags()
+        TrackerSongs.item(row, artist: artist, url: url)
     }
 }
 

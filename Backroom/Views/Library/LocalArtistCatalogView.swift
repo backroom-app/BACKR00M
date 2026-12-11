@@ -31,26 +31,24 @@ struct ArtistCustomGroup: Codable, Identifiable, Equatable {
     var albumIDs: [String]
 }
 
-enum ArtistPagePlaceholders {
-    #if DEBUG
-    static let count = 2
-    #else
-    static let count = 0
-    #endif
+struct ArtistAppleReleases: Equatable {
+    var albums: [OnlineAlbum] = []
+    var singles: [OnlineAlbum] = []
+    var featured: [OnlineAlbum] = []
 
-    static func sections(page: Int, artist: String, cover: URL?) -> [LocalArtistSection] {
-        (0..<2).map { album in
-            let name = "Placeholder Album \(page * 2 + album + 1)"
-            let tracks = (0..<(album == 0 ? 8 : 4)).map { song in
-                MediaItem(id: "placeholder.\(page).\(album).\(song)", title: "Placeholder Song \(song + 1)",
-                          artistName: artist, albumTitle: name, albumArtistName: artist,
-                          duration: TimeInterval(150 + song * 17), artworkURL: cover,
-                          source: .moduleTrack(moduleID: "placeholder", trackID: "\(page).\(album).\(song)"))
-            }
-            return LocalArtistSection(id: "placeholder.\(page).\(album)", name: name,
-                                      subtitle: "\(2020 + album) · \(tracks.count) songs", coverURL: cover,
-                                      tracks: tracks, group: .albums, albumID: nil)
-        }
+    var groups: Set<ArtistAlbumGroup> {
+        var found: Set<ArtistAlbumGroup> = []
+        if !albums.isEmpty { found.insert(.albums) }
+        if !singles.isEmpty { found.insert(.singles) }
+        if !featured.isEmpty { found.insert(.featured) }
+        return found
+    }
+
+    func releases(in group: ArtistAlbumGroup?) -> [(album: OnlineAlbum, group: ArtistAlbumGroup)] {
+        let all: [(album: OnlineAlbum, group: ArtistAlbumGroup)] = albums.map { (album: $0, group: ArtistAlbumGroup.albums) }
+            + singles.map { (album: $0, group: ArtistAlbumGroup.singles) }
+            + featured.map { (album: $0, group: ArtistAlbumGroup.featured) }
+        return all.filter { group == nil || $0.group == group }
     }
 }
 
@@ -58,7 +56,6 @@ enum ArtistPage: Hashable {
     case all
     case group(ArtistAlbumGroup)
     case custom(String)
-    case placeholder(Int)
 
     var customID: String? {
         if case .custom(let id) = self { return id }
@@ -168,6 +165,8 @@ private struct NewArtistGroupSheet: View {
 struct ArtistTabBar: View {
     let titles: [String]
     let index: Int
+    var deletable: Set<Int> = []
+    var onDelete: (Int) -> Void = { _ in }
     let onSelect: (Int) -> Void
     @Namespace private var chips
 
@@ -192,6 +191,13 @@ struct ArtistTabBar: View {
                                 .glassEffect(.regular.interactive(), in: .capsule)
                                 .contentShape(Capsule())
                                 .onTapGesture { onSelect(i) }
+                                .contextMenu {
+                                    if deletable.contains(i) {
+                                        Button(role: .destructive) { onDelete(i) } label: {
+                                            Label("Delete Group", icon: "trash")
+                                        }
+                                    }
+                                }
                                 .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
                                 .id(i)
                         }
@@ -257,13 +263,17 @@ struct LocalArtistCatalogView: View {
     @State private var showNewGroup = false
     @State private var editingSections = false
     @State private var swipe = PageSwipeState()
+    @State private var appleTracks: [String: [MediaItem]] = [:]
+    @State private var pendingDelete: LocalAlbum?
+    private let apple: ArtistAppleReleases
 
     @State private var model: (artist: String, sections: LocalArtistSections)?
 
     private typealias EraSection = LocalArtistSection
 
-    init(artistName: String, start: ArtistPage = .all) {
+    init(artistName: String, start: ArtistPage = .all, apple: ArtistAppleReleases = ArtistAppleReleases()) {
         self.artistName = artistName
+        self.apple = apple
         _selected = State(initialValue: start)
     }
 
@@ -275,7 +285,7 @@ struct LocalArtistCatalogView: View {
     }
 
     private var pages: [ArtistPage] {
-        let present = Set(all.sections.map(\.group))
+        let present = Set(all.sections.map(\.group)).union(apple.groups)
         let ordered = ArtistSectionOrder.libraryPages(shelves.order).flatMap { page -> [ArtistPage] in
             switch page {
             case .albums: present.contains(.albums) ? [.group(.albums)] : []
@@ -285,33 +295,48 @@ struct LocalArtistCatalogView: View {
             case .groups: customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
             }
         }
-        return [ArtistPage.all] + ordered + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
+        return [ArtistPage.all] + ordered
     }
 
     private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
         switch page {
         case .all:
-            return newestFirst(all)
+            return releases(library: all, apple: appleSections(nil))
         case .group(let group):
-            return newestFirst(all.filter { $0.group == group })
+            return releases(library: all.filter { $0.group == group }, apple: appleSections(group))
         case .custom(let id):
             let ids = Set(customStore.groups(for: artistName).first { $0.id == id }?.albumIDs ?? [])
-            return newestFirst(all.filter { $0.albumID.map(ids.contains) ?? false })
-        case .placeholder(let n):
-            return ArtistPagePlaceholders.sections(page: n, artist: artistName, cover: all.first?.coverURL)
+            return releases(library: all.filter { $0.albumID.map(ids.contains) ?? false }, apple: [])
         }
     }
 
     private func year(of section: EraSection) -> Int? {
-        section.tracks.compactMap(\.year).first
+        section.online?.year ?? section.tracks.compactMap(\.year).first
     }
 
-    private func newestFirst(_ list: [EraSection]) -> [EraSection] {
-        list.enumerated().sorted { a, b in
-            let ya = year(of: a.element) ?? Int.min
-            let yb = year(of: b.element) ?? Int.min
-            return ya != yb ? ya > yb : a.offset < b.offset
-        }.map(\.element)
+    private func releases(library: [EraSection], apple: [EraSection]) -> [EraSection] {
+        let entry = { (section: EraSection) in ArtistReleaseList.Entry(title: section.name, year: year(of: section), item: section) }
+        return ArtistReleaseList.merged(library: library.map(entry), apple: apple.map(entry))
+    }
+
+    private func appleSections(_ group: ArtistAlbumGroup?) -> [EraSection] {
+        let needle = filter.trimmingCharacters(in: .whitespacesAndNewlines)
+        return apple.releases(in: group).compactMap { release -> EraSection? in
+            let album = release.album
+            guard needle.isEmpty || album.title.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil else { return nil }
+            let tracks = appleTracks[album.id] ?? []
+            let count = tracks.isEmpty ? album.trackCount : tracks.count
+            let sub = [album.year.map(String.init), count.map { "\($0) \($0 == 1 ? "song" : "songs")" }]
+                .compactMap { $0 }.joined(separator: " · ")
+            return EraSection(id: "apple.\(album.id)", name: album.title, subtitle: sub, coverURL: album.artworkURL,
+                              tracks: tracks, group: release.group, albumID: nil, online: album)
+        }
+    }
+
+    private func loadTracks(of section: EraSection) async {
+        guard let album = section.online, appleTracks[album.id] == nil else { return }
+        guard let tracks = try? await SearchService.shared.tracks(for: album) else { return }
+        appleTracks[album.id] = AlbumPresentation.canonicalOrder(tracks)
     }
 
     private func title(of page: ArtistPage) -> String {
@@ -325,8 +350,13 @@ struct LocalArtistCatalogView: View {
             case .featured: return "Features"
             }
         case .custom(let id): return customStore.groups(for: artistName).first { $0.id == id }?.name ?? "Group"
-        case .placeholder(let n): return "Page \(n + 1)"
         }
+    }
+
+    private func deleteGroup(_ page: ArtistPage) {
+        guard let id = page.customID else { return }
+        customStore.remove(id: id, for: artistName)
+        if selected == page { selected = .all }
     }
 
     private var albumChoices: [ArtistGroupAlbumChoice] {
@@ -391,7 +421,6 @@ struct LocalArtistCatalogView: View {
     var body: some View {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
-        let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
         let shownSections = LocalArtistSectionsCache.searched(all, artist: artistName, search: filter).sections
         let pagesStack = ZStack {
             if list.isEmpty {
@@ -410,7 +439,11 @@ struct LocalArtistCatalogView: View {
         return pagesStack
         .safeAreaInset(edge: .top, spacing: 0) {
             if list.count > 1 {
-                ArtistTabBar(titles: list.map(title(of:)), index: index) { selected = list[$0] }
+                ArtistTabBar(titles: list.map(title(of:)),
+                             index: index,
+                             deletable: Set(list.indices.filter { list[$0].customID != nil }),
+                             onDelete: { deleteGroup(list[$0]) },
+                             onSelect: { selected = list[$0] })
             }
         }
         .task(id: "\(state.contentVersion)|\(artistName)") {
@@ -426,21 +459,11 @@ struct LocalArtistCatalogView: View {
                 TopBarButton(systemName: "plus", label: "New Group") { showNewGroup = true }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                TopBarMenu(systemName: "ellipsis", label: "More") {
-                    Button { editingSections = true } label: { Label("Edit Sections", menuIcon: "arrow.up.arrow.down") }
-                    if let customID = shown?.customID {
-                        Button(role: .destructive) {
-                            customStore.remove(id: customID, for: artistName)
-                            selected = .all
-                        } label: {
-                            Label("Delete Group", menuIcon: "trash")
-                        }
-                    }
-                }
-                .plainMenuTint()
+                Button("Edit") { editingSections = true }
             }
         }
         .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
+        .albumDeleteAlerts($pendingDelete)
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artistName)")
@@ -456,13 +479,22 @@ struct LocalArtistCatalogView: View {
     @ViewBuilder
     private func eraSectionView(_ section: EraSection) -> some View {
         if let cover = section.coverURL {
-            ArtworkView(url: cover, size: 320)
+            let art = ArtworkView(url: cover, size: 320)
                 .frame(width: Design.Library.eraCoverSide, height: Design.Library.eraCoverSide)
                 .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
                 .artworkOutline(size: 320, cornerRadius: Design.Corner.large)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
-                .frame(maxWidth: .infinity)
-                .padding(.top, Design.Page.sectionTop)
+            Group {
+                if let online = section.online {
+                    art.albumHoldMenu(online)
+                } else if let id = section.albumID, let album = state.album(id) {
+                    art.albumHoldMenu(album, deleting: $pendingDelete)
+                } else {
+                    art
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, Design.Page.sectionTop)
         }
         ArtistSectionHeader(title: section.name, subtitle: section.subtitle) {
             EraActionRow(items: section.tracks,
@@ -472,6 +504,7 @@ struct LocalArtistCatalogView: View {
                              Task { await OfflineDownloadManager.shared.downloadBatch(streams, label: section.name) }
                          })
         }
+        .task(id: section.id) { await loadTracks(of: section) }
 
         ForEach(Array(section.tracks.enumerated()), id: \.element.id) { idx, track in
             trackRow(track: track, indexInEra: idx, sectionTracks: section.tracks)

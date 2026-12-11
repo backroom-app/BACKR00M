@@ -1,0 +1,10 @@
+test: scripts/tests/artist-song-source.test.sh
+time: 2026-12-11T04:19:12Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+artist song source: ok
+ArtistMenu doesn't pick its songs through ArtistMenuPlace
+ArtistMenu has no tracker song source
+Search's artist menu doesn't say it is Search
+Trackers' artist menu doesn't play the tracker
