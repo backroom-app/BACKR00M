@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		220B5E9DD0D6FC1ED34C00FC /* ScrubSnap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 097B7A363B1C1B0A99F93C6E /* ScrubSnap.swift */; };
 		E5C8C1B4469CE3779F7B9D28 /* PlaceNames.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 8CC2C05887A267DDCC89767F /* PlaceNames.tsv */; };
 		939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */; };
 		39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */; };
@@ -568,6 +569,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		097B7A363B1C1B0A99F93C6E /* ScrubSnap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubSnap.swift; sourceTree = "<group>"; };
 		8CC2C05887A267DDCC89767F /* PlaceNames.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = PlaceNames.tsv; sourceTree = "<group>"; };
 		88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPlaceFinder.swift; sourceTree = "<group>"; };
 		A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceNames.swift; sourceTree = "<group>"; };
@@ -1309,6 +1311,7 @@
 		2F29B023643E589BCC88DD7F /* NowPlaying */ = {
 			isa = PBXGroup;
 			children = (
+				097B7A363B1C1B0A99F93C6E /* ScrubSnap.swift */,
 				9AB5EDA38D3FF939BFC437B5 /* BackdropBlurMask.swift */,
 				B43075121531656EF8637ADD /* BackdropEngine.swift */,
 				5E8456FABB743E80B72E2DE7 /* BackdropRenderer+Analysis.swift */,
@@ -2239,6 +2242,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				220B5E9DD0D6FC1ED34C00FC /* ScrubSnap.swift in Sources */,
 				939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */,
 				39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */,
 				3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */,
