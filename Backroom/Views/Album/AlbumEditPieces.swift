@@ -14,6 +14,11 @@ struct AlbumEditCart {
     var onReorder: ([String]) -> Void = { _ in }
     var moveTargets: [AlbumMoveTarget] = []
     var onMoveSong: (Song, String) -> Void = { _, _ in }
+    var onUpload: (() -> Void)? = nil
+
+    static func drop(onEdit: @escaping () -> Void, onUpload: @escaping () -> Void) -> AlbumEditCart {
+        AlbumEditCart(onEdit: onEdit, onArtwork: {}, onMerge: {}, startsOnEditSide: true, onUpload: onUpload)
+    }
 }
 
 struct AlbumMoveTarget: Identifiable, Hashable {
