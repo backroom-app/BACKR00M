@@ -25,60 +25,49 @@ struct SocialInbox: View {
             }
         }
         .background(Color.black)
-        .fullScreenCover(item: $opened) { SocialReactionCover(reaction: $0) }
+        .sheet(item: $opened) { SocialReactionSheet(reaction: $0) }
         .fullScreenCover(isPresented: $recapShown) { SocialRecapReveal(recap: SocialSample.recap) }
     }
 }
 
-struct SocialReactionCover: View {
+struct SocialReactionSheet: View {
     let reaction: SocialReaction
     @State private var replying = false
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            GeometryReader { geo in
-                let side = geo.size.width - TileGrid.inset * 2
+            ScrollView {
                 VStack(spacing: Design.Space.xxl) {
-                    Spacer(minLength: 0)
                     Button { SocialPlay.play(reaction.song) } label: {
-                    SocialCover(song: reaction.song, side: side)
-                        .overlay { SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded)).scaleEffect(3) }
+                        SocialCover(song: reaction.song, side: Design.Social.reactionSheetCover)
+                            .overlay {
+                                SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded))
+                                    .scaleEffect(2)
+                            }
                     }
                     .buttonStyle(.plain)
                     VStack(spacing: Design.Space.xxs) {
                         Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
                         Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
                     }
-                    Spacer(minLength: 0)
                     Button("Reply") { replying = true }
-                        .buttonStyle(.universal)
+                        .buttonStyle(.glassPill)
                 }
                 .padding(.horizontal, TileGrid.inset)
                 .padding(.vertical, Design.Space.l)
             }
-            .background(Color.black)
+            .scrollBounceBehavior(.basedOnSize)
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    SocialAvatar(person: reaction.person, side: TopBarSize.glass)
-                        .topBarPictureGlass()
-                        .opensProfile(reaction.person)
-                }
-                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .principal) {
-                    (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
+                    SocialPersonTitle(person: reaction.person)
                         .opensProfile(reaction.person)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(role: .close) { dismiss() }
                 }
             }
         }
         .tint(nil)
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
         .sheet(isPresented: $replying) { SocialReplySheet(person: reaction.person, song: reaction.song) }
         .pushesSocialPagesFromSheet()

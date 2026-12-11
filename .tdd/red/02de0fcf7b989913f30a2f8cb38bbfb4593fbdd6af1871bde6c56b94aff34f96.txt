@@ -1,0 +1,14 @@
+test: scripts/tests/reaction-sheet.test.sh
+time: 2026-12-11T04:25:01Z
+head: 1e953b4caeb1d5786d58e12300ca4c4a2607062b
+exit: 1
+failure:
+A reaction opens as a half sheet, not full screen
+Inbox opens a reaction as SocialReactionSheet in a .sheet
+SocialReactionSheet is missing from Backroom/Views/Social/SocialInbox.swift
+The reaction sheet's top bar shows the friend's picture and name like a chat (SocialPersonTitle)
+The reaction sheet opens at its content's height
+The chat page's top bar uses the same SocialPersonTitle
+Reactions to pick have no glass behind them: the emoji is the button
+Every reaction is one emoji, never a word or a pair of emojis: ['🧠⚡']
+The NO word reaction is gone: reactions are emojis

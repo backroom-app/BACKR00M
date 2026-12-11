@@ -1580,6 +1580,7 @@ struct NowPlayingView: View {
             NavigationStack { HistoryView() }
                 .tint(nil)
                 .preferredColorScheme(.dark)
+                .fittedSheetHeights()
         }
         .sheet(item: $cleanTrack) { track in
             CleanSongSheet(track: track)
