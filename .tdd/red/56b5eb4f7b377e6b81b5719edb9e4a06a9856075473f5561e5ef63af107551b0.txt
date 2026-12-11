@@ -1,13 +1,9 @@
 test: scripts/tests/menu-icons.test.sh
-time: 2026-12-11T04:39:45Z
-head: ce4fccf8fab25631d57e528b70534f0365d9f9cf
+time: 2026-12-11T04:58:27Z
+head: 44b44294dc36a1651cf002fb2824f494a03b395c
 exit: 1
 failure:
-menu-icons misses TextLine.swift:
+menu-icons flags the good fixture:
 Every menu item has an icon, and top-bar menus use menuIcon: (a hand-drawn icon put straight into a top-bar menu draws blank):
-Views/Helper.swift:11: Button("Download Era") {}  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
-Views/NoIcon.swift:7: Button("Play") {}  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
-Views/Submenu.swift:7: Menu("Move to Album") {  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
-Views/TopBar.swift:19: Label("Share", icon: "square.and.arrow.up")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
-Views/TypeItem.swift:12: Button {  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
-Views/UIKitMenu.swift:5: UIMenu(children: [UIAction(title: "Play") { _ in }])  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
+Views/MemberWord.swift:9: Text("Not in a menu")  (a plain text line in a menu has no icon: make it a Label with an icon (menuIcon: in a top-bar menu))
+Views/MemberWord.swift:15: Text(item.header ?? "")  (a plain text line in a menu has no icon: make it a Label with an icon (menuIcon: in a top-bar menu))

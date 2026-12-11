@@ -21,7 +21,7 @@ WRAPS = re.compile(r'\b(Button|Toggle|Label|Picker|Slider|Stepper|ShareLink|Sect
 ICON_ARG = re.compile(r'\b(icon|menuIcon|systemImage|image):')
 ICONISH = re.compile(r'\bLabel\s*[({]|\bImage\s*\(|\b[A-Z]\w*Label\s*\(')
 NAMED = re.compile(r'\bImage\(\s*icon:|\bicon:(?!\s*\{)|\bUIImage\.icon\(')
-REF = re.compile(r'\b([A-Za-z_][A-Za-z0-9_]*)\b')
+REF = re.compile(r'(?:(?<![\w.])|(?<=self\.))([A-Za-z_][A-Za-z0-9_]*)\b')
 TYPE_REF = re.compile(r'\b([A-Z][A-Za-z0-9_]*)\s*\(')
 
 NO_ICON = 'a menu item with no icon: give it one (Label with icon, or Button(_, icon:))'
