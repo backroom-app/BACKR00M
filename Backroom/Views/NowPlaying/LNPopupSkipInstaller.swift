@@ -8,6 +8,10 @@ enum SwipeArmDirection {
     case previous
 }
 
+enum SkipTapTarget: Hashable {
+    case artist, badge, titleActions
+}
+
 /// Preview of the track a committed swipe will land on.
 struct SwipePreview {
     let title: String
@@ -22,9 +26,11 @@ struct SwipePreview {
 /// settle on commit.
 final class LNPopupSkipGate: ObservableObject {
     @Published var isEnabled = true
-    /// The artist text in window coordinates: taps there open its menu, not a swipe.
-    var artistTapRect: CGRect = .null
-    var badgeTapRect: CGRect = .null
+    var tapRects: [SkipTapTarget: CGRect] = [:]
+
+    func passesThrough(_ windowPoint: CGPoint) -> Bool {
+        tapRects.values.contains { $0.contains(windowPoint) }
+    }
     /// Bottom of the swipe band (drag bar + artwork + both title lines).
     static let swipeBandBottom: CGFloat = SongComments.enabled ? 522 : 544
     /// Art band: full-width swipes over the drag bar + artwork (art bottom).
@@ -64,7 +70,7 @@ final class SkipAnchorView: UIView {
         guard let gate = coordinator?.gate, gate.isEnabled else { return nil }
         guard point.y >= 0, point.y <= LNPopupSkipGate.swipeBandBottom else { return nil }
         let windowPoint = convert(point, to: nil)
-        if gate.artistTapRect.contains(windowPoint) || gate.badgeTapRect.contains(windowPoint) { return nil }
+        if gate.passesThrough(windowPoint) { return nil }
         if point.y > LNPopupSkipGate.artBandBottom, point.x > LNPopupSkipGate.titleBandRight {
             return nil // over the circles column — let SwiftUI buttons take it
         }

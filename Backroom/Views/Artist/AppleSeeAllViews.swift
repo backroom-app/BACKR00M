@@ -29,15 +29,7 @@ struct TopSongsSeeAllView: View {
                         row(song)
                     }
                     .buttonStyle(.plain)
-                    .contextMenu {
-                        Button { AddToPlaylist.present([song]) } label: {
-                            Label("Add to Playlist…", icon: "text.badge.plus")
-                        }
-                        Button { ShareKit.song(song) } label: {
-                            Label("Share…", icon: "square.and.arrow.up")
-                        }
-                    }
-                    .plainMenuTint()
+                    .songMenu(song)
                     Divider().overlay(Color.white.opacity(0.08)).padding(.leading, Design.Artist.topSongsDividerInset)
                 }
             }

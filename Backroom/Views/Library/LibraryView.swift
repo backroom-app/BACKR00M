@@ -277,6 +277,9 @@ struct LibraryView: View {
                 circle.follow(libraryPage, PagerProgress())
             }
             .modifier(LibraryJumpDestination())
+            #if DEBUG
+            .modifier(SocialRouteDestination())
+            #endif
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     MusicFolderWatch.shared.resume()

@@ -213,6 +213,7 @@ struct BackendSettingsView: View {
                     Text("Hand-drawn pencil").tag("sketch")
                     Text("Hand-drawn marker").tag("marker")
                 }
+                .tint(.white)
                 settingDescription("Reopen the app to change every icon.")
             }
         } header: {

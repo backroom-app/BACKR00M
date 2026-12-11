@@ -13,5 +13,7 @@ done
 grep -qE '\.pageSwipe\(pageCount: count, axis: axis,' $pager || fail "$pager: the pager's swipe ignores its axis"
 grep -qE '\.pageSwipeShift\(swipe, side: .+, axis: axis\)' $pager || fail "$pager: pages slide sideways whatever the pager's axis"
 grep -qE 'catching: \{ swipe\.sliding \}' $pager || fail "$pager: a page sliding in can't be caught by a drag that starts on a list"
+grep -qE 'scrollBounceBehavior\(axis == \.vertical \? \.basedOnSize : \.automatic, axes: \.vertical\)' $pager ||
+  fail "$pager: a list that fits on a vertical pager page still bounces, so its scroll view takes the swipe (Inbox scrolls instead of going back to Social)"
 (( bad )) && exit 1
 print "social-inbox-swipe: ok"
