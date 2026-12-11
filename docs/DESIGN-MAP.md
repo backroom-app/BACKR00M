@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-534 values, 1402 uses.
+536 values, 1404 uses.
 
 ## Shared values
 
@@ -27,7 +27,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Control.tap` | 44 | 41 | Album, Artist, Library, NowPlaying, Search, Shared, Social, Stats |
+| `Design.Control.tap` | 44 | 40 | Album, Artist, Library, NowPlaying, Search, Shared, Social, Stats |
 | `Design.Control.small` | 32 | 22 | Album, Artist, NowPlaying, Search |
 
 ### Line
@@ -822,7 +822,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### NowPlaying
 
-141 values of its own (`Design.NowPlaying`).
+143 values of its own (`Design.NowPlaying`).
 
 **CleanSongSheet** (`NowPlaying/CleanSongSheet.swift`)
 
@@ -873,31 +873,30 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PlaybackBarRow** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- constant 40: `Design.NowPlaying.commentWaveHeight` (line 198)
-- constant 48: `Design.NowPlaying.commentWaveExpandedHeight` (line 199)
-- constant 28.18: `Design.NowPlaying.progressBarTop` (line 200)
-- constant 342: `Design.NowPlaying.progressBarSlotWidth` (line 201)
-- constant 326: `Design.NowPlaying.progressBarWidth` (line 202)
-- constant 40: `Design.NowPlaying.progressTimeColumn` (line 203)
-- font 12: `Design.TextSize.caption` (line 278)
-- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 293)
-- font 12: `Design.TextSize.caption` (line 296)
-- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 303)
-- padding 5.73: `Design.NowPlaying.progressLabelTop` (line 311)
+- constant 40: `Design.NowPlaying.commentWaveHeight` (line 206)
+- constant 48: `Design.NowPlaying.commentWaveExpandedHeight` (line 207)
+- constant 28.18: `Design.NowPlaying.progressBarTop` (line 208)
+- constant 342: `Design.NowPlaying.progressBarSlotWidth` (line 209)
+- constant 326: `Design.NowPlaying.progressBarWidth` (line 210)
+- constant 40: `Design.NowPlaying.progressTimeColumn` (line 211)
+- font 12: `Design.TextSize.caption` (line 267)
+- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 282)
+- font 12: `Design.TextSize.caption` (line 285)
+- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 292)
+- padding 5.73: `Design.NowPlaying.progressLabelTop` (line 300)
 
 **ProgressBarView** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- constant 1.5: `Design.NowPlaying.progressFillOverhang` (line 26)
-- other 40: `Design.NowPlaying.progressBarViewWidth` (line 71)
-- size 44: `Design.Control.tap` (line 111)
-
-**WaveformScrubBarView** (`NowPlaying/NowPlayingProgressBars.swift`)
-
-- size 44: `Design.Control.tap` (line 416)
+- constant 1.5: `Design.NowPlaying.progressFillOverhang` (line 28)
+- other 40: `Design.NowPlaying.progressBarViewWidth` (line 73)
+- other 44: `Design.Control.tap` (line 114)
+- other 26: `Design.NowPlaying.scrubCatcherReach` (line 114)
 
 **WaveformShape** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- constant 2: `Design.NowPlaying.waveBarGap` (line 462)
+- other 2: `Design.NowPlaying.waveBarGap` (line 381)
+- other 2: `Design.NowPlaying.waveBarGap` (line 381)
+- other 0.5: `Design.NowPlaying.waveBarPressedGap` (line 381)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView.swift`)
 
