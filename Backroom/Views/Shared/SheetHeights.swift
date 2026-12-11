@@ -9,12 +9,18 @@ enum SheetFit {
         var showsDragBar: Bool { self == .grows }
     }
 
-    static func need(sheet: CGFloat, overflow: CGFloat?) -> CGFloat {
-        sheet + (overflow ?? 0)
+    static func need(own: CGFloat, room: CGFloat, overflow: CGFloat?) -> CGFloat? {
+        if let overflow { return own + overflow }
+        return abs(own - room) > 1 ? own : nil
     }
 
-    static func heights(after old: Heights, need: CGFloat, full: CGFloat) -> Heights {
-        guard need > 0, full > 0 else { return old }
+    static func overflow(content: CGSize, insets: CGFloat, container: CGSize) -> CGFloat? {
+        guard content.height > 0, content.width <= container.width + 1 else { return nil }
+        return content.height + insets - container.height
+    }
+
+    static func heights(after old: Heights, need: CGFloat?, full: CGFloat) -> Heights {
+        guard let need, need > 0, full > 0 else { return old }
         if need > full + 1 { return .grows }
         if case .fits(let shown) = old, abs(shown - need) < 1 { return old }
         return .fits(min(need.rounded(.up), full))
@@ -41,21 +47,26 @@ extension View {
 private struct FittedSheetHeights: ViewModifier {
     let fitted: Bool
     let measured: CGFloat?
-    @State private var sheet: CGFloat = 0
+    @State private var own: CGFloat = 0
+    @State private var room: CGFloat = 0
     @State private var overflow: CGFloat?
     @State private var heights = SheetFit.Heights.measuring
 
     func body(content: Content) -> some View {
         if fitted {
             content
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheet = $0; refit() }
-                .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                    geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
-                        - geometry.containerSize.height
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { own = $0; refit() }
+                .onScrollGeometryChange(for: CGFloat?.self) { geometry in
+                    SheetFit.overflow(content: geometry.contentSize,
+                                      insets: geometry.contentInsets.top + geometry.contentInsets.bottom,
+                                      container: geometry.containerSize)
                 } action: { _, over in
+                    guard let over else { return }
                     overflow = over
                     refit()
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0; refit() }
                 .onChange(of: measured) { refit() }
                 .presentationDetents(detents)
                 .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
@@ -67,14 +78,14 @@ private struct FittedSheetHeights: ViewModifier {
 
     private var detents: Set<PresentationDetent> {
         switch heights {
-        case .measuring: [.medium]
+        case .measuring: [.medium, .large]
         case .fits(let height): [.height(height)]
         case .grows: [.medium, .large]
         }
     }
 
     private func refit() {
-        let need = measured ?? SheetFit.need(sheet: sheet, overflow: overflow)
+        let need = measured ?? SheetFit.need(own: own, room: room, overflow: overflow)
         heights = SheetFit.heights(after: heights, need: need, full: Self.full)
     }
 
