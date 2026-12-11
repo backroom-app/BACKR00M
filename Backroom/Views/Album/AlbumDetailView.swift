@@ -132,7 +132,6 @@ struct AlbumDetailView: View {
     @State private var flightLive = false
     @State private var flight: CGFloat = 0
     @State private var homeRow = DockHomeRow()
-    @State private var flightHome: CGRect = .zero
     @State private var dockFrames: [Int: CGRect] = [:]
     @State private var topBarBottom: CGFloat = 0
     // Deletable copy: swipe-to-delete removes rows from here (albums) or asks
@@ -268,11 +267,12 @@ struct AlbumDetailView: View {
         // The reference album header pairs share with the ... in ONE pill
         // (traces 0231/0232). Both buttons ride one capsule of glass;
         // each keeps its own 44pt tap zone.
-        if onShareAlbum != nil || !menuActions.isEmpty || wheelDocked {
+        if wheelDocked {
+            dockedWheelItems
+        }
+        if onShareAlbum != nil || !menuActions.isEmpty
+            || (wheelDocked && (deleteAlbumAction != nil || onDownloadAlbum != nil)) {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if wheelDocked {
-                    dockedWheelButtons
-                }
                 if let share = onShareAlbum {
                     TopBarButton(systemName: "square.and.arrow.up", label: "Share", action: share)
                 }
@@ -294,38 +294,53 @@ struct AlbumDetailView: View {
         [0] + (dockHasEdit ? [1] : []) + (dockHasThird ? [2] : [])
     }
 
-    @ViewBuilder
-    private var dockedWheelButtons: some View {
-        TopBarButton(systemName: "shuffle", label: "Shuffle") { onShuffle?() }
-            .hiddenUntil(dockLanded)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { dockFrames[0] = $0 }
-        if let editCart, !editCart.reordering {
-            TopBarButton(systemName: "pencil", label: "Edit", action: editCart.onEdit)
-                .hiddenUntil(dockLanded)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { dockFrames[1] = $0 }
+    @ToolbarContentBuilder
+    private var dockedWheelItems: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            docked(0, TopBarButton(systemName: "shuffle", label: "Shuffle") { onShuffle?() })
         }
+        .sharedBackgroundVisibility(dockLanded ? .visible : .hidden)
+        if let editCart, !editCart.reordering {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarItem(placement: .topBarTrailing) {
+                docked(1, TopBarButton(systemName: "pencil", label: "Edit", action: editCart.onEdit))
+            }
+            .sharedBackgroundVisibility(dockLanded ? .visible : .hidden)
+        }
+        if dockHasThird {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarItem(placement: .topBarTrailing) {
+                dockedThirdButton
+            }
+            .sharedBackgroundVisibility(dockLanded ? .visible : .hidden)
+        }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+    }
+
+    private func docked<Content: View>(_ slot: Int, _ content: Content) -> some View {
+        content
+            .hiddenUntil(dockLanded)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { dockFrames[slot] = $0 }
+    }
+
+    @ViewBuilder
+    private var dockedThirdButton: some View {
         if justAddedToLibrary {
-            TopBarButton(systemName: "checkmark", label: "Added to Library") {}
-                .hiddenUntil(dockLanded)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { dockFrames[2] = $0 }
+            docked(2, TopBarButton(systemName: "checkmark", label: "Added to Library") {})
         } else if onDownloadAlbum != nil {
-            DockedDownloadButton(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { phase in
+            docked(2, DockedDownloadButton(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { phase in
                 switch AlbumDownloadSummary.tap(phase) {
                 case .confirmRemove: confirmRemoveDownload = true
                 case .start: beginAlbumDownload()
                 case .cancel: cancelAlbumDownload()
                 }
-            }
-            .hiddenUntil(dockLanded)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { dockFrames[2] = $0 }
+            })
             .removeDownloadsDialog(isPresented: Binding(get: { confirmRemoveDownload && wheelDocked },
                                                         set: { confirmRemoveDownload = $0 }),
                                    onlyRemoveDownload: removeAlbumDownloads,
                                    deleteFromLibrary: onDeleteAlbumFromLibrary)
         } else if onAddAlbumToLibrary != nil {
-            TopBarButton(systemName: "plus", label: "Add to Library", action: addAlbumToLibrary)
-                .hiddenUntil(dockLanded)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { dockFrames[2] = $0 }
+            docked(2, TopBarButton(systemName: "plus", label: "Add to Library", action: addAlbumToLibrary))
         }
     }
 
@@ -338,12 +353,12 @@ struct AlbumDetailView: View {
         }
     }
 
-    private func homePoint(_ slot: Int) -> CGPoint {
-        let y = flightHome.midY + 9.17
+    private func homePoint(_ slot: Int, in row: CGRect) -> CGPoint {
+        let y = row.midY + 9.17
         switch slot {
-        case 0: return CGPoint(x: flightHome.midX - (hasThirdButton ? 118.33 : 87.17), y: y)
-        case 1: return CGPoint(x: flightHome.midX, y: y)
-        default: return CGPoint(x: flightHome.midX + 118.33, y: y)
+        case 0: return CGPoint(x: row.midX - (hasThirdButton ? 118.33 : 87.17), y: y)
+        case 1: return CGPoint(x: row.midX, y: y)
+        default: return CGPoint(x: row.midX + 118.33, y: y)
         }
     }
 
@@ -366,45 +381,29 @@ struct AlbumDetailView: View {
     @ViewBuilder
     private var flightLayer: some View {
         let slots = flightSlots
-        if flightLive, !dockLanded, flightHome.width > 0, slots.allSatisfy({ dockFrames[$0] != nil }) {
-            GeometryReader { proxy in
-                let origin = proxy.frame(in: .global).origin
-                ForEach(slots, id: \.self) { slot in
-                    let frame = dockFrames[slot] ?? .zero
-                    let from = homePoint(slot)
-                    AlbumDockFlyer(from: CGPoint(x: from.x - origin.x, y: from.y - origin.y),
-                                   to: CGPoint(x: frame.midX - origin.x, y: frame.midY - origin.y),
-                                   progress: flight,
-                                   emerges: slot == 1) { flyerGlyph(slot) }
-                }
-            }
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
+        if flightLive, !dockLanded, slots.allSatisfy({ dockFrames[$0] != nil }) {
+            AlbumDockFlight(homeRow: homeRow, slots: slots, dockFrames: dockFrames, target: flight,
+                            home: homePoint, onSettled: flightSettled) { flyerGlyph($0) }
         }
     }
 
     private func updateWheelDock(midY: CGFloat) {
         guard shownInPager, landed, topBarBottom > 0, editCart?.reordering != true else { return }
         if !wheelDocked, midY < topBarBottom {
-            flightHome = homeRow.rect
             flightLive = true
             dockLanded = false
             wheelDocked = true
-            withAnimation(.spring(duration: 0.5, bounce: 0.2), completionCriteria: .logicallyComplete) {
-                flight = 1
-            } completion: {
-                if wheelDocked { dockLanded = true }
-            }
+            flight = 1
         } else if wheelDocked, midY > topBarBottom + 12 {
-            flightHome = homeRow.rect
             dockLanded = false
             wheelDocked = false
-            withAnimation(.spring(duration: 0.5, bounce: 0.2), completionCriteria: .logicallyComplete) {
-                flight = 0
-            } completion: {
-                if !wheelDocked { flightLive = false }
-            }
+            flight = 0
         }
+    }
+
+    private func flightSettled(_ end: CGFloat) {
+        if end == 1, wheelDocked { dockLanded = true }
+        if end == 0, !wheelDocked { flightLive = false }
     }
 
     var body: some View {
