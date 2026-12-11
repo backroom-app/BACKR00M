@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-row=Backroom/Views/Album/AlbumSongRow.swift
+app=Backroom
+row=$app/Views/Album/AlbumSongRow.swift
 column=$(sed -n '/Three overrides on the blank\/number rule/,/\.frame(minWidth: Design.Album.dividerNumberWidth/p' $row)
 [[ -n $column ]] || { print "the song row's number column is gone"; exit 1 }
 print -r -- "$column" | grep -q "isMusicVideo\|wantsVideo\|tv.music.note" && { print "a music video row swaps its track number for the tv icon: it keeps its number"; exit 1 }
