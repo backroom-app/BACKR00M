@@ -144,14 +144,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - font 15.1: `Design.Album.descriptionFont` (line 63)
 - spacing 1.97: `Design.Album.descriptionLineSpacing` (line 65)
-- padding 16: `Design.Space.xl` (line 85)
-- size 340: `Design.Album.descriptionPopoverWidth` (line 87)
-- size 420: `Design.Album.descriptionPopoverMaxHeight` (line 87)
-- size 40: `Design.Album.descriptionFadeWidth` (line 118)
-- font 13: `Design.TextSize.footnote` (line 120)
-- size 18: `Design.Album.descriptionMoreRowHeight` (line 122)
-- font 13: `Design.TextSize.footnote` (line 128)
-- padding 1.33: `Design.Album.descriptionMoreBottomPad` (line 132)
+- padding 16: `Design.Space.xl` (line 86)
+- size 340: `Design.Album.descriptionPopoverWidth` (line 88)
+- size 420: `Design.Album.descriptionPopoverMaxHeight` (line 88)
+- size 40: `Design.Album.descriptionFadeWidth` (line 121)
+- font 13: `Design.TextSize.footnote` (line 123)
+- size 18: `Design.Album.descriptionMoreRowHeight` (line 125)
+- font 13: `Design.TextSize.footnote` (line 131)
+- padding 1.33: `Design.Album.descriptionMoreBottomPad` (line 135)
 
 **LosslessGlyph** (`Album/AlbumDetailPieces.swift`)
 
@@ -160,13 +160,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **QualityPopover** (`Album/AlbumDetailPieces.swift`)
 
-- spacing 10: `Design.Space.ml` (line 170)
-- spacing 2: `Design.Space.xxs` (line 172)
-- font 15: `Design.TextSize.subheadline` (line 173)
-- font 13: `Design.TextSize.footnote` (line 174)
-- padding 16: `Design.Space.xl` (line 178)
-- size 300: `Design.Album.popoverWidth` (line 181)
-- size 360: `Design.Album.popoverMaxHeight` (line 182)
+- spacing 10: `Design.Space.ml` (line 173)
+- spacing 2: `Design.Space.xxs` (line 175)
+- font 15: `Design.TextSize.subheadline` (line 176)
+- font 13: `Design.TextSize.footnote` (line 177)
+- padding 16: `Design.Space.xl` (line 181)
+- size 300: `Design.Album.popoverWidth` (line 184)
+- size 360: `Design.Album.popoverMaxHeight` (line 185)
 
 **AlbumDetailView** (`Album/AlbumDetailView.swift`)
 
