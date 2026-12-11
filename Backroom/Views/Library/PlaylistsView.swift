@@ -39,7 +39,6 @@ struct PlaylistsView: View {
             .padding(.top, Design.Library.playlistsTop)
         }
         .background(Color.black)
-        .floatingNoticeRow { UndoBar() }
         .navigationTitle("Playlists")
         .navigationBarTitleDisplayMode(.large)
         .hidesToolbarBackground()
@@ -176,7 +175,6 @@ struct PlaylistDetailView: View {
                 }
             }
         }
-        .floatingNoticeRow { UndoBar() }
         .navigationDestination(isPresented: $showHistory) {
             PlaylistHistoryView(playlistID: playlistID)
         }

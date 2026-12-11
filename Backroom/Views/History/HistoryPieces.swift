@@ -76,55 +76,26 @@ struct SessionRow: View {
     }
 }
 
-struct UndoBar: View {
+struct UndoToasts: ViewModifier {
     private let history = HistoryStore.shared
-    @State private var problem: String?
-    static let shownFor: TimeInterval = 8
 
-    var body: some View {
-        Group {
-            if let offer = history.undoOffer {
-                let ends = offer.at.addingTimeInterval(Self.shownFor)
-                TimelineView(.explicit([ends])) { context in
-                    if context.date < ends {
-                        bar(offer)
-                    }
-                }
-                .id(offer.id)
-            }
-        }
-        .alert("Couldn't Undo", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(problem ?? "")
-        }
-    }
-
-    private func bar(_ offer: HistoryStore.UndoOffer) -> some View {
-        HStack(spacing: 12) {
-            Image(icon: "arrow.uturn.backward")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(offer.text)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-            Spacer(minLength: 8)
-            Button("Undo") {
+    func body(content: Content) -> some View {
+        content.onChange(of: history.undoOffer) { _, offer in
+            guard let offer else { return }
+            Toast.show(offer.text, icon: "arrow.uturn.backward", action: Toast.Action(title: "Undo") {
+                history.undoOffer = nil
                 Task {
                     let outcome = await history.undo(offer.id)
-                    if case .done = outcome {} else { problem = outcome.message }
+                    if case .done = outcome {} else { Toast.show(outcome.message) }
                 }
-                history.undoOffer = nil
-            }
-            .buttonStyle(.universalCompact)
+            })
         }
-        .padding(.leading, 18)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-        .accessibilityElement(children: .contain)
+    }
+}
+
+extension View {
+    func undoToasts() -> some View {
+        modifier(UndoToasts())
     }
 }
 
