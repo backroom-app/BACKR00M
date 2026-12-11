@@ -18,7 +18,7 @@ struct HistoryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("History", selection: $part) {
+            Picker("Show", selection: $part) {
                 ForEach(Part.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -30,7 +30,7 @@ struct HistoryView: View {
             }
         }
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle("History")
+        .navigationTitle("Sessions")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .toolbar {
@@ -54,7 +54,7 @@ struct HistoryView: View {
         } message: {
             Text(clearing == .changes
                  ? "Earlier versions of your playlists and the changes list are erased. Your playlists stay as they are now."
-                 : "Saved sessions are erased. Your listening stats stay as they are.")
+                 : "Saved sessions are erased. Your plays in History stay as they are.")
         }
     }
 
