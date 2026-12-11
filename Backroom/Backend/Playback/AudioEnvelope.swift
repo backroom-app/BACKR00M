@@ -11,6 +11,7 @@ struct AudioEnvelope: Sendable {
     var rawRMS: Float = 0.16
     var rawPeak: Float = 0.95
     var waveformBars: [Float] = []
+    var loudness: [Float] = []
 
     func powers(at t: Double) -> SIMD4<Float> {
         guard low.count > 0 else { return .zero }
@@ -140,7 +141,8 @@ struct AudioEnvelope: Sendable {
                              mid: norm(hops.bands.map(\.y)),
                              high: norm(hops.bands.map(\.z)),
                              rawRMS: p75RMS, rawPeak: max(peakAbs, 0.01),
-                             waveformBars: scrubberBars(from: hops.full))
+                             waveformBars: scrubberBars(from: hops.full),
+                             loudness: norm(hops.full))
     }
 
     static func scrubberBars(from energy: [Float]) -> [Float] {

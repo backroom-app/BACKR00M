@@ -108,6 +108,8 @@ enum Design {
         static let equalizerBarGap: CGFloat = 1
         static let equalizerBarWidth: CGFloat = 2
         static let equalizerHeight: CGFloat = 16
+        static let equalizerRestHeight: CGFloat = 5
+        static let equalizerStillHeight: CGFloat = 10.5
         static let equalizerWidth: CGFloat = 14
         static let genreLineBadgeGap: CGFloat = 3.66
         static let genreLineBottom: CGFloat = 0.17
@@ -285,7 +287,6 @@ enum Design {
         static let commentRowVertical: CGFloat = 9
         static let commentsOpenDrop: CGFloat = 125
         static let commentsPaneHeight: CGFloat = 481
-        static let commentTimeSide: CGFloat = 9
         static let commentWaveExpandedHeight: CGFloat = 48
         static let commentWaveHeight: CGFloat = 40
         static let controlRowAirplayGap: CGFloat = 81.1
@@ -346,6 +347,7 @@ enum Design {
         static let queueSubheadSide: CGFloat = 33
         static let queueSubheadTop: CGFloat = 20.3
         static let queueTextLineHeight: CGFloat = 16
+        static let scrubCatcherReach: CGFloat = 26
         static let songCommentRowPadding: CGFloat = 6
         static let speakerIconFont: CGFloat = 14.2
         static let speakerIconHeight: CGFloat = 12.3
@@ -389,6 +391,7 @@ enum Design {
         static let volumeRowTop: CGFloat = 61.37
         static let volumeTrailing: CGFloat = 7.33
         static let waveBarGap: CGFloat = 2
+        static let waveBarPressedGap: CGFloat = 0.5
     }
 
     enum Onboarding {
@@ -483,6 +486,8 @@ enum Design {
         static let glassSwitcherCorner: CGFloat = 22
         static let glassSwitcherOptionHeight: CGFloat = 36
         static let listFirstBoxTop: CGFloat = 3
+        static let loadingDot: CGFloat = 3.5
+        static let loadingRing: CGFloat = 20
         static let pageCardGap: CGFloat = 28
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7

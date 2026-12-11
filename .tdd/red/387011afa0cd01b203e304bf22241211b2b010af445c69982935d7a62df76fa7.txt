@@ -1,0 +1,11 @@
+test: scripts/tests/one-scrubber.test.sh
+time: 2026-12-11T02:06:19Z
+head: 15c6233582b5e4722fbae623f83d030d0819357a
+exit: 1
+failure:
+370:private struct WaveformScrubBarView: View {
+FAIL: the waveform scrubber is the old scrubber (ProgressBarView) drawn as a waveform, not a second scrubber
+FAIL: Now Playing hands its waveform to ProgressBarView
+FAIL: one press-and-drag gesture for every scrubber
+FAIL: the track and its mask are one shape (a capsule, or the waveform) that swells on press
+FAIL: a taller scrubber keeps the old bar's grab reach around it

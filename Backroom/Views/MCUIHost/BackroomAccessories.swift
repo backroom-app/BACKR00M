@@ -7,13 +7,13 @@ enum TrackNavMenuRows {
         var rows: [UIMenuElement] = []
         if let album = track.albumTitle, !album.isEmpty {
             rows.append(UIAction(title: "Go to Album", subtitle: album,
-                                 image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
+                                 image: UIImage.icon(systemName: albumSymbol) ?? UIImage.icon(systemName: "square.stack")) { _ in
                 Task { LibraryJump.shared.open(await TrackDestination.album(for: track)) }
             })
         }
         rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
-                             image: UIImage(systemName: "microphone.dynamic.on.stand")
-                                ?? UIImage(systemName: "music.mic")) { _ in
+                             image: UIImage.icon(systemName: "microphone.dynamic.on.stand")
+                                ?? UIImage.icon(systemName: "music.mic")) { _ in
             Task { LibraryJump.shared.open(await TrackDestination.artist(for: track)) }
         })
         return rows
@@ -34,10 +34,10 @@ typealias BackroomToggle = MCUI.NowPlayingHostedContentToggleButton<MCUI._NowPla
 
 @MainActor enum BackroomToggles {
     static let lyrics = BackroomToggle(.lookup(BackroomItem.lyricsButton), presenting: BackroomItem.lyrics, title: "Lyrics") {
-        Image(systemName: "quote.bubble")
+        Image(icon: "quote.bubble")
     }
     static let queue = BackroomToggle(.lookup(BackroomItem.queueButton), presenting: BackroomItem.queue, title: "Queue") {
-        Image(systemName: "list.bullet")
+        Image(icon: "list.bullet")
     }
 }
 
@@ -114,7 +114,7 @@ struct BackroomFavoriteButton: View {
         Button {
             if let track = player.currentTrack { favorites.toggle(track) }
         } label: {
-            Label(FavoriteSymbol.actionTitle(favorited), systemImage: FavoriteSymbol.state(favorited))
+            Label(FavoriteSymbol.actionTitle(favorited), icon: FavoriteSymbol.state(favorited))
                 .labelStyle(.iconOnly)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -139,7 +139,7 @@ struct BackroomContextMenuButton: View {
                 if let track { AddToPlaylist.present([track]) }
             },
             onTrackInfo: {
-                if let track { BackroomPresenter.trackInfo(track, from: anchor.view) }
+                if let track { TrackInfoPresenter.trackInfo(track, from: anchor.view) }
             },
             plain: true,
             track: track,
@@ -166,53 +166,6 @@ struct BackroomAnchorView: UIViewRepresentable {
 
     func updateUIView(_ view: UIView, context: Context) {
         anchor.view = view
-    }
-}
-
-@MainActor enum BackroomPresenter {
-    @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
-        func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
-    }
-    private static let keepPopover = KeepPopover()
-
-    static func trackInfo(_ track: MediaItem, from view: UIView?) {
-        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs))
-        info.sizingOptions = .preferredContentSize
-        info.modalPresentationStyle = .popover
-        info.popoverPresentationController?.sourceView = view
-        info.popoverPresentationController?.delegate = keepPopover
-        present(info, from: view)
-    }
-
-    static func present(_ controller: UIViewController, from view: UIView?) {
-        guard var top = view?.window?.rootViewController else { return }
-        while let presented = top.presentedViewController { top = presented }
-        top.present(controller, animated: true)
-    }
-}
-
-@MainActor final class BackroomMiniPlayerMenu: NSObject, UIContextMenuInteractionDelegate {
-    private let player: PlaybackCoordinator
-
-    init(player: PlaybackCoordinator) {
-        self.player = player
-    }
-
-    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
-        guard let track = player.currentTrack else { return nil }
-        let anchor = interaction.view
-        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let favorites = FavoritesStore.shared
-            let menu = DotMenuButton.Coordinator(
-                favorited: favorites.isFavorite(songID: track.id),
-                onToggleFavorite: { favorites.toggle(track) },
-                onAddToPlaylist: { AddToPlaylist.present([track]) },
-                onTrackInfo: { BackroomPresenter.trackInfo(track, from: anchor) }
-            )
-            menu.track = track
-            menu.navRows = { TrackNavMenuRows.rows(for: track, albumSymbol: "music.note.square") }
-            return UIMenu(children: menu.children())
-        }
     }
 }
 
