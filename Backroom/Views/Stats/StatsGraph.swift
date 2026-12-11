@@ -87,7 +87,7 @@ struct StatsGraphView: View {
     let window: PlayHistoryStore.StatsWindow
 
     @State private var held: Int?
-    @State private var barsFrame: CGRect = .zero
+    @State private var barsTop: CGFloat = 0
     @State private var cardHeight: CGFloat = 100
 
     private static let barsHeight: CGFloat = Design.Stats.graphBarsHeight
@@ -160,35 +160,23 @@ struct StatsGraphView: View {
             .overlay { hold(width: geo.size.width) }
         }
         .frame(height: Self.barsHeight)
-        .background(LastTouch.Probe())
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { barsFrame = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { barsTop = $0 }
     }
 
     private func hold(width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             Color.clear
                 .contentShape(Rectangle())
-                .gesture(
-                    LongPressGesture(minimumDuration: 0.15)
-                        .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
-                        .onChanged { value in
-                            guard case .second(true, let drag) = value else { return }
-                            ReorderLock.held = true
-                            let x = drag?.location.x ?? (LastTouch.global.x - barsFrame.minX)
-                            held = barIndex(x: x, width: width)
-                        }
-                        .onEnded { _ in release() }
-                )
+                .gesture(StatsBarHold { x in
+                    guard let x else { return release() }
+                    ReorderLock.held = true
+                    let bar = StatsGraphHold.bar(at: x, width: width, count: days.count)
+                    if bar != held { held = bar }
+                })
             if let held, days.indices.contains(held) {
                 card(for: days[held], width: width)
             }
         }
-    }
-
-    private func barIndex(x: CGFloat, width: CGFloat) -> Int? {
-        guard !days.isEmpty, width > 0 else { return nil }
-        let slot = width / CGFloat(days.count)
-        return min(days.count - 1, max(0, Int(x / slot)))
     }
 
     private func release() {
@@ -225,11 +213,10 @@ struct StatsGraphView: View {
     }
 
     private func card(for day: StatsDay, width: CGFloat) -> some View {
-        let slot = width / CGFloat(max(days.count, 1))
-        let barX = (CGFloat(day.id) + 0.5) * slot
-        let left = min(max(barX - Self.cardWidth / 2, -StatsLook.gutter / 2), width - Self.cardWidth + StatsLook.gutter / 2)
+        let barX = StatsGraphHold.center(of: day.id, width: width, count: days.count)
+        let left = StatsGraphHold.cardLeft(center: barX, width: width, card: Self.cardWidth, overhang: StatsLook.gutter / 2)
         let topLimit = (UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0) + TopBarSize.glass
-        let above = barsFrame.minY - topLimit >= cardHeight + Self.cardGap
+        let above = barsTop - topLimit >= cardHeight + Self.cardGap
         let cardY = above ? -(cardHeight + Self.cardGap) : Self.barsHeight + Self.cardGap
         let arrowX = min(max(barX, left + 18), left + Self.cardWidth - 18)
         let arrowY = above ? -Self.cardGap : Self.barsHeight + Self.cardGap
@@ -286,6 +273,24 @@ struct StatsGraphView: View {
             ArtistPhotoView(name: row.name, size: Self.cardCoverSize, fallback: row.artworkURL)
         } else {
             ArtworkView(url: row.artworkURL, size: Self.cardCoverSize)
+        }
+    }
+}
+
+private struct StatsBarHold: UIGestureRecognizerRepresentable {
+    let moved: @MainActor (CGFloat?) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let press = UILongPressGestureRecognizer()
+        press.minimumPressDuration = StatsGraphHold.pressSeconds
+        press.allowableMovement = StatsGraphHold.stillSlop
+        return press
+    }
+
+    func handleUIGestureRecognizerAction(_ press: UILongPressGestureRecognizer, context: Context) {
+        switch press.state {
+        case .began, .changed: moved(context.converter.localLocation.x)
+        default: moved(nil)
         }
     }
 }
