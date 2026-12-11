@@ -480,7 +480,6 @@ enum Design {
         static let pickListPicture: CGFloat = 44
         static let pictureCornerCap: CGFloat = 0.45
         static let pictureCornerShare: CGFloat = 0.0459
-        static let pictureEdge: CGFloat = 0.75
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7
         static let redGlassHeight: CGFloat = 50

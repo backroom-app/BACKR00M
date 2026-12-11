@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-545 values, 1444 uses.
+544 values, 1443 uses.
 
 ## Shared values
 
@@ -1498,7 +1498,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-34 values of its own (`Design.Shared`).
+33 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1523,16 +1523,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 246)
-- constant 90: `Design.Shared.artworkBarPixels` (line 280)
+- constant 90: `Design.Shared.artworkBarPixels` (line 243)
+- constant 90: `Design.Shared.artworkBarPixels` (line 277)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 93)
-
-**PictureEdge** (`Shared/ArtworkView.swift`)
-
-- other 0.75: `Design.Shared.pictureEdge` (line 11)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 90)
 
 **InitialPicture** (`Shared/AvatarImage.swift`)
 

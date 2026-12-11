@@ -10,5 +10,7 @@ out=$(ONE_PICTURE_BASELINE=$tmpdir/empty.baseline scripts/one-picture.sh $dir/ba
 for f in RoundArt RoundClip HandCorner RawImage RoundRing RoundTile OldInitial; do
   print -r -- "$out" | grep -q "$f.swift" || { print -r -- "FAIL guard missed $f.swift"; fail=1 }
 done
+out=$(ONE_PICTURE_BASELINE=$tmpdir/empty.baseline scripts/one-picture.sh $dir/drawn 2>&1)
+[[ $out == *'drawn picture edge'* ]] || { print -r -- "FAIL round 2's hand-drawn white edge passed: pictures are real Liquid Glass"; print -r -- "$out"; fail=1 }
 out=$(scripts/one-picture.sh 2>&1) || { print -r -- "FAIL a picture in the app is round or shaped by hand:"; print -r -- "$out"; fail=1 }
 exit $fail
