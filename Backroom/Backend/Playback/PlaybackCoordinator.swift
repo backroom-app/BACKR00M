@@ -19,6 +19,8 @@ final class PlaybackCoordinator: ObservableObject {
 
     var videoPlayer: AVPlayer? { currentTrack?.isMusicVideo == true ? avPlayer : nil }
     @Published private(set) var isPlaying = false
+    @Published private(set) var loadingTrackID: String?
+    private var loadingWatch: AnyCancellable?
     let clock = PlaybackClock()
     var currentTime: TimeInterval { clock.time }
     @Published private(set) var duration: TimeInterval = 0
@@ -228,6 +230,7 @@ final class PlaybackCoordinator: ObservableObject {
         deadLinks.stop()
         cancelOverlap()
         pause()
+        endLoading()
         currentTrack = nil
         currentTrackMissing = false
         isPlaying = false
@@ -316,6 +319,10 @@ final class PlaybackCoordinator: ObservableObject {
         resolvingPlayGeneration = myGen
         cancelOverlap()
         defer { finishResolving(myGen) }
+        loadingWatch = nil
+        loadingTrackID = savedOnPhone(track) ? nil : track.id
+        var engineStarted = false
+        defer { if !engineStarted, myGen == playGeneration { endLoading() } }
         if let shuffle { isShuffled = shuffle }
         if let newQueue {
             SessionRecorder.shared.queueReplaced()
@@ -345,6 +352,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard myGen == playGeneration else { return }
         cancelOverlap()
         try await startEngine(for: track, url: url, startAt: startAt)
+        engineStarted = true
         amrTimingLog("\"\(track.title)\" engine started at \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms")
         timingTapAt = tapAt
         guard myGen == playGeneration else { return }
@@ -764,6 +772,7 @@ final class PlaybackCoordinator: ObservableObject {
         player.automaticallyWaitsToMinimizeStalling = false
         avPlayer = player
         currentPlayerItem = item
+        watchLoading(player, item, url: url)
         overlapExhaustedTrackID = nil
         syncVolumeFromSystem()
         player.volume = SystemVolume.playerVolume(for: volume)
@@ -792,6 +801,7 @@ final class PlaybackCoordinator: ObservableObject {
         }
         guard player === avPlayer else { return }
         guard !pausedByUser else {
+            endLoading()
             isPlaying = false
             updateNowPlayingInfo(rate: 0)
             return
@@ -799,6 +809,31 @@ final class PlaybackCoordinator: ObservableObject {
         player.playImmediately(atRate: playbackRate)
         isPlaying = true
         updateNowPlayingInfo(rate: playbackRate)
+    }
+
+    private func watchLoading(_ player: AVPlayer, _ item: AVPlayerItem, url: URL) {
+        loadingWatch = nil
+        guard loadingTrackID != nil else { return }
+        loadingWatch = player.publisher(for: \.timeControlStatus)
+            .combineLatest(item.publisher(for: \.status))
+            .receive(on: DispatchQueue.main)
+            .first { control, status in
+                (control == .playing && status == .readyToPlay) || (status == .failed && url.isFileURL)
+            }
+            .sink { [weak self, weak player] _ in
+                guard let self, let player, player === self.avPlayer else { return }
+                self.endLoading()
+            }
+    }
+
+    private func endLoading() {
+        loadingWatch = nil
+        if loadingTrackID != nil { loadingTrackID = nil }
+    }
+
+    private func endLoadingOfCurrentSong() {
+        guard loadingTrackID != nil, loadingTrackID == currentTrack?.id else { return }
+        endLoading()
     }
 
     private func watchLink(_ item: AVPlayerItem, track: MediaItem, url: URL) {
@@ -862,6 +897,7 @@ final class PlaybackCoordinator: ObservableObject {
         avPlayer = nil
         currentPlayerItem = nil
         isPlaying = false
+        endLoadingOfCurrentSong()
         updateNowPlayingInfo(rate: 0)
         persistSession()
     }
@@ -878,6 +914,7 @@ final class PlaybackCoordinator: ObservableObject {
             player.pause()
             overlap?.incoming.pause()
             isPlaying = false
+            endLoadingOfCurrentSong()
             updateNowPlayingInfo(rate: 0)
         } else {
             pausedByUser = false
@@ -891,6 +928,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func pause() {
         pausedByUser = true
+        endLoadingOfCurrentSong()
         guard isPlaying, let player = avPlayer else { return }
         player.pause()
         overlap?.incoming.pause()

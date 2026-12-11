@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-530 values, 1395 uses.
+532 values, 1398 uses.
 
 ## Shared values
 
@@ -1000,11 +1000,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PopupBarButtons** (`NowPlaying/PopupBar.swift`)
 
-- size 44: `Design.Control.tap` (line 47)
-- size 44: `Design.Control.tap` (line 47)
 - size 44: `Design.Control.tap` (line 53)
 - size 44: `Design.Control.tap` (line 53)
-- padding 2: `Design.Space.xxs` (line 60)
+- size 44: `Design.Control.tap` (line 60)
+- size 44: `Design.Control.tap` (line 60)
+- padding 2: `Design.Space.xxs` (line 67)
 
 **PlayCirclePressStyle** (`NowPlaying/PressStyles.swift`)
 
@@ -1493,7 +1493,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-21 values of its own (`Design.Shared`).
+23 values of its own (`Design.Shared`).
 
 **PopoverStepButtonStyle** (`Shared/ArrowPopover.swift`)
 
@@ -1517,6 +1517,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **BottomStack** (`Shared/BottomStack.swift`)
 
 - constant 8: `Design.Space.m` (line 66)
+
+**DotRingLoader** (`Shared/DotRing.swift`)
+
+- other 3.5: `Design.Shared.loadingDot` (line 48)
+- size 20: `Design.Shared.loadingRing` (line 61)
+- size 20: `Design.Shared.loadingRing` (line 61)
 
 **ExplicitBadge** (`Shared/ExplicitBadge.swift`)
 
