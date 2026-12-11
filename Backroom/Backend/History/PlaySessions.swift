@@ -33,6 +33,7 @@ enum PlaySessions {
         let sessions: [PlaySession<Play>]
         let titles: [String: String]
         let continued: [String: String]
+        let heads: [String: Date]
         let currentID: String?
     }
 
@@ -52,6 +53,7 @@ enum PlaySessions {
             }
         }
         return Listing(key: key, sessions: shown, titles: titles, continued: continued,
+                       heads: dayHeads(shown, order: key.order, calendar: calendar),
                        currentID: key.current?.id.uuidString)
     }
 
@@ -98,6 +100,27 @@ enum PlaySessions {
         case .oldest: sessions.sorted { $0.end < $1.end }
         case .listening: sessions.sorted { $0.heard != $1.heard ? $0.heard > $1.heard : $0.end > $1.end }
         }
+    }
+
+    static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String? {
+        if let inside = sessions.first(where: { $0.start < range.end && $0.end >= range.start }) { return inside.id }
+        func distance(_ session: PlaySession<Play>) -> TimeInterval {
+            max(range.start.timeIntervalSince(session.end), session.start.timeIntervalSince(range.end), 0)
+        }
+        return sessions.min { distance($0) < distance($1) }?.id
+    }
+
+    static func dayHeads<Play>(_ sessions: [PlaySession<Play>], order: Order,
+                               calendar: Calendar = .current) -> [String: Date] {
+        guard order != .listening else { return [:] }
+        var heads: [String: Date] = [:]
+        var last: Date?
+        for session in sessions {
+            let day = calendar.startOfDay(for: session.start)
+            if day != last { heads[session.id] = day }
+            last = day
+        }
+        return heads
     }
 
     static func title<Play>(_ session: PlaySession<Play>, places: Bool, calendar: Calendar = .current) -> String {
