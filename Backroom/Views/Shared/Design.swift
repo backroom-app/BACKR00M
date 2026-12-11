@@ -347,6 +347,7 @@ enum Design {
         static let queueSubheadTop: CGFloat = 20.3
         static let queueTextLineHeight: CGFloat = 16
         static let scrubCatcherReach: CGFloat = 26
+        static let scrubSnapReach: CGFloat = 5
         static let songCommentRowPadding: CGFloat = 6
         static let speakerIconFont: CGFloat = 14.2
         static let speakerIconHeight: CGFloat = 12.3
@@ -487,6 +488,7 @@ enum Design {
         static let listFirstBoxTop: CGFloat = 3
         static let loadingDot: CGFloat = 3.5
         static let loadingRing: CGFloat = 20
+        static let loadingRingLargest: CGFloat = 56
         static let pageCardGap: CGFloat = 28
         static let pickListPicture: CGFloat = 44
         static let popoverGlassCorner: CGFloat = 32

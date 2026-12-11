@@ -306,7 +306,7 @@ struct LibraryHome: View {
             SongPages(items: songs) { song in
                 Button {
                     let queue = LibraryListsMemo.shared.recentSongs(state)
-                    Task { try? await player.play(song, queue: queue) }
+                    StartPlayback.song(song, in: queue)
                 } label: {
                     LibrarySongRow(song: song)
                 }
@@ -458,6 +458,7 @@ struct LibrarySongRow: View {
     var body: some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
+                .songLoading(song.id)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 HStack(spacing: Design.Space.s) {
                     FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)

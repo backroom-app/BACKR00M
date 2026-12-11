@@ -229,14 +229,7 @@ struct OnlineAlbumView: View {
     private func play(at index: Int) {
         let plan = SongVideoChoice.shared.queue(tracks, tapped: index)
         guard let start = plan.tapped, plan.items.indices.contains(start) else { return }
-        let item = plan.items[start]
-        Task {
-            do {
-                try await player.play(item, queue: plan.items)
-            } catch {
-                player.reportPlayFailure(error, for: item)
-            }
-        }
+        StartPlayback.song(plan.items[start], in: plan.items)
     }
 
     /// Share payload: the vendor's own album URL when the provider maps to

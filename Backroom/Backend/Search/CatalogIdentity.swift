@@ -221,10 +221,9 @@ enum LibraryTwin {
 
     static func matches(_ wanted: Song, in songs: [Song], title: (String) -> String,
                         version: (String) -> Int, editionKey: (String) -> String) -> [Int] {
-        let same = sameSong(wanted, in: songs, title: title, version: version, editionKey: editionKey)
-        let found = Set(same)
-        return same + songs.indices.filter {
-            !found.contains($0) && wanted.fileName != nil && songs[$0].fileName == wanted.fileName
+        let album = name(wanted.album ?? "")
+        return sameSong(wanted, in: songs, title: title, version: version, editionKey: editionKey).filter {
+            name(songs[$0].album ?? "") == album || (wanted.fileName != nil && songs[$0].fileName == wanted.fileName)
         }
     }
 
