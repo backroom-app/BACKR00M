@@ -1,0 +1,11 @@
+test: scripts/tests/initial-letter.test.sh
+time: 2026-12-11T01:43:19Z
+head: 9f9ee5c886b81159ffc6fea985d4523f024ab304
+exit: 1
+failure:
+FAIL initial-letter pictures come from the shared InitialCircle (its letter scales with the circle), not a letter made by hand:
+Backroom/Views/NowPlaying/SongCommentsViews.swift:142:                        Text(comment.isMine ? "Y" : String(comment.user.prefix(1)).uppercased())
+Backroom/Views/Settings/BackendSettingsView.swift:434:        return String(first).uppercased()
+Backroom/Views/Social/SocialProfileCode.swift:97:                    Text(String(person.name.prefix(1)))
+Backroom/Views/Social/SocialSample.swift:284:                Text(String(person.name.prefix(1)))
+<unknown>:0: error: error opening input file 'Backroom/Views/Shared/InitialLetter.swift' (No such file or directory)

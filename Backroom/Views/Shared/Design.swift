@@ -488,10 +488,12 @@ enum Design {
         static let glassFieldHeight: CGFloat = 44
         static let glassSwitcherCorner: CGFloat = 22
         static let glassSwitcherOptionHeight: CGFloat = 36
+        static let initialLetterShare: CGFloat = 0.42
         static let listFirstBoxTop: CGFloat = 3
         static let loadingDot: CGFloat = 3.5
         static let loadingRing: CGFloat = 20
         static let pageCardGap: CGFloat = 28
+        static let pickListPicture: CGFloat = 44
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7
         static let slidingTitleEdgeFade: CGFloat = 28
@@ -512,6 +514,8 @@ enum Design {
         static let backroomShareTileCorner: CGFloat = 22
         static let backroomShareTileGap: CGFloat = 7
         static let backroomShareTileMinHeight: CGFloat = 76
+        static let chartArt: CGFloat = 52
+        static let chartFace: CGFloat = 26
         static let chatBubbleCorner: CGFloat = 19
         static let chatBubbleSide: CGFloat = 14
         static let chatBubbleVertical: CGFloat = 9
@@ -523,10 +527,15 @@ enum Design {
         static let codeFaceSide: CGFloat = 58
         static let codeSheetGap: CGFloat = 14
         static let coverTextGap: CGFloat = 14
+        static let facesCountGap: CGFloat = 4
+        static let facesOverlap: CGFloat = 0.3
         static let facesRing: CGFloat = 1.5
+        static let findFace: CGFloat = 56
+        static let iconButton: CGFloat = 40
         static let linkBarGap: CGFloat = 7
         static let linkBarInset: CGFloat = 14
         static let listenersRankVertical: CGFloat = 3
+        static let mutualFace: CGFloat = 20
         static let noteAvatar: CGFloat = 32
         static let noteHang: CGFloat = 10
         static let noteSide: CGFloat = 84
@@ -537,18 +546,20 @@ enum Design {
         static let podiumSignCorner: CGFloat = 22
         static let podiumSignGap: CGFloat = 14
         static let podiumSignInset: CGFloat = 14
+        static let profileAvatar: CGFloat = 84
         static let rankWidth: CGFloat = 30
         static let reactionCover: CGFloat = 58
         static let recapCorner: CGFloat = 24
         static let recapInset: CGFloat = 14
+        static let repliedArt: CGFloat = 40
         static let repliedCardGap: CGFloat = 1
         static let sectionGap: CGFloat = 18
+        static let sentSongArt: CGFloat = 44
         static let socialMessageRowTrailingPadding: CGFloat = 4
         static let socialSentSongCorner: CGFloat = 19
         static let socialSentSongMaxWidth: CGFloat = 260
         static let socialSentSongPlaySide: CGFloat = 30
         static let socialSentSongTextGap: CGFloat = 1
-        static let songCardCorner: CGFloat = 22
         static let songCodeCardCoverSide: CGFloat = 58
         static let songSendFaceBadgeSide: CGFloat = 22
         static let songSendFaceSide: CGFloat = 56
@@ -556,6 +567,7 @@ enum Design {
         static let songShareFaceGap: CGFloat = 14
         static let songShareFacesMinHeight: CGFloat = 82
         static let songShareTilesTop: CGFloat = 22
+        static let topListenerFace: CGFloat = 16
     }
 
     enum Stats {
