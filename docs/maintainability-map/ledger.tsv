@@ -441,3 +441,4 @@ grep-test	gate-runner	new	unit0	runner: time limit, immediate failures, skipped 
 grep-test	no-raw-font-size	new	unit0	lint probe for no_raw_font_size
 grep-test	no-placeholder-sections	old	unit5	scope widened to Backroom/Core; planted probe caught
 grep-test	play-history	old	unit5	scope widened to Backroom/Core; planted probe caught
+swift-test	trackerkit	new	unit6	TrackerKit XCTest suite in the Mac list; unproven until a Mac runs it

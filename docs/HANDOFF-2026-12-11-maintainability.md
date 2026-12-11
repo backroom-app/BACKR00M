@@ -67,7 +67,7 @@ Stage 1 needs no Mac (what the iOS build compiles does not change):
 
 Stage 2 starts when one IPA run on the branch head is green (GitHub's Mac runners return, or the owner's Mac arrives):
 
-8. Fix whatever the first Mac run reports for the work since 14:12 UTC Dec 11. Expect `scripts/private-symbols.sh` first: it checks private names against the Xcode SDK's .tbd files, and seven of the twelve names are in MediaCoreUI, a private framework the public SDK may ship no .tbd for; if so the step always fails and must read the names from somewhere the Mac has (unverified, found by the review of the gate commits).
+8. Fix whatever the first Mac run reports for the work since 14:12 UTC Dec 11 (also never run anywhere yet: `scripts/tests/trackerkit.test.sh`). Expect `scripts/private-symbols.sh` first: it checks private names against the Xcode SDK's .tbd files, and seven of the twelve names are in MediaCoreUI, a private framework the public SDK may ship no .tbd for; if so the step always fails and must read the names from somewhere the Mac has (unverified, found by the review of the gate commits).
 9. Run the 83 `BackroomTests` files on a simulator in the Mac job. They have never run in CI.
 10. Type fixes in the map's order, cheapest first: F (2 rules), A (22), B (24), then C, E and D. One rule per commit: the type, the migrated call sites, then delete the guard, its test, its baseline and its CLAUDE.md row.
 11. Pull logic out of mixed files into Core (the 43 tests that need a source change first), then move their tests.
@@ -94,6 +94,7 @@ Stage 3 needs the owner's Mac:
 
 - Unit 4 done: 30 of the 32 ready tests are swift-testing suites in `Tests/BackroomCoreTests/` (73 tests), run by `scripts/core-package.sh` (`swift test -warnings-as-errors`, fails when 0 tests run). Each converted file kept its check count (counted against the old main.swift), and one planted bug per file made its suite fail. The two TrackerKit download tests wait for TrackerKit to build on Linux (swift-crypto, Stage 2) and still run as before.
 - Unit 5, first half done: 41 more Foundation-only files moved into Core (those the compile-and-grep tests build), with the same before/after trace; one-playlist-diff, play-history's seconds rule and no-placeholder-sections now read Core too (each caught a violation planted there). Not moved: PlaybackRules (refers to `PlaybackCoordinator.RepeatMode`; its four tests queue-rows, preload-order, play-tap and song-loading build a stand-in for it, so moving it needs an app change: Stage 2), the Debug files of freeze-log (compiled with -D DEBUG, outside the lint), TrackerArtistMatch (imports TrackerKit).
+- Unit 6, as far as Linux allows: TrackerKit's own XCTest suite (13 tests) runs in the Mac step list through `scripts/tests/trackerkit.test.sh`. It cannot build on Linux (HTTPCache.swift imports CryptoKit) and no Mac has run it yet, so it is unproven: unit 8 checks it. When swift-crypto lands (Stage 2, main chat's decision), move it to the portable list and fold in track-downloader-file and track-downloader-size.
 - Unit 0 (the review of the gate commits, from the main chat): see the list below.
 
 ### Unit 0: review findings
