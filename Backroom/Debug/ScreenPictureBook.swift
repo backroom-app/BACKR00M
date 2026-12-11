@@ -90,7 +90,7 @@ enum ScreenPictureBook {
 
     static func record(jpeg: Data, in folder: URL, at date: Date, facts: ScreenFacts, touch: CGPoint?, keep: Int = kept) {
         let files = FileManager.default
-        try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+        makeOutOfBackups(folder)
         let name = fileName(date, facts: facts)
         guard (try? jpeg.write(to: folder.appendingPathComponent(name), options: .atomic)) != nil else { return }
         let index = folder.appendingPathComponent(indexName)
@@ -111,6 +111,15 @@ enum ScreenPictureBook {
 
     static func same(_ old: [UInt8], _ new: [UInt8]) -> Bool {
         !old.isEmpty && old == new
+    }
+
+    private static func makeOutOfBackups(_ folder: URL) {
+        guard !FileManager.default.fileExists(atPath: folder.path) else { return }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var folder = folder
+        try? folder.setResourceValues(values)
     }
 
     private static func names(in folder: URL) -> [String] {
