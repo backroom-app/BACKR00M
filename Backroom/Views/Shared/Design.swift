@@ -133,10 +133,6 @@ enum Design {
         static let popoverMaxHeight: CGFloat = 360
         static let popoverWidth: CGFloat = 300
         static let relatedRailArtSide: CGFloat = 120
-        static let relatedRailPlaceholderCorner: CGFloat = 5
-        static let relatedRailPlaceholderLineHeight: CGFloat = 10
-        static let relatedRailPlaceholderLong: CGFloat = 100
-        static let relatedRailPlaceholderShort: CGFloat = 70
         static let relatedRailTop: CGFloat = 18
         static let relatedRowTop: CGFloat = 17
         static let rowPitch: CGFloat = 52
