@@ -6,7 +6,6 @@ enum PictureFit: Hashable, Sendable {
     case inCard(corner: CGFloat, inset: CGFloat)
     case cell
     case person
-    case nested(corner: CGFloat)
 }
 
 struct PictureNest: Equatable, Sendable {
@@ -29,8 +28,6 @@ enum Picture {
             return 0
         case .person:
             return side * Design.Shared.pictureCornerCap
-        case .nested(let corner):
-            return min(side * Design.Shared.pictureCornerCap, max(0, corner))
         }
     }
 
@@ -38,13 +35,11 @@ enum Picture {
         corner(side, fit) + padding
     }
 
-    static func nest(_ side: CGFloat, _ fit: PictureFit, padding: CGFloat, container: CGFloat) -> PictureNest {
-        let cap = side * Design.Shared.pictureCornerCap
-        let picture = fit == .person ? cap : min(cap, max(0, container - padding))
-        return PictureNest(picture: picture, padding: padding)
+    static func card(_ side: CGFloat) -> PictureNest {
+        PictureNest(picture: side * Design.Shared.pictureCornerCap, padding: side * Design.Shared.picturePaddingShare)
     }
 
-    static func boxPadding(_ side: CGFloat, _ fit: PictureFit) -> CGFloat {
-        max(0, Design.List.boxCorner - corner(side, fit))
+    static func columnPadding(_ width: CGFloat) -> CGFloat {
+        width * Design.Shared.picturePaddingShare / (1 + 2 * Design.Shared.picturePaddingShare)
     }
 }

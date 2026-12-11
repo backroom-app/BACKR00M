@@ -21,17 +21,19 @@ struct SettingsSongRow<Trailing: View>: View {
     let artwork: URL?
     let title: String
     let subtitle: String
+    let place: BoxRowPlace?
     let trailing: Trailing
 
-    init(artwork: URL?, title: String, subtitle: String, @ViewBuilder trailing: () -> Trailing) {
+    init(artwork: URL?, title: String, subtitle: String, place: BoxRowPlace? = .middle, @ViewBuilder trailing: () -> Trailing) {
         self.artwork = artwork
         self.title = title
         self.subtitle = subtitle
+        self.place = place
         self.trailing = trailing()
     }
 
     var body: some View {
-        SettingsArtRow(title: title, subtitle: subtitle) {
+        SettingsArtRow(title: title, subtitle: subtitle, place: place) {
             if let artwork {
                 ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide, fit: SettingsArtRow<EmptyView, EmptyView>.artFit)
             } else {
@@ -50,10 +52,19 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
     static var artSide: CGFloat { 44 }
     let title: String
     let subtitle: String
+    var place: BoxRowPlace? = .middle
     @ViewBuilder let art: () -> Art
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
+        if let place {
+            row.pictureBoxRow(Self.artSide, place, trailing: Design.Space.xl)
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: Design.Space.l) {
             art()
                 .frame(width: Self.artSide, height: Self.artSide)
@@ -71,25 +82,20 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
             trailing()
         }
         .frame(minHeight: Self.artSide)
-        .padding(.vertical, CornerLook.shared.snug ? 0 : Design.Space.xs)
-        .listRowInsets(CornerLook.shared.snug ? EdgeInsets(top: Design.Space.xxl, leading: Design.Space.xxl, bottom: Design.Space.xxl, trailing: Design.Space.xl) : nil)
     }
 
-    static var artFit: PictureFit {
-        guard CornerLook.shared.snug else { return .alone }
-        return .nested(corner: Picture.nest(artSide, .alone, padding: Design.Space.xxl, container: Design.List.boxCorner).picture)
-    }
+    static var artFit: PictureFit { .person }
 }
 
 extension SettingsArtRow where Trailing == EmptyView {
-    init(title: String, subtitle: String, @ViewBuilder art: @escaping () -> Art) {
-        self.init(title: title, subtitle: subtitle, art: art) { EmptyView() }
+    init(title: String, subtitle: String, place: BoxRowPlace? = .middle, @ViewBuilder art: @escaping () -> Art) {
+        self.init(title: title, subtitle: subtitle, place: place, art: art) { EmptyView() }
     }
 }
 
 extension SettingsSongRow where Trailing == EmptyView {
-    init(artwork: URL?, title: String, subtitle: String) {
-        self.init(artwork: artwork, title: title, subtitle: subtitle) { EmptyView() }
+    init(artwork: URL?, title: String, subtitle: String, place: BoxRowPlace? = .middle) {
+        self.init(artwork: artwork, title: title, subtitle: subtitle, place: place) { EmptyView() }
     }
 }
 
