@@ -5,9 +5,19 @@ enum ScreenPictureBook {
     static let folderName = "amr-screens"
     static let indexName = "index.txt"
     static let zipName = "Backroom screens.zip"
-    static let kept = 400
+    static let limits = Limits(pictures: 400, bytes: 150 * 1024 * 1024)
     static let settingKey = "amr.keepScreenPictures"
     private static let longestPart = 40
+
+    struct Limits: Sendable {
+        var pictures: Int
+        var bytes: Int
+    }
+
+    struct Picture: Sendable {
+        var name: String
+        var bytes: Int
+    }
 
     enum Finger: Sendable {
         case down, lifted
@@ -63,36 +73,38 @@ enum ScreenPictureBook {
         return fields.map(oneLine).joined(separator: "\t") + "\n"
     }
 
-    static func stale(_ names: [String], keep: Int) -> [String] {
-        let pictures = names.filter { $0.hasSuffix(".jpg") }.sorted()
-        return Array(pictures.prefix(max(0, pictures.count - keep)))
+    static func stale(_ pictures: [Picture], limits: Limits) -> [String] {
+        let newestFirst = pictures.filter { $0.name.hasSuffix(".jpg") }.sorted { $0.name > $1.name }
+        var kept = 0
+        var bytes = 0
+        for picture in newestFirst {
+            bytes += picture.bytes
+            guard kept < limits.pictures, bytes <= limits.bytes else { break }
+            kept += 1
+        }
+        return newestFirst.dropFirst(kept).map(\.name)
     }
 
-    private static func trimmedIndex(_ text: String, keep: Int) -> String {
-        let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
-        guard lines.count > keep else { return text }
-        return lines.suffix(keep).map { $0 + "\n" }.joined()
-    }
-
-    static func record(jpeg: Data, in folder: URL, at date: Date, facts: ScreenFacts, touch: CGPoint?, keep: Int = kept) {
-        let files = FileManager.default
+    static func record(jpeg: Data, in folder: URL, at date: Date, facts: ScreenFacts, touch: CGPoint?, limits: Limits = limits) {
         makeOutOfBackups(folder)
         let name = fileName(date, facts: facts)
         guard (try? jpeg.write(to: folder.appendingPathComponent(name), options: .atomic)) != nil else { return }
         let index = folder.appendingPathComponent(indexName)
         append(indexLine(file: name, at: date, facts: facts, touch: touch), to: index)
-        let old = stale(names(in: folder), keep: keep)
+        let old = stale(pictures(in: folder), limits: limits)
         guard !old.isEmpty else { return }
         for name in old {
-            try? files.removeItem(at: folder.appendingPathComponent(name))
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
         }
         if let text = try? String(contentsOf: index, encoding: .utf8) {
-            try? Data(trimmedIndex(text, keep: keep).utf8).write(to: index, options: .atomic)
+            let gone = Set(old)
+            let kept = text.split(separator: "\n").filter { !gone.contains(file(of: $0)) }
+            try? Data(kept.map { $0 + "\n" }.joined().utf8).write(to: index, options: .atomic)
         }
     }
 
     static func count(in folder: URL) -> Int {
-        names(in: folder).filter { $0.hasSuffix(".jpg") }.count
+        pictures(in: folder).filter { $0.name.hasSuffix(".jpg") }.count
     }
 
     static func same(_ old: [UInt8], _ new: [UInt8]) -> Bool {
@@ -108,8 +120,16 @@ enum ScreenPictureBook {
         try? folder.setResourceValues(values)
     }
 
-    private static func names(in folder: URL) -> [String] {
-        (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+    private static func pictures(in folder: URL) -> [Picture] {
+        let urls = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        return urls.map { url in
+            Picture(name: url.lastPathComponent, bytes: (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        }
+    }
+
+    private static func file(of line: Substring) -> String {
+        let fields = line.split(separator: "\t", maxSplits: 2)
+        return fields.count > 1 ? String(fields[1]) : ""
     }
 
     private static func append(_ line: String, to index: URL) {

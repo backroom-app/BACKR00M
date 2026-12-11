@@ -31,9 +31,15 @@ check(ScreenPictureBook.indexLine(file: name, at: when, facts: library, touch: n
 check(library.summary == "library tab; Now Playing closed; shown: UIHostingController; pages: 2 deep, top Albums", "the freeze log's screen line stays the same")
 check(ScreenFacts(tab: "social", nowPlayingOpen: true, shown: ["A", "B"], pages: [], top: "B", title: nil, presentedOnTop: true).summary == "social tab; Now Playing open; shown: A > B", "a screen with no pages leaves the pages out")
 
+func pictures(_ names: [String], bytes: Int = 100) -> [ScreenPictureBook.Picture] {
+    names.map { ScreenPictureBook.Picture(name: $0, bytes: bytes) }
+}
+let roomy = ScreenPictureBook.Limits(pictures: 400, bytes: 1_000_000)
 let names = (0..<5).map { ScreenPictureBook.fileName(when.addingTimeInterval(Double($0)), facts: library) }
-check(Set(ScreenPictureBook.stale(names.reversed() + ["index.txt", "notes.md"], keep: 3)) == Set(names.prefix(2)), "only the oldest pictures past the kept number go")
-check(ScreenPictureBook.stale(names, keep: 400).isEmpty, "nothing goes while under the kept number")
+check(Set(ScreenPictureBook.stale(pictures(names.reversed() + ["index.txt", "notes.md"]), limits: .init(pictures: 3, bytes: 1_000_000))) == Set(names.prefix(2)), "only the oldest pictures past the kept number go")
+check(ScreenPictureBook.stale(pictures(names), limits: roomy).isEmpty, "nothing goes while under both limits")
+check(Set(ScreenPictureBook.stale(pictures(names), limits: .init(pictures: 400, bytes: 250))) == Set(names.prefix(3)), "the oldest pictures go once the newest fill the byte limit")
+check(ScreenPictureBook.stale(pictures(names, bytes: 2_000_000), limits: roomy) == Array(names.reversed()), "pictures bigger than the byte limit are not kept")
 
 check(ScreenPictureBook.allLifted([.lifted, .lifted]), "a picture is taken once every finger is up")
 check(!ScreenPictureBook.allLifted([.lifted, .down]), "no picture while a finger is still down")
@@ -50,7 +56,7 @@ let folder = FileManager.default.temporaryDirectory.appendingPathComponent("scre
 check(ScreenPictureBook.count(in: folder) == 0, "a folder that was never made holds no pictures")
 let jpeg = Data([0xFF, 0xD8, 0xFF, 0xD9])
 for second in 0..<5 {
-    ScreenPictureBook.record(jpeg: jpeg, in: folder, at: when.addingTimeInterval(Double(second)), facts: library, touch: nil, keep: 3)
+    ScreenPictureBook.record(jpeg: jpeg, in: folder, at: when.addingTimeInterval(Double(second)), facts: library, touch: nil, limits: .init(pictures: 3, bytes: 1_000_000))
 }
 let onDisk = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
 check(onDisk == Set(names.suffix(3) + [ScreenPictureBook.indexName]), "recording past the kept number leaves the newest pictures and the index")
@@ -58,6 +64,10 @@ check(ScreenPictureBook.count(in: folder) == 3, "the count is the pictures on di
 check(FileManager.default.contents(atPath: folder.appendingPathComponent(names[4]).path) == jpeg, "a picture holds the JPEG it was given")
 let indexText = (try? String(contentsOf: folder.appendingPathComponent(ScreenPictureBook.indexName), encoding: .utf8)) ?? ""
 check(indexText.split(separator: "\n").map { String($0.split(separator: "\t")[1]) } == Array(names.suffix(3)), "the index lists the kept pictures, oldest first")
+ScreenPictureBook.record(jpeg: jpeg, in: folder, at: when.addingTimeInterval(5), facts: sheet, touch: nil, limits: .init(pictures: 3, bytes: 2 * jpeg.count))
+check(ScreenPictureBook.count(in: folder) == 2, "recording past the byte limit leaves only the newest pictures that fit")
+let trimmed = (try? String(contentsOf: folder.appendingPathComponent(ScreenPictureBook.indexName), encoding: .utf8)) ?? ""
+check(trimmed.split(separator: "\n").count == 2 && trimmed.contains(names[4]) && !trimmed.contains(names[3]), "the index drops the lines of pictures the byte limit removed")
 
 func living(in zone: String) {
     setenv("TZ", zone, 1)
@@ -67,7 +77,7 @@ living(in: "Asia/Tokyo")
 let beforeFlight = ScreenPictureBook.fileName(when, facts: library)
 living(in: "America/New_York")
 let afterFlight = ScreenPictureBook.fileName(when.addingTimeInterval(3600), facts: library)
-check(ScreenPictureBook.stale([beforeFlight, afterFlight], keep: 1) == [beforeFlight], "after the clock moves back, the older picture still goes first")
+check(ScreenPictureBook.stale(pictures([beforeFlight, afterFlight]), limits: .init(pictures: 1, bytes: 1_000_000)) == [beforeFlight], "after the clock moves back, the older picture still goes first")
 check(ScreenPictureBook.stamp(when) == "20270115-080000-250", "the time in a name is UTC, whatever the phone's time zone")
 
 try? FileManager.default.removeItem(at: folder)
