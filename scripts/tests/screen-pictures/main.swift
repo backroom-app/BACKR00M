@@ -46,5 +46,16 @@ check(!ScreenPictureBook.same([1, 2, 3], [1, 2, 4]), "any changed pixel is a new
 check(!ScreenPictureBook.same([], []), "no small copy is never the same")
 check(!ScreenPictureBook.same([1, 2], [1, 2, 3]), "copies of another size differ")
 
+func living(in zone: String) {
+    setenv("TZ", zone, 1)
+    NSTimeZone.resetSystemTimeZone()
+}
+living(in: "Asia/Tokyo")
+let beforeFlight = ScreenPictureBook.fileName(when, facts: library)
+living(in: "America/New_York")
+let afterFlight = ScreenPictureBook.fileName(when.addingTimeInterval(3600), facts: library)
+check(ScreenPictureBook.stale([beforeFlight, afterFlight], keep: 1) == [beforeFlight], "after the clock moves back, the older picture still goes first")
+check(ScreenPictureBook.stamp(when) == "20270115-080000-250", "the time in a name is UTC, whatever the phone's time zone")
+
 if failures > 0 { exit(1) }
 print("screen-pictures: ok")
