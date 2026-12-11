@@ -2,17 +2,8 @@ import SwiftUI
 import UIKit
 
 enum HandIcons {
-    static let key = "AMRHandIcons"
-    static let fallback = "marker"
-
     static func asset(_ name: String) -> String? {
-        let folder: String
-        switch FileDefaults.shared.string(forKey: key) ?? fallback {
-        case "sketch": folder = "HandDrawnA"
-        case "marker": folder = "HandDrawnB"
-        default: return nil
-        }
-        let full = folder + "/" + name
+        let full = "HandDrawnB/" + name
         return UIImage(named: full) != nil ? full : nil
     }
 

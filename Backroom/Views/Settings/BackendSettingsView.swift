@@ -14,7 +14,6 @@ struct BackendSettingsView: View {
     @ObservedObject private var spotify = SpotifySettings.shared
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
-    @FileStorage(HandIcons.key) private var handIcons = HandIcons.fallback
 
 
     @State private var username = ""
@@ -193,19 +192,6 @@ struct BackendSettingsView: View {
     }
 
     @ViewBuilder private var appearanceSection: some View {
-        Section {
-            SettingRow {
-                Picker("Icons", selection: $handIcons) {
-                    Text("Apple").tag("apple")
-                    Text("Hand-drawn pencil").tag("sketch")
-                    Text("Hand-drawn marker").tag("marker")
-                }
-                .tint(.white)
-                settingDescription("Reopen the app to change every icon.")
-            }
-        } header: {
-            Text("Icons")
-        }
         Section {
             SettingRow {
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)

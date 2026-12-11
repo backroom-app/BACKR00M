@@ -10,3 +10,8 @@ for f in $here/bad/*.swift; do
 done
 HAND_ICONS_BASELINE=/dev/null zsh scripts/hand-icons-one-path.sh $here/bad-back >/dev/null && { print "the guard lets the app keep the system back arrow"; exit 1 }
 zsh scripts/hand-icons-one-path.sh || exit 1
+styles=(Backroom/Assets.xcassets/HandDrawn*(N:t))
+[[ $styles == HandDrawnB ]] || { print "there is one icon style, the marker set (HandDrawnB); found: $styles"; exit 1 }
+grep -q 'FileDefaults\|UserDefaults\|switch ' Backroom/Views/Shared/HandIcons.swift && { print "HandIcons picks its icons from a setting; there is one icon style, the marker set"; exit 1 }
+grep -q 'Picker("Icons"' Backroom/Views/Settings/BackendSettingsView.swift && { print "Settings still offers an icon style picker; there is one icon style"; exit 1 }
+exit 0

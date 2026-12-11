@@ -138,7 +138,7 @@ def main():
     names = sys.argv[3].split(",")
     limits = dict(gap=-0.5, weight=-0.5, lumps=1.5, bend=0.12, jitter=0.35)
     fail = 0
-    for style in ("HandDrawnB", "HandDrawnA"):
+    for style in ("HandDrawnB",):
         for name in names:
             r = report(outlines, assets, style, name)
             if "error" in r:

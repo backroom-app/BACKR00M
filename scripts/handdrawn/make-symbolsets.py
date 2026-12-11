@@ -6,7 +6,6 @@ import random
 import sys
 
 STYLES = {
-    "HandDrawnA": dict(seed=7, layers=[(1.1, 60.0), (0.65, 15.0), (0.38, 3.0)], grow=-0.05),
     "HandDrawnB": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0),
 }
 LEFT = 1400.0
