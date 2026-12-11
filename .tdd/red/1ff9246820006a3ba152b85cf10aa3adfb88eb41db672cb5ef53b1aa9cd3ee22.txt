@@ -1,0 +1,13 @@
+test: scripts/tests/new-playlist-one-sheet.test.sh
+time: 2026-12-11T04:21:54Z
+head: 82ad6f8ead032e3910f55bdd7872d9f650bde7a2
+exit: 1
+failure:
+New Playlist is one system alert, made only in AddToPlaylist (Backroom/Views/Library/PlaylistsView.swift):
+
+The New Playlist alert has a name field
+The New Playlist alert has Cancel and Create
+presentNew() shows the New Playlist alert, never a sheet
+With no playlists, Add to Playlist goes straight to the New Playlist alert; otherwise it opens the half sheet
+Add to Playlist's + in the top bar shows the New Playlist alert
+Add to Playlist opens with no keyboard: no name field in the sheet
