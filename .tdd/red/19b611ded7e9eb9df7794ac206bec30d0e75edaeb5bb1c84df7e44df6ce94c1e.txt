@@ -1,0 +1,9 @@
+test: scripts/tests/session-page.test.sh
+time: 2026-12-11T01:28:54Z
+head: 3a852f52123dca7f50b4eb2883804a0e27a31675
+exit: 1
+failure:
+FAIL song art in History boxes does not follow the box's corner (ArtworkView.corner(_:inBox:) with the row's inset)
+FAIL ArtworkView.corner(_:inBox:) is not the list box's corner less the inset
+FAIL History rows keep their own inset instead of the shared list row inset
+session page: ok

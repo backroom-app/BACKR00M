@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-531 values, 1395 uses.
+532 values, 1397 uses.
 
 ## Shared values
 
@@ -21,7 +21,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 |---|---|---|---|
 | `Design.List.side` | 16 | 0 | unused |
 | `Design.List.boxGap` | 10 | 1 | Album |
-| `Design.List.rowInset` | 8 | 1 | Shared |
+| `Design.List.rowInset` | 8 | 2 | History, Shared |
+| `Design.List.boxCorner` | 26 | 1 | Shared |
 
 ### Control
 
@@ -590,6 +591,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **ScreenVignette** (`Create/CreateView.swift`)
 
 - constant 12: `Design.Create.vignetteInset` (line 319)
+
+### History
+
+**VersionRow** (`History/PlaylistHistoryView.swift`)
+
+- constant 8: `Design.List.rowInset` (line 140)
 
 ### Library
 
@@ -1505,14 +1512,15 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 254)
-- constant 90: `Design.Shared.artworkBarPixels` (line 288)
+- constant 90: `Design.Shared.artworkBarPixels` (line 258)
+- constant 90: `Design.Shared.artworkBarPixels` (line 292)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 77)
-- padding 6: `Design.Shared.artworkViewPadding` (line 192)
+- other 26: `Design.List.boxCorner` (line 20)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 81)
 - padding 6: `Design.Shared.artworkViewPadding` (line 196)
+- padding 6: `Design.Shared.artworkViewPadding` (line 200)
 
 **BottomStack** (`Shared/BottomStack.swift`)
 

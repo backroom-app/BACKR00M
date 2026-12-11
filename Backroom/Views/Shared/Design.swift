@@ -12,6 +12,7 @@ enum Design {
         static let side: CGFloat = 16
         static let boxGap: CGFloat = 10
         static let rowInset: CGFloat = 8
+        static let boxCorner: CGFloat = 26
     }
 
     enum Control {

@@ -47,7 +47,6 @@ Backroom/Views/History/LibraryChangesView.swift	static let badgeOverhang: CGFloa
 Backroom/Views/History/PlaylistHistoryView.swift	.background(RoundedRectangle(cornerRadius: 6).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
 Backroom/Views/History/PlaylistHistoryView.swift	HStack(spacing: 12) {
 Backroom/Views/History/PlaylistHistoryView.swift	VStack(alignment: .leading, spacing: 2) {
-Backroom/Views/History/PlaylistHistoryView.swift	static let inset: CGFloat = 8
 Backroom/Views/History/PlaylistHistoryView.swift	static let insets = EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: 16)
 Backroom/Views/History/PlaylistHistoryView.swift	static let side: CGFloat = 44
 Backroom/Views/History/SessionDetailView.swift	VStack(alignment: .leading, spacing: 2) {
