@@ -1,0 +1,6 @@
+test: scripts/tests/album-dock-morph.test.sh
+time: 2026-12-11T14:19:53Z
+head: 2db34cd86f05f8662f3344faa1a4788a5e99b1e6
+exit: 1
+failure:
+the album page can't tell which side of the wheel is showing, so Edit docks even when it's out of sight
