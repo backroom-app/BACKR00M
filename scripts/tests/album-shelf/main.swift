@@ -48,4 +48,36 @@ check(AlbumShelf(["Donda"], opening: "Donda", by: { $0 })?.arrows == PagerArrows
 check(AlbumShelf(albums, opening: "Yeezus", by: { $0 }) == nil, "an album missing from the section opens on its own")
 check(PagerArrows.at(5, count: 2) == PagerArrows(back: true, forward: false), "a page past the end points back only")
 
+struct Listing {
+    let id: String
+    let name: String
+    var explicit = true
+}
+
+func one(_ items: [Listing], keeping kept: Set<String> = []) -> [String] {
+    AlbumShelfOrder.oneEach(items, keeping: kept, id: \.id, name: \.name, isExplicit: \.explicit).map(\.id)
+}
+
+let pluto = [
+    Listing(id: "p1", name: "pluto x baby pluto"),
+    Listing(id: "p2", name: "pluto x baby pluto", explicit: false),
+    Listing(id: "d1", name: "pluto x baby pluto (deluxe)"),
+    Listing(id: "d2", name: "pluto x baby pluto (deluxe)", explicit: false),
+]
+check(one(pluto) == ["p1", "d1"], "Apple's clean twin of an album is not a second card (Pluto x Baby Pluto showed four times)")
+check(one(pluto, keeping: ["d2"]) == ["p1", "d2"], "the listing the page itself shows is the one kept")
+let atake = [
+    Listing(id: "15", name: "eternal atake 2"),
+    Listing(id: "19", name: "eternal atake 2"),
+    Listing(id: "16", name: "eternal atake 2", explicit: false),
+]
+check(one(atake, keeping: ["19"]) == ["19"], "three listings of one album show once, as the page's own listing")
+check(one(atake) == ["15"], "with no page listing the first explicit one is kept")
+let cleanOnly = [Listing(id: "c", name: "kids album", explicit: false), Listing(id: "x", name: "other")]
+check(one(cleanOnly) == ["c", "x"], "an album Apple has only clean still shows")
+check(one([Listing(id: "w1", name: "weezer"), Listing(id: "w2", name: "weezer"), Listing(id: "w3", name: "weezer", explicit: false)],
+         keeping: ["w1", "w2"]) == ["w1", "w2"], "two albums the page itself lists under one name both stay")
+check(one([Listing(id: "a", name: "a", explicit: false), Listing(id: "b", name: "a")]) == ["b"],
+      "the explicit listing takes the clean one's place, not a later one")
+
 if failures > 0 { exit(1) }

@@ -352,13 +352,16 @@ private struct ShelfItemPage: View {
 
 extension OnlineAlbum {
     static func releases(_ albums: [OnlineAlbum]) -> [OnlineAlbum] {
-        AlbumShelfOrder.releases(albums, id: \.id) { album in
+        let released = AlbumShelfOrder.releases(albums, id: \.id) { album in
             (album.versions.flatMap { $0.count > 1 ? $0 : nil } ?? [album]).map { version in
                 var plain = version
                 plain.versions = nil
                 return plain
             }
         }
+        return AlbumShelfOrder.oneEach(released, keeping: Set(albums.map(\.id)), id: \.id,
+                                       name: { CatalogMerge.folded($0.title).lowercased() },
+                                       isExplicit: \.isExplicit)
     }
 }
 
