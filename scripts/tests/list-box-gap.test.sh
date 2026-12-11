@@ -7,4 +7,6 @@ probe_run scripts/list-box-gap.py ZZGapProbe.swift 'let probe = Form { Section {
 [[ $code -ne 0 ]] || { print "list-box-gap guard missed a hand-set gap"; exit 1 }
 probe_run scripts/list-box-gap.py ZZGapProbe.swift $'let a = Form { Section { Text("a") } }.listBoxGap()\nlet b = List { Section { Text("b") } }'
 [[ $code -ne 0 ]] || { print "list-box-gap guard missed a second grouped list without the shared gap"; exit 1 }
+probe_run scripts/list-box-gap.py ZZGapProbe.swift $'enum Design {\n    enum List {\n        static let side: CGFloat = 16\n    }\n}'
+[[ $code -eq 0 ]] || { print "list-box-gap guard took a type named List (Design.List) for a grouped list"; exit 1 }
 scripts/list-box-gap.py || exit 1

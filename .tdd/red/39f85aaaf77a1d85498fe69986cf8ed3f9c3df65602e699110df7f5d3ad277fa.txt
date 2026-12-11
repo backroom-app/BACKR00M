@@ -1,0 +1,6 @@
+test: scripts/tests/list-box-gap.test.sh
+time: 2026-12-11T18:55:47Z
+head: a7c3865211b4229c28252621b4e02cd618757855
+exit: 1
+failure:
+list-box-gap guard took a type named List (Design.List) for a grouped list

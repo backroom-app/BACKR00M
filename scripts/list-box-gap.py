@@ -9,7 +9,7 @@ for path in root.rglob("*.swift"):
     text = path.read_text()
     for m in re.finditer(r"listSectionSpacing\(|boxAboveAction\(", text):
         bad.append(f"{path.relative_to(root.parent)}:{text.count(chr(10), 0, m.start()) + 1} sets its own box gap")
-    grouped = len(re.findall(r"\b(Form|List)(\([^)]*\))? \{", text))
+    grouped = len(re.findall(r"(?<!enum )(?<!struct )\b(Form|List)(\([^)]*\))? \{", text))
     if grouped > text.count(".listStyle(.plain)") + text.count(".listBoxGap()"):
         bad.append(f"{path.relative_to(root.parent)}: grouped list without .listBoxGap()")
 if bad:
