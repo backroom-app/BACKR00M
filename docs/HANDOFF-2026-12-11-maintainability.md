@@ -69,6 +69,7 @@ Stage 2 starts when one IPA run on the branch head is green (GitHub's Mac runner
 
 8. Fix whatever the first Mac run reports for the work since 14:12 UTC Dec 11 (also never run anywhere yet: `scripts/tests/trackerkit.test.sh`). Expect `scripts/private-symbols.sh` first: it checks private names against the Xcode SDK's .tbd files, and seven of the twelve names are in MediaCoreUI, a private framework the public SDK may ship no .tbd for; if so the step always fails and must read the names from somewhere the Mac has (unverified, found by the review of the gate commits).
 8b. swift-crypto on Linux (main chat's decision, Dec 11; right after unit 8): use the version `scripts/tests/lantern.test.sh` already pins (`exact: "3.10.0"`), one pin for the repo, named in TODO.md. Declare the dependency only on Linux (`#if os(Linux)` around the dependency and the product in each Package.swift), so the app's package graph stays the same; check on the next Mac run that the app's resolved packages did not change. One file per package holds `#if canImport(CryptoKit) import CryptoKit #else import Crypto #endif`: HTTPCache.swift in TrackerKit, and in Core one hashing file the others call (Store.swift's `fileName`, HistoryHash and the files that only hash then import Foundation alone). Files that seal or sign (KeychainStore, Lantern, CredentialsFile) stay in Backend with CryptoKit. Prove the names do not change: fixed inputs with their expected SHA-256 hex, run on Linux and in the Mac list (or BackroomTests). Then move `scripts/tests/trackerkit.test.sh` to the portable list and fold in track-downloader-file and track-downloader-size.
+9b. Red proofs replayed by CI (main chat's decision, Dec 11): today a hand-written `.tdd/red/<sha>.txt` with any text passes the test-first check. CI replays each proof itself: for a commit that adds or changes a test, a worktree at the commit's parent with the commit's test files copied in; the test must build and fail there, then pass at the commit. After that, the proof files and tdd-red.sh's file writing are deleted.
 9. Run the 83 `BackroomTests` files on a simulator in the Mac job. They have never run in CI.
 10. Type fixes in the map's order, cheapest first: F (2 rules), A (22), B (24), then C, E and D. One rule per commit: the type, the migrated call sites, then delete the guard, its test, its baseline and its CLAUDE.md row.
 11. Pull logic out of mixed files into Core (the 43 tests that need a source change first), then move their tests.
@@ -103,6 +104,10 @@ Stage 3 needs the owner's Mac:
 1. Done: core-package.test.sh skips its UI-import probe on a Mac (the Linux job enforces it).
 2. Done: a timed-out step's whole process group is stopped (perl runner in gate.sh).
 3. Done: edge tests for the three plants that survived, and `scripts/mutations.sh` over `scripts/mutations.tsv` (91 plants: the review's nine and every conversion plant; all killed by a named check). Its workflow `.github/workflows/mutations.yml` runs by hand and nightly; GitHub runs schedules only on the default branch, so the nightly run starts once this branch's work is on the default branch.
+4. Done: suites require a count before indexing a result (HistorySessions, PlayHistory, DemucsLayout, DuplicateFinder).
+5. Done: `.timeLimit(.minutes(1))` on ArtistCredits and TitleFeature; it does not stop a synchronous hang on Linux, the gate's step limit does.
+6. Done: test-run.sh fails a suite that runs no test.
+7. Done: a Swift test that does not build is refused by tdd-red (a), every Test-edit / Not-a-bug / No-test use shows in the Gate log and a closing quote must sit on the trailer line (b), red proofs replayed by CI is unit 9b (c), the check starts from every green Gate head on any branch (d).
 
 ### Unit 0: review findings
 1. Done: `scripts/swift-parse.sh` parses every Swift file under Backroom with `swiftc -parse` on Linux (3 s); the old mcui-parse did nothing on Linux.
@@ -143,6 +148,8 @@ By the owner:
 - Nothing in this work has been confirmed on the phone: no build exists since 14:12 UTC Dec 11.
 
 By the main chat:
+
+- Red proofs are replayed by CI (Stage 2 unit 9b), then the `.tdd/red` files go; until then a proof file is trusted as written.
 
 - Core stays in place under `Backroom/` (Target shape above); a real imported module is decided later, on the Mac.
 - Tests blocked by CryptoKit run on Linux through Apple's swift-crypto, on Linux only, with one file per package holding the conditional import. It edits code the iOS build compiles, so it is a Stage 2 unit, right after the first green Mac build. `scripts/tests/lantern.test.sh` already pins that library.

@@ -4,7 +4,11 @@ cd $root || exit 1
 head=$(git rev-parse HEAD 2>/dev/null) || exit 0
 mkdir -p .tdd
 lists=(${=AMR_GATE_LISTS:?run through gate.sh, which names the step lists for this machine})
-if [[ -n $AMR_TDD_SINCE ]]; then
+green=()
+for g in ${=AMR_TDD_GREEN:-}; do git cat-file -e "$g^{commit}" 2>/dev/null && green+=($g); done
+if (( ${#green} )); then
+  range=($head --not $green)
+elif [[ -n $AMR_TDD_SINCE ]]; then
   if git merge-base --is-ancestor $AMR_TDD_SINCE $head 2>/dev/null; then
     range=($AMR_TDD_SINCE..$head)
   else
@@ -25,6 +29,11 @@ for c in $(git rev-list --reverse --no-merges $range); do
   body=$(git log -1 --format=%B $c)
   why=$(print -r -- "$body" | sed -n 's/^No-test:[[:space:]]*//p' | head -1)
   [[ -n $why ]] && print -r -- "tdd: $short fixed a bug without a test: $why"
+  for trailer in Test-edit Not-a-bug; do
+    print -r -- "$body" | sed -n "s/^$trailer:[[:space:]]*//p" | while IFS= read -r said; do
+      print -r -- "tdd: $short $trailer: $said"
+    done
+  done
   tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- 'scripts/tests/*.test.sh' 'Tests/BackroomCoreTests/*.swift')"})
   [[ ${#tests} -eq 0 ]] && continue
   edit=$(print -r -- "$body" | sed -n 's/^Test-edit:[[:space:]]*//p' | head -1)
@@ -33,7 +42,7 @@ for c in $(git rev-list --reverse --no-merges $range); do
     [[ $(git rev-parse -q --verify "$c^:$p" 2>/dev/null) == $(git rev-parse "$c:$p") ]] && continue
     h=$(git show $c:$p | shasum -a 256 | cut -d' ' -f1)
     [[ -f .tdd/red/$h.txt ]] && continue
-    if [[ -n $edit ]]; then print -r -- "tdd: $short changed $p without a red proof (Test-edit: $edit)"; continue; fi
+    if [[ -n $edit ]]; then print -r -- "tdd: $short changed $p without a red proof (under its Test-edit)"; continue; fi
     print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) adds or changes $p with no red proof for that exact version. Run scripts/tdd-red.sh $p before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer if the change can't fail first."
     fail=1
   done

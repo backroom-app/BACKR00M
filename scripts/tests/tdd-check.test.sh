@@ -5,7 +5,8 @@ fail=0
 g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1 }
 lists=scripts/gate/portable.txt
 since=
-check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_SINCE=$since AMR_TDD_BRANCH=${AMR_TDD_BRANCH:-} zsh $here/tdd-check.sh 2>&1 }
+green=
+check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_SINCE=$since AMR_TDD_GREEN=$green AMR_TDD_BRANCH=${AMR_TDD_BRANCH:-} zsh $here/tdd-check.sh 2>&1 }
 red() { AMR_TDD_ROOT=$t zsh $here/tdd-red.sh "$1" 2>&1 }
 expect() {
   local want=$1 name=$2 code=$3 out=$4 must=$5
@@ -48,7 +49,8 @@ out=$(check); expect fail "test without red proof" $? "$out" "scripts/tests/b.te
 [[ $out == *$nb* ]] || { print -r -- "FAIL: message does not name commit $nb: $out"; fail=1 }
 [[ $(cat $t/.tdd/checked 2>/dev/null) != $(git -C $t rev-parse HEAD) ]] || { print "FAIL: marker advanced past a failure"; fail=1 }
 g commit -q --amend -m "b without proof" -m "Test-edit: reworded only"
-out=$(check); expect pass "Test-edit trailer accepted" $? "$out" "Test-edit"
+nb=$(git -C $t rev-parse --short HEAD)
+out=$(check); expect pass "Test-edit trailer accepted" $? "$out" "tdd: $nb Test-edit: reworded only"
 chmod -x $t/scripts/tests/b.test.sh; g add -A && g commit -qm "b mode only"
 out=$(check); expect pass "mode-only change needs no red proof" $? "$out"
 
@@ -109,6 +111,24 @@ since=$base
 out=$(check); expect fail "a test in no step list never runs" $? "$out" "in no gate step list"
 since=
 g reset -q --hard $base
+newtest h fixed-h
+print fixed-a fixed-b fixed-h > $t/src/code.txt
+g add -A && g commit -qm "h without proof, on a branch whose gate never passed"
+g update-ref refs/remotes/origin/failed HEAD
+print later > $t/src/later.txt
+g add -A && g commit -qm "new branch from the failed one" -m "Not-a-bug: some owner words, a measure"
+green=$base
+since=0000000000000000000000000000000000000000
+rm -f $t/.tdd/checked
+out=$(AMR_TDD_BRANCH=mine check); expect fail "a commit that sits on a branch whose gate never passed is checked" $? "$out" "scripts/tests/h.test.sh"
+[[ $out == *"Not-a-bug: some owner words"* ]] || { print -r -- "FAIL: a Not-a-bug trailer is not shown in the check's log: $out"; fail=1 }
+green="$(git -C $t rev-parse HEAD~1) 1111111111111111111111111111111111111111"
+out=$(AMR_TDD_BRANCH=mine check); expect pass "commits under a green gate head are not checked again, and an unknown green head is ignored" $? "$out"
+green=
+since=
+g update-ref -d refs/remotes/origin/failed
+
+g reset -q --hard $base
 if command -v swift >/dev/null 2>&1; then
   print -r -- '// swift-tools-version: 6.2
 import PackageDescription
@@ -144,6 +164,20 @@ struct Elsewhere {
   @Test func nothing() { #expect(Bool(false)) }
 }' > $t/Tests/BackroomCoreTests/Misnamed.swift
   out=$(red Tests/BackroomCoreTests/Misnamed.swift); expect fail "red refuses a Core file whose suite is not named after it" $? "$out" "struct Misnamed"
+  print -r -- 'import Testing
+struct Passing {
+  @Test func fine() { #expect(Bool(true)) }
+}' > $t/Tests/BackroomCoreTests/Unmatched.swift
+  out=$(cd $t && zsh $here/test-run.sh Tests/BackroomCoreTests/Unmatched.swift 2>&1); expect fail "a Core file whose suite runs no test fails its run" $? "$out" "no test ran"
+  rm $t/Tests/BackroomCoreTests/Unmatched.swift $t/Tests/BackroomCoreTests/Misnamed.swift
+  print -r -- 'import Testing
+@testable import BackroomCore
+struct UnbuiltTests {
+  @Test func usesMissing() { #expect(notWrittenYet() == 1) }
+}' > $t/Tests/BackroomCoreTests/UnbuiltTests.swift
+  out=$(red Tests/BackroomCoreTests/UnbuiltTests.swift); expect fail "red refuses a Core test that does not compile" $? "$out" "must compile"
+  [[ -n $(grep -l 'UnbuiltTests' $t/.tdd/red/*.txt(N) </dev/null) ]] && { print "FAIL: a test that does not compile got a red record"; fail=1 }
+  rm $t/Tests/BackroomCoreTests/UnbuiltTests.swift
   since=
 else
   $here/skip-step.sh "tdd-check test: no swift, Core test cases skipped" || fail=1
