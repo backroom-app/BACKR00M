@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-view=Backroom/Views/Search/SearchView.swift
+app_root=Backroom
+view=$app_root/Views/Search/SearchView.swift
 grep -q "genreCards = Self.genreCounts" $view && { print "Search counts every song's genre on the main thread each time it opens"; exit 1 }
 grep -q "SearchGenres.load(" $view || { print "Search's genre cards don't come from SearchGenres (counted off the main thread, kept per library version)"; exit 1 }
 grep -q "genreCards.*= SearchGenres.peek(" $view || { print "reopening Search counts the genres again instead of showing the kept cards at once"; exit 1 }
