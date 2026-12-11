@@ -10,10 +10,11 @@ else
   print "FAIL the row never sees LNPopup's music bar in builds that compile the Apple port: hand it to MiniBarFrame by the running Now Playing host, not by a compile flag"
   failed=1
 fi
-if grep -q 'ln_amrCapsuleGlassFrameInWindow' Backroom/Views/Onboarding/Tips.swift && grep -q 'BottomStack.barGlass' Backroom/Views/Onboarding/Tips.swift; then
+if grep -q 'musicBarCapsuleInWindow' Backroom/Views/Onboarding/Tips.swift && grep -q 'BottomStack.barGlass' Backroom/Views/Onboarding/Tips.swift \
+  && grep -q 'ln_amrCapsuleGlassFrameInWindow' Backroom/Views/NowPlaying/SharedGlassController.swift; then
   print "ok   the music bar is measured by its visible glass capsule, not by LNPopup's full-width bar view"
 else
-  print "FAIL MiniBarFrame measures LNPopup's whole bar view, which spans the screen: measure its capsule (ln_amrCapsuleGlassFrameInWindow through BottomStack.barGlass)"
+  print "FAIL MiniBarFrame measures LNPopup's whole bar view, which spans the screen: measure its capsule (musicBarCapsuleInWindow, which reads ln_amrCapsuleGlassFrameInWindow, through BottomStack.barGlass)"
   failed=1
 fi
 if awk '/struct FloatingRowPlacement/ { inside = 1 } inside && /^}/ { inside = 0 } inside && /^[[:space:]]*(if|switch)[[:space:](]/ { found = 1 } END { exit !found }' Backroom/Views/Shared/UniversalButton.swift; then
