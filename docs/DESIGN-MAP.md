@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-555 values, 1459 uses.
+554 values, 1457 uses.
 
 ## Shared values
 
@@ -42,7 +42,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | Name | Value | Uses | Screens |
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 61 | Album, Artist, Create, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.xs` | 4 | 49 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
+| `Design.Space.xs` | 4 | 48 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 61 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 80 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 43 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -1412,7 +1412,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Settings
 
-13 values of its own (`Design.Settings`).
+12 values of its own (`Design.Settings`).
 
 **AlbumArtworkEditor** (`Settings/ArtworkManagerView.swift`)
 
@@ -1426,8 +1426,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - corner 8: `Design.Corner.medium` (line 180)
 - size 100: `Design.Settings.artworkTileSize` (line 182)
 - size 100: `Design.Settings.artworkTileSize` (line 182)
-- font 20: `Design.Settings.artworkCheckSize` (line 185)
-- padding 4: `Design.Space.xs` (line 188)
 
 **ArtworkManagerView** (`Settings/ArtworkManagerView.swift`)
 
@@ -1634,8 +1632,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **View** (`Shared/Theme.swift`)
 
-- padding 6: `Design.Shared.viewPadding` (line 63)
-- padding 6: `Design.Shared.viewPadding` (line 72)
+- padding 6: `Design.Shared.viewPadding` (line 64)
+- padding 6: `Design.Shared.viewPadding` (line 73)
 
 **ToastCard** (`Shared/Toast.swift`)
 
@@ -1685,16 +1683,16 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **FloatingMorphFace** (`Shared/UniversalButton.swift`)
 
-- constant 14: `Design.Shared.floatingPillPadding` (line 246)
+- constant 14: `Design.Shared.floatingPillPadding` (line 252)
 
 **UniversalButton** (`Shared/UniversalButton.swift`)
 
-- constant 8: `Design.List.rowInset` (line 91)
+- constant 8: `Design.List.rowInset` (line 97)
 
 **View** (`Shared/UniversalButton.swift`)
 
-- padding 6: `Design.Space.s` (line 159)
-- padding 6: `Design.Space.s` (line 159)
+- padding 6: `Design.Space.s` (line 165)
+- padding 6: `Design.Space.s` (line 165)
 
 ### Social
 
