@@ -20,6 +20,7 @@ struct PlaylistsView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 0) {
+                favoritesTile
                 newPlaylistTile
                 ForEach(state.playlistIDs.compactMap(UUID.init(uuidString:)), id: \.self) { id in
                     NavigationLink {
@@ -69,11 +70,23 @@ struct PlaylistsView: View {
         .buttonStyle(.plain)
     }
 
+    private var favoritesTile: some View {
+        NavigationLink {
+            FavoritesView()
+        } label: {
+            tileCell(name: "Favorites", items: state.favoriteSongs)
+        }
+        .buttonStyle(.plain)
+    }
+
     private func playlistCell(_ id: UUID) -> some View {
-        let items = state.playlistSongs(id.uuidString)
-        return VStack(alignment: .leading, spacing: 0) {
+        tileCell(name: state.playlistNames[id.uuidString] ?? "", items: state.playlistSongs(id.uuidString))
+    }
+
+    private func tileCell(name: String, items: [MediaItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             MosaicArtworkView(items: items, size: 169)
-            Text(state.playlistNames[id.uuidString] ?? "")
+            Text(name)
                 .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
@@ -199,11 +212,7 @@ struct PlaylistDetailView: View {
 @MainActor
 enum AddToPlaylist {
     static func present(_ items: [MediaItem], moveFrom: UUID? = nil) {
-        if LibraryState.shared.playlistIDs.isEmpty {
-            askName(items, moveFrom: moveFrom)
-        } else {
-            HostedSheet.present(AddToPlaylistSheet(items: items, moveFrom: moveFrom))
-        }
+        HostedSheet.present(AddToPlaylistSheet(items: items, moveFrom: moveFrom))
     }
 
     static func presentNew() {
@@ -332,8 +341,15 @@ struct AddToPlaylistSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if !state.playlistIDs.isEmpty {
+                if showsFavorites || !filtered.isEmpty {
                     Section("All Playlists") {
+                        if showsFavorites {
+                            Button {
+                                toggleFavorites()
+                            } label: {
+                                favoritesRow()
+                            }
+                        }
                         ForEach(filtered, id: \.self) { id in
                             Button {
                                 add(to: id)
@@ -355,9 +371,7 @@ struct AddToPlaylistSheet: View {
             .scrollContentBackground(.hidden)
             .fittedSheetHeights()
             .overlay {
-                if state.playlistIDs.isEmpty {
-                    ContentUnavailableView("No Playlists", icon: "music.note.list", description: Text(items.count == 1 ? "Create one to add this song." : "Create one to add \(items.count) songs."))
-                } else if filtered.isEmpty {
+                if !showsFavorites && filtered.isEmpty {
                     ContentUnavailableView.search(text: query)
                 }
             }
@@ -381,6 +395,44 @@ struct AddToPlaylistSheet: View {
     private var addTitle: String {
         if moveFrom != nil { return items.count == 1 ? "Move to Playlist" : "Move \(items.count) Songs to Playlist" }
         return items.count == 1 ? "Add to Playlist" : "Add \(items.count) Songs to Playlist"
+    }
+
+    private var showsFavorites: Bool {
+        moveFrom == nil && !items.isEmpty && (query.isEmpty || "Favorites".localizedCaseInsensitiveContains(query))
+    }
+
+    private var allFavorite: Bool {
+        !items.isEmpty && items.allSatisfy { state.isFavorite($0.id) }
+    }
+
+    private func toggleFavorites() {
+        let target = !allFavorite
+        for item in items where state.isFavorite(item.id) != target {
+            state.apply(.favorite(item, target))
+        }
+        dismiss()
+    }
+
+    private func favoritesRow() -> some View {
+        let songs = state.favoriteSongs
+        let count = songs.count
+        return HStack(spacing: Design.Library.addPlaylistRowGap) {
+            MosaicArtworkView(items: songs, size: Design.Library.addPlaylistArt)
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                Text("Favorites")
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Text(allFavorite ? "Already in Favorites" : count == 0 ? "No songs" : "\(count) \(count == 1 ? "song" : "songs")")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Image(icon: FavoriteSymbol.state(allFavorite))
+                .foregroundStyle(.secondary)
+        }
+        .contentShape(Rectangle())
     }
 
     private func add(to id: UUID) {
