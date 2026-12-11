@@ -892,6 +892,7 @@ struct SearchView: View {
                 Button { press { playLocal(hit.track) } } label: {
                     HStack(spacing: Design.Space.l) {
                         ArtworkView(url: hit.track.artworkURL, size: 56)
+                            .songLoading(hit.track.id)
                         VStack(alignment: .leading, spacing: Design.Space.xxs) {
                             Text(kindSubtitle(hit.track.title, artist: hit.track.artistName))
                                 .font(.footnote)
@@ -1089,6 +1090,7 @@ struct SearchView: View {
                 Button { press { playCatalog(song, queue: playableSongs) } } label: {
                     HStack(spacing: Design.Space.l) {
                         ArtworkView(url: song.artworkURL, size: 56)
+                            .songLoading(song.id)
                         featureTexts(title: song.title,
                                      subtitle: kindSubtitle("Song", artist: song.artistName),
                                      isExplicit: song.isExplicit, songID: song.id)
@@ -1466,6 +1468,7 @@ struct SearchView: View {
             } else {
                 ArtworkView(url: artworkURL, size: 56)
                     .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
+                    .songLoading(songID)
             }
             featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit, songID: songID)
             Spacer(minLength: 8)

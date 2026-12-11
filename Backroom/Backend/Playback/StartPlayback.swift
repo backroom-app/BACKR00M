@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor
@@ -22,9 +23,13 @@ enum StartPlayback {
         if !idle { player.playAtQueueIndex(player.queuePosition + 1) }
     }
 
-    static func found(_ find: @escaping @MainActor () async -> MediaItem?) {
+    static func found(title: String, artist: String, _ find: @escaping @MainActor () async -> MediaItem?) {
+        let player = MusicBackend.shared.player
+        let lookUp = player.lookUp(title: title, artist: artist)
         Task {
-            if let item = await find() { song(item) } else { WarningToast.shared.show("Couldn't find this song.") }
+            let item = await find()
+            guard player.endLookUp(lookUp) else { return }
+            if let item { song(item) } else { WarningToast.shared.show("Couldn't find this song.") }
         }
     }
 
@@ -47,5 +52,31 @@ enum StartPlayback {
                            isMissing: (MediaItem) -> Bool) -> Int {
         let playable = items.indices.filter { !isMissing(items[$0]) }
         return (shuffled ? playable.randomElement() : playable.first) ?? 0
+    }
+}
+
+@MainActor
+final class SongLoading: ObservableObject {
+    static let shared = SongLoading()
+
+    enum Match: Equatable {
+        case id(String?)
+        case song(title: String, artist: String)
+        case anySong
+    }
+
+    @Published private(set) var song: LoadingSong?
+
+    func set(_ next: LoadingSong?) {
+        if song != next { song = next }
+    }
+
+    func shows(_ match: Match) -> Bool {
+        guard let song else { return false }
+        switch match {
+        case .id(let id): return song.shows(rowID: id, rowKey: nil)
+        case .song(let title, let artist): return song.shows(rowID: nil, rowKey: CatalogMerge.matchKey(title: title, artist: artist))
+        case .anySong: return song.id != nil
+        }
     }
 }
