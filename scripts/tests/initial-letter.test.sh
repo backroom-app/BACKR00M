@@ -3,7 +3,7 @@ cd "${0:A:h}/../.."
 fail=0
 hand=$(grep -rnE 'prefix\(1\)|String\(first\)\.uppercased' Backroom/Views --include='*.swift' | grep -v -e 'Views/MCUI/' -e 'Views/Shared/InitialLetter.swift')
 if [[ -n "$hand" ]]; then
-  print -r -- "FAIL initial-letter pictures come from the shared InitialCircle (its letter scales with the circle), not a letter made by hand:"
+  print -r -- "FAIL initial-letter pictures come from the shared InitialPicture (its letter scales with the picture), not a letter made by hand:"
   print -r -- "$hand"
   fail=1
 fi

@@ -173,8 +173,7 @@ private struct ArtistCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ArtworkView(url: imageURL, size: 169, cornerRadius: 169 * 0.04 + 1)
-                .artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)
+            ArtworkView(url: imageURL, size: 169)
             ArtistNameRow(artist: artist)
                 .padding(.top, Design.Trackers.artistCardNameTop)
             Text(artist.isLinkWorking ? "Links work" : "Links partial")

@@ -33,11 +33,12 @@ struct SettingsSongRow<Trailing: View>: View {
     var body: some View {
         SettingsArtRow(title: title, subtitle: subtitle) {
             if let artwork {
-                ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide, cornerRadius: Design.Corner.small)
+                ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide)
             } else {
-                RoundedRectangle(cornerRadius: Design.Corner.small)
+                Rectangle()
                     .fill(.quaternary)
                     .overlay(Image(icon: "music.note").foregroundStyle(.secondary))
+                    .picture(SettingsArtRow<EmptyView, EmptyView>.artSide)
             }
         } trailing: {
             trailing

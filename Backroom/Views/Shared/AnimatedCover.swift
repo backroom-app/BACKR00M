@@ -18,11 +18,11 @@ extension View {
     /// `active` false fades the animated cover out (static shows through) and
     /// true fades it in: Now Playing passes whether it is open.
     /// `nowPlaying` marks the cover the Now Playing flight has to stay in sync with.
-    func animatedCover(album: String?, artist: String?, cornerRadius: CGFloat,
+    func animatedCover(album: String?, artist: String?, side: CGFloat, fit: PictureFit = .alone,
                        fetch: Bool = false, active: Bool = true, paused: Bool = false,
                        nowPlaying: Bool = false, storeID: String? = nil) -> some View {
         modifier(AnimatedCoverModifier(album: album, artist: artist,
-                                       cornerRadius: cornerRadius, fetch: fetch, active: active, paused: paused,
+                                       side: side, fit: fit, fetch: fetch, active: active, paused: paused,
                                        nowPlaying: nowPlaying, storeID: storeID))
     }
 }
@@ -30,7 +30,8 @@ extension View {
 private struct AnimatedCoverModifier: ViewModifier {
     let album: String?
     let artist: String?
-    let cornerRadius: CGFloat
+    let side: CGFloat
+    let fit: PictureFit
     let fetch: Bool
     let active: Bool
     /// Freeze on the current frame (Now Playing while it is being dragged).
@@ -41,9 +42,9 @@ private struct AnimatedCoverModifier: ViewModifier {
     @State private var url: URL?
     @State private var shown = false
 
-    init(album: String?, artist: String?, cornerRadius: CGFloat, fetch: Bool, active: Bool,
+    init(album: String?, artist: String?, side: CGFloat, fit: PictureFit, fetch: Bool, active: Bool,
          paused: Bool, nowPlaying: Bool, storeID: String?) {
-        self.album = album; self.artist = artist; self.cornerRadius = cornerRadius
+        self.album = album; self.artist = artist; self.side = side; self.fit = fit
         self.fetch = fetch; self.active = active; self.paused = paused
         self.nowPlaying = nowPlaying; self.storeID = storeID
         // Prominent covers (album page, Now Playing) start WITH a saved video,
@@ -70,7 +71,7 @@ private struct AnimatedCoverModifier: ViewModifier {
                     // cheaper layer-backed player.
                     Group { if fetch { FrameVideoView(url: url, paused: paused, nowPlaying: nowPlaying) } else { LoopingVideoView(url: url) } }
                         .id(url) // fresh player per video (FrameVideoView's source is @StateObject)
-                        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+                        .picture(side, fit)
                         .opacity(shown ? 1 : 0)
                         .allowsHitTesting(false)
                 }

@@ -212,10 +212,8 @@ struct AppleCardsSeeAllView: View {
             .contentShape(Rectangle())
         case .video:
             VStack(alignment: .leading, spacing: Design.Space.xs) {
-                ArtworkView(url: card.artworkURL, size: 155)
-                    .frame(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
-                    .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
+                ArtworkView(url: card.artworkURL, size: Design.Artist.cardWidth, fit: .cell)
+                    .picture(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
                 titled(card, width: 155)
                 if let sub = card.subtitle {
                     Text(sub)

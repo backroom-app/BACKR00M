@@ -364,7 +364,7 @@ import UIKit
         let dockArt = progress.cachedBarArtForNative ?? progress.barArtProvider?()
         guard let dockArt else { return false }
         guard let image = progress.fullArtForNative ?? dockArt.image else { return false }
-        let npArtRatio: CGFloat = 0.04
+        let npArtRatio: CGFloat = Design.Shared.pictureCornerShare
         let dockArtRatio: CGFloat = 0.125
 
         // Handoff from a gesture: the art must start EXACTLY where it is on

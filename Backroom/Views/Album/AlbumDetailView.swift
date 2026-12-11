@@ -1197,7 +1197,7 @@ struct AlbumDetailView: View {
             } else {
                 coverImage
                     .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
-                                   cornerRadius: Design.Album.headerArtCorner, fetch: true)
+                                   side: ArtworkView.albumHeaderSide, fetch: true)
             }
         }
         .overlay {
@@ -1218,23 +1218,7 @@ struct AlbumDetailView: View {
     }
 
     private var coverImage: some View {
-        Group {
-            if let url = album.artworkURL {
-                // real cover (local file or catalog URL)
-                ArtworkView(url: url, size: ArtworkView.albumHeaderSide, cornerRadius: Design.Album.headerArtCorner, showsAnyCachedSizeFirst: true)
-            } else {
-                // neutral placeholder (never the bundled debug art)
-                RoundedRectangle(cornerRadius: Design.Album.headerArtCorner)
-                    .fill(Palette.controlBackground)
-                    .frame(width: ArtworkView.albumHeaderSide, height: ArtworkView.albumHeaderSide)
-                    .overlay(Image(icon: "music.note")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: ArtworkView.albumHeaderSide * 0.3)
-                        .foregroundStyle(.white.opacity(0.4)))
-                    .artworkOutline(size: ArtworkView.albumHeaderSide, cornerRadius: Design.Album.headerArtCorner)
-            }
-        }
+        ArtworkView(url: album.artworkURL, size: ArtworkView.albumHeaderSide, showsAnyCachedSizeFirst: true)
     }
 
     // MARK: - sections
@@ -1697,15 +1681,8 @@ struct AlbumDetailView: View {
                             relatedDestination?(related)
                         } label: {
                             VStack(alignment: .leading, spacing: Design.Space.xs) {
-                                if let url = related.artworkURL {
-                                    ArtworkView(url: url, size: 120)
-                                        .clipShape(RoundedRectangle(cornerRadius: Design.Corner.medium))
-                                        .animatedCover(album: related.title, artist: related.artists, cornerRadius: Design.Corner.medium)
-                                } else {
-                                    RoundedRectangle(cornerRadius: Design.Corner.medium)
-                                        .fill(Palette.controlBackground)
-                                        .frame(width: Design.Album.relatedRailArtSide, height: Design.Album.relatedRailArtSide)
-                                }
+                                ArtworkView(url: related.artworkURL, size: Design.Album.relatedRailArtSide)
+                                    .animatedCover(album: related.title, artist: related.artists, side: Design.Album.relatedRailArtSide)
                                 TileLabel(text: related.title, font: .caption, color: .white)
                                     .frame(width: Design.Album.relatedRailArtSide)
                                 TileLabel(text: related.artists, font: .caption, color: Palette.secondaryText)

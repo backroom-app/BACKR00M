@@ -131,7 +131,7 @@ private struct AlbumArtworkEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Space.ml) {
             if album.discs.count > 1 {
-                ArtworkView(url: viewDiscCoverURL, size: 120, cornerRadius: Design.Settings.artworkDiscCorner)
+                ArtworkView(url: viewDiscCoverURL, size: 120)
                 Picker("Show in album view", selection: Binding(
                     get: { shownDisc },
                     set: { disc in
@@ -175,9 +175,8 @@ private struct AlbumArtworkEditor: View {
                 } label: {
                     VStack(spacing: Design.Space.s) {
                         ZStack(alignment: .topTrailing) {
-                            ArtworkView(url: option.fileURL, size: 100)
-                                .clipShape(RoundedRectangle(cornerRadius: Design.Corner.medium))
-                            RoundedRectangle(cornerRadius: Design.Corner.medium)
+                            ArtworkView(url: option.fileURL, size: Design.Settings.artworkTileSize)
+                            RoundedRectangle(cornerRadius: Picture.corner(Design.Settings.artworkTileSize))
                                 .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
                                 .frame(width: Design.Settings.artworkTileSize, height: Design.Settings.artworkTileSize)
                             if selected {

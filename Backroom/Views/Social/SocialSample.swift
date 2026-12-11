@@ -279,26 +279,21 @@ struct SocialAvatar: View {
     let side: CGFloat
 
     var body: some View {
-        AvatarImage(path: person.avatarPath, side: side) { initialCircle }
-    }
-
-    private var initialCircle: some View {
-        InitialCircle(name: person.name, fill: person.color.gradient, side: side)
-            .circleArtworkOutline()
+        AvatarImage(path: person.avatarPath, side: side) {
+            InitialPicture(name: person.name, fill: person.color.gradient, side: side)
+        }
     }
 }
 
 struct SocialCover: View {
     let song: SocialSong
     let side: CGFloat
-    var corner: CGFloat?
+    var fit: PictureFit = .alone
 
     var body: some View {
-        let radius = corner ?? TileGrid.corner(side)
-        RoundedRectangle(cornerRadius: radius)
+        Rectangle()
             .fill(LinearGradient(colors: song.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
-            .frame(width: side, height: side)
-            .artworkOutline(size: side, cornerRadius: radius)
+            .picture(side, fit)
     }
 }
 
