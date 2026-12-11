@@ -100,14 +100,6 @@ enum SocialPlay {
     static func play(_ item: MediaItem) {
         Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
     }
-
-    static func playAndOpen(_ song: SocialSong, closing close: (@MainActor () -> Void)?) {
-        Task {
-            guard let item = await item(for: song) else { return }
-            play(item)
-            if LibraryJump.shared.open(await TrackDestination.album(for: item)) { close?() }
-        }
-    }
 }
 
 struct SocialProfile {
