@@ -76,7 +76,7 @@ Stage 2 starts when one IPA run on the branch head is green (GitHub's Mac runner
 
 Stage 3 needs the owner's Mac:
 
-14. Pictures of any screen without the owner opening it: a Mac drives the app in the simulator through every screen and saves the pictures. Check first that the app runs in the simulator.
+14. Pictures of any screen without the owner opening it: a Mac drives the app in the simulator through every screen and saves the pictures. Check first that the app runs in the simulator. Its commit must carry `Closes-bug: screen capture is pointless if I can't use the app` with a red-proven test, or a `No-test:` line with the reason: that owner report (Dec 11) stays open in the test-first hook until then.
 15. Split screens from logic one screen at a time (622 `.shared` lines in 102 view files, 32 model classes inside view files, one reducer today: `LibraryState.apply`). Before and after pictures of the screen must match.
 
 ## Open decisions

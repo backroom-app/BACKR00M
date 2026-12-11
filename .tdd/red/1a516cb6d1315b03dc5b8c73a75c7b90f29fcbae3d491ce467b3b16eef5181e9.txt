@@ -1,0 +1,8 @@
+test: scripts/tests/tdd-open-bugs.test.sh
+time: 2026-12-11T21:26:00Z
+head: c50467b568e897e9ba51e696463162f36d09700d
+exit: 1
+failure:
+FAIL: Not-a-bug did not close the report ('1' open)
+FAIL: the report is not marked as not a bug
+FAIL: reminded about another chat's report: {"decision": "block", "reason": "App code changed after these owner bug reports, with no test proven red for them: \"I will come back in a month and tell you how many times I said we fixed this, I \". If it can be tested in code: write the test, run scripts/tdd-red.sh <test> before the fix, then commit with a 'Closes-bug: <a few words of the report>' line. If it can't (looks, animation), add 'No-test: <a few words of the report>, <why>' to the fix commit. This reminder shows once."}
