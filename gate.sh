@@ -361,6 +361,7 @@ scripts/tests/artist-album-hold.test.sh || exit 1
 scripts/one-picture.sh || exit 1
 scripts/tests/one-picture.test.sh || exit 1
 scripts/tests/picture-shape.test.sh || exit 1
+scripts/tests/picture-nest.test.sh || exit 1
 scripts/tests/picture-address.test.sh || exit 1
 scripts/tests/album-cover-before-open.test.sh || exit 1
 scripts/tests/artist-photo-sources.test.sh || exit 1

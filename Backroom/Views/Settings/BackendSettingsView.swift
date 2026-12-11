@@ -38,6 +38,7 @@ struct BackendSettingsView: View {
                 #if DEBUG
                 settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() }
                 settingsPage("Debug", icon: "timer") { FreezeLogSections() }
+                NavigationLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") }
                 #endif
             }
             Section {
@@ -384,10 +385,11 @@ private struct SettingsAccountCard: View {
                 Spacer(minLength: 0)
                 RowChevron()
             }
-            .padding(.vertical, Design.Space.s)
+            .padding(.vertical, CornerLook.shared.snug ? 0 : Design.Space.s)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .listRowInsets(snugInsets)
         .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark).fittedSheetHeights() }
         .task(id: service.socialUserID) {
             guard let id = service.socialUserID else {
@@ -401,6 +403,12 @@ private struct SettingsAccountCard: View {
             storage = await used
             await photo.refresh()
         }
+    }
+
+    private var snugInsets: EdgeInsets? {
+        guard CornerLook.shared.snug else { return nil }
+        let pad = Picture.boxPadding(Design.Settings.accountAvatarSize, .person)
+        return EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: pad)
     }
 
     private var initialName: String? {
