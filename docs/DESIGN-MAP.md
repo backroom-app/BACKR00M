@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-555 values, 1462 uses.
+555 values, 1461 uses.
 
 ## Shared values
 
@@ -66,7 +66,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 |---|---|---|---|
 | `Design.TextSize.caption2` | 11 | 12 | Artist, Lyrics, NowPlaying, Stats, Trackers |
 | `Design.TextSize.caption` | 12 | 23 | Album, Artist, Library, Lyrics, NowPlaying, Stats, Trackers |
-| `Design.TextSize.footnote` | 13 | 31 | Album, Artist, Create, Library, Lyrics, NowPlaying, Search, Stats |
+| `Design.TextSize.footnote` | 13 | 30 | Album, Artist, Create, Library, Lyrics, NowPlaying, Search, Stats |
 | `Design.TextSize.subheadline` | 15 | 19 | Album, Artist, Library, Lyrics, NowPlaying, Search, Social, Stats, Trackers |
 | `Design.TextSize.callout` | 16 | 9 | Album, Artist, Library, Trackers |
 | `Design.TextSize.body` | 17 | 12 | Library, Lyrics, NowPlaying, Search, Trackers |
@@ -1000,21 +1000,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AccessoryCircle** (`NowPlaying/PlaybackMenuContent.swift`)
 
-- constant 32: `Design.Control.small` (line 64)
+- constant 32: `Design.Control.small` (line 61)
 
 **MenuSlidersView** (`NowPlaying/PlaybackMenuContent.swift`)
 
-- font 13: `Design.TextSize.footnote` (line 362)
-- font 13: `Design.TextSize.footnote` (line 397)
+- font 13: `Design.TextSize.footnote` (line 359)
+- font 13: `Design.TextSize.footnote` (line 394)
 
 **PlayerDotMenuButton** (`NowPlaying/PlaybackMenuContent.swift`)
 
-- size 32: `Design.Control.small` (line 244)
-- size 32: `Design.Control.small` (line 244)
-
-**SpeedPitchMenuContent** (`NowPlaying/PlaybackMenuContent.swift`)
-
-- font 13: `Design.TextSize.footnote` (line 38)
+- size 32: `Design.Control.small` (line 241)
+- size 32: `Design.Control.small` (line 241)
 
 **PopupBarButtons** (`NowPlaying/PopupBar.swift`)
 
@@ -1658,30 +1654,30 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassField** (`Shared/ToolbarChrome.swift`)
 
-- constant 44: `Design.Shared.glassFieldHeight` (line 208)
-- constant 8: `Design.Space.m` (line 209)
-- constant 3: `Design.Shared.listFirstBoxTop` (line 212)
+- constant 44: `Design.Shared.glassFieldHeight` (line 192)
+- constant 8: `Design.Space.m` (line 193)
+- constant 3: `Design.Shared.listFirstBoxTop` (line 196)
 
 **GlassFieldBox** (`Shared/ToolbarChrome.swift`)
 
-- padding 16: `Design.Space.xl` (line 221)
+- padding 16: `Design.Space.xl` (line 205)
 
 **GlassSwitcher** (`Shared/ToolbarChrome.swift`)
 
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 258)
-- padding 4: `Design.Space.xs` (line 270)
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 279)
-- padding 4: `Design.Space.xs` (line 282)
-- corner 22: `Design.Shared.glassSwitcherCorner` (line 285)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 242)
+- padding 4: `Design.Space.xs` (line 254)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 263)
+- padding 4: `Design.Space.xs` (line 266)
+- corner 22: `Design.Shared.glassSwitcherCorner` (line 269)
 
 **TopBarGlyph** (`Shared/ToolbarChrome.swift`)
 
-- size 22: `Design.Shared.topBarGlyphWidth` (line 181)
-- size 21: `Design.Shared.topBarGlyphHeight` (line 181)
-- size 30: `Design.Shared.topBarGlassSize` (line 183)
-- size 30: `Design.Shared.topBarGlassSize` (line 183)
-- size 30: `Design.Shared.topBarGlassSize` (line 186)
-- size 30: `Design.Shared.topBarGlassSize` (line 186)
+- size 22: `Design.Shared.topBarGlyphWidth` (line 165)
+- size 21: `Design.Shared.topBarGlyphHeight` (line 165)
+- size 30: `Design.Shared.topBarGlassSize` (line 167)
+- size 30: `Design.Shared.topBarGlassSize` (line 167)
+- size 30: `Design.Shared.topBarGlassSize` (line 170)
+- size 30: `Design.Shared.topBarGlassSize` (line 170)
 
 **TopBarSize** (`Shared/ToolbarChrome.swift`)
 
