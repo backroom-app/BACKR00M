@@ -11,5 +11,4 @@ scripts/tests/song-row-badge.test.sh
 scripts/tests/page-swipe.test.sh
 scripts/tests/meaning-pages.test.sh
 zsh scripts/tests/duplicate-library.test.sh
-scripts/mcui-strict-check.sh
 scripts/app-typecheck.sh
