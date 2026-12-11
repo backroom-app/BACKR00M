@@ -283,6 +283,7 @@ scripts/tests/project-files-in-git.test.sh || exit 1
 scripts/app-typecheck.sh || exit 1
 scripts/lnpopup-no-new-uses.sh || exit 1
 scripts/tests/home-page-by-name.test.sh || exit 1
+scripts/tests/settings-push.test.sh || exit 1
 scripts/tests/tab-bar-follows-page.test.sh || exit 1
 scripts/tests/np-fits-screen.test.sh || exit 1
 scripts/tests/mini-bar-menu.test.sh || exit 1
