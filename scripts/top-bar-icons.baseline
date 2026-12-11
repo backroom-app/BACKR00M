@@ -1,0 +1,5 @@
+Views/Album/AlbumDetailView.swift: TopBarButton(systemName: "checkmark", label: "Added to Library") {}
+Views/Library/PlaylistsView.swift: Button("New Playlist", icon: "text.badge.plus") { creating = true }
+Views/Library/PlaylistsView.swift: Button(role: .close) { dismiss() }
+Views/Library/PlaylistsView.swift: Label("New", icon: "plus")
+Views/Social/SocialInbox.swift: Button(role: .close) { dismiss() }

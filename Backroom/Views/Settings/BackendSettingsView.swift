@@ -11,7 +11,6 @@ import UniformTypeIdentifiers
 struct BackendSettingsView: View {
     var embedded = false
     var importing: Binding<Bool>?
-    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var settings = LastFMSettings.shared
     @ObservedObject private var scrobbles = MusicBackend.shared.scrobbleService
     @ObservedObject private var spotify = SpotifySettings.shared
@@ -64,18 +63,6 @@ struct BackendSettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .modifier(SettingsImportButton(shown: importing == nil, inTab: embedded) { showFileImporter = true })
-            .toolbar {
-                if !embedded {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: {
-                        Image(icon: "xmark")
-                            // White, always: never the tab tint (the leak
-                            // that painted it red).
-                            .foregroundStyle(.white)
-                    }
-                }
-                }
-            }
             .alert("Last.fm", isPresented: Binding(
                 get: { message != nil },
                 set: { if !$0 { message = nil } }

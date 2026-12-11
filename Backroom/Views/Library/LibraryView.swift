@@ -125,7 +125,7 @@ private struct LibraryTrailingToolbar: ToolbarContent {
         if !buttons.isEmpty {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if buttons.contains(.finishEditing) {
-                    TopBarButton(systemName: "checkmark", label: "Finish Editing") {
+                    TopBarCheckmark(label: "Finish Editing") {
                         withAnimation(.smooth(duration: 0.3)) { editing = false }
                         TouchLog.log("library pins edit ended")
                     }
