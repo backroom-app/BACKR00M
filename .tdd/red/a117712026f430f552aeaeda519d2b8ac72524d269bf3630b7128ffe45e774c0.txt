@@ -1,0 +1,9 @@
+test: scripts/tests/comment-row-top.test.sh
+time: 2026-12-11T01:40:40Z
+head: 1686150f9a7aa237bfa0500694a7b5df7a41dc7c
+exit: 1
+failure:
+FAIL: the picture's top sits level with the name's top (SongCommentAvatar(...) then .padding(.top, nameCapTop))
+FAIL: the like heart's top sits level with the name's top (likeButton then .padding(.top, nameCapTop))
+FAIL: nameCapTop is the name font's own space above its capitals (ascender - capHeight), so it follows Dynamic Type
+FAIL: on one line the version chip is centered on the name without pushing it down (chip.frame(height: 0) in whoLine's HStack)

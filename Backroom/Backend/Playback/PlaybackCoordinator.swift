@@ -19,6 +19,11 @@ final class PlaybackCoordinator: ObservableObject {
 
     var videoPlayer: AVPlayer? { currentTrack?.isMusicVideo == true ? avPlayer : nil }
     @Published private(set) var isPlaying = false
+    @Published private(set) var loadingTrackID: String?
+    private var loadingWatch: AnyCancellable?
+    private var scrubTarget: CMTime?
+    private var scrubSeeking = false
+    private var scrubResumes: Bool?
     let clock = PlaybackClock()
     var currentTime: TimeInterval { clock.time }
     @Published private(set) var duration: TimeInterval = 0
@@ -228,6 +233,8 @@ final class PlaybackCoordinator: ObservableObject {
         deadLinks.stop()
         cancelOverlap()
         pause()
+        endLoading()
+        SongLoudness.shared.clear()
         currentTrack = nil
         currentTrackMissing = false
         isPlaying = false
@@ -316,6 +323,10 @@ final class PlaybackCoordinator: ObservableObject {
         resolvingPlayGeneration = myGen
         cancelOverlap()
         defer { finishResolving(myGen) }
+        loadingWatch = nil
+        loadingTrackID = savedOnPhone(track) ? nil : track.id
+        var engineStarted = false
+        defer { if !engineStarted, myGen == playGeneration { endLoading() } }
         if let shuffle { isShuffled = shuffle }
         if let newQueue {
             SessionRecorder.shared.queueReplaced()
@@ -345,6 +356,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard myGen == playGeneration else { return }
         cancelOverlap()
         try await startEngine(for: track, url: url, startAt: startAt)
+        engineStarted = true
         amrTimingLog("\"\(track.title)\" engine started at \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms")
         timingTapAt = tapAt
         guard myGen == playGeneration else { return }
@@ -439,6 +451,7 @@ final class PlaybackCoordinator: ObservableObject {
         avPlayer = st.incoming
         currentPlayerItem = st.incomingItem
         currentTrack = st.track
+        SongLoudness.shared.follow(st.track.id, playing: st.url)
         revalidateCurrentTrack()
         queuePosition = st.index
         duration = st.track.duration ?? 0
@@ -720,6 +733,7 @@ final class PlaybackCoordinator: ObservableObject {
                 return .skip
             }
             preloaded[track.id] = Preloaded(url: saved, asset: asset, at: Date())
+            SongLoudness.shared.saved(track.id, at: saved)
             let bytes = (try? saved.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             Self.log.debug("Preload \(name, privacy: .private) cached to disk (\(Double(bytes) / 1_000_000) MB) +\(Int(Date().timeIntervalSince(t0) * 1000))ms")
             await warmEnvelope(for: track)
@@ -738,6 +752,7 @@ final class PlaybackCoordinator: ObservableObject {
         try configureAudioSession()
         let previous = currentTrack
         pauseEngineOnly()
+        forgetLiveScrub()
         pausedByUser = false
         if let previous { recordListen(of: previous) }
         currentTrack = track
@@ -748,6 +763,7 @@ final class PlaybackCoordinator: ObservableObject {
         listen = ListenClock(at: start)
 
         let (player, item) = attachEngine(url: url)
+        SongLoudness.shared.follow(track.id, playing: url)
         watchLink(item, track: track, url: url)
         await startAttached(player, at: start)
     }
@@ -764,6 +780,7 @@ final class PlaybackCoordinator: ObservableObject {
         player.automaticallyWaitsToMinimizeStalling = false
         avPlayer = player
         currentPlayerItem = item
+        watchLoading(player, item, url: url)
         overlapExhaustedTrackID = nil
         syncVolumeFromSystem()
         player.volume = SystemVolume.playerVolume(for: volume)
@@ -792,6 +809,7 @@ final class PlaybackCoordinator: ObservableObject {
         }
         guard player === avPlayer else { return }
         guard !pausedByUser else {
+            endLoading()
             isPlaying = false
             updateNowPlayingInfo(rate: 0)
             return
@@ -799,6 +817,31 @@ final class PlaybackCoordinator: ObservableObject {
         player.playImmediately(atRate: playbackRate)
         isPlaying = true
         updateNowPlayingInfo(rate: playbackRate)
+    }
+
+    private func watchLoading(_ player: AVPlayer, _ item: AVPlayerItem, url: URL) {
+        loadingWatch = nil
+        guard loadingTrackID != nil else { return }
+        loadingWatch = player.publisher(for: \.timeControlStatus)
+            .combineLatest(item.publisher(for: \.status))
+            .receive(on: DispatchQueue.main)
+            .first { control, status in
+                (control == .playing && status == .readyToPlay) || (status == .failed && url.isFileURL)
+            }
+            .sink { [weak self, weak player] _ in
+                guard let self, let player, player === self.avPlayer else { return }
+                self.endLoading()
+            }
+    }
+
+    private func endLoading() {
+        loadingWatch = nil
+        if loadingTrackID != nil { loadingTrackID = nil }
+    }
+
+    private func endLoadingOfCurrentSong() {
+        guard loadingTrackID != nil, loadingTrackID == currentTrack?.id else { return }
+        endLoading()
     }
 
     private func watchLink(_ item: AVPlayerItem, track: MediaItem, url: URL) {
@@ -862,6 +905,7 @@ final class PlaybackCoordinator: ObservableObject {
         avPlayer = nil
         currentPlayerItem = nil
         isPlaying = false
+        endLoadingOfCurrentSong()
         updateNowPlayingInfo(rate: 0)
         persistSession()
     }
@@ -869,6 +913,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func togglePlayPause() {
         guard !currentTrackMissing else { return }
+        forgetLiveScrub()
         guard let player = avPlayer else {
             resumeRestoredTrack()
             return
@@ -878,6 +923,7 @@ final class PlaybackCoordinator: ObservableObject {
             player.pause()
             overlap?.incoming.pause()
             isPlaying = false
+            endLoadingOfCurrentSong()
             updateNowPlayingInfo(rate: 0)
         } else {
             pausedByUser = false
@@ -891,6 +937,8 @@ final class PlaybackCoordinator: ObservableObject {
 
     func pause() {
         pausedByUser = true
+        forgetLiveScrub()
+        endLoadingOfCurrentSong()
         guard isPlaying, let player = avPlayer else { return }
         player.pause()
         overlap?.incoming.pause()
@@ -908,12 +956,49 @@ final class PlaybackCoordinator: ObservableObject {
         }
         cancelOverlap()
         let clamped = max(0, min(time, ceiling))
-        player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
+        let target = CMTime(seconds: clamped, preferredTimescale: 600)
+        if let resume = scrubResumes {
+            forgetLiveScrub()
+            player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+            if resume {
+                player.playImmediately(atRate: playbackRate)
+                isPlaying = true
+            }
+        } else {
+            player.seek(to: target)
+        }
         clock.time = clamped
         listen.jumped(to: clamped)
         pendingSeekTarget = clamped
         seekIssuedAt = Date()
         updateNowPlayingInfo(rate: player.rate)
+    }
+
+    func scrubLive(to time: TimeInterval) {
+        guard let player = avPlayer, currentTrack?.isMusicVideo == true else { return }
+        if scrubResumes == nil {
+            scrubResumes = player.timeControlStatus != .paused
+            player.pause()
+        }
+        scrubTarget = CMTime(seconds: max(0, time), preferredTimescale: 600)
+        chaseScrub()
+    }
+
+    private func chaseScrub() {
+        guard !scrubSeeking, let target = scrubTarget, let player = avPlayer else { return }
+        scrubTarget = nil
+        scrubSeeking = true
+        Task { [weak self] in
+            _ = await player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+            guard let self else { return }
+            self.scrubSeeking = false
+            self.chaseScrub()
+        }
+    }
+
+    private func forgetLiveScrub() {
+        scrubResumes = nil
+        scrubTarget = nil
     }
 
     func setVolume(_ newValue: Float) {

@@ -255,27 +255,40 @@ struct SongRow: View {
 /// in trace 0175 — a paused song's wavetable, not a button).
 struct EqualizerBars: View {
     let playing: Bool
+    @ObservedObject private var player = MusicBackend.shared.player
+    private let loudness = SongLoudness.shared
+
     var body: some View {
-        TimelineView(.animation) { context in
+        let moving = playing && player.isPlaying
+        TimelineView(.animation(minimumInterval: nil, paused: !moving)) { context in
+            let levels = moving ? loudness.bars(at: playhead(at: context.date)) : nil
             // 5 bars of 2 with 1pt gaps = 14.00, the number column's own
             // width. At 3/2 the bars measured 23 wide, so the column grew
             // and the ACTIVE row's title started at 61.33 instead of the
             // reference's 52.33 (owner: row 1 title not where the reference's is).
             // The reference keeps the title column fixed and swaps only the glyph.
             HStack(alignment: .center, spacing: Design.Album.equalizerBarGap) {
-                ForEach(0..<5, id: \.self) { i in
+                ForEach(0..<LoudnessBars.count, id: \.self) { bar in
                     RoundedRectangle(cornerRadius: Design.Album.equalizerBarCorner)
                         .fill(ModSettings.accent)
-                        .frame(width: Design.Album.equalizerBarWidth, height: barHeight(i, at: context.date))
+                        .frame(width: Design.Album.equalizerBarWidth, height: barHeight(bar, levels: levels, moving: moving))
                 }
             }
             .frame(width: Design.Album.equalizerWidth, height: Design.Album.equalizerHeight, alignment: .center)
         }
+        .onAppear { loudness.want() }
     }
-    private func barHeight(_ i: Int, at date: Date) -> CGFloat {
-        guard playing else { return 5 }
-        let t = date.timeIntervalSinceReferenceDate * 6 + Double(i) * 1.4
-        return 5 + 11 * CGFloat((sin(t) + 1) / 2)
+
+    private func playhead(at date: Date) -> Double {
+        LoudnessBars.playhead(clock: player.clock.time, stampedAt: player.clock.stampedAt, now: date,
+                              playing: true, rate: Double(player.playbackRate))
+    }
+
+    private func barHeight(_ bar: Int, levels: [Double]?, moving: Bool) -> CGFloat {
+        guard moving else { return Design.Album.equalizerRestHeight }
+        guard let levels, levels.indices.contains(bar) else { return Design.Album.equalizerStillHeight }
+        let rest = Design.Album.equalizerRestHeight
+        return rest + (Design.Album.equalizerHeight - rest) * CGFloat(min(max(levels[bar], 0), 1))
     }
 }
 

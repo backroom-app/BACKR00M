@@ -152,7 +152,7 @@ struct CleanSongSheet: View {
         case .working:
             DownloadRing(progress: jobs.ring(step, of: track.id), diameter: Self.circle)
         case .done:
-            Image(systemName: "checkmark.circle.fill")
+            Image(icon: "checkmark.circle.fill")
                 .font(.system(size: Self.circle))
                 .foregroundStyle(.white)
                 .frame(width: Self.circle, height: Self.circle)
