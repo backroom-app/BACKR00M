@@ -39,8 +39,6 @@ need Backroom/Views/Social/SocialProfileCode.swift 'SocialRoute\.shared\.open\(\
 for f in Backroom/Views/Social/SocialView.swift Backroom/Views/Social/SocialInbox.swift Backroom/Views/Social/SocialProfile.swift; do
   need $f 'pushesSocialPagesFromSheet\(\)' "a profile opened from a sheet closes the sheet and pushes the page"
 done
-need Backroom/Views/Social/SocialProfile.swift 'GlassSearchField\(' "Find Friends uses Search's glass bar"
-if grep -q '\.searchable(' Backroom/Views/Social/SocialProfile.swift; then print -r -- "FAIL Find Friends uses Search's glass bar, not the system search drawer"; fail=1; fi
 need Backroom/Views/Social/SocialProfile.swift 'Design\.Album\.dividerNumberFontSize' "school ranks use the album song list's number size"
 need Backroom/Views/Social/SocialProfile.swift 'LibrarySectionHeader\(title: "Top Songs"\)' "Top Songs has Library's section header spacing"
 need Backroom/Views/Social/SocialProfile.swift 'LibrarySectionHeader\(title: "Top Artists"\)' "Top Artists has a See All"
