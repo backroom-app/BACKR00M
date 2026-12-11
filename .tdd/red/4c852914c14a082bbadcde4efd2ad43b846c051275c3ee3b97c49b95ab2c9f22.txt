@@ -1,0 +1,7 @@
+test: scripts/tests/selection-border-only.test.sh
+time: 2026-12-11T04:24:18Z
+head: 742b629936b6d3b7186b38d9dd10ab4ccb23c9fb
+exit: 1
+failure:
+A picked tile shows only its blue border: no checkmark badge on top of it:
+Views/Settings/ArtworkManagerView.swift:184: Image(icon: "checkmark.circle.fill")
