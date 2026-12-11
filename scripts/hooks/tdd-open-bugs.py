@@ -79,13 +79,12 @@ for b in bugs:
         if ct < b["time"]:
             continue
         msg = messages[h]
-        if not quotes(b["text"], msg):
-            continue
-        if re.search(r"^Not-a-bug:", msg, re.M):
+        said = {k: v for k, v in re.findall(r"^(Not-a-bug|No-test|Closes-bug):(.*)$", msg, re.M) if quotes(b["text"], v)}
+        if "Not-a-bug" in said:
             b["closed"] = {"commit": h[:9], "how": "not a bug"}
-        elif re.search(r"^No-test:", msg, re.M):
+        elif "No-test" in said:
             b["closed"] = {"commit": h[:9], "how": "no-test"}
-        elif red_proved(h):
+        elif "Closes-bug" in said and red_proved(h):
             b["closed"] = {"commit": h[:9], "how": "red test"}
         if b.get("closed"):
             break
