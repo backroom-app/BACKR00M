@@ -5,12 +5,14 @@ final class LibraryJump: ObservableObject {
     static let shared = LibraryJump()
     @Published var page: TrackDestination?
 
-    func open(_ destination: TrackDestination?) {
+    @discardableResult
+    func open(_ destination: TrackDestination?) -> Bool {
         TouchLog.log("library jump \(destination?.id ?? "found nothing")")
-        guard let destination else { return }
+        guard let destination else { return false }
         NowPlayingClose.now()
         AppRouter.shared.tab = .library
         page = destination
+        return true
     }
 }
 
