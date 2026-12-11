@@ -23,7 +23,7 @@ final class PlaybackCoordinator: ObservableObject {
     private var loadingWatch: AnyCancellable?
     private var scrubTarget: CMTime?
     private var scrubSeeking = false
-    private var scrubResumes: Bool?
+    private var scrubbing = false
     let clock = PlaybackClock()
     var currentTime: TimeInterval { clock.time }
     @Published private(set) var duration: TimeInterval = 0
@@ -976,13 +976,9 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
         let clamped = max(0, min(time, ceiling))
         let target = CMTime(seconds: clamped, preferredTimescale: 600)
-        if let resume = scrubResumes {
+        if scrubbing {
             forgetLiveScrub()
             player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
-            if resume {
-                player.playImmediately(atRate: playbackRate)
-                isPlaying = true
-            }
         } else {
             player.seek(to: target)
         }
@@ -994,11 +990,9 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func scrubLive(to time: TimeInterval) {
-        guard let player = avPlayer, currentTrack?.isMusicVideo == true else { return }
-        if scrubResumes == nil {
-            scrubResumes = player.timeControlStatus != .paused
-            player.pause()
-        }
+        guard avPlayer != nil else { return }
+        if !scrubbing { cancelOverlap() }
+        scrubbing = true
         scrubTarget = CMTime(seconds: max(0, time), preferredTimescale: 600)
         chaseScrub()
     }
@@ -1011,12 +1005,13 @@ final class PlaybackCoordinator: ObservableObject {
             _ = await player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
             guard let self else { return }
             self.scrubSeeking = false
+            if player === self.avPlayer { self.listen.jumped(to: target.seconds) }
             self.chaseScrub()
         }
     }
 
     private func forgetLiveScrub() {
-        scrubResumes = nil
+        scrubbing = false
         scrubTarget = nil
     }
 
