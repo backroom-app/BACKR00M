@@ -257,20 +257,25 @@ struct LibraryHome: View {
         switch header {
         case .add:
             LibrarySectionHeader(title: "Playlists", onAdd: { AddToPlaylist.presentNew() })
-            Text("Playlists you make show here.")
-                .font(.footnote)
-                .foregroundStyle(Palette.secondaryText)
-                .padding(.horizontal, TileGrid.inset)
         case .seeAll:
             LibrarySectionHeader(title: "Playlists") { PlaylistsView() }
-            TileGridView {
-                ForEach(ids, id: \.self) { id in
+        }
+        TileGridView {
+            ForEach(ids, id: \.self) { id in
+                if id == LibraryHomeShelves.favorites {
+                    favoritesLink(side: side)
+                } else {
                     pinDrag(playlistLink(id, side: side), LibraryPin(kind: .playlist, key: id))
                 }
             }
-        case .hidden:
-            EmptyView()
         }
+    }
+
+    private func favoritesLink(side: CGFloat) -> some View {
+        NavigationLink { FavoritesView() } label: {
+            LibraryFavoritesTile(side: side)
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -438,6 +443,22 @@ struct LibraryPlaylistTile: View {
         GridTile(title: state.playlistNames[id] ?? "",
                  subtitle: titleOnly ? nil : songs.isEmpty ? "No songs" : "\(songs.count) \(songs.count == 1 ? "song" : "songs")",
                  side: side, nowPlaying: nowPlaying) {
+            MosaicArtworkView(items: songs, size: side)
+        }
+        .frame(width: side, alignment: .leading)
+    }
+}
+
+struct LibraryFavoritesTile: View {
+    let side: CGFloat
+    var titleOnly = false
+    private let state = LibraryState.shared
+
+    var body: some View {
+        let songs = state.favoriteSongs
+        GridTile(title: "Favorites",
+                 subtitle: titleOnly ? nil : songs.isEmpty ? "No songs" : "\(songs.count) \(songs.count == 1 ? "song" : "songs")",
+                 side: side) {
             MosaicArtworkView(items: songs, size: side)
         }
         .frame(width: side, alignment: .leading)
