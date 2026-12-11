@@ -1,0 +1,10 @@
+test: scripts/tests/toast-top-bar.test.sh
+time: 2026-12-11T04:25:19Z
+head: 0d431fc6d765da4ea75a6f74a21f19aca49b9c2d
+exit: 1
+failure:
+FAIL a screen hides its top bar on scroll without moving the toast up:
+A screen that hides its top bar on scroll must tell the toast with .toastTopBarHidden(hidden), so a notice moves up with the bar instead of hanging under an empty space:
+Backroom/Views/Library/LibraryView.swift
+Backroom/Views/Stats/RadioView.swift
+FAIL there is no Foundation-only toast placement rule at /home/user/BACKR00M/.claude/worktrees/agent-a5fe425fba07315be/Backroom/Views/Shared/ToastTop.swift
