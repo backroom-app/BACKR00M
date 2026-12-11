@@ -149,11 +149,6 @@ struct RadioView: View {
     @ViewBuilder
     private func currentPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let playError {
-                Text(playError)
-                    .font(.footnote).foregroundStyle(.orange)
-                    .padding(.horizontal, Design.Page.side)
-            }
             switch page {
             case .overview: overviewPage(summary)
             case .artists: artistsPage(summary)
@@ -264,6 +259,7 @@ struct RadioView: View {
             }
         }
         .tint(nil)
+        .toast($playError)
     }
 
     private func pageKey(_ shown: Page) -> StatsPageKey {
@@ -275,7 +271,7 @@ struct RadioView: View {
         }
         return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
                             summary: summaryVersion, graph: graphOn, history: history.statsRevision,
-                            library: LibraryState.shared.contentVersion, playError: playError,
+                            library: LibraryState.shared.contentVersion,
                             linked: shown == .overview && isStatsAccountLinked,
                             plays: shown == .overview ? playsShown : 0)
     }
@@ -789,7 +785,6 @@ nonisolated private struct StatsPageKey: Equatable, Sendable {
     let graph: Bool
     let history: Int
     let library: Int
-    let playError: String?
     let linked: Bool
     let plays: Int
 }
