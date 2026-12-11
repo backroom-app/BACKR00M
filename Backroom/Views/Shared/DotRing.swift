@@ -9,31 +9,18 @@ enum DotRing {
     }
 
     static let count = 10
-    static let spinPeriod = 1.5
-    static let turnPeriod = 3.6
-    static let tiltPeriod = 2.7
-    static let tiltMiddle = 0.95
-    static let tiltSwing = 0.45
-    static let camera = 4.0
-    static let smallest = 0.5
-    static let faintest = 0.3
+    static let spinPeriod = 1.2
+    static let smallest = 0.45
+    static let faintest = 0.25
 
     static func dots(at time: Double) -> [Dot] {
-        let spin = 2 * Double.pi * time / spinPeriod
-        let turn = 2 * Double.pi * time / turnPeriod
-        let tilt = tiltMiddle + tiltSwing * sin(2 * Double.pi * time / tiltPeriod)
-        let deepest = sin(tiltMiddle + tiltSwing)
+        let spin = 2 * Double.pi * time.truncatingRemainder(dividingBy: spinPeriod) / spinPeriod
         return (0..<count).map { index in
-            let angle = 2 * Double.pi * Double(index) / Double(count) + spin
-            let flatX = cos(angle)
-            let flatY = sin(angle) * cos(tilt)
-            let depth = sin(angle) * sin(tilt)
-            let near = (depth / deepest + 1) / 2
-            let scale = (camera - deepest) / (camera - depth)
-            return Dot(x: (flatX * cos(turn) - flatY * sin(turn)) * scale,
-                       y: (flatX * sin(turn) + flatY * cos(turn)) * scale,
-                       size: smallest + (1 - smallest) * near,
-                       opacity: faintest + (1 - faintest) * near)
+            let angle = 2 * Double.pi * Double(index) / Double(count) - spin
+            let trail = Double(index) / Double(count - 1)
+            return Dot(x: cos(angle), y: sin(angle),
+                       size: 1 - (1 - smallest) * trail,
+                       opacity: 1 - (1 - faintest) * trail)
         }
     }
 }
