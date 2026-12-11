@@ -69,12 +69,9 @@ struct DestructiveButton: View {
 
     var body: some View {
         Button(role: .destructive, action: action) {
-            Text(title).frame(maxWidth: .infinity)
+            Label(title, icon: "exclamationmark.triangle")
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(.large)
-        .tint(.red)
+        .buttonStyle(.glassPill)
     }
 }
 
