@@ -396,17 +396,9 @@ struct SongCommentTimeButton: View {
             }
             .font(.footnote.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(attached == nil ? Color.white.opacity(0.85) : Color.black)
-            .padding(.horizontal, Design.NowPlaying.commentTimeSide)
+            .padding(.horizontal, Design.Space.l)
             .frame(height: Design.Control.small)
-            .background {
-                if attached == nil {
-                    Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 1)
-                } else {
-                    Capsule().fill(.white.opacity(0.92))
-                }
-            }
-            .contentShape(Capsule())
+            .playerGlass(in: Capsule(), on: attached != nil)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(attached == nil ? "Attach the current time" : "Remove the time")
