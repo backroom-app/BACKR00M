@@ -36,11 +36,10 @@ struct SocialChatSummary: Identifiable, Hashable {
     var id: String { person.id }
 }
 
-enum SocialStamp: Hashable {
-    case no
-    case emoji(String)
+struct SocialStamp: Hashable {
+    let emoji: String
 
-    static let picks: [SocialStamp] = [.no, .emoji("🧠⚡"), .emoji("🍔"), .emoji("🔥"), .emoji("😭"), .emoji("🫡"), .emoji("💀"), .emoji("🤝")]
+    static let picks: [SocialStamp] = ["🚫", "🤯", "🍔", "🔥", "😭", "🫡", "💀", "🤝"].map { SocialStamp(emoji: $0) }
 }
 
 struct SocialReaction: Identifiable, Hashable {
@@ -263,13 +262,13 @@ enum SocialSample {
 
     static let reactionDays = [
         SocialReactionDay(title: "Today", reactions: [
-            SocialReaction(person: jordan, song: notLikeUs, stamp: .no, time: "now"),
-            SocialReaction(person: maya, song: birds, stamp: .emoji("🧠⚡"), time: "1h"),
-            SocialReaction(person: sam, song: saturn, stamp: .emoji("🔥"), time: "3h"),
+            SocialReaction(person: jordan, song: notLikeUs, stamp: SocialStamp(emoji: "🚫"), time: "now"),
+            SocialReaction(person: maya, song: birds, stamp: SocialStamp(emoji: "🤯"), time: "1h"),
+            SocialReaction(person: sam, song: saturn, stamp: SocialStamp(emoji: "🔥"), time: "3h"),
         ]),
         SocialReactionDay(title: "This week", reactions: [
-            SocialReaction(person: priya, song: goodLuck, stamp: .emoji("😭"), time: "Sun"),
-            SocialReaction(person: leo, song: espresso, stamp: .emoji("💀"), time: "Sat"),
+            SocialReaction(person: priya, song: goodLuck, stamp: SocialStamp(emoji: "😭"), time: "Sun"),
+            SocialReaction(person: leo, song: espresso, stamp: SocialStamp(emoji: "💀"), time: "Sat"),
         ]),
     ]
 }
@@ -307,18 +306,9 @@ struct SocialStampView: View {
     let font: Font
 
     var body: some View {
-        switch stamp {
-        case .no:
-            Text("NO")
-                .font(font.weight(.black))
-                .foregroundStyle(.white)
-                .shadow(color: .red, radius: 0, y: 2)
-                .rotationEffect(.degrees(-8))
-        case .emoji(let text):
-            Text(text)
-                .font(font)
-                .shadow(color: .black.opacity(0.5), radius: 3, y: 2)
-        }
+        Text(stamp.emoji)
+            .font(font)
+            .shadow(color: .black.opacity(0.5), radius: 3, y: 2)
     }
 }
 #endif
