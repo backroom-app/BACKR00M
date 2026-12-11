@@ -6,44 +6,44 @@ func check(_ ok: Bool, _ what: String) {
     if !ok { failed = true }
 }
 
-func symbol(_ page: HomePage, favorites: Int = 3, unread: Int = 0) -> String {
-    HomePage.floatingCircle(on: page, favorites: favorites, unread: unread).symbol
+func buttons(_ page: HomePage, editing: Bool = false, scrolled: Bool = false, covered: Bool = false) -> [HomePage.TopButton] {
+    HomePage.topBarButtons(on: page, editingPins: editing, scrolledAway: scrolled, covered: covered)
 }
 
-for step in 1...10 {
-    let share = Double(step) / 10
-    let back = HomePage.floatingFade(on: .settings, toward: .social, fraction: share)
-    check(back.from == .social && back.to == .social, "Settings to Social at \(step * 10)%: the pill turns into the bell (got \(symbol(back.from)) to \(symbol(back.to)))")
+check(HomePage.shown == [.library, .social], "only Library and Social are swipe pages; Settings opens from Library's gear (got \(HomePage.shown))")
+
+check(buttons(.library) == [.favorites, .settings], "Library's top bar has the Favorites star next to the gear (got \(buttons(.library)))")
+check(HomePage.TopButton.settings.symbol(favorites: 0) == "gearshape", "Library's Settings button is a gear, not •••")
+check(HomePage.TopButton.favorites.symbol(favorites: 3) == "star.fill", "the Favorites star is filled with favorites")
+check(HomePage.TopButton.favorites.symbol(favorites: 0) == "star", "the Favorites star is an outline with no favorites")
+check(buttons(.social) == [.findFriends, .profile], "Social has the search button and the picture")
+check(HomePage.TopButton.findFriends.symbol(favorites: 0) == "magnifyingglass", "Social's search button is the magnifying glass")
+
+let every: [HomePage.TopButton] = [.finishEditing, .favorites, .settings, .findFriends, .profile]
+check(every.allSatisfy { !($0.symbol(favorites: 5) ?? "").contains("bell") }, "no top-bar button is a bell")
+check(every.allSatisfy { !($0.symbol(favorites: 5) ?? "").contains("ellipsis") }, "no top-bar button on the home pages is •••")
+
+for page in HomePage.shown {
+    for editing in [false, true] {
+        check(buttons(page, editing: editing).count <= HomePage.topBarSlots,
+              "\(page.title)\(editing ? " while editing pins" : ""): its buttons fit the top bar's fixed slots, so the bar never re-lays out the title when the page changes")
+    }
 }
+check(Set(HomePage.shown.map { buttons($0).count }).count == 1, "Library and Social have the same number of top-bar buttons, so the bar keeps its layout while swiping")
 
-let leaving = HomePage.floatingFade(on: .social, toward: .library, fraction: 0.3)
-check(leaving == FloatingCircleFade(from: .social, to: .library, share: 0.3), "Social to Library: the bell turns into the star with the finger (got \(leaving))")
+check(buttons(.library, editing: true) == [.finishEditing], "editing pins puts the checkmark in place of the star and gear")
+check(buttons(.social, editing: true) == [.findFriends, .profile], "editing pins changes only Library's buttons")
+check(buttons(.social, scrolled: true).isEmpty && buttons(.library, scrolled: true).isEmpty, "scrolled down, the buttons go away with the title")
+check(buttons(.library, editing: true, scrolled: true) == [.finishEditing], "the checkmark stays while pins are edited, even scrolled down")
+check(buttons(.library, covered: true).isEmpty && buttons(.social, covered: true).isEmpty, "under Search no top-bar button shows")
 
-let entering = HomePage.floatingFade(on: .library, toward: .social, fraction: 0.8)
-check(entering == FloatingCircleFade(from: .library, to: .social, share: 0.8), "Library to Social: the star turns into the bell with the finger (got \(entering))")
+check(HomePage.tapAgain(on: .library, atRoot: true, searchOpen: false) == .openSearch, "tapping the Library tab again on Library opens Search")
+check(HomePage.tapAgain(on: .social, atRoot: true, searchOpen: false) == .toggleInbox, "tapping the Library tab again on Social opens the Inbox")
+check(HomePage.tapAgain(on: .library, atRoot: false, searchOpen: false) == .nothing, "with a page pushed, tapping the tab again only goes back (iOS)")
+check(HomePage.tapAgain(on: .library, atRoot: true, searchOpen: true) == .nothing, "with Search already open, tapping the tab again opens nothing more")
 
-let toPill = HomePage.floatingFade(on: .social, toward: .settings, fraction: 0.4)
-check(toPill.from == .social && toPill.to == .social, "Social to Settings: the bell stays while it grows into the pill (got \(toPill))")
-
-for page in [HomePage.library, .social] {
-    let rest = HomePage.floatingFade(on: page, toward: nil, fraction: 0)
-    check(rest.from == page && rest.to == page, "resting on \(page.title) shows only its own symbol (got \(rest))")
-}
-
-check(symbol(.library, favorites: 3) == "star.fill", "the Library star is filled with favorites")
-check(symbol(.library, favorites: 0) == "star", "the Library star is an outline with no favorites")
-check(symbol(.social, unread: 0) == "bell", "the bell is an outline with no notifications")
-check(symbol(.social, unread: 6) == "bell.fill", "the bell is filled with notifications")
-check(HomePage.floatingCircle(on: .social, favorites: 3, unread: 6).count == 6, "the bell shows how many notifications there are")
-check(HomePage.floatingCircle(on: .library, favorites: 3, unread: 6).count == 3, "the star shows how many favorites there are")
-check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 6).count == 0, "the star shows no count with no favorites")
-
-check(HomePage.floatingCircle(on: .library, favorites: 7, unread: 0).countText == "7", "a small count shows as is")
-check(HomePage.floatingCircle(on: .library, favorites: 99, unread: 0).countText == "99", "99 still shows as 99")
-check(HomePage.floatingCircle(on: .library, favorites: 240, unread: 0).countText == "99+", "a big favorites count shows 99+")
-check(HomePage.floatingCircle(on: .social, favorites: 0, unread: 1500).countText == "99+", "a big notification count shows 99+")
-check(HomePage.floatingCircle(on: .library, favorites: 0, unread: 0).countText == nil, "no count shows nothing")
-
-check(FloatingCircle.countText(1500) == "99+" && FloatingCircle.countText(0) == nil && FloatingCircle.countText(5) == "5", "the Library tab badge uses the same short count")
+check(HomePage.badgeText(7) == "7" && HomePage.badgeText(99) == "99", "a small notification count shows as is on the Library tab")
+check(HomePage.badgeText(1500) == "99+", "a big notification count shows 99+")
+check(HomePage.badgeText(0) == nil, "no notifications, no badge")
 
 exit(failed ? 1 : 0)

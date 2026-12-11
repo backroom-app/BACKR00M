@@ -128,7 +128,7 @@ struct LibraryHome: View {
         }, pinnedAs: .album, limit: LibraryHomeShelf.gridItems)
         let artists = rule.pick(memo.artists(state).lazy.map {
             LibraryHomeShelves.Entry(key: $0.name, songs: lookup.songs(named: $0.name).map(\.id), value: $0.name)
-        }, pinnedAs: .artist, limit: LibraryHomeShelf.gridItems)
+        }, pinnedAs: .artist, limit: LibraryHomeShelves.artistItems)
         let songs = rule.pick(memo.recentSongs(state).lazy.map {
             LibraryHomeShelves.Entry(key: $0.id, songs: [$0.id], value: $0)
         }, pinnedAs: nil, limit: LibraryHomeShelf.songItems)
@@ -147,14 +147,15 @@ struct LibraryHome: View {
     var body: some View {
         let pinned = pinnedEntries
         let lists = shelves(pinned)
+        let shown = LibraryHomeShelves.home(recentlyAdded: LibraryListsMemo.shared.recentAlbums(state).count)
         VStack(alignment: .leading, spacing: 0) {
             if !pinned.isEmpty || editing {
                 pinnedSection(pinned)
             }
             playlistsSection(lists.playlistsHeader, lists.playlists)
             recentSection(lists.albums)
-            artistsSection(lists.artists)
-            songsSection(lists.songs)
+            if shown.contains(.artists) { artistsSection(lists.artists) }
+            if shown.contains(.songs) { songsSection(lists.songs) }
         }
     }
 
@@ -242,7 +243,8 @@ struct LibraryHome: View {
 
     private func artistLink(_ name: String, side: CGFloat) -> some View {
         NavigationLink { ArtistPageView(name: name) } label: {
-            LibraryArtistTile(name: name, side: side)
+            ArtistPhotoView(name: name, size: side)
+                .accessibilityLabel(name)
         }
         .buttonStyle(.plain)
         .contextMenu { ArtistMenu(name: name) }
@@ -286,10 +288,10 @@ struct LibraryHome: View {
 
     @ViewBuilder
     private func artistsSection(_ names: [String]) -> some View {
-        let side = TileGrid.side()
+        let side = TileGrid.side(columns: LibraryHomeShelves.artistColumns)
         if !names.isEmpty {
             LibrarySectionHeader(title: "Artists") { LibraryArtistsView() }
-            TileGridView {
+            TileGridView(columns: LibraryHomeShelves.artistColumns, labels: false) {
                 ForEach(names, id: \.self) { name in
                     pinDrag(artistLink(name, side: side), LibraryPin(kind: .artist, key: name))
                 }

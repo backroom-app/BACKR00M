@@ -1,0 +1,20 @@
+test: scripts/tests/page-dots.test.sh
+time: 2026-12-11T04:28:32Z
+head: 3756194ce28e342776ba96be6f1a8a988427343d
+exit: 1
+failure:
+scripts/tests/page-dots/main.swift:14:30: error: type 'PageDotsPlacement' has no member 'center'
+12 | let lane = BottomStack.Lane(minX: bar.minX, maxX: bar.maxX, maxY: bar.minY - 8)
+13 | 
+14 | let home = PageDotsPlacement.center(container: pager, lane: lane)
+   |                              `- error: type 'PageDotsPlacement' has no member 'center'
+15 | check(abs(home.y - (700 - 8 - 11.5)) < 0.01, "the dots sit one gap above the music bar")
+16 | check(abs(home.x - 195) < 0.01, "the dots lie flat in the middle; nothing in the bottom row turns them")
+
+scripts/tests/page-dots/main.swift:15:1: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+13 | 
+14 | let home = PageDotsPlacement.center(container: pager, lane: lane)
+15 | check(abs(home.y - (700 - 8 - 11.5)) < 0.01, "the dots sit one gap above the music bar")
+   | `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+16 | check(abs(home.x - 195) < 0.01, "the dots lie flat in the middle; nothing in the bottom row turns them")
+17 | 

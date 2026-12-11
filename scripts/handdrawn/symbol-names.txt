@@ -60,6 +60,7 @@ flag
 folder
 folder.fill
 forward.fill
+gearshape
 hand.draw
 hand.point.up.left
 hand.tap

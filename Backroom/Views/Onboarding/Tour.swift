@@ -12,6 +12,15 @@ final class AppRouter: ObservableObject {
     static let shared = AppRouter()
     @Published var tab: AppTab = LaunchHooks.tab ?? .library
     @Published var isPopupOpen = false
+    let tappedAgain = PassthroughSubject<AppTab, Never>()
+
+    func select(_ next: AppTab) {
+        if next == tab {
+            tappedAgain.send(next)
+        } else {
+            tab = next
+        }
+    }
 }
 
 // MARK: - Steps

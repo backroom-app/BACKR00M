@@ -18,17 +18,9 @@ else
   failed=1
 fi
 if awk '/struct FloatingRowPlacement/ { inside = 1 } inside && /^}/ { inside = 0 } inside && /^[[:space:]]*(if|switch)[[:space:](]/ { found = 1 } END { exit !found }' Backroom/Views/Shared/UniversalButton.swift; then
-  print "FAIL the floating row swaps its views when the music bar is measured or lost, which rebuilds the star, bell and Import Audio mid-animation: keep one view and change only its padding"
+  print "FAIL the floating row swaps its views when the music bar is measured or lost, which rebuilds the row mid-animation: keep one view and change only its padding"
   failed=1
 else
   print "ok   the floating row keeps one view whether or not the music bar is measured"
-fi
-if grep -q 'holdsListSidesWhileSliding()' Backroom/Views/Settings/BackendSettingsView.swift \
-  && grep -q 'preservesSuperviewLayoutMargins = false' Backroom/Views/Shared/SwipePager.swift \
-  && grep -q 'BottomStack.slidingListMargins' Backroom/Views/Shared/SwipePager.swift; then
-  print "ok   Settings in the home pager holds its list's side margins while it slides in"
-else
-  print "FAIL Settings in the home pager takes its list's side margins from where the page sits mid-swipe, so its width changes after the swipe lands: hold them with holdsListSidesWhileSliding (BottomStack.slidingListMargins)"
-  failed=1
 fi
 exit $failed
