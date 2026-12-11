@@ -111,6 +111,8 @@ struct HomeExploreView: View {
                                     ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
                                 }
                                 .buttonStyle(.plain)
+                                .contextMenu { ArtistMenu(name: artist.baseName) }
+                                .plainMenuTint()
                             }
                         }
                         .padding(.horizontal, Design.Trackers.exploreGridSide)

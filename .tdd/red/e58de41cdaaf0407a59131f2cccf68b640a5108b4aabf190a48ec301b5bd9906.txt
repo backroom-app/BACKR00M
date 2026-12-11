@@ -1,0 +1,7 @@
+test: scripts/tests/artist-hold-menu.test.sh
+time: 2026-12-11T01:22:20Z
+head: 2d3635aa199563111237fff8a8292368c51c2cda
+exit: 1
+failure:
+holding an artist in Trackers shows no menu (owner, Dec 11: like Search results)
+Search's artist rows show no hold menu

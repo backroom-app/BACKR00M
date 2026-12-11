@@ -1186,6 +1186,8 @@ struct SearchView: View {
                 }
             }
             .buttonStyle(.plain)
+            .contextMenu { ArtistMenu(name: item.title) }
+            .plainMenuTint()
 
         case .ranked(let item) where item.kind == "playlist":
             Button { press { openOnlinePlaylist(item) } } label: {
