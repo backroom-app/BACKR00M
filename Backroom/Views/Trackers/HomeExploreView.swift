@@ -69,9 +69,8 @@ struct HomeExploreView: View {
             }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
-            .sheet(isPresented: $showSettings) {
+            .navigationDestination(isPresented: $showSettings) {
                 BackendSettingsView()
-                    .fittedSheetHeights()
             }
             .navigationDestination(for: Artist.self) { artist in
                 ArtistCatalogView(artist: artist)
