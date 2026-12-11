@@ -72,11 +72,12 @@ private struct LibraryTitleItem: View {
 
     @ObservedObject var chrome: LibraryChromeState
     let title: String
+    let fadesChanges: Bool
     let fadeSeconds: Double
     let zoomGrid: AlbumZoomGrid
 
     var body: some View {
-        SlidingPageTitle(swipe: .library, title: title)
+        SlidingPageTitle(swipe: .library, title: title, fadesChanges: fadesChanges)
             .albumZoomAnchor(id: Self.zoomID, in: zoomGrid)
             .opacity(chrome.hidden ? 0 : 1)
             .opacity(chrome.searchCovering ? 0 : 1)
@@ -286,7 +287,9 @@ struct LibraryView: View {
             .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
+                    LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage),
+                                     fadesChanges: HomePage.shown[libraryPage] == .social,
+                                     fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
                 LibraryTrailingToolbar(page: libraryPage, chrome: chrome, editing: $pinEdit.editing, open: openTopButton)

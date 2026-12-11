@@ -1,0 +1,9 @@
+test: scripts/tests/inbox-title-fade.test.sh
+time: 2026-12-11T13:28:56Z
+head: ac5c3665901d032159004a12f48cb820cebeee61
+exit: 1
+failure:
+FAIL swiping between Social and Inbox does not cross-fade the titles with the finger (SwipePager onProgress -> PageTitleSwipe.library.crossfade)
+FAIL the page title draws no cross-fade (swipe.fadeTitle at swipe.fade)
+FAIL opening Inbox from the tab swaps the title at once: fade title changes made with an animation (fadesChanges, .transition(.opacity))
+FAIL the Library title fades its changes only on Social (fadesChanges)

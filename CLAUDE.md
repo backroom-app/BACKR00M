@@ -119,13 +119,14 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | File pickers open only through `FilePicker` (copies, no security scope): no new `.fileImporter` (existing ones in `scripts/one-file-picker.baseline`); drop uploads go through `DropUpload.send` | `scripts/one-file-picker.sh` + `scripts/tests/drop-upload.test.sh` (gate) |
 | Social pages (profiles, Messages, school, Top 50, Top Artists, listeners, profile links) are pushed through `SocialPage` / `SocialPageHost`, never sheets, with no `navigationSubtitle`; your own drop's wheel opens on its edit side (Upload, Edit) | `scripts/tests/social-look.test.sh`, `scripts/tests/create-drop-wheel.test.sh` (gate) |
 | Menu pickers use `.tint(.white)` (a nil tint brings back the accent) | `scripts/toolbar-no-tint.sh` + test (gate) |
+| Social ↔ Inbox cross-fades the page title with the finger (`PageTitleSwipe.crossfade`) and when opened from the tab (`SlidingPageTitle(fadesChanges:)`) | `scripts/tests/inbox-title-fade.test.sh` (gate) |
 | Vertical pager pages bounce only when their content is taller than the screen (`.basedOnSize`), so a short Inbox swipes back to Social | `scripts/tests/social-inbox-swipe.test.sh` (gate) |
 | Initial-letter pictures come only from `InitialPicture` (the letter keeps one share of the circle) | `scripts/tests/initial-letter.test.sh` (gate) |
 | Library home section headers come from `LibrarySectionHeader`: the title and › open the list, + when there is nothing to see; the home shows each thing once (`LibraryHomeShelves`) | `scripts/tests/library-pins.test.sh` (gate) |
 | Library home shows Artists and Songs only from 10 Recently Added (`LibraryHomeShelves.home`); Artists are photos only, 6 across, through `TileGridView` | `scripts/tests/library-pins.test.sh` (gate) |
 | Artist pictures follow photos found anywhere (`ArtistPhotos.finds(of:)`) | `scripts/tests/artist-photo.test.sh` (gate) |
 | The music bar is measured by its glass capsule (`BottomStack.barGlass`); a sheet's floating button sits one sheet gap above the bottom, as wide as the list boxes (`BottomStack.sheetInsets`, `ListBoxProbe`) | `scripts/tests/bottom-stack.test.sh` (gate) |
-| The active page dot follows the swipe (`PageDotsPlacement.activeDot`) | `scripts/tests/page-dots.test.sh` (gate) |
+| The active page dot follows the swipe (`PageDotsPlacement.activeDot`) and shows only inside the dot circles (masked by the dot row) | `scripts/tests/page-dots.test.sh` (gate) |
 | Website pages load styles, script and icons with the current version tag, so saved browser copies never break a new publish (`scripts/website-asset-version.sh website --stamp`) | `scripts/website-asset-version.sh` + `scripts/tests/website-asset-version.test.sh` (gate) |
 | A phone install is refused unless the built app carries its commit and build time (`AMRCommit`, `AMRBuiltAt`) | `scripts/sign-install.sh` + `scripts/tests/install-stamp.test.sh` (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |

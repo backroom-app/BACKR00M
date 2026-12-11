@@ -43,8 +43,5 @@ check(abs(dot(0, -97.5) - 0.25) < 0.001 && abs(dot(1, 97.5) - 0.75) < 0.001,
       "the bright dot follows the finger both ways, not jumping when the page changes")
 check(abs(dot(0, -390) - dot(1, 0)) < 0.001, "landing on the next page leaves the bright dot where the slide put it")
 check(dot(0, 40) == 0 && dot(2, -40) == 2, "pulling past the first or last page keeps the bright dot on the end dot")
-check(PageDotsPlacement.dotShade(1, active: 1) == 0, "the dim dot under the bright one is hidden, so the bright dot looks the same as before")
-check(PageDotsPlacement.dotShade(0, active: 0.5) == 1 && PageDotsPlacement.dotShade(1, active: 0.5) == 1,
-      "between two dots both dim dots show in full")
 
 exit(failed ? 1 : 0)

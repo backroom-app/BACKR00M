@@ -29,9 +29,4 @@ enum PageDotsPlacement {
         let moved = pageWidth > 0 ? -dragX / pageWidth : 0
         return min(CGFloat(count - 1), max(0, CGFloat(page) + moved))
     }
-
-    static func dotShade(_ dot: Int, active: CGFloat) -> CGFloat {
-        let pitch = Design.Stats.pageDotSize + Design.Stats.pageDotGap
-        return min(1, abs(CGFloat(dot) - active) * pitch / Design.Stats.pageDotSize)
-    }
 }

@@ -24,19 +24,15 @@ struct StatsPageDots: View {
             let pill = PageDotsPlacement.pillSize(count: count)
             let active = PageDotsPlacement.activeDot(page: index, dragX: swipe.drag.dragX,
                                                      pageWidth: swipe.drag.pageWidth, count: count)
-            HStack(spacing: Design.Stats.pageDotGap) {
-                ForEach(0..<count, id: \.self) { i in
+            dotRow(.white.opacity(0.35))
+                .overlay(alignment: .leading) {
                     Circle()
-                        .fill(.white.opacity(0.35 * PageDotsPlacement.dotShade(i, active: active)))
+                        .fill(.white.opacity(0.95))
                         .frame(width: Design.Stats.pageDotSize, height: Design.Stats.pageDotSize)
+                        .offset(x: active * (Design.Stats.pageDotSize + Design.Stats.pageDotGap))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .mask { dotRow(.black) }
                 }
-            }
-            .overlay(alignment: .leading) {
-                Circle()
-                    .fill(.white.opacity(0.95))
-                    .frame(width: Design.Stats.pageDotSize, height: Design.Stats.pageDotSize)
-                    .offset(x: active * (Design.Stats.pageDotSize + Design.Stats.pageDotGap))
-            }
             .frame(width: pill.width, height: pill.height)
             .glassEffect(.regular, in: Capsule())
             .position(center)
@@ -55,5 +51,15 @@ struct StatsPageDots: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Page \(index + 1) of \(count)")
+    }
+
+    private func dotRow(_ fill: Color) -> some View {
+        HStack(spacing: Design.Stats.pageDotGap) {
+            ForEach(0..<count, id: \.self) { _ in
+                Circle()
+                    .fill(fill)
+                    .frame(width: Design.Stats.pageDotSize, height: Design.Stats.pageDotSize)
+            }
+        }
     }
 }

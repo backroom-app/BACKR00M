@@ -404,7 +404,15 @@ final class PageTitleSwipe: ObservableObject, @unchecked Sendable {
     @Published var progress: CGFloat = 0
     @Published var neighborTitle: String?
     @Published var neighbor: Int?
+    @Published var fadeTitle: String?
+    @Published var fade: CGFloat = 0
     var pageWidth: CGFloat = 390
+
+    func crossfade(to title: String?, _ fraction: CGFloat) {
+        let shown = title == nil ? 0 : max(0, min(1, fraction))
+        if fadeTitle != title { fadeTitle = title }
+        if fade != shown { fade = shown }
+    }
 
     func follow(_ slide: Slide, title: (Int) -> String) {
         let next = slide.neighbor.map(title)
@@ -419,6 +427,7 @@ struct SlidingPageTitle: View {
     @ObservedObject var swipe: PageTitleSwipe
     let title: String
     var tip: (any Tip)?
+    var fadesChanges = false
     @State private var originX: CGFloat = 16
     private static let edgeFade: CGFloat = Design.Shared.slidingTitleEdgeFade
 
@@ -426,7 +435,17 @@ struct SlidingPageTitle: View {
         let travel = swipe.pageWidth
         let x = swipe.progress * travel
         let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
-        titleText(title)
+        ZStack(alignment: .leading) {
+            titleText(title)
+                .id(title)
+                .transition(.opacity)
+        }
+            .opacity(1 - swipe.fade)
+            .overlay(alignment: .leading) {
+                if let faded = swipe.fadeTitle, swipe.fade > 0 {
+                    titleText(faded).opacity(swipe.fade)
+                }
+            }
             .anchoredTip(tip)
             .offset(x: x)
             .overlay(alignment: .leading) {
@@ -449,7 +468,7 @@ struct SlidingPageTitle: View {
             .offset(x: -originX)
         }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { originX = $0 }
-        .transaction(value: title) { $0.animation = nil }
+        .transaction(value: title) { if !fadesChanges { $0.animation = nil } }
     }
 
     private func titleText(_ text: String) -> some View { PageTitleText(text: text) }

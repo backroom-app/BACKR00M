@@ -30,6 +30,12 @@ if ! grep -q 'PageDotsPlacement.activeDot' Backroom/Views/Stats/StatsPageDots.sw
   exit 1
 fi
 print "ok   the bright page dot slides with the swipe"
+dots=$(cat Backroom/Views/Stats/StatsPageDots.swift)
+if [[ $dots != *'.mask {'* || $dots != *'dotRow('* ]] || grep -q 'dotShade' Backroom/Views/Stats/StatsPageDots.swift Backroom/Views/Library/PageDotsPlacement.swift; then
+  print "FAIL the bright page dot shows between the dots while it slides: crop it to the dot circles (.mask { dotRow(...) }) and keep the dim dots whole"
+  exit 1
+fi
+print "ok   the bright page dot shows only inside the dot circles"
 if ! grep -q 'PageDotsPlacement.shade(' Backroom/Views/Stats/StatsPageDots.swift || ! grep -q 'PageDotsPlacement.lane(' Backroom/Views/Stats/StatsPageDots.swift; then
   print "FAIL the page dots ride up with Now Playing: fade them with its opening (PageDotsPlacement.shade) and hold their place meanwhile (PageDotsPlacement.lane)"
   exit 1

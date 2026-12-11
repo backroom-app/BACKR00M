@@ -1,0 +1,28 @@
+test: scripts/tests/page-dots.test.sh
+time: 2026-12-11T13:28:56Z
+head: ac5c3665901d032159004a12f48cb820cebeee61
+exit: 1
+failure:
+ok   the dots sit one gap above the music bar
+ok   the dots lie flat in the middle; nothing in the bottom row turns them
+ok   with the music bar shrunk, the dots line up with the small bar (centered on it), not the wide one (got 197.0 vs 197.0)
+ok   at rest the dots are centered on the music bar
+ok   with Now Playing closed the dots show
+ok   as Now Playing starts opening the dots fade with it
+ok   a short way into the opening the dots are gone, so they never ride up with Now Playing
+ok   with Now Playing open the dots are hidden
+ok   a Now Playing that reports no opening progress still hides the dots while open
+ok   while Now Playing opens the dots keep their place instead of following the music bar up
+ok   with Now Playing closed the dots follow the music bar again
+ok   the pill is the dots plus padding (got CGSize(width: 43.0, height: 23.0))
+ok   at rest the bright dot sits on the page shown
+ok   halfway through a swipe the bright dot is halfway to the next dot (got 0.5)
+ok   the bright dot follows the finger both ways, not jumping when the page changes
+ok   landing on the next page leaves the bright dot where the slide put it
+ok   pulling past the first or last page keeps the bright dot on the end dot
+ok   the dim dot under the bright one is hidden, so the bright dot looks the same as before
+ok   between two dots both dim dots show in full
+ok   each page's top-right buttons slide with its title, each in its own glass, in one item of fixed width
+ok   no page inside the pager touches the shared top bar
+ok   the bright page dot slides with the swipe
+FAIL the bright page dot shows between the dots while it slides: crop it to the dot circles (.mask { dotRow(...) }) and keep the dim dots whole

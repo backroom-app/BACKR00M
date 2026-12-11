@@ -232,6 +232,7 @@ scripts/tests/page-swipe.test.sh || exit 1
 scripts/tests/page-swipe-guard.test.sh || exit 1
 scripts/tests/social-inbox-swipe.test.sh || exit 1
 scripts/tests/find-friends-search.test.sh || exit 1
+scripts/tests/inbox-title-fade.test.sh || exit 1
 scripts/tests/library-jump.test.sh || exit 1
 scripts/tests/add-to-playlist-one-path.test.sh || exit 1
 scripts/tests-leave-app-tree-alone.sh || exit 1
