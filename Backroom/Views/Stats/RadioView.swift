@@ -226,6 +226,7 @@ struct RadioView: View {
                 PageTitleSwipe.stats.pageWidth = $0
             }
             .background(Color.black.ignoresSafeArea())
+            .toastTopBarHidden(chrome.hidden)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,

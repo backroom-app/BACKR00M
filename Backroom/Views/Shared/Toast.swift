@@ -63,6 +63,13 @@ final class Toast: ObservableObject {
         window?.touchArea = frame
     }
 
+    func follow() {
+        guard item != nil else { return }
+        let next = ToastPlacement.barBottom()
+        guard next != top else { return }
+        withAnimation(Self.motion) { top = next }
+    }
+
     private func prepareWindow() -> ToastWindow? {
         if let window { return window }
         guard let scene = UIApplication.shared.appKeyWindow?.windowScene else { return nil }
@@ -151,9 +158,14 @@ private struct ToastCard: View {
 @MainActor
 enum ToastPlacement {
     private static let marks = NSHashTable<UIView>.weakObjects()
+    private static let hidingBars = NSHashTable<ToastTopBarHiding.MarkView>.weakObjects()
 
     static func mark(_ view: UIView) {
         marks.add(view)
+    }
+
+    static func mark(hiding view: ToastTopBarHiding.MarkView) {
+        hidingBars.add(view)
     }
 
     static func barBottom() -> CGFloat {
@@ -161,15 +173,15 @@ enum ToastPlacement {
         let safeTop = window.safeAreaInsets.top
         var top = root
         while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
-        if top === root, AppRouter.shared.isPopupOpen { return safeTop }
-        if let screen = top.viewIfLoaded {
-            let custom = marks.allObjects
-                .filter { $0.window === window && $0.isDescendant(of: screen) && shows($0) }
-                .map { $0.convert($0.bounds, to: nil).maxY }
-            if let lowest = custom.max() { return lowest }
+        let screen = top.viewIfLoaded
+        let onScreen: (UIView) -> Bool = { view in
+            view.window === window && screen.map { view.isDescendant(of: $0) } ?? false
         }
-        if let bar = navigationBar(in: top) { return bar.convert(bar.bounds, to: nil).maxY }
-        return safeTop
+        let custom = marks.allObjects.filter { onScreen($0) && shows($0) }.map { $0.convert($0.bounds, to: nil).maxY }
+        let bar = navigationBar(in: top).map { $0.convert($0.bounds, to: nil).maxY }
+        let hidden = hidingBars.allObjects.contains { onScreen($0) && $0.barHidden }
+        return ToastTop.y(safeTop: safeTop, nowPlayingOpen: top === root && AppRouter.shared.isPopupOpen,
+                          customBars: custom, barBottom: bar, barHidden: hidden)
     }
 
     private static func shows(_ view: UIView) -> Bool {
@@ -211,9 +223,44 @@ private struct ToastTopBarMark: UIViewRepresentable {
     }
 }
 
+struct ToastTopBarHiding: UIViewRepresentable {
+    let hidden: Bool
+
+    func makeUIView(context: Context) -> MarkView {
+        let view = MarkView()
+        view.isUserInteractionEnabled = false
+        view.barHidden = hidden
+        return view
+    }
+
+    func updateUIView(_ view: MarkView, context: Context) {
+        guard view.barHidden != hidden else { return }
+        view.barHidden = hidden
+        MarkView.follow()
+    }
+
+    final class MarkView: UIView {
+        var barHidden = false
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil { ToastPlacement.mark(hiding: self) }
+            Self.follow()
+        }
+
+        static func follow() {
+            Task { @MainActor in Toast.shared.follow() }
+        }
+    }
+}
+
 extension View {
     func toastTopBar() -> some View {
         background(ToastTopBarMark())
+    }
+
+    func toastTopBarHidden(_ hidden: Bool) -> some View {
+        background(ToastTopBarHiding(hidden: hidden))
     }
 
     func toast(_ message: Binding<String?>, icon: String = Toast.warning) -> some View {
