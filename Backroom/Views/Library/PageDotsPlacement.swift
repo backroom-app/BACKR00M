@@ -4,9 +4,20 @@ enum PageDotsPlacement {
     static let gap: CGFloat = Design.Space.m
     static let pillHeight: CGFloat = Design.Library.pageDotsPillHeight
 
+    static let fadeAfter: CGFloat = 0.2
+
     static func center(container: CGRect, lane: BottomStack.Lane?) -> CGPoint {
         guard let lane else { return CGPoint(x: container.width / 2, y: container.height - 96) }
-        return CGPoint(x: container.width / 2, y: lane.maxY - container.minY - pillHeight / 2)
+        return CGPoint(x: (lane.minX + lane.maxX) / 2 - container.minX, y: lane.maxY - container.minY - pillHeight / 2)
+    }
+
+    static func shade(openProgress: CGFloat, popupOpen: Bool) -> CGFloat {
+        if popupOpen && openProgress <= 0 { return 0 }
+        return max(0, 1 - max(0, openProgress) / fadeAfter)
+    }
+
+    static func lane(live: BottomStack.Lane?, held: BottomStack.Lane?, shade: CGFloat) -> BottomStack.Lane? {
+        shade < 1 ? held ?? live : live
     }
 
     static func pillSize(count: Int) -> CGSize {
