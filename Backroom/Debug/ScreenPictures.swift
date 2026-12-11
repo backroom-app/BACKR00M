@@ -62,7 +62,6 @@ enum ScreenPictures {
     nonisolated static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent(ScreenPictureBook.folderName, isDirectory: true)
     nonisolated private static let quality: CGFloat = 0.6
-    nonisolated private static let disk = Locked<Void>(())
     private static let scale: CGFloat = 2
     private static let smallWidth = 96
     private static let smallHeight = 208
@@ -112,9 +111,7 @@ enum ScreenPictures {
         let facts = ScreenFacts.current()
         let touch = lastTouch
         let now = Date()
-        Task {
-            await Work.background(.utility) { save(image, facts: facts, touch: touch, at: now) }
-        }
+        Work.io.write { save(image, facts: facts, touch: touch, at: now) }
     }
 
     private static func smallCopy(of image: UIImage) -> [UInt8] {
@@ -135,28 +132,20 @@ enum ScreenPictures {
 
     nonisolated private static func save(_ image: UIImage, facts: ScreenFacts, touch: CGPoint?, at date: Date) {
         guard let jpeg = image.jpegData(compressionQuality: quality) else { return }
-        disk.withLock { _ in
-            ScreenPictureBook.record(jpeg: jpeg, in: folder, at: date, facts: facts, touch: touch)
-        }
-    }
-
-    nonisolated static func savedCount() -> Int {
-        disk.withLock { _ in ScreenPictureBook.count(in: folder) }
+        ScreenPictureBook.record(jpeg: jpeg, in: folder, at: date, facts: facts, touch: touch)
     }
 
     nonisolated static func zipped() -> URL? {
-        disk.withLock { _ in
-            guard FileManager.default.fileExists(atPath: folder.path) else { return nil }
-            let out = FileManager.default.temporaryDirectory
-                .appendingPathComponent("Backroom screens \(ScreenPictureBook.stamp(Date())).zip")
-            var made: URL?
-            var failure: NSError?
-            NSFileCoordinator().coordinate(readingItemAt: folder, options: .forUploading, error: &failure) { zip in
-                try? FileManager.default.removeItem(at: out)
-                if (try? FileManager.default.copyItem(at: zip, to: out)) != nil { made = out }
-            }
-            return made
+        guard FileManager.default.fileExists(atPath: folder.path) else { return nil }
+        let out = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Backroom screens \(ScreenPictureBook.stamp(Date())).zip")
+        var made: URL?
+        var failure: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: folder, options: .forUploading, error: &failure) { zip in
+            try? FileManager.default.removeItem(at: out)
+            if (try? FileManager.default.copyItem(at: zip, to: out)) != nil { made = out }
         }
+        return made
     }
 
     private static func exchange(_ type: AnyClass, _ original: Selector, _ replacement: Selector) {
@@ -205,14 +194,14 @@ struct ScreenPictureSections: View {
         }
         .onChange(of: keep) { _, on in ScreenPictures.isOn = on }
         .task {
-            count = await Work.background(.utility) { ScreenPictures.savedCount() }
+            count = await Work.io.read { ScreenPictureBook.count(in: ScreenPictures.folder) }
         }
     }
 
     private func share() {
         zipping = true
         Task {
-            let zip = await Work.background(.utility) { ScreenPictures.zipped() }
+            let zip = await Work.io.read { ScreenPictures.zipped() }
             zipping = false
             if let zip { ShareKit.present([zip]) }
         }
