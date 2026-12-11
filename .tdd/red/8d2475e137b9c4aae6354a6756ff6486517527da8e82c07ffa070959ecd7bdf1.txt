@@ -1,0 +1,13 @@
+test: scripts/tests/create-drop-wheel.test.sh
+time: 2026-12-11T04:30:13Z
+head: 
+exit: 1
+failure:
+FAIL your own drop gets the button wheel, its edit side uploads into the drop
+FAIL one drop edit cart
+FAIL a drop's wheel starts on the edit side
+FAIL a drop shows the wheel even with no third button
+FAIL a drop's edit side is Upload and Edit
+FAIL Upload sits on the drop's edit side
+FAIL a wheel side can hold two buttons
+FAIL a two-button side sits centered
