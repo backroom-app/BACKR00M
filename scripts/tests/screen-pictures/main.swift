@@ -35,6 +35,17 @@ let names = (0..<5).map { ScreenPictureBook.fileName(when.addingTimeInterval(Dou
 check(Set(ScreenPictureBook.stale(names.reversed() + ["index.txt", "notes.md"], keep: 3)) == Set(names.prefix(2)), "only the oldest pictures past the kept number go")
 check(ScreenPictureBook.stale(names, keep: 400).isEmpty, "nothing goes while under the kept number")
 
+check(ScreenPictureBook.allLifted([.lifted, .lifted]), "a picture is taken once every finger is up")
+check(!ScreenPictureBook.allLifted([.lifted, .down]), "no picture while a finger is still down")
+check(!ScreenPictureBook.allLifted([]), "an event with no fingers takes no picture")
+
+var booking = ScreenPictureBook.Booking()
+check(booking.book(isOn: true) && !booking.book(isOn: true), "touches and new pages in one main-thread turn take one picture")
+booking.taken()
+check(booking.book(isOn: true), "the next turn can take a picture again")
+var off = ScreenPictureBook.Booking()
+check(!off.book(isOn: false) && off.book(isOn: true), "with Keep Screen Pictures off nothing is booked")
+
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent("screen-pictures-\(UUID().uuidString)", isDirectory: true)
 check(ScreenPictureBook.count(in: folder) == 0, "a folder that was never made holds no pictures")
 let jpeg = Data([0xFF, 0xD8, 0xFF, 0xD9])

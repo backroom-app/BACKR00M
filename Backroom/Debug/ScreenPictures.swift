@@ -66,7 +66,7 @@ enum ScreenPictures {
     private static let smallWidth = 96
     private static let smallHeight = 208
     private static var started = false
-    private static var waiting = false
+    private static var booking = ScreenPictureBook.Booking()
     private static var lastSmall: [UInt8] = []
     private static var lastTouch: CGPoint?
 
@@ -84,8 +84,9 @@ enum ScreenPictures {
     }
 
     static func saw(_ event: UIEvent) {
-        guard event.type == .touches, let touches = event.allTouches, !touches.isEmpty else { return }
-        guard touches.allSatisfy({ $0.phase == .ended || $0.phase == .cancelled }) else { return }
+        guard event.type == .touches, let touches = event.allTouches else { return }
+        let fingers = touches.map { $0.phase == .ended || $0.phase == .cancelled ? ScreenPictureBook.Finger.lifted : .down }
+        guard ScreenPictureBook.allLifted(fingers) else { return }
         lastTouch = touches.first?.location(in: nil)
         takeSoon()
     }
@@ -95,10 +96,9 @@ enum ScreenPictures {
     }
 
     private static func takeSoon() {
-        guard !waiting, isOn else { return }
-        waiting = true
+        guard booking.book(isOn: isOn) else { return }
         Task { @MainActor in
-            waiting = false
+            booking.taken()
             take()
         }
     }
