@@ -57,6 +57,7 @@ struct NowPlayingView: View {
     /// Called when the user releases a scrub — receives the whole-second
     /// (snapped) target time so the player lands on the 1-second grid.
     var onScrub: (TimeInterval) -> Void = { _ in }
+    var onLiveScrub: ((TimeInterval) -> Void)? = nil
     /// 0...1 volume; setting applies to the real device volume.
     var volumeProgress: Binding<CGFloat> = .constant(0.5)
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
@@ -1075,6 +1076,10 @@ struct NowPlayingView: View {
                 // Safe beside the skip layer: taps never travel far enough to
                 // arm a skip, and the art slot holds no other tap action.
                 .onTapGesture {
+                    if let videoPlayer, !showQueue {
+                        MusicVideoScreen.open(videoPlayer)
+                        return
+                    }
                     #if DEBUG
                     if currentTrack != nil && !showQueue { showVitrineFullscreen = true }
                     #endif
@@ -1133,6 +1138,7 @@ struct NowPlayingView: View {
             // just this row instead of the whole popup.
             PlaybackBarRow(clock: clock, duration: duration,
                            isPlaying: isPlaying, onScrub: onScrub,
+                           onLiveScrub: onLiveScrub,
                            audioFileURL: backdropAudioURL,
                            songKey: incomingKey,
                            showsComments: SongComments.enabled,
@@ -1203,6 +1209,7 @@ struct NowPlayingView: View {
                 Spacer(minLength: 0)
                 PlaybackBarRow(clock: clock, duration: duration,
                                isPlaying: isPlaying, onScrub: onScrub,
+                               onLiveScrub: onLiveScrub,
                                audioFileURL: backdropAudioURL,
                                songKey: incomingKey)
                 Spacer(minLength: 0)
@@ -1311,6 +1318,9 @@ struct NowPlayingView: View {
                 tallExiting = false
                 tallCoverURL = found
             }
+        }
+        .onChange(of: videoPlayer.map(ObjectIdentifier.init)) { _, _ in
+            MusicVideoScreen.follow(videoPlayer)
         }
         .onChange(of: fullBleedActive, initial: true) { _, now in
             FrameVideoSource.fullBleedActive = now
@@ -1619,4 +1629,29 @@ struct NowPlayingView: View {
         }
     }
 
+}
+
+@MainActor
+enum MusicVideoScreen {
+    private static weak var shown: AVPlayerViewController?
+
+    static func open(_ player: AVPlayer) {
+        guard shown == nil, let top = TopController.shown else { return }
+        let screen = AVPlayerViewController()
+        screen.player = player
+        screen.updatesNowPlayingInfoCenter = false
+        screen.allowsPictureInPicturePlayback = false
+        screen.modalPresentationStyle = .fullScreen
+        shown = screen
+        top.present(screen, animated: true)
+    }
+
+    static func follow(_ player: AVPlayer?) {
+        guard let screen = shown, screen.player !== player else { return }
+        if let player {
+            screen.player = player
+        } else {
+            screen.dismiss(animated: true)
+        }
+    }
 }
