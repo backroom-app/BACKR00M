@@ -167,7 +167,7 @@ let package = Package(
 )
 EOF
   if ! swift package --package-path $pkg --scratch-path $tmpdir/build resolve >$tmpdir/resolve.log 2>&1; then
-    echo "lantern: skipped, no CryptoKit (swift-crypto could not be fetched)"
+    scripts/skip-step.sh "lantern: skipped, no CryptoKit (swift-crypto could not be fetched)" || fail=1
   elif swift build --package-path $pkg --scratch-path $tmpdir/build >$tmpdir/build.log 2>&1; then
     $tmpdir/build/debug/LanternCheck "$shared" || fail=1
     dev=$tmpdir/build/debug/LanternDevice
