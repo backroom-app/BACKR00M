@@ -80,10 +80,7 @@ private struct SongLoadingMark: ViewModifier {
                 if shows {
                     GeometryReader { box in
                         let side = min(box.size.width, box.size.height, Design.Shared.loadingRingLargest)
-                        ZStack {
-                            Circle().fill(Palette.artShade)
-                            DotRingLoader(side: side)
-                        }
+                        DotRingLoader(side: side)
                         .frame(width: side, height: side)
                         .frame(width: box.size.width, height: box.size.height)
                     }

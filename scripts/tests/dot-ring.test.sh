@@ -15,6 +15,8 @@ mini=$(awk '/^enum MiniBarLoading/ { inside = 1 } inside { print } inside && /^}
 print -r -- "$mini" | grep -qF 'bar.imageView' || { print -r -- "FAIL: the music bar's loading ring does not sit on the bar's art (bar.imageView)"; fail=1 }
 print -r -- "$mini" | grep -qF '.songLoadingOfTappedSong()' || { print -r -- "FAIL: the music bar's loading ring does not come from the shared songLoading piece"; fail=1 }
 if grep -n 'ProgressView' Backroom/Views/NowPlaying/PopupBar.swift; then print -r -- "FAIL: no other spinner in the music bar: DotRingLoader only"; fail=1; fi
+mark=$(awk '/^private struct SongLoadingMark/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $app/Views/Shared/DotRing.swift)
+print -r -- "$mark" | grep -qE 'Circle\(\)\.fill|\.background\(' && { print -r -- "FAIL: the loading ring has a shaded circle behind it: the dots show on their own"; fail=1 }
 pc=$app/Backend/Playback/PlaybackCoordinator.swift
 grep -q 'var loadingTrackID: String? { SongLoading.shared.song?.id }' $pc || { print -r -- "FAIL: PlaybackCoordinator.loadingTrackID is not read from the shared SongLoading state"; fail=1 }
 grep -q 'publisher(for: \\.timeControlStatus)' $pc || { print -r -- "FAIL: loading ends when the new song is really playing (timeControlStatus becomes .playing)"; fail=1 }

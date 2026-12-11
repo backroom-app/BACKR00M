@@ -12,5 +12,7 @@ for f in RoundArt RoundClip HandCorner RawImage RoundRing RoundTile OldInitial; 
 done
 out=$(ONE_PICTURE_BASELINE=$tmpdir/empty.baseline scripts/one-picture.sh $dir/drawn 2>&1)
 [[ $out == *'drawn picture edge'* ]] || { print -r -- "FAIL round 2's hand-drawn white edge passed: pictures are real Liquid Glass"; print -r -- "$out"; fail=1 }
+out=$(ONE_PICTURE_BASELINE=$tmpdir/empty.baseline scripts/one-picture.sh $dir/warped 2>&1)
+[[ $out == *'glass warps picture'* ]] || { print -r -- "FAIL glass over the whole picture passed: it warps the image, so the glass stays on the rim"; print -r -- "$out"; fail=1 }
 out=$(scripts/one-picture.sh 2>&1) || { print -r -- "FAIL a picture in the app is round or shaped by hand:"; print -r -- "$out"; fail=1 }
 exit $fail

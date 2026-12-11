@@ -26,6 +26,8 @@ if [[ -f $shared ]]; then
   edge=$(awk '/^struct PictureEdge/ { on = 1 } on { print } on && /^}/ { exit }' $shared)
   if [[ $edge != *'.glassEffect('* || $edge == *strokeBorder* || $edge == *LinearGradient* ]]; then
     current=$(print -r -- "$current"; print -r -- "$shared	drawn picture edge	PictureEdge is not real Liquid Glass (.glassEffect over the picture, no hand-drawn gradient line)")
+  elif [[ $edge != *'.mask { PictureRim('* ]]; then
+    current=$(print -r -- "$current"; print -r -- "$shared	glass warps picture	PictureEdge's glass covers the whole picture and bends it: keep the glass to the rim (.mask { PictureRim(...) })")
   fi
 fi
 if [[ "$mode" == write ]]; then
