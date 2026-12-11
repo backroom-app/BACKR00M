@@ -1,0 +1,19 @@
+test: scripts/tests/library-pins.test.sh
+time: 2026-12-11T02:27:50Z
+head: 464c8fbbf3957abe001bcf209a0df38a75ab4d29
+exit: 1
+failure:
+FAIL a single whose pinned artist already shows it is not repeated under Recently Added: got ["single"], expected []
+FAIL a pinned artist is not repeated under Artists: got ["Ye"], expected []
+FAIL the single's song is not repeated under Songs: got ["s1"], expected []
+FAIL an artist whose only song is that single doesn't show it again: got ["Ye"], expected []
+FAIL the single's song doesn't show again under Songs: got ["s1"], expected []
+FAIL a pinned album is not repeated under Recently Added: got ["a1", "a2", "a3"], expected ["a2", "a3"]
+FAIL artists stay unless they are only something already shown: got ["Ye", "Lizzo", "SZA"], expected ["Ye", "SZA"]
+FAIL songs of a shown album stay, a shown single's song goes: got ["a2-1", "a2-2", "a3-1"], expected ["a2-1", "a2-2"]
+FAIL a shelf fills its places with what isn't shown yet: got ["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9"], expected ["x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9", "x10"]
+FAIL a pinned playlist is not repeated under Playlists: got ["seeAll", "p1", "p2"], expected ["seeAll", "p2"]
+FAIL Playlists hides when its only playlists are pinned: got ["seeAll", "p1"], expected ["hidden"]
+ok   Library section headers are the title and an arrow, and both open the list
+ok   with no playlists, the Playlists header shows + for a new playlist
+FAIL Library's home shows one single under Songs, Recently Added, Artists and Pinned: pick each shelf through LibraryHomeShelves

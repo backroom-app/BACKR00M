@@ -26,6 +26,7 @@ struct ArtistPhotoView: View {
             .task(id: name) {
                 guard known == nil else { return }
                 found = (name, await ArtistPhotos.photo(name))
+                for await url in ArtistPhotos.finds(of: name) { found = (name, url) }
             }
     }
 }
