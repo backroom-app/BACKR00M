@@ -27,50 +27,44 @@ struct BackendSettingsView: View {
     @State private var showFileImporter = false
 
     var body: some View {
-        NavigationStack { settingsForm }
-            .tint(nil)
-    }
-
-    private var settingsForm: some View {
-            Form {
-                Section {
-                    SettingsAccountCard().background(ListBoxProbe())
-                }
-                Section {
-                    settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
-                    settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
-                    NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
-                    #if DEBUG
-                    settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() }
-                    settingsPage("Debug", icon: "timer") { FreezeLogSections() }
-                    #endif
-                }
-                Section {
-                    NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
-                    NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
-                    if let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
-                        Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
-                    }
-                } footer: {
-                    Text(BuildStamp.text)
-                }
+        Form {
+            Section {
+                SettingsAccountCard()
             }
-            .listBoxGap()
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .hidesToolbarBackground()
-            .floatingSheetButton("Import Audio") { showFileImporter = true }
-            .alert("Last.fm", isPresented: Binding(
-                get: { message != nil },
-                set: { if !$0 { message = nil } }
-            )) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(message ?? "")
+            Section {
+                settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
+                settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
+                NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
+                #if DEBUG
+                settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() }
+                settingsPage("Debug", icon: "timer") { FreezeLogSections() }
+                #endif
             }
-            .modifier(AudioImportPicker(isPresented: $showFileImporter))
+            Section {
+                NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
+                NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
+                if let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
+                    Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
+                }
+            } footer: {
+                Text(BuildStamp.text)
+            }
+        }
+        .listBoxGap()
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .hidesToolbarBackground()
+        .floatingUniversalButton("Import Audio") { showFileImporter = true }
+        .alert("Last.fm", isPresented: Binding(
+            get: { message != nil },
+            set: { if !$0 { message = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(message ?? "")
+        }
+        .modifier(AudioImportPicker(isPresented: $showFileImporter))
         .tint(nil)
-        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder

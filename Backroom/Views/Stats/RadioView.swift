@@ -244,9 +244,8 @@ struct RadioView: View {
             .navigationDestination(for: String.self) { artistName in
                 ArtistPageView(name: artistName)
             }
-            .sheet(isPresented: $showSettings) {
+            .navigationDestination(isPresented: $showSettings) {
                 BackendSettingsView()
-                    .fittedSheetHeights()
             }
             .task(id: StatsKey(window: window, revision: history.statsRevision)) {
                 await refreshSummary()
