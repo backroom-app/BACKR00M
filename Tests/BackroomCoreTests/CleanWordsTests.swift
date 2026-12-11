@@ -1,0 +1,64 @@
+import Foundation
+import Testing
+@testable import BackroomCore
+
+struct CleanWordsTests {
+    @Test func wordList() {
+        for word in ["fuck", "Fucking", "FUCKIN'", "motherfucker", "fuuuuck", "shit", "bullshit", "bitches", "f***", "n***a",
+                     "nigga", "niggas", "pussy", "asshole", "damn", "goddamn", "weed", "percs", "glock", "killed", "killin",
+                     "shooting", "thot", "hoes", "dickhead", "sex", "shiiit"] {
+            #expect(WorkSafeWords.isExplicit(word) == true, "\(word) is explicit")
+        }
+        for word in ["class", "pass", "assess", "hello", "shoes", "high", "head", "dead", "smoke", "love", "cumulative",
+                     "shot", "skill", "glass", "peacock", "scrap", "hell", "die", "body", "***", ""] {
+            #expect(WorkSafeWords.isExplicit(word) == false, "\(word) is not explicit")
+        }
+        #expect(WorkSafeWords.count(in: "Fuck it up, all these bitches in the club") == 2, "two words in a line")
+        #expect(WorkSafeWords.kind(of: "nigga") == .slur, "slurs are slurs")
+    }
+
+    @Test func plans() {
+        let heard = [
+            HeardWord(text: "I", start: 1.0, end: 1.1, confidence: 0.9),
+            HeardWord(text: "fucking", start: 1.2, end: 1.5, confidence: 0.9),
+            HeardWord(text: "love", start: 1.6, end: 1.9, confidence: 0.9),
+            HeardWord(text: "shit", start: 1.95, end: 2.0, confidence: 0.8),
+        ]
+        let plain = CleanPlanner.plan(heard: heard)
+        #expect(plain.wordCount == 2, "two heard words")
+        #expect(plain.fades == [CleanFade(start: 1.2, end: 1.5), CleanFade(start: 1.95, end: 2.07)], "fades cover each word; short words get a minimum length")
+        #expect(plain.unclear == [], "nothing unclear")
+
+        let rap = [
+            HeardWord(text: "ride", start: 10.0, end: 10.2, confidence: 0.9),
+            HeardWord(text: "with", start: 10.2, end: 10.3, confidence: 0.9),
+            HeardWord(text: "my", start: 10.3, end: 10.4, confidence: 0.9),
+        ]
+        let lyrics = [
+            TimedLyricLine(text: "Ride with my n***a, fuck it", start: 10.0, words: [
+                HeardWord(text: "Ride", start: 10.0, end: 10.2), HeardWord(text: "with", start: 10.2, end: 10.3),
+                HeardWord(text: "my", start: 10.3, end: 10.4), HeardWord(text: "n***a", start: 10.4, end: 10.8),
+                HeardWord(text: "fuck", start: 11.0, end: 11.3), HeardWord(text: "it", start: 11.3, end: 11.4),
+            ]),
+            TimedLyricLine(text: "Bitch I'm on the way", start: 14.0),
+            TimedLyricLine(text: "Clean line here", start: 18.0),
+        ]
+        let fromLyrics = CleanPlanner.plan(heard: rap, lyrics: lyrics, songLength: 30)
+        #expect(fromLyrics.fades == [CleanFade(start: 10.4, end: 10.8), CleanFade(start: 11.0, end: 11.3)], "lyric word timings place words the audio missed")
+        #expect(fromLyrics.unclear == [14.0], "a line with a listed word and no timing is unclear")
+        #expect(fromLyrics.wordCount == 2, "lyric-placed words count")
+
+        let mumble = (0..<4).map { HeardWord(text: "uh", start: 20 + Double($0) * 0.3, end: 20.2 + Double($0) * 0.3, confidence: 0.2) }
+        #expect(CleanPlanner.plan(heard: mumble).unclear == [20.0], "mumbled stretch with no lyrics is unclear")
+
+        #expect(CleanPlanner.union([CleanFade(start: 1, end: 2), CleanFade(start: 5, end: 6)], [CleanFade(start: 1.5, end: 2.5), CleanFade(start: 8, end: 9)])
+                == [CleanFade(start: 1, end: 2.5), CleanFade(start: 5, end: 6), CleanFade(start: 8, end: 9)], "union keeps every fade and merges overlaps")
+
+        let fades = [CleanFade(start: 1.2, end: 1.5)]
+        #expect(CleanPlanner.confirmed(fades, heard: heard) == true, "a fade on a heard explicit word is confirmed")
+        let clean = [HeardWord(text: "sunshine", start: 1.2, end: 1.5, confidence: 0.95)]
+        #expect(CleanPlanner.confirmed(fades, heard: clean) == false, "a fade on a clearly heard clean word is junk")
+        let muddy = [HeardWord(text: "sunshine", start: 1.2, end: 1.5, confidence: 0.3)]
+        #expect(CleanPlanner.confirmed(fades, heard: muddy) == true, "a fade where nothing is heard clearly is kept")
+    }
+}
