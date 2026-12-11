@@ -314,3 +314,9 @@ enum ArtworkLoader {
         return baked
     }
 }
+
+extension ArtworkView {
+    static func corner(_ size: CGFloat, inCard card: CGFloat, inset: CGFloat) -> CGFloat {
+        min(size / 2, max(corner(size), card - inset))
+    }
+}

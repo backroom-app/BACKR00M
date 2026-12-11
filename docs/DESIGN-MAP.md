@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-541 values, 1409 uses.
+543 values, 1416 uses.
 
 ## Shared values
 
@@ -43,7 +43,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xxs` | 2 | 61 | Album, Artist, Create, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xs` | 4 | 48 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 61 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 76 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 78 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 41 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 92 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 23 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Shared, Social |
@@ -1643,7 +1643,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Social
 
-55 values of its own (`Design.Social`).
+57 values of its own (`Design.Social`).
 
 **SocialChatPage** (`Social/SocialChatPage.swift`)
 
@@ -1661,19 +1661,22 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialMessageRow** (`Social/SocialChatPage.swift`)
 
-- spacing 6: `Design.Space.s` (line 137)
+- corner 19: `Design.Social.chatBubbleCorner` (line 133)
+- spacing 6: `Design.Space.s` (line 138)
 - padding 14: `Design.Social.chatBubbleSide` (line 151)
 - padding 9: `Design.Social.chatBubbleVertical` (line 152)
-- corner 19: `Design.Social.chatBubbleCorner` (line 153)
-- corner 19: `Design.Social.chatBubbleCorner` (line 157)
 - padding 4: `Design.Social.socialMessageRowTrailingPadding` (line 173)
 
 **SocialRepliedCard** (`Social/SocialChatPage.swift`)
 
 - spacing 10: `Design.Space.ml` (line 183)
-- spacing 1: `Design.Social.repliedCardGap` (line 185)
-- padding 8: `Design.Space.m` (line 190)
-- corner 19: `Design.Social.chatBubbleCorner` (line 191)
+- other 40: `Design.Social.repliedArt` (line 184)
+- other 8: `Design.Space.m` (line 185)
+- other 19: `Design.Social.chatBubbleCorner` (line 185)
+- other 40: `Design.Social.repliedArt` (line 185)
+- spacing 1: `Design.Social.repliedCardGap` (line 186)
+- padding 8: `Design.Space.m` (line 191)
+- corner 19: `Design.Social.chatBubbleCorner` (line 192)
 
 **SocialInbox** (`Social/SocialInbox.swift`)
 
@@ -1919,12 +1922,16 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **SocialSentSongCard** (`Social/SongShareSheet.swift`)
 
 - spacing 10: `Design.Space.ml` (line 274)
-- spacing 1: `Design.Social.socialSentSongTextGap` (line 276)
-- size 30: `Design.Social.socialSentSongPlaySide` (line 290)
-- size 30: `Design.Social.socialSentSongPlaySide` (line 290)
-- padding 8: `Design.Space.m` (line 293)
-- size 260: `Design.Social.socialSentSongMaxWidth` (line 294)
-- corner 19: `Design.Social.socialSentSongCorner` (line 295)
+- other 44: `Design.Social.sentSongArt` (line 275)
+- corner 8: `Design.Space.m` (line 276)
+- corner 44: `Design.Social.sentSongArt` (line 276)
+- corner 19: `Design.Social.socialSentSongCorner` (line 276)
+- spacing 1: `Design.Social.socialSentSongTextGap` (line 277)
+- size 30: `Design.Social.socialSentSongPlaySide` (line 284)
+- size 30: `Design.Social.socialSentSongPlaySide` (line 284)
+- padding 8: `Design.Space.m` (line 287)
+- size 260: `Design.Social.socialSentSongMaxWidth` (line 288)
+- corner 19: `Design.Social.socialSentSongCorner` (line 289)
 
 **SongCodeCard** (`Social/SongShareSheet.swift`)
 
