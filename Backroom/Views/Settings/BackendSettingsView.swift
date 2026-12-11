@@ -191,6 +191,13 @@ struct BackendSettingsView: View {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
                 settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload. Nothing preloads in Low Data Mode.")
             }
+            SettingRow {
+                Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)
+                settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places are looked up in a list kept in the app (GeoNames, CC BY 4.0), so your location never leaves your iPhone.")
+            }
+            .onChange(of: mod.sessionPlaces) { _, on in
+                if on { SessionPlaceFinder.shared.turnedOn() }
+            }
             #if DEBUG
             SettingRow {
                 Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
