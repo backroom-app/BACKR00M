@@ -1,0 +1,11 @@
+test: scripts/tests/dot-ring.test.sh
+time: 2026-12-11T01:44:19Z
+head: e13f6d6d7411a6f0ba908755ace6d55feb5d81fd
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'Backroom/Views/Shared/DotRing.swift' (No such file or directory)
+FAIL: the shared loading ring (Backroom/Views/Shared/DotRing.swift) does not build on its own
+FAIL: the music bar's play button shows the loading ring while the tapped song loads (player.loadingTrackID)
+FAIL: the music bar's loading look is the shared DotRingLoader
+FAIL: PlaybackCoordinator publishes loadingTrackID
+FAIL: loading ends when the new song is really playing (timeControlStatus becomes .playing)

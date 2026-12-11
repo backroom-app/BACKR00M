@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A04AA194CDAB57E7307EA383 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F280B632F56D87A83460D37 /* Design.swift */; };
+		D07F1A9C3E5B48D2A6C1E4B7 /* DotRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C2E7D41B8A35F06E1D4C2A8 /* DotRing.swift */; };
 		1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */; };
 		20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63FF1A62353581378A55CC0F /* HistoryMonthView.swift */; };
 		AD419AD047760FAB2CAC688C /* SessionArtists.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBDEEDFD4CA8FFFB9E67A8A7 /* SessionArtists.swift */; };
@@ -554,6 +555,7 @@
 
 /* Begin PBXFileReference section */
 		8F280B632F56D87A83460D37 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		9C2E7D41B8A35F06E1D4C2A8 /* DotRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotRing.swift; sourceTree = "<group>"; };
 		042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryActivityGraph.swift; sourceTree = "<group>"; };
 		63FF1A62353581378A55CC0F /* HistoryMonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryMonthView.swift; sourceTree = "<group>"; };
 		EBDEEDFD4CA8FFFB9E67A8A7 /* SessionArtists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionArtists.swift; sourceTree = "<group>"; };
@@ -1887,6 +1889,7 @@
 			isa = PBXGroup;
 			children = (
 				8F280B632F56D87A83460D37 /* Design.swift */,
+				9C2E7D41B8A35F06E1D4C2A8 /* DotRing.swift */,
 				833882C565A01A4ABC9EC43F /* AnimatedCover.swift */,
 				EFF0E03090F48E5E3BC216C6 /* ArrowPopover.swift */,
 				3101BA5DC49CB128BA623D39 /* ArtworkView.swift */,
@@ -2194,6 +2197,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A04AA194CDAB57E7307EA383 /* Design.swift in Sources */,
+				D07F1A9C3E5B48D2A6C1E4B7 /* DotRing.swift in Sources */,
 				1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */,
 				20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */,
 				AD419AD047760FAB2CAC688C /* SessionArtists.swift in Sources */,

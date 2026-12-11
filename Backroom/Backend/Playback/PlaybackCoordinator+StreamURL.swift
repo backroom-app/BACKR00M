@@ -12,6 +12,17 @@ extension PlaybackCoordinator {
         try await playbackURL(for: track, bypassPreload: true, localMatches: false, fromWeb: fromWeb)
     }
 
+    func savedOnPhone(_ track: MediaItem) -> Bool {
+        if track.source.isLocalFile || CleanLibrary.shared.cleanURL(for: track.id) != nil { return true }
+        if freshPreload(track.id)?.url.isFileURL == true { return true }
+        var ids = [track.id]
+        if case .catalogTrack(_, let trackID, _) = track.source { ids.append(trackID) }
+        return ids.contains {
+            OfflineDownloadManager.localURL(forRemoteID: $0) != nil
+                || OfflineDownloadManager.fallbackMatchURL(forRemoteID: $0) != nil
+        }
+    }
+
     func playbackURL(for track: MediaItem, bypassPreload: Bool = false, localMatches: Bool = true,
                              fromWeb: Bool = false) async throws -> URL {
         if !fromWeb, let clean = CleanLibrary.shared.cleanURL(for: track.id) {
