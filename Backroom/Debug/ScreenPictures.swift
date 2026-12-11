@@ -137,8 +137,7 @@ enum ScreenPictures {
 
     nonisolated static func zipped() -> URL? {
         guard FileManager.default.fileExists(atPath: folder.path) else { return nil }
-        let out = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Backroom screens \(ScreenPictureBook.stamp(Date())).zip")
+        let out = FileManager.default.temporaryDirectory.appendingPathComponent(ScreenPictureBook.zipName)
         var made: URL?
         var failure: NSError?
         NSFileCoordinator().coordinate(readingItemAt: folder, options: .forUploading, error: &failure) { zip in
