@@ -15,10 +15,14 @@ check(shares.allSatisfy { abs($0 - shares[0]) < 0.0001 }, "the corner is the sam
 check(sides.allSatisfy { Picture.corner($0) < $0 / 2 }, "no picture is round: the corner is always less than half the side")
 
 let boxed = Picture.corner(48, .inBox(inset: 8))
-check(near(boxed, 26 - 8), "art in a list box follows the box corner minus the inset")
+check(boxed <= 48 / 5 + 0.001, "art in a list box never gets rounder than a fifth of its side, even when the box corner minus the inset is bigger (owner: it shouldn't be able to become so round)")
+check(near(Picture.corner(120, .inBox(inset: 8)), 26 - 8), "bigger art in a list box follows the box corner minus the inset")
+for fit in [PictureFit.alone, .inBox(inset: 0), .inBox(inset: 8), .inCard(corner: 40, inset: 4)] {
+    check(sides.allSatisfy { Picture.corner($0, fit) <= $0 / 5 + 0.001 }, "no picture's corner is more than a fifth of its side (\(fit))")
+}
 check(near(Picture.corner(200, .inBox(inset: 20)), Picture.corner(200)), "big art in a box keeps its own share when that is rounder")
 check(Picture.corner(20, .inBox(inset: 0)) < 20 / 2 + 0.001, "boxed art never turns into a circle")
-check(near(Picture.corner(40, .inCard(corner: 20, inset: 8)), 12), "art in a card follows the card corner minus the inset")
+check(near(Picture.corner(80, .inCard(corner: 20, inset: 8)), 12), "art in a card follows the card corner minus the inset")
 check(near(Picture.ring(around: 60, padding: 4), Picture.corner(60) + 4), "a ring around a picture keeps its corner the padding wider")
 check(Picture.corner(80, .cell) == 0, "a quarter of a mosaic has no corner of its own")
 
