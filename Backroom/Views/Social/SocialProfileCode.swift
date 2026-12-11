@@ -137,7 +137,6 @@ struct SocialProfileCodeSheet: View {
     @State private var person: SocialPerson
     @ObservedObject private var account = CreateService.shared
     @State private var face: UIImage?
-    @State private var height: CGFloat = 640
 
     init(id: String, person: SocialPerson) {
         self.id = id
@@ -161,7 +160,6 @@ struct SocialProfileCodeSheet: View {
                 .padding(.bottom, Design.Space.l)
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             } else {
                 ContentUnavailableView("No link for this profile", icon: "qrcode",
                                        description: Text("Sign in on the Create tab first."))
@@ -169,7 +167,7 @@ struct SocialProfileCodeSheet: View {
         }
         .task(id: id) { await refresh() }
         .tint(nil)
-        .sheetHeights([.height(height)])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
     }
 

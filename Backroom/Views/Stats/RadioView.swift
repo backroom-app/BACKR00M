@@ -250,7 +250,7 @@ struct RadioView: View {
             }
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()
-                    .sheetHeights([.large])
+                    .fittedSheetHeights()
             }
             .task(id: StatsKey(window: window, revision: history.statsRevision)) {
                 await refreshSummary()
