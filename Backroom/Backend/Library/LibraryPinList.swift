@@ -99,8 +99,10 @@ enum LibraryPinList {
 
 struct LibraryHomeShelves {
     enum PlaylistsHeader: String {
-        case seeAll, add, hidden
+        case seeAll, add
     }
+
+    static let favorites = "favorites"
 
     enum Shelf: String {
         case pinned, playlists, recentlyAdded, artists, songs
@@ -130,9 +132,9 @@ struct LibraryHomeShelves {
     }
 
     func playlists(_ ids: [String], limit: Int) -> (header: PlaylistsHeader, ids: [String]) {
-        guard !ids.isEmpty else { return (.add, []) }
+        guard !ids.isEmpty else { return (.add, [Self.favorites]) }
         let rest = ids.filter { !pinned.contains(LibraryPin(kind: .playlist, key: $0)) }
-        return rest.isEmpty ? (.hidden, []) : (.seeAll, Array(rest.prefix(limit)))
+        return (.seeAll, [Self.favorites] + rest.prefix(max(limit - 1, 0)))
     }
 
     mutating func pick<Value>(_ entries: some Sequence<Entry<Value>>, pinnedAs kind: LibraryPinKind?, limit: Int) -> [Value] {
