@@ -333,7 +333,7 @@ struct ShelfPager: View {
                        onProgress: { if $0.neighbor != nil, !neighborsReady { neighborsReady = true } }) { index in
                 if index == page || neighborsReady {
                     ShelfItemPage(item: items[index])
-                        .environment(\.pagerArrows, arrows ? PagerArrows.at(index, count: items.count) : .none)
+                        .environment(\.pagerArrows, arrows ? PagerArrows.at(index, count: items.count) : PagerArrows.none)
                 } else {
                     Color.clear
                 }

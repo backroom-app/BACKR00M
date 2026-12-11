@@ -24,7 +24,7 @@ struct PagerArrows: Equatable {
     static let none = PagerArrows()
 
     static func at(_ index: Int, count: Int) -> PagerArrows {
-        guard count > 1 else { return .none }
+        guard count > 1 else { return PagerArrows.none }
         let shown = PagerPages.shown(index, count: count)
         return PagerArrows(back: shown > 0, forward: shown < count - 1)
     }
