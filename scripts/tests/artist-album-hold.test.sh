@@ -4,19 +4,19 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail=0
 unheld() {
   awk 'FNR == 1 { if (want > 0) print where; want = 0 }
-    /VersionsPage\(album:/ && !/navigationDestination/ { if (want > 0) print where; want = 5; where = FILENAME ":" FNR ": " $0 }
+    /(VersionsPage\(album:|ShelfPager\.opening\()/ && !/navigationDestination/ { if (want > 0) print where; want = 5; where = FILENAME ":" FNR ": " $0 }
     want > 0 && /\.albumHoldMenu\(/ { want = 0 }
     want > 0 { want--; if (want == 0) print where }
     END { if (want > 0) print where }' "$@"
 }
 cat > $tmpdir/Bad.swift <<'SWIFT'
-            NavigationLink { OnlineAlbumVersionsPage(album: album) } label: {
+            NavigationLink { ShelfPager.opening(.album(album), in: shelf) } label: {
                 railCard(album)
             }
             .buttonStyle(.plain)
 SWIFT
 cat > $tmpdir/Good.swift <<'SWIFT'
-            NavigationLink { OnlineAlbumVersionsPage(album: album) } label: {
+            NavigationLink { ShelfPager.opening(.album(album), in: shelf) } label: {
                 railCard(album)
             }
             .buttonStyle(.plain)
