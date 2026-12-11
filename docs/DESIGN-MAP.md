@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-531 values, 1395 uses.
+531 values, 1401 uses.
 
 ## Shared values
 
@@ -19,7 +19,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.List.side` | 16 | 0 | unused |
+| `Design.List.side` | 16 | 2 | Shared |
 | `Design.List.boxGap` | 10 | 1 | Album |
 | `Design.List.rowInset` | 8 | 1 | Shared |
 
@@ -44,9 +44,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xs` | 4 | 48 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.ml` | 10 | 41 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.ml` | 10 | 42 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 92 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.xl` | 16 | 24 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Shared, Social |
+| `Design.Space.xl` | 16 | 27 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Shared, Social |
 | `Design.Space.xxl` | 20 | 4 | Artist, Social |
 | `Design.Space.xxxl` | 24 | 19 | Create, Library, NowPlaying, Onboarding, Shared, Social |
 
@@ -1259,14 +1259,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **TipCard** (`Onboarding/Tips.swift`)
 
-- spacing 12: `Design.Space.l` (line 132)
-- font 28: `Design.Onboarding.tipIconSize` (line 135)
-- size 34: `Design.Onboarding.tipIconWidth` (line 137)
-- spacing 3: `Design.Onboarding.textLineGap` (line 139)
-- font 13: `Design.Onboarding.tipCloseSize` (line 150)
-- padding 6: `Design.Space.s` (line 152)
-- padding 14: `Design.Onboarding.tipPadX` (line 157)
-- padding 18: `Design.Onboarding.tipPadY` (line 158)
+- spacing 12: `Design.Space.l` (line 133)
+- font 28: `Design.Onboarding.tipIconSize` (line 136)
+- size 34: `Design.Onboarding.tipIconWidth` (line 138)
+- spacing 3: `Design.Onboarding.textLineGap` (line 140)
+- font 13: `Design.Onboarding.tipCloseSize` (line 151)
+- padding 6: `Design.Space.s` (line 153)
+- padding 14: `Design.Onboarding.tipPadX` (line 158)
+- padding 18: `Design.Onboarding.tipPadY` (line 159)
 
 **PressRipple** (`Onboarding/Tour.swift`)
 
@@ -1516,7 +1516,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BottomStack** (`Shared/BottomStack.swift`)
 
-- constant 8: `Design.Space.m` (line 66)
+- constant 8: `Design.Space.m` (line 72)
+- constant 10: `Design.Space.ml` (line 118)
+- other 16: `Design.Space.xl` (line 119)
+- other 16: `Design.Space.xl` (line 119)
+- other 16: `Design.Space.xl` (line 119)
+- other 16: `Design.List.side` (line 123)
+- other 16: `Design.List.side` (line 123)
 
 **ExplicitBadge** (`Shared/ExplicitBadge.swift`)
 
@@ -1617,7 +1623,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **FloatingMorphFace** (`Shared/UniversalButton.swift`)
 
-- constant 14: `Design.Shared.floatingPillPadding` (line 206)
+- constant 14: `Design.Shared.floatingPillPadding` (line 257)
 
 **UniversalButton** (`Shared/UniversalButton.swift`)
 
@@ -1625,8 +1631,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **View** (`Shared/UniversalButton.swift`)
 
-- padding 6: `Design.Space.s` (line 123)
-- padding 6: `Design.Space.s` (line 123)
+- padding 6: `Design.Space.s` (line 166)
+- padding 6: `Design.Space.s` (line 166)
 
 ### Social
 
@@ -2132,5 +2138,4 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ## Unused values
 
-- `Design.List.side`
 - `Design.TextSize.largeTitle`
