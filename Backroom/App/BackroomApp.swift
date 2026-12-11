@@ -11,6 +11,9 @@ struct BackroomApp: App {
     init() {
         LaunchProbe.mark("app init")
         TouchLog.begin()
+        #if DEBUG
+        FreezeLog.listenForHangReports()
+        #endif
         LibraryMirrors.start()
         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
         #if DEBUG
@@ -350,12 +353,17 @@ enum LaunchProbe {
     }()
     nonisolated(unsafe) private static var seen = Set<String>()
     private static let watchdog: Void = {
-        guard let raw = ProcessInfo.processInfo.environment["AMR_STALLS"] else { return }
         // AMR_STALLS=25 reports blocks over 25ms; "1" (or any value under 10) keeps 120ms.
-        let limit = (Double(raw).flatMap { $0 >= 10 ? $0 : nil } ?? 120) / 1000
+        let console = ProcessInfo.processInfo.environment["AMR_STALLS"].map { raw in
+            (Double(raw).flatMap { $0 >= 10 ? $0 : nil } ?? 120) / 1000
+        }
+        let limit = min(console ?? FreezeLog.limit, FreezeLog.limit)
         HangStack.install()
-        Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05, onHang: HangStack.dump) { lagMs in
-            NSLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
+        Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05, hangAfter: FreezeLog.limit, onHang: { FreezeLog.frozen() }) { lagMs in
+            if let console, Double(lagMs) > console * 1000 {
+                NSLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
+            }
+            FreezeLog.thawed(after: lagMs)
         }
     }()
     private static func sinceStart() -> Int { Int((Date().timeIntervalSince1970 - processStart) * 1000) }
@@ -384,17 +392,29 @@ enum LaunchProbe {
 #if DEBUG
 enum HangStack {
     nonisolated(unsafe) private static var main: pthread_t?
+    nonisolated(unsafe) private static let frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 128)
+    nonisolated(unsafe) private static var taken: Int32 = 0
+    private static let landed = DispatchSemaphore(value: 0)
 
     static func install() {
         main = pthread_self()
+        _ = frames
+        _ = landed
         signal(SIGUSR1) { _ in
-            NSLog("[AMR][hang-stack]\n%@", Thread.callStackSymbols.prefix(80).joined(separator: "\n"))
+            HangStack.taken = backtrace(HangStack.frames, 128)
+            HangStack.landed.signal()
         }
     }
 
-    static func dump() {
-        guard let main else { return }
+    static func capture() -> [String] {
+        guard let main else { return [] }
+        while landed.wait(timeout: .now()) == .success {}
         pthread_kill(main, SIGUSR1)
+        guard landed.wait(timeout: .now() + 1) == .success else { return [] }
+        let count = taken
+        guard count > 0, let symbols = backtrace_symbols(frames, count) else { return [] }
+        defer { free(symbols) }
+        return (0..<Int(count)).compactMap { symbols[$0].map { String(cString: $0) } }
     }
 }
 #endif
