@@ -74,11 +74,24 @@ struct DestructiveButton: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(.large)
-        .tint(Palette.destructive)
+        .buttonStyle(.redGlass)
     }
+}
+
+struct RedGlassButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(minHeight: Design.Shared.redGlassHeight)
+            .padding(.horizontal, Design.Shared.redGlassPadX)
+            .glassEffect(.regular.tint(Palette.destructive).interactive(), in: Capsule())
+            .contentShape(Capsule())
+            .onTapGesture(perform: configuration.trigger)
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+extension PrimitiveButtonStyle where Self == RedGlassButtonStyle {
+    static var redGlass: Self { RedGlassButtonStyle() }
 }
 
 struct ArtistPlayButton: View {
