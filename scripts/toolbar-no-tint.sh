@@ -39,7 +39,34 @@ texts=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' ! -name UniversalB
     s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s); print FILENAME "\t" s
   }
 ' {} + | grep -v '^$' | sort)
-current=$(print -r -- "$current"$'\n'"$stacks"$'\n'"$texts" | grep -v '^$' | sort -u)
+pickers=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' -exec awk '
+  function count(s,   a, b) { a = s; b = s; return gsub(/[({[]/, "", a) - gsub(/[])}]/, "", b) }
+  function decide() {
+    if (!fine) print FILENAME "\tmenu Picker without .tint(.white) at line " start
+    tail = 0
+  }
+  FNR == 1 { if (tail) decide(); menu = 0; mdepth = 0; inpicker = 0; tail = 0 }
+  tail {
+    if ($0 ~ /^[ \t]*\./) {
+      if ($0 ~ /\.pickerStyle\(\.(segmented|inline|navigationLink|palette|wheel)\)|\.tint\(\.white\)/) fine = 1
+      next
+    }
+    decide()
+  }
+  inpicker {
+    pdepth += count($0)
+    if (pdepth <= 0) { inpicker = 0; tail = 1; fine = ($0 ~ /\.tint\(\.white\)|\.pickerStyle\(\.(segmented|inline|navigationLink|palette|wheel)\)/) }
+    next
+  }
+  menu { mdepth += count($0); if (mdepth <= 0) menu = 0; next }
+  /(^|[^A-Za-z])(Menu|TopBarMenu)[ ]*[({]/ { mdepth = count($0); if (mdepth > 0) menu = 1; next }
+  /(^|[^A-Za-z.])Picker\(/ {
+    start = FNR; pdepth = count($0)
+    if (pdepth > 0) inpicker = 1; else { tail = 1; fine = 0 }
+  }
+  END { if (tail) decide() }
+' {} + | grep -v '^$' | sort)
+current=$(print -r -- "$current"$'\n'"$stacks"$'\n'"$texts"$'\n'"$pickers" | grep -v '^$' | sort -u)
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi

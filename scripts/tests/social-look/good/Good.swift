@@ -11,7 +11,6 @@ struct GoodRow: View {
             SocialFriendButton(state: state, action: action)
             Button("Add to Favorites", icon: "star") {}
         }
-        .background { Color.black.ignoresSafeArea() }
         .sheet(isPresented: .constant(false)) {
             Text(name).sheetHeights([.medium, .large])
         }
