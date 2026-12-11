@@ -14,3 +14,8 @@ if ! print -r -- "$toolbar" | grep -q 'ToolbarSpacer(.fixed' || ! print -r -- "$
   exit 1
 fi
 print "ok   each top-right button has its own glass; Social's picture has none"
+if ! grep -q 'PageDotsPlacement.activeDot' Backroom/Views/Stats/StatsPageDots.swift; then
+  print "FAIL the page dots switch the bright dot when the page changes: slide it with the swipe (PageDotsPlacement.activeDot)"
+  exit 1
+fi
+print "ok   the bright page dot slides with the swipe"
