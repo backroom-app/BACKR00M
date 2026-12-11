@@ -31,34 +31,10 @@ struct ArtistCustomGroup: Codable, Identifiable, Equatable {
     var albumIDs: [String]
 }
 
-enum ArtistPagePlaceholders {
-    #if DEBUG
-    static let count = 2
-    #else
-    static let count = 0
-    #endif
-
-    static func sections(page: Int, artist: String, cover: URL?) -> [LocalArtistSection] {
-        (0..<2).map { album in
-            let name = "Placeholder Album \(page * 2 + album + 1)"
-            let tracks = (0..<(album == 0 ? 8 : 4)).map { song in
-                MediaItem(id: "placeholder.\(page).\(album).\(song)", title: "Placeholder Song \(song + 1)",
-                          artistName: artist, albumTitle: name, albumArtistName: artist,
-                          duration: TimeInterval(150 + song * 17), artworkURL: cover,
-                          source: .moduleTrack(moduleID: "placeholder", trackID: "\(page).\(album).\(song)"))
-            }
-            return LocalArtistSection(id: "placeholder.\(page).\(album)", name: name,
-                                      subtitle: "\(2020 + album) · \(tracks.count) songs", coverURL: cover,
-                                      tracks: tracks, group: .albums, albumID: nil)
-        }
-    }
-}
-
 enum ArtistPage: Hashable {
     case all
     case group(ArtistAlbumGroup)
     case custom(String)
-    case placeholder(Int)
 
     var customID: String? {
         if case .custom(let id) = self { return id }
@@ -285,7 +261,7 @@ struct LocalArtistCatalogView: View {
             case .groups: customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
             }
         }
-        return [ArtistPage.all] + ordered + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
+        return [ArtistPage.all] + ordered
     }
 
     private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
@@ -297,8 +273,6 @@ struct LocalArtistCatalogView: View {
         case .custom(let id):
             let ids = Set(customStore.groups(for: artistName).first { $0.id == id }?.albumIDs ?? [])
             return newestFirst(all.filter { $0.albumID.map(ids.contains) ?? false })
-        case .placeholder(let n):
-            return ArtistPagePlaceholders.sections(page: n, artist: artistName, cover: all.first?.coverURL)
         }
     }
 
@@ -325,7 +299,6 @@ struct LocalArtistCatalogView: View {
             case .featured: return "Features"
             }
         case .custom(let id): return customStore.groups(for: artistName).first { $0.id == id }?.name ?? "Group"
-        case .placeholder(let n): return "Page \(n + 1)"
         }
     }
 
