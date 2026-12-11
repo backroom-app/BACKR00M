@@ -148,8 +148,9 @@ struct ContentView: View {
     @ViewBuilder private var tabs: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
-        let libraryBadge: Text? = FloatingCircle.countText(unread.count).map { Text($0) }
-        TabView(selection: $router.tab) {
+        let libraryBadge: Text? = HomePage.badgeText(unread.count).map { Text($0) }
+        let selection = Binding(get: { router.tab }, set: { router.select($0) })
+        TabView(selection: selection) {
             appTab("Trackers", icon: "location.fill", value: .home) {
                 HomeExploreView()
                     .tint(.white)
@@ -340,7 +341,6 @@ struct ContentView: View {
         // and only ever skip tracks. (.snap rubberbanded the pull and only
         // closed past a huge snap-percent — that's why dismissal felt like it
         // needed force and sprang back.)
-        .modifier(FloatingLiftLayer(blocked: router.tab != .library || router.isPopupOpen || inFlight || transitioning))
         .popupInteractionStyle(.drag)
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right

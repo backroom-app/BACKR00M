@@ -9,8 +9,6 @@ import UniformTypeIdentifiers
 // MARK: - Last.fm settings (credentials set by the user, persisted)
 
 struct BackendSettingsView: View {
-    var embedded = false
-    var importing: Binding<Bool>?
     @ObservedObject private var settings = LastFMSettings.shared
     @ObservedObject private var scrobbles = MusicBackend.shared.scrobbleService
     @ObservedObject private var spotify = SpotifySettings.shared
@@ -29,22 +27,14 @@ struct BackendSettingsView: View {
     @State private var showFileImporter = false
 
     var body: some View {
-        if embedded {
-            settingsForm
-        } else {
-            NavigationStack { settingsForm }
-                .tint(nil)
-        }
+        NavigationStack { settingsForm }
+            .tint(nil)
     }
 
     private var settingsForm: some View {
             Form {
                 Section {
-                    if embedded {
-                        SettingsAccountCard().holdsListSidesWhileSliding()
-                    } else {
-                        SettingsAccountCard().background(ListBoxProbe())
-                    }
+                    SettingsAccountCard().background(ListBoxProbe())
                 }
                 Section {
                     settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
@@ -66,10 +56,10 @@ struct BackendSettingsView: View {
                 }
             }
             .listBoxGap()
-            .navigationTitle(embedded ? "" : "Settings")
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
-            .modifier(SettingsImportButton(shown: importing == nil, inTab: embedded) { showFileImporter = true })
+            .floatingSheetButton("Import Audio") { showFileImporter = true }
             .alert("Last.fm", isPresented: Binding(
                 get: { message != nil },
                 set: { if !$0 { message = nil } }
@@ -78,7 +68,7 @@ struct BackendSettingsView: View {
             } message: {
                 Text(message ?? "")
             }
-            .modifier(AudioImportPicker(isPresented: $showFileImporter, enabled: importing == nil))
+            .modifier(AudioImportPicker(isPresented: $showFileImporter))
         .tint(nil)
         .preferredColorScheme(.dark)
     }
@@ -469,53 +459,33 @@ private struct SettingsAccountCard: View {
 
 struct AudioImportPicker: ViewModifier {
     @Binding var isPresented: Bool
-    var enabled = true
     @State private var message: String?
 
-    @ViewBuilder func body(content: Content) -> some View {
-        if enabled {
-            content
-                .alert("Database", isPresented: Binding(
-                    get: { message != nil },
-                    set: { if !$0 { message = nil } }
-                )) {
-                    Button("OK", role: .cancel) {}
-                } message: {
-                    Text(message ?? "")
-                }
-                .fileImporter(
-                    isPresented: $isPresented,
-                    allowedContentTypes: [.audio, .zip, .folder],
-                    allowsMultipleSelection: true
-                ) { result in
-                    guard case .success(let urls) = result, !urls.isEmpty else { return }
-                    Task {
-                        var totalImported = 0
-                        for url in urls {
-                            totalImported += (try? await LibraryScanner.importAnyItem(from: url)) ?? 0
-                        }
-                        await MediaLibrary.shared.refresh(forceScan: true)
-                        message = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
-                    }
-                }
-        } else {
-            content
-        }
-    }
-}
-
-private struct SettingsImportButton: ViewModifier {
-    let shown: Bool
-    let inTab: Bool
-    let action: () -> Void
-
     func body(content: Content) -> some View {
-        if !shown {
-            content
-        } else if inTab {
-            content.floatingUniversalButton("Import Audio", inTab: true, action: action)
-        } else {
-            content.floatingSheetButton("Import Audio", action: action)
-        }
+        content
+            .alert("Database", isPresented: Binding(
+                get: { message != nil },
+                set: { if !$0 { message = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(message ?? "")
+            }
+            .fileImporter(
+                isPresented: $isPresented,
+                allowedContentTypes: [.audio, .zip, .folder],
+                allowsMultipleSelection: true
+            ) { result in
+                guard case .success(let urls) = result, !urls.isEmpty else { return }
+                Task {
+                    var totalImported = 0
+                    for url in urls {
+                        totalImported += (try? await LibraryScanner.importAnyItem(from: url)) ?? 0
+                    }
+                    await MediaLibrary.shared.refresh(forceScan: true)
+                    message = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
+                }
+            }
     }
 }
+

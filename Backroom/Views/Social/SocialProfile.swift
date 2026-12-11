@@ -120,7 +120,7 @@ struct SocialFindButton: View {
     @State private var finding = false
 
     var body: some View {
-        TopBarButton(systemName: "magnifyingglass", label: "Find friends") { finding = true }
+        TopBarButton(systemName: "magnifyingglass", label: HomePage.TopButton.findFriends.label, look: .sliding) { finding = true }
             .sheet(isPresented: $finding) { SocialFindFriends() }
     }
 }
