@@ -23,6 +23,28 @@ enum ScreenPictureBook {
     static let settingKey = "amr.keepScreenPictures"
     private static let longestPart = 40
 
+    enum Finger: Sendable {
+        case down, lifted
+    }
+
+    struct Booking: Sendable {
+        private(set) var booked = false
+
+        mutating func book(isOn: Bool) -> Bool {
+            guard isOn, !booked else { return false }
+            booked = true
+            return true
+        }
+
+        mutating func taken() {
+            booked = false
+        }
+    }
+
+    static func allLifted(_ fingers: [Finger]) -> Bool {
+        !fingers.isEmpty && !fingers.contains(.down)
+    }
+
     static func stamp(_ date: Date) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
