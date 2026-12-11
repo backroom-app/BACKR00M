@@ -16,10 +16,6 @@ Backroom/Views/History/HistoryMonthView.swift	LazyVGrid(columns: Array(repeating
 Backroom/Views/History/HistoryMonthView.swift	LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
 Backroom/Views/History/HistoryMonthView.swift	VStack(spacing: 10) {
 Backroom/Views/History/HistoryMonthView.swift	VStack(spacing: 2) {
-Backroom/Views/History/HistoryPieces.swift	.padding(.leading, 18)
-Backroom/Views/History/HistoryPieces.swift	.padding(.trailing, 8)
-Backroom/Views/History/HistoryPieces.swift	.padding(.vertical, 8)
-Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
 Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
 Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
 Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 4) {

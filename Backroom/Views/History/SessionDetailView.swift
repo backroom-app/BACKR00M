@@ -74,11 +74,7 @@ struct SessionDetailView: View {
         } message: {
             Text("The saved queue for this session is erased. Your plays in History stay as they are.")
         }
-        .alert("Session", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(notice ?? "")
-        }
+        .toast($notice)
         .task(id: history.revision) { await load() }
     }
 

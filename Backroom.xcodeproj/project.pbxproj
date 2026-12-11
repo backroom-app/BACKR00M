@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5CBFD9D94709F9EC585231C /* Toast.swift */; };
 		A04AA194CDAB57E7307EA383 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F280B632F56D87A83460D37 /* Design.swift */; };
 		1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */; };
 		20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63FF1A62353581378A55CC0F /* HistoryMonthView.swift */; };
@@ -553,6 +554,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A5CBFD9D94709F9EC585231C /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
 		8F280B632F56D87A83460D37 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		042121306F7A27AE24C39A90 /* HistoryActivityGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryActivityGraph.swift; sourceTree = "<group>"; };
 		63FF1A62353581378A55CC0F /* HistoryMonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryMonthView.swift; sourceTree = "<group>"; };
@@ -1886,6 +1888,7 @@
 		D5D86FFBF74401E912BE4E7B /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				A5CBFD9D94709F9EC585231C /* Toast.swift */,
 				8F280B632F56D87A83460D37 /* Design.swift */,
 				833882C565A01A4ABC9EC43F /* AnimatedCover.swift */,
 				EFF0E03090F48E5E3BC216C6 /* ArrowPopover.swift */,
@@ -2193,6 +2196,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */,
 				A04AA194CDAB57E7307EA383 /* Design.swift in Sources */,
 				1E3B37D396AA018FA732B943 /* HistoryActivityGraph.swift in Sources */,
 				20A39BC36D8468E93E14010C /* HistoryMonthView.swift in Sources */,

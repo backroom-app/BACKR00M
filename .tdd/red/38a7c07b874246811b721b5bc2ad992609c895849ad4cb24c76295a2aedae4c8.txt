@@ -1,0 +1,21 @@
+test: scripts/tests/one-toast.test.sh
+time: 2026-12-11T01:46:29Z
+head: 714d552dc3627f657e7923038413aceb63f58c4d
+exit: 1
+failure:
+FAIL the app still has inline notices that push the page down:
+Notices are the shared glass toast (Toast.show or .toast($message), Views/Shared/Toast.swift): it slides in from the top and sits below the top bar. No warning-colored message shown inline that pushes the page down, and no notice row at the bottom.
+Backroom/Views/Create/CreateView.swift:75	Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+Backroom/Views/Create/CreateView.swift:293	Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+Backroom/Views/Create/CreateView.swift:416	Text(error).font(.footnote).foregroundStyle(.red).padding(.horizontal, Design.Create.dropsSide)
+Backroom/Views/Create/CreateView.swift:589	if let error { Text(error).foregroundStyle(.red) }
+Backroom/Views/Create/ReportSheet.swift:27	if let error { Section { Text(error).foregroundStyle(.red) } }
+Backroom/Views/Library/LibraryView.swift:151	Text(error).font(.footnote).foregroundStyle(.orange)
+Backroom/Views/Library/PlaylistsView.swift:42	.floatingNoticeRow { UndoBar() }
+Backroom/Views/Library/PlaylistsView.swift:179	.floatingNoticeRow { UndoBar() }
+Backroom/Views/Lyrics/AttachLyricsSheet.swift:125	Text(errorMessage)
+Backroom/Views/Search/SearchView.swift:713	Section { Text(error).font(.footnote).foregroundStyle(.orange) }
+Backroom/Views/Settings/BackendSettingsView.swift:105	Label(error, icon: "exclamationmark.triangle")
+Backroom/Views/Settings/BackendSettingsView.swift:324	Label(error, icon: "exclamationmark.triangle")
+Backroom/Views/Stats/RadioView.swift:153	Text(playError)
+FAIL there is no shared toast at /home/user/BACKR00M/.claude/worktrees/agent-a7db4c1ba1caf881b/Backroom/Views/Shared/Toast.swift

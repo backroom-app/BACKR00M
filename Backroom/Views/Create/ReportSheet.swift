@@ -24,7 +24,6 @@ struct ReportSheet: View {
                 Section("Details (optional)") {
                     TextField("Tell us more", text: $details, axis: .vertical).lineLimit(3...6)
                 }
-                if let error { Section { Text(error).foregroundStyle(.red) } }
             }
             .listBoxGap()
             .navigationTitle("Report")
@@ -37,6 +36,7 @@ struct ReportSheet: View {
             }
         }
         .tint(nil)
+        .toast($error)
         .sheetHeights([.medium, .large])
     }
 
