@@ -86,7 +86,7 @@ struct SocialRecap {
 @MainActor
 enum SocialPlay {
     static func play(_ song: SocialSong) {
-        StartPlayback.found { await item(for: song) }
+        StartPlayback.found(title: song.title, artist: song.artist) { await item(for: song) }
     }
 
     static func item(for song: SocialSong) async -> MediaItem? {
@@ -296,6 +296,7 @@ struct SocialCover: View {
             .fill(LinearGradient(colors: song.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
             .frame(width: side, height: side)
             .artworkOutline(size: side, cornerRadius: radius)
+            .songLoading(title: song.title, artist: song.artist)
     }
 }
 
