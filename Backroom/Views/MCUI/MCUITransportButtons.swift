@@ -10,7 +10,7 @@ extension MCUI {
         // 0x1cdec32fc
         var body: some View {
             Button(action: action) {   // 0x1ce03c670
-                MCUI.fn_1cdedfb10(Image(systemName: symbol))   // 0x1cdec7234, 0x1cdee8938, 0x1cdedfb10
+                MCUI.fn_1cdedfb10(Image(icon: symbol))   // 0x1cdec7234, 0x1cdee8938, 0x1cdedfb10
             }
             .contentShape(Rectangle())                                            // 0x1cdee8fe4
         }
