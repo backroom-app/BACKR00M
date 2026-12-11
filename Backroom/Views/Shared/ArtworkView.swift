@@ -31,7 +31,6 @@ struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
     var fit: PictureFit = .alone
-    var showsAnyCachedSizeFirst: Bool = false
     var keepsOnDisk: Bool = false
 
     @State private var loadedImage: UIImage?
@@ -88,7 +87,7 @@ struct ArtworkView: View {
         guard let url, url.isFileURL else { return nil }
         let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
         return Self.cachedFileImage(url, maxPixel: maxPixel)
-            ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil)
+            ?? Self.largestCachedFileImage(url)
     }
 
     static let albumHeaderSide: CGFloat = Design.Shared.albumHeaderArtSide
@@ -213,7 +212,7 @@ enum ArtworkLoader {
     static func uiImage(from url: URL?) async -> UIImage? {
         guard let url else { return nil }
         if url.isFileURL { return await ArtworkView.resolvedFileImage(url) }
-        let key = ImageKey(source: .remote(url), pixels: 1400, variant: .plain)
+        let key = ArtworkCache.key(url, pixels: 1400)
         for attempt in 0..<3 {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
