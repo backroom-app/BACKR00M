@@ -85,9 +85,9 @@ struct CornersView: View {
     private var history: some View {
         Section("History · song rows (list box)") {
             HistorySongRow(item: item, fallbackTitle: item.title)
-                .pictureBoxRow(VersionRow.side)
+                .pictureBoxRow(.historyRow, .first)
             HistorySongRow(item: item, fallbackTitle: item.title, detail: "Added")
-                .pictureBoxRow(VersionRow.side)
+                .pictureBoxRow(.historyRow, .last)
         }
     }
 
