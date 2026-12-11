@@ -556,7 +556,8 @@ private struct CreateDropView: View {
                 reporting = tracks.first { "create.\($0.id)" == song.sourceID }
             },
             activeSourceID: player.currentTrack?.id,
-            activeIsPlaying: player.isPlaying
+            activeIsPlaying: player.isPlaying,
+            editCart: .drop(onEdit: { draftTitle = title; renaming = true }, onUpload: { importing = true })
         )
         .safeAreaInset(edge: .top) {
             if uploading > 0 {
