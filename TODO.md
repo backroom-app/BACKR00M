@@ -163,7 +163,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] Not wired to the loading ring yet: Trackers catalog rows and the Stats songs grid (35).
 
 ## Corners (Dec 11, same branch)
-- [ ] (?) Owner to check on phone: Settings › Corners (Debug builds) shows every rounded piece with sample data, and its Snug corners switch changes them everywhere in the app (chat cards, recap card, duplicate card, friend rings, podium, faces, top-bar picture, song chips, History rows, Settings song rows, account card). Off by default. Owner picks which places stay snug.
+- [ ] (?) One picture card (owner, Dec 11: "same padding around every image", "all these cards could be 1 component"): every picture in a box follows one shape, scaled: padding 18% of the picture's side, picture corner 22.37%, box corner the two added (`Picture.card`, `PictureCard`, `PictureColumnCard`, `.pictureBoxRow` for list rows, which draws its own box corners). Chat replied and sent cards, recap card, Duplicate Finder card, song chips, Stats hold card, History rows, Settings song rows and the account card all use it; rings stay snug. The Snug switch is gone. Written on Linux, not compiled. Owner to check on phone and in Settings › Corners (Debug). The Duplicate card art shrinks (padding about 44 on a 393 phone).
 - [ ] Settings › Debug hangs on the owner's phone (Dec 11; no crash file, iOS closes the stuck app). Cause not proven: waiting for the build label at the bottom of Settings.
 
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)

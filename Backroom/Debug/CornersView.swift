@@ -3,7 +3,6 @@ import SwiftUI
 import UIKit
 
 struct CornersView: View {
-    @State private var look = CornerLook.shared
     @State private var art: URL?
     @State private var search = ""
     @State private var tab = "Songs"
@@ -20,9 +19,8 @@ struct CornersView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Snug corners", isOn: $look.snug)
             } footer: {
-                Text("Snug: the outer corner is the picture's corner plus the padding, so the gap around a picture is even all the way round. Turn it on and off to compare. It changes these pieces everywhere in the app, not just here.")
+                Text("Every picture in a box sits 18% of its side from the edge, its corner is 22.37% of its side, and the box's corner is the two added.")
             }
             social
             library
@@ -87,9 +85,9 @@ struct CornersView: View {
     private var history: some View {
         Section("History · song rows (list box)") {
             HistorySongRow(item: item, fallbackTitle: item.title)
-                .listRowInsets(VersionRow.insets)
+                .pictureBoxRow(VersionRow.side, .first)
             HistorySongRow(item: item, fallbackTitle: item.title, detail: "Added")
-                .listRowInsets(VersionRow.insets)
+                .pictureBoxRow(VersionRow.side, .last)
         }
     }
 
@@ -102,8 +100,8 @@ struct CornersView: View {
     private var settings: some View {
         Group {
             Section("Settings · song rows (list box)") {
-                SettingsSongRow(artwork: art, title: item.title, subtitle: item.artistName)
-                SettingsSongRow(artwork: nil, title: "No cover", subtitle: item.artistName)
+                SettingsSongRow(artwork: art, title: item.title, subtitle: item.artistName, place: .first)
+                SettingsSongRow(artwork: nil, title: "No cover", subtitle: item.artistName, place: .last)
             }
             Section {
                 Text("The account card is the first box at the top of Settings.")

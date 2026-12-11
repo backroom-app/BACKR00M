@@ -1,12 +1,118 @@
 import SwiftUI
 
-@MainActor @Observable
-final class CornerLook {
-    static let shared = CornerLook()
-    static let key = "AMRSnugCorners"
+enum BoxRowPlace: Sendable {
+    case first, middle, last, only
 
-    var snug: Bool = FileDefaults.shared.bool(forKey: CornerLook.key) {
-        didSet { FileDefaults.shared.set(snug, forKey: Self.key) }
+    static func of(_ index: Int, count: Int, more: Bool = false) -> BoxRowPlace {
+        let first = index == 0
+        let last = index == count - 1 && !more
+        switch (first, last) {
+        case (true, true): return .only
+        case (true, false): return .first
+        case (false, true): return .last
+        case (false, false): return .middle
+        }
+    }
+}
+
+struct PictureBoxRow: ViewModifier {
+    let side: CGFloat
+    let place: BoxRowPlace
+    let trailing: CGFloat
+
+    func body(content: Content) -> some View {
+        let card = Picture.card(side)
+        let top = place == .first || place == .only ? card.container : 0
+        let bottom = place == .last || place == .only ? card.container : 0
+        content
+            .listRowInsets(EdgeInsets(top: card.padding, leading: card.padding, bottom: card.padding, trailing: trailing))
+            .listRowBackground(UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
+                                                      bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
+                .fill(Palette.controlBackground))
+    }
+}
+
+struct PictureCardShape: Shape {
+    var side: CGFloat?
+
+    func path(in rect: CGRect) -> Path {
+        let art = side ?? rect.width - 2 * Picture.columnPadding(rect.width)
+        return RoundedRectangle(cornerRadius: Picture.card(art).container, style: .continuous).path(in: rect)
+    }
+}
+
+enum PictureCardFill {
+    case glass
+    case tintedGlass(Color)
+    case color(Color)
+    case material
+    case plain(Color)
+}
+
+struct PictureCardBackground: ViewModifier {
+    let fill: PictureCardFill
+    let shape: PictureCardShape
+
+    func body(content: Content) -> some View {
+        switch fill {
+        case .glass: content.glassEffect(.regular.interactive(), in: shape)
+        case .tintedGlass(let tint): content.glassEffect(.regular.tint(tint).interactive(), in: shape)
+        case .color(let color): content.background(shape.fill(color)).clipShape(shape)
+        case .material: content.background(.regularMaterial, in: shape)
+        case .plain(let color): content.background(color, in: shape)
+        }
+    }
+}
+
+struct PictureCard<Art: View, Content: View>: View {
+    let side: CGFloat
+    var spacing: CGFloat = Design.Space.ml
+    var trailing: CGFloat?
+    var fill: PictureCardFill = .glass
+    @ViewBuilder let art: () -> Art
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let pad = Picture.card(side).padding
+        HStack(spacing: spacing) {
+            art()
+                .frame(width: side, height: side)
+            content()
+        }
+        .padding(EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: trailing ?? pad))
+        .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape(side: side)))
+    }
+}
+
+struct PictureColumnCard<Content: View>: View {
+    var fill: PictureCardFill = .material
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        PictureColumnInset { content() }
+            .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape()))
+    }
+}
+
+struct PictureColumnInset: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let width = proposal.replacingUnspecifiedDimensions().width
+        let pad = Picture.columnPadding(width)
+        let inner = child.sizeThatFits(ProposedViewSize(width: width - 2 * pad, height: nil))
+        return CGSize(width: width, height: inner.height + 2 * pad)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let pad = Picture.columnPadding(bounds.width)
+        subviews.first?.place(at: CGPoint(x: bounds.minX + pad, y: bounds.minY + pad),
+                              proposal: ProposedViewSize(width: bounds.width - 2 * pad, height: bounds.height - 2 * pad))
+    }
+}
+
+extension View {
+    func pictureBoxRow(_ side: CGFloat, _ place: BoxRowPlace, trailing: CGFloat = Design.List.side) -> some View {
+        modifier(PictureBoxRow(side: side, place: place, trailing: trailing))
     }
 }
 

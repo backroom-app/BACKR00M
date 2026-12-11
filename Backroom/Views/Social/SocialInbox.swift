@@ -78,10 +78,10 @@ struct SocialRecapCard: View {
     let recap: SocialRecap
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Design.Social.recapCorner, style: .continuous)
-        HStack(spacing: Design.Social.coverTextGap) {
-            SocialCover(song: recap.song, side: 64, fit: coverFit)
+        PictureCard(side: 64, spacing: Design.Social.coverTextGap, fill: .color(recap.song.colors.first ?? .black)) {
+            SocialCover(song: recap.song, side: 64, fit: .person)
                 .blur(radius: 8)
+        } content: {
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(recap.days)
                     .font(.footnote.weight(.semibold))
@@ -98,18 +98,11 @@ struct SocialRecapCard: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.75))
         }
-        .padding(Design.Social.recapInset)
-        .background(shape.fill(recap.song.colors.first ?? .black))
-        .clipShape(shape)
         .padding(.horizontal, TileGrid.inset)
         .padding(.top, Design.Space.s)
         .contentShape(Rectangle())
     }
 
-    private var coverFit: PictureFit {
-        guard CornerLook.shared.snug else { return .alone }
-        return .nested(corner: Picture.nest(64, .alone, padding: Design.Social.recapInset, container: Design.Social.recapCorner).picture)
-    }
 }
 
 struct SocialReactionRow: View {
