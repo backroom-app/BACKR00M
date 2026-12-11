@@ -436,7 +436,7 @@ private struct CreateDropsView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Menu("Account", icon: "person.crop.circle") {
+                TopBarMenu(systemName: "person.crop.circle", label: "Account") {
                     if let email = service.session?.email { Text(email) }
                     if service.avatarsAvailable {
                         Button("Choose Photo", icon: "photo") { pickingPhoto = true }

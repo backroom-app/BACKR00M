@@ -50,14 +50,17 @@ struct LibraryAlbumsTools: View {
         .plainMenuTint()
         .opacity(editing ? 0.3 : 1)
         .disabled(editing)
-        TopBarButton(systemName: editing ? "checkmark" : "pencil", label: editing ? "Finish Editing" : "Edit") {
-            if editing {
+        if editing {
+            TopBarCheckmark(label: "Finish Editing") {
                 editing = false
-            } else {
+                TouchLog.log("library album edit ended")
+            }
+        } else {
+            TopBarButton(systemName: "pencil", label: "Edit") {
                 onBeginEditing()
                 editing = true
+                TouchLog.log("library album edit began")
             }
-            TouchLog.log("library album edit \(editing ? "began" : "ended")")
         }
     }
 }
