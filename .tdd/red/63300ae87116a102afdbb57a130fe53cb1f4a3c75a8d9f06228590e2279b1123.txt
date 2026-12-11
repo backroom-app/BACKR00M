@@ -1,0 +1,6 @@
+test: scripts/tests/social-inbox-swipe.test.sh
+time: 2026-12-11T04:23:02Z
+head: f2e246e7e29912b0a7948af48beb9802035e037b
+exit: 1
+failure:
+FAIL: Backroom/Views/Shared/SwipePager.swift: a list that fits on a vertical pager page still bounces, so its scroll view takes the swipe (Inbox scrolls instead of going back to Social)
