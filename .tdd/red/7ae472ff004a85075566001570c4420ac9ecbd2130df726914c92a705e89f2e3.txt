@@ -1,0 +1,45 @@
+test: scripts/tests/social-look.test.sh
+time: 2026-12-11T02:22:25Z
+head: a3ae6f28c4e484e4c20d65af361c486ff890046d (a git archive copy of this commit, before the fixes, holding this test version)
+exit: 1
+failure:
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button("Accept") { change { try await account.acceptFriend(id) } }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button("Accept") { change(person) { try await account.acceptFriend(person.id) } }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button("Add Friend") { change { try await account.requestFriend(id) } }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button("Add") { change(person) { try await account.requestFriend(person.id) } }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button("Message") { dismiss() }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button("Requested") { change { try await account.endFriendship(id) } }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button("Requested") { change(person) { try await account.endFriendship(person.id) } }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button(requested ? "Requested" : "Add Friend") {
+Backroom/Views/Social/SocialProfile.swift	friend state in words	Button(requested ? "Requested" : "Add") {
+Backroom/Views/Social/SocialProfile.swift	friend state in words	NavigationLink("Friends") { SocialProfilePage(profile: SocialSample.profile(top.person)) }
+Backroom/Views/Social/SocialProfile.swift	friend state in words	NavigationLink("Message") { SocialChatPage(person: person, fromProfile: true) }
+Backroom/Views/Social/SocialProfile.swift	hard-coded black	.background(Circle().fill(.black))
+Backroom/Views/Social/SocialProfile.swift	hard-coded black	.background(Color.black)
+Backroom/Views/Social/SocialProfile.swift	hard-coded black	.background(profile.song?.colors.first ?? .black)
+Backroom/Views/Social/SocialProfile.swift	name ends in dots	Text("\(rank). \(artist.name)").font(.body).foregroundStyle(.white).lineLimit(1)
+Backroom/Views/Social/SocialProfile.swift	name ends in dots	Text("\(top.person.name) · \(top.plays) plays").lineLimit(1)
+Backroom/Views/Social/SocialProfile.swift	name ends in dots	Text(row.song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
+Backroom/Views/Social/SocialProfile.swift	name ends in dots	Text(row.song.title).font(.body).foregroundStyle(.white).lineLimit(1)
+Backroom/Views/Social/SocialProfile.swift	sheet opens full screen	.sheetHeights([.large])
+Backroom/Views/Social/SocialProfileCode.swift	sheet opens full screen	.sheetHeights([.large])
+FAIL Profile Song is gone from the app (owner, Dec 11): the favorite four are the songs on a profile
+FAIL the favorite four are Library tiles (art corners like Library, names fade)
+FAIL tapping a favorite plays it and opens its album
+FAIL a profile song opens its album through LibraryJump
+FAIL your profile and other people's share one header: picture left, name, school and info right
+FAIL mutual friends open a picker like a song's artists
+FAIL the song's artists list and the mutual friends picker are one piece
+FAIL profiles, Find Friends and profile links open as Social sheets (half height, can grow)
+FAIL Find Friends uses Search's glass bar
+FAIL Find Friends uses Search's glass bar, not the system search drawer
+FAIL school ranks use the album song list's number size
+FAIL Top Songs has Library's section header spacing
+FAIL Top Artists has a See All
+FAIL listener faces sit close to their count
+FAIL the school's size and week sit under the page title
+FAIL the school's size and week show only under the page title
+FAIL Messages: one black background runs under the message bar and the keyboard (set after the bar, ignoring the keyboard)
+FAIL holding a message lifts the bubble in its own shape
+FAIL a replied song's art follows its card's curve
+FAIL a sent song's art follows its card's curve
