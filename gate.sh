@@ -21,12 +21,17 @@ explicit=$#
 cat $lists > "$work/steps" || exit 1
 export AMR_GATE_LISTS="$lists"
 export AMR_STEP_LIMIT="${AMR_STEP_SECONDS:-900}"
+export AMR_STEP_RUNNER='my $limit = shift; my $pid = fork; defined $pid or exit 127;
+if (!$pid) { setpgrp(0, 0); exec @ARGV or exit 127 }
+$SIG{ALRM} = sub { kill "TERM", -$pid; select(undef, undef, undef, 0.5); kill "KILL", -$pid; waitpid($pid, 0); exit 142 };
+alarm $limit; waitpid($pid, 0); my $s = $?; kill "KILL", -$pid;
+exit($s & 127 ? 128 + ($s & 127) : $s >> 8)'
 awk -v dir="$work" 'NF { n++; file = sprintf("%s/%04d.step", dir, n); print > file; close(file) }' "$work/steps"
 set -- "$work"/*.step
 [ -f "$1" ] || { echo "gate: no steps in $lists"; exit 1; }
 ls "$work"/*.step | xargs -P "$(getconf _NPROCESSORS_ONLN)" -n 1 sh -c '
   start=$(date +%s)
-  perl -e "alarm shift; exec @ARGV or exit 127" "$AMR_STEP_LIMIT" /bin/sh "$0" < /dev/null > "${0%.step}.log" 2>&1
+  perl -e "$AMR_STEP_RUNNER" "$AMR_STEP_LIMIT" /bin/sh "$0" < /dev/null > "${0%.step}.log" 2>&1
   code=$?
   took=$(( $(date +%s) - start ))
   echo $code > "${0%.step}.code"
