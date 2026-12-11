@@ -27,11 +27,11 @@ enum ArtistPhotos {
     private static var waiting: [String: [UUID: AsyncStream<URL>.Continuation]] = [:]
 
     static func photo(_ name: String) async -> URL? {
-        let find = try? await saved.value(key(name), subject: name) { load in
+        let stored = try? await saved.value(key(name), subject: name) { load in
             await find(name) ?? load.current.flatMap { ArtistPhotoRules.isPhoto($0.template) ? $0 : nil }
                 ?? ArtistPhotoFind(template: "")
         }
-        let found = url(find)
+        let found = url(stored)
         if let found, let views = waiting[key(name)] {
             for view in views.values { view.yield(found) }
         }
