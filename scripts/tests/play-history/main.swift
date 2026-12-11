@@ -17,9 +17,9 @@ func song(_ n: Int, local: Bool = false) -> MediaItem {
                      source: source, trackNumber: n % 7 == 0 ? nil : n)
 }
 
-func play(_ n: Int, at seconds: Double, heard: Double? = nil, completed: Bool? = nil) -> PlayHistoryEntry {
+func play(_ n: Int, at seconds: Double, heard: Double? = nil, completed: Bool? = nil, counted: Bool? = nil) -> PlayHistoryEntry {
     PlayHistoryEntry(id: UUID(), item: song(n, local: n % 2 == 0), playedAt: start.addingTimeInterval(seconds),
-                     secondsListened: heard, completed: completed)
+                     secondsListened: heard, completed: completed, counted: counted)
 }
 
 enum Step {
@@ -37,6 +37,7 @@ func oldStore(_ stored: [PlayHistoryEntry], _ steps: [Step], limit: Int) -> [Pla
                 if let seconds = entry.secondsListened, (first.secondsListened ?? 0) < seconds {
                     list[0].secondsListened = seconds
                     list[0].completed = entry.completed ?? first.completed
+                    list[0].counted = entry.counted ?? first.counted
                 }
                 continue
             }
@@ -78,9 +79,10 @@ for round in 0..<300 {
     let steps: [Step] = (0..<Int.random(in: 0...10, using: &random)).map { _ in
         if Int.random(in: 0...5, using: &random) == 0 { return .remove(Int.random(in: 0...6, using: &random)) }
         clock += [0.5, 2.0, 4.0, 200.0][Int.random(in: 0...3, using: &random)]
-        let heard: Double? = Bool.random(using: &random) ? Double(Int.random(in: 10...200, using: &random)) : nil
+        let heard: Double? = Bool.random(using: &random) ? Double(Int.random(in: 1...200, using: &random)) : nil
         let completed: Bool? = [true, false, nil][Int.random(in: 0...2, using: &random)]
-        return .record(play(Int.random(in: 0...6, using: &random), at: clock, heard: heard, completed: completed))
+        let counted: Bool? = heard.map(PlayCount.counts)
+        return .record(play(Int.random(in: 0...6, using: &random), at: clock, heard: heard, completed: completed, counted: counted))
     }
     let expected = oldStore(stored, steps, limit: limit)
     let early = Int.random(in: 0...steps.count, using: &random)
@@ -131,6 +133,41 @@ do {
     expect(list.entries[0].completed, true, "the first play takes the new completed mark")
     expect(list.apply(.record(play(1, at: -599, heard: 50))), false, "a shorter repeat within 3 seconds changes nothing")
     expect(list.apply(.remove { _ in false }), false, "a removal that matches nothing changes nothing")
+}
+
+do {
+    expect(PlayCount.shortest, 10, "a play counts from 10 seconds")
+    expect(PlayCount.counts(9.9), false, "a play under 10 seconds does not count")
+    expect(PlayCount.counts(10), true, "a play of 10 seconds counts")
+    expect(PlayCount.counts(45), true, "a play under half the song counts once it passes 10 seconds")
+
+    var short = ListenClock()
+    short.played(to: 4)
+    expect(short.take(), 4, "a play under 10 seconds is still taken, so History lists it")
+    expect(short.take(), nil, "a play is taken once")
+    var scrubbed = ListenClock()
+    scrubbed.jumped(to: 180)
+    expect(scrubbed.take(), nil, "a song that was never heard is not a play")
+    var long = ListenClock()
+    for second in 1...30 { long.played(to: Double(second)) }
+    expect(long.take(), 30, "a longer play is taken with its heard time")
+}
+
+do {
+    let old = play(1, at: -600, heard: 100)
+    let short = play(2, at: -300, heard: 4, counted: false)
+    let counted = play(3, at: -200, heard: 12, counted: true)
+    expect(old.isCounted, true, "plays saved before the 10-second rule still count")
+    expect(short.isCounted, false, "a play saved as under 10 seconds does not count")
+    expect(PlayHistoryList.counted([counted, short, old]).map(\.id), [counted.id, old.id], "totals take only counted plays, newest first")
+
+    var list = PlayHistoryList(limit: 50_000)
+    _ = list.land([old])
+    list.apply(.record(short))
+    expect(list.entries.map(\.id), [short.id, old.id], "a play under 10 seconds is kept in the history")
+    expect(list.apply(.record(play(2, at: -299, heard: 15, counted: true))), true, "the same play heard longer within 3 seconds updates it")
+    expect(list.entries[0].isCounted, true, "a play that grows past 10 seconds counts")
+    expect(list.entries.count, 2, "growing past 10 seconds is still one play")
 }
 
 if failed { exit(1) }

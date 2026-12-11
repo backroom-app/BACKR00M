@@ -96,7 +96,7 @@ struct QualityTip: Tip {
 
 struct StatsSwipeTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
-    var title: Text { Text("Swipe left or right to see other Stats") }
+    var title: Text { Text("Swipe left or right for Artists, Albums and Songs") }
     var message: Text? { nil }
     var image: Image? { Image(icon: "arrow.left.and.right") }
 }

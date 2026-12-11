@@ -72,7 +72,7 @@ struct SessionDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The saved queue for this session is erased. Your listening stats stay as they are.")
+            Text("The saved queue for this session is erased. Your plays in History stay as they are.")
         }
         .alert("Session", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button("OK", role: .cancel) {}

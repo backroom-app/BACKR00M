@@ -357,9 +357,8 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func recordListen(of track: MediaItem) {
-        let length = duration > 0 ? duration : track.duration
-        guard let heard = listen.take(duration: length) else { return }
-        playHistory.record(track, secondsListened: heard, completed: true)
+        guard let heard = listen.take() else { return }
+        playHistory.record(track, secondsListened: heard, completed: true, counted: PlayCount.counts(heard))
     }
 
     private func restartCurrent() {

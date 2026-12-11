@@ -102,6 +102,33 @@ final class PlayHistoryTallyTests: XCTestCase {
         XCTAssertEqual(file.value?.map(\.item.title), ["C", "B", "A"])
     }
 
+    func testTotalsCountOnlyCountedPlays() {
+        let now = Date()
+        var short = entry("A", artist: "X", album: "Al", secs: 4, at: now.addingTimeInterval(-30))
+        short.counted = false
+        let entries = [short, entry("B", artist: "Y", album: "Bl", secs: 90, at: now.addingTimeInterval(-60))]
+        let all = PlayHistoryStore.tally(entries: entries, window: .lifetime, sortBy: .streams, now: now)
+        XCTAssertEqual(all.totalStreams, 1)
+        XCTAssertEqual(all.uniqueSongs, 1)
+        XCTAssertEqual(all.uniqueArtists, 1)
+        XCTAssertEqual(all.totalSeconds, 90)
+    }
+
+    @MainActor
+    func testShortPlaysShowInHistoryButNotInTotals() async {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let (file, settings) = historyFile(in: folder)
+        let store = PlayHistoryStore(file: file, settings: settings)
+        await store.loaded()
+        store.record(entry("A", artist: "X", album: "Al", secs: 4, at: Date()).item, at: Date().addingTimeInterval(-600),
+                     secondsListened: 4, counted: PlayCount.counts(4))
+        store.record(entry("B", artist: "Y", album: "Bl", secs: 40, at: Date()).item, at: Date().addingTimeInterval(-300),
+                     secondsListened: 40, counted: PlayCount.counts(40))
+        XCTAssertEqual(store.plays.map(\.item.title), ["B", "A"])
+        XCTAssertEqual(store.statsEntries.map(\.item.title), ["B"])
+        XCTAssertEqual(store.entries.map(\.item.title), ["B"])
+    }
+
     func testSameTitledAlbumsByTwoArtistsAreTwoRows() {
         let now = Date()
         let entries = [
