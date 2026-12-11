@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/swipe-no-chase-test
-swiftc -D DEBUG -o "$out" Backroom/Views/Shared/BottomStack.swift Backroom/Core/Shared/Design.swift Backroom/Views/Library/PageDotsPlacement.swift scripts/tests/swipe-no-chase/main.swift 2>&1 || exit 1
+swiftc -D DEBUG -o "$out" Backroom/Core/Shared/BottomStack.swift Backroom/Core/Shared/Design.swift Backroom/Core/Library/PageDotsPlacement.swift scripts/tests/swipe-no-chase/main.swift 2>&1 || exit 1
 "$out" || exit 1
 bad=0
 for f in Backroom/Views/Shared/UniversalButton.swift Backroom/Views/Stats/RadioView.swift Backroom/Views/Stats/StatsPageDots.swift Backroom/Views/Onboarding/Tips.swift; do

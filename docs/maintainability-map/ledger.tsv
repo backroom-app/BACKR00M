@@ -40,7 +40,7 @@ guard	python3 scripts/button-outside-box.py	old	47224973
 guard	scripts/no-done-button.sh	old	47224973	
 guard	scripts/download-status-one-path.sh	old	47224973	
 guard	scripts/sheet-heights.sh	old	47224973	
-guard	scripts/one-playlist-diff.sh	old	47224973	
+guard	scripts/one-playlist-diff.sh	old	unit5	scope widened to Backroom/Core; planted probe caught
 guard	node --test supabase/workers/weekly-recap/index.test.mjs	old	47224973	
 guard	scripts/artwork-download-one-path.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
 guard	scripts/release-nslog.sh	old	unit2	scope widened to Backroom/Core; planted probe caught
@@ -439,3 +439,5 @@ guard	scripts/swift-parse.sh	new	4ad7f671	parses every Backroom Swift file on Li
 grep-test	swift-parse	new	unit0	probe: an unparsable file fails swift-parse
 grep-test	gate-runner	new	unit0	runner: time limit, immediate failures, skipped count, duplicates, empty list
 grep-test	no-raw-font-size	new	unit0	lint probe for no_raw_font_size
+grep-test	no-placeholder-sections	old	unit5	scope widened to Backroom/Core; planted probe caught
+grep-test	play-history	old	unit5	scope widened to Backroom/Core; planted probe caught

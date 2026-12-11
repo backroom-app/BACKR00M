@@ -223,7 +223,7 @@ saved=$(print -r -- "$resolved" | grep -nF 'if let saved = await Self.checkedMot
 need "$(body markUsedOnce $motion)" '.insert(file.lastPathComponent).inserted' "a motion cover file's date is written on every lookup"
 [[ $(grep -c 'markUsed(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover file's date is written outside markUsedOnce, on every lookup"; fail=1 }
 out=$tmpdir/motion-cover-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Artwork/ArtworkLimits.swift" "$app/Core/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

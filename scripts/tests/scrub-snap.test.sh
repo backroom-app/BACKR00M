@@ -11,7 +11,7 @@ grep -qF 'onLiveScrub: { player.scrubLive(to: $0) }' $app/Views/NowPlaying/Nativ
 live=$(awk '/func scrubLive\(to time: TimeInterval\)/ { inside = 1 } inside { print } inside && /^    }$/ { exit }' $app/Backend/Playback/PlaybackCoordinator.swift)
 print -r -- "$live" | grep -qE 'pause\(\)|isMusicVideo' && { print -r -- "FAIL scrubbing pauses the audio, or only music videos follow the finger"; fail=1 }
 out=$tmpdir/scrub-snap-test
-if ! swiftc -swift-version 6 -o "$out" $app/Views/NowPlaying/ScrubSnap.swift scripts/tests/scrub-snap/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" $app/Core/NowPlaying/ScrubSnap.swift scripts/tests/scrub-snap/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the scrub snap test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

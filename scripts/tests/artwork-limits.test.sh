@@ -69,7 +69,7 @@ need "$whole" 'didCompleteWithError' "ArtworkDownload never finishes when the do
 need "$whole" 'state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true, timedOut: (error as? URLError)?.code == .timedOut)' "ArtworkDownload counts a download the caller cancelled, or one that timed out, as a failure worth another try"
 need "$whole" 'Locked(' "ArtworkDownload keeps its shared state outside Locked"
 never "$whole" 'bytes(for:' "ArtworkDownload still reads the answer one byte at a time"
-never "$(cat $app/Backend/Artwork/ArtworkLimits.swift)" 'func collect' "ArtworkLimits still has the one-byte-at-a-time collect"
+never "$(cat $app/Core/Artwork/ArtworkLimits.swift)" 'func collect' "ArtworkLimits still has the one-byte-at-a-time collect"
 view=$app/Views/Shared/ArtworkView.swift
 resolved=$(body resolvedFileImage $view)
 need "$resolved" 'let bucket = ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up)))' "a file cover decodes once for each exact pixel size instead of a few shared sizes"
@@ -81,7 +81,7 @@ start=$(print -r -- "$resolved" | grep -nF 'ImageStore.shared.load(' | head -1 |
 need "$(body cachedFileImage $view)" 'ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))' "a file cover cached at a larger size is not shown in a smaller view"
 need "$(body reusable $images)" 'ArtworkLimits.reusableSize(' "ImageStore picks a cached copy to reuse outside the size rule in ArtworkLimits"
 need "$(body running $images)" 'ArtworkLimits.isReusable($0.key.pixels, for: pixels)' "a file cover waits on a decode in progress more than twice its size and keeps that jagged copy"
-need "$(body reusableSize $app/Backend/Artwork/ArtworkLimits.swift)" 'isReusable($0, for: pixels)' "a cached copy and a decode in progress are shared by two different size rules"
+need "$(body reusableSize $app/Core/Artwork/ArtworkLimits.swift)" 'isReusable($0, for: pixels)' "a cached copy and a decode in progress are shared by two different size rules"
 edits=$app/Views/Album/AlbumEditPanel.swift
 need "$(body storeCover $edits)" 'guard let data = ImageStore.pickedCover(await makeData()) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
 picked=$(body pickedCover $images)
@@ -108,7 +108,7 @@ for view in $app/Views/Album/LocalAlbumView.swift $app/Views/Album/TagEditorPopo
   never "$(cat $view)" 'jpegData(' "${view:t} encodes a pasted picture whole before it is scaled down"
 done
 out=$tmpdir/artwork-limits-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-limits/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Artwork/ArtworkLimits.swift" scripts/tests/artwork-limits/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the artwork limits test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

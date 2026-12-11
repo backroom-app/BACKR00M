@@ -31,7 +31,7 @@ sed -n '/static func known(/,/^    }$/p' $check | grep -qF 'gaveUp(' || {
   print -r -- "FAIL a pair given up after failed tries is not known as different, so every screen asks again"; fail=1
 }
 out=$tmpdir/sound-match-limits-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Albums/SoundMatchLimits.swift" scripts/tests/sound-match-limits/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Albums/SoundMatchLimits.swift" scripts/tests/sound-match-limits/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the sound match limits test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1
