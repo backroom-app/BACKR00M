@@ -320,4 +320,7 @@ scripts/tests/search-open-light.test.sh || exit 1
 scripts/tests/freeze-log.test.sh || exit 1
 scripts/hand-icons-one-path.sh || exit 1
 scripts/tests/hand-icons-one-path.test.sh || exit 1
+scripts/social-look.sh || exit 1
+scripts/tests/social-look.test.sh || exit 1
+scripts/tests/initial-letter.test.sh || exit 1
 touch .gate-passed || exit 1
