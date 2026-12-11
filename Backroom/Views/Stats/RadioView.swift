@@ -388,6 +388,11 @@ struct RadioView: View {
 
     /// The local album a history/cached track belongs to, if it is still in
     /// the library — drives the dots menu's Go to Album item.
+    private func libraryAlbum(of track: MediaItem) -> LocalAlbum? {
+        guard HistoryStore.isAvailable(track) else { return nil }
+        return localAlbum(titled: track.albumTitle, artist: track.libraryArtist)
+    }
+
     private func localAlbum(titled title: String?, artist: String) -> LocalAlbum? {
         guard let title, !title.isEmpty else { return nil }
         let named = library.albums.filter { $0.title.caseInsensitiveCompare(title) == .orderedSame }
@@ -400,12 +405,12 @@ struct RadioView: View {
     /// add to playlist), trailing every stats song row.
     private func trackDotsMenu(_ track: MediaItem) -> some View {
         NativeDotsMenu(
-            hasAlbum: localAlbum(titled: track.albumTitle, artist: track.libraryArtist) != nil,
+            hasAlbum: libraryAlbum(of: track) != nil,
             onPlay: {
                 StartPlayback.song(track)
             },
             onGoToAlbum: {
-                if let album = localAlbum(titled: track.albumTitle, artist: track.libraryArtist) {
+                if let album = libraryAlbum(of: track) {
                     goToAlbum = album
                     showGoToAlbum = true
                 }
