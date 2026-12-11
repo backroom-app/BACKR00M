@@ -55,6 +55,6 @@ if grep -nE 'Color\.black|\.background' Backroom/Views/Social/SocialChatPage.swi
   print -r -- "FAIL Messages has no background of its own: the pushed page's own background runs under the message bar and the keyboard"; fail=1
 fi
 need Backroom/Views/Social/SocialChatPage.swift 'contentShape\(\.contextMenuPreview' "holding a message lifts the bubble in its own shape"
-need Backroom/Views/Social/SocialChatPage.swift 'PictureCard\(side: Design\.Social\.repliedArt' "a replied song's art follows its card's curve"
-need Backroom/Views/Social/SongShareSheet.swift 'PictureCard\(side: Design\.Social\.sentSongArt' "a sent song's art follows its card's curve"
+need Backroom/Views/Social/SocialChatPage.swift 'PictureCard\(look: \.replied' "a replied song's art follows its card's curve"
+need Backroom/Views/Social/SongShareSheet.swift 'PictureCard\(look: \.sentSong' "a sent song's art follows its card's curve"
 exit $fail

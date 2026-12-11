@@ -16,12 +16,12 @@ enum BoxRowPlace: Sendable {
 }
 
 struct PictureBoxRow: ViewModifier {
-    let side: CGFloat
+    let look: PictureCardLook
     let place: BoxRowPlace
     let trailing: CGFloat
 
     func body(content: Content) -> some View {
-        let card = Picture.card(side)
+        let card = look.nest
         let top = place == .first || place == .only ? card.container : 0
         let bottom = place == .last || place == .only ? card.container : 0
         content
@@ -65,26 +65,26 @@ struct PictureCardBackground: ViewModifier {
 }
 
 struct PictureCard<Art: View, Content: View>: View {
-    let side: CGFloat
-    var spacing: CGFloat = Design.Space.ml
+    let look: PictureCardLook
     var trailing: CGFloat?
     var fill: PictureCardFill = .glass
     @ViewBuilder let art: () -> Art
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        let pad = Picture.card(side).padding
-        HStack(spacing: spacing) {
+        let pad = look.nest.padding
+        HStack(spacing: look.spacing) {
             art()
-                .frame(width: side, height: side)
+                .frame(width: look.side, height: look.side)
             content()
         }
         .padding(EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: trailing ?? pad))
-        .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape(side: side)))
+        .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape(side: look.side)))
     }
 }
 
 struct PictureColumnCard<Content: View>: View {
+    let look: PictureCardLook
     var fill: PictureCardFill = .material
     @ViewBuilder let content: () -> Content
 
@@ -111,8 +111,8 @@ struct PictureColumnInset: Layout {
 }
 
 extension View {
-    func pictureBoxRow(_ side: CGFloat, _ place: BoxRowPlace, trailing: CGFloat = Design.List.side) -> some View {
-        modifier(PictureBoxRow(side: side, place: place, trailing: trailing))
+    func pictureBoxRow(_ look: PictureCardLook, _ place: BoxRowPlace, trailing: CGFloat = Design.List.side) -> some View {
+        modifier(PictureBoxRow(look: look, place: place, trailing: trailing))
     }
 }
 
