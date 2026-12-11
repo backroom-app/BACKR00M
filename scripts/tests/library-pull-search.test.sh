@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-view=Backroom/Views/Library/LibraryView.swift
-home=Backroom/Views/Library/LibraryHome.swift
+app=Backroom
+view=$app/Views/Library/LibraryView.swift
+home=$app/Views/Library/LibraryHome.swift
 scroll=$(awk '/private var libraryScroll: some View/ { inside = 1 } inside { print } inside && /^    }$/ { exit }' $view)
 pull=$(print -r -- "$scroll" | grep -E '^ *\.pullDownToOpen\(' | head -1)
 [[ -n $pull ]] || { print "FAIL: $view: the Library page no longer pulls down to open Search (.pullDownToOpen in libraryScroll)"; exit 1 }

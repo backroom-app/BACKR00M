@@ -282,4 +282,23 @@ scripts/app-typecheck.sh || exit 1
 scripts/lnpopup-no-new-uses.sh || exit 1
 scripts/tests/home-page-by-name.test.sh || exit 1
 scripts/tests/tab-bar-follows-page.test.sh || exit 1
+scripts/tests/np-fits-screen.test.sh || exit 1
+scripts/tests/mini-bar-menu.test.sh || exit 1
+scripts/tests/np-glass-buttons.test.sh || exit 1
+scripts/tests/comment-row-top.test.sh || exit 1
+scripts/tests/dot-ring.test.sh || exit 1
+scripts/tests/real-playing-bars.test.sh || exit 1
+scripts/tests/one-scrubber.test.sh || exit 1
+scripts/tests/music-video-player.test.sh || exit 1
+python3 scripts/one-destructive-button.py || exit 1
+scripts/tests/one-destructive-button.test.sh || exit 1
+scripts/tests/sheet-button-glass.test.sh || exit 1
+python3 scripts/top-bar-icons.py || exit 1
+scripts/tests/top-bar-icons.test.sh || exit 1
+scripts/tests/sheet-fit.test.sh || exit 1
+scripts/tests/new-playlist-one-sheet.test.sh || exit 1
+python3 scripts/menu-icons.py || exit 1
+scripts/tests/menu-icons.test.sh || exit 1
+scripts/tests/legal-text.test.sh || exit 1
+scripts/tests/attach-lyrics-sheet.test.sh || exit 1
 touch .gate-passed || exit 1

@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-social=Backroom/Views/Social/SocialView.swift
-pager=Backroom/Views/Shared/SwipePager.swift
+app=Backroom
+social=$app/Views/Social/SocialView.swift
+pager=$app/Views/Shared/SwipePager.swift
 bad=0
 fail() { print -r -- "FAIL: $1"; bad=1 }
 grep -qE 'SwipePager\(count: 2, page: [^,]+, axis: \.vertical\)' $social ||
