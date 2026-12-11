@@ -130,7 +130,6 @@ final class KeyboardPeek {
     private init() {
         field.textColor = .clear
         field.tintColor = .clear
-        field.keyboardAppearance = .dark
         field.returnKeyType = .search
         field.autocapitalizationType = .none
         field.autocorrectionType = .no
