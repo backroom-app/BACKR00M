@@ -116,6 +116,7 @@ struct SwipePager<Page: View>: View {
                                            towardPage: swipe.neighbor != nil))
                 } else {
                     content(index)
+                        .scrollBounceBehavior(axis == .vertical ? .basedOnSize : .automatic, axes: .vertical)
                         .allowsHitTesting(index == shownPage)
                         .pageSwipeShift(swipe, side: CGFloat(index - shownPage), axis: axis)
                 }
