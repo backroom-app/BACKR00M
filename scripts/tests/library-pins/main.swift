@@ -47,5 +47,34 @@ expect(ids(LibraryPinList.earlier([album, playlist, artist], pins: [playlist])),
 expect([String(LibraryPinList.decodeHistory((1...80).map { "album:h\($0)" }).count)], [String(LibraryPinList.historyLimit)], "the history keeps its newest 50")
 expect(ids(LibraryPinList.decodeHistory(["album:a1", "junk", "album:a1"])), ["album:a1"], "history reads back without junk or repeats")
 
+typealias ShelfEntry = LibraryHomeShelves.Entry<String>
+func shelf(_ list: [(String, [String])]) -> [ShelfEntry] { list.map { ShelfEntry(key: $0.0, songs: $0.1, value: $0.0) } }
+func header(_ answer: (header: LibraryHomeShelves.PlaylistsHeader, ids: [String])) -> [String] { [answer.header.rawValue] + answer.ids }
+
+var owner = LibraryHomeShelves(pins: [LibraryPin(kind: .artist, key: "Ye")], pinnedSongs: [["s1"]])
+expect(owner.pick(shelf([("single", ["s1"])]), pinnedAs: .album, limit: 9), [], "a single whose pinned artist already shows it is not repeated under Recently Added")
+expect(owner.pick(shelf([("Ye", ["s1"])]), pinnedAs: .artist, limit: 9), [], "a pinned artist is not repeated under Artists")
+expect(owner.pick(shelf([("s1", ["s1"])]), pinnedAs: nil, limit: 12), [], "the single's song is not repeated under Songs")
+
+var fresh = LibraryHomeShelves(pins: [], pinnedSongs: [])
+expect(fresh.pick(shelf([("single", ["s1"])]), pinnedAs: .album, limit: 9), ["single"], "a new single shows once, under Recently Added")
+expect(fresh.pick(shelf([("Ye", ["s1"])]), pinnedAs: .artist, limit: 9), [], "an artist whose only song is that single doesn't show it again")
+expect(fresh.pick(shelf([("s1", ["s1"])]), pinnedAs: nil, limit: 12), [], "the single's song doesn't show again under Songs")
+
+var big = LibraryHomeShelves(pins: [LibraryPin(kind: .album, key: "a1")], pinnedSongs: [["a1-1", "a1-2"]])
+expect(big.pick(shelf([("a1", ["a1-1", "a1-2"]), ("a2", ["a2-1", "a2-2"]), ("a3", ["a3-1"])]), pinnedAs: .album, limit: 9), ["a2", "a3"], "a pinned album is not repeated under Recently Added")
+expect(big.pick(shelf([("Ye", ["a1-1", "a1-2", "a2-1", "a2-2"]), ("Lizzo", ["a3-1"]), ("SZA", ["x1", "x2"])]), pinnedAs: .artist, limit: 9), ["Ye", "SZA"], "artists stay unless they are only something already shown")
+expect(big.pick(shelf([("a2-1", ["a2-1"]), ("a2-2", ["a2-2"]), ("a3-1", ["a3-1"])]), pinnedAs: nil, limit: 12), ["a2-1", "a2-2"], "songs of a shown album stay, a shown single's song goes")
+
+var filling = LibraryHomeShelves(pins: [LibraryPin(kind: .album, key: "x1")], pinnedSongs: [["x1"]])
+expect(filling.pick(shelf((1...12).map { ("x\($0)", ["x\($0)"]) }), pinnedAs: .album, limit: 9), (2...10).map { "x\($0)" }, "a shelf fills its places with what isn't shown yet")
+
+let nothingPinned = LibraryHomeShelves(pins: [], pinnedSongs: [])
+expect(header(nothingPinned.playlists([], limit: 9)), ["add"], "no playlists: the header offers + and nothing to see")
+expect(header(nothingPinned.playlists(["p1", "p2"], limit: 9)), ["seeAll", "p1", "p2"], "playlists show with the arrow to see them all")
+let playlistPinned = LibraryHomeShelves(pins: [LibraryPin(kind: .playlist, key: "p1")], pinnedSongs: [])
+expect(header(playlistPinned.playlists(["p1", "p2"], limit: 9)), ["seeAll", "p2"], "a pinned playlist is not repeated under Playlists")
+expect(header(playlistPinned.playlists(["p1"], limit: 9)), ["hidden"], "Playlists hides when its only playlists are pinned")
+
 if failures > 0 { exit(1) }
 print("library pins: ok")

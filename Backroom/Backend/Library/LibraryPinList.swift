@@ -96,3 +96,42 @@ enum LibraryPinList {
         pins.filter(exists)
     }
 }
+
+struct LibraryHomeShelves {
+    enum PlaylistsHeader: String {
+        case seeAll, add, hidden
+    }
+
+    struct Entry<Value> {
+        let key: String
+        let songs: [String]
+        let value: Value
+    }
+
+    private let pinned: Set<LibraryPin>
+    private var shown: Set<Set<String>> = []
+
+    init(pins: [LibraryPin], pinnedSongs: [[String]]) {
+        pinned = Set(pins)
+        for songs in pinnedSongs where !songs.isEmpty { shown.insert(Set(songs)) }
+    }
+
+    func playlists(_ ids: [String], limit: Int) -> (header: PlaylistsHeader, ids: [String]) {
+        guard !ids.isEmpty else { return (.add, []) }
+        let rest = ids.filter { !pinned.contains(LibraryPin(kind: .playlist, key: $0)) }
+        return rest.isEmpty ? (.hidden, []) : (.seeAll, Array(rest.prefix(limit)))
+    }
+
+    mutating func pick<Value>(_ entries: some Sequence<Entry<Value>>, pinnedAs kind: LibraryPinKind?, limit: Int) -> [Value] {
+        var picked: [Value] = []
+        guard limit > 0 else { return picked }
+        for entry in entries {
+            if let kind, pinned.contains(LibraryPin(kind: kind, key: entry.key)) { continue }
+            let songs = Set(entry.songs)
+            guard songs.isEmpty || shown.insert(songs).inserted else { continue }
+            picked.append(entry.value)
+            if picked.count == limit { break }
+        }
+        return picked
+    }
+}
