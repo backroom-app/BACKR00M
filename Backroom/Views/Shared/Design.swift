@@ -194,6 +194,7 @@ enum Design {
     }
 
     enum Library {
+        static let addPlaylistArt: CGFloat = 48
         static let addPlaylistArtCorner: CGFloat = 5
         static let addPlaylistRowGap: CGFloat = 13
         static let albumCellLabelTop: CGFloat = 7

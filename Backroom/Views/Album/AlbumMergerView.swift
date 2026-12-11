@@ -8,6 +8,7 @@ struct AlbumMergerView: View {
     var sourceAlbum: LocalAlbum? = nil
     var showsCancelButton = false
     var dismissAfterMerge = false
+    var fitsSheet = false
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var library = MediaLibrary.shared
 
@@ -104,6 +105,7 @@ struct AlbumMergerView: View {
                 albumsSection
             }
         .listBoxGap()
+        .fittedSheetHeights(fitsSheet)
             .listStyle(.insetGrouped)
             .tint(ModSettings.accent)
             .environment(\.editMode, .constant(.active))
@@ -250,7 +252,8 @@ struct AlbumMergerSheet: View {
         NavigationStack {
             AlbumMergerView(sourceAlbum: sourceAlbum,
                              showsCancelButton: true,
-                             dismissAfterMerge: true)
+                             dismissAfterMerge: true,
+                             fitsSheet: true)
         }
         .tint(nil)
         .preferredColorScheme(.dark)

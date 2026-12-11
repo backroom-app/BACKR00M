@@ -38,28 +38,24 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
-struct GlassPillButtonStyle: ButtonStyle {
+struct GlassPillButtonStyle: PrimitiveButtonStyle {
     var useFullWidth = true
-    var padding: CGFloat = 14
-    var horizontalPadding: CGFloat?
-    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.medium))
-            .foregroundStyle(configuration.role == .destructive ? Color.red : Color.white)
-            .opacity(isEnabled ? 1 : 0.4)
-            .frame(maxWidth: useFullWidth ? .infinity : nil)
-            .padding(.vertical, padding)
-            .padding(.horizontal, horizontalPadding ?? padding)
-            .contentShape(Capsule())
-            .actionGlass(in: Capsule())
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .foregroundStyle(configuration.role == .destructive ? Color.red : Color.white)
+                .frame(maxWidth: useFullWidth ? .infinity : nil)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .controlSize(useFullWidth ? .large : .regular)
     }
 }
 
-extension ButtonStyle where Self == GlassPillButtonStyle {
+extension PrimitiveButtonStyle where Self == GlassPillButtonStyle {
     static var glassPill: Self { GlassPillButtonStyle() }
-    static var glassPillCompact: Self { GlassPillButtonStyle(useFullWidth: false, padding: 6, horizontalPadding: 14) }
+    static var glassPillCompact: Self { GlassPillButtonStyle(useFullWidth: false) }
 }
 
 struct DestructiveButton: View {
@@ -73,12 +69,9 @@ struct DestructiveButton: View {
 
     var body: some View {
         Button(role: .destructive, action: action) {
-            Text(title).frame(maxWidth: .infinity)
+            Label(title, icon: "exclamationmark.triangle")
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(.large)
-        .tint(.red)
+        .buttonStyle(.glassPill)
     }
 }
 

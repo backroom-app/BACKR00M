@@ -1,0 +1,21 @@
+test: scripts/tests/top-bar-icons.test.sh
+time: 2026-12-11T01:41:38Z
+head: 9af0706740e27b0d12000526977ac61e68f916d7
+exit: 1
+failure:
+TopBarCheckmark (ToolbarChrome.swift) is the system confirm checkmark, the glass one Settings' Edit button shows
+Top-bar buttons always show an icon: TopBarButton / TopBarMenu draw it (hand-drawn, else Apple's symbol), there is no close X (swipe down closes a sheet), and a confirm checkmark is the shared TopBarCheckmark:
+Views/Album/AlbumEditPanel.swift:253: Image(icon: "arrow.uturn.backward")  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Album/AlbumEditPanel.swift:257: Image(icon: "arrow.uturn.forward")  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Settings/BackendSettingsView.swift:71: Image(icon: "xmark")  (no close X in a top bar: sheets close by swiping down)
+Views/Settings/ModulesView.swift:101: Image(icon: "questionmark.circle")  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Library/LibraryAlbumOrdering.swift:53: TopBarButton(systemName: editing ? "checkmark" : "pencil", label: editing ? "Finish Editing" : "Edit") {  (a confirm checkmark in a top bar is the shared TopBarCheckmark)
+Views/Library/LibraryView.swift:128: TopBarButton(systemName: "checkmark", label: "Finish Editing") {  (a confirm checkmark in a top bar is the shared TopBarCheckmark)
+Views/Library/PlaylistsView.swift:341: Button(role: .close) { dismiss() }  (no close X in a top bar: sheets close by swiping down)
+Views/Library/PlaylistsView.swift:345: Button("New Playlist", icon: "text.badge.plus") { creating = true }  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Library/PlaylistsView.swift:347: Label("New", icon: "plus")  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Create/CreateView.swift:439: Menu("Account", icon: "person.crop.circle") {  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Create/CreateView.swift:442: Button("Choose Photo", icon: "photo") { pickingPhoto = true }  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Create/CreateView.swift:444: Button("Remove Photo", icon: "person.crop.circle.badge.minus") { removePhoto() }  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Create/CreateView.swift:447: Button("Sign Out", icon: "rectangle.portrait.and.arrow.right") { service.signOut() }  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)
+Views/Create/CreateView.swift:448: Button("Delete Account…", icon: "trash", role: .destructive) { confirmDelete = true }  (a hand-drawn image put straight into a top bar draws blank: use TopBarButton / TopBarMenu)

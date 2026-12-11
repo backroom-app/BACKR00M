@@ -617,7 +617,7 @@ struct AlbumDetailView: View {
                 Button {
                     beginAlbumDownload()
                 } label: {
-                    Label("Download", icon: DownloadMenuSymbol.name)
+                    Label("Download", menuIcon: DownloadMenuSymbol.name)
                 }
             }
             let favoriteItems = songs.compactMap(\.sourceID).compactMap { favorites.item(forSourceID: $0) }
@@ -631,14 +631,14 @@ struct AlbumDetailView: View {
                         favorites.toggle(item)
                     }
                 } label: {
-                    Label(FavoriteSymbol.actionTitle(allFavorite), icon: FavoriteSymbol.action(allFavorite))
+                    Label(FavoriteSymbol.actionTitle(allFavorite), menuIcon: FavoriteSymbol.action(allFavorite))
                 }
             }
             if let share = onShareAlbum {
                 Button {
                     share()
                 } label: {
-                    Label("Share", icon: "square.and.arrow.up")
+                    Label("Share", menuIcon: "square.and.arrow.up")
                 }
             }
         }
@@ -660,7 +660,7 @@ struct AlbumDetailView: View {
                 action.action()
             } label: {
                 Label(action.title.replacingOccurrences(of: "…", with: ""),
-                      icon: action.systemImage)
+                      menuIcon: action.systemImage)
             }
         }
 
@@ -670,14 +670,14 @@ struct AlbumDetailView: View {
             Button {
                 next.action()
             } label: {
-                Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")
+                Label("Play Next", menuIcon: "text.line.first.and.arrowtriangle.forward")
             }
         }
         if let playAfter = onPlayAfter {
             Button {
                 playAfter()
             } label: {
-                Label("Play After", icon: "text.line.last.and.arrowtriangle.forward")
+                Label("Play After", menuIcon: "text.line.last.and.arrowtriangle.forward")
             }
         }
 
@@ -686,7 +686,7 @@ struct AlbumDetailView: View {
         // The reference app's feedback entry: there is no recommendation backend to feed,
         // so it only closes the menu.
         Button {} label: {
-            Label("Suggest Less", icon: "hand.thumbsdown")
+            Label("Suggest Less", menuIcon: "hand.thumbsdown")
         }
 
         if let del = deleteAlbumAction {
@@ -1498,7 +1498,7 @@ struct AlbumDetailView: View {
             if let editCart, editCart.reordering, !editCart.moveTargets.isEmpty {
                 Menu {
                     ForEach(editCart.moveTargets) { target in
-                        Button(target.title) { editCart.onMoveSong(song, target.id) }
+                        Button(target.title, icon: "square.stack") { editCart.onMoveSong(song, target.id) }
                     }
                 } label: {
                     Label("Move to Album", icon: "arrow.right.circle")
@@ -1513,7 +1513,7 @@ struct AlbumDetailView: View {
                     .joined(separator: ", ")
                 Section {
                     // Disabled info line: where else this song lives.
-                    Button("Also in: \(alsoIn)") {}
+                    Button("Also in: \(alsoIn)", icon: "square.on.square") {}
                         .disabled(true)
                     // This row's own copy — same path the swipe confirm uses.
                     Button(role: .destructive) {

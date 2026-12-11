@@ -249,14 +249,10 @@ struct AlbumEditPanel: View {
             .hidesToolbarBackground()
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    Button { draft.undo() } label: {
-                        Image(icon: "arrow.uturn.backward")
-                    }
-                    .disabled(!draft.canUndo)
-                    Button { draft.redo() } label: {
-                        Image(icon: "arrow.uturn.forward")
-                    }
-                    .disabled(!draft.canRedo)
+                    TopBarButton(systemName: "arrow.uturn.backward", label: "Undo") { draft.undo() }
+                        .disabled(!draft.canUndo)
+                    TopBarButton(systemName: "arrow.uturn.forward", label: "Redo") { draft.redo() }
+                        .disabled(!draft.canRedo)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { draft.save() }
@@ -294,10 +290,7 @@ private struct AlbumInfoEditor: View {
             }
 
             ListActionSection {
-                Button(role: .destructive) { confirmReset = true } label: {
-                    Label("Reset to File Tags", icon: "arrow.counterclockwise")
-                }
-                .buttonStyle(.glassPill)
+                DestructiveButton("Reset to File Tags") { confirmReset = true }
             }
         }
         .listBoxGap()

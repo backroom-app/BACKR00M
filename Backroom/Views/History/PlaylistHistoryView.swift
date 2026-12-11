@@ -77,12 +77,12 @@ struct PlaylistHistoryView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
                     if !isDeleted {
-                        Button("Name This Version…", icon: "tag") {
+                        Button("Name This Version…", menuIcon: "tag") {
                             draftName = ""
                             naming = true
                         }
                     }
-                    Button("Erase This Playlist's History…", icon: "trash", role: .destructive) { confirmErase = true }
+                    Button("Erase This Playlist's History…", menuIcon: "trash", role: .destructive) { confirmErase = true }
                 }
             }
         }
@@ -247,10 +247,10 @@ struct RevisionDetailView: View {
             if let state {
                 ToolbarItem(placement: .topBarTrailing) {
                     TopBarMenu(systemName: "ellipsis", label: "More") {
-                        Button("Play This Version", icon: "play.fill") { play(state) }
+                        Button("Play This Version", menuIcon: "play.fill") { play(state) }
                             .disabled(available.isEmpty)
                         if label == nil {
-                            Button("Name This Version…", icon: "tag") {
+                            Button("Name This Version…", menuIcon: "tag") {
                                 draftName = ""
                                 naming = true
                             }

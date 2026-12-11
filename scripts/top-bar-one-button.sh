@@ -36,5 +36,5 @@ if [[ -n "$sized" ]]; then
   print -r -- "$sized"; exit 1
 fi
 for f in Views/Stats/RadioView.swift Views/Library/LibraryView.swift Views/Library/LibraryAlbumOrdering.swift; do
-  grep -q 'TopBarButton(' "$root/$f" || { print -r -- "$f: its top-bar buttons must use TopBarButton, like Stats."; exit 1 }
+  grep -qE 'TopBar(Button|Menu|Checkmark)\(' "$root/$f" || { print -r -- "$f: its top-bar buttons must use TopBarButton, TopBarMenu or TopBarCheckmark, like Stats."; exit 1 }
 done
