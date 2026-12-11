@@ -10,7 +10,8 @@ struct ScreenPictureSections: View {
         Section {
             SettingRow {
                 Toggle("Keep Screen Pictures", isOn: $keep)
-                Text("Saves a picture of the screen after each touch and each new page, with what was shown, so the screens can be looked at later. Keeps the newest \(ScreenPictureBook.limits.pictures).")
+                    .onChange(of: keep) { _, on in ScreenPictures.isOn = on }
+                Text("Saves a picture of the screen after each touch and each new page, with what was shown, so the screens can be looked at later. Keeps the newest \(ScreenPictureBook.limits.pictures), up to \(Int64(ScreenPictureBook.limits.bytes).formatted(.byteCount(style: .memory))).")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -27,7 +28,6 @@ struct ScreenPictureSections: View {
                 .buttonStyle(.universal)
                 .disabled(count == 0 || zipping)
         }
-        .onChange(of: keep) { _, on in ScreenPictures.isOn = on }
     }
 
     private func share() {
