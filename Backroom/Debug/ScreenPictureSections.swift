@@ -10,7 +10,7 @@ struct ScreenPictureSections: View {
         Section {
             SettingRow {
                 Toggle("Keep Screen Pictures", isOn: $keep)
-                Text("Saves a picture of the screen after each touch and each new page, with what was shown, so the screens can be looked at later. Keeps the newest \(ScreenPictureBook.kept).")
+                Text("Saves a picture of the screen after each touch and each new page, with what was shown, so the screens can be looked at later. Keeps the newest \(ScreenPictureBook.limits.pictures).")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
