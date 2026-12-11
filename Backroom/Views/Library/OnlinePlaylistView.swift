@@ -51,11 +51,11 @@ struct OnlinePlaylistView: View {
                         onSelectSong: { index in play(at: index) },
                         menuActions: [
                             AlbumMenuAction(title: "Add to Library",
-                                            systemImage: "plus.square") {
+                                            icon: "plus.square") {
                                 DatabaseStore.addToLibrary(tracks)
                             },
                             AlbumMenuAction(title: "Download Offline",
-                                            systemImage: DownloadMenuSymbol.name) {
+                                            icon: DownloadMenuSymbol.name) {
                                 let items = tracks
                                 let title = page?.title ?? playlist.title
                                 Task {
@@ -63,11 +63,11 @@ struct OnlinePlaylistView: View {
                                 }
                             },
                             AlbumMenuAction(title: "Share",
-                                            systemImage: "square.and.arrow.up") {
+                                            icon: "square.and.arrow.up") {
                                 ShareKit.present([sharePayload])
                             },
                             AlbumMenuAction(title: "Add to Playlist…",
-                                            systemImage: "text.badge.plus") {
+                                            icon: "text.badge.plus") {
                                 AddToPlaylist.present(tracks)
                             }
                         ],

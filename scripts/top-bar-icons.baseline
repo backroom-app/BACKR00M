@@ -1,2 +1,2 @@
-Views/Album/AlbumDetailView.swift: TopBarButton(systemName: "checkmark", label: "Added to Library") {}
+Views/Album/AlbumDetailView.swift: docked(2, TopBarButton(systemName: "checkmark", label: "Added to Library") {})
 Views/Social/SocialInbox.swift: Button(role: .close) { dismiss() }

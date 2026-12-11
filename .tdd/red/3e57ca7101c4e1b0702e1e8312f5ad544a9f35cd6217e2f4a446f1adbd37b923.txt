@@ -1,0 +1,19 @@
+test: scripts/tests/artist-section-order.test.sh
+time: 2026-12-11T01:26:18Z
+head: 77e0a4ecd1a593922f1ca2eef4b99c46613f901b
+exit: 1
+failure:
+artist section order ok
+190:        NavigationLink { LocalArtistCatalogView(artistName: name) } label: {
+349:        case .artist(let name): LocalArtistCatalogView(artistName: name)
+Backroom/Views/Library/LibraryHome.swift opens the library artist view instead of the artist page (owner, Dec 11: one artist page)
+236:                            LocalArtistCatalogView(artistName: row.name)
+Backroom/Views/Library/LibraryListsView.swift opens the library artist view instead of the artist page (owner, Dec 11: one artist page)
+255:                LocalArtistCatalogView(artistName: artistName)
+Backroom/Views/Stats/RadioView.swift opens the library artist view instead of the artist page (owner, Dec 11: one artist page)
+933:                        LocalArtistCatalogView(artistName: name)
+Backroom/Views/Album/AlbumDetailView.swift opens the library artist view instead of the artist page (owner, Dec 11: one artist page)
+27:        case .localArtist(let n): LocalArtistCatalogView(artistName: n)
+Backroom/Views/NowPlaying/TrackDestination.swift opens the library artist view instead of the artist page (owner, Dec 11: one artist page)
+the artist page doesn't follow the saved section order
+the artist page's ••• menu has no Edit Sections

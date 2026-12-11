@@ -250,7 +250,7 @@ pieces=$(perl -ne '
     $line =~ s/\b(?:PurchaseIntent|purchaseDate|originalPurchaseDate)\b//g;
     $line =~ s/\b(?:Subscription(?:Info|Period|Offer)|subscription(?:GroupID|Period|Status)|manageSubscriptionsSheet|showManageSubscriptions)\b//g;
   }
-  $line =~ s/\bAirPods Pro\b|\bProRes\b|\bProMotion\b//g;
+  $line =~ s/\bAirPods Pro\b|\bProRes\b|\bProMotion\b|\bMXMetricManagerSubscriber\b//g;
   $line =~ s{(?<!:)//.*}{};
   my $hit = 0;
   for my $word ($line =~ /[A-Za-z0-9_]+/g) {

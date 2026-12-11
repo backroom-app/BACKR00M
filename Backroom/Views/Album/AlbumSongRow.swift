@@ -144,7 +144,7 @@ struct SongRow: View {
                                         .fixedSize()
                                         .opacity(0)
                                         .allowsHitTesting(false)
-                                        .popoverTip(TrackSwipeTip(), arrowEdge: .top)
+                                        .anchoredTip(TrackSwipeTip())
                                 }
                             }
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {

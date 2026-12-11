@@ -169,27 +169,38 @@ struct ArtistTabBar: View {
     let titles: [String]
     let index: Int
     let onSelect: (Int) -> Void
+    @Namespace private var chips
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Design.Space.m) {
-                    ForEach(titles.indices, id: \.self) { i in
-                        Text(titles[i])
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(i == index ? Color.black : Color.white)
-                            .padding(.horizontal, Design.Library.artistTabHPad)
-                            .padding(.vertical, Design.Library.artistTabVPad)
-                            .background(i == index ? Color.white : Palette.controlBackground, in: Capsule())
-                            .contentShape(Capsule())
-                            .onTapGesture { onSelect(i) }
-                            .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
-                            .id(i)
+                GlassEffectContainer(spacing: Design.Space.m) {
+                    HStack(spacing: Design.Space.m) {
+                        ForEach(titles.indices, id: \.self) { i in
+                            Text(titles[i])
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(i == index ? Color.black : Color.white)
+                                .padding(.horizontal, Design.Library.artistTabHPad)
+                                .padding(.vertical, Design.Library.artistTabVPad)
+                                .background {
+                                    if i == index {
+                                        Capsule()
+                                            .fill(Color.white)
+                                            .matchedGeometryEffect(id: "selected", in: chips)
+                                    }
+                                }
+                                .glassEffect(.regular.interactive(), in: .capsule)
+                                .contentShape(Capsule())
+                                .onTapGesture { onSelect(i) }
+                                .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
+                                .id(i)
+                        }
                     }
                 }
                 .padding(.horizontal, Design.Space.xl)
                 .padding(.vertical, Design.Space.s)
             }
+            .animation(.snappy, value: index)
             .onChange(of: index) { _, new in
                 withAnimation(.snappy) { proxy.scrollTo(new, anchor: .center) }
             }
@@ -240,16 +251,21 @@ struct LocalArtistCatalogView: View {
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
     @ObservedObject private var favorites = FavoritesStore.shared
     @ObservedObject private var customStore = ArtistCustomGroups.shared
+    @ObservedObject private var shelves = ArtistSectionStore.shared
     @State private var filter = ""
-    @State private var selected: ArtistPage = .all
-    @State private var linkedArtist: OnlineArtist?
-    @State private var openArtistPage: OnlineArtist?
+    @State private var selected: ArtistPage
     @State private var showNewGroup = false
+    @State private var editingSections = false
     @State private var swipe = PageSwipeState()
 
     @State private var model: (artist: String, sections: LocalArtistSections)?
 
     private typealias EraSection = LocalArtistSection
+
+    init(artistName: String, start: ArtistPage = .all) {
+        self.artistName = artistName
+        _selected = State(initialValue: start)
+    }
 
     private var all: LocalArtistSections {
         guard let model, model.artist == artistName, model.sections.version == state.contentVersion else {
@@ -260,10 +276,16 @@ struct LocalArtistCatalogView: View {
 
     private var pages: [ArtistPage] {
         let present = Set(all.sections.map(\.group))
-        return [ArtistPage.all]
-            + ArtistAlbumGroup.allCases.filter(present.contains).map(ArtistPage.group)
-            + customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
-            + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
+        let ordered = ArtistSectionOrder.libraryPages(shelves.order).flatMap { page -> [ArtistPage] in
+            switch page {
+            case .albums: present.contains(.albums) ? [.group(.albums)] : []
+            case .singles: present.contains(.singles) ? [.group(.singles)] : []
+            case .compilations: present.contains(.compilations) ? [.group(.compilations)] : []
+            case .featured: present.contains(.featured) ? [.group(.featured)] : []
+            case .groups: customStore.groups(for: artistName).map { ArtistPage.custom($0.id) }
+            }
+        }
+        return [ArtistPage.all] + ordered + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
     }
 
     private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
@@ -405,12 +427,7 @@ struct LocalArtistCatalogView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
-                    Button {
-                        openArtistPage = linkedArtist
-                    } label: {
-                        Label("Open Artist Page", menuIcon: "music.mic")
-                    }
-                    .disabled(linkedArtist == nil)
+                    Button { editingSections = true } label: { Label("Edit Sections", menuIcon: "arrow.up.arrow.down") }
                     if let customID = shown?.customID {
                         Button(role: .destructive) {
                             customStore.remove(id: customID, for: artistName)
@@ -423,13 +440,7 @@ struct LocalArtistCatalogView: View {
                 .plainMenuTint()
             }
         }
-        .navigationDestination(item: $openArtistPage) { OnlineArtistView(artist: $0) }
-        .task(id: artistName) {
-            linkedArtist = ArtistPageLink.cached(artistName)
-            let name = artistName
-            linkedArtist = await ArtistPageLink.find(name) ?? linkedArtist
-            await ArtistPageLink.warm(name)
-        }
+        .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
         .searchable(text: $filter,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(artistName)")
