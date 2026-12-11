@@ -102,6 +102,19 @@ struct LibraryHomeShelves {
         case seeAll, add, hidden
     }
 
+    enum Shelf: String {
+        case pinned, playlists, recentlyAdded, artists, songs
+    }
+
+    static let fullHome = 10
+    static let artistColumns = 6
+    static let artistItems = 36
+
+    static func home(recentlyAdded: Int) -> [Shelf] {
+        let always: [Shelf] = [.pinned, .playlists, .recentlyAdded]
+        return recentlyAdded < fullHome ? always : always + [.artists, .songs]
+    }
+
     struct Entry<Value> {
         let key: String
         let songs: [String]
