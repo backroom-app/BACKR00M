@@ -201,7 +201,7 @@ struct StatsGraphView: View {
         let name: String
         let note: String
         let artworkURL: URL?
-        let round: Bool
+        let isArtist: Bool
     }
 
     private func rows(for day: StatsDay) -> [CardRow] {
@@ -211,7 +211,7 @@ struct StatsGraphView: View {
             let picks = [(day.artists, "artist"), (day.albums, "album"), (day.songs, "song")]
             return picks.enumerated().compactMap { index, pick in
                 pick.0.first.map {
-                    CardRow(id: index, name: $0.name, note: pick.1, artworkURL: $0.artworkURL, round: index == 0)
+                    CardRow(id: index, name: $0.name, note: pick.1, artworkURL: $0.artworkURL, isArtist: index == 0)
                 }
             }
         case .artists: lists = [(day.artists, "")]
@@ -220,7 +220,7 @@ struct StatsGraphView: View {
         }
         return (lists.first?.list ?? []).enumerated().map { index, item in
             CardRow(id: index, name: item.name, note: item.plays == 1 ? "1 play" : "\(item.plays) plays",
-                    artworkURL: item.artworkURL, round: kind == .artists)
+                    artworkURL: item.artworkURL, isArtist: kind == .artists)
         }
     }
 
@@ -282,7 +282,7 @@ struct StatsGraphView: View {
 
     @ViewBuilder
     private func cover(_ row: CardRow) -> some View {
-        if row.round {
+        if row.isArtist {
             ArtistPhotoView(name: row.name, size: Self.cardCoverSize, fallback: row.artworkURL)
         } else {
             ArtworkView(url: row.artworkURL, size: Self.cardCoverSize)

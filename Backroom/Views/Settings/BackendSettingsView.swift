@@ -435,23 +435,8 @@ private struct SettingsAccountCard: View {
     }
 
     private var avatar: some View {
-        AvatarImage(path: service.isSignedIn ? photo.path : nil, side: 60) { initialCircle }
-    }
-
-    @ViewBuilder private var initialCircle: some View {
-        if let initialName {
-            InitialCircle(name: initialName, fill: .quaternary, side: Design.Settings.accountAvatarSize)
-                .circleArtworkOutline()
-        } else {
-            Circle()
-                .fill(.quaternary)
-                .frame(width: Design.Settings.accountAvatarSize, height: Design.Settings.accountAvatarSize)
-                .overlay {
-                    Image(icon: "person.fill")
-                        .font(.system(size: Design.Settings.accountPersonIcon))
-                        .foregroundStyle(.secondary)
-                }
-                .circleArtworkOutline()
+        AvatarImage(path: service.isSignedIn ? photo.path : nil, side: Design.Settings.accountAvatarSize) {
+            InitialPicture(name: initialName, fill: .quaternary, side: Design.Settings.accountAvatarSize)
         }
     }
 
