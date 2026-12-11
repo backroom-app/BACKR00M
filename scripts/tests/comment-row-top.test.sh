@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-f=Backroom/Views/NowPlaying/SongCommentsViews.swift
+app=Backroom
+f=$app/Views/NowPlaying/SongCommentsViews.swift
 row=$(awk '/^struct SongCommentRow/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $f)
 fail=0
 check() {
