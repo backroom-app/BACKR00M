@@ -73,7 +73,7 @@ struct SongRow: View {
                             .overlay {
                                 if isActive {
                                     ZStack {
-                                        RoundedRectangle(cornerRadius: Design.Album.dividerPlayingCorner)
+                                        RoundedRectangle(cornerRadius: Picture.corner(40))
                                             .fill(.black.opacity(0.45))
                                         EqualizerBars(playing: isPlaying)
                                     }

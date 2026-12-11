@@ -185,7 +185,7 @@ struct LibraryHome: View {
     }
 
     private var pinDropBox: some View {
-        let shape = RoundedRectangle(cornerRadius: TileGrid.corner(TileGrid.side()) * 2)
+        let shape = RoundedRectangle(cornerRadius: Picture.corner(TileGrid.side()) * 2)
         return Text(pins.pins.isEmpty ? "Drag albums, playlists or artists here to pin them" : "Drag here to pin. Up to \(LibraryPinList.limit).")
             .font(.footnote)
             .foregroundStyle(dropTargeted ? Color.white : Palette.secondaryText)
@@ -413,10 +413,9 @@ struct LibraryAlbumTile: View {
     var opensOnTap = true
 
     var body: some View {
-        let corner = TileGrid.corner(side)
         GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side, nowPlaying: nowPlaying) {
-            ArtworkView(url: album.artworkURL, size: side, cornerRadius: corner)
-                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
+            ArtworkView(url: album.artworkURL, size: side)
+                .animatedCover(album: album.title, artist: album.artistName, side: side)
                 .albumZoomSource(album, in: zoom, side: side)
         } badge: {
             AlbumDownloadIcon(tracks: album.tracks, label: album.title)
@@ -450,7 +449,7 @@ struct LibraryArtistTile: View {
     var nowPlaying: Bool?
 
     var body: some View {
-        ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, round: true, nowPlaying: nowPlaying)
+        ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, artist: true, nowPlaying: nowPlaying)
             .frame(width: side)
     }
 }

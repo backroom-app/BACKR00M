@@ -52,24 +52,4 @@ extension View {
     func seeThrough(_ color: Color) -> some View {
         foregroundStyle(color).blendMode(.plusLighter)
     }
-
-    /// 1 px hairline drawn entirely INSIDE the art edge, matching the genre
-    /// grid tiles on the Search landing (white 10%, 1/3 pt, inset so no ink
-    /// lands outside the image). Same treatment for every search result row.
-    func artworkOutline(size: CGFloat, cornerRadius: CGFloat) -> some View {
-        overlay(
-            RoundedRectangle(cornerRadius: max(0, cornerRadius - 1.0 / 6.0))
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / Design.Shared.viewPadding)
-        )
-    }
-
-    /// Circular version of the same inside hairline, for artist rows.
-    func circleArtworkOutline() -> some View {
-        overlay(
-            Circle()
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / Design.Shared.viewPadding)
-        )
-    }
 }
