@@ -15,7 +15,7 @@ grep -q 'MusicVideoScreen.open(videoPlayer)' $np || { print -r -- "FAIL: tapping
 grep -q 'MusicVideoScreen.follow(videoPlayer)' $np || { print -r -- "FAIL: the full-screen player follows the next video, or closes when a song comes next"; fail=1 }
 grep -q 'onLiveScrub?(seconds)' $bars || { print -r -- "FAIL: dragging Now Playing's bar on a music video moves the video under the finger (onLiveScrub)"; fail=1 }
 grep -q 'let landing = onLiveScrub == nil ? seconds.rounded() : seconds' $bars || { print -r -- "FAIL: letting go plays from the frame that was shown, not the nearest whole second"; fail=1 }
-grep -q 'onLiveScrub: player.videoPlayer == nil ? nil : { player.scrubLive(to: $0) }' $native || { print -r -- "FAIL: Now Playing seeks live only for music videos"; fail=1 }
+grep -qF 'onLiveScrub: { player.scrubLive(to: $0) }' $native || { print -r -- "FAIL: Now Playing does not play at the finger while scrubbing songs and music videos"; fail=1 }
 live=$(awk '/func scrubLive\(to time: TimeInterval\)/ { inside = 1 } inside { print } inside && /^    }$/ { exit }' $pc)
 [[ -n $live ]] || { print -r -- "FAIL: PlaybackCoordinator.scrubLive(to:) seeks the video while the finger moves"; fail=1 }
 grep -q 'toleranceBefore: .zero, toleranceAfter: .zero' $pc || { print -r -- "FAIL: live scrubbing lands on the exact frame"; fail=1 }
