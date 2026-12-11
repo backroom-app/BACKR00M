@@ -71,7 +71,20 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | No Done buttons: name the action (Save) or let the sheet close by swiping down | `scripts/no-done-button.sh` + test (gate) |
 | Swipe actions show the icon only and go through `deleteSwipeAction` / `iconSwipeAction` (ToolbarChrome.swift): no direct `swipeActions`, `onDelete` or `swipeToDelete` | `scripts/delete-swipe-one-way.sh` + `scripts/tests/delete-swipe.test.sh` (gate) |
 | Glass buttons keep the system liquid glass press (swell); never shrink a button on press (Now Playing transport glyphs exempt) | `scripts/no-press-shrink.sh` + `scripts/tests/no-press-shrink.test.sh` (gate) |
-| Sheet heights only through `.sheetHeights(...)`: the drag bar shows only when the sheet can go from half to full screen | `scripts/sheet-heights.sh` + test (gate) |
+| Sheet heights only through `.sheetHeights(...)` or `.fittedSheetHeights()` (half, growing to full with the drag bar only when the content doesn't fit); every `.sheet`, `HostedSheet.present` and arrowless `.popover` says how tall it opens; UIKit sheets go through FittedSheet / HostedSheet; no new `.fullScreenCover` and no black sheet backgrounds (existing cases in `scripts/sheet-heights.baseline`) | `scripts/sheet-heights.sh` + `scripts/tests/sheet-heights.test.sh`, `scripts/tests/sheet-fit.test.sh` (gate) |
+| Red (dangerous) buttons are `DestructiveButton`: liquid glass, red text, warning triangle; no other styled red button | `scripts/one-destructive-button.py` + test (gate) |
+| `.glassPill` / `.glassPillCompact` are the system glass of the top-bar buttons | `scripts/tests/sheet-button-glass.test.sh` (gate) |
+| Top bars: no close X (sheets close by swiping down), no hand-drawn image placed straight in a top bar (it draws blank), every top-bar symbol has a hand-drawn copy, confirm checkmarks are `TopBarCheckmark` (existing cases in `scripts/top-bar-icons.baseline`) | `scripts/top-bar-icons.py` + test (gate) |
+| A new playlist is made only through the Add to Playlist sheet (`AddToPlaylist.presentNew()`): + in its top bar, name typed in the same sheet, no alert | `scripts/tests/new-playlist-one-sheet.test.sh` (gate) |
+| Every menu item has an icon; top-bar menus use `menuIcon:` | `scripts/menu-icons.py` + test (gate) |
+| Legal documents set their own white text; only the Effective date is gray | `scripts/tests/legal-text.test.sh` (gate) |
+| Attach Lyrics: From File, Paste (just Paste / Save), Manual Online Search last | `scripts/tests/attach-lyrics-sheet.test.sh` (gate) |
+| Now Playing's star, •••, queue buttons, comment button and comment bar use `playerGlass(in:on:)`; comment picture, name and heart share one top edge; Now Playing keeps the screen's height | `scripts/tests/np-glass-buttons.test.sh`, `scripts/tests/comment-row-top.test.sh`, `scripts/tests/np-fits-screen.test.sh` (gate) |
+| Holding the music bar opens `MiniBarMenu` | `scripts/tests/mini-bar-menu.test.sh` (gate) |
+| The music bar's loading look is the shared `DotRingLoader`, shown from `PlaybackCoordinator.loadingTrackID`; no other spinner | `scripts/tests/dot-ring.test.sh` (gate) |
+| Playing bars and the Now Playing waveform read real loudness only from `SongLoudness`, no made-up motion | `scripts/tests/real-playing-bars.test.sh` (gate) |
+| One scrubber, `ProgressBarView`; the waveform is only its track's shape | `scripts/tests/one-scrubber.test.sh` (gate) |
+| Music videos open full screen through `MusicVideoScreen` (AVPlayerViewController); the Now Playing bar seeks live on videos | `scripts/tests/music-video-player.test.sh` (gate) |
 | Website pages load styles, script and icons with the current version tag, so saved browser copies never break a new publish (`scripts/website-asset-version.sh website --stamp`) | `scripts/website-asset-version.sh` + `scripts/tests/website-asset-version.test.sh` (gate) |
 | A phone install is refused unless the built app carries its commit and build time (`AMRCommit`, `AMRBuiltAt`) | `scripts/sign-install.sh` + `scripts/tests/install-stamp.test.sh` (gate) |
 | The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
