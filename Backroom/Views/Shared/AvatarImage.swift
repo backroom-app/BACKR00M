@@ -12,7 +12,7 @@ struct AvatarImage<Fallback: View>: View {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    .picture(side)
+                    .picture(side, .person)
             } else {
                 fallback()
             }
@@ -34,7 +34,7 @@ struct InitialPicture<Fill: ShapeStyle>: View {
         Rectangle()
             .fill(fill)
             .overlay { mark }
-            .picture(side)
+            .picture(side, .person)
     }
 
     @ViewBuilder private var mark: some View {
