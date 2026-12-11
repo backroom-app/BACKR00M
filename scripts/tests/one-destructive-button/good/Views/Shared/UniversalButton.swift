@@ -7,7 +7,11 @@ struct DestructiveButton: View {
     var body: some View {
         Button(role: .destructive, action: action) {
             Label(title, icon: "exclamationmark.triangle")
+                .font(.body.bold())
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassPill)
+        .buttonStyle(.glassProminent)
+        .tint(Palette.destructive)
     }
 }
