@@ -1,0 +1,2 @@
+scripts/tests/social-look/listed/Listed.swift	hard-coded black	.background(Color.black)
+scripts/tests/social-look/listed/Listed.swift	name ends in dots	.lineLimit(1)
