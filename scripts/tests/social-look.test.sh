@@ -26,15 +26,31 @@ need Backroom/Views/Social/SocialProfile.swift '\.songMenu \{ await SocialPlay\.
 [[ $(grep -c 'SocialProfileHeader(' Backroom/Views/Social/SocialProfile.swift) -ge 2 ]] || { print -r -- "FAIL your profile and other people's share one header: picture left, name, school and info right"; fail=1 }
 need Backroom/Views/Social/SocialProfile.swift 'PickListPopover\(' "mutual friends open a picker like a song's artists"
 need Backroom/Views/Album/AlbumArtistsPopover.swift 'PickListPopover\(' "the song's artists list and the mutual friends picker are one piece"
-[[ $(grep -rc '\.socialSheet()' Backroom/Views/Social | awk -F: '{ n += $2 } END { print n + 0 }') -ge 3 ]] || { print -r -- "FAIL profiles, Find Friends and profile links open as Social sheets (half height, can grow)"; fail=1 }
+if grep -rnE 'SocialProfileSheet|socialSheet|SocialSheetCloser' Backroom --include='*.swift'; then
+  print -r -- "FAIL profiles, Messages and the school page are pushed full pages, never sheets (owner, Dec 11 round 2)"; fail=1
+fi
+if grep -rn 'NavigationLink' Backroom/Views/Social | grep -v 'SocialSettings.swift'; then
+  print -r -- "FAIL Social pages open through the push (SocialPage / SocialPageHost), so each page can push the next as a full page"; fail=1
+fi
+need Backroom/Views/Social/SocialView.swift 'highPriorityGesture\(TapGesture\(\)\.onEnded \{ push\(\.person\(' "tapping a picture or name pushes that profile"
+need Backroom/Views/Social/SocialView.swift 'navigationDestination\(item: \$next\) \{ SocialPageHost\(page: \$0\) \}' "every Social page can push the next one"
+need Backroom/Views/Library/LibraryView.swift 'SocialRouteDestination\(\)' "Social pages and profile links push on the Library's own stack"
+need Backroom/Views/Social/SocialProfileCode.swift 'SocialRoute\.shared\.open\(\.link\(' "a profile link pushes the profile as a page"
+for f in Backroom/Views/Social/SocialView.swift Backroom/Views/Social/SocialInbox.swift Backroom/Views/Social/SocialProfile.swift; do
+  need $f 'pushesSocialPagesFromSheet\(\)' "a profile opened from a sheet closes the sheet and pushes the page"
+done
 need Backroom/Views/Social/SocialProfile.swift 'GlassSearchField\(' "Find Friends uses Search's glass bar"
 if grep -q '\.searchable(' Backroom/Views/Social/SocialProfile.swift; then print -r -- "FAIL Find Friends uses Search's glass bar, not the system search drawer"; fail=1; fi
 need Backroom/Views/Social/SocialProfile.swift 'Design\.Album\.dividerNumberFontSize' "school ranks use the album song list's number size"
 need Backroom/Views/Social/SocialProfile.swift 'LibrarySectionHeader\(title: "Top Songs"\)' "Top Songs has Library's section header spacing"
 need Backroom/Views/Social/SocialProfile.swift 'LibrarySectionHeader\(title: "Top Artists"\)' "Top Artists has a See All"
 need Backroom/Views/Social/SocialProfile.swift 'Design\.Social\.facesCountGap' "listener faces sit close to their count"
-need Backroom/Views/Social/SocialProfile.swift '\.navigationSubtitle\(' "the school's size and week sit under the page title"
-if grep 'SocialSample\.schoolSize\|SocialSample\.week' Backroom/Views/Social/SocialProfile.swift | grep -qv 'navigationSubtitle'; then
+if grep -rn 'navigationSubtitle' Backroom/Views/Social; then
+  print -r -- "FAIL the school pages' title drops after the slide when the bar grows for a subtitle line: title and subtitle sit in one SocialPageTitle"; fail=1
+fi
+[[ $(grep -c '\.socialPageTitle(' Backroom/Views/Social/SocialProfile.swift) -ge 3 ]] || { print -r -- "FAIL the school, Top 50 and Top Artists pages show their title and subtitle through SocialPageTitle"; fail=1 }
+need Backroom/Views/Social/SocialProfile.swift 'ToolbarItem\(placement: \.principal\) \{ SocialPageTitle\(' "the title and subtitle are one principal item, there from the first frame of the slide"
+if grep 'SocialSample\.schoolSize\|SocialSample\.week' Backroom/Views/Social/SocialProfile.swift | grep -qv 'socialPageTitle\|subtitle:'; then
   print -r -- "FAIL the school's size and week show only under the page title"; fail=1
 fi
 if grep -nE 'Color\.black|\.background' Backroom/Views/Social/SocialChatPage.swift; then

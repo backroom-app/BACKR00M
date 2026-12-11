@@ -81,6 +81,7 @@ struct SocialReactionCover: View {
         .tint(nil)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $replying) { SocialReplySheet(person: reaction.person, song: reaction.song) }
+        .pushesSocialPagesFromSheet()
     }
 }
 
