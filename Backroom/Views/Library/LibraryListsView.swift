@@ -344,7 +344,7 @@ struct LibraryAlbumsView: View {
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
-                        .popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
+                        .anchoredTip(album.id == firstAlbumID ? LongPressTip() : nil)
                         .contextMenu {
                             LocalAlbumMenu(album: album,
                                            onAddToPlaylist: { AddToPlaylist.present($0) },
