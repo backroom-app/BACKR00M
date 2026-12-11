@@ -23,6 +23,75 @@ enum CleanStep: Int, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum CleanEvent: Sendable {
+    case follow([CleanStep])
+    case prepend(CleanStep)
+    case start(CleanStep)
+    case progress(CleanStep, Double)
+    case finish(CleanStep, words: Int?)
+    case unclear([Double])
+}
+
+struct CleanBook: Sendable {
+    private(set) var runs: [String: CleanRun] = [:]
+    private var progress: [String: [CleanStep: Double]] = [:]
+    private var working: [String: Bool] = [:]
+
+    var isBusy: Bool { !working.isEmpty }
+
+    func run(for id: String) -> CleanRun? { runs[id] }
+
+    func ring(_ step: CleanStep, of id: String) -> Double { progress[id]?[step] ?? 0 }
+
+    mutating func begin(_ id: String, quiet: Bool) -> Bool {
+        if let wasQuiet = working[id] {
+            if wasQuiet, !quiet { working[id] = false }
+            return false
+        }
+        if quiet, isBusy { return false }
+        working[id] = quiet
+        runs[id] = CleanRun()
+        progress[id] = [:]
+        return true
+    }
+
+    mutating func apply(_ event: CleanEvent, to id: String) {
+        guard working[id] != nil else { return }
+        switch event {
+        case .follow(let path): runs[id]?.follow(path)
+        case .prepend(let step): runs[id]?.prepend(step)
+        case .start(let step):
+            runs[id]?.start(step)
+            progress[id]?[step] = 0
+        case .progress(let step, let value): progress[id]?[step] = value
+        case .finish(let step, let words):
+            progress[id]?[step] = 1
+            runs[id]?.finish(step, wordsFound: words)
+        case .unclear(let times): runs[id]?.markUnclear(times)
+        }
+    }
+
+    mutating func succeeded(_ id: String) {
+        guard let quiet = working.removeValue(forKey: id) else { return }
+        if quiet { forget(id) }
+    }
+
+    mutating func failed(_ id: String, _ message: String) {
+        guard let quiet = working.removeValue(forKey: id) else { return }
+        if quiet { forget(id) } else { runs[id]?.fail(message) }
+    }
+
+    mutating func clear(_ id: String) {
+        guard working[id] == nil else { return }
+        forget(id)
+    }
+
+    private mutating func forget(_ id: String) {
+        runs[id] = nil
+        progress[id] = nil
+    }
+}
+
 enum CleanStepState: Equatable, Sendable {
     case waiting
     case working

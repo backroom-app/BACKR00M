@@ -32,7 +32,7 @@ struct CleanSongSheet: View {
         }
         .fittedSheetHeights()
         .onDisappear {
-            if run?.finished == true || run?.failure != nil { jobs.clear(track.id) }
+            jobs.clear(track.id)
         }
     }
 
