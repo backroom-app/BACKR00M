@@ -24,7 +24,7 @@ enum TrackDestination: Identifiable, Hashable {
         switch self {
         case .localAlbum(let a): LocalAlbumView(album: a)
         case .onlineAlbum(let a): OnlineAlbumView(album: a)
-        case .localArtist(let n): LocalArtistCatalogView(artistName: n)
+        case .localArtist(let n): ArtistPageView(name: n)
         case .onlineArtist(let a): OnlineArtistView(artist: a)
         }
     }
