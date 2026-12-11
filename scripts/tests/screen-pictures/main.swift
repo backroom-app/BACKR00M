@@ -58,10 +58,17 @@ func changing(_ pixels: Int) -> [UInt8] {
     for spot in 0..<pixels { copy[spot * 97] = 0 }
     return copy
 }
-check(ScreenPictureBook.looksSame(gray, changing(12)), "a blinking cursor alone is not a new picture")
-check(!ScreenPictureBook.looksSame(gray, changing(200)), "a changed row of the screen is a new picture")
-check(!ScreenPictureBook.looksSame([], []), "the first picture is never skipped")
-check(!ScreenPictureBook.looksSame(gray, Array(gray.dropLast(96))), "a copy of another size is a new picture")
+func isNew(_ old: [UInt8], _ small: [UInt8]) -> Bool {
+    var kept = old
+    return ScreenPictureBook.keepIfNew(&kept, small)
+}
+check(!isNew(gray, changing(12)), "a blinking cursor alone is not a new picture")
+check(isNew(gray, changing(200)), "a changed row of the screen is a new picture")
+check(isNew([], []), "the first picture is never skipped")
+check(isNew(gray, Array(gray.dropLast(96))), "a copy of another size is a new picture")
+var kept = gray
+check(!ScreenPictureBook.keepIfNew(&kept, changing(12)) && kept == gray, "a skipped copy leaves the last saved one to compare against")
+check(ScreenPictureBook.keepIfNew(&kept, changing(200)) && kept == changing(200), "a new picture's copy replaces the last saved one")
 
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent("screen-pictures-\(UUID().uuidString)", isDirectory: true)
 check(ScreenPictureBook.count(in: folder) == 0, "a folder that was never made holds no pictures")

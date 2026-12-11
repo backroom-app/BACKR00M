@@ -9,7 +9,7 @@ enum ScreenPictures {
     nonisolated private static let quality: CGFloat = 0.6
     nonisolated private static let smallWidth = 96
     nonisolated private static let smallHeight = 208
-    nonisolated(unsafe) private static var lastSmall: [UInt8] = []
+    nonisolated private static let lastSmall = Locked<[UInt8]>([])
     private static let scale: CGFloat = 2
     private static var started = false
     private static var booking = ScreenPictureBook.Booking()
@@ -58,8 +58,7 @@ enum ScreenPictures {
 
     nonisolated private static func saveIfChanged(_ image: UIImage, facts: ScreenFacts, touch: CGPoint?, at date: Date) {
         let small = smallCopy(of: image)
-        guard !ScreenPictureBook.looksSame(lastSmall, small) else { return }
-        lastSmall = small
+        guard lastSmall.withLock({ ScreenPictureBook.keepIfNew(&$0, small) }) else { return }
         guard let jpeg = image.jpegData(compressionQuality: quality) else { return }
         ScreenPictureBook.record(jpeg: jpeg, in: folder, at: date, facts: facts, touch: touch)
     }
