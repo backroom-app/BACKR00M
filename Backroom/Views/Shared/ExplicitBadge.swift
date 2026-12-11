@@ -14,7 +14,7 @@ struct ExplicitBadge: View {
     var letter = "E"
 
     var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(fill)
             .frame(width: width, height: height)
             .overlay {
