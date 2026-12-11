@@ -1,0 +1,9 @@
+test: scripts/tests/mutations-tool.test.sh
+time: 2026-12-11T22:48:48Z
+head: 78990e4aad439f9498237c5bd4b6f4e1176c9072
+exit: 1
+failure:
+FAIL: a surviving plant passed the run: mutations: 1 killed, 0 survived, 0 stale
+FAIL: the survivor is not named: mutations: 1 killed, 0 survived, 0 stale
+FAIL: a plant whose code is gone passed the run: mutations: 1 killed, 0 survived, 0 stale
+FAIL: a stale plant is not named: mutations: 1 killed, 0 survived, 0 stale
