@@ -5,6 +5,9 @@ on:
 concurrency:
   group: gate-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
 jobs:
   gate:
     runs-on: ubuntu-24.04
@@ -14,8 +17,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
       - run: scripts/ci-tools.sh
+      - name: Last commit the gate passed on this branch
+        run: scripts/ci-last-green.sh >> "$GITHUB_ENV" || echo "AMR_TDD_SINCE=0000000000000000000000000000000000000000" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: ./gate.sh
         env:
-          AMR_TDD_SINCE: ${{ github.event.before }}
+          AMR_TDD_BRANCH: ${{ github.ref_name }}
