@@ -1,0 +1,7 @@
+test: scripts/tests/social-look.test.sh
+time: 2026-12-11T04:25:54Z
+head: 
+exit: 1
+failure:
+FAIL tapping a profile favorite only plays it: no album opens
+FAIL holding a favorite shows the song menu like Search results
