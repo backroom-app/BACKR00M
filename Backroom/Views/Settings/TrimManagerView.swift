@@ -132,8 +132,8 @@ struct TrimManagerView: View {
                     }
                     if !silenceRows.isEmpty {
                         Section {
-                            ForEach(Array(silenceRows.enumerated()), id: \.element.id) { index, song in
-                                trimRow(song, place: .of(index, count: silenceRows.count))
+                            ForEach(silenceRows) { song in
+                                trimRow(song)
                             }
                         } header: {
                             Text("Silence found · \(silenceRows.count)")
@@ -141,8 +141,8 @@ struct TrimManagerView: View {
                     }
                     if !cleanSongs.isEmpty {
                         Section {
-                            ForEach(Array(cleanSongs.enumerated()), id: \.element.id) { index, song in
-                                trimRow(song, place: .of(index, count: cleanSongs.count))
+                            ForEach(cleanSongs) { song in
+                                trimRow(song)
                             }
                         } header: {
                             Text("No silence found · \(cleanSongs.count)")
@@ -261,10 +261,10 @@ struct TrimManagerView: View {
             modifiedAt: (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1)
     }
 
-    private func trimRow(_ song: MediaItem, place: BoxRowPlace) -> some View {
+    private func trimRow(_ song: MediaItem) -> some View {
         let state = states[song.id] ?? .analyzing
         return SettingsSongRow(artwork: song.artworkURL, title: song.displayTitle,
-                               subtitle: trimSubtitle(song, state: state), place: place) {
+                               subtitle: trimSubtitle(song, state: state)) {
             trimControl(song, state: state)
         }
     }

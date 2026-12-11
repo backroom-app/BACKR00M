@@ -20,7 +20,7 @@ struct CornersView: View {
         Form {
             Section {
             } footer: {
-                Text("Every picture in a box sits 18% of its side from the edge, its corner is 22.37% of its side, and the box's corner is the two added.")
+                Text("Boxes take Apple's corner (26, or a pill when shorter than 52). Art inside keeps the Library album art corner. Padding is 8 at a 44 pt picture and grows with the square root of its size.")
             }
             social
             library
@@ -85,9 +85,9 @@ struct CornersView: View {
     private var history: some View {
         Section("History · song rows (list box)") {
             HistorySongRow(item: item, fallbackTitle: item.title)
-                .pictureBoxRow(VersionRow.side, .first)
+                .pictureBoxRow(VersionRow.side)
             HistorySongRow(item: item, fallbackTitle: item.title, detail: "Added")
-                .pictureBoxRow(VersionRow.side, .last)
+                .pictureBoxRow(VersionRow.side)
         }
     }
 
@@ -100,8 +100,8 @@ struct CornersView: View {
     private var settings: some View {
         Group {
             Section("Settings · song rows (list box)") {
-                SettingsSongRow(artwork: art, title: item.title, subtitle: item.artistName, place: .first)
-                SettingsSongRow(artwork: nil, title: "No cover", subtitle: item.artistName, place: .last)
+                SettingsSongRow(artwork: art, title: item.title, subtitle: item.artistName)
+                SettingsSongRow(artwork: nil, title: "No cover", subtitle: item.artistName)
             }
             Section {
                 Text("The account card is the first box at the top of Settings.")
