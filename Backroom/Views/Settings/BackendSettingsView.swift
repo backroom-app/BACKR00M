@@ -385,11 +385,10 @@ private struct SettingsAccountCard: View {
                 Spacer(minLength: 0)
                 RowChevron()
             }
-            .padding(.vertical, CornerLook.shared.snug ? 0 : Design.Space.s)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowInsets(snugInsets)
+        .pictureBoxRow(Design.Settings.accountAvatarSize, .only, trailing: Picture.card(Design.Settings.accountAvatarSize).padding)
         .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark).fittedSheetHeights() }
         .task(id: service.socialUserID) {
             guard let id = service.socialUserID else {
@@ -403,12 +402,6 @@ private struct SettingsAccountCard: View {
             storage = await used
             await photo.refresh()
         }
-    }
-
-    private var snugInsets: EdgeInsets? {
-        guard CornerLook.shared.snug else { return nil }
-        let pad = Picture.boxPadding(Design.Settings.accountAvatarSize, .person)
-        return EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: pad)
     }
 
     private var initialName: String? {

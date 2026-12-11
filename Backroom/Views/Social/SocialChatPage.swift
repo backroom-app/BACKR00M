@@ -187,21 +187,14 @@ struct SocialRepliedCard: View {
     let person: SocialPerson
 
     var body: some View {
-        HStack(spacing: Design.Space.ml) {
-            SocialCover(song: song, side: Design.Social.repliedArt,
-                        fit: .inCard(corner: Design.Social.chatBubbleCorner, inset: Design.Space.m))
+        PictureCard(side: Design.Social.repliedArt, fill: .tintedGlass(.white.opacity(0.18))) {
+            SocialCover(song: song, side: Design.Social.repliedArt, fit: .person)
+        } content: {
             VStack(alignment: .leading, spacing: Design.Social.repliedCardGap) {
                 Text(song.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                 Text("Replied to \(person.firstName)’s listen").font(.caption).foregroundStyle(.white.opacity(0.75))
             }
         }
-        .padding(Design.Space.m)
-        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: corner, style: .continuous))
-    }
-
-    private var corner: CGFloat {
-        guard CornerLook.shared.snug else { return Design.Social.chatBubbleCorner }
-        return Picture.nest(Design.Social.repliedArt, .alone, padding: Design.Space.m, container: Design.Social.chatBubbleCorner).container
     }
 }
 #endif

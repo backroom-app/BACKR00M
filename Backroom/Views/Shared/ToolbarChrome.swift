@@ -192,7 +192,7 @@ extension View {
     /// A picture in a top-bar slot: presses with the same clear-glass give
     /// as the glass icon buttons beside it.
     @MainActor func topBarPictureGlass() -> some View {
-        let shape = RoundedRectangle(cornerRadius: Picture.corner(TopBarSize.glass, CornerLook.shared.snug ? .person : .alone))
+        let shape = RoundedRectangle(cornerRadius: Picture.corner(TopBarSize.glass, .person))
         return contentShape(shape).glassEffect(.clear.interactive(), in: shape)
     }
 
