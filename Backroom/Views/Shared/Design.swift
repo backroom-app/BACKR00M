@@ -502,6 +502,8 @@ enum Design {
         static let backroomShareTileCorner: CGFloat = 22
         static let backroomShareTileGap: CGFloat = 7
         static let backroomShareTileMinHeight: CGFloat = 76
+        static let chartArt: CGFloat = 52
+        static let chartFace: CGFloat = 26
         static let chatBubbleCorner: CGFloat = 19
         static let chatBubbleSide: CGFloat = 14
         static let chatBubbleVertical: CGFloat = 9
@@ -513,6 +515,7 @@ enum Design {
         static let codeFaceSide: CGFloat = 58
         static let codeSheetGap: CGFloat = 14
         static let coverTextGap: CGFloat = 14
+        static let facesCountGap: CGFloat = 4
         static let facesOverlap: CGFloat = 0.3
         static let facesRing: CGFloat = 1.5
         static let findFace: CGFloat = 56
@@ -550,6 +553,7 @@ enum Design {
         static let songShareFaceGap: CGFloat = 14
         static let songShareFacesMinHeight: CGFloat = 82
         static let songShareTilesTop: CGFloat = 22
+        static let topListenerFace: CGFloat = 16
     }
 
     enum Stats {

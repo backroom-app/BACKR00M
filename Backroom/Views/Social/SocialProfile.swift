@@ -683,36 +683,36 @@ struct SocialSchoolPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(SocialSample.schoolSize) students · week of \(SocialSample.week)")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, Design.Space.l)
-                NavigationLink { SocialTop50Page() } label: {
-                    HStack {
-                        Text("Top songs").font(.headline).foregroundStyle(Palette.secondaryText)
-                        Image(icon: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.secondaryText)
-                    }
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, TileGrid.inset)
-                ForEach(Array(SocialSample.top50.prefix(3).enumerated()), id: \.element.id) { index, row in
+                LibrarySeeAllHeader(title: "Top Songs") { SocialTop50Page() }
+                ForEach(Array(SocialSample.top50.prefix(SocialSchoolList.shown).enumerated()), id: \.element.id) { index, row in
                     SocialChartRow(rank: index + 1, row: row, showsMove: false, extraOnly: true)
                 }
-                Text("Top artists and their #1 listener")
-                    .font(.headline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .padding(.horizontal, TileGrid.inset)
-                    .padding(.top, Design.Space.xl)
-                ForEach(Array(SocialSample.artists.enumerated()), id: \.element.id) { index, artist in
+                LibrarySeeAllHeader(title: "Top Artists") { SocialTopArtistsPage() }
+                ForEach(Array(SocialSample.artists.prefix(SocialSchoolList.shown).enumerated()), id: \.element.id) { index, artist in
                     SocialSchoolArtistRow(rank: index + 1, artist: artist)
                 }
             }
             .padding(.bottom, Design.Space.xxxl)
         }
-        .background(Color.black)
         .navigationTitle(SocialSample.school)
+        .navigationSubtitle("\(SocialSample.schoolSize) students · Week of \(SocialSample.week)")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+enum SocialSchoolList {
+    static let shown = 3
+}
+
+struct SocialRank: View {
+    let rank: Int
+
+    var body: some View {
+        Text("\(rank)")
+            .font(.subheadline)
+            .dynamicTypeSize(.large)
+            .foregroundStyle(.white)
+            .scaleEffect(Design.Album.dividerNumberFontSize / Design.TextSize.subheadline)
     }
 }
 
@@ -726,20 +726,21 @@ struct SocialChartRow: View {
         Button { SocialPlay.play(row.song) } label: {
             HStack(spacing: Design.Space.l) {
                 VStack(spacing: Design.Space.xxs) {
-                    Text("\(rank)").font(.title3.weight(.bold)).foregroundStyle(.white)
+                    SocialRank(rank: rank)
                     if showsMove { move }
                 }
                 .frame(width: Design.Social.rankWidth)
-                SocialCover(song: row.song, side: 52)
+                SocialCover(song: row.song, side: Design.Social.chartArt)
                 VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                    Text(row.song.title).font(.body).foregroundStyle(.white).lineLimit(1)
-                    Text(row.song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
+                    TileLabel(text: row.song.title, font: .body, color: .white)
+                    TileLabel(text: row.song.artist, font: .subheadline, color: Palette.secondaryText)
                 }
-                Spacer(minLength: 8)
-                SocialFaces(people: row.listeners, side: 26)
-                Text(extraOnly ? "+\(row.plays - row.listeners.count)" : "\(row.plays)")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
+                HStack(spacing: Design.Social.facesCountGap) {
+                    SocialFaces(people: row.listeners, side: Design.Social.chartFace)
+                    Text(extraOnly ? "+\(row.plays - row.listeners.count)" : "\(row.plays)")
+                        .font(.subheadline)
+                        .foregroundStyle(Palette.secondaryText)
+                }
             }
             .padding(.horizontal, TileGrid.inset)
             .padding(.vertical, Design.Space.s)
@@ -777,31 +778,32 @@ struct SocialSchoolArtistRow: View {
             HStack(spacing: Design.Space.l) {
                 NavigationLink { SocialListenersPage(artist: artist) } label: {
                     HStack(spacing: Design.Space.l) {
-                        ArtistPhotoView(name: artist.name, size: 52)
+                        SocialRank(rank: rank)
+                            .frame(width: Design.Social.rankWidth)
+                        ArtistPhotoView(name: artist.name, size: Design.Social.chartArt)
                         VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                            Text("\(rank). \(artist.name)").font(.body).foregroundStyle(.white).lineLimit(1)
+                            TileLabel(text: artist.name, font: .body, color: .white)
                             HStack(spacing: Design.Space.xs) {
-                                Text("#1")
-                                SocialAvatar(person: top.person, side: 16)
-                                Text("\(top.person.name) · \(top.plays) plays").lineLimit(1)
+                                Text("#1").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                                SocialAvatar(person: top.person, side: Design.Social.topListenerFace)
+                                TileLabel(text: "\(top.person.name) · \(top.plays) plays", font: .subheadline, color: Palette.secondaryText)
                             }
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.secondaryText)
                         }
-                        Spacer(minLength: 8)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 if SocialSample.friends.contains(top.person) {
-                    NavigationLink("Friends") { SocialProfilePage(profile: SocialSample.profile(top.person)) }
-                        .buttonStyle(.glassPillCompact)
+                    NavigationLink { SocialProfilePage(profile: SocialSample.profile(top.person)) } label: {
+                        SocialIcon(icon: FriendSymbol.icon(.friends))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(FriendSymbol.label(.friends))
                 } else {
-                    Button(requested ? "Requested" : "Add") {
+                    SocialFriendButton(state: requested ? SocialFriends.State.requested : .none) {
                         Haptics.success()
                         requested.toggle()
                     }
-                    .buttonStyle(.glassPillCompact)
                 }
             }
             .padding(.horizontal, TileGrid.inset)
@@ -814,18 +816,32 @@ struct SocialTop50Page: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                Text("Week of \(SocialSample.week) · updates Sunday")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .padding(.bottom, Design.Space.l)
                 ForEach(Array(SocialSample.top50.enumerated()), id: \.element.id) { index, row in
                     SocialChartRow(rank: index + 1, row: row, showsMove: true)
                 }
             }
+            .padding(.top, Design.Space.s)
             .padding(.bottom, Design.Space.xxxl)
         }
-        .background(Color.black)
         .navigationTitle("\(SocialSample.school.components(separatedBy: " ").first ?? SocialSample.school) Top 50")
+        .navigationSubtitle("Week of \(SocialSample.week) · updates Sunday")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct SocialTopArtistsPage: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(Array(SocialSample.artists.enumerated()), id: \.element.id) { index, artist in
+                    SocialSchoolArtistRow(rank: index + 1, artist: artist)
+                }
+            }
+            .padding(.top, Design.Space.s)
+            .padding(.bottom, Design.Space.xxxl)
+        }
+        .navigationTitle("Top Artists")
+        .navigationSubtitle("Week of \(SocialSample.week)")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -848,7 +864,6 @@ struct SocialListenersPage: View {
             .padding(.horizontal, TileGrid.inset)
             .padding(.bottom, Design.Space.xxxl)
         }
-        .background(Color.black)
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayMode(.inline)
     }
