@@ -4,7 +4,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 out=$tmpdir/saved-json-numbers-test
-if swiftc -swift-version 6 -o "$out" $app/Backend/Store/StableJSON.swift scripts/tests/saved-json-numbers/main.swift >$tmpdir/build.log 2>&1; then
+if swiftc -swift-version 6 -o "$out" $app/Core/Store/StableJSON.swift scripts/tests/saved-json-numbers/main.swift >$tmpdir/build.log 2>&1; then
   SWIFT_BACKTRACE=enable=no "$out" 2>&1 || { echo "FAIL a saved file with a number that is not real stops saving"; fail=1 }
 else
   echo "FAIL the saved JSON numbers test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1

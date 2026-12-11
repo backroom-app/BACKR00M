@@ -18,7 +18,7 @@ grep -v '^import os$' $app/Backend/Store/SavedFile.swift > $tmpdir/SavedFile.swi
 } > $tmpdir/AlbumFacts.swift
 out=$tmpdir/album-facts-file-test
 if swiftc -swift-version 6 -o "$out" scripts/tests/album-facts-file/stubs.swift $tmpdir/SavedFile.swift \
-    $app/Backend/Store/StableJSON.swift $app/Backend/Support/Work.swift $tmpdir/FileDefaults.swift \
+    $app/Core/Store/StableJSON.swift $app/Backend/Support/Work.swift $tmpdir/FileDefaults.swift \
     $tmpdir/AlbumFacts.swift scripts/tests/album-facts-file/main.swift >$tmpdir/build.log 2>&1; then
   mkdir -p $tmpdir/run
   SWIFT_BACKTRACE=enable=no "$out" $tmpdir/run 2>&1 || { echo "FAIL album facts move out of settings.json into their own file safely"; fail=1 }

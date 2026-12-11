@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/pausing-clock" Backroom/Views/Create/PausingClock.swift scripts/tests/pausing-clock/main.swift 2>&1 || exit 1
+swiftc -o "$tmpdir/pausing-clock" Backroom/Core/Create/PausingClock.swift scripts/tests/pausing-clock/main.swift 2>&1 || exit 1
 "$tmpdir/pausing-clock" || exit 1
 marquee=$(sed -n '/struct ArtMarquee/,/^}/p' Backroom/Views/Create/CreateView.swift)
 print -r -- "$marquee" | grep -q "clock.time(at:" || { print "ArtMarquee moves its tiles by the wall clock, not PausingClock"; exit 1 }

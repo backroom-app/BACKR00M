@@ -3,6 +3,7 @@ cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 h=$app/Backend/History
+c=$app/Core/History
 fail=0
 finder=$h/SessionPlaceFinder.swift
 mod=$app/Backend/Settings/ModSettings.swift
@@ -23,8 +24,8 @@ grep -qF 'SessionPlaceFinder.shared.find(' $h/SessionRecorder.swift || { print -
 grep -qF 'places: mod.sessionPlaces' $app/Views/History/HistorySessionPlays.swift || { print -r -- "FAIL the session list ignores the place switch"; fail=1 }
 grep -qF 'SessionCalendar.title($0, places: mod.sessionPlaces)' $app/Views/History/SessionDetailView.swift || { print -r -- "FAIL the session page title ignores the place switch"; fail=1 }
 out=$tmpdir/session-places-test
-if ! swiftc -swift-version 6 -o "$out" $h/HistoryModels.swift $h/ListeningSession.swift $h/OperationText.swift $h/HistoryText.swift \
-  $h/SessionArtists.swift $h/PlaySessions.swift $h/PlaceNames.swift scripts/tests/session-places/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" $c/HistoryModels.swift $c/ListeningSession.swift $c/OperationText.swift $c/HistoryText.swift \
+  $c/SessionArtists.swift $c/PlaySessions.swift $c/PlaceNames.swift scripts/tests/session-places/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the session places test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" $app/Resources/PlaceNames.tsv || fail=1

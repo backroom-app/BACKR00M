@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/floating-circle-test
-swiftc -D DEBUG -o "$out" Backroom/Views/Library/HomePage.swift Backroom/Core/Shared/FavoriteSymbol.swift scripts/tests/floating-circle/main.swift 2>&1 || exit 1
+swiftc -D DEBUG -o "$out" Backroom/Core/Library/HomePage.swift Backroom/Core/Shared/FavoriteSymbol.swift scripts/tests/floating-circle/main.swift 2>&1 || exit 1
 failed=0
 "$out" || failed=1
 app=Backroom

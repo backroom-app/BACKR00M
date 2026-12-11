@@ -17,5 +17,5 @@ grep -q "AlbumDockFlight(homeRow:" $detail || { print "the album page doesn't fl
 grep -q "ToolbarSpacer(" $detail || { print "the docked buttons share the Share pill instead of keeping their own glass"; exit 1 }
 grep -q "sharedBackgroundVisibility(dockLanded" $detail || { print "the docked buttons' glass shows before they land"; exit 1 }
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/album-dock-flight" Backroom/Views/Album/AlbumDockPath.swift scripts/tests/album-dock-flight/main.swift 2>&1 || exit 1
+swiftc -o "$tmpdir/album-dock-flight" Backroom/Core/Album/AlbumDockPath.swift scripts/tests/album-dock-flight/main.swift 2>&1 || exit 1
 "$tmpdir/album-dock-flight" || exit 1

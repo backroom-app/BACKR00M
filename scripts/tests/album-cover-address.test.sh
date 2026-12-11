@@ -20,7 +20,7 @@ pick() {
   print -r -- '}'
 } > $cover
 fail=0
-swiftc -o "$out" Backroom/Backend/Support/AddressCheck.swift $cover scripts/tests/album-cover-address/main.swift 2>&1 || exit 1
+swiftc -o "$out" Backroom/Core/Support/AddressCheck.swift $cover scripts/tests/album-cover-address/main.swift 2>&1 || exit 1
 "$out" || fail=1
 app=$PWD/Backroom
 facts=$app/Backend/Search/AlbumFactsStore.swift
