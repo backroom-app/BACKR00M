@@ -29,8 +29,8 @@ need Backroom/Views/Album/AlbumArtistsPopover.swift 'PickListPopover\(' "the son
 need Backroom/Views/Social/SocialProfile.swift 'GlassSearchField\(' "Find Friends uses Search's glass bar"
 if grep -q '\.searchable(' Backroom/Views/Social/SocialProfile.swift; then print -r -- "FAIL Find Friends uses Search's glass bar, not the system search drawer"; fail=1; fi
 need Backroom/Views/Social/SocialProfile.swift 'Design\.Album\.dividerNumberFontSize' "school ranks use the album song list's number size"
-need Backroom/Views/Social/SocialProfile.swift 'LibrarySeeAllHeader\(title: "Top Songs"\)' "Top Songs has Library's section header spacing"
-need Backroom/Views/Social/SocialProfile.swift 'LibrarySeeAllHeader\(title: "Top Artists"\)' "Top Artists has a See All"
+need Backroom/Views/Social/SocialProfile.swift 'LibrarySectionHeader\(title: "Top Songs"\)' "Top Songs has Library's section header spacing"
+need Backroom/Views/Social/SocialProfile.swift 'LibrarySectionHeader\(title: "Top Artists"\)' "Top Artists has a See All"
 need Backroom/Views/Social/SocialProfile.swift 'Design\.Social\.facesCountGap' "listener faces sit close to their count"
 need Backroom/Views/Social/SocialProfile.swift '\.navigationSubtitle\(' "the school's size and week sit under the page title"
 if grep 'SocialSample\.schoolSize\|SocialSample\.week' Backroom/Views/Social/SocialProfile.swift | grep -qv 'navigationSubtitle'; then

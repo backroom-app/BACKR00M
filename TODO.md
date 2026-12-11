@@ -140,6 +140,14 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Owner to check on phone: Stats > History shows sessions (list, calendar, graph, artist filter) and Library Changes; Resume picks up the same queue, order and spot without reshuffling; deleting a playlist shows Undo and it comes back; a song moved to another playlist undoes in one tap; playlist menu > History shows versions, Restore and Name This Version.
 - [ ] Not built: undo for tag edits, album merges and cover changes; moving more than one song at once.
 
+## Bug list (Dec 11, same branch; docs/BUGS-2026-12-11.md, check page https://claude.ai/artifact/LVVJyUzYg768kFw7dpoj9Y)
+- [ ] (?) 81 owner reports fixed by six helpers (Home, Sheets, Now Playing, Social, History, Pages), each with a check in gate.sh or a No-test reason. Written on Linux; the IPA job compiles them. Owner to tick each item on the check page.
+- [ ] Partly done: 60 (school page drop after the slide, cause not proven), 62 (only the spacing; song list styles left for the design pass), 71 (favorite four use Library's tile corner).
+- [ ] 11 symbols and the Social friend icons (person.badge.plus, person.badge.clock, person.fill.checkmark) have no hand-drawn copy yet: run the Symbols workflow and scripts/handdrawn/make-symbolsets.py.
+- [ ] (?) Name Sessions by Place adds 0.8 MB (bundled GeoNames town list, CC BY 4.0); privacy policy may mention on-phone location.
+- [ ] Module scripts run on the main thread (`@MainActor ModuleEngine`): a slow module freezes the app. The Debug freeze log (Settings › Debug) shows it if so.
+- [ ] Now Playing tips in NowPlayingView and UpNextList should move to `.anchoredTip` (in `scripts/tip-anchor-one-path.baseline`).
+
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
 - [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
 - [ ] (?) Owner: connect the dots on the design map page (values that should be the same); each link then becomes one value.

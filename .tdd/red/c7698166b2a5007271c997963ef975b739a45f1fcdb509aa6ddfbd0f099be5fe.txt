@@ -1,0 +1,8 @@
+test: scripts/tests/library-pins.test.sh
+time: 2026-12-11T02:25:34Z
+head: 33d228a024605e749d9193f963c44d7aa89ec967
+exit: 1
+failure:
+library pins: ok
+FAIL Library's section headers still say See All: the title and an arrow open the list (LibrarySectionHeader)
+FAIL with no playlists, the Playlists header offers to see all of nothing: show + (AddToPlaylist.presentNew())

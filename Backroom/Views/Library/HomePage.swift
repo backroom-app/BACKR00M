@@ -25,7 +25,9 @@ enum HomePage: Equatable {
     }
 
     enum TopButton: Equatable {
-        case finishEditing, findFriends, profile
+        case finishEditing, settings, findFriends, profile
+
+        var ownGlass: Bool { self != .profile }
     }
 
     #if DEBUG
@@ -37,7 +39,7 @@ enum HomePage: Equatable {
     static func topBarButtons(on page: HomePage, editingPins: Bool, scrolledAway: Bool, covered: Bool) -> [TopButton] {
         let buttons: [TopButton]
         switch page {
-        case .library: buttons = editingPins ? [.finishEditing] : []
+        case .library: buttons = editingPins ? [.finishEditing] : [.settings]
         case .social: buttons = socialTopButtons
         case .settings: buttons = []
         }

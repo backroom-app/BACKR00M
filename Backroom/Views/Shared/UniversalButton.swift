@@ -111,6 +111,49 @@ final class FloatingButtonFrame: ObservableObject {
     }
 }
 
+@MainActor
+final class ListBoxFrame: ObservableObject {
+    static let shared = ListBoxFrame()
+    @Published private(set) var box: CGRect = .null
+    @Published private(set) var list: CGRect = .null
+
+    func set(box newBox: CGRect, list newList: CGRect) {
+        if box != newBox { box = newBox }
+        if list != newList { list = newList }
+    }
+}
+
+struct ListBoxProbe: UIViewRepresentable {
+    func makeUIView(context: Context) -> ProbeView {
+        let view = ProbeView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ uiView: ProbeView, context: Context) {}
+
+    final class ProbeView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            report()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            report()
+        }
+
+        private func report() {
+            var next = superview
+            while let view = next, !(view is UICollectionViewCell || view is UITableViewCell) { next = view.superview }
+            guard window != nil, let cell = next, let list = cell.superview else { return }
+            let box = CGRect(x: cell.frame.minX, y: 0, width: cell.frame.width, height: cell.frame.height)
+            let page = CGRect(x: 0, y: 0, width: list.bounds.width, height: list.bounds.height)
+            DispatchQueue.main.async { ListBoxFrame.shared.set(box: box, list: page) }
+        }
+    }
+}
+
 extension View {
     func universalButtonRow() -> some View {
         listRowInsets(EdgeInsets(top: Design.Space.s, leading: universalButtonRowInset, bottom: Design.Space.s, trailing: universalButtonRowInset))
@@ -138,6 +181,13 @@ extension View {
         })
     }
 
+    func floatingSheetButton(_ title: String, action: @escaping () -> Void) -> some View {
+        modifier(FloatingBottomRow(inTab: false, contentEndsAbove: false, reportsRowFrame: false, inSheet: true) {
+            Button(action: action) { Text(title) }
+                .buttonStyle(.universal)
+        })
+    }
+
     func floatingRowBelowContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
         modifier(FloatingBottomRow(inTab: false, contentEndsAbove: true, row: row))
     }
@@ -162,6 +212,7 @@ private struct FloatingMorphButton<Icon: View>: View {
     let title: String
     let onCircle: () -> Void
     let onPill: () -> Void
+    @State private var copy = UUID()
 
     private var lifted: AnyView {
         AnyView(FloatingMorphFace(morph: morph, icon: icon, label: label, title: title,
@@ -172,12 +223,12 @@ private struct FloatingMorphButton<Icon: View>: View {
         FloatingMorphFace(morph: morph, icon: icon, label: label, title: title,
                           onCircle: onCircle, onPill: onPill, reports: true)
             .hidden()
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingLift.shared.place($0) }
-            .background(FloatingLiftShownProbe())
-            .onAppear { FloatingLift.shared.show(lifted) }
-            .onChange(of: label) { FloatingLift.shared.show(lifted) }
-            .onChange(of: title) { FloatingLift.shared.show(lifted) }
-            .onDisappear { FloatingLift.shared.show(nil) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { FloatingLift.shared.place($0, by: copy) }
+            .background(FloatingLiftShownProbe(copy: copy))
+            .onAppear { FloatingLift.shared.show(lifted, by: copy) }
+            .onChange(of: label) { FloatingLift.shared.show(lifted, by: copy) }
+            .onChange(of: title) { FloatingLift.shared.show(lifted, by: copy) }
+            .onDisappear { FloatingLift.shared.leave(copy) }
     }
 }
 
@@ -236,15 +287,40 @@ final class FloatingLift: ObservableObject {
     @Published private(set) var face: AnyView?
     @Published private(set) var frame: CGRect = .null
     @Published private(set) var pageShown = false
+    private var copies = BottomStack.LiftCopies()
+    private var faces: [UUID: AnyView] = [:]
+    private var faceCopy: UUID?
 
-    func show(_ newFace: AnyView?) { face = newFace }
-
-    func place(_ newFrame: CGRect) {
-        if frame != newFrame { frame = newFrame }
+    func show(_ newFace: AnyView, by copy: UUID) {
+        faces[copy] = newFace
+        copies.arrive(copy)
+        publish(faceChanged: copies.current == copy)
     }
 
-    func setPageShown(_ shown: Bool) {
-        if pageShown != shown { pageShown = shown }
+    func leave(_ copy: UUID) {
+        faces[copy] = nil
+        copies.leave(copy)
+        publish()
+    }
+
+    func place(_ newFrame: CGRect, by copy: UUID) {
+        copies.place(newFrame, for: copy)
+        publish()
+    }
+
+    func setPageShown(_ shown: Bool, by copy: UUID) {
+        copies.setShown(shown, for: copy)
+        publish()
+    }
+
+    private func publish(faceChanged: Bool = false) {
+        let current = copies.current
+        if faceChanged || current != faceCopy {
+            faceCopy = current
+            face = current.flatMap { faces[$0] }
+        }
+        if frame != copies.frame { frame = copies.frame }
+        if pageShown != copies.pageShown { pageShown = copies.pageShown }
     }
 }
 
@@ -268,10 +344,21 @@ struct FloatingLiftLayer: ViewModifier {
 }
 
 private struct FloatingLiftShownProbe: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> Probe { Probe() }
+    let copy: UUID
+
+    func makeUIViewController(context: Context) -> Probe { Probe(copy: copy) }
     func updateUIViewController(_ controller: Probe, context: Context) {}
 
     final class Probe: UIViewController {
+        private let copy: UUID
+
+        init(copy: UUID) {
+            self.copy = copy
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
         override func loadView() {
             view = UIView()
             view.isUserInteractionEnabled = false
@@ -279,12 +366,12 @@ private struct FloatingLiftShownProbe: UIViewControllerRepresentable {
 
         override func viewWillAppear(_ animated: Bool) {
             super.viewWillAppear(animated)
-            FloatingLift.shared.setPageShown(true)
+            FloatingLift.shared.setPageShown(true, by: copy)
         }
 
         override func viewWillDisappear(_ animated: Bool) {
             super.viewWillDisappear(animated)
-            FloatingLift.shared.setPageShown(false)
+            FloatingLift.shared.setPageShown(false, by: copy)
         }
     }
 }
@@ -293,14 +380,17 @@ private struct FloatingBottomRow<Row: View>: ViewModifier {
     let inTab: Bool
     let contentEndsAbove: Bool
     var reportsRowFrame = true
+    var inSheet = false
     @ViewBuilder let row: Row
     @ObservedObject private var bar = MiniBarFrame.shared
     @ObservedObject private var floating = FloatingButtonFrame.shared
+    @ObservedObject private var listBox = ListBoxFrame.shared
     @State private var page: CGRect = .null
     @State private var rowHeight: CGFloat = 0
     @State private var steady = SteadyRoom()
 
     private var insets: BottomStack.Insets? {
+        if inSheet { return BottomStack.sheetInsets(box: listBox.box, page: listBox.list) }
         guard let lane = bar.lane, !page.isNull else { return nil }
         let pillRight = floating.dotsCount.flatMap {
             PageDotsPlacement.pillRight(container: page, lane: lane, morph: floating.morph ?? 0, count: $0)
@@ -350,15 +440,12 @@ private struct FloatingRowPlacement: ViewModifier {
     let insets: BottomStack.Insets?
 
     func body(content: Content) -> some View {
-        if let insets {
-            content
-                .padding(.leading, insets.leading)
-                .padding(.trailing, insets.trailing)
-                .padding(.bottom, insets.bottom)
-        } else {
-            content
-                .padding([.horizontal, .bottom])
-                .safeAreaPadding(.bottom)
-        }
+        let placed = insets ?? BottomStack.unplaced
+        let aboveHome: CGFloat? = insets == nil ? nil : .zero
+        content
+            .padding(.leading, placed.leading)
+            .padding(.trailing, placed.trailing)
+            .padding(.bottom, placed.bottom)
+            .safeAreaPadding(.bottom, aboveHome)
     }
 }

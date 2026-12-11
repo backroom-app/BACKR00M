@@ -208,4 +208,83 @@ check(grown == shrunk && shrunk == grownAgain,
 let turned = room.room(wanted: 60, pageHeight: 390)
 check(turned == 60, "a new page height (phone turned) starts over (got \(turned))")
 
+let lnView = CGRect(x: 0, y: 705, width: 390, height: 48)
+let lnCapsule = CGRect(x: 21, y: 705, width: 348, height: 48)
+check(BottomStack.barGlass(view: lnView, capsule: lnCapsule) == lnCapsule,
+      "LNPopup's music bar is measured by its glass capsule, not by its full-width view")
+check(BottomStack.barGlass(view: lnCapsule, capsule: nil) == lnCapsule,
+      "a music bar view that is its own capsule (the Apple port's accessory) is measured as it is")
+check(BottomStack.barGlass(view: lnView, capsule: .null) == lnView,
+      "a capsule that is not on screen falls back to the bar's view")
+check(BottomStack.rest(bar: lnView, tabBar: homeTab, screen: upright) == nil,
+      "a music bar as wide as the screen is never remembered as the row's edges")
+check(BottomStack.lane(bar: lnView, tabBar: homeTab, screen: upright, remembered: homeRest) == BottomStack.Lane(minX: 21, maxX: 369, maxY: 697),
+      "a full-width bar view keeps the remembered edges and only sets how high the row sits")
+check(BottomStack.lane(bar: lnView, tabBar: homeTab, screen: upright, remembered: nil) == nil,
+      "a full-width bar view with nothing remembered does not stretch the row to the screen edges")
+check(BottomStack.lane(bar: .null, tabBar: homeTab, screen: upright,
+                       remembered: BottomStack.Rest(minX: 0, maxX: 390, gap: 8, screenWidth: 390)) == nil,
+      "remembered edges as wide as the screen are not used")
+disk = try? JSONEncoder().encode([BottomStack.Rest(minX: 0, maxX: 390, gap: 8, screenWidth: 390)])
+check(launch().rest(width: 390) == nil,
+      "full-width edges saved by an earlier build are dropped, so the row and dots go back to the music bar's edges")
+
+let lnBar = BottomStack.barGlass(view: lnView, capsule: lnCapsule)
+if let lnLane = BottomStack.lane(bar: lnBar, tabBar: homeTab, screen: upright, remembered: nil),
+   let lnRow = BottomStack.insets(lane: lnLane, page: upright, push: 0) {
+    let star = CGRect(x: upright.width - lnRow.trailing - 56, y: upright.maxY - lnRow.bottom - 56, width: 56, height: 56)
+    check(near(star.maxX, lnCapsule.maxX),
+          "the star and the bell end at the music bar's right edge (got \(star.maxX) vs \(lnCapsule.maxX))")
+    let settingsPill = PageDotsPlacement.dotsButton(measured: star, morph: 1, lane: lnLane)
+    let settingsDots = PageDotsPlacement.spot(container: upright, lane: lnLane, button: settingsPill)
+    check(near(settingsDots.center.x - PageDotsPlacement.pillHeight / 2, lnCapsule.minX),
+          "on Settings the page dots start at the music bar's left edge (got \(settingsDots.center.x - PageDotsPlacement.pillHeight / 2) vs \(lnCapsule.minX))")
+} else {
+    check(false, "the row is placed from LNPopup's measured capsule")
+}
+
+let sheetPage = CGRect(x: 0, y: 59, width: 390, height: 785)
+let listBox = CGRect(x: 16, y: 140, width: 358, height: 72)
+check(BottomStack.sheetInsets(box: listBox, page: sheetPage)
+        == BottomStack.Insets(leading: 16, trailing: 16, bottom: BottomStack.sheetGap),
+      "in the Settings sheet Import Audio sits at the bottom, as wide as the list's boxes")
+check(BottomStack.sheetInsets(box: .null, page: sheetPage)
+        == BottomStack.Insets(leading: Design.List.side, trailing: Design.List.side, bottom: BottomStack.sheetGap),
+      "before the list's boxes are measured it keeps the list's usual side margin")
+
+var lift = BottomStack.LiftCopies()
+let firstCopy = UUID()
+let secondCopy = UUID()
+let firstSpot = CGRect(x: 313, y: 641, width: 56, height: 56)
+let secondSpot = CGRect(x: 313, y: 649, width: 56, height: 56)
+lift.arrive(firstCopy)
+lift.place(firstSpot, for: firstCopy)
+lift.setShown(true, for: firstCopy)
+check(lift.current == firstCopy && lift.pageShown && lift.frame == firstSpot,
+      "the bottom-right button is lifted once its copy is on a shown page")
+lift.arrive(secondCopy)
+lift.place(secondSpot, for: secondCopy)
+lift.setShown(true, for: secondCopy)
+lift.setShown(false, for: firstCopy)
+lift.leave(firstCopy)
+check(lift.current == secondCopy && lift.pageShown && lift.frame == secondSpot,
+      "a copy that leaves after its replacement came (the row rebuilt inside an animation) does not take the star, bell or Import Audio away")
+lift.setShown(false, for: secondCopy)
+check(!lift.pageShown, "a page pushed over Library hides the lifted button")
+lift.setShown(true, for: secondCopy)
+lift.leave(secondCopy)
+check(lift.current == nil && !lift.pageShown && lift.frame.isNull, "with every copy gone nothing is lifted")
+
+let underBars = BottomStack.Margins(top: 103, left: 0, bottom: 83, right: 0)
+let offscreenSettings = BottomStack.Margins(top: 111, left: 8, bottom: 91, right: 418)
+let restingSettings = BottomStack.Margins(top: 111, left: 16, bottom: 91, right: 16)
+check(BottomStack.slidingListMargins(kept: offscreenSettings, safe: underBars, side: 16)
+        == BottomStack.Margins(top: 8, left: 16, bottom: 8, right: 16),
+      "Settings sliding in from Social keeps its list's side margins, not the ones it took while it sat beside the screen")
+check(BottomStack.slidingListMargins(kept: restingSettings, safe: underBars, side: 16)
+        == BottomStack.slidingListMargins(kept: offscreenSettings, safe: underBars, side: 16),
+      "Settings' list has the same width mid-swipe as after the swipe lands")
+check(BottomStack.slidingListMargins(kept: restingSettings, safe: underBars, side: 20).left == 20,
+      "a phone with wider system margins keeps its own side margin")
+
 exit(failed ? 1 : 0)

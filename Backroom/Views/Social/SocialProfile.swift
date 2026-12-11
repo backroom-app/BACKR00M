@@ -501,7 +501,7 @@ struct SocialProfilePage: View {
                 .padding(.horizontal, TileGrid.inset)
                 .padding(.top, Design.Space.l)
                 if !profile.favorites.isEmpty {
-                    LibrarySeeAllHeader(title: "Favorites")
+                    LibrarySectionHeader(title: "Favorites")
                     HStack(alignment: .top, spacing: TileGrid.columnGap) {
                         ForEach(profile.favorites) { song in
                             Button { SocialPlay.playAndOpen(song, closing: closer?.close) } label: {
@@ -683,11 +683,11 @@ struct SocialSchoolPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                LibrarySeeAllHeader(title: "Top Songs") { SocialTop50Page() }
+                LibrarySectionHeader(title: "Top Songs") { SocialTop50Page() }
                 ForEach(Array(SocialSample.top50.prefix(SocialSchoolList.shown).enumerated()), id: \.element.id) { index, row in
                     SocialChartRow(rank: index + 1, row: row, showsMove: false, extraOnly: true)
                 }
-                LibrarySeeAllHeader(title: "Top Artists") { SocialTopArtistsPage() }
+                LibrarySectionHeader(title: "Top Artists") { SocialTopArtistsPage() }
                 ForEach(Array(SocialSample.artists.prefix(SocialSchoolList.shown).enumerated()), id: \.element.id) { index, artist in
                     SocialSchoolArtistRow(rank: index + 1, artist: artist)
                 }

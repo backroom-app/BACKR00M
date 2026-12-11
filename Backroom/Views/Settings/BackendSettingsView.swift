@@ -39,7 +39,13 @@ struct BackendSettingsView: View {
 
     private var settingsForm: some View {
             Form {
-                Section { SettingsAccountCard() }
+                Section {
+                    if embedded {
+                        SettingsAccountCard().holdsListSidesWhileSliding()
+                    } else {
+                        SettingsAccountCard().background(ListBoxProbe())
+                    }
+                }
                 Section {
                     settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
                     settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
@@ -504,10 +510,12 @@ private struct SettingsImportButton: ViewModifier {
     let action: () -> Void
 
     func body(content: Content) -> some View {
-        if shown {
-            content.floatingUniversalButton("Import Audio", inTab: inTab, action: action)
-        } else {
+        if !shown {
             content
+        } else if inTab {
+            content.floatingUniversalButton("Import Audio", inTab: true, action: action)
+        } else {
+            content.floatingSheetButton("Import Audio", action: action)
         }
     }
 }
