@@ -48,4 +48,16 @@ struct ScrubSnapTests {
         _ = toEnd.follow(0.8)
         #expect(toEnd.follow(1).value == 1, "the end cannot be reached from a start point near it")
     }
+
+    @Test func zoneEdgesSnap() {
+        var middle = ScrubSnap(start: 0.5, reach: 0.25)
+        _ = middle.follow(0.9)
+        #expect(middle.zone == 0.25, "the zone is the reach when the start point is far from both ends")
+        #expect(middle.follow(0.75).value == 0.5, "a drag exactly one zone away from the start point snaps to it")
+
+        var nearEnd = ScrubSnap(start: 0.75, reach: 1)
+        _ = nearEnd.follow(0.1)
+        #expect(nearEnd.zone == 0.125, "near the end the zone is half the room left to the end")
+        #expect(nearEnd.follow(0.875).value == 0.75, "a drag exactly one end-side zone past the start point snaps to it")
+    }
 }
