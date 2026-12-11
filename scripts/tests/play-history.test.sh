@@ -53,7 +53,7 @@ grep -qF 'title: "History"' $app/Views/Onboarding/Tour.swift || { print -r -- "F
 [[ -f $rules ]] || { print -r -- "FAIL no Foundation-only play history rules at Backend/Library/PlayHistoryList.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $rules | grep -q '^import ' && { print -r -- "FAIL PlayHistoryList.swift imports more than Foundation"; fail=1 }
 out=$tmpdir/play-history-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Models/MusicModels.swift" "$rules" "$app/Backend/Playback/ListenClock.swift" scripts/tests/play-history/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Models/MusicModels.swift" "$rules" "$app/Backend/Playback/ListenClock.swift" scripts/tests/play-history/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the play history test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1
