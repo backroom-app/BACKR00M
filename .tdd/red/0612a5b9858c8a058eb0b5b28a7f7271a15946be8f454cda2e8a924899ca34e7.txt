@@ -1,0 +1,45 @@
+test: scripts/tests/picture-nest.test.sh
+time: 2026-12-11T17:25:52Z
+head: de02cd0f47c0d2a517cc209677d8f58e06b88af2
+exit: 1
+failure:
+
+scripts/tests/picture-nest/main.swift:25:34: error: cannot infer contextual base in reference to member 'person'
+23 | 
+24 | if !near(Picture.boxPadding(44, .inBox(inset: 8)), 16.16) { print("history row padding \(Picture.boxPadding(44, .inBox(inset: 8)))"); failures += 1 }
+25 | if !near(Picture.boxPadding(60, .person), 12.58) { print("account card padding \(Picture.boxPadding(60, .person))"); failures += 1 }
+   |                                  `- error: cannot infer contextual base in reference to member 'person'
+26 | if !near(Picture.corner(297, .nested(corner: 12)), 12) { print("nested corner"); failures += 1 }
+27 | if !near(Picture.corner(22, .nested(corner: 11)), 4.92) { print("nested corner stays under the cap"); failures += 1 }
+
+scripts/tests/picture-nest/main.swift:25:90: error: type 'Picture' has no member 'boxPadding'
+23 | 
+24 | if !near(Picture.boxPadding(44, .inBox(inset: 8)), 16.16) { print("history row padding \(Picture.boxPadding(44, .inBox(inset: 8)))"); failures += 1 }
+25 | if !near(Picture.boxPadding(60, .person), 12.58) { print("account card padding \(Picture.boxPadding(60, .person))"); failures += 1 }
+   |                                                                                          `- error: type 'Picture' has no member 'boxPadding'
+26 | if !near(Picture.corner(297, .nested(corner: 12)), 12) { print("nested corner"); failures += 1 }
+27 | if !near(Picture.corner(22, .nested(corner: 11)), 4.92) { print("nested corner stays under the cap"); failures += 1 }
+
+scripts/tests/picture-nest/main.swift:25:106: error: cannot infer contextual base in reference to member 'person'
+23 | 
+24 | if !near(Picture.boxPadding(44, .inBox(inset: 8)), 16.16) { print("history row padding \(Picture.boxPadding(44, .inBox(inset: 8)))"); failures += 1 }
+25 | if !near(Picture.boxPadding(60, .person), 12.58) { print("account card padding \(Picture.boxPadding(60, .person))"); failures += 1 }
+   |                                                                                                          `- error: cannot infer contextual base in reference to member 'person'
+26 | if !near(Picture.corner(297, .nested(corner: 12)), 12) { print("nested corner"); failures += 1 }
+27 | if !near(Picture.corner(22, .nested(corner: 11)), 4.92) { print("nested corner stays under the cap"); failures += 1 }
+
+scripts/tests/picture-nest/main.swift:26:31: error: type 'PictureFit' has no member 'nested'
+24 | if !near(Picture.boxPadding(44, .inBox(inset: 8)), 16.16) { print("history row padding \(Picture.boxPadding(44, .inBox(inset: 8)))"); failures += 1 }
+25 | if !near(Picture.boxPadding(60, .person), 12.58) { print("account card padding \(Picture.boxPadding(60, .person))"); failures += 1 }
+26 | if !near(Picture.corner(297, .nested(corner: 12)), 12) { print("nested corner"); failures += 1 }
+   |                               `- error: type 'PictureFit' has no member 'nested'
+27 | if !near(Picture.corner(22, .nested(corner: 11)), 4.92) { print("nested corner stays under the cap"); failures += 1 }
+28 | 
+
+scripts/tests/picture-nest/main.swift:27:30: error: type 'PictureFit' has no member 'nested'
+25 | if !near(Picture.boxPadding(60, .person), 12.58) { print("account card padding \(Picture.boxPadding(60, .person))"); failures += 1 }
+26 | if !near(Picture.corner(297, .nested(corner: 12)), 12) { print("nested corner"); failures += 1 }
+27 | if !near(Picture.corner(22, .nested(corner: 11)), 4.92) { print("nested corner stays under the cap"); failures += 1 }
+   |                              `- error: type 'PictureFit' has no member 'nested'
+28 | 
+29 | if failures > 0 { exit(1) }

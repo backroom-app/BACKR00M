@@ -616,7 +616,7 @@ struct SocialFaces: View {
                         ZStack {
                             Rectangle()
                             if index < people.count - 1 {
-                                RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Social.facesRing))
+                                RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Social.facesRing, CornerLook.shared.snug ? .person : .alone))
                                     .frame(width: side + Design.Social.facesRing * 2, height: side + Design.Social.facesRing * 2)
                                     .offset(x: side * (1 - Design.Social.facesOverlap))
                                     .blendMode(.destinationOut)
@@ -861,19 +861,20 @@ struct SocialListenersPage: View {
 
 struct SocialChips: View {
     let songs: [SocialSong]
+    static let nest = Picture.nest(22, .alone, padding: Design.Space.xs, container: (22 + Design.Space.xs * 2) / 2)
 
     var body: some View {
         SocialFlow(spacing: Design.Space.s) {
             ForEach(songs) { song in
                 Button { SocialPlay.play(song) } label: {
                     HStack(spacing: Design.Space.s) {
-                        SocialCover(song: song, side: 22)
+                        SocialCover(song: song, side: 22, fit: CornerLook.shared.snug ? .nested(corner: Self.nest.picture) : .alone)
                         Text(song.title).font(.footnote.weight(.medium)).foregroundStyle(.white).lineLimit(1)
                     }
                     .padding(.leading, Design.Space.xs)
                     .padding(.trailing, Design.Space.ml)
                     .padding(.vertical, Design.Space.xs)
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .glassEffect(.regular.interactive(), in: CornerLook.shared.snug ? AnyShape(RoundedRectangle(cornerRadius: Self.nest.container, style: .continuous)) : AnyShape(Capsule()))
                 }
                 .buttonStyle(.plain)
             }

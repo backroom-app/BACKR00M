@@ -286,10 +286,15 @@ struct SocialSentSongCard: View {
         }
         .padding(Design.Space.m)
         .frame(maxWidth: Design.Social.socialSentSongMaxWidth)
-        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: Design.Social.socialSentSongCorner, style: .continuous))
+        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: corner, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.title), \(item.artistName)")
         .accessibilityHint("Plays the song.")
+    }
+
+    private var corner: CGFloat {
+        guard CornerLook.shared.snug else { return Design.Social.socialSentSongCorner }
+        return Picture.nest(Design.Social.sentSongArt, .alone, padding: Design.Space.m, container: Design.Social.socialSentSongCorner).container
     }
 }
 #endif

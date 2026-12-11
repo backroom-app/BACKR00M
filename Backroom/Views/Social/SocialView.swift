@@ -241,7 +241,7 @@ struct SocialNotesRow: View {
                             .overlay(alignment: .bottomLeading) {
                                 SocialAvatar(person: note.person, side: Self.avatar)
                                     .padding(Design.Space.xxs)
-                                    .background(.black, in: RoundedRectangle(cornerRadius: Picture.ring(around: Self.avatar, padding: Design.Space.xxs)))
+                                    .background(.black, in: RoundedRectangle(cornerRadius: Picture.ring(around: Self.avatar, padding: Design.Space.xxs, CornerLook.shared.snug ? .person : .alone)))
                                     .opensProfile(note.person)
                                     .padding(.leading, Design.Space.xs)
                                     .alignmentGuide(.bottom) { $0[.bottom] - Self.hang }

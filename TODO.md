@@ -162,6 +162,10 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Kanye's artist banner still shows Apple's art as is (a black banner is not replaced by the Commons photo; only artist pictures are) (31).
 - [ ] Not wired to the loading ring yet: Trackers catalog rows and the Stats songs grid (35).
 
+## Corners (Dec 11, same branch)
+- [ ] (?) Owner to check on phone: Settings › Corners (Debug builds) shows every rounded piece with sample data, and its Snug corners switch changes them everywhere in the app (chat cards, recap card, duplicate card, friend rings, podium, faces, top-bar picture, song chips, History rows, Settings song rows, account card). Off by default. Owner picks which places stay snug.
+- [ ] Settings › Debug hangs on the owner's phone (Dec 11; no crash file, iOS closes the stuck app). Cause not proven: waiting for the build label at the bottom of Settings.
+
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
 - [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
 - [ ] (?) Owner: connect the dots on the design map page (values that should be the same); each link then becomes one value.
