@@ -6,6 +6,17 @@ struct PlayHistoryEntry: Identifiable, Equatable, Sendable, Codable {
     let playedAt: Date
     var secondsListened: TimeInterval? = nil
     var completed: Bool? = nil
+    var counted: Bool? = nil
+
+    var isCounted: Bool { counted ?? true }
+}
+
+enum PlayCount {
+    static let shortest: TimeInterval = 10
+
+    static func counts(_ heard: TimeInterval) -> Bool {
+        heard >= shortest
+    }
 }
 
 struct PlayHistoryList {
@@ -23,6 +34,10 @@ struct PlayHistoryList {
 
     init(limit: Int = Self.limit) {
         self.limit = limit
+    }
+
+    static func counted(_ entries: [PlayHistoryEntry]) -> [PlayHistoryEntry] {
+        entries.filter(\.isCounted)
     }
 
     @discardableResult
@@ -52,6 +67,7 @@ struct PlayHistoryList {
                 guard let seconds = entry.secondsListened, (first.secondsListened ?? 0) < seconds else { return false }
                 list[0].secondsListened = seconds
                 list[0].completed = entry.completed ?? first.completed
+                list[0].counted = entry.counted ?? first.counted
                 return true
             }
             list.insert(entry, at: 0)

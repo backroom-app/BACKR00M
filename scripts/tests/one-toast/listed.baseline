@@ -1,0 +1,4 @@
+scripts/tests/one-toast/bad/BottomNotice.swift	.floatingNoticeRow { Text("Saved") }
+scripts/tests/one-toast/bad/OrangeLine.swift	Text(playError)
+scripts/tests/one-toast/bad/RedSection.swift	if let error { Section { Text(error).foregroundStyle(.red) } }
+scripts/tests/one-toast/bad/WarningLabel.swift	Label(message, icon: "exclamationmark.triangle")

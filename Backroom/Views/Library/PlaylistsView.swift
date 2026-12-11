@@ -36,7 +36,6 @@ struct PlaylistsView: View {
             .padding(.top, Design.Library.playlistsTop)
         }
         .background(Color.black)
-        .floatingNoticeRow { UndoBar() }
         .navigationTitle("Playlists")
         .navigationBarTitleDisplayMode(.large)
         .hidesToolbarBackground()
@@ -164,7 +163,6 @@ struct PlaylistDetailView: View {
                 }
             }
         }
-        .floatingNoticeRow { UndoBar() }
         .navigationDestination(isPresented: $showHistory) {
             PlaylistHistoryView(playlistID: playlistID)
         }
@@ -184,7 +182,7 @@ struct PlaylistDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(playlistName.map { "\"\($0)\" and its \(state.playlistSongs(playlistID.uuidString).count) songs will be removed. Your music files stay untouched, and you can bring the playlist back from History." } ?? "")
+            Text(playlistName.map { "\"\($0)\" and its \(state.playlistSongs(playlistID.uuidString).count) songs will be removed. Your music files stay untouched, and you can bring the playlist back from Library Changes." } ?? "")
         }
     }
 

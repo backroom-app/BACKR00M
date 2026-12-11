@@ -20,6 +20,7 @@ final class PlayHistoryStore: ObservableObject {
 
     @Published private(set) var entries: [PlayHistoryEntry] = []
     @Published private(set) var statsEntries: [PlayHistoryEntry] = []
+    @Published private(set) var plays: [PlayHistoryEntry] = []
 
     private let file: SavedFile<[PlayHistoryEntry]>
     private let settings: FileDefaults
@@ -70,8 +71,11 @@ final class PlayHistoryStore: ObservableObject {
     }
 
     private func publish() {
-        statsEntries = list.entries
-        entries = Self.queueEntries(list.entries, clearedAt: Self.queueClearedAt(settings))
+        let counted = PlayHistoryList.counted(list.entries)
+        let clearedAt = Self.queueClearedAt(settings)
+        statsEntries = counted
+        entries = Self.queueEntries(counted, clearedAt: clearedAt)
+        plays = Self.queueEntries(list.entries, clearedAt: clearedAt)
         statsRevision += 1
     }
 
@@ -99,15 +103,17 @@ final class PlayHistoryStore: ObservableObject {
     func record(_ item: MediaItem,
                 at date: Date = Date(),
                 secondsListened: TimeInterval? = nil,
-                completed: Bool? = nil) {
+                completed: Bool? = nil,
+                counted: Bool? = nil) {
         apply(.record(PlayHistoryEntry(id: UUID(), item: item, playedAt: date,
-                                       secondsListened: secondsListened, completed: completed)))
+                                       secondsListened: secondsListened, completed: completed, counted: counted)))
     }
 
     func clear() {
         let newest = statsEntries.first?.playedAt ?? Date()
         settings.set(max(newest, Date()).timeIntervalSinceReferenceDate, forKey: Self.queueClearedKey)
         entries = []
+        plays = []
         statsRevision += 1
     }
 
@@ -235,7 +241,8 @@ final class PlayHistoryStore: ObservableObject {
                                   sortBy metric: StatsSortMetric,
                                   now: Date = Date()) -> StatsSummary {
         let cutoff = window.cutoff(from: now)
-        let filtered = entries.filter { entry in
+        let counted = PlayHistoryList.counted(entries)
+        let filtered = counted.filter { entry in
             guard let cutoff else { return true }
             return entry.playedAt >= cutoff
         }
@@ -246,7 +253,7 @@ final class PlayHistoryStore: ObservableObject {
         var artists: [String: Bucket] = [:]
         var songs: [String: Bucket] = [:]
         var albums: [String: Bucket] = [:]
-        let activeDays = Set(entries.map { cal.dateComponents([.year, .month, .day], from: $0.playedAt) })
+        let activeDays = Set(counted.map { cal.dateComponents([.year, .month, .day], from: $0.playedAt) })
 
         for entry in filtered {
             let secs = entry.heardSeconds

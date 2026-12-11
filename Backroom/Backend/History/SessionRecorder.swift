@@ -9,6 +9,8 @@ final class SessionRecorder {
     private var waiting: [PlayerSnapshotAt] = []
     private var registeredQueue: [String] = []
     private var originFor: (ids: [String], origin: SessionOrigin?)?
+    private var wasPlaying = false
+    private var lastClosed: ListeningSession?
 
     private struct PlayerSnapshotAt {
         let snapshot: PlayerSnapshot
@@ -59,17 +61,44 @@ final class SessionRecorder {
 
     private func handle(_ step: PlayerSnapshotAt) {
         guard var tracker else { return }
+        let before = tracker.active?.id
+        var ask: (end: Bool, id: UUID)?
         if step.replaced {
-            if let closed = tracker.replaceQueue(at: step.at) { store.commit(closed) }
+            if let closed = tracker.replaceQueue(at: step.at) {
+                closedNow(closed)
+                if wasPlaying { ask = (true, closed.id) }
+            }
+            wasPlaying = false
         } else {
             if step.snapshot.queue != registeredQueue {
                 store.register(step.items)
                 registeredQueue = step.snapshot.queue
             }
-            if let closed = tracker.observe(step.snapshot, at: step.at) { store.commit(closed) }
+            if let closed = tracker.observe(step.snapshot, at: step.at) { closedNow(closed) }
+            if let id = tracker.active?.id {
+                if id != before { ask = (false, id) } else if wasPlaying, !step.snapshot.isPlaying { ask = (true, id) }
+            }
+            wasPlaying = step.snapshot.isPlaying
         }
         self.tracker = tracker
         store.saveActive(tracker.active)
+        if let ask, ModSettings.shared.sessionPlaces { SessionPlaceFinder.shared.find(end: ask.end, for: ask.id) }
+    }
+
+    private func closedNow(_ session: ListeningSession) {
+        store.commit(session)
+        lastClosed = session
+    }
+
+    func place(_ place: SessionPlace, end: Bool, for id: UUID) {
+        if var tracker, tracker.active?.id == id {
+            _ = tracker.place(place, end: end, for: id)
+            self.tracker = tracker
+            store.saveActive(tracker.active)
+        } else if var closed = lastClosed, closed.id == id {
+            if end { closed.endPlace = place } else { closed.startPlace = place }
+            closedNow(closed)
+        }
     }
 
     static func repeatMode(_ mode: PlaybackCoordinator.RepeatMode) -> SessionRepeat {
@@ -134,7 +163,11 @@ final class SessionRecorder {
             return Restored(message: "The songs in this session are no longer on this device.", started: false)
         }
         if var tracker {
-            if let closed = tracker.continueFrom(session.id, at: Date()) { store.commit(closed) }
+            if let closed = tracker.continueFrom(session.id, at: Date()) {
+                closedNow(closed)
+                if wasPlaying, ModSettings.shared.sessionPlaces { SessionPlaceFinder.shared.find(end: true, for: closed.id) }
+            }
+            wasPlaying = false
             self.tracker = tracker
             store.saveActive(nil)
         }

@@ -19,6 +19,8 @@
 	<string>Backroom saves your profile code to your photos when you tap Save Image.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Backroom listens to a song on your iPhone to find explicit words when you make a clean version. Nothing leaves your phone.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>With Name Sessions by Place on, Backroom names each listening session after where it started and ended. Place names come from a list in the app, so your location never leaves your iPhone.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Backroom needs access to your music library so you can search, play, and manage your music.</string>
 	<key>UIBackgroundModes</key>

@@ -27,20 +27,37 @@ enum HistoryText {
         date.formatted(date: .omitted, time: .shortened)
     }
 
+    static func minutes(_ seconds: TimeInterval) -> Int {
+        max(1, Int((seconds / 60).rounded()))
+    }
+
     static func duration(_ seconds: TimeInterval) -> String {
-        let minutes = max(1, Int((seconds / 60).rounded()))
+        let minutes = minutes(seconds)
         return minutes >= 60 ? "\(minutes / 60) hr \(minutes % 60) min" : "\(minutes) min"
+    }
+
+    static func numbers(_ session: ListeningSession, artists: Int) -> [(value: String, label: String)] {
+        [("\(minutes(session.heard))", "Minutes"), ("\(session.plays.count)", "Played"), ("\(artists)", "Artists"), ("\(session.queue.count)", "In Queue")]
+    }
+
+    static func span(_ start: Date, _ end: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let last = calendar.isDate(start, inSameDayAs: end) ? time(end) : stamp(end, now: now, calendar: calendar)
+        return "\(stamp(start, now: now, calendar: calendar)) to \(last)"
     }
 
     static func sessionLine(_ header: SessionHeader) -> String {
         [time(header.startedAt), OperationText.songs(header.songs), duration(header.heard)].joined(separator: " · ")
     }
 
-    static func continued(_ header: SessionHeader, parent: SessionHeader?) -> String? {
+    static func queueLeft(hasCurrent: Bool, upNext: Int) -> (title: String, note: String?) {
+        ("Left in Queue", hasCurrent || upNext > 0 ? nil : "Nothing was left in the queue.")
+    }
+
+    static func continued(_ header: SessionHeader, parent: SessionHeader?, places: Bool = false) -> String? {
         guard header.parent != nil else { return nil }
         guard let parent else { return "Resumed from an earlier session" }
         let when = shortDay(parent.startedAt)
-        let title = SessionCalendar.title(parent)
-        return title == SessionCalendar.title(header) ? "Resumed from \(when)" : "Resumed from \(title), \(when)"
+        let title = SessionCalendar.title(parent, places: places)
+        return title == SessionCalendar.title(header, places: places) ? "Resumed from \(when)" : "Resumed from \(title), \(when)"
     }
 }

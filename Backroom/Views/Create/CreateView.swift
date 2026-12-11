@@ -71,12 +71,6 @@ private struct CreateSignInView: View {
                     .buttonStyle(.appleSignIn)
                 }
                 emailButton
-                if let message = error ?? service.callbackError {
-                    Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
-                }
-                if let notice {
-                    Text(notice).font(.footnote).foregroundStyle(.white).multilineTextAlignment(.center)
-                }
                 // Terms acceptance (guideline 1.2): continuing with either button accepts them.
                 LegalAgreementText()
                     .font(.caption)
@@ -98,8 +92,11 @@ private struct CreateSignInView: View {
             .glassCard()
             .padding(.horizontal, Design.Create.cardPadding)
         }
+        .toast($error)
+        .toast($service.callbackError)
+        .toast($notice, icon: "envelope.fill")
         .sheet(isPresented: $showCode) {
-            CodeSheet(email: email, busy: busy, error: error,
+            CodeSheet(email: email, busy: busy,
                       onCode: verify,
                       onChangeEmail: {
                           showCode = false
@@ -250,7 +247,6 @@ private struct CreateSignInView: View {
 private struct CodeSheet: View {
     let email: String
     let busy: Bool
-    let error: String?
     let onCode: (String) -> Void
     let onChangeEmail: () -> Void
     @State private var code = ""
@@ -289,9 +285,6 @@ private struct CodeSheet: View {
             .onTapGesture { focused = true }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Code, \(shown.count) digits entered")
-            if let error {
-                Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
-            }
             Button { send(shown) } label: {
                 Text("Verify").frame(maxWidth: .infinity)
             }
@@ -412,9 +405,6 @@ private struct CreateDropsView: View {
 
     var body: some View {
         ScrollView {
-            if let error {
-                Text(error).font(.footnote).foregroundStyle(.red).padding(.horizontal, Design.Create.dropsSide)
-            }
             LazyVGrid(columns: columns, spacing: 0) {
                 newDropTile
                 ForEach(drops) { drop in
@@ -426,6 +416,7 @@ private struct CreateDropsView: View {
             .padding(.top, Design.Create.dropsTop)
         }
         .background(Color.black)
+        .toast($error)
         .navigationTitle("Create")
         .navigationBarTitleDisplayMode(.large)
         .hidesToolbarBackground()
@@ -583,10 +574,10 @@ private struct CreateDropView: View {
             activeIsPlaying: player.isPlaying
         )
         .safeAreaInset(edge: .top) {
-            if uploading > 0 || error != nil {
+            if uploading > 0 {
                 HStack(spacing: Design.Space.m) {
-                    if uploading > 0 { ProgressView(); Text("Uploading \(uploading)…") }
-                    if let error { Text(error).foregroundStyle(.red) }
+                    ProgressView()
+                    Text("Uploading \(uploading)…")
                 }
                 .font(.footnote)
                 .padding(.vertical, Design.Space.s)
@@ -594,6 +585,7 @@ private struct CreateDropView: View {
                 .background(.bar)
             }
         }
+        .toast($error)
         .fileImporter(isPresented: $importing,
                       allowedContentTypes: [.mp3, .mpeg4Audio, .wav, .aiff, UTType("public.aac-audio") ?? .audio, UTType("org.xiph.flac") ?? .audio],
                       allowsMultipleSelection: true) { result in

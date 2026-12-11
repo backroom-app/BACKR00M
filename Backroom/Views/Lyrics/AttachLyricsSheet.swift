@@ -117,14 +117,6 @@ struct AttachLyricsSheet: View {
                         }
                     }
                 }
-
-                if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                    }
-                }
             }
             .listBoxGap()
             .scrollContentBackground(.hidden)   // let the sheet's glass show through
@@ -151,6 +143,7 @@ struct AttachLyricsSheet: View {
         }
         .tint(.white)
         .preferredColorScheme(.dark)
+        .toast($errorMessage)
         // Half the screen by default (drag up for full), Liquid Glass behind it.
         .sheetHeights([.medium, .large])
         .glassPresentationBackground()
