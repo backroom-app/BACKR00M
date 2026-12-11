@@ -427,7 +427,7 @@ struct SlidingPageTitle: View {
         let x = swipe.progress * travel
         let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
         titleText(title)
-            .popoverTip(tip, arrowEdge: .top)
+            .anchoredTip(tip)
             .offset(x: x)
             .overlay(alignment: .leading) {
                 if let neighbor = swipe.neighborTitle, swipe.progress != 0 {

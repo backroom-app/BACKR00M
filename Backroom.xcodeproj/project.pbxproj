@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		841DA561F68E7053FB78D175 /* TipRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD13EFB4DB89406C70E82A9 /* TipRule.swift */; };
 		4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */; };
 		4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */; };
 		B747C28829723BD6E619AD74 /* ArtistSectionOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2ADCD238A252929D1622AF2 /* ArtistSectionOrder.swift */; };
@@ -557,6 +558,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7AD13EFB4DB89406C70E82A9 /* TipRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipRule.swift; sourceTree = "<group>"; };
 		20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDockPath.swift; sourceTree = "<group>"; };
 		8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistShelves.swift; sourceTree = "<group>"; };
 		E2ADCD238A252929D1622AF2 /* ArtistSectionOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSectionOrder.swift; sourceTree = "<group>"; };
@@ -2011,6 +2013,7 @@
 		EFCF547DC4880F56C6878311 /* Onboarding */ = {
 			isa = PBXGroup;
 			children = (
+				7AD13EFB4DB89406C70E82A9 /* TipRule.swift */,
 				793D2E994A8BC85F54386413 /* OnboardingView.swift */,
 				A8935A6B27541C31AC3A0D18 /* Tips.swift */,
 				0E405C91E4D97EA2FD8D4F28 /* Tour.swift */,
@@ -2205,6 +2208,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				841DA561F68E7053FB78D175 /* TipRule.swift in Sources */,
 				4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */,
 				4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */,
 				B747C28829723BD6E619AD74 /* ArtistSectionOrder.swift in Sources */,

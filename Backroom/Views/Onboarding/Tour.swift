@@ -37,7 +37,7 @@ extension TourStep {
         let player = MusicBackend.shared.player
         let barFrame: @MainActor () -> CGRect? = {
             let frame = MiniBarFrame.shared.frame
-            return player.currentTrack == nil || frame.isNull ? nil : frame
+            return TipRule.mayShow(target: frame, clear: TipArea.screen, works: player.currentTrack != nil) ? frame : nil
         }
         return [
             TourStep(symbol: "square.stack", title: "Your Library",

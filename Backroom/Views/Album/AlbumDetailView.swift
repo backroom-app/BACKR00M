@@ -258,6 +258,8 @@ struct AlbumDetailView: View {
     /// (persisted), albums only hide them from this screen.
     private var isPlaylist: Bool { onDeleteSong != nil }
 
+    private var rowsSwipe: Bool { isPlaylist || onArchiveSong != nil }
+
     /// Header … button: nothing when the menu is empty (albums have no
     /// header menu yet), so there is never a dead ellipsis. A helper, not
     /// inline: this pushed the body past the solver limit (same lesson as
@@ -1084,7 +1086,7 @@ struct AlbumDetailView: View {
                         QualityTip().invalidate(reason: .actionPerformed)
                         showQuality = true
                     }
-                    .popoverTip(quality != nil ? QualityTip() : nil, arrowEdge: .top)
+                    .anchoredTip(QualityTip(), works: quality != nil)
                     .popover(isPresented: $showQuality) {
                         if let quality {
                             QualityPopover(quality: quality)
@@ -1271,7 +1273,7 @@ struct AlbumDetailView: View {
                     dividerStyle: isLastSection && index == section.songs.count - 1
                         ? .full : .indented,
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID,
-                    showSwipeTip: arrived && isFirstSection && index == 0,
+                    showSwipeTip: arrived && isFirstSection && index == 0 && rowsSwipe,
                     recordsFirstRow: isFirstSection && index == 0)
                 .albumDrawMark("tracklist", generation: drawGeneration)
             }
@@ -1418,7 +1420,7 @@ struct AlbumDetailView: View {
         .alignmentGuide(.listRowSeparatorTrailing) { d in
             dividerStyle == .full ? d.width : d.width - 20.33
         }
-        .deleteSwipeAction(enabled: isPlaylist || onArchiveSong != nil) {
+        .deleteSwipeAction(enabled: rowsSwipe) {
             TrackSwipeTip().invalidate(reason: .actionPerformed)
             songPendingDeletion = song
         }
