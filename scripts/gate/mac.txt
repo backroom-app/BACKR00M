@@ -12,3 +12,4 @@ scripts/tests/page-swipe.test.sh
 scripts/tests/meaning-pages.test.sh
 zsh scripts/tests/duplicate-library.test.sh
 scripts/app-typecheck.sh
+scripts/tests/trackerkit.test.sh
