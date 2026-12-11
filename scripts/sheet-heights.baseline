@@ -1,0 +1,9 @@
+App/BackroomApp.swift: cover .fullScreenCover(isPresented: $showOnboarding, onDismiss: {
+App/ContentView.swift: cover .fullScreenCover(item: $autoAlbum) { album in
+Views/NowPlaying/NowPlayingView.swift: .sheet(isPresented: $showFullHistory) {
+Views/NowPlaying/NowPlayingView.swift: black .sheet(isPresented: $showFullHistory) {
+Views/NowPlaying/NowPlayingView.swift: cover .fullScreenCover(isPresented: $showVitrineFullscreen) {
+Views/Social/SocialInbox.swift: cover .fullScreenCover(isPresented: $recapShown) { SocialRecapReveal(recap: SocialSample.recap) }
+Views/Social/SocialInbox.swift: cover .fullScreenCover(item: $opened) { SocialReactionCover(reaction: $0) }
+Views/Social/SocialProfile.swift: black .sheet(isPresented: $finding) { SocialFindFriends() }
+Views/Trackers/ArtistCatalogView.swift: black .sheet(item: $eraConfirm) { confirm in
