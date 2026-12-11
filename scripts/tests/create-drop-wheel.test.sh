@@ -2,10 +2,11 @@
 cd "${0:A:h}/../.."
 fail=0
 need() { grep -qE -- "$2" "$1" || { print -r -- "FAIL $3"; fail=1 } }
-create=Backroom/Views/Create/CreateView.swift
-album=Backroom/Views/Album/AlbumDetailView.swift
-pieces=Backroom/Views/Album/AlbumEditPieces.swift
-wheel=Backroom/Views/Album/AlbumActionRow.swift
+app=Backroom
+create=$app/Views/Create/CreateView.swift
+album=$app/Views/Album/AlbumDetailView.swift
+pieces=$app/Views/Album/AlbumEditPieces.swift
+wheel=$app/Views/Album/AlbumActionRow.swift
 need $create 'editCart: \.drop\(onEdit: .*onUpload: pickFiles\)' "your own drop gets the button wheel, its edit side uploads into the drop"
 need $pieces 'static func drop\(.*\) -> AlbumEditCart' "one drop edit cart"
 need $pieces 'AlbumEditCart\(onEdit: onEdit, onArtwork: \{\}, onMerge: \{\}, startsOnEditSide: true, onUpload: onUpload\)' "a drop's wheel starts on the edit side"

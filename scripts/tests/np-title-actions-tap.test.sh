@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-np=Backroom/Views/NowPlaying
+app=Backroom
+np=$app/Views/NowPlaying
 fail=0
 gate=$(awk '/^final class SkipAnchorView/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $np/LNPopupSkipInstaller.swift)
 if print -r -- "$gate" | grep -q 'gate.passesThrough(windowPoint)'; then

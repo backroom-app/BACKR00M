@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-np=Backroom/Views/NowPlaying
+app=Backroom
+np=$app/Views/NowPlaying
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 failed=0
 if [[ -f $np/NowPlayingPlacement.swift ]] && swiftc -o "$tmpdir/np-placement" Backroom/Views/Shared/Design.swift $np/NowPlayingPlacement.swift scripts/tests/np-placement/main.swift 2>&1; then

@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-np=Backroom/Views/NowPlaying
+app=Backroom
+np=$app/Views/NowPlaying
 failed=0
 zsh scripts/tests/np-placement.test.sh || failed=1
 view=$(cat $np/NowPlayingView.swift)

@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-create=Backroom/Views/Create/CreateView.swift
+app=Backroom
+create=$app/Views/Create/CreateView.swift
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 swiftc -o "$tmpdir/drop-upload" Backroom/Views/Create/DropUpload.swift scripts/tests/drop-upload/main.swift 2>&1 || exit 1
 "$tmpdir/drop-upload" || fail=1
