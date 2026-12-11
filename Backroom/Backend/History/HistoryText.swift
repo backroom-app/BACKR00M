@@ -36,6 +36,10 @@ enum HistoryText {
         [time(header.startedAt), OperationText.songs(header.songs), duration(header.heard)].joined(separator: " · ")
     }
 
+    static func queueLeft(hasCurrent: Bool, upNext: Int) -> (title: String, note: String?) {
+        ("Left in Queue", hasCurrent || upNext > 0 ? nil : "Nothing was left in the queue.")
+    }
+
     static func continued(_ header: SessionHeader, parent: SessionHeader?) -> String? {
         guard header.parent != nil else { return nil }
         guard let parent else { return "Resumed from an earlier session" }
