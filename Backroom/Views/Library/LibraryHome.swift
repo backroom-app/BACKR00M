@@ -464,6 +464,7 @@ struct LibrarySongRow: View {
     var body: some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
+                .songLoading(song.id)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 HStack(spacing: Design.Space.s) {
                     FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)

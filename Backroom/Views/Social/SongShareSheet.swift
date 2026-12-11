@@ -274,6 +274,7 @@ struct SocialSentSongCard: View {
         HStack(spacing: Design.Space.ml) {
             ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt,
                         cornerRadius: ArtworkView.corner(Design.Social.sentSongArt, inCard: Design.Social.socialSentSongCorner, inset: Design.Space.m))
+                .songLoading(item.id)
             VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
                 TileLabel(text: item.title, font: .subheadline.weight(.semibold), color: .white)
                 TileLabel(text: item.artistName, font: .caption, color: .white.opacity(0.75))

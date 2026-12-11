@@ -635,6 +635,7 @@ struct RadioView: View {
                     } label: {
                         HStack(spacing: Design.Space.l) {
                             ArtworkView(url: row.track.artworkURL, size: 56)
+                                .songLoading(row.track.id)
                             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                 Text(row.track.displayTitle)
                                     .font(.system(size: Design.TextSize.subheadline))
@@ -715,6 +716,7 @@ struct RadioView: View {
             } label: {
                 HStack(spacing: Design.Space.l) {
                     ArtworkView(url: entry.item.artworkURL, size: 56)
+                        .songLoading(entry.item.id)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(entry.item.displayTitle)
                             .font(.system(size: Design.TextSize.subheadline))

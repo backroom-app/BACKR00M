@@ -394,6 +394,7 @@ struct OnlineArtistView: View {
     private func topSongRow(_ song: MediaItem) -> some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
+                .songLoading(song.id)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 HStack(spacing: Design.Artist.songBadgeGap) {
                     Text(song.title).foregroundStyle(.white).lineLimit(1)

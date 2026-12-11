@@ -492,6 +492,7 @@ enum Design {
         static let listFirstBoxTop: CGFloat = 3
         static let loadingDot: CGFloat = 3.5
         static let loadingRing: CGFloat = 20
+        static let loadingRingLargest: CGFloat = 56
         static let pageCardGap: CGFloat = 28
         static let pickListPicture: CGFloat = 44
         static let popoverGlassCorner: CGFloat = 32

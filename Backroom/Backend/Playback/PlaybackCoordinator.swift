@@ -19,7 +19,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     var videoPlayer: AVPlayer? { currentTrack?.isMusicVideo == true ? avPlayer : nil }
     @Published private(set) var isPlaying = false
-    @Published private(set) var loadingTrackID: String?
+    var loadingTrackID: String? { SongLoading.shared.song?.id }
     private var loadingWatch: AnyCancellable?
     private var scrubTarget: CMTime?
     private var scrubSeeking = false
@@ -324,7 +324,7 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
         defer { finishResolving(myGen) }
         loadingWatch = nil
-        loadingTrackID = savedOnPhone(track) ? nil : track.id
+        SongLoading.shared.set(savedOnPhone(track) ? nil : LoadingSong(id: track.id, key: CatalogMerge.matchKey(title: track.title, artist: track.artistName)))
         pausedByUser = false
         isPlaying = true
         var engineStarted = false
@@ -843,7 +843,19 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func endLoading() {
         loadingWatch = nil
-        if loadingTrackID != nil { loadingTrackID = nil }
+        if loadingTrackID != nil { SongLoading.shared.set(nil) }
+    }
+
+    func lookUp(title: String, artist: String) -> LoadingSong {
+        let song = LoadingSong(id: nil, key: CatalogMerge.matchKey(title: title, artist: artist))
+        SongLoading.shared.set(song)
+        return song
+    }
+
+    func endLookUp(_ song: LoadingSong) -> Bool {
+        guard SongLoading.shared.song == song else { return false }
+        SongLoading.shared.set(nil)
+        return true
     }
 
     private func endLoadingOfCurrentSong() {

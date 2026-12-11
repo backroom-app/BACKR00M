@@ -8,6 +8,7 @@ import UIKit
 struct SongRow: View {
     let song: Song
     @ObservedObject private var videoChoice = SongVideoChoice.shared
+    @ObservedObject private var loading = SongLoading.shared
     var dividerStyle: DividerStyle = .indented
     /// True when this row is the currently playing song: the number
     /// column becomes the wavetable.
@@ -79,6 +80,9 @@ struct SongRow: View {
                                     }
                                 }
                             }
+                            .songLoading(song.sourceID)
+                    } else if loading.shows(.id(song.sourceID)) {
+                        DotRingLoader()
                     } else if song.isMusicVideo || videoChoice.wantsVideo(song) {
                         Image(icon: "tv.music.note")
                             .font(.system(size: Design.Album.dividerVideoIconSize))
