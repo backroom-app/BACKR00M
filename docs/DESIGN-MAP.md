@@ -2104,27 +2104,27 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtistCard** (`Trackers/HomeExploreView.swift`)
 
-- padding 7: `Design.Trackers.artistCardNameTop` (line 192)
-- padding 2: `Design.Space.xxs` (line 197)
+- padding 7: `Design.Trackers.artistCardNameTop` (line 176)
+- padding 2: `Design.Space.xxs` (line 181)
 
 **ArtistNameRow** (`Trackers/HomeExploreView.swift`)
 
-- spacing 3: `Design.Trackers.artistNameRowGap` (line 208)
+- spacing 3: `Design.Trackers.artistNameRowGap` (line 192)
 
 **HomeExploreView** (`Trackers/HomeExploreView.swift`)
 
-- spacing 10: `Design.Space.ml` (line 52)
-- font 14: `Design.Trackers.loadingFont` (line 54)
-- font 15: `Design.TextSize.subheadline` (line 60)
-- padding 30: `Design.Trackers.failurePad` (line 63)
-- spacing 26: `Design.Trackers.exploreStackGap` (line 111)
-- font 15: `Design.TextSize.subheadline` (line 113)
-- padding 20: `Design.Page.side` (line 115)
-- padding 15.67: `Design.Trackers.exploreSectionTop` (line 120)
-- padding 21.33: `Design.Trackers.exploreGridSide` (line 129)
-- padding 40: `Design.Trackers.scrollBottom` (line 132)
-- font 22: `Design.TextSize.title2` (line 142)
-- padding 20: `Design.Page.side` (line 144)
+- spacing 10: `Design.Space.ml` (line 44)
+- font 14: `Design.Trackers.loadingFont` (line 46)
+- font 15: `Design.TextSize.subheadline` (line 52)
+- padding 30: `Design.Trackers.failurePad` (line 55)
+- spacing 26: `Design.Trackers.exploreStackGap` (line 98)
+- font 15: `Design.TextSize.subheadline` (line 100)
+- padding 20: `Design.Page.side` (line 102)
+- padding 15.67: `Design.Trackers.exploreSectionTop` (line 107)
+- padding 21.33: `Design.Trackers.exploreGridSide` (line 116)
+- padding 40: `Design.Trackers.scrollBottom` (line 119)
+- font 22: `Design.TextSize.title2` (line 126)
+- padding 20: `Design.Page.side` (line 128)
 
 ## Unused values
 
