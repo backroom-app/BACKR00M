@@ -93,6 +93,18 @@ class ServeTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def headers_only(self, path, headers):
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_address[1], timeout=10)
+        try:
+            conn.putrequest("POST", path)
+            for name, value in headers.items():
+                conn.putheader(name, value)
+            conn.endheaders()
+            resp = conn.getresponse()
+            return resp.status
+        finally:
+            conn.close()
+
     def new_uploads(self):
         return set(os.listdir(UPLOADS)) - self.before
 
@@ -148,14 +160,12 @@ class ServeTests(unittest.TestCase):
 
     def test_oversized_upload_is_refused(self):
         with mock.patch.object(serve, "MAX_UPLOAD", 10, create=True):
-            status, _, _ = self.request("POST", "/upload?name=big.mov", body=b"x" * 11,
-                                        headers={"X-Upload-Token": TOKEN})
+            status = self.headers_only("/upload?name=big.mov", {"X-Upload-Token": TOKEN, "Content-Length": "11"})
         self.assertEqual(status, 413)
         self.assertEqual(self.new_uploads(), set())
 
     def test_upload_without_a_length_is_refused(self):
-        status, _, _ = self.request("POST", "/upload?name=chunked.mov", body=iter([b"abc"]),
-                                    headers={"X-Upload-Token": TOKEN})
+        status = self.headers_only("/upload?name=chunked.mov", {"X-Upload-Token": TOKEN, "Transfer-Encoding": "chunked"})
         self.assertEqual(status, 411)
         self.assertEqual(self.new_uploads(), set())
 
