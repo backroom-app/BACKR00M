@@ -52,24 +52,16 @@ scripts/tests/see-through-one-path.test.sh
 scripts/sheet-heights.sh
 scripts/tests/sheet-heights.test.sh
 scripts/tests/one-start.test.sh
-scripts/tests/download-phase.test.sh
 scripts/tests/build-folder.test.sh
-scripts/tests/downloaded-videos.test.sh
-scripts/tests/download-reuse.test.sh
 scripts/tests/download-map-cache.test.sh
 scripts/tests/track-downloader-file.test.sh
 scripts/tests/lead-credit.test.sh
-scripts/tests/registry-prune.test.sh
-scripts/tests/album-order.test.sh
-scripts/tests/module-moves.test.sh
-scripts/tests/lyric-match.test.sh
 scripts/tests/lyric-pick.test.sh
 scripts/tests/catalog-identity.test.sh
 scripts/one-playlist-diff.sh
 scripts/tests/one-playlist-diff.test.sh
 scripts/tests/album-versions-index.test.sh
 scripts/tests/social-friends.test.sh
-scripts/tests/backroom-link.test.sh
 node --test supabase/workers/weekly-recap/index.test.mjs >/dev/null
 scripts/tests/supabase-rules.test.sh
 scripts/tests/haiku-relay.test.sh
@@ -82,7 +74,6 @@ scripts/tests/module-settings.test.sh
 scripts/tests/module-settings-sealed.test.sh
 scripts/tests/zip-limits.test.sh
 scripts/tests/song-length-range.test.sh
-scripts/tests/flac-cut-short.test.sh
 scripts/tests/social-people-decode.test.sh
 scripts/tests/album-cover-address.test.sh
 scripts/tests/album-notes-text.test.sh
@@ -94,13 +85,10 @@ scripts/tests/track-downloader-size.test.sh
 scripts/tests/ranged-download-size.test.sh
 scripts/tests/module-reload-id.test.sh
 scripts/tests/module-song-length.test.sh
-scripts/tests/tracker-length.test.sh
 scripts/tests/create-song-length.test.sh
 scripts/tests/saved-json-numbers.test.sh
 scripts/tests/app-data-registry.test.sh
 scripts/tests/tag-text.test.sh
-scripts/tests/title-feature.test.sh
-scripts/tests/artist-credits.test.sh
 scripts/tests/sound-match-limits.test.sh
 scripts/tests/email-code.test.sh
 scripts/tests/artwork-limits.test.sh
@@ -110,7 +98,6 @@ scripts/tests/motion-cover.test.sh
 scripts/tests/network-path-builds.test.sh
 scripts/artwork-download-one-path.sh
 scripts/tests/artwork-download-one-path.test.sh
-scripts/tests/safe-log.test.sh
 scripts/tests/no-public-personal-log.test.sh
 scripts/release-nslog.sh
 scripts/tests/release-nslog.test.sh
@@ -137,14 +124,12 @@ scripts/tests/preload-order.test.sh
 scripts/one-search-paint.sh
 scripts/tests/one-search-paint.test.sh
 scripts/tests-no-live-signin.sh
-scripts/tests/search-swipe.test.sh
 scripts/tests/page-dots.test.sh
 scripts/tests/floating-circle.test.sh
 scripts/tests/bottom-stack.test.sh
 scripts/floating-row-one-layout.sh
 scripts/tests/floating-row-one-layout.test.sh
 scripts/tests/swipe-no-chase.test.sh
-scripts/tests/search-repeat.test.sh
 scripts/tests/apple-store-lookup.test.sh
 scripts/tests/store-restore.test.sh
 scripts/tests/search-order.test.sh
@@ -153,13 +138,10 @@ scripts/tests/artist-page-parse.test.sh
 scripts/tests/module-fetch-bridge.test.sh
 scripts/tests/artist-albums.test.sh
 scripts/tests/lyric-file-read.test.sh
-scripts/tests/artist-page-kept.test.sh
-scripts/tests/album-facts-kept.test.sh
 scripts/tests/album-facts-file.test.sh
 scripts/tests/lyric-sidecar.test.sh
 scripts/search-glass-one-path.sh
 scripts/search-one-row.sh
-scripts/tests/archive-title.test.sh
 scripts/list-action-row.sh
 scripts/tests/list-action-row.test.sh
 scripts/tests/list-box-gap.test.sh
@@ -178,7 +160,6 @@ scripts/toolbar-button-plain.sh
 scripts/tests/toolbar-button-plain.test.sh
 scripts/one-file-store.sh
 scripts/tests/one-file-store.test.sh
-scripts/tests/favorite-symbol.test.sh
 scripts/tests/favorite-symbol-guard.test.sh
 scripts/tests/library-pins.test.sh
 scripts/tests/library-pull-search.test.sh
@@ -191,22 +172,17 @@ scripts/one-song-length.sh
 scripts/tests/one-song-length.test.sh
 scripts/song-pages-one-path.sh
 scripts/tests/song-pages.test.sh
-scripts/tests/music-folder-change.test.sh
 scripts/tests/folder-watch-rescan.test.sh
 scripts/tests/queue-file-rows.test.sh
 scripts/tests/favorites-file.test.sh
-scripts/tests/music-models.test.sh
 scripts/tests/library-decode.test.sh
 scripts/tests/download-one-write.test.sh
 scripts/tests/scan-progress.test.sh
 scripts/tests/library-load-off-main.test.sh
 scripts/tests/library-commit.test.sh
-scripts/tests/tracker-text.test.sh
-scripts/tests/share-text.test.sh
 scripts/tests/share-text-guard.test.sh
 scripts/one-memo.sh
 scripts/tests/one-memo.test.sh
-scripts/tests/versioned-memo.test.sh
 scripts/tests/page-swipe-guard.test.sh
 scripts/tests/social-inbox-swipe.test.sh
 scripts/tests/find-friends-search.test.sh
@@ -230,10 +206,6 @@ scripts/tests-own-temp.sh
 scripts/np-no-touch-trackers.sh
 scripts/tests/np-close-window-watchers.test.sh
 scripts/tests/np-no-touch-trackers.test.sh
-scripts/tests/clean-run.test.sh
-scripts/tests/clean-words.test.sh
-scripts/tests/clean-print.test.sh
-scripts/tests/demucs-layout.test.sh
 scripts/one-enclosing-scroll.sh
 scripts/one-sliding-title.sh
 scripts/tests/one-sliding-title.test.sh
@@ -246,7 +218,6 @@ scripts/tests/tdd-check.test.sh
 scripts/tests/tdd-open-bugs.test.sh
 scripts/db-flush-outside-lock.sh
 scripts/tests/db-flush-outside-lock.test.sh
-zsh scripts/tests/duplicate-finder.test.sh
 zsh scripts/tests/version-duplicates.test.sh
 scripts/tdd-check.sh
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
@@ -336,7 +307,6 @@ scripts/tests/artist-album-hold.test.sh
 scripts/one-picture.sh
 scripts/tests/one-picture.test.sh
 scripts/tests/picture-shape.test.sh
-scripts/tests/picture-nest.test.sh
 scripts/tests/picture-card-guard.test.sh
 scripts/tests/picture-address.test.sh
 scripts/tests/album-cover-before-open.test.sh

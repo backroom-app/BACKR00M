@@ -1,0 +1,88 @@
+import Foundation
+import Testing
+@testable import BackroomCore
+
+struct CleanRunTests {
+    @Test func stepsOfOneRun() {
+        var run = CleanRun()
+        #expect(run.started == false, "a new run has not started")
+        #expect(run.current == .split, "the first step is splitting vocals")
+        #expect(run.text(for: .find) == "Finding explicit words", "a waiting step shows its working text")
+        run.finish(.split)
+        #expect(run.state(of: .split) == .waiting, "a step that never started cannot finish")
+        run.start(.split)
+        #expect(run.started == true, "starting a step starts the run")
+        #expect(run.state(of: .split) == .working, "a started step is working")
+        run.finish(.split)
+        #expect(run.text(for: .split) == "Vocals split", "a finished step shows its done text")
+        #expect(run.current == .listen, "the next step follows")
+        run.start(.listen); run.finish(.listen)
+        run.start(.find); run.finish(.find, wordsFound: 7)
+        #expect(run.text(for: .find) == "Found 7 explicit words", "the find step reports the word count")
+        run.start(.fade); run.finish(.fade)
+        #expect(run.finished == false, "the run is not finished before saving")
+        run.start(.save); run.finish(.save)
+        #expect(run.finished == true, "every step done finishes the run")
+        #expect(run.text(for: .save) == "Saved", "the save step reads Saved")
+        #expect(CleanText.found(0) == "No explicit words found", "zero words")
+        #expect(CleanText.found(1) == "Found 1 explicit word", "one word is singular")
+        var none = CleanRun()
+        none.start(.find); none.finish(.find)
+        #expect(none.text(for: .find) == "No explicit words found", "a find step with no count found nothing")
+    }
+
+    @Test func mapSteps() {
+        var mapped = CleanRun(steps: CleanStep.fromMap)
+        mapped.prepend(.download)
+        #expect(mapped.current == .download, "a streaming song downloads first")
+        mapped.start(.download); mapped.finish(.download)
+        mapped.start(.mapFound)
+        mapped.follow(CleanStep.full)
+        #expect(mapped.steps == [.download, .split, .listen, .find, .fade, .save], "no map: done steps stay, the full path follows")
+        #expect(mapped.state(of: .mapFound) == .waiting, "the dropped map step is not shown")
+        var checked = CleanRun(steps: CleanStep.fromMap)
+        for step in [CleanStep.mapFound, .match, .split] { checked.start(step); checked.finish(step) }
+        checked.start(.check); checked.finish(.check, wordsFound: 3)
+        #expect(checked.text(for: .check) == "3 words checked", "a confirmed map reports the checked words")
+        var refused = CleanRun(steps: CleanStep.fromMap)
+        for step in [CleanStep.mapFound, .match, .split] { refused.start(step); refused.finish(step) }
+        refused.start(.check)
+        refused.follow([.listen, .find, .fade, .save])
+        #expect(refused.steps == [.mapFound, .match, .split, .listen, .find, .fade, .save], "a failed spot check listens to the whole song")
+        #expect(CleanText.unclear(0) == nil, "nothing unclear says nothing")
+        #expect(CleanText.unclear(2) == "Couldn't hear 2 parts clearly", "unclear parts are counted")
+        var broken = CleanRun()
+        broken.fail("No audio")
+        #expect(broken.failure == "No audio", "a failure is kept for the sheet")
+    }
+
+    @Test func bookOfRuns() {
+        var book = CleanBook()
+        #expect(book.begin("ahead", quiet: true) == true, "clean ahead starts a quiet run")
+        #expect(book.begin("other", quiet: true) == false, "clean ahead waits while another clean runs")
+        book.apply(.start(.split), to: "ahead")
+        book.apply(.progress(.split, 0.5), to: "ahead")
+        #expect(book.ring(.split, of: "ahead") == 0.5, "progress is kept for the ring")
+        book.failed("ahead", "Couldn't read this song's audio.")
+        #expect(book.run(for: "ahead") == nil, "a quiet run that fails leaves nothing behind, so Make Clean opens on Clean Song")
+        #expect(book.isBusy == false, "a failed run is no longer working")
+        #expect(book.begin("tapped", quiet: false) == true, "a tap starts a run")
+        #expect(book.begin("tapped", quiet: false) == false, "a second tap does not start it again")
+        book.failed("tapped", "Couldn't read this song's audio.")
+        #expect(book.run(for: "tapped")?.failure == "Couldn't read this song's audio.", "a tapped run keeps its failure for the sheet")
+        book.clear("tapped")
+        #expect(book.run(for: "tapped") == nil, "closing the sheet clears a failed run")
+        #expect(book.begin("next", quiet: true) == true, "a quiet run can start once nothing runs")
+        #expect(book.begin("next", quiet: false) == false, "tapping a song that is cleaning ahead joins that run")
+        book.failed("next", "Couldn't split the vocals.")
+        #expect(book.run(for: "next")?.failure == "Couldn't split the vocals.", "a quiet run the owner joined shows its failure")
+        #expect(book.begin("done", quiet: true) == true, "another quiet run")
+        book.succeeded("done")
+        #expect(book.run(for: "done") == nil, "a quiet run that succeeds leaves no run, only the saved clean copy")
+        #expect(book.begin("shown", quiet: false) == true, "a tapped run")
+        book.succeeded("shown")
+        #expect(book.run(for: "shown")?.failure == nil, "a tapped run that succeeds stays for the sheet")
+        book.clear("shown")
+        #expect(book.run(for: "shown") == nil, "closing the sheet clears a finished run")
+    }
+}

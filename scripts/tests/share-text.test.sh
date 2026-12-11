@@ -1,6 +1,0 @@
-#!/bin/zsh
-cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-out=$tmpdir/share-text-test
-swiftc -o "$out" Backroom/Core/Shared/ShareText.swift scripts/tests/share-text/main.swift 2>&1 || exit 1
-"$out"

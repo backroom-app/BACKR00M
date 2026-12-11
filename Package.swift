@@ -6,5 +6,6 @@ let package = Package(
     platforms: [.iOS(.v26), .macOS(.v26)],
     targets: [
         .target(name: "BackroomCore", path: "Backroom/Core"),
+        .testTarget(name: "BackroomCoreTests", dependencies: ["BackroomCore"], path: "Tests/BackroomCoreTests"),
     ]
 )
