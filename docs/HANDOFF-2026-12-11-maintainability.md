@@ -67,11 +67,11 @@ Stage 1 needs no Mac (what the iOS build compiles does not change):
 
 Stage 2 starts when one IPA run on the branch head is green (GitHub's Mac runners return, or the owner's Mac arrives):
 
-8. Fix whatever the first Mac run reports for the work since 14:12 UTC Dec 11.
+8. Fix whatever the first Mac run reports for the work since 14:12 UTC Dec 11. Expect `scripts/private-symbols.sh` first: it checks private names against the Xcode SDK's .tbd files, and seven of the twelve names are in MediaCoreUI, a private framework the public SDK may ship no .tbd for; if so the step always fails and must read the names from somewhere the Mac has (unverified, found by the review of the gate commits).
 9. Run the 83 `BackroomTests` files on a simulator in the Mac job. They have never run in CI.
 10. Type fixes in the map's order, cheapest first: F (2 rules), A (22), B (24), then C, E and D. One rule per commit: the type, the migrated call sites, then delete the guard, its test, its baseline and its CLAUDE.md row.
 11. Pull logic out of mixed files into Core (the 43 tests that need a source change first), then move their tests.
-12. Burn the SwiftLint baseline down to zero (162 entries: 57 fixed sleeps, 26 settings reads, 15 font sizes, 14 raw colors, 11 offsets, 9 delayed calls). Each fixed sleep is a timing patch: replace it with the event it was waiting for, with a test.
+12. Burn the SwiftLint baseline down to zero (156 entries since six stale font-size entries were dropped on Dec 11: 57 fixed sleeps, 26 settings reads, 9 font sizes, 14 raw colors, 11 offsets, 9 delayed calls). Each fixed sleep is a timing patch: replace it with the event it was waiting for, with a test.
 13. Stop keeping `Backroom.xcodeproj` in git if xcodegen always regenerates it (check what reads the committed copy first).
 
 Stage 3 needs the owner's Mac:
@@ -99,6 +99,12 @@ Stage 3 needs the owner's Mac:
 1. Done: `scripts/swift-parse.sh` parses every Swift file under Backroom with `swiftc -parse` on Linux (3 s); the old mcui-parse did nothing on Linux.
 2. Done: tdd-check fails on a changed test that is in no step list; `module-storage-sealed.test.sh` (never listed since it was added) is in the portable list.
 3. Done: CI passes the head of the branch's last green Gate run (`scripts/ci-last-green.sh`); with none, every commit no other remote branch has is checked. A cancelled run's commits are checked by the next run.
+4. Flagged in unit 8 below (needs a Mac): private-symbols and MediaCoreUI's .tbd.
+5. Done: the IPA job packages and uploads the IPA before the Mac list runs, and keeps build.log and gate.log when it fails.
+6. Done: a run says how many steps of the other list it did not run; `.gate-passed` (no reader in the repo) is written only when both lists ran.
+7. Done: every step stops after `AMR_STEP_SECONDS` (900 s, perl alarm, so it works on macOS too) and a failure prints as soon as its step ends. A stopped step's own child processes are not killed.
+8. Done: no_raw_font_size also catches a number inside a nested size argument (`max(Design.T.h2, 12)`); six stale baseline entries for it are gone (156 left).
+Nits done: Gate and IPA read with contents-read permissions and keep no checkout token; an empty step list fails; a step listed twice under another spelling (`zsh x` and `x`) is refused; INT and TERM clean up the temp folder.
 
 ## The map
 

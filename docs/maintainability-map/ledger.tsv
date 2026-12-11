@@ -103,7 +103,7 @@ guard	scripts/toast-top-bar.sh	old	47224973
 lint	no_delayed_call	old	47224973	
 lint	no_timer	old	47224973	
 lint	no_hide_by_invisibility	old	47224973	
-lint	no_raw_font_size	old	47224973	
+lint	no_raw_font_size	old	unit0	nested numbers caught; 6 stale baseline entries removed
 lint	no_fixed_nonce	old	47224973	
 lint	one_mediaitem_copy	old	47224973	
 lint	one_stream_check	old	47224973	
@@ -437,3 +437,5 @@ grep-test	tdd-check	old	unit3	covers Tests/BackroomCoreTests; red proof against 
 grep-test	tdd-open-bugs	old	unit3	covers Tests/BackroomCoreTests; red proof against the old scripts
 guard	scripts/swift-parse.sh	new	4ad7f671	parses every Backroom Swift file on Linux
 grep-test	swift-parse	new	unit0	probe: an unparsable file fails swift-parse
+grep-test	gate-runner	new	unit0	runner: time limit, immediate failures, skipped count, duplicates, empty list
+grep-test	no-raw-font-size	new	unit0	lint probe for no_raw_font_size

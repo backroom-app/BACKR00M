@@ -323,3 +323,5 @@ scripts/tests/core-package.test.sh
 scripts/swift-parse.sh
 scripts/tests/swift-parse.test.sh
 scripts/tests/module-storage-sealed.test.sh
+scripts/tests/gate-runner.test.sh
+scripts/tests/no-raw-font-size.test.sh
