@@ -134,13 +134,8 @@ struct SongCommentAvatar: View {
             if comment.isDeleted {
                 Circle().fill(.white.opacity(0.12))
             } else {
-                Circle()
-                    .fill(comment.isMine ? Palette.commentMine : Self.color(for: comment.user))
-                    .overlay {
-                        Text(comment.isMine ? "Y" : String(comment.user.prefix(1)).uppercased())
-                            .font((side > 28 ? Font.caption : Font.caption2).weight(.bold))
-                            .foregroundStyle(.white)
-                    }
+                InitialCircle(name: comment.isMine ? "You" : comment.user,
+                              fill: comment.isMine ? Palette.commentMine : Self.color(for: comment.user), side: side)
             }
         }
         .frame(width: side, height: side)

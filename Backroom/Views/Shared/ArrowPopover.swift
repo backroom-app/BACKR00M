@@ -34,3 +34,43 @@ struct PopoverStepButtonStyle: ButtonStyle {
             .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.22 : 0.14)))
     }
 }
+
+enum PickList {
+    static let pictureSide: CGFloat = Design.Shared.pickListPicture
+}
+
+struct PickListPopover<Item: Hashable, Picture: View>: View {
+    let items: [Item]
+    let name: (Item) -> String
+    let caption: String
+    @ViewBuilder let picture: (Item) -> Picture
+    let onPick: (Item) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Design.Album.artistsPopoverRowGap) {
+                ForEach(items, id: \.self) { item in
+                    Button { onPick(item) } label: {
+                        HStack(spacing: Design.Space.l) {
+                            picture(item)
+                            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                                TileLabel(text: name(item), font: .subheadline.weight(.semibold), color: .white)
+                                Text(caption).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(Design.Space.xl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(width: Design.Album.popoverWidth)
+        .frame(maxHeight: Design.Album.popoverMaxHeight)
+        .foregroundStyle(.white)
+        .tracking(0)
+        .arrowPopoverStyle(padding: 0)
+    }
+}
