@@ -466,7 +466,6 @@ enum Design {
         static let accountAvatarSize: CGFloat = 60
         static let accountGap: CGFloat = 14
         static let accountPersonIcon: CGFloat = 28
-        static let artworkCheckSize: CGFloat = 20
         static let artworkDiscCorner: CGFloat = 9
         static let artworkTileSize: CGFloat = 100
         static let directoryRowInsetV: CGFloat = 4.33
