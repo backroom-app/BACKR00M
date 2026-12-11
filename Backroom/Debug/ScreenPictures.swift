@@ -60,9 +60,8 @@ extension ScreenFacts {
 @MainActor
 enum ScreenPictures {
     nonisolated static let folder = DatabaseStore.folder.appendingPathComponent(ScreenPictureBook.folderName, isDirectory: true)
-    nonisolated private static let index = folder.appendingPathComponent(ScreenPictureBook.indexName)
     nonisolated private static let quality: CGFloat = 0.6
-    nonisolated private static let disk = Locked<Int?>(nil)
+    nonisolated private static let disk = Locked<Void>(())
     private static let scale: CGFloat = 2
     private static let smallWidth = 96
     private static let smallHeight = 208
@@ -135,42 +134,13 @@ enum ScreenPictures {
 
     nonisolated private static func save(_ image: UIImage, facts: ScreenFacts, touch: CGPoint?, at date: Date) {
         guard let jpeg = image.jpegData(compressionQuality: quality) else { return }
-        disk.withLock { count in
-            let files = FileManager.default
-            try? files.createDirectory(at: folder, withIntermediateDirectories: true)
-            let name = ScreenPictureBook.fileName(date, facts: facts)
-            guard (try? jpeg.write(to: folder.appendingPathComponent(name), options: .atomic)) != nil else { return }
-            append(ScreenPictureBook.indexLine(file: name, at: date, facts: facts, touch: touch))
-            let names = (try? files.contentsOfDirectory(atPath: folder.path)) ?? []
-            let stale = ScreenPictureBook.stale(names, keep: ScreenPictureBook.kept)
-            for old in stale {
-                try? files.removeItem(at: folder.appendingPathComponent(old))
-            }
-            if !stale.isEmpty, let text = try? String(contentsOf: index, encoding: .utf8) {
-                try? Data(ScreenPictureBook.trimmedIndex(text, keep: ScreenPictureBook.kept).utf8).write(to: index, options: .atomic)
-            }
-            count = names.filter { $0.hasSuffix(".jpg") }.count - stale.count
+        disk.withLock { _ in
+            ScreenPictureBook.record(jpeg: jpeg, in: folder, at: date, facts: facts, touch: touch)
         }
-    }
-
-    nonisolated private static func append(_ line: String) {
-        if !FileManager.default.fileExists(atPath: index.path) {
-            FileManager.default.createFile(atPath: index.path, contents: nil)
-        }
-        guard let handle = try? FileHandle(forWritingTo: index) else { return }
-        defer { try? handle.close() }
-        _ = try? handle.seekToEnd()
-        try? handle.write(contentsOf: Data(line.utf8))
     }
 
     nonisolated static func savedCount() -> Int {
-        disk.withLock { count in
-            if let count { return count }
-            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-            let found = names.filter { $0.hasSuffix(".jpg") }.count
-            count = found
-            return found
-        }
+        disk.withLock { _ in ScreenPictureBook.count(in: folder) }
     }
 
     nonisolated static func zipped() -> URL? {

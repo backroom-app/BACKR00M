@@ -60,14 +60,49 @@ enum ScreenPictureBook {
         return Array(pictures.prefix(max(0, pictures.count - keep)))
     }
 
-    static func trimmedIndex(_ text: String, keep: Int) -> String {
+    private static func trimmedIndex(_ text: String, keep: Int) -> String {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
         guard lines.count > keep else { return text }
         return lines.suffix(keep).map { $0 + "\n" }.joined()
     }
 
+    static func record(jpeg: Data, in folder: URL, at date: Date, facts: ScreenFacts, touch: CGPoint?, keep: Int = kept) {
+        let files = FileManager.default
+        try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = fileName(date, facts: facts)
+        guard (try? jpeg.write(to: folder.appendingPathComponent(name), options: .atomic)) != nil else { return }
+        let index = folder.appendingPathComponent(indexName)
+        append(indexLine(file: name, at: date, facts: facts, touch: touch), to: index)
+        let old = stale(names(in: folder), keep: keep)
+        guard !old.isEmpty else { return }
+        for name in old {
+            try? files.removeItem(at: folder.appendingPathComponent(name))
+        }
+        if let text = try? String(contentsOf: index, encoding: .utf8) {
+            try? Data(trimmedIndex(text, keep: keep).utf8).write(to: index, options: .atomic)
+        }
+    }
+
+    static func count(in folder: URL) -> Int {
+        names(in: folder).filter { $0.hasSuffix(".jpg") }.count
+    }
+
     static func same(_ old: [UInt8], _ new: [UInt8]) -> Bool {
         !old.isEmpty && old == new
+    }
+
+    private static func names(in folder: URL) -> [String] {
+        (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+    }
+
+    private static func append(_ line: String, to index: URL) {
+        if !FileManager.default.fileExists(atPath: index.path) {
+            _ = FileManager.default.createFile(atPath: index.path, contents: nil)
+        }
+        guard let handle = try? FileHandle(forWritingTo: index) else { return }
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: Data(line.utf8))
     }
 
     private static func safe(_ text: String) -> String {
