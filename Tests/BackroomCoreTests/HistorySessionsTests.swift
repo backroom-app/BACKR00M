@@ -97,4 +97,12 @@ struct HistorySessionsTests {
         #expect(heads[newest[2].id] == at(9, 0) && heads[newest[3].id] == at(1, 0), "every other day gets its own heading")
         #expect(PlaySessions.dayHeads(newest, order: .listening, calendar: calendar).isEmpty, "sessions sorted by listening time have no day headings")
     }
+
+    @Test func exactGapStaysOneSession() {
+        let first = Play(listenedArtist: "Queen", playedAt: at(5, 10), heardSeconds: 0)
+        let atGap = Play(listenedArtist: "Queen", playedAt: at(5, 10).addingTimeInterval(SessionTracker.idleGap), heardSeconds: 0)
+        let pastGap = Play(listenedArtist: "Queen", playedAt: at(5, 10).addingTimeInterval(SessionTracker.idleGap + 1), heardSeconds: 0)
+        #expect(PlaySessions.group([atGap, first], headers: []).count == 1, "a play that starts exactly the idle gap after the last one ended stays in its session")
+        #expect(PlaySessions.group([pastGap, first], headers: []).count == 2, "a play that starts a second past the idle gap starts a new session")
+    }
 }
