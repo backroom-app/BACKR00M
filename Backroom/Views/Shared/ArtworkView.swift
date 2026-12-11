@@ -1,5 +1,15 @@
 import SwiftUI
 
+@MainActor @Observable
+final class CornerLook {
+    static let shared = CornerLook()
+    static let key = "AMRSnugCorners"
+
+    var snug: Bool = FileDefaults.shared.bool(forKey: CornerLook.key) {
+        didSet { FileDefaults.shared.set(snug, forKey: Self.key) }
+    }
+}
+
 struct PictureEdge: View {
     let side: CGFloat
     var fit: PictureFit = .alone

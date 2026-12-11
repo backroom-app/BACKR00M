@@ -257,7 +257,7 @@ struct DuplicateCard: View {
         let item = library.tracks[id]
         VStack(alignment: .leading, spacing: Design.Space.s) {
             GeometryReader { geo in
-                ArtworkView(url: item?.artworkURL, size: geo.size.width)
+                ArtworkView(url: item?.artworkURL, size: geo.size.width, fit: Self.artFit(geo.size.width))
             }
             .aspectRatio(1, contentMode: .fit)
             Text(item?.title ?? "")
@@ -274,5 +274,10 @@ struct DuplicateCard: View {
         }
         .padding(Design.Space.xl)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Design.QueueTab.duplicateCardCorner, style: .continuous))
+    }
+
+    static func artFit(_ side: CGFloat) -> PictureFit {
+        guard CornerLook.shared.snug else { return .alone }
+        return .nested(corner: Picture.nest(side, .alone, padding: Design.Space.xl, container: Design.QueueTab.duplicateCardCorner).picture)
     }
 }

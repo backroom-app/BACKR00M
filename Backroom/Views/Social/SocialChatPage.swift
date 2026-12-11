@@ -196,7 +196,12 @@ struct SocialRepliedCard: View {
             }
         }
         .padding(Design.Space.m)
-        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: Design.Social.chatBubbleCorner, style: .continuous))
+        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: corner, style: .continuous))
+    }
+
+    private var corner: CGFloat {
+        guard CornerLook.shared.snug else { return Design.Social.chatBubbleCorner }
+        return Picture.nest(Design.Social.repliedArt, .alone, padding: Design.Space.m, container: Design.Social.chatBubbleCorner).container
     }
 }
 #endif

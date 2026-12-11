@@ -191,8 +191,8 @@ private struct TopBarGlyph: View {
 extension View {
     /// A picture in a top-bar slot: presses with the same clear-glass give
     /// as the glass icon buttons beside it.
-    func topBarPictureGlass() -> some View {
-        let shape = RoundedRectangle(cornerRadius: Picture.corner(TopBarSize.glass))
+    @MainActor func topBarPictureGlass() -> some View {
+        let shape = RoundedRectangle(cornerRadius: Picture.corner(TopBarSize.glass, CornerLook.shared.snug ? .person : .alone))
         return contentShape(shape).glassEffect(.clear.interactive(), in: shape)
     }
 
