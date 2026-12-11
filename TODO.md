@@ -166,6 +166,13 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Picture cards (owner, Dec 11, pick C in the visualizer https://claude.ai/artifact/Rqkm3GPFF9Mru9qkQEC2SK): a small picture's corner is 22.37% of its side and the box around it is that corner plus the padding (tighter than Apple's 26; list boxes again draw their first and last row's corners); big art keeps Library's 4.59% inside a 26 box; padding is 8 at a 44 pt picture and grows with the square root of the picture; every rounded corner in the app is continuous (squircle) like Apple's (`scripts/continuous-corners.py`); the song and profile QR code cards' center picture sits in its white box the same way (`Picture.card`, `PictureFit.card`, `PictureCard`, `.pictureBoxRow`). Written on Linux, not compiled. Owner to check chips, chat cards, list rows, account card and recap on phone.
 - [ ] Settings › Debug hangs on the owner's phone (Dec 11; no crash file, iOS closes the stuck app). Cause not proven: waiting for the build label at the bottom of Settings.
 
+## Maintainability (Dec 11, same branch; docs/HANDOFF-2026-12-11-maintainability.md)
+- [ ] The gate passes from a clean Linux clone (stops at line 13 today; failing steps listed in the hand-off).
+- [ ] A Linux GitHub job runs the whole gate on every push; the Mac IPA job runs only the Mac steps (`scripts/mac-only.sh`) and the unit tests.
+- [ ] IPA builds run again (Mac jobs queued with no runner since about 17:30 UTC Dec 11).
+- [ ] Debug screen pictures: merge `claude/debug-screen-capture` once its chat is done.
+- [ ] Types instead of grep guards; logic in Foundation-only types tested on Linux; one branch, one queue.
+
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
 - [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
 - [ ] (?) Owner: connect the dots on the design map page (values that should be the same); each link then becomes one value.
