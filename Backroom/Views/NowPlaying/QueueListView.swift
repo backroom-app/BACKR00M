@@ -439,7 +439,7 @@ extension QueueHeaderOverlay {
             // FIX(queue-collapse): bottom-ANCHORED growth — 272 -> 421 keeps
             // the viewport bottom at the same traced cutoff while the chrome
             // above folds away (see continuePlayingList).
-            .frame(height: collapsed ? 413 : 264)
+            .frame(maxHeight: collapsed ? 413 : 264)
             .animation(.easeOut(duration: 0.22), value: collapsed)
             // FIX(lyrics-collapse): only the queue pane's own scroll folds
             // the header — the outgoing pane's detector firing mid-transition
@@ -504,7 +504,7 @@ extension QueueHeaderOverlay {
             // its new position instead of the chrome folding away beneath it.
             // FIX(lyrics-collapse): same gate as the queue list — a hidden
             // header never leaks into the lyrics pane mid-transition.
-            .frame(height: collapsed ? 413 : 264)
+            .frame(maxHeight: collapsed ? 413 : 264)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
                 .scrollCollapseDetector(onCollapseChange: { if tab == .history { self.collapsed = $0 } })
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
