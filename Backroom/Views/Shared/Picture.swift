@@ -36,10 +36,15 @@ enum Picture {
     }
 
     static func card(_ side: CGFloat) -> PictureNest {
-        PictureNest(picture: side * Design.Shared.pictureCornerCap, padding: side * Design.Shared.picturePaddingShare)
+        PictureNest(picture: side * Design.Shared.pictureCornerCap, padding: padding(side))
+    }
+
+    static func padding(_ side: CGFloat) -> CGFloat {
+        Design.Shared.picturePadding * (max(0, side) / Design.Shared.picturePaddingSide).squareRoot()
     }
 
     static func columnPadding(_ width: CGFloat) -> CGFloat {
-        width * Design.Shared.picturePaddingShare / (1 + 2 * Design.Shared.picturePaddingShare)
+        let square = Design.Shared.picturePadding * Design.Shared.picturePadding / Design.Shared.picturePaddingSide
+        return (square * square + square * max(0, width)).squareRoot() - square
     }
 }

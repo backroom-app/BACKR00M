@@ -1,12 +1,18 @@
 test: scripts/tests/picture-nest.test.sh
-time: 2026-12-11T17:57:21Z
-head: 396bec5c9ee538b49ebdfd3126e5051534cd24e5
+time: 2026-12-11T18:08:32Z
+head: ed80d0950f5f4bfc3887563ac01d6bcf16453711
 exit: 1
 failure:
-scripts/tests/picture-nest/main.swift:30:24: error: type 'Picture' has no member 'card'
-28 | 
-29 | func card(_ name: String, _ side: CGFloat, padding: CGFloat, picture: CGFloat, container: CGFloat) {
-30 |     let nest = Picture.card(side)
-   |                        `- error: type 'Picture' has no member 'card'
-31 |     if !near(nest.padding, padding) || !near(nest.picture, picture) || !near(nest.container, container) {
-32 |         print("\(name) card: padding \(nest.padding) picture \(nest.picture) container \(nest.container), wanted \(padding) / \(picture) / \(container)")
+column card padding 43.544117647058826
+chips and stats hold card: padding 3.96 picture 4.9214 container 8.8814, wanted 5.66 / 4.92 / 10.58
+chips and stats hold padding does not grow at half speed
+replied card: padding 7.199999999999999 picture 8.948 container 16.148, wanted 7.63 / 8.95 / 16.58
+replied padding does not grow at half speed
+history, sent, settings rows card: padding 7.92 picture 9.8428 container 17.7628, wanted 8.0 / 9.84 / 17.84
+history, sent, settings rows padding does not grow at half speed
+account card: padding 10.799999999999999 picture 13.422 container 24.222, wanted 9.34 / 13.42 / 22.76
+account padding does not grow at half speed
+recap card: padding 11.52 picture 14.3168 container 25.8368, wanted 9.65 / 14.32 / 23.97
+recap padding does not grow at half speed
+duplicate card: padding 53.46 picture 66.4389 container 119.8989, wanted 20.78 / 66.44 / 87.22
+duplicate padding does not grow at half speed
