@@ -95,8 +95,11 @@ def shared_problems(path):
     out = []
     if 'exclamationmark.triangle' not in body:
         out.append('DestructiveButton has no warning icon (exclamationmark.triangle)')
-    if '.buttonStyle(.glassProminent)' not in body or '.tint(Palette.destructive)' not in body:
-        out.append('DestructiveButton is not red glass (.buttonStyle(.glassProminent) tinted Palette.destructive)')
+    style = re.search(r'^struct RedGlassButtonStyle\b.*?^}', text, re.S | re.M)
+    glass = style.group(0) if style else ''
+    if ('.buttonStyle(.redGlass)' not in body or '.glassProminent' in body
+            or '.glassEffect(.regular.tint(Palette.destructive)' not in glass):
+        out.append('DestructiveButton is not red glass (.buttonStyle(.redGlass): see-through glass tinted Palette.destructive, no solid .glassProminent fill)')
     if not re.search(r'\.(bold\(\)|weight\(\.bold\)|fontWeight\(\.bold\))', body) or '.foregroundStyle(.white)' not in body:
         out.append('DestructiveButton text is not bold white (.bold() and .foregroundStyle(.white))')
     return out
