@@ -77,8 +77,8 @@ struct SocialProfileCodeCard: View {
     var body: some View {
         BackroomCodeCard(link: link, title: person.name, caption: caption, label: "QR code for \(person.name)") {
             middle
-                .padding(Design.Space.s)
-                .background(.white, in: RoundedRectangle(cornerRadius: Picture.ring(around: Self.faceSide, padding: Design.Space.s, .person)))
+                .padding(Picture.card(Self.faceSide).padding)
+                .background(.white, in: RoundedRectangle(cornerRadius: Picture.card(Self.faceSide).container, style: .continuous))
         }
     }
 

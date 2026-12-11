@@ -437,7 +437,7 @@ struct SongCommentRow: View {
             }
             .padding(.vertical, isReply ? Design.NowPlaying.commentReplyVertical : Design.NowPlaying.commentRowVertical)
             .keyframeAnimator(initialValue: 0.0, trigger: flashToken) { content, glow in
-                content.background(RoundedRectangle(cornerRadius: Design.Corner.card).fill(.white.opacity(glow)).padding(-Design.NowPlaying.songCommentRowPadding))
+                content.background(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous).fill(.white.opacity(glow)).padding(-Design.NowPlaying.songCommentRowPadding))
             } keyframes: { _ in
                 KeyframeTrack {
                     LinearKeyframe(0.14, duration: 0.2)

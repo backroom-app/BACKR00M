@@ -616,7 +616,7 @@ struct SocialFaces: View {
                         ZStack {
                             Rectangle()
                             if index < people.count - 1 {
-                                RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Social.facesRing, .person))
+                                RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Social.facesRing, .person), style: .continuous)
                                     .frame(width: side + Design.Social.facesRing * 2, height: side + Design.Social.facesRing * 2)
                                     .offset(x: side * (1 - Design.Social.facesOverlap))
                                     .blendMode(.destinationOut)

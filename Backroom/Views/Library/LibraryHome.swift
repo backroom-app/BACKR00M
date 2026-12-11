@@ -186,7 +186,7 @@ struct LibraryHome: View {
     }
 
     private var pinDropBox: some View {
-        let shape = RoundedRectangle(cornerRadius: Picture.corner(TileGrid.side()) * 2)
+        let shape = RoundedRectangle(cornerRadius: Picture.corner(TileGrid.side()) * 2, style: .continuous)
         return Text(pins.pins.isEmpty ? "Drag albums, playlists or artists here to pin them" : "Drag here to pin. Up to \(LibraryPinList.limit).")
             .font(.footnote)
             .foregroundStyle(dropTargeted ? Color.white : Palette.secondaryText)

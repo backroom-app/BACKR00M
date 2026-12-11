@@ -613,7 +613,7 @@ struct NowPlayingView: View {
     }
 
     private var dragBar: some View {
-        RoundedRectangle(cornerRadius: Design.NowPlaying.dragBarCorner)
+        RoundedRectangle(cornerRadius: Design.NowPlaying.dragBarCorner, style: .continuous)
             .fill(.white.opacity(0.28))
             .frame(width: Design.NowPlaying.dragBarWidth, height: Design.NowPlaying.dragBarHeight)
             .blendMode(.plusLighter)
@@ -1232,7 +1232,7 @@ struct NowPlayingView: View {
                             Color.black.opacity(showQueue ? 1 : 0)
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? Picture.corner(r.width) : 0))
+                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? Picture.corner(r.width) : 0, style: .continuous))
                     .offset(x: r.minX, y: r.minY)
                     .opacity(showQueue && queueCollapsed || tallExiting ? 0 : 1)
                     // New identity per video (its player is @StateObject: without this the next

@@ -176,7 +176,7 @@ private struct AlbumArtworkEditor: View {
                     VStack(spacing: Design.Space.s) {
                         ZStack {
                             ArtworkView(url: option.fileURL, size: Design.Settings.artworkTileSize)
-                            RoundedRectangle(cornerRadius: Picture.corner(Design.Settings.artworkTileSize))
+                            RoundedRectangle(cornerRadius: Picture.corner(Design.Settings.artworkTileSize), style: .continuous)
                                 .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
                                 .frame(width: Design.Settings.artworkTileSize, height: Design.Settings.artworkTileSize)
                         }

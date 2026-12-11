@@ -425,7 +425,7 @@ private struct UpNextInteractiveRow: View {
             .offset(x: swipeX, y: localY - dragBase)
             .scaleEffect(isDragging ? 1.02 : 1.0)
             .background(
-                RoundedRectangle(cornerRadius: Design.Corner.large)
+                RoundedRectangle(cornerRadius: Design.Corner.large, style: .continuous)
                     .fill(isDragging ? Color.white.opacity(0.12) : Color.clear)
                     .padding(.horizontal, Design.NowPlaying.upNextDragInset)
             )

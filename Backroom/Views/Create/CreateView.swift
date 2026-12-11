@@ -271,8 +271,8 @@ private struct CodeSheet: View {
                         Text(i < chars.count ? String(chars[i]) : "")
                             .font(.title2.monospacedDigit().weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: Design.Create.codeBoxHeight)
-                            .glassEffect(.regular, in: .rect(cornerRadius: Design.Corner.card))
-                            .overlay(RoundedRectangle(cornerRadius: Design.Corner.card)
+                            .glassEffect(.regular, in: .rect(cornerRadius: Design.Corner.card, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
                                 .stroke(i == chars.count && focused ? ModSettings.accent : .clear, lineWidth: 2))
                     }
                 }
@@ -362,7 +362,7 @@ private struct PlaceholderArt: View {
 
     var body: some View {
         let n = Self.palette.count
-        RoundedRectangle(cornerRadius: Design.Corner.card)
+        RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
             .fill(Self.palette[((seed * 7) % n + n) % n])
             .overlay(Image(icon: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
     }
@@ -458,7 +458,7 @@ private struct CreateDropsView: View {
     private var newDropTile: some View {
         Button { newTitle = ""; naming = true } label: {
             VStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: Design.Corner.card)
+                RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
                     .fill(Palette.controlBackground)
                     .frame(width: Design.Create.dropTileSize, height: Design.Create.dropTileSize)
                     .overlay(Image(icon: "plus")

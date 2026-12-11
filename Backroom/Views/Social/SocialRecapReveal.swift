@@ -119,7 +119,7 @@ struct SocialConfetti: View {
                 let x = Self.unit(index, 1) * geo.size.width
                 let y = Self.unit(index, 2) * geo.size.height * 0.7 + geo.size.height * 0.05
                 let side = 8 + Self.unit(index, 3) * 12
-                RoundedRectangle(cornerRadius: index % 3 == 0 ? 3 : side / 2)
+                RoundedRectangle(cornerRadius: index % 3 == 0 ? 3 : side / 2, style: .continuous)
                     .fill(colors[index % colors.count])
                     .frame(width: side, height: side)
                     .rotationEffect(.degrees(Self.unit(index, 4) * 90))
@@ -196,7 +196,7 @@ struct SocialRecapPodium: View {
                 Spacer(minLength: 0)
             }
             .padding(Design.Social.podiumSignInset)
-            .glassEffect(.regular, in: .rect(cornerRadius: Design.Social.podiumSignCorner))
+            .glassEffect(.regular, in: .rect(cornerRadius: Design.Social.podiumSignCorner, style: .continuous))
             .padding(.horizontal, TileGrid.inset)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -210,7 +210,7 @@ struct SocialRecapPodium: View {
         return VStack(spacing: Design.Space.xs) {
             ArtistPhotoView(name: artist.name, size: side)
                 .padding(Design.Space.xs)
-                .background(medal, in: RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Space.xs, .person)))
+                .background(medal, in: RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Space.xs, .person), style: .continuous))
                 .shadow(color: medal.opacity(0.35), radius: 20)
                 .overlay(alignment: .bottom) {
                     Text("\(rank + 1)")
