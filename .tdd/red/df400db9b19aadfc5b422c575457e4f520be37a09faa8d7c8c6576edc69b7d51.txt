@@ -1,0 +1,6 @@
+test: scripts/tests/pausing-clock.test.sh
+time: 2026-12-11T01:19:54Z
+head: 1488a7e64a6eca31dc8ac14cdd8fa7676858ce73
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'Backroom/Views/Create/PausingClock.swift' (No such file or directory)
