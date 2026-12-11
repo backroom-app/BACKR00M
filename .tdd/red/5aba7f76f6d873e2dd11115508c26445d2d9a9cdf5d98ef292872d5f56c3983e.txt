@@ -1,0 +1,44 @@
+test: scripts/tests/picture-shape.test.sh
+time: 2026-12-11T15:11:21Z
+head: 91880a57043dfa23abfa910a47344f22b9b6e622
+exit: 1
+failure:
+scripts/tests/picture-shape/main.swift:30:38: error: type 'PictureFit' has no member 'person'
+28 | 
+29 | for side in [20, 26, 32, 56, 58, 60, 84, 120] as [CGFloat] {
+30 |     check(near(Picture.corner(side, .person), side * 0.2237), "a profile, initial or artist picture rounds at 22.37% of its side, the owner's pick C (\(side) pt)")
+   |                                      `- error: type 'PictureFit' has no member 'person'
+31 | }
+32 | check(sides.allSatisfy { Picture.corner($0, .person) < $0 / 2 }, "a profile or artist picture is never a circle")
+
+scripts/tests/picture-shape/main.swift:32:46: error: type 'PictureFit' has no member 'person'
+30 |     check(near(Picture.corner(side, .person), side * 0.2237), "a profile, initial or artist picture rounds at 22.37% of its side, the owner's pick C (\(side) pt)")
+31 | }
+32 | check(sides.allSatisfy { Picture.corner($0, .person) < $0 / 2 }, "a profile or artist picture is never a circle")
+   |                                              `- error: type 'PictureFit' has no member 'person'
+33 | check(near(Picture.ring(around: 60, padding: 4, .person), Picture.corner(60, .person) + 4), "a ring around a profile picture follows the profile corner")
+34 | 
+
+scripts/tests/picture-shape/main.swift:33:50: error: extra argument in call
+31 | }
+32 | check(sides.allSatisfy { Picture.corner($0, .person) < $0 / 2 }, "a profile or artist picture is never a circle")
+33 | check(near(Picture.ring(around: 60, padding: 4, .person), Picture.corner(60, .person) + 4), "a ring around a profile picture follows the profile corner")
+   |                                                  `- error: extra argument in call
+34 | 
+35 | if failed > 0 { print("\(failed) failed"); exit(1) }
+
+scripts/tests/picture-shape/main.swift:33:50: error: cannot infer contextual base in reference to member 'person'
+31 | }
+32 | check(sides.allSatisfy { Picture.corner($0, .person) < $0 / 2 }, "a profile or artist picture is never a circle")
+33 | check(near(Picture.ring(around: 60, padding: 4, .person), Picture.corner(60, .person) + 4), "a ring around a profile picture follows the profile corner")
+   |                                                  `- error: cannot infer contextual base in reference to member 'person'
+34 | 
+35 | if failed > 0 { print("\(failed) failed"); exit(1) }
+
+scripts/tests/picture-shape/main.swift:33:79: error: type 'PictureFit' has no member 'person'
+31 | }
+32 | check(sides.allSatisfy { Picture.corner($0, .person) < $0 / 2 }, "a profile or artist picture is never a circle")
+33 | check(near(Picture.ring(around: 60, padding: 4, .person), Picture.corner(60, .person) + 4), "a ring around a profile picture follows the profile corner")
+   |                                                                               `- error: type 'PictureFit' has no member 'person'
+34 | 
+35 | if failed > 0 { print("\(failed) failed"); exit(1) }
