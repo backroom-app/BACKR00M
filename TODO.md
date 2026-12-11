@@ -163,7 +163,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] Not wired to the loading ring yet: Trackers catalog rows and the Stats songs grid (35).
 
 ## Corners (Dec 11, same branch)
-- [ ] (?) Picture cards (owner, Dec 11): boxes take Apple's corner (26, a pill when shorter than 52; list boxes are iOS's own), art inside keeps the Library album art corner (4.59% of its side), padding is 8 at a 44 pt picture and grows with the square root of the picture (`Picture.card`, `PictureCard`, `PictureColumnCard`, `.pictureBoxRow`). Chat cards, recap, Duplicate card, song chips, Stats hold card, History rows, Settings song rows and the account card use it. Written on Linux, not compiled. Owner judging art corners in the visualizer (https://claude.ai/artifact/Rqkm3GPFF9Mru9qkQEC2SK); three months ago art was 4% of its side.
+- [ ] (?) Picture cards (owner, Dec 11, pick C in the visualizer https://claude.ai/artifact/Rqkm3GPFF9Mru9qkQEC2SK): a small picture's corner is 22.37% of its side and the box around it is that corner plus the padding (tighter than Apple's 26; list boxes again draw their first and last row's corners); big art keeps Library's 4.59% inside a 26 box; padding is 8 at a 44 pt picture and grows with the square root of the picture; pictures and boxes use continuous (squircle) corners like Apple's (`Picture.card`, `PictureFit.card`, `PictureCard`, `.pictureBoxRow`). Written on Linux, not compiled. Owner to check chips, chat cards, list rows, account card and recap on phone.
 - [ ] Settings › Debug hangs on the owner's phone (Dec 11; no crash file, iOS closes the stuck app). Cause not proven: waiting for the build label at the bottom of Settings.
 
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)

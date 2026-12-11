@@ -21,7 +21,7 @@ struct PlaylistHistoryView: View {
         List {
             if !snapshots.isEmpty {
                 Section("Named Versions") {
-                    ForEach(snapshots) { snapshot in
+                    ForEach(Array(snapshots.enumerated()), id: \.element.id) { offset, snapshot in
                         NavigationLink {
                             RevisionDetailView(revisionID: snapshot.revision, label: snapshot.name)
                         } label: {
@@ -34,12 +34,13 @@ struct PlaylistHistoryView: View {
                             }
                             Button("Remove Name", icon: "tag.slash", role: .destructive) { history.removeSnapshot(snapshot.id) }
                         }
+                        .pictureBoxRow(VersionRow.side, .of(offset, count: snapshots.count))
                     }
-                    .pictureBoxRow(VersionRow.side)
                 }
             }
             Section(isDeleted ? "Versions Before It Was Deleted" : "Versions") {
                 ForEach(Array(revisions.enumerated()), id: \.element.id) { offset, revision in
+                    Group {
                     if revision.isDeleted {
                         VersionRow(icon: "trash", title: "Deleted",
                                    line: "\(HistoryText.shortDay(revision.at).capitalized) at \(HistoryText.time(revision.at))", dimmed: true)
@@ -50,11 +51,13 @@ struct PlaylistHistoryView: View {
                             revisionRow(revision, isCurrent: offset == 0)
                         }
                     }
+                    }
+                    .pictureBoxRow(VersionRow.side, .of(offset, count: revisions.count, more: !versionsLoaded))
                 }
-                .pictureBoxRow(VersionRow.side)
                 if !versionsLoaded, !revisions.isEmpty {
                     ProgressView()
                         .frame(maxWidth: .infinity)
+                        .pictureBoxRow(VersionRow.side, .last)
                 }
             }
         }
@@ -155,7 +158,7 @@ struct VersionRow: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(tone ?? Color.white)
                 .frame(width: Self.side, height: Self.side)
-                .background(RoundedRectangle(cornerRadius: Picture.corner(Self.side)).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
+                .background(RoundedRectangle(cornerRadius: Picture.corner(Self.side, .card), style: .continuous).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body.weight(current ? .semibold : .regular))

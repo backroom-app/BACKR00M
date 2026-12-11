@@ -258,7 +258,7 @@ struct DuplicateCard: View {
         PictureColumnCard {
         VStack(alignment: .leading, spacing: Design.Space.s) {
             GeometryReader { geo in
-                ArtworkView(url: item?.artworkURL, size: geo.size.width)
+                ArtworkView(url: item?.artworkURL, size: geo.size.width, fit: .card)
             }
             .aspectRatio(1, contentMode: .fit)
             Text(item?.title ?? "")

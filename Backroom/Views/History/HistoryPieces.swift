@@ -8,7 +8,7 @@ struct HistorySongRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ArtworkView(url: available ? item?.artworkURL : nil, size: VersionRow.side)
+            ArtworkView(url: available ? item?.artworkURL : nil, size: VersionRow.side, fit: .card)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item?.displayTitle ?? fallbackTitle)
                     .font(.body)

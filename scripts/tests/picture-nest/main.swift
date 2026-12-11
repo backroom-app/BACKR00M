@@ -11,13 +11,14 @@ func card(_ name: String, _ side: CGFloat, padding: CGFloat, picture: CGFloat, c
         print("\(name) card: padding \(nest.padding) picture \(nest.picture) container \(nest.container), wanted \(padding) / \(picture) / \(container)")
         failures += 1
     }
+    if !near(Picture.corner(side, .card), nest.picture) { print("\(name) art drawn in the card does not take the card's corner"); failures += 1 }
     if !near(Picture.card(side * 4).padding, nest.padding * 2) { print("\(name) padding does not grow at half speed"); failures += 1 }
 }
-card("chips and stats hold", 22, padding: 5.66, picture: 1.01, container: 26)
-card("replied", 40, padding: 7.63, picture: 1.84, container: 26)
-card("history, sent, settings rows", 44, padding: 8.00, picture: 2.02, container: 26)
-card("account", 60, padding: 9.34, picture: 2.75, container: 26)
-card("recap", 64, padding: 9.65, picture: 2.94, container: 26)
+card("chips and stats hold", 22, padding: 5.66, picture: 4.92, container: 10.58)
+card("replied", 40, padding: 7.63, picture: 8.95, container: 16.58)
+card("history, sent, settings rows", 44, padding: 8.00, picture: 9.84, container: 17.84)
+card("account", 60, padding: 9.34, picture: 13.42, container: 22.76)
+card("recap", 64, padding: 9.65, picture: 14.32, container: 23.97)
 card("duplicate", 297, padding: 20.78, picture: 13.63, container: 26)
 
 if failures > 0 { exit(1) }
