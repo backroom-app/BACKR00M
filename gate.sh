@@ -362,3 +362,7 @@ scripts/tests/artist-photo-sources.test.sh || exit 1
 python3 scripts/selection-border-only.py || exit 1
 scripts/tests/selection-border-only.test.sh || exit 1
 scripts/tests/reaction-sheet.test.sh || exit 1
+scripts/toast-top-bar.sh || exit 1
+scripts/tests/toast-top-bar.test.sh || exit 1
+scripts/tests/history-sessions.test.sh || exit 1
+scripts/tests/stats-graph-hold.test.sh || exit 1

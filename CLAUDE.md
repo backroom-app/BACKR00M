@@ -76,6 +76,9 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | The artist See All lists library and Apple albums together (`ArtistReleaseList.merged`) and its top bar shows Edit; About expands on any tap; Similar Artists expands in place | `scripts/tests/artist-release-list.test.sh`, `scripts/tests/artist-see-all-top-bar.test.sh`, `scripts/tests/artist-about-tap.test.sh`, `scripts/tests/similar-artists-in-place.test.sh` (gate) |
 | A picked tile shows only its blue border, no checkmark badge | `scripts/selection-border-only.py` + test (gate) |
 | Inbox reactions open a fitted sheet with no X; its top bar is `SocialPersonTitle` (same as chat); reactions are single emojis with no glass behind them | `scripts/tests/reaction-sheet.test.sh` (gate) |
+| A screen whose top bar hides on scroll tells the toast with `.toastTopBarHidden(_:)`; the toast's place comes only from `ToastTop.y` | `scripts/toast-top-bar.sh` + `scripts/tests/toast-top-bar.test.sh` (gate) |
+| Stats › History groups plays into sessions only through `PlaySessions` (this week's sessions start open, `SessionFolds`); Library Changes is the only inner screen; the not-counted mark comes only from `PlayCount.counts` | `scripts/tests/history-sessions.test.sh`, `scripts/tests/play-history.test.sh` (gate) |
+| The Stats graph hold is one UIKit long press; the bar under the finger and the card's place come from `StatsGraphHold` | `scripts/tests/stats-graph-hold.test.sh` (gate) |
 | A sheet's bottom buttons sit in `SheetBottomStack` (one bottom spacing) | swiftlint `one_sheet_footer` |
 | The success buzz comes from `Haptics.success()` | swiftlint `one_success_haptic` |
 | Action buttons never sit inside a list box: they go in a `ListActionSection` above or below it; red buttons are the system `DestructiveButton` | `scripts/button-outside-box.py` + test (gate) |
