@@ -79,36 +79,7 @@ enum FreezeLog {
 
     @MainActor
     static func screen() -> String {
-        let router = AppRouter.shared
-        let root = UIApplication.shared.appKeyWindow?.rootViewController
-        var shown: [String] = []
-        var controller = root
-        while let current = controller {
-            shown.append(name(of: current))
-            controller = current.presentedViewController
-        }
-        let stacks = visibleStacks(in: root)
-        return "\(router.tab) tab; Now Playing \(router.isPopupOpen ? "open" : "closed"); shown: \(shown.joined(separator: " > "))"
-            + (stacks.isEmpty ? "" : "; pages: " + stacks.joined(separator: ", "))
-    }
-
-    @MainActor
-    private static func visibleStacks(in controller: UIViewController?) -> [String] {
-        guard let controller, controller.viewIfLoaded?.window != nil else { return [] }
-        var found: [String] = []
-        if let stack = controller as? UINavigationController, let top = stack.topViewController {
-            found.append("\(stack.viewControllers.count) deep, top \(name(of: top))")
-        }
-        for child in controller.children { found += visibleStacks(in: child) }
-        found += visibleStacks(in: controller.presentedViewController)
-        return found
-    }
-
-    @MainActor
-    private static func name(of controller: UIViewController) -> String {
-        let top = (controller as? UINavigationController)?.topViewController ?? controller
-        if let title = top.navigationItem.title, !title.isEmpty { return title }
-        return String(String(describing: type(of: top)).prefix { $0 != "<" })
+        ScreenFacts.current().summary
     }
 
     private static func append(_ text: String) {

@@ -332,6 +332,7 @@ scripts/tests/tip-anchor-one-path.test.sh || exit 1
 scripts/tests/tip-rule.test.sh || exit 1
 scripts/tests/search-open-light.test.sh || exit 1
 scripts/tests/freeze-log.test.sh || exit 1
+scripts/tests/screen-pictures.test.sh || exit 1
 scripts/hand-icons-one-path.sh || exit 1
 scripts/tests/hand-icons-one-path.test.sh || exit 1
 scripts/tests/hand-icons-even.test.sh || exit 1
