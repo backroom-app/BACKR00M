@@ -168,27 +168,38 @@ struct ArtistTabBar: View {
     let titles: [String]
     let index: Int
     let onSelect: (Int) -> Void
+    @Namespace private var chips
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Design.Space.m) {
-                    ForEach(titles.indices, id: \.self) { i in
-                        Text(titles[i])
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(i == index ? Color.black : Color.white)
-                            .padding(.horizontal, Design.Library.artistTabHPad)
-                            .padding(.vertical, Design.Library.artistTabVPad)
-                            .background(i == index ? Color.white : Palette.controlBackground, in: Capsule())
-                            .contentShape(Capsule())
-                            .onTapGesture { onSelect(i) }
-                            .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
-                            .id(i)
+                GlassEffectContainer(spacing: Design.Space.m) {
+                    HStack(spacing: Design.Space.m) {
+                        ForEach(titles.indices, id: \.self) { i in
+                            Text(titles[i])
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(i == index ? Color.black : Color.white)
+                                .padding(.horizontal, Design.Library.artistTabHPad)
+                                .padding(.vertical, Design.Library.artistTabVPad)
+                                .background {
+                                    if i == index {
+                                        Capsule()
+                                            .fill(Color.white)
+                                            .matchedGeometryEffect(id: "selected", in: chips)
+                                    }
+                                }
+                                .glassEffect(.regular.interactive(), in: .capsule)
+                                .contentShape(Capsule())
+                                .onTapGesture { onSelect(i) }
+                                .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
+                                .id(i)
+                        }
                     }
                 }
                 .padding(.horizontal, Design.Space.xl)
                 .padding(.vertical, Design.Space.s)
             }
+            .animation(.snappy, value: index)
             .onChange(of: index) { _, new in
                 withAnimation(.snappy) { proxy.scrollTo(new, anchor: .center) }
             }
