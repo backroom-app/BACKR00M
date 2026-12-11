@@ -150,7 +150,7 @@ private struct NewArtistGroupSheet: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
+                    TopBarCheckmark(label: "Save") {
                         onSave(name.trimmingCharacters(in: .whitespacesAndNewlines),
                                choices.map(\.id).filter(picked.contains))
                         dismiss()

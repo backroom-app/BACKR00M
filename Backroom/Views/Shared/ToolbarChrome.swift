@@ -115,6 +115,16 @@ struct TopBarMenu<Content: View>: View {
     }
 }
 
+struct TopBarCheckmark: View {
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(role: .confirm, action: action)
+            .accessibilityLabel(label)
+    }
+}
+
 private struct TopBarGlyph: View {
     let systemName: String
     let tint: Color
