@@ -238,7 +238,7 @@ struct StatsGraphView: View {
                 .frame(width: Self.cardWidth, alignment: .topLeading)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
-                .background(fill, in: PictureCardShape())
+                .background(fill, in: PictureCardShape(side: Self.cardCoverSize))
                 .position(x: left + Self.cardWidth / 2, y: cardY + cardHeight / 2)
         }
         .allowsHitTesting(false)
@@ -278,7 +278,7 @@ struct StatsGraphView: View {
         if row.isArtist {
             ArtistPhotoView(name: row.name, size: Self.cardCoverSize, fallback: row.artworkURL)
         } else {
-            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize)
+            ArtworkView(url: row.artworkURL, size: Self.cardCoverSize, fit: .card)
         }
     }
 }

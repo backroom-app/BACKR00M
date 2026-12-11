@@ -283,8 +283,8 @@ private struct AlbumInfoEditor: View {
 
             if !draft.leaving.isEmpty {
                 Section("Moving to Other Albums") {
-                    ForEach(draft.leaving, id: \.self) { id in
-                        leavingRow(id)
+                    ForEach(Array(draft.leaving.enumerated()), id: \.element) { index, id in
+                        leavingRow(id, place: .of(index, count: draft.leaving.count))
                     }
                 }
             }
@@ -312,11 +312,11 @@ private struct AlbumInfoEditor: View {
         }
     }
 
-    private func leavingRow(_ id: String) -> some View {
+    private func leavingRow(_ id: String, place: BoxRowPlace) -> some View {
         let song = state.song(id)
         let target = draft.fields.moves[id].flatMap(state.album)
         return SettingsSongRow(artwork: song?.artworkURL, title: song?.displayTitle ?? "",
-                               subtitle: "To \(target?.title ?? "another album")") {
+                               subtitle: "To \(target?.title ?? "another album")", place: place) {
             Button("Keep") { draft.send(id, to: nil) }
                 .buttonStyle(.glassPillCompact)
         }
