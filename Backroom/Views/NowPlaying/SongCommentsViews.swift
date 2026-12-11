@@ -413,11 +413,19 @@ struct SongCommentRow: View {
     var onSeek: (TimeInterval) -> Void = { _ in }
 
     @ObservedObject private var comments = SongComments.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var nameCapTop: CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let font = UIFont.preferredFont(forTextStyle: comment.isDeleted ? .subheadline : .footnote, compatibleWith: traits)
+        return font.ascender - font.capHeight
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Design.Space.ml) {
                 SongCommentAvatar(comment: comment, side: isReply ? 24 : 32)
+                    .padding(.top, nameCapTop)
                 VStack(alignment: .leading, spacing: Design.NowPlaying.commentRowGap) {
                     if comment.isDeleted {
                         Text("Comment deleted")
@@ -432,6 +440,7 @@ struct SongCommentRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !comment.isDeleted {
                     likeButton
+                        .padding(.top, nameCapTop)
                 }
             }
             .padding(.vertical, isReply ? Design.NowPlaying.commentReplyVertical : Design.NowPlaying.commentRowVertical)
@@ -458,7 +467,9 @@ struct SongCommentRow: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: Design.Space.s) {
                 names
-                chip
+                if comment.version != nil {
+                    chip.frame(height: 0)
+                }
             }
             VStack(alignment: .leading, spacing: Design.Space.xs) {
                 names
