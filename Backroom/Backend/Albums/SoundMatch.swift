@@ -269,7 +269,8 @@ extension SoundMatch {
         var mid: [Float] = [], side: [Float] = []
         mid.reserveCapacity(expectedFrames)
         side.reserveCapacity(expectedFrames)
-        while let sample = output.copyNextSampleBuffer(), let block = CMSampleBufferGetDataBuffer(sample) {
+        while let sample = output.copyNextSampleBuffer() {
+            guard let block = CMSampleBufferGetDataBuffer(sample) else { continue }
             let frames = CMBlockBufferGetDataLength(block) / 8
             guard frames > 0 else { continue }
             guard mid.count + frames <= mostFrames else {

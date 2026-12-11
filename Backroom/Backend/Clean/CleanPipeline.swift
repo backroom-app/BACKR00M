@@ -1,30 +1,34 @@
 import Combine
 import Foundation
 
-enum CleanEvent: Sendable {
-    case follow([CleanStep])
-    case prepend(CleanStep)
-    case start(CleanStep)
-    case progress(CleanStep, Double)
-    case finish(CleanStep, words: Int?)
-    case unclear([Double])
-}
-
-enum CleanFailure: Error, Equatable {
+enum CleanFailure: Error {
     case noFile
     case unreadable
     case noModel
-    case noListener
+    case splitFailed(Error)
+    case noListener(Error)
     case nothingHeard
+    case stopped(Error)
 
     var message: String {
         switch self {
         case .noFile: "Couldn't get this song's audio. Download it and try again."
         case .unreadable: "Couldn't read this song's audio."
         case .noModel: "The vocal splitter isn't in this build."
-        case .noListener: "Listening isn't available on this iPhone right now."
+        case .splitFailed(let error): "Couldn't split the vocals." + Self.code(error)
+        case .noListener(let error): "Listening isn't available on this iPhone right now." + Self.code(error)
         case .nothingHeard: "Couldn't hear any words in this song."
+        case .stopped(let error): "Cleaning stopped." + Self.code(error)
         }
+    }
+
+    private static func code(_ error: Error) -> String {
+        #if DEBUG
+        let made = error as NSError
+        return " (\(made.domain) \(made.code))"
+        #else
+        ""
+        #endif
     }
 }
 
@@ -46,7 +50,12 @@ enum CleanPipeline {
         let sharing = CreateService.shared.canShareCleanMaps
         send(.follow(sharing ? CleanStep.fromMap : CleanStep.full))
         send(.start(sharing ? .mapFound : .split))
-        let audio = try await off { try await CleanAudio.read(source) }
+        let audio: StereoAudio
+        do {
+            audio = try await off { try await CleanAudio.read(source) }
+        } catch {
+            throw CleanFailure.unreadable
+        }
         let print = await Work.background { CleanPrint.make(audio) }
         let lengthMs = Int((audio.seconds * 1000).rounded())
 
@@ -90,7 +99,7 @@ enum CleanPipeline {
             do {
                 heard = try await CleanListener.words(in: voice)
             } catch {
-                throw CleanFailure.noListener
+                throw CleanFailure.noListener(error)
             }
             let lyrics = await timedLyrics(for: track)
             guard !heard.isEmpty || !lyrics.isEmpty else { throw CleanFailure.nothingHeard }
@@ -182,7 +191,7 @@ enum CleanPipeline {
         } catch CleanAudioError.noModel {
             throw CleanFailure.noModel
         } catch {
-            throw CleanFailure.unreadable
+            throw CleanFailure.splitFailed(error)
         }
     }
 

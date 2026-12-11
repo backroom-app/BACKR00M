@@ -47,7 +47,8 @@ enum CleanAudio {
         var left: [Float] = [], right: [Float] = []
         left.reserveCapacity(expected)
         right.reserveCapacity(expected)
-        while let sample = output.copyNextSampleBuffer(), let block = CMSampleBufferGetDataBuffer(sample) {
+        while let sample = output.copyNextSampleBuffer() {
+            guard let block = CMSampleBufferGetDataBuffer(sample) else { continue }
             let frames = CMBlockBufferGetDataLength(block) / 8
             guard frames > 0 else { continue }
             var interleaved = [Float](repeating: 0, count: frames * 2)
@@ -167,11 +168,19 @@ enum VocalSplitter {
     static func vocals(of audio: StereoAudio, progress: @escaping @Sendable (Double) -> Void) async throws -> StereoAudio {
         guard let url = modelURL else { throw CleanAudioError.noModel }
         return try await Work.background(.userInitiated) {
-            let configuration = MLModelConfiguration()
-            configuration.computeUnits = .cpuAndNeuralEngine
-            let model = try MLModel(contentsOf: url, configuration: configuration)
-            return try await split(audio, model: model, progress: progress)
+            do {
+                return try await split(audio, model: model(at: url, on: .cpuAndNeuralEngine), progress: progress)
+            } catch {
+                progress(0)
+                return try await split(audio, model: model(at: url, on: .cpuAndGPU), progress: progress)
+            }
         }
+    }
+
+    private static func model(at url: URL, on units: MLComputeUnits) throws -> MLModel {
+        let configuration = MLModelConfiguration()
+        configuration.computeUnits = units
+        return try MLModel(contentsOf: url, configuration: configuration)
     }
 
     private static func split(_ audio: StereoAudio, model: MLModel, progress: @Sendable (Double) -> Void) async throws -> StereoAudio {
