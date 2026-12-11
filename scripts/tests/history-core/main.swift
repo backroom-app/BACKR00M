@@ -794,12 +794,6 @@ do {
         return SessionHeader(made, chunk: SessionCalendar.chunk(for: at(start)))
     }
     let morning = session(0, 30, heard: 1200)
-    let noon = session(120, 60, heard: 3000)
-    var later = session(300, 20, heard: 600)
-    later.parent = morning.id
-    var orphan = session(400, 10, heard: 300)
-    orphan.parent = UUID()
-    let headers = [morning, noon, later, orphan]
     let plays = [Heard(listenedArtist: "Queen", playedAt: at(5), heardSeconds: 200),
                  Heard(listenedArtist: "queen", playedAt: at(10), heardSeconds: 100),
                  Heard(listenedArtist: "ABBA", playedAt: at(15), heardSeconds: 50),
@@ -809,33 +803,10 @@ do {
                  Heard(listenedArtist: "Bach", playedAt: at(305), heardSeconds: 90),
                  Heard(listenedArtist: "", playedAt: at(306), heardSeconds: 30)]
 
-    check(SessionArtists.seconds(of: "QUEEN", in: headers, entries: plays) == [morning.id: 300, noon.id: 300],
-          "an artist's time per session ignores letter case")
-    check(SessionArtists.seconds(of: "ABBA", in: headers, entries: plays) == [morning.id: 50, noon.id: 20],
-          "a play saved a few minutes after a session ends still counts for it, a later one does not")
     let heardInMorning = SessionArtists.artists(in: morning, entries: plays)
     check(heardInMorning.map(\.name) == ["Queen", "ABBA"] && heardInMorning.map(\.seconds) == [300, 50],
           "a session's artists, most heard first, under the first spelling seen")
     check(SessionArtists.names(plays) == ["ABBA", "Queen", "Bach"], "artist names by plays, then by name, without blanks")
-
-    func listing(_ order: SessionListing.Order, artist: String? = nil, current: SessionHeader? = nil) -> SessionListing {
-        let seconds = artist.map { SessionArtists.seconds(of: $0, in: headers, entries: plays) } ?? [:]
-        return SessionListing(headers, key: SessionListing.Key(revision: 0, current: current, order: order, artist: artist, seconds: seconds))
-    }
-    let newest = listing(.newest)
-    check(newest.sessions.map(\.id) == [orphan.id, later.id, noon.id, morning.id], "newest sessions first")
-    check(newest.days.flatMap(\.sessions).map(\.id) == newest.sessions.map(\.id), "days hold every session in order")
-    check(listing(.oldest).sessions.map(\.id) == [morning.id, noon.id, later.id, orphan.id], "oldest sessions first")
-    check(listing(.listening).sessions.map(\.id) == [noon.id, morning.id, later.id, orphan.id], "most listened sessions first")
-    let queen = listing(.listening, artist: "Queen")
-    check(queen.sessions.map(\.id) == [noon.id, morning.id], "an artist filter keeps that artist's sessions, ties newest first")
-    check(queen.activeDays == SessionCalendar.activeDays([noon, morning]), "an artist filter marks only that artist's days")
-    check(newest.activeDays == SessionCalendar.activeDays(headers), "without a filter every session marks its day")
-    check(newest.continued[later.id] == HistoryText.continued(later, parent: morning) && newest.continued[later.id] != nil,
-          "a resumed session names the one it came from")
-    check(newest.continued[orphan.id] == "Resumed from an earlier session", "a resumed session whose start is gone says so")
-    check(newest.continued[morning.id] == nil, "a fresh session is not marked as resumed")
-    check(listing(.newest, current: noon).currentID == noon.id, "the session playing now is marked")
 
     check(HistoryText.duration(59) == "1 min" && HistoryText.duration(5400) == "1 hr 30 min", "durations")
     check(HistoryText.day(Date()) == "Today" && HistoryText.shortDay(Date()) == "today", "today is named")

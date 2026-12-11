@@ -80,7 +80,6 @@ struct NowPlayingView: View {
     /// Re-renders the bottom row when a lyrics lookup lands (see `prefetchLyrics`).
     @ObservedObject private var lyricsAvailability = LyricsService.availability
     @ObservedObject private var player = MusicBackend.shared.player
-    @State private var showFullHistory = false
     /// Captured at tap time so Track Info can never open empty.
     @State private var infoTrackItem: MediaItem?
     @State private var cleanTrack: MediaItem?
@@ -1417,7 +1416,10 @@ struct NowPlayingView: View {
                 menuNavRows: { artistMenuRows(albumSymbol: "music.note.square") },
                 showsComments: SongComments.enabled,
                 onComments: { showPane(.comments) },
-                onOpenFullHistory: { showFullHistory = true }
+                onOpenFullHistory: {
+                    NowPlayingClose.now()
+                    AppRouter.shared.tab = .radio
+                }
             )
             .frame(maxHeight: paneBottom, alignment: .top)
             .mask(alignment: .top) { Color.black }
@@ -1576,12 +1578,6 @@ struct NowPlayingView: View {
         // back), so the WHOLE popover — content, chrome, everything — moves
         // together 1:1. No internal offset: moving only the SwiftUI content
         // inside the staying-put popover was the wrong/laggy feel.
-        .sheet(isPresented: $showFullHistory) {
-            NavigationStack { HistoryView() }
-                .tint(nil)
-                .preferredColorScheme(.dark)
-                .fittedSheetHeights()
-        }
         .sheet(item: $cleanTrack) { track in
             CleanSongSheet(track: track)
         }

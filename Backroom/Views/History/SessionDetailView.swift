@@ -174,7 +174,7 @@ struct SessionDetailView: View {
     }
 
     private func playedSection(_ session: ListeningSession) -> some View {
-        songSection("Played", lines: session.plays.map { HistorySongLine(id: $0.id, detail: $0.heard < 30 ? "Skipped" : nil) },
+        songSection("Played", lines: session.plays.map { HistorySongLine(id: $0.id, detail: PlayCount.counts($0.heard) ? nil : "Skipped") },
                     expanded: $showAllPlayed)
     }
 

@@ -47,7 +47,7 @@ private struct StatsToolbar: ToolbarContent {
             TopBarButton(systemName: graph ? "chart.bar.fill" : "chart.bar",
                          label: graph ? "Hide Graph" : "Show Graph", action: toggleGraph)
                 .opacity(hidden ? 0 : 1)
-            TopBarButton(systemName: "clock.arrow.circlepath", label: "Sessions", action: openHistory)
+            TopBarButton(systemName: "clock.arrow.circlepath", label: "Library Changes", action: openHistory)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share History", action: share)
                 .opacity(hidden ? 0 : 1)
@@ -88,8 +88,6 @@ struct RadioView: View {
     @State private var albumsLayout: PageLayout = .grid
     @State private var songsLayout: PageLayout = .list
     @State private var playError: String?
-    @State private var playsShown = Self.playsPage
-    private static let playsPage = 50
     private static let playLog = Logger(subsystem: "backroom", category: "stats-play")
     @State private var goToAlbum: LocalAlbum?
     @State private var showGoToAlbum = false
@@ -223,6 +221,7 @@ struct RadioView: View {
                 PageTitleSwipe.stats.pageWidth = $0
             }
             .background(Color.black.ignoresSafeArea())
+            .toastTopBarHidden(chrome.hidden)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
@@ -235,7 +234,7 @@ struct RadioView: View {
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
             .navigationDestination(isPresented: $showHistory) {
-                HistoryView()
+                LibraryChangesView()
             }
             .navigationDestination(isPresented: $showGoToAlbum) {
                 if let album = goToAlbum {
@@ -267,8 +266,7 @@ struct RadioView: View {
         return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
                             summary: summaryVersion, graph: graphOn, history: history.statsRevision,
                             library: LibraryState.shared.contentVersion,
-                            linked: shown == .overview && isStatsAccountLinked,
-                            plays: shown == .overview ? playsShown : 0)
+                            linked: shown == .overview && isStatsAccountLinked)
     }
 
     private struct StatsKey: Equatable {
@@ -431,11 +429,13 @@ struct RadioView: View {
     /// Page 1: the four totals, then every recently played song
     /// newest-first in the search-row format.
     private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-            VStack(alignment: .leading, spacing: Design.Stats.overviewStackGap) {
+            VStack(alignment: .leading, spacing: Design.Stats.historyRowGap) {
                 if graphOn { graphBlock(.overview) } else { overviewHeader(summary) }
-                recentPlays
-                // The only footer in the tab: on the main page, only
-                // until a stats.fm account is linked.
+                if history.plays.isEmpty {
+                    emptyHint("Songs you play will show up here.")
+                } else {
+                    HistorySessionPlays { recentRow($0) }
+                }
                 if !isStatsAccountLinked {
                     Text("Please connect a stats.fm account to start collecting your stats")
                         .font(.system(size: Design.TextSize.footnote))
@@ -443,6 +443,7 @@ struct RadioView: View {
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, Design.Stats.connectHintSide)
+                        .padding(.top, Design.Stats.historyRowGap)
                 }
             }
             .padding(.top, Design.Space.m)
@@ -688,32 +689,6 @@ struct RadioView: View {
         }
     }
 
-    /// Newest-first recent plays under the overview totals — the search-row
-    /// format (56 art, 15.0/12.6 texts, white dots), with the played time
-    /// trailing ahead of the dots.
-    private var recentPlays: some View {
-        let recent = Array(history.plays.prefix(playsShown))
-        return VStack(alignment: .leading, spacing: Design.Space.ml) {
-            StatsSectionTitle("Recently Played")
-
-            if recent.isEmpty {
-                emptyHint("Songs you play will show up here.")
-            } else {
-                LazyVStack(spacing: 0) {
-                    ForEach(recent) { entry in
-                        recentRow(entry)
-                            .onAppear { if entry.id == recent.last?.id { showMorePlays() } }
-                    }
-                }
-            }
-        }
-    }
-
-    private func showMorePlays() {
-        guard playsShown < history.plays.count else { return }
-        playsShown += Self.playsPage
-    }
-
     private func recentRow(_ entry: PlayHistoryEntry) -> some View {
         HStack(spacing: Design.Space.l) {
             Button {
@@ -788,7 +763,6 @@ nonisolated private struct StatsPageKey: Equatable, Sendable {
     let history: Int
     let library: Int
     let linked: Bool
-    let plays: Int
 }
 
 private struct StatsPageBody<Content: View>: View, Equatable {
