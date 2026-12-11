@@ -61,6 +61,10 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Download progress is the shared `DownloadRing`, never a bar or slider | `scripts/download-ring-only.sh` + `scripts/tests/download-ring-only.test.sh` (gate) |
 | Album artwork list holds only albums that have songs in the library | `scripts/tests/registry-prune.test.sh` (gate) |
 | Artwork, ImageStore and `ArtistLogo` code calls no session but `ArtworkDownload`; it reads with `contentsOf:` only right after `AddressCheck.isFile` on the same variable (ImageStore's disk cache excepted), and opens an image source or an AVFoundation asset, item or player only after that check or from `URL(fileURLWithPath:)`; lyric covers decode only through `ImageStore` | `scripts/artwork-download-one-path.sh` + tests (gate) |
+| An album opened from an artist-page section swipes through that section (`ShelfPager` / `AlbumShelf`, arrows from `PagerArrows`); a deluxe is its own entry in release order (`OnlineAlbum.releases`); Library and Search swipe regular ↔ deluxe only | `scripts/tests/album-shelf.test.sh` (gate) |
+| Song list rows get distinct ids (`Song.rows`); pager pages are clamped through `PagerPages` | `scripts/tests/album-open-safety.test.sh` (gate) |
+| A music video row keeps its number; the tv icon follows the title like the explicit badge; the album description is see-through | `scripts/tests/video-row-number.test.sh`, `scripts/tests/album-description-see-through.test.sh` (gate) |
+| Docking album buttons morph the glass from pill to circle with the label clipped inside (`AlbumDockPath.glass` / `labelShare`) | `scripts/tests/album-dock-morph.test.sh` (gate) |
 | Play/Shuffle rows inside a list sit in `ListActionSection` (no extra padding) | `scripts/list-action-row.sh` + test (gate) |
 | Arrow popovers never get universal/accent buttons; steps use `PopoverStepButtonStyle` | `scripts/popover-no-universal.py` + test (gate) |
 | Sheets and popovers (see-through backgrounds) never get accent buttons; use `.glassPill` / `.glassPillCompact` | `scripts/sheet-no-accent.py` + test (gate) |

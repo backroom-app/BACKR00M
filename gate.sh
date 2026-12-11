@@ -316,6 +316,11 @@ scripts/tests/artist-hold-menu.test.sh || exit 1
 scripts/tests/artist-chips.test.sh || exit 1
 scripts/tests/artist-section-order.test.sh || exit 1
 scripts/tests/album-dock-flight.test.sh || exit 1
+scripts/tests/album-open-safety.test.sh || exit 1
+scripts/tests/album-shelf.test.sh || exit 1
+scripts/tests/album-description-see-through.test.sh || exit 1
+scripts/tests/video-row-number.test.sh || exit 1
+scripts/tests/album-dock-morph.test.sh || exit 1
 scripts/tip-anchor-one-path.sh || exit 1
 scripts/tests/tip-anchor-one-path.test.sh || exit 1
 scripts/tests/tip-rule.test.sh || exit 1
