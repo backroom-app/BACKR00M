@@ -1,8 +1,8 @@
 #!/bin/zsh
 set -uo pipefail
 cd "${0:A:h}/.."
-snap="${${TMPDIR:-/tmp}:A}/mcui-strict-check"
-rm -rf "$snap"; mkdir -p "$snap"
+snap=$(mktemp -d) && snap=${snap:A} || exit 1
+trap 'rm -rf "$snap"' EXIT
 cp Backroom/Views/MCUI/*.swift Backroom/Backend/Support/PrivateSymbol.swift Backroom/Views/Shared/HandIcons.swift scripts/mcui-strict-stubs/*.swift "$snap/"
 raw=$(taskpolicy -b xcrun swiftc -emit-sil -wmo -o /dev/null -swift-version 6 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -target arm64-apple-ios26.0 \
   -F Stubs -module-name Backroom -parse-as-library -import-objc-header Backroom/Vitrine/Vitrine-Bridging-Header.h \
