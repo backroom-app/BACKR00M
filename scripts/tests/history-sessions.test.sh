@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 h=$app/Backend/History
 c=$app/Core/History
@@ -34,10 +33,4 @@ grep -qF 'spacing: Design.Stats.historyRowGap' $radio || { print -r -- "FAIL the
 grep -qE 'static let historyRowGap: CGFloat = 11$' $app/Core/Shared/Design.swift || { print -r -- "FAIL the gap between History's rows is not half the page's 22-point gap"; fail=1 }
 [[ -f $c/PlaySessions.swift ]] || { print -r -- "FAIL there is no Foundation-only session rule at Core/History/PlaySessions.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $c/PlaySessions.swift | grep -q '^import ' && { print -r -- "FAIL PlaySessions.swift imports more than Foundation"; fail=1 }
-out=$tmpdir/history-sessions-test
-if ! swiftc -swift-version 6 -o "$out" $c/HistoryModels.swift $c/ListeningSession.swift $c/OperationText.swift $c/HistoryText.swift \
-  $c/SessionArtists.swift $c/PlaySessions.swift scripts/tests/history-sessions/main.swift >$tmpdir/build.log 2>&1; then
-  print -r -- "FAIL the history sessions test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

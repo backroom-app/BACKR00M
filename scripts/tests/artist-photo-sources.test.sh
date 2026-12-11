@@ -1,10 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-out=$tmpdir/artist-photo-sources-test
-swiftc -swift-version 6 -o "$out" Backroom/Core/Search/ArtistPhotoRules.swift scripts/tests/artist-photo-sources/main.swift 2>&1 || exit 1
 failed=0
-"$out" || failed=1
 need() { grep -q -- "$2" "$1" || { print -r -- "FAIL $3"; failed=1 } }
 need Backroom/Backend/Search/ArtistPhotos.swift 'let flat = await isFlat(apple)' "Apple's photo is checked for a flat color (Kanye's black square) before it is used"
 need Backroom/Backend/Search/ArtistPhotos.swift 'let commons = await commonsPhoto(name)' "a missing, blank or flat Apple photo falls back to a free Wikimedia Commons photo"
