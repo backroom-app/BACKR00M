@@ -96,14 +96,6 @@ struct LibraryHome: View {
     private let player = MusicBackend.shared.player
     @State private var dropTargeted = false
 
-    private var recentAlbums: [LocalAlbum] {
-        LibraryListsMemo.shared.recentAlbums(state)
-    }
-
-    private var recentSongs: [MediaItem] {
-        Array(recentAlbums.lazy.flatMap { AlbumPresentation.canonicalOrder($0.tracks) }.prefix(LibraryHomeShelf.songItems))
-    }
-
     private var pinnedEntries: [LibraryPinnedEntry] {
         let artists = Set(LibraryListsMemo.shared.artists(state).map(\.name))
         return pins.pins.compactMap { pin in
@@ -118,16 +110,51 @@ struct LibraryHome: View {
         }
     }
 
+    private struct Shelves {
+        let playlistsHeader: LibraryHomeShelves.PlaylistsHeader
+        let playlists: [String]
+        let albums: [LocalAlbum]
+        let artists: [String]
+        let songs: [MediaItem]
+    }
+
+    private func shelves(_ pinned: [LibraryPinnedEntry]) -> Shelves {
+        let memo = LibraryListsMemo.shared
+        let lookup = memo.artistLookup(state)
+        var rule = LibraryHomeShelves(pins: pinned.map(\.pin), pinnedSongs: pinned.map { songIDs($0, lookup) })
+        let playlists = rule.playlists(state.playlistIDs, limit: LibraryHomeShelf.gridItems)
+        let albums = rule.pick(memo.recentAlbums(state).lazy.map {
+            LibraryHomeShelves.Entry(key: $0.id, songs: $0.tracks.map(\.id), value: $0)
+        }, pinnedAs: .album, limit: LibraryHomeShelf.gridItems)
+        let artists = rule.pick(memo.artists(state).lazy.map {
+            LibraryHomeShelves.Entry(key: $0.name, songs: lookup.songs(named: $0.name).map(\.id), value: $0.name)
+        }, pinnedAs: .artist, limit: LibraryHomeShelf.gridItems)
+        let songs = rule.pick(memo.recentSongs(state).lazy.map {
+            LibraryHomeShelves.Entry(key: $0.id, songs: [$0.id], value: $0)
+        }, pinnedAs: nil, limit: LibraryHomeShelf.songItems)
+        return Shelves(playlistsHeader: playlists.header, playlists: playlists.ids,
+                       albums: albums, artists: artists, songs: songs)
+    }
+
+    private func songIDs(_ entry: LibraryPinnedEntry, _ lookup: LibraryArtistLookup) -> [String] {
+        switch entry.item {
+        case .album(let album): album.tracks.map(\.id)
+        case .artist(let name): lookup.songs(named: name).map(\.id)
+        case .playlist: []
+        }
+    }
+
     var body: some View {
         let pinned = pinnedEntries
+        let lists = shelves(pinned)
         VStack(alignment: .leading, spacing: 0) {
             if !pinned.isEmpty || editing {
                 pinnedSection(pinned)
             }
-            playlistsSection
-            recentSection
-            artistsSection
-            songsSection
+            playlistsSection(lists.playlistsHeader, lists.playlists)
+            recentSection(lists.albums)
+            artistsSection(lists.artists)
+            songsSection(lists.songs)
         }
     }
 
@@ -222,30 +249,30 @@ struct LibraryHome: View {
         .plainMenuTint()
     }
 
-    private var playlistsSection: some View {
-        let ids = Array(state.playlistIDs.prefix(LibraryHomeShelf.gridItems))
+    @ViewBuilder
+    private func playlistsSection(_ header: LibraryHomeShelves.PlaylistsHeader, _ ids: [String]) -> some View {
         let side = TileGrid.side()
-        return VStack(alignment: .leading, spacing: 0) {
-            if ids.isEmpty {
-                LibrarySectionHeader(title: "Playlists", onAdd: { AddToPlaylist.presentNew() })
-                Text("Playlists you make show here.")
-                    .font(.footnote)
-                    .foregroundStyle(Palette.secondaryText)
-                    .padding(.horizontal, TileGrid.inset)
-            } else {
-                LibrarySectionHeader(title: "Playlists") { PlaylistsView() }
-                TileGridView {
-                    ForEach(ids, id: \.self) { id in
-                        pinDrag(playlistLink(id, side: side), LibraryPin(kind: .playlist, key: id))
-                    }
+        switch header {
+        case .add:
+            LibrarySectionHeader(title: "Playlists", onAdd: { AddToPlaylist.presentNew() })
+            Text("Playlists you make show here.")
+                .font(.footnote)
+                .foregroundStyle(Palette.secondaryText)
+                .padding(.horizontal, TileGrid.inset)
+        case .seeAll:
+            LibrarySectionHeader(title: "Playlists") { PlaylistsView() }
+            TileGridView {
+                ForEach(ids, id: \.self) { id in
+                    pinDrag(playlistLink(id, side: side), LibraryPin(kind: .playlist, key: id))
                 }
             }
+        case .hidden:
+            EmptyView()
         }
     }
 
     @ViewBuilder
-    private var recentSection: some View {
-        let albums = Array(recentAlbums.prefix(LibraryHomeShelf.gridItems))
+    private func recentSection(_ albums: [LocalAlbum]) -> some View {
         let side = TileGrid.side()
         if !albums.isEmpty {
             LibrarySectionHeader(title: "Recently Added") { LibraryAlbumsView() }
@@ -258,22 +285,20 @@ struct LibraryHome: View {
     }
 
     @ViewBuilder
-    private var artistsSection: some View {
-        let rows = Array(LibraryListsMemo.shared.artists(state).prefix(LibraryHomeShelf.gridItems))
+    private func artistsSection(_ names: [String]) -> some View {
         let side = TileGrid.side()
-        if !rows.isEmpty {
+        if !names.isEmpty {
             LibrarySectionHeader(title: "Artists") { LibraryArtistsView() }
             TileGridView {
-                ForEach(rows) { row in
-                    pinDrag(artistLink(row.name, side: side), LibraryPin(kind: .artist, key: row.name))
+                ForEach(names, id: \.self) { name in
+                    pinDrag(artistLink(name, side: side), LibraryPin(kind: .artist, key: name))
                 }
             }
         }
     }
 
     @ViewBuilder
-    private var songsSection: some View {
-        let songs = recentSongs
+    private func songsSection(_ songs: [MediaItem]) -> some View {
         if !songs.isEmpty {
             LibrarySectionHeader(title: "Songs") { LibrarySongsView() }
             SongPages(items: songs) { song in
