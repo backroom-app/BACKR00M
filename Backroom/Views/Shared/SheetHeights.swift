@@ -1,10 +1,47 @@
 import SwiftUI
 
+enum SheetFit {
+    struct Measure: Equatable {
+        var content: CGFloat
+        var shown: CGFloat
+
+        var grows: Bool { shown > 0 && content > shown + 1 }
+    }
+
+    static func showsDragBar(heights: Int, reachesFull: Bool) -> Bool {
+        heights > 1 && reachesFull
+    }
+}
+
 extension View {
     func sheetHeights(_ detents: Set<PresentationDetent>) -> some View {
-        let halfToFull = detents.count > 1 && detents.contains(.large)
+        let halfToFull = SheetFit.showsDragBar(heights: detents.count, reachesFull: detents.contains(.large))
         return presentationDetents(detents)
             .presentationDragIndicator(halfToFull ? .visible : .hidden)
+    }
+
+    func fittedSheetHeights(_ fitted: Bool = true) -> some View {
+        modifier(FittedSheetHeights(fitted: fitted))
+    }
+}
+
+private struct FittedSheetHeights: ViewModifier {
+    let fitted: Bool
+    @State private var grows = false
+
+    func body(content: Content) -> some View {
+        if fitted {
+            content
+                .onScrollGeometryChange(for: SheetFit.Measure.self) { geometry in
+                    SheetFit.Measure(content: geometry.contentSize.height,
+                                     shown: geometry.containerSize.height - geometry.contentInsets.top)
+                } action: { _, measure in
+                    if measure.grows { grows = true }
+                }
+                .sheetHeights(grows ? [.medium, .large] : [.medium])
+        } else {
+            content
+        }
     }
 }
 
@@ -33,7 +70,7 @@ enum FittedSheet {
         host.sizingOptions = .preferredContentSize
         host.modalPresentationStyle = .pageSheet
         if let sheet = host.sheetPresentationController {
-            sheet.prefersGrabberVisible = false
+            sheet.prefersGrabberVisible = SheetFit.showsDragBar(heights: 1, reachesFull: false)
             sheet.detents = [.custom(identifier: FittedSheetHost.fitted) { [weak host] context in
                 min(context.maximumDetentValue, max(1, host?.preferredContentSize.height ?? 0))
             }]

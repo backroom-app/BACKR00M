@@ -518,6 +518,7 @@ struct LocalAlbumView: View {
         }
         .popover(item: $editingTrack) { track in
             TagEditorPopoverView(mode: .track(track))
+                .sheetHeights([.large])
         }
         .sheet(item: $infoTrack) { track in
             TrackInfoPopoverView(track: track, in: AlbumPresentation.canonicalOrder(currentAlbum.tracks))

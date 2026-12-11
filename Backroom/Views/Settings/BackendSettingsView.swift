@@ -400,7 +400,7 @@ private struct SettingsAccountCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark) }
+        .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark).sheetHeights([.medium, .large]) }
         .task(id: service.socialUserID) {
             guard let id = service.socialUserID else {
                 person = nil
