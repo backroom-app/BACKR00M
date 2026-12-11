@@ -1,0 +1,6 @@
+test: scripts/tests/tdd-open-bugs.test.sh
+time: 2026-12-11T20:45:41Z
+head: 3ac6d49c71002d29b5df81aecf57f4bf3a9a89f9
+exit: 1
+failure:
+FAIL: a red-proved Core test quoting the bug did not close it ('1' open)
