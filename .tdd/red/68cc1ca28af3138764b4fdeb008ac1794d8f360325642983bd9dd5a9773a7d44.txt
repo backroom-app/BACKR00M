@@ -1,0 +1,28 @@
+test: scripts/tests/gate-runner.test.sh
+time: 2026-12-11T21:22:15Z
+head: 3139e39f04ba2babbe723b8706a8b93646b6e040
+exit: 1
+failure:
+FAIL: a hung step was not stopped at its time limit
+FAIL: the stopped step is not named with its limit: FAILED (exit 3): sh bad.sh
+boom
+
+gate: 3 steps ran, 1 failed
+FAIL: wrong count: FAILED (exit 3): sh bad.sh
+boom
+
+gate: 3 steps ran, 1 failed
+FAIL: a passing run failed: FAILED (exit 1): sh -c "[ -z \"$AMR_GATE_DIR$AMR_GATE_COPY\" ]"
+
+gate: 1 steps ran, 1 failed
+FAIL: a run that skips the other list does not say so: FAILED (exit 1): sh -c "[ -z \"$AMR_GATE_DIR$AMR_GATE_COPY\" ]"
+
+gate: 1 steps ran, 1 failed
+FAIL: a step listed twice under another spelling was not refused: gate: 1 steps ran, 0 failed
+FAIL: an empty step list passed: ls: cannot access '/tmp/tmp.L85mzzswkF/*.step': No such file or directory
+cat: '/tmp/tmp.L85mzzswkF/*.step': No such file or directory
+FAILED (exit none): 
+cat: '/tmp/tmp.L85mzzswkF/*.log': No such file or directory
+
+gate: 1 steps ran, 1 failed
+FAIL: an empty step list left files in the tree
