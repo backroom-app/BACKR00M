@@ -103,6 +103,15 @@ enum SocialPlay {
     static func play(_ item: MediaItem) {
         Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
     }
+
+    static func playAndOpen(_ song: SocialSong, closing close: (@MainActor () -> Void)?) {
+        Task {
+            guard let item = await item(for: song) else { return }
+            play(item)
+            LibraryJump.shared.open(await TrackDestination.album(for: item))
+            close?()
+        }
+    }
 }
 
 struct SocialProfile {
@@ -110,7 +119,6 @@ struct SocialProfile {
     let knownFor: String
     let shared: [SocialPerson]
     let sharedMore: Int
-    let song: SocialSong?
     let favorites: [SocialSong]
     let isFriend: Bool
     var liveID: String? = nil
@@ -132,7 +140,6 @@ extension SocialProfile {
         self.init(person: SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath),
                   knownFor: person.displayName != nil ? person.handle.map { "@\($0)" } ?? "" : "",
                   shared: [], sharedMore: 0,
-                  song: person.profileSong.map(SocialSong.init),
                   favorites: (person.favorites ?? []).map(SocialSong.init),
                   isFriend: false, liveID: person.id, opensSchool: false)
     }
@@ -177,11 +184,11 @@ enum SocialSample {
     static let femininomenon = SocialSong(title: "Femininomenon", artist: "Chappell Roan", colors: [Color(hex: 0x6B2A7A), Color(hex: 0xE8B6E0)])
 
     static func profile(_ person: SocialPerson) -> SocialProfile {
-        let song = notes.first { $0.person == person }?.song ?? espresso
-        let artist = artists.first { $0.listeners.first?.person == person }?.name ?? song.artist
+        let listened = notes.first { $0.person == person }?.song ?? espresso
+        let artist = artists.first { $0.listeners.first?.person == person }?.name ?? listened.artist
         return SocialProfile(person: person, knownFor: "\(school) · #1 \(artist) listener",
                              shared: [maya, priya].filter { $0 != person }, sharedMore: 2,
-                             song: song, favorites: defaultFavorites,
+                             favorites: defaultFavorites,
                              isFriend: friends.contains(person))
     }
 

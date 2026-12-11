@@ -10,7 +10,6 @@ enum SocialFriends {
         let id: String
         let handle: String?
         let displayName: String?
-        var profileSong: Song? = nil
         var favorites: [Song]? = nil
         var avatarPath: String? = nil
 
@@ -18,7 +17,6 @@ enum SocialFriends {
             case id, handle, favorites
             case avatarPath = "avatar_path"
             case displayName = "display_name"
-            case profileSong = "profile_song"
         }
 
         var name: String { displayName ?? handle.map { "@\($0)" } ?? "No name yet" }
@@ -123,7 +121,7 @@ enum SocialFriends {
     }
 
     static let searchLimit = 25
-    static let baseFields = "id,handle,display_name,profile_song,favorites"
+    static let baseFields = "id,handle,display_name,favorites"
 
     static func fields(avatar: Bool) -> String {
         avatar ? baseFields + ",avatar_path" : baseFields
@@ -192,9 +190,8 @@ enum SocialFriends {
         ])
     }
 
-    static func profileChange(song: Song?, favorites: [Song]) -> [String: Any] {
-        func row(_ song: Song) -> [String: String] { ["title": song.title, "artist": song.artist] }
-        return ["profile_song": song.map(row) ?? NSNull(), "favorites": favorites.prefix(4).map(row)]
+    static func profileChange(favorites: [Song]) -> [String: Any] {
+        ["favorites": favorites.prefix(4).map { ["title": $0.title, "artist": $0.artist] }]
     }
 
     static func settingsPath(me: String) -> String? {
@@ -249,7 +246,6 @@ extension SocialFriends.Person {
         id = try row.decode(String.self, forKey: .id)
         handle = try? row.decodeIfPresent(String.self, forKey: .handle)
         displayName = try? row.decodeIfPresent(String.self, forKey: .displayName)
-        profileSong = try? row.decodeIfPresent(SocialFriends.Song.self, forKey: .profileSong)
         avatarPath = (try? row.decodeIfPresent(String.self, forKey: .avatarPath)).flatMap { $0 }.flatMap { SocialFriends.isAvatarPath($0) ? $0 : nil }
         favorites = (try? row.decodeIfPresent([SocialFriends.Lossy<SocialFriends.Song>].self, forKey: .favorites))?
             .compactMap(\.value)
