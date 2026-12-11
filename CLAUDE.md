@@ -101,6 +101,11 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | One artist hold menu, `ArtistMenu`, in Library, Search and Trackers | `scripts/tests/artist-hold-menu.test.sh` (gate) |
 | Debug builds save every main-thread freeze over a second to Documents/amr-freezes.log (stack, touch log, screen) plus iOS hang reports; Settings › Debug shares them | `scripts/tests/freeze-log.test.sh` (gate) |
 | Social screens: names fade (`TileLabel`), never end in dots; friend states are `FriendSymbol` icons, never words; Social sheets open half height first (`.socialSheet()`); no hard-coded black page backgrounds (existing cases in `scripts/social-look.baseline`) | `scripts/social-look.sh` + `scripts/tests/social-look.test.sh` (gate) |
+| Holding a song shows the shared `.songMenu` (Views/Shared/SongMenu.swift) | `scripts/song-menu-one-path.sh` + `scripts/tests/song-menu-one-path.test.sh` (gate) |
+| File pickers open only through `FilePicker` (copies, no security scope): no new `.fileImporter` (existing ones in `scripts/one-file-picker.baseline`); drop uploads go through `DropUpload.send` | `scripts/one-file-picker.sh` + `scripts/tests/drop-upload.test.sh` (gate) |
+| Social pages (profiles, Messages, school, Top 50, Top Artists, listeners, profile links) are pushed through `SocialPage` / `SocialPageHost`, never sheets, with no `navigationSubtitle`; your own drop's wheel opens on its edit side (Upload, Edit) | `scripts/tests/social-look.test.sh`, `scripts/tests/create-drop-wheel.test.sh` (gate) |
+| Menu pickers use `.tint(.white)` (a nil tint brings back the accent) | `scripts/toolbar-no-tint.sh` + test (gate) |
+| Vertical pager pages bounce only when their content is taller than the screen (`.basedOnSize`), so a short Inbox swipes back to Social | `scripts/tests/social-inbox-swipe.test.sh` (gate) |
 | Initial-letter pictures come only from `InitialCircle` (the letter keeps one share of the circle) | `scripts/tests/initial-letter.test.sh` (gate) |
 | Library home section headers come from `LibrarySectionHeader`: the title and › open the list, + when there is nothing to see; the home shows each thing once (`LibraryHomeShelves`) | `scripts/tests/library-pins.test.sh` (gate) |
 | Artist pictures follow photos found anywhere (`ArtistPhotos.finds(of:)`) | `scripts/tests/artist-photo.test.sh` (gate) |
