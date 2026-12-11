@@ -205,7 +205,7 @@ enum Design {
         static let emptyAlbumsIcon: CGFloat = 44
         static let emptyButtonHeight: CGFloat = 21
         static let emptyButtonsTop: CGFloat = 18
-        static let emptyButtonWidth: CGFloat = 132
+        static let emptyButtonWidth: CGFloat = 146
         static let emptyStateTop: CGFloat = 120
         static let eraCoverSide: CGFloat = 320
         static let favoritesEmptyIcon: CGFloat = 34
