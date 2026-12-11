@@ -386,7 +386,9 @@ struct AlbumDetailView: View {
         let slots = flightSlots
         if flightLive, !dockLanded, slots.allSatisfy({ dockFrames[$0] != nil }) {
             AlbumDockFlight(homeRow: homeRow, slots: slots, dockFrames: dockFrames, target: flight,
+                            pillTitle: dockHasEdit ? "Edit" : nil,
                             home: homePoint, onSettled: flightSettled) { flyerGlyph($0) }
+                .transition(.opacity)
         }
     }
 
@@ -405,7 +407,9 @@ struct AlbumDetailView: View {
     }
 
     private func flightSettled(_ end: CGFloat) {
-        if end == 1, wheelDocked { dockLanded = true }
+        if end == 1, wheelDocked {
+            withAnimation(.smooth(duration: 0.25)) { dockLanded = true }
+        }
         if end == 0, !wheelDocked { flightLive = false }
     }
 
