@@ -171,11 +171,13 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] Settings › Debug hangs on the owner's phone (Dec 11; no crash file, iOS closes the stuck app). Cause not proven: waiting for the build label at the bottom of Settings.
 
 ## Maintainability (Dec 11, same branch; docs/HANDOFF-2026-12-11-maintainability.md)
-- [ ] The gate passes from a clean Linux clone (stops at line 13 today; failing steps listed in the hand-off).
-- [ ] A Linux GitHub job runs the whole gate on every push; the Mac IPA job runs only the Mac steps (`scripts/mac-only.sh`) and the unit tests.
-- [ ] IPA builds run again (Mac jobs queued with no runner since about 17:30 UTC Dec 11).
+- [x] The gate passes from a clean Linux clone: Gate run 48864471369 on GitHub (Dec 11, commit 37c1656d, 355 steps).
+- [x] A Linux GitHub job runs the gate's portable list on every push (`.github/workflows/gate.yml`); the Mac IPA job builds and runs the Mac list (`scripts/gate/mac.txt`).
+- [ ] The Mac list has not run yet (no Mac runner since it was written), and the 83 `BackroomTests` files do not run in CI.
+- [ ] IPA builds run again: Mac jobs get no runner since about 17:30 UTC Dec 11. GitHub's own message is "capacity constraints" on Mac runners; the repository is public, so it is not billing and there is nothing to click.
 - [ ] Debug screen pictures are merged (see Screen pictures above; the phone side has not been compiled for iOS yet). Next: pictures of any screen without the owner opening it, taken by a Mac driving the app (owner, Dec 11: "it should be able to capture any view, like with the app in the background"); waits for the new Mac.
-- [ ] Types instead of grep guards; logic in Foundation-only types tested on Linux; one branch, one queue.
+- [ ] Types instead of grep guards; logic in Foundation-only types tested on Linux: order of work in the hand-off, survey in `docs/maintainability-map/`. Runs in its own cloud session.
+- [ ] (?) One branch: `main` can be moved up to this branch without force (0 ahead, 286 behind); 21 of the 29 other branches hold nothing new. Waits for the owner's OK to move `main`, make it the default and delete the old branches.
 - [ ] The owner's measure (Dec 11), checked in a month: how many times the owner had to say "we fixed this a week ago", "I thought cache/thread/state was fixed and unified" or "don't we have an existing thing for this". Target: zero.
 
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)

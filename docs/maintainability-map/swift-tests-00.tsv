@@ -1,0 +1,68 @@
+test	app_files	frameworks	rewrites_source	also_greps	assert_style	linux_ready
+artist-photo	1 (Backend/Search)	NONE	no	yes (ArtistPhotoView follows ArtistPhotos.finds)	hand-rolled expect(), exit(1) + shell ok/FAIL	yes
+artist-index	3 (Backend/Library x2; Views/Artist x1 extract)	NONE	yes (sed -n copies only struct ArtistSongIndex out of LocalArtistSections.swift, prepends import Foundation)	no	hand-rolled check(), exit(1)	yes
+download-phase	1 (Backend/Downloads)	NONE	no	no	hand-rolled expect(), exit(1)	yes
+downloaded-videos	1 (Backend/Downloads)	NONE	no	no	hand-rolled check(), exit(1)	yes
+download-reuse	1 (Backend/Downloads)	NONE	no	no	hand-rolled check(), exit(1)	yes
+download-map-cache	2 extracts (Backend/Library)	NONE	yes (sed -n copies OfflineDownloadMap.rebased and DatabaseStore.canonicalLocalPath bodies into stub enums; source files import TrackerKit, Combine)	yes (3 greps on OfflineDownloadManager.swift)	hand-rolled check(), exit(1) + shell ok/FAIL	yes
+track-downloader-file	2 (Packages/TrackerKit)	FoundationNetworking (inside #if canImport)	no	no	inline failure string, exit(1)	yes
+lead-credit	1 extract (Backend/Library)	NONE	yes (sed -n copies creditNames and leadCredit funcs out of MediaLibrary.swift into enum Credits; strips its Combine import and the rest of the file)	no	hand-rolled expect(), exit(1)	yes
+registry-prune	1 (Backend/Artwork)	NONE	no	no	hand-rolled expect()/expectList(), exit(1)	yes
+album-order	1 (Backend/Library)	CoreGraphics (guarded by #if canImport)	no	no	hand-rolled expect(), exit(1)	yes
+module-moves	1 (Backend/Modules)	NONE	no	no	hand-rolled check()/expect(), exit(1)	yes
+lyric-match	2 (Backend/Lyrics, Backend/Models)	NONE	no	no	hand-rolled expect(), exit(1)	yes
+lyric-pick	2 (Backend/Lyrics, Backend/Models)	NONE	no	yes (2 greps on LyricsService.swift)	hand-rolled expect(), exit(1) + shell FAIL	yes
+lyric-retry	11 (Backend/Lyrics 2, Models 1, Store 4, Support 4)	CryptoKit (Store.swift), os (Locked.swift), Observation (WorkActivity.swift)	no	yes (3 greps on LyricsService, ModuleRegistry, LyricsPane)	hand-rolled check(), exit(1) + shell FAIL	no: unguarded import CryptoKit and import os (Store.swift, Locked.swift), no shim
+lyric-late	11 (Backend/Lyrics 2, Models 1, Store 4, Support 4)	CryptoKit (Store.swift), os (Locked.swift), Observation (WorkActivity.swift)	no	yes (3 greps on LyricsPane.swift)	hand-rolled check(), exit(1) + shell FAIL	no: unguarded import CryptoKit and import os (Store.swift, Locked.swift), no shim
+dead-link	2 (Backend/Playback, Backend/Modules)	AVFoundation, Combine (DeadLinkRecovery.swift; test main imports AVFoundation)	no	yes (4 greps on PlaybackCoordinator, ModuleRegistry)	hand-rolled check(), exit(1) + shell FAIL	no: unguarded import AVFoundation and Combine
+saved-match	9 (Backend/Search 1, Store 4, Support 4)	CryptoKit (Store.swift), os (Locked.swift), Observation (WorkActivity.swift)	no	yes (4 greps on PlaybackResolver, PlaybackCoordinator, MusicBackend)	hand-rolled check(), exit(1) + shell FAIL	no: unguarded import CryptoKit and import os (Store.swift, Locked.swift), no shim
+catalog-identity	3 (Backend/Search 1, Backend/Library 2; 1 is an extract)	NONE	yes (sed -n copies only enum AlbumEditionKey out of LibraryAlbumIndex.swift)	no	hand-rolled check()/expect()/expectArtist(), exit(1)	yes
+history-core	9 (Backend/History)	CryptoKit (HistoryHash.swift)	no	no	hand-rolled check(), exit(failures == 0 ? 0 : 1); HISTORY_TEST_FLAGS env passes extra swiftc flags	no: unguarded import CryptoKit in HistoryHash.swift
+album-versions-index	3 (Backend/Search 1, Backend/Library 2; 1 is an extract)	NONE	yes (sed -n copies only enum AlbumEditionKey out of LibraryAlbumIndex.swift)	no	hand-rolled check(), exit(1)	yes
+social-friends	2 (Backend/Create 1; Backend/Search 1 extract)	NONE	yes (sed -n copies only extension URLComponents out of SearchProvider.swift; source imports UIKit)	yes (1 grep on SocialProfile.swift)	hand-rolled check(), exit(1) + shell FAIL	yes
+backroom-link	1 (Backend/Create)	NONE	no	no	hand-rolled check(), exit(1)	yes
+module-origin	1 (Backend/Modules)	NONE	no	yes (~4 grep/awk on ModuleEngine.swift)	hand-rolled check(), exit(1) + shell FAIL	yes
+module-settings	1 (Backend/Modules)	NONE	no	yes (~6 grep/awk on ModuleEngine, ModuleRegistry, whole Backroom tree)	hand-rolled check(), exit(1) + shell FAIL	yes
+module-settings-sealed	1 (Backend/Modules)	NONE	no	yes (~11 awk piped to grep on ModuleEngine.swift, KeychainStore.swift)	hand-rolled check(), exit(1) + shell FAIL	yes
+zip-limits	1 (Backend/Library)	NONE	no	yes (2 greps on LibraryScanner.swift)	hand-rolled check(), exit(1) + shell FAIL	yes
+song-length-range	1 (Views/Shared)	NONE	no	yes (5 greps on LibraryScanner, AlbumPresentation, Models, LastFMClient)	hand-rolled expect(), exit(1) + shell FAIL	yes
+flac-cut-short	2 (Backend/AudioFiles)	NONE	no	no	hand-rolled check(), exit(1)	yes
+social-people-decode	2 (Backend/Create 1; Backend/Search 1 extract)	NONE	yes (sed -n copies only extension URLComponents out of SearchProvider.swift)	no	hand-rolled check(), exit(1)	yes
+album-cover-address	3 (Backend/Support 1; Backend/Search 2 extracts)	NONE	yes (awk pick() copies ogImage from AppleSearchRanking and pageArtwork from AppleSearchSuggestions into stub enums; sources import Combine, os)	yes (4 greps on AlbumFactsStore, ArtworkStore)	inline failures array, exit(1) + shell FAIL	yes
+album-notes-text	2 (Backend/Search; 1 is an extract)	NONE	yes (awk copies 2 static lets and notesMarkdown/pageNotes funcs out of AppleSearchSuggestions.swift)	no	hand-rolled expect(), exit(1)	yes
+apple-music-link	1 (Backend/Support)	NONE	no	yes (grep + awk over CatalogProviders, SearchView, OnlineArtistView, AppleSeeAllViews)	hand-rolled expect(), exit(1) + shell FAIL	yes
+artist-logo-file	1 (Backend/Support)	NONE	no	yes (6 greps on SearchProvider, AppleSearchRanking, Views tree)	hand-rolled expect(), exit(1) + shell FAIL	yes
+artwork-file-inside	1 (Backend/Support)	NONE	no	yes (awk/grep on ArtworkStore.swift)	hand-rolled expect(), exit(1) + shell FAIL	yes
+stream-gated-host	1 (Backend/Support)	NONE	no	yes (2 greps on StreamAssetLoader.swift)	hand-rolled expect(), exit(1) + shell FAIL	yes
+track-downloader-size	2 (Packages/TrackerKit)	FoundationNetworking (inside #if canImport; test main imports it)	no	no	inline failures array, exit(1); also needs python3 http.server fixture	yes (needs python3)
+ranged-download-size	1 copy (Backend/Playback/HTTPRange.swift)	NONE (FoundationNetworking prepended under #if canImport)	yes (cat HTTPRange.swift into temp file prefixed with #if canImport(FoundationNetworking) import)	yes (about 15 grep/awk asserts on RangedDownload.swift, ArtworkDownload.swift; most of the script)	hand-rolled expect(), exit(1) + shell FAIL	yes
+module-reload-id	1 (Backend/Modules)	NONE	no	yes (~9 awk piped to grep on ModuleRegistry, ModulesView)	hand-rolled check(), exit(1) + shell FAIL	yes
+module-song-length	1 (Views/Shared)	NONE	no	yes (~8 grep/awk, plus grep -r over the whole Backroom tree)	hand-rolled expect(), exit(1) + shell FAIL	yes
+tracker-length	4 (Backend/Tracker, Views/Shared, Backend/Support, Backend/Models)	NONE	no	no	hand-rolled expect(), exit(1)	yes
+saved-json-numbers	1 (Backend/Store)	NONE	no	yes (1 grep on SavedFile.swift)	hand-rolled expect(), exit(1) + shell FAIL	yes
+app-data-registry	3 (Backend/Store 2, Backend/Support 1)	CryptoKit in AppDataRegistry.swift (import line stripped; stubs.swift stands in)	yes (grep -v removes the import CryptoKit line from AppDataRegistry.swift)	yes (1 grep on BackroomApp.swift)	hand-rolled check(), exit(1) + shell FAIL	yes
+tag-text	2 (Backend/Support, Backend/Models)	NONE	no	yes (5 greps for withCappedTags()/cappedLine call sites across 5 files)	hand-rolled expect(), exit(1) + shell FAIL	yes
+title-feature	4 (Backend/Tracker, Views/Shared, Backend/Support, Backend/Models)	NONE	no	no	hand-rolled expect(), exit(1)	yes
+artist-credits	2 (Backend/Library)	NONE	no	no	hand-rolled expect(), exit(1)	yes
+sound-match-limits	1 (Backend/Albums)	NONE	no	yes (~10 grep/sed on AlbumVersions.swift, SoundMatch.swift; line-order checks)	hand-rolled expect(), exit(1) + shell FAIL	yes
+email-code	1 (Backend/Create)	NONE	no	yes (CreateView.swift CodeSheet greps; also greps EmailCode.swift imports are Foundation only)	hand-rolled expect(), exit(1) + shell FAIL	yes
+artwork-limits	1 (Backend/Artwork)	NONE	no	yes (about 40 body()/need()/never() text asserts across 11 files; most of the script)	hand-rolled expect(), exit(1) + shell FAIL	yes
+play-history	3 (Backend/Models, Backend/Library, Backend/Playback)	NONE	no	yes (about 25 grep/awk asserts on PlayHistoryStore, PlaybackCoordinator, views)	hand-rolled expect(), exit(1) + shell FAIL	yes
+artwork-download	1 (Backend/Artwork)	NONE	no	yes (about 45 body()/need()/never() text asserts across 12 files; most of the script)	hand-rolled expect(), exit(1) + shell FAIL	yes
+motion-cover	2 (Backend/Artwork)	NONE	no	yes (about 45 body()/need()/never() asserts plus line-order and occurrence counts; most of the script)	hand-rolled expect(), exit(1) + shell FAIL	yes
+network-path-builds	2 (Backend/Playback copy; Backend/Store Locked.swift only if import os works)	Network (import stripped), os (Locked.swift, conditional via probe)	yes (grep -v removes import Network from NetworkPath.swift; shims.swift stands in)	no	swiftc -typecheck only, exit code; no test main	yes
+safe-log	1 (Backend/Support)	NONE	no	no	hand-rolled check(), exit(1)	yes
+sealed-place	1 (Backend/Store)	NONE	no	yes (2 awk piped to grep on KeychainStore.swift, 1 on AppDataRegistry.swift)	hand-rolled check(), exit(1) + shell FAIL	yes
+lantern	3 (Backend/Support: Lantern, Lantern+Store, Lantern+Device)	CryptoKit (swift-crypto Crypto package on Linux), StoreKit (import stripped; stand-in storekit.swift)	yes (sed swaps the embedded public key; sed deletes import StoreKit; sed -e rewrites Date/uptime/boot/bootID calls in Lantern+Device.swift to TestClock stand-ins)	no (greps only verify its own rewrites)	hand-rolled check()/expect(), exit(1); also python3 cryptography cross-check	yes (swift-crypto via SPM, needs github fetch; python check skips if cryptography missing)
+library-twin	3 (Backend/Search 1, Backend/Library 2; 1 is an extract)	NONE	yes (sed -n copies only enum AlbumEditionKey out of LibraryAlbumIndex.swift)	no	hand-rolled check(), exit(1)	yes
+queue-rows	2 (Backend/Models, Backend/Playback)	NONE	no	yes (7 need/never greps on ContentView, UpNextList, QueueListView)	hand-rolled check(), exit(1) + shell FAIL	yes
+preload-order	2 (Backend/Models, Backend/Playback)	NONE	no	yes (7 need greps on PlaybackCoordinator, NetworkPath)	hand-rolled check(), exit(1) + shell FAIL	yes
+search-glass	1 (Views/Search)	SwiftUI	no	no	hand-rolled check()/expect(), exit(1)	no: unguarded import SwiftUI
+search-swipe	1 (Views/Search)	NONE [corrected: commit 5e28d902 made SearchSwipeModel, BottomStack, PageDotsPlacement, Design and the mains import Foundation only]	no	no	hand-rolled check(), exit(1)	yes [corrected]
+page-dots	3 (Views/Shared 2, Views/Library 1)	NONE [corrected: commit 5e28d902 made SearchSwipeModel, BottomStack, PageDotsPlacement, Design and the mains import Foundation only]	no	yes (about 8 grep/awk asserts on LibraryView, SocialView, LibraryHome, StatsPageDots)	hand-rolled check(), exit(1) + shell FAIL	yes [corrected]
+floating-circle	2 (Views/Library HomePage, Views/Shared FavoriteSymbol)	NONE (built with -D DEBUG)	no	yes (about 8 grep asserts: file absence, no bell symbol, wiring in ContentView, Tour, LibraryView, BackendSettingsView)	hand-rolled check(), exit(1) + shell ok/FAIL	yes
+bottom-stack	3 (Views/Shared 2, Views/Library 1)	NONE [corrected: commit 5e28d902 made SearchSwipeModel, BottomStack, PageDotsPlacement, Design and the mains import Foundation only]	no	yes (3 grep/awk asserts on ContentView, Tips, SharedGlassController, UniversalButton)	hand-rolled check(), exit(1) + shell FAIL	yes [corrected]
+swipe-no-chase	3 (Views/Shared 2, Views/Library 1)	NONE [corrected: commit 5e28d902 made SearchSwipeModel, BottomStack, PageDotsPlacement, Design and the mains import Foundation only]	no	yes (4 grep/awk asserts on UniversalButton, RadioView, StatsPageDots, Tips)	hand-rolled check(), exit(1) + shell FAIL	yes [corrected]
+search-repeat	1 (Backend/Search)	NONE	no	no	hand-rolled check(), exit(1)	yes
+apple-store-lookup	9 (Backend/Search 1, Store 4, Support 4); Locked.swift only if import os works	os (AppleStoreLookup, Locked.swift; wrapped in #if canImport), CryptoKit (Store.swift; wrapped), Observation (WorkActivity.swift)	yes (sed wraps import os / import CryptoKit in #if canImport into temp copies of AppleStoreLookup.swift and Store.swift; shims.swift supplies Linux stand-ins)	no	hand-rolled check(), exit(1)	yes
+store-restore	7 (Backend/Store 4, Support 3); Locked.swift only if import os works	CryptoKit (Store.swift; wrapped in #if canImport), os (Locked.swift, conditional via probe), Observation (WorkActivity.swift)	yes (sed wraps import CryptoKit in #if canImport in temp copy of Store.swift; shims.swift supplies stand-ins)	yes (1 grep on AlbumQuality.swift)	hand-rolled check(), exit(1) + shell FAIL	yes
