@@ -867,7 +867,7 @@ struct SocialChips: View {
             ForEach(songs) { song in
                 Button { SocialPlay.play(song) } label: {
                     PictureCard(side: 22, spacing: Design.Space.s, trailing: Design.Space.ml) {
-                        SocialCover(song: song, side: 22)
+                        SocialCover(song: song, side: 22, fit: .card)
                     } content: {
                         Text(song.title).font(.footnote.weight(.medium)).foregroundStyle(.white).lineLimit(1)
                     }
