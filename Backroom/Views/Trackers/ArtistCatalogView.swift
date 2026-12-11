@@ -668,22 +668,8 @@ struct ArtistCatalogView: View {
         }
     }
 
-    /// The tracker row as a player item. Artwork = the row's era cover
-    /// (REQ 8), threaded through CatalogRow at row construction.
     private func makeItem(_ row: CatalogRow, url: URL) -> MediaItem {
-        MediaItem(
-            id: "tracker.\(artist.sheetId).\(row.track.stableID)",
-            title: TrackerRules.cleanTrackTitle(row.track.name.title),
-            artistName: TrackerRules.trackArtistName(row.track, trackerArtist: artist.name),
-            albumTitle: row.eraName,
-            albumArtistName: artist.name,
-            duration: TrackerRules.seconds(row.track.trackLength),
-            artworkURL: row.coverURL,
-            source: .catalogTrack(provider: "tracker",
-                                  trackID: row.track.stableID,
-                                  streamURL: url),
-            trackNumber: row.indexInEra + 1,
-            year: TrackerRules.trackYear(row.track)).withCappedTags()
+        TrackerSongs.item(row, artist: artist, url: url)
     }
 }
 
