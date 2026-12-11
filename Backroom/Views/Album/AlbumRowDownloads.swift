@@ -132,7 +132,7 @@ struct AlbumDockFlyer<Glyph: View>: View, Animatable {
     let emerges: Bool
     @ViewBuilder let glyph: () -> Glyph
 
-    var animatableData: CGFloat {
+    nonisolated var animatableData: CGFloat {
         get { progress }
         set { progress = newValue }
     }
