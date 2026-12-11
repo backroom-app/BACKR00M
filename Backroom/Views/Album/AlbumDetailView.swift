@@ -661,7 +661,7 @@ struct AlbumDetailView: View {
                 action.action()
             } label: {
                 Label(action.title.replacingOccurrences(of: "…", with: ""),
-                      icon: action.systemImage)
+                      icon: action.icon)
             }
         }
 
