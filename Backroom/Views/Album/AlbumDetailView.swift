@@ -127,6 +127,7 @@ struct AlbumDetailView: View {
     @Environment(\.pagerShowsPage) private var shownInPager
     @Environment(\.pagerDrawsBackground) private var pagerDrawsBackground
     @Environment(\.pagerGate) private var pagerGate
+    @Environment(\.pagerArrows) private var pagerArrows
     @State private var wheelDocked = false
     @State private var dockLanded = false
     @State private var flightLive = false
@@ -242,7 +243,7 @@ struct AlbumDetailView: View {
         self.otherVersions = otherVersions
         self.relatedDestination = relatedDestination
         self.popularSongs = popularSongs
-        _songs = State(initialValue: album.songs)
+        _songs = State(initialValue: Song.rows(album.songs))
     }
 
     /// Album vs playlist mode: playlists remove rows through the owner
@@ -376,7 +377,9 @@ struct AlbumDetailView: View {
         let slots = flightSlots
         if flightLive, !dockLanded, slots.allSatisfy({ dockFrames[$0] != nil }) {
             AlbumDockFlight(homeRow: homeRow, slots: slots, dockFrames: dockFrames, target: flight,
+                            pillTitle: dockHasEdit ? "Edit" : nil,
                             home: homePoint, onSettled: flightSettled) { flyerGlyph($0) }
+                .transition(.opacity)
         }
     }
 
@@ -395,7 +398,9 @@ struct AlbumDetailView: View {
     }
 
     private func flightSettled(_ end: CGFloat) {
-        if end == 1, wheelDocked { dockLanded = true }
+        if end == 1, wheelDocked {
+            withAnimation(.smooth(duration: 0.25)) { dockLanded = true }
+        }
         if end == 0, !wheelDocked { flightLive = false }
     }
 
@@ -439,7 +444,7 @@ struct AlbumDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .onChange(of: album.songs) { _, newSongs in
-            songs = newSongs
+            songs = Song.rows(newSongs)
         }
         .toolbar {
             if shownInPager {
@@ -817,6 +822,8 @@ struct AlbumDetailView: View {
         VStack(spacing: 0) {
             artwork(light: light)
                 .albumDrawMark("artwork", generation: drawGeneration)
+                .frame(maxWidth: .infinity)
+                .overlay { shelfArrows }
             if let trailing = headerTrailing {
                 // Album name / artist VStack in an HStack with the trailing
                 // download icon (owner: download lives here, under the art —
@@ -854,6 +861,23 @@ struct AlbumDetailView: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.bottom, Design.Album.headerBottomPad)
+    }
+
+    private var shelfArrows: some View {
+        HStack(spacing: 0) {
+            if pagerArrows.back { shelfArrow("chevron.left") }
+            Spacer(minLength: 0)
+            if pagerArrows.forward { shelfArrow("chevron.right") }
+        }
+        .padding(.horizontal, Design.Page.side)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func shelfArrow(_ name: String) -> some View {
+        Image(icon: name)
+            .font(.body.weight(.semibold))
+            .seeThrough(Palette.rowDots)
     }
 
     private var titleText: some View {
