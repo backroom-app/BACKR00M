@@ -267,10 +267,9 @@ struct SocialReplySheet: View {
                                     .scaleEffect(1.4)
                                     .frame(maxWidth: .infinity)
                                     .aspectRatio(1, contentMode: .fit)
-                                    .contentShape(Circle())
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .glassEffect(.regular.interactive(), in: .circle)
                         }
                     }
                 }

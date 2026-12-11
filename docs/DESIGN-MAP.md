@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-554 values, 1457 uses.
+555 values, 1458 uses.
 
 ## Shared values
 
@@ -1696,66 +1696,70 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Social
 
-57 values of its own (`Design.Social`).
+58 values of its own (`Design.Social`).
 
 **SocialChatPage** (`Social/SocialChatPage.swift`)
 
-- constant 72: `Design.Social.chatTimesWidth` (line 34)
-- spacing 6: `Design.Space.s` (line 44)
-- padding 12: `Design.Space.l` (line 50)
-- padding 12: `Design.Space.l` (line 57)
-- spacing 8: `Design.Space.m` (line 81)
-- padding 8: `Design.Space.m` (line 101)
+- constant 72: `Design.Social.chatTimesWidth` (line 45)
+- spacing 6: `Design.Space.s` (line 55)
+- padding 12: `Design.Space.l` (line 61)
+- padding 12: `Design.Space.l` (line 68)
+- padding 8: `Design.Space.m` (line 109)
 
 **SocialComposer** (`Social/SocialChatPage.swift`)
 
-- padding 16: `Design.Space.xl` (line 121)
-- size 44: `Design.Control.tap` (line 122)
+- padding 16: `Design.Space.xl` (line 129)
+- size 44: `Design.Control.tap` (line 130)
 
 **SocialMessageRow** (`Social/SocialChatPage.swift`)
 
-- corner 19: `Design.Social.chatBubbleCorner` (line 133)
-- spacing 6: `Design.Space.s` (line 138)
-- padding 14: `Design.Social.chatBubbleSide` (line 151)
-- padding 9: `Design.Social.chatBubbleVertical` (line 152)
-- padding 4: `Design.Social.socialMessageRowTrailingPadding` (line 173)
+- corner 19: `Design.Social.chatBubbleCorner` (line 141)
+- spacing 6: `Design.Space.s` (line 146)
+- padding 14: `Design.Social.chatBubbleSide` (line 159)
+- padding 9: `Design.Social.chatBubbleVertical` (line 160)
+- padding 4: `Design.Social.socialMessageRowTrailingPadding` (line 181)
+
+**SocialPersonTitle** (`Social/SocialChatPage.swift`)
+
+- spacing 8: `Design.Space.m` (line 30)
 
 **SocialRepliedCard** (`Social/SocialChatPage.swift`)
 
-- spacing 10: `Design.Space.ml` (line 183)
-- other 40: `Design.Social.repliedArt` (line 184)
-- other 8: `Design.Space.m` (line 185)
-- other 19: `Design.Social.chatBubbleCorner` (line 185)
-- other 40: `Design.Social.repliedArt` (line 185)
-- spacing 1: `Design.Social.repliedCardGap` (line 186)
-- padding 8: `Design.Space.m` (line 191)
-- corner 19: `Design.Social.chatBubbleCorner` (line 192)
+- spacing 10: `Design.Space.ml` (line 191)
+- other 40: `Design.Social.repliedArt` (line 192)
+- other 8: `Design.Space.m` (line 193)
+- other 19: `Design.Social.chatBubbleCorner` (line 193)
+- other 40: `Design.Social.repliedArt` (line 193)
+- spacing 1: `Design.Social.repliedCardGap` (line 194)
+- padding 8: `Design.Space.m` (line 199)
+- corner 19: `Design.Social.chatBubbleCorner` (line 200)
 
 **SocialInbox** (`Social/SocialInbox.swift`)
 
 - padding 16: `Design.Space.xl` (line 18)
 - padding 4: `Design.Space.xs` (line 19)
 
-**SocialReactionCover** (`Social/SocialInbox.swift`)
-
-- spacing 20: `Design.Space.xxl` (line 42)
-- spacing 2: `Design.Space.xxs` (line 49)
-- padding 12: `Design.Space.l` (line 58)
-
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 122)
-- spacing 12: `Design.Space.l` (line 125)
-- spacing 2: `Design.Space.xxs` (line 128)
-- padding 8: `Design.Space.m` (line 143)
+- constant 58: `Design.Social.reactionCover` (line 111)
+- spacing 12: `Design.Space.l` (line 114)
+- spacing 2: `Design.Space.xxs` (line 117)
+- padding 8: `Design.Space.m` (line 132)
+
+**SocialReactionSheet** (`Social/SocialInbox.swift`)
+
+- spacing 20: `Design.Space.xxl` (line 40)
+- other 200: `Design.Social.reactionSheetCover` (line 42)
+- spacing 2: `Design.Space.xxs` (line 49)
+- padding 12: `Design.Space.l` (line 57)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- corner 24: `Design.Social.recapCorner` (line 91)
-- spacing 14: `Design.Social.coverTextGap` (line 92)
-- spacing 2: `Design.Space.xxs` (line 95)
-- padding 14: `Design.Social.recapInset` (line 111)
-- padding 6: `Design.Space.s` (line 115)
+- corner 24: `Design.Social.recapCorner` (line 80)
+- spacing 14: `Design.Social.coverTextGap` (line 81)
+- spacing 2: `Design.Space.xxs` (line 84)
+- padding 14: `Design.Social.recapInset` (line 100)
+- padding 6: `Design.Space.s` (line 104)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
@@ -1958,8 +1962,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 12: `Design.Space.l` (line 244)
 - spacing 2: `Design.Space.xxs` (line 246)
 - spacing 16: `Design.Space.xl` (line 263)
-- padding 24: `Design.Space.xxxl` (line 278)
-- padding 10: `Design.Space.ml` (line 282)
+- padding 24: `Design.Space.xxxl` (line 277)
+- padding 10: `Design.Space.ml` (line 281)
 
 **View** (`Social/SocialView.swift`)
 
