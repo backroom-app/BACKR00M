@@ -252,7 +252,7 @@ struct RadioView: View {
                 }
             }
             .navigationDestination(for: String.self) { artistName in
-                LocalArtistCatalogView(artistName: artistName)
+                ArtistPageView(name: artistName)
             }
             .sheet(isPresented: $showSettings) {
                 BackendSettingsView()

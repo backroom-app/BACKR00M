@@ -930,7 +930,7 @@ struct AlbumDetailView: View {
                         OnlineArtistView(artist: OnlineArtist(provider: .itunes, artistID: id, name: name,
                                                               artworkURL: nil, subtitle: "Artist"))
                     case .library(let name):
-                        LocalArtistCatalogView(artistName: name)
+                        ArtistPageView(name: name)
                     case .none:
                         EmptyView()
                     }

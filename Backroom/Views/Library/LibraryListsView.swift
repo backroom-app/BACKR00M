@@ -233,7 +233,7 @@ struct LibraryArtistsView: View {
                 List {
                     ForEach(rows) { row in
                         NavigationLink {
-                            LocalArtistCatalogView(artistName: row.name)
+                            ArtistPageView(name: row.name)
                         } label: {
                             HStack(spacing: Design.Space.l) {
                                 ArtistPhotoView(name: row.name, size: 44)
