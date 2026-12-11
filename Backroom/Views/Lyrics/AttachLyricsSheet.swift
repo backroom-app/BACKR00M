@@ -144,8 +144,7 @@ struct AttachLyricsSheet: View {
         .tint(.white)
         .preferredColorScheme(.dark)
         .toast($errorMessage)
-        // Half the screen by default (drag up for full), Liquid Glass behind it.
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
         .glassPresentationBackground()
     }
 

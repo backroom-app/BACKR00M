@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor
@@ -7,11 +8,38 @@ enum StartPlayback {
         guard !items.isEmpty else { return }
         let player = MusicBackend.shared.player
         let first = firstIndex(in: items, shuffled: shuffled, isMissing: player.isTrackMissing)
+        start(items[first], queue: items, shuffle: shuffleMode(shuffled: shuffled), onError: onError)
+    }
+
+    static func song(_ item: MediaItem, in list: [MediaItem], onError: ((Error) -> Void)? = nil) {
+        guard PlaybackRules.playsList(list, tapped: item.id) else { return song(item) }
+        start(item, queue: list, shuffle: nil, onError: onError)
+    }
+
+    static func song(_ item: MediaItem) {
+        let player = MusicBackend.shared.player
+        let idle = player.currentTrack == nil || player.queue.isEmpty
+        player.playNext([item])
+        if !idle { player.playAtQueueIndex(player.queuePosition + 1) }
+    }
+
+    static func found(title: String, artist: String, _ find: @escaping @MainActor () async -> MediaItem?) {
+        let player = MusicBackend.shared.player
+        let lookUp = player.lookUp(title: title, artist: artist)
+        Task {
+            let item = await find()
+            guard player.endLookUp(lookUp) else { return }
+            if let item { song(item) } else { WarningToast.shared.show("Couldn't find this song.") }
+        }
+    }
+
+    private static func start(_ item: MediaItem, queue: [MediaItem], shuffle: Bool?, onError: ((Error) -> Void)?) {
+        let player = MusicBackend.shared.player
         Task {
             do {
-                try await player.play(items[first], queue: items, shuffle: shuffleMode(shuffled: shuffled))
+                try await player.play(item, queue: queue, shuffle: shuffle)
             } catch {
-                if let onError { onError(error) } else { player.reportPlayFailure(error, for: items[first]) }
+                if let onError { onError(error) } else { player.reportPlayFailure(error, for: item) }
             }
         }
     }
@@ -24,5 +52,31 @@ enum StartPlayback {
                            isMissing: (MediaItem) -> Bool) -> Int {
         let playable = items.indices.filter { !isMissing(items[$0]) }
         return (shuffled ? playable.randomElement() : playable.first) ?? 0
+    }
+}
+
+@MainActor
+final class SongLoading: ObservableObject {
+    static let shared = SongLoading()
+
+    enum Match: Equatable {
+        case id(String?)
+        case song(title: String, artist: String)
+        case anySong
+    }
+
+    @Published private(set) var song: LoadingSong?
+
+    func set(_ next: LoadingSong?) {
+        if song != next { song = next }
+    }
+
+    func shows(_ match: Match) -> Bool {
+        guard let song else { return false }
+        switch match {
+        case .id(let id): return song.shows(rowID: id, rowKey: nil)
+        case .song(let title, let artist): return song.shows(rowID: nil, rowKey: CatalogMerge.matchKey(title: title, artist: artist))
+        case .anySong: return song.id != nil
+        }
     }
 }

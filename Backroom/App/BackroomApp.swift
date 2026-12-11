@@ -11,6 +11,7 @@ struct BackroomApp: App {
     init() {
         LaunchProbe.mark("app init")
         TouchLog.begin()
+        HandIcons.drawBackArrow()
         #if DEBUG
         FreezeLog.listenForHangReports()
         #endif
@@ -179,7 +180,7 @@ struct BackroomApp: App {
             app.modifier(TestRunScreen())
                 .background(LastTouch.Probe())
                 #if DEBUG
-                .modifier(SocialLinkSheet())
+                .modifier(SocialLinkAlert())
                 #endif
                 .onOpenURL { url in
                     #if DEBUG

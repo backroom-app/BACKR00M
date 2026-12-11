@@ -174,18 +174,11 @@ private struct AlbumArtworkEditor: View {
                     apply(contentID: option.contentID, disc: disc.disc)
                 } label: {
                     VStack(spacing: Design.Space.s) {
-                        ZStack(alignment: .topTrailing) {
+                        ZStack {
                             ArtworkView(url: option.fileURL, size: Design.Settings.artworkTileSize)
                             RoundedRectangle(cornerRadius: Picture.corner(Design.Settings.artworkTileSize))
                                 .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
                                 .frame(width: Design.Settings.artworkTileSize, height: Design.Settings.artworkTileSize)
-                            if selected {
-                                Image(icon: "checkmark.circle.fill")
-                                    .font(.system(size: Design.Settings.artworkCheckSize))
-                                    .foregroundStyle(ModSettings.shared.accentColor)
-                                    .background(Circle().fill(.black.opacity(0.65)))
-                                    .padding(Design.Space.xs)
-                            }
                         }
                         Text("\(option.rows) \(option.rows == 1 ? "song" : "songs")")
                             .font(.caption2)

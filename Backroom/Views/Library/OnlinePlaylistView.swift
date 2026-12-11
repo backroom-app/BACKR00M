@@ -123,7 +123,7 @@ struct OnlinePlaylistView: View {
 
     private func play(at index: Int) {
         guard tracks.indices.contains(index) else { return }
-        Task { try? await MusicBackend.shared.player.play(tracks[index], queue: tracks) }
+        StartPlayback.song(tracks[index], in: tracks)
     }
 
     /// The playlist's own store-page URL when we have it, else the store-page URL for its

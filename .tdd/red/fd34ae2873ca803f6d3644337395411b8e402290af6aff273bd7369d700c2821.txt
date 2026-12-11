@@ -1,0 +1,6 @@
+test: scripts/tests/music-video-player.test.sh
+time: 2026-12-11T04:43:27Z
+head: 39d8e77c2893c0d37b69948343d53ccdfbc108bd
+exit: 1
+failure:
+FAIL: Now Playing does not play at the finger while scrubbing songs and music videos

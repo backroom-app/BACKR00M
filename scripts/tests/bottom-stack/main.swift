@@ -39,26 +39,19 @@ for d in devices {
     guard let lane = BottomStack.lane(bar: bar, tabBar: tab, screen: screen, remembered: nil) else {
         check(false, "\(d.name): a lane above the music bar"); continue
     }
-    let push = PageDotsPlacement.push(pillMaxX: lane.minX + pill.height, laneMinX: lane.minX)
-    let settled: BottomStack.Insets? = BottomStack.insets(lane: lane, page: screen, push: push)
+    let settled: BottomStack.Insets? = BottomStack.insets(lane: lane, page: screen)
     guard let inset = settled else {
         check(false, "\(d.name): the row is placed from a lane that fits the screen"); continue
     }
     let button = CGRect(x: inset.leading, y: screen.maxY - inset.bottom - buttonHeight,
                         width: screen.width - inset.leading - inset.trailing, height: buttonHeight)
     check(near(bar.minY - button.maxY, tab.minY - bar.maxY),
-          "\(d.name): Import audio sits as far above the music bar as the music bar sits above the tab bar (got \(bar.minY - button.maxY) vs \(tab.minY - bar.maxY))")
-    check(near(button.maxX, bar.maxX), "\(d.name): Import audio's right edge lines up with the music bar's (got \(button.maxX) vs \(bar.maxX))")
+          "\(d.name): a floating row sits as far above the music bar as the music bar sits above the tab bar (got \(bar.minY - button.maxY) vs \(tab.minY - bar.maxY))")
+    check(near(button.minX, bar.minX) && near(button.maxX, bar.maxX), "\(d.name): a floating row's edges line up with the music bar's (got \(button.minX)...\(button.maxX) vs \(bar.minX)...\(bar.maxX))")
 
-    let spot = PageDotsPlacement.spot(container: screen, lane: lane, button: button)
-    check(spot.degrees == 90, "\(d.name): settled on Settings the pill stands upright")
-    check(near(spot.center.x - pill.height / 2, bar.minX), "\(d.name): the upright pill's left edge lines up with the music bar's (got \(spot.center.x - pill.height / 2) vs \(bar.minX))")
-    check(near(spot.center.y, button.midY), "\(d.name): the pill is centered on Import audio's line")
-    check(near(button.minX - (spot.center.x + pill.height / 2), PageDotsPlacement.gap), "\(d.name): one gap between the pill and Import audio")
-
-    let flat = PageDotsPlacement.spot(container: screen, lane: lane, button: .null)
-    check(near(bar.minY - (flat.center.y + pill.height / 2), tab.minY - bar.maxY),
-          "\(d.name): on other pages the flat dots sit one stack gap above the music bar")
+    let flat = PageDotsPlacement.center(container: screen, lane: lane)
+    check(near(bar.minY - (flat.y + pill.height / 2), tab.minY - bar.maxY),
+          "\(d.name): the page dots sit one stack gap above the music bar")
 
     let seen = BottomStack.rest(bar: bar, tabBar: tab, screen: screen)
     check(seen != nil, "\(d.name): the resting music bar is remembered")
@@ -67,15 +60,18 @@ for d in devices {
     }
 
     let docked = CGRect(x: d.barInset + 70, y: tab.minY + 7, width: 140, height: 48)
-    check(keepsBarEdges(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: seen), above: tab.minY),
-          "\(d.name): with the music bar docked in the tab bar the row keeps the music bar's edges, one stack gap above the tab bar")
+    func followsBar(_ lane: BottomStack.Lane?, _ small: CGRect, above y: CGFloat, gap: CGFloat) -> Bool {
+        lane.map { near($0.minX, small.minX) && near($0.maxX, small.maxX) && near($0.maxY, y - gap) } == true
+    }
+    check(followsBar(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: seen), docked, above: tab.minY, gap: d.stackGap),
+          "\(d.name): with the music bar shrunk into the tab bar the row and dots take the small bar's edges, one stack gap above the tab bar")
 
     check(keepsBarEdges(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: seen), above: tab.minY),
           "\(d.name): with nothing playing the row keeps the music bar's edges, one stack gap above the tab bar")
 
     let sinking = CGRect(x: d.barInset + 37, y: tab.minY - 20, width: bar.width - 50, height: 48)
-    check(keepsBarEdges(BottomStack.lane(bar: sinking, tabBar: tab, screen: screen, remembered: seen), above: sinking.minY),
-          "\(d.name): while the music bar slides into the tab bar the row follows it down without changing width")
+    check(followsBar(BottomStack.lane(bar: sinking, tabBar: tab, screen: screen, remembered: seen), sinking, above: sinking.minY, gap: d.stackGap),
+          "\(d.name): while the music bar slides into the tab bar the row and dots follow its own edges down")
 
     let nearlyDown = CGRect(x: d.barInset + 20, y: tab.minY - 49, width: bar.width - 33, height: 48)
     check(BottomStack.rest(bar: nearlyDown, tabBar: tab, screen: screen) == nil,
@@ -83,8 +79,8 @@ for d in devices {
 
     check(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil) == nil,
           "\(d.name): before any music bar was seen the row is not stretched to the full-width tab bar")
-    check(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: nil) == nil,
-          "\(d.name): a docked music bar never seen at rest does not stretch the row either")
+    check(followsBar(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: nil), docked, above: tab.minY, gap: BottomStack.unmeasuredGap),
+          "\(d.name): a shrunk music bar never seen at rest still gives the row its own edges, never the full-width tab bar")
 
     let tabGlass = CGRect(x: d.barInset, y: tab.minY, width: d.size.width - 2 * d.barInset, height: d.tabHeight)
     let tabIcon = CGRect(x: tabGlass.minX + 12, y: tabGlass.minY + 6, width: 60, height: 50)
@@ -121,7 +117,7 @@ let uprightLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
 let sidewaysLane = BottomStack.Lane(minX: 102, maxX: 742, maxY: 262)
 
 func placed(_ lane: BottomStack.Lane, on page: CGRect) -> BottomStack.Insets? {
-    BottomStack.insets(lane: lane, page: page, push: 0)
+    BottomStack.insets(lane: lane, page: page)
 }
 
 check(placed(uprightLane, on: upright) != nil, "an upright lane places the row on an upright screen")
@@ -185,10 +181,10 @@ let seenBar = BottomStack.shows(invisible) ? restingBar : .null
 let homeRest = BottomStack.rest(bar: restingBar, tabBar: homeTab, screen: upright)
 let invisibleLane = BottomStack.lane(bar: seenBar, tabBar: homeTab, screen: upright, remembered: homeRest)
 check(invisibleLane == BottomStack.Lane(minX: 21, maxX: 369, maxY: 753),
-      "with the music bar invisible, the favorites circle sits one stack gap above the tab bar, not above the invisible bar (got \(String(describing: invisibleLane)))")
-let invisibleSpot = PageDotsPlacement.spot(container: upright, lane: invisibleLane, button: .null)
-check(abs(invisibleSpot.center.y + PageDotsPlacement.pillHeight / 2 - (homeTab.minY - 8)) < 0.01,
-      "with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom \(invisibleSpot.center.y + PageDotsPlacement.pillHeight / 2))")
+      "with the music bar invisible, the bottom row sits one stack gap above the tab bar, not above the invisible bar (got \(String(describing: invisibleLane)))")
+let invisibleSpot = PageDotsPlacement.center(container: upright, lane: invisibleLane)
+check(abs(invisibleSpot.y + PageDotsPlacement.pillHeight / 2 - (homeTab.minY - 8)) < 0.01,
+      "with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom \(invisibleSpot.y + PageDotsPlacement.pillHeight / 2))")
 
 let shownTab = CGRect(x: 0, y: 761, width: 390, height: 83)
 let grownBar = CGRect(x: 21, y: 705, width: 348, height: 48)
@@ -196,7 +192,7 @@ let shrunkBar = CGRect(x: 80, y: 770, width: 230, height: 40)
 let page = CGRect(x: 0, y: 0, width: 390, height: 844)
 func wanted(_ bar: CGRect) -> CGFloat {
     let lane = BottomStack.lane(bar: bar, tabBar: shownTab, screen: upright, remembered: uprightRest)!
-    return BottomStack.insets(lane: lane, page: page, push: 0)!.bottom + 40 + PageDotsPlacement.gap
+    return BottomStack.insets(lane: lane, page: page)!.bottom + 40 + PageDotsPlacement.gap
 }
 check(wanted(grownBar) != wanted(shrunkBar), "the floating row itself moves with the music bar")
 var room = BottomStack.ScrollRoom()
@@ -231,14 +227,10 @@ check(launch().rest(width: 390) == nil,
 
 let lnBar = BottomStack.barGlass(view: lnView, capsule: lnCapsule)
 if let lnLane = BottomStack.lane(bar: lnBar, tabBar: homeTab, screen: upright, remembered: nil),
-   let lnRow = BottomStack.insets(lane: lnLane, page: upright, push: 0) {
-    let star = CGRect(x: upright.width - lnRow.trailing - 56, y: upright.maxY - lnRow.bottom - 56, width: 56, height: 56)
-    check(near(star.maxX, lnCapsule.maxX),
-          "the star and the bell end at the music bar's right edge (got \(star.maxX) vs \(lnCapsule.maxX))")
-    let settingsPill = PageDotsPlacement.dotsButton(measured: star, morph: 1, lane: lnLane)
-    let settingsDots = PageDotsPlacement.spot(container: upright, lane: lnLane, button: settingsPill)
-    check(near(settingsDots.center.x - PageDotsPlacement.pillHeight / 2, lnCapsule.minX),
-          "on Settings the page dots start at the music bar's left edge (got \(settingsDots.center.x - PageDotsPlacement.pillHeight / 2) vs \(lnCapsule.minX))")
+   let lnRow = BottomStack.insets(lane: lnLane, page: upright) {
+    let row = CGRect(x: lnRow.leading, y: upright.maxY - lnRow.bottom - 56, width: upright.width - lnRow.leading - lnRow.trailing, height: 56)
+    check(near(row.minX, lnCapsule.minX) && near(row.maxX, lnCapsule.maxX),
+          "a floating row ends at the music bar's glass edges (got \(row.minX)...\(row.maxX) vs \(lnCapsule.minX)...\(lnCapsule.maxX))")
 } else {
     check(false, "the row is placed from LNPopup's measured capsule")
 }
@@ -252,39 +244,10 @@ check(BottomStack.sheetInsets(box: .null, page: sheetPage)
         == BottomStack.Insets(leading: Design.List.side, trailing: Design.List.side, bottom: BottomStack.sheetGap),
       "before the list's boxes are measured it keeps the list's usual side margin")
 
-var lift = BottomStack.LiftCopies()
-let firstCopy = UUID()
-let secondCopy = UUID()
-let firstSpot = CGRect(x: 313, y: 641, width: 56, height: 56)
-let secondSpot = CGRect(x: 313, y: 649, width: 56, height: 56)
-lift.arrive(firstCopy)
-lift.place(firstSpot, for: firstCopy)
-lift.setShown(true, for: firstCopy)
-check(lift.current == firstCopy && lift.pageShown && lift.frame == firstSpot,
-      "the bottom-right button is lifted once its copy is on a shown page")
-lift.arrive(secondCopy)
-lift.place(secondSpot, for: secondCopy)
-lift.setShown(true, for: secondCopy)
-lift.setShown(false, for: firstCopy)
-lift.leave(firstCopy)
-check(lift.current == secondCopy && lift.pageShown && lift.frame == secondSpot,
-      "a copy that leaves after its replacement came (the row rebuilt inside an animation) does not take the star, bell or Import Audio away")
-lift.setShown(false, for: secondCopy)
-check(!lift.pageShown, "a page pushed over Library hides the lifted button")
-lift.setShown(true, for: secondCopy)
-lift.leave(secondCopy)
-check(lift.current == nil && !lift.pageShown && lift.frame.isNull, "with every copy gone nothing is lifted")
-
-let underBars = BottomStack.Margins(top: 103, left: 0, bottom: 83, right: 0)
-let offscreenSettings = BottomStack.Margins(top: 111, left: 8, bottom: 91, right: 418)
-let restingSettings = BottomStack.Margins(top: 111, left: 16, bottom: 91, right: 16)
-check(BottomStack.slidingListMargins(kept: offscreenSettings, safe: underBars, side: 16)
-        == BottomStack.Margins(top: 8, left: 16, bottom: 8, right: 16),
-      "Settings sliding in from Social keeps its list's side margins, not the ones it took while it sat beside the screen")
-check(BottomStack.slidingListMargins(kept: restingSettings, safe: underBars, side: 16)
-        == BottomStack.slidingListMargins(kept: offscreenSettings, safe: underBars, side: 16),
-      "Settings' list has the same width mid-swipe as after the swipe lands")
-check(BottomStack.slidingListMargins(kept: restingSettings, safe: underBars, side: 20).left == 20,
-      "a phone with wider system margins keeps its own side margin")
+let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
+let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
+check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
+check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
+check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
 
 exit(failed ? 1 : 0)

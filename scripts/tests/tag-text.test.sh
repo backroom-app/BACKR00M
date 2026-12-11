@@ -8,7 +8,7 @@ for place in \
   "Backend/Library/DatabaseStore.swift:withCappedTags()" \
   "Backend/Modules/ModuleEngine.swift:TagText.cappedLine(" \
   "Backend/Create/CreateService.swift:withCappedTags()" \
-  "Views/Trackers/ArtistCatalogView.swift:withCappedTags()"; do
+  "Views/Trackers/TrackerSongs.swift:withCappedTags()"; do
   file=${place%%:*}; call=${place#*:}
   if ! grep -qF -- "$call" "$app/$file"; then
     print -r -- "FAIL $file takes song text in without capping it ($call)"; fail=1

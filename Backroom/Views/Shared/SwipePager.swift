@@ -4,12 +4,6 @@ import TipKit
 struct PagerProgress: Equatable {
     var neighbor: Int?
     var fraction: CGFloat = 0
-
-    func blend(on page: Int, _ value: (Int) -> CGFloat) -> CGFloat {
-        let here = value(page)
-        guard let neighbor else { return here }
-        return here + (value(neighbor) - here) * fraction
-    }
 }
 
 private final class PagerHeight {
@@ -43,8 +37,11 @@ struct SwipePager<Page: View>: View {
     private var neighborIndex: Int? { swipe.neighbor }
 
     private var builtPages: [Int] {
-        guard count > 0 else { return [] }
-        return Array(max(0, page - 1)...min(count - 1, page + 1))
+        PagerPages.built(around: page, count: count)
+    }
+
+    private var shownPage: Int {
+        PagerPages.shown(page, count: count)
     }
 
     private func swipeChanged(_ dx: CGFloat) {
@@ -105,25 +102,26 @@ struct SwipePager<Page: View>: View {
             ForEach(builtPages, id: \.self) { index in
                 if cards {
                     content(index)
-                        .environment(\.pagerShowsPage, index == page)
+                        .environment(\.pagerShowsPage, index == shownPage)
                         .environment(\.pagerDrawsBackground, background != nil)
                         .environment(\.pagerGate, gate)
-                        .allowsHitTesting(index == page)
-                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page), height: pageHeight,
+                        .allowsHitTesting(index == shownPage)
+                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - shownPage), height: pageHeight,
                                            towardPage: swipe.neighbor != nil))
                 } else {
                     content(index)
-                        .allowsHitTesting(index == page)
-                        .pageSwipeShift(swipe, side: CGFloat(index - page), axis: axis)
+                        .scrollBounceBehavior(axis == .vertical ? .basedOnSize : .automatic, axes: .vertical)
+                        .allowsHitTesting(index == shownPage)
+                        .pageSwipeShift(swipe, side: CGFloat(index - shownPage), axis: axis)
                 }
             }
         }
         .clipShape(SidesOnlyClip())
         .background {
-            if let background {
+            if let background, count > 0 {
                 ZStack {
-                    background(page)
-                    if let neighbor = shown.neighbor {
+                    background(shownPage)
+                    if let neighbor = shown.neighbor, (0..<count).contains(neighbor) {
                         background(neighbor).opacity(shown.fraction)
                     }
                 }
@@ -405,11 +403,13 @@ final class PageTitleSwipe: ObservableObject, @unchecked Sendable {
 
     @Published var progress: CGFloat = 0
     @Published var neighborTitle: String?
+    @Published var neighbor: Int?
     var pageWidth: CGFloat = 390
 
     func follow(_ slide: Slide, title: (Int) -> String) {
         let next = slide.neighbor.map(title)
         if neighborTitle != next { neighborTitle = next }
+        if neighbor != slide.neighbor { neighbor = slide.neighbor }
         if slide.pageWidth > 0 { pageWidth = slide.pageWidth }
         if progress != slide.progress { progress = slide.progress }
     }
@@ -455,6 +455,32 @@ struct SlidingPageTitle: View {
     private func titleText(_ text: String) -> some View { PageTitleText(text: text) }
 }
 
+struct SlidingTopBarButtons<Buttons: View>: View {
+    @ObservedObject var swipe: PageTitleSwipe
+    let page: Int
+    let slots: Int
+    @ViewBuilder let buttons: (Int) -> Buttons
+
+    var body: some View {
+        let travel = swipe.pageWidth
+        let x = swipe.progress * travel
+        cluster(page)
+            .offset(x: x)
+            .overlay {
+                if let neighbor = swipe.neighbor, swipe.progress != 0 {
+                    cluster(neighbor)
+                        .offset(x: x + (swipe.progress < 0 ? travel : -travel))
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+
+    private func cluster(_ index: Int) -> some View {
+        HStack(spacing: TopBarSize.gap) { buttons(index) }
+            .frame(width: TopBarSize.cluster(slots), alignment: .trailing)
+    }
+}
+
 struct PageTitleText: View {
     let text: String
 
@@ -469,53 +495,6 @@ struct PageTitleText: View {
 extension View {
     func tabBarFollowsShownPage(_ page: Int) -> some View {
         background(ShownPageScrollTracker(page: page))
-    }
-
-    func holdsListSidesWhileSliding() -> some View {
-        background(SlidingListSides())
-    }
-}
-
-private struct SlidingListSides: UIViewRepresentable {
-    func makeUIView(context: Context) -> Probe { Probe() }
-
-    func updateUIView(_ view: Probe, context: Context) {}
-
-    final class Probe: UIView {
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            isUserInteractionEnabled = false
-        }
-
-        required init?(coder: NSCoder) { nil }
-
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            setNeedsLayout()
-        }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            guard window != nil, let list = enclosingScrollView, list.preservesSuperviewLayoutMargins,
-                  list.insetsLayoutMarginsFromSafeArea, let side = Self.systemSide(of: list) else { return }
-            let kept = list.layoutMargins
-            let safe = list.safeAreaInsets
-            let held = BottomStack.slidingListMargins(
-                kept: BottomStack.Margins(top: kept.top, left: kept.left, bottom: kept.bottom, right: kept.right),
-                safe: BottomStack.Margins(top: safe.top, left: safe.left, bottom: safe.bottom, right: safe.right),
-                side: side)
-            list.preservesSuperviewLayoutMargins = false
-            list.layoutMargins = UIEdgeInsets(top: held.top, left: held.left, bottom: held.bottom, right: held.right)
-        }
-
-        private static func systemSide(of view: UIView) -> CGFloat? {
-            var responder: UIResponder? = view
-            while let next = responder?.next {
-                if let controller = next as? UIViewController { return controller.systemMinimumLayoutMargins.leading }
-                responder = next
-            }
-            return nil
-        }
     }
 }
 

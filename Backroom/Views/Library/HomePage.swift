@@ -1,34 +1,43 @@
 enum HomePage: Equatable {
-    case library, social, settings
+    case library, social
 
     #if DEBUG
-    static let shown: [HomePage] = [.library, .social, .settings]
+    static let shown: [HomePage] = [.library, .social]
     #else
-    static let shown: [HomePage] = [.library, .settings]
+    static let shown: [HomePage] = [.library]
     #endif
 
     var title: String {
         switch self {
         case .library: "Library"
         case .social: "Social"
-        case .settings: "Settings"
         }
     }
 
-    static func floatingPill(on page: HomePage) -> Double {
-        page == .settings ? 1 : 0
+    enum TopButton: Hashable {
+        case finishEditing, favorites, settings, findFriends, profile
+
+        var label: String {
+            switch self {
+            case .finishEditing: "Finish Editing"
+            case .favorites: "Favorites"
+            case .settings: "Settings"
+            case .findFriends: "Find friends"
+            case .profile: "Your profile"
+            }
+        }
+
+        func symbol(favorites: Int) -> String? {
+            switch self {
+            case .favorites: FavoriteSymbol.state(favorites > 0)
+            case .settings: "gearshape"
+            case .findFriends: "magnifyingglass"
+            case .finishEditing, .profile: nil
+            }
+        }
     }
 
-    static func toolbarPage(on page: Int, _ neighbor: Int?, fraction: Double) -> Int {
-        guard let neighbor, fraction >= 0.5 else { return page }
-        return neighbor
-    }
-
-    enum TopButton: Equatable {
-        case finishEditing, settings, findFriends, profile
-
-        var ownGlass: Bool { self != .profile }
-    }
+    static let topBarSlots = 2
 
     #if DEBUG
     private static let socialTopButtons: [TopButton] = [.findFriends, .profile]
@@ -39,11 +48,27 @@ enum HomePage: Equatable {
     static func topBarButtons(on page: HomePage, editingPins: Bool, scrolledAway: Bool, covered: Bool) -> [TopButton] {
         let buttons: [TopButton]
         switch page {
-        case .library: buttons = editingPins ? [.finishEditing] : [.settings]
+        case .library: buttons = editingPins ? [.finishEditing] : [.favorites, .settings]
         case .social: buttons = socialTopButtons
-        case .settings: buttons = []
         }
         let stays = buttons.contains(.finishEditing)
         return covered || (scrolledAway && !stays) ? [] : buttons
+    }
+
+    enum TabTapAgain: Equatable {
+        case openSearch, toggleInbox, nothing
+    }
+
+    static func tapAgain(on page: HomePage, atRoot: Bool, searchOpen: Bool) -> TabTapAgain {
+        guard atRoot, !searchOpen else { return .nothing }
+        switch page {
+        case .library: return .openSearch
+        case .social: return .toggleInbox
+        }
+    }
+
+    static func badgeText(_ count: Int) -> String? {
+        guard count > 0 else { return nil }
+        return count > 99 ? "99+" : "\(count)"
     }
 }

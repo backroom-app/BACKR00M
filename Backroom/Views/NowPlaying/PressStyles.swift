@@ -58,4 +58,8 @@ extension View {
     func playerGlass<S: Shape>(in shape: S, on: Bool = false) -> some View {
         modifier(PlayerGlass(shape: shape, on: on))
     }
+
+    func playerGlyph<S: Shape>(in shape: S) -> some View {
+        foregroundStyle(Color.white).contentShape(shape)
+    }
 }

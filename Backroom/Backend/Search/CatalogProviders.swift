@@ -178,7 +178,7 @@ enum MusicVideoPlayer {
         isResolving = true
         defer { isResolving = false }
         guard let item = await ITunesProvider.musicVideo(id: id) else { return }
-        try? await MusicBackend.shared.player.play(item, queue: [item])
+        StartPlayback.song(item)
     }
 }
 

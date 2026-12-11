@@ -95,8 +95,10 @@ def shared_problems(path):
     out = []
     if 'exclamationmark.triangle' not in body:
         out.append('DestructiveButton has no warning icon (exclamationmark.triangle)')
-    if '.glassPill' not in body:
-        out.append('DestructiveButton is not liquid glass (.glassPill)')
+    if '.buttonStyle(.glassProminent)' not in body or '.tint(Palette.destructive)' not in body:
+        out.append('DestructiveButton is not red glass (.buttonStyle(.glassProminent) tinted Palette.destructive)')
+    if not re.search(r'\.(bold\(\)|weight\(\.bold\)|fontWeight\(\.bold\))', body) or '.foregroundStyle(.white)' not in body:
+        out.append('DestructiveButton text is not bold white (.bold() and .foregroundStyle(.white))')
     return out
 
 
@@ -114,6 +116,6 @@ for dp, dirs, files in os.walk(root):
         if f == SHARED:
             problems += [f"{rel}: {p}" for p in shared_problems(path)]
 if hits or problems:
-    print("Red (dangerous) buttons are DestructiveButton (UniversalButton.swift): liquid glass, red text and the warning icon, from one shared style. No styled Button with role: .destructive, no red tint or red label on an action button:")
+    print("Red (dangerous) buttons are DestructiveButton (UniversalButton.swift): red glass, bold white text and the warning icon, from one shared style. No styled Button with role: .destructive, no red tint or red label on an action button:")
     print("\n".join(problems + hits))
     sys.exit(1)

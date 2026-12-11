@@ -1,0 +1,3 @@
+Views/LoneSong.swift	Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
+Views/ListTap.swift	Task { try? await player.play(item, queue: items) }
+Views/StatsLone.swift	playStatsSong(entry.item, queue: [entry.item])

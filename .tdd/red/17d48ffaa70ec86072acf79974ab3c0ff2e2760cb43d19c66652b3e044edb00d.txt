@@ -1,0 +1,11 @@
+test: scripts/tests/artist-album-hold.test.sh
+time: 2026-12-11T04:28:46Z
+head: e1bb47efd3f0086f61f1caa227c08af06c049ea3
+exit: 1
+failure:
+Albums on artist pages can't be held (owner, Dec 11: they get the shared album menu, .albumHoldMenu):
+Backroom/Views/Artist/OnlineArtistView.swift:373:                 NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { row }.buttonStyle(.plain)
+Backroom/Views/Artist/OnlineArtistView.swift:501:                             NavigationLink { OnlineAlbumVersionsPage(album: album) } label: {
+Backroom/Views/Artist/OnlineArtistView.swift:633:             NavigationLink { AlbumVersionsPage(album: album) } label: { card }
+Backroom/Views/Artist/OnlineArtistView.swift:702:             NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { artView }.buttonStyle(.plain)
+albums in the artist See All can't be held

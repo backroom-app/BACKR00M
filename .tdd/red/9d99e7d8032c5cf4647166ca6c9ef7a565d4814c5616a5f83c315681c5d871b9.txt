@@ -1,0 +1,7 @@
+test: scripts/tests/toolbar-no-tint.test.sh
+time: 2026-12-11T04:21:27Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+guard missed MenuPicker.swift
+guard missed a menu picker (explicit or default style) without .tint(.white)

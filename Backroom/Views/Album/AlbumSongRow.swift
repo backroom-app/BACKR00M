@@ -8,6 +8,7 @@ import UIKit
 struct SongRow: View {
     let song: Song
     @ObservedObject private var videoChoice = SongVideoChoice.shared
+    @ObservedObject private var loading = SongLoading.shared
     var dividerStyle: DividerStyle = .indented
     /// True when this row is the currently playing song: the number
     /// column becomes the wavetable.
@@ -28,9 +29,10 @@ struct SongRow: View {
     /// UUID each time the list is rebuilt (every play), so @State reset to 0 and
     /// two-line rows jumped to one line and back (owner).
     @MainActor private static var extraCache: [String: CGFloat] = [:]
-    private var extraKey: String { "\(song.title)|\(trailingReserve)|\(showsExplicit)" }
+    private var extraKey: String { "\(song.title)|\(trailingReserve)|\(showsExplicit)|\(showsVideo)" }
     private var shownExtra: CGFloat { Self.extraCache[extraKey] ?? titleExtra }
     private var showsExplicit: Bool { song.isExplicit }
+    private var showsVideo: Bool { !song.pending && (song.isMusicVideo || videoChoice.wantsVideo(song)) }
     private var subtitle: String? { song.artists }
 
     enum DividerStyle { case indented, full }
@@ -65,8 +67,8 @@ struct SongRow: View {
                 // 82.5px for "2". The 13pt stack gap puts the title column at
                 // 24 + 14 + 13 = 51pt, exactly where it already measured.
                 // Three overrides on the blank/number rule: the ACTIVE song's
-                // number is replaced by the red/blue wavetable, a music-video
-                // row draws the tv badge, and unnumbered rows stay blank.
+                // number is replaced by the red/blue wavetable, and unnumbered
+                // rows stay blank.
                 Group {
                     if song.coverInRow {
                         ArtworkView(url: song.artworkURL, size: 40)
@@ -79,10 +81,9 @@ struct SongRow: View {
                                     }
                                 }
                             }
-                    } else if song.isMusicVideo || videoChoice.wantsVideo(song) {
-                        Image(icon: "tv.music.note")
-                            .font(.system(size: Design.Album.dividerVideoIconSize))
-                            .seeThrough(Palette.trackNumber)
+                            .songLoading(song.sourceID)
+                    } else if loading.shows(.id(song.sourceID)) {
+                        DotRingLoader()
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
                     } else {
@@ -151,6 +152,11 @@ struct SongRow: View {
                                 titleExtra = max(0, $0 - TrackTitleLabel.oneLineHeight)
                                 Self.extraCache[extraKey] = titleExtra
                             }
+                        }
+                        if showsVideo {
+                            Image(icon: "tv.music.note")
+                                .font(.subheadline)
+                                .seeThrough(Palette.trackNumber)
                         }
                         if showsExplicit {
                             // Baseline-anchored, not line-box centred: in a

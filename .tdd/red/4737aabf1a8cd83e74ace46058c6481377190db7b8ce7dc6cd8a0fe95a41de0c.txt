@@ -1,0 +1,6 @@
+test: scripts/tests/video-row-number.test.sh
+time: 2026-12-11T04:26:42Z
+head: 385c61af35cdedd79c15f27a552758123e33cbb6
+exit: 1
+failure:
+a music video row swaps its track number for the tv icon: it keeps its number

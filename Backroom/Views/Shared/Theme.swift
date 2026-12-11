@@ -4,6 +4,7 @@ enum Palette {
     static let accent = Color(hex: 0x285FF4)
     static let success = Color.green
     static let removed = Color.red
+    static let destructive = Color.red
     /// The user's accent (Settings > Accent Color; blue by default).
     static var pillIcon: Color { ModSettings.accent }
     static let controlBackground = Color(hex: 0x1C1C1E)
@@ -22,6 +23,7 @@ enum Palette {
     // actual rendered pixel.
     static let separator = Color(hex: 0x2A2A2B)
     static let albumArtworkMultiplier = Color(hex: 0x616161)
+    static let artShade = Color.black.opacity(0.45)
     static let commentBubble = Color(hex: 0x3A3A3C)
     static let commentMine = Color(hex: 0x5E5CE6)
     static let commentAvatars: [Color] = [

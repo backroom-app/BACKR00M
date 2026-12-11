@@ -59,9 +59,7 @@ enum ArtistPhotos {
     }
 
     private static func url(_ find: ArtistPhotoFind?) -> URL? {
-        guard let template = find?.template, ArtistPhotoRules.isPhoto(template) else { return nil }
-        if let commons = URL(string: template), ArtistPhotoRules.isCommonsUpload(commons) { return commons }
-        return SearchHTTP.filled(template, width: side, height: side)
+        find.flatMap { ArtistPhotoRules.photoURL($0) { SearchHTTP.filled($0, width: side, height: side) } }
     }
 
     private static func find(_ name: String) async -> ArtistPhotoFind? {
@@ -70,11 +68,13 @@ enum ArtistPhotos {
             let flat = await isFlat(apple)
             if !flat { return ArtistPhotoFind(template: apple) }
         }
-        switch await commonsPhoto(name) {
-        case .found(let find): return find
-        case .unknown: return nil
-        case .none: return apple == nil ? nil : ArtistPhotoFind(template: ArtistPhotoRules.noPhoto)
+        let commons = await commonsPhoto(name)
+        if case .found(let find) = commons { return find }
+        if let tracker = await TrackerArtistPhotos.photo(name) {
+            return ArtistPhotoFind(template: tracker.absoluteString, kind: .tracker)
         }
+        guard case .missing = commons, apple != nil else { return nil }
+        return ArtistPhotoFind(template: ArtistPhotoRules.noPhoto)
     }
 
     private static func applePhoto(_ name: String) async -> String? {
@@ -98,7 +98,7 @@ enum ArtistPhotos {
 
     private enum Commons {
         case found(ArtistPhotoFind)
-        case none
+        case missing
         case unknown
     }
 
@@ -120,9 +120,10 @@ enum ArtistPhotos {
             let author = image.author.map(HTMLText.plain).flatMap { $0.isEmpty ? nil : $0 }
             guard author != nil || ArtistPhotoRules.isPublicDomain(image.license) else { continue }
             return .found(ArtistPhotoFind(template: image.url,
-                                          credit: ArtistPhotoRules.credit(author: author, license: image.license)))
+                                          credit: ArtistPhotoRules.credit(author: author, license: image.license),
+                                          kind: .commons))
         }
-        return .none
+        return .missing
     }
 
     private static func answer(_ address: String, _ query: [String: String]) async -> Data? {

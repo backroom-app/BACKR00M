@@ -45,16 +45,117 @@ struct SocialView: View {
     }
 }
 
+enum SocialPage: Hashable, Identifiable {
+    case me
+    case person(SocialPerson, fromChat: Bool = false)
+    case live(SocialFriends.Person)
+    case link(String)
+    case chat(SocialPerson, fromProfile: Bool = false)
+    case school
+    case top50
+    case topArtists
+    case listeners(String)
+
+    var id: Self { self }
+
+    @MainActor @ViewBuilder var page: some View {
+        switch self {
+        case .me:
+            SocialMyProfile()
+        case .person(let person, let fromChat):
+            if person == SocialSample.me {
+                SocialMyProfile()
+            } else if let live = person.live {
+                SocialLiveProfile(person: live)
+            } else {
+                SocialProfilePage(profile: SocialSample.profile(person), fromChat: fromChat)
+            }
+        case .live(let person):
+            SocialLiveProfile(person: person)
+        case .link(let id):
+            SocialLinkProfile(id: id)
+        case .chat(let person, let fromProfile):
+            SocialChatPage(person: person, fromProfile: fromProfile)
+        case .school:
+            SocialSchoolPage()
+        case .top50:
+            SocialTop50Page()
+        case .topArtists:
+            SocialTopArtistsPage()
+        case .listeners(let name):
+            if let artist = SocialSample.artists.first(where: { $0.name == name }) {
+                SocialListenersPage(artist: artist)
+            }
+        }
+    }
+}
+
+struct SocialPush {
+    let open: @MainActor (SocialPage) -> Void
+
+    @MainActor func callAsFunction(_ page: SocialPage) {
+        open(page)
+    }
+
+    static var root: SocialPush {
+        SocialPush { SocialRoute.shared.open($0) }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var socialPush: SocialPush = .root
+}
+
+@MainActor
+final class SocialRoute: ObservableObject {
+    static let shared = SocialRoute()
+    @Published var page: SocialPage?
+
+    func open(_ page: SocialPage) {
+        self.page = page
+    }
+}
+
+struct SocialRouteDestination: ViewModifier {
+    @ObservedObject private var route = SocialRoute.shared
+
+    func body(content: Content) -> some View {
+        content.navigationDestination(item: $route.page) { SocialPageHost(page: $0) }
+    }
+}
+
+struct SocialPageHost: View {
+    let page: SocialPage
+    @State private var next: SocialPage?
+
+    var body: some View {
+        page.page
+            .environment(\.socialPush, SocialPush { next = $0 })
+            .navigationDestination(item: $next) { SocialPageHost(page: $0) }
+    }
+}
+
+struct SocialSheetPush: ViewModifier {
+    @Environment(\.socialPush) private var push
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content.environment(\.socialPush, SocialPush { page in
+            dismiss()
+            push(page)
+        })
+    }
+}
+
 struct SocialProfileTap: ViewModifier {
     let person: SocialPerson
     var fromChat = false
-    @State private var shown = false
+    @Environment(\.socialPush) private var push
 
     func body(content: Content) -> some View {
         content
             .contentShape(Rectangle())
-            .highPriorityGesture(TapGesture().onEnded { shown = true })
-            .sheet(isPresented: $shown) { SocialProfileSheet(person: person, fromChat: fromChat) }
+            .highPriorityGesture(TapGesture().onEnded { push(.person(person, fromChat: fromChat)) })
     }
 }
 
@@ -62,10 +163,15 @@ extension View {
     func opensProfile(_ person: SocialPerson, fromChat: Bool = false) -> some View {
         modifier(SocialProfileTap(person: person, fromChat: fromChat))
     }
+
+    func pushesSocialPagesFromSheet() -> some View {
+        modifier(SocialSheetPush())
+    }
 }
 
 struct SocialFeed: View {
     @ObservedObject private var account = CreateService.shared
+    @Environment(\.socialPush) private var push
     @State private var replying: SocialNote?
     @State private var soon: SocialSoon?
     @State private var live: [SocialNote] = []
@@ -84,7 +190,7 @@ struct SocialFeed: View {
                 }
                 LazyVStack(spacing: 0) {
                     ForEach(SocialSample.chats) { chat in
-                        NavigationLink { SocialChatPage(person: chat.person) } label: { SocialChatRow(chat: chat) }
+                        Button { push(.chat(chat.person)) } label: { SocialChatRow(chat: chat) }
                             .buttonStyle(.plain)
                     }
                 }
@@ -202,8 +308,9 @@ extension View {
                 Text(item.title).font(.title2.weight(.bold)).foregroundStyle(.white)
                 Text("Coming in a later build").font(.subheadline).foregroundStyle(Palette.secondaryText)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .sheetHeights([.medium])
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Design.Space.xxxl)
+            .fittedSheetHeights()
             .preferredColorScheme(.dark)
         }
     }
@@ -266,10 +373,9 @@ struct SocialReplySheet: View {
                                     .scaleEffect(1.4)
                                     .frame(maxWidth: .infinity)
                                     .aspectRatio(1, contentMode: .fit)
-                                    .contentShape(Circle())
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .glassEffect(.regular.interactive(), in: .circle)
                         }
                     }
                 }
@@ -280,11 +386,12 @@ struct SocialReplySheet: View {
             SocialComposer(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
                 .padding(Design.Space.ml)
         }
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
+        .pushesSocialPagesFromSheet()
     }
 
-    private func react(_ stamp: SocialStamp) {
+    private func react(_ stamp: String) {
         Haptics.success()
         dismiss()
     }
