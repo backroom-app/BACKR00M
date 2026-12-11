@@ -35,7 +35,7 @@ struct SocialSheet: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.socialSheetCloser, SocialSheetCloser(close: { dismiss() }))
-            .sheetHeights([.medium, .large])
+            .fittedSheetHeights()
             .preferredColorScheme(.dark)
     }
 }

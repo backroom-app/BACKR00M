@@ -27,7 +27,6 @@ private struct CreateSignInView: View {
     @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
     @State private var showCode = false
-    @State private var sheetSide: CGFloat = 260 // replaced by the measured content height
     @State private var busy = false
     @State private var error: String?
     @State private var notice: String?
@@ -103,8 +102,7 @@ private struct CreateSignInView: View {
                           emailFocused = true
                       })
                 .fixedSize(horizontal: false, vertical: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetSide = $0 }
-                .sheetHeights([.height(sheetSide)])
+                .fittedSheetHeights()
         }
     }
 
@@ -400,7 +398,6 @@ private struct CreateDropsView: View {
             .padding(.horizontal, Design.Create.dropsSide)
             .padding(.top, Design.Create.dropsTop)
         }
-        .background(Color.black)
         .toast($error)
         .navigationTitle("Create")
         .navigationBarTitleDisplayMode(.large)

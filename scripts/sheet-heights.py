@@ -10,10 +10,11 @@ SKIP_DIRS = ('MCUI', 'Chroma')
 SHARED = 'SheetHeights.swift'
 SHEET = re.compile(r'\.sheet\s*\(|\bHostedSheet\.present\s*\(')
 COVER = re.compile(r'\.fullScreenCover\s*\(')
-HEIGHTS = re.compile(r'\b(sheetHeights|fittedSheetHeights|socialSheet)\s*\(')
+HEIGHTS = re.compile(r'\b(fittedSheetHeights|panelSheetHeights|socialSheet)\s*\(')
+HAND = re.compile(r'\.sheetHeights\s*\(')
 POPOVER = re.compile(r'\.popover\s*\(')
 ARROW = re.compile(r'\b(arrowPopoverStyle|presentationCompactAdaptation)\s*\(')
-BLACK = re.compile(r'\.(background|presentationBackground)\(\s*(Color\.black|\.black)\b')
+BLACK = re.compile(r'\.(background|presentationBackground|containerBackground)\s*[({]\s*(Color\.black\b|\.black\b|Color\(\s*(UIColor)?\.?(secondary|tertiary)?[sS]ystem(Grouped)?Background\s*\)|Palette\.controlBackground\b)')
 TYPE = re.compile(r'\b([A-Z][A-Za-z0-9_]*)\s*[({]')
 
 
@@ -78,18 +79,32 @@ def presented(body, seen):
     return found
 
 
+def own(body):
+    parts = []
+    k = 0
+    for m in SHEET.finditer(body):
+        if m.start() < k:
+            continue
+        parts.append(body[k:m.start()])
+        k = m.start() + len(call_text(body, m.start() + len(m.group(0)) - 1)) + len(m.group(0)) - 1
+    parts.append(body[k:])
+    return ''.join(parts)
+
+
 def sized(body, depth=2, seen=None, pattern=HEIGHTS):
     seen = set() if seen is None else seen
-    if pattern.search(body):
+    mine = own(body)
+    if pattern.search(mine):
         return True
-    return depth > 0 and any(sized(types[name], depth - 1, seen, pattern) for name in presented(body, seen))
+    return depth > 0 and any(sized(types[name], depth - 1, seen, pattern) for name in presented(mine, seen))
 
 
-def black(body):
-    if BLACK.search(body):
+def black(body, depth=2, seen=None):
+    seen = set() if seen is None else seen
+    mine = own(body)
+    if BLACK.search(mine):
         return True
-    seen = set()
-    return any(BLACK.search(types[name]) for name in presented(body, seen))
+    return depth > 0 and any(black(types[name], depth - 1, seen) for name in presented(mine, seen))
 
 
 hits = []
@@ -101,15 +116,19 @@ for rel, text in sorted(sources.items()):
         body = call_text(text, m.start() + len(m.group(0)) - 1)
         shown = text.split('\n')[line - 1].strip()
         if not sized(body):
-            hits.append((f"{rel}: {shown}", f"{rel}:{line}: {shown}  (no .sheetHeights / .fittedSheetHeights: say how tall the sheet opens)"))
+            hits.append((f"{rel}: {shown}", f"{rel}:{line}: {shown}  (no .fittedSheetHeights: the sheet must open at its content's height)"))
         if black(body):
-            hits.append((f"{rel}: black {shown}", f"{rel}:{line}: {shown}  (a black sheet background: sheets keep the system glass)"))
+            hits.append((f"{rel}: black {shown}", f"{rel}:{line}: {shown}  (a black or dark sheet background: sheets keep the system glass)"))
     for m in POPOVER.finditer(text):
         line = text.count('\n', 0, m.start()) + 1
         body = call_text(text, m.start() + len(m.group(0)) - 1)
         shown = text.split('\n')[line - 1].strip()
         if not sized(body, pattern=ARROW) and not sized(body):
-            hits.append((f"{rel}: {shown}", f"{rel}:{line}: {shown}  (a popover with no arrow style opens as a sheet on iPhone: say how tall with .sheetHeights / .fittedSheetHeights)"))
+            hits.append((f"{rel}: {shown}", f"{rel}:{line}: {shown}  (a popover with no arrow style opens as a sheet on iPhone: size it with .fittedSheetHeights)"))
+    for m in HAND.finditer(text):
+        line = text.count('\n', 0, m.start()) + 1
+        shown = text.split('\n')[line - 1].strip()
+        hits.append((f"{rel}: hand {shown}", f"{rel}:{line}: {shown}  (hand-picked sheet heights ignore what the sheet shows: use .fittedSheetHeights(), which opens at the content's height and grows to full only when it doesn't fit)"))
     for m in COVER.finditer(text):
         line = text.count('\n', 0, m.start()) + 1
         shown = text.split('\n')[line - 1].strip()
@@ -123,6 +142,6 @@ if not args and os.path.exists(baseline_path):
     known = {l.rstrip('\n') for l in open(baseline_path) if l.strip()}
 new = [shown for key, shown in hits if key not in known]
 if new:
-    print("Sheets say how tall they open (.sheetHeights, or .fittedSheetHeights to pick half or full from what they show), keep the system background, and never open as a full-screen cover:")
+    print("Sheets open at their content's height and grow to full only when it doesn't fit (.fittedSheetHeights), keep the system glass background, and never open as a full-screen cover:")
     print("\n".join(new))
     sys.exit(1)
