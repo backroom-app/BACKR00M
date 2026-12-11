@@ -60,7 +60,7 @@ struct SessionDetailView: View {
             if session != nil, session?.id != history.activeSession?.id {
                 ToolbarItem(placement: .topBarTrailing) {
                     TopBarMenu(systemName: "ellipsis", label: "More") {
-                        Button("Delete Session", icon: "trash", role: .destructive) { confirmDelete = true }
+                        Button("Delete Session", menuIcon: "trash", role: .destructive) { confirmDelete = true }
                     }
                 }
             }

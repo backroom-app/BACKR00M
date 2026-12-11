@@ -118,7 +118,7 @@ struct PinMenuItem: View {
         case .pin:
             if !pinned {
                 Button { pins.pin(pin) } label: {
-                    Label("Pin \(pin.kind.noun)", icon: "pin")
+                    Label("Pin \(pin.kind.noun)", menuIcon: "pin")
                 }
                 .disabled(!pins.canPin)
             }
@@ -126,7 +126,7 @@ struct PinMenuItem: View {
             if pinned {
                 Divider()
                 Button { pins.unpin(pin) } label: {
-                    Label("Unpin \(pin.kind.noun)", icon: "pin.slash")
+                    Label("Unpin \(pin.kind.noun)", menuIcon: "pin.slash")
                 }
             }
         }

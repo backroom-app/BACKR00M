@@ -336,9 +336,8 @@ struct DeleteFromLibraryLabel: View {
         } icon: {
             // Resolved for dark: the app is dark-only, and the light systemRed
             // (255,59,48) is a different red from the text's (255,69,58).
-            Image(uiImage: UIImage.icon(systemName: "trash")!
-                .withTintColor(UIColor.systemRed.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)),
-                               renderingMode: .alwaysOriginal))
+            Image(menuIcon: "trash",
+                  color: UIColor.systemRed.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
         }
     }
 }

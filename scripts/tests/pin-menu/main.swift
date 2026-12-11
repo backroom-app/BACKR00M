@@ -18,6 +18,12 @@ final class LibraryPins: ObservableObject {
     func unpin(_ pin: LibraryPin) { pins = LibraryPinList.unpinning(pin, in: pins) }
 }
 
+extension Label where Title == Text, Icon == Image {
+    init(_ titleKey: LocalizedStringKey, menuIcon name: String) {
+        self.init(titleKey, systemImage: name)
+    }
+}
+
 struct Menu: View {
     let pin = LibraryPin(kind: .album, key: "a")
 
