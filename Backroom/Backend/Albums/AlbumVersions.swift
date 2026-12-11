@@ -188,7 +188,7 @@ enum VersionDuplicates {
                            same: (String, String) -> Bool) -> [[String]] {
         var result: [[String]] = []
         for group in candidates(entries) {
-            var root = Dictionary(uniqueKeysWithValues: group.map { ($0.trackID, $0.trackID) })
+            var root = Dictionary(group.map { ($0.trackID, $0.trackID) }, uniquingKeysWith: { first, _ in first })
             func top(_ id: String) -> String {
                 var id = id
                 while let up = root[id], up != id { id = up }
