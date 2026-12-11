@@ -20,8 +20,9 @@ if grep -rqiE 'profile ?song|socialProfileSong' Backroom --include='*.swift'; th
   fail=1
 fi
 need Backroom/Views/Social/SocialProfile.swift 'GridTile\(title: song\.title' "the favorite four are Library tiles (art corners like Library, names fade)"
-need Backroom/Views/Social/SocialProfile.swift 'SocialPlay\.playAndOpen\(' "tapping a favorite plays it and opens its album"
-need Backroom/Views/Social/SocialSample.swift 'LibraryJump\.shared\.open\(await TrackDestination\.album\(for:' "a profile song opens its album through LibraryJump"
+need Backroom/Views/Social/SocialProfile.swift 'Button \{ SocialPlay\.play\(song\) \}' "tapping a favorite plays it"
+if grep -rqE 'playAndOpen|LibraryJump' Backroom/Views/Social; then print -r -- "FAIL tapping a profile favorite only plays it: no album opens"; fail=1; fi
+need Backroom/Views/Social/SocialProfile.swift '\.songMenu \{ await SocialPlay\.item\(for: song\) \}' "holding a favorite shows the song menu like Search results"
 [[ $(grep -c 'SocialProfileHeader(' Backroom/Views/Social/SocialProfile.swift) -ge 2 ]] || { print -r -- "FAIL your profile and other people's share one header: picture left, name, school and info right"; fail=1 }
 need Backroom/Views/Social/SocialProfile.swift 'PickListPopover\(' "mutual friends open a picker like a song's artists"
 need Backroom/Views/Album/AlbumArtistsPopover.swift 'PickListPopover\(' "the song's artists list and the mutual friends picker are one piece"
