@@ -14,6 +14,7 @@ lists=$portable
 [ "$(uname)" = Darwin ] && lists="$portable $mac"
 [ $# -eq 0 ] || lists=$*
 cat $lists > "$work/steps" || exit 1
+export AMR_GATE_LISTS="$lists"
 awk -v dir="$work" 'NF { n++; file = sprintf("%s/%04d.step", dir, n); print > file; close(file) }' "$work/steps"
 ls "$work"/*.step | xargs -P "$(getconf _NPROCESSORS_ONLN)" -n 1 \
   sh -c '/bin/sh "$0" < /dev/null > "${0%.step}.log" 2>&1; echo $? > "${0%.step}.code"'
