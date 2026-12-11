@@ -188,7 +188,6 @@ enum Design {
         static let sendArrowSize: CGFloat = 16
         static let signInGap: CGFloat = 7
         static let signInTextBottom: CGFloat = 7
-        static let vignetteInset: CGFloat = 12
     }
 
     enum Library {
