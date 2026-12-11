@@ -154,7 +154,6 @@ def build(parameters, fixture):
         'struct ArtworkView: View {\n'
         '    let url: URL?\n'
         '    let size: CGFloat\n'
-        '    var showsAnyCachedSizeFirst: Bool = false\n'
         '    var body: some View {\n'
         '        RoundedRectangle(cornerRadius: size * 0.0459)\n'
         '            .fill(Color(white: 0.9))\n'

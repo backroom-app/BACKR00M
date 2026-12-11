@@ -1218,7 +1218,7 @@ struct AlbumDetailView: View {
     }
 
     private var coverImage: some View {
-        ArtworkView(url: album.artworkURL, size: ArtworkView.albumHeaderSide, showsAnyCachedSizeFirst: true)
+        ArtworkView(url: album.artworkURL, size: ArtworkView.albumHeaderSide)
     }
 
     // MARK: - sections
