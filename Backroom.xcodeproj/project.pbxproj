@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BB17979E963EB241316E44C8 /* SearchGenres.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35625E4232CD955C3C6AAF03 /* SearchGenres.swift */; };
 		841DA561F68E7053FB78D175 /* TipRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD13EFB4DB89406C70E82A9 /* TipRule.swift */; };
 		4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */; };
 		4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */; };
@@ -558,6 +559,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		35625E4232CD955C3C6AAF03 /* SearchGenres.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchGenres.swift; sourceTree = "<group>"; };
 		7AD13EFB4DB89406C70E82A9 /* TipRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipRule.swift; sourceTree = "<group>"; };
 		20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDockPath.swift; sourceTree = "<group>"; };
 		8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistShelves.swift; sourceTree = "<group>"; };
@@ -2024,6 +2026,7 @@
 		F12CDDA28A036E2F2F429956 /* Search */ = {
 			isa = PBXGroup;
 			children = (
+				35625E4232CD955C3C6AAF03 /* SearchGenres.swift */,
 				3613ADEECCC506AA2D21003D /* PullDownToOpen.swift */,
 				CF609113B07245245A0FED27 /* SearchGlassModel.swift */,
 				CA32C0DE60A4591AA71CB2F7 /* SearchSwipeModel.swift */,
@@ -2208,6 +2211,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB17979E963EB241316E44C8 /* SearchGenres.swift in Sources */,
 				841DA561F68E7053FB78D175 /* TipRule.swift in Sources */,
 				4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */,
 				4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */,

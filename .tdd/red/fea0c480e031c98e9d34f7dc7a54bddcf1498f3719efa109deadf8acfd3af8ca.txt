@@ -1,0 +1,6 @@
+test: scripts/tests/search-open-light.test.sh
+time: 2026-12-11T01:56:31Z
+head: dcacc0768d60eb195dd355bc0b4300ebedfb0a31
+exit: 1
+failure:
+Search counts every song's genre on the main thread each time it opens

@@ -15,4 +15,8 @@ final class VersionedMemo<Value> {
         values[key] = built
         return built
     }
+
+    func peek(version current: Int, key: String = "") -> Value? {
+        version == current ? values[key] : nil
+    }
 }
