@@ -216,7 +216,7 @@ struct SongCodeCard: View {
     let link: URL
     let item: MediaItem
     let cover: UIImage?
-    static let coverSide: CGFloat = Design.Social.songCodeCardCoverSide
+    static let coverSide: CGFloat = PictureCardLook.songCode.side
 
     var body: some View {
         BackroomCodeCard(link: link, title: item.title, caption: item.artistName,
@@ -231,8 +231,8 @@ struct SongCodeCard: View {
                 }
             }
             .picture(Self.coverSide, .card)
-            .padding(Picture.card(Self.coverSide).padding)
-            .background(RoundedRectangle(cornerRadius: Picture.card(Self.coverSide).container, style: .continuous).fill(.white))
+            .padding(PictureCardLook.songCode.nest.padding)
+            .background(RoundedRectangle(cornerRadius: PictureCardLook.songCode.nest.container, style: .continuous).fill(.white))
         }
     }
 }
@@ -270,16 +270,16 @@ struct SocialSentSongCard: View {
     let item: MediaItem
 
     var body: some View {
-        PictureCard(side: Design.Social.sentSongArt, fill: .tintedGlass(.white.opacity(0.18))) {
-            ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt, fit: .card)
+        PictureCard(look: .sentSong, fill: .tintedGlass(.white.opacity(0.18))) {
+            ArtworkView(url: item.artworkURL, size: PictureCardLook.sentSong.side, fit: .card)
                 .songLoading(item.id)
         } content: {
-            VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
-                TileLabel(text: item.title, font: .subheadline.weight(.semibold), color: .white)
-                TileLabel(text: item.artistName, font: .caption, color: .white.opacity(0.75))
+            VStack(alignment: .leading, spacing: PictureCardLook.sentSong.textGap) {
+                TileLabel(text: item.title, font: PictureCardLook.sentSong.title ?? .subheadline, color: .white)
+                TileLabel(text: item.artistName, font: PictureCardLook.sentSong.subtitle ?? .caption, color: .white.opacity(0.75))
             }
             Image(icon: "play.fill")
-                .font(.footnote)
+                .font(PictureCardLook.sentSong.detail)
                 .foregroundStyle(.black)
                 .frame(width: Design.Social.socialSentSongPlaySide, height: Design.Social.socialSentSongPlaySide)
                 .background(Circle().fill(.white))

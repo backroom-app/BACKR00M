@@ -72,13 +72,13 @@ struct SocialProfileCodeCard: View {
     let person: SocialPerson
     let face: UIImage?
     let caption: String
-    static let faceSide: CGFloat = Design.Social.codeFaceSide
+    static let faceSide: CGFloat = PictureCardLook.profileCode.side
 
     var body: some View {
         BackroomCodeCard(link: link, title: person.name, caption: caption, label: "QR code for \(person.name)") {
             middle
-                .padding(Picture.card(Self.faceSide).padding)
-                .background(.white, in: RoundedRectangle(cornerRadius: Picture.card(Self.faceSide).container, style: .continuous))
+                .padding(PictureCardLook.profileCode.nest.padding)
+                .background(.white, in: RoundedRectangle(cornerRadius: PictureCardLook.profileCode.nest.container, style: .continuous))
         }
     }
 

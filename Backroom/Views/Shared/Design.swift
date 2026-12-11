@@ -36,6 +36,12 @@ enum Design {
         static let xxxl: CGFloat = 24
     }
 
+    enum Card {
+        static let chipArt: CGFloat = 22
+        static let recapArt: CGFloat = 64
+        static let rowArt: CGFloat = 44
+    }
+
     enum Corner {
         static let small: CGFloat = 6
         static let medium: CGFloat = 8

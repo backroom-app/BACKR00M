@@ -255,22 +255,22 @@ struct DuplicateCard: View {
 
     var body: some View {
         let item = library.tracks[id]
-        PictureColumnCard {
-        VStack(alignment: .leading, spacing: Design.Space.s) {
+        PictureColumnCard(look: .duplicate) {
+        VStack(alignment: .leading, spacing: PictureCardLook.duplicate.textGap) {
             GeometryReader { geo in
                 ArtworkView(url: item?.artworkURL, size: geo.size.width, fit: .card)
             }
             .aspectRatio(1, contentMode: .fit)
             Text(item?.title ?? "")
-                .font(.title2.weight(.semibold))
+                .font(PictureCardLook.duplicate.title)
                 .lineLimit(1)
                 .padding(.top, Design.Space.m)
             Text(item?.albumTitle ?? "")
-                .font(.subheadline)
+                .font(PictureCardLook.duplicate.subtitle)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(DuplicateText.detail(id, in: library))
-                .font(.footnote)
+                .font(PictureCardLook.duplicate.detail)
                 .foregroundStyle(.secondary)
         }
         }

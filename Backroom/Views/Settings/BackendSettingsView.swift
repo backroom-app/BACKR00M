@@ -362,22 +362,22 @@ private struct SettingsAccountCard: View {
 
     var body: some View {
         Button { shown = true } label: {
-            HStack(spacing: Design.Settings.accountGap) {
+            HStack(spacing: PictureCardLook.account.spacing) {
                 avatar
-                VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                VStack(alignment: .leading, spacing: PictureCardLook.account.textGap) {
                     Text(title)
-                        .font(.title3)
+                        .font(PictureCardLook.account.title)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.footnote)
+                            .font(PictureCardLook.account.subtitle)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                     if let line = storage?.text {
                         Text(line)
-                            .font(.footnote)
+                            .font(PictureCardLook.account.subtitle)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -388,7 +388,7 @@ private struct SettingsAccountCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .pictureBoxRow(Design.Settings.accountAvatarSize, .only, trailing: Picture.card(Design.Settings.accountAvatarSize).padding)
+        .pictureBoxRow(.account, .only, trailing: PictureCardLook.account.nest.padding)
         .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark).fittedSheetHeights() }
         .task(id: service.socialUserID) {
             guard let id = service.socialUserID else {
@@ -410,8 +410,8 @@ private struct SettingsAccountCard: View {
     }
 
     private var avatar: some View {
-        AvatarImage(path: service.isSignedIn ? photo.path : nil, side: Design.Settings.accountAvatarSize) {
-            InitialPicture(name: initialName, fill: .quaternary, side: Design.Settings.accountAvatarSize)
+        AvatarImage(path: service.isSignedIn ? photo.path : nil, side: PictureCardLook.account.side) {
+            InitialPicture(name: initialName, fill: .quaternary, side: PictureCardLook.account.side)
         }
     }
 

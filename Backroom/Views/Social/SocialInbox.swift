@@ -78,19 +78,19 @@ struct SocialRecapCard: View {
     let recap: SocialRecap
 
     var body: some View {
-        PictureCard(side: 64, spacing: Design.Social.coverTextGap, fill: .color(recap.song.colors.first ?? .black)) {
-            SocialCover(song: recap.song, side: 64, fit: .card)
+        PictureCard(look: .recap, fill: .color(recap.song.colors.first ?? .black)) {
+            SocialCover(song: recap.song, side: PictureCardLook.recap.side, fit: .card)
                 .blur(radius: 8)
         } content: {
-            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+            VStack(alignment: .leading, spacing: PictureCardLook.recap.textGap) {
                 Text(recap.days)
-                    .font(.footnote.weight(.semibold))
+                    .font(PictureCardLook.recap.detail)
                     .foregroundStyle(recap.song.colors.last ?? .white)
                 Text("Your week is ready")
-                    .font(.title3.weight(.heavy))
+                    .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
                 Text("See your album of the week")
-                    .font(.footnote)
+                    .font(PictureCardLook.recap.subtitle)
                     .foregroundStyle(.white.opacity(0.75))
             }
             Spacer(minLength: 8)
