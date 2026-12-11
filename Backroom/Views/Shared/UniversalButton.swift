@@ -35,6 +35,7 @@ extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Circle> {
 extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
     static var universal: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule()) }
     static var universalCompact: Self { SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Capsule(), useFullWidth: false, padding: 6, horizontalPadding: 14) }
+    static var solidRed: Self { SolidGlassButtonStyle(fill: Palette.destructive, text: .white, shape: Capsule()) }
     static var appleSignIn: Self { SolidGlassButtonStyle(fill: .white, text: .black, shape: Capsule()) }
 }
 
@@ -74,10 +75,7 @@ struct DestructiveButton: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(.large)
-        .tint(Palette.destructive)
+        .buttonStyle(.solidRed)
     }
 }
 

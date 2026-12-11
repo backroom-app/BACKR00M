@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension PrimitiveButtonStyle where Self == SolidGlassButtonStyle<Capsule> {
+    static var solidRed: Self { SolidGlassButtonStyle(fill: Palette.destructive, text: .white, shape: Capsule()) }
+}
+
 struct DestructiveButton: View {
     let title: String
     let action: () -> Void
@@ -11,7 +15,6 @@ struct DestructiveButton: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
-        .tint(Palette.destructive)
+        .buttonStyle(.solidRed)
     }
 }
