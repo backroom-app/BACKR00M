@@ -108,7 +108,13 @@ enum ScreenPictureBook {
         pictures(in: folder).filter { $0.name.hasSuffix(".jpg") }.count
     }
 
-    static func looksSame(_ old: [UInt8], _ new: [UInt8]) -> Bool {
+    static func keepIfNew(_ kept: inout [UInt8], _ small: [UInt8]) -> Bool {
+        guard !looksSame(kept, small) else { return false }
+        kept = small
+        return true
+    }
+
+    private static func looksSame(_ old: [UInt8], _ new: [UInt8]) -> Bool {
         guard !old.isEmpty, old.count == new.count else { return false }
         let changed = zip(old, new).count { $0 != $1 }
         return Double(changed) <= Double(old.count) * changedShareStillSame
