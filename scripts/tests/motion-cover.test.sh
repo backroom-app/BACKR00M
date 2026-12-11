@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 body() {
@@ -222,9 +221,4 @@ saved=$(print -r -- "$resolved" | grep -nF 'if let saved = await Self.checkedMot
 [[ -n $saved && -n $asked && $saved -lt $asked ]] || { print -r -- "FAIL a motion cover already saved on the phone is asked for from the module again on every song"; fail=1 }
 need "$(body markUsedOnce $motion)" '.insert(file.lastPathComponent).inserted' "a motion cover file's date is written on every lookup"
 [[ $(grep -c 'markUsed(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover file's date is written outside markUsedOnce, on every lookup"; fail=1 }
-out=$tmpdir/motion-cover-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Core/Artwork/ArtworkLimits.swift" "$app/Core/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
-  echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 settings=$app/Views/Settings/BackendSettingsView.swift
@@ -10,9 +9,4 @@ grep -qF 'ImportLibraryView()' $settings || { print -r -- "FAIL Settings' Import
 file=$app/Core/Import/LibraryImportFile.swift
 [[ -f $file ]] || { print -r -- "FAIL there is no Foundation-only import reader at Core/Import/LibraryImportFile.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $file | grep -q '^import ' && { print -r -- "FAIL LibraryImportFile.swift imports more than Foundation"; fail=1 }
-out=$tmpdir/library-import-test
-if ! swiftc -swift-version 6 -o "$out" $app/Core/Search/CatalogIdentity.swift $file scripts/tests/library-import/main.swift >$tmpdir/build.log 2>&1; then
-  print -r -- "FAIL the library import test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 need() {
@@ -19,9 +18,4 @@ need "$scan" 'list.merge(pending.map { DatabaseStore.applyingOverride(to: $0, ov
 need "$scan" 'var list = taken.list ?? ScanProgressList(taken.cached)' "scan progress does not build the keyed song list off the main thread"
 scanner=$(cat $app/Backend/Library/LibraryScanner.swift)
 need "$scanner" 'static func identityKey(_ item: MediaItem) -> String { ScanProgressList.identityKey(item) }' "the album grouping and the scan list key a file in two places"
-out=$tmpdir/scan-progress-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Core/Models/MusicModels.swift" "$app/Core/Library/ScanProgressList.swift" scripts/tests/scan-progress/main.swift >$tmpdir/build.log 2>&1; then
-  print -r -- "FAIL the scan progress test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

@@ -884,8 +884,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - constant 8: `Design.Space.m` (line 4)
 - other 28.18: `Design.NowPlaying.progressBarTop` (line 7)
-- other 32: `Design.NowPlaying.queueHeaderSide` (line 10)
 - other 72: `Design.NowPlaying.queueHeaderArt` (line 10)
+- other 32: `Design.NowPlaying.queueHeaderSide` (line 10)
 - other 72: `Design.NowPlaying.queueHeaderArt` (line 11)
 - other 79: `Design.NowPlaying.queueHeaderTop` (line 11)
 

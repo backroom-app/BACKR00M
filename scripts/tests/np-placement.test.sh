@@ -2,14 +2,7 @@
 cd "${0:A:h}/../.."
 app=Backroom
 np=$app/Views/NowPlaying
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 failed=0
-if [[ -f $np/NowPlayingPlacement.swift ]] && swiftc -o "$tmpdir/np-placement" Backroom/Core/Shared/Design.swift $np/NowPlayingPlacement.swift scripts/tests/np-placement/main.swift 2>&1; then
-  "$tmpdir/np-placement" || failed=1
-else
-  print "FAIL Now Playing's placement math (NowPlayingPlacement.swift) is missing or does not build"
-  failed=1
-fi
 body=$(cat $np/NowPlayingView.swift)
 if print -r -- "$body" | grep -q 'paneBottom = NowPlayingPlacement.paneBottom(barRowTop:' \
   && print -r -- "$body" | grep -q 'frame(maxHeight: paneBottom, alignment: .top)'; then

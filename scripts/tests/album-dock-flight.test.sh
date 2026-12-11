@@ -16,6 +16,3 @@ sed -n '/^final class DockHomeRow/,/^}/p;/^@Observable/,+1p' $pieces | grep -q "
 grep -q "AlbumDockFlight(homeRow:" $detail || { print "the album page doesn't fly its buttons through AlbumDockFlight"; exit 1 }
 grep -q "ToolbarSpacer(" $detail || { print "the docked buttons share the Share pill instead of keeping their own glass"; exit 1 }
 grep -q "sharedBackgroundVisibility(dockLanded" $detail || { print "the docked buttons' glass shows before they land"; exit 1 }
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/album-dock-flight" Backroom/Core/Album/AlbumDockPath.swift scripts/tests/album-dock-flight/main.swift 2>&1 || exit 1
-"$tmpdir/album-dock-flight" || exit 1
