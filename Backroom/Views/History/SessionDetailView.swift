@@ -186,9 +186,10 @@ struct SessionDetailView: View {
         let now = session.current.map {
             HistorySongLine(id: $0, detail: session.elapsed > 1 ? "Stopped at \(SongLength.clock(session.elapsed))" : "Next to play")
         }
-        return songSection(rest.isEmpty ? "Queue" : "Up Next When Saved",
+        let left = HistoryText.queueLeft(hasCurrent: now != nil, upNext: rest.count)
+        return songSection(left.title,
                            lines: (now.map { [$0] } ?? []) + rest.map { HistorySongLine(id: $0) },
-                           expanded: $showAllUpNext, note: rest.isEmpty ? "Nothing was left in the queue." : nil)
+                           expanded: $showAllUpNext, note: left.note)
     }
 
     private func songSection(_ title: String, lines: [HistorySongLine], expanded: Binding<Bool>, note: String? = nil) -> some View {
