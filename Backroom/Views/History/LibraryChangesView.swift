@@ -408,17 +408,16 @@ struct ChangeCover: View {
                 if items.contains(where: { $0.artworkURL != nil }) {
                     MosaicArtworkView(items: items, size: size)
                 } else {
-                    RoundedRectangle(cornerRadius: ArtworkView.corner(size))
+                    Rectangle()
                         .fill(Color(uiColor: .secondarySystemFill))
                         .overlay {
                             Image(icon: "music.note.list")
                                 .font(size > 80 ? .largeTitle : .title3)
                                 .foregroundStyle(.secondary)
                         }
+                        .picture(size)
                 }
             }
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: ArtworkView.corner(size)))
             .frame(width: size + (icon == nil ? 0 : Self.badgeOverhang),
                    height: size + (icon == nil ? 0 : Self.badgeOverhang), alignment: .topLeading)
             if let icon {

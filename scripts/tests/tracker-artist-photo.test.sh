@@ -8,5 +8,5 @@ if ! swiftc -swift-version 6 -o "$tmpdir/tracker-artist-photo" Packages/TrackerK
   print -r -- "FAIL the tracker artist photo test does not build:"; grep -m5 'error' $tmpdir/build.log; exit 1
 fi
 "$tmpdir/tracker-artist-photo" || fail=1
-grep -q 'TrackerArtistPhotos.photo' Backroom/Views/Artist/ArtistPhotoView.swift || { print "artist pictures never try the tracker's photo"; fail=1 }
+grep -q 'await TrackerArtistPhotos.photo(name)' Backroom/Backend/Search/ArtistPhotos.swift || { print "artist pictures never try the tracker's photo (ArtistPhotos, after Commons, before album art)"; fail=1 }
 exit $fail

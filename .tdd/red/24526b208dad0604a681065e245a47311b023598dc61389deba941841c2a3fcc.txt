@@ -1,0 +1,6 @@
+test: scripts/tests/picture-shape.test.sh
+time: 2026-12-11T04:20:48Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'Backroom/Views/Shared/Picture.swift' (No such file or directory)

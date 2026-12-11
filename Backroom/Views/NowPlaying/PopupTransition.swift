@@ -1612,7 +1612,7 @@ final class PopupTransitionProgress: ObservableObject {
         // the bar thumb at its own ≈0.125. Using these by endpoint identity
         // (not by start/end slot) keeps the handoff continuous in BOTH
         // directions.
-        let npArtRatio: CGFloat = 0.04
+        let npArtRatio: CGFloat = Design.Shared.pictureCornerShare
         let dockArtRatio: CGFloat = 0.125
         var startFrame = dockArt.frame
         var endFrame = dockArt.frame

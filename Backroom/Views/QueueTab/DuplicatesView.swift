@@ -29,7 +29,7 @@ struct DuplicateCopyRow: View {
     var body: some View {
         let item = library.tracks[id]
         HStack(spacing: Design.Space.l) {
-            ArtworkView(url: item?.artworkURL, size: 44, cornerRadius: Design.Corner.small)
+            ArtworkView(url: item?.artworkURL, size: 44)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(item?.title ?? "")
                     .font(.body.weight(.medium))
@@ -257,7 +257,7 @@ struct DuplicateCard: View {
         let item = library.tracks[id]
         VStack(alignment: .leading, spacing: Design.Space.s) {
             GeometryReader { geo in
-                ArtworkView(url: item?.artworkURL, size: geo.size.width, cornerRadius: Design.QueueTab.duplicateCardArtCorner)
+                ArtworkView(url: item?.artworkURL, size: geo.size.width)
             }
             .aspectRatio(1, contentMode: .fit)
             Text(item?.title ?? "")

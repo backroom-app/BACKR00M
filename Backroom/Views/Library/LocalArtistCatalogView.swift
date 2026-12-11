@@ -479,10 +479,7 @@ struct LocalArtistCatalogView: View {
     @ViewBuilder
     private func eraSectionView(_ section: EraSection) -> some View {
         if let cover = section.coverURL {
-            let art = ArtworkView(url: cover, size: 320)
-                .frame(width: Design.Library.eraCoverSide, height: Design.Library.eraCoverSide)
-                .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
-                .artworkOutline(size: 320, cornerRadius: Design.Corner.large)
+            let art = ArtworkView(url: cover, size: Design.Library.eraCoverSide)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
             Group {
                 if let online = section.online {
