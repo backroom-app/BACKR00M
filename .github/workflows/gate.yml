@@ -1,0 +1,20 @@
+name: Gate
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    container: swift:6.2.4-noble
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/ci-tools.sh
+      - run: ./gate.sh
+        env:
+          AMR_TDD_SINCE: ${{ github.event.before }}
