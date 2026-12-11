@@ -338,3 +338,27 @@ scripts/tests/drop-upload.test.sh || exit 1
 scripts/tests/create-drop-wheel.test.sh || exit 1
 scripts/tests/initial-letter.test.sh || exit 1
 touch .gate-passed || exit 1
+scripts/tests/play-tap.test.sh || exit 1
+scripts/one-start-path.sh || exit 1
+scripts/tests/one-start-path.test.sh || exit 1
+scripts/tests/song-loading.test.sh || exit 1
+scripts/tests/history-only-song.test.sh || exit 1
+scripts/tests/scrub-snap.test.sh || exit 1
+scripts/tests/artist-song-source.test.sh || exit 1
+scripts/tests/tracker-artist-photo.test.sh || exit 1
+scripts/tests/tracker-artist-download.test.sh || exit 1
+scripts/tests/no-placeholder-sections.test.sh || exit 1
+scripts/tests/artist-see-all-top-bar.test.sh || exit 1
+scripts/tests/artist-about-tap.test.sh || exit 1
+scripts/tests/similar-artists-in-place.test.sh || exit 1
+scripts/tests/artist-release-list.test.sh || exit 1
+scripts/tests/artist-album-hold.test.sh || exit 1
+scripts/one-picture.sh || exit 1
+scripts/tests/one-picture.test.sh || exit 1
+scripts/tests/picture-shape.test.sh || exit 1
+scripts/tests/picture-address.test.sh || exit 1
+scripts/tests/album-cover-before-open.test.sh || exit 1
+scripts/tests/artist-photo-sources.test.sh || exit 1
+python3 scripts/selection-border-only.py || exit 1
+scripts/tests/selection-border-only.test.sh || exit 1
+scripts/tests/reaction-sheet.test.sh || exit 1
