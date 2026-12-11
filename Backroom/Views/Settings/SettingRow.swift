@@ -49,7 +49,7 @@ struct SettingsSongRow<Trailing: View>: View {
 }
 
 struct SettingsArtRow<Art: View, Trailing: View>: View {
-    static var artSide: CGFloat { 44 }
+    static var artSide: CGFloat { PictureCardLook.settingsRow.side }
     let title: String
     let subtitle: String
     var place: BoxRowPlace? = .middle
@@ -58,23 +58,23 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
 
     var body: some View {
         if let place {
-            row.pictureBoxRow(Self.artSide, place, trailing: Design.Space.xl)
+            row.pictureBoxRow(.settingsRow, place, trailing: Design.Space.xl)
         } else {
             row
         }
     }
 
     private var row: some View {
-        HStack(spacing: Design.Space.l) {
+        HStack(spacing: PictureCardLook.settingsRow.spacing) {
             art()
                 .frame(width: Self.artSide, height: Self.artSide)
-            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+            VStack(alignment: .leading, spacing: PictureCardLook.settingsRow.textGap) {
                 Text(title)
-                    .font(.body)
+                    .font(PictureCardLook.settingsRow.title)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Text(subtitle)
-                    .font(.footnote)
+                    .font(PictureCardLook.settingsRow.subtitle)
                     .foregroundStyle(Palette.secondaryText)
                     .lineLimit(1)
             }

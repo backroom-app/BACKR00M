@@ -98,7 +98,7 @@ struct StatsGraphView: View {
     private static let barsHeight: CGFloat = Design.Stats.graphBarsHeight
     private static let barGap: CGFloat = Design.Stats.graphBarGap
     private static let cardWidth: CGFloat = Design.Stats.graphCardWidth
-    private static let cardCoverSize: CGFloat = Design.Stats.graphCardCoverSize
+    private static let cardCoverSize: CGFloat = PictureCardLook.statsHold.side
     private static let cardGap: CGFloat = Design.Stats.graphCardGap
     private static let arrowSide: CGFloat = Design.Stats.graphArrowSide
 
@@ -257,20 +257,20 @@ struct StatsGraphView: View {
             .lineLimit(1)
             .padding(.bottom, Design.Space.xxs)
             ForEach(rows(for: day)) { row in
-                HStack(spacing: Design.Stats.cardRowGap) {
+                HStack(spacing: PictureCardLook.statsHold.spacing) {
                     cover(row)
                     Text(row.name)
-                        .font(.system(size: Design.TextSize.caption))
+                        .font(PictureCardLook.statsHold.title)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(row.note)
-                        .font(.system(size: Design.Stats.cardNoteFont))
+                        .font(PictureCardLook.statsHold.subtitle)
                         .foregroundStyle(.secondary)
                 }
             }
         }
-        .padding(Picture.card(Self.cardCoverSize).padding)
+        .padding(PictureCardLook.statsHold.nest.padding)
     }
 
     @ViewBuilder

@@ -7,22 +7,22 @@ struct HistorySongRow: View {
     var available = true
 
     var body: some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: available ? item?.artworkURL : nil, size: VersionRow.side, fit: .card)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: PictureCardLook.historyRow.spacing) {
+            ArtworkView(url: available ? item?.artworkURL : nil, size: PictureCardLook.historyRow.side, fit: .card)
+            VStack(alignment: .leading, spacing: PictureCardLook.historyRow.textGap) {
                 Text(item?.displayTitle ?? fallbackTitle)
-                    .font(.body)
+                    .font(PictureCardLook.historyRow.title)
                     .foregroundStyle(available ? Color.primary : Color.secondary)
                     .lineLimit(1)
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(PictureCardLook.historyRow.subtitle)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
             if let length = SongLength.text(item?.duration) {
                 Text(length)
-                    .font(.caption)
+                    .font(PictureCardLook.historyRow.detail)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }

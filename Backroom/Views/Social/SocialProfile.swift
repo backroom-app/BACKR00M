@@ -866,10 +866,10 @@ struct SocialChips: View {
         SocialFlow(spacing: Design.Space.s) {
             ForEach(songs) { song in
                 Button { SocialPlay.play(song) } label: {
-                    PictureCard(side: 22, spacing: Design.Space.s, trailing: Design.Space.ml) {
-                        SocialCover(song: song, side: 22, fit: .card)
+                    PictureCard(look: .chips, trailing: Design.Space.ml) {
+                        SocialCover(song: song, side: PictureCardLook.chips.side, fit: .card)
                     } content: {
-                        Text(song.title).font(.footnote.weight(.medium)).foregroundStyle(.white).lineLimit(1)
+                        Text(song.title).font(PictureCardLook.chips.title).foregroundStyle(.white).lineLimit(1)
                     }
                 }
                 .buttonStyle(.plain)

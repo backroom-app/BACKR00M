@@ -46,7 +46,7 @@ struct DirectoryListingView: View {
                         } label: {
                             SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent, place: nil)
                         }
-                        .pictureBoxRow(SettingsArtRow<EmptyView, EmptyView>.artSide, .of(index, count: audioFiles.count), trailing: Design.Page.side)
+                        .pictureBoxRow(.settingsRow, .of(index, count: audioFiles.count), trailing: Design.Page.side)
                     }
                 }
             }
