@@ -1,0 +1,44 @@
+Backroom/Views/MCUI/MCUINowPlayingView+MiniPlayerContent.swift	Image(systemName: "play.fill").hidden() // 0x1cdedf9ec
+Backroom/Views/MCUI/MCUINowPlayingView.swift	Image(systemName: "chevron.down")   // 0x1d014bf80
+Backroom/Views/MCUI/MCUINowPlayingView.swift	Image(systemName: "xmark")   // 0x1cdf87044, 0x1d014bf80
+Backroom/Views/MCUI/MCUINowPlayingView.swift	routeButton.accessoryImage = UIImage(systemName: "airplayaudio")!   // 0x1ce1b0440, 0x1ce1b0460
+Backroom/Views/MCUI/MCUINowPlayingView.swift	slider.maximumValueImage = UIImage(systemName: "speaker.3.fill", withConfiguration: configuration)   // 0x1cdfc7468, 0x1cdfc7488
+Backroom/Views/MCUI/MCUINowPlayingView.swift	slider.minimumValueImage = UIImage(systemName: "speaker.fill", withConfiguration: configuration)   // 0x1cdfc7418, 0x1cdfc7434
+Backroom/Views/MCUI/MCUINowPlayingViewModel.swift	TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(systemName: "e.square.fill")))
+Backroom/Views/MCUI/MCUINowPlayingViewModel.swift	static let global_1e6361720 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Favorite"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Favorite."), textView: Text(Image(systemName: "star.fill")))
+Backroom/Views/MCUI/MCUITransportButtons.swift	MCUI.fn_1cdedfb10(Image(systemName: symbol))   // 0x1cdec7234, 0x1cdee8938, 0x1cdedfb10
+Backroom/Views/MCUIHost/BackroomAccessories.swift	?? UIImage(systemName: "music.mic")) { _ in
+Backroom/Views/MCUIHost/BackroomAccessories.swift	Image(systemName: "list.bullet")
+Backroom/Views/MCUIHost/BackroomAccessories.swift	Image(systemName: "quote.bubble")
+Backroom/Views/MCUIHost/BackroomAccessories.swift	Label(FavoriteSymbol.actionTitle(favorited), systemImage: FavoriteSymbol.state(favorited))
+Backroom/Views/MCUIHost/BackroomAccessories.swift	image: UIImage(systemName: "microphone.dynamic.on.stand")
+Backroom/Views/MCUIHost/BackroomAccessories.swift	image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
+Backroom/Views/NowPlaying/CleanSongSheet.swift	Image(systemName: "checkmark.circle.fill")
+Backroom/Views/NowPlaying/NativeNowPlaying.swift	Image(systemName: "forward.fill")
+Backroom/Views/NowPlaying/NativeNowPlaying.swift	Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: "airplay.audio")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: "backward.fill")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: "forward.fill")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: "list.bullet")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: "speaker.fill")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: "speaker.wave.3.fill")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+Backroom/Views/NowPlaying/NowPlayingView.swift	Image(systemName: name)
+Backroom/Views/NowPlaying/NowPlayingView.swift	rows.append(UIAction(title: title, image: UIImage(systemName: "checkmark.shield")) { _ in
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	UIAction(title: "Add to Playlist", image: UIImage(systemName: "text.badge.plus")) { _ in self.onAddToPlaylist() },
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	button.setImage(UIImage(systemName: "ellipsis", withConfiguration: config), for: .normal)
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	image: UIImage(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	strip.append(UIAction(title: "Add", image: UIImage(systemName: "plus.circle.fill"),
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	strip.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up.fill")) { _ in
+Backroom/Views/NowPlaying/PopupBar.swift	Image(systemName: "forward.fill")
+Backroom/Views/NowPlaying/PopupBar.swift	Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+Backroom/Views/NowPlaying/QueueListView.swift	Image(systemName: FavoriteSymbol.state(isFav))
+Backroom/Views/NowPlaying/QueueListView.swift	Image(systemName: icon)
+Backroom/Views/NowPlaying/QueueListView.swift	Image(systemName: icon)
+Backroom/Views/NowPlaying/QueueListView.swift	Label("Clear", systemImage: "trash")
+Backroom/Views/NowPlaying/SongCommentsViews.swift	Label("Copy", systemImage: "doc.on.doc")
+Backroom/Views/NowPlaying/SongCommentsViews.swift	Label("Delete", systemImage: "trash")
+Backroom/Views/NowPlaying/UpNextList.swift	.overlay(Image(systemName: "music.note")
+Backroom/Views/NowPlaying/UpNextList.swift	Image(systemName: "line.3.horizontal")
+Backroom/Views/NowPlaying/UpNextList.swift	Image(systemName: "trash.fill")

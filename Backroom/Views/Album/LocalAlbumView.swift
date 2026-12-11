@@ -301,19 +301,19 @@ struct LocalAlbumView: View {
                 // share strip. Play and Shuffle stay on the header buttons
                 // (onPlay/onShuffle). No Play Last — the owner removed it.
                 AlbumMenuAction(title: "Play Next",
-                                systemImage: "text.line.first.and.arrowtriangle.forward") {
+                                icon: "text.line.first.and.arrowtriangle.forward") {
                     player.playNext(SongVideoChoice.shared.queue(tracks).items)
                 },
                 AlbumMenuAction(title: "Add to Playlist…",
-                                systemImage: "text.badge.plus") {
+                                icon: "text.badge.plus") {
                     AddToPlaylist.present(tracks)
                 },
                 AlbumMenuAction(title: "Edit",
-                                systemImage: "pencil") {
+                                icon: "pencil") {
                     openEditPanel(currentAlbum)
                 },
                 AlbumMenuAction(title: "Share Album",
-                                systemImage: "square.and.arrow.up") {
+                                icon: "square.and.arrow.up") {
                     // No vendor link exists for a local album — share a text
                     // card: title/artist plus the FULL tracklist in the
                     // album's canonical play order (owner request).
@@ -347,7 +347,7 @@ struct LocalAlbumView: View {
             // albums get no entry.
             deleteAlbumAction: AlbumMenuAction(
                 title: "Delete from Library",
-                systemImage: "trash",
+                icon: "trash",
                 role: .destructive
             ) {
                 // Saved-from-search albums have no files to archive.
