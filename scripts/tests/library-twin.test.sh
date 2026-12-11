@@ -4,5 +4,5 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/library-twin-test
 edition=$tmpdir/album-edition-key.swift
 sed -n '/^enum AlbumEditionKey/,/^}/p' Backroom/Backend/Library/LibraryAlbumIndex.swift > "$edition"
-swiftc -o "$out" Backroom/Backend/Search/CatalogIdentity.swift Backroom/Core/Library/TagFold.swift "$edition" scripts/tests/library-twin/main.swift 2>&1 || exit 1
+swiftc -o "$out" Backroom/Core/Search/CatalogIdentity.swift Backroom/Core/Library/TagFold.swift "$edition" scripts/tests/library-twin/main.swift 2>&1 || exit 1
 "$out"

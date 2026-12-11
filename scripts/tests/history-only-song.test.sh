@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 app=Backroom
 fail=0
-twin=$(awk '/static func matches\(_ wanted: Song/ { inside = 1 } inside { print } inside && /^    }$/ { exit }' $app/Backend/Search/CatalogIdentity.swift)
+twin=$(awk '/static func matches\(_ wanted: Song/ { inside = 1 } inside { print } inside && /^    }$/ { exit }' $app/Core/Search/CatalogIdentity.swift)
 print -r -- "$twin" | grep -qF 'sameSong(wanted' || { print -r -- "FAIL a song whose file is gone is matched to something other than the same song"; fail=1 }
 print -r -- "$twin" | grep -qF 'name(songs[$0].album ?? "") == album' || { print -r -- "FAIL a song whose file is gone can play the same song from another release"; fail=1 }
 grep -qF 'Self.libraryTwin(for: track, in: LocalSearchIndex.shared.songs)' $app/Backend/Playback/PlaybackCoordinator.swift || { print -r -- "FAIL a missing file is no longer looked up through LibraryTwin.matches"; fail=1 }

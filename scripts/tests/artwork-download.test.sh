@@ -144,7 +144,7 @@ never "$(cat $motion)" 'maxLongEdge' "AnimatedArtworkService keeps its own varia
 loose=$(grep -nF 'relativeTo:' $motion | grep -vF 'ArtworkLimits.playlistAddress(')
 [[ -z $loose ]] || { print -r -- "FAIL AnimatedArtworkService resolves a playlist line outside ArtworkLimits.playlistAddress:"; print -r -- "$loose"; fail=1 }
 out=$tmpdir/artwork-download-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-download/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Artwork/ArtworkLimits.swift" scripts/tests/artwork-download/main.swift >$tmpdir/build.log 2>&1; then
   echo "FAIL the artwork download test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

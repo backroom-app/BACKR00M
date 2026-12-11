@@ -7,5 +7,5 @@ grep -q "uniqueKeysWithValues" $app/Backend/Albums/AlbumVersions.swift && { prin
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 dups=$tmpdir/version-duplicates.swift
 sed -n '/^enum VersionDuplicates/,/^}/p' $app/Backend/Albums/AlbumVersions.swift > "$dups"
-swiftc -o "$tmpdir/album-open-safety" $app/Views/Shared/PagerPages.swift "$dups" scripts/tests/album-open-safety/main.swift 2>&1 || exit 1
+swiftc -o "$tmpdir/album-open-safety" $app/Core/Shared/PagerPages.swift "$dups" scripts/tests/album-open-safety/main.swift 2>&1 || exit 1
 "$tmpdir/album-open-safety"

@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/library-pins-test
-swiftc -o "$out" Backroom/Backend/Library/LibraryPinList.swift scripts/tests/library-pins/main.swift 2>&1 || exit 1
+swiftc -o "$out" Backroom/Core/Library/LibraryPinList.swift scripts/tests/library-pins/main.swift 2>&1 || exit 1
 failed=0
 "$out" || failed=1
 header=$(awk '/^struct LibrarySectionHeader/ { on = 1 } on { print } on && /^}/ { exit }' Backroom/Views/Library/LibraryHome.swift)

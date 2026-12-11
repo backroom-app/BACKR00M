@@ -8,5 +8,5 @@ grep -q "TipParking.isParked(configuration.tip.id)" Backroom/Views/Onboarding/Ti
   || { print "a tip hidden because its target scrolled away counts as closed"; exit 1 }
 zsh scripts/tip-anchor-one-path.sh || exit 1
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/tip-rule" Backroom/Views/Onboarding/TipRule.swift scripts/tests/tip-rule/main.swift 2>&1 || exit 1
+swiftc -o "$tmpdir/tip-rule" Backroom/Core/Onboarding/TipRule.swift scripts/tests/tip-rule/main.swift 2>&1 || exit 1
 "$tmpdir/tip-rule" || exit 1

@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/artist-photo-sources-test
-swiftc -swift-version 6 -o "$out" Backroom/Backend/Search/ArtistPhotoRules.swift scripts/tests/artist-photo-sources/main.swift 2>&1 || exit 1
+swiftc -swift-version 6 -o "$out" Backroom/Core/Search/ArtistPhotoRules.swift scripts/tests/artist-photo-sources/main.swift 2>&1 || exit 1
 failed=0
 "$out" || failed=1
 need() { grep -q -- "$2" "$1" || { print -r -- "FAIL $3"; failed=1 } }

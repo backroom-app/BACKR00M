@@ -2,8 +2,8 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail=0
-if ! swiftc -swift-version 6 -o "$tmpdir/artist-release-list" Backroom/Backend/Search/CatalogIdentity.swift \
-     Backroom/Views/Artist/ArtistReleaseList.swift scripts/tests/artist-release-list/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$tmpdir/artist-release-list" Backroom/Core/Search/CatalogIdentity.swift \
+     Backroom/Core/Artist/ArtistReleaseList.swift scripts/tests/artist-release-list/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the artist release list test does not build:"; grep -m5 'error' $tmpdir/build.log; exit 1
 fi
 "$tmpdir/artist-release-list" || fail=1

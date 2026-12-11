@@ -4,9 +4,9 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 guard=scripts/sealed-store-not-in-documents.sh
 fail=0
 plant() {
-  mkdir -p $tmpdir/$1/Backend/Support $tmpdir/$1/Backend/Store
+  mkdir -p $tmpdir/$1/Backend/Support $tmpdir/$1/Backend/Store $tmpdir/$1/Core/Store
   print -r -- "$2" > $tmpdir/$1/Backend/Support/KeychainStore.swift
-  print -r -- "$3" > $tmpdir/$1/Backend/Store/SealedPlace.swift
+  print -r -- "$3" > $tmpdir/$1/Core/Store/SealedPlace.swift
 }
 good_keychain='enum KeychainStore {
     private static let file = sealedFile()

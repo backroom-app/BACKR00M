@@ -3,6 +3,7 @@ cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 h=$app/Backend/History
+c=$app/Core/History
 views=$app/Views/History
 radio=$app/Views/Stats/RadioView.swift
 fail=0
@@ -31,11 +32,11 @@ grep -qF 'Picker("Artist"' $filters && { print -r -- "FAIL All Artists is still 
 grep -qF 'spacing: Design.Stats.historyRowGap' $plays || { print -r -- "FAIL the gap under History's filter row is not Design.Stats.historyRowGap"; fail=1 }
 grep -qF 'spacing: Design.Stats.historyRowGap' $radio || { print -r -- "FAIL the gap above History's filter row is not Design.Stats.historyRowGap"; fail=1 }
 grep -qE 'static let historyRowGap: CGFloat = 11$' $app/Core/Shared/Design.swift || { print -r -- "FAIL the gap between History's rows is not half the page's 22-point gap"; fail=1 }
-[[ -f $h/PlaySessions.swift ]] || { print -r -- "FAIL there is no Foundation-only session rule at Backend/History/PlaySessions.swift"; exit 1 }
-grep -vE '^import Foundation$|^$' $h/PlaySessions.swift | grep -q '^import ' && { print -r -- "FAIL PlaySessions.swift imports more than Foundation"; fail=1 }
+[[ -f $c/PlaySessions.swift ]] || { print -r -- "FAIL there is no Foundation-only session rule at Core/History/PlaySessions.swift"; exit 1 }
+grep -vE '^import Foundation$|^$' $c/PlaySessions.swift | grep -q '^import ' && { print -r -- "FAIL PlaySessions.swift imports more than Foundation"; fail=1 }
 out=$tmpdir/history-sessions-test
-if ! swiftc -swift-version 6 -o "$out" $h/HistoryModels.swift $h/ListeningSession.swift $h/OperationText.swift $h/HistoryText.swift \
-  $h/SessionArtists.swift $h/PlaySessions.swift scripts/tests/history-sessions/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" $c/HistoryModels.swift $c/ListeningSession.swift $c/OperationText.swift $c/HistoryText.swift \
+  $c/SessionArtists.swift $c/PlaySessions.swift scripts/tests/history-sessions/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the history sessions test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

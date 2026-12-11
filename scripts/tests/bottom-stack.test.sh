@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/bottom-stack-test" Backroom/Views/Shared/BottomStack.swift Backroom/Core/Shared/Design.swift Backroom/Views/Library/PageDotsPlacement.swift scripts/tests/bottom-stack/main.swift 2>&1 || exit 1
+swiftc -o "$tmpdir/bottom-stack-test" Backroom/Core/Shared/BottomStack.swift Backroom/Core/Shared/Design.swift Backroom/Core/Library/PageDotsPlacement.swift scripts/tests/bottom-stack/main.swift 2>&1 || exit 1
 failed=0
 "$tmpdir/bottom-stack-test" || failed=1
 if grep -A2 -E 'NowPlayingHost\.current == \.lnPopup' Backroom/App/ContentView.swift | grep -qE 'MiniBarFrame\.shared\.bar = bar'; then

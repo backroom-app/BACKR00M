@@ -3,7 +3,7 @@ cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 graph=$app/Views/Stats/StatsGraph.swift
-rule=$app/Views/Stats/StatsGraphHold.swift
+rule=$app/Core/Stats/StatsGraphHold.swift
 fail=0
 grep -qE 'LongPressGesture\(|DragGesture\(' $graph && { print -r -- "FAIL the graph hold is a SwiftUI gesture inside the page's scroll view, which loses the finger as soon as it slides"; fail=1 }
 grep -qF 'UILongPressGestureRecognizer()' $graph || { print -r -- "FAIL the graph hold is not one UIKit long press (it keeps the finger once it begins, so the scroll view and the page swipe stay out)"; fail=1 }

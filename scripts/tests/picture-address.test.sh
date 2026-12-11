@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail=0
-swiftc -o "$tmpdir/picture-address-test" Backroom/Backend/Artwork/PictureAddress.swift scripts/tests/picture-address/main.swift 2>&1 || exit 1
+swiftc -o "$tmpdir/picture-address-test" Backroom/Core/Artwork/PictureAddress.swift scripts/tests/picture-address/main.swift 2>&1 || exit 1
 "$tmpdir/picture-address-test" || fail=1
 direct=$(grep -nE '\.remote\((url|remote)\)' Backroom/Backend/Artwork/ArtworkCache.swift Backroom/Views/Shared/ArtworkView.swift)
 if [[ -n "$direct" ]]; then

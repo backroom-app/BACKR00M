@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-files=(Backroom/Views/Album/*.swift Backroom/Views/Artist/*.swift Backroom/Views/Library/LocalArtistCatalogView.swift)
+files=(Backroom/Views/Album/*.swift Backroom/Views/Artist/*.swift Backroom/Core/Album/*.swift Backroom/Core/Artist/*.swift Backroom/Views/Library/LocalArtistCatalogView.swift)
 hits=$(grep -n 'ArtistPagePlaceholders\|ArtistPage\.placeholder\|case placeholder(Int)\|Placeholder Album\|Placeholder Song' $files)
 [[ -n $hits ]] && { print -r -- "Debug placeholder artist pages are back (owner, Dec 11: they go):"; print -r -- "$hits"; fail=1 }
 shells=$(awk 'FNR == 1 { left = 0 }

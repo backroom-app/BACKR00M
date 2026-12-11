@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/page-dots-test
-swiftc -D DEBUG -o "$out" Backroom/Views/Shared/BottomStack.swift Backroom/Core/Shared/Design.swift Backroom/Views/Library/PageDotsPlacement.swift scripts/tests/page-dots/main.swift 2>&1 || exit 1
+swiftc -D DEBUG -o "$out" Backroom/Core/Shared/BottomStack.swift Backroom/Core/Shared/Design.swift Backroom/Core/Library/PageDotsPlacement.swift scripts/tests/page-dots/main.swift 2>&1 || exit 1
 "$out" || exit 1
 toolbar=$(awk '/struct LibraryTrailingToolbar/ { inside = 1 } inside && /^}/ { inside = 0 } inside' Backroom/Views/Library/LibraryView.swift)
 if print -r -- "$toolbar" | grep -qE 'ToolbarItemGroup|ToolbarSpacer'; then
@@ -31,7 +31,7 @@ if ! grep -q 'PageDotsPlacement.activeDot' Backroom/Views/Stats/StatsPageDots.sw
 fi
 print "ok   the bright page dot slides with the swipe"
 dots=$(cat Backroom/Views/Stats/StatsPageDots.swift)
-if [[ $dots != *'.mask {'* || $dots != *'dotRow('* ]] || grep -q 'dotShade' Backroom/Views/Stats/StatsPageDots.swift Backroom/Views/Library/PageDotsPlacement.swift; then
+if [[ $dots != *'.mask {'* || $dots != *'dotRow('* ]] || grep -q 'dotShade' Backroom/Views/Stats/StatsPageDots.swift Backroom/Core/Library/PageDotsPlacement.swift; then
   print "FAIL the bright page dot shows between the dots while it slides: crop it to the dot circles (.mask { dotRow(...) }) and keep the dim dots whole"
   exit 1
 fi

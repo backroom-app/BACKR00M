@@ -24,5 +24,5 @@ sed -n '/private var dockedWheelItems/,/^    }/p' $detail | grep -q "dockOnEditS
 sed -n '/private func editSide/,/^    }/p' $detail | grep -q "hidesCenter: dockingEditSide" || { print "the white Edit pill stays in the wheel instead of flying to the top bar"; exit 1 }
 print -r -- "$flyer" | grep -q "Color.white.opacity(" || { print "the flying Edit pill doesn't fade its white out as it shrinks"; exit 1 }
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/album-dock-morph" $app/Views/Album/AlbumDockPath.swift scripts/tests/album-dock-morph/main.swift 2>&1 || exit 1
+swiftc -o "$tmpdir/album-dock-morph" $app/Core/Album/AlbumDockPath.swift scripts/tests/album-dock-morph/main.swift 2>&1 || exit 1
 "$tmpdir/album-dock-morph"

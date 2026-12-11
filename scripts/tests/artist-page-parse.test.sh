@@ -19,7 +19,7 @@ rules=$tmpdir/artist-page-rules.swift
 } > $rules
 out=$tmpdir/artist-page-parse-test
 if ! swiftc -swift-version 6 -O -o "$out" $app/Backend/Search/HTMLText.swift $app/Core/Search/ArtistPage.swift \
-     $app/Backend/Support/AddressCheck.swift $rules scripts/tests/artist-page-parse/main.swift >$tmpdir/build.log 2>&1; then
+     $app/Core/Support/AddressCheck.swift $rules scripts/tests/artist-page-parse/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the artist page parse test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi
 "$out" BackroomTests/Fixtures/apple-artist-page.html
