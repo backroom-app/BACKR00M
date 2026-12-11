@@ -139,7 +139,7 @@ struct BackroomContextMenuButton: View {
                 if let track { AddToPlaylist.present([track]) }
             },
             onTrackInfo: {
-                if let track { BackroomPresenter.trackInfo(track, from: anchor.view) }
+                if let track { TrackInfoPresenter.trackInfo(track, from: anchor.view) }
             },
             plain: true,
             track: track,
@@ -166,53 +166,6 @@ struct BackroomAnchorView: UIViewRepresentable {
 
     func updateUIView(_ view: UIView, context: Context) {
         anchor.view = view
-    }
-}
-
-@MainActor enum BackroomPresenter {
-    @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
-        func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
-    }
-    private static let keepPopover = KeepPopover()
-
-    static func trackInfo(_ track: MediaItem, from view: UIView?) {
-        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs))
-        info.sizingOptions = .preferredContentSize
-        info.modalPresentationStyle = .popover
-        info.popoverPresentationController?.sourceView = view
-        info.popoverPresentationController?.delegate = keepPopover
-        present(info, from: view)
-    }
-
-    static func present(_ controller: UIViewController, from view: UIView?) {
-        guard var top = view?.window?.rootViewController else { return }
-        while let presented = top.presentedViewController { top = presented }
-        top.present(controller, animated: true)
-    }
-}
-
-@MainActor final class BackroomMiniPlayerMenu: NSObject, UIContextMenuInteractionDelegate {
-    private let player: PlaybackCoordinator
-
-    init(player: PlaybackCoordinator) {
-        self.player = player
-    }
-
-    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
-        guard let track = player.currentTrack else { return nil }
-        let anchor = interaction.view
-        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let favorites = FavoritesStore.shared
-            let menu = DotMenuButton.Coordinator(
-                favorited: favorites.isFavorite(songID: track.id),
-                onToggleFavorite: { favorites.toggle(track) },
-                onAddToPlaylist: { AddToPlaylist.present([track]) },
-                onTrackInfo: { BackroomPresenter.trackInfo(track, from: anchor) }
-            )
-            menu.track = track
-            menu.navRows = { TrackNavMenuRows.rows(for: track, albumSymbol: "music.note.square") }
-            return UIMenu(children: menu.children())
-        }
     }
 }
 

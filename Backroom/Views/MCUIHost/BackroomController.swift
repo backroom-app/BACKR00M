@@ -8,12 +8,12 @@ import UIKit
 
     let player: PlaybackCoordinator
     private let feed: MCUIFeed
-    private let miniPlayerMenu: BackroomMiniPlayerMenu
+    private let miniPlayerMenu: MiniBarMenu
 
     init(player: PlaybackCoordinator, feed: MCUIFeed) {
         self.player = player
         self.feed = feed
-        self.miniPlayerMenu = BackroomMiniPlayerMenu(player: player)
+        self.miniPlayerMenu = MiniBarMenu(player: player)
         feed.viewModel.primaryMetadata.showsAccessories = true
         feed.viewModel.contextMenu.isVisible = true
     }

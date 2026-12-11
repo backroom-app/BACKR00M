@@ -253,6 +253,60 @@ struct PlayerDotMenuButton: View {
     }
 }
 
+@MainActor enum TrackInfoPresenter {
+    @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
+        func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
+    }
+    private static let keepPopover = KeepPopover()
+
+    static func trackInfo(_ track: MediaItem, from view: UIView?) {
+        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs))
+        info.sizingOptions = .preferredContentSize
+        info.modalPresentationStyle = .popover
+        info.popoverPresentationController?.sourceView = view
+        info.popoverPresentationController?.delegate = keepPopover
+        present(info, from: view)
+    }
+
+    static func present(_ controller: UIViewController, from view: UIView?) {
+        guard var top = view?.window?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        top.present(controller, animated: true)
+    }
+}
+
+@MainActor final class MiniBarMenu: NSObject, UIContextMenuInteractionDelegate {
+    static let shared = MiniBarMenu(player: MusicBackend.shared.player)
+
+    private let player: PlaybackCoordinator
+
+    init(player: PlaybackCoordinator) {
+        self.player = player
+    }
+
+    static func install(on bar: UIView) {
+        guard !bar.interactions.contains(where: { ($0 as? UIContextMenuInteraction)?.delegate === shared }) else { return }
+        bar.addInteraction(UIContextMenuInteraction(delegate: shared))
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        guard let track = player.currentTrack else { return nil }
+        let anchor = interaction.view
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
+            let favorites = FavoritesStore.shared
+            let menu = DotMenuButton.Coordinator(
+                favorited: favorites.isFavorite(songID: track.id),
+                onToggleFavorite: { favorites.toggle(track) },
+                onAddToPlaylist: { AddToPlaylist.present([track]) },
+                onTrackInfo: { TrackInfoPresenter.trackInfo(track, from: anchor) }
+            )
+            menu.track = track
+            menu.navRows = { TrackNavMenuRows.rows(for: track, albumSymbol: "music.note.square") }
+            return UIMenu(children: menu.children())
+        }
+    }
+}
+
 enum SliderMenuBuilder {
     /// Fresh children for every presentation (called by the deferred
     /// element when the menu opens — never during a drag).
