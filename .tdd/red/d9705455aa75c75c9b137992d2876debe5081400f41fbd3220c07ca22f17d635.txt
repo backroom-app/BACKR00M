@@ -1,0 +1,6 @@
+test: scripts/tests/hand-icons-one-path.test.sh
+time: 2026-12-11T04:38:34Z
+head: fa604af19d795a2fcf3f4a7b9429bff52f8c5021
+exit: 1
+failure:
+the guard lets Lookup.swift draw a system symbol or its own hand-drawn picture
