@@ -179,7 +179,7 @@ struct BackroomApp: App {
             app.modifier(TestRunScreen())
                 .background(LastTouch.Probe())
                 #if DEBUG
-                .modifier(SocialLinkSheet())
+                .modifier(SocialLinkAlert())
                 #endif
                 .onOpenURL { url in
                     #if DEBUG
