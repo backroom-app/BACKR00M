@@ -434,8 +434,9 @@ struct OnlineArtistView: View {
                 sectionHeader("Essential Albums")
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
+                        let shelf = shelfItems(essentialCards)
                         ForEach(essentialCards, id: \.self) { card in
-                            pageAlbumCell(card, art: 322, titleSize: 15)
+                            pageAlbumCell(card, shelf: shelf, art: 322, titleSize: 15)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
@@ -457,8 +458,9 @@ struct OnlineArtistView: View {
                 shelfTitle("Albums", seeAll: seeAllPage(.albums))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
+                        let shelf = shelfItems(albumCards)
                         ForEach(albumCards, id: \.self) { card in
-                            pageAlbumCell(card, art: 155, titleSize: 12)
+                            pageAlbumCell(card, shelf: shelf, art: 155, titleSize: 12)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
@@ -482,8 +484,9 @@ struct OnlineArtistView: View {
                 shelfTitle(title, seeAll: seeAll)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
+                        let shelf = albums.map(ShelfItem.album)
                         ForEach(albums) { album in
-                            NavigationLink { OnlineAlbumVersionsPage(album: album) } label: {
+                            NavigationLink { ShelfPager.opening(.album(album), in: shelf) } label: {
                                 railCard(album)
                             }
                             .buttonStyle(.plain)
@@ -577,8 +580,9 @@ struct OnlineArtistView: View {
                 shelfTitle(title, seeAll: seeAll)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
+                        let shelf = sections.compactMap { section in section.albumID.flatMap { state.album($0) } }.map(ShelfItem.library)
                         ForEach(sections) { section in
-                            libraryCard(section)
+                            libraryCard(section, shelf: shelf)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
@@ -591,7 +595,7 @@ struct OnlineArtistView: View {
     }
 
     @ViewBuilder
-    private func libraryCard(_ section: LocalArtistSection) -> some View {
+    private func libraryCard(_ section: LocalArtistSection, shelf: [ShelfItem]) -> some View {
         let card = VStack(alignment: .leading, spacing: Design.Space.xs) {
             ArtworkView(url: section.coverURL, size: Design.Artist.cardWidth)
             Text(section.name)
@@ -607,7 +611,7 @@ struct OnlineArtistView: View {
         }
         .contentShape(Rectangle())
         if let id = section.albumID, let album = state.album(id) {
-            NavigationLink { AlbumVersionsPage(album: album) } label: { card }
+            NavigationLink { ShelfPager.opening(.library(album), in: shelf) } label: { card }
                 .buttonStyle(.plain)
         } else {
             card
@@ -622,8 +626,9 @@ struct OnlineArtistView: View {
                 shelfTitle(title, seeAll: seeAll)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
+                        let shelf = shelfItems(cards)
                         ForEach(cards, id: \.self) { card in
-                            pageAlbumCell(card, art: 155, titleSize: 12)
+                            pageAlbumCell(card, shelf: shelf, art: 155, titleSize: 12)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
@@ -638,7 +643,7 @@ struct OnlineArtistView: View {
     /// One album/playlist/appears card: in-app album when the URL carries an
     /// album store ID, plain store-page link otherwise.
     @ViewBuilder
-    private func pageAlbumCell(_ card: ApplePageCard, art: CGFloat, titleSize: CGFloat) -> some View {
+    private func pageAlbumCell(_ card: ApplePageCard, shelf: [ShelfItem], art: CGFloat, titleSize: CGFloat) -> some View {
         let artView = VStack(alignment: .leading, spacing: titleSize > 13 ? 6 : 4) {
             ArtworkView(url: card.artworkURL, size: art)
             HStack(spacing: Design.Space.s) {
@@ -658,30 +663,25 @@ struct OnlineArtistView: View {
             }
         }
         .contentShape(Rectangle())
-        if card.url?.absoluteString.contains("/playlist/") == true,
-           let url = card.url, let id = card.storeID {
-            // Playlists open in-app now: the id in the card's own URL is the
-            // same `pl.…` the playlist page and its track list key on, so the
-            // rail's cards land on the real playlist instead of kicking the
-            // user out to Safari.
-            NavigationLink {
-                OnlinePlaylistView(playlist: OnlinePlaylist(id: id,
-                                                            title: card.title,
-                                                            curator: card.subtitle,
-                                                            subtitle: card.subtitle,
-                                                            artworkURL: card.artworkURL,
-                                                            url: url))
-            } label: {
-                artView
-            }
-            .buttonStyle(.plain)
-        } else if let a = album(for: card) {
-            NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { artView }.buttonStyle(.plain)
+        if let item = shelfItem(card) {
+            NavigationLink { ShelfPager.opening(item, in: shelf) } label: { artView }.buttonStyle(.plain)
         } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { artView }.buttonStyle(.plain)
         } else {
             artView
         }
+    }
+
+    private func shelfItem(_ card: ApplePageCard) -> ShelfItem? {
+        if card.url?.absoluteString.contains("/playlist/") == true, let url = card.url, let id = card.storeID {
+            return .playlist(OnlinePlaylist(id: id, title: card.title, curator: card.subtitle,
+                                            subtitle: card.subtitle, artworkURL: card.artworkURL, url: url))
+        }
+        return album(for: card).map(ShelfItem.album)
+    }
+
+    private func shelfItems(_ cards: [ApplePageCard]) -> [ShelfItem] {
+        cards.compactMap(shelfItem)
     }
 
     private func railCard(_ album: OnlineAlbum) -> some View {
