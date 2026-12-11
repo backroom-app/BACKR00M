@@ -3,9 +3,15 @@ root=${AMR_TDD_ROOT:-${0:A:h}/..}
 cd $root || exit 1
 head=$(git rev-parse HEAD 2>/dev/null) || exit 0
 mkdir -p .tdd
-marker=$(cat .tdd/checked 2>/dev/null)
-if [[ -z $marker ]] || ! git merge-base --is-ancestor $marker $head 2>/dev/null; then
-  print -r -- $head > .tdd/checked; exit 0
+lists=(${=AMR_GATE_LISTS:?run through gate.sh, which names the step lists for this machine})
+if [[ -n $AMR_TDD_SINCE ]]; then
+  marker=$AMR_TDD_SINCE
+  git merge-base --is-ancestor $marker $head 2>/dev/null || marker=$(git rev-parse $head^)
+else
+  marker=$(cat .tdd/checked 2>/dev/null)
+  if [[ -z $marker ]] || ! git merge-base --is-ancestor $marker $head 2>/dev/null; then
+    print -r -- $head > .tdd/checked; exit 0
+  fi
 fi
 fail=0
 typeset -A seen
@@ -29,6 +35,7 @@ for c in $(git rev-list --reverse --no-merges $marker..$head); do
 done
 for p in ${(k)seen}; do
   [[ -f $p ]] || continue
+  awk -v p=$p '$NF == p { found = 1 } END { exit !found }' $lists 2>/dev/null || continue
   out=$(zsh $p 2>&1) && continue
   print -r -- "tdd: $p fails at HEAD:"; print -r -- "$out" | tail -10
   fail=1
