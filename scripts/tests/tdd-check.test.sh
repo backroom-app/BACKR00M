@@ -3,7 +3,9 @@ here=${0:A:h}/..
 t=$(mktemp -d); trap 'rm -rf $t' EXIT
 fail=0
 g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1 }
-check() { AMR_TDD_ROOT=$t zsh $here/tdd-check.sh 2>&1 }
+lists=scripts/gate/portable.txt
+since=
+check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_SINCE=$since zsh $here/tdd-check.sh 2>&1 }
 red() { AMR_TDD_ROOT=$t zsh $here/tdd-red.sh "$1" 2>&1 }
 expect() {
   local want=$1 name=$2 code=$3 out=$4 must=$5
@@ -14,7 +16,8 @@ expect() {
   fi
 }
 newtest() {
-  mkdir -p $t/scripts/tests $t/src
+  mkdir -p $t/scripts/tests $t/scripts/gate $t/src
+  print -r -- "scripts/tests/$1.test.sh" >> $t/scripts/gate/${3:-portable}.txt
   print -r -- "#!/bin/zsh
 grep -q $2 \${0:A:h}/../../src/code.txt || { echo 'code.txt lacks $2'; exit 1 }" > $t/scripts/tests/$1.test.sh
   chmod +x $t/scripts/tests/$1.test.sh
@@ -63,6 +66,29 @@ newtest d fixed-d
 out=$(red scripts/tests/d.test.sh); expect pass "red record for d" $? "$out"
 g add -A && g commit -qm "d proved red but never fixed"
 out=$(check); expect fail "proved test still failing at HEAD" $? "$out" "scripts/tests/d.test.sh"
+
+g reset -q --hard HEAD~1
+newtest e fixed-e mac
+out=$(red scripts/tests/e.test.sh); expect pass "red record for e" $? "$out"
+g add -A && g commit -qm "e proved red, in the Mac list only"
+lists="scripts/gate/portable.txt scripts/gate/mac.txt"
+out=$(check); expect fail "a Mac-list test still failing is caught where the Mac list runs" $? "$out" "scripts/tests/e.test.sh"
+lists=scripts/gate/portable.txt
+out=$(check); expect pass "a Mac-list test is not run where only the portable list runs" $? "$out"
+
+g reset -q --hard HEAD~1
+base=$(git -C $t rev-parse HEAD)
+newtest f fixed-f
+print fixed-a fixed-b fixed-f > $t/src/code.txt
+g add -A && g commit -qm "f without proof"
+rm -f $t/.tdd/checked
+out=$(check); expect pass "a clone with no marker only records where it starts" $? "$out"
+rm -f $t/.tdd/checked
+since=$base
+out=$(check); expect fail "CI checks the pushed commits with no marker" $? "$out" "scripts/tests/f.test.sh"
+since=0000000000000000000000000000000000000000
+out=$(check); expect fail "a new branch's push checks its newest commit" $? "$out" "scripts/tests/f.test.sh"
+since=
 
 [[ $fail -eq 0 ]] && echo "tdd-check: ok"
 exit $fail
