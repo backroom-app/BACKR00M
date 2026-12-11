@@ -110,3 +110,13 @@ enum PlaybackRules {
         list.count > 1 && list.contains { $0.id == id }
     }
 }
+
+struct LoadingSong: Equatable, Sendable {
+    let id: String?
+    let key: String
+
+    func shows(rowID: String?, rowKey: String?) -> Bool {
+        if let rowID { return rowID == id }
+        return rowKey == key
+    }
+}
