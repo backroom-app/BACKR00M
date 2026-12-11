@@ -21,7 +21,7 @@ enum Picture {
         case .cell:
             return 0
         case .person:
-            return side * Design.Shared.personCornerShare
+            return side * Design.Shared.pictureCornerCap
         }
     }
 
