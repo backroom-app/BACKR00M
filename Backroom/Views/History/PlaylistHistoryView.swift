@@ -137,7 +137,7 @@ struct PlaylistHistoryView: View {
 
 struct VersionRow: View {
     static let side: CGFloat = 44
-    static let inset: CGFloat = 8
+    static let inset: CGFloat = Design.List.rowInset
     static let insets = EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: 16)
     let icon: String
     let title: String
