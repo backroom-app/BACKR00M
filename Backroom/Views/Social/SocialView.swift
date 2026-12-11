@@ -30,7 +30,10 @@ struct SocialView: View {
     @ObservedObject private var inbox = SocialInboxState.shared
 
     var body: some View {
-        SwipePager(count: 2, page: shownPage, axis: .vertical) { index in
+        SwipePager(count: 2, page: shownPage, axis: .vertical, onProgress: { progress in
+            PageTitleSwipe.library.crossfade(to: progress.neighbor.map { $0 == 0 ? "Inbox" : HomePage.social.title },
+                                             progress.fraction)
+        }) { index in
             if index == 0 {
                 SocialInbox()
             } else {
