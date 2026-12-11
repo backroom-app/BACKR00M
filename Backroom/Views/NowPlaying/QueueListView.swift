@@ -102,25 +102,14 @@ struct QueueHeaderOverlay: View {
                 Color.clear.frame(width: Design.NowPlaying.queueHeaderArt, height: Design.NowPlaying.queueHeaderArt)
 
                 VStack(alignment: .leading, spacing: Design.NowPlaying.queueHeaderTextGap) {
-                    Text(song.title)
-                        .font(.system(size: Design.TextSize.body, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Text(artists)
-                        .font(.system(size: Design.TextSize.subheadline))
-                        .foregroundStyle(.white.opacity(0.65))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                    TileLabel(text: song.title, font: .body.weight(.semibold), color: .white)
+                    TileLabel(text: artists, font: .subheadline, color: .white.opacity(0.65))
                 }
-                // FIX(queue-cutoff): bound the text column so long titles
-                // truncate with … instead of overflowing into the circles
-                // and getting clipped mid-letter by the header .clipped().
+                .dynamicTypeSize(...DynamicTypeSize.large)
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 // text left edge aligns with the loop pill's left edge (116.67):
                 // pills row spans 32..358, shuffle pill ends 103.67, +13 gap
                 .padding(.leading, Design.NowPlaying.queueHeaderTextLead) // art right edge 104 -> text 116.67
-                .offset(y: 3.33)
 
                 Spacer(minLength: 0)
 
