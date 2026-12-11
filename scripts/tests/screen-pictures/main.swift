@@ -52,6 +52,17 @@ check(booking.book(isOn: true), "the next turn can take a picture again")
 var off = ScreenPictureBook.Booking()
 check(!off.book(isOn: false) && off.book(isOn: true), "with Keep Screen Pictures off nothing is booked")
 
+let gray = [UInt8](repeating: 200, count: 96 * 208)
+func changing(_ pixels: Int) -> [UInt8] {
+    var copy = gray
+    for spot in 0..<pixels { copy[spot * 97] = 0 }
+    return copy
+}
+check(ScreenPictureBook.looksSame(gray, changing(12)), "a blinking cursor alone is not a new picture")
+check(!ScreenPictureBook.looksSame(gray, changing(200)), "a changed row of the screen is a new picture")
+check(!ScreenPictureBook.looksSame([], []), "the first picture is never skipped")
+check(!ScreenPictureBook.looksSame(gray, Array(gray.dropLast(96))), "a copy of another size is a new picture")
+
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent("screen-pictures-\(UUID().uuidString)", isDirectory: true)
 check(ScreenPictureBook.count(in: folder) == 0, "a folder that was never made holds no pictures")
 let jpeg = Data([0xFF, 0xD8, 0xFF, 0xD9])

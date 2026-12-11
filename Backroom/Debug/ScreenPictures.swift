@@ -58,7 +58,7 @@ enum ScreenPictures {
 
     nonisolated private static func saveIfChanged(_ image: UIImage, facts: ScreenFacts, touch: CGPoint?, at date: Date) {
         let small = smallCopy(of: image)
-        guard !ScreenPictureBook.same(lastSmall, small) else { return }
+        guard !ScreenPictureBook.looksSame(lastSmall, small) else { return }
         lastSmall = small
         guard let jpeg = image.jpegData(compressionQuality: quality) else { return }
         ScreenPictureBook.record(jpeg: jpeg, in: folder, at: date, facts: facts, touch: touch)
