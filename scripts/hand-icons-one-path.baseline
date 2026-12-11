@@ -1,1 +1,1 @@
-Backroom/Views/Shared/ToolbarChrome.swift	} else if let color, let symbol = UIImage(systemName: name, withConfiguration: config) {
+Backroom/Views/MCUI/MCUIArtwork.swift	(HandIcons.asset(name).map { Image($0) } ?? Image(_internalSystemName: name))
