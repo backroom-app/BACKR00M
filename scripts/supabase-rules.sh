@@ -5,10 +5,10 @@ bin=
 for d in "$(pg_config --bindir 2>/dev/null)" /usr/lib/postgresql/*/bin /opt/homebrew/opt/postgresql@*/bin /usr/local/opt/postgresql@*/bin /opt/homebrew/bin /usr/local/bin /Applications/Postgres.app/Contents/Versions/latest/bin; do
   [ -n "$d" ] && [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ] && [ -x "$d/psql" ] && { bin=$d; break; }
 done
-[ -n "$bin" ] || { echo "supabase rules: skipped, no local Postgres (initdb, pg_ctl, psql) found"; exit 0; }
+[ -n "$bin" ] || { scripts/skip-step.sh "supabase rules: skipped, no local Postgres (initdb, pg_ctl, psql) found"; exit; }
 as=
 if [ "$(id -u)" = 0 ]; then
-  id postgres >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1 || { echo "supabase rules: skipped, running as root with no postgres user"; exit 0; }
+  id postgres >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1 || { scripts/skip-step.sh "supabase rules: skipped, running as root with no postgres user"; exit; }
   as="runuser -u postgres --"
 fi
 tmpdir=$(mktemp -d) || exit 1
