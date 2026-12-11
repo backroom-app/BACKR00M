@@ -5,7 +5,7 @@ fail=0
 g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1 }
 lists=scripts/gate/portable.txt
 since=
-check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_SINCE=$since zsh $here/tdd-check.sh 2>&1 }
+check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_SINCE=$since AMR_TDD_BRANCH=${AMR_TDD_BRANCH:-} zsh $here/tdd-check.sh 2>&1 }
 red() { AMR_TDD_ROOT=$t zsh $here/tdd-red.sh "$1" 2>&1 }
 expect() {
   local want=$1 name=$2 code=$3 out=$4 must=$5
@@ -86,10 +86,28 @@ out=$(check); expect pass "a clone with no marker only records where it starts" 
 rm -f $t/.tdd/checked
 since=$base
 out=$(check); expect fail "CI checks the pushed commits with no marker" $? "$out" "scripts/tests/f.test.sh"
+print later > $t/src/later.txt
+g add -A && g commit -qm "later change on top of f"
 since=0000000000000000000000000000000000000000
-out=$(check); expect fail "a new branch's push checks its newest commit" $? "$out" "scripts/tests/f.test.sh"
+out=$(check); expect fail "a new branch's first push checks every commit, not only its newest" $? "$out" "scripts/tests/f.test.sh"
+g update-ref refs/remotes/origin/elsewhere HEAD~1
+g update-ref refs/remotes/origin/mine HEAD
+since=1111111111111111111111111111111111111111
+out=$(AMR_TDD_BRANCH=mine check); expect pass "commits another remote branch already has are not checked again" $? "$out"
+g update-ref -d refs/remotes/origin/elsewhere
+out=$(AMR_TDD_BRANCH=mine check); expect fail "a push whose base is unknown checks every commit no other branch has" $? "$out" "scripts/tests/f.test.sh"
+g update-ref -d refs/remotes/origin/mine
 since=
 
+g reset -q --hard $base
+print -r -- '#!/bin/zsh
+grep -q fixed-g ${0:A:h}/../../src/code.txt' > $t/scripts/tests/g.test.sh
+out=$(red scripts/tests/g.test.sh); expect pass "red record for g" $? "$out"
+print -r -- fixed-a fixed-b fixed-g > $t/src/code.txt
+g add -A && g commit -qm "g fixed but its test is in no list"
+since=$base
+out=$(check); expect fail "a test in no step list never runs" $? "$out" "in no gate step list"
+since=
 g reset -q --hard $base
 if command -v swift >/dev/null 2>&1; then
   print -r -- '// swift-tools-version: 6.2
