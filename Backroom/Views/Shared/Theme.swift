@@ -23,7 +23,6 @@ enum Palette {
     // actual rendered pixel.
     static let separator = Color(hex: 0x2A2A2B)
     static let albumArtworkMultiplier = Color(hex: 0x616161)
-    static let artShade = Color.black.opacity(0.45)
     static let commentBubble = Color(hex: 0x3A3A3C)
     static let commentMine = Color(hex: 0x5E5CE6)
     static let commentAvatars: [Color] = [

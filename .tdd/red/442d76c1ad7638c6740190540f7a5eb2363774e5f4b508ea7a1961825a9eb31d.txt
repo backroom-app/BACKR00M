@@ -1,0 +1,8 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-11T14:13:34Z
+head: 3ea13361b7030923742c8b79f0864112eb0727be
+exit: 1
+failure:
+FAIL a picture in the app is round or shaped by hand:
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Views/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+Backroom/Views/Shared/ArtworkView.swift	glass warps picture	PictureEdge's glass covers the whole picture and bends it: keep the glass to the rim (.mask { PictureRim(...) })
