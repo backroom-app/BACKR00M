@@ -24,6 +24,7 @@ struct OnlineArtistView: View {
     @State private var bannerURL: URL?
     @State private var page: AppleArtistPage?
     @State private var showFullBio = false
+    @State private var similarExpanded = false
     @State private var isLoading = true
     @State private var failure: String?
     @State private var openAlbum: OnlineAlbum?
@@ -311,18 +312,32 @@ struct OnlineArtistView: View {
         NavigationLink {
             destination()
         } label: {
-            HStack(spacing: Design.Space.m) {
-                Text(text)
-                    .font(.system(size: Design.TextSize.title2, weight: .bold))
-                    .foregroundStyle(.white)
-                Image(icon: "chevron.right")
-                    .font(.system(size: Design.Artist.seeAllChevronSize, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
+            sectionHeaderLabel(text, turned: false)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Design.Page.side)
         .padding(.top, Design.Page.sectionTop)
+    }
+
+    private func sectionHeaderButton(_ text: String, turned: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            sectionHeaderLabel(text, turned: turned)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Page.sectionTop)
+    }
+
+    private func sectionHeaderLabel(_ text: String, turned: Bool) -> some View {
+        HStack(spacing: Design.Space.m) {
+            Text(text)
+                .font(.system(size: Design.TextSize.title2, weight: .bold))
+                .foregroundStyle(.white)
+            Image(icon: "chevron.right")
+                .font(.system(size: Design.Artist.seeAllChevronSize, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .rotationEffect(.degrees(turned ? 90 : 0))
+        }
     }
 
     // MARK: Latest Release
@@ -715,9 +730,7 @@ struct OnlineArtistView: View {
             if !pageCards("Music Videos").isEmpty {
                 sectionHeaderLink("Music Videos") {
                     AppleCardsSeeAllView(title: "Music Videos",
-                                         artistName: artist.name,
-                                         cards: pageCards("Music Videos"),
-                                         style: .video)
+                                         cards: pageCards("Music Videos"))
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
@@ -733,15 +746,13 @@ struct OnlineArtistView: View {
             } else if !videos.isEmpty {
                 sectionHeaderLink("Music Videos") {
                     AppleCardsSeeAllView(title: "Music Videos",
-                                         artistName: artist.name,
                                          cards: videos.map {
                                              ApplePageCard(title: $0.title,
                                                            subtitle: $0.year.map(String.init),
                                                            artworkURL: $0.artworkURL,
                                                            url: $0.url,
                                                            storeID: $0.videoID)
-                                         },
-                                         style: .video)
+                                         })
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
@@ -819,52 +830,62 @@ struct OnlineArtistView: View {
 
     private var similarCards: [ApplePageCard] { pageCards("Similar Artists") }
 
-    /// Circle-artist rail from the page's Similar Artists shelf. Taps push a
-    /// fresh artist screen through the same view — no dead ends. Lives
-    /// inside the footer after the fact rows, per the trace.
     private var similarSection: some View {
         Group {
             if !similarCards.isEmpty {
-                sectionHeaderLink("Similar Artists") {
-                    AppleCardsSeeAllView(title: "Similar Artists",
-                                         artistName: artist.name,
-                                         cards: similarCards,
-                                         style: .circle)
+                sectionHeaderButton("Similar Artists", turned: similarExpanded) {
+                    withAnimation(.snappy) { similarExpanded.toggle() }
                 }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: Design.Space.l) {
+                if similarExpanded {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Design.Space.l, alignment: .top),
+                                             count: 3),
+                              alignment: .leading, spacing: Design.Space.xxl) {
                         ForEach(similarCards, id: \.self) { card in
-                            NavigationLink {
-                                if let id = card.storeID {
-                                    OnlineArtistView(artist: OnlineArtist(
-                                        provider: .itunes,
-                                        artistID: id,
-                                        name: card.title,
-                                        artworkURL: card.artworkURL,
-                                        subtitle: "Artist"))
-                                }
-                            } label: {
-                                VStack(alignment: .center, spacing: Design.Space.m) {
-                                    ArtistPhotoView(name: card.title, size: 99, known: card.artworkURL)
-                                    Text(card.title)
-                                        .font(.system(size: Design.TextSize.subheadline))
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                        .frame(width: Design.Artist.circleCardWidth)
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(card.storeID == nil)
+                            similarCell(card)
                         }
                     }
                     .padding(.horizontal, Design.Page.side)
-                    .padding(.vertical, Design.Space.xs)
-                    .scrollTargetLayout()
+                    .padding(.vertical, Design.Space.l)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: Design.Space.l) {
+                            ForEach(similarCards, id: \.self) { card in
+                                similarCell(card)
+                            }
+                        }
+                        .padding(.horizontal, Design.Page.side)
+                        .padding(.vertical, Design.Space.xs)
+                        .scrollTargetLayout()
+                    }
+                    .scrollTargetBehavior(.viewAligned)
                 }
-                .scrollTargetBehavior(.viewAligned)
             }
         }
+    }
+
+    private func similarCell(_ card: ApplePageCard) -> some View {
+        NavigationLink {
+            if let id = card.storeID {
+                OnlineArtistView(artist: OnlineArtist(
+                    provider: .itunes,
+                    artistID: id,
+                    name: card.title,
+                    artworkURL: card.artworkURL,
+                    subtitle: "Artist"))
+            }
+        } label: {
+            VStack(alignment: .center, spacing: Design.Space.m) {
+                ArtistPhotoView(name: card.title, size: Design.Artist.circleCardWidth, known: card.artworkURL)
+                Text(card.title)
+                    .font(.subheadline)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .frame(width: Design.Artist.circleCardWidth)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(card.storeID == nil)
     }
 
     /// Footer per the trace: About title + 3-line bio + MORE expander, then
