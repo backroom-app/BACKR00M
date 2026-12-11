@@ -296,6 +296,7 @@ struct LibraryView: View {
             }
             .navigationDestination(isPresented: $showSettings) { BackendSettingsView() }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
+            .navigationDestination(isPresented: $showLibraryImport) { ImportLibraryView() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
             .task { if !library.hasScannedOnce { await library.refresh() } }
@@ -356,6 +357,7 @@ struct LibraryView: View {
 
     @State private var showFavorites = false
     @State private var importing = false
+    @State private var showLibraryImport = false
     @State private var atRoot = true
 
     private func openSearch() {
@@ -389,15 +391,23 @@ struct LibraryView: View {
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
-            HStack(spacing: Design.Library.importButtonGap) {
-                Button { importing = true } label: {
-                    Label("Import Audio", icon: "square.and.arrow.down")
-                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
+            VStack(spacing: Design.Library.importButtonGap) {
+                HStack(spacing: Design.Library.importButtonGap) {
+                    Button { importing = true } label: {
+                        Label("Import Audio", icon: "square.and.arrow.down")
+                            .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
+                    }
+                    .buttonStyle(.universal)
+                    Button { showLibraryImport = true } label: {
+                        Label("Import Library", icon: "music.note.list")
+                            .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
+                    }
+                    .buttonStyle(.universal)
                 }
-                .buttonStyle(.universal)
                 Button { AddToPlaylist.presentNew() } label: {
                     Label("New Playlist", icon: "text.badge.plus")
-                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
+                        .frame(maxWidth: .infinity, minHeight: Design.Library.emptyButtonHeight,
+                               maxHeight: Design.Library.emptyButtonHeight)
                 }
                 .buttonStyle(.universal)
             }

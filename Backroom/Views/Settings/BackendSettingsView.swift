@@ -25,6 +25,7 @@ struct BackendSettingsView: View {
     @State private var spotifyTried = false
 
     @State private var showFileImporter = false
+    @State private var showLibraryImport = false
 
     var body: some View {
         Form {
@@ -54,7 +55,9 @@ struct BackendSettingsView: View {
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .floatingUniversalButton("Import Audio") { showFileImporter = true }
+        .floatingUniversalButton("Import Audio", and: "Import Library", action: { showFileImporter = true },
+                                 secondAction: { showLibraryImport = true })
+        .navigationDestination(isPresented: $showLibraryImport) { ImportLibraryView() }
         .alert("Last.fm", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }

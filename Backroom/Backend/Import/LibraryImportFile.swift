@@ -1,0 +1,235 @@
+import Foundation
+
+struct ImportedSong: Equatable, Sendable {
+    let title: String
+    let artist: String
+    var album: String?
+    var storeID: String?
+}
+
+struct ImportedList: Equatable, Sendable {
+    var name: String
+    var songs: [ImportedSong]
+}
+
+enum ImportService: String, CaseIterable, Identifiable, Sendable {
+    case spotify = "Spotify"
+    case appleMusic = "Apple Music"
+    case youtubeMusic = "YouTube Music"
+    case tidal = "Tidal"
+    case deezer = "Deezer"
+    case amazonMusic = "Amazon Music"
+    case soundcloud = "SoundCloud"
+
+    var id: String { rawValue }
+
+    var steps: [String] {
+        switch self {
+        case .spotify:
+            [
+                "Copy a playlist's link in Spotify (Share › Copy Link) and tap Paste Playlist Link. This needs your Spotify Client ID and Secret in Settings › Credentials, and works for public playlists.",
+                "For everything at once, ask Spotify for your data (spotify.com › Account › Privacy › Download your data). When the email comes, choose YourLibrary.json and the Playlist files with Choose Export File.",
+                "A CSV from Exportify or TuneMyMusic works too.",
+            ]
+        case .appleMusic:
+            [
+                "Tap Import from Music App and allow access. Your playlists and your Apple Music library come over as playlists.",
+                "Or choose the Apple Music Library Tracks.json file from privacy.apple.com (Request a copy of your data).",
+            ]
+        case .youtubeMusic:
+            [
+                "Go to takeout.google.com, pick only YouTube and YouTube Music, and include music library songs.",
+                "Open the download in Files, then choose music library songs.csv with Choose Export File.",
+            ]
+        case .tidal, .deezer, .amazonMusic, .soundcloud:
+            [
+                "Open tunemymusic.com or soundiiz.com, sign in to \(rawValue) there, and export your playlists or library as a CSV file.",
+                "Save the file to Files, then choose it with Choose Export File.",
+            ]
+        }
+    }
+
+    var readsLink: Bool { self == .spotify }
+    var readsPhone: Bool { self == .appleMusic }
+}
+
+enum LibraryImportFile {
+    private static let titleKeys = ["track name", "song title", "song name", "track title", "title", "song", "track", "trackname", "name"]
+    private static let artistKeys = ["artist name(s)", "artist names", "artist name", "artist name 1", "artist(s)", "artists", "artist", "artistname", "creator"]
+    private static let albumKeys = ["album name", "album title", "album", "albumname", "release"]
+    private static let listKeys = ["playlist name", "playlist title", "playlist"]
+
+    static func lists(_ data: Data, fileName: String) -> [ImportedList] {
+        let name = listName(fileName)
+        if let json = try? JSONSerialization.jsonObject(with: data) {
+            return clean(fromJSON(json, name: name))
+        }
+        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else { return [] }
+        let trimmed = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
+        let csv = fromCSV(trimmed, name: name)
+        return clean(csv.isEmpty ? fromLines(trimmed, name: name) : csv)
+    }
+
+    static func listName(_ fileName: String) -> String {
+        let base = (fileName as NSString).deletingPathExtension
+        let spaced = base.replacingOccurrences(of: "_", with: " ").trimmingCharacters(in: .whitespaces)
+        return spaced.isEmpty ? "Imported" : spaced
+    }
+
+    static func spotifyPlaylistID(_ link: String) -> String? {
+        let text = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("spotify:playlist:") { return validID(String(text.dropFirst("spotify:playlist:".count))) }
+        guard let url = URL(string: text), let host = url.host, host.hasSuffix("spotify.com") else { return nil }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        guard let index = parts.firstIndex(of: "playlist"), index + 1 < parts.count else { return nil }
+        return validID(parts[index + 1])
+    }
+
+    private static func validID(_ raw: String) -> String? {
+        let ok = !raw.isEmpty && raw.count <= 64 && raw.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        return ok ? raw : nil
+    }
+
+    static func rows(_ text: String) -> [[String]] {
+        let firstLine = text.prefix { !$0.isNewline }
+        let separator: Character = [",", ";", "\t"].max { a, b in
+            firstLine.filter { $0 == a }.count < firstLine.filter { $0 == b }.count
+        } ?? ","
+        var rows: [[String]] = []
+        var row: [String] = []
+        var field = ""
+        var quoted = false
+        var chars = Array(text)
+        chars.append("\n")
+        var index = 0
+        while index < chars.count {
+            let char = chars[index]
+            if quoted {
+                if char == "\"" {
+                    if index + 1 < chars.count, chars[index + 1] == "\"" {
+                        field.append("\"")
+                        index += 1
+                    } else {
+                        quoted = false
+                    }
+                } else {
+                    field.append(char)
+                }
+            } else if char == "\"" {
+                quoted = true
+            } else if char == separator {
+                row.append(field)
+                field = ""
+            } else if char.isNewline {
+                row.append(field)
+                field = ""
+                if row.contains(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }) { rows.append(row) }
+                row = []
+            } else {
+                field.append(char)
+            }
+            index += 1
+        }
+        return rows
+    }
+
+    private static func column(_ header: [String], _ keys: [String]) -> Int? {
+        for key in keys {
+            if let index = header.firstIndex(of: key) { return index }
+        }
+        return nil
+    }
+
+    private static func fromCSV(_ text: String, name: String) -> [ImportedList] {
+        let all = rows(text)
+        guard let first = all.first else { return [] }
+        let header = first.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+        guard let title = column(header, titleKeys), let artist = column(header, artistKeys) else { return [] }
+        let album = column(header, albumKeys)
+        let list = column(header, listKeys)
+        var order: [String] = []
+        var grouped: [String: [ImportedSong]] = [:]
+        for row in all.dropFirst() {
+            func cell(_ index: Int?) -> String? {
+                guard let index, index < row.count else { return nil }
+                let value = row[index].trimmingCharacters(in: .whitespaces)
+                return value.isEmpty ? nil : value
+            }
+            guard let songTitle = cell(title), let songArtist = cell(artist) else { continue }
+            let listName = cell(list) ?? name
+            if grouped[listName] == nil { order.append(listName) }
+            grouped[listName, default: []].append(ImportedSong(title: songTitle, artist: songArtist, album: cell(album)))
+        }
+        return order.map { ImportedList(name: $0, songs: grouped[$0] ?? []) }
+    }
+
+    private static func fromLines(_ text: String, name: String) -> [ImportedList] {
+        let songs = text.split(whereSeparator: \.isNewline).compactMap { line -> ImportedSong? in
+            let parts = line.components(separatedBy: " - ")
+            guard parts.count >= 2 else { return nil }
+            let artist = parts[0].trimmingCharacters(in: .whitespaces)
+            let title = parts.dropFirst().joined(separator: " - ").trimmingCharacters(in: .whitespaces)
+            return artist.isEmpty || title.isEmpty ? nil : ImportedSong(title: title, artist: artist)
+        }
+        return [ImportedList(name: name, songs: songs)]
+    }
+
+    private static func text(_ entry: [String: Any], _ keys: [String]) -> String? {
+        for key in keys {
+            if let value = entry[key] as? String, !value.trimmingCharacters(in: .whitespaces).isEmpty {
+                return value.trimmingCharacters(in: .whitespaces)
+            }
+        }
+        return nil
+    }
+
+    private static func song(_ entry: [String: Any]) -> ImportedSong? {
+        let inner = entry["track"] as? [String: Any] ?? entry
+        guard let title = text(inner, ["trackName", "track", "Title", "title", "Song Name", "name", "Name"]),
+              let artist = text(inner, ["artistName", "artist", "Artist", "Artist Name", "artists"]) else { return nil }
+        return ImportedSong(title: title, artist: artist,
+                            album: text(inner, ["albumName", "album", "Album", "Album Name"]))
+    }
+
+    private static func fromJSON(_ json: Any, name: String) -> [ImportedList] {
+        if let entries = json as? [[String: Any]] {
+            return [ImportedList(name: name, songs: entries.compactMap(song))]
+        }
+        guard let root = json as? [String: Any] else { return [] }
+        var lists: [ImportedList] = []
+        if let tracks = root["tracks"] as? [[String: Any]] {
+            lists.append(ImportedList(name: "Liked Songs", songs: tracks.compactMap(song)))
+        }
+        if let playlists = root["playlists"] as? [[String: Any]] {
+            for playlist in playlists {
+                let items = playlist["items"] as? [[String: Any]] ?? []
+                lists.append(ImportedList(name: text(playlist, ["name", "title"]) ?? name, songs: items.compactMap(song)))
+            }
+        }
+        return lists
+    }
+
+    static func clean(_ lists: [ImportedList]) -> [ImportedList] {
+        lists.compactMap { list in
+            var seen = Set<String>()
+            let songs = list.songs.filter { seen.insert("\($0.title.lowercased())|\($0.artist.lowercased())").inserted }
+            return songs.isEmpty ? nil : ImportedList(name: list.name, songs: songs)
+        }
+    }
+}
+
+enum ImportMatch {
+    static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int? {
+        let wanted = CatalogMerge.matchKey(title: song.title, artist: song.artist)
+        if let exact = candidates.firstIndex(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artist) == wanted }) {
+            return exact
+        }
+        let title = CatalogMerge.normalizedTitle(song.title)
+        let artist = CatalogMerge.folded(CatalogMerge.leadingArtist(song.artist))
+        return candidates.firstIndex { candidate in
+            guard CatalogMerge.normalizedTitle(candidate.title) == title else { return false }
+            let other = CatalogMerge.folded(candidate.artist)
+            return other.contains(artist) || artist.contains(CatalogMerge.folded(CatalogMerge.leadingArtist(candidate.artist)))
+        }
+    }
+}
