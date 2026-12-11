@@ -37,7 +37,8 @@ struct NotCountedMark: View {
     var body: some View {
         Image(icon: "forward.fill")
             .font(.caption2)
-            .foregroundStyle(.secondary)
+            .imageScale(.small)
+            .foregroundStyle(Palette.secondaryText)
             .accessibilityLabel("Not counted: played under \(Int(PlayCount.shortest)) seconds")
     }
 }
