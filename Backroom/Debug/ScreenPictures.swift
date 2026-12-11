@@ -59,7 +59,8 @@ extension ScreenFacts {
 
 @MainActor
 enum ScreenPictures {
-    nonisolated static let folder = DatabaseStore.folder.appendingPathComponent(ScreenPictureBook.folderName, isDirectory: true)
+    nonisolated static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent(ScreenPictureBook.folderName, isDirectory: true)
     nonisolated private static let quality: CGFloat = 0.6
     nonisolated private static let disk = Locked<Void>(())
     private static let scale: CGFloat = 2
