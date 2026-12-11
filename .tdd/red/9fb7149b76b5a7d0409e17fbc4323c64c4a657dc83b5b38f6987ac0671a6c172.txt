@@ -1,0 +1,17 @@
+test: scripts/tests/history-sessions.test.sh
+time: 2026-12-11T13:34:55Z
+head: 15e5854c036eb527b5ef792035870b8366cdaf6b
+exit: 1
+failure:
+FAIL Stats still has a graph switch in the top bar
+FAIL holding the Stats graph does not move History
+FAIL History does not jump to the held day's session
+FAIL History does not scroll to the held day
+FAIL session rows lost their cover
+FAIL sessions are not under day headings
+FAIL the history sessions test does not build:
+scripts/tests/history-sessions/main.swift:95:20: error: type 'PlaySessions' has no member 'jump'
+    |                    `- error: type 'PlaySessions' has no member 'jump'
+scripts/tests/history-sessions/main.swift:96:20: error: type 'PlaySessions' has no member 'jump'
+    |                    `- error: type 'PlaySessions' has no member 'jump'
+scripts/tests/history-sessions/main.swift:97:20: error: type 'PlaySessions' has no member 'jump'
