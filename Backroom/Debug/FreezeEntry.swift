@@ -14,8 +14,8 @@ enum FreezeEntry {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    static func closing(_ started: Date, lasted milliseconds: Int, screen: String) -> String {
-        "--- Freeze \(stamp(started)) lasted \(milliseconds) ms. Screen: \(screen)\n\n"
+    static func closing(_ started: Date, lasted milliseconds: Int, screen: ScreenFacts) -> String {
+        "--- Freeze \(stamp(started)) lasted \(milliseconds) ms. Screen: \(screen.summary)\n\n"
     }
 
     static func count(in log: String) -> Int {

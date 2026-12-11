@@ -42,7 +42,7 @@ enum FreezeLog {
             append(FreezeEntry.opening(started, stack: [], recent: TouchLog.recentLines()))
         }
         Task { @MainActor in
-            append(FreezeEntry.closing(started, lasted: milliseconds, screen: ScreenFacts.current().summary))
+            append(FreezeEntry.closing(started, lasted: milliseconds, screen: ScreenFacts.current()))
         }
     }
 
