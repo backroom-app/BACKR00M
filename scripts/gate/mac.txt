@@ -1,0 +1,15 @@
+scripts/private-symbols.sh
+scripts/tests/install-stamp.test.sh
+scripts/tests/lyric-retry.test.sh
+scripts/tests/lyric-late.test.sh
+scripts/tests/dead-link.test.sh
+scripts/tests/saved-match.test.sh
+scripts/tests/history-core.test.sh
+scripts/tests/search-glass.test.sh
+scripts/tests/pin-menu.test.sh
+scripts/tests/song-row-badge.test.sh
+scripts/tests/page-swipe.test.sh
+scripts/tests/meaning-pages.test.sh
+zsh scripts/tests/duplicate-library.test.sh
+scripts/mcui-strict-check.sh
+scripts/app-typecheck.sh
