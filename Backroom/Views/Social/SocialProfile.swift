@@ -464,6 +464,7 @@ struct SocialMyProfile: View {
                     ForEach(SocialGhost.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.menu)
+                .tint(.white)
             } footer: {
                 Text("Friends don't see your listens while ghost mode is on.")
             }
