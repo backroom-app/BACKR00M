@@ -446,6 +446,10 @@ extension View {
             .plainMenuTint()
     }
 
+    func albumHoldMenu(_ item: ShelfItem, deleting: Binding<LocalAlbum?>) -> some View {
+        modifier(ShelfItemHoldMenu(item: item, deleting: deleting))
+    }
+
     func albumHoldMenu(_ album: LocalAlbum, deleting: Binding<LocalAlbum?>) -> some View {
         contextMenu {
             LocalAlbumMenu(album: album,
@@ -453,6 +457,20 @@ extension View {
                            onDelete: { deleting.wrappedValue = $0 })
         }
         .plainMenuTint()
+    }
+}
+
+private struct ShelfItemHoldMenu: ViewModifier {
+    let item: ShelfItem
+    @Binding var deleting: LocalAlbum?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch item {
+        case .album(let album): content.albumHoldMenu(album)
+        case .library(let album): content.albumHoldMenu(album, deleting: $deleting)
+        case .playlist: content
+        }
     }
 }
 

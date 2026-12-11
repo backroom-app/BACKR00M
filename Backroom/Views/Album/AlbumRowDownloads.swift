@@ -129,7 +129,7 @@ struct AlbumDockFlyer<Glyph: View>: View, Animatable {
     let from: CGPoint
     let to: CGPoint
     var progress: CGFloat
-    let emerges: Bool
+    let title: String?
     @ViewBuilder let glyph: () -> Glyph
 
     nonisolated var animatableData: CGFloat {
@@ -137,17 +137,37 @@ struct AlbumDockFlyer<Glyph: View>: View, Animatable {
         set { progress = newValue }
     }
 
+    private var startSize: CGSize {
+        title == nil
+            ? CGSize(width: Design.Album.dockFlyerSide, height: Design.Album.dockFlyerSide)
+            : CGSize(width: Design.Album.actionPillWidth, height: Design.Album.actionPillHeight)
+    }
+
+    private static func labelWidth(_ title: String) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize, weight: .semibold)
+        return (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
+    }
+
     var body: some View {
-        let grow = emerges ? 0.4 + 0.6 * progress : 1
-        let start = Design.Album.dockFlyerSide / TopBarSize.glass
-        glyph()
-            .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(width: TopBarSize.glass, height: TopBarSize.glass)
-            .glassEffect(.clear, in: Circle())
-            .scaleEffect((start + (1 - start) * progress) * grow)
-            .opacity(emerges ? progress : 1)
-            .position(AlbumDockPath.point(from: from, to: to, progress: progress))
+        let size = AlbumDockPath.glass(from: startSize, to: CGSize(width: TopBarSize.glass, height: TopBarSize.glass),
+                                       progress: progress)
+        let share = AlbumDockPath.labelShare(progress)
+        HStack(spacing: Design.Space.s * share) {
+            glyph()
+            if let title {
+                Text(title)
+                    .fixedSize()
+                    .frame(width: Self.labelWidth(title) * share, alignment: .leading)
+                    .opacity(share)
+            }
+        }
+        .font(.body.weight(.semibold))
+        .foregroundStyle(.white)
+        .frame(width: size.width, height: size.height)
+        .clipShape(Capsule())
+        .glassEffect(.clear, in: Capsule())
+        .opacity(title == nil ? 1 : AlbumDockPath.emergeOpacity(progress))
+        .position(AlbumDockPath.point(from: from, to: to, progress: progress))
     }
 }
 
@@ -156,18 +176,20 @@ struct AlbumDockFlight<Glyph: View>: View {
     let slots: [Int]
     let dockFrames: [Int: CGRect]
     let target: CGFloat
+    let pillTitle: String?
     let home: (Int, CGRect) -> CGPoint
     let onSettled: (CGFloat) -> Void
     @ViewBuilder let glyph: (Int) -> Glyph
     @State private var progress: CGFloat
 
-    init(homeRow: DockHomeRow, slots: [Int], dockFrames: [Int: CGRect], target: CGFloat,
+    init(homeRow: DockHomeRow, slots: [Int], dockFrames: [Int: CGRect], target: CGFloat, pillTitle: String?,
          home: @escaping (Int, CGRect) -> CGPoint, onSettled: @escaping (CGFloat) -> Void,
          @ViewBuilder glyph: @escaping (Int) -> Glyph) {
         self.homeRow = homeRow
         self.slots = slots
         self.dockFrames = dockFrames
         self.target = target
+        self.pillTitle = pillTitle
         self.home = home
         self.onSettled = onSettled
         self.glyph = glyph
@@ -184,7 +206,7 @@ struct AlbumDockFlight<Glyph: View>: View {
                 AlbumDockFlyer(from: CGPoint(x: from.x - origin.x, y: from.y - origin.y),
                                to: CGPoint(x: frame.midX - origin.x, y: frame.midY - origin.y),
                                progress: progress,
-                               emerges: slot == 1) { glyph(slot) }
+                               title: slot == 1 ? pillTitle : nil) { glyph(slot) }
             }
         }
         .ignoresSafeArea()
@@ -194,7 +216,7 @@ struct AlbumDockFlight<Glyph: View>: View {
     }
 
     private func fly(to end: CGFloat) {
-        withAnimation(.spring(duration: 0.5, bounce: 0.2), completionCriteria: .logicallyComplete) {
+        withAnimation(.spring(duration: 0.5, bounce: 0.2), completionCriteria: .removed) {
             progress = end
         } completion: {
             onSettled(end)
