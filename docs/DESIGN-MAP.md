@@ -1451,8 +1451,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LegalDocView** (`Settings/LegalView.swift`)
 
-- spacing 12: `Design.Space.l` (line 60)
-- padding 6: `Design.Space.s` (line 66)
+- spacing 12: `Design.Space.l` (line 78)
+- padding 6: `Design.Space.s` (line 85)
 
 **ModuleSettingsView** (`Settings/ModulesView.swift`)
 
