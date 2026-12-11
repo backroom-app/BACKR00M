@@ -228,9 +228,6 @@ struct LibraryView: View {
     @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var pinEdit = PinEditMode.shared
-    private let store = PlaylistStore.shared
-    @State private var creatingPlaylist = false
-    @State private var draftPlaylistName = ""
     @State private var zoomGrid = AlbumZoomGrid()
     #if DEBUG
     @ObservedObject private var socialInbox = SocialInboxState.shared
@@ -301,15 +298,6 @@ struct LibraryView: View {
             }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
-            .alert("New Playlist", isPresented: $creatingPlaylist) {
-                TextField("Name", text: $draftPlaylistName)
-                Button("Create") {
-                    let name = draftPlaylistName
-                    draftPlaylistName = ""
-                    store.create(name: name)
-                }
-                Button("Cancel", role: .cancel) { draftPlaylistName = "" }
-            }
             .albumDeleteAlerts($albumPendingDeletion)
             .task { if !library.hasScannedOnce { await library.refresh() } }
         }
@@ -411,7 +399,7 @@ struct LibraryView: View {
                         .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
                 .buttonStyle(.universal)
-                Button { creatingPlaylist = true } label: {
+                Button { AddToPlaylist.presentNew() } label: {
                     Label("New Playlist", icon: "text.badge.plus")
                         .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
