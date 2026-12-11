@@ -27,4 +27,18 @@ else
   print "FAIL Library's home shows one single under Songs, Recently Added, Artists and Pinned: pick each shelf through LibraryHomeShelves"
   failed=1
 fi
+home=$(awk '/^struct LibraryHome:/ { mine = 1 } mine && /var body: some View/ { on = 1 } on { print } on && /^    }/ { exit }' Backroom/Views/Library/LibraryHome.swift)
+if print -r -- "$home" | grep -q 'LibraryHomeShelves.home(' && ! print -r -- "$home" | grep -qE '^ *(artistsSection|songsSection)\('; then
+  print "ok   the Library home picks its shelves through LibraryHomeShelves.home (Artists and Songs only with 10 Recently Added)"
+else
+  print "FAIL with little music the Library home still shows Artists and Songs: pick the shelves through LibraryHomeShelves.home(recentlyAdded:)"
+  failed=1
+fi
+artists=$(awk '/func artistsSection/ { on = 1 } on { print } on && /^    }/ { exit }' Backroom/Views/Library/LibraryHome.swift)
+if print -r -- "$artists" | grep -q 'TileGridView(columns: LibraryHomeShelves.artistColumns' && ! print -r -- "$artists" | grep -qE 'LibraryArtistTile|ArtworkGridTile|TileLabel'; then
+  print "ok   Library's Artists shelf is photos only, 6 across, through TileGridView"
+else
+  print "FAIL Library's Artists shelf shows names or big tiles: photos only, LibraryHomeShelves.artistColumns across, through TileGridView"
+  failed=1
+fi
 exit $failed
