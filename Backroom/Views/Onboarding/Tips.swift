@@ -1,3 +1,4 @@
+import LNPopupController
 import SwiftUI
 import TipKit
 import UIKit
@@ -213,7 +214,8 @@ final class MiniBarFrame: ObservableObject {
             refreshStack()
             return
         }
-        let target = bar.convert(bar.bounds, to: nil).integral
+        let capsule = (bar as? LNPopupBar)?.ln_amrCapsuleGlassFrameInWindow()
+        let target = BottomStack.barGlass(view: bar.convert(bar.bounds, to: nil), capsule: capsule).integral
         guard target != frame || tabMoved else { return }
         if frame.isNull {
             frame = target
