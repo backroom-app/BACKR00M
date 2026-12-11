@@ -27,7 +27,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Control.tap` | 44 | 41 | Album, Artist, Library, NowPlaying, Search, Shared, Social, Stats |
+| `Design.Control.tap` | 44 | 42 | Album, Artist, Library, NowPlaying, Search, Shared, Social, Stats |
 | `Design.Control.small` | 32 | 22 | Album, Artist, NowPlaying, Search |
 
 ### Line
@@ -41,7 +41,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | Name | Value | Uses | Screens |
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 62 | Album, Artist, Create, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.xs` | 4 | 48 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
+| `Design.Space.xs` | 4 | 47 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 42 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -605,21 +605,21 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryHome** (`Library/LibraryHome.swift`)
 
-- padding 8: `Design.Space.m` (line 168)
+- padding 8: `Design.Space.m` (line 195)
 
-**LibrarySeeAllHeader** (`Library/LibraryHome.swift`)
+**LibrarySectionHeader** (`Library/LibraryHome.swift`)
 
-- spacing 4: `Design.Space.xs` (line 18)
-- padding 20: `Design.Page.side` (line 30)
-- padding 26: `Design.Page.sectionTop` (line 31)
-- padding 10: `Design.Space.ml` (line 32)
+- padding 20: `Design.Page.side` (line 39)
+- padding 26: `Design.Page.sectionTop` (line 40)
+- padding 10: `Design.Space.ml` (line 41)
+- size 44: `Design.Control.tap` (line 54)
 
 **LibrarySongRow** (`Library/LibraryHome.swift`)
 
-- spacing 12: `Design.Space.l` (line 412)
-- spacing 2: `Design.Space.xxs` (line 414)
-- spacing 6: `Design.Space.s` (line 415)
-- padding 4: `Design.Space.xs` (line 426)
+- spacing 12: `Design.Space.l` (line 440)
+- spacing 2: `Design.Space.xxs` (line 442)
+- spacing 6: `Design.Space.s` (line 443)
+- padding 4: `Design.Space.xs` (line 454)
 
 **LibraryAlbumCell** (`Library/LibraryListsView.swift`)
 

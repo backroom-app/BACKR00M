@@ -1,41 +1,68 @@
 import SwiftUI
 
-struct LibrarySeeAllHeader<Destination: View>: View {
+struct LibrarySectionHeader<Destination: View>: View {
     let title: String
-    var showsLink = true
-    @ViewBuilder let destination: () -> Destination
+    private let destination: (() -> Destination)?
+    private let onAdd: (() -> Void)?
+
+    init(title: String, @ViewBuilder destination: @escaping () -> Destination) {
+        self.title = title
+        self.destination = destination
+        onAdd = nil
+    }
+
+    fileprivate init(title: String, adding: (() -> Void)?) {
+        self.title = title
+        destination = nil
+        onAdd = adding
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(.title2.bold())
-                .foregroundStyle(.white)
+            if let destination {
+                NavigationLink { destination() } label: { titleText }
+                    .buttonStyle(.plain)
+            } else {
+                titleText
+            }
             Spacer(minLength: 8)
-            if showsLink {
-                NavigationLink {
-                    destination()
-                } label: {
-                    HStack(spacing: Design.Space.xs) {
-                        Text("See All")
-                        Image(icon: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            if let onAdd {
+                Button(action: onAdd) { glyph("plus") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("New Playlist")
+            } else if let destination {
+                NavigationLink { destination() } label: { glyph("chevron.right") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("See All")
             }
         }
         .padding(.horizontal, Design.Page.side)
         .padding(.top, Design.Page.sectionTop)
         .padding(.bottom, Design.Space.ml)
     }
+
+    private var titleText: some View {
+        Text(title)
+            .font(.title2.bold())
+            .foregroundStyle(.white)
+    }
+
+    private func glyph(_ name: String) -> some View {
+        Image(icon: name)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Palette.secondaryText)
+            .frame(minWidth: Design.Control.tap, alignment: .trailing)
+            .contentShape(Rectangle())
+    }
 }
 
-extension LibrarySeeAllHeader where Destination == EmptyView {
+extension LibrarySectionHeader where Destination == EmptyView {
     init(title: String) {
-        self.init(title: title, showsLink: false) { EmptyView() }
+        self.init(title: title, adding: nil)
+    }
+
+    init(title: String, onAdd: @escaping () -> Void) {
+        self.init(title: title, adding: onAdd)
     }
 }
 
@@ -199,13 +226,14 @@ struct LibraryHome: View {
         let ids = Array(state.playlistIDs.prefix(LibraryHomeShelf.gridItems))
         let side = TileGrid.side()
         return VStack(alignment: .leading, spacing: 0) {
-            LibrarySeeAllHeader(title: "Playlists") { PlaylistsView() }
             if ids.isEmpty {
+                LibrarySectionHeader(title: "Playlists", onAdd: { AddToPlaylist.presentNew() })
                 Text("Playlists you make show here.")
                     .font(.footnote)
                     .foregroundStyle(Palette.secondaryText)
                     .padding(.horizontal, TileGrid.inset)
             } else {
+                LibrarySectionHeader(title: "Playlists") { PlaylistsView() }
                 TileGridView {
                     ForEach(ids, id: \.self) { id in
                         pinDrag(playlistLink(id, side: side), LibraryPin(kind: .playlist, key: id))
@@ -220,7 +248,7 @@ struct LibraryHome: View {
         let albums = Array(recentAlbums.prefix(LibraryHomeShelf.gridItems))
         let side = TileGrid.side()
         if !albums.isEmpty {
-            LibrarySeeAllHeader(title: "Recently Added") { LibraryAlbumsView() }
+            LibrarySectionHeader(title: "Recently Added") { LibraryAlbumsView() }
             TileGridView {
                 ForEach(albums) { album in
                     pinDrag(albumTile(album, side: side, zoom: editing ? nil : zoomGrid), LibraryPin(kind: .album, key: album.id))
@@ -234,7 +262,7 @@ struct LibraryHome: View {
         let rows = Array(LibraryListsMemo.shared.artists(state).prefix(LibraryHomeShelf.gridItems))
         let side = TileGrid.side()
         if !rows.isEmpty {
-            LibrarySeeAllHeader(title: "Artists") { LibraryArtistsView() }
+            LibrarySectionHeader(title: "Artists") { LibraryArtistsView() }
             TileGridView {
                 ForEach(rows) { row in
                     pinDrag(artistLink(row.name, side: side), LibraryPin(kind: .artist, key: row.name))
@@ -247,7 +275,7 @@ struct LibraryHome: View {
     private var songsSection: some View {
         let songs = recentSongs
         if !songs.isEmpty {
-            LibrarySeeAllHeader(title: "Songs") { LibrarySongsView() }
+            LibrarySectionHeader(title: "Songs") { LibrarySongsView() }
             SongPages(items: songs) { song in
                 Button {
                     let queue = LibraryListsMemo.shared.recentSongs(state)
