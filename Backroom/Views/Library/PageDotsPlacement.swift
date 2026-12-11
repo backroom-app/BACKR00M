@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 enum PageDotsPlacement {
     static let gap: CGFloat = Design.Space.m
