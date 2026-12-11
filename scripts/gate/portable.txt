@@ -312,6 +312,7 @@ scripts/tests/tip-anchor-one-path.test.sh
 scripts/tests/tip-rule.test.sh
 scripts/tests/search-open-light.test.sh
 scripts/tests/freeze-log.test.sh
+scripts/tests/screen-pictures.test.sh
 scripts/hand-icons-one-path.sh
 scripts/tests/hand-icons-one-path.test.sh
 scripts/tests/hand-icons-even.test.sh

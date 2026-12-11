@@ -13,9 +13,10 @@ check(opening.contains("search view appear") && opening.contains("window touch-d
 check(!opening.contains("\n\n\n"), "touch log lines keep no blank lines between them")
 check(FreezeEntry.opening(start, stack: [], recent: []).contains("not caught"), "an entry without a stack says so")
 
-let closing = FreezeEntry.closing(start, lasted: 1840, screen: "library tab; shown: Search")
+let screen = ScreenFacts(tab: "library", nowPlayingOpen: false, shown: ["Search"], pages: [], top: "Search", title: nil, presentedOnTop: false)
+let closing = FreezeEntry.closing(start, lasted: 1840, screen: screen)
 check(closing.contains("1840 ms"), "the closing line gives the exact length")
-check(closing.contains("library tab; shown: Search"), "the closing line names the screen")
+check(closing.contains("Screen: library tab; Now Playing closed; shown: Search\n"), "the closing line names the screen")
 check(closing.contains(FreezeEntry.stamp(start)), "the closing line names the freeze it ends")
 
 let log = opening + closing + FreezeEntry.opening(start.addingTimeInterval(60), stack: [], recent: [])
