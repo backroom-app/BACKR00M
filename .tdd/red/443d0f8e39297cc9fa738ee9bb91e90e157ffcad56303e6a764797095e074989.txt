@@ -1,0 +1,36 @@
+test: scripts/tests/floating-circle.test.sh
+time: 2026-12-11T13:35:46Z
+head: 15e5854c036eb527b5ef792035870b8366cdaf6b
+exit: 1
+failure:
+ok   only Library and Social are swipe pages; Settings opens from Library's gear (got [main.HomePage.library, main.HomePage.social])
+ok   Library's top bar has the Favorites star next to the gear (got [main.HomePage.TopButton.favorites, main.HomePage.TopButton.settings])
+ok   Library's Settings button is a gear, not •••
+ok   the Favorites star is filled with favorites
+ok   the Favorites star is an outline with no favorites
+ok   Social has the search button and the picture
+ok   Social's search button is the magnifying glass
+ok   no top-bar button is a bell
+ok   no top-bar button on the home pages is •••
+ok   Library: its buttons fit the top bar's fixed slots, so the bar never re-lays out the title when the page changes
+ok   Library while editing pins: its buttons fit the top bar's fixed slots, so the bar never re-lays out the title when the page changes
+ok   Social: its buttons fit the top bar's fixed slots, so the bar never re-lays out the title when the page changes
+ok   Social while editing pins: its buttons fit the top bar's fixed slots, so the bar never re-lays out the title when the page changes
+ok   Library and Social have the same number of top-bar buttons, so the bar keeps its layout while swiping
+ok   editing pins puts the checkmark in place of the star and gear
+ok   editing pins changes only Library's buttons
+ok   scrolled down, the buttons go away with the title
+ok   the checkmark stays while pins are edited, even scrolled down
+ok   under Search no top-bar button shows
+ok   tapping the Library tab again on Library opens Search
+ok   tapping the Library tab again on Social opens the Inbox
+ok   with a page pushed, tapping the tab again only goes back (iOS)
+ok   with Search already open, tapping the tab again opens nothing more
+ok   a small notification count shows as is on the Library tab
+ok   a big notification count shows 99+
+ok   no notifications, no badge
+ok   no bottom-right circle
+ok   no bell anywhere
+ok   Settings is only the gear's page, which keeps Import Audio
+FAIL Import Audio has no place once the circle is gone: keep it as the Settings page's floating button
+ok   tapping the Library tab again opens Search on Library and the Inbox on Social

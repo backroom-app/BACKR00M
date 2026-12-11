@@ -150,6 +150,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 
 ## Bug list round 2 (Dec 11, same branch; docs/BUGS-2026-12-11-round2.md)
 - [ ] 70 owner reports after build 4401a180, fixed by ten helpers (Pictures, Icons, Sheets, Home, Playback, Now Playing, Artist, Album, History, Social); 32 (Spotify import) is an idea only, not built.
+- [ ] (?) Settings froze and opened half height (owner, Dec 11): Settings is now pushed full screen from Library's gear, Stats' ••• and Trackers' ••• (back arrow, edge swipe back), with Import Audio floating above the music bar; the fitted sheet that kept resizing around its long list is gone. Written on Linux, not compiled. Owner to check on phone: the gear opens Settings with no freeze, sliding in from the right; swipe from the left edge goes back; Import Audio opens Files; Credentials, General, Modules, Changelog and Legal still open; the account card still opens its sheet.
 - [ ] (?) Crash opening a Kanye Essentials album (50): owner to send amr-crash.txt (Files › On My iPhone › Backroom).
 - [ ] (?) Defaults used until the owner says otherwise: dangerous buttons keep the warning triangle (13); disc selection is the album edit's disc picker (14); the not-counted History mark stays, smaller and gray, only on plays under 10 s (16); Library Artists 6 across (30).
 - [ ] Release: tracker data as a song source and for artist photos needs a license check (39); Wikimedia Commons photos only with free licenses and a credit (31).
