@@ -132,7 +132,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | The active page dot follows the swipe (`PageDotsPlacement.activeDot`) and shows only inside the dot circles (masked by the dot row) | `scripts/tests/page-dots.test.sh` (gate) |
 | Website pages load styles, script and icons with the current version tag, so saved browser copies never break a new publish (`scripts/website-asset-version.sh website --stamp`) | `scripts/website-asset-version.sh` + `scripts/tests/website-asset-version.test.sh` (gate) |
 | A phone install is refused unless the built app carries its commit and build time (`AMRCommit`, `AMRBuiltAt`) | `scripts/sign-install.sh` + `scripts/tests/install-stamp.test.sh` (gate) |
-| The gate stops on any failing step, lint included | every `gate.sh` line ends in `\|\| exit 1` |
+| The gate fails when any step fails, lint included: its steps are the lines of `scripts/gate/portable.txt` (every machine) and `scripts/gate/mac.txt` (Mac only), each step in one list | `gate.sh` runs them all, prints each failure and the step count, and stops on a step listed twice |
 | Now Playing port passes the phone build's Swift 6 data-race check (a plain typecheck misses it) and names fields with Apple's names, never `f_0x` | `scripts/mcui-strict-check.sh`, `scripts/mcui-no-placeholder-fields.sh` + test (gate) |
 | The project file lists only Swift files that are in git (a clean copy builds) | `scripts/project-files-in-git.sh` + `scripts/tests/project-files-in-git.test.sh` (gate) |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
