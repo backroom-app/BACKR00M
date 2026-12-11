@@ -27,6 +27,26 @@ struct AvatarImage<Fallback: View>: View {
     }
 }
 
+struct InitialCircle<Fill: ShapeStyle>: View {
+    let name: String
+    let fill: Fill
+    let side: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(fill)
+            .frame(width: side, height: side)
+            .overlay {
+                Text(InitialLetter.of(name))
+                    .font(.largeTitle.weight(.semibold))
+                    .dynamicTypeSize(.large)
+                    .foregroundStyle(.white)
+                    .fixedSize()
+                    .scaleEffect(InitialLetter.size(for: side) / Design.TextSize.largeTitle)
+            }
+    }
+}
+
 @MainActor
 enum AvatarPicture {
     static func load(_ path: String?, side: CGFloat) async -> UIImage? {

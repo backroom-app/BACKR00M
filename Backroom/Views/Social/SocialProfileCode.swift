@@ -90,14 +90,7 @@ struct SocialProfileCodeCard: View {
                 .frame(width: Self.faceSide, height: Self.faceSide)
                 .clipShape(Circle())
         } else {
-            Circle()
-                .fill(person.color.gradient)
-                .frame(width: Self.faceSide, height: Self.faceSide)
-                .overlay(
-                    Text(String(person.name.prefix(1)))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.white)
-                )
+            InitialCircle(name: person.name, fill: person.color.gradient, side: Self.faceSide)
         }
     }
 }
