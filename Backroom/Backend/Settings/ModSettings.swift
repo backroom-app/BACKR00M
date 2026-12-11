@@ -21,6 +21,7 @@ final class ModSettings: ObservableObject {
         static let animatedCovers = "AMRModAnimatedCovers"
         static let fetchOfflineLyrics = "AMRModFetchOfflineLyrics"
         static let cleanAhead = "AMRModCleanAhead"
+        static let byPlace = "AMRModNameByPlace"
     }
 
     @Published var animatedCovers: Bool {
@@ -31,6 +32,9 @@ final class ModSettings: ObservableObject {
     }
     @Published var cleanAhead: Bool {
         didSet { defaults.set(cleanAhead, forKey: Key.cleanAhead) }
+    }
+    @Published var sessionPlaces: Bool {
+        didSet { defaults.set(sessionPlaces, forKey: Key.byPlace) }
     }
     @Published var lockScreenLyrics: Bool {
         didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }
@@ -133,6 +137,7 @@ final class ModSettings: ObservableObject {
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
         cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
+        sessionPlaces = defaults.bool(forKey: Key.byPlace)
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         accentColor = Self.accent

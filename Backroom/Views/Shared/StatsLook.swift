@@ -20,6 +20,28 @@ struct StatNumber: View {
     }
 }
 
+struct StatNumberRow: View {
+    let numbers: [(value: String, label: String)]
+
+    var body: some View {
+        HStack(spacing: Design.Space.l) {
+            ForEach(numbers.indices, id: \.self) { index in
+                StatNumber(value: numbers[index].value, label: numbers[index].label)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+struct NotCountedMark: View {
+    var body: some View {
+        Image(icon: "forward.fill")
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel("Not counted: played under \(Int(PlayCount.shortest)) seconds")
+    }
+}
+
 struct StatsSectionTitle: View {
     let title: String
 

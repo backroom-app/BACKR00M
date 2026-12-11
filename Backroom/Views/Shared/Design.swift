@@ -12,6 +12,7 @@ enum Design {
         static let side: CGFloat = 16
         static let boxGap: CGFloat = 10
         static let rowInset: CGFloat = 8
+        static let boxCorner: CGFloat = 26
     }
 
     enum Control {
@@ -496,6 +497,10 @@ enum Design {
         static let statsIconWidth: CGFloat = 28
         static let statsSectionSpacing: CGFloat = 22
         static let statsShareBarMinWidth: CGFloat = 4
+        static let toastButtonInset: CGFloat = 8
+        static let toastGap: CGFloat = 8
+        static let toastPadX: CGFloat = 18
+        static let toastPadY: CGFloat = 12
         static let topBarGlassSize: CGFloat = 30
         static let topBarGlyphHeight: CGFloat = 21
         static let topBarGlyphWidth: CGFloat = 22

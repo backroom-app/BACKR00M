@@ -131,6 +131,7 @@ struct SearchView: View {
                 }
         }
         .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
+        .toast($playbackError)
         .onChange(of: scope) { _, _ in editingRecents = false }
         .containerBackground(.clear, for: .navigation)
         .pageSwipe(pageCount: SearchScope.allCases.count, onChanged: swipeScope, onEnded: endScopeSwipe)
@@ -466,6 +467,7 @@ struct SearchView: View {
         }
         .padding(GlassField.inset)
         .frame(height: fieldHeight)
+        .toastTopBar()
     }
 
     private var glassInput: SearchGlassInput {
@@ -708,9 +710,6 @@ struct SearchView: View {
                             .foregroundStyle(Palette.secondaryText)
                             .frame(maxWidth: .infinity, minHeight: noResultsHeight)
                     }
-                }
-                if let error = playbackError {
-                    Section { Text(error).font(.footnote).foregroundStyle(.orange) }
                 }
                 if scope == .appleMusic, catalog.isShowingCached, !catalog.sections.isEmpty {
                     Section {

@@ -18,7 +18,7 @@ struct HistoryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("History", selection: $part) {
+            Picker("Show", selection: $part) {
                 ForEach(Part.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -30,7 +30,7 @@ struct HistoryView: View {
             }
         }
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle("History")
+        .navigationTitle("Sessions")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .toolbar {
@@ -54,7 +54,7 @@ struct HistoryView: View {
         } message: {
             Text(clearing == .changes
                  ? "Earlier versions of your playlists and the changes list are erased. Your playlists stay as they are now."
-                 : "Saved sessions are erased. Your listening stats stay as they are.")
+                 : "Saved sessions are erased. Your plays in History stay as they are.")
         }
     }
 
@@ -82,6 +82,7 @@ struct HistorySessionsView: View {
 
     private let history = HistoryStore.shared
     @ObservedObject private var plays = PlayHistoryStore.shared
+    @ObservedObject private var mod = ModSettings.shared
     @State private var mode = Mode.list
     @State private var order = SessionListing.Order.newest
     @State private var artist: String?
@@ -113,7 +114,7 @@ struct HistorySessionsView: View {
 
     private var listingKey: SessionListing.Key {
         SessionListing.Key(revision: history.revision, current: current, order: order, artist: artist,
-                           seconds: artistSeconds)
+                           seconds: artistSeconds, places: mod.sessionPlaces)
     }
 
     private static let seenShare = 0.5
@@ -177,11 +178,7 @@ struct HistorySessionsView: View {
             graphDays = await Work.background(.utility) { StatsDaily.days(entries: entries, window: window) }
             graphPick = nil
         }
-        .alert("Session", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(notice ?? "")
-        }
+        .toast($notice)
     }
 
     private struct FilterKey: Equatable {

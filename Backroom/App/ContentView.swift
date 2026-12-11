@@ -155,7 +155,7 @@ struct ContentView: View {
                     .tint(.white)
             }
 
-            appTab("Stats", icon: "chart.bar.xaxis", value: .radio) {
+            appTab("History", icon: "chart.bar.xaxis", value: .radio) {
                 RadioView()
                     .tint(.white)
             }
@@ -199,6 +199,7 @@ struct ContentView: View {
     @ViewBuilder
     private var tabsAndLaunchWork: some View {
         tabsWithTasks
+        .undoToasts()
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
         // now, not pixels, so the overlay only made the screen unusable. The
         // flag still enables the frame log.)
