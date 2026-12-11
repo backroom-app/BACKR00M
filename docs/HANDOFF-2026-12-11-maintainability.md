@@ -99,6 +99,11 @@ Stage 3 needs the owner's Mac:
 - Unit 6, as far as Linux allows: TrackerKit's own XCTest suite (13 tests) runs in the Mac step list through `scripts/tests/trackerkit.test.sh`. It cannot build on Linux (HTTPCache.swift imports CryptoKit) and no Mac has run it yet, so it is unproven: unit 8 checks it. When swift-crypto lands (Stage 2, main chat's decision), move it to the portable list and fold in track-downloader-file and track-downloader-size.
 - Unit 0 (the review of the gate commits, from the main chat): see the list below.
 
+### Unit 0b: second review (main chat, Dec 11 evening)
+1. Done: core-package.test.sh skips its UI-import probe on a Mac (the Linux job enforces it).
+2. Done: a timed-out step's whole process group is stopped (perl runner in gate.sh).
+3. Done: edge tests for the three plants that survived, and `scripts/mutations.sh` over `scripts/mutations.tsv` (91 plants: the review's nine and every conversion plant; all killed by a named check). Its workflow `.github/workflows/mutations.yml` runs by hand and nightly; GitHub runs schedules only on the default branch, so the nightly run starts once this branch's work is on the default branch.
+
 ### Unit 0: review findings
 1. Done: `scripts/swift-parse.sh` parses every Swift file under Backroom with `swiftc -parse` on Linux (3 s); the old mcui-parse did nothing on Linux.
 2. Done: tdd-check fails on a changed test that is in no step list; `module-storage-sealed.test.sh` (never listed since it was added) is in the portable list.
