@@ -30,6 +30,8 @@ Done:
 - `.github/workflows/ipa.yml` runs on every push to any branch, builds the app, runs the Mac list, then packages the IPA. No workflow names a branch.
 - Debug screen pictures are merged: every screen the owner visits is saved (see the Screen pictures section of TODO.md). The UIKit side has not been compiled for iOS yet.
 
+- Pushes build on GitHub's Intel Macs (`macos-15-intel`, the IPA job's default since Dec 11): the arm64 images (macos-15, macos-26) dropped every job unacquired from 17:30 UTC Dec 11. arm64 is faster and can be picked per manual run (the `runner` input); switching the default back is optional, for speed only.
+
 Not done:
 
 - No Mac job has run since about 17:30 UTC on Dec 11. GitHub drops them after 15 minutes with "The job was not acquired by Runner of type hosted" and "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times". The repository is public, so this is not billing; there is nothing for the owner to click. Check the newest IPA run before each unit.
