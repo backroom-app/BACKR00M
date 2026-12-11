@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import BackroomCore
 
+@Suite(.timeLimit(.minutes(1)))
 struct ArtistCreditsTests {
     private func timed(_ what: String, _ body: () -> Void) {
         let started = Date()

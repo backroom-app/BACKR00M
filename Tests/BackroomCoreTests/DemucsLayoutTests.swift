@@ -15,7 +15,7 @@ struct DemucsLayoutTests {
         #expect(zip(starts, starts.dropFirst()).allSatisfy { $1 - $0 <= L.stride && $1 > $0 }, "pieces overlap by at least a quarter")
     }
 
-    @Test func weightsAndPadding() {
+    @Test func weightsAndPadding() throws {
         #expect(L.weight(L.segment / 2 - 1) == 1 && L.weight(L.segment / 2) == 1, "the middle of a piece counts fully")
         #expect(L.weight(0) > 0 && L.weight(L.segment - 1) > 0, "the edges still count a little")
         #expect((0..<L.segment).allSatisfy { L.weight($0) == L.weight(L.segment - 1 - $0) }, "the weights are symmetric")
@@ -29,6 +29,7 @@ struct DemucsLayoutTests {
         #expect(L.paddedLength >= last + 1, "the rebuild buffer holds every frame")
         #expect(L.frames == (L.segment + L.hop - 1) / L.hop, "frames cover the piece")
         let window = L.window()
+        try #require(window.count == L.fftSize, "the window has one weight per FFT point")
         #expect(window[0] == 0 && abs(window[L.fftSize / 2] - 1) < 1e-6, "the window is a periodic Hann")
     }
 }

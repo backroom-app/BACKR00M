@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import BackroomCore
 
+@Suite(.timeLimit(.minutes(1)))
 struct TitleFeatureTests {
     private func split(_ title: String) -> [String?] {
         let result = TrackerRules.splitTitleFeature(title)

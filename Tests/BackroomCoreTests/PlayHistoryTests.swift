@@ -121,14 +121,14 @@ struct PlayHistoryTests {
         #expect(list.entries.map(\.id) == [saved[1].id], "a removal made before the load lands still removes saved plays")
     }
 
-    @Test func landingWithNothingHeld() {
+    @Test func landingWithNothingHeld() throws {
         var list = PlayHistoryList(limit: 50_000)
         let saved = [Self.play(1, at: -600), Self.play(2, at: -900)]
         #expect(list.land(saved) == false, "landing with nothing held needs no save")
         #expect(list.entries == saved, "landing with nothing held keeps the saved history as it is")
         let again = Self.play(1, at: -598, heard: 200, completed: true)
         #expect(list.apply(.record(again)) == true, "the same song within 3 seconds with more heard time updates the first play")
-        #expect(list.entries.count == 2, "the same song within 3 seconds is not a second play")
+        try #require(list.entries.count == 2, "the same song within 3 seconds is not a second play")
         #expect(list.entries[0].secondsListened == 200, "the first play takes the longer heard time")
         #expect(list.entries[0].completed == true, "the first play takes the new completed mark")
         #expect(list.apply(.record(Self.play(1, at: -599, heard: 50))) == false, "a shorter repeat within 3 seconds changes nothing")
@@ -153,7 +153,7 @@ struct PlayHistoryTests {
         #expect(long.take() == 30, "a longer play is taken with its heard time")
     }
 
-    @Test func countedPlays() {
+    @Test func countedPlays() throws {
         let old = Self.play(1, at: -600, heard: 100)
         let short = Self.play(2, at: -300, heard: 4, counted: false)
         let counted = Self.play(3, at: -200, heard: 12, counted: true)
@@ -166,7 +166,7 @@ struct PlayHistoryTests {
         list.apply(.record(short))
         #expect(list.entries.map(\.id) == [short.id, old.id], "a play under 10 seconds is kept in the history")
         #expect(list.apply(.record(Self.play(2, at: -299, heard: 15, counted: true))) == true, "the same play heard longer within 3 seconds updates it")
+        try #require(list.entries.count == 2, "growing past 10 seconds is still one play")
         #expect(list.entries[0].isCounted == true, "a play that grows past 10 seconds counts")
-        #expect(list.entries.count == 2, "growing past 10 seconds is still one play")
     }
 }
