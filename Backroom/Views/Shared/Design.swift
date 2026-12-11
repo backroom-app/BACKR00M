@@ -578,8 +578,8 @@ enum Design {
         static let graphCardGap: CGFloat = 10
         static let graphCardWidth: CGFloat = 186
         static let headerStatGap: CGFloat = 28
+        static let historyRowGap: CGFloat = 11
         static let keyRowSubtitle: CGFloat = 12.6
-        static let overviewStackGap: CGFloat = 22
         static let pageDotGap: CGFloat = 7
         static let pageDotSize: CGFloat = 7
         static let periodChevronSize: CGFloat = 11

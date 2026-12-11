@@ -41,42 +41,6 @@ struct HistorySongRow: View {
     }
 }
 
-struct SessionRow: View {
-    let header: SessionHeader
-    let artwork: MediaItem?
-    let continuedFrom: String?
-    var isNow = false
-    @ObservedObject private var mod = ModSettings.shared
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: artwork?.artworkURL, size: 56)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(isNow ? "Listening Now" : SessionCalendar.title(header, places: mod.sessionPlaces))
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                Text(HistoryText.sessionLine(header))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                if let continuedFrom {
-                    HStack(spacing: 4) {
-                        Image(icon: "arrow.clockwise")
-                            .font(.footnote.weight(.semibold))
-                        Text(continuedFrom)
-                            .font(.subheadline)
-                    }
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(Rectangle())
-    }
-}
-
 struct UndoToasts: ViewModifier {
     private let history = HistoryStore.shared
 

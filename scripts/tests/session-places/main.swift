@@ -67,9 +67,16 @@ var child = ListeningSession(id: UUID(), parent: parentSession.id, startedAt: st
 child.startPlace = SessionPlace(name: "Shibuya", at: start.addingTimeInterval(7200))
 let line = HistoryText.continued(header(child), parent: header(parentSession), places: true) ?? ""
 expect(line.hasPrefix("Resumed from Williamsburg, "), true, "a resumed session names the place of the one it came from")
-let listing = SessionListing([header(parentSession), header(child)],
-                             key: SessionListing.Key(revision: 0, current: nil, order: .newest, artist: nil, seconds: [:], places: true))
-expect(listing.continued[child.id]?.hasPrefix("Resumed from Williamsburg, "), true, "the session list follows the place switch")
+struct Heard: ListenedPlay, Identifiable, Sendable {
+    let id = UUID()
+    let listenedArtist = "Queen"
+    let playedAt: Date
+    let heardSeconds: TimeInterval = 200
+}
+let listing = PlaySessions.listing([Heard(playedAt: start.addingTimeInterval(7500))], headers: [header(parentSession), header(child)],
+                                   key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil, places: true))
+expect(listing.continued[child.id.uuidString]?.hasPrefix("Resumed from Williamsburg, "), true, "the session list follows the place switch")
+expect(listing.titles[child.id.uuidString], "Shibuya", "the session list names a session after its place with the switch on")
 
 var tracker = SessionTracker()
 let snapshot = PlayerSnapshot(queue: ["a", "b"], listOrder: [], position: 0, elapsed: 0, shuffled: false,
