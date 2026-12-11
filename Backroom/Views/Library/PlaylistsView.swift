@@ -270,7 +270,7 @@ struct MosaicArtworkView: View {
         Group {
             switch urls.count {
             case 0, 1:
-                ArtworkView(url: urls.first, size: size)
+                ArtworkView(url: urls.first, size: size, fit: .cell)
             case 2:
                 HStack(spacing: 0) {
                     cell(urls[0], w: size / 2, h: size)
@@ -297,13 +297,12 @@ struct MosaicArtworkView: View {
                 }
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.04))
+        .picture(size)
     }
 
     /// A cover cropped to a w×h quadrant of the tile.
     private func cell(_ url: URL, w: CGFloat, h: CGFloat) -> some View {
-        ArtworkView(url: url, size: max(w, h))
+        ArtworkView(url: url, size: max(w, h), fit: .cell)
             .frame(width: w, height: h)
             .clipped()
     }
@@ -397,7 +396,6 @@ struct AddToPlaylistSheet: View {
         let songs = state.playlistSongs(id.uuidString)
         return HStack(spacing: Design.Library.addPlaylistRowGap) {
             MosaicArtworkView(items: songs, size: Design.Library.addPlaylistArt)
-                .clipShape(RoundedRectangle(cornerRadius: Design.Library.addPlaylistArtCorner, style: .continuous))
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(state.playlistNames[id.uuidString] ?? "")
                     .font(.body)

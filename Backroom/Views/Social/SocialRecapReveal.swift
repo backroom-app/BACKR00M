@@ -210,7 +210,7 @@ struct SocialRecapPodium: View {
         return VStack(spacing: Design.Space.xs) {
             ArtistPhotoView(name: artist.name, size: side)
                 .padding(Design.Space.xs)
-                .background(Circle().fill(medal))
+                .background(medal, in: RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Space.xs)))
                 .shadow(color: medal.opacity(0.35), radius: 20)
                 .overlay(alignment: .bottom) {
                     Text("\(rank + 1)")

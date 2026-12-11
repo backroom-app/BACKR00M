@@ -1,25 +1,37 @@
 import SwiftUI
 
-// MARK: - Square cover artwork (file URL or remote catalog art)
+struct PictureEdge: View {
+    let side: CGFloat
+    var fit: PictureFit = .alone
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: Picture.corner(side, fit))
+            .strokeBorder(LinearGradient(colors: [.white.opacity(0.4), .white.opacity(0.08), .white.opacity(0.22)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing),
+                          lineWidth: Design.Shared.pictureEdge)
+            .blendMode(.plusLighter)
+            .allowsHitTesting(false)
+    }
+}
+
+extension View {
+    func picture(_ side: CGFloat, _ fit: PictureFit = .alone) -> some View {
+        picture(width: side, height: side, fit)
+    }
+
+    func picture(width: CGFloat, height: CGFloat, _ fit: PictureFit = .alone) -> some View {
+        let side = max(width, height)
+        return frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit)))
+            .overlay { if fit != .cell { PictureEdge(side: side, fit: fit) } }
+    }
+}
 
 struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
-    /// Corner-radius override. Defaults to the proportional `size * 0.04`
-    /// (the reference app's continuous-corner ratio); library grid tiles pass an explicit
-    /// value because the trace measures ~1pt rounder than the ratio at 169pt.
-    var cornerRadius: CGFloat? = nil
-    /// Circle crop (artist rows) instead of the rounded rect.
-    var circular: Bool = false
-    var showsAnyCachedSizeFirst: Bool = false
+    var fit: PictureFit = .alone
     var keepsOnDisk: Bool = false
-
-    static func corner(_ size: CGFloat) -> CGFloat { size * 0.04 }
-
-    static func corner(_ size: CGFloat, inBox inset: CGFloat) -> CGFloat {
-        min(size / 2, max(corner(size), Design.List.boxCorner - inset))
-    }
-    private var radius: CGFloat { cornerRadius ?? Self.corner(size) }
 
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
@@ -75,7 +87,7 @@ struct ArtworkView: View {
         guard let url, url.isFileURL else { return nil }
         let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
         return Self.cachedFileImage(url, maxPixel: maxPixel)
-            ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil)
+            ?? Self.largestCachedFileImage(url)
     }
 
     static let albumHeaderSide: CGFloat = Design.Shared.albumHeaderArtSide
@@ -115,9 +127,7 @@ struct ArtworkView: View {
                 placeholder
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(circular ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: radius)))
-        .overlay(artworkHairline)
+        .picture(size, fit)
         // First-scan case: the cover file may be written a moment after this
         // row first renders (a growing scan). Re-check so the art appears as
         // soon as it exists rather than leaving the placeholder.
@@ -186,33 +196,11 @@ struct ArtworkView: View {
         .id(url)
     }
 
-    /// Inside 1 px hairline matching the Search genre grid: rounded-rect or
-    /// circular to follow the clip.
-    @ViewBuilder
-    private var artworkHairline: some View {
-        if circular {
-            Circle()
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / Design.Shared.artworkViewPadding)
-        } else {
-            RoundedRectangle(cornerRadius: max(0, radius - 1.0 / 6.0))
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / Design.Shared.artworkViewPadding)
-        }
-    }
-
     private var placeholder: some View {
-        Group {
-            if circular {
-                Circle().fill(Palette.controlBackground)
-            } else {
-                RoundedRectangle(cornerRadius: radius)
-                    .fill(Palette.controlBackground)
-            }
-        }
-        .overlay(Image(icon: "music.note")
-            .font(.system(size: size * 0.3))
-            .foregroundStyle(.white.opacity(0.4)))
+        Palette.controlBackground
+            .overlay(Image(icon: "music.note")
+                .font(.system(size: size * 0.3))
+                .foregroundStyle(.white.opacity(0.4)))
     }
 }
 
@@ -224,7 +212,7 @@ enum ArtworkLoader {
     static func uiImage(from url: URL?) async -> UIImage? {
         guard let url else { return nil }
         if url.isFileURL { return await ArtworkView.resolvedFileImage(url) }
-        let key = ImageKey(source: .remote(url), pixels: 1400, variant: .plain)
+        let key = ArtworkCache.key(url, pixels: 1400)
         for attempt in 0..<3 {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
@@ -316,11 +304,5 @@ enum ArtworkLoader {
         }
         ImageStore.shared.put(ImagePayload(baked), for: stored)
         return baked
-    }
-}
-
-extension ArtworkView {
-    static func corner(_ size: CGFloat, inCard card: CGFloat, inset: CGFloat) -> CGFloat {
-        min(size / 2, max(corner(size), card - inset))
     }
 }
