@@ -413,7 +413,7 @@ private struct CreateDropsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 TopBarMenu(systemName: "person.crop.circle", label: "Account") {
-                    if let email = service.session?.email { Text(email) }
+                    if let email = service.session?.email { Label(email, menuIcon: "envelope.fill") }
                     if service.avatarsAvailable {
                         Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
                         if avatar.path != nil {
