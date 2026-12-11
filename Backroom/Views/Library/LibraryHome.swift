@@ -309,15 +309,7 @@ struct LibraryHome: View {
                     LibrarySongRow(song: song)
                 }
                 .buttonStyle(.plain)
-                .contextMenu {
-                    Button { onAddToPlaylist([song]) } label: {
-                        Label("Add to Playlist…", icon: "text.badge.plus")
-                    }
-                    Button { ShareKit.song(song) } label: {
-                        Label("Share…", icon: "square.and.arrow.up")
-                    }
-                }
-                .plainMenuTint()
+                .songMenu(song)
             }
         }
     }
