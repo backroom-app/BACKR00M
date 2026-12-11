@@ -277,14 +277,7 @@ struct SocialAvatar: View {
     }
 
     private var initialCircle: some View {
-        Circle()
-            .fill(person.color.gradient)
-            .frame(width: side, height: side)
-            .overlay(
-                Text(String(person.name.prefix(1)))
-                    .font((side > 40 ? Font.title2 : Font.footnote).weight(.semibold))
-                    .foregroundStyle(.white)
-            )
+        InitialCircle(name: person.name, fill: person.color.gradient, side: side)
             .circleArtworkOutline()
     }
 }
