@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-f=Backroom/Views/NowPlaying/NowPlayingView.swift
+app=Backroom
+f=$app/Views/NowPlaying/NowPlayingView.swift
 fail=0
 body=$(awk '/^    var body: some View \{$/ { inside = 1 } inside { print } inside && /\.ignoresSafeArea\(\)$/ { exit }' "$f")
 if ! print -r -- "$body" | grep -qE '\.frame\(minHeight: 0, maxHeight: \.infinity, alignment: \.top\)$'; then

@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=Backroom
 fail=0
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 if swiftc -o "$tmpdir/real-playing-bars" Backroom/Backend/Playback/SongLoudness.swift scripts/tests/real-playing-bars/main.swift 2>&1; then
@@ -12,7 +13,7 @@ bars=$(awk '/^struct EqualizerBars/ { inside = 1 } inside { print } inside && /^
 print -r -- "$bars" | grep -q 'loudness.bars(at:' || { print -r -- "FAIL: EqualizerBars draws the song's real loudness (SongLoudness.bars(at:))"; fail=1 }
 if print -r -- "$bars" | grep -nE '(^|[^A-Za-z])(sin|cos)\(|random'; then print -r -- "FAIL: EqualizerBars has no made-up motion (no sine or random bars)"; fail=1; fi
 grep -q 'EqualizerBars(playing:' Backroom/Views/NowPlaying/SongCommentsViews.swift || { print -r -- "FAIL: the playing version's chip uses the same real bars"; fail=1 }
-pc=Backroom/Backend/Playback/PlaybackCoordinator.swift
+pc=$app/Backend/Playback/PlaybackCoordinator.swift
 for call in 'SongLoudness.shared.follow(' 'SongLoudness.shared.saved(' 'SongLoudness.shared.clear()'; do
   grep -qF -- "$call" $pc || { print -r -- "FAIL: the playback coordinator tells SongLoudness about the playing song ($call)"; fail=1 }
 done

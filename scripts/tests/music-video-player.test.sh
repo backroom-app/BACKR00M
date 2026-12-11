@@ -1,10 +1,11 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=Backroom
 fail=0
-np=Backroom/Views/NowPlaying/NowPlayingView.swift
-bars=Backroom/Views/NowPlaying/NowPlayingProgressBars.swift
-native=Backroom/Views/NowPlaying/NativeNowPlaying.swift
-pc=Backroom/Backend/Playback/PlaybackCoordinator.swift
+np=$app/Views/NowPlaying/NowPlayingView.swift
+bars=$app/Views/NowPlaying/NowPlayingProgressBars.swift
+native=$app/Views/NowPlaying/NativeNowPlaying.swift
+pc=$app/Backend/Playback/PlaybackCoordinator.swift
 screen=$(awk '/^enum MusicVideoScreen/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $np)
 [[ -n $screen ]] || { print -r -- "FAIL: music videos open through MusicVideoScreen (Views/NowPlaying/NowPlayingView.swift)"; fail=1 }
 print -r -- "$screen" | grep -q 'AVPlayerViewController()' || { print -r -- "FAIL: a music video opens in the system's own player (AVPlayerViewController)"; fail=1 }
