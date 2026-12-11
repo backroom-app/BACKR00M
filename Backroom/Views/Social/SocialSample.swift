@@ -86,10 +86,7 @@ struct SocialRecap {
 @MainActor
 enum SocialPlay {
     static func play(_ song: SocialSong) {
-        Task {
-            guard let item = await item(for: song) else { return }
-            try? await MusicBackend.shared.player.play(item, queue: [item])
-        }
+        StartPlayback.found { await item(for: song) }
     }
 
     static func item(for song: SocialSong) async -> MediaItem? {
@@ -101,7 +98,7 @@ enum SocialPlay {
     }
 
     static func play(_ item: MediaItem) {
-        Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
+        StartPlayback.song(item)
     }
 
     static func playAndOpen(_ song: SocialSong, closing close: (@MainActor () -> Void)?) {

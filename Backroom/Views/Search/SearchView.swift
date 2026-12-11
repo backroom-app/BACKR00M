@@ -929,22 +929,17 @@ struct SearchView: View {
         // Resolution happens inside the player (see PlaybackCoordinator), so
         // the queue keeps the catalog rows and every skip resolves the same
         // way this tap does.
-        Task {
-            do {
-                try await MusicBackend.shared.player.play(song, queue: queue)
-            } catch {
-                playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                    ?? error.localizedDescription
-            }
+        StartPlayback.song(song, in: queue) { error in
+            playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                ?? error.localizedDescription
         }
     }
 
     private func play(_ song: MediaItem, queue: [MediaItem],
                       errorSink: @escaping (String?) -> Void) {
         rememberSearch(query)
-        Task {
-            do { try await MusicBackend.shared.player.play(song, queue: queue) }
-            catch { errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason ?? error.localizedDescription) }
+        StartPlayback.song(song, in: queue) { error in
+            errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason ?? error.localizedDescription)
         }
     }
 

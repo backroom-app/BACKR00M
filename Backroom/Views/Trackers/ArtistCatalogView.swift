@@ -659,13 +659,7 @@ struct ArtistCatalogView: View {
         }
         guard let tappedURL = resolvedURLs[row.track.stableID] else { return }
         let item = makeItem(row, url: tappedURL)
-        Task {
-            do {
-                try await MusicBackend.shared.player.play(item, queue: queueItems)
-            } catch {
-                MusicBackend.shared.player.reportPlayFailure(error, for: item)
-            }
-        }
+        StartPlayback.song(item, in: queueItems)
     }
 
     /// The tracker row as a player item. Artwork = the row's era cover
