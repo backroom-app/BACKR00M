@@ -188,7 +188,7 @@ struct SocialRepliedCard: View {
 
     var body: some View {
         PictureCard(side: Design.Social.repliedArt, fill: .tintedGlass(.white.opacity(0.18))) {
-            SocialCover(song: song, side: Design.Social.repliedArt, fit: .person)
+            SocialCover(song: song, side: Design.Social.repliedArt)
         } content: {
             VStack(alignment: .leading, spacing: Design.Social.repliedCardGap) {
                 Text(song.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)

@@ -11,7 +11,7 @@ enum PictureFit: Hashable, Sendable {
 struct PictureNest: Equatable, Sendable {
     let picture: CGFloat
     let padding: CGFloat
-    var container: CGFloat { picture + padding }
+    let container: CGFloat
 }
 
 enum Picture {
@@ -36,7 +36,11 @@ enum Picture {
     }
 
     static func card(_ side: CGFloat) -> PictureNest {
-        PictureNest(picture: side * Design.Shared.pictureCornerCap, padding: padding(side))
+        PictureNest(picture: corner(side), padding: padding(side), container: Design.List.boxCorner)
+    }
+
+    static func boxCorner(height: CGFloat) -> CGFloat {
+        min(Design.List.boxCorner, max(0, height) / 2)
     }
 
     static func padding(_ side: CGFloat) -> CGFloat {

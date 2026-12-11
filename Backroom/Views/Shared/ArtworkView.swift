@@ -1,43 +1,18 @@
 import SwiftUI
 
-enum BoxRowPlace: Sendable {
-    case first, middle, last, only
-
-    static func of(_ index: Int, count: Int, more: Bool = false) -> BoxRowPlace {
-        let first = index == 0
-        let last = index == count - 1 && !more
-        switch (first, last) {
-        case (true, true): return .only
-        case (true, false): return .first
-        case (false, true): return .last
-        case (false, false): return .middle
-        }
-    }
-}
-
 struct PictureBoxRow: ViewModifier {
     let side: CGFloat
-    let place: BoxRowPlace
     let trailing: CGFloat
 
     func body(content: Content) -> some View {
-        let card = Picture.card(side)
-        let top = place == .first || place == .only ? card.container : 0
-        let bottom = place == .last || place == .only ? card.container : 0
-        content
-            .listRowInsets(EdgeInsets(top: card.padding, leading: card.padding, bottom: card.padding, trailing: trailing))
-            .listRowBackground(UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
-                                                      bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
-                .fill(Palette.controlBackground))
+        let pad = Picture.padding(side)
+        content.listRowInsets(EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: trailing))
     }
 }
 
 struct PictureCardShape: Shape {
-    var side: CGFloat?
-
     func path(in rect: CGRect) -> Path {
-        let art = side ?? rect.width - 2 * Picture.columnPadding(rect.width)
-        return RoundedRectangle(cornerRadius: Picture.card(art).container, style: .continuous).path(in: rect)
+        RoundedRectangle(cornerRadius: Picture.boxCorner(height: rect.height), style: .continuous).path(in: rect)
     }
 }
 
@@ -80,7 +55,7 @@ struct PictureCard<Art: View, Content: View>: View {
             content()
         }
         .padding(EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: trailing ?? pad))
-        .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape(side: side)))
+        .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape()))
     }
 }
 
@@ -111,8 +86,8 @@ struct PictureColumnInset: Layout {
 }
 
 extension View {
-    func pictureBoxRow(_ side: CGFloat, _ place: BoxRowPlace, trailing: CGFloat = Design.List.side) -> some View {
-        modifier(PictureBoxRow(side: side, place: place, trailing: trailing))
+    func pictureBoxRow(_ side: CGFloat, trailing: CGFloat = Design.List.side) -> some View {
+        modifier(PictureBoxRow(side: side, trailing: trailing))
     }
 }
 

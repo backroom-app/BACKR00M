@@ -21,19 +21,19 @@ struct SettingsSongRow<Trailing: View>: View {
     let artwork: URL?
     let title: String
     let subtitle: String
-    let place: BoxRowPlace?
+    let boxed: Bool
     let trailing: Trailing
 
-    init(artwork: URL?, title: String, subtitle: String, place: BoxRowPlace? = .middle, @ViewBuilder trailing: () -> Trailing) {
+    init(artwork: URL?, title: String, subtitle: String, boxed: Bool = true, @ViewBuilder trailing: () -> Trailing) {
         self.artwork = artwork
         self.title = title
         self.subtitle = subtitle
-        self.place = place
+        self.boxed = boxed
         self.trailing = trailing()
     }
 
     var body: some View {
-        SettingsArtRow(title: title, subtitle: subtitle, place: place) {
+        SettingsArtRow(title: title, subtitle: subtitle, boxed: boxed) {
             if let artwork {
                 ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide, fit: SettingsArtRow<EmptyView, EmptyView>.artFit)
             } else {
@@ -52,13 +52,13 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
     static var artSide: CGFloat { 44 }
     let title: String
     let subtitle: String
-    var place: BoxRowPlace? = .middle
+    var boxed = true
     @ViewBuilder let art: () -> Art
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        if let place {
-            row.pictureBoxRow(Self.artSide, place, trailing: Design.Space.xl)
+        if boxed {
+            row.pictureBoxRow(Self.artSide, trailing: Design.Space.xl)
         } else {
             row
         }
@@ -84,18 +84,18 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
         .frame(minHeight: Self.artSide)
     }
 
-    static var artFit: PictureFit { .person }
+    static var artFit: PictureFit { .alone }
 }
 
 extension SettingsArtRow where Trailing == EmptyView {
-    init(title: String, subtitle: String, place: BoxRowPlace? = .middle, @ViewBuilder art: @escaping () -> Art) {
-        self.init(title: title, subtitle: subtitle, place: place, art: art) { EmptyView() }
+    init(title: String, subtitle: String, boxed: Bool = true, @ViewBuilder art: @escaping () -> Art) {
+        self.init(title: title, subtitle: subtitle, boxed: boxed, art: art) { EmptyView() }
     }
 }
 
 extension SettingsSongRow where Trailing == EmptyView {
-    init(artwork: URL?, title: String, subtitle: String, place: BoxRowPlace? = .middle) {
-        self.init(artwork: artwork, title: title, subtitle: subtitle, place: place) { EmptyView() }
+    init(artwork: URL?, title: String, subtitle: String, boxed: Bool = true) {
+        self.init(artwork: artwork, title: title, subtitle: subtitle, boxed: boxed) { EmptyView() }
     }
 }
 
