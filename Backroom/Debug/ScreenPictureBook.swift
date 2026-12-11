@@ -45,7 +45,7 @@ enum ScreenPictureBook {
         var parts = [stamp(date), safe(facts.top)]
         if let title = facts.title.map(safe), !title.isEmpty { parts.append(title) }
         if facts.nowPlayingOpen { parts.append("np") }
-        if facts.sheetOpen { parts.append("sheet") }
+        if facts.presentedOnTop { parts.append("presented") }
         return parts.joined(separator: "-") + ".jpg"
     }
 
@@ -56,7 +56,7 @@ enum ScreenPictureBook {
             file,
             "top \(facts.top)",
             "title \(facts.title ?? "")",
-            facts.sheetOpen ? "sheet open" : "no sheet",
+            facts.presentedOnTop ? "presented on top" : "nothing presented",
             place,
             facts.summary,
         ]
