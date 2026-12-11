@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		62B8CE19834BB9F0F57C4199 /* ToastTop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D2CA50C772388B7A278257 /* ToastTop.swift */; };
 		E5C8C1B4469CE3779F7B9D28 /* PlaceNames.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 8CC2C05887A267DDCC89767F /* PlaceNames.tsv */; };
 		939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */; };
 		39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */; };
@@ -568,6 +569,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F2D2CA50C772388B7A278257 /* ToastTop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastTop.swift; sourceTree = "<group>"; };
 		8CC2C05887A267DDCC89767F /* PlaceNames.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = PlaceNames.tsv; sourceTree = "<group>"; };
 		88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPlaceFinder.swift; sourceTree = "<group>"; };
 		A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceNames.swift; sourceTree = "<group>"; };
@@ -1924,6 +1926,7 @@
 		D5D86FFBF74401E912BE4E7B /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				F2D2CA50C772388B7A278257 /* ToastTop.swift */,
 				A5CBFD9D94709F9EC585231C /* Toast.swift */,
 				8F280B632F56D87A83460D37 /* Design.swift */,
 				9C2E7D41B8A35F06E1D4C2A8 /* DotRing.swift */,
@@ -2239,6 +2242,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				62B8CE19834BB9F0F57C4199 /* ToastTop.swift in Sources */,
 				939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */,
 				39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */,
 				3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */,
