@@ -116,30 +116,36 @@ private struct LibraryTrailingToolbar: ToolbarContent {
     let page: HomePage
     @ObservedObject var chrome: LibraryChromeState
     @Binding var editing: Bool
+    let openSettings: () -> Void
 
     private var buttons: [HomePage.TopButton] {
         HomePage.topBarButtons(on: page, editingPins: editing, scrolledAway: chrome.hidden, covered: chrome.searchCovering)
     }
 
     var body: some ToolbarContent {
-        if !buttons.isEmpty {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if buttons.contains(.finishEditing) {
-                    TopBarButton(systemName: "checkmark", label: "Finish Editing") {
-                        withAnimation(.smooth(duration: 0.3)) { editing = false }
-                        TouchLog.log("library pins edit ended")
-                    }
+        if buttons.contains(.finishEditing) {
+            ToolbarItem(placement: .topBarTrailing) {
+                TopBarButton(systemName: "checkmark", label: "Finish Editing") {
+                    withAnimation(.smooth(duration: 0.3)) { editing = false }
+                    TouchLog.log("library pins edit ended")
                 }
-                #if DEBUG
-                if buttons.contains(.findFriends) {
-                    SocialFindButton()
-                }
-                if buttons.contains(.profile) {
-                    SocialMeButton()
-                }
-                #endif
             }
         }
+        if buttons.contains(.settings) {
+            ToolbarItem(placement: .topBarTrailing) {
+                TopBarButton(systemName: "ellipsis", label: "Settings", action: openSettings)
+            }
+        }
+        #if DEBUG
+        if buttons.contains(.findFriends) {
+            ToolbarItem(placement: .topBarTrailing) { SocialFindButton() }
+        }
+        if buttons.contains(.profile) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarItem(placement: .topBarTrailing) { SocialMeButton() }
+                .sharedBackgroundVisibility(.hidden)
+        }
+        #endif
     }
 }
 
@@ -232,6 +238,7 @@ struct LibraryView: View {
     @State private var creatingPlaylist = false
     @State private var draftPlaylistName = ""
     @State private var zoomGrid = AlbumZoomGrid()
+    @State private var showSettings = false
     #if DEBUG
     @ObservedObject private var socialInbox = SocialInboxState.shared
     #endif
@@ -297,8 +304,9 @@ struct LibraryView: View {
                     LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, editing: $pinEdit.editing)
+                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, editing: $pinEdit.editing) { showSettings = true }
             }
+            .sheet(isPresented: $showSettings) { BackendSettingsView() }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .alert("New Playlist", isPresented: $creatingPlaylist) {
