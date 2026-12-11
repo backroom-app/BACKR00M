@@ -2,7 +2,7 @@
 cd "${0:A:h}/.."
 root=${1:-Backroom}
 keychain=$root/Backend/Support/KeychainStore.swift
-place=$root/Backend/Store/SealedPlace.swift
+place=$root/Core/Store/SealedPlace.swift
 fail=0
 [[ -f $keychain ]] || { print -r -- "sealed-store-not-in-documents: $keychain not found (moved?)"; exit 1 }
 flat=$(tr '\n' ' ' < $keychain)

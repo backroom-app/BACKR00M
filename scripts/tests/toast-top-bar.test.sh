@@ -12,7 +12,7 @@ for f in FadingBar FadingGlass; do
   print -r -- "$out" | grep -q "$f.swift" || { print -r -- "FAIL the guard missed $f.swift"; fail=1 }
 done
 out=$(scripts/toast-top-bar.sh 2>&1) || { print -r -- "FAIL a screen hides its top bar on scroll without moving the toast up:"; print -r -- "$out"; fail=1 }
-rule=$app/Views/Shared/ToastTop.swift
+rule=$app/Core/Shared/ToastTop.swift
 [[ -f $rule ]] || { print -r -- "FAIL there is no Foundation-only toast placement rule at $rule"; exit 1 }
 grep -vE '^import Foundation$|^$' $rule | grep -q '^import ' && { print -r -- "FAIL ToastTop.swift imports more than Foundation"; fail=1 }
 grep -qF 'ToastTop.y(' $toast || { print -r -- "FAIL the toast is not placed by ToastTop.y"; fail=1 }
