@@ -5,7 +5,7 @@ import Testing
 struct DuplicateFinderTests {
     typealias C = DuplicateFinder.Copy
 
-    @Test func groupsKeepTheBestCopy() {
+    @Test func groupsKeepTheBestCopy() throws {
         let quality = [
             "n1": C(trackID: "n1", isLossless: true, bitrate: 1000, bytes: 52),
             "n2": C(trackID: "n2", isLossless: false, bitrate: 256, bytes: 10),
@@ -16,6 +16,7 @@ struct DuplicateFinderTests {
             "s2": C(trackID: "s2", isLossless: false, bitrate: 256, bytes: 11)
         ]
         let groups = DuplicateFinder.groups([["n2", "n1"], ["r1", "r2", "r3"], ["s1", "s2"], ["gone", "n9"]], quality: quality)
+        try #require(groups.allSatisfy { !$0.ids.isEmpty } && Set(groups.map { $0.ids[0] }).count == groups.count, "every group names one distinct copy to keep")
         let byKeep = Dictionary(uniqueKeysWithValues: groups.map { ($0.ids[0], $0) })
 
         #expect(byKeep["n1"]?.archive == ["n2"], "the lossless copy is kept")
