@@ -1,0 +1,20 @@
+test: scripts/tests/sheet-fit-settles.test.sh
+time: 2026-12-11T15:01:09Z
+head: 88cf43ca19ecdbc121284dbcaebfa6003f120388
+exit: 1
+failure:
+scripts/tests/sheet-fit-settles/main.swift:21:27: error: type 'SheetFit' has no member 'Fitter'
+19 | 
+20 | func open(_ sheet: ModelSheet, _ order: [Callback], resizeEachCallback: Bool) -> (trail: [CGFloat], settled: Bool) {
+21 |     var fitter = SheetFit.Fitter()
+   |                           `- error: type 'SheetFit' has no member 'Fitter'
+22 |     var d = medium
+23 |     var trail = [d]
+
+scripts/tests/sheet-fit-settles/main.swift:42:42: error: type 'SheetFit' has no member 'listNeed'
+40 |             case .list:
+41 |                 if let rows = sheet.rows {
+42 |                     fitter.list(SheetFit.listNeed(content: CGSize(width: 390, height: rows), insetTop: bar,
+   |                                          `- error: type 'SheetFit' has no member 'listNeed'
+43 |                                                   container: CGSize(width: 390, height: at + bottom)), full: full)
+44 |                 }

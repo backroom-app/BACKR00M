@@ -9,14 +9,9 @@ enum SheetFit {
         var showsDragBar: Bool { self == .grows }
     }
 
-    static func need(own: CGFloat, room: CGFloat, overflow: CGFloat?) -> CGFloat? {
-        if let overflow { return own + overflow }
-        return abs(own - room) > 1 ? own : nil
-    }
-
-    static func overflow(content: CGSize, insets: CGFloat, container: CGSize) -> CGFloat? {
+    static func listNeed(content: CGSize, insetTop: CGFloat, container: CGSize) -> CGFloat? {
         guard content.height > 0, content.width <= container.width + 1 else { return nil }
-        return content.height + insets - container.height
+        return content.height + insetTop
     }
 
     static func heights(after old: Heights, need: CGFloat?, full: CGFloat) -> Heights {
@@ -24,6 +19,26 @@ enum SheetFit {
         if need > full + 1 { return .grows }
         if case .fits(let shown) = old, abs(shown - need) < 1 { return old }
         return .fits(min(need.rounded(.up), full))
+    }
+
+    struct Fitter: Equatable {
+        private(set) var heights = Heights.measuring
+        private var own: CGFloat = 0
+        private var room: CGFloat = 0
+        private var list: CGFloat?
+
+        mutating func own(_ height: CGFloat, full: CGFloat) { own = height; refit(full) }
+        mutating func room(_ height: CGFloat, full: CGFloat) { room = height; refit(full) }
+        mutating func list(_ need: CGFloat?, full: CGFloat) {
+            guard let need else { return }
+            list = need
+            refit(full)
+        }
+
+        private mutating func refit(_ full: CGFloat) {
+            let need = list ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
+            heights = SheetFit.heights(after: heights, need: need, full: full)
+        }
     }
 }
 
@@ -47,27 +62,18 @@ extension View {
 private struct FittedSheetHeights: ViewModifier {
     let fitted: Bool
     let measured: CGFloat?
-    @State private var own: CGFloat = 0
-    @State private var room: CGFloat = 0
-    @State private var overflow: CGFloat?
-    @State private var heights = SheetFit.Heights.measuring
+    @State private var fitter = SheetFit.Fitter()
 
     func body(content: Content) -> some View {
         if fitted {
             content
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { own = $0; refit() }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.own($0, full: Self.full) }
                 .onScrollGeometryChange(for: CGFloat?.self) { geometry in
-                    SheetFit.overflow(content: geometry.contentSize,
-                                      insets: geometry.contentInsets.top + geometry.contentInsets.bottom,
+                    SheetFit.listNeed(content: geometry.contentSize, insetTop: geometry.contentInsets.top,
                                       container: geometry.containerSize)
-                } action: { _, over in
-                    guard let over else { return }
-                    overflow = over
-                    refit()
-                }
+                } action: { _, need in fitter.list(need, full: Self.full) }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0; refit() }
-                .onChange(of: measured) { refit() }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.room($0, full: Self.full) }
                 .presentationDetents(detents)
                 .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
                 .presentationContentInteraction(.resizes)
@@ -76,17 +82,17 @@ private struct FittedSheetHeights: ViewModifier {
         }
     }
 
+    private var heights: SheetFit.Heights {
+        guard let measured else { return fitter.heights }
+        return SheetFit.heights(after: fitter.heights, need: measured, full: Self.full)
+    }
+
     private var detents: Set<PresentationDetent> {
         switch heights {
         case .measuring: [.medium, .large]
         case .fits(let height): [.height(height)]
         case .grows: [.medium, .large]
         }
-    }
-
-    private func refit() {
-        let need = measured ?? SheetFit.need(own: own, room: room, overflow: overflow)
-        heights = SheetFit.heights(after: heights, need: need, full: Self.full)
     }
 
     private static var full: CGFloat {
