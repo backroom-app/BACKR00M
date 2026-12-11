@@ -242,7 +242,7 @@ struct PlayerDotMenuButton: View {
             navRows: navRows
         )
         .frame(width: Design.Control.small, height: Design.Control.small)
-        .playerGlass(in: Circle())
+        .playerGlyph(in: Circle())
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
         // at the view's ideal size, never openable empty.
         .popover(item: $infoTrackItem) { track in

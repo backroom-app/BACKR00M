@@ -285,6 +285,9 @@ scripts/tests/tab-bar-follows-page.test.sh || exit 1
 scripts/tests/np-fits-screen.test.sh || exit 1
 scripts/tests/mini-bar-menu.test.sh || exit 1
 scripts/tests/np-glass-buttons.test.sh || exit 1
+scripts/tests/np-title-actions-tap.test.sh || exit 1
+scripts/tests/np-placement.test.sh || exit 1
+scripts/tests/np-queue-header.test.sh || exit 1
 scripts/tests/comment-row-top.test.sh || exit 1
 scripts/tests/dot-ring.test.sh || exit 1
 scripts/tests/real-playing-bars.test.sh || exit 1
@@ -313,6 +316,11 @@ scripts/tests/artist-hold-menu.test.sh || exit 1
 scripts/tests/artist-chips.test.sh || exit 1
 scripts/tests/artist-section-order.test.sh || exit 1
 scripts/tests/album-dock-flight.test.sh || exit 1
+scripts/tests/album-open-safety.test.sh || exit 1
+scripts/tests/album-shelf.test.sh || exit 1
+scripts/tests/album-description-see-through.test.sh || exit 1
+scripts/tests/video-row-number.test.sh || exit 1
+scripts/tests/album-dock-morph.test.sh || exit 1
 scripts/tip-anchor-one-path.sh || exit 1
 scripts/tests/tip-anchor-one-path.test.sh || exit 1
 scripts/tests/tip-rule.test.sh || exit 1

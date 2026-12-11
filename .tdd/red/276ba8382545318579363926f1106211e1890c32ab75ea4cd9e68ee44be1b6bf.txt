@@ -1,0 +1,8 @@
+test: scripts/tests/np-title-actions-tap.test.sh
+time: 2026-12-11T04:23:07Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+FAIL the swipe-to-skip layer over the art and title must let taps through the measured button rects (gate.passesThrough(windowPoint) in SkipAnchorView.hitTest)
+FAIL one list of tap rects on LNPopupSkipGate (tapRects), not one property per button
+FAIL the comment button, star and ••• sit inside the swipe-to-skip band (its fixed column cut off their top): measure titleActions into skipGate.tapRects[.titleActions]

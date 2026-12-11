@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EAB395D31C41D4CA699A73CF /* NowPlayingPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1731C993CEF8F25A47C35D4 /* NowPlayingPlacement.swift */; };
+		A488BBCF2A6FF54A18B130FA /* AlbumShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87EC01877E84959C78AA5051 /* AlbumShelf.swift */; };
+		9E9C7F8617286D459BEA2087 /* PagerPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61A2D380CFBAE276941352BD /* PagerPages.swift */; };
 		E5C8C1B4469CE3779F7B9D28 /* PlaceNames.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 8CC2C05887A267DDCC89767F /* PlaceNames.tsv */; };
 		939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */; };
 		39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */; };
@@ -573,6 +576,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B1731C993CEF8F25A47C35D4 /* NowPlayingPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingPlacement.swift; sourceTree = "<group>"; };
+		87EC01877E84959C78AA5051 /* AlbumShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumShelf.swift; sourceTree = "<group>"; };
+		61A2D380CFBAE276941352BD /* PagerPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagerPages.swift; sourceTree = "<group>"; };
 		8CC2C05887A267DDCC89767F /* PlaceNames.tsv */ = {isa = PBXFileReference; lastKnownFileType = text; path = PlaceNames.tsv; sourceTree = "<group>"; };
 		88F91BB47A325F95EF93504D /* SessionPlaceFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPlaceFinder.swift; sourceTree = "<group>"; };
 		A84850AB841DD7FE2CB2B427 /* PlaceNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceNames.swift; sourceTree = "<group>"; };
@@ -1320,6 +1326,7 @@
 		2F29B023643E589BCC88DD7F /* NowPlaying */ = {
 			isa = PBXGroup;
 			children = (
+				B1731C993CEF8F25A47C35D4 /* NowPlayingPlacement.swift */,
 				9AB5EDA38D3FF939BFC437B5 /* BackdropBlurMask.swift */,
 				B43075121531656EF8637ADD /* BackdropEngine.swift */,
 				5E8456FABB743E80B72E2DE7 /* BackdropRenderer+Analysis.swift */,
@@ -1659,6 +1666,7 @@
 		92ECCBE75B1362BA37B8F7D1 /* Album */ = {
 			isa = PBXGroup;
 			children = (
+				87EC01877E84959C78AA5051 /* AlbumShelf.swift */,
 				20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */,
 				E5ACB028DB3B56194764F910 /* AlbumActionMenu.swift */,
 				8034984F15B5642DCCF7192A /* AlbumActionRow.swift */,
@@ -1939,6 +1947,7 @@
 		D5D86FFBF74401E912BE4E7B /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				61A2D380CFBAE276941352BD /* PagerPages.swift */,
 				A5CBFD9D94709F9EC585231C /* Toast.swift */,
 				8F280B632F56D87A83460D37 /* Design.swift */,
 				9C2E7D41B8A35F06E1D4C2A8 /* DotRing.swift */,
@@ -2254,6 +2263,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EAB395D31C41D4CA699A73CF /* NowPlayingPlacement.swift in Sources */,
+				A488BBCF2A6FF54A18B130FA /* AlbumShelf.swift in Sources */,
+				9E9C7F8617286D459BEA2087 /* PagerPages.swift in Sources */,
 				939726DEBD40CD3AF87AA3D2 /* SessionPlaceFinder.swift in Sources */,
 				39FD16517AEBACA55EBBE3F1 /* PlaceNames.swift in Sources */,
 				3794DAFB7601CF1C2199DA3D /* Toast.swift in Sources */,

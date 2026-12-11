@@ -316,7 +316,7 @@ struct LyricsPane: View {
                 // with the same ListFadeMask fade the queue uses. The lyrics
                 // slot has NO pills row (pane sits straight under the header),
                 // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
-                .frame(height: Design.Lyrics.lyricsSlotHeight, alignment: .top)
+                .frame(maxHeight: Design.Lyrics.lyricsSlotHeight, alignment: .top)
                 .onScrollPhaseChange { old, phase in
                     TouchLog.log("lyrics scroll phase \(old) -> \(phase)")
                     userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
