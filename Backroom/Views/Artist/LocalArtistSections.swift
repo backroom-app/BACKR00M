@@ -164,10 +164,6 @@ struct LibraryArtistLookup: Sendable {
     func songs(named artist: String) -> [MediaItem] {
         (named[artist] ?? []).map { songs[$0] }
     }
-
-    func firstSong(named artist: String) -> MediaItem? {
-        named[artist]?.first.map { songs[$0] }
-    }
 }
 
 @MainActor
