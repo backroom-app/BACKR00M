@@ -203,6 +203,7 @@ struct WheelCart {
     let left: AnyView
     let center: AnyView
     var right: AnyView?
+    var hidesSides = false
 }
 
 struct ActionWheel: View {
@@ -243,7 +244,8 @@ struct ActionWheel: View {
                 let cart = carts[cartIndex(group: slot.group)]
                 if let view = content(cart: cart, role: slot.role) {
                     view.modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180,
-                                            shift: cart.right == nil ? Self.pairShift : 0))
+                                            shift: cart.right == nil ? Self.pairShift : 0,
+                                            glass: !(cart.hidesSides && slot.role != 1)))
                 }
             }
         }
@@ -341,6 +343,7 @@ private struct WheelSlot: ViewModifier, Animatable {
     let wide: Bool
     let facing: Double
     var shift: CGFloat = 0
+    var glass = true
 
     nonisolated var animatableData: Double {
         get { spin }
@@ -363,18 +366,25 @@ private struct WheelSlot: ViewModifier, Animatable {
         let width: Double = side * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)
-        content
+        let shaped = content
             .allowsHitTesting(lit > 0.9)
             .frame(width: wide ? 160 : 48, height: Design.Album.actionCircle)
             .scaleEffect(scale)
             .frame(width: width, height: height)
             .projectionEffect(ProjectionTransform(TiltedCapsule.transform(lean: lean, width: width, height: height)))
             .clipShape(outline)
-            .background(wide ? Color.white : Color.clear, in: outline)
-            .glassEffect(wide ? Glass.clear.tint(.white).interactive() : Glass.clear.interactive(), in: outline)
-            .opacity(lit)
-            .offset(x: x, y: y)
-            .zIndex(depth)
+        Group {
+            if glass {
+                shaped
+                    .background(wide ? Color.white : Color.clear, in: outline)
+                    .glassEffect(wide ? Glass.clear.tint(.white).interactive() : Glass.clear.interactive(), in: outline)
+            } else {
+                shaped
+            }
+        }
+        .opacity(lit)
+        .offset(x: x, y: y)
+        .zIndex(depth)
     }
 }
 
