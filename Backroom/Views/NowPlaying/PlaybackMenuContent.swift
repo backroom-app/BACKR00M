@@ -61,7 +61,6 @@ func amrPlainMenusOn() -> Bool {
 /// never stutter. NOTE: private API (`UICustomViewMenuElement`), personal
 /// builds only.
 enum AccessoryCircle {
-    static let fill = UIColor.white.withAlphaComponent(0.1)
     static let diameter: CGFloat = Design.Control.small
 }
 
@@ -81,7 +80,6 @@ struct DotMenuButton: UIViewRepresentable {
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
-        if !plain { button.backgroundColor = AccessoryCircle.fill }
         button.layer.cornerRadius = AccessoryCircle.diameter / 2
         button.tintColor = amrPlainMenusOn() || plain ? .white : nil
         let config = plain
@@ -244,6 +242,7 @@ struct PlayerDotMenuButton: View {
             navRows: navRows
         )
         .frame(width: Design.Control.small, height: Design.Control.small)
+        .playerGlass(in: Circle())
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
         // at the view's ideal size, never openable empty.
         .popover(item: $infoTrackItem) { track in

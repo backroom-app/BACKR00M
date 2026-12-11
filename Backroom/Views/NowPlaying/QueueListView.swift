@@ -137,13 +137,12 @@ struct QueueHeaderOverlay: View {
                     } label: {
                         Image(icon: FavoriteSymbol.state(isFav))
                             .font(.system(size: Design.NowPlaying.queueFavoriteIcon))
-                            .foregroundStyle(.white)
                             // Queue star = Now Playing star: 17.5pt glyph in
                             // the 32pt circle, same -0.75 nudge so it reads
                             // centered.
                             .offset(y: -0.75)
                             .frame(width: Design.Control.small, height: Design.Control.small)
-                            .background(Circle().fill(.white.opacity(0.15)))
+                            .playerGlass(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(currentTrack == nil)
@@ -530,13 +529,12 @@ extension QueueHeaderOverlay {
         Button(action: action) {
             Image(icon: icon)
                 .font(.system(size: size, weight: active ? .semibold : .regular))
-                .foregroundStyle(active ? .white : .white.opacity(0.5))
+                .opacity(active ? 1 : 0.5)
                 .frame(width: Design.NowPlaying.queueModePillWidth, height: height)
                 .frame(maxWidth: .infinity, maxHeight: Design.NowPlaying.queueModePillMaxHeight)
-                .background(Capsule().fill(.white.opacity(active ? 0.3 : 0.15)))
-                .contentShape(Capsule())
+                .playerGlass(in: Capsule(), on: active)
         }
-        .buttonStyle(InstantPressStyle())
+        .buttonStyle(.plain)
         .accessibilityLabel(label)
     }
 }

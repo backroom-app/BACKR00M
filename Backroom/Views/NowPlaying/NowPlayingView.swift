@@ -661,7 +661,7 @@ struct NowPlayingView: View {
                                 size: 32,
                                 font: .system(size: Design.NowPlaying.favoriteIconFont, weight: .semibold),
                                 offsetY: -0.75)
-                            .foregroundStyle(.white)
+                            .playerGlass(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
@@ -688,6 +688,7 @@ struct NowPlayingView: View {
                         navRows: { artistMenuRows(albumSymbol: "music.note.square") }
                     )
                 .frame(width: Design.Control.small, height: Design.Control.small)
+                .playerGlass(in: Circle())
                 // Original D5 presentation: a genuine SwiftUI popover with
                 // the view's own ideal size — single glass by nature.
                 // Item-based so it can never open empty.

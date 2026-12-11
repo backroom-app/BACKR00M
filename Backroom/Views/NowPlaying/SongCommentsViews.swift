@@ -20,10 +20,8 @@ struct SongCommentCountButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(isOn ? Color.black : Color.white)
             .frame(width: Self.width, height: Design.Control.small)
-            .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.16)))
-            .contentShape(Capsule())
+            .playerGlass(in: Capsule(), on: isOn)
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.large)
@@ -242,11 +240,9 @@ struct SongCommentsPane: View {
                         .frame(width: Design.NowPlaying.commentEqualizerWidth, height: Design.NowPlaying.commentEqualizerHeight)
                 }
             }
-            .foregroundStyle(isOn ? Color.black : Color.white)
             .padding(.horizontal, Design.Space.l)
             .frame(height: Design.Control.small)
-            .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.12)))
-            .contentShape(Capsule())
+            .playerGlass(in: Capsule(), on: isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -331,9 +327,8 @@ struct SongCommentsPane: View {
                     } label: {
                         Image(icon: "xmark")
                             .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
                             .frame(width: Design.NowPlaying.commentReplyX, height: Design.NowPlaying.commentReplyX)
-                            .background(Circle().fill(.white.opacity(0.14)))
+                            .playerGlass(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Stop replying")
@@ -367,7 +362,7 @@ struct SongCommentsPane: View {
             .padding(.leading, Design.Space.xl)
             .padding(.trailing, Design.Space.s)
             .frame(minHeight: Design.Control.tap)
-            .background(RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous).fill(.white.opacity(0.1)))
+            .playerGlass(in: RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous))
         }
     }
 
