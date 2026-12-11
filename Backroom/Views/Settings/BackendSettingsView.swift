@@ -40,7 +40,13 @@ struct BackendSettingsView: View {
 
     private var settingsForm: some View {
             Form {
-                Section { SettingsAccountCard().background(ListBoxProbe()) }
+                Section {
+                    if embedded {
+                        SettingsAccountCard().holdsListSidesWhileSliding()
+                    } else {
+                        SettingsAccountCard().background(ListBoxProbe())
+                    }
+                }
                 Section {
                     settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
                     settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }

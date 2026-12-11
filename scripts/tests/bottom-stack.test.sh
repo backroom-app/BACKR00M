@@ -22,4 +22,12 @@ if awk '/struct FloatingRowPlacement/ { inside = 1 } inside && /^}/ { inside = 0
 else
   print "ok   the floating row keeps one view whether or not the music bar is measured"
 fi
+if grep -q 'holdsListSidesWhileSliding()' Backroom/Views/Settings/BackendSettingsView.swift \
+  && grep -q 'preservesSuperviewLayoutMargins = false' Backroom/Views/Shared/SwipePager.swift \
+  && grep -q 'BottomStack.slidingListMargins' Backroom/Views/Shared/SwipePager.swift; then
+  print "ok   Settings in the home pager holds its list's side margins while it slides in"
+else
+  print "FAIL Settings in the home pager takes its list's side margins from where the page sits mid-swipe, so its width changes after the swipe lands: hold them with holdsListSidesWhileSliding (BottomStack.slidingListMargins)"
+  failed=1
+fi
 exit $failed
