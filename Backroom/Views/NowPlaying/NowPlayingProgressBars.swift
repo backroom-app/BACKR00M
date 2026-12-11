@@ -14,7 +14,9 @@ struct ProgressBarView: View {
     @Binding var expanded: Bool
     let width: CGFloat
     let expandedWidth: CGFloat
+    var collapsedHeight: CGFloat = 7
     var expandedHeight: CGFloat = 17
+    var bars: [Float]? = nil
     var commit: ((CGFloat) -> Void)? = nil
     var scrubActive: Binding<Bool>? = nil
 
@@ -32,8 +34,8 @@ struct ProgressBarView: View {
 
     var body: some View {
         let w: CGFloat = expanded ? expandedWidth : width
-        let h: CGFloat = expanded ? expandedHeight : 7
-        return Capsule()
+        let h: CGFloat = expanded ? expandedHeight : collapsedHeight
+        return ScrubTrack(bars: bars, bold: expanded ? 1 : 0)
             // Additive like the icons: the reference app's tracks add a constant 0.184 white over backgrounds
             // from 18 to 157 (IMG_0396, IMG_0404); a plain opacity drifted 0.20-0.32 across them.
             .fill(.white.opacity(0.184))
@@ -85,7 +87,7 @@ struct ProgressBarView: View {
         // the track guarantees the white fill can never render a pixel outside
         // the background bar's capsule ends (horizontal overflow only).
         .mask {
-            Capsule().frame(width: w, height: h)
+            ScrubTrack(bars: bars, bold: expanded ? 1 : 0).frame(width: w, height: h)
         }
         // FIX(vol-push): the slot a bar OCCUPIES in its row is fixed at the
         // expanded width. The state-sized slot above made the volume row's
@@ -108,7 +110,8 @@ struct ProgressBarView: View {
         // Deltas normalize by the catcher's own constant width.
         .overlay(alignment: .center) {
             Color.clear
-                .frame(width: expandedWidth + 16, height: Design.Control.tap)
+                .frame(width: expandedWidth + 16,
+                       height: max(Design.Control.tap, expandedHeight + Design.NowPlaying.scrubCatcherReach))
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
@@ -195,6 +198,11 @@ struct PlaybackBarRow: View {
 
     private var usesWaveform: Bool { showsComments || modSettings.waveformScrubber }
 
+    private var shownBars: [Float] {
+        if let shared = loudness.waveform(for: songKey) { return shared }
+        return waveformBars.isEmpty ? AudioEnvelope.syntheticBars(seed: songKey) : waveformBars
+    }
+
     static let commentWaveHeight: CGFloat = Design.NowPlaying.commentWaveHeight
     static let commentWaveExpandedHeight: CGFloat = Design.NowPlaying.commentWaveExpandedHeight
     private static let barTop: CGFloat = Design.NowPlaying.progressBarTop
@@ -208,42 +216,23 @@ struct PlaybackBarRow: View {
             // snapping of the knob); on release it animates to the snapped
             // whole-second position and the player seeks there.
             Group {
-                if usesWaveform {
-                    WaveformScrubBarView(
-                        progress: Binding(
-                            get: { playFraction },
-                            set: { scrub = Double($0) * duration }
-                        ),
-                        expanded: $playExpanded,
-                        bars: loudness.waveform(for: songKey) ?? (waveformBars.isEmpty
-                            ? AudioEnvelope.syntheticBars(seed: songKey)
-                            : waveformBars),
-                        width: 326,
-                        expandedWidth: 342,
-                        collapsedHeight: showsComments ? Self.commentWaveHeight : 9.5,
-                        expandedHeight: showsComments ? Self.commentWaveExpandedHeight : 17,
-                        commit: { fraction in commitScrub(fraction: fraction) },
-                        scrubActive: Binding(
-                            get: { isScrubbing },
-                            set: { isScrubbing = $0 }
-                        )
+                ProgressBarView(
+                    progress: Binding(
+                        get: { playFraction },
+                        set: { scrub = Double($0) * duration }
+                    ),
+                    expanded: $playExpanded,
+                    width: 326,
+                    expandedWidth: 342,
+                    collapsedHeight: usesWaveform ? (showsComments ? Self.commentWaveHeight : 9.5) : 7,
+                    expandedHeight: usesWaveform && showsComments ? Self.commentWaveExpandedHeight : 17,
+                    bars: usesWaveform ? shownBars : nil,
+                    commit: { fraction in commitScrub(fraction: fraction) },
+                    scrubActive: Binding(
+                        get: { isScrubbing },
+                        set: { isScrubbing = $0 }
                     )
-                } else {
-                    ProgressBarView(
-                        progress: Binding(
-                            get: { playFraction },
-                            set: { scrub = Double($0) * duration }
-                        ),
-                        expanded: $playExpanded,
-                        width: 326,
-                        expandedWidth: 342,
-                        commit: { fraction in commitScrub(fraction: fraction) },
-                        scrubActive: Binding(
-                            get: { isScrubbing },
-                            set: { isScrubbing = $0 }
-                        )
-                    )
-                }
+                )
             }
             .padding(.top, Self.barTop)
             .task(id: usesWaveform ? songKey : nil) {
@@ -363,90 +352,19 @@ struct PlaybackBarRow: View {
     }
 }
 
-/// Interactive waveform scrubber that replaces `ProgressBarView` in `PlaybackBarRow`
-/// when `ModSettings.shared.waveformScrubber` is enabled.
-/// Preserves the exact same outer slot (`342 × 17`), collapsed/expanded widths
-/// (`326 ↔ 342`), spring animation, and finger-relative delta drag gesture.
-private struct WaveformScrubBarView: View {
-    @Binding var progress: CGFloat
-    @Binding var expanded: Bool
-    let bars: [Float]
-    let width: CGFloat
-    let expandedWidth: CGFloat
-    var collapsedHeight: CGFloat = 9.5
-    var expandedHeight: CGFloat = 17
-    var commit: ((CGFloat) -> Void)? = nil
-    var scrubActive: Binding<Bool>? = nil
+private struct ScrubTrack: Shape {
+    let bars: [Float]?
+    var bold: CGFloat
 
-    private let spring = Animation.spring(response: 0.45, dampingFraction: 0.8)
-    @State private var dragStartProgress: CGFloat?
-    @State private var dragStartX: CGFloat = 0
-
-    var body: some View {
-        let w: CGFloat = expanded ? expandedWidth : width
-        let h: CGFloat = expanded ? expandedHeight : collapsedHeight
-        return ZStack(alignment: .leading) {
-            WaveformShape(bars: bars)
-                .fill(.white.opacity(0.25))
-                .frame(width: w, height: h)
-
-            // Press/release reads exactly like the plain bar: the played
-            // fill goes full white while the finger is down and eases back
-            // to 0.65 on release, on the same spring as the geometry — so
-            // brightness and size can't desync mid-flight.
-            WaveformShape(bars: bars)
-                .fill(.white)
-                .opacity(expanded ? 1.0 : 0.65)
-                .animation(spring, value: expanded)
-                .frame(width: w, height: h)
-                .mask(alignment: .leading) {
-                    Rectangle()
-                        .frame(width: min(max(w * progress, 0), w), height: h + 4)
-                }
-        }
-        // No outer mask: both layers are the same shape at the same animated
-        // frame, so the played fill can't leave the track. The old mask grew on
-        // the spring around bars already drawn at full size (a fixed Path),
-        // which cropped them into a pill and made them snap (owner).
-        .frame(width: w, height: expandedHeight, alignment: .center)
-        .frame(width: max(width, expandedWidth), height: expandedHeight, alignment: .center)
-        .animation(spring, value: expanded)
-        .overlay(alignment: .center) {
-            Color.clear
-                .frame(width: expandedWidth + 16, height: Design.Control.tap)
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { value in
-                            let wasExpanded = expanded
-                            expanded = true
-                            scrubActive?.wrappedValue = true
-                            if dragStartProgress == nil {
-                                dragStartProgress = progress
-                                dragStartX = value.location.x
-                            }
-                            let delta = (value.location.x - dragStartX) / (expandedWidth + 16)
-                            let p = min(max((dragStartProgress ?? 0) + delta, 0), 1)
-                            if !wasExpanded {
-                                DispatchQueue.main.async { progress = p }
-                            } else {
-                                progress = p
-                            }
-                        }
-                        .onEnded { _ in
-                            scrubActive?.wrappedValue = false
-                            dragStartProgress = nil
-                            dragStartX = 0
-                            if commit != nil {
-                                commit?(progress)
-                            } else {
-                                expanded = false
-                            }
-                        }
-                )
-        }
+    var animatableData: CGFloat {
+        get { bold }
+        set { bold = newValue }
     }
 
+    func path(in rect: CGRect) -> Path {
+        guard let bars else { return Capsule().path(in: rect) }
+        return WaveformShape(bars: bars, bold: bold).path(in: rect)
+    }
 }
 
 /// The waveform's bars, laid out from the frame it's given, so an animated
@@ -454,12 +372,13 @@ private struct WaveformScrubBarView: View {
 /// final size at once).
 private struct WaveformShape: Shape {
     let bars: [Float]
+    var bold: CGFloat = 0
 
     func path(in rect: CGRect) -> Path {
         Path { path in
             guard !bars.isEmpty else { return }
             let count = bars.count
-            let gap: CGFloat = Design.NowPlaying.waveBarGap
+            let gap = Design.NowPlaying.waveBarGap + (Design.NowPlaying.waveBarPressedGap - Design.NowPlaying.waveBarGap) * bold
             let barW = max(1.6, (rect.width - CGFloat(count - 1) * gap) / CGFloat(count))
             let step = barW + gap
             for i in 0..<count {
