@@ -1432,10 +1432,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 222)
-- size 29: `Design.Settings.settingsIconTile` (line 226)
-- size 29: `Design.Settings.settingsIconTile` (line 226)
-- corner 7: `Design.Settings.settingsIconCorner` (line 227)
+- spacing 12: `Design.Space.l` (line 225)
+- size 29: `Design.Settings.settingsIconTile` (line 229)
+- size 29: `Design.Settings.settingsIconTile` (line 229)
+- corner 7: `Design.Settings.settingsIconCorner` (line 230)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 

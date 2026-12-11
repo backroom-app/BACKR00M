@@ -1,0 +1,6 @@
+test: scripts/tests/screen-pictures.test.sh
+time: 2026-12-11T18:59:33Z
+head: b06a9cd5f814aa54812ffcbe766876727e34a736
+exit: 1
+failure:
+no screen pictures: Debug builds keep no picture of each screen
