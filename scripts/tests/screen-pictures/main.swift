@@ -34,17 +34,19 @@ check(ScreenFacts(tab: "social", nowPlayingOpen: true, shown: ["A", "B"], pages:
 let names = (0..<5).map { ScreenPictureBook.fileName(when.addingTimeInterval(Double($0)), facts: library) }
 check(Set(ScreenPictureBook.stale(names.reversed() + ["index.txt", "notes.md"], keep: 3)) == Set(names.prefix(2)), "only the oldest pictures past the kept number go")
 check(ScreenPictureBook.stale(names, keep: 400).isEmpty, "nothing goes while under the kept number")
-check(ScreenPictureBook.kept == 400, "at most 400 pictures are kept")
-check(ScreenPictureBook.folderName == "amr-screens" && ScreenPictureBook.indexName == "index.txt", "pictures go to Documents/amr-screens with index.txt")
 
-let index = (0..<6).map { "line \($0)\n" }.joined()
-check(ScreenPictureBook.trimmedIndex(index, keep: 4) == "line 2\nline 3\nline 4\nline 5\n", "the index keeps only the newest lines")
-check(ScreenPictureBook.trimmedIndex("a\n", keep: 4) == "a\n", "a short index stays as it is")
-
-check(ScreenPictureBook.same([1, 2, 3], [1, 2, 3]), "the same small copy is the same picture")
-check(!ScreenPictureBook.same([1, 2, 3], [1, 2, 4]), "any changed pixel is a new picture")
-check(!ScreenPictureBook.same([], []), "no small copy is never the same")
-check(!ScreenPictureBook.same([1, 2], [1, 2, 3]), "copies of another size differ")
+let folder = FileManager.default.temporaryDirectory.appendingPathComponent("screen-pictures-\(UUID().uuidString)", isDirectory: true)
+check(ScreenPictureBook.count(in: folder) == 0, "a folder that was never made holds no pictures")
+let jpeg = Data([0xFF, 0xD8, 0xFF, 0xD9])
+for second in 0..<5 {
+    ScreenPictureBook.record(jpeg: jpeg, in: folder, at: when.addingTimeInterval(Double(second)), facts: library, touch: nil, keep: 3)
+}
+let onDisk = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+check(onDisk == Set(names.suffix(3) + [ScreenPictureBook.indexName]), "recording past the kept number leaves the newest pictures and the index")
+check(ScreenPictureBook.count(in: folder) == 3, "the count is the pictures on disk")
+check(FileManager.default.contents(atPath: folder.appendingPathComponent(names[4]).path) == jpeg, "a picture holds the JPEG it was given")
+let indexText = (try? String(contentsOf: folder.appendingPathComponent(ScreenPictureBook.indexName), encoding: .utf8)) ?? ""
+check(indexText.split(separator: "\n").map { String($0.split(separator: "\t")[1]) } == Array(names.suffix(3)), "the index lists the kept pictures, oldest first")
 
 func living(in zone: String) {
     setenv("TZ", zone, 1)
@@ -57,5 +59,6 @@ let afterFlight = ScreenPictureBook.fileName(when.addingTimeInterval(3600), fact
 check(ScreenPictureBook.stale([beforeFlight, afterFlight], keep: 1) == [beforeFlight], "after the clock moves back, the older picture still goes first")
 check(ScreenPictureBook.stamp(when) == "20270115-080000-250", "the time in a name is UTC, whatever the phone's time zone")
 
+try? FileManager.default.removeItem(at: folder)
 if failures > 0 { exit(1) }
 print("screen-pictures: ok")
